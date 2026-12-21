@@ -65,13 +65,12 @@ import type { HeightTable, Path } from '../out-run-hardware/road-tables.js';
 import type { ObjectPlacement } from './outrun-scenery.js';
 import { BACK_WIDTH, PIXEL_ASPECT } from '../sega-16/display.js';
 import { ROAD_HALF } from '../out-run-hardware/constants.js';
-import { courseDocument, link } from '../shared/course-writing.js';
+import { courseDocument, type SectionBody } from '../shared/course-writing.js';
 import {
   type StripElementDocument,
   type CourseGateDocument,
   type Lateral,
   type LaneDocument,
-  type SectionDocument,
   type BoundaryDocument,
   type CoursePosition,
 } from '../../../src/course/course-document.js';
@@ -573,8 +572,8 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
       return { k, p };
     });
     const write = (ground: number) => {
-      const sections: SectionDocument[] = [];
-      const links: { id: string; from: { section: string; lane: string }; to: string }[] = [];
+      const sections: SectionBody[] = [];
+      const exits: string[] = [];
       laid.forEach((l, k) => {
         const starts = [0, ...l.cuts];
         const ids = starts.map((_, i) => (i === 0 ? l.road.id : `${l.road.id}-${i + 1}`));
@@ -605,12 +604,10 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
               options,
             }),
           );
-          const next = starts[i + 1] !== undefined ? ids[i + 1] : laid[k + 1]?.road.id;
-          if (next)
-            links.push(link(ids[i]!, starts[i + 1] !== undefined ? l.road.span.centreLane : l.road.leaves, next));
+          if (!last) exits.push(starts[i + 1] !== undefined ? l.road.span.centreLane : l.road.leaves);
         });
       });
-      return courseDocument(sections, links);
+      return courseDocument(sections, exits);
     };
     return {
       /**
@@ -709,7 +706,7 @@ interface SectionFrame {
 }
 
 /** One Section of a laid span, `[from, to]` its positions. */
-function sectionDocument(l: Laid, section: SectionInput): SectionDocument {
+function sectionDocument(l: Laid, section: SectionInput): SectionBody {
   const { span } = l.road;
   const along = alongAt(span.clock);
   const { from, to, roadOrigin } = section;

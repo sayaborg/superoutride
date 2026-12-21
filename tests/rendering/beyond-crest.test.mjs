@@ -91,7 +91,7 @@ async function frame(knots, s) {
   );
   assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
   const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
-  const scene = createCourseScene(compiled.value.entry, compiled.value.gates, definitions.vehicles);
+  const scene = createCourseScene(compiled.value.sections[0], compiled.value.gates, definitions.vehicles);
   const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
   const vehicle = createVehicle(model, scene.world, { s: 60, l: 0, initialSpeed: 0 });
   const camera = updateCamera(createCameraRig(), scene.world, vehicle, CAMERA_DEFINITION, 'FACING');

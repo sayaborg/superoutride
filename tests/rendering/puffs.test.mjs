@@ -40,7 +40,7 @@ test('a step throws no more puffs than the live puffs hold, however much its wor
   const catalog = { vehicles: definitions.vehicles, driving: definitions.driving, materials };
   const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
   const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
   race.advance(null);

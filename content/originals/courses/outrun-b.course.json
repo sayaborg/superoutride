@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "coconut-beach",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -21294,7 +21294,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "coconut-beach-2",
@@ -23214,7 +23215,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "coconut-beach-right",
@@ -28684,7 +28686,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "right"
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "coconut-beach-right-2",
@@ -30065,7 +30068,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "devils-canyon",
@@ -52985,7 +52989,8 @@
           "id": "DEVIL'S CANYON-CP",
           "at": { "joint": "s0", "offset": 16.387239 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "devils-canyon-left",
@@ -57964,7 +57969,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "devils-canyon-left-2",
@@ -59200,7 +59206,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "alps",
@@ -71148,7 +71155,8 @@
           "id": "ALPS-CP",
           "at": { "joint": "s0", "offset": 16.379416 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "alps-2",
@@ -76905,7 +76913,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "alps-left",
@@ -80165,7 +80174,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "alps-left-2",
@@ -81338,7 +81348,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "old-capital",
@@ -98106,7 +98117,8 @@
           "id": "OLD CAPITAL-CP",
           "at": { "joint": "s0", "offset": 18.374282 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "old-capital-2",
@@ -103293,7 +103305,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "old-capital-left",
@@ -108580,7 +108593,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "old-capital-left-2",
@@ -109609,7 +109623,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "death-valley",
@@ -135908,7 +135923,8 @@
           "id": "DEATH VALLEY-CP",
           "at": { "joint": "s0", "offset": 16.39115 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "death-valley-goal",
@@ -142243,89 +142259,8 @@
           "id": "DEATH VALLEY-GOAL",
           "at": { "joint": "s0", "offset": 2.002689 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "coconut-beach-coconut-beach-2",
-      "from": { "section": "coconut-beach", "lane": "b" },
-      "to": "coconut-beach-2"
-    },
-    {
-      "id": "coconut-beach-2-coconut-beach-right",
-      "from": { "section": "coconut-beach-2", "lane": "e" },
-      "to": "coconut-beach-right"
-    },
-    {
-      "id": "coconut-beach-right-coconut-beach-right-2",
-      "from": { "section": "coconut-beach-right", "lane": "e" },
-      "to": "coconut-beach-right-2"
-    },
-    {
-      "id": "coconut-beach-right-2-devils-canyon",
-      "from": { "section": "coconut-beach-right-2", "lane": "e" },
-      "to": "devils-canyon"
-    },
-    {
-      "id": "devils-canyon-devils-canyon-left",
-      "from": { "section": "devils-canyon", "lane": "b" },
-      "to": "devils-canyon-left"
-    },
-    {
-      "id": "devils-canyon-left-devils-canyon-left-2",
-      "from": { "section": "devils-canyon-left", "lane": "b" },
-      "to": "devils-canyon-left-2"
-    },
-    {
-      "id": "devils-canyon-left-2-alps",
-      "from": { "section": "devils-canyon-left-2", "lane": "b" },
-      "to": "alps"
-    },
-    {
-      "id": "alps-alps-2",
-      "from": { "section": "alps", "lane": "e" },
-      "to": "alps-2"
-    },
-    {
-      "id": "alps-2-alps-left",
-      "from": { "section": "alps-2", "lane": "b" },
-      "to": "alps-left"
-    },
-    {
-      "id": "alps-left-alps-left-2",
-      "from": { "section": "alps-left", "lane": "b" },
-      "to": "alps-left-2"
-    },
-    {
-      "id": "alps-left-2-old-capital",
-      "from": { "section": "alps-left-2", "lane": "b" },
-      "to": "old-capital"
-    },
-    {
-      "id": "old-capital-old-capital-2",
-      "from": { "section": "old-capital", "lane": "e" },
-      "to": "old-capital-2"
-    },
-    {
-      "id": "old-capital-2-old-capital-left",
-      "from": { "section": "old-capital-2", "lane": "b" },
-      "to": "old-capital-left"
-    },
-    {
-      "id": "old-capital-left-old-capital-left-2",
-      "from": { "section": "old-capital-left", "lane": "b" },
-      "to": "old-capital-left-2"
-    },
-    {
-      "id": "old-capital-left-2-death-valley",
-      "from": { "section": "old-capital-left-2", "lane": "b" },
-      "to": "death-valley"
-    },
-    {
-      "id": "death-valley-death-valley-goal",
-      "from": { "section": "death-valley", "lane": "b" },
-      "to": "death-valley-goal"
+      ],
+      "exit": null
     }
   ]
 }

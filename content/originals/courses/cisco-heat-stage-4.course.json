@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "cisco-heat-stage-4-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -3441,7 +3441,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-2",
@@ -7668,7 +7669,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-3",
@@ -14626,7 +14628,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-4",
@@ -17970,7 +17973,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-5",
@@ -21258,7 +21262,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-6",
@@ -27864,7 +27869,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-7",
@@ -29970,7 +29976,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-8",
@@ -33854,7 +33861,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-9",
@@ -37724,7 +37732,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-10",
@@ -41035,7 +41044,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-11",
@@ -44359,7 +44369,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-12",
@@ -51151,7 +51162,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-13",
@@ -53221,7 +53233,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-14",
@@ -57096,7 +57109,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-15",
@@ -61125,7 +61139,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-16",
@@ -67072,7 +67087,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-17",
@@ -73755,7 +73771,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-18",
@@ -75093,7 +75110,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-19",
@@ -80524,7 +80542,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-20",
@@ -88223,7 +88242,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "cisco-heat-stage-4-21",
@@ -90274,7 +90294,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-22",
@@ -93251,7 +93272,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-23",
@@ -99616,7 +99638,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-24",
@@ -102308,7 +102331,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-25",
@@ -105972,7 +105996,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-26",
@@ -107888,7 +107913,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-27",
@@ -109921,7 +109947,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "cisco-heat-stage-4-28",
@@ -110899,7 +110926,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-29",
@@ -118729,7 +118757,8 @@
           "id": "cisco-heat-stage-4-CP1",
           "at": { "joint": "s3", "offset": 370.039437 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "cisco-heat-stage-4-30",
@@ -130902,7 +130931,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cisco-heat-stage-4-31",
@@ -138356,159 +138386,8 @@
           "id": "cisco-heat-stage-4-GOAL",
           "at": { "joint": "end", "offset": -507.042253 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "cisco-heat-stage-4-1-cisco-heat-stage-4-2",
-      "from": { "section": "cisco-heat-stage-4-1", "lane": "b" },
-      "to": "cisco-heat-stage-4-2"
-    },
-    {
-      "id": "cisco-heat-stage-4-2-cisco-heat-stage-4-3",
-      "from": { "section": "cisco-heat-stage-4-2", "lane": "b" },
-      "to": "cisco-heat-stage-4-3"
-    },
-    {
-      "id": "cisco-heat-stage-4-3-cisco-heat-stage-4-4",
-      "from": { "section": "cisco-heat-stage-4-3", "lane": "b" },
-      "to": "cisco-heat-stage-4-4"
-    },
-    {
-      "id": "cisco-heat-stage-4-4-cisco-heat-stage-4-5",
-      "from": { "section": "cisco-heat-stage-4-4", "lane": "b" },
-      "to": "cisco-heat-stage-4-5"
-    },
-    {
-      "id": "cisco-heat-stage-4-5-cisco-heat-stage-4-6",
-      "from": { "section": "cisco-heat-stage-4-5", "lane": "b" },
-      "to": "cisco-heat-stage-4-6"
-    },
-    {
-      "id": "cisco-heat-stage-4-6-cisco-heat-stage-4-7",
-      "from": { "section": "cisco-heat-stage-4-6", "lane": "b" },
-      "to": "cisco-heat-stage-4-7"
-    },
-    {
-      "id": "cisco-heat-stage-4-7-cisco-heat-stage-4-8",
-      "from": { "section": "cisco-heat-stage-4-7", "lane": "b" },
-      "to": "cisco-heat-stage-4-8"
-    },
-    {
-      "id": "cisco-heat-stage-4-8-cisco-heat-stage-4-9",
-      "from": { "section": "cisco-heat-stage-4-8", "lane": "b" },
-      "to": "cisco-heat-stage-4-9"
-    },
-    {
-      "id": "cisco-heat-stage-4-9-cisco-heat-stage-4-10",
-      "from": { "section": "cisco-heat-stage-4-9", "lane": "b" },
-      "to": "cisco-heat-stage-4-10"
-    },
-    {
-      "id": "cisco-heat-stage-4-10-cisco-heat-stage-4-11",
-      "from": { "section": "cisco-heat-stage-4-10", "lane": "b" },
-      "to": "cisco-heat-stage-4-11"
-    },
-    {
-      "id": "cisco-heat-stage-4-11-cisco-heat-stage-4-12",
-      "from": { "section": "cisco-heat-stage-4-11", "lane": "b" },
-      "to": "cisco-heat-stage-4-12"
-    },
-    {
-      "id": "cisco-heat-stage-4-12-cisco-heat-stage-4-13",
-      "from": { "section": "cisco-heat-stage-4-12", "lane": "b" },
-      "to": "cisco-heat-stage-4-13"
-    },
-    {
-      "id": "cisco-heat-stage-4-13-cisco-heat-stage-4-14",
-      "from": { "section": "cisco-heat-stage-4-13", "lane": "b" },
-      "to": "cisco-heat-stage-4-14"
-    },
-    {
-      "id": "cisco-heat-stage-4-14-cisco-heat-stage-4-15",
-      "from": { "section": "cisco-heat-stage-4-14", "lane": "b" },
-      "to": "cisco-heat-stage-4-15"
-    },
-    {
-      "id": "cisco-heat-stage-4-15-cisco-heat-stage-4-16",
-      "from": { "section": "cisco-heat-stage-4-15", "lane": "b" },
-      "to": "cisco-heat-stage-4-16"
-    },
-    {
-      "id": "cisco-heat-stage-4-16-cisco-heat-stage-4-17",
-      "from": { "section": "cisco-heat-stage-4-16", "lane": "b" },
-      "to": "cisco-heat-stage-4-17"
-    },
-    {
-      "id": "cisco-heat-stage-4-17-cisco-heat-stage-4-18",
-      "from": { "section": "cisco-heat-stage-4-17", "lane": "b" },
-      "to": "cisco-heat-stage-4-18"
-    },
-    {
-      "id": "cisco-heat-stage-4-18-cisco-heat-stage-4-19",
-      "from": { "section": "cisco-heat-stage-4-18", "lane": "b" },
-      "to": "cisco-heat-stage-4-19"
-    },
-    {
-      "id": "cisco-heat-stage-4-19-cisco-heat-stage-4-20",
-      "from": { "section": "cisco-heat-stage-4-19", "lane": "b" },
-      "to": "cisco-heat-stage-4-20"
-    },
-    {
-      "id": "cisco-heat-stage-4-20-cisco-heat-stage-4-21",
-      "from": { "section": "cisco-heat-stage-4-20", "lane": "e" },
-      "to": "cisco-heat-stage-4-21"
-    },
-    {
-      "id": "cisco-heat-stage-4-21-cisco-heat-stage-4-22",
-      "from": { "section": "cisco-heat-stage-4-21", "lane": "b" },
-      "to": "cisco-heat-stage-4-22"
-    },
-    {
-      "id": "cisco-heat-stage-4-22-cisco-heat-stage-4-23",
-      "from": { "section": "cisco-heat-stage-4-22", "lane": "b" },
-      "to": "cisco-heat-stage-4-23"
-    },
-    {
-      "id": "cisco-heat-stage-4-23-cisco-heat-stage-4-24",
-      "from": { "section": "cisco-heat-stage-4-23", "lane": "b" },
-      "to": "cisco-heat-stage-4-24"
-    },
-    {
-      "id": "cisco-heat-stage-4-24-cisco-heat-stage-4-25",
-      "from": { "section": "cisco-heat-stage-4-24", "lane": "b" },
-      "to": "cisco-heat-stage-4-25"
-    },
-    {
-      "id": "cisco-heat-stage-4-25-cisco-heat-stage-4-26",
-      "from": { "section": "cisco-heat-stage-4-25", "lane": "b" },
-      "to": "cisco-heat-stage-4-26"
-    },
-    {
-      "id": "cisco-heat-stage-4-26-cisco-heat-stage-4-27",
-      "from": { "section": "cisco-heat-stage-4-26", "lane": "b" },
-      "to": "cisco-heat-stage-4-27"
-    },
-    {
-      "id": "cisco-heat-stage-4-27-cisco-heat-stage-4-28",
-      "from": { "section": "cisco-heat-stage-4-27", "lane": "e" },
-      "to": "cisco-heat-stage-4-28"
-    },
-    {
-      "id": "cisco-heat-stage-4-28-cisco-heat-stage-4-29",
-      "from": { "section": "cisco-heat-stage-4-28", "lane": "b" },
-      "to": "cisco-heat-stage-4-29"
-    },
-    {
-      "id": "cisco-heat-stage-4-29-cisco-heat-stage-4-30",
-      "from": { "section": "cisco-heat-stage-4-29", "lane": "e" },
-      "to": "cisco-heat-stage-4-30"
-    },
-    {
-      "id": "cisco-heat-stage-4-30-cisco-heat-stage-4-31",
-      "from": { "section": "cisco-heat-stage-4-30", "lane": "b" },
-      "to": "cisco-heat-stage-4-31"
+      ],
+      "exit": null
     }
   ]
 }

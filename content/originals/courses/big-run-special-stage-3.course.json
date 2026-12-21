@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "big-run-special-stage-3-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -33442,8 +33442,8 @@
           "id": "big-run-special-stage-3-GOAL",
           "at": { "joint": "s37", "offset": 0.034286 }
         }
-      ]
+      ],
+      "exit": null
     }
-  ],
-  "links": []
+  ]
 }

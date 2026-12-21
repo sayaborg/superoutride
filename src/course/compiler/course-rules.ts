@@ -1,6 +1,5 @@
 import { readonlyMap } from '../../core/admission.js';
 import { FORMAT_STEP_METERS } from '../course-coordinate-domain.js';
-import type { compileCourseTopology } from './course-links.js';
 import type { CourseDocument, CourseGridSlotDocument, CourseLandmarkDocument } from '../course-document.js';
 import { requireCourse } from '../course-diagnostics.js';
 import { GRID_BODIES, gridBodiesOverlap, type GridBody } from '../run-rules.js';
@@ -9,7 +8,7 @@ import { courseBoundaryAt } from '../course-boundaries.js';
 import { courseRoadsAt } from '../course-lanes.js';
 import { resolveCourseLateral } from './course-lateral.js';
 import { stripSupportsInterval } from '../strip-material.js';
-import type { CompiledSection } from './course-graph.js';
+import type { CompiledSection, CourseType } from './course-graph.js';
 
 /** A grid slot: its Position in the start's Section and its resolved lateral. */
 export interface CompiledGridSlot {
@@ -26,9 +25,8 @@ export interface CompiledCourseLandmark {
 /** Canonical references and ordinary geometry; no live race, driver or vehicle catalog dependency. */
 export function compileCourseGates(
   document: CourseDocument,
-  type: ReturnType<typeof compileCourseTopology>,
-  sections: readonly CompiledSection[],
-  entry: CompiledSection,
+  type: CourseType,
+  sections: readonly [CompiledSection, ...CompiledSection[]],
   joints: ReadonlyMap<CompiledSection, CourseJoints>,
 ) {
   const source = { maxLaps: document.maxLaps };
@@ -40,13 +38,13 @@ export function compileCourseGates(
   const starts = authored.filter(
     (item): item is typeof item & { gate: Extract<typeof item.gate, { kind: 'start' }> } => item.gate.kind === 'start',
   );
-  // A circuit may start in the Section returning to its entry, before its line; every other course in its entry.
-  const returning = (section: CompiledSection) =>
-    type === 'CIRCUIT' && section !== entry && section.outgoing[0]!.to.section === entry;
+  // A circuit may start in its last Section, before its line; every course may start in its first.
+  const [entry] = sections,
+    last = sections.at(-1)!;
   check(
-    starts.length === 1 && (starts[0]!.section === entry || returning(starts[0]!.section)),
-    starts[0]?.path ?? `/sections/${sections.indexOf(entry)}/gates`,
-    "Exactly one start gate must belong to the entry Section, or to a circuit's Section returning to it",
+    starts.length === 1 && (starts[0]!.section === entry || (type === 'CIRCUIT' && starts[0]!.section === last)),
+    starts[0]?.path ?? '/sections/0/gates',
+    "Exactly one start gate must belong to the first Section, or to a circuit's last",
   );
   const start = starts[0]!;
   const startSection = start.section;
@@ -130,11 +128,11 @@ export function compileCourseGates(
     const path = `/sections/${index}/gates`;
     const gates = checkpoints.filter((g) => g.section === section);
     const goals = finishes.filter((g) => g.section === section);
-    const terminal = type === 'CIRCUIT' ? section.outgoing[0]!.to.section === entry : section.outgoing.length === 0;
+    // The finish lies in the last Section, a circuit's or a linear course's.
     check(
-      goals.length === Number(terminal),
+      goals.length === Number(section === last),
       goals[0] ? gatePath(goals.at(-1)!) : path,
-      'Each terminal or circuit return-to-entry Section needs exactly one FINISH; other Sections have none',
+      'The last Section needs exactly one FINISH; other Sections have none',
     );
     const finish = goals[0] ?? null;
     if (type === 'CIRCUIT' && finish)
@@ -211,7 +209,7 @@ export function compileCourseGates(
   const grid = compileGrid(startGate.grid, `${start.path}/grid`, GRID_BODIES.car);
   const bikeGrid = startGate.bikeGrid && compileGrid(startGate.bikeGrid, `${start.path}/bikeGrid`, GRID_BODIES.bike);
   return Object.freeze({
-    /** The start's Section: the entry, or a circuit's Section returning to it, whose grid lies before its line. */
+    /** The start's Section: the first, or a circuit's last, whose grid lies before its line. */
     start: startSection,
     /** Every run's grid, front to back. */
     grid,

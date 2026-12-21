@@ -71,8 +71,8 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 74,
-    entry: id(0),
+    version: 75,
+    kind: 'CIRCUIT',
     maxLaps: 3,
     bearing: 0,
     sections: [0, 1, 2].map((k) => ({
@@ -178,18 +178,14 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
           ? { kind: 'finish', id: 'RING-FINISH', at: { joint: 'end', offset: 0 } }
           : { kind: 'checkpoint', id: `RING-CP${k + 1}`, at: { joint: 'end', offset: 0 } },
       ],
-    })),
-    links: [0, 1, 2].map((k) => ({
-      id: `${id(k)}-to-${id((k + 1) % 3)}`,
-      from: { section: id(k), lane: 'a' },
-      to: id((k + 1) % 3),
+      exit: { lane: 'a' },
     })),
   };
   return normalizeCoursePositions(document).document;
 }
 
 /**
- * A road with ends: the ring's first Section alone, no Link leaving it, so its end is the Route's terminal; its finish
+ * A road with ends: the ring's first Section alone, a linear course, so its end is the Route's terminal; its finish
  * 30 m into its arc, the grid where the ring's is.
  */
 function line() {
@@ -197,14 +193,15 @@ function line() {
   const [section] = document.sections;
   return normalizeCoursePositions({
     ...document,
+    kind: 'LINEAR',
     maxLaps: 1,
     sections: [
       {
         ...section,
         gates: [section.gates[0], { kind: 'finish', id: 'LINE-FINISH', at: { joint: 'c0', offset: 30 } }],
+        exit: null,
       },
     ],
-    links: [],
   }).document;
 }
 
@@ -245,7 +242,7 @@ const lineCourse = await loadDeliveredCourse(delivered, 'line', materials);
 /** A run on the ring (or `on`) in a class of its own (`fieldClass`) with `rivals` rivals, through READY to GO. */
 async function run({ rivals = 0, entry = TESTAROSSA, ready = idle, on = course, progressSeconds } = {}) {
   const course = on;
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const prepared = await prepareRun(
     delivered,
     catalog,
@@ -979,16 +976,8 @@ test('a recovery whose backtrack lies behind the resident Route places the vehic
 const wide = await ringWith([], [RUNOFF, 20, RUNOFF]);
 
 test('a seam whose course limits meet adds no step, and one whose right limit steps closes it', () => {
-  for (const section of [course.entry, ...course.entry.outgoing.map((link) => link.to.section)])
-    for (const link of section.outgoing) assert.deepEqual(link.limitSteps, []);
-  const sectors = new Map();
-  const visit = (section) => {
-    if (sectors.has(section.id)) return;
-    sectors.set(section.id, section);
-    for (const link of section.outgoing) visit(link.to.section);
-  };
-  visit(wide.entry);
-  const steps = (from) => sectors.get(from).outgoing[0].limitSteps;
+  for (const section of course.sections) assert.deepEqual(section.exit?.limitSteps ?? [], []);
+  const steps = (from) => wide.sections.find((section) => section.id === from).exit.limitSteps;
   const limit = lane('b') + LANE / 2;
   assert.deepEqual(steps('sector-1'), [{ side: 'right', inner: limit + RUNOFF, outer: limit + 20, keep: 1 }]);
   assert.deepEqual(steps('sector-2'), [{ side: 'right', inner: limit + RUNOFF, outer: limit + 20, keep: -1 }]);

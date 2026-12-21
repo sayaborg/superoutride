@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "coconut-beach",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -21294,7 +21294,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "coconut-beach-2",
@@ -23214,7 +23215,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "coconut-beach-left",
@@ -28566,7 +28568,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "coconut-beach-left-2",
@@ -29694,7 +29697,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "gateway",
@@ -44844,7 +44848,8 @@
           "id": "GATEWAY-CP",
           "at": { "joint": "s0", "offset": 16.387239 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "gateway-2",
@@ -54036,7 +54041,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "gateway-left",
@@ -58548,7 +58554,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "gateway-left-2",
@@ -59396,7 +59403,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "desert",
@@ -73388,7 +73396,8 @@
           "id": "DESERT-CP",
           "at": { "joint": "s0", "offset": 16.379416 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "desert-2",
@@ -83889,7 +83898,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "desert-right",
@@ -87051,7 +87061,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "right"
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "desert-right-2",
@@ -88224,7 +88235,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "old-capital",
@@ -104992,7 +105004,8 @@
           "id": "OLD CAPITAL-CP",
           "at": { "joint": "s0", "offset": 18.374282 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "old-capital-2",
@@ -110179,7 +110192,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "old-capital-right",
@@ -115154,7 +115168,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "right"
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "old-capital-right-2",
@@ -116453,7 +116468,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "desolation-hill",
@@ -130713,7 +130729,8 @@
           "id": "DESOLATION HILL-CP",
           "at": { "joint": "s0", "offset": 16.39115 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "desolation-hill-2",
@@ -152056,94 +152073,8 @@
           "id": "DESOLATION HILL-GOAL",
           "at": { "joint": "s27", "offset": 348.467914 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "coconut-beach-coconut-beach-2",
-      "from": { "section": "coconut-beach", "lane": "b" },
-      "to": "coconut-beach-2"
-    },
-    {
-      "id": "coconut-beach-2-coconut-beach-left",
-      "from": { "section": "coconut-beach-2", "lane": "b" },
-      "to": "coconut-beach-left"
-    },
-    {
-      "id": "coconut-beach-left-coconut-beach-left-2",
-      "from": { "section": "coconut-beach-left", "lane": "b" },
-      "to": "coconut-beach-left-2"
-    },
-    {
-      "id": "coconut-beach-left-2-gateway",
-      "from": { "section": "coconut-beach-left-2", "lane": "b" },
-      "to": "gateway"
-    },
-    {
-      "id": "gateway-gateway-2",
-      "from": { "section": "gateway", "lane": "e" },
-      "to": "gateway-2"
-    },
-    {
-      "id": "gateway-2-gateway-left",
-      "from": { "section": "gateway-2", "lane": "b" },
-      "to": "gateway-left"
-    },
-    {
-      "id": "gateway-left-gateway-left-2",
-      "from": { "section": "gateway-left", "lane": "b" },
-      "to": "gateway-left-2"
-    },
-    {
-      "id": "gateway-left-2-desert",
-      "from": { "section": "gateway-left-2", "lane": "b" },
-      "to": "desert"
-    },
-    {
-      "id": "desert-desert-2",
-      "from": { "section": "desert", "lane": "e" },
-      "to": "desert-2"
-    },
-    {
-      "id": "desert-2-desert-right",
-      "from": { "section": "desert-2", "lane": "e" },
-      "to": "desert-right"
-    },
-    {
-      "id": "desert-right-desert-right-2",
-      "from": { "section": "desert-right", "lane": "e" },
-      "to": "desert-right-2"
-    },
-    {
-      "id": "desert-right-2-old-capital",
-      "from": { "section": "desert-right-2", "lane": "e" },
-      "to": "old-capital"
-    },
-    {
-      "id": "old-capital-old-capital-2",
-      "from": { "section": "old-capital", "lane": "b" },
-      "to": "old-capital-2"
-    },
-    {
-      "id": "old-capital-2-old-capital-right",
-      "from": { "section": "old-capital-2", "lane": "e" },
-      "to": "old-capital-right"
-    },
-    {
-      "id": "old-capital-right-old-capital-right-2",
-      "from": { "section": "old-capital-right", "lane": "e" },
-      "to": "old-capital-right-2"
-    },
-    {
-      "id": "old-capital-right-2-desolation-hill",
-      "from": { "section": "old-capital-right-2", "lane": "e" },
-      "to": "desolation-hill"
-    },
-    {
-      "id": "desolation-hill-desolation-hill-2",
-      "from": { "section": "desolation-hill", "lane": "b" },
-      "to": "desolation-hill-2"
+      ],
+      "exit": null
     }
   ]
 }

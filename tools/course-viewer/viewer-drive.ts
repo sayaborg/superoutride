@@ -60,7 +60,7 @@ const lanesOf = (section: CompiledSection): CompiledLane[] =>
  */
 export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurrence[]) {
   // The Route, extended as the car goes (lap after lap on a circuit).
-  const builder = createCourseRoute(course.entry);
+  const builder = createCourseRoute(course.sections[0]);
   const { route } = builder;
   const extend = (s: number) => builder.extendThrough(s);
   const laneField = createCourseLaneField(route);

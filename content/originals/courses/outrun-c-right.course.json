@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "coconut-beach",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -21294,7 +21294,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "coconut-beach-2",
@@ -23214,7 +23215,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "coconut-beach-right",
@@ -28684,7 +28686,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "right"
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "coconut-beach-right-2",
@@ -30065,7 +30068,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "devils-canyon",
@@ -52985,7 +52989,8 @@
           "id": "DEVIL'S CANYON-CP",
           "at": { "joint": "s0", "offset": 16.387239 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "devils-canyon-right",
@@ -58066,7 +58071,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "right"
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "devils-canyon-right-2",
@@ -59302,7 +59308,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "cloudy-mountain",
@@ -67591,7 +67598,8 @@
           "id": "CLOUDY MOUNTAIN-CP",
           "at": { "joint": "s0", "offset": 16.379416 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cloudy-mountain-2",
@@ -83212,7 +83220,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cloudy-mountain-left",
@@ -87023,7 +87032,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cloudy-mountain-left-2",
@@ -88232,7 +88242,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "wheat-field",
@@ -112187,7 +112198,8 @@
           "id": "WHEAT FIELD-CP",
           "at": { "joint": "s0", "offset": 18.374282 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "wheat-field-2",
@@ -118221,7 +118233,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "wheat-field-left",
@@ -123506,7 +123519,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "wheat-field-left-2",
@@ -124805,7 +124819,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "desolation-hill",
@@ -139065,7 +139080,8 @@
           "id": "DESOLATION HILL-CP",
           "at": { "joint": "s0", "offset": 16.39115 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "desolation-hill-2",
@@ -153269,7 +153285,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "desolation-hill-goal",
@@ -160763,94 +160780,8 @@
           "id": "DESOLATION HILL-GOAL",
           "at": { "joint": "s0", "offset": 2.002689 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "coconut-beach-coconut-beach-2",
-      "from": { "section": "coconut-beach", "lane": "b" },
-      "to": "coconut-beach-2"
-    },
-    {
-      "id": "coconut-beach-2-coconut-beach-right",
-      "from": { "section": "coconut-beach-2", "lane": "e" },
-      "to": "coconut-beach-right"
-    },
-    {
-      "id": "coconut-beach-right-coconut-beach-right-2",
-      "from": { "section": "coconut-beach-right", "lane": "e" },
-      "to": "coconut-beach-right-2"
-    },
-    {
-      "id": "coconut-beach-right-2-devils-canyon",
-      "from": { "section": "coconut-beach-right-2", "lane": "e" },
-      "to": "devils-canyon"
-    },
-    {
-      "id": "devils-canyon-devils-canyon-right",
-      "from": { "section": "devils-canyon", "lane": "e" },
-      "to": "devils-canyon-right"
-    },
-    {
-      "id": "devils-canyon-right-devils-canyon-right-2",
-      "from": { "section": "devils-canyon-right", "lane": "e" },
-      "to": "devils-canyon-right-2"
-    },
-    {
-      "id": "devils-canyon-right-2-cloudy-mountain",
-      "from": { "section": "devils-canyon-right-2", "lane": "e" },
-      "to": "cloudy-mountain"
-    },
-    {
-      "id": "cloudy-mountain-cloudy-mountain-2",
-      "from": { "section": "cloudy-mountain", "lane": "b" },
-      "to": "cloudy-mountain-2"
-    },
-    {
-      "id": "cloudy-mountain-2-cloudy-mountain-left",
-      "from": { "section": "cloudy-mountain-2", "lane": "b" },
-      "to": "cloudy-mountain-left"
-    },
-    {
-      "id": "cloudy-mountain-left-cloudy-mountain-left-2",
-      "from": { "section": "cloudy-mountain-left", "lane": "b" },
-      "to": "cloudy-mountain-left-2"
-    },
-    {
-      "id": "cloudy-mountain-left-2-wheat-field",
-      "from": { "section": "cloudy-mountain-left-2", "lane": "b" },
-      "to": "wheat-field"
-    },
-    {
-      "id": "wheat-field-wheat-field-2",
-      "from": { "section": "wheat-field", "lane": "e" },
-      "to": "wheat-field-2"
-    },
-    {
-      "id": "wheat-field-2-wheat-field-left",
-      "from": { "section": "wheat-field-2", "lane": "b" },
-      "to": "wheat-field-left"
-    },
-    {
-      "id": "wheat-field-left-wheat-field-left-2",
-      "from": { "section": "wheat-field-left", "lane": "b" },
-      "to": "wheat-field-left-2"
-    },
-    {
-      "id": "wheat-field-left-2-desolation-hill",
-      "from": { "section": "wheat-field-left-2", "lane": "b" },
-      "to": "desolation-hill"
-    },
-    {
-      "id": "desolation-hill-desolation-hill-2",
-      "from": { "section": "desolation-hill", "lane": "e" },
-      "to": "desolation-hill-2"
-    },
-    {
-      "id": "desolation-hill-2-desolation-hill-goal",
-      "from": { "section": "desolation-hill-2", "lane": "b" },
-      "to": "desolation-hill-goal"
+      ],
+      "exit": null
     }
   ]
 }

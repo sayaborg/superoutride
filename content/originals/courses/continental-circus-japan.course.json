@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "continental-circus-japan-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -7986,7 +7986,8 @@
           "id": "continental-circus-japan-CP1",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-japan-2",
@@ -10425,7 +10426,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-japan-3",
@@ -12720,24 +12722,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "continental-circus-japan-1-continental-circus-japan-2",
-      "from": { "section": "continental-circus-japan-1", "lane": "a" },
-      "to": "continental-circus-japan-2"
-    },
-    {
-      "id": "continental-circus-japan-2-continental-circus-japan-3",
-      "from": { "section": "continental-circus-japan-2", "lane": "a" },
-      "to": "continental-circus-japan-3"
-    },
-    {
-      "id": "continental-circus-japan-3-continental-circus-japan-1",
-      "from": { "section": "continental-circus-japan-3", "lane": "a" },
-      "to": "continental-circus-japan-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

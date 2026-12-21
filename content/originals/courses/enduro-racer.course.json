@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "stage-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -3635,7 +3635,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-1-2",
@@ -5813,7 +5814,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-2",
@@ -6401,7 +6403,8 @@
           "id": "enduro-racer-CP1",
           "at": { "joint": "s0", "offset": 4.740741 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-2-2",
@@ -8868,7 +8871,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-2-3",
@@ -12327,7 +12331,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-3",
@@ -12633,7 +12638,8 @@
           "id": "enduro-racer-CP2",
           "at": { "joint": "s0", "offset": 4.740741 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-3-2",
@@ -14012,7 +14018,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-3-3",
@@ -16982,7 +16989,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-4",
@@ -17733,7 +17741,8 @@
           "id": "enduro-racer-CP3",
           "at": { "joint": "s0", "offset": 4.740742 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-4-2",
@@ -20293,7 +20302,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-4-3",
@@ -21887,7 +21897,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-4-4",
@@ -23972,7 +23983,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-4-5",
@@ -24772,7 +24784,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-5",
@@ -25519,7 +25532,8 @@
           "id": "enduro-racer-CP4",
           "at": { "joint": "s0", "offset": 4.740741 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-5-2",
@@ -28171,7 +28185,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "stage-5-3",
@@ -31683,7 +31698,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "goal",
@@ -32028,89 +32044,8 @@
           "id": "enduro-racer-GOAL",
           "at": { "joint": "s0", "offset": 16.592593 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "stage-1-stage-1-2",
-      "from": { "section": "stage-1", "lane": "a" },
-      "to": "stage-1-2"
-    },
-    {
-      "id": "stage-1-2-stage-2",
-      "from": { "section": "stage-1-2", "lane": "a" },
-      "to": "stage-2"
-    },
-    {
-      "id": "stage-2-stage-2-2",
-      "from": { "section": "stage-2", "lane": "a" },
-      "to": "stage-2-2"
-    },
-    {
-      "id": "stage-2-2-stage-2-3",
-      "from": { "section": "stage-2-2", "lane": "a" },
-      "to": "stage-2-3"
-    },
-    {
-      "id": "stage-2-3-stage-3",
-      "from": { "section": "stage-2-3", "lane": "a" },
-      "to": "stage-3"
-    },
-    {
-      "id": "stage-3-stage-3-2",
-      "from": { "section": "stage-3", "lane": "a" },
-      "to": "stage-3-2"
-    },
-    {
-      "id": "stage-3-2-stage-3-3",
-      "from": { "section": "stage-3-2", "lane": "a" },
-      "to": "stage-3-3"
-    },
-    {
-      "id": "stage-3-3-stage-4",
-      "from": { "section": "stage-3-3", "lane": "a" },
-      "to": "stage-4"
-    },
-    {
-      "id": "stage-4-stage-4-2",
-      "from": { "section": "stage-4", "lane": "a" },
-      "to": "stage-4-2"
-    },
-    {
-      "id": "stage-4-2-stage-4-3",
-      "from": { "section": "stage-4-2", "lane": "a" },
-      "to": "stage-4-3"
-    },
-    {
-      "id": "stage-4-3-stage-4-4",
-      "from": { "section": "stage-4-3", "lane": "a" },
-      "to": "stage-4-4"
-    },
-    {
-      "id": "stage-4-4-stage-4-5",
-      "from": { "section": "stage-4-4", "lane": "a" },
-      "to": "stage-4-5"
-    },
-    {
-      "id": "stage-4-5-stage-5",
-      "from": { "section": "stage-4-5", "lane": "a" },
-      "to": "stage-5"
-    },
-    {
-      "id": "stage-5-stage-5-2",
-      "from": { "section": "stage-5", "lane": "a" },
-      "to": "stage-5-2"
-    },
-    {
-      "id": "stage-5-2-stage-5-3",
-      "from": { "section": "stage-5-2", "lane": "a" },
-      "to": "stage-5-3"
-    },
-    {
-      "id": "stage-5-3-goal",
-      "from": { "section": "stage-5-3", "lane": "a" },
-      "to": "goal"
+      ],
+      "exit": null
     }
   ]
 }

@@ -47,8 +47,8 @@ test('visual Strips can erase all ground without changing material slabs, suppor
     materials,
   );
   assert.ok(replacement.ok);
-  const a = original.value.entry,
-    b = replacement.value.entry;
+  const a = original.value.sections[0],
+    b = replacement.value.sections[0];
   assert.deepEqual(a.material.slabs, b.material.slabs);
   const surfaceA = a.material;
   const surfaceB = b.material;
@@ -126,7 +126,7 @@ test('a ground row takes the far color its depth reaches, a nearer row the near 
     compileCourseDocument(value, 'super-hang-on-africa', await courseFileSha256(value), prepared.images, materials);
   const compiled = await compile(admitted.value);
   assert.ok(compiled.ok);
-  const section = compiled.value.entry;
+  const section = compiled.value.sections[0];
   assert.deepEqual(
     section.appearance.under.map((band) => band.beyond),
     [0, 50, 120],

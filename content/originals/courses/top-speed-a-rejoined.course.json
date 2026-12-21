@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "top-speed-a-rejoined-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -924,7 +924,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-2",
@@ -3436,7 +3437,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-3",
@@ -4067,7 +4069,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-4",
@@ -5896,7 +5899,8 @@
           "parting": null,
           "courses": ["top-speed-b-rejoined"]
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-5",
@@ -8377,7 +8381,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-6",
@@ -11167,7 +11172,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-7",
@@ -11936,7 +11942,8 @@
           "parting": null,
           "courses": ["top-speed-c-rejoined", "top-speed-d-rejoined"]
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-8",
@@ -13749,7 +13756,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-9",
@@ -15604,7 +15612,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-10",
@@ -16503,7 +16512,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-11",
@@ -20063,7 +20073,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-12",
@@ -22184,7 +22195,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-13",
@@ -24393,7 +24405,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-14",
@@ -25481,7 +25494,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-15",
@@ -30162,7 +30176,8 @@
           "id": "top-speed-a-rejoined-CP1",
           "at": { "joint": "end", "offset": -147.424839 }
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-16",
@@ -30971,7 +30986,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-17",
@@ -32188,7 +32204,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-18",
@@ -33786,7 +33803,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-19",
@@ -37646,7 +37664,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-20",
@@ -38379,7 +38398,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-21",
@@ -39238,7 +39258,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-22",
@@ -40093,7 +40114,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-23",
@@ -42594,7 +42616,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-24",
@@ -43905,7 +43928,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-25",
@@ -44715,7 +44739,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-26",
@@ -45508,7 +45533,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-27",
@@ -46083,7 +46109,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-28",
@@ -47401,7 +47428,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-29",
@@ -48321,7 +48349,8 @@
           "parting": "top-speed-a-rejoined-19",
           "courses": ["top-speed-c-rejoined", "top-speed-d-rejoined"]
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-30",
@@ -50154,7 +50183,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-31",
@@ -52785,7 +52815,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-32",
@@ -53899,7 +53930,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-33",
@@ -55347,7 +55379,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-34",
@@ -57578,7 +57611,8 @@
           "id": "top-speed-a-rejoined-CP2",
           "at": { "joint": "s0", "offset": 147.424839 }
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-35",
@@ -58763,7 +58797,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-36",
@@ -59721,7 +59756,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-37",
@@ -60308,7 +60344,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-38",
@@ -61335,7 +61372,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-39",
@@ -63625,7 +63663,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-40",
@@ -64487,7 +64526,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-41",
@@ -65010,7 +65050,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-42",
@@ -65810,7 +65851,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-43",
@@ -67381,7 +67423,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-44",
@@ -67791,7 +67834,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-45",
@@ -68477,7 +68521,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-46",
@@ -68846,7 +68891,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-47",
@@ -69920,7 +69966,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-48",
@@ -72241,7 +72288,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-49",
@@ -72898,7 +72946,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-50",
@@ -74742,7 +74791,8 @@
           "parting": "top-speed-a-rejoined-39",
           "courses": ["top-speed-c-rejoined", "top-speed-d-rejoined"]
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-51",
@@ -76855,7 +76905,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-52",
@@ -78302,7 +78353,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-53",
@@ -79473,7 +79525,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-54",
@@ -81409,7 +81462,8 @@
           "id": "top-speed-a-rejoined-CP3",
           "at": { "joint": "s0", "offset": 20.068629 }
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-55",
@@ -82361,7 +82415,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-56",
@@ -83867,7 +83922,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-57",
@@ -86729,7 +86785,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-58",
@@ -88477,7 +88534,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-59",
@@ -90060,7 +90118,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-60",
@@ -92917,7 +92976,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-61",
@@ -94155,7 +94215,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-62",
@@ -95389,7 +95450,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-63",
@@ -96501,7 +96563,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-64",
@@ -97204,7 +97267,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-65",
@@ -99207,7 +99271,8 @@
           "parting": "top-speed-a-rejoined-60",
           "courses": ["top-speed-b-rejoined"]
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-66",
@@ -101175,7 +101240,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-67",
@@ -104017,7 +104083,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-68",
@@ -104935,7 +105002,8 @@
           "parting": "top-speed-a-rejoined-57",
           "courses": ["top-speed-c-rejoined", "top-speed-d-rejoined"]
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-69",
@@ -106999,7 +107067,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-70",
@@ -109072,7 +109141,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-71",
@@ -109971,7 +110041,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-72",
@@ -111743,7 +111814,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-73",
@@ -112955,7 +113027,8 @@
           "id": "top-speed-a-rejoined-CP4",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-74",
@@ -113653,7 +113726,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-75",
@@ -113883,7 +113957,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-76",
@@ -114867,7 +114942,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-77",
@@ -116298,7 +116374,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-78",
@@ -117906,7 +117983,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-79",
@@ -121039,7 +121117,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-80",
@@ -122836,7 +122915,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-81",
@@ -123562,7 +123642,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-82",
@@ -125211,7 +125292,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-83",
@@ -126876,7 +126958,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-84",
@@ -127879,7 +127962,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-85",
@@ -128718,7 +128802,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-86",
@@ -131913,7 +131998,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-87",
@@ -132960,7 +133046,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-a-rejoined-88",
@@ -134083,7 +134170,8 @@
           "parting": "top-speed-a-rejoined-86",
           "courses": ["top-speed-b-rejoined"]
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-89",
@@ -136171,7 +136259,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-90",
@@ -138427,7 +138516,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-91",
@@ -139177,7 +139267,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-92",
@@ -139792,7 +139883,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-93",
@@ -140069,7 +140161,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-94",
@@ -140726,7 +140819,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-95",
@@ -141416,7 +141510,8 @@
           "parting": "top-speed-a-rejoined-79",
           "courses": ["top-speed-c-rejoined", "top-speed-d-rejoined"]
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-96",
@@ -142635,7 +142730,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-97",
@@ -143669,7 +143765,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-98",
@@ -145951,7 +146048,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-99",
@@ -148132,7 +148230,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-100",
@@ -149012,7 +149111,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-a-rejoined-101",
@@ -149708,509 +149808,8 @@
           "id": "top-speed-a-rejoined-GOAL",
           "at": { "joint": "s0", "offset": 98.283226 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "top-speed-a-rejoined-1-top-speed-a-rejoined-2",
-      "from": { "section": "top-speed-a-rejoined-1", "lane": "c" },
-      "to": "top-speed-a-rejoined-2"
-    },
-    {
-      "id": "top-speed-a-rejoined-2-top-speed-a-rejoined-3",
-      "from": { "section": "top-speed-a-rejoined-2", "lane": "c" },
-      "to": "top-speed-a-rejoined-3"
-    },
-    {
-      "id": "top-speed-a-rejoined-3-top-speed-a-rejoined-4",
-      "from": { "section": "top-speed-a-rejoined-3", "lane": "d" },
-      "to": "top-speed-a-rejoined-4"
-    },
-    {
-      "id": "top-speed-a-rejoined-4-top-speed-a-rejoined-5",
-      "from": { "section": "top-speed-a-rejoined-4", "lane": "d" },
-      "to": "top-speed-a-rejoined-5"
-    },
-    {
-      "id": "top-speed-a-rejoined-5-top-speed-a-rejoined-6",
-      "from": { "section": "top-speed-a-rejoined-5", "lane": "c" },
-      "to": "top-speed-a-rejoined-6"
-    },
-    {
-      "id": "top-speed-a-rejoined-6-top-speed-a-rejoined-7",
-      "from": { "section": "top-speed-a-rejoined-6", "lane": "c" },
-      "to": "top-speed-a-rejoined-7"
-    },
-    {
-      "id": "top-speed-a-rejoined-7-top-speed-a-rejoined-8",
-      "from": { "section": "top-speed-a-rejoined-7", "lane": "d" },
-      "to": "top-speed-a-rejoined-8"
-    },
-    {
-      "id": "top-speed-a-rejoined-8-top-speed-a-rejoined-9",
-      "from": { "section": "top-speed-a-rejoined-8", "lane": "d" },
-      "to": "top-speed-a-rejoined-9"
-    },
-    {
-      "id": "top-speed-a-rejoined-9-top-speed-a-rejoined-10",
-      "from": { "section": "top-speed-a-rejoined-9", "lane": "d" },
-      "to": "top-speed-a-rejoined-10"
-    },
-    {
-      "id": "top-speed-a-rejoined-10-top-speed-a-rejoined-11",
-      "from": { "section": "top-speed-a-rejoined-10", "lane": "d" },
-      "to": "top-speed-a-rejoined-11"
-    },
-    {
-      "id": "top-speed-a-rejoined-11-top-speed-a-rejoined-12",
-      "from": { "section": "top-speed-a-rejoined-11", "lane": "d" },
-      "to": "top-speed-a-rejoined-12"
-    },
-    {
-      "id": "top-speed-a-rejoined-12-top-speed-a-rejoined-13",
-      "from": { "section": "top-speed-a-rejoined-12", "lane": "d" },
-      "to": "top-speed-a-rejoined-13"
-    },
-    {
-      "id": "top-speed-a-rejoined-13-top-speed-a-rejoined-14",
-      "from": { "section": "top-speed-a-rejoined-13", "lane": "d" },
-      "to": "top-speed-a-rejoined-14"
-    },
-    {
-      "id": "top-speed-a-rejoined-14-top-speed-a-rejoined-15",
-      "from": { "section": "top-speed-a-rejoined-14", "lane": "d" },
-      "to": "top-speed-a-rejoined-15"
-    },
-    {
-      "id": "top-speed-a-rejoined-15-top-speed-a-rejoined-16",
-      "from": { "section": "top-speed-a-rejoined-15", "lane": "d" },
-      "to": "top-speed-a-rejoined-16"
-    },
-    {
-      "id": "top-speed-a-rejoined-16-top-speed-a-rejoined-17",
-      "from": { "section": "top-speed-a-rejoined-16", "lane": "d" },
-      "to": "top-speed-a-rejoined-17"
-    },
-    {
-      "id": "top-speed-a-rejoined-17-top-speed-a-rejoined-18",
-      "from": { "section": "top-speed-a-rejoined-17", "lane": "d" },
-      "to": "top-speed-a-rejoined-18"
-    },
-    {
-      "id": "top-speed-a-rejoined-18-top-speed-a-rejoined-19",
-      "from": { "section": "top-speed-a-rejoined-18", "lane": "c" },
-      "to": "top-speed-a-rejoined-19"
-    },
-    {
-      "id": "top-speed-a-rejoined-19-top-speed-a-rejoined-20",
-      "from": { "section": "top-speed-a-rejoined-19", "lane": "c" },
-      "to": "top-speed-a-rejoined-20"
-    },
-    {
-      "id": "top-speed-a-rejoined-20-top-speed-a-rejoined-21",
-      "from": { "section": "top-speed-a-rejoined-20", "lane": "d" },
-      "to": "top-speed-a-rejoined-21"
-    },
-    {
-      "id": "top-speed-a-rejoined-21-top-speed-a-rejoined-22",
-      "from": { "section": "top-speed-a-rejoined-21", "lane": "d" },
-      "to": "top-speed-a-rejoined-22"
-    },
-    {
-      "id": "top-speed-a-rejoined-22-top-speed-a-rejoined-23",
-      "from": { "section": "top-speed-a-rejoined-22", "lane": "d" },
-      "to": "top-speed-a-rejoined-23"
-    },
-    {
-      "id": "top-speed-a-rejoined-23-top-speed-a-rejoined-24",
-      "from": { "section": "top-speed-a-rejoined-23", "lane": "d" },
-      "to": "top-speed-a-rejoined-24"
-    },
-    {
-      "id": "top-speed-a-rejoined-24-top-speed-a-rejoined-25",
-      "from": { "section": "top-speed-a-rejoined-24", "lane": "d" },
-      "to": "top-speed-a-rejoined-25"
-    },
-    {
-      "id": "top-speed-a-rejoined-25-top-speed-a-rejoined-26",
-      "from": { "section": "top-speed-a-rejoined-25", "lane": "c" },
-      "to": "top-speed-a-rejoined-26"
-    },
-    {
-      "id": "top-speed-a-rejoined-26-top-speed-a-rejoined-27",
-      "from": { "section": "top-speed-a-rejoined-26", "lane": "c" },
-      "to": "top-speed-a-rejoined-27"
-    },
-    {
-      "id": "top-speed-a-rejoined-27-top-speed-a-rejoined-28",
-      "from": { "section": "top-speed-a-rejoined-27", "lane": "c" },
-      "to": "top-speed-a-rejoined-28"
-    },
-    {
-      "id": "top-speed-a-rejoined-28-top-speed-a-rejoined-29",
-      "from": { "section": "top-speed-a-rejoined-28", "lane": "d" },
-      "to": "top-speed-a-rejoined-29"
-    },
-    {
-      "id": "top-speed-a-rejoined-29-top-speed-a-rejoined-30",
-      "from": { "section": "top-speed-a-rejoined-29", "lane": "d" },
-      "to": "top-speed-a-rejoined-30"
-    },
-    {
-      "id": "top-speed-a-rejoined-30-top-speed-a-rejoined-31",
-      "from": { "section": "top-speed-a-rejoined-30", "lane": "d" },
-      "to": "top-speed-a-rejoined-31"
-    },
-    {
-      "id": "top-speed-a-rejoined-31-top-speed-a-rejoined-32",
-      "from": { "section": "top-speed-a-rejoined-31", "lane": "d" },
-      "to": "top-speed-a-rejoined-32"
-    },
-    {
-      "id": "top-speed-a-rejoined-32-top-speed-a-rejoined-33",
-      "from": { "section": "top-speed-a-rejoined-32", "lane": "d" },
-      "to": "top-speed-a-rejoined-33"
-    },
-    {
-      "id": "top-speed-a-rejoined-33-top-speed-a-rejoined-34",
-      "from": { "section": "top-speed-a-rejoined-33", "lane": "d" },
-      "to": "top-speed-a-rejoined-34"
-    },
-    {
-      "id": "top-speed-a-rejoined-34-top-speed-a-rejoined-35",
-      "from": { "section": "top-speed-a-rejoined-34", "lane": "d" },
-      "to": "top-speed-a-rejoined-35"
-    },
-    {
-      "id": "top-speed-a-rejoined-35-top-speed-a-rejoined-36",
-      "from": { "section": "top-speed-a-rejoined-35", "lane": "d" },
-      "to": "top-speed-a-rejoined-36"
-    },
-    {
-      "id": "top-speed-a-rejoined-36-top-speed-a-rejoined-37",
-      "from": { "section": "top-speed-a-rejoined-36", "lane": "d" },
-      "to": "top-speed-a-rejoined-37"
-    },
-    {
-      "id": "top-speed-a-rejoined-37-top-speed-a-rejoined-38",
-      "from": { "section": "top-speed-a-rejoined-37", "lane": "d" },
-      "to": "top-speed-a-rejoined-38"
-    },
-    {
-      "id": "top-speed-a-rejoined-38-top-speed-a-rejoined-39",
-      "from": { "section": "top-speed-a-rejoined-38", "lane": "c" },
-      "to": "top-speed-a-rejoined-39"
-    },
-    {
-      "id": "top-speed-a-rejoined-39-top-speed-a-rejoined-40",
-      "from": { "section": "top-speed-a-rejoined-39", "lane": "c" },
-      "to": "top-speed-a-rejoined-40"
-    },
-    {
-      "id": "top-speed-a-rejoined-40-top-speed-a-rejoined-41",
-      "from": { "section": "top-speed-a-rejoined-40", "lane": "d" },
-      "to": "top-speed-a-rejoined-41"
-    },
-    {
-      "id": "top-speed-a-rejoined-41-top-speed-a-rejoined-42",
-      "from": { "section": "top-speed-a-rejoined-41", "lane": "d" },
-      "to": "top-speed-a-rejoined-42"
-    },
-    {
-      "id": "top-speed-a-rejoined-42-top-speed-a-rejoined-43",
-      "from": { "section": "top-speed-a-rejoined-42", "lane": "d" },
-      "to": "top-speed-a-rejoined-43"
-    },
-    {
-      "id": "top-speed-a-rejoined-43-top-speed-a-rejoined-44",
-      "from": { "section": "top-speed-a-rejoined-43", "lane": "d" },
-      "to": "top-speed-a-rejoined-44"
-    },
-    {
-      "id": "top-speed-a-rejoined-44-top-speed-a-rejoined-45",
-      "from": { "section": "top-speed-a-rejoined-44", "lane": "d" },
-      "to": "top-speed-a-rejoined-45"
-    },
-    {
-      "id": "top-speed-a-rejoined-45-top-speed-a-rejoined-46",
-      "from": { "section": "top-speed-a-rejoined-45", "lane": "d" },
-      "to": "top-speed-a-rejoined-46"
-    },
-    {
-      "id": "top-speed-a-rejoined-46-top-speed-a-rejoined-47",
-      "from": { "section": "top-speed-a-rejoined-46", "lane": "d" },
-      "to": "top-speed-a-rejoined-47"
-    },
-    {
-      "id": "top-speed-a-rejoined-47-top-speed-a-rejoined-48",
-      "from": { "section": "top-speed-a-rejoined-47", "lane": "c" },
-      "to": "top-speed-a-rejoined-48"
-    },
-    {
-      "id": "top-speed-a-rejoined-48-top-speed-a-rejoined-49",
-      "from": { "section": "top-speed-a-rejoined-48", "lane": "c" },
-      "to": "top-speed-a-rejoined-49"
-    },
-    {
-      "id": "top-speed-a-rejoined-49-top-speed-a-rejoined-50",
-      "from": { "section": "top-speed-a-rejoined-49", "lane": "d" },
-      "to": "top-speed-a-rejoined-50"
-    },
-    {
-      "id": "top-speed-a-rejoined-50-top-speed-a-rejoined-51",
-      "from": { "section": "top-speed-a-rejoined-50", "lane": "d" },
-      "to": "top-speed-a-rejoined-51"
-    },
-    {
-      "id": "top-speed-a-rejoined-51-top-speed-a-rejoined-52",
-      "from": { "section": "top-speed-a-rejoined-51", "lane": "d" },
-      "to": "top-speed-a-rejoined-52"
-    },
-    {
-      "id": "top-speed-a-rejoined-52-top-speed-a-rejoined-53",
-      "from": { "section": "top-speed-a-rejoined-52", "lane": "d" },
-      "to": "top-speed-a-rejoined-53"
-    },
-    {
-      "id": "top-speed-a-rejoined-53-top-speed-a-rejoined-54",
-      "from": { "section": "top-speed-a-rejoined-53", "lane": "d" },
-      "to": "top-speed-a-rejoined-54"
-    },
-    {
-      "id": "top-speed-a-rejoined-54-top-speed-a-rejoined-55",
-      "from": { "section": "top-speed-a-rejoined-54", "lane": "d" },
-      "to": "top-speed-a-rejoined-55"
-    },
-    {
-      "id": "top-speed-a-rejoined-55-top-speed-a-rejoined-56",
-      "from": { "section": "top-speed-a-rejoined-55", "lane": "d" },
-      "to": "top-speed-a-rejoined-56"
-    },
-    {
-      "id": "top-speed-a-rejoined-56-top-speed-a-rejoined-57",
-      "from": { "section": "top-speed-a-rejoined-56", "lane": "c" },
-      "to": "top-speed-a-rejoined-57"
-    },
-    {
-      "id": "top-speed-a-rejoined-57-top-speed-a-rejoined-58",
-      "from": { "section": "top-speed-a-rejoined-57", "lane": "c" },
-      "to": "top-speed-a-rejoined-58"
-    },
-    {
-      "id": "top-speed-a-rejoined-58-top-speed-a-rejoined-59",
-      "from": { "section": "top-speed-a-rejoined-58", "lane": "d" },
-      "to": "top-speed-a-rejoined-59"
-    },
-    {
-      "id": "top-speed-a-rejoined-59-top-speed-a-rejoined-60",
-      "from": { "section": "top-speed-a-rejoined-59", "lane": "c" },
-      "to": "top-speed-a-rejoined-60"
-    },
-    {
-      "id": "top-speed-a-rejoined-60-top-speed-a-rejoined-61",
-      "from": { "section": "top-speed-a-rejoined-60", "lane": "c" },
-      "to": "top-speed-a-rejoined-61"
-    },
-    {
-      "id": "top-speed-a-rejoined-61-top-speed-a-rejoined-62",
-      "from": { "section": "top-speed-a-rejoined-61", "lane": "d" },
-      "to": "top-speed-a-rejoined-62"
-    },
-    {
-      "id": "top-speed-a-rejoined-62-top-speed-a-rejoined-63",
-      "from": { "section": "top-speed-a-rejoined-62", "lane": "c" },
-      "to": "top-speed-a-rejoined-63"
-    },
-    {
-      "id": "top-speed-a-rejoined-63-top-speed-a-rejoined-64",
-      "from": { "section": "top-speed-a-rejoined-63", "lane": "c" },
-      "to": "top-speed-a-rejoined-64"
-    },
-    {
-      "id": "top-speed-a-rejoined-64-top-speed-a-rejoined-65",
-      "from": { "section": "top-speed-a-rejoined-64", "lane": "d" },
-      "to": "top-speed-a-rejoined-65"
-    },
-    {
-      "id": "top-speed-a-rejoined-65-top-speed-a-rejoined-66",
-      "from": { "section": "top-speed-a-rejoined-65", "lane": "d" },
-      "to": "top-speed-a-rejoined-66"
-    },
-    {
-      "id": "top-speed-a-rejoined-66-top-speed-a-rejoined-67",
-      "from": { "section": "top-speed-a-rejoined-66", "lane": "c" },
-      "to": "top-speed-a-rejoined-67"
-    },
-    {
-      "id": "top-speed-a-rejoined-67-top-speed-a-rejoined-68",
-      "from": { "section": "top-speed-a-rejoined-67", "lane": "c" },
-      "to": "top-speed-a-rejoined-68"
-    },
-    {
-      "id": "top-speed-a-rejoined-68-top-speed-a-rejoined-69",
-      "from": { "section": "top-speed-a-rejoined-68", "lane": "d" },
-      "to": "top-speed-a-rejoined-69"
-    },
-    {
-      "id": "top-speed-a-rejoined-69-top-speed-a-rejoined-70",
-      "from": { "section": "top-speed-a-rejoined-69", "lane": "d" },
-      "to": "top-speed-a-rejoined-70"
-    },
-    {
-      "id": "top-speed-a-rejoined-70-top-speed-a-rejoined-71",
-      "from": { "section": "top-speed-a-rejoined-70", "lane": "d" },
-      "to": "top-speed-a-rejoined-71"
-    },
-    {
-      "id": "top-speed-a-rejoined-71-top-speed-a-rejoined-72",
-      "from": { "section": "top-speed-a-rejoined-71", "lane": "d" },
-      "to": "top-speed-a-rejoined-72"
-    },
-    {
-      "id": "top-speed-a-rejoined-72-top-speed-a-rejoined-73",
-      "from": { "section": "top-speed-a-rejoined-72", "lane": "d" },
-      "to": "top-speed-a-rejoined-73"
-    },
-    {
-      "id": "top-speed-a-rejoined-73-top-speed-a-rejoined-74",
-      "from": { "section": "top-speed-a-rejoined-73", "lane": "d" },
-      "to": "top-speed-a-rejoined-74"
-    },
-    {
-      "id": "top-speed-a-rejoined-74-top-speed-a-rejoined-75",
-      "from": { "section": "top-speed-a-rejoined-74", "lane": "d" },
-      "to": "top-speed-a-rejoined-75"
-    },
-    {
-      "id": "top-speed-a-rejoined-75-top-speed-a-rejoined-76",
-      "from": { "section": "top-speed-a-rejoined-75", "lane": "d" },
-      "to": "top-speed-a-rejoined-76"
-    },
-    {
-      "id": "top-speed-a-rejoined-76-top-speed-a-rejoined-77",
-      "from": { "section": "top-speed-a-rejoined-76", "lane": "d" },
-      "to": "top-speed-a-rejoined-77"
-    },
-    {
-      "id": "top-speed-a-rejoined-77-top-speed-a-rejoined-78",
-      "from": { "section": "top-speed-a-rejoined-77", "lane": "d" },
-      "to": "top-speed-a-rejoined-78"
-    },
-    {
-      "id": "top-speed-a-rejoined-78-top-speed-a-rejoined-79",
-      "from": { "section": "top-speed-a-rejoined-78", "lane": "d" },
-      "to": "top-speed-a-rejoined-79"
-    },
-    {
-      "id": "top-speed-a-rejoined-79-top-speed-a-rejoined-80",
-      "from": { "section": "top-speed-a-rejoined-79", "lane": "d" },
-      "to": "top-speed-a-rejoined-80"
-    },
-    {
-      "id": "top-speed-a-rejoined-80-top-speed-a-rejoined-81",
-      "from": { "section": "top-speed-a-rejoined-80", "lane": "d" },
-      "to": "top-speed-a-rejoined-81"
-    },
-    {
-      "id": "top-speed-a-rejoined-81-top-speed-a-rejoined-82",
-      "from": { "section": "top-speed-a-rejoined-81", "lane": "d" },
-      "to": "top-speed-a-rejoined-82"
-    },
-    {
-      "id": "top-speed-a-rejoined-82-top-speed-a-rejoined-83",
-      "from": { "section": "top-speed-a-rejoined-82", "lane": "d" },
-      "to": "top-speed-a-rejoined-83"
-    },
-    {
-      "id": "top-speed-a-rejoined-83-top-speed-a-rejoined-84",
-      "from": { "section": "top-speed-a-rejoined-83", "lane": "d" },
-      "to": "top-speed-a-rejoined-84"
-    },
-    {
-      "id": "top-speed-a-rejoined-84-top-speed-a-rejoined-85",
-      "from": { "section": "top-speed-a-rejoined-84", "lane": "d" },
-      "to": "top-speed-a-rejoined-85"
-    },
-    {
-      "id": "top-speed-a-rejoined-85-top-speed-a-rejoined-86",
-      "from": { "section": "top-speed-a-rejoined-85", "lane": "c" },
-      "to": "top-speed-a-rejoined-86"
-    },
-    {
-      "id": "top-speed-a-rejoined-86-top-speed-a-rejoined-87",
-      "from": { "section": "top-speed-a-rejoined-86", "lane": "c" },
-      "to": "top-speed-a-rejoined-87"
-    },
-    {
-      "id": "top-speed-a-rejoined-87-top-speed-a-rejoined-88",
-      "from": { "section": "top-speed-a-rejoined-87", "lane": "c" },
-      "to": "top-speed-a-rejoined-88"
-    },
-    {
-      "id": "top-speed-a-rejoined-88-top-speed-a-rejoined-89",
-      "from": { "section": "top-speed-a-rejoined-88", "lane": "d" },
-      "to": "top-speed-a-rejoined-89"
-    },
-    {
-      "id": "top-speed-a-rejoined-89-top-speed-a-rejoined-90",
-      "from": { "section": "top-speed-a-rejoined-89", "lane": "d" },
-      "to": "top-speed-a-rejoined-90"
-    },
-    {
-      "id": "top-speed-a-rejoined-90-top-speed-a-rejoined-91",
-      "from": { "section": "top-speed-a-rejoined-90", "lane": "d" },
-      "to": "top-speed-a-rejoined-91"
-    },
-    {
-      "id": "top-speed-a-rejoined-91-top-speed-a-rejoined-92",
-      "from": { "section": "top-speed-a-rejoined-91", "lane": "d" },
-      "to": "top-speed-a-rejoined-92"
-    },
-    {
-      "id": "top-speed-a-rejoined-92-top-speed-a-rejoined-93",
-      "from": { "section": "top-speed-a-rejoined-92", "lane": "d" },
-      "to": "top-speed-a-rejoined-93"
-    },
-    {
-      "id": "top-speed-a-rejoined-93-top-speed-a-rejoined-94",
-      "from": { "section": "top-speed-a-rejoined-93", "lane": "d" },
-      "to": "top-speed-a-rejoined-94"
-    },
-    {
-      "id": "top-speed-a-rejoined-94-top-speed-a-rejoined-95",
-      "from": { "section": "top-speed-a-rejoined-94", "lane": "d" },
-      "to": "top-speed-a-rejoined-95"
-    },
-    {
-      "id": "top-speed-a-rejoined-95-top-speed-a-rejoined-96",
-      "from": { "section": "top-speed-a-rejoined-95", "lane": "d" },
-      "to": "top-speed-a-rejoined-96"
-    },
-    {
-      "id": "top-speed-a-rejoined-96-top-speed-a-rejoined-97",
-      "from": { "section": "top-speed-a-rejoined-96", "lane": "d" },
-      "to": "top-speed-a-rejoined-97"
-    },
-    {
-      "id": "top-speed-a-rejoined-97-top-speed-a-rejoined-98",
-      "from": { "section": "top-speed-a-rejoined-97", "lane": "d" },
-      "to": "top-speed-a-rejoined-98"
-    },
-    {
-      "id": "top-speed-a-rejoined-98-top-speed-a-rejoined-99",
-      "from": { "section": "top-speed-a-rejoined-98", "lane": "d" },
-      "to": "top-speed-a-rejoined-99"
-    },
-    {
-      "id": "top-speed-a-rejoined-99-top-speed-a-rejoined-100",
-      "from": { "section": "top-speed-a-rejoined-99", "lane": "d" },
-      "to": "top-speed-a-rejoined-100"
-    },
-    {
-      "id": "top-speed-a-rejoined-100-top-speed-a-rejoined-101",
-      "from": { "section": "top-speed-a-rejoined-100", "lane": "d" },
-      "to": "top-speed-a-rejoined-101"
+      ],
+      "exit": null
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "continental-circus-america-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -2060,7 +2060,8 @@
           "id": "continental-circus-america-CP1",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-america-2",
@@ -10830,7 +10831,8 @@
           "id": "continental-circus-america-CP2",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-america-3",
@@ -19846,24 +19848,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "continental-circus-america-1-continental-circus-america-2",
-      "from": { "section": "continental-circus-america-1", "lane": "a" },
-      "to": "continental-circus-america-2"
-    },
-    {
-      "id": "continental-circus-america-2-continental-circus-america-3",
-      "from": { "section": "continental-circus-america-2", "lane": "a" },
-      "to": "continental-circus-america-3"
-    },
-    {
-      "id": "continental-circus-america-3-continental-circus-america-1",
-      "from": { "section": "continental-circus-america-3", "lane": "a" },
-      "to": "continental-circus-america-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

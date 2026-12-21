@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "big-run-victory-run-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -10987,7 +10987,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-victory-run-2",
@@ -14743,7 +14744,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "big-run-victory-run-3",
@@ -16735,19 +16737,8 @@
           "id": "big-run-victory-run-GOAL",
           "at": { "joint": "end", "offset": -322.285714 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "big-run-victory-run-1-big-run-victory-run-2",
-      "from": { "section": "big-run-victory-run-1", "lane": "b" },
-      "to": "big-run-victory-run-2"
-    },
-    {
-      "id": "big-run-victory-run-2-big-run-victory-run-3",
-      "from": { "section": "big-run-victory-run-2", "lane": "e" },
-      "to": "big-run-victory-run-3"
+      ],
+      "exit": null
     }
   ]
 }

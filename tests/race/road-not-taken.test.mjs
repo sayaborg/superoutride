@@ -35,7 +35,7 @@ test('a vehicle placed off its physics stands on the plan and profile, heading i
   const runClass = requireLoaded(admitSeriesClass({ ...settings, traffic: null }, course, definitions.vehicles, 't'));
   const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
   const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const { model, vehicle: grid } = createCourseRace({ setup, runtime: scene.runtime }).player.actor;
   const { s, l } = grid.course;
   const vehicle = createVehicle(model, scene.runtime.readers, { s, l, initialSpeed: 0 });
@@ -58,7 +58,7 @@ test("a rival at its last stage's parting goes on along the road not taken's pic
   const runClass = requireLoaded(admitSeriesClass({ ...settings, traffic: null }, course, definitions.vehicles, 't'));
   const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
   const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
   const rival = race.rivals.find((r) => r.actor.model.compiledVehicle.id === '911_TURBO_3_3_1986');

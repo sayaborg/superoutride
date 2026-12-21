@@ -1,7 +1,6 @@
 import { halveRgb555Pixels } from '../image/rgb555.js';
 import { UNWRITTEN } from '../view/software-surface.js';
 import type { CourseIndex } from '../content/course-index.js';
-import { courseRouteLinks } from '../course/compiler/course-routes.js';
 import type { ContentDelivery } from '../content/content-delivery.js';
 import type { CameraDefinition, CameraState } from '../view/camera.js';
 import { STEPS_PER_SECOND } from '../race/fixed-step.js';
@@ -315,7 +314,13 @@ async function assembleCourseRun(
     const setup = prepared.resolve(page.drawSeed(), tuned);
     // A watched run's onlooker also looks back, so its window keeps the drawing depth behind the field. Its course
     // pictures are drawn by the player's COURSE PICTURES, read once as the camera is.
-    const scene = createCourseScene(course.entry, course.gates, vehicles, watched, page.player.settings.coursePictures);
+    const scene = createCourseScene(
+      course.sections[0],
+      course.gates,
+      vehicles,
+      watched,
+      page.player.settings.coursePictures,
+    );
     // The player drives by its own steering rule for the vehicle's form, read once as the camera's is.
     const race = createCourseRace({
       setup,
@@ -363,13 +368,8 @@ async function assembleCourseRun(
   let afterEndingSteps = 0;
   const music = createRunMusic(shell, track);
   const effects = createRunEffects((effect) => shell.playRecording(`effects/${effect}`, 'effects'));
-  // The goal the course's route reaches: the last FINISH along it. The records read it when they need it.
-  const finishes = new Map(
-    course.gates.intervals.flatMap((interval) => (interval.finish ? [[interval.section, interval.finish.id]] : [])),
-  );
-  const goal = [course.entry, ...courseRouteLinks(course.entry, course.type).map((link) => link.to.section)].reduce<
-    string | null
-  >((found, section) => finishes.get(section) ?? found, null);
+  // The goal the course's road reaches: the FINISH of its last Section. The records read it when they need it.
+  const goal = course.gates.intervals.at(-1)!.finish!.id;
   const routeGoal = (): string | null => goal;
   // The PRE-RACE card's facts: the field, the player's slot on its grid and the record READY shows.
   if (report) {

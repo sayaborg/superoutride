@@ -18,7 +18,7 @@ test("the next parting's side shows from the gate before it to where the roads p
     ['right', 'left', 'left', 'left'],
   );
   // From the start, the first fork's side; past each parting, none until the next stage's checkpoint.
-  assert.equal(nextParting(gates, course.entry, 0), 'right');
+  assert.equal(nextParting(gates, course.sections[0], 0), 'right');
   const [first, second] = partings;
   assert.equal(nextParting(gates, first.section, first.at.s + 1), null);
   const checkpoint = gates.intervals.flatMap((i) => i.checkpoints)[0];
@@ -29,5 +29,5 @@ test("the next parting's side shows from the gate before it to where the roads p
   assert.equal(nextParting(gates, last.section, last.at.s), null);
   // A course without partings shows none.
   const africa = await loadDeliveredCourse(content, 'super-hang-on-africa', materials);
-  assert.equal(nextParting(africa.gates, africa.entry, 0), null);
+  assert.equal(nextParting(africa.gates, africa.sections[0], 0), null);
 });

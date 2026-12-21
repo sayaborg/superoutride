@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "continental-circus-germany-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -8351,7 +8351,8 @@
           "id": "continental-circus-germany-CP1",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-germany-2",
@@ -17187,19 +17188,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "continental-circus-germany-1-continental-circus-germany-2",
-      "from": { "section": "continental-circus-germany-1", "lane": "a" },
-      "to": "continental-circus-germany-2"
-    },
-    {
-      "id": "continental-circus-germany-2-continental-circus-germany-1",
-      "from": { "section": "continental-circus-germany-2", "lane": "a" },
-      "to": "continental-circus-germany-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

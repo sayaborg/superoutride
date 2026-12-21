@@ -76,7 +76,7 @@ export async function runField(job: FieldRunJob) {
     vehicleId: job.vehicle,
     color: null,
   });
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup: prepared.resolve(job.seed), runtime: scene.runtime });
   race.start();
   const idle = { steering: 0, throttle: false, brake: false };

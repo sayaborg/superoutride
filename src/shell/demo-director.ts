@@ -119,11 +119,11 @@ export function createCourseFilm(
   subject: string,
   random: () => number,
 ): Film {
-  const scene = createCourseScene(course.entry, course.gates, vehicles, false, coursePictures);
+  const scene = createCourseScene(course.sections[0], course.gates, vehicles, false, coursePictures);
   const { runtime } = scene;
   const steps = tickerSteps(subject);
   const room =
-    course.entry.coordinates.domain.end - DEMO_FILM.intro.speed * steps * SIM_DT - RENDER_FAR_DEPTH_METERS / 4;
+    course.sections[0].coordinates.domain.end - DEMO_FILM.intro.speed * steps * SIM_DT - RENDER_FAR_DEPTH_METERS / 4;
   let s = random() * Math.max(0, room),
     taken = 0,
     ended = false,

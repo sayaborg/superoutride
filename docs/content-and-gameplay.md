@@ -7,10 +7,12 @@ owns image formats and compilation; [Browser](browser.md) owns operation and URL
 ## Course vocabulary
 
 A Section is a reusable finite road/content chart. A Boundary is a longitudinal lateral edge. A Section's cross-section
-is its lanes and the medians between them; a road is lanes touching side by side. A Link leaves a Section end by a lane
-of one road and enters another Section start.
-A RouteOccurrence is a selected Section visit in the shared Route, with its incoming Link and fixed
-route coordinates. CompiledCourse is the immutable reference graph. Every actor uses the same Route.
+is its lanes and the medians between them; a road is lanes touching side by side. A course is its Sections in order:
+the next Section is the next in the list, and after the last comes the first on a circuit and nothing on a linear
+course. A Section's exit leaves its end by a lane of one road for the next Section's start; the compiled seam between
+them is a Link.
+A RouteOccurrence is one visit of a Section in the shared Route, with its incoming Link and fixed
+route coordinates. CompiledCourse is the immutable compiled course. Every actor uses the same Route.
 
 A Strip supplies color, material or both between its own lateral edges. Section Strips are ordered;
 color and material overwrite independently. Compiled Sections publish their two cross-section tables.
@@ -30,12 +32,13 @@ alone.
 ```text
 CourseDocument {
   format: "superoutride.course", version,
-  name, entry, maxLaps, bearing,
-  sections, links
+  kind, maxLaps, bearing,
+  sections
 }
 Section {
   id, plan, profile: [{at, y, curveLength}], lanes, centerLane, centerLateral,
-  boundaries, strips, sprites, crossings, environments, weather, gates
+  boundaries, strips, sprites, crossings, environments, weather, gates,
+  exit: {lane} | null
 }
 ```
 
@@ -51,7 +54,7 @@ Section {
 | Width        | a number, or `[{at, width}]`                                                       |
 | Lateral line | a number, or `[{at, lateral}]`                                                     |
 | Boundary     | `id`, `knots: [{at,lateral}]`                                                      |
-| Link         | `id`, `from: {section, lane}`, `to` (a Section id)                                 |
+| Exit         | `lane`: the lane the Section leaves by for the next                                |
 
 Courses and their images lie in two places under `content/`: the originals' place, `content/originals/`, holds the
 original courses and pictures, which the road data tool raises from the ROMs alone and no person edits (what a person may touch of an original's
@@ -70,7 +73,7 @@ carries no name.
 
 IDs are opaque nonblank strings without surrounding whitespace and compare exactly. A course's only
 identifier is its file name without `.course.json`, which is also its manifest ID; the document carries
-none, and the compiled course receives it from its catalog. Section, Link and asset IDs each have a document-wide scope.
+none, and the compiled course receives it from its catalog. Section and asset IDs each have a document-wide scope.
 Plan element, lane and Boundary IDs each have their own Section-local scope; no plan element is named `"end"`. Sprites have no IDs.
 Duplicate IDs fail. References
 resolve in their named scopes rather than by array position.
@@ -443,9 +446,9 @@ for author-confirmed time limits. Array order supplies checkpoint order within e
 
 | Kind         | Fields after `kind`                | Placement                                                                                                         |
 | ------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `start`      | `grid`, `bikeGrid`                 | Exactly one, in the entry Section or a circuit's Section returning to it, when race settings exist                |
+| `start`      | `grid`, `bikeGrid`                 | Exactly one, in the first Section or a circuit's last                                                             |
 | `checkpoint` | `id`, `at`                         | Increasing Section positions after zero, through a continuation's terminal station and strictly before its finish |
-| `finish`     | `id`, `at`                         | One per terminal Section; in a circuit, only at the terminal station of the Section returning to entry            |
+| `finish`     | `id`, `at`                         | One, in the last Section; on a circuit, at its end                                                                |
 | `parting`    | `at`, `side`                       | Increasing Section positions from zero through its end                                                            |
 | `joining`    | `at`, `lane`, `parting`, `courses` | Increasing Section positions from zero through its end                                                            |
 
@@ -466,7 +469,7 @@ belongs to the preceding Section, while the runtime bounds use the successor's d
 A circuit has exactly one finish; other circuit Sections have none. A `parting` gate is route information, neither shape nor picture: where the roads part and the
 side, `left` or `right`, this course's road takes there. Compiled `gates` keep each Section's partings in order; a run
 reads the side of the next parting along the course when no checkpoint or finish comes before it (`nextParting`,
-following each Section's one outgoing Link; the road's end stops it), and the HUD shows it
+following the Sections in order; the road's end stops it), and the HUD shows it
 ([Product](product.md#9-hud)). A `joining` gate is route information too (K, 2026-12-21; course format version 73):
 where another road comes in, from `at`, on its Section's lane `lane`; the courses whose road it is, `courses` (one at
 least, at most sixteen, by ID); and `parting`, the ID of the Section holding the one parting those courses left this
@@ -475,9 +478,10 @@ Section's joinings in order, each with its lane, its parting's Section and its c
 reads them ([Series documents](#series-documents)). TOP SPEED REJOINED alone has them ([TOP SPEED
 REJOINED](top-speed-road-data.md#top-speed-rejoined)).
 
-`entry` names the Section a run enters. `maxLaps` is a position-free setting: an integer from 1 through 99;
+`kind` is `CIRCUIT` or `LINEAR`: what comes after the last Section, the first or nothing. A run enters the first
+Section. `maxLaps` is a position-free setting: an integer from 1 through 99;
 non-circuits use 1. [Series](#series-documents) own RACE settings. `bearing` is the compass direction of the road at
-the entry Section's origin, degrees clockwise from north in `[0, 360)`: presentation data that only the
+the first Section's origin, degrees clockwise from north in `[0, 360)`: presentation data that only the
 [course map](browser.md#screens) reads, published as the compiled course's `bearing`. TSUKUBA's is 12 (the home
 straight toward turn 1, from Drogger's detection point list; provisional); the other courses' are 0.
 
@@ -522,16 +526,15 @@ Every corner can receive two kerbs and lettering: kerbs can cover both sides of 
 conservatively 3000 expanded pieces/km; detailed glyphs and inherited edge points consume that budget.
 Counts are rounded upward to powers of two after the stated margin, except the metre ceiling.
 
-For graph planning, Cool Riders' 50 stage positions with three outgoing choices dominate the selected
-master list. Allow two Sections per position, then round 100 up to 128; up to three Links per admitted
-Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selected linear courses
-(up to 18 named stages). These are capacity assumptions, not a reconstruction of Cool Riders' exact map.
+For the Sections, Cool Riders' 50 stage positions dominate the selected master list. Allow two Sections per position,
+then round 100 up to 128. This also contains the selected linear courses (up to 18 named stages). These are capacity
+assumptions, not a reconstruction of Cool Riders' exact map.
 
 | Scope / table key                                                        |            Ceiling | Basis                                                                                                                  |
 | ------------------------------------------------------------------------ | -----------------: | ---------------------------------------------------------------------------------------------------------------------- |
 | Document `jsonBytes`                                                     |       64 MiB UTF-8 | 50 stages × 2 km/stage × 1000 records/km × 256 encoded bytes/record × 2, rounded up                                    |
 | `idCodeUnits`                                                            |                128 | 64-character stable paths/names × 2                                                                                    |
-| Graph `sections` / `links`                                               |          128 / 384 | 50 positions × 2, rounded up; three outgoing choices per Section                                                       |
+| Course `sections`                                                        |                128 | 50 positions × 2, rounded up                                                                                           |
 | Images a course names (`images`)                                         |               2048 | (50 × 16 local image types + 128 shared types) × 2, rounded up                                                         |
 | Section `plan` elements                                                  |               1024 | (21 × 20 + 2) × 2, rounded up: height nodes' density, for plans that turn a road table's steps                         |
 | Section `profile`                                                        |               1024 | (21 × 20 + 2) × 2, rounded up                                                                                          |
@@ -601,9 +604,6 @@ when a revision can change the product of an accepted input, and a revision that
 admission keeps it, since every course accepted both before and after compiles to the same product. Existing inputs must still satisfy the current
 ceilings; no migration reader or grandfathered limit set is provided.
 
-A course has one route (K, 2026-11-12): `courseRouteLinks` gives its Links in order from the entry to the terminal
-Section, empty on a circuit, whose laps repeat the cycle. Reference generation and reference reading use it.
-
 ## Geometry and bindings
 
 The saved plan and position fields are listed above. [Architecture](architecture.md#plan-authority)
@@ -639,39 +639,36 @@ material it intends, its ground at the width it chooses, and need not narrow it 
 compiler ends the material where the Section's plan stops being one-to-one, and the coordinate domain follows from it
 ([Architecture](architecture.md#plan-authority)). Outside material-bearing coverage, point reads return no material.
 
-## Cut lines, Links and topology
+## Cut lines, Links and order
 
 Each Section's native frame is its plan's: its origin, facing +Z. It owns its full `[0,L]` ruler.
-The entry Section's native frame is the world frame. Its entry is the cut
-at `s=0` through its centre lane; its outgoing cut is `(s=L, lane)`. Every Link destination begins with exactly one
-road at `s=0`; the course entry may begin with any number (`invalid_link`). At a Section's end there is a road for
-each outgoing Link, each Link naming a lane of its own road (one road at least when no Link leaves); otherwise
-`invalid_topology`.
+The first Section's native frame is the world frame. A Section's entry is the cut
+at `s=0` through its centre lane; its exit's cut is `(s=L, lane)`. A Section a Link enters begins with exactly one
+road at `s=0`; the first Section of a linear course may begin with any number (`invalid_link`). A Section with an exit
+ends with exactly one road, the one its exit lane is in (`invalid_topology`): roads do not part at a seam.
 
-`from` identifies the outgoing `section` and the `lane` the Link leaves by, wider than zero at `s=L`; `to` names the
-destination Section. The named lane continues as the destination's centre lane, and the lanes either side of it, in
-order, as the lanes either side of that: the two roads have as many lanes, the named lane in the same place, and each
-pair's widths agree within 1e-7 m (`seam_edge_mismatch`). So lanes are added or ended only inside a Section, where a
-width reaches zero. The rigid yaw/translation maps the named lane's centre and heading at `L` to the destination's
-centreline and heading at zero. The Link carries heights as it carries the plan: its rise is the `from` Section's
-height at `L` less the destination's at zero, a difference within 1e-8 m being roundoff that carries none; the
-destination's heights plus the rises crossed continue the road's. Profile grades agree within 1e-10.
+The course is its Sections in order (K, 2026-12-22): each Section but a linear course's last has an exit, and the
+exit leaves for the next Section in the list, a circuit's last Section's for the first; a linear course's last
+Section has none (`invalid_topology` otherwise, at the Section's `exit`). Nothing else names the next Section, so
+moving a Section in the list changes the road. A circuit has two Sections at least. The compiled course publishes
+`kind` as `course.type`, and each compiled Section its `exit`, the Link to the next Section (null at a linear course's
+end).
+
+An exit's `lane` is wider than zero at `s=L`. It continues as the next Section's centre lane, and the lanes either side
+of it, in order, as the lanes either side of that: the two roads have as many lanes, the exit lane in the same place,
+and each pair's widths agree within 1e-7 m (`seam_edge_mismatch`). So lanes are added or ended only inside a Section,
+where a width reaches zero. The rigid yaw/translation maps the exit lane's centre and heading at `L` to the next
+Section's centreline and heading at zero. The Link carries heights as it carries the plan: its rise is the leaving
+Section's height at `L` less the next one's at zero, a difference within 1e-8 m being roundoff that carries none; the
+next Section's heights plus the rises crossed continue the road's. Profile grades agree within 1e-10.
 These bounds cover double-precision evaluation of boundaries, plan coordinates and rigid rotation over the checked
 domains: a Section's native coordinates within its ruler (`lengthMeters`) and a lateral (`lateralMeters`) of its
 origin, 43,000 m, heights within `heightMeters`, and composed translations over `sections` such Sections; they are not
 a visual or driving allowance.
 Other boundaries, materials, Strips and appearance may change at the cut.
 
-The graph has an explicit entry. All Sections are reachable. A course does not branch (K, 2026-11-12): a Section
-has one outgoing Link at most (`invalid_topology` otherwise). The compiler derives the course kind: a directed cycle
-selects CIRCUIT, and otherwise the kind is LINEAR. The document has no authored kind selector. Compiled `course.type`
-publishes the derived kind. LINEAR is a finite chain with at most one incoming/outgoing Link per Section; its entry
-has no incoming Link. Links from a Section to itself are forbidden for every type.
-CIRCUIT is one directed cycle containing the entry and at least two Sections. Each Section has exactly
-one outgoing Link; all Sections must be reachable from entry, and each has one incoming Link.
-
 A circuit need not close (K, 2026-12-14): its Links carry each lap on from where the last one ends, in place, heading
-and height, and a closed circuit is the one whose lap carries it nowhere. A lap is one round of the cycle, whatever its
+and height, and a closed circuit is the one whose lap carries it nowhere. A lap is one round of the Sections, whatever its
 Links' composition; nothing compares a lap's end with its start.
 
 ## Course authoring operations
@@ -685,7 +682,7 @@ and every result resolves through the course compiler's functions.
 their joints and the Section's end, PVIs and their vertical-curve ends, Boundaries (their written knots, and every
 vertex the compiler resolves, written or inherited from a referenced Boundary), repeats, Strips,
 texts, sprites (an object when it has a body),
-environments, gates, grid slots and lanes (each lane's centre line), and the course's Links. Each element has the JSON Pointer of its
+environments, gates, grid slots and lanes (each lane's centre line), and each Section's exit, with the course's `kind`. Each element has the JSON Pointer of its
 record (a repeated element's one authored record), whether it is written or derived (and from what), every Position
 as written (`joint`, `offset`) and resolved (`s`), every lateral as written (a number, or a Boundary and offset) and
 resolved at the element's station (`l`), the repetitions enclosing it (each repeat's Pointer, the copy's index (0 the
@@ -719,7 +716,7 @@ lane's or median's width is set by number where a number is written, and each va
 moves and is set like any element; `taperCourseWidth` writes a width's values at two stations, from what it is at the
 first to a chosen width at the second, removing those between and keeping those after (one number when they all
 agree), and `removeCourseWidthKnot` removes a value between the first and the last. `addCourseLane` inserts a lane, with
-a new id, or a median; `removeCourseLane` is refused while anything names the lane (a reference, a grid slot, a Link or
+a new id, or a median; `removeCourseLane` is refused while anything names the lane (a reference, a grid slot, an exit or
 `centerLane`); `moveCourseLane` moves a lane or median one place along the order. `setCourseCenterLane` chooses the
 centre lane; every absolute lateral keeps its number, so the lanes move across the centreline by the new centre lane's
 centre, which `centerLaneShift` reports, with the number of absolute laterals, before the edit is made.
@@ -841,7 +838,7 @@ clock state belong to runs. Object identity is local to a compilation; cross-bui
 
 A course's identity is what runs read of it, taken from the compiled course itself, never from a list of its inputs.
 `buildSha256` is the `dataDigest` (`src/core/data-digest.ts`) of the compiled course with its compiler record: its type,
-rules, gates, entry, Links and Sections with everything they hold — plan, lanes, Boundaries, heights, weather,
+rules, gates and Sections, in order, with everything they hold — exit Link, plan, lanes, Boundaries, heights, weather,
 materials (each surface material's values), barriers, ground and treads, solid objects and crossings — but not its
 map's bearing, not its Sections' appearance (`appearance`, `color`, `colorFrom`, `under`), which no run reads, and not
 where it lays them in the plan (its plan segments' start poses, its cuts' poses and its Links' transforms), which follow
@@ -914,7 +911,7 @@ accepted cross sections and laps and suppresses crossing credit for that step.
 
 ## Lanes and the racing line
 
-Courses do not branch (K, 2026-11-12): each Section leaves by at most one Link, and the Route extends through it.
+Courses do not branch (K, 2026-11-12): each Section leaves by its exit for the next, and the Route extends through it.
 
 A driver's intent is its lane, a lane of the Section's lanes (its index left to right, medians not counted) at a route
 station. Across a seam a lane continues as the lanes do: the Link's named lane as the next Section's centre lane, and
@@ -1851,9 +1848,9 @@ merge, a new offset, a recovery's rejoin, the takeover), or the vehicle outside 
 
 No driver lowers its own utilization; a driver past the limit spins, as the player does (K, 2026-11-12).
 
-The driver always treats the end of a Section with no outgoing Link as a zero-speed planning point.
+The driver always treats the end of a Section with no exit as a zero-speed planning point.
 The Route exposes that terminal station only when its tail is such a Section; loaded tails
-with an outgoing Link, including circuit continuations, do not request a stop.
+with an exit, including circuit continuations, do not request a stop.
 The speed plan is bounded by `sqrt(2*a*d)`, with d reduced by the driver's response distance and a
 2 m terminal clearance (`terminalClearance`, the distance left before a terminal). The
 driver holds the brake when its target speed is within the speed deadzone of zero (a stopped vehicle ahead keeps a

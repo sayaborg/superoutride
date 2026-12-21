@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "big-run-special-stage-4-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -10952,7 +10952,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-special-stage-4-2",
@@ -11973,7 +11974,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-special-stage-4-3",
@@ -16876,7 +16878,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "big-run-special-stage-4-4",
@@ -25846,7 +25849,8 @@
           "id": "big-run-special-stage-4-CP1",
           "at": { "joint": "s5", "offset": -17.074285 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-special-stage-4-5",
@@ -36775,7 +36779,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "big-run-special-stage-4-6",
@@ -43068,34 +43073,8 @@
           "id": "big-run-special-stage-4-GOAL",
           "at": { "joint": "end", "offset": -322.285714 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "big-run-special-stage-4-1-big-run-special-stage-4-2",
-      "from": { "section": "big-run-special-stage-4-1", "lane": "b" },
-      "to": "big-run-special-stage-4-2"
-    },
-    {
-      "id": "big-run-special-stage-4-2-big-run-special-stage-4-3",
-      "from": { "section": "big-run-special-stage-4-2", "lane": "b" },
-      "to": "big-run-special-stage-4-3"
-    },
-    {
-      "id": "big-run-special-stage-4-3-big-run-special-stage-4-4",
-      "from": { "section": "big-run-special-stage-4-3", "lane": "e" },
-      "to": "big-run-special-stage-4-4"
-    },
-    {
-      "id": "big-run-special-stage-4-4-big-run-special-stage-4-5",
-      "from": { "section": "big-run-special-stage-4-4", "lane": "b" },
-      "to": "big-run-special-stage-4-5"
-    },
-    {
-      "id": "big-run-special-stage-4-5-big-run-special-stage-4-6",
-      "from": { "section": "big-run-special-stage-4-5", "lane": "e" },
-      "to": "big-run-special-stage-4-6"
+      ],
+      "exit": null
     }
   ]
 }

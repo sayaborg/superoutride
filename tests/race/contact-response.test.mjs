@@ -42,7 +42,7 @@ async function run(enabled = true, rivals = 0, source = original, catalog = defi
   assert.ok(listing.ok);
   const entry = { ...source, listing: listing.value.source };
   const vehicles = catalog.map((v) => (v === source ? entry : v));
-  const scene = createCourseScene(course.entry, course.gates, vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, vehicles);
   const prepared = await prepareRun(
     content,
     { vehicles, driving: definitions.driving, materials },

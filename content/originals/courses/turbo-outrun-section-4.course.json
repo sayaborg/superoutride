@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "oklahoma-city",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -18363,7 +18363,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "oklahoma-city-2",
@@ -19765,7 +19766,8 @@
           "id": "oklahoma-city-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "denver",
@@ -51033,7 +51035,8 @@
           "id": "denver-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "grand-canyon",
@@ -57523,7 +57526,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "grand-canyon-2",
@@ -72855,7 +72859,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "grand-canyon-3",
@@ -83528,7 +83533,8 @@
           "id": "grand-canyon-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "los-angeles",
@@ -122683,39 +122689,8 @@
           "id": "los-angeles-GOAL",
           "at": { "joint": "end", "offset": -193.306931 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "oklahoma-city-oklahoma-city-2",
-      "from": { "section": "oklahoma-city", "lane": "b" },
-      "to": "oklahoma-city-2"
-    },
-    {
-      "id": "oklahoma-city-2-denver",
-      "from": { "section": "oklahoma-city-2", "lane": "b" },
-      "to": "denver"
-    },
-    {
-      "id": "denver-grand-canyon",
-      "from": { "section": "denver", "lane": "b" },
-      "to": "grand-canyon"
-    },
-    {
-      "id": "grand-canyon-grand-canyon-2",
-      "from": { "section": "grand-canyon", "lane": "b" },
-      "to": "grand-canyon-2"
-    },
-    {
-      "id": "grand-canyon-2-grand-canyon-3",
-      "from": { "section": "grand-canyon-2", "lane": "b" },
-      "to": "grand-canyon-3"
-    },
-    {
-      "id": "grand-canyon-3-los-angeles",
-      "from": { "section": "grand-canyon-3", "lane": "b" },
-      "to": "los-angeles"
+      ],
+      "exit": null
     }
   ]
 }

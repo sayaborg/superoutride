@@ -30,7 +30,7 @@ for (const { id: stem } of content.manifest.files.filter((file) => file.kind ===
   test(`${stem} compiles and starts through the shared driving scene`, async () => {
     const course = await loadDeliveredCourse(content, stem, materials);
     const entry = definitions.vehicles[0];
-    const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+    const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
     const sprites = createVehicleSprites(sets[entry.spriteSet.id], entry.listing.visuals.palette);
     const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
     const steering = driverSteering(definitions.driving.compiledDriving.defaultSteering, model);

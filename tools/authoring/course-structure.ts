@@ -175,14 +175,12 @@ export interface SectionStructure {
 }
 
 export interface CourseStructure {
-  readonly sections: readonly SectionStructure[];
-  readonly links: readonly {
-    readonly pointer: string;
-    readonly id: string;
-    readonly from: { readonly section: string; readonly lane: string };
-    readonly to: string;
-  }[];
-  readonly entry: string | null;
+  /** The course's kind as written (`CIRCUIT` or `LINEAR`), null when it writes none. */
+  readonly kind: string | null;
+  /** The Sections in order, each with the lane it leaves by for the next as written (null: none). */
+  readonly sections: readonly (SectionStructure & {
+    readonly exit: { readonly pointer: string; readonly lane: string } | null;
+  })[];
   /** The document admission's diagnostic, when it rejects the document; the form is read as far as it goes. */
   readonly admission: { readonly code: string; readonly message: string; readonly pointer: string } | null;
 }
@@ -221,22 +219,18 @@ function problemOf(error: unknown, pointer: string): Problem {
 export function readCourseStructure(value: unknown): CourseStructure {
   const admitted = readCourseDocument(value);
   const document = record(value);
-  const sections = list(document.sections).map(
-    (section, i) => readSection(record(section) as unknown as SectionDocument, `/sections/${i}`).structure,
-  );
+  const sections = list(document.sections).map((section, i) => {
+    const pointer = `/sections/${i}`;
+    const exit = record(section).exit;
+    return {
+      ...readSection(record(section) as unknown as SectionDocument, pointer).structure,
+      exit: exit ? { pointer: `${pointer}/exit`, lane: String(record(exit).lane ?? '') } : null,
+    };
+  });
   const first = admitted.ok ? null : admitted.diagnostics[0];
   return {
+    kind: typeof document.kind === 'string' ? document.kind : null,
     sections,
-    links: list(document.links).map((link, i) => {
-      const v = record(link);
-      return {
-        pointer: `/links/${i}`,
-        id: String(v.id ?? ''),
-        from: record(v.from) as unknown as CourseStructure['links'][number]['from'],
-        to: String(v.to ?? ''),
-      };
-    }),
-    entry: typeof document.entry === 'string' ? document.entry : null,
     admission: first
       ? { code: first.code, message: first.message, pointer: ('path' in first ? first.path : '') ?? '' }
       : null,

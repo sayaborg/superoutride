@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "america-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -4237,7 +4237,8 @@
           "id": "america-CP1",
           "at": { "joint": "c41", "offset": 92.677226 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "america-2",
@@ -8993,7 +8994,8 @@
           "id": "america-CP3",
           "at": { "joint": "c39", "offset": 3.91549 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "america-3",
@@ -13863,7 +13865,8 @@
           "id": "america-CP5",
           "at": { "joint": "c45", "offset": -49.808719 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "america-4",
@@ -16326,7 +16329,8 @@
           "id": "america-CP6",
           "at": { "joint": "s0", "offset": 88.005556 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "america-4-2",
@@ -19468,7 +19472,8 @@
           "id": "america-CP7",
           "at": { "joint": "c1", "offset": -89.517917 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "america-5",
@@ -22445,7 +22450,8 @@
           "id": "america-CP9",
           "at": { "joint": "c44", "offset": -31.122037 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "america-5-2",
@@ -24716,7 +24722,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "america-6",
@@ -29739,7 +29746,8 @@
           "id": "america-CP11",
           "at": { "joint": "c29", "offset": 181.438964 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "america-7",
@@ -33021,7 +33029,8 @@
           "id": "america-CP13",
           "at": { "joint": "c79", "offset": 45.960524 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "america-goal",
@@ -33476,54 +33485,8 @@
           "id": "america-GOAL",
           "at": { "joint": "s0", "offset": 88.005557 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "america-1-america-2",
-      "from": { "section": "america-1", "lane": "a" },
-      "to": "america-2"
-    },
-    {
-      "id": "america-2-america-3",
-      "from": { "section": "america-2", "lane": "a" },
-      "to": "america-3"
-    },
-    {
-      "id": "america-3-america-4",
-      "from": { "section": "america-3", "lane": "a" },
-      "to": "america-4"
-    },
-    {
-      "id": "america-4-america-4-2",
-      "from": { "section": "america-4", "lane": "a" },
-      "to": "america-4-2"
-    },
-    {
-      "id": "america-4-2-america-5",
-      "from": { "section": "america-4-2", "lane": "a" },
-      "to": "america-5"
-    },
-    {
-      "id": "america-5-america-5-2",
-      "from": { "section": "america-5", "lane": "a" },
-      "to": "america-5-2"
-    },
-    {
-      "id": "america-5-2-america-6",
-      "from": { "section": "america-5-2", "lane": "a" },
-      "to": "america-6"
-    },
-    {
-      "id": "america-6-america-7",
-      "from": { "section": "america-6", "lane": "a" },
-      "to": "america-7"
-    },
-    {
-      "id": "america-7-america-goal",
-      "from": { "section": "america-7", "lane": "a" },
-      "to": "america-goal"
+      ],
+      "exit": null
     }
   ]
 }

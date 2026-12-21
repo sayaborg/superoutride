@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "continental-circus-mexico-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -2516,7 +2516,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-mexico-2",
@@ -9988,7 +9989,8 @@
           "id": "continental-circus-mexico-CP1",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-mexico-3",
@@ -11212,7 +11214,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-mexico-4",
@@ -12396,7 +12399,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-mexico-5",
@@ -13379,34 +13383,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "continental-circus-mexico-1-continental-circus-mexico-2",
-      "from": { "section": "continental-circus-mexico-1", "lane": "a" },
-      "to": "continental-circus-mexico-2"
-    },
-    {
-      "id": "continental-circus-mexico-2-continental-circus-mexico-3",
-      "from": { "section": "continental-circus-mexico-2", "lane": "a" },
-      "to": "continental-circus-mexico-3"
-    },
-    {
-      "id": "continental-circus-mexico-3-continental-circus-mexico-4",
-      "from": { "section": "continental-circus-mexico-3", "lane": "a" },
-      "to": "continental-circus-mexico-4"
-    },
-    {
-      "id": "continental-circus-mexico-4-continental-circus-mexico-5",
-      "from": { "section": "continental-circus-mexico-4", "lane": "a" },
-      "to": "continental-circus-mexico-5"
-    },
-    {
-      "id": "continental-circus-mexico-5-continental-circus-mexico-1",
-      "from": { "section": "continental-circus-mexico-5", "lane": "a" },
-      "to": "continental-circus-mexico-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

@@ -333,7 +333,7 @@ export function buildGates(layout: CourseLayout): LineLayer {
     labels.push({ at: post.slice(3), text, color: css });
   };
   const placedOf = (section: PlacedSection['section']) => layout.sections.find((p) => p.section === section)!;
-  mark(placedOf(layout.course.entry), 0, 'START', [0, 255, 0, 255], '#0f0');
+  mark(placedOf(layout.course.sections[0]), 0, 'START', [0, 255, 0, 255], '#0f0');
   for (const interval of layout.course.gates.intervals) {
     const placed = placedOf(interval.section);
     for (const checkpoint of interval.checkpoints)

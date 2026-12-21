@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "coconut-beach",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -21294,7 +21294,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "coconut-beach-2",
@@ -23214,7 +23215,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "coconut-beach-right",
@@ -28684,7 +28686,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "right"
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "coconut-beach-right-2",
@@ -30065,7 +30068,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "devils-canyon",
@@ -52985,7 +52989,8 @@
           "id": "DEVIL'S CANYON-CP",
           "at": { "joint": "s0", "offset": 16.387239 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "devils-canyon-right",
@@ -58066,7 +58071,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "right"
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "devils-canyon-right-2",
@@ -59302,7 +59308,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "cloudy-mountain",
@@ -67591,7 +67598,8 @@
           "id": "CLOUDY MOUNTAIN-CP",
           "at": { "joint": "s0", "offset": 16.379416 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "cloudy-mountain-2",
@@ -83212,7 +83220,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "cloudy-mountain-right",
@@ -87023,7 +87032,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "right"
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "cloudy-mountain-right-2",
@@ -88232,7 +88242,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "seaside-town",
@@ -106942,7 +106953,8 @@
           "id": "SEASIDE TOWN-CP",
           "at": { "joint": "s0", "offset": 18.374282 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "seaside-town-2",
@@ -114337,7 +114349,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "seaside-town-right",
@@ -119015,7 +119028,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "right"
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "seaside-town-right-2",
@@ -120247,7 +120261,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "lakeside",
@@ -122461,7 +122476,8 @@
           "id": "LAKESIDE-CP",
           "at": { "joint": "s0", "offset": 16.39115 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "lakeside-2",
@@ -151986,89 +152002,8 @@
           "id": "LAKESIDE-GOAL",
           "at": { "joint": "s31", "offset": 278.373793 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "coconut-beach-coconut-beach-2",
-      "from": { "section": "coconut-beach", "lane": "b" },
-      "to": "coconut-beach-2"
-    },
-    {
-      "id": "coconut-beach-2-coconut-beach-right",
-      "from": { "section": "coconut-beach-2", "lane": "e" },
-      "to": "coconut-beach-right"
-    },
-    {
-      "id": "coconut-beach-right-coconut-beach-right-2",
-      "from": { "section": "coconut-beach-right", "lane": "e" },
-      "to": "coconut-beach-right-2"
-    },
-    {
-      "id": "coconut-beach-right-2-devils-canyon",
-      "from": { "section": "coconut-beach-right-2", "lane": "e" },
-      "to": "devils-canyon"
-    },
-    {
-      "id": "devils-canyon-devils-canyon-right",
-      "from": { "section": "devils-canyon", "lane": "e" },
-      "to": "devils-canyon-right"
-    },
-    {
-      "id": "devils-canyon-right-devils-canyon-right-2",
-      "from": { "section": "devils-canyon-right", "lane": "e" },
-      "to": "devils-canyon-right-2"
-    },
-    {
-      "id": "devils-canyon-right-2-cloudy-mountain",
-      "from": { "section": "devils-canyon-right-2", "lane": "e" },
-      "to": "cloudy-mountain"
-    },
-    {
-      "id": "cloudy-mountain-cloudy-mountain-2",
-      "from": { "section": "cloudy-mountain", "lane": "b" },
-      "to": "cloudy-mountain-2"
-    },
-    {
-      "id": "cloudy-mountain-2-cloudy-mountain-right",
-      "from": { "section": "cloudy-mountain-2", "lane": "e" },
-      "to": "cloudy-mountain-right"
-    },
-    {
-      "id": "cloudy-mountain-right-cloudy-mountain-right-2",
-      "from": { "section": "cloudy-mountain-right", "lane": "e" },
-      "to": "cloudy-mountain-right-2"
-    },
-    {
-      "id": "cloudy-mountain-right-2-seaside-town",
-      "from": { "section": "cloudy-mountain-right-2", "lane": "e" },
-      "to": "seaside-town"
-    },
-    {
-      "id": "seaside-town-seaside-town-2",
-      "from": { "section": "seaside-town", "lane": "b" },
-      "to": "seaside-town-2"
-    },
-    {
-      "id": "seaside-town-2-seaside-town-right",
-      "from": { "section": "seaside-town-2", "lane": "e" },
-      "to": "seaside-town-right"
-    },
-    {
-      "id": "seaside-town-right-seaside-town-right-2",
-      "from": { "section": "seaside-town-right", "lane": "e" },
-      "to": "seaside-town-right-2"
-    },
-    {
-      "id": "seaside-town-right-2-lakeside",
-      "from": { "section": "seaside-town-right-2", "lane": "e" },
-      "to": "lakeside"
-    },
-    {
-      "id": "lakeside-lakeside-2",
-      "from": { "section": "lakeside", "lane": "b" },
-      "to": "lakeside-2"
+      ],
+      "exit": null
     }
   ]
 }

@@ -73,7 +73,7 @@ async function compileChanging(pair = [100, 400]) {
 async function changingCourse() {
   const compiled = await compileChanging();
   assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics ?? compiled.error ?? Object.keys(compiled)));
-  const builder = createCourseRoute(compiled.value.entry);
+  const builder = createCourseRoute(compiled.value.sections[0]);
   for (let i = 0; i < 8 && builder.extend(); i++);
   return builder.route;
 }

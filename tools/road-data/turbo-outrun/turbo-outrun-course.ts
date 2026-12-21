@@ -94,19 +94,18 @@ import type { RomSet } from '../shared/rom-set.js';
 import { BACK_WIDTH, PIXEL_ASPECT } from '../sega-16/display.js';
 import { fidelityReport, gradeReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { ROAD_HALF } from '../out-run-hardware/constants.js';
-import { chainLinks, courseDocument } from '../shared/course-writing.js';
+import { courseDocument, type SectionBody } from '../shared/course-writing.js';
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import {
   type Lateral,
   type StripElementDocument,
   type CourseGateDocument,
   type LaneDocument,
-  type SectionDocument,
   type WeatherDocument,
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const TURBO_OUTRUN_CONVERSION_VERSION = 77;
+export const TURBO_OUTRUN_CONVERSION_VERSION = 78;
 
 /** Leg `leg`'s course's id (0 to 3); its name is its course text's. */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;
@@ -323,7 +322,7 @@ export function turboOutrunCourses(set: RomSet) {
             stripes,
           }),
         ),
-        chainLinks(pieces, CENTRE_LANE),
+        pieces.slice(1).map(() => CENTRE_LANE),
       );
     const metres = positionMetres(layout.clock);
     return {
@@ -419,7 +418,7 @@ const refLateral = (r: LaneRef, more = 0) => laneLateral(r.lane, r.side, r.units
 const toned = (two: readonly number[], facing: Slope['facing'] | null) => two.map((c) => slopeColor(c, facing));
 
 /** One Section of a leg's course, its positions `[piece.from, piece.to]`. */
-function sectionDocument(piece: Piece, context: SectionContext): SectionDocument {
+function sectionDocument(piece: Piece, context: SectionContext): SectionBody {
   const frame = sectionFrame(piece, context);
   const { origin } = piece;
   const { size, joint } = frame.stations;

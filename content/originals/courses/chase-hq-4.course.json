@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "chase-hq-4-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -4950,7 +4950,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-2",
@@ -5565,7 +5566,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-3",
@@ -6376,7 +6378,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-4",
@@ -8689,7 +8692,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-5",
@@ -14154,7 +14158,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-6",
@@ -15826,7 +15831,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-7",
@@ -16934,7 +16940,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-8",
@@ -17931,7 +17938,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-9",
@@ -19442,7 +19450,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-10",
@@ -19916,7 +19925,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-11",
@@ -21414,7 +21424,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-12",
@@ -22732,7 +22743,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-13",
@@ -24845,7 +24857,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-14",
@@ -29569,7 +29582,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-15",
@@ -32044,7 +32058,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-16",
@@ -35377,7 +35392,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-17",
@@ -39527,7 +39543,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-18",
@@ -41689,7 +41706,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "chase-hq-4-19",
@@ -43474,99 +43492,8 @@
           "id": "chase-hq-4-GOAL",
           "at": { "joint": "end", "offset": -24.423045 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "chase-hq-4-1-chase-hq-4-2",
-      "from": { "section": "chase-hq-4-1", "lane": "c" },
-      "to": "chase-hq-4-2"
-    },
-    {
-      "id": "chase-hq-4-2-chase-hq-4-3",
-      "from": { "section": "chase-hq-4-2", "lane": "c" },
-      "to": "chase-hq-4-3"
-    },
-    {
-      "id": "chase-hq-4-3-chase-hq-4-4",
-      "from": { "section": "chase-hq-4-3", "lane": "c" },
-      "to": "chase-hq-4-4"
-    },
-    {
-      "id": "chase-hq-4-4-chase-hq-4-5",
-      "from": { "section": "chase-hq-4-4", "lane": "c" },
-      "to": "chase-hq-4-5"
-    },
-    {
-      "id": "chase-hq-4-5-chase-hq-4-6",
-      "from": { "section": "chase-hq-4-5", "lane": "c" },
-      "to": "chase-hq-4-6"
-    },
-    {
-      "id": "chase-hq-4-6-chase-hq-4-7",
-      "from": { "section": "chase-hq-4-6", "lane": "c" },
-      "to": "chase-hq-4-7"
-    },
-    {
-      "id": "chase-hq-4-7-chase-hq-4-8",
-      "from": { "section": "chase-hq-4-7", "lane": "c" },
-      "to": "chase-hq-4-8"
-    },
-    {
-      "id": "chase-hq-4-8-chase-hq-4-9",
-      "from": { "section": "chase-hq-4-8", "lane": "c" },
-      "to": "chase-hq-4-9"
-    },
-    {
-      "id": "chase-hq-4-9-chase-hq-4-10",
-      "from": { "section": "chase-hq-4-9", "lane": "c" },
-      "to": "chase-hq-4-10"
-    },
-    {
-      "id": "chase-hq-4-10-chase-hq-4-11",
-      "from": { "section": "chase-hq-4-10", "lane": "c" },
-      "to": "chase-hq-4-11"
-    },
-    {
-      "id": "chase-hq-4-11-chase-hq-4-12",
-      "from": { "section": "chase-hq-4-11", "lane": "c" },
-      "to": "chase-hq-4-12"
-    },
-    {
-      "id": "chase-hq-4-12-chase-hq-4-13",
-      "from": { "section": "chase-hq-4-12", "lane": "c" },
-      "to": "chase-hq-4-13"
-    },
-    {
-      "id": "chase-hq-4-13-chase-hq-4-14",
-      "from": { "section": "chase-hq-4-13", "lane": "c" },
-      "to": "chase-hq-4-14"
-    },
-    {
-      "id": "chase-hq-4-14-chase-hq-4-15",
-      "from": { "section": "chase-hq-4-14", "lane": "c" },
-      "to": "chase-hq-4-15"
-    },
-    {
-      "id": "chase-hq-4-15-chase-hq-4-16",
-      "from": { "section": "chase-hq-4-15", "lane": "c" },
-      "to": "chase-hq-4-16"
-    },
-    {
-      "id": "chase-hq-4-16-chase-hq-4-17",
-      "from": { "section": "chase-hq-4-16", "lane": "c" },
-      "to": "chase-hq-4-17"
-    },
-    {
-      "id": "chase-hq-4-17-chase-hq-4-18",
-      "from": { "section": "chase-hq-4-17", "lane": "c" },
-      "to": "chase-hq-4-18"
-    },
-    {
-      "id": "chase-hq-4-18-chase-hq-4-19",
-      "from": { "section": "chase-hq-4-18", "lane": "c" },
-      "to": "chase-hq-4-19"
+      ],
+      "exit": null
     }
   ]
 }

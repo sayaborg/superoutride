@@ -82,13 +82,13 @@ normal `N(s)` and signed curvature `kappa`, planar coordinates are `C(s) + l*N(s
 distance along an offset or sloping path is different.
 
 The shared `CourseRoute` is the selected Route: an append-only sequence of `RouteOccurrence` records that
-never discards one. Its entry starts at route s=0, lateral origin=0 and an identity world transform; a circuit whose
-start lies in its Section returning to the entry begins with that Section before it, at negative stations, its frame
-the one its Link to the entry gives it (`createCourseRoute`'s `start`). Each
+never discards one. Its first Section starts at route s=0, lateral origin=0 and an identity world transform; a circuit
+whose start lies in its last Section begins with that Section before the first, at negative stations, its frame the one
+its exit to the first gives it (`createCourseRoute`'s `start`). Each
 successor begins at the previous Section's end: its Section chainage begins at zero, its lateral origin
 accumulates the cut offset and its world transform composes the Link transform. Thus a repeated circuit Section
 has a new route interval without changing earlier route coordinates; a circuit adds a few occurrences per lap.
-Only the Route's owner appends: it extends through each Section's one outgoing Link (`extend`). Consumers receive the read-only Route (`occurrences`, `start`, `end`, `terminal`, `at`).
+Only the Route's owner appends: it extends through each Section's exit to the next (`extend`). Consumers receive the read-only Route (`occurrences`, `start`, `end`, `terminal`, `at`).
 
 A seam station belongs to the successor when the successor exists. Until a successor is appended, the tail
 occurrence answers for its end station as an endpoint. When a successor is appended, ownership of the seam station
@@ -205,11 +205,9 @@ the final segment.
 
 ## Cycle topology
 
-Topology admission first forbids self Links and checks reachability; DFS detects cycles, and a Section has one
-outgoing Link at most (courses do not branch). The derived kind admits only an acyclic
-LINEAR chain or one CIRCUIT cycle of at least two Sections. In the latter case,
-one incoming and one outgoing Link per Section plus reachability proves there is exactly one cycle.
-With V Sections and E Links, it uses O(V+E) time and O(V) visited/active storage.
+A course is its Sections in order, so its topology is read, not searched: each Section's exit leads to the next, a
+circuit's last Section's to the first, and a linear course's last Section has none. No reachability or cycle search
+runs, and none can fail.
 
 A cycle's composed Link transforms and rises are not compared with identity: the Route composes them lap after lap
 ([Course frames](#course-frames)), so a circuit whose lap does not close continues from where each lap ends, and one
@@ -829,7 +827,7 @@ inverse translation = -transpose(R)*t
 ```
 
 The transform preserves world up, gravity and metric length. The Link carries the height step at the cut line as
-its `rise` ([Cut lines, Links and topology](content-and-gameplay.md#cut-lines-links-and-topology)); the longitudinal
+its `rise` ([Cut lines, Links and order](content-and-gameplay.md#cut-lines-links-and-order)); the longitudinal
 grades agree. `CourseRoute` composes the inverse Link transform into each successor's fixed world transform and adds
 the rise to its height origin. Vehicle state remains in the entry-rooted route world
 space across the cut. `RouteOccurrence` carries its own Section identity, route

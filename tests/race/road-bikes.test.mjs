@@ -81,7 +81,7 @@ for (const [id, gears] of identities) {
       fieldClass(course, id, { rivals: 1 }),
       { mode: 'RACE', vehicleId: id, color: null },
     );
-    const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+    const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
     const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
     race.start();
     while (race.outcome.status === 'READY') race.advance(idle);
@@ -168,7 +168,7 @@ for (const [id, gears] of identities) {
     assert.equal(actor.recovery.lastReason, 'manual');
     assert.equal(actor.contactResponse.sequence, 0);
 
-    const resetScene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+    const resetScene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
     const reset = createCourseRace({ setup: prepared.resolve(0), runtime: resetScene.runtime });
     reset.start();
     assert.equal(reset.player.actor.vehicle.speed, 0);

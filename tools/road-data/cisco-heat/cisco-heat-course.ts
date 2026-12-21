@@ -81,7 +81,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 35;
+export const CISCO_HEAT_CONVERSION_VERSION = 36;
 
 /** The descriptors of the puddles, which lie (K's table) and a tire treads (Stage TR). */
 const PUDDLES: readonly number[] = [0x55b0, 0x55bc];

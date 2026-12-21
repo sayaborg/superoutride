@@ -45,9 +45,8 @@ import {
   ROAD_MATERIAL,
   COURSE_ID,
 } from './enduro-racer-constants.js';
-import { chainLinks, courseDocument } from '../shared/course-writing.js';
+import { courseDocument, type SectionBody } from '../shared/course-writing.js';
 import {
-  type SectionDocument,
   type StripElementDocument,
   type CourseGateDocument,
   type LaneDocument,
@@ -222,7 +221,7 @@ export function layCourse(inputs: CourseInputs) {
   const write = (profile: Profile) =>
     courseDocument(
       sectionDocuments(laying, { path, spans, written, origins, stretches, placed, slopes, profile }),
-      chainLinks(spans, 'a'),
+      spans.slice(1).map(() => 'a'),
     );
   requireInput(along(last) < end, `/${COURSE_ID}`, 'The goal lies past the course');
   return {
@@ -423,14 +422,14 @@ function sectionDocuments(
   laid: {
     readonly path: CoursePath;
     readonly spans: readonly SectionSpan[];
-    readonly written: readonly SectionDocument['plan'][];
+    readonly written: readonly SectionBody['plan'][];
     readonly origins: readonly number[];
     readonly stretches: readonly ColorStretch<StretchColors>[];
     readonly placed: readonly Placed[];
     readonly slopes: readonly RampSlope[];
     readonly profile: ReturnType<typeof profileOf>;
   },
-): SectionDocument[] {
+): SectionBody[] {
   const { path, spans, origins } = laid;
   // The stripes' bands: the first band from position 0, each a band's period, a stripe's two of them from the entry;
   // and a step of their pattern, metres.
@@ -475,7 +474,7 @@ interface SectionContext {
   readonly inputs: CourseInputs;
   readonly path: CoursePath;
   readonly stripe: { readonly period: number; readonly zero: number; readonly first: 0 | 1; readonly step: number };
-  readonly elements: SectionDocument['plan'];
+  readonly elements: SectionBody['plan'];
   readonly origin: number;
   readonly first: boolean;
   readonly last: boolean;
@@ -505,7 +504,7 @@ type Stations = ReturnType<typeof sectionStations>;
 type At = (s: number) => CoursePosition;
 
 /** One Section's document. */
-function sectionDocument(span: SectionSpan, context: SectionContext): SectionDocument {
+function sectionDocument(span: SectionSpan, context: SectionContext): SectionBody {
   const { inputs, elements, origin } = context;
   // The Section's length is its elements' as written, and every station lies within it.
   const stations = sectionStations(elements);

@@ -50,7 +50,7 @@ export function runCourseReference(
   capture = false,
 ) {
   const entry = vehicleConfiguration.vehicleDefinition,
-    scene = createCourseScene(course.entry, course.gates, catalog.vehicles);
+    scene = createCourseScene(course.sections[0], course.gates, catalog.vehicles);
   // A reference run is a class's RACE alone, `lapCount` laps without rivals, traffic or a clock, from the last slot of
   // the grid its vehicle starts from (`courseStartGrid`); the seed is fixed.
   const id = entry.compiledVehicle.id;

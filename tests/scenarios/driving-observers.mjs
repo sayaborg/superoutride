@@ -71,13 +71,11 @@ export function replayTrace({ race, scene, puffs, competitors }) {
  * What holds at every step of every run: finite state; no route station jumps beyond the loading coverage's one step
  * (never a physics clamp) but by a recovery or an appearing competitor's new actor; each of the player's crossings
  * accepted once, none by a recovery; no competitor's next accepted crossing or finish count regresses; a finished
- * rival stays before the terminal and in the domain, unrecovered; the puffs within their limit; and the choices the
- * resident route has met.
+ * rival stays before the terminal and in the domain, unrecovered; and the puffs within their limit.
  */
 export function stepInvariants({ race, scene, puffs, competitors }) {
   const accepted = new Set();
   const progress = competitors.map(() => ({ next: -Infinity, finishes: 0 }));
-  const choices = [];
   let maxPuffs = 0;
   return {
     step({ tick, step, previous, camera }) {
@@ -130,10 +128,9 @@ export function stepInvariants({ race, scene, puffs, competitors }) {
           },
           'route',
         );
-        if (occurrence.incoming && !choices.includes(occurrence.incoming.id)) choices.push(occurrence.incoming.id);
       }
     },
-    evidence: () => ({ choices, maxPuffs }),
+    evidence: () => ({ maxPuffs }),
   };
 }
 

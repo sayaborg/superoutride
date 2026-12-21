@@ -93,7 +93,7 @@ test("a stopped vehicle's explosion draws by its script: vehicle, fireball and d
   const materials = await loadSurfaceMaterials(content);
   const course = await loadDeliveredCourse(content, 'tsukuba', materials);
   const entry = definitions.vehicles[0];
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
   const vehicle = createVehicle(model, scene.world, { s: 30, l: 0, initialSpeed: 0 });
   const actor = createCompetitorObservation(

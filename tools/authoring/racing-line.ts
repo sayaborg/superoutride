@@ -60,8 +60,10 @@ export type RacingLineProcedure = typeof RACING_LINE_PROCEDURE;
 /** One line of the solve: a Section's, over the whole Section. */
 interface Line {
   readonly section: CompiledSection;
-  /** The Link the line leaves by: the Section's one Link (null at a terminal). */
+  /** The Link the line leaves by: the Section's exit (null at a linear course's end). */
   readonly link: CompiledLink | null;
+  /** Whether a Link enters the line's Section: its first sample is a seam's. */
+  readonly entered: boolean;
   readonly stations: readonly number[];
   /** The variable of each sample and the offset added to it there (a seam's variable is in its successor's frame). */
   readonly variables: Int32Array;
@@ -214,15 +216,16 @@ export function solveRacingLines(
 
 /**
  * The lines of the solve and their variables: one variable per sample, but one shared at each seam, at a Section's
- * start that some Link enters, in that Section's frame.
+ * start that the Section before leaves by, in that Section's frame.
  */
 function layoutLines(course: CompiledCourse): { lines: Line[]; count: number } {
   const lines: Line[] = [];
   let count = 0;
+  const entered = new Set(course.sections.flatMap((section) => (section.exit ? [section.exit.to.section] : [])));
   const seams = new Map<CompiledSection, number>();
-  for (const section of course.sections) if (section.incoming.length) seams.set(section, count++);
+  for (const section of course.sections) if (entered.has(section)) seams.set(section, count++);
   for (const section of course.sections) {
-    const link = section.outgoing[0] ?? null;
+    const link = section.exit;
     const stations = racingLineStations(section);
     const variables = new Int32Array(stations.length),
       offsets = new Float64Array(stations.length);
@@ -235,7 +238,7 @@ function layoutLines(course: CompiledCourse): { lines: Line[]; count: number } {
         offsets[i] = link.from.lateralOrigin - link.to.lateralOrigin;
       } else variables[i] = count++;
     });
-    lines.push({ section, link, stations, variables, offsets });
+    lines.push({ section, link, entered: begins !== undefined, stations, variables, offsets });
   }
   return { lines, count };
 }
@@ -573,7 +576,7 @@ function createSystem(
   // Every variable of a term reaching across a seam, and every seam, is a border variable.
   for (const term of curvatures) if (term.frame) term.variables.forEach(addBorder);
   for (const line of lines) {
-    if (line.section.incoming.length) addBorder(line.variables[0]!);
+    if (line.entered) addBorder(line.variables[0]!);
     if (line.link) addBorder(line.variables[line.variables.length - 1]!);
   }
   const blocks: { readonly variables: Int32Array; readonly terms: Term[]; readonly coupled: Set<number> }[] = [];

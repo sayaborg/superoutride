@@ -30,7 +30,7 @@ test('a run crosses every race line of its course in turn and reaches its goal',
       const goal = expected.findIndex((line) => line.finish);
       assert.ok(goal >= 0, `${name}: a completing FINISH`);
       // The race's own: a Route from the start's Section and its lines, read first by the progress made on them.
-      const builder = createCourseRoute(course.entry, course.gates.start);
+      const builder = createCourseRoute(course.sections[0], course.gates.start);
       // Laid past the first line, as the race lays it ahead of its grid.
       while (builder.route.end <= expected[0].s && builder.extend());
       const lines = createRouteCrossSections(builder.route, course, laps);

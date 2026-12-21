@@ -328,11 +328,13 @@ async function compiledCourseVerb(file: string) {
       sprites: s.appearance.sprites.length,
     })),
   };
-  const section = opts.has('--section') ? course.sections.find((s) => s.id === opts.get('--section')) : course.entry;
+  const section = opts.has('--section')
+    ? course.sections.find((s) => s.id === opts.get('--section'))
+    : course.sections[0];
   requireInput(section, '/section', 'Unknown Section');
   if (verb === 'compile') {
     result.type = course.type;
-    result.entrySection = course.entry.id;
+    result.entrySection = course.sections[0].id;
     // The report sums each Section's color ground metrics; the maximum is the course maximum.
     const metrics = course.sections.map((s) => s.appearance.color.metrics);
     result.ground = {

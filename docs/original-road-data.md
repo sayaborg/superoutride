@@ -265,8 +265,8 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   what each was solved from, so a conversion stops where either differs rather than reading stale pieces.
 - **Ownership.** The conversion owns every file of an original, whole; no person edits one (K, 2026-10-30). A
   course is its canon and its extract. The canon is what the ROMs determine by constants and rules: the course's
-  `entry`, `maxLaps`, `bearing` and `links`, and each Section's `plan`, `profile`, `lanes`, `centerLane`,
-  `centerLateral`, `boundaries`, `strips` and `gates`. The extract is its pictures and their
+  `kind`, `maxLaps` and `bearing`, and each Section's `plan`, `profile`, `lanes`, `centerLane`,
+  `centerLateral`, `boundaries`, `strips`, `gates` and `exit`. The extract is its pictures and their
   placements: each Section's `sprites` and `environments`. Raising a course again writes it from the ROMs alone, and
   `--check` compares every byte (`OriginalOutputs.course`). A name is read from its original's ROMs where the original
   shows it as text, and is otherwise a constant with its reason. A course's `maxLaps` is the laps its original runs it
@@ -483,7 +483,7 @@ own length is one interval of that length (CONTINENTAL CIRCUS's); a table's inte
 A circuit's lap (`lapRings`, K, 2026-12-16) takes its intervals' lengths from its clock (`metresAPosition`), none
 stretched, and turns each of its rings once round: a ring's turn scale is 2π over the magnitude of its values' sum
 times their lengths, so that its heading closes and its place and height, as its table's, need not ([a circuit need not
-close](content-and-gameplay.md#cut-lines-links-and-topology)). A lap of one ring is its whole table, turning once round
+close](content-and-gameplay.md#cut-lines-links-and-order)). A lap of one ring is its whole table, turning once round
 its way. A figure eight is two rings, a left one and a right one, each once round its way, so that its lap turns +1 and
 −1 times and its heading closes: its left ring is the run of intervals, read round, whose values times lengths sum the
 most (left positive), the shortest of equal sums, and its right ring the rest. A table cannot tell a figure eight, so

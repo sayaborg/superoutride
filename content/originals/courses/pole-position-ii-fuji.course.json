@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "fuji-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 4,
   "bearing": 0,
   "sections": [
@@ -1555,7 +1555,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "fuji-2",
@@ -1973,7 +1974,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "fuji-3",
@@ -2406,24 +2408,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "fuji-1-fuji-2",
-      "from": { "section": "fuji-1", "lane": "a" },
-      "to": "fuji-2"
-    },
-    {
-      "id": "fuji-2-fuji-3",
-      "from": { "section": "fuji-2", "lane": "a" },
-      "to": "fuji-3"
-    },
-    {
-      "id": "fuji-3-fuji-1",
-      "from": { "section": "fuji-3", "lane": "a" },
-      "to": "fuji-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

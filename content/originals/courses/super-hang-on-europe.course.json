@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "europe-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -5083,7 +5083,8 @@
           "id": "europe-CP1",
           "at": { "joint": "c49", "offset": -54.48039 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-2",
@@ -10284,7 +10285,8 @@
           "id": "europe-CP3",
           "at": { "joint": "c29", "offset": -0.756181 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-3",
@@ -15049,7 +15051,8 @@
           "id": "europe-CP5",
           "at": { "joint": "c39", "offset": -38.129543 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-4",
@@ -17519,7 +17522,8 @@
           "id": "europe-CP7",
           "at": { "joint": "s57", "offset": 55.303865 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-4-2",
@@ -20261,7 +20265,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-5",
@@ -25037,7 +25042,8 @@
           "id": "europe-CP9",
           "at": { "joint": "s46", "offset": 85.669721 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-6",
@@ -28905,7 +28911,8 @@
           "id": "europe-CP11",
           "at": { "joint": "c37", "offset": -21.778697 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-7",
@@ -33081,7 +33088,8 @@
           "id": "europe-CP13",
           "at": { "joint": "c62", "offset": -5.42785 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-8",
@@ -36319,7 +36327,8 @@
           "id": "europe-CP15",
           "at": { "joint": "c80", "offset": 71.654711 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-8-2",
@@ -37807,7 +37816,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-9",
@@ -41775,7 +41785,8 @@
           "id": "europe-CP17",
           "at": { "joint": "c70", "offset": -5.42785 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "europe-goal",
@@ -42121,64 +42132,8 @@
           "id": "europe-GOAL",
           "at": { "joint": "s0", "offset": 88.005558 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "europe-1-europe-2",
-      "from": { "section": "europe-1", "lane": "a" },
-      "to": "europe-2"
-    },
-    {
-      "id": "europe-2-europe-3",
-      "from": { "section": "europe-2", "lane": "a" },
-      "to": "europe-3"
-    },
-    {
-      "id": "europe-3-europe-4",
-      "from": { "section": "europe-3", "lane": "a" },
-      "to": "europe-4"
-    },
-    {
-      "id": "europe-4-europe-4-2",
-      "from": { "section": "europe-4", "lane": "a" },
-      "to": "europe-4-2"
-    },
-    {
-      "id": "europe-4-2-europe-5",
-      "from": { "section": "europe-4-2", "lane": "a" },
-      "to": "europe-5"
-    },
-    {
-      "id": "europe-5-europe-6",
-      "from": { "section": "europe-5", "lane": "a" },
-      "to": "europe-6"
-    },
-    {
-      "id": "europe-6-europe-7",
-      "from": { "section": "europe-6", "lane": "a" },
-      "to": "europe-7"
-    },
-    {
-      "id": "europe-7-europe-8",
-      "from": { "section": "europe-7", "lane": "a" },
-      "to": "europe-8"
-    },
-    {
-      "id": "europe-8-europe-8-2",
-      "from": { "section": "europe-8", "lane": "a" },
-      "to": "europe-8-2"
-    },
-    {
-      "id": "europe-8-2-europe-9",
-      "from": { "section": "europe-8-2", "lane": "a" },
-      "to": "europe-9"
-    },
-    {
-      "id": "europe-9-europe-goal",
-      "from": { "section": "europe-9", "lane": "a" },
-      "to": "europe-goal"
+      ],
+      "exit": null
     }
   ]
 }

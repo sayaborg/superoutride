@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "asia-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -2907,7 +2907,8 @@
           "id": "asia-CP1",
           "at": { "joint": "s21", "offset": 97.348896 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "asia-1-2",
@@ -5627,7 +5628,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "asia-2",
@@ -7542,7 +7544,8 @@
           "id": "asia-CP2",
           "at": { "joint": "s0", "offset": 88.005556 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "asia-2-2",
@@ -10129,7 +10132,8 @@
           "id": "asia-CP3",
           "at": { "joint": "c3", "offset": -42.801214 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "asia-3",
@@ -12590,7 +12594,8 @@
           "id": "asia-CP5",
           "at": { "joint": "s44", "offset": 3.91549 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "asia-3-2",
@@ -15260,7 +15265,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "asia-4",
@@ -17329,7 +17335,8 @@
           "id": "asia-CP6",
           "at": { "joint": "c1", "offset": -42.801215 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "asia-4-2",
@@ -20226,7 +20233,8 @@
           "id": "asia-CP7",
           "at": { "joint": "c5", "offset": -84.846248 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "asia-5",
@@ -22828,7 +22836,8 @@
           "id": "asia-CP8",
           "at": { "joint": "s0", "offset": 88.005554 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "asia-5-2",
@@ -25117,7 +25126,8 @@
           "id": "asia-CP9",
           "at": { "joint": "c0", "offset": 12.956998 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "asia-goal",
@@ -25522,59 +25532,8 @@
           "id": "asia-GOAL",
           "at": { "joint": "s0", "offset": 88.005554 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "asia-1-asia-1-2",
-      "from": { "section": "asia-1", "lane": "a" },
-      "to": "asia-1-2"
-    },
-    {
-      "id": "asia-1-2-asia-2",
-      "from": { "section": "asia-1-2", "lane": "a" },
-      "to": "asia-2"
-    },
-    {
-      "id": "asia-2-asia-2-2",
-      "from": { "section": "asia-2", "lane": "a" },
-      "to": "asia-2-2"
-    },
-    {
-      "id": "asia-2-2-asia-3",
-      "from": { "section": "asia-2-2", "lane": "a" },
-      "to": "asia-3"
-    },
-    {
-      "id": "asia-3-asia-3-2",
-      "from": { "section": "asia-3", "lane": "a" },
-      "to": "asia-3-2"
-    },
-    {
-      "id": "asia-3-2-asia-4",
-      "from": { "section": "asia-3-2", "lane": "a" },
-      "to": "asia-4"
-    },
-    {
-      "id": "asia-4-asia-4-2",
-      "from": { "section": "asia-4", "lane": "a" },
-      "to": "asia-4-2"
-    },
-    {
-      "id": "asia-4-2-asia-5",
-      "from": { "section": "asia-4-2", "lane": "a" },
-      "to": "asia-5"
-    },
-    {
-      "id": "asia-5-asia-5-2",
-      "from": { "section": "asia-5", "lane": "a" },
-      "to": "asia-5-2"
-    },
-    {
-      "id": "asia-5-2-asia-goal",
-      "from": { "section": "asia-5-2", "lane": "a" },
-      "to": "asia-goal"
+      ],
+      "exit": null
     }
   ]
 }

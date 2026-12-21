@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "big-run-special-stage-2-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -3576,7 +3576,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "big-run-special-stage-2-2",
@@ -7107,7 +7108,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-special-stage-2-3",
@@ -7710,7 +7712,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "big-run-special-stage-2-4",
@@ -9824,7 +9827,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-special-stage-2-5",
@@ -18723,7 +18727,8 @@
           "id": "big-run-special-stage-2-CP1",
           "at": { "joint": "end", "offset": -39.017143 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "big-run-special-stage-2-6",
@@ -21929,7 +21934,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-special-stage-2-7",
@@ -26925,7 +26931,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-special-stage-2-8",
@@ -33356,7 +33363,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-special-stage-2-9",
@@ -36761,7 +36769,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-special-stage-2-10",
@@ -45098,54 +45107,8 @@
           "id": "big-run-special-stage-2-GOAL",
           "at": { "joint": "s13", "offset": 0 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "big-run-special-stage-2-1-big-run-special-stage-2-2",
-      "from": { "section": "big-run-special-stage-2-1", "lane": "e" },
-      "to": "big-run-special-stage-2-2"
-    },
-    {
-      "id": "big-run-special-stage-2-2-big-run-special-stage-2-3",
-      "from": { "section": "big-run-special-stage-2-2", "lane": "b" },
-      "to": "big-run-special-stage-2-3"
-    },
-    {
-      "id": "big-run-special-stage-2-3-big-run-special-stage-2-4",
-      "from": { "section": "big-run-special-stage-2-3", "lane": "e" },
-      "to": "big-run-special-stage-2-4"
-    },
-    {
-      "id": "big-run-special-stage-2-4-big-run-special-stage-2-5",
-      "from": { "section": "big-run-special-stage-2-4", "lane": "b" },
-      "to": "big-run-special-stage-2-5"
-    },
-    {
-      "id": "big-run-special-stage-2-5-big-run-special-stage-2-6",
-      "from": { "section": "big-run-special-stage-2-5", "lane": "e" },
-      "to": "big-run-special-stage-2-6"
-    },
-    {
-      "id": "big-run-special-stage-2-6-big-run-special-stage-2-7",
-      "from": { "section": "big-run-special-stage-2-6", "lane": "b" },
-      "to": "big-run-special-stage-2-7"
-    },
-    {
-      "id": "big-run-special-stage-2-7-big-run-special-stage-2-8",
-      "from": { "section": "big-run-special-stage-2-7", "lane": "b" },
-      "to": "big-run-special-stage-2-8"
-    },
-    {
-      "id": "big-run-special-stage-2-8-big-run-special-stage-2-9",
-      "from": { "section": "big-run-special-stage-2-8", "lane": "b" },
-      "to": "big-run-special-stage-2-9"
-    },
-    {
-      "id": "big-run-special-stage-2-9-big-run-special-stage-2-10",
-      "from": { "section": "big-run-special-stage-2-9", "lane": "b" },
-      "to": "big-run-special-stage-2-10"
+      ],
+      "exit": null
     }
   ]
 }

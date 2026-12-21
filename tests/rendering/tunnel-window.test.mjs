@@ -92,7 +92,7 @@ async function scene(tunnel) {
     materials,
   );
   assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
-  const built = createCourseScene(compiled.value.entry, compiled.value.gates, definitions.vehicles);
+  const built = createCourseScene(compiled.value.sections[0], compiled.value.gates, definitions.vehicles);
   const start = built.runtime.route.occurrences[0].start;
   return {
     /** The frame from a camera `s` metres along the first Section, on the road's centre. */

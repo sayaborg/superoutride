@@ -22,10 +22,8 @@ const definitions = await loadVehicleDefinitions(content, await loadEngineSounds
 const catalog = { vehicles: definitions.vehicles, driving: definitions.driving, materials };
 const course = await loadDeliveredCourse(content, 'tsukuba', materials);
 const WINDOW = RUN_RULE_LIMITS.liveWindow;
-// TSUKUBA's lap: its Sections around the cycle from the entry.
-let LAP = 0;
-for (let section = course.entry; LAP === 0 || section !== course.entry; section = section.outgoing[0].to.section)
-  LAP += section.coordinates.domain.end;
+// TSUKUBA's lap: its Sections, each once.
+const LAP = course.sections.reduce((sum, section) => sum + section.coordinates.domain.end, 0);
 /** Route station `s` off the player's, around the lap as drivers see it. */
 const around = (s, player) => {
   const ds = s - player;
@@ -51,7 +49,7 @@ async function run({ rivals = 0, kmh, driveSeconds, seconds, seed = 3, each = ()
   const runClass = fieldClass(course, 'TESTAROSSA', { rivals, laps: 9, traffic });
   const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
   const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(seed);
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
   while (race.outcome.status === 'READY') race.advance(null);

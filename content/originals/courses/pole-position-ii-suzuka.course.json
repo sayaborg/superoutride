@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "suzuka-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 4,
   "bearing": 0,
   "sections": [
@@ -1549,7 +1549,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "suzuka-2",
@@ -2197,7 +2198,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "suzuka-3",
@@ -2708,7 +2710,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "suzuka-4",
@@ -3318,29 +3321,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "suzuka-1-suzuka-2",
-      "from": { "section": "suzuka-1", "lane": "a" },
-      "to": "suzuka-2"
-    },
-    {
-      "id": "suzuka-2-suzuka-3",
-      "from": { "section": "suzuka-2", "lane": "a" },
-      "to": "suzuka-3"
-    },
-    {
-      "id": "suzuka-3-suzuka-4",
-      "from": { "section": "suzuka-3", "lane": "a" },
-      "to": "suzuka-4"
-    },
-    {
-      "id": "suzuka-4-suzuka-1",
-      "from": { "section": "suzuka-4", "lane": "a" },
-      "to": "suzuka-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

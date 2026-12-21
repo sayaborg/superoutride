@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "usa-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 4,
   "bearing": 0,
   "sections": [
@@ -5436,7 +5436,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "usa-2",
@@ -12033,19 +12034,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "usa-1-usa-2",
-      "from": { "section": "usa-1", "lane": "a" },
-      "to": "usa-2"
-    },
-    {
-      "id": "usa-2-usa-1",
-      "from": { "section": "usa-2", "lane": "a" },
-      "to": "usa-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

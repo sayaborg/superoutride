@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "sector-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 30,
   "bearing": 12,
   "sections": [
@@ -6455,7 +6455,8 @@
           "id": "tsukuba-SECTOR-1",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "sector-2",
@@ -10269,7 +10270,8 @@
           "id": "tsukuba-SECTOR-2",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "sector-3",
@@ -12863,24 +12865,8 @@
           "id": "tsukuba-FINISH",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "sector-1-to-2",
-      "from": { "section": "sector-1", "lane": "b" },
-      "to": "sector-2"
-    },
-    {
-      "id": "sector-2-to-3",
-      "from": { "section": "sector-2", "lane": "b" },
-      "to": "sector-3"
-    },
-    {
-      "id": "sector-3-to-1",
-      "from": { "section": "sector-3", "lane": "b" },
-      "to": "sector-1"
+      ],
+      "exit": { "lane": "b" }
     }
   ]
 }

@@ -32,7 +32,7 @@ async function setup() {
   const materials = await loadSurfaceMaterials(definitionContent);
   const course = await loadDeliveredCourse(definitionContent, 'tsukuba', materials);
   const testarossa = definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const assets = createVehicleSprites(sets[testarossa.spriteSet.id], testarossa.listing.visuals.palette);
   const compiledVehicle = createRunVehicle(
     definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA'),
@@ -46,7 +46,7 @@ test('shared route keeps vehicle and camera coordinates across forward and rever
   // Route readers only, without a race: vehicles are placed directly at the seam.
   const model = createVehicleModel(compiledVehicle, SIM_DT);
   const spawn = (s) => createVehicle(model, scene.world, { s, l: 0, initialSpeed: 0 });
-  const link = course.entry.outgoing[0];
+  const link = course.sections[0].exit;
   const seam = link.from.section.coordinates.domain.end;
   scene.runtime.refresh(0, seam + 100);
   const rig = createCameraRig();

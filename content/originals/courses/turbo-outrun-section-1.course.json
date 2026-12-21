@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "new-york",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -32613,7 +32613,8 @@
           "id": "new-york-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "washington-d-c",
@@ -55996,7 +55997,8 @@
           "id": "washington-d-c-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "pittsburgh",
@@ -72950,7 +72952,8 @@
           "palette": "p349"
         }
       ],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "pittsburgh-2",
@@ -82121,7 +82124,8 @@
           "id": "pittsburgh-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "indianapolis",
@@ -111980,29 +111984,8 @@
           "id": "indianapolis-GOAL",
           "at": { "joint": "s39", "offset": 48.936316 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "new-york-washington-d-c",
-      "from": { "section": "new-york", "lane": "b" },
-      "to": "washington-d-c"
-    },
-    {
-      "id": "washington-d-c-pittsburgh",
-      "from": { "section": "washington-d-c", "lane": "b" },
-      "to": "pittsburgh"
-    },
-    {
-      "id": "pittsburgh-pittsburgh-2",
-      "from": { "section": "pittsburgh", "lane": "b" },
-      "to": "pittsburgh-2"
-    },
-    {
-      "id": "pittsburgh-2-indianapolis",
-      "from": { "section": "pittsburgh-2", "lane": "b" },
-      "to": "indianapolis"
+      ],
+      "exit": null
     }
   ]
 }

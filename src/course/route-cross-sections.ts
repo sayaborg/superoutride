@@ -44,7 +44,7 @@ export function createRouteCrossSections(route: CourseRoute, course: CompiledCou
   let race: readonly RouteRaceLine[] = [];
   const laps = new WeakMap<RouteOccurrence, number>();
   // Follow finish lines from the entry through occurrences the index has not yet seen.
-  let cursor = course.entry,
+  let cursor = course.sections[0],
     cursorStart = 0,
     cursorLap = 1;
   const occurrenceLap = (occurrence: RouteOccurrence) => {
@@ -54,7 +54,7 @@ export function createRouteCrossSections(route: CourseRoute, course: CompiledCou
     while (cursorStart < occurrence.start) {
       if (rules.get(cursor)!.finish) cursorLap++;
       cursorStart += cursor.coordinates.domain.end;
-      cursor = cursor.outgoing[0]!.to.section;
+      cursor = cursor.exit!.to.section;
     }
     laps.set(occurrence, cursorLap);
     return cursorLap;
