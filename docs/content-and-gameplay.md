@@ -1842,7 +1842,8 @@ A driver plans once in `replanSteps` (3) of its steps (K, 2026-11-13: the larges
 reference run finishes on the pavement): its speed plan and its decisions about other vehicles (the vehicle ahead, path
 offsets, merging), at its phase, the step in each three at which it plans. Phases go in a fixed order, so a run repeats:
 the player's run driver and the takeover at 0, each rival at its place on the entry list (the first at 1), each traffic
-vehicle at its Route position's index k, and a reference run's driver at 0, all modulo 3. Between its plans it drives
+vehicle at its Route position's index k, and a reference run's driver at 0, each its remainder modulo 3 in 0 to 2,
+a negative index's too. Between its plans it drives
 its held plan every step: the pedals and the steering read the plan from where the vehicle is along it then, its target
 speed the held plan's (behind the vehicle ahead as it stood) interpolated in speed² along the path, and the steering
 closes its path error every step. It plans again early when the held plan no longer serves: none yet, another path (a
