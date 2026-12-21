@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 45,
   "visuals": {
@@ -19,10 +19,9 @@
     "manufacturer": "Chevrolet",
     "model": "Nova 4-Door Sedan Police Car",
     "period": "1975",
-    "mobileLabel": "NOVA POLICE",
     "engine": "V8",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Nova Police", "shortLabel": "Nova Police" },
+    "officialLabel": "Nova Police",
     "selectedSpecification": ["LM1 350 4-bbl", "Turbo Hydra-Matic", "3.08 axle"],
     "physicsAnchor": { "modelYear": "1975", "market": "US" }
   }

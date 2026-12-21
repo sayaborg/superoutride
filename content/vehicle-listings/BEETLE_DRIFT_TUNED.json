@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 13,
   "visuals": {
@@ -22,13 +22,9 @@
     "manufacturer": "Volkswagen",
     "model": "Beetle 1500 DRIFT SPEC",
     "period": "1968",
-    "mobileLabel": "BEETLE",
     "engine": "F4",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "Type 1",
-      "shortLabel": "Type 1"
-    },
+    "officialLabel": "Type 1",
     "selectedSpecification": [
       "1500 TURBO",
       "4MT"

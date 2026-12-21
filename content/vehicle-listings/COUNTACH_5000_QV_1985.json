@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 34,
   "visuals": {
@@ -19,10 +19,9 @@
     "manufacturer": "Lamborghini",
     "model": "Countach 5000 QV",
     "period": "1985",
-    "mobileLabel": "5000 QV",
     "engine": "V12",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "5000 QV", "shortLabel": "5000 QV" },
+    "officialLabel": "5000 QV",
     "selectedSpecification": ["Europe carburettors", "rear wing", "5MT"],
     "physicsAnchor": { "modelYear": "1985", "market": "Europe" }
   }

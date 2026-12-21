@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 17,
   "visuals": {
@@ -18,13 +18,9 @@
     "manufacturer": "Suzuki",
     "model": "SJ 410 Pick-up DRIFT SPEC",
     "period": "1983",
-    "mobileLabel": "SJ410",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "SJ410",
-      "shortLabel": "SJ410"
-    },
+    "officialLabel": "SJ410",
     "selectedSpecification": [
       "F10A TURBO",
       "4MT"

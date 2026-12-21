@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 7,
   "visuals": {
@@ -22,10 +22,9 @@
     "manufacturer": "Toyota",
     "model": "Supra Turbo DRIFT SPEC",
     "period": "1987",
-    "mobileLabel": "A70",
     "engine": "I6T",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "A70", "shortLabel": "A70" },
+    "officialLabel": "A70",
     "selectedSpecification": ["7M-GTE 3.0 L", "5MT"],
     "physicsAnchor": { "modelYear": "1987", "market": "US" }
   }

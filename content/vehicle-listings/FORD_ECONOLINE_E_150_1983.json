@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 54,
   "visuals": {
@@ -23,10 +23,9 @@
     "manufacturer": "Ford",
     "model": "Econoline E-150 Regular Van",
     "period": "1983",
-    "mobileLabel": "E-150",
     "engine": "I6",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "E-150", "shortLabel": "E-150" },
+    "officialLabel": "E-150",
     "selectedSpecification": ["4.9L I-6", "Regular Van / 138 in", "4-speed overdrive MT"],
     "physicsAnchor": { "modelYear": "1983", "market": "USA" }
   }

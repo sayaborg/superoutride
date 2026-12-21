@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "bike",
   "selectionOrder": 27,
   "visuals": {
@@ -19,13 +19,9 @@
     "manufacturer": "Honda",
     "model": "CB900F Super Sport",
     "period": "1981",
-    "mobileLabel": "CB900F",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "CB900FB",
-      "shortLabel": "SC01"
-    },
+    "officialLabel": "CB900FB",
     "selectedSpecification": ["AIR-COOLED / 5-SPEED"],
     "physicsAnchor": {
       "modelYear": "1981",

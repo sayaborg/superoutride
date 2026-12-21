@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 18,
   "visuals": {
@@ -23,13 +23,9 @@
     "manufacturer": "Mercedes-Benz",
     "model": "240D DRIFT SPEC",
     "period": "1977",
-    "mobileLabel": "W123",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "W123",
-      "shortLabel": "W123"
-    },
+    "officialLabel": "W123",
     "selectedSpecification": [
       "OM616 TURBO",
       "4MT"

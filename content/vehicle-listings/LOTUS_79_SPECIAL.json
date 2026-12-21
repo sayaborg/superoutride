@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 25,
   "visuals": {
@@ -14,10 +14,9 @@
     "manufacturer": "Lotus",
     "model": "79 ARCADE SPEC",
     "period": "1978",
-    "mobileLabel": "Type 79",
     "engine": "V8",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Type 79", "shortLabel": "Type 79" },
+    "officialLabel": "Type 79",
     "selectedSpecification": ["Andretti #5", "Dutch GP setup", "PROVISIONAL", "2-SPEED", "EXPLODES ON CONTACT"],
     "physicsAnchor": { "modelYear": "1978", "market": "Dutch GP setup" }
   },

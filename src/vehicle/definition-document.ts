@@ -50,11 +50,11 @@ const YEAR_LINE_LENGTH = 20;
 export interface VehicleMetadata {
   readonly manufacturer: string;
   readonly model: string;
-  readonly identifier: Readonly<{ officialLabel: string; shortLabel: string }> | null;
+  /** The maker's official label for the vehicle, such as a chassis code, or null for none. */
+  readonly officialLabel: string | null;
   readonly selectedSpecification: readonly string[];
   readonly period: string;
   readonly physicsAnchor: Readonly<{ modelYear: string; market: string }>;
-  readonly mobileLabel: string;
   /** The engine's layout and cylinders in at most five characters, such as F12 or V8. */
   readonly engine: string;
   /**
@@ -70,7 +70,7 @@ const ENGINE_KINDS = Object.keys(ENGINE_KIND_CYCLES) as EngineKind[];
 export const VEHICLE_MECHANICS_FORMAT = 'superoutride.vehicle-mechanics';
 export const VEHICLE_MECHANICS_VERSION = 8;
 export const VEHICLE_LISTING_FORMAT = 'superoutride.vehicle-listing';
-export const VEHICLE_LISTING_VERSION = 6;
+export const VEHICLE_LISTING_VERSION = 7;
 /** The mechanics document: the vehicle's physical description, the values physics reads and its dimensions. */
 export interface VehicleMechanicsDocument extends Omit<VehicleDefinition, 'id'> {
   readonly format: typeof VEHICLE_MECHANICS_FORMAT;
@@ -253,12 +253,12 @@ export function compileVehicleListingDocument(
       '/selectionOrder',
       'Expected a positive safe integer',
     );
-    const strings = ['manufacturer', 'model', 'mobileLabel', 'engine'] as const;
+    const strings = ['manufacturer', 'model', 'engine'] as const;
     const meta = readRecord(v.metadata, '/metadata', [
       ...strings,
       'engineKind',
       'period',
-      'identifier',
+      'officialLabel',
       'selectedSpecification',
       'physicsAnchor',
     ]);
@@ -277,10 +277,7 @@ export function compileVehicleListingDocument(
       ...Object.fromEntries(strings.map((key) => [key, drawable(meta[key], `/metadata/${key}`)])),
       engineKind: readEnum(meta.engineKind, ENGINE_KINDS, '/metadata/engineKind'),
       period: drawable(meta.period, '/metadata/period'),
-      identifier:
-        meta.identifier === null
-          ? null
-          : named(meta.identifier, '/metadata/identifier', ['officialLabel', 'shortLabel']),
+      officialLabel: meta.officialLabel === null ? null : drawable(meta.officialLabel, '/metadata/officialLabel'),
       selectedSpecification: readArray(meta.selectedSpecification, '/metadata/selectedSpecification', drawable),
       physicsAnchor: anchor,
     } as unknown as VehicleMetadata;
@@ -297,10 +294,9 @@ export function compileVehicleListingDocument(
       `Expected manufacturer and model of at most ${NAME_LINE_LENGTH} characters with the space between`,
     );
     requireAdmission(
-      `${metadata.physicsAnchor.modelYear}  ${metadata.identifier?.officialLabel ?? ''}`.trimEnd().length <=
-        YEAR_LINE_LENGTH,
+      `${metadata.physicsAnchor.modelYear}  ${metadata.officialLabel ?? ''}`.trimEnd().length <= YEAR_LINE_LENGTH,
       'invalid_value',
-      metadata.identifier ? '/metadata/identifier/officialLabel' : '/metadata/physicsAnchor/modelYear',
+      metadata.officialLabel ? '/metadata/officialLabel' : '/metadata/physicsAnchor/modelYear',
       `Expected the model year, two spaces and the official label in at most ${YEAR_LINE_LENGTH} characters`,
     );
     const gearsNamed = typeof v.visuals === 'object' && v.visuals !== null && Object.hasOwn(v.visuals, 'gearNames');

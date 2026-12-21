@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 46,
   "visuals": {
@@ -23,10 +23,9 @@
     "manufacturer": "Mazda",
     "model": "RX-7 Turbo II",
     "period": "1987-1988",
-    "mobileLabel": "FC3S",
     "engine": "R2T",
     "engineKind": "rotary",
-    "identifier": { "officialLabel": "FC3S", "shortLabel": "FC" },
+    "officialLabel": "FC3S",
     "selectedSpecification": ["5MT", "hood scoop", "16-inch wheels"],
     "physicsAnchor": { "modelYear": "1987", "market": "US" }
   }

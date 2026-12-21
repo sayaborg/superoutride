@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 64,
   "visuals": {
@@ -23,10 +23,9 @@
     "manufacturer": "Pontiac",
     "model": "Firebird Trans Am",
     "period": "1979",
-    "mobileLabel": "TRANS AM",
     "engine": "V8",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Trans Am", "shortLabel": "T/A" },
+    "officialLabel": "Trans Am",
     "selectedSpecification": ["USA", "T/A 6.6 V8", "4MT"],
     "physicsAnchor": { "modelYear": "1979", "market": "USA" }
   }

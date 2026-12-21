@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 57,
   "visuals": {
@@ -18,10 +18,9 @@
     "manufacturer": "Suzuki",
     "model": "SJ 410 Pick-up",
     "period": "1983",
-    "mobileLabel": "SJ 410",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "SJ410K", "shortLabel": "SJ410K" },
+    "officialLabel": "SJ410K",
     "selectedSpecification": ["West Germany", "LWB pick-up", "4MT"],
     "physicsAnchor": { "modelYear": "1983", "market": "West Germany" }
   }

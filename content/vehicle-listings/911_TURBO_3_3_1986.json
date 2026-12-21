@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 2,
   "visuals": {
@@ -19,10 +19,9 @@
     "manufacturer": "Porsche",
     "model": "911 Turbo 3.3",
     "period": "1986",
-    "mobileLabel": "930",
     "engine": "F6T",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "930", "shortLabel": "930" },
+    "officialLabel": "930",
     "selectedSpecification": ["4MT"],
     "physicsAnchor": { "modelYear": "1986", "market": "Europe" }
   }

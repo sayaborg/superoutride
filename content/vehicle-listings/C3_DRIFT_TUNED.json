@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 14,
   "visuals": {
@@ -23,13 +23,9 @@
     "manufacturer": "Chevrolet",
     "model": "Corvette Stingray DRIFT SPEC",
     "period": "1970",
-    "mobileLabel": "C3",
     "engine": "V8",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "C3",
-      "shortLabel": "C3"
-    },
+    "officialLabel": "C3",
     "selectedSpecification": [
       "350 BLOWN",
       "M20 4-speed"

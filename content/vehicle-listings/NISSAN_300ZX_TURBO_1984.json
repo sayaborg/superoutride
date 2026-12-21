@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 52,
   "visuals": {
@@ -23,10 +23,9 @@
     "manufacturer": "Nissan",
     "model": "300ZX Turbo",
     "period": "1984",
-    "mobileLabel": "300ZX",
     "engine": "V6T",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "300ZX Turbo", "shortLabel": "300ZX Turbo" },
+    "officialLabel": "300ZX Turbo",
     "selectedSpecification": ["VG30ET 3.0 L", "5MT", "3.545 axle"],
     "physicsAnchor": { "modelYear": "1984", "market": "US" }
   }

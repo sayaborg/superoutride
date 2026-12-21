@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 6,
   "visuals": {
@@ -23,10 +23,9 @@
     "manufacturer": "Nissan",
     "model": "300ZX Turbo DRIFT SPEC",
     "period": "1984",
-    "mobileLabel": "Z31",
     "engine": "V6T",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Z31", "shortLabel": "Z31" },
+    "officialLabel": "Z31",
     "selectedSpecification": ["VG30ET 3.0 L", "5MT"],
     "physicsAnchor": { "modelYear": "1984", "market": "US" }
   }
