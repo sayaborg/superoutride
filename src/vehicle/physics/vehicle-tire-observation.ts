@@ -29,51 +29,40 @@ export interface TireObservation {
 }
 type MutableTire = { -readonly [Key in keyof TireObservation]: TireObservation[Key] };
 
-/** Read-only tire observations of one vehicle; only vehicle physics writes them. */
+/** Read-only tire observations of one vehicle; only their owner writes them. */
 export interface VehicleTireObservation {
   readonly front: TireObservation;
   readonly rear: TireObservation;
 }
 
+/** A tire at rest under `load`, N, on no surface: a new record, its owner's alone. */
+const tireAtRest = (load: number): MutableTire => ({
+  longitudinalVelocity: 0,
+  lateralVelocity: 0,
+  wheelSpeed: 0,
+  wheelAngularSpeed: 0,
+  load,
+  longitudinalPower: 0,
+  lateralPower: 0,
+  slidingPower: 0,
+  utilization: 0,
+  slidingFraction: 0,
+  surface: null,
+});
+
+/** The tires of one vehicle, or of one copy of its observations, at rest under no load. */
 export function createVehicleTireObservation(): VehicleTireObservation {
-  const tire = (): MutableTire => ({
-    longitudinalVelocity: 0,
-    lateralVelocity: 0,
-    wheelSpeed: 0,
-    wheelAngularSpeed: 0,
-    load: 0,
-    longitudinalPower: 0,
-    lateralPower: 0,
-    slidingPower: 0,
-    utilization: 0,
-    slidingFraction: 0,
-    surface: null,
-  });
-  return { front: tire(), rear: tire() };
+  return { front: tireAtRest(0), rear: tireAtRest(0) };
 }
 
-/** The one initialization: the given loads and every other observation zero. */
+/** Puts a vehicle's tires at rest under the given loads. */
 export function initializeVehicleTireObservation(
   tires: VehicleTireObservation,
   frontLoad: number,
   rearLoad: number,
 ): void {
-  initialize(tires.front as MutableTire, frontLoad);
-  initialize(tires.rear as MutableTire, rearLoad);
-}
-
-function initialize(tire: MutableTire, load: number): void {
-  tire.longitudinalVelocity = 0;
-  tire.lateralVelocity = 0;
-  tire.wheelSpeed = 0;
-  tire.wheelAngularSpeed = 0;
-  tire.load = load;
-  tire.longitudinalPower = 0;
-  tire.lateralPower = 0;
-  tire.slidingPower = 0;
-  tire.utilization = 0;
-  tire.slidingFraction = 0;
-  tire.surface = null;
+  Object.assign(tires.front, tireAtRest(frontLoad));
+  Object.assign(tires.rear, tireAtRest(rearLoad));
 }
 
 /** Record the accepted final wheel result, never trial solves or reconstructed physics. */
