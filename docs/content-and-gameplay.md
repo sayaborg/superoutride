@@ -1601,10 +1601,10 @@ Each procedure that produces a measured product has one record, its name, versio
 results, and one identity: the SHA-256 of the record's JSON ([procedure](../tools/authoring/procedure.ts)), as the course
 compiler's record is part of a course build identity. A code change that changes a procedure's results raises that
 procedure's version. The reference run (`REFERENCE_RUN`,
-`superoutride.reference-driving` version 13) records the race's fixed step, the run seed and the driver policy
+`superoutride.reference-driving` version 14) records the race's fixed step, the run seed and the driver policy
 `PLANNED_DRIVER` the standard driver drives by (its utilization is the driving definition's, part of each vehicle's
-digest); its identity is that of the
-record with the racing line procedure's record (`racingLine`), whose lines it drives. Authored values belong to the per-vehicle digest, so editing one vehicle does not invalidate unchanged
+digest). The lines it drives are an input of their own, held by their identity, not by the procedure that solved
+them. Authored values belong to the per-vehicle digest, so editing one vehicle does not invalidate unchanged
 vehicles' products. The saved measured products, report admission and the traces (`superoutride.reference-run`
 version 5) record these identities as `procedureSha256`; the reference run's record is in its trace
 (`npm run measure -- trace`). For a budget state, reference duration is the maximum upcoming interval among
@@ -1643,8 +1643,10 @@ the course's bike grid, when it has one. A class whose player could start from t
 field with a car, on a course with a bike grid) would need a second measurement, so series admission refuses it and the
 grid needs no place in the identities. A class whose player starts from another slot shares that measurement until a
 reference run starts from its class's player's slot ([Series values](NEXT.md#series-values)). Reference times
-(`superoutride.reference-times` version 3) have `courseBuildSha256`, `procedureSha256` (the reference run's identity)
-and `vehicles`: one entry per vehicle some class runs on the course, each once, in catalog order. An entry
+(`superoutride.reference-times` version 5) have `courseBuildSha256`, `procedureSha256` (the reference run's identity),
+`racingLinesSha256` (the identity of the racing lines its runs drove: the `dataDigest` of the saved lines' `spacing`
+and `lines`, each Section's laterals, and not of their timing vehicles' seconds or chosen weight, so lines of another
+shape make the times stale and the lines timed again do not; `racingLinesSha256`), `crossings` and `vehicles`: one entry per vehicle some class runs on the course, each once, in catalog order. An entry
 has `vehicleId`, `vehicleSha256`, `initialSeconds` (the longest interval from START to the first gate), `after` (for
 each budget landmark in the course's order, `[gate, seconds]` with one longest next interval per lap, as a time
 reference times' `after`). The

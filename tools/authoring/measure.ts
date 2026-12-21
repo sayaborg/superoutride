@@ -1,9 +1,9 @@
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { createRunVehicle, runVehicleSha256, type RunVehicle } from '../../src/content/run-vehicle.js';
 import { procedureSha256 } from './procedure.js';
-import { referenceProcedure, runCourseReference } from './reference-run.js';
+import { REFERENCE_RUN, runCourseReference } from './reference-run.js';
 import { RACING_LINE_PROCEDURE } from './racing-line.js';
-import { readRacingLines, type RacingLineDocument } from '../../src/content/racing-line.js';
+import { racingLinesSha256, readRacingLines, type RacingLineDocument } from '../../src/content/racing-line.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import {
   REFERENCE_TIMES_FORMAT,
@@ -113,9 +113,11 @@ export function runMeasureJob(
 
 /**
  * What of `content`'s measured products saved in `store` is stale (or absent), or everything when `everything` is set,
- * found from the saved files' identities alone: no racing line is solved and nothing is run.
+ * found from the saved files' identities: nothing is run. With `solve` the stale racing lines are solved, and each
+ * course's reference times are current while they hold the identity of the lines their runs will drive; without it,
+ * those of a course whose lines are stale are current while they hold the saved lines'.
  */
-async function assessMeasurement(store: ContentStore, content: CompiledContent, everything: boolean) {
+async function assessMeasurement(store: ContentStore, content: CompiledContent, everything: boolean, solve: boolean) {
   const savedNames = new Set([
     ...(await store.list('reference-times')).map((name) => `reference-times/${name}`),
     ...(await store.list('racing-lines')).map((name) => `racing-lines/${name}`),
@@ -133,7 +135,7 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
   };
   // Every course's racing lines, solved again when stale; reference runs drive them.
   const lineSha256 = await procedureSha256(RACING_LINE_PROCEDURE);
-  const referenceSha256 = await procedureSha256(referenceProcedure(RACING_LINE_PROCEDURE));
+  const referenceSha256 = await procedureSha256(REFERENCE_RUN);
   // Each catalog vehicle's run vehicle and identity.
   const vehicles = new Map<string, { vehicle: RunVehicle; sha256: string }>();
   for (const entry of content.definitions.vehicles) {
@@ -145,7 +147,8 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
     course: CompiledContent['courses'][number];
     saved: unknown;
     stale: boolean;
-    timing: ReturnType<typeof racingLineTiming>;
+    /** The lines its reference runs drive: the saved ones, or those solved again. */
+    next: RacingLineDocument | null;
   }[] = [];
   const racingLineTiming = (courseId: string) =>
     racingLineVehicles(courseId, content.seriesClasses, [...vehicles.keys()]).map((vehicleId) => ({
@@ -157,7 +160,11 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
     const saved = await savedJson(racingLinePath(course.id));
     const timing = racingLineTiming(course.id);
     const stale = everything || !readSavedRacingLines(course, lineSha256, timing, saved).ok;
-    lines.push({ course, saved, stale, timing });
+    const next =
+      stale && solve
+        ? measureRacingLines(course, RACING_LINE_PROCEDURE, lineSha256, timing, content.definitions.vehicles)
+        : (saved as RacingLineDocument | null);
+    lines.push({ course, saved, stale, next });
   }
   const staleLines = lines.filter(({ stale }) => stale);
   // Each course a class with a clock runs, with its saved file, the vehicles those classes run there and the vehicles
@@ -168,6 +175,7 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
     course: CompiledContent['courses'][number];
     candidates: readonly string[];
     crossings: readonly VehicleIdentity[];
+    linesSha256: string | null;
     saved: unknown;
     whole: boolean;
   }[] = [];
@@ -176,11 +184,15 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
   for (const { course, vehicles: candidates } of measuredCourses(timed, [...vehicles.keys()])) {
     const saved = await savedJson(referenceTimesPath(course.id)),
       crossings = identities(crossingVehicleIds(course));
-    const read = readSavedReferenceTimes(course, referenceSha256, crossings, identities(candidates), saved);
-    // Reference runs drive the course's racing lines, so lines solved again make them stale.
-    const lined = !staleLines.some((stale) => stale.course === course);
-    courses.push({ course, candidates, crossings, saved, whole: lined && read.whole.ok });
-    fresh.set(course.id, lined ? read.current : new Map());
+    // The identity of the lines its reference runs drive; none where they are absent or not JSON.
+    const { next } = lines.find((line) => line.course === course)!;
+    const linesSha256 = next === null ? null : await racingLinesSha256(next);
+    const read =
+      linesSha256 === null
+        ? null
+        : readSavedReferenceTimes(course, referenceSha256, linesSha256, crossings, identities(candidates), saved);
+    courses.push({ course, candidates, crossings, linesSha256, saved, whole: read?.whole.ok === true });
+    fresh.set(course.id, read?.current ?? new Map());
   }
   // Each catalog vehicle's saved engine loudness while its identities are current; any other change measures all.
   const loudnessSources = engineLoudnessSources(content.definitions.vehicles, content.audio.sha256);
@@ -222,7 +234,7 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
  * solving or running anything.
  */
 export async function staleMeasurements(store: ContentStore, content: CompiledContent) {
-  const { vehicles, staleLines, due, freshLoudness } = await assessMeasurement(store, content, false);
+  const { vehicles, staleLines, due, freshLoudness } = await assessMeasurement(store, content, false, false);
   return {
     courses: [...new Set([...staleLines.map(({ course }) => course.id), ...[...vehicles.keys()].flatMap(due)])],
     loudness: [...vehicles.keys()].some((vehicleId) => !freshLoudness.has(vehicleId)),
@@ -246,22 +258,15 @@ export async function planMeasurement(
     courses,
     fresh,
     due,
-    lineSha256,
     referenceSha256,
     loudnessSources,
     loudnessSha256,
     savedLoudness,
     freshLoudness,
     savedNames,
-  } = await assessMeasurement(store, content, everything);
-  const lineDocuments = new Map<string, RacingLineDocument>(
-    lines.map(({ course, saved, stale, timing }) => [
-      course.id,
-      stale
-        ? measureRacingLines(course, RACING_LINE_PROCEDURE, lineSha256, timing, content.definitions.vehicles)
-        : (saved as RacingLineDocument),
-    ]),
-  );
+  } = await assessMeasurement(store, content, everything, true);
+  // The lines each course's reference runs drive: every course's, solved again where stale.
+  const lineDocuments = new Map(lines.map(({ course, next }) => [course.id, next!]));
   // One job per vehicle with anything to measure.
   const jobs: MeasureJob[] = [];
   for (const vehicleId of vehicles.keys()) {
@@ -288,9 +293,10 @@ export async function planMeasurement(
   const assemble = assembler({
     everything,
     lines: staleLines.map(({ course, saved }) => ({ id: course.id, saved, next: lineDocuments.get(course.id)! })),
-    courses: courses.map(({ course, candidates, crossings, saved, whole }) => ({
+    courses: courses.map(({ course, candidates, crossings, linesSha256, saved, whole }) => ({
       id: course.id,
       buildSha256: course.identity.buildSha256,
+      linesSha256: linesSha256!,
       candidates,
       crossings,
       saved,
@@ -314,6 +320,7 @@ function assembler(plan: {
   readonly courses: readonly {
     readonly id: string;
     readonly buildSha256: string;
+    readonly linesSha256: string;
     readonly candidates: readonly string[];
     readonly crossings: readonly VehicleIdentity[];
     readonly saved: unknown;
@@ -343,7 +350,7 @@ function assembler(plan: {
       write(racingLinePath(id), next, saved);
     }
     // Reference times, each course's vehicles in catalog order.
-    for (const { id, buildSha256, candidates, crossings, saved, whole, fresh: entries } of plan.courses) {
+    for (const { id, buildSha256, linesSha256, candidates, crossings, saved, whole, fresh: entries } of plan.courses) {
       let changed = everything || !whole;
       const vehiclesOut = candidates.map((vehicleId) => {
         const measured = results.get(vehicleId)?.runs.find((r) => r.course === id);
@@ -363,6 +370,7 @@ function assembler(plan: {
         ...REFERENCE_TIMES_FORMAT,
         courseBuildSha256: buildSha256,
         procedureSha256: referenceSha256,
+        racingLinesSha256: linesSha256,
         crossings,
         vehicles: vehiclesOut,
       };

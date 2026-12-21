@@ -9,7 +9,6 @@ import {
 } from '../../src/race/planned-driver.js';
 import { racingLinePath } from './line-time.js';
 import type { RacingLines } from '../../src/content/racing-line.js';
-import type { RacingLineProcedure } from './racing-line.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { countSafetyNet, createSafetyNet, placeSafetyNet } from '../../src/race/safety-net.js';
@@ -28,16 +27,11 @@ const REVVING = Object.freeze({ steering: 0, throttle: true, brake: false });
  */
 export const REFERENCE_RUN = Object.freeze({
   name: 'superoutride.reference-driving',
-  version: 13,
+  version: 14,
   dt: SIM_DT,
   seed: 0,
   driver: PLANNED_DRIVER,
 });
-
-/** The reference run's whole record: its own and the racing line procedure's, whose lines it drives. */
-export function referenceProcedure(racingLine: RacingLineProcedure) {
-  return Object.freeze({ ...REFERENCE_RUN, racingLine });
-}
 
 export function runCourseReference(
   course: CompiledCourse,

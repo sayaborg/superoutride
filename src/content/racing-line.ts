@@ -11,6 +11,7 @@ import type { AdmissionResult } from '../core/admission.js';
 import { SHA256_TEXT } from '../core/content-digest.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
+import { dataDigest } from '../core/data-digest.js';
 export const RACING_LINE_FORMAT = Object.freeze({ format: 'superoutride.racing-line', version: 3 } as const);
 
 /** Metres between racing line stations along a Section, from its start; its end is the last station. */
@@ -88,6 +89,15 @@ export function racingLineDocument(
     })),
     lines: course.sections.map((section) => ({ section: section.id, laterals: laterals.get(section.id)! })),
   };
+}
+
+/**
+ * The identity of the lines a run reads of a racing line document: their stations' spacing and each Section's laterals
+ * (`dataDigest`), not the vehicles' times or the weight that chose them. A reference run keeps it, so lines of another
+ * shape make its times stale and the times saved again with other seconds do not.
+ */
+export function racingLinesSha256(document: Pick<RacingLineDocument, 'spacing' | 'lines'>): Promise<string> {
+  return dataDigest({ spacing: document.spacing, lines: document.lines });
 }
 
 /**
