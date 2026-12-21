@@ -303,8 +303,10 @@ one music track is kept at a time, and a request for another releases the previo
 were made on: a new scene starts without them, and a request bound again takes only its latest binding's decode, so a
 decode that finishes after a newer request or scene makes nothing. A decoded stereo track takes
 `duration × sampleRate × 2 × 4` bytes (about 63 MB for three minutes at 44.1 kHz, 3.9 MB for an 11-second placeholder).
-A recording the browser cannot decode stays silent: the reason goes to the console once and, with `dev=1`, the audio
-timing HUD names it; it is not decoded again, and the game continues.
+A recording that cannot be read or decoded stays silent for the page's life: the reason goes to the console once and,
+with `dev=1`, the audio timing HUD names it; it is not read again, whatever is asked after, and the game continues. A
+decode failing on a scene already replaced (its context closed) is that scene's, not the recording's: it reports
+nothing and leaves the current scene's decodes as they are.
 
 ## Music
 
