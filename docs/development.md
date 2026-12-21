@@ -100,7 +100,15 @@ it, so Prettier does not check it again; `npm run format` leaves it alone too.
 
 Run a TypeScript tool with `node --import tsx tools/<domain>/<name>.ts`. The pinned loader resolves the
 product's `.js` module specifiers to TypeScript source without a tool compilation directory; it does
-not replace the strict `tsc` check. Measurement workers and tests consuming typed course helpers use the same loader.
+not replace the strict `tsc` check.
+
+Every tool reads its arguments one way, through [`authoring-io`](../tools/course/authoring-io.ts) (`options`,
+`numberOption`, `number`, `outsideOriginals`): an option the command does not take, one given twice and a value missing
+are refused naming the argument; a number, an option's or a request's, is decimal (never `NaN`, `Infinity` or hex),
+finite and in the range its use names (whole where it counts); and an output (the course command's edited document,
+frames and report, `measure`'s observations and trace, a road data dump or trace) never lies in `content/originals/`,
+the originals' place, checked as the file system resolves the path, its symbolic links followed. Each is checked before
+the tool writes anything, so a refused argument changes nothing and the diagnostic names why. Measurement workers and tests consuming typed course helpers use the same loader.
 Those tests import product source too, so a process has one module identity for compiled course objects.
 Test files remain JavaScript. Authoring tools compile `content/` through the authoring core and never read `dist/`;
 only checks of delivered results (startup smoke, driving scenarios, delivered-product tests and public-site
@@ -144,10 +152,7 @@ the content, so a document that does not compile still shows; `--section` keeps 
 `--kind` straight or arc, `--length` and an arc's `--radius` and `--turn`), and the lane edits `add-lane` (`--section`,
 `--index`, `--kind` lane or median, `--width`), `remove-lane` and `remove-width` (`--element`), `move-lane`
 (`--element`, `--step` −1 or 1), `center-lane` (`--section`, `--lane`) and `taper` (`--element`, `--start`, `--end`,
-`--width`) print the changed values, and with `--out` write the edited document in the saved layout. No `--out` of
-the course command (an edit's document, `render`'s frames, `report`'s directory) lies in `content/originals/`, the
-originals' place: the path is checked as the file system resolves it, its symbolic links followed, and such a path is
-refused before anything is written.
+`--width`) print the changed values, and with `--out` write the edited document in the saved layout.
 `explode` (`--repeat`), `combine` (`--elements` as comma-separated Pointers, `--tolerance`), `bind`
 (`--lateral` as the lateral's Pointer, `--boundary`, or `--lane` and `--side` for a lane's line), and `unbind` (`--lateral`) make
 the [operations that change form](content-and-gameplay.md#course-authoring-operations), printing the shift with the

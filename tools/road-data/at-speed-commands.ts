@@ -4,7 +4,7 @@
  * one low speed, as the conversion ran them before the rule, compared with where the conversion places them in the
  * limit of a speed falling to 0. It writes nothing.
  */
-import { requireInput } from '../authoring/authoring-error.js';
+import { numberOption } from '../course/authoring-io.js';
 import { OUTRUN_ROMS } from './outrun/outrun-rom.js';
 import { outrunAtSpeed } from './outrun/outrun-ticks.js';
 import { TURBO_OUTRUN_ROMS } from './turbo-outrun/turbo-outrun-rom.js';
@@ -19,8 +19,7 @@ export const AT_SPEED_COMMANDS: RoadDataCommands = Object.freeze({
   'positions-at-speed': command(
     { '--kmh': 'value', ...zipOptions(OUTRUN_ROMS, TURBO_OUTRUN_ROMS, SUPER_HANG_ON_ROMS) },
     async function* (options) {
-      const kmh = Number(options.get('--kmh') ?? LOW_KMH);
-      requireInput(Number.isInteger(kmh) && kmh > 0, '/arguments/--kmh', '--kmh is a whole speed above 0, km/h');
+      const kmh = numberOption(options, '--kmh', { min: 1, whole: true }, LOW_KMH);
       const originals = [
         outrunAtSpeed((await readSource(OUTRUN_ROMS, options)).set, kmh),
         turboOutrunAtSpeed((await readSource(TURBO_OUTRUN_ROMS, options)).set, kmh),

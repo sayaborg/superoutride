@@ -4,7 +4,7 @@
  */
 import path from 'node:path';
 import { atomicWrite } from '../../course/authoring-io.js';
-import { command, dumpDirectory, readSource, zipOptions, type RoadDataCommands } from '../road-data-commands.js';
+import { command, readSource, zipOptions, type RoadDataCommands, dumpOutput } from '../road-data-commands.js';
 import { conversionCommand } from '../original-outputs.js';
 import { round3 } from '../shared/conversion.js';
 import { polePositionIIDump } from './pole-position-ii-dump.js';
@@ -18,7 +18,7 @@ export const POLE_POSITION_II_COMMANDS: RoadDataCommands = Object.freeze({
       // POLE POSITION II's zip read; every table its courses take to the dump.
       const { zips, set } = await readSource(POLE_POSITION_II_ROMS, options);
       const dump = polePositionIIDump(set);
-      const out = options.get('--out') ?? dumpDirectory(POLE_POSITION_II_ROMS);
+      const out = await dumpOutput(options, POLE_POSITION_II_ROMS);
       await atomicWrite(path.join(out, 'pole-position-ii.json'), JSON.stringify(dump) + '\n');
       yield {
         ok: true,

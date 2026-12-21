@@ -7,14 +7,13 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { ORIGINALS_ROOT } from '../build/originals.js';
-import { inputError, requireInput } from '../authoring/authoring-error.js';
+import { inputError } from '../authoring/authoring-error.js';
+import { outsideOriginals, type OptionKinds } from '../course/authoring-io.js';
 import { RomSet, type RomSource } from './shared/rom-set.js';
 import { readZip } from './shared/zip.js';
 
-/** A command's options as given, by name: a flag's value is `yes`. */
+/** A command's options as given, by name ([`options`](../course/authoring-io.ts)): a flag's value is `yes`. */
 export type RoadDataOptions = ReadonlyMap<string, string>;
-/** The options a command takes, by name: a flag, or an option taking a value. */
-export type OptionKinds = Readonly<Record<string, 'flag' | 'value'>>;
 /**
  * A command: the options it takes and what it does, its results one JSON line each; a result whose `ok` is false fails
  * the command, as does an error, whose diagnostics end it.
@@ -39,6 +38,9 @@ export const command = (
 /** Where K's ROM zips of an original lie, and the tool's dumps of them: never committed. */
 export const romDirectory = (source: RomSource) => `reference-media/${source.original}/rom`;
 export const dumpDirectory = (source: RomSource) => `reference-media/${source.original}/rom-data`;
+/** Where a command's dumps of `source` are written and read: `--out`'s directory, or the original's dump directory. */
+export const dumpOutput = (options: RoadDataOptions, source: RomSource) =>
+  outsideOriginals(options.get('--out') ?? dumpDirectory(source));
 
 /**
  * Where the originals' assets lie, each in its published path: a local build may use them in place of the published
@@ -76,29 +78,4 @@ export async function readSource(source: RomSource, options: RoadDataOptions) {
     files.push(await readZip(bytes, zip));
   }
   return { zips, set: new RomSet(source.sets.join(' and '), files) };
-}
-
-/**
- * A command's arguments read by the options it takes: `--name value`, or a flag alone. An option it does not take, one
- * given twice, a value missing and an argument that is no option are refused, naming them.
- */
-export function parse(args: readonly string[], kinds: OptionKinds) {
-  const options = new Map<string, string>();
-  for (let i = 0; i < args.length; i++) {
-    const name = args[i]!,
-      kind = Object.hasOwn(kinds, name) ? kinds[name] : undefined;
-    requireInput(
-      kind !== undefined,
-      `/arguments/${i}`,
-      `${name} is not an option of this command, which takes ${Object.keys(kinds).join(', ') || 'none'}`,
-    );
-    requireInput(!options.has(name), `/arguments/${i}`, `${name} is given twice`);
-    if (kind === 'flag') options.set(name, 'yes');
-    else {
-      const value = args[++i];
-      requireInput(value !== undefined && !value.startsWith('--'), `/arguments/${i}`, `${name} takes a value`);
-      options.set(name, value);
-    }
-  }
-  return options;
 }

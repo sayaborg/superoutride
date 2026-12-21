@@ -10,7 +10,7 @@ import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } fr
 import { readFile } from 'node:fs/promises';
 import { requireInput } from '../authoring/authoring-error.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
-import { atomicWrite } from '../course/authoring-io.js';
+import { atomicWrite, numberOption, outsideOriginals } from '../course/authoring-io.js';
 import { positionMetres, type ProgramClock } from './out-run-hardware/clock.js';
 import { assembleEnduroRacerPrograms, ENDURO_RACER_ROMS } from './enduro-racer/enduro-racer-rom.js';
 import { positionMetres as enduroRacerPositionMetres, readStages } from './enduro-racer/enduro-racer-road.js';
@@ -396,8 +396,11 @@ const ENDURO_RACER_ABOUT =
  * four), `--course` and `--piece` (one by its name) name.
  */
 function chosen(options: ReadonlyMap<string, string>) {
-  const table = options.get('--table'),
-    hill = options.get('--hill'),
+  const whole = (name: string) =>
+    options.has(name) ? numberOption(options, name, { min: 0, whole: true }) : undefined;
+  const table = whole('--table'),
+    hill = whole('--hill'),
+    held = options.has('--kmh') ? numberOption(options, '--kmh', { min: 1 }) : undefined,
     course = options.get('--course'),
     piece = options.get('--piece');
   const some =
@@ -410,10 +413,9 @@ function chosen(options: ReadonlyMap<string, string>) {
   const named = (name: string) => !some || piece === name;
   return {
     table: (n: number, name: string, kmh?: number) =>
-      named(name) ||
-      (table !== undefined && Number(table) === n && (kmh === undefined || options.get('--kmh') === String(kmh))),
+      named(name) || (table === n && (kmh === undefined || held === kmh)),
     cycle: named('cycle') || options.has('--cycle'),
-    hill: (k: number, name: string) => named(name) || (hill !== undefined && Number(hill) === k),
+    hill: (k: number, name: string) => named(name) || hill === k,
     course: (name: string) => named(name) || options.has('--laps') || course === name,
   };
 }
@@ -469,7 +471,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       // Each original's rule (`ruleOf`): with `--starts` every chosen piece solved from two starts.
       const starts = options.has('--starts');
       // With `--trace`, each piece solved leaves its traces in the directory, under its original's and its own name.
-      const traceDirectory = options.get('--trace');
+      const traceDirectory = options.has('--trace') ? await outsideOriginals(options.get('--trace')!) : undefined;
       const take = (
         original: string,
         head: Omit<KeptPiece, keyof WrittenPiece>,

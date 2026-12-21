@@ -21,26 +21,94 @@ import { readCourseImages } from './read-course-images.js';
 import { courseFileId } from './course-file-id.js';
 import { AuthoringError, requireInput, type AuthoringDiagnostic } from '../authoring/authoring-error.js';
 
-export function options(args: readonly string[], allowed: readonly string[]) {
-  requireInput(args.length % 2 === 0, '/arguments', 'Options require a value');
+/** The options a command takes, by name: a flag, or an option taking a value. */
+export type OptionKinds = Readonly<Record<string, 'flag' | 'value'>>;
+/** Options that each take a value, by name. */
+export const valueOptions = (names: readonly string[]): OptionKinds =>
+  Object.fromEntries(names.map((name) => [name, 'value' as const]));
+
+/**
+ * A command's options as given, by name: a flag's value is `yes`. Every tool reads its options here, so an option not
+ * of the command, one given twice and a value missing are refused alike, naming the argument.
+ */
+export function options(args: readonly string[], kinds: OptionKinds): ReadonlyMap<string, string> {
   const result = new Map<string, string>();
-  for (let i = 0; i < args.length; i += 2) {
+  for (let i = 0; i < args.length; i++) {
+    const name = args[i]!,
+      kind = Object.hasOwn(kinds, name) ? kinds[name] : undefined;
     requireInput(
-      allowed.includes(args[i]!) && !result.has(args[i]!),
-      '/arguments',
-      `Unknown or repeated option: ${args[i]}`,
+      kind !== undefined,
+      `/arguments/${i}`,
+      `${name} is not an option of this command, which takes ${Object.keys(kinds).join(', ') || 'none'}`,
     );
-    result.set(args[i]!, args[i + 1]!);
+    requireInput(!result.has(name), `/arguments/${i}`, `${name} is given twice`);
+    if (kind === 'flag') result.set(name, 'yes');
+    else {
+      const value = args[++i];
+      requireInput(value !== undefined && !value.startsWith('--'), `/arguments/${i}`, `${name} takes a value`);
+      result.set(name, value);
+    }
   }
   return result;
 }
-export function finite(value: unknown, location: string, min = -Infinity, max = Infinity): number {
+
+/** Where a number may lie: at least `min`, at most `max`, and a whole number where `whole`. */
+export interface NumberRange {
+  readonly min?: number;
+  readonly max?: number;
+  readonly whole?: boolean;
+}
+
+/**
+ * `value`, a number of a tool's input (an option's or a request's): finite and in `range`, or refused at `location`.
+ * Every tool reads its numbers here, so NaN, an infinity and a number out of its range are refused alike.
+ */
+export function number(
+  value: unknown,
+  location: string,
+  { min = -Infinity, max = Infinity, whole = false }: NumberRange = {},
+): number {
   requireInput(
-    typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max,
+    typeof value === 'number' &&
+      Number.isFinite(value) &&
+      value >= min &&
+      value <= max &&
+      (!whole || Number.isInteger(value)),
     location,
-    `Expected a finite number in [${min}, ${max}]`,
+    `Expected a ${whole ? 'whole' : 'finite'} number in [${min}, ${max}]`,
   );
   return value;
+}
+
+/** A number as an option writes it: decimal digits, a point and an exponent, signed; never `NaN`, `Infinity` or hex. */
+const DECIMAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
+
+/** The number `text` writes as an option does, in `range`, or refused at `location`. */
+export function numberText(text: string, location: string, range: NumberRange = {}): number {
+  requireInput(DECIMAL.test(text), location, `Expected a decimal number, not ${text}`);
+  return number(Number(text), location, range);
+}
+
+/** Option `name`'s number in `range`; `otherwise` when it is not given, and refused when neither is. */
+export function numberOption(
+  opts: ReadonlyMap<string, string>,
+  name: string,
+  range: NumberRange = {},
+  otherwise?: number,
+): number {
+  const text = opts.get(name);
+  requireInput(text !== undefined || otherwise !== undefined, `/arguments/${name}`, `${name} is required`);
+  return text === undefined ? otherwise! : numberText(text, `/arguments/${name}`, range);
+}
+
+/** Option `name`'s numbers, separated by commas, each in `range`; null when it is not given. */
+export function numberListOption(
+  opts: ReadonlyMap<string, string>,
+  name: string,
+  range: NumberRange = {},
+): number[] | null {
+  const text = opts.get(name);
+  return text === undefined ? null : text.split(',').map((part) => numberText(part, `/arguments/${name}`, range));
 }
 export async function jsonFile(file: string): Promise<{ bytes: Buffer; value: unknown }> {
   const bytes = await readFile(file);
@@ -124,8 +192,9 @@ export async function writeEditedCourse(file: string, document: Json) {
 }
 
 /**
- * The course command's output `file`, resolved; refused when it lies in `content/originals/`, the originals' place,
- * which the course command never writes. The check is on the path the file system resolves to, its existing part's
+ * A tool's output `file` (a file or a directory of files), resolved; refused when it lies in `content/originals/`, the
+ * originals' place, which no tool's output is written to. Every tool resolves its output here before it does anything,
+ * so a refused output changes nothing. The check is on the path the file system resolves to, its existing part's
  * symbolic links followed, so neither a name such as `..x` nor a link finds a way in.
  */
 export async function outsideOriginals(file: string): Promise<string> {
@@ -134,8 +203,8 @@ export async function outsideOriginals(file: string): Promise<string> {
   const within = path.relative(originals, await realPath(destination));
   requireInput(
     within === '..' || within.startsWith(`..${path.sep}`) || path.isAbsolute(within),
-    '/out',
-    `${destination} lies in content/${ORIGINALS_PLACE}/, the originals' place, which the course command never writes`,
+    '/arguments/--out',
+    `${destination} lies in content/${ORIGINALS_PLACE}/, the originals' place, which no tool's output is written to`,
   );
   return destination;
 }

@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import { courseReport, type CourseReport } from '../authoring/course-views.js';
 import { plotCourseReport } from './plot-report.js';
-import { atomicWrite, finite } from './authoring-io.js';
+import { atomicWrite } from './authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 
 type CompiledSection = CompiledCourse['sections'][number];
@@ -12,12 +12,11 @@ export async function writeCourseReport(
   course: CompiledCourse,
   section: CompiledSection,
   directory: string,
-  step = 10,
+  step: number,
 ) {
-  finite(step, '/step', 0.01, 100000);
   requireInput(
     Math.ceil(section.coordinates.domain.end / step) <= 4096,
-    '/step',
+    '/arguments/--step',
     'Report is limited to 4096 regular stations',
   );
   const report: CourseReport = courseReport(course, section, step);

@@ -11,6 +11,7 @@ import { assemblePrograms, OUTRUN_ROMS } from './outrun/outrun-rom.js';
 import { OUTRUN_HEIGHT_TABLES, readClock, readTopKmh, outrunCourseTables } from './outrun/outrun-road.js';
 import { readHeightTable, type HeightTable } from './out-run-hardware/road-tables.js';
 import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
+import { numberOption } from '../course/authoring-io.js';
 import { assembleTurboOutrunPrograms, TURBO_OUTRUN_ROMS } from './turbo-outrun/turbo-outrun-rom.js';
 import {
   readConstants,
@@ -124,15 +125,15 @@ export const HEIGHT_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
           named: named.turbo,
         },
       ];
-      const only = options.get('--table'),
-        kmh = options.get('--kmh');
+      const only = options.has('--table') ? numberOption(options, '--table', { min: 0, whole: true }) : null,
+        kmh = options.has('--kmh') ? numberOption(options, '--kmh', { min: 1 }) : null;
       let runs = 0,
         ticks = 0;
       const unlike: unknown[] = [];
       for (const o of originals)
         for (const table of o.named) {
-          if (only !== undefined && Number(only) !== table) continue;
-          const run = compare(o, table, kmh === undefined ? o.kmh : Number(kmh));
+          if (only !== null && only !== table) continue;
+          const run = compare(o, table, kmh ?? o.kmh);
           runs++;
           ticks += run.ticks;
           if (run.unlike) unlike.push({ original: o.name, table, ...run.unlike });
