@@ -5,8 +5,9 @@ import { createTrafficFlow, trafficGroupSeed } from '../../src/race/traffic.js';
 // flow at one speed, every position of the second group falls where one of the first appears, in the same step.
 const coincidentSeed = (() => {
   const offset = (seed) => createTrafficFlow({ spacing: 100, speed: 0 }, seed).station(0, 0);
-  for (let seed = 0; ; seed++)
+  for (let seed = 0; seed < 100_000; seed++)
     if (Math.abs(offset(trafficGroupSeed(seed, 0)) - offset(trafficGroupSeed(seed, 1))) < 0.01) return seed;
+  throw new Error('no seed below 100,000 has its two traffic groups within 1 cm');
 })();
 
 // Short deterministic scenarios on the product course TSUKUBA.

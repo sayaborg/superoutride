@@ -266,7 +266,7 @@ async function ringWith(objects, rightRunoff, crossings) {
 const course = await loadDeliveredCourse(delivered, 'ring', materials);
 const lineCourse = await loadDeliveredCourse(delivered, 'line', materials);
 
-/** A FREE PLAY run on the ring (or `on`) with `rivals` rivals, through READY to GO. */
+/** A run on the ring (or `on`) in a class of its own (`fieldClass`) with `rivals` rivals, through READY to GO. */
 async function run({ rivals = 0, entry = TESTAROSSA, ready = idle, on = course, progressSeconds } = {}) {
   const course = on;
   const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
@@ -511,6 +511,7 @@ test('an engine rising from idle, or too little throttle to rise, delivers no dr
     let rising = 0,
       steps = 0;
     while (speedOf(actor.vehicle) < RECOVERY_POLICY.stuckSpeed) {
+      assert.ok(steps < 60 * 60, `NSR500 on ${material}: below ${RECOVERY_POLICY.stuckSpeed} m/s after ${steps} steps`);
       race.advance(throttle);
       steps++;
       const drives = actor.vehicle.control.driveTorque > 0;
@@ -540,6 +541,7 @@ test('READY does not count throttle, and the slowest vehicle starts from the gri
       // From GO with the throttle open, it moves faster than the stuck speed before 44 steps below it pass.
       let steps = 0;
       while (speedOf(actor.vehicle) < RECOVERY_POLICY.stuckSpeed && actor.recovery.recoveries === 0) {
+        assert.ok(steps < 10 * 60, `${entry.compiledVehicle.id}: below the stuck speed ${steps} steps after GO`);
         race.advance(throttle);
         steps++;
       }

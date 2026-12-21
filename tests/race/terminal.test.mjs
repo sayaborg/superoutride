@@ -150,7 +150,8 @@ test('the fastest vehicle over the end of the road at its top speed recovers at 
       recovered = { s: vehicle.course.s, speed: vehicle.longitudinalSpeed };
   }
   assert.ok(recovered, 'never recovered');
-  // Provisional while K tunes Stage VT-1's values (NEXT): 0.05 m past the 8 m backtrack, 1e-6 before them.
+  // Up to 0.05 m past the 8 m backtrack while K tunes Stage VT-1's values (docs/NEXT.md): it stops 0.03 m past it
+  // (2026-12-21). It returns to 1e-6 at the end of K's tuning, or is decided again then.
   assert.ok(recovered.s < end && recovered.s >= end - 8 - 0.05, `${recovered.s - end}`);
   assert.ok(Math.abs(recovered.speed) < 1e-9, `${recovered.speed}`);
   // At rest, it stays before the end.
