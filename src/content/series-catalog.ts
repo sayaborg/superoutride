@@ -21,10 +21,8 @@ import {
 } from '../course/run-rules.js';
 import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
-import type { CompiledSection } from '../course/compiler/course-graph.js';
 import { courseStartGrid } from '../course/compiler/course-rules.js';
-import { courseRouteLinks } from '../course/compiler/course-routes.js';
-import { createCourseRoute } from '../course/course-route.js';
+import { appearancePlace, courseForkAt, layCourseRun } from '../course/course-run.js';
 import { MAXIMUM_VEHICLE_SPEED_KILOMETERS_PER_HOUR, type VehicleId } from '../vehicle/physics/vehicle-definitions.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { spriteSetHasColor } from '../vehicle/vehicle-sprite-set.js';
@@ -789,58 +787,6 @@ function readStages(value: unknown, path: string): StageInterval {
   return Object.freeze({ first, last, fork });
 }
 
-/** The stages a run of the course takes: race gates along its route, times the laps on a circuit. */
-function courseStageCount(course: CompiledCourse, laps: number): number {
-  const gates = new Map(
-    course.gates.intervals.map(({ section, checkpoints, finish }) => [section, checkpoints.length + (finish ? 1 : 0)]),
-  );
-  if (course.type === 'CIRCUIT') {
-    let count = 0,
-      section = course.entry;
-    do {
-      count += gates.get(section) ?? 0;
-      section = section.outgoing[0]!.to.section;
-    } while (section !== course.entry);
-    return count * laps;
-  }
-  return [course.entry, ...courseRouteLinks(course.entry, course.type).map((link) => link.to.section)].reduce(
-    (n, s) => n + (gates.get(s) ?? 0),
-    0,
-  );
-}
-
-/**
- * The Sections along a run of the course (laps of a circuit), each where it begins: its route station, the stage it
- * begins in (STAGE k runs from the (k−1)-th race gate to the k-th; a gate at the Section's start opens the stage it
- * begins) and the distance from there to the next race gate, which an appearance's point must fall short of.
- */
-function runPlaces(
-  course: CompiledCourse,
-  laps: number,
-): readonly { readonly section: CompiledSection; readonly stage: number; readonly room: number }[] {
-  const gatesOf = new Map(
-    course.gates.intervals.map(({ section, checkpoints, finish }) => [
-      section,
-      [...checkpoints, ...(finish ? [finish] : [])],
-    ]),
-  );
-  const builder = createCourseRoute(course.entry);
-  if (course.type === 'CIRCUIT') {
-    // A circuit repeats its loop once per lap.
-    let sections = 1;
-    for (let section = course.entry.outgoing[0]!.to.section; section !== course.entry; sections++)
-      section = section.outgoing[0]!.to.section;
-    for (let i = 1; i < sections * laps; i++) builder.extend();
-  } else builder.extendThrough(Infinity);
-  const gates: number[] = [];
-  for (const occurrence of builder.route.occurrences)
-    for (const gate of gatesOf.get(occurrence.section) ?? []) gates.push(occurrence.start + gate.at.s);
-  return builder.route.occurrences.map(({ section, start }) => {
-    const passed = gates.filter((gate) => gate <= start).length;
-    return { section, stage: passed + 1, room: (gates[passed] ?? Infinity) - start };
-  });
-}
-
 function requireUnique(values: readonly string[], path: string, kind: string): void {
   values.forEach((value, index) =>
     requireAdmission(values.indexOf(value) === index, 'duplicate_id', `${path}/${index}`, `Duplicate ${kind} ${value}`),
@@ -894,9 +840,9 @@ export function classOnCourse(
 /**
  * Admit a class against its compiled course and the vehicle catalog: the laps fit the course's lap maximum, every
  * entry's slot is in the grid its field starts from (`courseStartGrid`), a field that is not all bikes has no bike
- * candidate on a course with a bike grid (whose reference run starts from that grid), every appearing entry's Section
- * begins in its first stage, its point short of the stage's next race gate, and has its lane, and each rank limit names
- * a race gate of the course with N below the field size. The build admits every class; a run admits the class it
+ * candidate on a course with a bike grid (whose reference run starts from that grid), every entry's stages and fork
+ * lie in the run, every appearing entry has its place in its first stage for its vehicle (`appearancePlace`, as the
+ * race finds it), and each rank limit names a race gate of the course with N below the field size. The build admits every class; a run admits the class it
  * drives.
  */
 export function admitSeriesClass(
@@ -947,7 +893,9 @@ export function admitSeriesClass(
         .flatMap(({ checkpoints, finish }) => [...checkpoints, ...(finish ? [finish] : [])])
         .map((gate) => gate.id),
     );
-    const stageCount = courseStageCount(course, settings.laps);
+    // The run's places are resolved as the race resolves them (`layCourseRun`, `courseForkAt`, `appearancePlace`).
+    const run = layCourseRun(course, settings.laps);
+    const stageCount = run.lines.race.length;
     settings.entries.forEach((entry, i) =>
       requireAdmission(
         entry.stages === null || entry.stages.last <= stageCount,
@@ -956,55 +904,32 @@ export function admitSeriesClass(
         `Every run of ${course.id} has ${stageCount} stages`,
       ),
     );
-    const places = runPlaces(course, settings.laps);
     // An entry leaving at a fork leaves at one its last stage holds.
     settings.entries.forEach((entry, i) => {
       if (!entry.stages || entry.stages.fork === null) return;
-      const forks = places
-        .filter((place) => place.stage === entry.stages!.last)
-        .reduce(
-          (n, place) =>
-            n + course.gates.intervals.find((interval) => interval.section === place.section)!.partings.length,
-          0,
-        );
+      const { last } = entry.stages;
+      const forks = run.route.occurrences.filter(
+        (o) => courseForkAt(course, o.section) && run.lines.stageAt(o.start) === last,
+      ).length;
       requireAdmission(
         entry.stages.fork <= forks,
         'invalid_value',
         `${field}/entries/${i}/stages/fork`,
-        `STAGE ${entry.stages.last} of ${course.id} holds ${forks} forks`,
+        `STAGE ${last} of ${course.id} holds ${forks} forks`,
       );
     });
-    // An entry appearing on the road appears in a Section the run reaches in the entry's first stage, on a lane of that
-    // Section, its point short of the stage's next race gate.
+    // An entry appearing on the road has its place in its first stage, for its vehicle.
     settings.entries.forEach((entry, i) => {
       if (!entry.appears) return;
-      const at = `${field}/entries/${i}/appears`;
-      const { section, lane } = entry.appears;
-      const place = places.find((p) => p.section.id === section);
-      requireAdmission(
-        place !== undefined,
-        'unresolved_reference',
-        `${at}/section`,
-        `No run of ${course.id} reaches ${section}`,
-      );
-      requireAdmission(
-        place!.stage === entry.stages!.first,
-        'invalid_value',
-        `${at}/section`,
-        `${section} of ${course.id} begins in STAGE ${place!.stage}, not the entry's first`,
-      );
-      requireAdmission(
-        entry.appears.at < place!.room,
-        'invalid_value',
-        `${at}/at`,
-        `${section} of ${course.id} begins ${place!.room.toFixed(2)} m before its next race gate`,
-      );
-      requireAdmission(
-        place!.section.lanes.elements.some((element) => element.kind === 'lane' && element.lane.id === lane),
-        'unresolved_reference',
-        `${at}/lane`,
-        `${section} of ${course.id} has no lane ${lane}`,
-      );
+      const width = vehicles.find((v) => v.compiledVehicle.id === entry.vehicle)!.compiledVehicle.footprint;
+      const place = appearancePlace(run.route, run.lines, entry.appears, entry.stages!.first, width);
+      if ('field' in place)
+        requireAdmission(
+          false,
+          place.field === 'lane' ? 'unresolved_reference' : 'invalid_value',
+          `${field}/entries/${i}/appears/${place.field}`,
+          `${course.id}: ${place.reason}`,
+        );
     });
     for (const [gate, limit] of Object.entries(settings.rankLimits)) {
       const at = `/classes/${index}/rankLimits/${gate.replaceAll('~', '~0').replaceAll('/', '~1')}`;

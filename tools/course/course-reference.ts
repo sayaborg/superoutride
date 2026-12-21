@@ -12,16 +12,12 @@ import {
   type AdmissionResult,
 } from '../../src/core/admission.js';
 import { SHA256_TEXT } from '../../src/core/content-digest.js';
-import { createCourseRoute } from '../../src/course/course-route.js';
-import { createRouteCrossSections, type RouteRaceLine } from '../../src/course/route-cross-sections.js';
+import { layCourseRun } from '../../src/course/course-run.js';
+import type { RouteRaceLine } from '../../src/course/route-cross-sections.js';
 
 /** The race lines a run of the course's route and `laps` crosses, in order through its completing FINISH. */
 function expectedRaceLines(course: CompiledCourse, laps: number) {
-  const builder = createCourseRoute(course.entry);
-  const lines = createRouteCrossSections(builder.route, course, laps);
-  // A circuit repeats its cycle until the final lap's FINISH is on the Route.
-  while (!lines.race.some((line) => line.finish) && builder.extend());
-  const race: readonly RouteRaceLine[] = lines.race;
+  const race: readonly RouteRaceLine[] = layCourseRun(course, laps).lines.race;
   return race.slice(0, race.findIndex((line) => line.finish) + 1);
 }
 

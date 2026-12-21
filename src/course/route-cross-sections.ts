@@ -98,21 +98,31 @@ export function createRouteCrossSections(route: CourseRoute, course: CompiledCou
     }
     race = Object.freeze(nextRace);
   };
+  // How many race lines lie at or before route station `s`.
+  const linesTo = (s: number) => {
+    sync();
+    let lo = 0,
+      hi = race.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (race[mid]!.s <= s) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
   return Object.freeze({
     get race() {
       sync();
       return race;
     },
     after(s: number): RouteRaceLine | null {
-      sync();
-      let lo = 0,
-        hi = race.length;
-      while (lo < hi) {
-        const mid = (lo + hi) >>> 1;
-        if (race[mid]!.s <= s) lo = mid + 1;
-        else hi = mid;
-      }
-      return race[lo] ?? null;
+      // The index first: it brings the lines up to the Route before they are read.
+      const index = linesTo(s);
+      return race[index] ?? null;
+    },
+    /** The stage route station `s` lies in: one more than the race lines at or before it. */
+    stageAt(s: number): number {
+      return linesTo(s) + 1;
     },
   });
 }
