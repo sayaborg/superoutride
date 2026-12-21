@@ -72,13 +72,13 @@ export const DEMO_FILM = Object.freeze({
 export const DEMO_TICKER = Object.freeze({ row: 27, stepsPerColumn: 3, columns: 40 });
 
 /**
- * The demo's one rule of chance (K, 2026-11-14): one of `count` drawn by `random`, other than `last` (when one is and
- * another can be).
+ * The demo's one rule of chance (K, 2026-11-14): one of `count` drawn by `random`, other than `last` when there is one
+ * (an index below `count`) and another can be; with none, any of the `count`.
  */
 export function drawOther(count: number, last: number, random: () => number): number {
-  if (count <= 1) return 0;
-  const drawn = Math.floor(random() * (count - 1));
-  return last >= 0 && drawn >= last ? drawn + 1 : drawn;
+  const others = last >= 0 && last < count && count > 1;
+  const drawn = Math.floor(random() * (others ? count - 1 : count));
+  return others && drawn >= last ? drawn + 1 : drawn;
 }
 
 /** How many fixed steps `subject` takes to run along the ticker once. */

@@ -389,10 +389,10 @@ director's shots. A film steps, draws through its camera, says when it has ended
 over it; the demo only turns them. It holds at most two reels, the shown series' and the next series'. Each reel's run
 is a watched run: no player input reaches it (the player's run driver drives the turn's vehicle in its color), it has no
 HUD, no sound and no record, touches no page state (driving input, DEV displays) and is drawn through the camera its
-onlooker chooses after each step. The demo has one rule of chance, one drawn other than the one before (`drawOther`),
+onlooker chooses after each step. The demo has one rule of chance, one drawn other than the one before, or any with none before (`drawOther`),
 for the series and the race film's shot alike, and one random source, which it takes as an argument (the product seeds it
 with the start time; tests give a fixed sequence) and which the race, the physics and the driving never see. The series'
-class (of a series with more than one), its vehicle (of a class with more than one) and its color, in a class that does not fix it, are drawn plainly, as is the course
+class (of a series with more than one), its vehicle (of a class with more than one, drawn once and then found) and its color, in a class that does not fix it, are drawn plainly, as is the course
 film's start. Each holds its course's compilation, which held runs of one course share; a compilation no held run uses
 is released. A film is stepped in the race's fixed step, through the frame loop as a run is, only while it is shown, so
 a run waits in READY while its course film is shown. A turn lasts until its race film ends (the player's GOAL or GAME
