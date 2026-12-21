@@ -438,8 +438,6 @@ function sectionDocument(piece: Piece, context: SectionContext): SectionDocument
     centerLateral,
     boundaries: [],
     strips,
-    walls: [],
-    ceilings: [],
     sprites: sectionSprites(context, frame),
     crossings: [],
     environments: sectionEnvironments(context, frame),

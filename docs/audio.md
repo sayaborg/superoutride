@@ -364,10 +364,10 @@ crossings never sound. Menu commands sound through the screen host ([Browser](br
 The player's contacts sound on the `contact` bus, a live bus that follows the MASTER volume alone. Only contacts of the
 player's own vehicle sound, from the race's [player contact
 observations](content-and-gameplay.md#player-contact-observations). Only the instant a contact begins sounds: sliding
-along a wall or another vehicle has no sound of its own.
+along a course limit or another vehicle has no sound of its own.
 
 A hit is a recording: each contact of the player's that begins plays its counterpart's impact recording
-(`impacts/vehicle`, `impacts/wall` for a wall, a course limit or a wall's free end, `impacts/object`,
+(`impacts/vehicle`, `impacts/wall` for a course limit, `impacts/object`,
 `impacts/movable`) once on the `contact` bus, in the fixed step the contact begins, with no lookahead and no waiting
 for the contact to end. Its volume is `W / (W + reference)` of the recording's full volume, from the work `W` the
 contact's damper term dissipated: linear in a small work and approaching the full volume for a large one. The reference

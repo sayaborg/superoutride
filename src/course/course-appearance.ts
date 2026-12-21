@@ -1,7 +1,6 @@
 import type { CompiledCoursePosition } from './course-geometry.js';
 import type { TilePicture } from '../image/tile-picture.js';
 import type { CourseImage, SpriteAsset } from '../image/sprite.js';
-import type { CompiledBoundary } from './course-boundaries.js';
 import type { StripGround } from './strip-ground.js';
 import type { CourseWeather } from './course-weather.js';
 
@@ -16,30 +15,6 @@ export type CourseSpriteImage = DecodedImage<CourseImage> & { readonly kind: 'sp
 export interface CourseSpriteResource<Image extends CourseSpriteImage = CourseSpriteImage> {
   readonly palette: string;
   readonly asset: Image;
-}
-
-/**
- * A visible wall's picture along its Boundary over Section stations `[start, end]`: its color Strip ground, read at station
- * `s - start` with height above the road as lateral, and the heights `bottom` to `top` its opaque Strips span.
- */
-export interface CourseWallAppearance {
-  readonly boundary: CompiledBoundary;
-  readonly start: number;
-  readonly end: number;
-  readonly bottom: number;
-  readonly top: number;
-  readonly color: StripGround;
-}
-
-/**
- * A ceiling over Section stations `[start, end)`: its footprint as a color Strip ground at Section stations and laterals,
- * drawn `height` metres above the road ([Ceilings](../../docs/architecture.md#ceilings)).
- */
-export interface CourseCeilingAppearance {
-  readonly start: number;
-  readonly end: number;
-  readonly height: number;
-  readonly color: StripGround;
 }
 
 /** An environment's background: a sky picture, or one color over the whole frame. */
@@ -96,10 +71,6 @@ export interface CourseAppearance {
     readonly pieces:
       readonly (readonly CourseSpriteResource<CourseSpriteImage & { readonly kind: 'sprite' }>[])[] | null;
   }[];
-  /** The visible walls, in authored order; invisible walls draw nothing. */
-  readonly walls: readonly CourseWallAppearance[];
-  /** The ceilings, in authored order. */
-  readonly ceilings: readonly CourseCeilingAppearance[];
   /**
    * Each weather stretch's particle ([Weather](../../docs/content-and-gameplay.md#weather)): its pictures in its palette,
    * the first as it falls and any after it in turn as it lands.

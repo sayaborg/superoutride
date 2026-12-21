@@ -2,7 +2,7 @@ import { CourseInputError } from './course-diagnostics.js';
 import { COURSE_DOCUMENT_LIMITS } from './course-limits.js';
 
 /**
- * What a Section's road and walls share, each with its ceiling: expanded Strip pieces and the expansion's visits to
+ * What a Section's road spends, each with its ceiling: expanded Strip pieces and the expansion's visits to
  * repeats and elements (both `stripExpansion`) and resolved slabs.
  */
 const CEILINGS = {
@@ -13,8 +13,8 @@ const CEILINGS = {
 type StripBudgetCount = keyof typeof CEILINGS;
 
 /**
- * A Section's Strip products and work, counted against its ceilings: the road's Strips and every wall's Strips spend
- * from the one budget, so the Section's color and material tables together stay within each ceiling.
+ * A Section's Strip products and work, counted against its ceilings: the road's color and
+ * material Strips spend from the one budget, so its tables together stay within each ceiling.
  */
 export function createStripBudget() {
   const used: Record<StripBudgetCount, number> = {

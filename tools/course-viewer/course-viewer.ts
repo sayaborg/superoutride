@@ -35,14 +35,13 @@ import {
   type CourseLayout,
   type PlacedSection,
 } from './viewer-layout.js';
-import { buildGround, buildWalls, materialColor, rgb555Bytes } from './viewer-surfaces.js';
+import { buildGround, materialColor, rgb555Bytes } from './viewer-surfaces.js';
 import { buildBoards, FORM_COLORS, FRAME_TABLE_WIDTH, type BoardMeshes, type BoardRecord } from './viewer-boards.js';
 import {
   buildBoundaries,
   buildCentreline,
   buildGates,
   buildGrid,
-  buildInvisibleWallCurtains,
   buildLanes,
   buildLimitCurtains,
   buildObjectLines,
@@ -77,8 +76,6 @@ type LayerKey =
   | 'boundaries'
   | 'plan'
   | 'profile'
-  | 'walls'
-  | 'invisibleWalls'
   | 'limits'
   | 'standing'
   | 'lying'
@@ -139,18 +136,10 @@ const LAYERS: readonly LayerDefinition[] = [
       { color: [255, 0, 255], text: 'vertical curve ends' },
     ],
   },
-  { key: 'walls', label: 'Visible walls', group: 'Walls', initial: true },
-  {
-    key: 'invisibleWalls',
-    label: 'Invisible walls',
-    group: 'Walls',
-    initial: false,
-    legend: [{ color: [255, 200, 0], text: 'curtain' }],
-  },
   {
     key: 'limits',
     label: 'Course limits',
-    group: 'Walls',
+    group: 'Limits',
     initial: false,
     legend: [{ color: [255, 60, 60], text: 'curtain' }],
   },
@@ -281,14 +270,12 @@ interface Loaded {
   materialGround: GpuMesh | null;
   unclear: GpuMesh | null;
   clearance: GpuMesh | null;
-  walls: GpuMesh | null;
   boards: Record<keyof BoardMeshes, GpuMesh> | null;
   records: BoardRecord[];
   outlines: GpuMesh | null;
   anchors: GpuMesh | null;
   lines: Map<LayerKey, { mesh: GpuMesh; labels: Label[] }>;
   limits: GpuMesh | null;
-  invisibleWalls: GpuMesh | null;
   /** The sky maps on the GPU, slot 0 the one in force and slot 1 the one a change replaces. */
   /** Each slot's sky picture, or its one color. */
   sky: [object | number | null, object | number | null];
@@ -694,8 +681,6 @@ function ensureLayer(key: LayerKey) {
     loaded.lines.set(key, { mesh: gpu.linesFrom(layer.lines), labels: layer.labels });
   }
   if (key === 'limits' && !loaded.limits) loaded.limits = gpu.meshFrom(buildLimitCurtains(loaded.layout));
-  if (key === 'invisibleWalls' && !loaded.invisibleWalls && loaded.document)
-    loaded.invisibleWalls = gpu.meshFrom(buildInvisibleWallCurtains(loaded.layout, loaded.document));
 }
 
 /** The drawn ground's width beyond each course limit: none in the course map, whose terrain lies beyond them. */
@@ -740,11 +725,9 @@ function release(course: Loaded) {
     course.materialGround,
     course.unclear,
     course.clearance,
-    course.walls,
     course.outlines,
     course.anchors,
     course.limits,
-    course.invisibleWalls,
   ])
     gpu.remove(mesh);
   if (course.boards) for (const mesh of Object.values(course.boards)) gpu.remove(mesh);
@@ -791,21 +774,18 @@ async function openCourse(id: string) {
       materialGround: null,
       unclear: null,
       clearance: null,
-      walls: null,
       boards: null,
       records: [],
       outlines: null,
       anchors: null,
       lines: new Map(),
       limits: null,
-      invisibleWalls: null,
       sky: [null, null],
       terrain: null,
       drive: createDrive(course, layout.route),
     };
     info.hidden = true;
     rebuildGround();
-    loaded.walls = gpu.meshFrom(buildWalls(loaded.layout));
     for (const layer of LAYERS) ensureLayer(layer.key);
     const length = routeLength(loaded.layout.route);
     slider.max = String(length);
@@ -1162,13 +1142,7 @@ function render(
             shown.get('movable') ? boards.movableStanding : null,
           ]
         : [];
-    const held = gpu.drawShadowMaps(
-      view,
-      [ground, shown.get('walls') ? loaded.walls : null],
-      mapMode,
-      standing,
-      shadowSize,
-    );
+    const held = gpu.drawShadowMaps(view, [ground], mapMode, standing, shadowSize);
     if (held !== shadowsHeld) {
       shadowsHeld = held;
       showStatus();
@@ -1189,7 +1163,6 @@ function render(
   if (shown.get('clearance')) gpu.drawLines(loaded.clearance, view, LINE_WIDTH, true);
   for (const [key, layer] of loaded.lines)
     if (shown.get(key) && key !== 'objects') gpu.drawLines(layer.mesh, view, LINE_WIDTH, true);
-  if (shown.get('walls')) gpu.drawMesh(loaded.walls, view, { shade: true });
   if (boards && shown.get('standing')) {
     gpu.drawBoards(boards.standing, view, view.eye, false, tint);
     if (shown.get('bands')) gpu.drawBoards(boards.bandStanding, view, view.eye, false, tint);
@@ -1199,7 +1172,6 @@ function render(
   if (shown.get('outlines')) gpu.drawLines(loaded.outlines, view, LINE_WIDTH / 2, true);
   if (shown.get('anchors')) gpu.drawLines(loaded.anchors, view, LINE_WIDTH, true);
   if (shown.get('limits')) gpu.drawMesh(loaded.limits, view, { translucent: true });
-  if (shown.get('invisibleWalls')) gpu.drawMesh(loaded.invisibleWalls, view, { translucent: true });
   return view;
 }
 

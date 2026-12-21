@@ -36,8 +36,7 @@ import {
 } from './course-image-source.js';
 import { COURSE_APPEARANCE_RECIPE, compileCourseAppearance, createCourseSpriteResources } from './course-appearance.js';
 import { compileCourseBoundaries } from './course-lateral.js';
-import { compileCourseCeilings } from './course-ceilings.js';
-import { compileCourseBarriers, compileCourseWalls, compileWallEnds } from './course-walls.js';
+import { compileCourseBarriers } from './course-barriers.js';
 import { compileCourseSpriteObjects, compileCourseSpritePlacements } from './course-objects.js';
 import { compileCourseGates } from './course-rules.js';
 import type { SurfaceMaterialCatalog } from '../surface-material.js';
@@ -152,7 +151,6 @@ async function compileSection(
     boundaries: readonlyMap(boundaries.map((boundary) => [boundary.id, boundary])),
     lanes,
   });
-  // The road's and the walls' Strips spend from one Section budget.
   const stripBudget = createStripBudget();
   const { pairs, color, colorFrom, under, ...strips } = await compileCourseStrips(
     section.strips,
@@ -165,35 +163,11 @@ async function compileSection(
     slices,
   );
   validateCourseLanes(lanes, strips.material, length, `${path}/lanes`);
-  const walls = await compileCourseWalls(
-    section.walls,
-    lines,
-    resolve,
-    materials,
-    stripBudget,
-    `${path}/walls`,
-    slices,
-  );
-  const ceilings = await compileCourseCeilings(
-    section.ceilings,
-    length,
-    resolve,
-    lines,
-    materials,
-    stripBudget,
-    `${path}/ceilings`,
-    slices,
-  );
-  const barriers = compileCourseBarriers(walls, strips.material, length, path);
+  const barriers = compileCourseBarriers(strips.material, length, path);
   const physical = compileCoursePhysicalContent(section, length, resolve, path);
   // The Section's sprites expanded once: the placements, and their identities, objects and appearance share.
   const placements = compileCourseSpritePlacements(section, length, lines, assets, resolve, path);
-  const objects = Object.freeze(
-    [
-      ...compileCourseSpriteObjects(placements, physical.height),
-      ...compileWallEnds(walls, barriers, `${path}/walls`),
-    ].sort((a, b) => a.s - b.s),
-  );
+  const objects = Object.freeze([...compileCourseSpriteObjects(placements, physical.height)].sort((a, b) => a.s - b.s));
   const crossings = Object.freeze(
     section.crossings
       .map((c, i) =>
@@ -237,8 +211,6 @@ async function compileSection(
       resources,
       resolve,
       path,
-      walls,
-      ceilings,
       placements,
       pairs,
       lines,

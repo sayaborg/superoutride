@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 73,
+  "version": 74,
   "entry": "wec-le-mans-24-le-mans-1",
   "maxLaps": 1,
   "bearing": 0,
@@ -587,8 +587,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -2106,8 +2104,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -4527,8 +4523,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -6945,8 +6939,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -9980,8 +9972,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -12987,8 +12977,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -15408,8 +15396,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -17925,8 +17911,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -21059,8 +21043,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -24066,8 +24048,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -26487,8 +26467,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -29004,8 +28982,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -32647,8 +32623,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",

@@ -94,14 +94,14 @@ per-scenario times; these are observations, not timing gates.
 Each scenario runs twice at the browser's fixed 1/60-second step and compares a digest of every
 step's vehicle, recovery, progress and camera states plus outcome evidence. No pixel baselines or
 wall-clock metrics enter the comparison. Rendering runs every simulated second, on recovery and finish,
-and every tenth of a second outside the coordinate domain, through the browser's scene, which draws ground and walls
-by their one read, each pixel the point its centre meets.
+and every tenth of a second outside the coordinate domain, through the browser's scene, which draws the ground
+by its one read, each pixel the point its centre meets.
 All live vehicle numeric leaves, camera values and route occurrence coordinates/transforms must remain
 finite. Each actor's s may move at most the loading coverage record's one-step allowance per step unless recovered.
 The next pending crossing cannot move backward, and accepted finish counts cannot decrease. The course limit policy
 starts at 30 m/s: initial conditions through the ordinary vehicle constructor, with no pose or progress edits during a
 run (the broadside policy places the player once, before READY). In every row, rivals and traffic neither recover nor
-meet a wall or course limit (the race's step observation names each vehicle a wall or course limit pushes); outside the
+meet a course limit (the race's step observation names each vehicle a course limit pushes); outside the
 course limit and broadside policies, the player neither recovers nor meets one either. Leaving the pavement is not
 checked: a lane change at speed can overshoot its lane a few centimetres off the pavement. Merges, rank limits, ahead
 entries and movable objects have no driving scenario. Each row checks a situation no other row does:
@@ -778,12 +778,12 @@ The Course module shows a course document as written ([form](content-and-gamepla
 one Section at a time, with the Sections and their Links (entry, merges) beside it. Four views are seen
 together and share one cursor (the Section and a station s) and one selection:
 
-- the plan, north up, with the Strips, Boundaries, lanes, walls, limits, centreline, gates, sprites, objects and
+- the plan, north up, with the Strips, Boundaries, lanes, limits, centreline, gates, sprites, objects and
   plan joints, zoomed with the wheel and panned by dragging; each lane's centre (the centre lane's solid) with its name
   at the cursor, the lane and median edges and the roads' edges, all derived, and a width written as values at
   Positions as points at them;
 - the profile, the road height across s, with the PVIs and the joint and gate stations;
-- the cross section at the cursor, with the Boundaries, the Strips covering it in order with their materials, walls,
+- the cross section at the cursor, with the Boundaries, the Strips covering it in order with their materials,
   the lanes (edges, centres, names and widths), medians, roads and nearby objects;
 - the game's frame at the cursor, at a chosen lateral and vehicle.
 
@@ -800,8 +800,7 @@ The selected element is edited on the plan by the [edits that keep form](content
 dragging a plan element's joint moves it along the Section, the element before it and the element taking up the move;
 dragging where a selected arc's tangents meet (drawn with the tangents) along the line to the arc's middle sets its
 radius, its turning angle and that meeting point kept, offered for an arc of less than half a circle between straights
-alone; dragging a near end of a wall moves that
-Position, and dragging anything else moves its Positions and laterals along and across the
+alone; dragging anything else moves its Positions and laterals along and across the
 Section; a repeat copy drags its original, and every copy with it. On the profile, dragging a PVI moves its Position's
 `offset` and its `y`, and dragging an end of its vertical curve sets its `curveLength`. While dragging, only the plan and
 profile change: they are read again from the pending document through the product's functions, with what moves ringed
@@ -879,7 +878,7 @@ Every position, height and direction comes from the functions physics and the ga
 profile, the occurrences' transforms, the resolved Strips (`readSlab`), the sprites' placement and their repeats'
 expansion, a band's period, the camera definition and the compiler's clearance (`sampleClearance`). The viewer adds its
 camera and the rules below. It draws with the GPU's perspective (or parallel) projection and a depth buffer, at true
-scale in metres, in the game's colors (unlit, unless the light shades them: **Light** below): ground and walls in the
+scale in metres, in the game's colors (unlit, unless the light shades them: **Light** below): the ground in the
 resolved Strips' colors; pictures by nearest texel at their full size, with palette index 0 cut away. Depth is written on a logarithmic scale of the distance, so
 one buffer holds the whole course and the ground at one's feet; what lies on the ground draws with a bias toward the eye
 that grows with its depth slope, so it never flickers against the ground. Curves and the profile's curves are drawn as
@@ -1001,17 +1000,17 @@ lies on it lies on the stretched ground, the lines are stretched whole, and the 
 stretched road as above the road.
 
 **Light** is the viewer's own, read by every drawing it lights. Shading (off at first) lights the ground (in colors or
-materials, beyond the limits too), the course map's terrain and walls and the visible walls: each one's color times `a +
+materials, beyond the limits too) and the course map's terrain and walls: each one's color times `a +
 (1 − a) · max(n · l, 0)`, where n is its facet's normal (an upright facet's toward the eye, one seen from below turned
 up), l the direction toward the sun and a the share the light gives everywhere (Ambient, 0.25 at first). The sun stands
 at an azimuth, in degrees from +z (Top's up) toward +x (Top's right) as the camera's yaw turns, 315° at first, and an
 elevation, 45° at first: from Top's upper left at 45°, as a map's relief is lit (lit from the lower left, relief reads
 inverted). Changing the light only draws again. With Cast shadows (on at first, with Shading) the light reaching a
 point, v from 0 to 1, multiplies the light's own share: `a + (1 − a) · max(n · l, 0) · v`. The ground (in colors or
-materials, beyond the limits too), the course map's terrain and walls and the visible walls cast shadows and receive
+materials, beyond the limits too) and the course map's terrain and walls cast shadows and receive
 them, as they are drawn: the heights stretched, the terrain at the detail the view draws it and the course map's walls
 only where it draws every node. Lines and marks, the translucent curtains (the ground beyond the clearance, the course
-limits, the invisible walls) and the sky neither cast nor receive. A picture is not lit by its board's facing: every
+limits) and the sky neither cast nor receive. A picture is not lit by its board's facing: every
 standing one faces −s, and lit so a tree with its back to the sun would be black. Standing or lying, it is lit as its
 lying plane (the road's plane at its anchor's station), `a + (1 − a) · max(n · l, 0) · v` with n that plane's normal and
 v found for each pixel (read off the maps from a texel and a half toward the sun, off its own board), so in sunlight it
@@ -1036,13 +1035,13 @@ course, view and settings give the same picture on one GPU.
 
 Layers turn on and off one by one: the ground (colors or materials, beyond the limits, the clearance line, the ground
 beyond it), the road (centreline and distances, lanes, Boundaries, the plan's straights and arcs with their radii, the
-profile's PVIs, vertical curves and grades, whose colors step at ±20 % and ±25 %), the walls (visible, invisible and the
-course limits, the unseen ones as translucent curtains), the boards (standing rows, lying rows, pictures that all lie
+profile's PVIs, vertical curves and grades, whose colors step at ±20 % and ±25 %), the course limits (as translucent
+curtains), the boards (standing rows, lying rows, pictures that all lie
 among them, boards repeating sideways, movable objects, the contact lines, base points, and outlines and folds, which
 show each repetition), the shadows (the shadow pictures, every shadow the game casts, apart from any other layer), the
 marks (Section ends, start, checkpoints and finish, the grid), the sky, and the boards colored by how they are written
 (a repeat's original or copy, one element by reference or by number). At first only what the game shows is on: the
-ground, the visible walls, the boards, the shadow pictures and the sky.
+ground, the boards, the shadow pictures and the sky.
 
 The camera is a first-person one: it has a place and a direction (yaw and pitch) and no point it turns about; its pitch
 stays within ±89° (straight down for Top), and it may go under the ground to see what is hidden. With a mouse, the first

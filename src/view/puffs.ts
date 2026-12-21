@@ -41,7 +41,6 @@ interface VehicleState {
   /** Each rear tire's carried fraction, left then right (one for a single track). */
   tires: number[];
   bottom: number;
-  wall: number;
   afterfire: number;
   fuelCut: boolean;
 }
@@ -65,9 +64,8 @@ interface PuffScene {
 /**
  * The puffs vehicles throw ([Puffs](../../docs/puffs.md)), owned by the observer like its vehicle sprites.
  * Each fixed step `advance` flies every puff, then each vehicle within the drawing depth throws, from its rear alone:
- * from the work its rubbing contacts lost (its rear tire on the ground, its body bottoming on the ground and rubbing on
- * walls), one puff per whole work per puff carried, and one puff per event (`event`). On hard ground and on a wall the
- * touching side wears and throws its kind in its own color; soft ground throws its own kind in its drawn color. It reads the records of
+ * from the work its rubbing contacts lost (its rear tire on the ground, its body bottoming on the ground), one puff per
+ * whole work per puff carried, and one puff per event (`event`). On hard ground the touching side wears and throws its kind in its own color; soft ground throws its own kind in its drawn color. It reads the records of
  * `records` at that step; `sprites` gives every puff's picture for the frame, the size nearest its diameter in its color,
  * of the pictures baked from its kind's record.
  * It draws no randomness.
@@ -230,13 +228,11 @@ export function createPuffs(
           cosYaw * along - sinYaw * across,
         );
     }
-    // The body: bottoming at its rear end's middle on the ground, rubbing a wall at its rear corner on the wall's side,
-    // each thrown from the road's height with the body's velocity over the ground, turned `releaseDegrees` up, as the
-    // tread's is. What flies is the rubbed face's: the ground's where it bottoms, and a wall, which has no material, is
-    // hard, so the body wears on it.
+    // The body: bottoming at its rear end's middle on the ground, thrown from the road's height with the body's velocity
+    // over the ground, turned `releaseDegrees` up, as the tread's is. What flies is the ground's.
     const speed = Math.hypot(actor.longitudinalSpeed, actor.lateralSpeed);
     const body = (
-      carried: 'bottom' | 'wall',
+      carried: 'bottom',
       work: number,
       lateral: number,
       rubbed: (x: number, z: number) => { readonly soft: boolean; readonly record: PuffThrowRecord } | null,
@@ -269,10 +265,6 @@ export function createPuffs(
         );
     };
     body('bottom', actor.rubs.bottom, 0, (x, z) => wearing(actor, scene, x, z, 'body'));
-    body('wall', actor.rubs.wall, (actor.rubs.wallSide * vehicle.overallWidth) / 2, () => ({
-      soft: false,
-      record: document.sides.body,
-    }));
   };
 
   /** One puff of `event`'s kind from `actor`: at its rear end's middle, its rear wheel's radius up, with its velocity. */
@@ -324,7 +316,7 @@ export function createPuffs(
       seen.clear();
       for (const actor of actors) {
         const { afterfire, fuelCut } = actor.powertrain;
-        const state = states.get(actor.id) ?? { tires: [0, 0], bottom: 0, wall: 0, afterfire, fuelCut };
+        const state = states.get(actor.id) ?? { tires: [0, 0], bottom: 0, afterfire, fuelCut };
         seen.set(actor.id, state);
         const fires = afterfire - state.afterfire + (fuelCut && !state.fuelCut ? 1 : 0);
         state.afterfire = afterfire;

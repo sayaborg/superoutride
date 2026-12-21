@@ -39,11 +39,6 @@ export interface ContactBody {
   /** Whether the previous step recovered it: recovery placed it where it is, so it swept nothing to get there. */
   readonly recovered: boolean;
   readonly contactForce: Writable<Vec3>;
-  /**
-   * Its rubbing on walls and course limits this step: the work their friction takes (J) and the side of the vehicle the
-   * last one rubs, 1 its right and -1 its left (0 with none), written by the barrier contacts.
-   */
-  readonly wallRub: { work: number; side: number };
 }
 
 /**
@@ -173,13 +168,6 @@ export function createContactFaces(coordinates: PlanCoordinateReader, contact: C
     beginStep() {
       [faces, next] = [next, faces];
       next.clear();
-    },
-    /**
-     * The side of a line (keyed `line`) that the body keyed `body` is kept on: the one it was on when it began to touch
-     * the line, kept from the previous step, or `current` for a contact beginning now. Call `touchLine` while they touch.
-     */
-    lineSide(body: string, line: string, current: 1 | -1): 1 | -1 {
-      return faceOf(body, line)?.sign ?? current;
     },
     /**
      * Record that the body keyed `body` touches the line keyed `line` this step, kept on `side`; true when the contact

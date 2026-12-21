@@ -18,8 +18,6 @@ import {
   type SpriteShadowPlace,
   type VisibleCourseSprite,
 } from './course-sprite.js';
-import { drawCeilingRows, type RouteCeiling } from './course-ceiling.js';
-import { drawWallColumn, type RouteWall, type WallWorkspace } from './course-wall.js';
 
 import { deriveVehicleLeanRadians } from './vehicle-visuals.js';
 import { groundShadowSpans, layOnGround, paintGroundPictures, type GroundFrame } from './ground-pictures.js';
@@ -32,8 +30,6 @@ export interface RenderMeasurements {
   stripGround: StripRenderMetrics;
   terrainLineCount: number;
   terrainOutputPixels: number;
-  /** Pixels the visible walls painted. */
-  wallPixels: number;
   visibleSpriteCount: number;
   spriteOutputSamples: number;
   spriteWrittenPixels: number;
@@ -58,7 +54,6 @@ export function createRenderMeasurements(): RenderMeasurements {
     stripGround: createStripRenderMetrics(),
     terrainLineCount: 0,
     terrainOutputPixels: 0,
-    wallPixels: 0,
     visibleSpriteCount: 0,
     spriteOutputSamples: 0,
     spriteWrittenPixels: 0,
@@ -83,17 +78,13 @@ interface RenderScene {
   readonly guide: { readonly coordinates: Pick<PlanCoordinateReader, 'toWorld' | 'forwardEnd'> };
   readonly camera: PseudoCamera;
   /**
-   * The player, drawn after the ground and walls and among the pictures by its base point's depth, before the nearer
+   * The player, drawn after the ground and among the pictures by its base point's depth, before the nearer
    * ones; null draws none.
    */
   readonly player: RenderPlayer | null;
   readonly terrainParameters: TerrainRenderParameters;
   /** The pictures but the player's: course images, puffs and the other vehicles' pictures. */
   readonly worldSprites: readonly CourseSprite[];
-  /** The visible walls on the resident Route. */
-  readonly walls: readonly RouteWall[];
-  /** The ceilings on the resident Route. */
-  readonly ceilings: readonly RouteCeiling[];
   /** How the course pictures are drawn: as boards in the road's section, or at their full width. */
   readonly coursePictures: CoursePictureDrawing;
 }
@@ -115,19 +106,6 @@ export function createRenderWorkspace() {
     strips: createStripRenderMetrics(),
     /** A ground row's pixels' laterals: `(2 × pixelCentre(x) − (xGroundL + xGroundR)) / (xGroundR − xGroundL)`. */
     laterals: { first: 0, k: 1, times: 2, minus: 0, over: 1 },
-    /** Each frame's walls within the visible interval and the x of each one's last column. */
-    walls: [] as RouteWall[],
-    wallX: [] as number[],
-    wall: {
-      column: new Uint16Array(0),
-      heights: { first: 0, k: 1, times: -1, minus: 0, over: 1 },
-      strips: createStripRenderMetrics(),
-      wallPixels: 0,
-    } as WallWorkspace,
-    /** Each frame's ceilings within the visible interval and the y of each one's last row. */
-    ceilings: [] as RouteCeiling[],
-    ceilingY: [] as number[],
-    ceilingStrips: createStripRenderMetrics(),
     /** Each row's shaded pixel spans. */
     shade: [] as number[],
     /**
@@ -149,7 +127,7 @@ export function createRenderWorkspace() {
     rowFirst: new Int32Array(0),
     rowLines: [] as number[],
     /**
-     * The picture rows drawn after a terrain row and its walls, lying on the ground: each terrain row's first and last entry, and each
+     * The picture rows drawn after a terrain row, lying on the ground: each terrain row's first and last entry, and each
      * entry's picture, screen row and next entry (-1 ends).
      */
     laidFirst: [] as number[],
@@ -198,7 +176,7 @@ function markedPicture(asset: SpriteAsset): SpriteAsset {
 
 /**
  * Where `sprite`, drawn marked (`WATCH_MARK`), shows in `target` as drawn so far, which the sky fills first: where some
- * pixel within its bounds still holds the mark; null where what was drawn after it (the nearer ground over a crest, a wall, a picture between)
+ * pixel within its bounds still holds the mark; null where what was drawn after it (the nearer ground over a crest, a picture between)
  * covers all of it, or where it lies outside the frame. Its marks are then taken off, leaving its colors.
  */
 function shownPicture(
@@ -271,31 +249,19 @@ function paintOutsideWindow(
 /**
  * Render the driving frame into `target`, a scene frame of any fineness (`sceneFineness`): every coordinate logical,
  * each display pixel measured at its logical centre (`pixelCentre`); with `watched`, the name of a picture among the world's, where that picture
- * shows (`ShownPicture`) under the ground, walls and pictures drawn after it, but not the player's picture or those
+ * shows (`ShownPicture`) under the ground and pictures drawn after it, but not the player's picture or those
  * nearer than it, else null.
  */
 export function renderDriving(
   target: SoftwareSurface,
-  {
-    sky,
-    skyYaw,
-    windows,
-    guide,
-    camera,
-    player,
-    terrainParameters,
-    worldSprites,
-    walls,
-    ceilings,
-    coursePictures,
-  }: RenderScene,
+  { sky, skyYaw, windows, guide, camera, player, terrainParameters, worldSprites, coursePictures }: RenderScene,
   { ground, workspace }: RenderOptions,
   measurements: RenderMeasurements | null = null,
   watched: string | null = null,
 ): ShownPicture | null {
   const renderCamera = camera;
   const k = sceneFineness(target);
-  // Every standing picture's height is drawn at f·cos(pitch)/d, as a wall's and the ground's are.
+  // Every standing picture's height is drawn at f·cos(pitch)/d, as the ground's is.
   const heightRatio = pictureHeightRatio(camera);
   // The terrain's forward visible interval also bounds the course sprites; it is computed once per frame.
   const { lines: terrain, visible } = generateTerrainLines(guide, camera, terrainParameters, k, workspace.terrain);
@@ -406,29 +372,6 @@ export function renderDriving(
   const sprites = visibleSprites.some((sprite) => sprite.asset.lies && sprite.l !== undefined)
     ? visibleSprites.filter((sprite) => !(sprite.asset.lies && sprite.l !== undefined))
     : visibleSprites;
-  // Walls reaching the visible interval; each paints a column after every terrain row at its stations.
-  const shownWalls = workspace.walls,
-    wallX = workspace.wallX,
-    wallWorkspace = workspace.wall;
-  shownWalls.length = wallX.length = 0;
-  wallWorkspace.wallPixels = 0;
-  if (visible)
-    for (const wall of walls)
-      if (wall.end >= camera.s + visible.dStart && wall.start <= camera.s + visible.dEnd) {
-        shownWalls.push(wall);
-        wallX.push(NaN);
-      }
-  // Ceilings reaching the visible interval; each paints its rows after every terrain row at its stations.
-  const shownCeilings = workspace.ceilings,
-    ceilingY = workspace.ceilingY;
-  shownCeilings.length = ceilingY.length = 0;
-  if (visible)
-    for (const ceiling of ceilings)
-      if (ceiling.end >= camera.s + visible.dStart && ceiling.start <= camera.s + visible.dEnd) {
-        shownCeilings.push(ceiling);
-        ceilingY.push(NaN);
-      }
-
   let terrainOutputPixels = 0;
   let spriteOutputSamples = 0;
   let spriteWrittenPixels = 0;
@@ -568,25 +511,12 @@ export function renderDriving(
         laterals,
         line.d,
         stripStats,
-        // Shadows darken the row's own ground as it is written, before any wall or sprite at its depth.
+        // Shadows darken the row's own ground as it is written, before any sprite at its depth.
         shade,
       );
       terrainOutputPixels += stripStats.outputPixels - before;
       // Then the pictures lying on this ground row, in their lying order, darkened as its shadows darken it.
       if (onPictures.length) spriteWrittenPixels += paintGroundPictures(target, line, onPictures, shade, k);
-      // At equal depth: ground, then walls, then ceilings, then sprites.
-      for (let i = 0; i < shownWalls.length; i++) {
-        const wall = shownWalls[i]!;
-        if (wall.holds(line.s))
-          wallX[i] = drawWallColumn(target, wall, line, renderCamera, wallX[i]!, wallWorkspace, k);
-      }
-      // Then the ceilings over it: the ground turned over at their heights.
-      for (let i = 0; i < shownCeilings.length; i++) {
-        const ceiling = shownCeilings[i]!;
-        ceilingY[i] = ceiling.holds(line.s)
-          ? drawCeilingRows(target, ceiling, line, renderCamera, ceilingY[i]!, laterals, workspace.ceilingStrips, k)
-          : NaN;
-      }
       // Then the picture rows lying on this ground row, far anchors to near.
       for (let entry = laidFirst[lineIndex++]!; entry >= 0; entry = laidNext[entry]!)
         drawRows(sprites[laidSprite[entry]!]!, laidRow[entry]!, laidRow[entry]! + 1);
@@ -627,7 +557,6 @@ export function renderDriving(
   Object.assign(measurements.stripGround, stripStats);
   measurements.terrainLineCount = terrain.length;
   measurements.terrainOutputPixels = terrainOutputPixels;
-  measurements.wallPixels = wallWorkspace.wallPixels;
   measurements.visibleSpriteCount = visibleSprites.length;
   measurements.spriteOutputSamples = spriteOutputSamples;
   measurements.spriteWrittenPixels = spriteWrittenPixels;

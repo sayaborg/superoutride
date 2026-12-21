@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 73,
+  "version": 74,
   "entry": "stage-1",
   "maxLaps": 1,
   "bearing": 0,
@@ -1479,8 +1479,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -4488,8 +4486,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -6107,8 +6103,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -7799,8 +7793,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -10821,8 +10813,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -12453,8 +12443,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -13615,8 +13603,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -16013,8 +15999,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -17329,8 +17313,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -19157,8 +19139,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -21140,8 +21120,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -23118,8 +23096,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -24405,8 +24381,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -25301,8 +25275,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -27376,8 +27348,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -30485,8 +30455,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -31870,8 +31838,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",

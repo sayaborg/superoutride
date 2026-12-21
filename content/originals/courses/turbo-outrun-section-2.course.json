@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 73,
+  "version": 74,
   "entry": "chicago",
   "maxLaps": 1,
   "bearing": 0,
@@ -2797,8 +2797,6 @@
           "material": "KERB"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -15807,8 +15805,6 @@
           "material": "KERB"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -23516,8 +23512,6 @@
           "material": "KERB"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -44777,8 +44771,6 @@
           "material": "KERB"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -70598,8 +70590,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -104491,8 +104481,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",

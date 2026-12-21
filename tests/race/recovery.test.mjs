@@ -46,14 +46,12 @@ const RUNOFF = 8;
  * material's edges are continuous.
  */
 const HOLE = { open: 96, from: 100, to: 104, close: 108, near: 1, far: 7, middle: 4 };
-/** Sector 2's invisible solid wall, its ends free: 3 m right of its right lane, from 20 m to 80 m into its straight. */
-const WALL = { from: 20, to: 80, offset: 3 };
 /** A movable object's picture, an original's picture under another name. */
 const MOVABLE = 'movable-fixture';
 
 /**
  * A synthetic flat circuit of three Sections, each a 200 m straight and a 120° right arc of 80 m radius with two lanes
- * and 8 m of runoff each side. Sector 2 has a hole in its right runoff and a solid wall beside its right lane; Sector 3
+ * and 8 m of runoff each side. Sector 2 has a hole in its right runoff; Sector 3
  * is DIRT on its left half and SAND on its right. `objects` stand in Sector 2's straight, each a body at `offset`
  * metres into it and native lateral `l`, one part 1.5 m wide, movable (`true`, the number of its pieces, or `{ near }`
  * its start by itself) or fixed.
@@ -73,7 +71,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 73,
+    version: 74,
     entry: id(0),
     maxLaps: 3,
     bearing: 0,
@@ -108,13 +106,6 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
                   lateral: { lane: 'b', side: 'right', offset: lateral },
                 })),
               })),
-              {
-                id: 'rail',
-                knots: [WALL.from, WALL.to].map((offset) => ({
-                  at: { joint: 's1', offset },
-                  lateral: { lane: 'b', side: 'right', offset: WALL.offset },
-                })),
-              },
             ]
           : [],
       strips:
@@ -131,19 +122,6 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
                 strip(k, 0, null, { lane: 'b', side: 'left', offset: 0 }, outerRight(k), 'SAND'),
               ]
             : [strip(k, 0, null, outerLeft, outerRight(k))],
-      walls:
-        k === 1
-          ? [
-              {
-                boundary: 'rail',
-                start: { joint: 's1', offset: WALL.from },
-                end: { joint: 's1', offset: WALL.to },
-                solid: { freeStart: 0.3, freeEnd: 0.3 },
-                strips: [],
-              },
-            ]
-          : [],
-      ceilings: [],
       sprites:
         k === 1
           ? objects.map(({ offset, l, movable }) => ({
@@ -413,19 +391,18 @@ test('a vehicle landed inverted below the ground recovers as overturned, before 
 });
 
 test('a vehicle held while drive reaches its wheels recovers on the 44th counted step, whatever holds it', async () => {
-  // Nose first against the left course limit, the solid wall's line and its free end, a fixed object.
+  // Nose first against the left course limit and the right one.
   const holds = [
-    { name: 'course limit', offset: 150, l: lane('a') - LANE / 2 - RUNOFF, yawOffset: -Math.PI / 2 },
-    { name: 'wall line', offset: 50, l: lane('b') + LANE / 2 + WALL.offset, yawOffset: Math.PI / 2 },
-    { name: 'wall end', offset: WALL.to, l: lane('b') + LANE / 2 + WALL.offset, yawOffset: Math.PI, along: true },
+    { name: 'left course limit', offset: 150, l: lane('a') - LANE / 2 - RUNOFF, yawOffset: -Math.PI / 2 },
+    { name: 'right course limit', offset: 50, l: lane('b') + LANE / 2 + RUNOFF, yawOffset: Math.PI / 2 },
   ];
   for (const hold of holds) {
     const { race, scene, actor } = await run();
     const { frontAxle } = actor.model.compiledVehicle;
-    // Its front axle a little short of the line, or of the free end along the road.
+    // Its front axle a little short of the line.
     const reach = frontAxle + 0.3;
-    const s = sector2(scene, hold.offset) + (hold.along ? reach : 0);
-    const l = hold.along ? hold.l : hold.l - Math.sign(hold.yawOffset) * reach;
+    const s = sector2(scene, hold.offset);
+    const l = hold.l - Math.sign(hold.yawOffset) * reach;
     place(scene, race.player.body, s, l, { yawOffset: hold.yawOffset });
     const result = untilRecovered(race, actor, throttle, 600);
     assertStuck(result);

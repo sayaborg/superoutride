@@ -60,13 +60,9 @@ export type CourseElementKind =
   | 'repeat'
   | 'strip'
   | 'text'
-  | 'wall'
-  | 'wall-strip'
-  | 'wall-strip-knot'
   | 'sprite'
   | 'object'
   | 'environment'
-  | 'ceiling'
   | 'crossing'
   | 'weather'
   | 'gate'
@@ -747,52 +743,6 @@ function readSection(
         });
     }),
   );
-  // Walls: the Boundary line they follow and their color Strips.
-  list(section.walls).forEach((wall, i) => {
-    const at = `${pointer}/walls/${i}`;
-    kept(`wall ${at} ${memo?.id(wall)}`, () => {
-      const v = record(wall);
-      const boundary = boundaries.get(String(v.boundary));
-      add('wall', at, v, { positions: ['start', 'end'], values: { boundary: v.boundary, solid: v.solid !== null } });
-      const element = elements.at(-1)!;
-      const from = element.positions.start?.s,
-        to = element.positions.end?.s;
-      if (boundary && typeof from === 'number' && typeof to === 'number')
-        try {
-          elements[elements.length - 1] = {
-            ...element,
-            lines: {
-              line: [from, ...boundary.vertices.map((vertex) => vertex.at.s).filter((s) => s > from && s < to), to].map(
-                (s) => ({
-                  s,
-                  l: resolveCourseLateral({ boundary: boundary.id, offset: 0 }, s, courseLines, at),
-                  authored: s === from || s === to,
-                }),
-              ),
-            },
-          };
-        } catch (error) {
-          // A wall its Boundary does not cover keeps no line, with the problem.
-          elements[elements.length - 1] = {
-            ...element,
-            problem: element.problem ?? problemOf(error, `${at}/boundary`),
-          };
-        }
-      repeats(v.strips, `${at}/strips`);
-      expand(v.strips, `${at}/strips`, (source, offset, path, copies) => {
-        list(source.knots).forEach((knot, k) => {
-          const kv = record(knot);
-          add('wall-strip-knot', `${path}/knots/${k}`, kv, {
-            offset,
-            copies,
-            positions: ['at'],
-            values: { bottom: kv.bottom, top: kv.top },
-          });
-        });
-        add('wall-strip', path, source, { offset, copies, values: { color: source.color } });
-      });
-    });
-  });
   // Sprites: each placement, its body making it an object.
   repeats(section.sprites, `${pointer}/sprites`);
   expand(section.sprites, `${pointer}/sprites`, (source, offset, path, copies) =>
@@ -812,17 +762,7 @@ function readSection(
       add('environment', path, source, { offset, copies, positions: ['at'], values: { name: source.name } }),
     ),
   );
-  // Ceilings, crossings and weather: each one at its written Positions, so what is said of them opens where it is written.
-  list(section.ceilings).forEach((ceiling, i) =>
-    kept(`ceiling ${i} ${memo?.id(ceiling)}`, () => {
-      const v = record(ceiling);
-      add('ceiling', `${pointer}/ceilings/${i}`, v, {
-        positions: ['start', 'end'],
-        laterals: ['left', 'right'],
-        values: { height: v.height, color: v.color },
-      });
-    }),
-  );
+  // Crossings and weather: each one at its written Positions, so what is said of them opens where it is written.
   list(section.crossings).forEach((crossing, i) =>
     kept(`crossing ${i} ${memo?.id(crossing)}`, () => {
       const v = record(crossing);

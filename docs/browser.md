@@ -748,7 +748,7 @@ CHASE's rival has its distance (`approachGap`) from READY's beginning, before it
 finds where the frame still shows any pixel of the opponent's picture (`ShownPicture`: the picture is drawn with
 every color marked by bit 15, which no RGB555 color sets, and shows where a pixel still holds the mark, whatever its
 color; the marks are then taken off) once what lies between has been drawn, the nearer ground
-past a crest, a wall or a picture between, and before the player's own picture, which never hides it. An opponent
+past a crest or a picture between, and before the player's own picture, which never hides it. An opponent
 beyond what the frame draws, or off it, has no marker. The marker is its word over a `▼` in the normal font, YELLOW
 with the font's shadow, 16 pixels high and 8 wide a character at any distance, the word and the arrow centred 2 pixels
 clear above the picture's top, kept within the frame. The word is RIVAL among two competitors present (DUEL), else the
@@ -848,7 +848,7 @@ The first frame reports immediately, then approximately every half second.
 
 The ground detail shows the reporting window's maximum visible active Strip count,
 the compiled course maximum and active limit, the latest frame's scene-render CPU milliseconds,
-and the maximum over the most recent 120 rendered frames (`max120`), then the pixels the latest frame's walls painted and the [puffs](puffs.md) alive (`puffs`). The renderer reads no clock: its
+and the maximum over the most recent 120 rendered frames (`max120`), then the [puffs](puffs.md) alive (`puffs`). The renderer reads no clock: its
 caller times the scene render. The active count includes
 hidden declarations in each contributing source slab; it is a maximum, not a sum over pixels or
 Sections. These observations are measurements, not device-capacity verdicts.
@@ -957,7 +957,7 @@ them, and the driving definition's game-wide defaults otherwise; each group's la
 `game-wide`). TIRES F/R's LS, the load sensitivity, is always the driving definition's, every vehicle's, and its
 BAL, the grip balance, always the run vehicle's mechanics document's. Every other
 group tunes the driving definition. RIVAL PACE drives no vehicle in a tuned run, which has no rivals: it takes effect once the exported definition
-is adopted as content. BODY CONTACT is the rebuilt run's own: its walls, course limits and objects push with the
+is adopted as content. BODY CONTACT is the rebuilt run's own: its course limits and objects push with the
 tuned values at once. Each adjustment is admitted by the
 compiler of the document it changed, the driving document's or the vehicle mechanics document's; a rejected one changes
 nothing. An admitted adjustment rebuilds the

@@ -376,7 +376,7 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
     id: 'BWF',
     group: 'CONTACT',
     label: 'BWF',
-    description: 'wall friction, as a fraction of the push',
+    description: 'course limit friction, as a fraction of the push',
     unit: '',
     scale: 100,
     min: 0,

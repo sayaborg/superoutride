@@ -537,12 +537,10 @@ race: they are bound neither to lanes nor to the traffic speed, drive the racing
 vehicles to pass them. Neither hits another vehicle or a solid object on purpose.
 Drivers read the surface ahead: on a surface with less grip they corner and brake within what it gives.
 
-Walls — guardrails, walls and cliff faces — run along the road. A visible wall stands on its line, rising
-above the road, dropping below it, or both, in strips of color that may repeat along the road. A solid
-wall cannot be crossed at any height: a vehicle touching it is pushed back across the road, and sliding
-along it slows the vehicle. A wall may be invisible, and a wall may be for looks only. The edge of the
-course's ground is an invisible solid wall, except where the course opens it: there a vehicle can drive
-off, falls, and returns to the road.
+A course is its ground and its boards alone. Guardrails, fences, tunnel walls and cliff faces are boards along the
+road. The edge of the course's ground is its limit, which a vehicle cannot cross at any height: a vehicle touching it
+is pushed back across the road, and sliding along it slows the vehicle. Where the course leaves a hole in its ground
+inside its limits, a vehicle can drive off, falls, and returns to the road.
 
 A roadside object such as a tree, a sign or a building can be solid; grass, bushes and other scenery are
 not. A solid object is solid across a width no wider than its picture and has no depth along the road. A
@@ -560,8 +558,8 @@ Sound has three owners (K, 2026-10-31). Engine, tire and contact sound are physi
 every course. A course's music and jingles go with the course, whichever series or FREE PLAY runs it. Menu sounds and a
 series' title track belong to the menus.
 
-Engine, tire and contact sound follow physical observations. A hit on a vehicle, a wall or an object sounds
-once, at the instant it begins, louder the harder the hit; sliding along a wall or another vehicle makes no
+Engine, tire and contact sound follow physical observations. A hit on a vehicle, a course limit or an object
+sounds once, at the instant it begins, louder the harder the hit; sliding along a limit or another vehicle makes no
 sound of its own. Only contacts of the player's own vehicle sound.
 
 Music is original. Each series has a title track. On SELECT SERIES the series in focus plays its track from its
@@ -598,10 +596,10 @@ centre of what it shows, standing above it and lying on the nearer ground below 
 picture at the same place and size. Every vehicle, and every cone or barricade, casts a shadow on the road directly
 below it, grounded or in the air, so the height and landing point of a jump read at a glance: a second picture paired
 with each picture, drawn at the same size with its base on the road beneath, turning with the vehicle and halving the
-road's brightness; it falls on the road alone, never on walls, vehicles or objects. Vehicle pictures and their shadows
+road's brightness; it falls on the road alone, never on vehicles or objects. Vehicle pictures and their shadows
 are generated, every size of each its own picture, from a solid built from four views of the vehicle (front, side, rear
 and top), by the [picture contract](image-assets.md#picture-contract). Every vehicle in view throws puffs from its rear: a rear tire sliding on
-hard ground throws smoke (more the more it slides), and the body sparks where it bottoms or scrapes a wall; on soft
+hard ground throws smoke (more the more it slides), and the body sparks where it bottoms; on soft
 ground the ground itself flies, dust or spray in the ground's own color, while the tire only rolls there too; the
 exhaust throws a flame at each afterfire and as the fuel is cut. A puff is a cluster of dots that comes apart as it
 spreads, an opaque picture like the rest, hidden by what stands before it ([Puffs](puffs.md)). Courses and assets
@@ -622,6 +620,6 @@ including open outer sides. Later Strips replace earlier colors or erase them to
 areas reveal the background below as well as above the horizon. Material and color can be authored independently on the same Strip. [Content and gameplay](content-and-gameplay.md#strips)
 owns authoring; [Architecture](architecture.md#strip-rendering) owns how a pixel reads them.
 
-Every pixel of the ground and walls shows the point its centre meets, as the rendering contract linked above defines;
+Every pixel of the ground shows the point its centre meets, as the rendering contract linked above defines;
 there is no display setting for it. Ground contains no image assets;
 lettering, kerbs and cliff edges expand from saved Strip constructs.
