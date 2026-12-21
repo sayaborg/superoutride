@@ -1,3 +1,4 @@
+import { DefinitionDomainError } from '../core/admission.js';
 import type { CompiledEngineSound } from './engine-sound.js';
 
 /** What an engine sound reads of its vehicle's engine. */
@@ -17,11 +18,18 @@ export interface VehicleEngineSound extends CompiledEngineSound {
   readonly compressionRatio: number;
 }
 
-/** `sound` as the vehicle with the admitted `engine` sounds it. */
+/**
+ * `sound` as the vehicle with the admitted `engine` sounds it. A displacement positive in cubic centimetres may still be
+ * no volume once in cubic metres over the sound's cylinders: one cylinder's swept volume must be finite and positive
+ * (`DefinitionDomainError` at `displacementCc`), as the exhaust divides by it.
+ */
 export function compileVehicleEngineSound(sound: CompiledEngineSound, engine: EngineFacts): VehicleEngineSound {
-  return Object.freeze({
-    ...sound,
-    sweptVolume: (engine.displacementCc * 1e-6) / sound.firingPhases.length,
-    compressionRatio: engine.compressionRatio,
-  });
+  const cylinders = sound.firingPhases.length,
+    sweptVolume = (engine.displacementCc * 1e-6) / cylinders;
+  if (!(Number.isFinite(sweptVolume) && sweptVolume > 0))
+    throw new DefinitionDomainError(
+      'displacementCc',
+      `Expected one cylinder's swept volume, the displacement over the sound's ${cylinders} cylinders, finite and positive in m³`,
+    );
+  return Object.freeze({ ...sound, sweptVolume, compressionRatio: engine.compressionRatio });
 }

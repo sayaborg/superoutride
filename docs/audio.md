@@ -181,7 +181,10 @@ geometry.
 
 A vehicle's mechanics give its engine sound two values ([vehicle engine sound](../src/audio/vehicle-engine-sound.ts)):
 one cylinder's swept volume, the displacement over the cylinders, and the geometric compression ratio, each within the
-engine facts' limits (`ENGINE_FACT_LIMITS`).
+engine facts' limits (`ENGINE_FACT_LIMITS`). The swept volume, in cubic metres, is finite and positive, which a
+displacement positive in cubic centimetres need not give once over the sound's cylinders; the pairing rejects one that
+is not (`invalid_value` at the listing's `/sound`, at a DEV retune's `/powertrain/displacementCc`), as the exhaust
+divides by it.
 `compileVehicleEngineSound` takes them once where the vehicle catalog pairs a vehicle's mechanics with its listing's
 sound (`createVehicleDefinition`), and the vehicle's `sound` carries them; when DEV's ENGINE SOUNDS panel changes a
 sound, the audio lifetime pairs it again for each vehicle using it.

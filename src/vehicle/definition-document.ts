@@ -381,14 +381,15 @@ export function compileVehicleListingDocument(
 
 /**
  * Pair one vehicle's compiled mechanics and listing, where the vehicle and its engine sound meet: under `document`, the
- * listing names each of the mechanics' gears or none (at `pointers.gears`), and its engine kind takes the mechanics'
- * cycle (at `pointers.engineKind`).
+ * listing names each of the mechanics' gears or none (at `pointers.gears`), its engine kind takes the mechanics'
+ * cycle (at `pointers.engineKind`), and the displacement over the sound's cylinders is a volume (at
+ * `pointers.displacement`).
  */
 export function pairVehicleDefinition(
   mechanics: CompiledVehicleMechanics,
   listing: CompiledVehicleListing,
   document: string,
-  pointers: { readonly gears: string; readonly engineKind: string },
+  pointers: { readonly gears: string; readonly engineKind: string; readonly displacement: string },
 ): AdmissionResult<CompiledVehicleDefinition> {
   return admit(document, () => {
     const names = listing.source.visuals.gearNames,
@@ -406,7 +407,10 @@ export function pairVehicleDefinition(
       pointers.engineKind,
       `Expected an engine of cycle ${cycle}, not ${kind}`,
     );
-    return createVehicleDefinition(mechanics, listing);
+    return admitDomain(
+      () => createVehicleDefinition(mechanics, listing),
+      () => pointers.displacement,
+    );
   });
 }
 
@@ -447,7 +451,7 @@ export function retuneVehicleMechanics(
       sound: definition.sound,
     },
     document,
-    { gears: '/powertrain/gearRatios', engineKind: '/powertrain/cycle' },
+    { gears: '/powertrain/gearRatios', engineKind: '/powertrain/cycle', displacement: '/powertrain/displacementCc' },
   );
 }
 
