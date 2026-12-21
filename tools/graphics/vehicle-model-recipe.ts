@@ -170,7 +170,7 @@ export interface ModelPaintRecipe extends ModelRecipeBase {
   readonly finish: PlainFinish | GlossyFinish;
   /** The wheels spun: what lies inside a rim is averaged over a turn. */
   readonly wheels: readonly ModelWheel[];
-  /** Each color of the set: a color for each paint; the first livery is the model's own paints. */
+  /** Each color of the set: a color for each paint; a paint's own key color takes its measured steps. */
   readonly liveries: Readonly<Record<string, readonly Rgb[]>>;
   readonly brakeLamp: { readonly off: Rgb; readonly on: Rgb };
 }

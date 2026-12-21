@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { readGlbModel } from '../../tools/graphics/glb-model.ts';
 import { buildModelVehicleSolid } from '../../tools/graphics/model-vehicle-solid.ts';
@@ -466,6 +466,37 @@ test('a glossy finish mirrors and glares by roughness, darkens by occlusion and 
   );
 });
 
+test('in every set colored by paints, liveries that give a paint the same color draw it in the same steps', async () => {
+  const directory = new URL('../../content/vehicle-picture-sources/', import.meta.url);
+  const names = (await readdir(directory)).filter((file) => file.endsWith('.json')).map((file) => file.slice(0, -5));
+  let sets = 0;
+  for (const name of names) {
+    const value = JSON.parse(await readFile(new URL(`${name}.json`, directory), 'utf8'));
+    if (!Object.hasOwn(value, 'paints')) continue;
+    const painted = readVehicleModelRecipe(value);
+    const set = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
+    const liveries = Object.entries(painted.liveries);
+    assert.deepEqual(
+      Object.keys(set.palettes),
+      liveries.map(([livery]) => livery),
+      name,
+    );
+    painted.ramps.paints.forEach((count, paint) => {
+      const from = painted.ramps.paints.slice(0, paint).reduce((sum, n) => sum + n, 0);
+      for (const [a, colorsA] of liveries)
+        for (const [b, colorsB] of liveries)
+          if (colorsA[paint].join() === colorsB[paint].join())
+            assert.deepEqual(
+              set.palettes[a].slice(from, from + count),
+              set.palettes[b].slice(from, from + count),
+              `${name}: paint ${paint} in ${a} and ${b}`,
+            );
+    });
+    sets++;
+  }
+  assert.ok(sets > 0);
+});
+
 test('the NSR500 of 1984’s saved set: two paint ramps of three and eight greys, in eight liveries', async () => {
   const value = JSON.parse(await readFile(new URL(`../../content/sprites/${PAINTED}.json`, import.meta.url), 'utf8'));
   const { set } = readVehicleSpriteSetDocument(value, PAINTED);
@@ -660,7 +691,6 @@ for (const [vehicle, name] of [
     const palettes = Object.values(value.palettes);
     assert.equal(palettes.length, 4);
     // The glass (slots 10–11), the greys (12–14) and the lamp are every livery's; the body (1–5) is each livery's own.
-    // The white (6–8) and the lens (9) are keyed alike in every livery but may differ by a step, as the police Nova's.
     for (const palette of palettes) assert.deepEqual(palette.slice(9), palettes[0].slice(9));
     assert.equal(new Set(palettes.map((p) => p.slice(0, 5).join())).size, 4, 'the body');
     // No palette color, nor the lamp's, is the model's magenta.
