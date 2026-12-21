@@ -32,6 +32,35 @@ function layerOf(relative) {
   return layer;
 }
 
+// The tool directories by where they run, each with the directories it may import; each imports only directories listed
+// before it, so they can form no cycle. The core runs in Node and in the browser: the authoring core, then the pictures'
+// tools. Node's own I/O and the commands run in Node, the browser's shared parts and its pages in the browser; neither
+// side imports the other but the sprite editor, which reads ROMs in the browser through the road data tool's reading
+// (its rule below keeps that reading free of Node).
+const toolDirectories = new Map([
+  ['authoring', []],
+  ['graphics', ['authoring']],
+  ['node', ['authoring']],
+  ['road-data', ['authoring', 'graphics', 'node']],
+  ['course', ['authoring', 'node']],
+  ['build', ['authoring', 'graphics', 'node']],
+  ['race', ['authoring', 'node']],
+  ['docs', []],
+  ['research', []],
+  ['browser-shared', ['authoring']],
+  ['workbench', ['authoring', 'browser-shared']],
+  ['course-editor', ['authoring', 'browser-shared']],
+  ['course-viewer', ['authoring', 'browser-shared']],
+  ['sprite-editor', ['authoring', 'graphics', 'browser-shared', 'road-data']],
+]);
+
+/** A tool file's directory under `tools/`. */
+function toolDirectoryOf(relative) {
+  const directory = /^tools\/([^/]+)\//.exec(relative)?.[1];
+  assert.ok(directory !== undefined && toolDirectories.has(directory), `unowned tool directory: ${relative}`);
+  return directory;
+}
+
 // The road data tool's layers, lowest first: the rules every original shares, the CPUs, Sega's 16-bit hardware, the Out
 // Run hardware, the Pole Position hardware, the Namco System 2 hardware, Taito's, JALECO's and KONAMI's,
 // then each original; its commands (the tool's
@@ -57,14 +86,40 @@ function roadDataLayer(relative) {
   return rank >= 0 ? { rank } : { rank: roadDataLayers.length, original: directory };
 }
 
-function moduleReferences(file, text) {
+/** Whether an import or export declaration brings types alone, which leave nothing at run time. */
+function typeOnly(node) {
+  if (ts.isImportDeclaration(node)) {
+    const clause = node.importClause;
+    if (!clause) return false;
+    if (clause.isTypeOnly) return true;
+    const named = clause.namedBindings;
+    return (
+      !clause.name &&
+      named !== undefined &&
+      ts.isNamedImports(named) &&
+      named.elements.length > 0 &&
+      named.elements.every((element) => element.isTypeOnly)
+    );
+  }
+  const clause = node.exportClause;
+  return (
+    node.isTypeOnly ||
+    (clause !== undefined &&
+      ts.isNamedExports(clause) &&
+      clause.elements.length > 0 &&
+      clause.elements.every((element) => element.isTypeOnly))
+  );
+}
+
+/** A module's references; `runtime` leaves out those that bring types alone. */
+function moduleReferences(file, text, { runtime = false } = {}) {
   if (file.endsWith('.html')) {
     const references = new Set();
     // Extract script containers only; module dependencies inside them are parsed as JavaScript.
     for (const [, attributes, body] of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
       const src = attributes.match(/(?:^|\s)src\s*=\s*(["'])(.*?)\1/i)?.[2];
       if (src) references.add(src);
-      else for (const ref of moduleReferences(`${file}.mjs`, body)) references.add(ref);
+      else for (const ref of moduleReferences(`${file}.mjs`, body, { runtime })) references.add(ref);
     }
     return [...references];
   }
@@ -72,9 +127,11 @@ function moduleReferences(file, text) {
   const references = new Set();
   function visit(node) {
     let ref;
-    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) ref = node.moduleSpecifier;
-    else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) ref = node.argument.literal;
-    else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference))
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      if (!(runtime && typeOnly(node))) ref = node.moduleSpecifier;
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
+      if (!runtime) ref = node.argument.literal;
+    } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference))
       ref = node.moduleReference.expression;
     else if (
       ts.isCallExpression(node) &&
@@ -88,7 +145,8 @@ function moduleReferences(file, text) {
         ts.isPropertyAccessExpression(node.expression) &&
         node.expression.name.text === 'addModule')
     ) {
-      const entry = node.arguments?.[0];
+      // A worker's or worklet's entry starts a module graph of its own: it is no run-time import of this file.
+      const entry = runtime ? undefined : node.arguments?.[0];
       ref =
         entry && ts.isNewExpression(entry) && ts.isIdentifier(entry.expression) && entry.expression.text === 'URL'
           ? entry.arguments?.[0]
@@ -117,6 +175,13 @@ function checkDirection(from, to) {
         target = layerOf(to);
       assert.ok(source === target || rank.get(target) < rank.get(source), `upward domain dependency: ${edge}`);
     }
+  }
+  if (from.startsWith('tools/') && to.startsWith('tools/')) {
+    const [source, target] = [toolDirectoryOf(from), toolDirectoryOf(to)];
+    assert.ok(
+      source === target || toolDirectories.get(source).includes(target),
+      `tool directory dependency not declared: ${edge}`,
+    );
   }
   // Tools share race and view compositions, never the browser shell; from the shell, every tool may use only
   // its DOM lookup and its reusable DOM controls.
@@ -173,11 +238,40 @@ test('module discovery includes type imports, re-exports, dynamic imports and wo
   ]);
 });
 
+test('run-time references leave out what brings types alone and worker entries', () => {
+  const text = `
+    import type { A } from './a.js';
+    import { type B, type C } from './b.js';
+    import { type D, e } from './d.js';
+    export type { F } from './f.js';
+    export { g } from './g.js';
+    type H = import('./h.js').H;
+    const i = import('./i.js');
+    new Worker(new URL('./worker.ts', import.meta.url));
+  `;
+  assert.deepEqual(moduleReferences('fixture.ts', text, { runtime: true }), ['./d.js', './g.js', './i.js']);
+});
+
 test('HTML tool scripts include inline imports, module sources and worklet entries', () => {
   const text = `<script type="module" src="./external.mjs"></script>
     <script type="module">import './inline.js';
       context.audioWorklet.addModule(new URL('./worklet.js', import.meta.url));</script>`;
   assert.deepEqual(moduleReferences('fixture.html', text), ['./external.mjs', './inline.js', './worklet.js']);
+});
+
+test('the tool directories import only directories listed before them, each side never the other', () => {
+  const listed = [...toolDirectories.keys()];
+  for (const [directory, imports] of toolDirectories)
+    for (const target of imports)
+      assert.ok(listed.indexOf(target) < listed.indexOf(directory), `${directory} imports ${target} listed after it`);
+  assert.throws(() => checkDirection('tools/authoring/a.ts', 'tools/course/b.ts'), /not declared/);
+  assert.throws(() => checkDirection('tools/authoring/a.ts', 'tools/browser-shared/b.ts'), /not declared/);
+  assert.throws(() => checkDirection('tools/build/a.ts', 'tools/browser-shared/b.ts'), /not declared/);
+  assert.throws(() => checkDirection('tools/workbench/a.ts', 'tools/node/b.ts'), /not declared/);
+  assert.throws(() => checkDirection('tools/course/a.ts', 'tools/build/b.ts'), /not declared/);
+  assert.throws(() => checkDirection('tools/elsewhere/a.ts', 'tools/authoring/b.ts'), /unowned tool directory/);
+  assert.doesNotThrow(() => checkDirection('tools/course/a.ts', 'tools/node/b.ts'));
+  assert.doesNotThrow(() => checkDirection('tools/sprite-editor/a.ts', 'tools/road-data/shared/zip.ts'));
 });
 
 test('root and layer direction rejects inverse dependencies without broad exemptions', () => {
@@ -237,8 +331,9 @@ test('engine and authoring dependencies follow their declared directions, includ
     'src has no root-level files',
   );
 
-  // Each source file's dependencies, for the authoring core's platform rule below.
+  // Each source file's dependencies, for the authoring core's platform rule below, and those it needs at run time.
   const graph = new Map();
+  const runtimeGraph = new Map();
   for (const root of [sourceRoot, toolRoot]) {
     const configPath = path.join(repositoryRoot, root === sourceRoot ? 'tsconfig.json' : 'tsconfig.tools.json');
     const config = ts.getParsedCommandLineOfConfigFile(
@@ -253,8 +348,16 @@ test('engine and authoring dependencies follow their declared directions, includ
     assert.ok(config, 'dependency resolution has a valid TypeScript configuration');
     for (const file of await collectFiles(root)) {
       const from = relativePath(file);
+      const text = await readFile(file, 'utf8');
+      runtimeGraph.set(
+        from,
+        moduleReferences(file, text, { runtime: true })
+          .map((ref) => dependencyTarget(file, ref, config.options))
+          .filter((to) => to !== null)
+          .map((to) => to.replace(/\.js$/, '.ts')),
+      );
       const targets = [];
-      for (const ref of moduleReferences(file, await readFile(file, 'utf8'))) {
+      for (const ref of moduleReferences(file, text)) {
         if (ref.startsWith('node:')) targets.push(ref);
         const to = dependencyTarget(file, ref, config.options);
         if (!to) continue;
@@ -289,4 +392,14 @@ test('engine and authoring dependencies follow their declared directions, includ
       assert.ok(!to.startsWith('node:'), `ROM reading reaches a Node module: ${file} -> ${to}`);
       if (!reading.includes(to)) reading.push(to);
     }
+  // No file needs at run time, however indirectly, a file that needs it; files may share types both ways.
+  const state = new Map();
+  const visit = (file, trail) => {
+    if (state.get(file) === 'done') return;
+    assert.notEqual(state.get(file), 'open', `run-time cycle: ${[...trail, file].join(' -> ')}`);
+    state.set(file, 'open');
+    for (const target of runtimeGraph.get(file) ?? []) if (runtimeGraph.has(target)) visit(target, [...trail, file]);
+    state.set(file, 'done');
+  };
+  for (const file of runtimeGraph.keys()) visit(file, []);
 });
