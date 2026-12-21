@@ -146,7 +146,7 @@ async function trace(args: readonly string[]) {
       content.definitions.vehicles.find((candidate) => candidate.compiledVehicle.id === vehicleId)!,
       content.definitions.driving,
     );
-    timing.push({ vehicleId, vehicleSha256: await runVehicleSha256(timed, content.materials), vehicle: timed });
+    timing.push({ vehicleId, vehicleSha256: await runVehicleSha256(timed), vehicle: timed });
   }
   const lines = requireLoaded(
     readRacingLines(

@@ -223,10 +223,7 @@ async function startPage(): Promise<void> {
     // Each vehicle's identity, which records are kept against.
     const vehicleSha256 = new Map<string, string>();
     for (const vehicle of vehicles)
-      vehicleSha256.set(
-        vehicle.compiledVehicle.id,
-        await runVehicleSha256(createRunVehicle(vehicle, driving), materials),
-      );
+      vehicleSha256.set(vehicle.compiledVehicle.id, await runVehicleSha256(createRunVehicle(vehicle, driving)));
     const page: RunPage = {
       content,
       materials,

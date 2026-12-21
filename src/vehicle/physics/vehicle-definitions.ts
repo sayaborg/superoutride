@@ -168,7 +168,10 @@ export function compileVehicle(definition: VehicleDefinition): Readonly<Compiled
     if (!(definition[field] >= 0 && definition[field] <= definition.overallWidth))
       throw new DefinitionDomainError(field, `${field} must be finite and lie in [0, overallWidth]`);
   }
-  const reach = Math.hypot(definition.overallLength / 2, definition.overallWidth / 2);
+  // The half diagonal by exactly rounded arithmetic, as every engine gives it: an identity holds it (`Math.hypot` is
+  // each engine's own approximation).
+  const [halfLength, halfWidth] = [definition.overallLength / 2, definition.overallWidth / 2];
+  const reach = Math.sqrt(halfLength * halfLength + halfWidth * halfWidth);
   if (!(reach <= MAXIMUM_VEHICLE_REACH))
     throw new DefinitionDomainError(
       'overallLength',

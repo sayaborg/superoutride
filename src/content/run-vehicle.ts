@@ -1,7 +1,6 @@
-import { contentDigest } from '../core/content-digest.js';
+import { dataDigest } from '../core/data-digest.js';
 import type { CompiledDrivingDefinition } from '../vehicle/compiled-driving-definition.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
-import type { SurfaceMaterialCatalog } from '../course/surface-material.js';
 
 /** The vehicle and driving definitions a run drives; everything else derives from them. */
 export interface RunVehicle {
@@ -18,18 +17,22 @@ export function createRunVehicle(
 }
 
 /**
- * Reference identity of a run vehicle on the surface material catalog it drives on: the delivered SHA-256 of the
- * vehicle mechanics, driving and material documents.
+ * Reference identity of a run vehicle: the SHA-256 of what a run reads of it (`dataDigest`), its compiled mechanics,
+ * the compiled driving, and the two facts of its listing a race reads, its form (its grid) and its contact response.
+ * Its pictures, sound and names are not read by a run and are not part of it. A DEV-tuned definition outside delivery
+ * has no reference identity.
  */
-export function runVehicleSha256(vehicle: RunVehicle, surfaceMaterials: SurfaceMaterialCatalog): Promise<string> {
-  const driving = vehicle.drivingDefinition.sha256;
-  if (driving === null) throw new Error('A driving definition outside delivery has no reference identity');
-  const mechanics = vehicle.vehicleDefinition.mechanicsSha256;
-  if (mechanics === null) throw new Error('A vehicle mechanics document outside delivery has no reference identity');
-  const identity = JSON.stringify({
-    vehicle: mechanics,
-    driving,
-    surfaceMaterials: surfaceMaterials.sha256,
+export function runVehicleSha256(vehicle: RunVehicle): Promise<string> {
+  const { vehicleDefinition, drivingDefinition } = vehicle;
+  if (drivingDefinition.sha256 === null)
+    throw new Error('A driving definition outside delivery has no reference identity');
+  if (vehicleDefinition.mechanicsSha256 === null)
+    throw new Error('A vehicle mechanics document outside delivery has no reference identity');
+  const { form, contactResponse = null } = vehicleDefinition.listing;
+  return dataDigest({
+    vehicle: vehicleDefinition.compiledVehicle,
+    form,
+    contactResponse,
+    driving: drivingDefinition.compiledDriving,
   });
-  return contentDigest(new TextEncoder().encode(identity));
 }

@@ -23,13 +23,17 @@ export function lyingOrder(a: { readonly placement: number }, b: { readonly plac
   return a.placement - b.placement;
 }
 
-/** A Section's treads: the one on top (`lyingOrder`) under Section station `s` and native lateral `l`, or null. */
+/**
+ * A Section's treads: each placed tread, kept as data (a course's identity is its data), and the one on top
+ * (`lyingOrder`) under Section station `s` and native lateral `l`, or null.
+ */
 export interface CourseTreads {
+  readonly placed: readonly PlacedTread[];
   at(s: number, l: number): CourseTread | null;
 }
 
 /** One placed tread: its place among the Section's pictures, its lying texels' extent and how a point reads them. */
-interface PlacedTread extends CourseTread {
+export interface PlacedTread extends CourseTread {
   readonly placement: number;
   /** Its lying rows' nearest and farthest stations. */
   readonly near: number;
@@ -42,13 +46,17 @@ interface PlacedTread extends CourseTread {
   readonly from: number;
   readonly width: number;
   readonly height: number;
-  readonly opaque: (offset: number) => boolean;
+  /**
+   * Whether each lying texel is opaque, 1 or 0: rows `from` to `height`, each `width` texels from its left. The course's:
+   * read and never written.
+   */
+  readonly lying: Uint8Array<ArrayBuffer>;
 }
 
 /** A course image's picture camera: its full size's, 6 m behind its base point. */
 const D = PICTURE_CAMERA.distance;
 
-const NONE: CourseTreads = Object.freeze({ at: () => null });
+const NONE: CourseTreads = Object.freeze({ placed: Object.freeze([]), at: () => null });
 
 /**
  * The Section's treads, from its placements with a `tread`: each the opaque texels of its picture's lying rows as they
@@ -84,10 +92,13 @@ export function compileCourseTreads(
     const palette = asset.palettes[source.palette]?.colors ?? level.paletteRgb555;
     const { pattern, width, height } = level;
     const colors: number[] = [];
+    const lying = new Uint8Array((height - from) * width);
     for (let v = from; v < height; v++)
       for (let u = 0; u < width; u++) {
         const index = pattern.indexAt(v * width + u);
-        if (index) colors.push(palette[index]!);
+        if (!index) continue;
+        colors.push(palette[index]!);
+        lying[(v - from) * width + u] = 1;
       }
     requireCourse(colors.length > 0, `${path}/tread`, 'A tread has opaque lying texels', 'invalid_placement');
     const v = level.anchorY + 0.5;
@@ -105,7 +116,7 @@ export function compileCourseTreads(
         from,
         width,
         height,
-        opaque: (offset: number) => pattern.indexAt(offset) !== 0,
+        lying,
       }),
     );
   }
@@ -114,6 +125,7 @@ export function compileCourseTreads(
   const nears = Float64Array.from(treads, (t) => t.near);
   const reach = Math.max(...treads.map((t) => t.far - t.near));
   return Object.freeze({
+    placed: Object.freeze(treads),
     at(s: number, l: number): CourseTread | null {
       // From the first tread whose nearest station lies within the longest tread's reach behind `s`, on to `s`: of those
       // holding the point, the one on top.
@@ -133,7 +145,7 @@ export function compileCourseTreads(
         const v = Math.floor(t.v + pictureRowsAt(z, D));
         const column = Math.floor(t.u + (l - t.l) / pictureTexelAcross(z));
         if (v < t.from || v >= t.height || column < 0 || column >= t.width) continue;
-        if (t.opaque(v * t.width + column) && (top === null || lyingOrder(top, t) < 0)) top = t;
+        if (t.lying[(v - t.from) * t.width + column] && (top === null || lyingOrder(top, t) < 0)) top = t;
       }
       return top;
     },

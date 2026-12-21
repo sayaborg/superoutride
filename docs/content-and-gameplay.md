@@ -61,8 +61,8 @@ name found in both (`readContentPlaces`). A course names its images: each name i
 place's `images/` (the image's file name without `.json`). The build works out each image's identity from its bytes; the delivery manifest's `image` entry of that
 name delivers them, checked against its digest. A course's images are exactly those it names, at most `images` of
 them; `text-tiles` is the delivered text tiles and names no course image.
-An image's pixels and colors do not change the driving and are not part of course identity; the dimensions of a
-solid sprite's image size its roadside object, so course identity includes them ([identity](#compiled-identity-and-project-publication)).
+What of an image a course's identity holds is what runs read of it, as the [identity](#compiled-identity-and-project-publication)
+rule says: a solid sprite's dimensions and a tread's lying texels count, any other pixel or color does not.
 [Development](development.md#build-outputs) owns the index and output layout.
 
 A course's display name and description are its [course texts](#course-texts), outside the course document. The
@@ -438,9 +438,10 @@ A tread is a thing lying on the ground that a tire treads: a puddle, a drift of 
 absent, the placement is no tread. A tread's picture lies: one with no lying row (neither `lies` nor folding) is
 `invalid_placement` at `/tread`, as is one whose lying rows are all transparent. Its shape is its picture's opaque lying
 texels as they lie on the ground, where the picture camera saw them, as the picture is drawn ([Pictures on the
-road](architecture.md#pictures-on-the-road)). Compilation publishes each Section's treads with
-its ground: the ground reads a tread's material where one lies, else its own, so a tire's grip and rolling resistance on
-a tread are its material's (where treads overlap, the one drawn on top, [Pictures on the
+road](architecture.md#pictures-on-the-road)). Compilation publishes each Section's treads, kept as data (each tread's
+place and lying texels, which the course's [identity](#compiled-identity-and-project-publication) holds), with its
+ground: the ground reads a tread's material where one lies, else its own, so a tire's grip and rolling resistance on a
+tread are its material's (where treads overlap, the one drawn on top, [Pictures on the
 road](architecture.md#pictures-on-the-road)), and each tread's color, the linear-light mean of its lying texels in its placement's
 palette, which is what it throws ([Puffs](puffs.md#color)).
 
@@ -877,14 +878,24 @@ asset and landmark references plus immutable material tables. Merges reuse the s
 Owned records and arrays are immutable, including nested image data. Live actor, route-lock and
 clock state belong to runs. Object identity is local to a compilation; cross-build identity uses digests.
 
-`sourceSha256` and `materialsSha256` are the delivered SHA-256 of the course document and the
-surface-material document, the [document identity](#reference-times-and-clock) the catalog supplies.
-`solidImages` holds the master `{width, height}`, in texels, of each solid sprite's image by name, the image
-dimensions its roadside objects take their shape from ([Roadside objects](#roadside-objects)).
-`buildSha256` hashes `{sourceSha256,materialsSha256,solidImages,compiler}`.
-The compiler is `superoutride.course-compiler` version 55, incorporating Link recipe v4, physical
-recipe v9, image-source recipe v3 and appearance recipe v15. Source, material, solid image dimension or
-compiler/recipe changes invalidate dependent products.
+A course's identity is what runs read of it, taken from the compiled course itself, never from a list of its inputs.
+`buildSha256` is the `dataDigest` (`src/core/data-digest.ts`) of the compiled course with its compiler record: its type,
+rules, gates, entry, Links and Sections with everything they hold — plan, lanes, Boundaries, heights, weather,
+materials (each surface material's values), barriers, ground and treads, solid objects and crossings — but not its
+map's bearing, not its Sections' appearance (`appearance`, `color`, `colorFrom`, `under`), which no run reads, and not
+where it lays them in the plan (its plan segments' start poses, its cuts' poses and its Links' transforms), which follow
+from the geometry the identity holds by sine and cosine. An identity holds only numbers every engine computes alike, by
+exactly rounded arithmetic: a build and a browser, where the workbench measures, give one course and one vehicle one
+identity (tests round each approximated `Math` result another way and expect the same identities). So a
+change of a color, of a picture's pixels outside a tread's lying texels, or of anything only drawn leaves the identity,
+its measured products and its records as they are; a change of the road, a material's values, a solid sprite's
+dimensions, a tread's lying texels, a wall's Boundary or the compiler changes it. The digest counts a compiled value's
+data and leaves out its methods, so a reader whose answers runs read keeps what it reads as data beside its methods
+(a barrier its Boundary, the ground its material and treads, a tread its lying texels). `sourceSha256` is the delivered
+SHA-256 of the course document, the [document identity](#reference-times-and-clock) the catalog supplies; it names
+the source and identifies nothing a run reads. The compiler is `superoutride.course-compiler` version 55,
+incorporating Link recipe v4, physical recipe v9, image-source recipe v3 and appearance recipe v15; a compiler change
+that changes what a run reads raises its version.
 
 Image inputs are explicit saved bytes, one per image the course names. [Image assets](image-assets.md#course-image-sources) owns source formats and diagnostics.
 Draft saving is independent of image-byte availability.
@@ -1605,11 +1616,10 @@ supply their actual prefixes; starting and later-lap arrival classes remain dist
 Identity includes course/compiler, vehicle/calibration/protection, driver policy, fixed step, start
 and seed inputs. A document's identity is the SHA-256 of its delivered bytes: its manifest digest in
 delivery, and in the build the digest of the bytes the build delivers (each catalog source carries it).
-The vehicle digest (`runVehicleSha256`) is SHA-256 of the JSON
-`{"vehicle":…,"driving":…,"surfaceMaterials":…}` holding the delivered SHA-256 of the vehicle mechanics,
-driving and surface-material documents. Everything a run drives—compiled mechanics, driving
-settings and material physics—derives from those documents; the vehicle listing is not part of it. Any
-change to their delivered bytes changes `vehicleSha256`; a listing change does not. A DEV-tuned driving
+The vehicle digest (`runVehicleSha256`) is, like the course's, what runs read of the vehicle: the `dataDigest` of its
+compiled mechanics, the compiled driving and the two facts of its listing a race reads, its form (which grid it starts
+from) and its contact response. Its pictures, sound, names and other listing facts are not part of it. The materials
+it drives on belong to the course's identity. A DEV-tuned driving
 definition is not delivered and has no identity, so a run rebuilt by DEV tuning uses no time
 budgets ([Browser](browser.md#dev-controls)). This digest is saved with each measured product and is independently
 recomputed by build and browser budget admission; both reject products carrying an old digest.

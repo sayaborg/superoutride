@@ -251,7 +251,7 @@ async function assembleCourseRun(
   named: SeriesClass,
   watched: boolean,
 ): Promise<Run> {
-  const { content, materials, vehicles, driving, raceSprites, shell } = page;
+  const { content, vehicles, driving, raceSprites, shell } = page;
   // A watched run touches no page state: it reads no driving input and reports to no DEV display.
   const performanceHud = watched ? null : page.performanceHud;
   const course = await compiling;
@@ -263,7 +263,7 @@ async function assembleCourseRun(
     vehicles,
   );
   // The one path from a request to a run: its admission and the products it needs, loaded once.
-  const prepared = await prepareRun(content, { vehicles, driving, materials }, course, runClass, rulesRequest(request));
+  const prepared = await prepareRun(content, { vehicles, driving }, course, runClass, rulesRequest(request));
   const settings = prepared.configuration;
   const { vehicle } = prepared;
   const entry = vehicle.vehicleDefinition;

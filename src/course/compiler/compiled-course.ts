@@ -5,7 +5,7 @@ import { compileCourseStrips } from './course-strip-ground.js';
 import { compileCourseLanes, validateCourseLanes } from './course-lanes.js';
 import { courseLane, type CourseLines } from '../course-lanes.js';
 import { createPlanCoordinateReader } from '../geometry/plan-coordinate-reader.js';
-import { contentDigest } from '../../core/content-digest.js';
+import { dataDigest } from '../../core/data-digest.js';
 import { UNSLICED, type WorkSlices } from '../../core/work-slices.js';
 import {
   CourseInputError,
@@ -15,13 +15,7 @@ import {
   requireCourse,
   type CourseResult,
 } from '../course-diagnostics.js';
-import {
-  courseImageNames,
-  courseSolidImageNames,
-  type CourseDocument,
-  type CourseRules,
-  type SectionDocument,
-} from '../course-document.js';
+import { courseImageNames, type CourseDocument, type CourseRules, type SectionDocument } from '../course-document.js';
 import { compileCourseGeometry, resolveCoursePosition } from '../course-geometry.js';
 import { compileMaterialCoordinateDomain } from '../course-coordinate-domain.js';
 import type { CompiledSection, CompiledLink } from './course-graph.js';
@@ -63,12 +57,10 @@ export interface CompiledCourse {
   readonly bearing: number;
   readonly gates: ReturnType<typeof compileCourseGates>;
   readonly identity: {
+    /** The delivered SHA-256 of the course document it was compiled from. */
     readonly sourceSha256: string;
-    readonly materialsSha256: string;
-    /** The master width and height, in texels, of each solid sprite's image by name. */
-    readonly solidImages: Readonly<Record<string, Readonly<{ width: number; height: number }>>>;
+    /** The SHA-256 of what runs read of it (`dataDigest`): what its measured products and records are kept against. */
     readonly buildSha256: string;
-    readonly compiler: typeof COURSE_COMPILER;
   };
   readonly sections: readonly CompiledSection[];
   readonly entry: CompiledSection;
@@ -82,6 +74,20 @@ const COURSE_COMPILER = Object.freeze({
   physical: COURSE_PHYSICAL_RECIPE,
   images: COURSE_IMAGE_SOURCE_RECIPE,
   appearance: COURSE_APPEARANCE_RECIPE,
+});
+
+/** A Section's appearance, which no run reads and so no course identity holds. */
+const SECTION_APPEARANCE = new Set(['appearance', 'color', 'colorFrom', 'under']);
+
+/**
+ * Where the compiler lays the course in the plan: its segments' start poses, its cuts' poses and its Links' transforms.
+ * They follow from the geometry the identity holds by sine and cosine, which engines round differently, so no
+ * identity holds them: a build and a browser give one course one identity.
+ */
+const PLACEMENT = Object.freeze({
+  segment: new Set(['start']),
+  cut: new Set(['pose']),
+  link: new Set(['toFromFrom']),
 });
 
 function reference<T>(lookup: (id: string) => T | undefined, id: string, path: string): T {
@@ -316,40 +322,32 @@ export async function compileCourseDocument(
       Object.freeze(section.outgoing);
       Object.freeze(section);
     }
-    const sourceSha256 = sha256,
-      materialsSha256 = materials.sha256;
-    // The master dimensions of the solid sprites' images, in texels, by name: they size the roadside objects. Their
-    // pixels and colors change no driving and stay out of the identity. A solid sprite's image is a course image: the
-    // objects' compilation refused any other.
-    const solidImages = Object.freeze(
-      Object.fromEntries(
-        courseSolidImageNames(document).map((name) => {
-          const asset = assets.get(name)!;
-          if (asset.kind !== 'sprite') throw new Error(`Solid image ${name} is not a course image`);
-          const { image } = asset;
-          return [name, Object.freeze({ width: image.width, height: image.height })];
-        }),
-      ),
-    );
-    const buildSha256 = await contentDigest(
-      new TextEncoder().encode(
-        JSON.stringify({ sourceSha256, materialsSha256, solidImages, compiler: COURSE_COMPILER }),
-      ),
+    // The course as runs read it: everything it holds but its map's bearing, its Sections' appearance and where it lays
+    // them in the plan, with the compiler that made it
+    // ([identity](../../../docs/content-and-gameplay.md#compiled-identity-and-project-publication)).
+    const left = new Map<object, ReadonlySet<string>>(),
+      rules = Object.freeze({ maxLaps: document.maxLaps });
+    for (const section of sections) {
+      left.set(section, SECTION_APPEARANCE);
+      for (const segment of section.segments) left.set(segment, PLACEMENT.segment);
+    }
+    for (const link of links) {
+      left.set(link, PLACEMENT.link);
+      left.set(link.from, PLACEMENT.cut);
+      left.set(link.to, PLACEMENT.cut);
+    }
+    const buildSha256 = await dataDigest(
+      { compiler: COURSE_COMPILER, type, rules, gates, entry, links, sections },
+      (owner, key) => left.get(owner)?.has(key) === true,
     );
     return courseSuccess(
       Object.freeze({
         id,
         type,
-        rules: Object.freeze({ maxLaps: document.maxLaps }),
+        rules,
         bearing: document.bearing,
         gates,
-        identity: Object.freeze({
-          sourceSha256,
-          materialsSha256,
-          solidImages,
-          buildSha256,
-          compiler: COURSE_COMPILER,
-        }),
+        identity: Object.freeze({ sourceSha256: sha256, buildSha256 }),
         sections: Object.freeze(sections),
         entry,
         links: Object.freeze(links),
