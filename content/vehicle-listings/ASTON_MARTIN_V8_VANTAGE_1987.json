@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 66,
+  "mechanics": "ASTON_MARTIN_V8_VANTAGE_1987",
   "visuals": {
     "spriteSet": "aston-martin-v8-vantage-1987",
     "palette": "suffolk-red",

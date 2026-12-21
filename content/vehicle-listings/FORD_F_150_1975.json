@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 48,
+  "mechanics": "FORD_F_150_1975",
   "visuals": {
     "spriteSet": "ford-f-150-1975",
     "palette": "wind-blue",

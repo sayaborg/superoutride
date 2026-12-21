@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 39,
+  "mechanics": "FERRARI_F40_1988",
   "visuals": {
     "spriteSet": "ferrari-f40-1988",
     "palette": "rosso-corsa",

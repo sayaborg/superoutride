@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 60,
+  "mechanics": "FORD_LTD_COUNTRY_SQUIRE_1979",
   "visuals": {
     "spriteSet": "ford-ltd-country-squire-1979",
     "palette": "pastel-chamois",

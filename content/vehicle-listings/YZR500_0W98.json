@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "bike",
   "selectionOrder": 22,
+  "mechanics": "YZR500_0W98",
   "visuals": {
     "spriteSet": "yzr500-0w98",
     "palette": "race",

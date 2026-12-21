@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 33,
+  "mechanics": "TURBO_ESPRIT_1984",
   "visuals": {
     "spriteSet": "turbo-esprit-1984",
     "palette": "monaco-white",

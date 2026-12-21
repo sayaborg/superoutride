@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 36,
+  "mechanics": "FERRARI_GTO_1984",
   "visuals": {
     "spriteSet": "ferrari-gto-1984",
     "palette": "rosso-corsa",

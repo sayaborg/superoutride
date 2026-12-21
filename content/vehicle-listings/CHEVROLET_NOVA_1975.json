@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 44,
+  "mechanics": "CHEVROLET_NOVA_1975",
   "visuals": {
     "spriteSet": "chevrolet-nova-1975",
     "palette": "red",

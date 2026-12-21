@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 54,
+  "mechanics": "FORD_ECONOLINE_E_150_1983",
   "visuals": {
     "spriteSet": "ford-econoline-e-150-1983",
     "palette": "light-desert-tan",

@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 24,
+  "mechanics": "FERRARI_640",
   "visuals": {
     "spriteSet": "ferrari-640",
     "palette": "race",

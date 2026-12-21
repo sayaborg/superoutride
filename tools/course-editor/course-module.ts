@@ -763,8 +763,8 @@ export const courseModule: EditorModule = {
         .filter((c) => c !== null);
       const vehicles = context
         .paths()
-        .filter((p) => /^vehicles\/[^/]+\.json$/.test(p))
-        .map((p) => p.slice('vehicles/'.length, -'.json'.length));
+        .filter((p) => /^vehicle-listings\/[^/]+\.json$/.test(p))
+        .map((p) => p.slice('vehicle-listings/'.length, -'.json'.length));
       if (vehicles.join() !== [...vehicle.options].map((o) => o.value).join()) {
         const chosen = vehicle.value;
         vehicle.replaceChildren(...vehicles.map((v) => make('option', v, { value: v })));

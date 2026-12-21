@@ -54,9 +54,10 @@ export const DRIVING_DEFINITION_ID = 'default';
 
 /**
  * Admit the catalog from its sources, from the build's files or delivery's manifest alike: exactly one
- * driving definition, named `default`, and at least one vehicle. A vehicle is a mechanics document and
- * a listing document with the same identifier, its file name; either one alone is rejected. Listings
- * resolve against the sprite sets' facts and the engine-sound catalog, and selection orders are unique.
+ * driving definition, named `default`, and at least one vehicle. A vehicle is a listing, its identifier its file name,
+ * and the mechanics document it names, which other listings may name too; a listing naming no mechanics document and a
+ * mechanics document no listing names are rejected. Listings resolve against the sprite sets' facts and the
+ * engine-sound catalog, and selection orders are unique.
  */
 export function compileVehicleDefinitions(
   sprites: VehicleSpriteFacts,
@@ -69,40 +70,41 @@ export function compileVehicleDefinitions(
   if (!single.ok) return single;
   const driving = compileDrivingDocument(single.value.value, single.value.path, single.value.sha256);
   if (!driving.ok) return driving;
-  const orders = new Set<number>();
+  const orders = new Set<number>(),
+    driven = new Set<string>();
   const vehicles: CompiledVehicleDefinition[] = [];
-  for (const file of mechanicsSources) {
-    const mechanics = compileVehicleMechanicsDocument(file.value, file.id, file.path, file.sha256);
-    if (!mechanics.ok) return mechanics;
-    const listingFile = listingSources.find((source) => source.id === file.id);
-    const paired = admit(file.path, () =>
-      requireAdmission(!!listingFile, 'unresolved_reference', '', `Expected the vehicle listing ${file.id}`),
-    );
-    if (!paired.ok) return paired;
-    const listing = compileVehicleListingDocument(listingFile!.value, listingFile!.path, sprites, sounds);
+  for (const file of listingSources) {
+    const listing = compileVehicleListingDocument(file.value, file.path, sprites, sounds);
     if (!listing.ok) return listing;
-    const catalogRules = admit(listingFile!.path, () =>
-      requireAdmission(
-        !orders.has(listing.value.source.selectionOrder),
-        'duplicate_id',
-        '/selectionOrder',
-        'Duplicate selection order',
-      ),
-    );
+    const { selectionOrder, mechanics: named } = listing.value.source;
+    const mechanicsFile = mechanicsSources.find((source) => source.id === named);
+    const catalogRules = admit(file.path, () => {
+      requireAdmission(!!mechanicsFile, 'unresolved_reference', '/mechanics', `Unknown vehicle mechanics: ${named}`);
+      requireAdmission(!orders.has(selectionOrder), 'duplicate_id', '/selectionOrder', 'Duplicate selection order');
+    });
     if (!catalogRules.ok) return catalogRules;
-    orders.add(listing.value.source.selectionOrder);
-    const vehicle = pairVehicleDefinition(mechanics.value, listing.value, listingFile!.path, {
+    orders.add(selectionOrder);
+    driven.add(named);
+    // The compiled vehicle is the listing's: its ID is the listing's, whoever else drives the same mechanics.
+    const mechanics = compileVehicleMechanicsDocument(
+      mechanicsFile!.value,
+      file.id,
+      mechanicsFile!.path,
+      mechanicsFile!.sha256,
+    );
+    if (!mechanics.ok) return mechanics;
+    const vehicle = pairVehicleDefinition(mechanics.value, listing.value, file.path, {
       gears: '/visuals/gearNames',
       engineKind: '/metadata/engineKind',
     });
     if (!vehicle.ok) return vehicle;
     vehicles.push(vehicle.value);
   }
-  const unpaired = listingSources.find((listing) => !mechanicsSources.some((source) => source.id === listing.id));
-  const listed = admit(unpaired?.path ?? '', () =>
-    requireAdmission(!unpaired, 'unresolved_reference', '', `Expected the vehicle mechanics ${unpaired?.id}`),
+  const undriven = mechanicsSources.find((source) => !driven.has(source.id));
+  const named = admit(undriven?.path ?? '', () =>
+    requireAdmission(!undriven, 'unresolved_reference', '', `Expected a vehicle listing naming ${undriven?.id}`),
   );
-  if (!listed.ok) return listed;
+  if (!named.ok) return named;
   const nonempty = admit('', () =>
     requireAdmission(vehicles.length > 0, 'invalid_value', '', 'Expected at least one vehicle definition'),
   );

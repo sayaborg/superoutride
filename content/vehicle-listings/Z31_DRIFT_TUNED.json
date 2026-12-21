@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 6,
+  "mechanics": "Z31_DRIFT_TUNED",
   "visuals": {
     "spriteSet": "nissan-300zx-turbo-1984",
     "palette": "regatta-red",

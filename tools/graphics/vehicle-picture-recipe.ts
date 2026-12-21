@@ -27,7 +27,7 @@ export const MARK_KINDS = ['glass', 'brakeLamp', 'trim', 'paint'] as const;
 export type Rgb = readonly [number, number, number];
 
 export interface VehiclePictureRecipe {
-  /** The mechanics document whose dimensions the solid takes: `content/vehicles/<vehicle>.json`. */
+  /** The vehicle whose mechanics (those its listing names) give the solid its dimensions. */
   readonly vehicle: string;
   readonly yawVariants: number;
   /** How a view's background is told from the vehicle: near-white pixels joined to the border, or zero alpha. */

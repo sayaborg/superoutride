@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 61,
+  "mechanics": "TOYOTA_SUPRA_TURBO_1987",
   "visuals": {
     "spriteSet": "toyota-supra-turbo-1987",
     "palette": "red-pearl",

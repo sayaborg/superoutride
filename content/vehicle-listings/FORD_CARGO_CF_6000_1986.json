@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 56,
+  "mechanics": "FORD_CARGO_CF_6000_1986",
   "visuals": {
     "spriteSet": "ford-cargo-cf-6000-1986",
     "palette": "white",

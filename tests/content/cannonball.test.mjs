@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
@@ -22,9 +21,9 @@ const catalog = await loadSeriesCatalog(
 const materials = await loadSurfaceMaterials(content);
 const runClass = catalog.seriesClass('cannonball', 'sports-cars');
 
-/** A vehicle's peak power over its mass, from its document's torque curve. */
+/** A vehicle's peak power over its mass, from its mechanics' torque curve. */
 const powerToWeight = (id) => {
-  const vehicle = JSON.parse(readFileSync(new URL(`../../content/vehicles/${id}.json`, import.meta.url), 'utf8'));
+  const vehicle = vehicles.find((entry) => entry.compiledVehicle.id === id).mechanics;
   const power = Math.max(
     ...vehicle.powertrain.torqueCurve.map((point) => (point.torqueNewtonMeters * point.rpm * 2 * Math.PI) / 60),
   );

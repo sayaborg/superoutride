@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 45,
+  "mechanics": "CHEVROLET_NOVA_POLICE_1975",
   "visuals": {
     "spriteSet": "chevrolet-nova-police-1975",
     "palette": "black-and-white",

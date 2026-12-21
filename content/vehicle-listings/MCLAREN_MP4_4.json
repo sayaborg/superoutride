@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 23,
+  "mechanics": "MCLAREN_MP4_4",
   "visuals": {
     "spriteSet": "mclaren-mp4-4",
     "palette": "race",

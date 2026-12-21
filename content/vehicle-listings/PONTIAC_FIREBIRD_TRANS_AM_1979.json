@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 64,
+  "mechanics": "PONTIAC_FIREBIRD_TRANS_AM_1979",
   "visuals": {
     "spriteSet": "pontiac-firebird-trans-am-1979",
     "palette": "starlight-black",

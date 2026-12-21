@@ -35,7 +35,7 @@ const SHAPE_KINDS = ['road-bike', 'formula-car', 'racing-bike'] as const;
 type VehicleShape = RoadBikeShape | FormulaCarShape | RacingBikeShape;
 
 export interface VehicleShapeRecipe extends VehiclePictureStyle {
-  /** The mechanics document whose axles, wheels and dimensions place the shape: `content/vehicles/<vehicle>.json`. */
+  /** The vehicle whose mechanics (those its listing names) place the shape by their axles, wheels and dimensions. */
   readonly vehicle: string;
   /** The distance between neighbouring surface samples, metres. */
   readonly spacing: number;

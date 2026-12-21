@@ -1,8 +1,9 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 7,
+  "version": 8,
   "form": "car",
   "selectionOrder": 13,
+  "mechanics": "BEETLE_DRIFT_TUNED",
   "visuals": {
     "spriteSet": "volkswagen-beetle-1500-1968",
     "palette": "savanna-beige",
