@@ -1662,14 +1662,14 @@ ones, whatever else changed: racing lines their course, procedure and timing veh
 procedure, the racing lines their runs drove, the crossing cars' vehicles and each vehicle; the engine loudness its
 procedure and each vehicle's inputs ([Audio](audio.md#engine-loudness)). A record compares a course's and a vehicle's
 run identities, and a build its files' digests: three questions, each answered by its own identities. The measurement
-plan says, for each saved product it measures again, why: the first of its identities that is stale, by its field. Builds admit the saved products ([`compileContent`](../tools/authoring/compile-content.ts)) and derive the
+plan says, for each saved product it measures again, why: the first of its identities that is stale, by its field. Builds admit the saved products ([`deliverContent`](../tools/authoring/compile-content.ts)) and derive the
 delivered racing lines, reference times and schedules from them, each once. A saved product that is stale, absent or
 owned by nothing measured, or reference times whose entries are not the vehicles the
 classes run on that course in catalog order (a measurement no class uses is stale), fail
 with a `measurement_stale` diagnostic at the file and the stale field that names `npm run measure -- generate`; other
 malformed values fail as any admitted document does. Changing a class's `timeMargin` changes only the series document
-and needs no measurement. Tools that produce the measured products, or need none, compile the content without
-them (`measured: false`).
+and needs no measurement. Tools that produce the measured products, or need none, compile the content short of
+them (`compileContent`), and a measurement job only what a run of its courses reads (`compileRunInputs`).
 
 Measurement is reproducible within one JavaScript engine. `Math.sin` and `Math.cos` differ between engines in their
 last bits, so the saved products are written by the Node tool alone; the workbench measures with the same

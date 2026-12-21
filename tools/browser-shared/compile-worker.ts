@@ -1,4 +1,4 @@
-import { compileContent, type ContentCompilation } from '../authoring/compile-content.js';
+import { deliverContent, type CompileOptions } from '../authoring/compile-content.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
 import { planMeasurement } from '../authoring/measure.js';
 import { MEASUREMENT_STALE, racingLinePath, referenceTimesPath } from '../authoring/measured-products.js';
@@ -23,9 +23,9 @@ import type {
 /**
  * The workbench's compiler, off the page's thread: one authoring-core compile per request. Saved measured products are
  * used while current. When they are stale, the preview measurements that are current take their place; when those do
- * not cover every stale product, the content also compiles without measured products, which editing, previews and
+ * not cover every stale product, the content compiled short of its measured products is what editing, previews and
  * running without them use. Each compile reuses the stages of the one before whose reads are unchanged. Queries about
- * a compiled course are answered from the latest compile that succeeded, with or without measured products.
+ * a compiled course are answered from the latest content that compiled, with or without measured products.
  */
 const scope = globalThis as unknown as {
   addEventListener(
@@ -62,14 +62,15 @@ const productRows = async (files: readonly DeliveredFile[]): Promise<ProductRow[
 
 const deliver = createDeliveryHolds(digest);
 
-// The latest compilation, whose unchanged stages the next compile reuses, and the latest that succeeded.
-let previous: ContentCompilation | undefined;
+// The latest compilation, whose unchanged stages the next compile reuses, and the latest content that compiled.
+let previous: CompileOptions['previous'];
 let latest: { readonly generation: number; readonly content: CompiledContent } | null = null;
 let compiling = 0;
-const compile = async (...[store, options]: Parameters<typeof compileContent>) => {
-  previous = await compileContent(store, { ...options, previous });
-  if (previous.ok) latest = { generation: compiling, content: previous.value };
-  return previous;
+const compile = async (store: Parameters<typeof deliverContent>[0]) => {
+  const delivery = await deliverContent(store, { previous });
+  previous = delivery;
+  if (delivery.content) latest = { generation: compiling, content: delivery.content };
+  return delivery;
 };
 
 // The last frame renderer, kept while its compile, course, Section and vehicle are asked for again.
@@ -134,12 +135,12 @@ scope.addEventListener('message', async ({ data }) => {
         ...base,
         seconds: seconds(),
         ok: true,
-        runs: offeredRuns(saved.value),
+        runs: offeredRuns(saved.value.content),
         products: await productRows(saved.value.files),
         measurements: 'saved',
         preview: [],
       };
-    } else if (!onlyStale(saved.diagnostics))
+    } else if (!saved.content || !onlyStale(saved.diagnostics))
       response = {
         ...base,
         seconds: seconds(),
@@ -149,12 +150,12 @@ scope.addEventListener('message', async ({ data }) => {
         preview: [],
       };
     else {
-      const unmeasured = await compile(store, { measured: false });
+      const unmeasured = saved.content;
       // The preview files still current: those the plan over them finds nothing stale in.
       let current: string[] = [];
-      if (data.preview.length && unmeasured.ok) {
+      if (data.preview.length) {
         const previewStore = createLayeredStore(store, new Map(data.preview));
-        const plan = await planMeasurement(previewStore, unmeasured.value, false);
+        const plan = await planMeasurement(previewStore, unmeasured, false);
         const stale = new Set([
           ...plan.jobs.flatMap((job) => job.courses.map(referenceTimesPath)),
           ...plan.racingLines.map(racingLinePath),
@@ -165,14 +166,14 @@ scope.addEventListener('message', async ({ data }) => {
       const withPreview = current.length
         ? await compile(createLayeredStore(store, new Map(data.preview.filter(([path]) => current.includes(path)))))
         : null;
-      const files = withPreview?.ok ? withPreview.value.files : unmeasured.ok ? unmeasured.value.files : null;
-      delivered = files && { generation: data.generation, files };
+      const files = withPreview?.ok ? withPreview.value.files : unmeasured.files;
+      delivered = { generation: data.generation, files };
       response = withPreview?.ok
         ? {
             ...base,
             seconds: seconds(),
             ok: true,
-            runs: offeredRuns(withPreview.value),
+            runs: offeredRuns(withPreview.value.content),
             products: await productRows(withPreview.value.files),
             measurements: 'preview',
             preview: current,
@@ -182,7 +183,7 @@ scope.addEventListener('message', async ({ data }) => {
             seconds: seconds(),
             ok: false,
             diagnostics: withPreview && !withPreview.ok ? withPreview.diagnostics : saved.diagnostics,
-            unmeasured: unmeasured.ok ? offeredRuns(unmeasured.value) : null,
+            unmeasured: offeredRuns(unmeasured),
             preview: current,
           };
     }

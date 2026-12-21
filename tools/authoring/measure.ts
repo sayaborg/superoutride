@@ -20,7 +20,7 @@ import {
   type SavedReferenceTimes,
   type SavedReferenceVehicle,
 } from './measured-products.js';
-import type { CompiledContent } from './compile-content.js';
+import type { CompiledContent, RunInputs } from './compile-content.js';
 import type { ContentStore } from './content-store.js';
 import type { AdmissionResult } from '../../src/core/admission.js';
 import {
@@ -94,11 +94,10 @@ export interface MeasurementPlan {
 }
 
 /**
- * Run one job on compiled content, which holds at least the job's courses (`compileContent`'s `courses`); `progress`
- * hears each phase as it starts.
+ * Run one job on what a run of its courses reads (`compileRunInputs`); `progress` hears each phase as it starts.
  */
 export function runMeasureJob(
-  content: Pick<CompiledContent, 'definitions' | 'courses' | 'audio'>,
+  content: RunInputs,
   job: MeasureJob,
   progress: (phase: string) => void = () => {},
 ): MeasureResult {

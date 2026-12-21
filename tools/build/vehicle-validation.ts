@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { compileContent } from '../authoring/compile-content.js';
+import { compileRunInputs } from '../authoring/compile-content.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { createNodeContentStore } from '../node/node-content-store.js';
 import { requireCompiled, reportError } from '../node/authoring-io.js';
@@ -12,7 +12,7 @@ import { VEHICLE_SUBSTEPS } from '../../src/vehicle/physics/vehicle-model.js';
  * vehicles the arguments name. It writes `dist/vehicle-validation/measurements.json` and alters no vehicle data.
  */
 try {
-  const { definitions } = requireCompiled(await compileContent(createNodeContentStore(), { measured: false }));
+  const { definitions } = requireCompiled(await compileRunInputs(createNodeContentStore(), []));
   const catalog = definitions.vehicles;
   const named = process.argv.slice(2);
   named.forEach((id, index) =>

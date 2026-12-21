@@ -3,7 +3,7 @@ import { readFile, mkdir, writeFile, rename, rm, realpath } from 'node:fs/promis
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { courseImageNames, readCourseDocumentBytes } from '../../src/course/course-document.js';
-import { compileContent, type CompiledContent, type ContentCompilation } from '../authoring/compile-content.js';
+import { compileContent, type Compilation } from '../authoring/compile-content.js';
 import { splitContentPath, type ContentStore } from '../authoring/content-store.js';
 import {
   coursePath,
@@ -150,7 +150,7 @@ export async function jsonFile(file: string): Promise<{ bytes: Buffer; value: un
   }
 }
 /** The authoring core's result, or an AuthoringError carrying its diagnostics. */
-export function requireCompiled(result: ContentCompilation): CompiledContent {
+export function requireCompiled<T>(result: Compilation<T>): T {
   if (!result.ok) throw new AuthoringError(result.diagnostics);
   return result.value;
 }
@@ -192,7 +192,7 @@ async function courseFileStore(file: string, imagesDirectory: string): Promise<C
  */
 export async function loadCourse(file: string, imagesDirectory?: string) {
   const store = await courseFileStore(file, imagesDirectory ?? path.resolve(path.dirname(file), '../images'));
-  const content = requireCompiled(await compileContent(store, { measured: false }));
+  const content = requireCompiled(await compileContent(store));
   const id = courseFileId(file),
     places = await readContentPlaces(store);
   const document = readCourseDocumentBytes(await store.read(coursePath(places, id)), file);

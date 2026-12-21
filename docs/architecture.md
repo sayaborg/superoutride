@@ -871,12 +871,17 @@ Tools use the compositions they share with the browser from race and view. From 
 import only the DOM lookup (`src/shell/dom.ts`) and the reusable DOM controls under `src/shell/controls/`; the
 dependency check enforces this one rule.
 
-The authoring core in `tools/authoring` is one function and one edit over a content store. A content store
+The authoring core in `tools/authoring` is one compile, in three steps, and one edit over a content store. A content store
 (`ContentStore`) reads, lists and writes the documents and files under `content/` by relative path; each platform
-supplies one, and the Node commands use the file-system store in `tools/node`. `compileContent(store)` admits
-and compiles every authored document in the build's dependency order, the saved measured products last, and returns
-every delivered file (kind, ID and bytes) with the compiled products tools consume, or the admission diagnostics and no
-product; `measured: false` stops before the measured products for tools that produce or do not use them. Each stage,
+supplies one, and the Node commands use the file-system store in `tools/node`. The core compiles in three steps, each
+admitting its documents and taking only the earlier products it reads, each with its own product type:
+`compileRunInputs(store, courses)` compiles what a run of those courses reads (`RunInputs`: the materials, vehicle
+definitions, sound settings and the courses), which a measurement job runs on; `compileContent(store)` compiles every
+authored document but the measured products (`CompiledContent`: the run's inputs for every course, the series, the
+front end, and every delivered file short of the measured products), which tools that produce the measured products
+or need none work on; `deliverContent(store)` admits the saved measured products last (`DeliveredContent`: that
+content and every delivered file, kind, ID and bytes). Each returns its product or the admission diagnostics and no
+product; a delivery its measured products end still holds its content. Each stage,
 and each course on its own, reads the store through a recorder (`tools/authoring/compile-stages.ts`) and keeps what it
 actually read: each file's SHA-256 (or how reading it failed), each directory's names and each earlier stage whose
 value it read, recorded as it reads it; stages run one at a time. No list of a stage's inputs, files or stages, is kept
@@ -893,7 +898,7 @@ callers. File I/O, workers and exit codes belong to the entries. Nothing the cor
 shell; the dependency check enforces this rule. The workbench (`tools/workbench`, its parts other pages may share in
 `tools/browser-shared`) is a browser page over the same core:
 a browser content store, a layered store for its changes (`createLayeredStore`) and a worker that runs
-`compileContent`.
+`deliverContent`.
 
 There are no other dependency exceptions. Course commands belong to `tools/course` and reference production to the
 authoring core; the product retains shared course admission, live driving policy,

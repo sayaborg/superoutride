@@ -71,7 +71,7 @@ async function evaluate(args: readonly string[]) {
     '/style',
     USAGE,
   );
-  const content = requireCompiled(await compileContent(store, { measured: false }));
+  const content = requireCompiled(await compileContent(store));
   const laps = numberOption(opts, '--laps', { min: 1, whole: true }, 1);
   console.log(
     '| Course | Vehicle | Style | Utilization | Time | Recoveries | Spins | Most sideslip | Drifted | Longest drift | ' +

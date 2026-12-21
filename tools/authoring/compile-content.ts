@@ -83,7 +83,7 @@ import {
   type SavedReferenceTimes,
 } from './measured-products.js';
 import type { ContentStore } from './content-store.js';
-import { explosionPath, imagePath, readContentPlaces } from './content-places.js';
+import { explosionPath, imagePath, readContentPlaces, type ContentPlaces } from './content-places.js';
 import { createStageRunner, type CompileStage, type CompileStages } from './compile-stages.js';
 
 /** One delivered file: its manifest kind and ID and its exact bytes, which callers read and never modify. */
@@ -93,24 +93,38 @@ export interface DeliveredFile {
   readonly bytes: Uint8Array<ArrayBuffer>;
 }
 
-/** The delivered files in delivery order, with the compiled products later stages and tools consume. */
-export interface CompiledContent {
-  /** Each kind and ID once: courses share their images, and a name is one file. */
+/** What a run reads, and a measurement measures with: the materials, the vehicles, the sound settings and courses. */
+export interface RunInputs {
+  readonly materials: SurfaceMaterialCatalog;
+  readonly definitions: VehicleDefinitions;
+  /** The game-wide sound settings, which the engine loudness is measured with. */
+  readonly audio: CompiledAudioSettings;
+  readonly courses: readonly CompiledCourse[];
+}
+
+/**
+ * The content compiled short of its measured products: every course, the series and the front end admitted, and every
+ * delivered file but the measured products. Tools that make the measured products, or do not read them, work on it; the
+ * game cannot run on its files alone until the measured products join them (`DeliveredContent`).
+ */
+export interface CompiledContent extends RunInputs {
+  /** Every delivered file but the measured products, each kind and ID once: courses share their images. */
   readonly files: readonly DeliveredFile[];
   /** The vehicle sprite sets: admitted, and each set's admitted document by name. */
   readonly sprites: {
     readonly sets: VehicleSpriteSets;
     readonly documents: Readonly<Record<string, VehicleSpriteSetDocument>>;
   };
-  readonly materials: SurfaceMaterialCatalog;
-  readonly definitions: VehicleDefinitions;
-  /** The game-wide sound settings, which the engine loudness is measured with. */
-  readonly audio: CompiledAudioSettings;
-  readonly courses: readonly CompiledCourse[];
   /** How many course texts name a course not yet raised. */
   readonly unraisedCourseTexts: number;
   /** Each class on each course it offers, with what its RACE plans there and the vehicles it offers. */
   readonly seriesClasses: readonly { readonly course: CompiledCourse; readonly settings: OfferedRuns }[];
+}
+
+/** The content as delivered: compiled, and every delivered file in delivery order, the saved measured products' too. */
+export interface DeliveredContent {
+  readonly content: CompiledContent;
+  readonly files: readonly DeliveredFile[];
 }
 
 export type { CompileStages } from './compile-stages.js';
@@ -125,47 +139,91 @@ export interface OfferedRuns {
   readonly vehicles: readonly string[];
 }
 
-export type ContentCompilation = (
-  | { readonly ok: true; readonly value: CompiledContent }
+/** A compile's product or the diagnostics that ended it, with the stages that completed, for `previous`. */
+export type Compilation<T> = (
+  | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly diagnostics: readonly ContentLoadDiagnostic[] }
-) & {
-  /** The stages that completed, for `previous`. */
-  readonly stages: CompileStages;
-};
+) & { readonly stages: CompileStages };
+
+/** A delivery's compile; one its measured products ended still holds the content compiled short of them. */
+export type DeliveryCompilation = Compilation<DeliveredContent> & { readonly content: CompiledContent | null };
 
 /**
- * The authoring core: compile the authored documents of `store` into every delivered file, in dependency order and in
- * one pass: vehicle sprite sets, text tiles, materials, surface sounds, puffs, audio settings, recordings and
- * music, FREE PLAY rules, engine sounds, vehicle and driving definitions, courses (their walls' sounds admitted against
- * the wall sounds) and their images, the course index, series, the front end's selection, then the measured
- * products: each course's racing lines and each series course's time budgets from the saved
- * measurements, which must be current.
- * Each stage receives earlier products directly and admits its documents as delivery does. With `measured: false` it
- * stops before the measured products, for tools that produce them or do not use them. With `courses`, a measurement
- * job's selection, it compiles only those of the courses and stops after them: its content holds the stages before the
- * courses and those courses, and no delivered file, course index, series or front end. An expected content error ends
- * compilation with its diagnostics and no product; other failures, store reads included, propagate.
- *
- * Each stage, and each course on its own, reads the store through a record of what it read (`createStageRunner`).
- * Given a `previous` compilation, a stage whose record is unchanged takes its earlier result instead of running again,
- * so the products equal those of a compile without it; reused products are shared between the compilations.
+ * A compile's stages: given a `previous` compilation, a stage whose record is unchanged takes its earlier result
+ * instead of running again, so the products equal those of a compile without it; reused products are shared between
+ * the compilations.
  */
-export async function compileContent(
+export interface CompileOptions {
+  readonly previous?: { readonly stages: CompileStages };
+}
+
+/**
+ * The authoring core. Each step admits its documents as delivery does and takes only the earlier products it reads:
+ *
+ * 1. what a run reads (`compileRunInputs`): the vehicle sprite sets, the materials, the audio settings, the engine
+ *    sounds, the vehicle and driving definitions, and courses with their images;
+ * 2. the content (`compileContent`): besides, the text tiles, screen pictures, surface sounds, puffs, the contact
+ *    explosion, recordings and music, every course, the course index, the series and the front end's selection;
+ * 3. its delivery (`deliverContent`): besides, the measured products, from the saved measurements, which must be
+ *    current.
+ *
+ * Each stage, and each course on its own, reads the store through a record of what it read (`createStageRunner`), and
+ * a later compile reuses what is unchanged (`CompileOptions`). An expected content error ends compilation with its
+ * diagnostics and no product; other failures, store reads included, propagate.
+ */
+export async function compileContent(store: ContentStore, { previous }: CompileOptions = {}) {
+  return compiling(store, previous, async (stage) => (await contentSteps(stage)).content);
+}
+
+/** What a run of `courses` reads, the vehicles' catalogs with them; a measurement job compiles only this. */
+export async function compileRunInputs(store: ContentStore, courses: readonly string[]) {
+  return compiling(store, undefined, async (stage): Promise<RunInputs> => {
+    const run = await runSteps(stage, courses);
+    return Object.freeze({
+      materials: run.materials.value.catalog,
+      definitions: run.definitions.value.definitions,
+      audio: run.audio.value.settings,
+      courses: Object.freeze(run.courses.map((course) => course.value.compiled)),
+    });
+  });
+}
+
+/** The content and its delivered files, the saved measured products' included. */
+export async function deliverContent(
   store: ContentStore,
-  {
-    measured = true,
-    previous,
-    courses,
-  }: {
-    readonly measured?: boolean;
-    readonly previous?: ContentCompilation;
-    readonly courses?: readonly string[];
-  } = {},
-): Promise<ContentCompilation> {
+  { previous }: CompileOptions = {},
+): Promise<DeliveryCompilation> {
+  // Set once the content compiles, and so held by a delivery its measured products end.
+  let content = null as CompiledContent | null;
+  const delivery = await compiling(store, previous, async (stage): Promise<DeliveredContent> => {
+    const { run, offered, content: compiled } = await contentSteps(stage);
+    content = compiled;
+    // Read through the stages, so that the measured products' stage records those it reads.
+    const measured = await stage('measured', (from) =>
+      measuredFiles(
+        from,
+        run.definitions.value.definitions,
+        run.audio.value.settings,
+        offered.series.value.seriesClasses,
+        run.courses.map((course) => course.value.compiled),
+      ),
+    );
+    return Object.freeze({ content: compiled, files: eachOnce([...compiled.files, ...measured.value]) });
+  });
+  return Object.freeze({ ...delivery, content });
+}
+
+type Stage = ReturnType<typeof createStageRunner>['run'];
+
+/** `steps` run on the stages of one compile; an expected content error is its diagnostics. */
+async function compiling<T>(
+  store: ContentStore,
+  previous: CompileOptions['previous'],
+  steps: (stage: Stage) => Promise<T>,
+): Promise<Compilation<T>> {
   const stages = createStageRunner(previous?.stages, store);
   try {
-    const value = await compile(measured, stages.run, courses ?? null);
-    return Object.freeze({ ok: true as const, value, stages: stages.stages() });
+    return Object.freeze({ ok: true as const, value: await steps(stages.run), stages: stages.stages() });
   } catch (error) {
     if (error instanceof ContentLoadError)
       return Object.freeze({ ok: false as const, diagnostics: error.diagnostics, stages: stages.stages() });
@@ -174,8 +232,6 @@ export async function compileContent(
     throw error;
   }
 }
-
-type Stage = ReturnType<typeof createStageRunner>['run'];
 
 /** The JSON value of a saved document's bytes; bytes that are not UTF-8 JSON are an input error of that document. */
 function parseJson(bytes: Uint8Array, document: string): unknown {
@@ -224,37 +280,41 @@ function sameBytes(a: Uint8Array, b: Uint8Array) {
   return true;
 }
 
-async function compile(measured: boolean, stage: Stage, only: readonly string[] | null): Promise<CompiledContent> {
-  // The files of a directory with an extension in a stage's store: each one's name, its path under `content/` and its
-  // bytes.
-  const read = async (from: ContentStore, directory: string, extension = '.json') => {
-    const files = [];
-    for (const name of await from.list(directory))
-      if (name.endsWith(extension))
-        files.push({
-          name,
-          id: name.slice(0, name.length - extension.length),
-          bytes: await from.read(`${directory}/${name}`),
-        });
-    return files;
-  };
-  type Read = Awaited<ReturnType<typeof read>>;
+/** The files of a directory with an extension: each one's name, its ID (the name without it) and its bytes. */
+async function read(from: ContentStore, directory: string, extension = '.json') {
+  const files = [];
+  for (const name of await from.list(directory))
+    if (name.endsWith(extension))
+      files.push({
+        name,
+        id: name.slice(0, name.length - extension.length),
+        bytes: await from.read(`${directory}/${name}`),
+      });
+  return files;
+}
+
+/** Each document's file name is its manifest identity; catalogs admit these sources as delivery does. */
+async function sources(directory: string, files: Awaited<ReturnType<typeof read>>) {
+  const result: DocumentSource[] = [];
+  for (const file of files) {
+    const document = `content/${directory}/${file.name}`;
+    result.push(await authoredDocumentSource(file.id, document, parseJson(file.bytes, document)));
+  }
+  return result;
+}
+
+/** The admitted documents of a directory. */
+const documents = async (from: ContentStore, directory: string) => sources(directory, await read(from, directory));
+
+/** Documents delivered as authored. */
+const delivered = (kind: ContentKind, documents: readonly DocumentSource[]) =>
+  documents.map((source) => deliveredFile(kind, source.id, encodeContentJson(source.value)));
+
+/** What a run of the courses `only` (null: every course) reads, each a stage of its own. */
+async function runSteps(stage: Stage, only: readonly string[] | null) {
   // Where each course and image lies: in its hand-made place or the originals', a stage of its own whose listings decide
   // it; a stage that reads a course or an image at its place reads this stage.
   const places = await stage('places', (from) => readContentPlaces(from));
-  // Each document's file name is its manifest identity; catalogs admit these sources as delivery does.
-  const sources = async (directory: string, files: Read) => {
-    const result: DocumentSource[] = [];
-    for (const file of files) {
-      const document = `content/${directory}/${file.name}`;
-      result.push(await authoredDocumentSource(file.id, document, parseJson(file.bytes, document)));
-    }
-    return result;
-  };
-  // The admitted documents of a directory, delivered as authored.
-  const documents = async (from: ContentStore, directory: string) => sources(directory, await read(from, directory));
-  const delivered = (kind: ContentKind, documents: readonly DocumentSource[]) =>
-    documents.map((source) => deliveredFile(kind, source.id, encodeContentJson(source.value)));
 
   // The vehicle sprite sets, one document each, each admitted on its own and delivered as authored, and their facts
   // delivered in one index, which the game reads in their place until it draws a set.
@@ -284,89 +344,19 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
       ),
     );
     return {
-      sprites: Object.freeze({
-        sets: Object.freeze(sets),
-        documents: Object.freeze(documents),
-      }),
+      sprites: Object.freeze({ sets: Object.freeze(sets), documents: Object.freeze(documents) }),
       files,
     };
-  });
-
-  // The text tiles are delivered as authored once admitted.
-  const textTiles = await stage('text-tiles', async (from) => {
-    const value = parseJson(await from.read('text-tiles/default.json'), 'content/text-tiles/default.json');
-    requireLoaded(admit('content/text-tiles/default.json', () => compileTextTiles(value)));
-    return [deliveredFile('image', TEXT_TILES_ID, encodeContentJson(value))];
-  });
-
-  // The screen pictures are delivered as authored once admitted; series name their images among them.
-  const screenPictures = await stage('screen-pictures', async (from) => {
-    const read = await documents(from, SCREEN_PICTURES_DIRECTORY);
-    return { catalog: requireLoaded(compileScreenPictures(read)), files: delivered('screen-picture', read) };
   });
 
   const materials = await stage('materials', async (from) => {
     const read = await documents(from, 'materials');
     return { catalog: requireLoaded(compileSurfaceMaterials(read)), files: delivered('material', read) };
   });
-  const materialIds = () => materials.value.catalog.source.materials.map((material) => material.id);
-
-  // A catalog material without a surface sound and a surface sound for an unknown material are rejected here.
-  const surfaceSounds = await stage('surface-sounds', async (from) => {
-    const read = await documents(from, 'surface-sounds');
-    resolveSurfaceSoundRecords(requireLoaded(compileSurfaceSounds(read)), materialIds());
-    return delivered('surface-sound', read);
-  });
-
-  // The puffs, admitted against the material catalog; their pictures are baked when the game loads.
-  const puffs = await stage('puffs', async (from) => {
-    const read = await documents(from, 'puffs');
-    requireLoaded(compilePuffs(read, materialIds()));
-    return delivered('puffs', read);
-  });
-
-  // The contact explosion: its script, an original's, and the pictures it names, each admitted as delivered.
-  const explosions = await stage('contact-explosion', async (from) => {
-    const scriptPath = explosionPath(CONTACT_EXPLOSION_SCRIPT),
-      scriptValue = parseJson(await from.read(scriptPath), `content/${scriptPath}`),
-      script = requireLoaded(admit(`content/${scriptPath}`, () => readExplosionScript(scriptValue)));
-    const files = [deliveredFile('explosion', CONTACT_EXPLOSION_SCRIPT, encodeContentJson(scriptValue))];
-    for (const name of explosionPictureNames(script)) {
-      const path = imagePath(places.value, name),
-        value = parseJson(await from.read(path), `content/${path}`);
-      requireLoaded(admit(`content/${path}`, () => readCourseImage(value)));
-      files.push(deliveredFile('explosion-picture', name, encodeContentJson(value)));
-    }
-    return files;
-  });
 
   const audio = await stage('audio', async (from) => {
     const read = await documents(from, 'audio');
     return { settings: requireLoaded(compileAudioSettings(read)), files: delivered('audio', read) };
-  });
-
-  // Recordings are delivered as their authored bytes once admitted; music documents are admitted against them, with
-  // titles that fit one line of the text grid.
-  const recordings = await stage('recordings', async (from) => {
-    const recordingSources: RecordingSource[] = [];
-    for (const group of RECORDING_GROUPS)
-      for (const name of await from.list(group)) {
-        if (group === 'music' && name.endsWith('.json')) continue;
-        recordingSources.push({
-          id: recordingId(group, name.replace(/\.[^.]*$/, '')),
-          path: `content/${group}/${name}`,
-          bytes: await from.read(`${group}/${name}`),
-        });
-      }
-    const admitted = requireLoaded(compileRecordings(recordingSources));
-    const music = await documents(from, 'music');
-    return {
-      tracks: requireLoaded(compileMusicCatalog(music, TEXT_COLUMNS, admitted)),
-      files: [
-        ...recordingSources.map((source) => deliveredFile('recording', source.id, source.bytes)),
-        ...delivered('music', music),
-      ],
-    };
   });
 
   const sounds = await stage('engine-sounds', async (from) => {
@@ -433,20 +423,100 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
       }),
     );
   }
+  return { places, sprites, materials, audio, sounds, definitions, courses };
+}
+
+/**
+ * What the game shows and plays beside a run, admitted against the materials: the text tiles, the screen pictures,
+ * the surface sounds, the puffs, the contact explosion, and the recordings and music.
+ */
+async function presentationSteps(
+  stage: Stage,
+  places: CompileStage<ContentPlaces>,
+  materials: CompileStage<{ catalog: SurfaceMaterialCatalog }>,
+) {
+  const materialIds = () => materials.value.catalog.source.materials.map((material) => material.id);
+
+  // The text tiles are delivered as authored once admitted.
+  const textTiles = await stage('text-tiles', async (from) => {
+    const value = parseJson(await from.read('text-tiles/default.json'), 'content/text-tiles/default.json');
+    requireLoaded(admit('content/text-tiles/default.json', () => compileTextTiles(value)));
+    return [deliveredFile('image', TEXT_TILES_ID, encodeContentJson(value))];
+  });
+
+  // The screen pictures are delivered as authored once admitted; series name their images among them.
+  const screenPictures = await stage('screen-pictures', async (from) => {
+    const read = await documents(from, SCREEN_PICTURES_DIRECTORY);
+    return { catalog: requireLoaded(compileScreenPictures(read)), files: delivered('screen-picture', read) };
+  });
+
+  // A catalog material without a surface sound and a surface sound for an unknown material are rejected here.
+  const surfaceSounds = await stage('surface-sounds', async (from) => {
+    const read = await documents(from, 'surface-sounds');
+    resolveSurfaceSoundRecords(requireLoaded(compileSurfaceSounds(read)), materialIds());
+    return delivered('surface-sound', read);
+  });
+
+  // The puffs, admitted against the material catalog; their pictures are baked when the game loads.
+  const puffs = await stage('puffs', async (from) => {
+    const read = await documents(from, 'puffs');
+    requireLoaded(compilePuffs(read, materialIds()));
+    return delivered('puffs', read);
+  });
+
+  // The contact explosion: its script, an original's, and the pictures it names, each admitted as delivered.
+  const explosions = await stage('contact-explosion', async (from) => {
+    const scriptPath = explosionPath(CONTACT_EXPLOSION_SCRIPT),
+      scriptValue = parseJson(await from.read(scriptPath), `content/${scriptPath}`),
+      script = requireLoaded(admit(`content/${scriptPath}`, () => readExplosionScript(scriptValue)));
+    const files = [deliveredFile('explosion', CONTACT_EXPLOSION_SCRIPT, encodeContentJson(scriptValue))];
+    for (const name of explosionPictureNames(script)) {
+      const path = imagePath(places.value, name),
+        value = parseJson(await from.read(path), `content/${path}`);
+      requireLoaded(admit(`content/${path}`, () => readCourseImage(value)));
+      files.push(deliveredFile('explosion-picture', name, encodeContentJson(value)));
+    }
+    return files;
+  });
+
+  // Recordings are delivered as their authored bytes once admitted; music documents are admitted against them, with
+  // titles that fit one line of the text grid.
+  const recordings = await stage('recordings', async (from) => {
+    const recordingSources: RecordingSource[] = [];
+    for (const group of RECORDING_GROUPS)
+      for (const name of await from.list(group)) {
+        if (group === 'music' && name.endsWith('.json')) continue;
+        recordingSources.push({
+          id: recordingId(group, name.replace(/\.[^.]*$/, '')),
+          path: `content/${group}/${name}`,
+          bytes: await from.read(`${group}/${name}`),
+        });
+      }
+    const admitted = requireLoaded(compileRecordings(recordingSources));
+    const music = await documents(from, 'music');
+    return {
+      tracks: requireLoaded(compileMusicCatalog(music, TEXT_COLUMNS, admitted)),
+      files: [
+        ...recordingSources.map((source) => deliveredFile('recording', source.id, source.bytes)),
+        ...delivered('music', music),
+      ],
+    };
+  });
+  return { textTiles, screenPictures, surfaceSounds, puffs, explosions, recordings };
+}
+
+/**
+ * What the front end offers, over the compiled courses: the course index, the series with every run they offer
+ * admitted, and the front end's selection.
+ */
+async function selectionSteps(
+  stage: Stage,
+  { places, definitions, courses }: Awaited<ReturnType<typeof runSteps>>,
+  { screenPictures, recordings }: Awaited<ReturnType<typeof presentationSteps>>,
+) {
   // The compiled courses, read where they are used, so a stage that reads them records each.
   const compiledCourses = () => courses.map((course) => course.value.compiled);
-  // A measurement job's selection stops here: it reads the definitions, the materials, the audio and its courses.
-  if (only)
-    return Object.freeze({
-      files: Object.freeze([]),
-      sprites: sprites.value.sprites,
-      materials: materials.value.catalog,
-      definitions: definitions.value.definitions,
-      audio: audio.value.settings,
-      courses: Object.freeze(compiledCourses()),
-      unraisedCourseTexts: 0,
-      seriesClasses: Object.freeze([]),
-    });
+
   // The index takes each course's name and description from the course texts, which every course has an entry in, and
   // its race tracks from the course sounds naming it.
   const courseIndex = await stage('course-index', async (from) => {
@@ -548,46 +618,44 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
     );
     return { files: delivered('front-end', read) };
   });
+  return { courseIndex, series, frontEnd };
+}
 
-  const files: DeliveredFile[] = [
-    ...sprites.value.files,
-    ...textTiles.value,
-    ...screenPictures.value.files,
-    ...materials.value.files,
-    ...surfaceSounds.value,
-    ...puffs.value,
-    ...explosions.value,
-    ...audio.value.files,
-    ...recordings.value.files,
-    ...sounds.value.files,
-    ...definitions.value.files,
-    ...courses.flatMap((course) => course.value.files),
-    ...courseIndex.value.files,
-    ...series.value.files,
-    ...frontEnd.value.files,
-  ];
-  if (measured) {
-    const products = await stage('measured', (from) =>
-      measuredFiles(
-        from,
-        definitions.value.definitions,
-        audio.value.settings,
-        series.value.seriesClasses,
-        compiledCourses(),
-      ),
-    );
-    files.push(...products.value);
-  }
-  return Object.freeze({
-    files: eachOnce(files),
-    sprites: sprites.value.sprites,
-    materials: materials.value.catalog,
-    definitions: definitions.value.definitions,
-    audio: audio.value.settings,
-    courses: Object.freeze(compiledCourses()),
-    unraisedCourseTexts: courseIndex.value.unraised,
-    seriesClasses: series.value.seriesClasses,
+/**
+ * The content, short of its measured products: a run's inputs for every course, its presentation and selection; with
+ * the stages of the run's inputs and the selection, which the measured products read.
+ */
+async function contentSteps(stage: Stage) {
+  const run = await runSteps(stage, null);
+  const shown = await presentationSteps(stage, run.places, run.materials);
+  const offered = await selectionSteps(stage, run, shown);
+  const content: CompiledContent = Object.freeze({
+    files: eachOnce([
+      ...run.sprites.value.files,
+      ...shown.textTiles.value,
+      ...shown.screenPictures.value.files,
+      ...run.materials.value.files,
+      ...shown.surfaceSounds.value,
+      ...shown.puffs.value,
+      ...shown.explosions.value,
+      ...run.audio.value.files,
+      ...shown.recordings.value.files,
+      ...run.sounds.value.files,
+      ...run.definitions.value.files,
+      ...run.courses.flatMap((course) => course.value.files),
+      ...offered.courseIndex.value.files,
+      ...offered.series.value.files,
+      ...offered.frontEnd.value.files,
+    ]),
+    sprites: run.sprites.value.sprites,
+    materials: run.materials.value.catalog,
+    definitions: run.definitions.value.definitions,
+    audio: run.audio.value.settings,
+    courses: Object.freeze(run.courses.map((course) => course.value.compiled)),
+    unraisedCourseTexts: offered.courseIndex.value.unraised,
+    seriesClasses: offered.series.value.seriesClasses,
   });
+  return { run, offered, content };
 }
 
 /**
