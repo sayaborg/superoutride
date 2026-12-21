@@ -327,10 +327,9 @@ a piece carrying both payloads counts once. Limits reject rather than truncate.
 
 ### Course limits
 
-A course has no walls and no ceilings (K, 2026-12-21, [Stage RM](NEXT.md#stage-rm--branch-tsukuba-and-the-walls)):
+A course has no walls and no ceilings (K, 2026-12-21):
 it draws its ground and boards alone, and its limits stop a car. A tunnel's walls, a rail beside the road and the
 narrow way under a bridge are boards, and where a car must not pass the material ends, so the limit stands there.
-Course format version 74 dropped Section `walls` and `ceilings`; an older document is refused as any other version is.
 
 The course limits are the Section's barrier lines ([Body contact](#barrier-lines)). They
 run along the left and right outer edges of the covered material — the material table's outermost finite covered edges
@@ -2451,7 +2450,7 @@ last), its first at the car grid's pole. Bike grid slots lie at lane centres, ab
 
 Its scenery follows K's own onboard recordings, in the state of the front-camera recording: landmark sprites are cut
 from their frames (sources and recipes under `content/sprite-sources/`), the sky is made from two of the front-camera
-recording's frames, lamp posts and masts are drawn for the course, and barriers, fences and signboard walls are rows of boards along the road ([Stage RM](NEXT.md#stage-rm--branch-tsukuba-and-the-walls)): the
+recording's frames, lamp posts and masts are drawn for the course, and barriers, fences and signboard walls are rows of boards along the road: the
 course limits at the verges' outer edges keep vehicles in. CLUBMAN times it.
 
 OUTRUN's roads (six, `outrun-a` OUTRUN A to `outrun-e` OUTRUN E, from COCONUT BEACH, each one of the original's
