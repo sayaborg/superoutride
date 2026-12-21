@@ -100,7 +100,9 @@ export function createAttractDemo(
       shown = classes[draw(classes.length)]!,
       road = shown.courses[draw(shown.courses.length)]!,
       courseId = road.course!;
-    const vehicle = vehicles.find((v) => v.compiledVehicle.id === shown.vehicles[draw(shown.vehicles.length)])!;
+    // The vehicle is drawn once, then found: the class's vehicles are admitted with it.
+    const vehicleId = shown.vehicles[draw(shown.vehicles.length)]!,
+      vehicle = vehicles.find((v) => v.compiledVehicle.id === vehicleId)!;
     const colors = spriteSetColors(vehicle.spriteSet);
     const color = runPlayerColor({ ...road, fixedColors: shown.fixedColors }, vehicle, colors[draw(colors.length)]!);
     const { metadata } = vehicle.listing,

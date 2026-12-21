@@ -149,6 +149,15 @@ Implement the stages in order. Each PR's restart instructions supply its detaile
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
 
+## Stage AU — The audit of 2026-12-21, by principles
+
+K's audit of the whole repository (2026-12-21) is taken up by principles, in parts that run side by side; each part
+keeps its one line here, what remains of it, and removes it when it ends. The last part removes this section.
+
+- AU-4, the driving: each value of a run is settled once where it is decided. Left: the checkpoint clock (G01), the
+  one list of occupied places (P1-03), the cornering limits' cache (P1-01) and lifted ground (G02), traffic's turn and
+  the observed range (P1-02, G04), then G06, T03, T06, T07, A04 and A01.
+
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,
