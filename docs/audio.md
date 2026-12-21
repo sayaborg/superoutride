@@ -19,7 +19,8 @@ heard marks a new shift or new afterfires. A new `DOWN` shift with `toRpm > from
 an opening peak of `DOWNSHIFT_BLIP.opening` (1), decaying exponentially with `DOWNSHIFT_BLIP.decaySeconds` (0.25 s),
 combined with the effective opening by `max`; the two values are the owner's, chosen by listening, and the code keeps
 them ([engine voice](../src/audio/engine-voice.ts)). Each afterfire not yet heard sends the kernel one `afterfire()`, in
-the same form. The first sequence and count a voice reads, and the first after `silence()` (a rival reassignment), are
+the same form, and each takes a charge of its own: the kernel counts them, and the next charges, one each, leave
+unburned (two afterfires within one charge's time, about one in sixty at the fixed step's 1/60 chance, are two). The first sequence and count a voice reads, and the first after `silence()` (a rival reassignment), are
 only recorded. The browser supplies them once per presented frame from the race's borrowed competitor observations,
 which are copied at the end of each fixed step; audio reads nothing else. When an engine afterfires is the game's to
 decide, not the sound's: the powertrain decides it for every vehicle, whether it sounds or not
