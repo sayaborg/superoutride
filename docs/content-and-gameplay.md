@@ -806,21 +806,31 @@ lines and wall heights laterally along an unchanged ruler (and vertex by vertex 
 centreline changes), other elements by plan point, and the road height. Pairing written elements by their number and
 measuring the resolved form are separate: points written in sequences (knots, vertices, PVIs) are measured through what
 they resolve to, the lines and the profile, never against a renumbered neighbour; and a plan is the same only when its
-centreline, sampled every 2 m, is (a radius or a turn changes it while keeping every length). The centreline and the road height are compared at
-samples 2 m apart, an author value: their shift is the largest difference at the samples, an approximation that a
-difference between samples can exceed, not a bound. A shift within `FORMAT_STEP_METERS` (1e-6 m), the format's step,
-as reading one form through two compilations can leave it, is none (`readShift`), for form operations too: a plan whose
-centreline moves no more is the same, and tolerance 0 means the same within it. The second, `applyCleaning`, applies the chosen candidates as one
-edit, returning the shift and each changed Section's centreline shift (the old centreline's largest distance from the
-new one) and length change. Every applied candidate changes the course's identity, so the measured products become
-stale; the driving changes only when the shift is not 0.
+pieces of centreline are (each line or arc where it starts, its start, heading and curvature; a radius or a turn changes
+them while keeping every length). Shapes are compared where they change, never at samples: lines run straight between
+their vertices, so they differ most at a vertex of either; the road height is straight grades joined by parabolas, so
+between two neighbouring stations where either profile changes piece (a PVI, a vertical curve's ends) the difference is
+one quadratic, greatest at an end or where its slope is 0, and only those stations are compared. Such a shift is the
+greatest move itself (`exact`). A changed plan is measured vertex by vertex in the plan, a measure at points that a
+move between them can exceed: its candidate says "at least", is never taken as moving nothing, is left out of every
+tolerance's candidates and is not chosen for K. A shift within `FORMAT_STEP_METERS` (1e-6 m), the format's step, as
+reading one form through two compilations can leave it, is none (`readShift`), for form operations too: tolerance 0
+means the same within it. The second, `applyCleaning`, applies the chosen candidates as one edit, returning the shift
+and each changed Section's centreline shift (0 for the same plan; for another, the old centreline's largest distance
+from the new one at its pieces' ends and every 2 m, a measure at points) and length change. Each candidate was made
+and measured alone, so candidates apply together only when none changes a value another changes or was made from
+(`reads`: the value a join takes), and candidates found within a tolerance only when together they move the course
+within it, exactly; otherwise nothing is applied and the reason is said. Removals from one array go in reverse
+document order, by index (`/10` before `/2`). A change of operation, scope or amount discards the candidates found.
+Every applied candidate changes the course's identity, so the measured products become stale; the driving changes only
+when the shift is not 0.
 
 - `roundCandidates` rounds written numbers of chosen kinds (plan lengths, radii, Position offsets, laterals, lane and
   median widths, PVI heights, curve lengths, repeat spacings) to a step: each value off the step is a candidate.
 - `unneededKnotCandidates` proposes each middle knot of a Boundary or wall Strip, and each middle PVI, whose
   removal moves nothing beyond a tolerance (0: the same lines and heights). A removal leaves the plan as it is and
   moves nothing outside its reach, between its neighbours (a line runs straight between knots) and for a PVI out to
-  its neighbours' vertical curves, so it is compared there alone, at the same samples; a knot in a repeat, whose copies
+  its neighbours' vertical curves, so it is compared there alone; a knot in a repeat, whose copies
   each move, is compared over the whole Section, as every other operation's candidates are, whose changes reach the
   plan or the element's whole extent. The first and last knots bound a
   line's extent and stay.

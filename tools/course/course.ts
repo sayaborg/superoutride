@@ -280,7 +280,13 @@ async function cleaningVerb(file: string) {
     return;
   }
   const chosen = opts.get('--apply') === 'all' ? candidates : candidates.filter((c) => list('--apply')!.includes(c.id));
-  const result = applyCleaning(document, chosen);
+  // Candidates found within a tolerance apply together only within it.
+  const result = applyCleaning(
+    document,
+    chosen,
+    verb === 'join' || verb === 'remove-knots' ? tolerance('--tolerance', verb === 'join' ? 0.1 : 0) : null,
+  );
+  requireInput(result.ok, '/apply', result.ok ? '' : result.reason);
   if (opts.has('--out')) await writeEditedCourse(opts.get('--out')!, result.document);
   console.log(
     JSON.stringify({
