@@ -1,4 +1,4 @@
-import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
 import type { ImpactRecording } from './recordings.js';
 import { resolveRangedSettings } from './setting-ranges.js';
 

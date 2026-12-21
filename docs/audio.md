@@ -248,7 +248,7 @@ reads (a `DefinitionDomainError`), which becomes an `invalid_value` diagnostic t
 `/rolling/lowOrder` (an order is a whole number) or `/unified/resonanceDampingPerSecond` (underdamped). The
 content layer ([audio catalog](../src/content/audio-catalog.ts)) admits and delivers it, and the shell loads it
 at startup: the DEV sound panels and the scene's first sync start from its values, each panel's reset returns to
-them, and the DEV export saves the panels' current values in the same format. [`DEFAULT_AUDIO_SETTINGS`](../src/audio/audio-defaults.ts)
+them, and the DEV export saves the panels' current values in the same format. [`DEFAULT_AUDIO_SETTINGS`](../src/audio/audio-settings.ts)
 is the one set of default values: each resolver fills omitted fields from it, and it serves an assembly built without
 the document.
 

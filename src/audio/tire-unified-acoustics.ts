@@ -1,4 +1,4 @@
-import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
 import { resolveRangedSettings } from './setting-ranges.js';
 import { DefinitionDomainError } from '../core/admission.js';
 /**

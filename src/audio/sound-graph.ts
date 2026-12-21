@@ -1,6 +1,6 @@
 import { clamp } from '../core/math.js';
 import type { ControlSettings } from './audio-control-policy.js';
-import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { DEFAULT_AUDIO_SETTINGS } from './audio-settings.js';
 import { fadeToSilence, follow } from './audio-parameter.js';
 import { resolveRangedSettings } from './setting-ranges.js';
 
