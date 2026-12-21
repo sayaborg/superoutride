@@ -5,7 +5,8 @@ import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
-import { classOnCourse, loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { plan } from '../race/field-class.mjs';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
@@ -47,14 +48,14 @@ test("CANNONBALL: TURBO OUTRUN's sections and TOP SPEED's roads, each with its l
     .concat(['a', 'b', 'c', 'd'].map((x) => `top-speed-${x}`));
   for (const courseId of courses) {
     const course = await loadDeliveredCourse(content, courseId, materials);
-    const race = classOnCourse(runClass, course, 'FERRARI_F40_1988', vehicles);
+    const race = plan(runClass, course, vehicles, 'FERRARI_F40_1988');
     assert.equal(race.timeMargin, null);
     assert.deepEqual(
       race.traffic.map((group) => [group.path, group.speedKilometersPerHour]),
       [['lane', 90]],
     );
     assert.deepEqual(
-      race.entries.map((entry) => [entry.vehicle, entry.slot]),
+      race.entries.map((entry) => [entry.vehicleId, race.grid.indexOf(entry.slot)]).sort((a, b) => a[1] - b[1]),
       runClass.vehicles.map((id, slot) => [id, slot]),
     );
   }

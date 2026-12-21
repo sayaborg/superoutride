@@ -61,7 +61,7 @@ export function preRaceCardOf(request: RunRequest, series: SeriesCatalog, course
     title: named.title,
     session: SESSION_NAMES[request.session],
     courseName: course.name,
-    // A class of any course runs at most the course's laps (`classOnCourse`); TIME ATTACK has none on a circuit.
+    // A class of any course runs at most the course's laps (`planRun`); TIME ATTACK has none on a circuit.
     laps: course.type === 'CIRCUIT' && request.session === 'RACE' ? Math.min(named.laps, course.maxLaps) : null,
     map: course.map,
   });

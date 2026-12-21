@@ -27,7 +27,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
-import { fieldClass } from '../race/field-class.mjs';
+import { fieldPlan } from '../race/field-class.mjs';
 
 const DOCUMENT = 'content/course-texts.json';
 const authored = JSON.parse(await readFile(new URL(`../../${DOCUMENT}`, import.meta.url), 'utf8'));
@@ -187,9 +187,7 @@ test('a course name as long as the course texts admit fits every screen that sho
   const prepared = await prepareRun(
     content,
     { vehicles, driving, materials: await loadSurfaceMaterials(content) },
-    course,
-    fieldClass(course, player.compiledVehicle.id),
-    { mode: 'RACE', vehicleId: player.compiledVehicle.id, color: null },
+    fieldPlan(course, vehicles, player.compiledVehicle.id),
   );
   const scene = createCourseScene(course.sections[0], course.gates, vehicles);
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });

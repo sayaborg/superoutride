@@ -21,24 +21,17 @@ import type { TextLayer } from '../view/text-layer.js';
 import { drawRivalMarker, markerWord } from '../view/rival-marker.js';
 import type { createCoursePerformanceHud } from './course-performance-hud.js';
 import { prepareRun } from '../race/run-preparation.js';
-import {
-  courseOffer,
-  classOnCourse,
-  loadSeriesClass,
-  type CourseClass,
-  type loadSeriesCatalog,
-  type SeriesClass,
-} from '../content/series-catalog.js';
+import { courseOffer, type loadSeriesCatalog, type SeriesClass } from '../content/series-catalog.js';
 import type { RunVehicle } from '../content/run-vehicle.js';
-import { rulesRequest, SESSION_NAMES, type RunRequest } from './run-request.js';
+import { SESSION_NAMES, type RunRequest } from './run-request.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { createCourseScene } from '../view/course-scene.js';
 import { createRenderMeasurements } from '../view/renderer.js';
 import type { RunFrame, RunScreenState } from './run-screen.js';
 import { drawVehicleLeanDebug } from './debug/vehicle-lean-debug.js';
 import type { loadSurfaceMaterials } from '../content/surface-material-catalog.js';
-import { compileRunConfiguration, type RunConfiguration } from '../race/run-configuration.js';
-import { aloneClass } from '../race/run-setup.js';
+import { alonePlan, planRun, type RunPlan } from '../race/run-plan.js';
+import { requireLoaded } from '../content/content-load-error.js';
 import type { createRaceSprites, DrawnVehicle } from '../view/race-sprites.js';
 import type { CompiledPuffs, PuffDocument } from '../content/puff-catalog.js';
 import { createPuffs } from '../view/puffs.js';
@@ -271,31 +264,27 @@ async function assembleCourseRun(
   const performanceHud = watched ? null : page.performanceHud;
   const course = await compiling;
   report?.progress(LOADING_SHARES.compiled);
-  const runClass = loadSeriesClass(
-    content,
-    classOnCourse(named, course, request.vehicleId, vehicles),
-    course,
-    vehicles,
-  );
   // The run's track, which the request names among the delivered tracks; MUSIC OFF has none.
   const track = request.track === null ? null : page.music.find((t) => t.id === request.track);
   if (track === undefined) throw new RangeError(`Unknown track ${request.track}`);
-  // The one path from a request to a run: its admission and the products it needs, loaded once.
-  const prepared = await prepareRun(content, { vehicles, driving }, course, runClass, rulesRequest(request));
-  const settings = prepared.configuration;
+  // The one path from a request to a run: its plan, then the products it needs, loaded once.
+  const document = content.manifest.files.find((file) => file.kind === 'series' && file.id === named.series.id)!;
+  const { session, vehicleId, color } = request;
+  const plan = requireLoaded(planRun({ runClass: named, session, vehicleId, color }, course, vehicles, document.path));
+  const prepared = await prepareRun(content, { vehicles, driving }, plan);
   const { vehicle } = prepared;
   const entry = vehicle.vehicleDefinition;
   // What a TIME ATTACK run records against: its class on its course; other runs record nothing.
   const selection: RecordSelection | null =
-    settings.mode === 'TIME_ATTACK' && !watched
+    plan.session === 'TIME_ATTACK' && !watched
       ? {
-          seriesId: runClass!.series.id,
-          classId: runClass!.id,
+          seriesId: named.series.id,
+          classId: named.id,
           courseId: course.id,
           courseSha256: course.identity.buildSha256,
           vehicleSha256: page.vehicleSha256,
           goals: course.gates.intervals.flatMap((interval) => (interval.finish ? [interval.finish.id] : [])),
-          vehicleId: settings.vehicleId,
+          vehicleId,
           circuit: course.type === 'CIRCUIT',
         }
       : null;
@@ -303,13 +292,7 @@ async function assembleCourseRun(
    * The one assembly of a run, its scene (with a new Route runtime) and its race. The run's start and every
    * DEV tuning rebuild pass through it; the page's devices persist.
    */
-  const build = (
-    tuned: {
-      readonly vehicle: RunVehicle;
-      readonly runClass: CourseClass;
-      readonly configuration: RunConfiguration;
-    } | null,
-  ) => {
+  const build = (tuned: { readonly vehicle: RunVehicle; readonly plan: RunPlan } | null) => {
     // The composition root alone draws randomness: every assembly, a DEV rebuild included, takes a new seed from it.
     const setup = prepared.resolve(page.drawSeed(), tuned);
     // A watched run's onlooker also looks back, so its window keeps the drawing depth behind the field. Its course
@@ -340,7 +323,7 @@ async function assembleCourseRun(
   };
   // The sprite sets of every vehicle the run may draw.
   await page.spriteSets.read(
-    prepared.vehicleIds.map((id) => vehicles.find((v) => v.compiledVehicle.id === id)!.spriteSet.id),
+    plan.vehicleIds.map((id) => vehicles.find((v) => v.compiledVehicle.id === id)!.spriteSet.id),
   );
   let active = build(null);
   report?.progress(LOADING_SHARES.prepared);
@@ -374,12 +357,10 @@ async function assembleCourseRun(
   // The PRE-RACE card's facts: the field, the player's slot on its grid and the record READY shows.
   if (report) {
     const { entries } = active.setup;
-    const slot = entries[0]!.slot!;
-    const grid = course.gates.bikeGrid?.includes(slot) ? course.gates.bikeGrid : course.gates.grid;
     report.prepared({
       field: entries.length,
       bikes: entries.every((e) => e.vehicle.vehicleDefinition.listing.form === 'bike'),
-      slot: grid.indexOf(slot) + 1,
+      slot: plan.grid.indexOf(entries[0]!.slot!) + 1,
       best: active.records ? (active.records.shown?.timeMs ?? null) : undefined,
     });
   }
@@ -430,10 +411,10 @@ async function assembleCourseRun(
   // the player vehicle's tachometer scale, steering picture and gear names from its definitions; a DEV rebuild's run
   // gives its own rules and tuned definition.
   const hudRun = ({
-    configuration,
+    plan,
     entries,
   }: {
-    readonly configuration: RunConfiguration;
+    readonly plan: RunPlan;
     readonly entries: readonly { readonly vehicle: RunVehicle }[];
   }) => {
     const { vehicle } = entries[0]!;
@@ -441,7 +422,7 @@ async function assembleCourseRun(
     const { redlineRpm } = vehicleDefinition.compiledVehicle.powertrain;
     return {
       courseName: page.courses.find((entry) => entry.id === course.id)!.name,
-      rules: SESSION_NAMES[configuration.mode],
+      rules: SESSION_NAMES[plan.session],
       redlineRpm,
       steeringPicture: vehicleDefinition.steeringPicture,
       gearNames: vehicleDefinition.listing.visuals.gearNames,
@@ -549,20 +530,10 @@ async function assembleCourseRun(
             lifecycle.reset();
           },
           // Tuned definitions have no delivered identity, so the rebuilt run has no time budgets, rivals, traffic or
-          // time limit: the player alone in its class (`aloneClass`), to the class's laps. It starts from the grid at
-          // once, unpaused; a new run restores the product run and the delivered definitions.
+          // time limit: the player alone (`alonePlan`), to the run's laps. It starts from the grid at once, unpaused;
+          // a new run restores the product run and the delivered definitions.
           rebuildRun: (tunedVehicle) => {
-            const alone = aloneClass(runClass, settings.vehicleId);
-            active = build({
-              vehicle: tunedVehicle,
-              runClass: alone,
-              configuration: compileRunConfiguration(
-                { mode: 'RACE', vehicleId: settings.vehicleId, color: settings.color },
-                course,
-                alone,
-                { vehicles },
-              ),
-            });
+            active = build({ vehicle: tunedVehicle, plan: alonePlan(plan, vehicles) });
             lifecycle.update(true);
             afterEndingSteps = 0;
             start();

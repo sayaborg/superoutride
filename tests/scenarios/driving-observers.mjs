@@ -8,7 +8,7 @@ import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
 
 /*
  * What a scenario observes of its run, apart from what drives it. Each observer is made for one run (`run`: the
- * scenario, scene, race, setup, class, the player's entry, actor and vehicle, and the competitors) and reads every
+ * scenario, scene, race, setup, the player's entry, actor and vehicle, and the competitors) and reads every
  * fixed step once it has been taken (`step(at)`: the tick, the race's step, whether READY held it, the player's shift
  * sequence and each competitor's actor, route station and recoveries before it, the camera, whether the run has
  * ended); `verdict(end)` asserts what the run must have shown once it is over (`end`: the last tick and whether the run
@@ -186,7 +186,7 @@ export function courseLimits({ race, vehicle, competitors }, policy) {
  * narrower than its vehicle; departures and the most present at once. A scenario that expects traffic sees both its
  * groups' vehicles appear and leave, each its group's own on its group's path.
  */
-export function trafficPresence({ scenario, scene, race, runClass, vehicle, competitors }) {
+export function trafficPresence({ scenario, scene, race, setup, vehicle, competitors }) {
   const traffic = { appeared: [], departed: 0, maxPresent: 0 };
   let ids = new Set();
   const laneWidth = (s, lane) => {
@@ -233,7 +233,7 @@ export function trafficPresence({ scenario, scene, race, runClass, vehicle, comp
       assert.ok(traffic.appeared.length > 0, 'no traffic appeared');
       assert.ok(traffic.departed > 0, 'no traffic left the view');
       // The first group's IDs TRAFFIC_0001, … and TRAFFIC_-0001, …, the second's TRAFFIC_2_0001, ….
-      groups = runClass.traffic.map((group, index) =>
+      groups = setup.plan.traffic.map((group, index) =>
         traffic.appeared.filter((t) =>
           index === 0 ? /^TRAFFIC_-?\d+$/.test(t.id) : t.id.startsWith(`TRAFFIC_${index + 1}_`),
         ),
@@ -243,7 +243,7 @@ export function trafficPresence({ scenario, scene, race, runClass, vehicle, comp
         traffic.appeared.length,
         'traffic of no group',
       );
-      runClass.traffic.forEach((group, index) => {
+      setup.plan.traffic.forEach((group, index) => {
         assert.ok(groups[index].length > 0, `no traffic of group ${index + 1} appeared`);
         for (const t of groups[index]) {
           assert.ok(group.vehicles.includes(t.vehicle), `${t.id} is ${t.vehicle}, not of its group`);

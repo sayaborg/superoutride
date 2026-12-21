@@ -6,7 +6,7 @@ import { DEMO_TICKER, drawOther, tickerSteps, type DemoReel, type DemoSubjects }
 import { spriteSetColors } from '../vehicle/vehicle-sprite-set.js';
 import { SIM_DT } from '../race/fixed-step.js';
 import { isFixedClass, type FixedClass, type SeriesClass } from '../content/series-catalog.js';
-import { runPlayerColor } from '../race/run-setup.js';
+import { runPlayerColor } from '../race/run-plan.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import type { TextLayer } from '../view/text-layer.js';
 import { UNWRITTEN, type SoftwareSurface } from '../view/software-surface.js';

@@ -83,7 +83,7 @@ the console and, with `dev=1`, outside the frame with Retry.
 The page reads a vehicle sprite set when it first draws it, and holds it for the page's life
 ([page sprite sets](../src/shell/page-sprite-sets.ts)); startup reads none. Each set is read in 8 ms slices of its own,
 its admission pausing between its pictures, so the frame loop runs while it is read. A run's assembly reads the sets of
-every vehicle the run may drive (the player's and those of `runDemand`) before it builds the run, as part of its
+every vehicle the run may drive (its plan's `vehicleIds`) before it builds the run, as part of its
 loading; the attract demo's runs are assembled the same way. A card that draws vehicles, a vehicle's or a class's, is
 made without their pictures while any of their sets is unread, its text, chart and grid slots drawn, and asks for them;
 once every one is read it is made again with its pictures. A class's grid shows its cars once all of them are read,
@@ -544,11 +544,10 @@ one of its classes and its session (RACE from the rows, TIME ATTACK only from a 
 names the course, or the request does for a class of any course, and gives the laps, field and traffic. It carries the
 vehicle,
 the player's color and the track, which every request leaves at MUSIC OFF until it is decided which of a course's
-tracks plays (K, 2026-11-08). There is no front-end mode: the one translation of a run request into the rules it is requested with
-(`rulesRequest`) gives a class run the rules its session names. No class setting is looked
-up from a course. The run's assembly admits those rules against the course, its class and the vehicle catalog
-and derives its run configuration (`compileRunConfiguration`); a request from the URL, the selection
-screens or RETRY passes the same admission, and a DEV rebuild's request too.
+tracks plays (K, 2026-11-08). There is no front-end mode: a request's session is RACE or TIME ATTACK, and FREE PLAY is a series. No class setting is
+looked up from a course. The run's assembly resolves the request once, against the course, its class and the vehicle
+catalog, into the run's plan (`planRun`, [Run setup](content-and-gameplay.md#run-setup)); a request from the URL, the
+selection screens or RETRY is resolved the same way, and a DEV rebuild drives its plan's player alone.
 
 The URL is read once at startup, as a DEV and test entry point; selections inside the page never rewrite it. A URL
 with `series` and `class`, or `course` alone, builds that run's request and starts the run directly: its PRE-RACE card leaves as soon as the run is assembled, with no minimum stay and no black before READY, so a headless check reaches its first frame; a URL with
@@ -977,7 +976,7 @@ tuned values at once. Each adjustment is admitted by the
 compiler of the document it changed, the driving document's or the vehicle mechanics document's; a rejected one changes
 nothing. An admitted adjustment rebuilds the
 Run through the same assembly as startup: a new run vehicle of the tuned definitions, with the same listing and
-materials, in a RACE of its class with the player alone (`aloneClass`: no rivals, traffic or time limit), the class's
+materials, in its plan with the player alone (`alonePlan`: no rivals, traffic or time limit), the plan's
 laps, start speed 0 and no time budgets, on a new Route runtime from the grid. It enters READY → GO at once, the HUD
 naming its rules (RACE). The shell, its input, audio, camera device and DEV controls persist, and the shell keeps the
 tuned definitions for further adjustments and export. Reloading the page restores the product run. EXPORT saves the tuned

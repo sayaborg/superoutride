@@ -15,12 +15,10 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { countSafetyNet, createSafetyNet, placeSafetyNet } from '../../src/race/safety-net.js';
 import { contactResponseStopped } from '../../src/race/contact-response.js';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
-import { compileRunConfiguration } from '../../src/race/run-configuration.js';
-import type { ClassRules } from '../../src/content/series-catalog.js';
+import { referencePlan } from '../../src/race/run-plan.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { READY_SECONDS } from '../../src/course/run-rules.js';
 import { courseRoadsAt } from '../../src/course/course-lanes.js';
-import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
 
 const REVVING = Object.freeze({ steering: 0, throttle: true, brake: false });
 
@@ -51,38 +49,11 @@ export function runCourseReference(
 ) {
   const entry = vehicleConfiguration.vehicleDefinition,
     scene = createCourseScene(course.sections[0], course.gates, catalog.vehicles);
-  // A reference run is a class's RACE alone, `lapCount` laps without rivals, traffic or a clock, from the last slot of
-  // the grid its vehicle starts from (`courseStartGrid`); the seed is fixed.
-  const id = entry.compiledVehicle.id;
-  const reference: ClassRules = Object.freeze({
-    course: course.id,
-    laps: lapCount,
-    vehicles: Object.freeze([id]),
-    entries: Object.freeze([
-      Object.freeze({
-        vehicle: id,
-        color: null,
-        stages: null,
-        slot: courseStartGrid(course.gates, entry.listing.form === 'bike').length - 1,
-        appears: null,
-        messages: null,
-      }),
-    ]),
-    playerSlot: 'own',
-    chase: null,
-    rankLimits: Object.freeze({}),
-    traffic: null,
-    timeMargin: null,
-    fixedColors: false,
-  });
-  const configuration = compileRunConfiguration(
-    { mode: 'RACE', vehicleId: id, color: null },
-    course,
-    reference,
-    catalog,
-  );
-  // The course's crossing cars drive in it as in every run.
-  const setup = resolveRunSetup(course, reference, configuration, REFERENCE_RUN.seed, vehicleConfiguration, null, {
+  // A reference run is the vehicle alone, `lapCount` laps without rivals, traffic or a clock, from the last slot of
+  // the grid it starts from (`referencePlan`); the seed is fixed. The course's crossing cars drive in it as in every
+  // run.
+  const plan = referencePlan(course, catalog.vehicles, entry.compiledVehicle.id, lapCount);
+  const setup = resolveRunSetup(plan, REFERENCE_RUN.seed, vehicleConfiguration, null, {
     vehicleOf: (vehicleId) => ({
       vehicle: createRunVehicle(
         catalog.vehicles.find((v) => v.compiledVehicle.id === vehicleId)!,

@@ -10,7 +10,9 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
-import { classOnCourse, loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { planRun } from '../../src/race/run-plan.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
@@ -68,14 +70,21 @@ export async function runField(job: FieldRunJob) {
   );
   // FREE PLAY's RACE on the course with as many rivals as asked that its grid holds, the player behind them.
   const free = series.seriesClass('free-play', job.traffic ? 'race-traffic' : 'race')!;
-  const onCourse = classOnCourse(free, course, job.vehicle, definitions.vehicles);
-  const runClass = Object.freeze({ ...onCourse, entries: onCourse.entries.slice(0, job.rivals + 1) });
-  const rivals = runClass.entries.length - 1;
-  const prepared = await prepareRun(content, catalog, course, runClass, {
-    mode: 'RACE',
-    vehicleId: job.vehicle,
-    color: null,
+  const offer = free.courses[0]!;
+  const runClass = Object.freeze({
+    ...free,
+    courses: [Object.freeze({ ...offer, entries: offer.entries.slice(0, job.rivals + 1) })],
   });
+  const plan = requireLoaded(
+    planRun(
+      { runClass, session: 'RACE', vehicleId: job.vehicle, color: null },
+      course,
+      definitions.vehicles,
+      content.manifest.files.find((file) => file.kind === 'series' && file.id === free.series.id)!.path,
+    ),
+  );
+  const rivals = plan.entries.length - 1;
+  const prepared = await prepareRun(content, catalog, plan);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup: prepared.resolve(job.seed), runtime: scene.runtime });
   race.start();

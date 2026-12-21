@@ -8,7 +8,7 @@ import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js'
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
 import { trafficDraw, weightedCandidate } from '../../src/race/traffic.js';
-import { runMessages } from '../../src/race/run-setup.js';
+import { runMessages } from '../../src/race/run-plan.js';
 import { createRunMessages } from '../../src/shell/run-messages.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { HUD_DURATIONS } from '../../src/shell/run-hud.js';

@@ -20,7 +20,7 @@ import {
   createContactResponse,
 } from '../../src/race/contact-response.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
-import { fieldClass } from './field-class.mjs';
+import { fieldPlan } from './field-class.mjs';
 
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
@@ -46,9 +46,7 @@ async function run(enabled = true, rivals = 0, source = original, catalog = defi
   const prepared = await prepareRun(
     content,
     { vehicles, driving: definitions.driving, materials },
-    course,
-    fieldClass(course, entry.compiledVehicle.id, { rivals }),
-    { mode: 'RACE', vehicleId: entry.compiledVehicle.id, color: null },
+    fieldPlan(course, vehicles, entry.compiledVehicle.id, { rivals }),
   );
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
   race.start();

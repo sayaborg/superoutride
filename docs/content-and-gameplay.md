@@ -1248,8 +1248,8 @@ slot beside the player's. Like any race it is won by being ahead at the goal. `r
 the three values a road decides: `entries` (its field, as a CHASE H.Q. stage's car to chase or a RENDEZVOUS stage's
 rival), `traffic` (its density, a whole traffic value) and `timeMargin` (its clock, as OUTRUN A's none). A value a
 course leaves out is the class's, and the class gives it unless every course gives its own, in which case it gives
-none; every other rule is the class's alone. A class on its chosen course resolves to the one race a run drives
-(`classOnCourse`). For example, ARCADE TRIBUTE - OUTRUN's one class OUTRUN has the margin 1.35 and OUTRUN A
+none; every other rule is the class's alone. A class's offer of one course is its `CourseOffer` (`courseOffer`), which a run's plan
+resolves ([Run setup](#run-setup)). For example, ARCADE TRIBUTE - OUTRUN's one class OUTRUN has the margin 1.35 and OUTRUN A
 `"timeMargin": null`, and each of its six courses its own traffic.
 
 A class may leave its course and vehicle to the player (K, 2026-11-19: FREE PLAY's six classes). `courses: null` is any
@@ -1258,7 +1258,7 @@ are cut to the course's lap maximum, and a course's grid takes as many of its gr
 `vehicles: null` is any catalog vehicle; such a class names no vehicle and fixes no colors: each entry's `vehicle` and
 `color` are null, the player's own vehicle in a color the run's seed draws among its colors, apart from the player's
 while it has others, and its traffic's one candidate is `{ "vehicle": null, "weight": 1 }`, the player's vehicle. A
-class of any course or vehicle is admitted against its course when a run drives it (`classOnCourse`), and the attract
+class of any course or vehicle is admitted against its course when a run is planned on it (`planRun`), and the attract
 demo shows only classes of their own course and vehicles. FREE PLAY's classes (`content/series/free-play.series.json`)
 run 3 laps, SOLO and TRAFFIC one grid entry (`playerSlot: first`), RACE and RACE + TRAFFIC sixteen (`last`), and CHASE
 and CHASE + TRAFFIC two (`chase: { "seconds": 3 }`, the player's entry in the first slot); their traffic is on lanes at
@@ -1272,10 +1272,10 @@ among the candidate vehicles of a field that is not all bikes on a course with a
 products](#measured-products)), every appearing entry having its place in its first stage for its vehicle
 (`appearancePlace`, [Race time and events](#race-time-and-events)), and rank limits naming
 checkpoint or FINISH gates of that course with N an integer from 1 to below the field size (the number of entries). The
-build admits every run the selection offers as run assembly admits a request (`classOnCourse`, `admitSeriesClass`,
-`compileRunConfiguration`): each class on each course it offers (its own, or every course), with each vehicle it offers
-(`classVehicles`: its candidates, or every vehicle standing on a grid) in each color the player may choose, in RACE
-and, on a class of its own courses, TIME ATTACK; a run admits the run it drives. The measured products serve the same
+build plans every run the selection offers as run assembly plans a request (`planRun`): each class on each course it
+offers (its own, or every course), with each vehicle it offers (`classVehicles`: its candidates, or every vehicle
+standing on a grid), in RACE and, on a class of its own courses, TIME ATTACK; the player's color does not change a
+plan's admission, so it is drawn or chosen after. A run plans the run it drives. The measured products serve the same
 set: each class on each course with every vehicle it offers there.
 
 The game's own series are one series a way of playing (K, 2026-12-19; [Product](product.md#the-games-own-series)),
@@ -1496,26 +1496,42 @@ against the series, the screen pictures and the tracks, from the build's file or
 
 ### Run setup
 
-RACE resolves its class: one of the class's vehicle candidates, its entries and laps and the
-checkpoint clock. The player takes the rearmost grid entry of its vehicle in grid order: with `own` it stands in
-that entry's slot and every other grid entry in its own; with `last` it stands in the rearmost of the grid entries'
-slots and the other grid entries, in order, take the slots in front; with `first` it stands in the frontmost and they
-take the slots behind. Each other entry is a rival with its own
-vehicle, color and stage interval; one appearing on the road has no slot. The player's color, in RACE
-and TIME ATTACK alike, is its entry's when the class fixes colors, otherwise the player's chosen color (the
-player record's color for the vehicle when its sprite set declares it), otherwise the vehicle's default color. A
-class of any course or vehicle (FREE PLAY's) is first put on its course with the player's vehicle (`classOnCourse`).
+A run is planned once (`planRun`, [run plan](../src/race/run-plan.ts)): a choice, a class's offer on one course
+(`CourseOffer`), its session (RACE or TIME ATTACK) and the player's vehicle and color, becomes an immutable `RunPlan`,
+and nothing after it resolves the choice again. The build plans every choice the selection offers, and the browser,
+the workbench's Run, the driving scenarios and the tools plan theirs, with the same function, so each choice has one
+field, one grid and one set of diagnostics. A choice the class does not offer is a `RangeError`: a course it does not
+run, TIME ATTACK of a class of any course, a vehicle that is not its candidate, or a color its vehicle lacks. What the
+series writes wrong for the course is a diagnostic at the place its series document writes it (each entry and class
+carries its JSON pointer, `source`): an entry expanded at several joinings, or a field cut to a grid, never moves it.
+
+The plan's field is its offer's entries, a class of any course's cut to the slots its grid holds; an entry naming no
+vehicle is the player's. An entry running its own course's road (`course`) comes in at each joining of the course that
+names its course, `OWN_ROAD_OFFSET` (50 m) ahead of the player on the joining's lane, and leaves at the parting the
+next such joining mirrors: the fork, as the race finds forks (`courseForkAt`), its last stage reaches there; its
+stages are the run's, as the race counts them (`stageAt`). The run is laid once, to its laps' finish, and places
+every stage, fork and appearance as the race places them. The grid is the course's bike grid when every competitor
+rides a bike, else its grid. The plan also lists every vehicle the run may drive (`vehicleIds`: the player's, the
+field's, its traffic's and its course's [crossing cars](#crossing-cars)), which the browser loads, and the clock's
+margin, whose time budgets a timed plan needs.
+
+Three starts, each one rule. RACE starts the class's field: the player takes the rearmost grid entry of its vehicle in
+grid order; with `own` it stands in that entry's slot and every other grid entry in its own; with `last` it stands in
+the rearmost of the grid entries' slots and the other grid entries, in order, take the slots in front; with `first` it
+stands in the frontmost and they take the slots behind. Each other entry is a rival with its own vehicle, color and
+stage interval; one appearing on the road has no slot, and a CHASE rival passes in the slot beside the player's. TIME
+ATTACK stands the player alone in the first slot of the grid its vehicle starts from, without rivals, traffic, clock
+or rank limits: on a LINEAR course to the class's laps, on a CIRCUIT without a lap count (`laps` null), a run without a
+finish, whose finish lines count laps and never finish it ([race time and events](#race-time-and-events)); DEV's
+rebuilt run stands the player alone the same way, to the plan's laps (`alonePlan`). A reference run stands the vehicle
+alone in the grid's last slot, a plan of no class (`referencePlan`). The player's color, in every start, is its
+entry's when the class fixes colors, otherwise the player's chosen color (the player record's color for the vehicle
+when its sprite set declares it), otherwise the vehicle's default color.
 Only a vehicle that stands on a grid, no longer and no wider than its form's grid body (`GRID_BODIES`: a car
 6 × 2.15 m, a bike 2.4 × 0.9 m, K, 2026-12-02; [the grid](original-road-data.md#the-grid)), is a class's: series
 admission refuses a class whose candidates or entries name another (its traffic may), FREE PLAY's SELECT VEHICLE offers
-no other, and a run of a class of any vehicle in another (a URL's) is refused. The F-700 of 1980 and the Cargo CF6000
-of 1986 stand on no grid.
-TIME ATTACK resolves one of its class's vehicle candidates on the class's course; the player runs alone, without
-rivals, traffic or clock. On a LINEAR
-course it runs the class's laps to a finish; on a CIRCUIT it has no lap count (`lapCount` null): a run without
-a finish, whose finish lines count laps and never finish it ([race time and events](#race-time-and-events)). One admission,
-`compileRunConfiguration`, derives these rules from a request and checks it against the course, its class on that
-course and the vehicle catalog; every run has a class. RACE takes its class's traffic, and TIME ATTACK has none.
+no other, and a plan of a class of any vehicle in another (a URL's) is refused. The F-700 of 1980 and the Cargo CF6000
+of 1986 stand on no grid. RACE takes its offer's traffic, and the other starts have none.
 Traffic is null or one or two traffic groups, at most one of each path (K, 2026-12-01: the ordinary traffic in its
 lanes and the cars the player laps on the racing line), each `{density, path, vehicles, speedKilometersPerHour}`, which
 series admission checks: a density in vehicles per kilometre in (0, 40] (`RUN_RULE_LIMITS.trafficDensity`), the path its
@@ -1527,23 +1543,19 @@ top speed (K, 2026-12-20: SUNDAY DRIVERS' traffic at full speed). A vehicle may 
 resolution converts each group's speed to m/s once
 (÷ `KILOMETERS_PER_HOUR_PER_METER_PER_SECOND`, 3.6), resolves each traffic vehicle's run vehicle and compiles its driver
 once per group: the traffic role's utilization with that speed as its speed cap ([Driver roles](#driver-roles)), so a vehicle
-whose own speed cap is lower keeps its own, and without a traffic speed its own speed cap alone; curve speeds and following are any driver's. On an untimed course, run
-resolution rejects RACE; a RACE clock without its delivered time budgets fails. Unsupported course/vehicle/grid/lap
-combinations fail before activation. A run binds immutable course, entries, lap target, start speed and timing
-references. Its entries list the player first, then the rivals: each has a stable ID (`PLAYER`, then `RIVAL_01`,
-`RIVAL_02`, …), its grid slot and its run vehicle (vehicle calibration and protection settings). TIME ATTACK stands
-the player alone in the first slot of the grid its vehicle starts from (`aloneClass`). An entry without a color (a
-class of any vehicle's) takes one the run seed draws among its vehicle's colors: a seeded shuffle of the colors other
-than the player's, reused in the same order only after every one has been drawn, so the player's color is drawn only
-when its vehicle has no other. Each rival drives its own vehicle by the rival role. Each entry also carries its color.
-Resolving a run with rivals requires every rival's run vehicle; a missing one is a `RangeError`, never the player's
-vehicle. What a run needs is decided with its entries (`runDemand`): every other vehicle that may drive in it (class
-entries in RACE, traffic candidates and its course's [crossing cars](#crossing-cars)) and the clock's time budgets; the
-browser loads exactly these. Resolving a run on a course with crossing cars requires their run vehicles, as reference
-runs do too, and refuses a crossing whose palette its vehicle's sprite set does not declare (`RangeError`).
+whose own speed cap is lower keeps its own, and without a traffic speed its own speed cap alone; curve speeds and following are any driver's. A plan with a clock needs its delivered time budgets; resolving one without them fails. A run binds the immutable
+plan, its course, entries, lap target, start speed and timing references. Its entries list the player first, then the
+rivals: each has a run ID (`PLAYER`, then `RIVAL_01`, `RIVAL_02`, …; an entry coming in at another joining is
+another rival with its own), apart from its vehicle's catalog ID, and the race's present vehicle takes that run ID. At
+resolution each entry takes its run vehicle; one without a color (a class of any vehicle's) takes one the run seed
+draws among its vehicle's colors: a seeded shuffle of the colors other than the player's, reused in the same order
+only after every one has been drawn, so the player's color is drawn only when its vehicle has no other. Each rival
+drives its own vehicle by the rival role. Resolving a run with rivals, traffic or crossing cars requires their run
+vehicles; a missing one is a `RangeError`, never the player's vehicle. A crossing whose palette its vehicle's sprite
+set does not declare is refused (`RangeError`).
 The start speed is a resolved run setting: every competitor spawns at its grid slot moving at it along the
 road tangent. It is finite and may be negative; product runs and reference runs use 0. The run seed is a
-32-bit unsigned integer that run resolution takes with the configuration and checks; traffic derives from it. The
+32-bit unsigned integer that run resolution takes with the plan and checks; traffic derives from it. The
 browser picks a new seed for every run assembly ([Browser](browser.md#display-and-scheduling)); reference runs use 0,
 and scenarios and tests fix theirs. The race builds each
 competitor's mechanics and each rival's driver from its entry's vehicle; the player's composition supplies input only.

@@ -24,7 +24,7 @@ import { driverSteering } from '../../src/vehicle/steering-rule.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
 import { CONDUCT } from '../../src/race/lane-following.js';
-import { fieldClass } from './field-class.mjs';
+import { fieldPlan } from './field-class.mjs';
 import { brokenPieces } from '../../src/image/broken-pieces.js';
 import { readCourseImage } from '../../src/image/sprite.js';
 
@@ -239,16 +239,14 @@ async function ringWith(objects, rightRunoff, crossings) {
 const course = await loadDeliveredCourse(delivered, 'ring', materials);
 const lineCourse = await loadDeliveredCourse(delivered, 'line', materials);
 
-/** A run on the ring (or `on`) in a class of its own (`fieldClass`) with `rivals` rivals, through READY to GO. */
+/** A run on the ring (or `on`) in a class of its own (`fieldPlan`) with `rivals` rivals, through READY to GO. */
 async function run({ rivals = 0, entry = TESTAROSSA, ready = idle, on = course, progressSeconds } = {}) {
   const course = on;
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const prepared = await prepareRun(
     delivered,
     catalog,
-    course,
-    fieldClass(course, entry.compiledVehicle.id, { rivals }),
-    { mode: 'RACE', vehicleId: entry.compiledVehicle.id, color: null },
+    fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id, { rivals }),
   );
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime, progressSeconds });
   race.start();
@@ -410,11 +408,11 @@ test('a vehicle held while drive reaches its wheels recovers on the 44th counted
 test('two vehicles pushing head on both recover', async () => {
   const { scene } = await run();
   // Two present vehicles alone, nose to nose, both with the throttle open, through the race's own contacts and step.
-  const prepared = await prepareRun(delivered, catalog, course, fieldClass(course, TESTAROSSA.compiledVehicle.id), {
-    mode: 'RACE',
-    vehicleId: TESTAROSSA.compiledVehicle.id,
-    color: null,
-  });
+  const prepared = await prepareRun(
+    delivered,
+    catalog,
+    fieldPlan(course, catalog.vehicles, TESTAROSSA.compiledVehicle.id),
+  );
   const setup = prepared.resolve(0);
   const { vehicle: entry } = setup.entries[0];
   const { model } = setup.mechanicsOf(entry);

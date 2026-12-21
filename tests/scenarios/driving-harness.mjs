@@ -21,7 +21,8 @@ import { SIM_DT } from '../../src/race/fixed-step.js';
 import { READY_SECONDS } from '../../src/course/run-rules.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { readFileSync } from 'node:fs';
-import { admitSeriesClass, classOnCourse, compileSeriesCatalog } from '../../src/content/series-catalog.js';
+import { compileSeriesCatalog } from '../../src/content/series-catalog.js';
+import { planRun } from '../../src/race/run-plan.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
@@ -94,8 +95,7 @@ function scenarioClass(course, { class: classId }) {
     settings && settings.courses.some((road) => road.course === course.id),
     `No class ${classId} on ${course.id}`,
   );
-  const onCourse = classOnCourse(settings, course, settings.vehicles[0], definitions.vehicles);
-  return requireLoaded(admitSeriesClass(onCourse, course, definitions.vehicles, SCENARIO_SERIES_PATH.pathname));
+  return settings;
 }
 
 /**
@@ -139,8 +139,16 @@ async function assembleRun(course, scenario, policy) {
     ? scenarioClass(course, scenario)
     : fieldClass(course, entry.compiledVehicle.id, { rivals: scenario.rivals ?? 0 });
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
-  const request = { mode: scenario.mode ?? 'RACE', vehicleId: entry.compiledVehicle.id, color: null };
-  const prepared = await prepareRun(content, catalog, course, runClass, request, policy.initialSpeed ?? 0);
+  const plan = requireLoaded(
+    planRun(
+      { runClass, session: scenario.mode ?? 'RACE', vehicleId: entry.compiledVehicle.id, color: null },
+      course,
+      definitions.vehicles,
+      SCENARIO_SERIES_PATH.pathname,
+      policy.initialSpeed ?? 0,
+    ),
+  );
+  const prepared = await prepareRun(content, catalog, plan);
   const setup = prepared.resolve(scenario.seed ?? 0);
   // The race builds every competitor, the player included; the observers read their state for evidence.
   const race = createCourseRace({ setup, runtime: scene.runtime });
@@ -148,7 +156,6 @@ async function assembleRun(course, scenario, policy) {
   return {
     scenario,
     course,
-    runClass,
     entry,
     scene,
     setup,

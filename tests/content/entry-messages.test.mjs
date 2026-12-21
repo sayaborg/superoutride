@@ -7,7 +7,7 @@ import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { compileSeriesCatalog, MESSAGE_LINE_LENGTH } from '../../src/content/series-catalog.js';
-import { runMessages } from '../../src/race/run-setup.js';
+import { runMessages } from '../../src/race/run-plan.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 
 const content = await readDeliveredContent();

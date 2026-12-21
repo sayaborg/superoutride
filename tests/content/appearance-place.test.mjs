@@ -7,7 +7,9 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
-import { admitSeriesClass, classOnCourse, loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { planRun } from '../../src/race/run-plan.js';
+import { withOffer } from '../race/field-class.mjs';
 import { appearancePlace, layCourseRun } from '../../src/course/course-run.js';
 import { laneOpening } from '../../src/course/course-lanes.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
@@ -25,16 +27,20 @@ const series = await loadSeriesCatalog(
 );
 const course = await loadDeliveredCourse(content, 'tsukuba', materials);
 // CLUBMAN's PRODUCTION 750 on TSUKUBA, five laps of three stages each, its first entry appearing on the road.
-const settings = classOnCourse(series.seriesClass('clubman', 'production-750'), course, 'VFR750R', vehicles);
+const settings = series.seriesClass('clubman', 'production-750');
 const appearing = (stages, appears) =>
-  admitSeriesClass(
+  planRun(
     {
-      ...settings,
-      entries: settings.entries.map((entry, i) =>
-        i === 0
-          ? { ...entry, slot: null, stages, appears: { section: 'sector-1', lane: 'a', offset: 100, ...appears } }
-          : entry,
-      ),
+      runClass: withOffer(settings, 'tsukuba', ({ entries }) => ({
+        entries: entries.map((entry, i) =>
+          i === 0
+            ? { ...entry, slot: null, stages, appears: { section: 'sector-1', lane: 'a', offset: 100, ...appears } }
+            : entry,
+        ),
+      })),
+      session: 'RACE',
+      vehicleId: 'VFR750R',
+      color: null,
     },
     course,
     vehicles,

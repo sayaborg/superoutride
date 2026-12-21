@@ -1,8 +1,7 @@
 import type { CourseIndexEntry } from '../content/course-index.js';
 import type { CourseOffer, SeriesClass, SeriesEntry } from '../content/series-catalog.js';
 import { TEXT_PALETTES } from '../image/text-tiles.js';
-import { runPlayerColor } from '../race/run-setup.js';
-import { classGridSlots } from '../race/run-configuration.js';
+import { classGridSlots, runPlayerColor } from '../race/run-plan.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import {
   createVehiclePaletteVariant,
@@ -280,7 +279,7 @@ function gridCourse(
   vehicles: Vehicles,
 ): CardCourse {
   const player = runClass.vehicles && vehicles(runClass.vehicles[0]!);
-  const slots = classGridSlots({ ...road, playerSlot: runClass.playerSlot }, player?.compiledVehicle.id ?? null);
+  const slots = classGridSlots(road.entries, runClass.playerSlot, player?.compiledVehicle.id ?? null);
   const cars: readonly GridCar[] = [
     {
       slot: slots.player,

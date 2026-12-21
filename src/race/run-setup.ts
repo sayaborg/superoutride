@@ -6,82 +6,21 @@ import { createVehicleLimits, type VehicleLimits } from '../vehicle/vehicle-limi
 import type { CourseTimeBudgets } from '../content/course-time-budgets.js';
 import type { RacingLines } from '../content/racing-line.js';
 import type { RunVehicle } from '../content/run-vehicle.js';
-import type { CompiledCourse } from '../course/compiler/compiled-course.js';
-import { courseStartGrid, type CompiledGridSlot } from '../course/compiler/course-rules.js';
-import type {
-  RoadAppearance,
-  ClassRules,
-  EntryMessage,
-  EntryMessages,
-  ForkMessages,
-  FieldEntry,
-  StageInterval,
-} from '../content/series-catalog.js';
-import { classGridSlots, ownEntry, type RunConfiguration } from './run-configuration.js';
 import type { TrafficSettings } from '../course/run-rules.js';
 import { drawRivalPairs, vehicleColors } from './free-play-field.js';
-import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
+import { crossingVehicleIds, type EntryPart, type RunPlan } from './run-plan.js';
 import { spriteSetColors } from '../vehicle/vehicle-sprite-set.js';
 import { KILOMETERS_PER_HOUR_PER_METER_PER_SECOND } from '../vehicle/physics/vehicle-definitions.js';
-
-const NO_RANK_LIMITS: Readonly<Record<string, number>> = Object.freeze({});
 
 /** An entry's run vehicle. */
 export interface EntryVehicle {
   readonly vehicle: RunVehicle;
 }
 
-/**
- * One competitor's resolved entry: its stable ID, grid slot or appearance on the road, color, stage interval and run
- * vehicle.
- */
-export interface RunEntry extends EntryVehicle {
-  readonly id: string;
-  /** The grid slot of a competitor taking part from STAGE 1; null for one appearing on the road or a CHASE rival. */
-  readonly slot: CompiledGridSlot | null;
-  readonly appears: RoadAppearance | null;
-  /**
-   * A CHASE rival's: the grid slot it passes the player in, the one after the player's (or, after the last, the one
-   * before it); null for every other entry.
-   */
-  readonly beside: CompiledGridSlot | null;
+/** One competitor of a run: its planned part (`EntryPart`), its run vehicle and its color, drawn where the plan left it. */
+export interface RunEntry extends EntryPart, EntryVehicle {
   /** A color of the vehicle's sprite set. */
   readonly color: string;
-  /** The stages the competitor takes part in; null for the whole run. */
-  readonly stages: StageInterval | null;
-  /** What it says as it joins or parts from the run, each speaker named; null for nothing (the player's). */
-  readonly messages: RunMessages | null;
-}
-
-/** An entry's messages by event, as its series names them, a speaker left out named by its vehicle (`runMessages`). */
-export interface RunMessages {
-  readonly join: RunMessage | null;
-  /** At the fork it leaves at, by which of the entry and the player passes there first (`EntryMessages`). */
-  readonly fork: RunForkMessages | null;
-  /** At each other fork it reaches, likewise. */
-  readonly onward: RunForkMessages | null;
-}
-export interface RunForkMessages {
-  readonly ahead: RunMessage | null;
-  readonly behind: RunMessage | null;
-}
-export interface RunMessage {
-  readonly speaker: string;
-  readonly text: string;
-}
-
-/**
- * An entry's messages with each speaker named (K, 2026-12-07): its own, or else its vehicle's manufacturer and model,
- * which fit a line with the colon after (`MESSAGE_LINE_LENGTH`).
- */
-export function runMessages(messages: EntryMessages | null, vehicle: CompiledVehicleDefinition): RunMessages | null {
-  if (messages === null) return null;
-  const { manufacturer, model } = vehicle.listing.metadata;
-  const named = (message: EntryMessage | null) =>
-    message && Object.freeze({ speaker: message.speaker ?? `${manufacturer} ${model}`, text: message.text });
-  const both = (messages: ForkMessages | null) =>
-    messages && Object.freeze({ ahead: named(messages.ahead), behind: named(messages.behind) });
-  return Object.freeze({ join: named(messages.join), fork: both(messages.fork), onward: both(messages.onward) });
 }
 
 /** A traffic vehicle candidate: its run vehicle, its sprite colors and its driver, compiled once. */
@@ -119,117 +58,44 @@ export interface ResolvedTraffic {
   readonly candidates: readonly TrafficCandidate[];
 }
 
-/** The vehicles of a course's crossing cars, unique, in Section and station order. */
-export const crossingVehicleIds = (course: Pick<CompiledCourse, 'sections'>) => [
-  ...new Set(course.sections.flatMap((section) => section.crossings.map((crossing) => crossing.vehicle))),
-];
-
 /**
- * What a run of `configuration` on `course` needs besides the player's own vehicle: every other vehicle that may
- * drive in it, its class's entries in RACE, its traffic candidates and its course's crossing cars, each with its run
- * vehicle (`vehicleIds`, unique, in first-use order), and the time budgets of its clock.
- */
-export function runDemand(
-  configuration: RunConfiguration,
-  runClass: ClassRules,
-  course: Pick<CompiledCourse, 'sections'>,
-) {
-  const ids = [
-    ...(configuration.mode === 'RACE' ? runClass.entries.map((entry) => entry.vehicle) : []),
-    ...(configuration.traffic?.flatMap((group) => group.vehicles) ?? []),
-    ...crossingVehicleIds(course),
-  ];
-  return Object.freeze({
-    vehicleIds: Object.freeze([...new Set(ids)]),
-    budgets: configuration.timeLimit,
-  });
-}
-
-/**
- * The class with the player alone, in `vehicleId`: its own grid entry in the first slot, without traffic, clock, rank
- * limits or a start of its own. TIME ATTACK runs it, and so does DEV's rebuilt run.
- */
-export function aloneClass<C extends ClassRules>(runClass: C, vehicleId: string): C {
-  const own = ownEntry(runClass, vehicleId)!;
-  return Object.freeze({
-    ...runClass,
-    entries: Object.freeze([Object.freeze({ ...own, slot: 0, stages: null, appears: null, messages: null })]),
-    playerSlot: 'first',
-    chase: null,
-    rankLimits: Object.freeze({}),
-    traffic: null,
-    timeMargin: null,
-  });
-}
-
-const rivalId = (index: number) => `RIVAL_${String(index + 1).padStart(2, '0')}`;
-
-// The grid a field starts from: the course's bike grid when every competitor rides a bike (`courseStartGrid`).
-const fieldGrid = (course: CompiledCourse, field: readonly EntryVehicle[]) =>
-  courseStartGrid(
-    course.gates,
-    field.every((entry) => entry.vehicle.vehicleDefinition.listing.form === 'bike'),
-  );
-
-/**
- * The player's color in a run: in a class whose colors are fixed (RACE and TIME ATTACK alike), its own entry's;
- * else the chosen color, else the vehicle's default color. Selection screens show the same color.
- */
-export function runPlayerColor(
-  runClass: { readonly entries: readonly FieldEntry[]; readonly fixedColors: boolean } | null,
-  vehicle: CompiledVehicleDefinition,
-  chosen: string | null,
-): string {
-  const own = runClass?.fixedColors ? ownEntry(runClass, vehicle.compiledVehicle.id) : undefined;
-  return own?.color ?? chosen ?? vehicle.listing.visuals.palette;
-}
-
-/**
- * Resolve one admitted run configuration (`compileRunConfiguration`) with its `seed` before actors/ticks
- * exist. Graph and catalog objects remain shared references. `runClass` is the run's admitted class on its course.
- * The resolved entries list the player first, then each rival. RACE takes the class's entries (`classEntries`): the
- * player the rearmost entry of its vehicle, standing in that entry's slot (`own`), the rearmost of their slots (`last`)
- * or the frontmost (`first`), and every other entry its own vehicle (from `field.vehicleOf`) and color; TIME ATTACK
- * stands the player alone in the grid's first slot (`aloneClass`), without traffic. The grid is the
- * slots the field's vehicles start from (`courseStartGrid`), sixteen at most. Traffic
- * candidates come from `field.vehicleOf` with their drivers, compiled once. The player's color is
- * `runPlayerColor`'s.
+ * Resolve a run's plan (`planRun`) with its `seed` before actors/ticks exist: what the plan leaves to chance and the
+ * run vehicles it drives. Graph and catalog objects remain shared references. Each entry takes its run vehicle (the
+ * player's `vehicle`, every other from `field.vehicleOf`); an entry without a color, the player's vehicle in a class of
+ * any vehicle, takes a color the seed draws among that vehicle's, apart from the player's while it has others
+ * (`drawRivalPairs`). Traffic candidates come from `field.vehicleOf` with their drivers, compiled once.
  */
 export function resolveRunSetup(
-  course: CompiledCourse,
-  runClass: ClassRules,
-  configuration: RunConfiguration,
+  plan: RunPlan,
   seed: number,
   vehicle: RunVehicle,
   budgets: CourseTimeBudgets | null = null,
   field: {
-    /** Every other entry's run vehicle; a run with rivals requires it. */
+    /** Every other vehicle's run vehicle; a run with rivals, traffic or crossing cars requires it. */
     readonly vehicleOf?: (vehicleId: string) => EntryVehicle;
     /** The course's racing lines; without them drivers' racing line is the centre lane. */
     readonly racingLines?: RacingLines | null;
   } = {},
 ) {
+  const { course } = plan;
   // The run's body contact: its driving definition's spring-damper, the one every contact in the run reads,
   // admitted stable at the race's fixed step.
   const { bodyContact } = vehicle.drivingDefinition.compiledDriving;
   assertBodyContactStability(bodyContact, SIM_DT, VEHICLE_SUBSTEPS);
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
     throw new RangeError('Run seed must be a 32-bit unsigned integer');
-  if (vehicle.vehicleDefinition.compiledVehicle.id !== configuration.vehicleId)
-    throw new Error("The run vehicle is not the configuration's vehicle");
-  const playerColor = runPlayerColor(runClass, vehicle.vehicleDefinition, configuration.color);
-  if (configuration.timeLimit && !budgets)
+  const [player, ...rivals] = plan.entries;
+  if (vehicle.vehicleDefinition.compiledVehicle.id !== player!.vehicleId)
+    throw new Error("The run vehicle is not the plan's player's vehicle");
+  if (plan.timeMargin !== null && !budgets)
     throw new RangeError('A time limit requires current, complete reference runs');
-  if (configuration.rivalCount > 0 && !field.vehicleOf)
-    throw new RangeError('A run with rivals requires their run vehicles');
-  if (configuration.traffic && !field.vehicleOf) throw new RangeError('A run with traffic requires its run vehicles');
+  if (plan.vehicleIds.length > 1 && !field.vehicleOf)
+    throw new RangeError('A run with rivals, traffic or crossing cars requires their run vehicles');
+  const vehicleOf = (id: string): EntryVehicle => (id === player!.vehicleId ? { vehicle } : field.vehicleOf!(id));
   // Each crossing car's vehicle, which it drives in the palette its course names, admitted with the course
   // (`admitCourseVehicles`).
-  const crossingIds = crossingVehicleIds(course);
-  if (crossingIds.length && !field.vehicleOf)
-    throw new RangeError('A course with crossing cars requires their run vehicles');
   const crossingVehicles = new Map(
-    crossingIds.map((id) => [id, field.vehicleOf!(id).vehicle.vehicleDefinition] as const),
+    crossingVehicleIds(course).map((id) => [id, vehicleOf(id).vehicle.vehicleDefinition] as const),
   );
   // Each run vehicle's model and limits, built once; entries and traffic sharing a vehicle share them.
   const mechanics = new Map<RunVehicle, RunMechanics>();
@@ -254,16 +120,27 @@ export function resolveRunSetup(
     }
     return driver;
   };
-  // TIME ATTACK starts the player alone; with no rivals, it reads no other run vehicle.
-  const started = configuration.mode === 'RACE' ? runClass : aloneClass(runClass, configuration.vehicleId);
-  const entries = classEntries(course, started, seed, { vehicle }, playerColor, field.vehicleOf!);
+  // The colors the plan leaves to the seed: the player's vehicle's, apart from the player's while it has others.
+  const playerVehicle = vehicle.vehicleDefinition;
+  const drawn = drawRivalPairs(
+    seed,
+    rivals.filter((entry) => entry.color === null).length,
+    vehicleColors(playerVehicle),
+    { vehicle: player!.vehicleId, color: player!.color! },
+  );
+  let draw = 0;
+  const entries: readonly RunEntry[] = Object.freeze(
+    plan.entries.map(({ vehicleId, color, source: _, ...part }) =>
+      Object.freeze({ ...part, ...vehicleOf(vehicleId), color: color ?? drawn[draw++]!.color }),
+    ),
+  );
   // Each traffic group drives each candidate vehicle's driver at the traffic utilization, capped at the group's one
   // traffic speed, converted from km/h here once (a vehicle slower than it keeps its own maximum speed); each driver is
   // compiled once here. A group without a traffic speed drives each vehicle to its own top speed.
   const traffic: readonly ResolvedTraffic[] | null =
-    configuration.traffic &&
+    plan.traffic &&
     Object.freeze(
-      configuration.traffic.map((group) => {
+      plan.traffic.map((group) => {
         const trafficSpeed =
           group.speedKilometersPerHour === null
             ? null
@@ -273,7 +150,7 @@ export function resolveRunSetup(
           path: group.path,
           candidates: Object.freeze(
             group.vehicles.map((id, index) => {
-              const candidate = field.vehicleOf!(id);
+              const candidate = vehicleOf(id);
               const { model, limits, speedCap } = mechanicsOf(candidate.vehicle);
               return Object.freeze({
                 ...candidate,
@@ -296,7 +173,7 @@ export function resolveRunSetup(
     );
   return Object.freeze({
     course,
-    configuration,
+    plan,
     /** The run's 32-bit unsigned random seed; traffic derives from it. */
     seed,
     entries,
@@ -309,61 +186,11 @@ export function resolveRunSetup(
     racingLines: field.racingLines ?? null,
     /** The standard driver of a run vehicle, at the standard utilization and its speed cap. */
     driverOf,
-    budgets: configuration.timeLimit ? budgets : null,
-    /** Rank limit N by gate ID; RACE only. */
-    rankLimits: configuration.mode === 'RACE' ? runClass.rankLimits : NO_RANK_LIMITS,
+    budgets: plan.timeMargin !== null ? budgets : null,
+    /** Rank limit N by gate ID. */
+    rankLimits: plan.rankLimits,
     bodyContact,
   });
 }
 
 export type RunSetup = ReturnType<typeof resolveRunSetup>;
-
-/**
- * RACE: the class's entries, the player taking the rearmost entry of its vehicle (`classGridSlots`). Entries without a
- * color, the player's vehicle in a class of any vehicle, take colors the run's seed draws among that vehicle's, apart
- * from the player's while it has others (`drawRivalPairs`).
- */
-function classEntries(
-  course: CompiledCourse,
-  runClass: ClassRules,
-  seed: number,
-  player: EntryVehicle,
-  playerColor: string,
-  vehicleOf: (vehicleId: string) => EntryVehicle,
-): readonly RunEntry[] {
-  const playerVehicle = player.vehicle.vehicleDefinition;
-  const slots = classGridSlots(runClass, playerVehicle.compiledVehicle.id);
-  const rivals = slots.others.map(({ entry }) => vehicleOf(entry.vehicle));
-  const grid = fieldGrid(course, [player, ...rivals]);
-  const drawn = drawRivalPairs(
-    seed,
-    slots.others.filter(({ entry }) => entry.color === null).length,
-    vehicleColors(playerVehicle),
-    { vehicle: playerVehicle.compiledVehicle.id, color: playerColor },
-  );
-  let draw = 0;
-  return Object.freeze([
-    Object.freeze({
-      id: 'PLAYER',
-      slot: grid[slots.player]!,
-      appears: null,
-      beside: null,
-      color: playerColor,
-      stages: null,
-      messages: null,
-      ...player,
-    }),
-    ...slots.others.map(({ entry, slot }, index) =>
-      Object.freeze({
-        id: rivalId(index),
-        slot: slot === null ? null : grid[slot]!,
-        appears: entry.appears,
-        beside: slot === null && entry.appears === null ? (grid[slots.player + 1] ?? grid[slots.player - 1]!) : null,
-        color: entry.color ?? drawn[draw++]!.color,
-        stages: entry.stages,
-        messages: runMessages(entry.messages, rivals[index]!.vehicle.vehicleDefinition),
-        ...rivals[index]!,
-      }),
-    ),
-  ]);
-}

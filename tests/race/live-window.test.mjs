@@ -14,7 +14,7 @@ import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
-import { fieldClass } from './field-class.mjs';
+import { fieldPlan } from './field-class.mjs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -46,9 +46,8 @@ async function run({ rivals = 0, kmh, driveSeconds, seconds, seed = 3, each = ()
   const traffic = [
     { density: 10, path: 'lane', vehicles: ['GOLF_GTI_16V'], weights: [1], speedKilometersPerHour: kmh },
   ];
-  const runClass = fieldClass(course, 'TESTAROSSA', { rivals, laps: 9, traffic });
-  const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
-  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(seed);
+  const plan = fieldPlan(course, catalog.vehicles, 'TESTAROSSA', { rivals, laps: 9, traffic });
+  const setup = (await prepareRun(content, catalog, plan)).resolve(seed);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
