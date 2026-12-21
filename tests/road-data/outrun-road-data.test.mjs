@@ -113,6 +113,15 @@ test('a zip archive is read, stored and deflated, each file checked against its 
   const broken = zip([{ name: 'a.bin', data: a }]);
   broken[30 + 'a.bin'.length] ^= 0xff;
   await assert.rejects(() => readZip(broken), /CRC-32/);
+  // Two files of one name in two folders: which is the ROM is not said, so the zip is refused, not one taken.
+  const twice = zip([
+    { name: 'outrun/a.bin', data: a },
+    { name: 'other/a.bin', data: b },
+  ]);
+  await assert.rejects(
+    () => readZip(twice),
+    (error) => /a\.bin twice/.test(error.diagnostics[0].message),
+  );
 });
 
 test('a program interleaves its even and odd ROMs, and a ROM set of other CRCs is refused', () => {
