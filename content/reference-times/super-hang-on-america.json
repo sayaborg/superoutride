@@ -2,26 +2,26 @@
   "format": "superoutride.reference-times",
   "version": 3,
   "courseBuildSha256": "eb1e4878b37206252d4d869a3fe8ed4d01b4ab2372505f09f21b275c03f64214",
-  "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
+  "procedureSha256": "19f659edc4b54ed458d40b0036f8abef5281b66f4f7ff936fd72ee5f46e69317",
   "vehicles": [
     {
       "vehicleId": "NSR500_1984",
       "vehicleSha256": "c902489f1c88ae61bf868f912ca78c0f5882f60db61414a8d9342df25fadfd6c",
-      "initialSeconds": 87.13735849824847,
+      "initialSeconds": 87.13735849825213,
       "after": [
-        ["america-CP1", [91.90587938281978]],
-        ["america-CP2", [69.2925618516384]],
-        ["america-CP3", [58.321109330460814]],
-        ["america-CP4", [52.42387763431498]],
-        ["america-CP5", [58.611970559144766]],
-        ["america-CP6", [63.50542904205423]],
-        ["america-CP7", [63.573887320438985]],
-        ["america-CP8", [105.55713323630994]],
-        ["america-CP9", [94.11855588392382]],
-        ["america-CP10", [50.370094353956915]],
-        ["america-CP11", [76.8547774611203]],
-        ["america-CP12", [79.0680770188809]],
-        ["america-CP13", [82.28479550800591]]
+        ["america-CP1", [91.9058793827815]],
+        ["america-CP2", [69.29256185158326]],
+        ["america-CP3", [58.321109330500775]],
+        ["america-CP4", [52.42387763436267]],
+        ["america-CP5", [58.611970559198085]],
+        ["america-CP6", [63.505429042111984]],
+        ["america-CP7", [63.573887320496794]],
+        ["america-CP8", [105.55713323640589]],
+        ["america-CP9", [94.11855588400942]],
+        ["america-CP10", [50.370094354002845]],
+        ["america-CP11", [76.85477746119011]],
+        ["america-CP12", [79.06807701895275]],
+        ["america-CP13", [82.28479550808072]]
       ]
     }
   ]

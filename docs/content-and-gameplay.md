@@ -981,10 +981,13 @@ distance follows route s, including backward movement, without checkpoint-based 
 
 ### Race time and events
 
-Race time is the seconds since GO, held once by the checkpoint clock: each RUNNING fixed step adds `SIM_DT`.
+Race time is the seconds since GO, held once by the checkpoint clock as the count of whole RUNNING fixed steps:
+a time `u` of the way through the step after `n` of them is `(n + u) / STEPS_PER_SECOND`, made by one function
+(`raceSeconds`) each time and never summed. The deadline is held in whole milliseconds, the budgets' unit, and read
+as seconds by one division, so a crossing exactly at it is exactly at it however long the run.
 Each step produces one ordered event stream (`race.events`) of every competitor's accepted crossings. An event
 carries its competitor, its line (landmark, its kind, a checkpoint or the finish line, lap and whether it is the
-completing FINISH), its race time, `stepStart + u*SIM_DT`, computed by one function (`raceEventSeconds`), and the
+completing FINISH), its race time, and the
 extension it earned (the clock's award in ms for a player crossing that extended the deadline, else null). The stream is in race-time order;
 equal times keep competitor order, the player before rivals in entry order. A step that does not run
 (READY hold or an ended run) has an empty stream. Reference runs and scenarios read event times from it.
@@ -1593,7 +1596,7 @@ Each procedure that produces a measured product has one record, its name, versio
 results, and one identity: the SHA-256 of the record's JSON ([procedure](../tools/course/procedure.ts)), as the course
 compiler's record is part of a course build identity. A code change that changes a procedure's results raises that
 procedure's version. The reference run (`REFERENCE_RUN`,
-`superoutride.reference-driving` version 12) records the race's fixed step, the run seed and the driver policy
+`superoutride.reference-driving` version 13) records the race's fixed step, the run seed and the driver policy
 `PLANNED_DRIVER` the standard driver drives by (its utilization is the driving definition's, part of each vehicle's
 digest); its identity is that of the
 record with the racing line procedure's record (`racingLine`), whose lines it drives. Authored values belong to the per-vehicle digest, so editing one vehicle does not invalidate unchanged

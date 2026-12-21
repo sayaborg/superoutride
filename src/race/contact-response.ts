@@ -35,6 +35,8 @@ export interface ContactResponseObservation {
 export interface ContactResponseState {
   readonly enabled: boolean;
   phase: ContactResponseObservation['phase'];
+  /** Fixed steps of the phase, from which its seconds are made each step, never summed. */
+  steps: number;
   seconds: number;
   sequence: number;
   seed: number;
@@ -42,7 +44,7 @@ export interface ContactResponseState {
 }
 
 export function createContactResponse(policy: VehicleListingDocument['contactResponse']): ContactResponseState {
-  return { enabled: policy === 'explode', phase: 'driving', seconds: 0, sequence: 0, seed: 0, yaw: 0 };
+  return { enabled: policy === 'explode', phase: 'driving', steps: 0, seconds: 0, sequence: 0, seed: 0, yaw: 0 };
 }
 
 export const contactResponseStopped = (state: ContactResponseObservation): boolean =>
@@ -59,7 +61,7 @@ export function beginContactResponse(
 ): void {
   if (!state.enabled || state.phase !== 'driving') return;
   state.phase = 'exploding';
-  state.seconds = 0;
+  [state.steps, state.seconds] = [0, 0];
   state.sequence += 1;
   state.seed = seed(state.sequence);
   state.yaw = vehicle.yaw;
@@ -71,18 +73,19 @@ export function beginContactResponse(
 /** One fixed gameplay step. A blocked recovery waits without replaying; success begins protection at rest. */
 export function advanceContactResponse(state: ContactResponseState, dt: number, recover: () => boolean): boolean {
   if (state.phase === 'driving') return false;
-  state.seconds += dt;
+  state.steps += 1;
+  state.seconds = state.steps * dt;
   if (state.phase === 'protected') {
     if (state.seconds >= CONTACT_EXPLOSION.protectionSeconds) {
       state.phase = 'driving';
-      state.seconds = 0;
+      [state.steps, state.seconds] = [0, 0];
     }
     return false;
   }
   if (state.seconds >= CONTACT_EXPLOSION.blastSeconds) state.phase = 'recovering';
   if (state.seconds < CONTACT_EXPLOSION.recoverySeconds || !recover()) return false;
   state.phase = 'protected';
-  state.seconds = 0;
+  [state.steps, state.seconds] = [0, 0];
   return true;
 }
 

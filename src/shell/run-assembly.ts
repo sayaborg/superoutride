@@ -4,7 +4,7 @@ import type { CourseIndex } from '../content/course-index.js';
 import { courseRouteLinks } from '../course/compiler/course-routes.js';
 import type { ContentDelivery } from '../content/content-delivery.js';
 import type { CameraDefinition, CameraState } from '../view/camera.js';
-import { SIM_DT } from '../race/fixed-step.js';
+import { STEPS_PER_SECOND } from '../race/fixed-step.js';
 import type { SlowDownUtilizations } from '../race/slow-down.js';
 import { createVehicleSprites } from '../view/vehicle-sprites.js';
 import type { BrowserDrivingShell } from './driving-shell.js';
@@ -348,7 +348,7 @@ async function assembleCourseRun(
               ),
             });
             lifecycle.update(true);
-            afterEndingSeconds = 0;
+            afterEndingSteps = 0;
             start();
             state.restart();
           },
@@ -362,7 +362,8 @@ async function assembleCourseRun(
       ),
     ),
   });
-  let afterEndingSeconds = 0;
+  // Fixed steps since the run's ending, which RESULT waits on.
+  let afterEndingSteps = 0;
   // The run's track, which the request names among the delivered tracks; MUSIC OFF has none.
   const track = request.track === null ? null : page.music.find((t) => t.id === request.track);
   if (track === undefined) throw new RangeError(`Unknown track ${request.track}`);
@@ -424,10 +425,10 @@ async function assembleCourseRun(
       performanceHud?.step(performance.now() - started);
     }
     if (race.outcome.status === 'GOAL' || race.outcome.status === 'GAME_OVER') {
-      if (afterEndingSeconds + SIM_DT / 2 >= page.resultDelaySeconds()) {
+      if (afterEndingSteps >= Math.round(page.resultDelaySeconds() * STEPS_PER_SECOND)) {
         state.finish();
         if (!watched) effects.result(active.records?.outcome().newRecord ?? false);
-      } else afterEndingSeconds += SIM_DT;
+      } else afterEndingSteps += 1;
     }
   };
   // The scene is drawn first; presenting follows the run screen's text.
