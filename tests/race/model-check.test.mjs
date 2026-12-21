@@ -5,9 +5,6 @@ import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { compileVehicleMechanicsDocument } from '../../src/vehicle/definition-document.js';
-import { createPlanCoordinateReader } from '../../src/course/geometry/plan-coordinate-reader.js';
-import { compilePlanPath } from '../../src/course/geometry/plan-path.js';
-import { Profile } from '../../src/course/geometry/profile.js';
 import { createVehicle, updateVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
 import { createSteeringRule, driverSteering } from '../../src/vehicle/steering-rule.js';
@@ -25,6 +22,7 @@ import {
 } from '../../src/race/planned-driver.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { wrapAngle } from '../../src/core/math.js';
+import { flatWorld } from '../vehicle/flat-world.mjs';
 
 // The plan's model against the mechanics, for each catalog vehicle on a flat reference surface of unit grip and no
 // rolling resistance: a steady 100 m circle at the plan's cornering speed, and a straight full stop from 30 m/s. Each
@@ -32,38 +30,21 @@ import { wrapAngle } from '../../src/core/math.js';
 // TESTAROSSA with the grip balance 0.1, made here alone, is checked as well.
 const content = await readDeliveredContent();
 const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
-const reference = Object.freeze({ id: 'REFERENCE', gripFactor: 1, rollingResistance: 0 });
 const PROTECTED = Object.freeze({ drive: true, brake: true });
 const UTILIZATION = 0.9,
   RADIUS = 100,
   TOLERANCE = 0.05;
-// Provisional while K tunes Stage VT-1's values (NEXT): these stop past the plan by more than TOLERANCE.
-const PROVISIONAL_BRAKING_TOLERANCE = new Map([
+// The vehicles whose stop misses the plan by more than TOLERANCE, each with its miss as measured and when it is decided
+// again. The shared racing tire and suspension of Stage VT-1 (docs/NEXT.md), which K tunes while playing: MP4/4 stops
+// 5.9 % and the 640 15.5 % past the plan (2026-12-21); at the end of K's tuning they return to TOLERANCE or are decided
+// again.
+const BRAKING_TOLERANCE = new Map([
   ['MCLAREN_MP4_4', 0.07],
   ['FERRARI_640', 0.16],
-  // Rear-heavy, it stops 5.05 % shorter than the plan with any rear brake from 1,450 N m up (5.0 % at 1,400).
+  // The Beetle's DRIFT SPEC values (K's): rear-heavy, it stops 5.07 % short of the plan with any rear brake from 1,450
+  // N m up (5.0 % at 1,400). Decided again when K changes its values.
   ['BEETLE_DRIFT_TUNED', 0.051],
 ]);
-
-function flatWorld(shape = { kind: 'straight', length: 20000 }) {
-  const plan = compilePlanPath({ x: 0, z: -10000, heading: 0 }, [shape]);
-  const coordinates = createPlanCoordinateReader(plan.segments, plan.length, (_s, out) => {
-    out.left = -5000;
-    out.right = 5000;
-    return out;
-  });
-  const end = coordinates.domain.end;
-  const height = new Profile(end, [
-    { s: 0, y: 0, curveLength: 0 },
-    { s: end, y: 0, curveLength: 0 },
-  ]);
-  return {
-    extent: { start: coordinates.domain.start, end, terminal: end },
-    coordinates,
-    height,
-    surfaces: { sample: () => reference, tread: () => null },
-  };
-}
 
 const testarossa = definitions.vehicles.find((entry) => entry.compiledVehicle.id === 'TESTAROSSA');
 const balanced = compileVehicleMechanicsDocument(
@@ -164,7 +145,7 @@ for (const [id, entry] of checked) {
     for (let v = from; v > 0; v -= dv)
       plan += (v * dv * limits.inertia) / (limits.brakeLimit(1, 1, 1, 0) + limits.drag(v));
     assert.ok(
-      Math.abs(distance / plan - 1) <= (PROVISIONAL_BRAKING_TOLERANCE.get(id) ?? TOLERANCE),
+      Math.abs(distance / plan - 1) <= (BRAKING_TOLERANCE.get(id) ?? TOLERANCE),
       `${id}: stopped in ${distance.toFixed(2)} m against the plan's ${plan.toFixed(2)} m`,
     );
   });
