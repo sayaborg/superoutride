@@ -1744,8 +1744,8 @@ compares the outputs. A conversion's outputs are the files it writes, whatever t
 pictures their objects show and its skies, each by its path in the originals' place, `content/originals/`
 (`conversion`); a course is the format's document, its Positions normalized, as the course format admits it. One part settles them all (`original-outputs`): it compares
 every output with its committed file and names every one that differs or is missing, a committed file it cannot read
-(but missing) failing by name; only then are those that differ written, together (`writeOriginals`: every new file
-beside its place before any replaces one, so a write that fails leaves the place as it was), or with `--check` none.
+(but missing) failing by name; only then are those that differ written, together (`writeOriginals`, one change set,
+all of it or none, as [Development](development.md#applying-changes) gives it), or with `--check` none.
 Each conversion's command reports so in one form: its result with its outputs' count and the changed and missing ones.
 
 `originals` writes only once every conversion has run, none has failed and no two write one file (each such file is
