@@ -1,6 +1,7 @@
 import { PNG } from 'pngjs';
 import { readCourseImage, type CourseImage, type CourseImageDocument } from '../../src/image/sprite.js';
 import { alternateSpritePalettes, basedOnPosition } from '../graphics/sprite-alternate-palettes.js';
+import { combinationPalettes } from '../authoring/course-bake.js';
 import { alternatePiecePalettes } from '../graphics/sprite-bake.js';
 import { placedOriginalPieces } from '../graphics/sprite-basis.js';
 import { importedImageFiles, importSprite, readSpriteRecipe, type SpriteRecipe } from '../graphics/sprite-import.js';
@@ -63,7 +64,7 @@ export function productPalettes(
     });
   }
   const bodies = originals.map((original) => spriteLayers(original.levels[0]!).body);
-  const [base, ...others] = names.map((name) => name.split('+'));
+  const [base, ...others] = names.map(combinationPalettes);
   if (!base) throw new RangeError('A baked picture names its palettes');
   return alternatePiecePalettes(
     product,

@@ -471,7 +471,8 @@ calls them.
   texels across and up whose seams with the pieces placed already differ least; while that best position lies on the
   search's edge the search widens a texel at a time, up to 8 (`ALIGN_MAX_REACH`), and a best still on the edge is said
   so. A piece whose best position differs more than 0.4 (`ALIGN_MATCH_LIMIT`) has no matching seam and stays where
-  the original places it, and the pieces placed after it compare against it only when it is all they meet. A seam is judged as it is drawn, a
+  the original places it, as does a piece whose seams are never judged; the pieces placed after either compare against
+  it only when it is all they meet, and Align pieces names both. A seam is judged as it is drawn, a
   later piece over an earlier one: the mean linear-light distance of the texels side by side or one above the other of
   which one shows the one piece and the other the other, so a frame's clear margin and what a later piece covers are
   not compared. A position judged by fewer than 10 such pairs is not chosen, and the smaller move wins a tie. A piece
@@ -485,7 +486,8 @@ calls them.
   reflection reaches that original's reflection, an original of its own, through the reflected map.
 - `alternatePiecePalettes` makes a baked picture's palettes once from its master's colors, one for each combination of
   the pieces' palettes, named by joining the pieces' palette names with `+` (`p045+p046`), the composed combination
-  first. Each product slot takes the piece and slot most often under it, and another combination recolors it as that
+  first. No piece's palette name holds `+` (a placement so colored, a baked picture's combination, is no piece), so a name is
+  one combination of its pieces' palettes (`combinationName`, `combinationPalettes` in `course-bake.ts`). Each product slot takes the piece and slot most often under it, and another combination recolors it as that
   slot's color in its piece's base palette becomes the combination's (`recolorSpriteColor`, the step
   `alternateSpritePalettes` takes for one original). On a one-piece picture it gives what `alternateSpritePalettes`
   gives.

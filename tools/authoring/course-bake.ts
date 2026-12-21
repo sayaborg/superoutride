@@ -19,10 +19,17 @@ const BAKED_FIELDS: ReadonlySet<string> = new Set([
   'groundOffset',
   'body',
 ]);
+/**
+ * How a baked picture names a combination of its pieces' palettes: their names joined by `+`. A placement whose
+ * palette name holds `+` is no piece (`bakePiece`), so a name is one combination and gives back its palettes.
+ */
+const JOIN = '+';
+export const combinationName = (palettes: readonly string[]) => palettes.join(JOIN);
+export const combinationPalettes = (name: string) => name.split(JOIN);
 const bakeable = (element: { readonly [key: string]: Json | undefined }) =>
   element.kind === 'sprite' && element.body === null && Object.keys(element).every((key) => BAKED_FIELDS.has(key));
 const bakePiece = (element: { readonly [key: string]: Json | undefined }) =>
-  bakeable(element) && !String(element.palette).includes('+');
+  bakeable(element) && !String(element.palette).includes(JOIN);
 
 /** One piece of a bake group: a sprite placement without a body, by its place in the course document. */
 export interface BakePlacement {
@@ -188,7 +195,7 @@ export function bakeCoursePieces(
       placed.set(elementIndex(site, first), {
         kind: 'sprite',
         image,
-        palette: siteCombination(site, included).join('+'),
+        palette: combinationName(siteCombination(site, included)),
         at: site.at,
         lateral: withLateralOffset(site.lateral, fine(first.offset + across)),
         groundOffset: fine(up),
@@ -219,7 +226,7 @@ export interface UnbakedPiece {
 
 /**
  * Every placement of the baked picture `image` gives way to its pieces again, in their order and at its place: each
- * piece's picture, its palette from the placement's combination (split by `+`), the placement's `at` and lateral line
+ * piece's picture, its palette from the placement's combination (`combinationPalettes`), the placement's `at` and lateral line
  * at its offset plus the piece's `across`, its ground offset plus the piece's `up`, and no body. Finding none changes
  * nothing; a placement of it that holds what a bake does not write (a tread given it since), or whose combination names
  * another number of pieces, refuses the whole, since putting it back would lose that.
@@ -235,7 +242,7 @@ export function unbakeCoursePieces(document: Json, image: string, pieces: readon
         return [{ ...element, elements: restore(element.elements, childPointer(pointer, 'elements')) }];
       if (element.kind !== 'sprite' || element.image !== image) return [element];
       const line = lateralLine(element.lateral ?? null);
-      const palettes = String(element.palette).split('+');
+      const palettes = combinationPalettes(String(element.palette));
       if (!bakeable(element) || !line || palettes.length !== pieces.length) {
         refusal ??= `${pointer} shows ${image} with more than baking wrote, which putting its pieces back would lose`;
         return [element];
