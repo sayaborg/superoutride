@@ -144,7 +144,7 @@ export function createCourseRace(options: {
   const clock = createCheckpointClock(budgets);
   const outcome = createRunOutcome();
   const startPhase = createStartPhase();
-  const lines = createRouteCrossSections(runtime.route, course, plan.laps);
+  const lines = createRouteCrossSections(course, plan.laps);
   // The lanes and the racing line every driver and recovery reads.
   const laneField = createCourseLaneField(runtime.route, options.setup.racingLines);
   // A circuit's lap: its Sections, each once.

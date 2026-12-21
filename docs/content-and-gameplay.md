@@ -211,8 +211,7 @@ inside `[0,Section.length)`, in expanded order. The compiler does not sort them.
 Environment changes affect BG and labels independently of ground colors.
 Background `yawOrigin` is an absolute angle in the authored Section coordinate frame: zero faces +Z
 and positive degrees turn toward +X. Occurrence mapping adds the road's heading at the occurrence's start, continued
-along the Route, less its turn since the Route first entered the Section, so every lap maps the Section's yaw origin
-alike.
+along the Route, as it is on the entry's own lap, so every lap maps the Section's yaw origin alike.
 
 ### Weather
 
@@ -905,7 +904,7 @@ stations are 0 at the entry Section's beginning, negative before it where a circ
 the entry (the Route then begins with that Section), and never rebase at seams. An occurrence's identity
 and incoming Link distinguish a circuit's repeated visits.
 [Architecture](architecture.md#coordinates-and-readers) owns transforms, reader composition and
-extension/retention distances. Geometry/content indexes and race cross-section lists rebuild when
+extension/retention distances. Geometry/content indexes rebuild when
 the shared sequence changes. All actors retain their route coordinates at a seam.
 
 A driving scene requires run settings and compiled start gates, and checks the rearmost slot a run can start from
@@ -937,12 +936,10 @@ Scenarios drive the player by its run driver.
 
 ## Route cross sections and progress
 
-`createRouteCrossSections` produces ordered race lines from the append-only Route. Each
-occurrence from the entry on places its Section checkpoints and FINISH at route s; a circuit repeats those lines for
-each lap. The Section a circuit's start runs before the entry places none: the first FINISH crossed after GO is no
-lap, and its checkpoints none either. Lap numbers count FINISH lines along the Route: every line after the (k-1)-th FINISH
-through and including the k-th FINISH belongs to lap k. Section occurrence ordinals do not determine
-laps. Reverse travel does not renumber lines. The lists change only when the Route appends an occurrence. The configured final lap's FINISH,
+`createRouteCrossSections` gives a run's race lines in order: its Sections' checkpoints and FINISH from the entry on at
+their route s, a circuit's again on each lap ([Architecture](architecture.md#route-cross-sections)). The Section a circuit's start runs before the entry places none: the first FINISH crossed after GO is no
+lap, and its checkpoints none either. Every line after the (k-1)-th FINISH
+through and including the k-th FINISH belongs to lap k. Reverse travel does not renumber lines. The configured final lap's FINISH,
 or the terminal Section's FINISH on a non-circuit, completes the race.
 
 `routeCrossingFraction` accepts a forward arrival when `previous.s < line.s <= current.s` and the

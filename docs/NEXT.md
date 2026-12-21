@@ -188,7 +188,7 @@ whether the shape closes; so does this game.
    table](original-road-data.md#plan-from-a-curve-table)). Its place and height need not close. A circuit closed by
    force is discarded (K, 2026-12-16: WEC LE MANS 24's LA SARTHE).
 4. A Link carries heights as it carries the plan (`rise`, an occurrence's `heightOrigin`); grades still agree. The
-   sky's rule (`repeatTurn`) stays. Knocked objects stay gone on later laps. Route coordinates have no bound.
+   sky's rule, every lap alike, stays. Knocked objects stay gone on later laps. Route coordinates have no bound.
 5. The course viewer draws the occurrences around its car, closed or not.
 6. Apart from OL: the drivers' lane choice reads another vehicle by its route station's difference, as contact and
    drawing do, not that difference modulo the lap.

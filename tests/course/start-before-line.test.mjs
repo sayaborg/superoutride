@@ -164,8 +164,9 @@ test("a circuit's Route begins before its line, in the Section returning to its 
     origin = pose(course.sections[0], 0, entry.worldFromSection);
   assert.ok(Math.hypot(end.x - origin.x, end.z - origin.z) < 1e-6);
   builder.extendThrough(3 * length);
-  const again = route.occurrences.find((o) => o.ordinal > 1 && o.section === last);
-  assert.ok(Math.abs(Math.abs(again.repeatTurn) - 2 * Math.PI) < 1e-9);
+  const again = route.occurrences.find((o) => o.ordinal > 0 && o.section === last);
+  assert.ok(Math.abs(Math.abs(again.heading - before.heading) - 2 * Math.PI) < 1e-9);
+  assert.equal(again.lapHeading, before.lapHeading);
   const there = pose(last, 0, again.worldFromSection),
     first = pose(last, 0, before.worldFromSection);
   assert.ok(Math.hypot(there.x - first.x, there.z - first.z) < 1e-6);
@@ -259,7 +260,7 @@ test("a racing line's timing reads the race's own FINISH lines and times the run
     assert.deepEqual(
       crossings.map((crossing) => line(crossing.line)),
       layCourseRun(course, laps)
-        .lines.race.filter((l) => l.kind === 'finish')
+        .race.filter((l) => l.kind === 'finish')
         .map(line),
       course.gates.start.id,
     );

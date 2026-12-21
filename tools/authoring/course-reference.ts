@@ -13,11 +13,10 @@ import {
 } from '../../src/core/admission.js';
 import { SHA256_TEXT } from '../../src/core/content-digest.js';
 import { layCourseRun } from '../../src/course/course-run.js';
-import type { RouteRaceLine } from '../../src/course/route-cross-sections.js';
 
 /** The race lines a run of the course's route and `laps` crosses, in order through its completing FINISH. */
 function expectedRaceLines(course: CompiledCourse, laps: number) {
-  const race: readonly RouteRaceLine[] = layCourseRun(course, laps).lines.race;
+  const { race } = layCourseRun(course, laps);
   return race.slice(0, race.findIndex((line) => line.finish) + 1);
 }
 

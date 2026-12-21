@@ -83,12 +83,17 @@ distance along an offset or sloping path is different.
 
 The shared `CourseRoute` is the selected Route: an append-only sequence of `RouteOccurrence` records that
 never discards one. Its first Section starts at route s=0, lateral origin=0 and an identity world transform; a circuit
-whose start lies in its last Section begins with that Section before the first, at negative stations, its frame the one
-its exit to the first gives it (`createCourseRoute`'s `start`). Each
-successor begins at the previous Section's end: its Section chainage begins at zero, its lateral origin
-accumulates the cut offset and its world transform composes the Link transform. Thus a repeated circuit Section
-has a new route interval without changing earlier route coordinates; a circuit adds a few occurrences per lap.
-Only the Route's owner appends: it extends through each Section's exit to the next (`extend`). Consumers receive the read-only Route (`occurrences`, `start`, `end`, `terminal`, `at`).
+whose start lies in its last Section begins with that Section on the lap before, at negative stations
+(`createCourseRoute`'s `start`).
+
+A course's road is one lap (`layCourseLap`): its Sections in order, each beginning at the previous one's end, its
+lateral origin the sum of the cut offsets, its height origin that of the Links' rises and its world transform the
+composition of the Links'. Sections are numbered along the road, laps counted through; Section `ordinal` is the lap's
+Section at that number modulo their count, its values the lap's own moved on by the laps before it: stations, lateral
+and height origins and headings by a lap's change times the lap, the world transform by a lap's transform repeated so
+many times. Any occurrence is so found from its number alone, with no lap between. A Section's end is the next one's
+start, one number (`routeS`).
+Only the Route's owner appends the next occurrence (`extend`). Consumers receive the read-only Route (`occurrences`, `start`, `end`, `terminal`, `at`).
 
 A seam station belongs to the successor when the successor exists. Until a successor is appended, the tail
 occurrence answers for its end station as an endpoint. When a successor is appended, ownership of the seam station
@@ -209,21 +214,20 @@ A course is its Sections in order, so its topology is read, not searched: each S
 circuit's last Section's to the first, and a linear course's last Section has none. No reachability or cycle search
 runs, and none can fail.
 
-A cycle's composed Link transforms and rises are not compared with identity: the Route composes them lap after lap
-([Course frames](#course-frames)), so a circuit whose lap does not close continues from where each lap ends, and one
+A cycle's composed Link transforms and rises are not compared with identity: each lap lies on from the one before by
+them ([Course frames](#course-frames)), so a circuit whose lap does not close continues from where each lap ends, and one
 that closes repeats its place within the Links' roundoff. `COURSE_LINK_RECIPE`'s tolerances bound each seam alone.
 
 ## Route cross sections
 
-`createRouteCrossSections` maps each occurrence's checkpoints and finish to fixed route
-stations with `routeS`. It reads the Route, and its ordered lists and closed lateral bounds rebuild only
-when the Route appends an occurrence. Bounds come from the coordinate-domain Reader at the line station, with
-successor ownership at a seam. A race line retains the canonical landmark identity for time budgets
-and its finish-count lap number; line identity is independent of its index in the list.
-For a circuit, a forward cursor follows the admitted single-successor sequence from entry and increments
-the lap only after a Section's FINISH. It advances through skipped occurrences as needed and caches
-lap numbers weakly by occurrence identity. Chainage additions follow the same order as the Route;
-no division by lap length or occurrence ordinal supplies lap numbers.
+`createRouteCrossSections` numbers a run's race lines from 0. It keeps one lap's checkpoints and FINISH, each with the
+station and the closed lateral bounds the coordinate-domain Reader gives in the Section holding it (at a seam the
+successor); line `i` is the lap's line `i` modulo their count, moved on by its lap's stations and lateral origin. It
+reads the course alone, not the Route: the line after a station, a line by its number and the stage at a station are
+the same whatever road is laid or passed, and an endless run keeps no more of them than a lap. A race line retains the
+canonical landmark identity for time budgets and its lap number, which counts laps of the Sections, a circuit's one
+FINISH standing at its loop exit. Its station is made as its Section's is (`layCourseLap`), so a line at a seam lies at
+the seam exactly.
 
 The crossing calculation works entirely in `(s,l)`: forward arrival brackets the line's s, and
 linear interpolation between the outer step's end points supplies both the within-step fraction and the
@@ -300,7 +304,7 @@ On a straight the heading is constant. Within an arc, heading changes linearly w
 from a forward-facing station `a`, the first limiting station is
 `a + (sign(kappa)*pi/2 - wrap(heading(a)-cameraYaw))/kappa` when it lies in the arc.
 The Route queries successive Sections with the camera yaw rotated into each native frame.
-Occurrence rotation is computed once when the occurrence is appended.
+Occurrence rotation is computed once when the occurrence is made.
 Occurrences and height identify passages through compiled Sections; previous s keeps projection
 on the local passage.
 
@@ -829,7 +833,7 @@ inverse translation = -transpose(R)*t
 The transform preserves world up, gravity and metric length. The Link carries the height step at the cut line as
 its `rise` ([Cut lines, Links and order](content-and-gameplay.md#cut-lines-links-and-order)); the longitudinal
 grades agree. `CourseRoute` composes the inverse Link transform into each successor's fixed world transform and adds
-the rise to its height origin. Vehicle state remains in the entry-rooted route world
+the rise to its height origin, once for a lap (`layCourseLap`). Vehicle state remains in the entry-rooted route world
 space across the cut. `RouteOccurrence` carries its own Section identity, route
 start, lateral origin, height origin and transform, including each repeated circuit lap. The route readers convert
 route s to Section s by subtracting the occurrence start, add the lateral origin for the Section query, then transform returned X/Z,
