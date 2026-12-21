@@ -13,7 +13,7 @@ export const SCREEN_PICTURE_SOURCES_DIRECTORY = 'screen-picture-sources';
 export const SCREEN_PICTURE_FITS = ['fill', 'contain'] as const;
 
 export interface ScreenPictureRecipe {
-  /** The picture's size in 16×16 tiles. */
+  /** The picture's size in tiles of `TILE_PICTURE_TILE_SIZE` (8) pixels a side: 40 × 30 is the 320 × 240 screen. */
   readonly columns: number;
   readonly rows: number;
   readonly fit: (typeof SCREEN_PICTURE_FITS)[number];

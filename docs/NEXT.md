@@ -168,10 +168,8 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
   ground pictures' mirror in one place (G05); what is seen and what a tire treads by one order (G07); nothing reaches
   what has ended (R01, R05); inputs admitted as far as they stay finite (R02, R03, R06, R07); the forces' order
   (G03); measured loads (A06, A07); the ceiling's description (D02).
-- AU-6, a vehicle's pictures from its recipe alone, by one process: the recipes' admitted domains (V03, V04, V05); the
-  shapes' differences in their recipes (V01); one list of generated sets, shared inputs left unchanged, palette keys
-  told apart (V06, V07); the models' storage traced from each recipe (A08); same-content pairs (A10); `sampleYaws` and
-  the units' names (D03, D07).
+- AU-6, a vehicle's pictures from its recipe alone, by one process. Left: `vfr750r`'s set, generated from no recipe
+  the repository keeps, wants one or a redraw; D07's sweep of old terms and dated notes beyond the pictures' own.
 - AU-7, a ROM conversion and its checks name what they read and check it all before they write: everything written
   only once every original is raised (M07), a zip's files by name and CRC together (M09), TOP SPEED's banks apart from
   their water (M01), CISCO HEAT's sky by the layer its screen shows (M02), the 68000's unread instructions refused

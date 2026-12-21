@@ -2347,7 +2347,7 @@ and recipes always give the same pictures.
  pictures: {<name>: {columns, rows, fit: "fill" | "contain"}, ...}}
 ```
 
-The picture is `columns`×`rows` tiles. `fill` scales the source to the whole picture; `contain` scales it, keeping its
+The picture is `columns`×`rows` tiles of 8×8 pixels. `fill` scales the source to the whole picture; `contain` scales it, keeping its
 aspect, to fit inside the picture, centred, the rest transparent, and keeps at least one pixel each way however thin
 the source is. A source that leaves the picture no opaque pixel is refused. Scaling is the area filter: each picture pixel
 averages the source area it covers, its color weighted by alpha so transparent pixels lend no color, and keeps straight
