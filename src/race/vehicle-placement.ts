@@ -1,4 +1,6 @@
 import type { RouteView } from '../course/course-route.js';
+import { PLACE_CLEAR_AHEAD } from '../course/run-rules.js';
+import { nearestClear, placeClear, type PlaceObject } from '../course/vehicle-place.js';
 import type { VehicleState } from '../vehicle/physics/vehicle-physics.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
 import { footprintsOverlap, type RouteFootprint } from './body-contacts.js';
@@ -57,42 +59,36 @@ export function createVehiclePlacement(options: {
   // The first route station at which the resident Route holds a vehicle of `model` whole: the resident start plus its
   // reach, so its centre and body lie in the coordinate domain however it stands there.
   const firstPlace = (model: VehicleModel) => window.start + model.compiledVehicle.reach;
-  // Recovery places no vehicle on another's footprint, nor where the resident Route does not hold it: from station s,
-  // no earlier than its first place, it backs along the Route behind each vehicle in the way, by the policy's
-  // clearance, until the place in its lane there is free; null when it reaches its first place and the place is not
-  // free there.
-  const vacantPlace = (self: PresentVehicle, from: number, lane: (s: number) => number): RecoveryTarget | null => {
-    const first = firstPlace(self.model);
-    let s = Math.max(first, from),
-      l = lane(s);
-    for (
-      let other = occupant(self.model, s, l, self.vehicle);
-      other;
-      other = occupant(self.model, s, l, self.vehicle)
-    ) {
-      if (s <= first) return null;
-      const behind =
-        other.s - (self.model.compiledVehicle.footprint + other.length) / 2 - RECOVERY_POLICY.placementClearance;
-      s = Math.max(first, behind);
-      l = lane(s);
-    }
-    return { s, l };
-  };
   return Object.freeze({
     /**
      * Whether a footprint of `model` at (s, l) would overlap a present vehicle or a standing fixed object. The present
      * vehicles are those placed so far, the race keeping `bodies` current at every placement.
      */
     occupied: (model: VehicleModel, s: number, l: number) => occupant(model, s, l) !== null,
-    vacantPlace,
     /**
-     * Where a recovery from route station `s` places `self`, every vehicle alike: the centre of the lane nearest it
-     * there (`recoveryL`), no earlier than where the resident Route holds it whole, behind any vehicle or standing
-     * object in the way; null when no place is free.
+     * Where a recovery from route station `s` places `self`, every vehicle alike, by the one rule of a vehicle's place
+     * (`placeClear`, as a grid's slot): the clear place nearest the centre of its recovery lane (`recoveryL`) that
+     * overlaps no present vehicle or standing object, no earlier than where the resident Route holds it whole; where
+     * no lateral there is clear, the same a backtrack behind, and so on; null when its first place has none.
      */
-    recoveryPlace: (self: PresentVehicle, s: number) =>
-      vacantPlace(self, s, (at) =>
-        laneField.recoveryL(at, self.vehicle.course.l, self.model.compiledVehicle.footprint),
-      ),
+    recoveryPlace: (self: PresentVehicle, s: number): RecoveryTarget | null => {
+      const size = self.model.compiledVehicle.footprint;
+      const body = { length: size, width: size };
+      const first = firstPlace(self.model);
+      for (let at = Math.max(first, s); ; at = Math.max(first, at - RECOVERY_POLICY.backtrackDistance)) {
+        const want = laneField.recoveryL(at, self.vehicle.course.l, size);
+        const road = laneField.roadEdges(at);
+        const fixed: PlaceObject[] = [];
+        roadsideObjects.sight(at - size / 2, at + PLACE_CLEAR_AHEAD, (os, ol, width, _depth, isFixed) => {
+          if (isFixed) fixed.push({ s: os, l: ol, width });
+        });
+        const d = nearestClear(
+          road.right - road.left,
+          (d) => placeClear(road, fixed, at, want + d, body) && !occupant(self.model, at, want + d, self.vehicle),
+        );
+        if (d !== null) return { s: at, l: want + d };
+        if (at <= first) return null;
+      }
+    },
   });
 }
