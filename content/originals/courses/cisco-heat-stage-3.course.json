@@ -278843,13 +278843,6 @@
           "background": { "image": "cisco-heat-sky-2-0-0-0", "horizonY": 320, "yawOrigin": 273.409779 },
           "window": null,
           "transition": 0
-        },
-        {
-          "at": { "joint": "s6", "offset": 111.574648 },
-          "name": "STAGE 3",
-          "background": { "image": "cisco-heat-sky-2-0-0-8", "horizonY": 320, "yawOrigin": 273.409779 },
-          "window": null,
-          "transition": 177.777778
         }
       ],
       "weather": [],
@@ -280596,7 +280589,7 @@
         {
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
-          "background": { "image": "cisco-heat-sky-2-0-0-8", "horizonY": 320, "yawOrigin": 221.43578 },
+          "background": { "image": "cisco-heat-sky-2-0-0-0", "horizonY": 320, "yawOrigin": 221.43578 },
           "window": null,
           "transition": 0
         }

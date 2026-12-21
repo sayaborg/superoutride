@@ -48,6 +48,8 @@ import {
   colourSteps,
   drawnEntry,
   LAST_SKY_SET,
+  SHOWN_SKY_LAYER,
+  shownSkyFade,
   skyFade,
   stagePalettes,
   STRIPE_PERIOD,
@@ -79,7 +81,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 34;
+export const CISCO_HEAT_CONVERSION_VERSION = 35;
 
 /** The descriptors of the puddles, which lie (K's table) and a tire treads (Stage TR). */
 const PUDDLES: readonly number[] = [0x55b0, 0x55bc];
@@ -167,22 +169,24 @@ function skyAccount(main: Uint8Array, board: ReturnType<typeof ciscoHeatSkies>, 
       ),
     }),
   );
-  const fade = skyFade(main, stage);
-  const faded = fade.at < end;
+  // The fade the screen shows is placed; one past the end is off the course, and one over layer 0 alone, which the
+  // shown layer covers, a palette moved that no screen shows: an effect.
+  const shown = shownSkyFade(main, stage, end) !== null;
+  const unshown = skyFade(main, stage).at < end ? 'effect' : 'off-course';
   const sets = accountRow({
     table: `the sky's sets, ${name}`,
     read: 'M 0xED9C',
     records: LAST_SKY_SET + 1,
-    placed: faded ? 2 : 1,
+    placed: shown ? 2 : 1,
     // The sets between the first and the last are the fade's steps, the palette moved over time: an effect.
-    notPlaced: faded ? { effect: LAST_SKY_SET - 1 } : { 'off-course': LAST_SKY_SET },
+    notPlaced: shown ? { effect: LAST_SKY_SET - 1 } : { [unshown]: LAST_SKY_SET },
   });
   const change = accountRow({
     table: `the sky's fade, ${name}`,
     read: 'M 0xEFF6',
     records: 1,
-    placed: faded ? 1 : 0,
-    notPlaced: { 'off-course': faded ? 0 : 1 },
+    placed: shown ? 1 : 0,
+    notPlaced: shown ? {} : { [unshown]: 1 },
   });
   return [...scenes, sets, change];
 }
@@ -522,9 +526,9 @@ export function ciscoHeatCourses(set: RomSet) {
     const levelled = roads.map((r) => levelledRoad(r.profile, end, ACROSS));
     const read = [levelled[0]!.road, levelled[1]!.road] as const;
     const palettes = [stagePalettes(main, stage), stagePalettes(main, stage, LAST_SKY_SET)] as const;
-    // Its skies: the board's (`boardSkies`), its ramp's last set from where its fade begins, laid over its ticks at
-    // FADE_KMH.
-    const fade = skyFade(main, stage);
+    // Its skies: the board's (`boardSkies`) in the shown layer's colours, its ramp's last set from where a fade the
+    // screen shows begins (`shownSkyFade`), laid over its ticks at FADE_KMH.
+    const fade = shownSkyFade(main, stage, end);
     const skiesOf = boardSkies({
       main,
       board,
@@ -533,9 +537,9 @@ export function ciscoHeatCourses(set: RomSet) {
       stage,
       end,
       name: 'cisco-heat-sky',
-      palettes: [palettes[0][1], palettes[1][1]],
+      palettes: [palettes[0][SHOWN_SKY_LAYER], palettes[1][SHOWN_SKY_LAYER]],
       lastSet: LAST_SKY_SET,
-      change: { at: fade.at, metres: (fade.ticks * TICK_SECONDS * FADE_KMH) / 3.6 },
+      change: fade && { at: fade.at, metres: (fade.ticks * TICK_SECONDS * FADE_KMH) / 3.6 },
       aspect: PIXEL_ASPECT,
     });
     // The road the original puts its car on, as its course's road: its car at its road's centre at its top speed.

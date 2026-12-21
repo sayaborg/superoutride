@@ -248,6 +248,19 @@ export function skyFade(main: Uint8Array, stage: number): SkyFade {
   });
 }
 
+/**
+ * The layer whose sky the screen shows: the second road's, layer 1, which the board draws over the first's with pen 15
+ * clear ([Its two layers](../../../docs/cisco-heat-road-data.md#its-rows-run-on-its-code)). MAME shows it: STAGE 1's sky
+ * keeps layer 1's first set past its fade, which lays over layer 0 alone.
+ */
+export const SHOWN_SKY_LAYER = 1;
+
+/** A stage's sky's fade as its screen shows it: where it begins before `end` and lays over the shown layer; else none. */
+export function shownSkyFade(main: Uint8Array, stage: number, end: number): SkyFade | null {
+  const fade = skyFade(main, stage);
+  return fade.at < end && fade.layers.includes(SHOWN_SKY_LAYER) ? fade : null;
+}
+
 /** A colour change along a stage: its list, its kind, its position and the address of its colours. */
 export interface ColourChange {
   /** `position` where the car's position passing its own takes it (M 0xF21C), `corner` where a right angle does (M 0xF03C). */
