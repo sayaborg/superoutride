@@ -8,7 +8,7 @@ import {
   type SeriesClass,
 } from '../content/series-catalog.js';
 import type { FrontEndSelection, SelectableSeries } from '../content/front-end-selection.js';
-import { runPlayerColor } from '../race/run-setup.js';
+import { runPlayerColor } from '../race/run-plan.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { spriteSetColors } from '../vehicle/vehicle-sprite-set.js';
 import type { PageSpriteSets } from './page-sprite-sets.js';

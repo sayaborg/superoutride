@@ -5,13 +5,13 @@ import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js'
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
-import { classOnCourse, loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { plan, withOffer } from './field-class.mjs';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
-import { compileRunConfiguration } from '../../src/race/run-configuration.js';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
 
 const content = await readDeliveredContent();
@@ -31,15 +31,11 @@ const vehicle = createRunVehicle(
 
 /** FREE PLAY's RACE on TSUKUBA with the TESTAROSSA, its field cut to `rivals` rivals: its run's entries. */
 function freePlayRace(rivals) {
-  const onCourse = classOnCourse(series.seriesClass('free-play', 'race'), course, 'TESTAROSSA', definitions.vehicles);
-  const runClass = { ...onCourse, entries: onCourse.entries.slice(0, rivals + 1) };
-  const configuration = compileRunConfiguration(
-    { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null },
-    course,
-    runClass,
-    catalog,
-  );
-  return resolveRunSetup(course, runClass, configuration, 0, vehicle, null, { vehicleOf: () => ({ vehicle }) }).entries;
+  const runClass = withOffer(series.seriesClass('free-play', 'race'), course.id, ({ entries }) => ({
+    entries: entries.slice(0, rivals + 1),
+  }));
+  const planned = plan(runClass, course, catalog.vehicles, 'TESTAROSSA');
+  return resolveRunSetup(planned, 0, vehicle, null, { vehicleOf: () => ({ vehicle }) }).entries;
 }
 
 test("FREE PLAY's RACE fills the grid from the front, the rivals first and the player behind them", () => {

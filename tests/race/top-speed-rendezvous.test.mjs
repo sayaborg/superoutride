@@ -7,8 +7,8 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
-import { admitSeriesClass, classOnCourse, loadSeriesCatalog } from '../../src/content/series-catalog.js';
-import { requireLoaded } from '../../src/content/content-load-error.js';
+import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { plan, withOffer } from './field-class.mjs';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseLaneField, LINE } from '../../src/race/course-lane-field.js';
@@ -33,17 +33,14 @@ const RX_7 = 'RX_7_TURBO_II_1987';
 /** RENDEZVOUS's SPORTS CARS on TOP SPEED `road` REJOINED without traffic, seed `seed`, started. */
 async function raceOf(road, seed) {
   const course = await loadDeliveredCourse(content, `top-speed-${road}-rejoined`, materials);
-  const settings = classOnCourse(series.seriesClass('rendezvous', 'top-speed'), course, RX_7, definitions.vehicles);
-  const runClass = requireLoaded(
-    admitSeriesClass({ ...settings, traffic: null }, course, definitions.vehicles, 'test'),
-  );
-  const request = { mode: 'RACE', vehicleId: RX_7, color: null };
-  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(seed);
+  const runClass = withOffer(series.seriesClass('rendezvous', 'top-speed'), course.id, () => ({ traffic: null }));
+  const planned = plan(runClass, course, definitions.vehicles, RX_7);
+  const setup = (await prepareRun(content, catalog, planned)).resolve(seed);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
   const lanes = createCourseLaneField(scene.runtime.route, setup.racingLines);
-  return { race, scene, lanes, course, route: scene.runtime.route, entries: settings.entries.slice(1) };
+  return { race, scene, lanes, course, route: scene.runtime.route, entries: planned.entries.slice(1) };
 }
 
 /**
@@ -131,10 +128,10 @@ for (const road of ['a', 'b', 'c', 'd'])
       }
       // Each stretch is one of the three, in its own color, on its own course; joining's words.
       for (const e of entries) {
-        const rival = RIVALS.indexOf(e.vehicle);
-        assert.ok(rival >= 0, e.vehicle);
+        const rival = RIVALS.indexOf(e.vehicleId);
+        assert.ok(rival >= 0, e.vehicleId);
         const j = joinings.find((x) => x.section === e.appears.section).g;
-        assert.ok(j.courses.includes(words[rival]), `${e.vehicle} comes in on ${j.courses}, not ${words[rival]}`);
+        assert.ok(j.courses.includes(words[rival]), `${e.vehicleId} comes in on ${j.courses}, not ${words[rival]}`);
       }
       // At run time each comes in once, in its first stage, and passes each parting beyond its joining up to its last
       // stage, leaving at the one its stretch ends at, the last ones not at all: what the settings expect, derived
@@ -149,7 +146,7 @@ for (const road of ['a', 'b', 'c', 'd'])
         assert.deepEqual(events[i], expected, `${r.id} events ${JSON.stringify(events[i])}`);
       });
       // All four reach the GOAL: the player, and the last stretch of each of the three through its line.
-      assert.deepEqual(last.map((r) => entries[race.rivals.indexOf(r)].vehicle).sort(), [...RIVALS].sort());
+      assert.deepEqual(last.map((r) => entries[race.rivals.indexOf(r)].vehicleId).sort(), [...RIVALS].sort());
       assert.ok(through(), 'Not every rival reached the GOAL');
       // Each comes in on its lane of the road, where that lane first holds it, its offset ahead of the player.
       for (const [i, at] of comings) {
@@ -158,10 +155,10 @@ for (const road of ['a', 'b', 'c', 'd'])
           (e) => e.kind === 'lane' && e.lane.id === entries[i].appears.lane,
         ).lane;
         const [l, r] = [lane.left, lane.right].map((b) => courseBoundaryAt(b, at.s - o.start) - o.lateralOrigin);
-        assert.ok(at.l > l && at.l < r, `${entries[i].vehicle} came in at ${at.l.toFixed(1)}, not in its lane`);
+        assert.ok(at.l > l && at.l < r, `${entries[i].vehicleId} came in at ${at.l.toFixed(1)}, not in its lane`);
         assert.ok(
           Math.abs(at.s - at.player - entries[i].appears.offset) < 0.05,
-          `${entries[i].vehicle} came in ${(at.s - at.player).toFixed(2)} ahead at ${at.s.toFixed(1)} on ${entries[i].appears.lane}`,
+          `${entries[i].vehicleId} came in ${(at.s - at.player).toFixed(2)} ahead at ${at.s.toFixed(1)} on ${entries[i].appears.lane}`,
         );
       }
     });

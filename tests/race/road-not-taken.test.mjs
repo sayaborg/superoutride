@@ -7,8 +7,8 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
-import { admitSeriesClass, classOnCourse, loadSeriesCatalog } from '../../src/content/series-catalog.js';
-import { requireLoaded } from '../../src/content/content-load-error.js';
+import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { plan, withOffer } from './field-class.mjs';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
@@ -31,10 +31,10 @@ const course = await loadDeliveredCourse(content, 'outrun-d', materials);
 const rendezvous = series.seriesClass('rendezvous', 'outrun');
 
 test('a vehicle placed off its physics stands on the plan and profile, heading its turn off the plan, at its speed', async () => {
-  const settings = classOnCourse(rendezvous, course, 'TESTAROSSA', definitions.vehicles);
-  const runClass = requireLoaded(admitSeriesClass({ ...settings, traffic: null }, course, definitions.vehicles, 't'));
-  const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
-  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
+  const runClass = withOffer(rendezvous, course.id, () => ({ traffic: null }));
+  const setup = (
+    await prepareRun(content, catalog, plan(runClass, course, definitions.vehicles, 'TESTAROSSA'))
+  ).resolve(1);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const { model, vehicle: grid } = createCourseRace({ setup, runtime: scene.runtime }).player.actor;
   const { s, l } = grid.course;
@@ -54,10 +54,10 @@ test("a rival at its last stage's parting goes on along the road not taken's pic
   // goes on along the picture only while the player sees it, so from its appearance until it reaches the picture the
   // test keeps the player 30 m behind it on the player's own path at its speed (as the recovery tests place a vehicle
   // alongside); the run driver drives the player before and after.
-  const settings = classOnCourse(rendezvous, course, 'TESTAROSSA', definitions.vehicles);
-  const runClass = requireLoaded(admitSeriesClass({ ...settings, traffic: null }, course, definitions.vehicles, 't'));
-  const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
-  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
+  const runClass = withOffer(rendezvous, course.id, () => ({ traffic: null }));
+  const setup = (
+    await prepareRun(content, catalog, plan(runClass, course, definitions.vehicles, 'TESTAROSSA'))
+  ).resolve(1);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();

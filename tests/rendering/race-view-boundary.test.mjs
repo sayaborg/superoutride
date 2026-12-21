@@ -13,12 +13,11 @@ import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
-import { compileRunConfiguration } from '../../src/race/run-configuration.js';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { createCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createRaceSprites } from '../../src/view/race-sprites.js';
-import { fieldClass } from '../race/field-class.mjs';
+import { fieldPlan } from '../race/field-class.mjs';
 import { createLogicalFrame } from '../../src/view/display-scale.js';
 import { createTextLayer } from '../../src/view/text-layer.js';
 import { loadTextTiles } from '../../src/content/text-tiles-catalog.js';
@@ -69,11 +68,8 @@ test('shared route keeps vehicle and camera coordinates across forward and rever
 test('the view assembles fifteen rival sprites from race observations', async () => {
   const { course, scene, compiledVehicle } = await setup();
   const id = compiledVehicle.vehicleDefinition.compiledVehicle.id;
-  const field = fieldClass(course, id, { rivals: 15 });
-  const configuration = compileRunConfiguration({ mode: 'RACE', vehicleId: id, color: null }, course, field, {
-    vehicles: definitions.vehicles,
-  });
-  const settings = resolveRunSetup(course, field, configuration, 0, compiledVehicle, null, {
+  const field = fieldPlan(course, definitions.vehicles, id, { rivals: 15 });
+  const settings = resolveRunSetup(field, 0, compiledVehicle, null, {
     vehicleOf: () => ({ vehicle: compiledVehicle }),
   });
   const race = createCourseRace({ setup: settings, runtime: scene.runtime });
@@ -99,11 +95,8 @@ test('the opponent is the competitor just above the player, or second when the p
   const { course, scene, compiledVehicle } = await setup();
   const id = compiledVehicle.vehicleDefinition.compiledVehicle.id;
   const raceOf = (rivals, playerSlot = 'last') => {
-    const field = { ...fieldClass(course, id, { rivals }), playerSlot };
-    const configuration = compileRunConfiguration({ mode: 'RACE', vehicleId: id, color: null }, course, field, {
-      vehicles: definitions.vehicles,
-    });
-    const setup = resolveRunSetup(course, field, configuration, 0, compiledVehicle, null, {
+    const field = fieldPlan(course, definitions.vehicles, id, { rivals, playerSlot });
+    const setup = resolveRunSetup(field, 0, compiledVehicle, null, {
       vehicleOf: () => ({ vehicle: compiledVehicle }),
     });
     return createCourseRace({ setup, runtime: scene.runtime });

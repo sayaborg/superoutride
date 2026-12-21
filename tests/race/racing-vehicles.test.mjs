@@ -21,7 +21,7 @@ import { createTextLayer } from '../../src/view/text-layer.js';
 import { HUD_LAYOUT, writeHud } from '../../src/shell/run-hud.js';
 import { HUD_TILES } from '../../src/image/text-tiles.js';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
-import { fieldClass } from './field-class.mjs';
+import { fieldPlan } from './field-class.mjs';
 import { holdToBound } from './tuning-allowances.mjs';
 
 const content = await readDeliveredContent();
@@ -88,11 +88,11 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
     // Every color the set has is named: eight for the NSR500 of 1984, four for the others.
     assert.deepEqual(Object.keys(entry.listing.visuals.colorNames), entry.spriteSet.colors);
     assert.equal(entry.spriteSet.colors.length, id === 'NSR500_1984' ? 8 : 4);
-    const prepared = await prepareRun(content, { ...definitions, materials }, course, fieldClass(course, id), {
-      mode: 'RACE',
-      vehicleId: id,
-      color: null,
-    });
+    const prepared = await prepareRun(
+      content,
+      { ...definitions, materials },
+      fieldPlan(course, definitions.vehicles, id),
+    );
     const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
     const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
     race.start();

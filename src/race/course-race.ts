@@ -119,8 +119,8 @@ export function createCourseRace(options: {
   /** The safety net's progress count in seconds; the owner's (`PLANNED_DRIVER.progressSeconds`) when absent. */
   readonly progressSeconds?: number;
 }) {
-  const { course, configuration, budgets, entries, rankLimits } = options.setup;
-  const { initialSpeed } = configuration;
+  const { course, plan, budgets, entries, rankLimits } = options.setup;
+  const { initialSpeed } = plan;
   const { runtime } = options;
   // Entries sharing a vehicle share its model, which the run built. Every planned driver steers by its style's rule;
   // the player's own input by its own rule (`playerSteering`), else by the default rule,
@@ -144,7 +144,7 @@ export function createCourseRace(options: {
   const clock = createCheckpointClock(budgets);
   const outcome = createRunOutcome();
   const startPhase = createStartPhase();
-  const lines = createRouteCrossSections(runtime.route, course, configuration.lapCount);
+  const lines = createRouteCrossSections(runtime.route, course, plan.laps);
   // The lanes and the racing line every driver and recovery reads.
   const laneField = createCourseLaneField(runtime.route, options.setup.racingLines);
   // A circuit's lap: its Sections, each once.
@@ -1165,7 +1165,7 @@ export function createCourseRace(options: {
     },
     /** The player's LAP on a CIRCUIT: one more than its accepted finishes, at most the run's lap count if any. */
     get lap() {
-      return Math.min(configuration.lapCount ?? Infinity, player.progress.acceptedFinishCount + 1);
+      return Math.min(plan.laps ?? Infinity, player.progress.acceptedFinishCount + 1);
     },
     /**
      * The player's rank among the competitors present in the run (`rankRaceProgress`) and their count: the one
@@ -1238,13 +1238,13 @@ export function createCourseRace(options: {
     get playerContacts(): PlayerContacts {
       return playerContacts;
     },
-    start: () => startPhase.begin(configuration.chase?.seconds ?? null),
+    start: () => startPhase.begin(plan.chase?.seconds ?? null),
     /**
      * Whether the player can end the run now: a running run without a finish (its run has no lap count), which
      * ends only so.
      */
     get endable(): boolean {
-      return configuration.lapCount === null && startPhase.status === 'GO' && outcome.status === 'RUNNING';
+      return plan.laps === null && startPhase.status === 'GO' && outcome.status === 'RUNNING';
     },
     /** The player ends a run without a finish, between steps: ENDED, its race time the clock's now. */
     end() {
@@ -1306,7 +1306,7 @@ export function createCourseRace(options: {
     route: runtime.route,
     courseType: course.type,
     /** The laps to the finish; null for a run without a finish. */
-    lapCount: configuration.lapCount,
+    lapCount: plan.laps,
     /** A competitor's clock: its finish time, else race time. */
     competitorSeconds: (c: typeof player) => c.finishSeconds ?? clock.elapsedSeconds,
   });

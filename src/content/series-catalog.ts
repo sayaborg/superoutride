@@ -20,10 +20,6 @@ import {
   type TrafficSettings,
 } from '../course/run-rules.js';
 import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
-import type { CompiledCourse } from '../course/compiler/compiled-course.js';
-import type { CompiledSection } from '../course/compiler/course-graph.js';
-import { courseStartGrid } from '../course/compiler/course-rules.js';
-import { appearancePlace, courseForkAt, layCourseRun } from '../course/course-run.js';
 import { MAXIMUM_VEHICLE_SPEED_KILOMETERS_PER_HOUR, type VehicleId } from '../vehicle/physics/vehicle-definitions.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { spriteSetHasColor } from '../vehicle/vehicle-sprite-set.js';
@@ -136,10 +132,9 @@ export interface SeriesEntry {
   readonly course: string | null;
   /** What the entry says as it joins the run or at a fork; null for nothing. */
   readonly messages: EntryMessages | null;
+  /** Its JSON pointer in its series document, where a diagnostic about it points. */
+  readonly source: string;
 }
-
-/** An entry of a run's field: one of its own stages, as `ownRoadEntries` resolves each running its own course's road. */
-export type FieldEntry = Omit<SeriesEntry, 'course'>;
 
 /**
  * An entry's messages by event (K, 2026-12-08 and 2026-12-20): `join` as it appears on the road, `fork` at the fork it
@@ -235,6 +230,8 @@ export interface SeriesClass {
   readonly rankLimits: Readonly<Record<string, number>>;
   /** Whether the player drives in its entry's color rather than its own chosen color. */
   readonly fixedColors: boolean;
+  /** Its JSON pointer in its series document, where a diagnostic about it points. */
+  readonly source: string;
 }
 
 /**
@@ -256,8 +253,6 @@ export interface CourseOffer {
 }
 /** The values a class's course may give for its road alone; any it leaves out are the class's. */
 const ROAD_VALUES = ['entries', 'traffic', 'timeMargin'] as const;
-/** Where in its series document each admitted class course's field is written: the course's, or its class's. */
-const entriesPaths = new WeakMap<CourseOffer, string>();
 
 /** Whether `runClass` runs any course offered rather than courses of its own. */
 export const runsAnyCourse = (runClass: SeriesClass): boolean => runClass.courses[0]!.course === null;
@@ -277,19 +272,6 @@ export type FixedClass = SeriesClass & { readonly vehicles: readonly VehicleId[]
 /** Whether `runClass` names its courses and vehicles. */
 export const isFixedClass = (runClass: SeriesClass): runClass is FixedClass =>
   !runsAnyCourse(runClass) && runClass.vehicles !== null;
-
-/** A class on its course with the player's vehicle: what a run of it drives, nothing left open. */
-export interface CourseClass
-  extends Omit<SeriesClass, 'courses' | 'vehicles'>, Omit<CourseOffer, 'entries' | 'traffic'> {
-  readonly course: string;
-  readonly vehicles: readonly VehicleId[];
-  /** The field, each entry of its own stages (`ownRoadEntries`); an entry's color null is drawn by the run's seed. */
-  readonly entries: readonly (FieldEntry & { readonly vehicle: VehicleId })[];
-  readonly traffic: readonly TrafficSettings[] | null;
-}
-
-/** What a run reads of its class on its course: its rules, without its series or names. */
-export type ClassRules = Omit<CourseClass, 'series' | 'id' | 'title'>;
 
 export interface SeriesCatalog {
   readonly series: readonly CompiledSeries[];
@@ -448,7 +430,7 @@ function readSeries(
       // no rank limits and no entry appearing on the road.
       const roads =
         entry.courses === null
-          ? [{ course: null, path: at, values: {} }]
+          ? [{ course: null, values: {} }]
           : readArray(
               entry.courses,
               `${at}/courses`,
@@ -461,7 +443,7 @@ function readSeries(
                   `${itemAt}/course`,
                   `Unknown course ${course}`,
                 );
-                return { course, path: itemAt, values: roadValues(road, itemAt) };
+                return { course, values: roadValues(road, itemAt) };
               },
               { min: 1 },
             );
@@ -482,11 +464,7 @@ function readSeries(
             : `Every course of the class gives its own ${name}, so the class gives none`,
         );
       }
-      const courses = roads.map(({ course, path, values }) => {
-        const road = Object.freeze({ course, ...own, ...values } as CourseOffer);
-        entriesPaths.set(road, 'entries' in values ? path : at);
-        return road;
-      });
+      const courses = roads.map(({ course, values }) => Object.freeze({ course, ...own, ...values } as CourseOffer));
       if (entry.courses === null)
         requireAdmission(
           own.timeMargin === null &&
@@ -507,6 +485,7 @@ function readSeries(
         chase,
         rankLimits,
         fixedColors,
+        source: at,
       });
     },
     { min: 1 },
@@ -646,7 +625,16 @@ function readEntries(
           "A rival running its own course is a named vehicle's, not a CHASE rival's",
         );
         const messages = readMessages(record.messages, `${at}/messages`, { join: true, fork: true, onward: false });
-        return Object.freeze({ vehicle: id, color, stages: null, slot: null, appears: null, course, messages });
+        return Object.freeze({
+          vehicle: id,
+          color,
+          stages: null,
+          slot: null,
+          appears: null,
+          course,
+          messages,
+          source: at,
+        });
       }
       const stages = record.stages === null ? null : readStages(record.stages, `${at}/stages`);
       const messages = readMessages(record.messages, `${at}/messages`, {
@@ -662,7 +650,16 @@ function readEntries(
           at,
           'A CHASE rival takes part throughout, with no slot or appearance on the road',
         );
-        return Object.freeze({ vehicle: id, color, stages, slot: null, appears: null, course: null, messages });
+        return Object.freeze({
+          vehicle: id,
+          color,
+          stages,
+          slot: null,
+          appears: null,
+          course: null,
+          messages,
+          source: at,
+        });
       }
       // A grid entry stands in a slot from STAGE 1; any other appears on the road in its first stage.
       if (record.appears === null) {
@@ -684,7 +681,7 @@ function readEntries(
           'Grid entries must be in grid order, one per slot',
         );
         previous = slot;
-        return Object.freeze({ vehicle: id, color, stages, slot, appears: null, course: null, messages });
+        return Object.freeze({ vehicle: id, color, stages, slot, appears: null, course: null, messages, source: at });
       }
       requireAdmission(
         record.slot === null,
@@ -714,6 +711,7 @@ function readEntries(
         }),
         course: null,
         messages,
+        source: at,
       });
     },
     { min: 1, max: RUN_RULE_LIMITS.competitors },
@@ -835,226 +833,6 @@ function requireUnique(values: readonly string[], path: string, kind: string): v
   );
 }
 
-/**
- * The class on `course` with the player in `vehicleId`, a vehicle of the catalog `vehicles` (one of the class's
- * candidates, when it has them), with that course's values (`courseOffer`): a class of any course takes `course`, its
- * laps cut to the course's lap maximum and its grid entries to the slots its grid holds; a class of any vehicle takes
- * the player's vehicle for its candidates, every entry and its traffic, a vehicle that stands on a grid
- * (`standsOnGrid`). A class of its own courses runs nothing else, and a class of any vehicle no vehicle standing on no
- * grid (a `RangeError`).
- */
-export function classOnCourse(
-  runClass: SeriesClass,
-  course: CompiledCourse,
-  vehicleId: VehicleId,
-  vehicles: readonly CompiledVehicleDefinition[],
-): CourseClass {
-  const road = courseOffer(runClass, course.id);
-  const player = vehicles.find((v) => v.compiledVehicle.id === vehicleId);
-  if (runClass.vehicles === null && player && !standsOnGrid(player))
-    throw new RangeError(`${vehicleId} stands on no grid, so a class of any vehicle cannot run it`);
-  const vehicleOf = (id: string) => id ?? vehicleId;
-  const entries = ownRoadEntries(road.entries, course).map(({ course: _, ...entry }) =>
-    Object.freeze({ ...entry, vehicle: vehicleOf(entry.vehicle!) }),
-  );
-  const bike = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id)?.listing.form === 'bike';
-  const grid = courseStartGrid(
-    course.gates,
-    entries.every((entry) => bike(entry.vehicle)),
-  ).length;
-  const open = road.course === null;
-  const { courses: _, ...rules } = runClass;
-  return Object.freeze({
-    ...rules,
-    course: course.id,
-    timeMargin: road.timeMargin,
-    laps: open ? Math.min(runClass.laps, course.rules.maxLaps) : runClass.laps,
-    vehicles: runClass.vehicles ?? Object.freeze([vehicleId]),
-    entries: Object.freeze(open ? entries.filter((entry) => entry.slot === null || entry.slot < grid) : entries),
-    traffic:
-      road.traffic &&
-      Object.freeze(
-        road.traffic.map((group) =>
-          Object.freeze({ ...group, vehicles: Object.freeze(group.vehicles.map((v) => v ?? vehicleId)) }),
-        ),
-      ),
-  });
-}
-
-/**
- * How far ahead of the player a rival coming in at a joining comes in, as a rival appearing on the road does (Stage
- * TM-2).
- */
-const OWN_ROAD_OFFSET = 50;
-
-/**
- * The field `entries` on `course` (one of laps 1) with each entry running its own course's road as the stretches it
- * drives with the player (K, 2026-12-21): it comes in at each joining that names its course, on that joining's lane
- * from where it lies, `OWN_ROAD_OFFSET` ahead of the player once the lane has room there; and it leaves at the parting
- * the next such joining mirrors, the fork it reaches there after it came in, its message at it the entry's fork
- * message; after the last, it drives to the end. Its first joining mirrors none: no such rival stands on the grid.
- */
-function ownRoadEntries(entries: readonly SeriesEntry[], course: CompiledCourse): readonly SeriesEntry[] {
-  if (entries.every((entry) => entry.course === null)) return entries;
-  const { route } = layCourseRun(course, 1);
-  const intervalOf = (section: CompiledSection) => course.gates.intervals.find((i) => i.section === section)!;
-  const occurrences = route.occurrences;
-  const gates = occurrences.flatMap((o) => {
-    const { checkpoints, finish } = intervalOf(o.section);
-    return [...checkpoints, ...(finish ? [finish] : [])].map((gate) => o.start + gate.at.s);
-  });
-  const stageAt = (s: number) => gates.filter((gate) => gate <= s).length + 1;
-  const partings = occurrences.flatMap((o) => intervalOf(o.section).partings.map((p) => ({ o, s: o.start + p.at.s })));
-  const joinings = occurrences.flatMap((o) =>
-    intervalOf(o.section).joinings.map((j) => ({ o, j, s: o.start + j.at.s })),
-  );
-  return entries.flatMap((entry) => {
-    if (entry.course === null) return [entry];
-    const own = joinings.filter(({ j }) => j.courses.includes(entry.course!));
-    if (own.length === 0 || own[0]!.j.parting !== null)
-      throw new RangeError(`${course.id} has no joining first bringing in ${entry.course}'s road`);
-    return own.map((coming, k) => {
-      const next = own[k + 1];
-      const parting = next && partings.find((p) => p.o.section === next.j.parting && p.s > coming.s);
-      if (next && !parting) throw new RangeError(`${course.id}'s road parts from ${entry.course}'s before it comes in`);
-      const stage = parting && stageAt(parting.s);
-      const messages = entry.messages && {
-        join: entry.messages.join,
-        fork: parting ? entry.messages.fork : null,
-        onward: null,
-      };
-      return Object.freeze({
-        vehicle: entry.vehicle,
-        color: entry.color,
-        stages: Object.freeze({
-          first: stageAt(coming.s),
-          last: stage ?? gates.length,
-          fork: parting
-            ? partings.filter((p) => p.s > coming.s && p.s <= parting.s && stageAt(p.s) === stage).length
-            : null,
-        }),
-        slot: null,
-        appears: Object.freeze({
-          section: coming.o.section.id,
-          at: coming.j.at.s,
-          lane: coming.j.lane,
-          offset: OWN_ROAD_OFFSET,
-        }),
-        course: null,
-        messages: messages && (messages.join || messages.fork) ? Object.freeze(messages) : null,
-      });
-    });
-  });
-}
-
-/**
- * Admit a class against its compiled course and the vehicle catalog: the laps fit the course's lap maximum, every
- * entry's slot is in the grid its field starts from (`courseStartGrid`), a field that is not all bikes has no bike
- * candidate on a course with a bike grid (whose reference run starts from that grid), every entry's stages and fork
- * lie in the run, every appearing entry has its place in its first stage for its vehicle (`appearancePlace`, as the
- * race finds it), and each rank limit names a race gate of the course with N below the field size. The build admits
- * the class of every run the selection offers; a run admits the class it drives.
- */
-export function admitSeriesClass(
-  settings: CourseClass,
-  course: CompiledCourse,
-  vehicles: readonly CompiledVehicleDefinition[],
-  document: string,
-): AdmissionResult<CourseClass> {
-  const index = settings.series.classes.findIndex((c) => c.id === settings.id);
-  // Where the field is written: its course's, or its class's.
-  const field = entriesPaths.get(courseOffer(settings.series.classes[index]!, settings.course))!;
-  const bike = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id)!.listing.form === 'bike';
-  const bikesOnly = settings.entries.every((entry) => bike(entry.vehicle));
-  const grid = courseStartGrid(course.gates, bikesOnly);
-  return admit(document, () => {
-    requireAdmission(
-      settings.laps <= course.rules.maxLaps,
-      'invalid_value',
-      `/classes/${index}/laps`,
-      `Series laps exceed the lap maximum of ${course.id}`,
-    );
-    settings.entries.forEach((entry, i) =>
-      requireAdmission(
-        entry.slot === null || entry.slot < grid.length,
-        'invalid_value',
-        `${field}/entries/${i}/slot`,
-        `The grid of ${course.id} has no slot ${entry.slot}`,
-      ),
-    );
-    // A CHASE rival passes the player in the grid slot beside the player's.
-    requireAdmission(
-      settings.chase === null || grid.length >= 2,
-      'invalid_value',
-      `/classes/${index}/chase`,
-      `The grid of ${course.id} has no slot beside the player's for a CHASE rival to pass in`,
-    );
-    // A bike's reference run, alone, starts from the bike grid; its class's field must start there too.
-    settings.vehicles.forEach((vehicle, i) =>
-      requireAdmission(
-        bikesOnly || course.gates.bikeGrid === null || !bike(vehicle),
-        'invalid_value',
-        `/classes/${index}/vehicles/${i}`,
-        `${vehicle} starts from the bike grid of ${course.id}, where only a field of bikes starts`,
-      ),
-    );
-    const gates = new Set(
-      course.gates.intervals
-        .flatMap(({ checkpoints, finish }) => [...checkpoints, ...(finish ? [finish] : [])])
-        .map((gate) => gate.id),
-    );
-    // The run's places are resolved as the race resolves them (`layCourseRun`, `courseForkAt`, `appearancePlace`).
-    const run = layCourseRun(course, settings.laps);
-    const stageCount = run.lines.race.length;
-    settings.entries.forEach((entry, i) =>
-      requireAdmission(
-        entry.stages === null || entry.stages.last <= stageCount,
-        'invalid_value',
-        `${field}/entries/${i}/stages/last`,
-        `Every run of ${course.id} has ${stageCount} stages`,
-      ),
-    );
-    // An entry leaving at a fork leaves at one its last stage holds.
-    settings.entries.forEach((entry, i) => {
-      if (!entry.stages || entry.stages.fork === null) return;
-      const { last } = entry.stages;
-      const forks = run.route.occurrences.filter(
-        (o) => courseForkAt(course, o.section) && run.lines.stageAt(o.start) === last,
-      ).length;
-      requireAdmission(
-        entry.stages.fork <= forks,
-        'invalid_value',
-        `${field}/entries/${i}/stages/fork`,
-        `STAGE ${last} of ${course.id} holds ${forks} forks`,
-      );
-    });
-    // An entry appearing on the road has its place in its first stage, for its vehicle.
-    settings.entries.forEach((entry, i) => {
-      if (!entry.appears) return;
-      const width = vehicles.find((v) => v.compiledVehicle.id === entry.vehicle)!.compiledVehicle.footprint;
-      const place = appearancePlace(run.route, run.lines, entry.appears, entry.stages!.first, width);
-      if ('field' in place)
-        requireAdmission(
-          false,
-          place.field === 'lane' ? 'unresolved_reference' : 'invalid_value',
-          `${field}/entries/${i}/appears/${place.field}`,
-          `${course.id}: ${place.reason}`,
-        );
-    });
-    for (const [gate, limit] of Object.entries(settings.rankLimits)) {
-      const at = `/classes/${index}/rankLimits/${gate.replaceAll('~', '~0').replaceAll('/', '~1')}`;
-      requireAdmission(gates.has(gate), 'unresolved_reference', at, `${course.id} has no race gate ${gate}`);
-      requireAdmission(
-        limit < settings.entries.length,
-        'invalid_value',
-        at,
-        `Rank limit ${limit} must be below the field size ${settings.entries.length}`,
-      );
-    }
-    return settings;
-  });
-}
-
 /** Admit the delivered series against the delivered courses, the given vehicle catalog, screen pictures and tracks. */
 export async function loadSeriesCatalog(
   content: ContentDelivery,
@@ -1065,15 +843,4 @@ export async function loadSeriesCatalog(
   const sources = await content.documents('series');
   const courseIds = content.manifest.files.filter((file) => file.kind === 'course').map((file) => file.id);
   return requireLoaded(compileSeriesCatalog(sources, courseIds, vehicles, pictures, music));
-}
-
-/** A delivered class on its delivered course (`classOnCourse`), admitted against it. */
-export function loadSeriesClass(
-  content: ContentDelivery,
-  settings: CourseClass,
-  course: CompiledCourse,
-  vehicles: readonly CompiledVehicleDefinition[],
-): CourseClass {
-  const document = content.manifest.files.find((file) => file.kind === 'series' && file.id === settings.series.id)!;
-  return requireLoaded(admitSeriesClass(settings, course, vehicles, document.path));
 }

@@ -159,7 +159,7 @@ export const POLICIES = Object.freeze({
       // It reaches GOAL unless its run rules expect another outcome or leave it open.
       if (scenario.expect.outcome !== 'GOAL') return;
       assert.equal(race.outcome.status, 'GOAL');
-      assert.equal(race.player.progress.acceptedFinishCount, setup.configuration.lapCount);
+      assert.equal(race.player.progress.acceptedFinishCount, setup.plan.laps);
     },
   },
   // Toward a course limit for a while, then back to the reference line: a run into a course limit succeeds by lasting

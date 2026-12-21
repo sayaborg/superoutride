@@ -7,14 +7,10 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
-import {
-  admitSeriesClass,
-  classOnCourse,
-  compileSeriesCatalog,
-  loadSeriesCatalog,
-} from '../../src/content/series-catalog.js';
-import { requireLoaded } from '../../src/content/content-load-error.js';
+import { courseOffer, compileSeriesCatalog, loadSeriesCatalog } from '../../src/content/series-catalog.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
+import { planRun } from '../../src/race/run-plan.js';
+import { plan, withOffer } from './field-class.mjs';
 import { APPEARANCE_CLOSING, createCourseRace } from '../../src/race/course-race.js';
 import { createCourseLaneField, LINE } from '../../src/race/course-lane-field.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
@@ -44,21 +40,20 @@ const courseOf = async (id) => {
 };
 const laneOf = (section, id) => section.lanes.elements.find((e) => e.kind === 'lane' && e.lane.id === id).lane;
 
-/** RENDEZVOUS's class on OUTRUN's `road`, the player in the TESTAROSSA. */
+/** RENDEZVOUS's class and its offer on OUTRUN's `road`, the player in the TESTAROSSA. */
 const onRoad = async (road) => {
   const course = await courseOf(`outrun-${road}`);
   const rendezvous = series.seriesClass('rendezvous', 'outrun');
-  return { course, settings: classOnCourse(rendezvous, course, 'TESTAROSSA', definitions.vehicles) };
+  return { course, rendezvous, settings: courseOffer(rendezvous, course.id) };
 };
 
 /** RENDEZVOUS on OUTRUN's `road` without traffic or clock, seed 1, started. */
 async function raceOf(road) {
-  const { settings, course } = await onRoad(road);
-  const runClass = requireLoaded(
-    admitSeriesClass({ ...settings, traffic: null, timeMargin: null }, course, definitions.vehicles, 'test'),
-  );
-  const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
-  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
+  const { settings, course, rendezvous } = await onRoad(road);
+  const runClass = withOffer(rendezvous, course.id, () => ({ traffic: null, timeMargin: null }));
+  const setup = (
+    await prepareRun(content, catalog, plan(runClass, course, definitions.vehicles, 'TESTAROSSA'))
+  ).resolve(1);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
@@ -82,11 +77,18 @@ function placePlayer({ race, scene, lanes }, s, speed) {
 }
 
 test('an entry appearing on the road names a Section its first stage reaches, a lane of it and a point before the gate', async () => {
-  const { settings, course } = await onRoad('a');
+  const { settings, course, rendezvous } = await onRoad('a');
   const rival = settings.entries[2];
   const admitted = (entry) =>
-    admitSeriesClass(
-      { ...settings, entries: settings.entries.map((e) => (e === rival ? entry : e)) },
+    planRun(
+      {
+        runClass: withOffer(rendezvous, course.id, ({ entries }) => ({
+          entries: entries.map((e) => (e === rival ? entry : e)),
+        })),
+        session: 'RACE',
+        vehicleId: 'TESTAROSSA',
+        color: null,
+      },
       course,
       definitions.vehicles,
       'test',
@@ -187,18 +189,12 @@ test("stage 1's rival appears at its point once the player is its offset behind:
 
 test('two rivals due at one place in one step appear one after the other: the later waits until the place is free', async () => {
   // RENDEZVOUS A with its first rival entered twice: both are due on COCONUT BEACH's lane e at once.
-  const { settings, course } = await onRoad('a');
+  const { settings, course, rendezvous } = await onRoad('a');
   const twice = [settings.entries[0], settings.entries[1], ...settings.entries.slice(1)];
-  const runClass = requireLoaded(
-    admitSeriesClass(
-      { ...settings, entries: twice, traffic: null, timeMargin: null },
-      course,
-      definitions.vehicles,
-      'test',
-    ),
-  );
-  const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
-  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
+  const runClass = withOffer(rendezvous, course.id, () => ({ entries: twice, traffic: null, timeMargin: null }));
+  const setup = (
+    await prepareRun(content, catalog, plan(runClass, course, definitions.vehicles, 'TESTAROSSA'))
+  ).resolve(1);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();

@@ -15,16 +15,14 @@ import { authoredDocumentSource, type DocumentSource } from '../../src/content/d
 import { encodeContentJson } from '../../src/content/content-manifest.js';
 import { compileCourseDocument, type CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import {
-  admitSeriesClass,
-  classOnCourse,
   classVehicles,
   compileSeriesCatalog,
   runsAnyCourse,
-  type CourseClass,
+  type CompiledSeries,
   type SeriesClass,
 } from '../../src/content/series-catalog.js';
 import { admitCourseVehicles } from '../../src/content/course-vehicles.js';
-import { compileRunConfiguration } from '../../src/race/run-configuration.js';
+import { planRun, type Session } from '../../src/race/run-plan.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
 import { courseImageNames, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { CourseAssetError, courseFailures } from '../../src/course/course-diagnostics.js';
@@ -43,14 +41,14 @@ import {
   readVehicleSpriteSetDocument,
   type VehicleSpriteSetDocument,
 } from '../../src/vehicle/vehicle-sprite-library.js';
-import { spriteSetColors, type VehicleSpriteSet } from '../../src/vehicle/vehicle-sprite-set.js';
+import type { VehicleSpriteSet } from '../../src/vehicle/vehicle-sprite-set.js';
 import type { AdmissionDiagnostic } from '../../src/core/admission.js';
 import {
   CONTACT_EXPLOSION_SCRIPT,
   explosionPictureNames,
   readExplosionScript,
 } from '../../src/content/contact-explosion-pictures.js';
-import { admit, requireAdmission } from '../../src/core/admission.js';
+import { admit } from '../../src/core/admission.js';
 import { compileTextTiles } from '../../src/image/text-tiles.js';
 import { TEXT_TILES_ID } from '../../src/content/text-tiles-catalog.js';
 import { compileScreenPictures, SCREEN_PICTURES_DIRECTORY } from '../../src/content/screen-picture-catalog.js';
@@ -112,11 +110,19 @@ export interface CompiledContent {
   readonly unraisedCourseTexts: number;
   /** How many series the front end lists have no picture yet. */
   readonly unpicturedSeries: number;
-  /** Each series course with its admitted series settings. */
-  readonly seriesClasses: readonly { readonly course: CompiledCourse; readonly settings: CourseClass }[];
+  /** Each class on each course it offers, with what its RACE plans there and the vehicles it offers. */
+  readonly seriesClasses: readonly { readonly course: CompiledCourse; readonly settings: OfferedRuns }[];
 }
 
 export type { CompileStages } from './compile-stages.js';
+
+/** What the measured products read of a class's runs on a course: its series, laps, clock and offered vehicles. */
+export interface OfferedRuns {
+  readonly series: CompiledSeries;
+  readonly laps: number;
+  readonly timeMargin: number | null;
+  readonly vehicles: readonly string[];
+}
 
 export type ContentCompilation = (
   | { readonly ok: true; readonly value: CompiledContent }
@@ -502,23 +508,25 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
     // Every course is admitted against the vehicle catalog: its crossing cars' vehicles and colors.
     for (const course of compiledCourses())
       requireLoaded(admitCourseVehicles(course, vehicles, `content/${places.value.courses.get(course.id)!}`));
-    // Every run the selection offers is admitted as a run admits it: each class on each course it offers (its own,
-    // or every course), with each vehicle it offers (`classVehicles`) in each color the player may choose, in RACE
-    // and, on a class of its own courses, TIME ATTACK. Each class on each course is published with every vehicle it
-    // offers there.
+    // Every run the selection offers is planned as a run plans it (`planRun`): each class on each course it offers
+    // (its own, or every course), with each vehicle it offers (`classVehicles`), in RACE and, on a class of its own
+    // courses, TIME ATTACK. Each class on each course is published with what its RACE plans and the vehicles it offers.
     const seriesClasses = catalog.series.flatMap((series) => {
       const source = documents.find((s) => s.id === series.id)!;
-      return series.classes.flatMap((named, index) => {
+      return series.classes.flatMap((named) => {
         const roads = runsAnyCourse(named)
           ? compiledCourses()
           : named.courses.map((road) => compiledCourses().find((c) => c.id === road.course)!);
         return roads.map((course) => {
-          const offered = classVehicles(named, vehicles);
-          const [settings] = offered.map((vehicle) =>
-            admitOfferedRuns(named, index, course, vehicle, vehicles, source.path),
-          );
-          const ids = Object.freeze(offered.map((vehicle) => vehicle.compiledVehicle.id));
-          return Object.freeze({ course, settings: Object.freeze({ ...settings!, vehicles: ids }) });
+          const offered = classVehicles(named, vehicles).map((vehicle) => vehicle.compiledVehicle.id);
+          const [plan] = offered.map((vehicleId) => planOfferedRuns(named, course, vehicleId, vehicles, source.path));
+          const settings: OfferedRuns = Object.freeze({
+            series,
+            laps: plan!.laps!,
+            timeMargin: plan!.timeMargin,
+            vehicles: Object.freeze(offered),
+          });
+          return Object.freeze({ course, settings });
         });
       });
     });
@@ -582,39 +590,22 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
 }
 
 /**
- * The runs of class `named` (the `index`-th of its series) on `course` in `vehicle`, admitted as run assembly admits a
- * request (`classOnCourse`, `admitSeriesClass`, `compileRunConfiguration`): in each color the player may choose (its
- * entry's in a class of fixed colors, else every color of its sprite set), in RACE and, on a class of its own courses,
- * TIME ATTACK. Its class on the course with that vehicle.
+ * The runs of class `named` on `course` in `vehicleId` (`planRun`), in RACE and, on a class of its own courses, TIME
+ * ATTACK, each in the run's own color: the player's color is a choice of the run's vehicle's colors, which no plan
+ * reads otherwise. Its RACE plan.
  */
-function admitOfferedRuns(
+function planOfferedRuns(
   named: SeriesClass,
-  index: number,
   course: CompiledCourse,
-  vehicle: CompiledVehicleDefinition,
+  vehicleId: string,
   vehicles: readonly CompiledVehicleDefinition[],
   document: string,
-): CourseClass {
-  const vehicleId = vehicle.compiledVehicle.id;
-  const runClass = requireLoaded(
-    admitSeriesClass(classOnCourse(named, course, vehicleId, vehicles), course, vehicles, document),
+) {
+  const sessions: readonly Session[] = runsAnyCourse(named) ? ['RACE'] : ['RACE', 'TIME_ATTACK'];
+  const [race] = sessions.map((session) =>
+    requireLoaded(planRun({ runClass: named, session, vehicleId, color: null }, course, vehicles, document)),
   );
-  const colors = named.fixedColors ? [null] : spriteSetColors(vehicle.spriteSet);
-  const modes = runsAnyCourse(named) ? (['RACE'] as const) : (['RACE', 'TIME_ATTACK'] as const);
-  for (const color of colors)
-    for (const mode of modes)
-      requireLoaded(
-        admit(document, () => {
-          try {
-            compileRunConfiguration({ mode, vehicleId, color }, course, runClass, { vehicles });
-          } catch (error) {
-            if (!(error instanceof RangeError)) throw error;
-            const run = `${course.id} in ${vehicleId}${color === null ? '' : ` ${color}`}, ${mode}`;
-            requireAdmission(false, 'invalid_value', `/classes/${index}`, `${run}: ${error.message}`);
-          }
-        }),
-      );
-  return runClass;
+  return race!;
 }
 
 /**

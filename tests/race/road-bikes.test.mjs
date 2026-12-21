@@ -22,7 +22,7 @@ import { createTextLayer } from '../../src/view/text-layer.js';
 import { writeHud } from '../../src/shell/run-hud.js';
 import { createVehicleAudioEmitter, readVehicleAudio } from '../../src/shell/vehicle-audio.js';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
-import { fieldClass } from './field-class.mjs';
+import { fieldPlan } from './field-class.mjs';
 
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
@@ -77,9 +77,7 @@ for (const [id, gears] of identities) {
     const prepared = await prepareRun(
       content,
       { ...definitions, materials },
-      course,
-      fieldClass(course, id, { rivals: 1 }),
-      { mode: 'RACE', vehicleId: id, color: null },
+      fieldPlan(course, definitions.vehicles, id, { rivals: 1 }),
     );
     const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
     const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });

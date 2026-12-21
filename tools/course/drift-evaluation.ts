@@ -14,8 +14,6 @@ import { racingLinePath } from '../authoring/line-time.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { readRacingLines } from '../../src/content/racing-line.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
-import type { ClassRules } from '../../src/content/series-catalog.js';
-import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
 import { READY_SECONDS } from '../../src/course/run-rules.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { DRIFT_DRIVER } from '../../src/race/drift-driving.js';
@@ -27,7 +25,7 @@ import {
   samplePlannedDrivingInput,
   type DrivingStyle,
 } from '../../src/race/planned-driver.js';
-import { compileRunConfiguration } from '../../src/race/run-configuration.js';
+import { referencePlan } from '../../src/race/run-plan.js';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
 import { countSafetyNet, createSafetyNet, placeSafetyNet } from '../../src/race/safety-net.js';
 import { contactResponseStopped } from '../../src/race/contact-response.js';
@@ -108,30 +106,9 @@ async function drive(
   const vehicleConfiguration = createRunVehicle(entry, content.definitions.driving);
   const catalog = { vehicles: content.definitions.vehicles };
   const scene = createCourseScene(course.sections[0], course.gates, catalog.vehicles);
-  const id = entry.compiledVehicle.id;
-  const rules: ClassRules = Object.freeze({
-    course: course.id,
-    laps,
-    vehicles: Object.freeze([id]),
-    entries: Object.freeze([
-      Object.freeze({
-        vehicle: id,
-        color: null,
-        stages: null,
-        slot: courseStartGrid(course.gates, entry.listing.form === 'bike').length - 1,
-        appears: null,
-        messages: null,
-      }),
-    ]),
-    playerSlot: 'own',
-    chase: null,
-    rankLimits: Object.freeze({}),
-    traffic: null,
-    timeMargin: null,
-    fixedColors: false,
-  });
-  const configuration = compileRunConfiguration({ mode: 'RACE', vehicleId: id, color: null }, course, rules, catalog);
-  const setup = resolveRunSetup(course, rules, configuration, 0, vehicleConfiguration, null, {
+  // The vehicle alone, as a reference run drives it (`referencePlan`).
+  const plan = referencePlan(course, catalog.vehicles, entry.compiledVehicle.id, laps);
+  const setup = resolveRunSetup(plan, 0, vehicleConfiguration, null, {
     vehicleOf: (vehicleId) => ({
       vehicle: createRunVehicle(
         catalog.vehicles.find((v) => v.compiledVehicle.id === vehicleId)!,
@@ -220,7 +197,7 @@ async function drive(
   }
   const row = [
     course.id,
-    id,
+    entry.compiledVehicle.id,
     style,
     utilization.toFixed(2),
     finished ? `${race.clock.elapsedSeconds.toFixed(1)} s` : 'unfinished',

@@ -6,6 +6,7 @@ import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
+import { fieldPlan } from './field-class.mjs';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createRivalPace, rivalTargetUtilization } from '../../src/race/rival-pace.js';
@@ -57,10 +58,10 @@ test('a lap ahead or behind holds a bound', () => {
 });
 
 /** A run on TSUKUBA through READY to GO and `steps` steps from it, the player driven by its standard driver. */
-async function run(request, runClass, steps) {
+async function run(vehicleId, rivals, steps) {
   const course = await loadDeliveredCourse(content, 'tsukuba', materials);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
-  const prepared = await prepareRun(content, catalog, course, runClass, request);
+  const prepared = await prepareRun(content, catalog, fieldPlan(course, definitions.vehicles, vehicleId, { rivals }));
   const setup = prepared.resolve(0);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
@@ -77,30 +78,7 @@ async function run(request, runClass, steps) {
 
 test('rivals follow the player by one rule, at their vehicles’ whole speed', async () => {
   // A class of four TESTAROSSAs without a clock, the player in the last slot.
-  const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
-  const color = entry.listing.visuals.palette;
-  const runClass = Object.freeze({
-    series: null,
-    id: 'test',
-    title: 'TEST',
-    course: 'tsukuba',
-    laps: 1,
-    vehicles: ['TESTAROSSA'],
-    entries: [0, 1, 2, 3].map((slot) => ({
-      vehicle: 'TESTAROSSA',
-      color,
-      stages: null,
-      slot,
-      appears: null,
-      messages: null,
-    })),
-    playerSlot: 'last',
-    rankLimits: {},
-    traffic: null,
-    timeMargin: null,
-    fixedColors: false,
-  });
-  const runs = [await run({ mode: 'RACE', vehicleId: entry.compiledVehicle.id, color: null }, runClass, 300)];
+  const runs = [await run('TESTAROSSA', 3, 300)];
   for (const { race, setup, replays } of runs) {
     assert.ok(race.rivals.length > 0);
     race.rivals.forEach((rival, k) => {

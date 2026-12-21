@@ -7,7 +7,8 @@ import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
-import { classOnCourse, loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { plan } from '../race/field-class.mjs';
 import { loadPuffs } from '../../src/content/puff-catalog.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
@@ -36,10 +37,9 @@ test('a step throws no more puffs than the live puffs hold, however much its wor
     await loadMusic(content, TEXT_COLUMNS),
   );
   const course = await loadDeliveredCourse(content, 'tsukuba', materials);
-  const runClass = classOnCourse(series.seriesClass('free-play', 'solo'), course, 'TESTAROSSA', definitions.vehicles);
   const catalog = { vehicles: definitions.vehicles, driving: definitions.driving, materials };
-  const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
-  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
+  const planned = plan(series.seriesClass('free-play', 'solo'), course, definitions.vehicles, 'TESTAROSSA');
+  const setup = (await prepareRun(content, catalog, planned)).resolve(1);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();

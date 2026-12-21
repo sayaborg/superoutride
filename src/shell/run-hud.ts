@@ -21,7 +21,7 @@ import { TEXT_COLUMNS, type TextLayer } from '../view/text-layer.js';
 import { formatMilliseconds, formatRaceTime, formatTimeDifference } from './race-time.js';
 import { shownStanding } from './run-result.js';
 import type { RecordSplit } from './run-records.js';
-import type { RunMessage } from '../race/run-setup.js';
+import type { RunMessage } from '../race/run-plan.js';
 import type { CameraState } from '../view/camera.js';
 import { SIM_DT } from '../race/fixed-step.js';
 import { SLOW_DOWN, type SlowDownStage } from '../race/slow-down.js';

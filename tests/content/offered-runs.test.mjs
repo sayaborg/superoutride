@@ -8,12 +8,13 @@ import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js'
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { admitCourseVehicles } from '../../src/content/course-vehicles.js';
-import { classOnCourse, loadSeriesCatalog } from '../../src/content/series-catalog.js';
-import { compileRunConfiguration } from '../../src/race/run-configuration.js';
+import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { planRun } from '../../src/race/run-plan.js';
+import { withOffer } from '../race/field-class.mjs';
 import { spriteSetColors } from '../../src/vehicle/vehicle-sprite-set.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 
-// The build admits every run the selection offers with the functions run assembly admits a request with (audit C04),
+// The build plans every run the selection offers with the function run assembly plans a request with (audit C04),
 // and every course's crossing cars against the vehicle catalog (C02).
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -27,21 +28,20 @@ const series = await loadSeriesCatalog(
 
 test('a candidate without its own grid entry starts no run, in RACE or TIME ATTACK', async () => {
   const course = await loadDeliveredCourse(content, 'outrun-a', materials);
-  // SUNDAY DRIVERS' family cars, the Beetle's only grid entry taken by the Nova.
+  // SUNDAY DRIVERS' family cars, its one grid entry, the player's whichever car, taken by the Nova.
   const named = series.seriesClass('sunday-drivers', 'family-cars');
-  const settings = classOnCourse(named, course, 'VOLKSWAGEN_BEETLE_1500_1968', vehicles);
-  const alone = {
-    ...settings,
-    entries: settings.entries.map((entry) =>
-      entry.vehicle === 'VOLKSWAGEN_BEETLE_1500_1968' ? { ...entry, vehicle: 'CHEVROLET_NOVA_1975' } : entry,
-    ),
-  };
-  for (const mode of ['RACE', 'TIME_ATTACK'])
+  const alone = withOffer(named, 'outrun-a', ({ entries }) => ({
+    entries: entries.map((entry) => ({ ...entry, vehicle: 'CHEVROLET_NOVA_1975' })),
+  }));
+  for (const session of ['RACE', 'TIME_ATTACK'])
     assert.throws(
       () =>
-        compileRunConfiguration({ mode, vehicleId: 'VOLKSWAGEN_BEETLE_1500_1968', color: null }, course, alone, {
+        planRun(
+          { runClass: alone, session, vehicleId: 'VOLKSWAGEN_BEETLE_1500_1968', color: null },
+          course,
           vehicles,
-        }),
+          'trial',
+        ),
       /no grid entry of VOLKSWAGEN_BEETLE_1500_1968/,
     );
 });

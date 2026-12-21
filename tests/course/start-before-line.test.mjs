@@ -19,12 +19,11 @@ import { createCourseScene } from '../../src/view/course-scene.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
 import { cameraDistance } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
-import { compileRunConfiguration } from '../../src/race/run-configuration.js';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
 import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
-import { fieldClass } from '../race/field-class.mjs';
+import { fieldPlan } from '../race/field-class.mjs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -278,14 +277,8 @@ test('the Route start holds a vehicle rolling back past it, and the camera has r
   const rearmost = courseStartGrid(course.gates, false).at(-1);
   assert.ok(gridRouteS(route, rearmost) - cameraDistance(CAMERA_DEFINITION) >= route.start);
   const entry = definitions.vehicles[0];
-  const alone = fieldClass(course, entry.compiledVehicle.id);
-  const configuration = compileRunConfiguration(
-    { mode: 'RACE', vehicleId: entry.compiledVehicle.id, color: null },
-    course,
-    alone,
-    catalog,
-  );
-  const setup = resolveRunSetup(course, alone, configuration, 0, createRunVehicle(entry, definitions.driving));
+  const plan = fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id);
+  const setup = resolveRunSetup(plan, 0, createRunVehicle(entry, definitions.driving));
   const race = createCourseRace({ setup, runtime: scene.runtime });
   const idle = { steering: 0, throttle: false, brake: false };
   race.start();

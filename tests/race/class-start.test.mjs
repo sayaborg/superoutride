@@ -7,7 +7,8 @@ import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
-import { compileRunConfiguration } from '../../src/race/run-configuration.js';
+import { referencePlan } from '../../src/race/run-plan.js';
+import { fieldClass, plan } from './field-class.mjs';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
 import { weightedCandidate } from '../../src/race/traffic.js';
 import { createCourseRace } from '../../src/race/course-race.js';
@@ -30,43 +31,27 @@ const color = vehicle.vehicleDefinition.listing.visuals.palette;
  * second entry, in none.
  */
 const runClass = (playerSlot, timeMargin, chase = null, count = 3) =>
-  Object.freeze({
-    series: null,
-    id: 'test',
-    title: 'TEST',
-    course: 'tsukuba',
-    laps: 1,
-    vehicles: ['TESTAROSSA'],
+  fieldClass(course, 'TESTAROSSA', {
+    playerSlot,
+    timeMargin,
+    chase,
     entries: Array.from({ length: count }, (_, slot) => ({
       vehicle: 'TESTAROSSA',
       color,
       stages: null,
       slot: chase && slot === 1 ? null : slot,
-      appears: null,
-      messages: null,
     })),
-    playerSlot,
-    chase,
-    rankLimits: {},
-    traffic: null,
-    timeMargin,
-    fixedColors: false,
   });
 
-const race = (settings) => {
-  const configuration = compileRunConfiguration(
-    { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null },
-    course,
-    settings,
-    catalog,
-  );
-  const setup = resolveRunSetup(course, settings, configuration, 0, vehicle, null, { vehicleOf: () => ({ vehicle }) });
-  return { configuration, setup };
+const race = (settings, session = 'RACE') => {
+  const planned = plan(settings, course, catalog.vehicles, 'TESTAROSSA', { session });
+  const setup = resolveRunSetup(planned, 0, vehicle, null, { vehicleOf: () => ({ vehicle }) });
+  return { planned, setup };
 };
 
 test('a class without a margin races without a clock', () => {
-  const { configuration, setup } = race(runClass('last', null));
-  assert.equal(configuration.timeLimit, false);
+  const { planned, setup } = race(runClass('last', null));
+  assert.equal(planned.timeMargin, null);
   assert.equal(setup.budgets, null);
 });
 
@@ -86,10 +71,25 @@ test('`first` puts the player in the frontmost slot and the others behind it, in
   ]);
 });
 
+test('the three starts: RACE as the class places its field, TIME ATTACK alone in the first slot, a reference run in the last', () => {
+  const grid = courseStartGrid(course.gates, false);
+  const starts = (planned) => planned.entries.map((entry) => [entry.id, grid.indexOf(entry.slot)]);
+  const settings = runClass('last', null);
+  assert.deepEqual(starts(race(settings).planned), [
+    ['PLAYER', 2],
+    ['RIVAL_01', 0],
+    ['RIVAL_02', 1],
+  ]);
+  const attack = race(settings, 'TIME_ATTACK').planned;
+  assert.deepEqual(starts(attack), [['PLAYER', 0]]);
+  assert.deepEqual([attack.traffic, attack.timeMargin, attack.chase, attack.rankLimits], [null, null, null, {}]);
+  assert.deepEqual(starts(referencePlan(course, catalog.vehicles, 'TESTAROSSA', 1)), [['PLAYER', grid.length - 1]]);
+});
+
 test('CHASE: the rival passes the held player at its top speed READY_SECONDS into READY; GO comes its seconds later', () => {
   const seconds = 5;
-  const { configuration, setup } = race(runClass('first', null, { seconds }, 2));
-  assert.deepEqual(configuration.chase, { seconds });
+  const { planned, setup } = race(runClass('first', null, { seconds }, 2));
+  assert.deepEqual(planned.chase, { seconds });
   // The rival stands on no grid: it passes in the slot beside the player's.
   const [, chaser] = setup.entries;
   assert.equal(chaser.slot, null);

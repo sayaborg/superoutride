@@ -10,13 +10,12 @@ import {
   createPlanProjectionWorkspace,
 } from '../../src/course/geometry/plan-coordinate.js';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
-import { compileRunConfiguration } from '../../src/race/run-configuration.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { createRunMechanics } from '../../src/race/run-setup.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
-import { fieldClass } from './field-class.mjs';
+import { fieldPlan } from './field-class.mjs';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
@@ -70,10 +69,8 @@ test('Run accepts a short terminal runout, including solo play; a loop is not a 
     definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA'),
     definitions.driving,
   );
-  const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
-  const alone = fieldClass(course, 'TESTAROSSA');
-  const configuration = compileRunConfiguration(request, course, alone, catalog);
-  assert.doesNotThrow(() => resolveRunSetup(course, alone, configuration, 0, vehicle));
+  const alone = (on) => fieldPlan(on, catalog.vehicles, 'TESTAROSSA');
+  assert.doesNotThrow(() => resolveRunSetup(alone(course), 0, vehicle));
   const short = {
     ...course,
     gates: {
@@ -87,21 +84,12 @@ test('Run accepts a short terminal runout, including solo play; a loop is not a 
       })),
     },
   };
-  assert.doesNotThrow(() => resolveRunSetup(short, alone, configuration, 0, vehicle));
+  assert.doesNotThrow(() => resolveRunSetup(alone(short), 0, vehicle));
   const ringCourse = await load('tsukuba');
   const ring = createCourseRoute(ringCourse.sections[0]);
   ring.extendThrough(ring.route.end + 1);
   assert.equal(ring.route.terminal, null);
-  const ringAlone = fieldClass(ringCourse, 'TESTAROSSA');
-  assert.doesNotThrow(() =>
-    resolveRunSetup(
-      ringCourse,
-      ringAlone,
-      compileRunConfiguration(request, ringCourse, ringAlone, catalog),
-      0,
-      vehicle,
-    ),
-  );
+  assert.doesNotThrow(() => resolveRunSetup(alone(ringCourse), 0, vehicle));
 });
 
 test('the fastest vehicle over the end of the road at its top speed recovers at rest before it, once', async () => {
@@ -114,9 +102,7 @@ test('the fastest vehicle over the end of the road at its top speed recovers at 
   const prepared = await prepareRun(
     definitionContent,
     { vehicles: definitions.vehicles, driving: definitions.driving, materials },
-    course,
-    fieldClass(course, fastest.v.compiledVehicle.id),
-    { mode: 'RACE', vehicleId: fastest.v.compiledVehicle.id, color: null },
+    fieldPlan(course, definitions.vehicles, fastest.v.compiledVehicle.id),
   );
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
   const idle = { steering: 0, throttle: false, brake: false };
