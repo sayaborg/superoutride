@@ -1,6 +1,6 @@
 import { loadContentManifest } from '../../src/content/content-delivery.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
-import { compileContent } from '../authoring/compile-content.js';
+import { deliverContent } from '../authoring/compile-content.js';
 import { openPublishedStore } from '../authoring/published-store.js';
 import { deliveryDifferences } from './delivery-differences.js';
 import assert from 'node:assert/strict';
@@ -167,7 +167,7 @@ for (let attempt = 1; attempt <= 10; attempt++) {
       assert.equal((await fetch(url, { cache: 'no-store' })).status, 200, `Browser tool file unavailable: ${url}`);
     const published = await openPublishedStore(new URL(`build/${sha}/authored/`, root));
     assert.equal(published.index.commit, sha, 'Published authored files belong to another commit');
-    const compiled = await compileContent(published.store);
+    const compiled = await deliverContent(published.store);
     assert.ok(
       compiled.ok,
       `Published authored files do not compile: ${JSON.stringify(!compiled.ok && compiled.diagnostics)}`,

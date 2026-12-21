@@ -1414,11 +1414,12 @@ Only the delivery layout owns output naming. Browsers, Node consumers, startup s
 verification read indexed content through the shared reader, never by reconstructing output paths.
 Authoring inputs under `content/` still use explicit source filenames and image directories.
 The browser-tools build writes only `dist/tools`: the bundled workbench and course viewer, and the license of the PNG codec the workbench bundles. The content build writes `dist/delivery` with the authoring core ([Architecture](architecture.md#layer-boundaries)):
-`compileContent` reads `content/` through the Node content store and compiles every delivered file from authored
-documents in one pass, in dependency order: the vehicle sprite sets (each admitted) and their index, text tiles,
-surface materials, surface sounds (resolved against those materials), audio settings, recordings and the
-music documents (admitted against those recordings), FREE PLAY rules, engine sounds, vehicle and driving definitions
-(admitted against those sets and engine-sound catalog), courses and their images (admitted as they are saved), the course index
+`deliverContent` reads `content/` through the Node content store and compiles every delivered file from authored
+documents in one pass, in dependency order: what a run reads (the vehicle sprite sets, each admitted, and their index,
+surface materials, audio settings, engine sounds, vehicle and driving definitions admitted against those sets and
+engine-sound catalog, courses and their images admitted as they are saved), then text tiles, screen pictures, surface
+sounds (resolved against those materials), puffs, the contact explosion, recordings and the music documents
+(admitted against those recordings), the course index
 (each course's name and description from the course texts, admitted against those courses; [Content and
 gameplay](content-and-gameplay.md#course-texts)), then series (admitted against those courses and the vehicle
 catalog), then the front end selection (admitted against the series, the screen pictures, the tracks and the courses).

@@ -44,11 +44,7 @@ try {
 async function measure(verb: 'generate' | 'regenerate' | 'compare') {
   const started = performance.now();
   // The compiled content serves the plan alone: the plan keeps plain values, so it is released before the jobs run.
-  const plan = await planMeasurement(
-    store,
-    requireCompiled(await compileContent(store, { measured: false })),
-    verb !== 'generate',
-  );
+  const plan = await planMeasurement(store, requireCompiled(await compileContent(store)), verb !== 'generate');
   const { changes, report } = plan.assemble(await runJobs(plan.jobs));
   const seconds = Math.round((performance.now() - started) / 100) / 10;
   if (verb === 'compare') {
@@ -118,7 +114,7 @@ async function trace(args: readonly string[]) {
   const opts = options(args, valueOptions(['--vehicle', '--course', '--laps', '--out']));
   requireInput(opts.has('--vehicle') && opts.has('--course') && opts.has('--out'), '/arguments', USAGE);
   const output = await outsideOriginals(opts.get('--out')!);
-  const content: CompiledContent = requireCompiled(await compileContent(store, { measured: false }));
+  const content: CompiledContent = requireCompiled(await compileContent(store));
   const entry = content.definitions.vehicles.find((e) => e.compiledVehicle.id === opts.get('--vehicle'));
   requireInput(entry, '/vehicle', 'Unknown catalog vehicle');
   const vehicle = createRunVehicle(entry, content.definitions.driving);

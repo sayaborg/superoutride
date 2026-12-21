@@ -106,7 +106,7 @@ try {
     const ours = await seen.read(change.path).catch(() => null);
     if (!(ours && change.bytes ? equalBytes(ours, change.bytes) : ours === change.bytes)) differing.push(change.path);
   }
-  const compiled = await compileContent(seen, { measured: false });
+  const compiled = await compileContent(seen);
   requireInput(
     compiled.ok,
     '/archive',

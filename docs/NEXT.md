@@ -87,9 +87,6 @@ PRs hold rationale and verification evidence. Each stage first consolidates the 
 
 K's second audit (2026-12-22) is mended part by part, each by one principle; each part keeps its one line here.
 
-- AS-6, a measurement by what its run read: the planned lap at the race's lines, the reference times holding their
-  lines, the course identity without picture indices, the measured products' inputs enumerated, and the content
-  compile's steps by type.
 - **AS-1 — A course is a sequence of Sections.** Left: leaving and joining by reference, not by a boundary's name (A3).
 - AS-10, judgement before calculation: the drift AI's phase decided before its controls (A5); the boundaries of the
   racing line's corridor, weather, exhaust and the sound settings' types (B3–B6); shared bodies only where the meaning
