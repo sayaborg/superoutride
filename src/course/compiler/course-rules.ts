@@ -138,6 +138,7 @@ export function compileCourseGates(
   const compileGrid = (slots: readonly CourseGridSlotDocument[], path: string) => {
     check(slots.length > 0, path, 'Grid must contain the player');
     let front = Infinity;
+    const points: { readonly s: number; readonly l: number }[] = [];
     return Object.freeze(
       slots.map((slot, i): CompiledGridSlot => {
         const position = resolve(startSection, slot.at, `${path}/${i}/at`);
@@ -150,6 +151,10 @@ export function compileCourseGates(
         front = position.s;
         const l = resolveCourseLateral(slot.lateral, position.s, lines, `${path}/${i}/lateral`);
         check(surface.sample(position.s, l) !== null, `${path}/${i}`, 'Grid must be supported');
+        // Each slot stands at a point of its own.
+        const same = points.findIndex((point) => point.s === position.s && point.l === l);
+        check(same < 0, `${path}/${i}`, `Grid slots ${same} and ${i} stand at the same point`);
+        points.push({ s: position.s, l });
         return Object.freeze({ at: position, l });
       }),
     );
