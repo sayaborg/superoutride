@@ -154,6 +154,10 @@ PRs hold rationale and verification evidence. Each stage first consolidates the 
 K's audit of the whole repository (2026-12-21) is taken up by principles, in parts that run side by side; each part
 keeps its one line here, what remains of it, and removes it when it ends. The last part removes this section.
 
+- **AU-1, what was made is current by what was read when it was made.** Left: the course and vehicle identities from
+  what driving reads, with every measurement measured again (P0-02, D01, C05); one plan and one apply for measurements
+  and pictures (C06, C08); the delivery checked both ways and one path rule for stores (C09, C07); read-only boundaries
+  on published content (A03).
 - **AU-2, editing: one way to write, and an edit keeps its meaning or refuses.** Left: measured in a browser before
   anything changes, the workbench's redraws and measuring workers (E09) and the course map's terrain solve and GPU
   targets (E12).
