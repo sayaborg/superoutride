@@ -350,7 +350,7 @@ export function createCourseRace(options: {
   const contactLog = createContactLog(player.id, (id) => contactStarts.add(id));
   let playerContacts: PlayerContacts = contactLog.publish();
   const bodyContacts = createBodyContacts(contactFaces, SIM_DT, contactLog);
-  // Walls and course limits push every present vehicle back with the same spring-damper.
+  // Course limits push every present vehicle back with the same spring-damper.
   const barrierContacts = createBarrierContacts(
     runtime.readers.coordinates,
     runtime.window,
@@ -861,7 +861,6 @@ export function createCourseRace(options: {
         body.step.input,
         simulationSeconds(),
         body.actor.contactResponse,
-        body.wallRub,
       );
     }
     for (const vehicle of traffic)
@@ -871,7 +870,6 @@ export function createCourseRace(options: {
         vehicle.step.input,
         simulationSeconds(),
         vehicle.actor.contactResponse,
-        vehicle.wallRub,
       );
   };
   // Only rivals and traffic in the resident window are observable; this is the single residency decision.
@@ -904,7 +902,7 @@ export function createCourseRace(options: {
     crossings: crossingCars.observe(),
   };
   publish();
-  // Borrowed fixed-step observation: whether the step recovered the player and the ids of the vehicles a wall or course
+  // Borrowed fixed-step observation: whether the step recovered the player and the ids of the vehicles a course
   // limit pushed, each once; the camera owner consumes it before the next advance.
   const pushedIds: string[] = [];
   const stepObservation = { recovered: false, barriers: pushedIds as readonly string[] };

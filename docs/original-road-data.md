@@ -264,7 +264,7 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
 - **Ownership.** The conversion owns every file of an original, whole; no person edits one (K, 2026-10-30). A
   course is its canon and its extract. The canon is what the ROMs determine by constants and rules: the course's
   `entry`, `maxLaps`, `bearing` and `links`, and each Section's `plan`, `profile`, `lanes`, `centerLane`,
-  `centerLateral`, `boundaries`, `strips`, `walls` and `gates`. The extract is its pictures and their
+  `centerLateral`, `boundaries`, `strips` and `gates`. The extract is its pictures and their
   placements: each Section's `sprites` and `environments`. Raising a course again writes it from the ROMs alone, and
   `--check` compares every byte (`OriginalOutputs.course`). A name is read from its original's ROMs where the original
   shows it as text, and is otherwise a constant with its reason. A course's `maxLaps` is the laps its original runs it
@@ -580,9 +580,9 @@ turn from the course's start, each from its own yaw origin where it has one; its
 original places them (CONTINENTAL CIRCUS's); its finish at its line, and its start gate in the
 Section returning to it by [the grid](#the-grid), each slot within its limits, a slot in a lane at its lane's centre;
 and a surface's Strip may reach beyond the road, its ground's second shade as far as its limits, or follow a line
-along the lap (CONTINENTAL CIRCUS's pit lanes), a Boundary in each Section it reaches; and an invisible solid wall may
-follow such a line within one Section (FINAL LAP 2's underpass's), its ends free, or the conversion stops
-(`contractUnmet`).
+along the lap (CONTINENTAL CIRCUS's pit lanes), a Boundary in each Section it reaches; and its limits may close in on the road over a
+stretch, a Section of its own (FINAL LAP 2's underpass's), its bands' material clipped to them (Stage WC: a course has
+no walls).
 
 ### Places and patterns
 
@@ -1940,7 +1940,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 ### 6. Objects
 
 - Pictures follow the picture rule of the [rules of the originals](#rules-of-the-originals) and the [picture
-  contract](image-assets.md#picture-contract). Walls (`walls`) are not used.
+  contract](image-assets.md#picture-contract).
 - Place each object at its station and lateral as the original's routine places it (on a curve table's course, at its
   curve table position, [Places and patterns](#places-and-patterns)), with its picture's bottom edge at
   the height the original draws it, its mirroring and palette; spawn and approach rules decide where it stands (simulate

@@ -14,7 +14,6 @@ import type {
   StripElementDocument,
   CoursePosition,
   Lateral,
-  WallStripElementDocument,
 } from '../course-document.js';
 import { requireCourse } from '../course-diagnostics.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
@@ -84,8 +83,8 @@ const GLYPHS: Readonly<Record<string, string>> = Object.freeze({
   '9': '01110/10001/10001/01111/00001/00001/01110',
 });
 
-/** Road Strip constructs, or a wall's Strips, whose knots give bottom and top as the left and right edges. */
-export type CompiledStripElements = readonly StripElementDocument[] | readonly WallStripElementDocument[];
+/** Road Strip constructs. */
+export type CompiledStripElements = readonly StripElementDocument[];
 
 /**
  * Expand saved constructs in list order, pausing between expanded elements when `slices` is due; output is a disposable
@@ -114,7 +113,7 @@ async function expandCourseStrips(
     requireCourse(
       shape.start >= 0 && shape.end > shape.start && shape.end <= length,
       sourcePath,
-      'Expanded Strip interval must lie inside its Section or wall',
+      'Expanded Strip interval must lie inside its Section',
       'invalid_strip',
     );
     const piece = { ...shape, value: null };
@@ -177,7 +176,7 @@ async function expandCourseStrips(
       requireCourse(
         b.s > a.s && a.s >= 0 && b.s <= length,
         at,
-        'Resolved Strip knots must strictly increase inside their Section or wall',
+        'Resolved Strip knots must strictly increase inside their Section',
         'invalid_strip',
       );
       const edge = (side: 'left' | 'right') =>
@@ -204,7 +203,7 @@ async function expandCourseStrips(
     }
   };
   const expand = (
-    element: Exclude<StripElementDocument, { kind: 'repeat' }> | Exclude<WallStripElementDocument, { kind: 'repeat' }>,
+    element: Exclude<StripElementDocument, { kind: 'repeat' }>,
     offset: number,
     at: string,
     repeated: boolean,
@@ -214,20 +213,6 @@ async function expandCourseStrips(
     const edgePath = (side: 'left' | 'right') => `${at}/${side}`;
     switch (element.kind) {
       case 'strip':
-        if ('knots' in element) {
-          strip(
-            element.knots.map((k, i) => ({
-              s: position(k.at, `${at}/knots/${i}/at`).s,
-              left: k.bottom,
-              right: k.top,
-              path: (side) => `${at}/knots/${i}/${side === 'left' ? 'bottom' : 'top'}`,
-            })),
-            element.color,
-            null,
-            at,
-          );
-          break;
-        }
         requireCourse(
           !repeated || element.material === null,
           at,
@@ -328,22 +313,6 @@ async function expandCourseStrips(
         materials: materialPieces,
       }
     : { over: read(colored, 0), under: [], pairs, materials: materialPieces };
-}
-
-/** A wall's Strips: their color alone. */
-export async function compileCourseStripColor(
-  elements: CompiledStripElements,
-  length: number,
-  path: string,
-  resolve: (at: CoursePosition, path: string) => CompiledCoursePosition,
-  lines: CourseLines,
-  materials: SurfaceMaterialCatalog,
-  budget: StripBudget,
-  slices: WorkSlices,
-) {
-  // A wall's Strips admit no color pair nor far color, so their colors are their one layer's pieces'.
-  const { over } = await expandCourseStrips(elements, length, path, resolve, lines, materials, budget, slices);
-  return compileStripGround(length, over.pieces, path, budget, slices);
 }
 
 /**

@@ -35,7 +35,7 @@ CourseDocument {
 }
 Section {
   id, plan, profile: [{at, y, curveLength}], lanes, centerLane, centerLateral,
-  boundaries, strips, walls, ceilings, sprites, crossings, environments, weather, gates
+  boundaries, strips, sprites, crossings, environments, weather, gates
 }
 ```
 
@@ -243,7 +243,7 @@ Strips, sprites and environment lists use one recursive shape:
 including the original occurrence. `elements` is nonempty and contains only elements of its enclosing list, including
 nested repeats. One shared expansion implementation visits declaration order, then repetition index,
 then child order. For index i, it adds `i*every` to every contained Position's resolved s, including
-Strip `start`/`end`, wall Strip knot `at` and decorative `at`. Nested offsets accumulate. Lateral expressions
+Strip `start`/`end` and decorative `at`. Nested offsets accumulate. Lateral expressions
 are evaluated at the shifted stations. All resulting Positions must fit the Section.
 Repeated Strips remain color-only. The repeat depth/count and collection/expansion ceilings below
 apply independently; limits reject rather than truncate.
@@ -269,7 +269,7 @@ From outside, the inside's color and what lies within show through the entrance'
 tunnel the exit's opening beyond them. From inside, the frame is the inside's color but for what the exit's opening
 shows. A tube is seen out of only through its mouths; the rule says that alone. The mouths' faces, walls and lights are
 ordinary sprites, and Strips color the road; material declarations supply physical support independently, and a
-tunnel's pictures add no wall collision. An environment without a window is selected at the point the camera follows
+tunnel's pictures add no collision: its course limits hold a car. An environment without a window is selected at the point the camera follows
 and changes over its `transition`, as before ([Architecture](architecture.md#ground-and-background)).
 
 ### Strips
@@ -294,8 +294,8 @@ color of the last entry it reaches, a nearer row `near`; each is mixed through a
 Section's Strips with far colors are its ground beneath its other Strips: they come before every other color Strip, and
 none of those is `"transparent"` (`invalid_strip` otherwise). A row draws the ground in its colors at its depth, then
 the other Strips over it, the ground showing where they leave no color. A Section's far colors begin at no more than 16
-distances (`resource_limit`), the ground compiled from each ([Architecture](architecture.md#ground-and-background)). A
-wall Strip takes one color. Material is a material ID
+distances (`resource_limit`), the ground compiled from each ([Architecture](architecture.md#ground-and-background)).
+Material is a material ID
 or null to leave material unchanged. Both fields cannot be null. A later covering Strip independently replaces each
 non-null value. Uncovered color is transparent; uncovered material is no material. No material is not a material ID: it
 has no support, zero grip and zero rolling resistance. Color-only Strips never enter the material table, and
@@ -325,42 +325,14 @@ simultaneously active pieces, resolved slabs and cached fields. Covered pieces s
 a piece carrying both payloads counts once. Limits reject rather than truncate.
 [Architecture](architecture.md#strip-rendering) owns averaging, immutable storage and pixel kernels.
 
-### Walls
+### Course limits
 
-Being removed (K, 2026-12-21, [Stage WC](NEXT.md#stage-wc--no-walls-no-ceilings-the-ground-and-boards-alone)): no new
-course uses it; a course draws its ground and boards alone, and its limits stop a car.
+A course has no walls and no ceilings (K, 2026-12-21, [Stage RM](NEXT.md#stage-rm--branch-tsukuba-and-the-walls)):
+it draws its ground and boards alone, and its limits stop a car. A tunnel's walls, a rail beside the road and the
+narrow way under a bridge are boards, and where a car must not pass the material ends, so the limit stands there.
+Course format version 74 dropped Section `walls` and `ceilings`; an older document is refused as any other version is.
 
-Section `walls` is an array (empty when the Section has none) of `{boundary, start, end, solid, strips}`: a wall along
-the Section Boundary `boundary` from Position `start` to Position `end`. Compilation requires `start < end` and the
-Boundary to
-cover that interval (`invalid_wall`; an unknown Boundary is `unresolved_reference`). `solid` is null for a wall vehicles
-pass through (for looks only), or `{freeStart, freeEnd}` for a solid one, which vehicles meet; an invisible solid
-wall is solid too. Each solid end, at `start`
-and at `end`, either joins another barrier line — it lies on a course limit, or on another solid wall from its `start`
-through its `end`, ends included — and is then null, or is declared free with its thickness, positive metres. Compilation
-checks every solid end once, within `FORMAT_STEP_METERS` (1e-6 m, the step to which the format writes lengths, so that
-lengths differing by less, as reading one line through two compiled readers can leave them, are the same): an end
-declared joined that joins nothing, or declared free that joins a line, is `invalid_wall`. Authors join lines by
-referring to the same Boundary (a slanted lead-in's knot refers to the outer Boundary the material's edge follows), so
-editing one keeps them joined; a guardrail so joined to the course limit at both ends leaves no way behind it.
-
-`strips` colors the wall as the road's [Strips](#strips) color the ground, with height in place of lateral: an array of
-`{kind: "strip", color, knots}` and `repeat` elements (`repeat` as for road Strips). `color` is an RGB555 integer or
-`"transparent"`, with the road Strip's meanings; a wall has no material, so a wall Strip cannot leave color unchanged and
-its `color` is never null. Each of at least two knots is `{at, bottom, top}`: Position `at`, and `bottom` and `top`, metres above the
-road height at that station (negative below it), the Strip's lower and upper edges. Knot stations strictly increase, and the
-first and last knots bound the Strip. Between knots each edge is interpolated linearly. The edge rule (`bottom <= top`, so a Strip
-may taper to zero height; `invalid_strip` otherwise), repetition, later Strips overwriting earlier ones, and the active-piece
-ceiling are those of road Strips, and a wall's Strip products count against the
-Section's Strip ceilings together with the road's ([Numeric and resource domains](#numeric-and-resource-domains)); every Strip, repeated ones included,
-lies within `[start, end]` (`invalid_wall` for an authored knot, `invalid_position` or `invalid_strip` for a repeated or
-expanded one). The wall is visible where its Strips are. A wall with no Strips is invisible and must be solid (a wall
-neither seen nor met is rejected); reading rejects this with `invalid_value`. Whether a wall is solid
-does not affect its picture. Compilation turns a visible wall's Strips, with the road's Strip compiler, into a color
-table over the wall's own interval (station `s - start`) and keeps the height range its opaque Strips span;
-[Architecture](architecture.md#walls) owns how it is drawn.
-
-Solid walls and the course limits are the Section's barrier lines ([Body contact](#barrier-lines)). The course limits
+The course limits are the Section's barrier lines ([Body contact](#barrier-lines)). They
 run along the left and right outer edges of the covered material — the material table's outermost finite covered edges
 as the compiler clips them, the lateral domain's edges before `MAXIMUM_VEHICLE_REACH` — and authors never write them.
 A vehicle does not leave its course: the course limits are closed everywhere, along both sides and across the road at
@@ -371,20 +343,6 @@ ground inside the limits. A course
 limit pushes and the ground supports: behind a limit the ground continues
 ([Architecture](architecture.md#material-cross-sections)); inside the limits it is the material table, where
 material-free ground is a hole that a vehicle falls through.
-
-### Ceilings
-
-Being removed (K, 2026-12-21, [Stage WC](NEXT.md#stage-wc--no-walls-no-ceilings-the-ground-and-boards-alone)): no new
-course uses it; a course draws its ground and boards alone, and its limits stop a car.
-
-Section `ceilings` is an array (empty when the Section has none) of `{start, end, left, right, height, color}`: a level
-surface `height` metres (positive) above the road, over Positions `start` to `end` and laterals `left` to `right`, each
-Lateral or null (null open to infinity), of one RGB555 color (K, 2026-12-20: a ceiling is one surface without gaps, the
-ground turned over at its height). Its footprint is a color [Strip](#strips): compiled by the road's Strip compiler as
-one Strip from `start` to `end` between its edges, under the road Strip's rules for its stations and edges
-(`invalid_strip`), and counting against the Section's Strip ceilings. It is looks alone: no material, no body, no
-shadow cast on it or by it, and it changes neither the sky nor a window. Course format version 71.
-[Architecture](architecture.md#ceilings) owns how it is drawn.
 
 ### Roadside objects
 
@@ -397,9 +355,7 @@ placement's lateral plus its `across`, its width, from the road height plus `gro
 identity race and appearance share (every part of a body has it), and `movable` holds a movable part's mass, launch
 elevation, number of pieces and start (`near`, null where none) (null for a fixed one). A solid sprite's height, and the widest its parts may be, thus come from its image's
 dimensions: redrawing the image at another size changes how it
-collides. Each free end of a
-solid wall is another: at that end's station and the wall's lateral there, its declared thickness wide and of unlimited
-height (`sprite` and `movable` are null). Joined ends and walls for looks only make no objects. Vehicles meet standing objects as they meet each other
+collides. Vehicles meet standing objects as they meet each other
 ([Body contact](#body-contact)).
 
 An object is identified by its Section and its index among that Section's solid objects: every occurrence of a Section
@@ -417,7 +373,7 @@ object hardly at all. Each piece flies from its place in the picture at the obje
 centre, `ω × r` for its centre's place r from the object's: as the centres, each weighed by its share of the mass, sum
 to 0, the pieces' momenta sum to the object's, and every piece turns alike. Flying, each piece is a point the air never
 catches, under gravity alone (`VEHICLE_GRAVITY`), on its route position and height, stepped with the fixed step by the
-one flight every flying point takes ([Flight](puffs.md#flight)); walls, limits and other objects do not act on it. In the step its height reaches
+one flight every flying point takes ([Flight](puffs.md#flight)); limits and other objects do not act on it. In the step its height reaches
 the road height at its station it lands: it stays there, no longer solid, for the rest of the run, outside the Route or
 off any material included; a plate lands lying face up (its turn π / 2) and turns no more. The race publishes each
 knocked object's pieces, each with its Section, placement index, piece index, state (flying or landed), turn (null for
@@ -471,7 +427,7 @@ catalog with the course (`admitCourseVehicles`, [Compiled identity and project p
 The race keeps a car for each crossing of each resident occurrence, by that occurrence: it stands at its place, then in
 the step a vehicle comes within `meters` before it along the Route (from where the vehicle was to `meters` past where it
 is) it sets off at its speeds along and across, and in the step its lateral passes `to` it is gone. It faces the way
-its start drives it, against the road's heading where it is. It has no driver and meets no wall, limit, object or line;
+its start drives it, against the road's heading where it is. It has no driver and meets no limit, object or line;
 it meets every present vehicle as vehicles meet each other ([Body contact](#body-contact)): a body of its vehicle's
 footprint (a square), mass and overall height standing on the road, moving at its speeds, the vehicle taking the push
 as from a vehicle (its contact begins as a `vehicle` contact) and the car the opposite push, which changes its speeds.
@@ -535,16 +491,14 @@ and tools.
 
 Empty collections are arrays. CourseDocument nulls each have one meaning:
 
-| Field                            | Meaning of null                                           |
-| -------------------------------- | --------------------------------------------------------- |
-| Strip `color`                    | Leave the earlier color channel unchanged                 |
-| Strip `material`                 | Leave the earlier material channel unchanged              |
-| Strip `left` / `right`           | That edge is open to negative / positive lateral infinity |
-| Sprite `body`                    | Scenery: vehicles pass through it                         |
-| Sprite body part `movable`       | A fixed part                                              |
-| Wall `solid`                     | A wall for looks only: vehicles pass through it           |
-| Solid wall `freeStart`/`freeEnd` | That end joins a course limit or another solid wall       |
-| Start `bikeGrid`                 | `grid` serves every run, a field of bikes included        |
+| Field                      | Meaning of null                                           |
+| -------------------------- | --------------------------------------------------------- |
+| Strip `color`              | Leave the earlier color channel unchanged                 |
+| Strip `material`           | Leave the earlier material channel unchanged              |
+| Strip `left` / `right`     | That edge is open to negative / positive lateral infinity |
+| Sprite `body`              | Scenery: vehicles pass through it                         |
+| Sprite body part `movable` | A fixed part                                              |
+| Start `bikeGrid`           | `grid` serves every run, a field of bikes included        |
 
 ### Numeric and resource domains
 
@@ -580,17 +534,14 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | Images a course names (`images`)                                         |               2048 | (50 × 16 local image types + 128 shared types) × 2, rounded up                                                         |
 | Section `plan` elements                                                  |               1024 | (21 × 20 + 2) × 2, rounded up: height nodes' density, for plans that turn a road table's steps                         |
 | Section `profile`                                                        |               1024 | (21 × 20 + 2) × 2, rounded up                                                                                          |
-| Each Boundary/wall Strip `knots`                                         |               1024 | Same 20/km knot density and margin                                                                                     |
+| Each Boundary `knots`                                                    |               1024 | Same 20/km knot density and margin                                                                                     |
 | Environment array and expanded Section `environmentKnots`                |                256 | (21 × 4 + 1) × 2, rounded up                                                                                           |
 | Section `weather` stretches (`weatherStretches`) / their `weatherImages` |             64 / 8 | Far more stretches than an original's stage holds (three); a drop and its splash's four frames, with room to spare     |
 | Section `boundaries`                                                     |                 32 | 16 road, median, shoulder and outer Boundaries × 2                                                                     |
 | Section `lanes` (lanes and medians)                                      |                 64 | Eight lanes each way with medians, with room for lanes that appear and end                                             |
 | Section `spritePlacements` (expanded)                                    |              16384 | 21 × (200 + 20)/km × 2, rounded up; one sprite array, a repeat's too, may hold all of its Section's placements         |
 | Each Strip array `stripElements`                                         |               2048 | 21 × 30/km × 2, rounded up                                                                                             |
-| Section `walls` / each wall's Strips (`stripElements`)                   |        1024 / 2048 | Both sides × 21 km × 10 wall runs/km × 2, rounded up; a wall's Strip array has the road's Strip array ceiling          |
 | Section `crossings`                                                      |                 64 | Far more than an original's stage holds (CISCO HEAT's STAGE 3, two)                                                    |
-| Section `ceilings`                                                       |                 64 | Far more than an original's stage holds (CONTINENTAL CIRCUS MONACO, one)                                               |
-| Wall Strip and ceiling heights `wallHeightMeters` (absolute)             |               1000 | The Strip lateral ceiling `lateralMeters`: wall heights are read as Strip laterals                                     |
 | `repeatCount`                                                            |              65536 | Whole-length 1 m repetitions: 21000 × 2, rounded up                                                                    |
 | `repeatDepth` / `textCodeUnits`                                          |             8 / 64 | Four organizational levels × 2; 32-character road legend × 2                                                           |
 | Section `stripExpansion` (pieces and visited constructs separately)      |             131072 | 21 × 3000/km × 2, rounded up                                                                                           |
@@ -618,8 +569,8 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 Sprite and environment expansion each allow at most `expandedLimit * (2*repeatDepth+1)` work visits: one leaf plus up to
 one repeat node and one iteration per permitted nesting level. The Section ceilings on Strip work and products — the
 expansion's visits to elements and repeat iterations and its expanded pieces (each counted separately against
-`stripExpansion`) and resolved slabs (`stripSlabs`) — count the Section's road Strips and every wall's Strips together,
-color and material tables alike, so dividing a wall does not raise them. This bounds empty nested repetitions as well as
+`stripExpansion`) and resolved slabs (`stripSlabs`) — count the Section's Strips, color and material tables alike.
+This bounds empty nested repetitions as well as
 visible output. Sprite element arrays use the same 30 authored records/km × 21 km × 2 planning density as Strip arrays,
 rounded up to 2048; expanded placements retain the 220/km basis.
 
@@ -732,13 +683,13 @@ and every result resolves through the course compiler's functions.
 **Form.** `readCourseStructure` lists every element of a course an author draws or edits, by Section: plan elements at
 their joints and the Section's end, PVIs and their vertical-curve ends, Boundaries (their written knots, and every
 vertex the compiler resolves, written or inherited from a referenced Boundary), repeats, Strips,
-texts, walls and their Strips and knots, sprites (an object when it has a body),
+texts, sprites (an object when it has a body),
 environments, gates, grid slots and lanes (each lane's centre line), and the course's Links. Each element has the JSON Pointer of its
 record (a repeated element's one authored record), whether it is written or derived (and from what), every Position
 as written (`joint`, `offset`) and resolved (`s`), every lateral as written (a number, or a Boundary and offset) and
 resolved at the element's station (`l`), the repetitions enclosing it (each repeat's Pointer, the copy's index (0 the
 original), its `count` and `every`, outermost first), its resolved height and plan `x` and `z`, and resolved lines for
-Boundaries, Strip edges and walls. Repetitions expand with `expandCourseElements`, Positions with
+Boundaries and Strip edges. Repetitions expand with `expandCourseElements`, Positions with
 `resolveCoursePosition`, Boundaries with `compileCourseBoundaries` and laterals with `resolveCourseLateral` and
 `resolveLateralInterval`. A document admission rejects is read as far as it goes: the result keeps admission's first
 diagnostic, and each element that does not resolve carries its problem (code, message and Pointer).
@@ -750,7 +701,7 @@ or `radius`, a PVI's `y` or `curveLength`, a repeat's `every` or `count`), refus
 `moveCourseElement` moves an element along and across the Section as written: each Position's `offset` (its joint stays)
 and each lateral's number, or a reference's `offset` (the reference stays); a repeat copy's record is its original's,
 so moving any copy moves the original and every copy. A move can
-be limited to some fields (a wall's `start`, a Strip's `left`) and snapped: each changed value goes to the nearest
+be limited to some fields (a gate's `at`, a Strip's `left`) and snapped: each changed value goes to the nearest
 multiple of a step, nothing else. Derived points do not move. Setting a plan element's `length` moves the joints after it, and what is measured from them, by the change; setting
 an arc's `radius` keeps its length, so what follows keeps its stations and turns. `setCoursePlanTurn` sets an arc's
 turn. `moveCourseJoint` moves the joint an element starts at along the Section, the element before it and the element
@@ -790,8 +741,8 @@ resolved values are written to 1e-9 m, which drops floating-point noise.
   written in, but for its Positions, and each Position's station on the Section's ruler (its joint's station plus its
   offset, whatever joint it is measured from) is the first block's plus k × the spacing. The repeat holds the first
   block, in the first element's place, its Positions measured from their nearest joints; the copies' own joints are not
-  kept, as the repeat measures every copy from the first block's joints at one spacing. In a Strip list (a Section's or
-  a wall's, or a repeat's elements in one), whose declaration order decides which Strip overwrites which, the elements
+  kept, as the repeat measures every copy from the first block's joints at one spacing. In a Strip list (a Section's, or a
+  repeat's elements in one), whose declaration order decides which Strip overwrites which, the elements
   must stand together: an element between them is refused at its Pointer. With tolerance 0 only steps equal at the
   written precision combine; with a tolerance the steps are evened out within it. A course that admits and would not
   admit with the repeat (a list that takes no repeat, a nesting too deep) is refused with the format's diagnostic. Its
@@ -815,7 +766,7 @@ Section through the search: the changed document shares every object the change
 leaves, so a Section reads again only the items (and the plan, profile, Boundary and lane parts) whose objects or
 context changed, an unchanged element is the same element, and an element compared with itself is measured as against
 an equal copy; the shifts are the same as without the memo. Comparing
-lines and wall heights laterally along an unchanged ruler (and vertex by vertex in the plan when the ruler or the
+lines laterally along an unchanged ruler (and vertex by vertex in the plan when the ruler or the
 centreline changes), other elements by plan point, and the road height. Pairing written elements by their number and
 measuring the resolved form are separate: points written in sequences (knots, vertices, PVIs) are measured through what
 they resolve to, the lines and the profile, never against a renumbered neighbour; and a plan is the same only when its
@@ -840,7 +791,7 @@ when the shift is not 0.
 
 - `roundCandidates` rounds written numbers of chosen kinds (plan lengths, radii, Position offsets, laterals, lane and
   median widths, PVI heights, curve lengths, repeat spacings) to a step: each value off the step is a candidate.
-- `unneededKnotCandidates` proposes each middle knot of a Boundary or wall Strip, and each middle PVI, whose
+- `unneededKnotCandidates` proposes each middle knot of a Boundary, and each middle PVI, whose
   removal moves nothing beyond a tolerance (0: the same lines and heights). A removal leaves the plan as it is and
   moves nothing outside its reach, between its neighbours (a line runs straight between knots) and for a PVI out to
   its neighbours' vertical curves, so it is compared there alone; a knot in a repeat, whose copies
@@ -849,7 +800,7 @@ when the shift is not 0.
   line's extent and stay.
 - `joinCandidates` proposes near things, within a distance but not the same, written as one: an absolute lateral near
   a Boundary or lane line at an offset it is already referred to with (or 0) becomes that reference (`join-reference` when exactly
-  on it); a Position (of a knot, wall or gate) near another element's Position takes it, either way round; a Position
+  on it); a Position (of a knot or gate) near another element's Position takes it, either way round; a Position
   near a joint's station is measured from that joint with offset 0; a Strip's left edge near the previous Strip's right
   edge where it starts takes its written value. A join that leaves the Section unreadable is not proposed.
 - `mergeCandidates` proposes each width written at Positions whose values all agree as that one number (`merge-width`),
@@ -891,12 +842,11 @@ A course's identity is what runs read of it, taken from the compiled course itse
 `buildSha256` is the `dataDigest` (`src/core/data-digest.ts`) of the compiled course with its compiler record: its type,
 rules, gates, entry, Links and Sections with everything they hold — plan, lanes, Boundaries, heights, weather,
 materials (each surface material's values), barriers, ground and treads, solid objects and crossings — but not its
-map's bearing, not its Sections' `appearance` (everything a Section shows, its road's colors among them), which no run
-reads, and not where it lays them in the plan (its plan segments' start poses, its cuts' poses and its Links'
-transforms), which follow from the geometry the identity holds by sine and cosine. An identity holds only numbers every
-engine computes alike, by exactly rounded arithmetic: a build and a browser, where the workbench measures, give one
-course and one vehicle one identity (tests round each approximated `Math` result another way and expect the same
-identities). So a
+map's bearing, not its Sections' appearance (`appearance`, `color`, `colorFrom`, `under`), which no run reads, and not
+where it lays them in the plan (its plan segments' start poses, its cuts' poses and its Links' transforms), which follow
+from the geometry the identity holds by sine and cosine. An identity holds only numbers every engine computes alike, by
+exactly rounded arithmetic: a build and a browser, where the workbench measures, give one course and one vehicle one
+identity (tests round each approximated `Math` result another way and expect the same identities). So a
 change of a color, of a picture's pixels outside a tread's lying texels, or of anything only drawn leaves the identity,
 its measured products and its records as they are; a change of the road, a material's values, a solid sprite's
 dimensions, a tread's lying texels, a wall's Boundary or the compiler changes it. The digest counts a compiled value's
@@ -1679,23 +1629,19 @@ the course's bike grid, when it has one. A class whose player could start from t
 field with a car, on a course with a bike grid) would need a second measurement, so series admission refuses it and the
 grid needs no place in the identities. A class whose player starts from another slot shares that measurement until a
 reference run starts from its class's player's slot ([Series values](NEXT.md#series-values)). Reference times
-(`superoutride.reference-times` version 4) have `courseBuildSha256`, `procedureSha256` (the reference run's identity),
-`crossings` (`{vehicleId, vehicleSha256}` of each vehicle the course's crossings drive, once each in course order:
-every reference run meets them) and `vehicles`: one entry per vehicle some class runs on the course, each once, in catalog order. An entry
+(`superoutride.reference-times` version 3) have `courseBuildSha256`, `procedureSha256` (the reference run's identity)
+and `vehicles`: one entry per vehicle some class runs on the course, each once, in catalog order. An entry
 has `vehicleId`, `vehicleSha256`, `initialSeconds` (the longest interval from START to the first gate), `after` (for
 each budget landmark in the course's order, `[gate, seconds]` with one longest next interval per lap, as a time
 reference times' `after`). The
 times are seconds before any class margin, as the reference runs measured them, and are delivered so; only a
 Run's budget rounds, once, after its margin is applied.
 
-A saved product is current while the identities it records, of everything its measurement read, equal the current
-ones: the course build, each run vehicle (the crossing cars' included) and the procedure (the engine loudness: its own
-sources and procedure). One reader per product decides it, for the build and for the measurement plan alike
-(`readSavedReferenceTimes`, `readSavedRacingLines`, `readEngineLoudness`): the plan measures again exactly what the
-build would refuse, keeping each reference-times entry that is current on its own. Builds admit the saved products ([`compileContent`](../tools/authoring/compile-content.ts)) and derive the
+A saved product is current while its identities equal the current course build, run vehicle and procedure
+identities (the engine loudness: its own sources and procedure). Builds admit the saved products ([`compileContent`](../tools/authoring/compile-content.ts)) and derive the
 delivered racing lines, reference times and schedules from them, each once. A saved product that is stale, absent or
 owned by nothing measured, or reference times whose entries are not the vehicles the
-classes run on that course, each once in catalog order with positive times (a measurement no class uses is stale), fail
+classes run on that course in catalog order (a measurement no class uses is stale), fail
 with a `measurement_stale` diagnostic at the file and the stale field that names `npm run measure -- generate`; other
 malformed values fail as any admitted document does. Changing a class's `timeMargin` changes only the series document
 and needs no measurement. Tools that produce the measured products, or need none, compile the content without
@@ -1929,7 +1875,7 @@ route speed (its velocity along the road's tangent at its station, negative whil
 direction relative to the road, dimensions, the lateral each is heading for at its station (its driver's
 target lateral; its own lateral while the player drives it) and the driver driving it, the player's vehicle included;
 drivers write no vehicle state. The list also holds the fixed standing
-roadside objects ([Roadside objects](#roadside-objects)), wall ends included, from the nearest station at which one could
+roadside objects ([Roadside objects](#roadside-objects)) from the nearest station at which one could
 touch the rearmost present vehicle's footprint to the foremost one's station plus the driver lookahead
 (`PLANNED_DRIVER.lookahead`), and none behind every driver, each read
 from its Section's station-ordered list: an object is a stopped vehicle of zero length and its width, heading for its
@@ -2110,8 +2056,7 @@ lateral now) plus or minus the same half widths and `clearance`, held within the
 and it is weighed and compared by its value at the vehicle's station. The sides of one vehicle on one side are one path:
 the driver going beside it keeps that path, without choosing again, while it weighs that side. A side is open while it
 lies within its range there, beside a vehicle the road's edge margin and beside a standing object the ground inside the
-course limits (half the driver's width plus `edgeClearance` inside the course limits, and inside a solid wall lying
-wholly beside the road there), and while no vehicle alongside or closing from behind lies across the way to it: on that
+course limits (half the driver's width plus `edgeClearance` inside the course limits), and while no vehicle alongside or closing from behind lies across the way to it: on that
 side of the driver, no farther out than half the two widths beyond the side's lateral at the blocker. A side beside a
 vehicle is open, besides, only while it keeps that room from the vehicle's path all the while the driver is level with
 it (the span `meets` reads, up to the driver's steering reach at equal speeds): where the road's edge margin holds it
@@ -2288,7 +2233,7 @@ touch: while it is not positive there is no force, and a contact does not begin.
 horizontal world direction of the face's axis, the road's tangent or its right, read at the pair's midpoint, with
 equal magnitude and opposite sign on the two vehicles, on the overlap along the face; its approach speed is their
 relative world velocity along that direction. The spring-damper is the run's one `bodyContact`, read at run resolution from the run's driving definition
-(the player's), for every contact, wall, course limit and object in the run.
+(the player's), for every contact, course limit and object in the run.
 
 A standing object meets every vehicle present by the same rule, as a party of its footprint at its route position —
 a movable object's the square of its width, a fixed object's its width with no depth — with its height range, at rest: its position one step earlier is its position. A fixed object never moves, so
@@ -2297,26 +2242,21 @@ two masses, and the push knocks it ([Roadside objects](#roadside-objects)). Each
 object whose footprint its own could have reached over the step, from its route station one step earlier to its station
 now widened by half its footprint and half the widest resident object, across seams, so an object just past a seam is met
 before the vehicle's centre crosses it and one passed within the step is met too; the pair is keyed by the vehicle's id and the object's identity, and the contact faces alone
-hold which pairs are in contact. Near a solid wall's free end both the wall's line and the end
-object can push a vehicle; their forces add.
+hold which pairs are in contact.
 
 ### Barrier lines
 
-Walls and course limits act on every vehicle present, in every step after READY, from the state at the step's start;
-the race adds their force to the body contact force. A barrier line acts on a vehicle whose centre's Section station
-lies within it (a wall: from its `from` through its `to`). Its overlap is half the vehicle's footprint (its overall width) less the
-centre's lateral distance from the line, measured toward the side the line keeps it on: a course limit keeps vehicles on
-its material side; a wall keeps a vehicle on the side its centre was on when it began to touch the wall, as a contact
-keeps its face, until they no longer overlap (the contact faces hold that side, keyed by the vehicle's id and the wall), so
-a vehicle whose centre crosses the line is pushed back, never through. While the overlap is positive the line pushes along the
+Course limits act on every vehicle present, in every step after READY, from the state at the step's start; the race
+adds their force to the body contact force. A course limit acts on a vehicle whose centre's Section station lies within
+it. Its overlap is half the vehicle's footprint (its overall width) less the centre's lateral distance from the line,
+measured toward its material side, which it keeps vehicles on. While the overlap is positive the line pushes along the
 road's horizontal right, away from the line, with the same spring-damper on the vehicle's own mass (the line does not
 move), `F = max(0, m(ω²x + 2ζωv))`; `v` is how fast the overlap grows: the vehicle's lateral speed toward the line plus
 the line's slope times the vehicle's speed along the road, since a slanted line closes on a vehicle driving along it.
 Friction along the road's horizontal tangent opposes the vehicle's speed along the road with magnitude
 `min(barrierFriction × F, m × |v_along| / step)`, never reversing that speed within the step. No vertical force or moment
-arises and height is not compared. The friction's work on a solid wall alone is the body's rubbing
-([Puffs](puffs.md#throwing)): a wall is a thing in the course, while a course limit, the Route's ends and a seam's steps
-are lines of its rules.
+arises and height is not compared. A course limit, the Route's ends and a seam's steps are lines of the course's
+rules, which nothing rubs.
 
 The Route's ends are course limits across the road too (K, 2026-11-12): its start keeps vehicles after it and its
 terminal, the end of a Section no Link leaves, before it (a circuit has none). Each acts as a side limit does, turned
@@ -2346,11 +2286,11 @@ begins as a pair's does: in the step it overlaps after a step it did not.
 ### Player contact observations
 
 The race publishes the contacts of the player's vehicle at the end of each fixed step (`race.playerContacts`): read-only,
-the last step's only, with no sound values, and none of other vehicles' contacts with each other, with walls or with
-objects. It changes no mechanics; it reports quantities the contacts already compute.
+the last step's only, with no sound values, and none of other vehicles' contacts with each other, with course limits or
+with objects. It changes no mechanics; it reports quantities the contacts already compute.
 
-- **Starts:** each contact of the player that began this step: its counterpart (`vehicle`; `wall` for a wall, a course
-  limit or a solid wall's free end; `object` for a fixed object; `movable` for a movable one) and the work the
+- **Starts:** each contact of the player that began this step: its counterpart (`vehicle`; `wall` for a course limit;
+  `object` for a fixed object; `movable` for a movable one) and the work the
   spring-damper's damper term dissipated over the step, `m × 2ζω × v² × step` (J, never negative; `m` the mass the push
   acts on, the reduced mass for two vehicles, `v` the approach speed; zero when the push is zero). The spring term
   stores energy and is not included. A pair's and a line's contact begins as the contact faces say; a movable object's
@@ -2380,13 +2320,13 @@ the M23's listing names `L` and `H` (`gearNames`,
 [Vehicle physics](vehicle-physics.md#material-vehicle-and-driving-documents)), so the HUD shows its gear by that
 letter.
 
-A new contact with another vehicle, a wall or physical course limit, a fixed collision object or a movable collision
+A new contact with another vehicle, a course limit, a fixed collision object or a movable collision
 object starts the sequence at any speed, including rest. Tire support, painted lines, visual scenery and timing gates
 do not report solid contacts and cannot start it. Contact detection finishes before the race applies responses.
 
 - `driving` → `exploding`: increment the event sequence once and let go of the controls: the vehicle keeps its motion
   from the contact and slides on with its brake applied, steering straight and no throttle, by its ordinary physics, its
-  own tires on the road, against walls, vehicles and objects as ever (K, 2026-11-08); a new contact starts nothing.
+  own tires on the road, against course limits, vehicles and objects as ever (K, 2026-11-08); a new contact starts nothing.
 - The explosion lasts POLE POSITION II's 162 frames, its debris' life, at its screen's 60.606 frames a second
   (`CONTACT_EXPLOSION`, 2.673 s). Then the phase is `recovering`; the vehicle slides on braked and input cannot drive
   it. Manual recovery and the wrong-route recovery cannot bypass this interval.
@@ -2511,8 +2451,8 @@ last), its first at the car grid's pole. Bike grid slots lie at lane centres, ab
 
 Its scenery follows K's own onboard recordings, in the state of the front-camera recording: landmark sprites are cut
 from their frames (sources and recipes under `content/sprite-sources/`), the sky is made from two of the front-camera
-recording's frames, lamp posts and masts are drawn for the course, and barriers, fences and signboard walls are walls for looks. No barrier is solid yet: the course limits at
-the verges' outer edges keep vehicles in. CLUBMAN times it.
+recording's frames, lamp posts and masts are drawn for the course, and barriers, fences and signboard walls are rows of boards along the road ([Stage RM](NEXT.md#stage-rm--branch-tsukuba-and-the-walls)): the
+course limits at the verges' outer edges keep vehicles in. CLUBMAN times it.
 
 OUTRUN's roads (six, `outrun-a` OUTRUN A to `outrun-e` OUTRUN E, from COCONUT BEACH, each one of the original's
 routes to a goal, named by its goal and, for C's two, the side it begins by, LEFT or RIGHT ([OUTRUN road

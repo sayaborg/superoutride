@@ -130,7 +130,7 @@ function updateRecovery(
     state.stuckSteps = 0;
     return recoverVehicle(world, vehicle, model, { state, reason: 'outside-domain', place }) ? 'outside-domain' : null;
   }
-  // Drive reaches its wheels and it does not move, whatever holds it: an object, a limit, a wall or another vehicle
+  // Drive reaches its wheels and it does not move, whatever holds it: an object, a limit or another vehicle
   // (K, 2026-11-12). No input is read: an engine still rising from idle through the slipping clutch delivers none.
   const stuck =
     vehicle.control.driveTorque > 0 &&

@@ -26,8 +26,7 @@ Each line is one area as it stands, with the document that owns it.
   straight between the originals' points, their material ended at the plan's clearance and their ground at each
   original's own limit beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the
   lying pictures have no material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
-- **Features no course uses.** BRANCH (forks, seam joins and signs shown by a fork's choice), solid walls (TSUKUBA's
-  walls are looks alone) and a grid longer than 16 slots (`startGridSlots` 32) stay
+- **Features no course uses.** BRANCH (forks, seam joins and signs shown by a fork's choice) and a grid longer than 16 slots (`startGridSlots` 32) stay
   in the engine ([Content and gameplay](content-and-gameplay.md), [Stage RM](#stage-rm--branch-tsukuba-and-the-walls)).
   So do three of the format's general constructs, each part of a rule every course follows: `text` Strips, the road's
   lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
@@ -35,7 +34,7 @@ Each line is one area as it stands, with the document that owns it.
 - **Course format.** Plans of straights and arcs, positions measured from joints, lanes, Lateral values, Strips, gates
   and images named by file; circuits are cycles of two or more Sections, closed or not ([Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close))
   ([CourseDocument](content-and-gameplay.md#coursedocument)).
-- **Drawing.** Strips author surface color and material; every pixel of the ground, walls and pictures shows the
+- **Drawing.** Strips author surface color and material; every pixel of the ground and pictures shows the
   point its centre meets ([Strip rendering](architecture.md#strip-rendering),
   [Sprite read contract](architecture.md#sprite-read-contract)); sprites are indexed;
   every picture folds at its anchor, every picture with a shadow casts it, and shadows and lying images lie on the
@@ -50,7 +49,7 @@ Each line is one area as it stands, with the document that owns it.
   admits the measured racing lines, reference times and pace schedules, which `npm run measure` saves under `content/`
   ([Build outputs](development.md#build-outputs), [Measured products](development.md#measured-products)).
 - **Race, drivers and traffic.** The race owns competitor mechanics in fixed steps and publishes facts; one planned
-  driver drives rivals, traffic, reference runs, the attract demo and the takeover; footprints contact vehicles, walls,
+  driver drives rivals, traffic, reference runs, the attract demo and the takeover; footprints contact vehicles,
   limits and objects through one external force ([Drivers](content-and-gameplay.md#drivers),
   [Traffic](content-and-gameplay.md#traffic), [Body contact](content-and-gameplay.md#body-contact)).
 - **Vehicle physics.** Five-point torque curves, fuel cut, the brush tire law (a tire's grip and stiffness, one
@@ -84,27 +83,6 @@ CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-orig
 Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
-
-## Stage WC — No walls, no ceilings: the ground and boards alone
-
-K (2026-12-21): a Section's `walls` and `ceilings` are features being removed; no new work uses them. The world drawn
-is the ground (Strips) and boards (images at a station, standing across the road), nothing else; what stops a car is
-the course's limits, as a tunnel's walls already are (K, 2026-12-20). This carries out
-[Stage RM](#stage-rm--branch-tsukuba-and-the-walls)'s removal of the walls and drops
-[Stage TW](#stage-tw--tunnels-through-windows)'s ceiling with it. An image may continue `up` as it continues sideways
-([Image assets](image-assets.md#completed-sprite-images)); nothing else is added.
-
-- WC-1, done: `extend` continues `up` too.
-- WC-2, done: CONTINENTAL CIRCUS MONACO's tunnel laid as boards: every ceiling record, its mouth's included, a board
-  continuing right and up; its zone's side face, the inner wall, at each of its zone's stations.
-- WC-3, done: TSUKUBA's 12 walls as rows of boards along their Boundaries: a board every 2 m, 2 m wide outward from
-  its Boundary (gap-free on a straight while a board is at least two thirds of the spacing wide), a short post (under
-  0.5 m along) a narrow board as wide as it is long; a board solid from the ground to its top continues outward to the
-  frame's edge, so a rail stays whole in a hairpin. 28 images, 3,509 boards and 1,761 posts.
-- WC-4: FINAL LAP 2 JAPAN's underpass's two solid walls as the course's limits over their stretch.
-- WC-5, the cleanup: `walls` and `ceilings` removed from the course format, its compiler, renderer, contacts, editor,
-  viewer and documents; this section and Stage RM's and Stage TW's notes of them with it.
-- WC-6: TOP SPEED's overpasses as one flat face each, as the original draws them.
 
 ## Stage WR — Everything by the one straightened world
 
@@ -330,7 +308,7 @@ For K to look at in DEV: the pictures it takes standing on the ground, with no d
 
 K's decisions (2026-12-16): what flies from a vehicle is one flight, two ways to throw and dots ([Puffs](puffs.md)).
 Every flying point, a puff and a knocked object, takes one flight under gravity and still air; a puff is thrown from
-the work a contact loses (the rear tire on the ground, the body bottoming, the body on a wall) or one per event (the
+the work a contact loses (the rear tire on the ground, the body bottoming) or one per event (the
 exhaust's afterfire and fuel cut); on hard ground the touching side wears (smoke, sparks), on soft ground the ground
 flies in its own color; all from the vehicle's rear; the pictures are clusters of dots, one set for every course. The
 exhaust has no position of its own per vehicle (K to consider later). Stepped-on pictures' and wet stretches' puffs come
@@ -338,7 +316,7 @@ later, through the same event entry and color.
 
 For K to look at in DEV: launch and spin smoke (the dots coming apart and fading); dust off the road in the ground's
 color (OUT RUN's GATEWAY, COCONUT BEACH); ENDURO RACER's fords; bottoming sparks at CONTINENTAL CIRCUS GERMANY and
-COCONUT BEACH's end; wall scrapes; the flames at the rev limit and throttle off; flames and sparks on night stages.
+COCONUT BEACH's end; the flames at the rev limit and throttle off; flames and sparks on night stages.
 
 ## Stage TR — Treads: things lying on the ground that a tire treads
 
@@ -368,11 +346,11 @@ OUTRUN's walker on NEW YORK's CHECK POINT gate.
 ## Stage TW — Tunnels through windows
 
 Finished. K (2026-12-04) settled the tunnels' rule: an environment may have a window, through which alone it is seen
-from before its knot ([Tunnels](content-and-gameplay.md#tunnels)), and the renderer draws no tunnel sides; a ceiling is
-the ground turned over at its height ([Ceilings](content-and-gameplay.md#ceilings), MONACO's, K 2026-12-20).
+from before its knot ([Tunnels](content-and-gameplay.md#tunnels)), and the renderer draws no tunnel sides; a ceiling is boards
+(MONACO's, K 2026-12-21).
 CHASE H.Q.'s and TOP SPEED's tunnels are laid so ([Tunnels](original-road-data.md#tunnels)). CONTINENTAL CIRCUS keeps
 its sky in its tunnel, so it has none: its tunnel's and JAPAN's bridge's things are laid once each at their stations.
-FINAL LAP 2 JAPAN's underpass is laid once where its lap passes under itself, its walls' stretch with it. The passages
+FINAL LAP 2 JAPAN's underpass is laid once where its lap passes under itself, its course limits narrowed over its stretch. The passages
 (K, 2026-11-06) are gone.
 
 ## Vehicles: what K has yet to see or decide
@@ -1024,7 +1002,7 @@ Not decided, for K in DEV after the stage:
 ## Stage RM — BRANCH, TSUKUBA and the walls
 
 Stage RM makes what Stage PG left to later stages in [Courses of the originals](#courses-of-the-originals). BRANCH
-and the walls go, so their follow-ups (forks' transfer, a fork's conditional bodies, wall Strips and the walls'
+and the walls go (the walls, with the ceilings, in Stage WC, K 2026-12-21: the ground and boards alone), so their follow-ups (forks' transfer, a fork's conditional bodies, wall Strips and the walls'
 open decisions) are not kept.
 
 ## Stage CS — CISCO HEAT from the ROMs
@@ -1549,7 +1527,7 @@ group's (K, 2026-12-07), after the pieces and before the mounds.
 How the vehicles land from ENDURO RACER's jumps K decides later; until then no scenario drives ENDURO RACER.
 
 Left to [Stage RM](#stage-rm--branch-tsukuba-and-the-walls) (K, 2026-10-22): BRANCH removed from the engine; TSUKUBA
-made again; then the walls' feature removed, replaced by rows of boards.
+made again; then the walls' feature removed, replaced by rows of boards (done, Stage WC).
 
 ### Distant views
 

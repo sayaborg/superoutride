@@ -181,29 +181,6 @@ function profileShift(a: ProfileReader | null, b: ProfileReader | null, length: 
 }
 
 /**
- * Each wall Strip's `bottom` and `top` along s, from its knots (the same repetition), as lines of heights: one pass over
- * the Section's elements, kept with its reading, since every candidate compares against the same reading before it.
- */
-const wallHeightsOf = new WeakMap<Reading, Map<string, Record<'bottom' | 'top', ResolvedLine>>>();
-function wallHeights(reading: Reading) {
-  const known = wallHeightsOf.get(reading);
-  if (known) return known;
-  const copy = (e: CourseElement) => e.copies.map((c) => c.index).join(',');
-  const heights = new Map<string, Record<'bottom' | 'top', ResolvedLine>>();
-  for (const strip of reading.structure.elements)
-    if (strip.kind === 'wall-strip') heights.set(`${strip.pointer} ${copy(strip)}`, { bottom: [], top: [] });
-  for (const knot of reading.structure.elements) {
-    if (knot.kind !== 'wall-strip-knot' || knot.s === null) continue;
-    const strip = heights.get(`${knot.pointer.slice(0, knot.pointer.lastIndexOf('/knots/'))} ${copy(knot)}`);
-    if (!strip) continue;
-    for (const key of ['bottom', 'top'] as const)
-      (strip[key] as ResolvedLine[number][]).push({ s: knot.s, l: Number(knot.values[key]), authored: true });
-  }
-  wallHeightsOf.set(reading, heights);
-  return heights;
-}
-
-/**
  * The greatest lateral (or height) difference of two lines along the same ruler, at either's vertices; a line that
  * starts or ends elsewhere moves by at least that distance.
  */
@@ -298,17 +275,6 @@ function readingShift(before: Reading, after: Reading, reach: Reach | null = nul
         });
       else return Infinity;
     }
-  }
-  // Wall heights, along the same ruler or knot by knot.
-  const walls = wallHeights(after);
-  for (const [strip, heights] of wallHeights(before)) {
-    const other = walls.get(strip);
-    if (!other) return Infinity;
-    for (const key of ['bottom', 'top'] as const)
-      if (same) shift = Math.max(shift, lineShift(heights[key], other[key], reach));
-      else if (heights[key].length === other[key].length)
-        heights[key].forEach((v, i) => (shift = Math.max(shift, Math.abs(v.l - other[key][i]!.l))));
-      else return Infinity;
   }
   return shift;
 }
@@ -503,11 +469,10 @@ export function offStepValues(
 }
 
 /** The knots and profile points a line keeps without needing: those whose removal moves nothing beyond `tolerance`. */
-const KNOTS: readonly CourseElementKind[] = ['boundary-knot', 'wall-strip-knot', 'pvi'];
+const KNOTS: readonly CourseElementKind[] = ['boundary-knot', 'pvi'];
 
 /**
- * Middle knots (of Boundaries, Strips and wall Strips) and PVIs whose removal leaves every resolved line, wall height
- * and the road height within `tolerance` (0: the same within the reading arithmetic, `readShift`). Each is removed alone to measure it; the first and last
+ * Middle knots (of Boundaries and Strips) and PVIs whose removal leaves every resolved line and the road height within `tolerance` (0: the same within the reading arithmetic, `readShift`). Each is removed alone to measure it; the first and last
  * knots bound their line and stay.
  */
 export function unneededKnotCandidates(
@@ -556,8 +521,8 @@ function knotReach(resolved: ReadonlyMap<string, CourseElement>, element: Course
   return [previous.s - half(previous), next.s + half(next)];
 }
 
-/** Kinds whose Positions join with near ones: knots, Strip and wall ends and gates. */
-const JOINED: readonly CourseElementKind[] = ['boundary-knot', 'strip', 'wall-strip-knot', 'wall', 'gate'];
+/** Kinds whose Positions join with near ones: knots, Strip ends and gates. */
+const JOINED: readonly CourseElementKind[] = ['boundary-knot', 'strip', 'gate'];
 
 /**
  * Near things that could be one, each within `tolerance` (metres) but not the same: an absolute lateral near a

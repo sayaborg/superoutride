@@ -163,8 +163,7 @@ export function layCourse(options: {
   /** The road's surface drawn over its bands, as its picture draws it (FINAL LAP 2's), in its order. */
   readonly surface?: readonly SurfaceStrip[];
   /**
-   * Lines along the lap the surface's Strips or walls may follow (CONTINENTAL CIRCUS's pit lanes, FINAL LAP 2's
-   * underpass's walls): each a Boundary `id`, its
+   * Lines along the lap the surface's Strips may follow (CONTINENTAL CIRCUS's pit lanes): each a Boundary `id`, its
    * laterals, metres right of P, at stations of the lap, straight between, written in each Section it reaches with its
    * knots within and its laterals where the Section cuts it.
    */
@@ -179,19 +178,6 @@ export function layCourse(options: {
     readonly to: number;
     readonly left: number | null;
     readonly right: number | null;
-  }[];
-  /**
-   * Ceilings (CONTINENTAL CIRCUS MONACO's tunnel's): each a level surface `height` metres above the road from and to
-   * stations of the lap, from `left` to `right` metres right of P (null open), of one RGB555 color, written in each
-   * Section it reaches, cut at its ends.
-   */
-  readonly ceilings?: readonly {
-    readonly from: number;
-    readonly to: number;
-    readonly left: number | null;
-    readonly right: number | null;
-    readonly height: number;
-    readonly color: number;
   }[];
   /** The sky's yaw origin at the course's start, degrees. */
   readonly skyYawOrigin: number;
@@ -442,17 +428,6 @@ export function layCourse(options: {
               ),
             ),
         ],
-        walls: [],
-        ceilings: (options.ceilings ?? [])
-          .filter((c) => c.from < to && c.to > from)
-          .map((c) => ({
-            start: positionAt(Math.max(c.from, from)),
-            end: positionAt(Math.min(c.to, to)),
-            left: c.left === null ? null : micrometre(c.left),
-            right: c.right === null ? null : micrometre(c.right),
-            height: micrometre(c.height),
-            color: c.color,
-          })),
         sprites: repeated(
           options.objects
             .filter((o) => o.s >= from && (o.s < to || (last && o.s <= to)))

@@ -119,10 +119,10 @@ protection is the same for both forms.
 The tire and steering low-speed regularizations and the pitch barrier's frequency are engine values the author chose
 ([Vehicle physics](vehicle-physics.md)); DEV does not tune them.
 `bodyContact` is the spring-damper of every body contact: between two vehicles whose footprints overlap
-([Vehicle physics](vehicle-physics.md#body-contact)), and against walls, course limits and roadside objects: `frequencyHertz` is the natural frequency of the pair's
+([Vehicle physics](vehicle-physics.md#body-contact)), and against course limits and roadside objects: `frequencyHertz` is the natural frequency of the pair's
 relative motion in hertz, independent of the masses because the force scales with the pair's reduced mass, and
 `dampingRatio` is dimensionless (1 is critical damping: no rebound). Every DEV grid point is stable at the 1/60 s step.
-`barrierFriction` is the dimensionless ratio of the friction along a wall or course limit to its push (0.3 is a
+`barrierFriction` is the dimensionless ratio of the friction along a course limit to its push (0.3 is a
 provisional value, to be judged on devices).
 
 The full driving source document participates in vehicle identity for reference times and time budgets.
@@ -352,12 +352,12 @@ The defaults are the implementer's, not chosen by listening: about a 10 m/s clos
 hit of a wall or object (wall starts measured on departures from a road ran from about 300 J to 1.6 MJ) and a cone at race
 speed (about 7 kJ).
 
-| Key             | Counterpart                       | Default  | Range / step            |
-| --------------- | --------------------------------- | -------- | ----------------------- |
-| `vehicleJoules` | Another vehicle                   | 50000 J  | 12500–200000 J / 500 J  |
-| `wallJoules`    | Wall, course limit, wall free end | 100000 J | 25000–400000 J / 1000 J |
-| `objectJoules`  | Fixed object                      | 100000 J | 25000–400000 J / 1000 J |
-| `movableJoules` | Movable object                    | 7000 J   | 1750–28000 J / 50 J     |
+| Key             | Counterpart     | Default  | Range / step            |
+| --------------- | --------------- | -------- | ----------------------- |
+| `vehicleJoules` | Another vehicle | 50000 J  | 12500–200000 J / 500 J  |
+| `wallJoules`    | Course limit    | 100000 J | 25000–400000 J / 1000 J |
+| `objectJoules`  | Fixed object    | 100000 J | 25000–400000 J / 1000 J |
+| `movableJoules` | Movable object  | 7000 J   | 1750–28000 J / 50 J     |
 
 ## ROLLING tire settings
 
@@ -466,8 +466,7 @@ about 105 kW, about 10 smoke puffs a second, and a light slide at 7 m/s about 3 
 Soft ground throws while the tire only rolls: each material's work per puff is about its rolling resistance times that
 load over 1.3 m (TESTAROSSA's rear rolling on DIRT, 0.08 × 9.6 kN, loses about 770 J a metre), so a rear tire rolling at
 30 m/s throws about 20 puffs a second on any soft ground, and a slide adds its sliding work. A bump stop that takes 2 kJ
-(a 1.5 t body landing about 1.6 m/s faster than its suspension can take) throws one spark; a wall's friction at 30 m/s
-and a push of a few kN throws tens a second.
+(a 1.5 t body landing about 1.6 m/s faster than its suspension can take) throws one spark.
 
 Per surface material, the mass per puff of the layer a tire pushes aside on a tread ([Treads](content-and-gameplay.md#treads)),
 provisional: a rear tire on a tread at 30 m/s pushes aside `ρ w d v` (with the depths below: WATER 75 kg/s, SAND

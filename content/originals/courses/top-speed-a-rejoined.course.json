@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 73,
+  "version": 74,
   "entry": "top-speed-a-rejoined-1",
   "maxLaps": 1,
   "bearing": 0,
@@ -748,8 +748,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -3103,8 +3101,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -3977,8 +3973,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -5872,8 +5866,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -8174,8 +8166,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -10570,8 +10560,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -11873,8 +11861,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -13732,8 +13718,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -15463,8 +15447,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -16445,8 +16427,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -19390,8 +19370,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -21583,8 +21561,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -23900,8 +23876,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -25134,8 +25108,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -29200,8 +29172,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -30778,8 +30748,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -32083,8 +32051,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -33588,8 +33554,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -37042,8 +37006,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -38278,8 +38240,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -39013,8 +38973,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -39888,8 +39846,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -42148,8 +42104,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -43776,8 +43730,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -44552,8 +44504,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -45365,8 +45315,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -45987,8 +45935,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -46650,8 +46596,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -48266,8 +48210,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -50163,8 +50105,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -52454,8 +52394,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -53806,8 +53744,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -55290,8 +55226,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -57309,8 +57243,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -58692,8 +58624,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -59624,8 +59554,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -60326,8 +60254,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -61315,8 +61241,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -63565,8 +63489,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -64462,8 +64384,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -65004,8 +64924,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -65483,8 +65401,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -67282,8 +67198,6 @@
           "material": "SAND"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -67805,8 +67719,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -68502,8 +68414,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -68905,8 +68815,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -69666,8 +69574,6 @@
           "material": "SAND"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -71386,8 +71292,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -72873,8 +72777,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -74783,8 +74685,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -76609,8 +76509,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -78256,8 +78154,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -79294,8 +79190,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -80979,8 +80873,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -82348,8 +82240,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -83820,8 +83710,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -86804,8 +86692,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -87563,8 +87449,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -89953,8 +89837,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -92776,8 +92658,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -93756,8 +93636,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -95189,8 +95067,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -96194,8 +96070,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -97281,8 +97155,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -99315,8 +99187,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [],
       "crossings": [],
       "environments": [
@@ -101212,8 +101082,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -103454,8 +103322,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -104988,8 +104854,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -107110,8 +106974,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -109053,8 +108915,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -110044,8 +109904,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -111667,8 +111525,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -112864,8 +112720,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -113777,8 +113631,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -113977,8 +113829,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -114932,8 +114782,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -116149,8 +115997,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -117880,8 +117726,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -121113,8 +120957,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -122794,8 +122636,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -123595,8 +123435,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -125173,8 +125011,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -126869,8 +126705,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -127991,8 +127825,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -128864,8 +128696,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -131742,8 +131572,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -132943,8 +132771,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -133941,8 +133767,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -136310,8 +136134,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -138273,8 +138095,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -139206,8 +139026,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -139886,8 +139704,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -140231,8 +140047,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -140867,8 +140681,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -141551,8 +141363,6 @@
           ]
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "repeat",
@@ -142813,8 +142623,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [],
       "crossings": [],
       "environments": [
@@ -143839,8 +143647,6 @@
           "material": "ASPHALT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -145952,8 +145758,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -148056,8 +147860,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -148927,8 +148729,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -149880,8 +149680,6 @@
           "material": "DIRT"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",

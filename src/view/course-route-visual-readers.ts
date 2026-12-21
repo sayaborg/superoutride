@@ -1,13 +1,10 @@
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { RouteOccurrence, RouteWindow } from '../course/course-route.js';
-import { routeS, routeSectionS } from '../course/course-route.js';
+import { routeS } from '../course/course-route.js';
 import { transformPlanarPoint } from '../core/planar-transform.js';
 import { wrapAngle } from '../core/math.js';
 import { createStripGroundSampler, type StripGroundReader } from './strip-ground-sampler.js';
 import { createCourseRenderResources } from './course-render-resources.js';
-import { courseBoundaryAt } from '../course/course-boundaries.js';
-import type { RouteWall } from './course-wall.js';
-import type { RouteCeiling } from './course-ceiling.js';
 import { createRouteSkies } from './route-sky.js';
 import type { CourseSprite } from './course-sprite.js';
 import type { CourseWindow } from './background-transition.js';
@@ -123,49 +120,8 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
         }),
       ];
     });
-    // Each occurrence's visible walls on the route ruler; the lateral reads the Boundary in its Section and the color
-    // sampler reads the wall's Strips from its route start.
-    const walls: RouteWall[] = occurrences.flatMap((occurrence) =>
-      occurrence.section.appearance.walls.map((picture) => {
-        const start = routeS(occurrence, picture.start),
-          end = routeS(occurrence, picture.end);
-        return Object.freeze({
-          start,
-          end,
-          holds: (s: number) => start <= s && s < end,
-          lateralAt: (s: number) =>
-            courseBoundaryAt(picture.boundary, routeSectionS(occurrence, s)) - occurrence.lateralOrigin,
-          bottom: picture.bottom,
-          top: picture.top,
-          color: createStripGroundSampler([{ ground: picture.color, start, end, lateralOrigin: 0 }]),
-        });
-      }),
-    );
-    // Each occurrence's ceilings on the route ruler, their footprints read as the Section's ground is.
-    const ceilings: RouteCeiling[] = occurrences.flatMap((occurrence) =>
-      occurrence.section.appearance.ceilings.map((ceiling) => {
-        const start = routeS(occurrence, ceiling.start),
-          end = routeS(occurrence, ceiling.end);
-        return Object.freeze({
-          start,
-          end,
-          holds: (s: number) => start <= s && s < end,
-          height: ceiling.height,
-          color: createStripGroundSampler([
-            {
-              ground: ceiling.color,
-              start: occurrence.start,
-              end: occurrence.end,
-              lateralOrigin: occurrence.lateralOrigin,
-            },
-          ]),
-        });
-      }),
-    );
     return Object.freeze({
       ground,
-      walls: Object.freeze(walls),
-      ceilings: Object.freeze(ceilings),
       windows: Object.freeze(windows),
       worldSprites: Object.freeze(placements.filter((p) => !p.movable).map((p) => p.sprite)),
       // Movable placements stand until the race knocks them; the scene shows each by its Section and placement index.

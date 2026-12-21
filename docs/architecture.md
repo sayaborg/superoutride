@@ -268,7 +268,7 @@ At each s, the Section lateral domain runs from the material table's leftmost fi
 product's 4 m bound on vehicle reach, which vehicle admission enforces: while a vehicle's centre lies on covered
 material, every point of its footprint, at any yaw, has coordinates in the domain.
 The uncovered exterior does not contribute. The same outer covered edges, before the reach bound, are the course limits
-that keep vehicles on the course ([Content and gameplay](content-and-gameplay.md#walls)).
+that keep vehicles on the course ([Content and gameplay](content-and-gameplay.md#course-limits)).
 The domain uses the material slab's half-open station ownership, including the Section terminal.
 It retains the outer span references and reads them by binary slab lookup, without scanning authored Strips.
 The domain's stations are the Section's ends and each material slab end where an outer covered edge's line changes: a
@@ -368,7 +368,7 @@ horizonY = cy-f*sin(phi)
 
 Depth is chainage difference. `scale = f/d`, the scale across and the one a picture's size is chosen by, does not
 depend on camera pitch `phi` or height; pitch moves the horizon by `f*sin(phi)` and scales height differences by
-`cos(phi)`, a standing picture's height as a wall's and the ground's. Equal depth gives equal scale, and equal
+`cos(phi)`, a standing picture's height as the ground's. Equal depth gives equal scale, and equal
 depth/height gives equal screen Y. Each terrain station projects to one horizontal line with affine horizontal texture mapping.
 The ground rows solve the authoritative profile. Its pieces meet at its seams, each curve's tangencies and each corner's
 PVI; with the visible ends they bound the intervals. On each, `Y = α + β·d + γ·d²` in the depth `d` (`γ = 0` on a
@@ -444,9 +444,9 @@ A camera standing on the route by itself ([route camera](../src/view/route-camer
 2026-11-14). It is a forward camera on the same road read the other way ([reversed view](../src/view/reversed-view.ts)):
 station s reversed, lateral l mirrored and the heading turned half round, world points the road's own; its `s` and
 `follows` are on that reversed ruler and it says so (`reversed`). The scene makes the one choice of ruler by the camera
-and reads everything the renderer draws through it: the plan, drawn height, extent, ground and walls follow the road,
+and reads everything the renderer draws through it: the plan, drawn height, extent and ground follow the road,
 the sky stands where it stands and turns with the camera's yaw, and every picture stands at its reversed station ([Image
-assets](image-assets.md#picture-contract) for what a picture shows from behind). The renderer, ground, walls and
+assets](image-assets.md#picture-contract) for what a picture shows from behind). The renderer, ground and
 pictures have no direction of their own; the terrain's parameters say only that the ruler runs against the road, so a
 row on the boundary of two height intervals belongs to the road's greater station ([point reads](#strip-rendering)).
 The reversed plan finds where the road turns from the camera's yaw by stepping the turned heading a metre at a time and
@@ -470,7 +470,7 @@ logical frame, and at `k = 1` every pixel is the one drawn before fineness exist
   `ceil(b·k − 0.5) − 1`. Every loop over display pixels converts through these two alone.
 - A picture is drawn at the size its scale selects and point-read: each display pixel takes the texel its centre meets,
   no color mixed. Sprites, the background, shadows, puffs and a window's opening alike.
-- The ground, walls, picture placement, the horizon, a picture's fold and the rows a lying picture or shadow lies on
+- The ground, picture placement, the horizon, a picture's fold and the rows a lying picture or shadow lies on
   are decided per display row; ground rows are generated per display row, and a picture on the road is read at each
   display pixel's road point.
 - Line thinning counts logical lines: a display row takes the rank of the logical line its centre lies in, so a change
@@ -548,7 +548,7 @@ layer owns row sampling.
 
 **Point reads.** Every pixel shows the point its centre meets, found exactly for that pixel from the projection. A
 terrain row is drawn where its centre line, y + 0.5, meets the ground, at the depth bY / (y + 0.5 − aY), and each of
-its pixels reads the Strip containing the l of its centre, x + 0.5; a wall's pixel reads its Strip alike. A picture's
+its pixels reads the Strip containing the l of its centre, x + 0.5. A picture's
 pixel reads the texel containing the point its centre falls on, ((x + 0.5 − left) / scale, (y + 0.5 − top) / scale).
 Nothing is averaged beforehand, accumulated along a row, taken at a representative point or given a tolerance; a point
 on a boundary belongs to the side of the greater coordinate, as a seam belongs to its successor. Here alone the game
@@ -571,7 +571,7 @@ existing image unchanged. No pixel loops over authored Strips.
 ## Sprites and Painter
 
 Every picture is drawn at its base point, its anchor, at the projected scale `f/d` px/m there
-([picture contract](image-assets.md#picture-contract)); a picture's height is drawn at `f·cos φ / d`, as a wall's and
+([picture contract](image-assets.md#picture-contract)); a picture's height is drawn at `f·cos φ / d`, as
 the ground's, `φ` the camera's pitch, and its size is chosen by `f/d`. Course anchors use known chainage and render
 height; vehicles and movable objects stand at their base points, from their observed chainage and lateral. A picture on the road (a
 course image, a movable object while it stands: every picture with a road heading) stands on its standing rows, drawn at
@@ -587,7 +587,7 @@ is at or below the anchor shows ground nearer than the anchor (or the anchor's o
   from the anchor toward the camera, the terrain rows nearer than it are followed in Painter order up to the first
   whose ground faces away (its interval's line passes above the eye, so it is seen from below and always hidden), to
   the picture's bottom row. A row whose screen row's farthest terrain row nearer than the anchor (transparent ones
-  included) is one of them is drawn right after that terrain row and its walls, so nearer ground and walls draw over
+  included) is one of them is drawn right after that terrain row, so nearer ground draws over
   it; any other row below the anchor is drawn at the anchor's depth, as a standing row is. So a picture beyond a crest
   shows no lying row over the nearer slope, and beyond a valley its rows lie as far as the far ground is seen. Rows
   laid on one terrain row draw from far anchors to near. A lying row is
@@ -653,9 +653,9 @@ half round at `−A` and `−B`, so the shadow lies on the same ground.
 
 The ground rows draw the road's pictures as they write the ground (`layOnGround`, `paintGroundPictures`): each display
 pixel of a ground row takes the texel its centre's road point meets, that row's station and its lateral on the row's
-affine map, so the pictures lie wherever that row's ground does and nearer ground, walls and pictures hide them as they
+affine map, so the pictures lie wherever that row's ground does and nearer ground and pictures hide them as they
 hide the ground. A row reads only the frames whose rows reach its station: they join far to near as the rows do. The
-pictures draw after the row's ground, then its walls, in one lying order (`lyingOrder`) whichever way the camera looks:
+pictures draw after the row's ground, in one lying order (`lyingOrder`) whichever way the camera looks:
 the one placed later in the course, its Sections in order and each one's pictures in the order they are placed, lies
 over, and a tire treads the one on top ([Treads](content-and-gameplay.md#treads)). A picture continuing sideways
 repeats its outermost columns along the lateral as it continues.
@@ -679,18 +679,18 @@ turning vehicle changes image one step at a time and an angle wavering at a boun
 The product render draws the frame and returns nothing. Measurements of a frame (the Strip ground's metrics, terrain and
 sprite counts, the player's screen point and image choice) go only to a measurement sink the caller passes: DEV (the
 performance HUD and the bike lean indicator, with `dev=1`), the course tool and tests; the product path passes none and
-carries no DEV value. Painter order is the opaque BG, a far-to-near terrain/wall/world-sprite merge of the pictures
+carries no DEV value. Painter order is the opaque BG, a far-to-near terrain/world-sprite merge of the pictures
 whose base points lie at the player's depth `D_cam` or beyond (their lying rows laid on their terrain rows), the player,
 the nearer pictures far to near, then, under the PAUSE menu or RESULT, the whole frame halved to half brightness
 (`halveRgb555Pixels`: each RGB555 channel halved, flooring, once per frame over a freshly drawn scene), then HUD and the
 [text layer](#text-layer). The BG writes every pixel of every frame, so there is no clear step and no pixel keeps a
 previous frame. Transparent ground, including ground rows outside the Route, writes nothing and keeps the Painter image
-beneath it, such as BG below the horizon. At equal depth terrain draws before walls and walls before sprites. Pictures
+beneath it, such as BG below the horizon. At equal depth terrain draws before sprites. Pictures
 are ordered by their base points' depth and the player is one of them, at `D_cam`: a picture at the player's depth draws
 before it, and a nearer one after it, its standing rows whole (a picture on the road its standing rows, its
 rows below lying on the road as every picture on the road lays them; any other picture all its rows), over the player
-and over every ground row and wall. Ground and walls never
-cover the player; a vehicle or object between the camera and the player is drawn over the player, and a ground row
+and over every ground row. The ground never
+covers the player; a vehicle or object between the camera and the player is drawn over the player, and a ground row
 nearer than the player (a crest between them) does not cover a nearer picture. A frame may be drawn without a player,
 its picture and its shadow, as a run draws it while the player's contact response has stopped it; its measurements then
 hold NaN for the player's point and -1 for its variants.
@@ -721,8 +721,8 @@ One drawing serves both: the ground rows darken them as they write the ground.
 
 The ground sampler writes the covered pixels of its row at half brightness (`halveRgb555`, the one half-brightness
 operation) as it writes them; transparent ground writes nothing and so stays undarkened.
-Overlapping shadows form one set of pixels per row, darkened once. Walls and sprites draw over the ground in Painter
-order, so no shadow darkens a body, a sprite or a wall, and a vehicle's own body draws over its shadow. Within a Section
+Overlapping shadows form one set of pixels per row, darkened once. Sprites draw over the ground in Painter
+order, so no shadow darkens a body or a sprite, and a vehicle's own body draws over its shadow. Within a Section
 of several roads every road shares the Section's route coordinates, so a shadow lies on the road its vehicle is on.
 
 ### Board shadows
@@ -753,36 +753,6 @@ read the other way, so a camera looking back sees the light from its upper right
 shadow is its colors and stays. A moving or knocked object is a board too: its shadow lies on the road's grid moved by
 the light as far as it is raised, near its foot once it lands. A vehicle's shadow is drawn with its picture
 ([Shadows](#shadows)).
-
-### Walls
-
-A visible wall is drawn inside the terrain order, with no separate pass: right after each terrain row whose station lies
-on the wall, `[start, end)` along the road, the wall paints that row's column. Its screen x comes from the row's own
-affine lateral mapping (the one the ground reads, l = ±1 at the row's two projected points) at the wall's Boundary
-lateral there; from the row it spans the height range of the wall's opaque Strips at that depth's vertical scale
-`f/d × cos(pitch)`. The column fills across from the x of the previous, farther row on the same wall this frame, the
-pixels whose centres lie from the lesser x up to the greater, so consecutive columns join into one surface, seen from
-either side alike; a wall's first column is one x and fills none. Nearer ground rows drawn later cover what lies behind
-a hill; transparent ground beyond an open edge keeps a falling cliff and the BG below it. The column's colors come from
-the wall's color table through the road's [Strip sampler](#strip-rendering), unchanged, with height as lateral: each
-pixel reads the point its centre meets on the column, the row's station and the height
-`(y_row + 0.5 − (y + 0.5)) / (f/d × cos(pitch))` above the row's centre line. Transparent heights write nothing. Columns clip to the frame; a wall beside
-the camera clips as any other. Solid or not makes no difference to drawing, and an invisible wall draws nothing. A
-measured render counts the painted wall pixels.
-
-### Ceilings
-
-A [ceiling](content-and-gameplay.md#ceilings) is drawn as the ground is, turned over at its height, inside the terrain
-order with no separate pass: right after each terrain row whose station lies on it, `[start, end)` along the road, and
-after that row's walls, its row lies `height × f·cos(pitch)/d` above the row's centre line, the ground at that height
-over the row's point. The display rows whose centres lie from there to the ceiling row of the previous, farther terrain
-row on the same ceiling this frame each read its footprint's Strip at the row's station through the row's own affine
-lateral mapping, as the ground's pixels do ([point reads](#strip-rendering)), so its edges are projected as a Strip's and
-consecutive rows join into one surface; a ceiling's first row is one y and fills none. Transparent footprint writes
-nothing. A picture nearer than a ceiling row draws over it and one beyond is hidden where it covers it, as for the
-ground. It is seen from below alone, so drawn only above the horizon on screen: screen y grows downward, and a row
-whose ceiling's y is at or below the horizon's row (`y >= horizonY`) is not drawn. A camera
-looking back reads its footprint mirrored, as the ground's.
 
 Course sprites enter the render as one array of world sprites (`RenderScene.worldSprites`), with the
 [puffs](puffs.md#drawing)' pictures, which are boards that cast no shadow, and the other vehicles' pictures, which
@@ -885,7 +855,7 @@ belong inside that domain; an upper domain depends only on lower domains, and sa
 | 1     | core    | General mathematics, vectors, planar transforms, the admission toolkit, content digests and work slices                                                                                                                                                                                                                                              |
 | 2     | image   | Indexed images, RGB555/RGBA codecs and the RGB555 reader, palettes, sprite formats, BG tiles and image filters                                                                                                                                                                                                                                       |
 | 3     | audio   | Sound synthesis, voices and the sound graph                                                                                                                                                                                                                                                                                                          |
-| 4     | course  | Course documents and compilation, road geometry, lanes, walls, course limits and roadside objects, materials, the coordinate domain, occurrences, environment timelines and shared Route readers                                                                                                                                                     |
+| 4     | course  | Course documents and compilation, road geometry, lanes, course limits and roadside objects, materials, the coordinate domain, occurrences, environment timelines and shared Route readers                                                                                                                                                            |
 | 5     | vehicle | Vehicle mechanics, vehicle and driving document compilation, vehicle sprite sets (library admission, color/lamp variants, yaw/bank selection) and accepted operation requests                                                                                                                                                                        |
 | 6     | content | Content manifest format and, separately, delivery (fetch, digest verification, decode); saved JSON layout; document catalogs and their rules; loading courses, materials, the vehicle sprite sets and vehicle/driving definitions from delivery; the run vehicle and its identity; generated racing-line and time-budget formats and their admission |
 | 7     | input   | Keyboard/touch/gamepad adapters and arbitration producing vehicle operation requests; the published final sample and touch observation                                                                                                                                                                                                               |

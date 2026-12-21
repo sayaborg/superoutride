@@ -1,6 +1,5 @@
 import type { StripGround, StripSlabTarget } from '../../src/course/strip-ground.js';
 import { stripEdgeAt } from '../../src/course/strip-slabs.js';
-import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import type { SurfaceMaterial } from '../../src/course/surface-material.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
@@ -239,14 +238,6 @@ function drawnReach(placed: PlacedSection, width: number): number {
     reach = Math.max(reach, Math.abs(edges.left), Math.abs(edges.right));
   }
   return reach + width;
-}
-
-/** Stations within `[a, b]` of the sorted `stations`, with `a` and `b`. */
-function within(stations: readonly number[], a: number, b: number): number[] {
-  const out = [a];
-  between(stations, a, b, out);
-  out.push(b);
-  return out;
 }
 
 /** Stations of the sorted `stations` strictly within `(a, b)`. */
@@ -531,46 +522,3 @@ function lerpFrame(a: StationFrame, b: StationFrame, t: number, out: StationFram
 }
 
 const blankFrame = (): StationFrame => ({ x: 0, z: 0, nx: 0, nz: 0, y: 0 });
-
-/** Every visible wall: a surface standing on its Boundary, its Strips' colors by height above the road. */
-export function buildWalls(layout: CourseLayout): MeshBuilder {
-  const mesh = new MeshBuilder();
-  const f0 = blankFrame(),
-    f1 = blankFrame();
-  for (const placed of layout.sections)
-    for (const wall of placed.section.appearance.walls) {
-      const slabs = colorSlabs(wall.color);
-      const reach = Math.max(...wall.boundary.vertices.map((v) => Math.abs(v.l)));
-      const stations = sectionStations(placed.section, wall.start, wall.end, reach, [
-        ...slabs.map((slab) => slab.start + wall.start),
-        ...wall.boundary.vertices.map((v) => v.at.s),
-      ]);
-      for (const slab of slabs) {
-        const cuts = within(stations, slab.start + wall.start, slab.end + wall.start);
-        for (let i = 0; i + 1 < cuts.length; i++) {
-          const a = cuts[i]!,
-            b = cuts[i + 1]!;
-          if (!(b > a)) continue;
-          stationFrame(layout, placed, a, f0);
-          stationFrame(layout, placed, b, f1);
-          const la = courseBoundaryAt(wall.boundary, a),
-            lb = courseBoundaryAt(wall.boundary, b);
-          const ta = (a - wall.start - slab.start) / (slab.end - slab.start),
-            tb = (b - wall.start - slab.start) / (slab.end - slab.start);
-          for (const span of slab.spans) {
-            if (!span.color) continue;
-            const bottom = [Math.max(wall.bottom, lerp(span.left, ta)), Math.max(wall.bottom, lerp(span.left, tb))],
-              top = [Math.min(wall.top, lerp(span.right, ta)), Math.min(wall.top, lerp(span.right, tb))];
-            if (!(top[0]! > bottom[0]! || top[1]! > bottom[1]!)) continue;
-            const p: number[] = [];
-            framePoint(f0, la, bottom[0]!, p);
-            framePoint(f0, la, Math.max(bottom[0]!, top[0]!), p);
-            framePoint(f1, lb, bottom[1]!, p);
-            framePoint(f1, lb, Math.max(bottom[1]!, top[1]!), p);
-            mesh.quad(p, span.color, undefined, [f0.y, f0.y, f1.y, f1.y]);
-          }
-        }
-      }
-    }
-  return mesh;
-}

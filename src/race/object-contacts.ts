@@ -142,8 +142,7 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
  * Section met again keeps its objects knocked. Each step a vehicle meets every standing object whose footprint its own
  * footprint could have reached over the step, from its station one step earlier to its station now, across occurrences
  * (`sight`); the contact faces hold which pairs are in contact. `log` receives each
- * contact that begins, with its damper term's work over the step: a fixed object's (`object`, or `wall` for a wall's
- * free end) as its face begins, a movable object's in the step it is knocked.
+ * contact that begins, with its damper term's work over the step: a fixed object's (`object`) as its face begins, a movable object's in the step it is knocked.
  */
 export function createRoadsideObjects(options: {
   readonly route: Pick<RouteView, 'at' | 'occurrences'>;
@@ -225,7 +224,7 @@ export function createRoadsideObjects(options: {
     const y = footOf(occurrence, index);
     observations.push({
       section: occurrence.section,
-      sprite: occurrence.section.objects[index]!.sprite!,
+      sprite: occurrence.section.objects[index]!.sprite,
       piece: 0,
       state: 'airborne',
       occurrence,
@@ -267,7 +266,7 @@ export function createRoadsideObjects(options: {
     pieces.forEach((piece, k) => {
       observations.push({
         section: occurrence.section,
-        sprite: source.sprite!,
+        sprite: source.sprite,
         piece: k,
         state: 'airborne',
         occurrence,
@@ -295,8 +294,7 @@ export function createRoadsideObjects(options: {
     const source = occurrence.section.objects[index]!;
     const movable = source.movable;
     const pushed = force.x !== 0 || force.z !== 0;
-    if (!movable && force.began)
-      log.start(body.id, source.sprite === null ? 'wall' : 'object', force.dampingPower * step);
+    if (!movable && force.began) log.start(body.id, 'object', force.dampingPower * step);
     if (movable && pushed) {
       log.start(body.id, 'movable', force.dampingPower * step);
       knock(occurrence, index, movable);

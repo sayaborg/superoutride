@@ -27,7 +27,7 @@ export interface CompiledSection {
   readonly barriers: readonly CourseBarrierLine[];
   /** The physical ground: the material, continued behind each closed course limit. */
   readonly ground: CourseGround;
-  /** Solid objects — solid sprites, fixed or movable, and free wall ends — in station order. */
+  /** Solid objects — solid sprites, fixed or movable — in station order. */
   readonly objects: readonly CourseObject[];
   /** The cars that cross the road by themselves, in station order. */
   readonly crossings: readonly CourseCrossing[];

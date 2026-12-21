@@ -18,8 +18,7 @@ export function createCoursePerformanceHud(lines: HTMLElement) {
     stepMax = 0,
     intervalMax = 0;
   let strip: StripObservation | null = null;
-  let renderMilliseconds = 0,
-    wallPixels = 0;
+  let renderMilliseconds = 0;
   const recentRenderTimes = new Float64Array(120);
   let stripIndex = 0,
     activeMax = 0;
@@ -33,13 +32,11 @@ export function createCoursePerformanceHud(lines: HTMLElement) {
       stepMax = Math.max(stepMax, milliseconds);
     },
     /**
-     * `render` is the scene render's CPU milliseconds, timed by the caller around the renderer; `walls` the pixels the
-     * frame's walls painted; `puffs` the puffs alive.
+     * `render` is the scene render's CPU milliseconds, timed by the caller around the renderer; `puffs` the puffs alive.
      */
-    frame(started: number, observation: StripObservation | null = null, render = 0, walls = 0, puffs = 0) {
+    frame(started: number, observation: StripObservation | null = null, render = 0, puffs = 0) {
       strip = observation;
       renderMilliseconds = render;
-      wallPixels = walls;
       if (strip) {
         recentRenderTimes[stripIndex] = render;
         stripIndex = (stripIndex + 1) % recentRenderTimes.length;
@@ -54,7 +51,7 @@ export function createCoursePerformanceHud(lines: HTMLElement) {
       if (reported && now - first < 500) return;
       reported = true;
       const fps = (frames * 1000) / Math.max(1, now - first);
-      const detail = `Strips · active ${activeMax} visible / ${ground.maxActiveStrips} course max / ${STRIP_ACTIVE_LIMIT} limit · render ${renderMilliseconds.toFixed(2)} ms / max120 ${Math.max(...recentRenderTimes).toFixed(2)} ms · walls ${wallPixels} px · puffs ${puffs}`;
+      const detail = `Strips · active ${activeMax} visible / ${ground.maxActiveStrips} course max / ${STRIP_ACTIVE_LIMIT} limit · render ${renderMilliseconds.toFixed(2)} ms / max120 ${Math.max(...recentRenderTimes).toFixed(2)} ms · puffs ${puffs}`;
       output.textContent = `${fps.toFixed(0)} fps · frame ${frameMax.toFixed(1)} ms · step ${stepMax.toFixed(1)} ms · interval ${intervalMax.toFixed(1)} ms · ${detail}`;
       activeMax = 0;
       first = now;

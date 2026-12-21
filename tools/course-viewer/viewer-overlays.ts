@@ -1,5 +1,4 @@
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
-import type { CourseDocument } from '../../src/course/course-document.js';
 import { LineBuilder, MeshBuilder } from './viewer-gl.js';
 import { sectionStations, type CourseLayout, type PlacedSection } from './viewer-layout.js';
 import { courseLimits, framePoint, stationFrame, type StationFrame } from './viewer-surfaces.js';
@@ -7,7 +6,7 @@ import { courseLimits, framePoint, stationFrame, type StationFrame } from './vie
 /**
  * What the viewer adds to the game's view to show the course's structure: lines lying on the road (its centreline and
  * distances, lanes, Boundaries, plan and profile), marks across it (Section ends, gates, the grid), translucent curtains
- * where something unseen stands (the course limits and the invisible walls) and the solid objects' lines, with their
+ * where something unseen stands (the course limits) and the solid objects' lines, with their
  * labels. All of them are read from the compiled course.
  */
 
@@ -260,31 +259,13 @@ export function buildLimitCurtains(layout: CourseLayout): MeshBuilder {
   const mesh = new MeshBuilder();
   for (const placed of layout.sections)
     for (const line of placed.section.barriers)
-      if (line.keep !== 0)
-        curtain(mesh, layout, placed, line.start, line.end, (s) => line.lateralAt(s), [255, 60, 60, 90]);
-  return mesh;
-}
-
-/**
- * The invisible solid walls as curtains: the Section's solid walls are its first barrier lines, in authored order, and a
- * wall with no Strips is unseen.
- */
-export function buildInvisibleWallCurtains(layout: CourseLayout, document: CourseDocument): MeshBuilder {
-  const mesh = new MeshBuilder();
-  for (const placed of layout.sections) {
-    const solid = document.sections[placed.index]!.walls.filter((wall) => wall.solid !== null);
-    solid.forEach((wall, k) => {
-      if (wall.strips.length) return;
-      const line = placed.section.barriers[k]!;
-      curtain(mesh, layout, placed, line.start, line.end, (s) => line.lateralAt(s), [255, 200, 0, 90]);
-    });
-  }
+      curtain(mesh, layout, placed, line.start, line.end, (s) => line.lateralAt(s), [255, 60, 60, 90]);
   return mesh;
 }
 
 /**
  * The solid objects' lines: a fixed object's width across the road from its bottom to its top, a movable object's square
- * footprint to its top, a free wall end's thickness (its unlimited height drawn to twice a curtain's).
+ * footprint to its top.
  */
 export function buildObjectLines(layout: CourseLayout): LineLayer {
   const lines = new LineBuilder(),

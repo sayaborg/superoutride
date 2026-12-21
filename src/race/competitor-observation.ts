@@ -49,17 +49,10 @@ export interface CompetitorObservation extends VehicleMotionRead, VehicleRenderR
     readonly shiftSeconds: number | null;
   };
   readonly tires: VehicleTireObservation;
-  /**
-   * The work the body's rubbing took over the step, J: its bump stops' (`bottom`, bottoming on the ground) and its
-   * walls' and course limits' friction (`wall`), with the side of the vehicle the wall rubbed, 1 its right and -1 its
-   * left (0 with none).
-   */
-  readonly rubs: { readonly bottom: number; readonly wall: number; readonly wallSide: number };
+  /** The work the body's rubbing took over the step, J: its bump stops' (`bottom`, bottoming on the ground). */
+  readonly rubs: { readonly bottom: number };
   readonly contactResponse: ContactResponseObservation;
 }
-
-/** No wall rubbing: a vehicle no barrier contact reached. */
-const NO_WALL_RUB = Object.freeze({ work: 0, side: 0 });
 
 type Mutable<T> = { -readonly [Key in keyof T]: T[Key] };
 type MutableTire = Mutable<TireObservation>;
@@ -129,7 +122,7 @@ export function createCompetitorObservation(
       shiftSeconds: null,
     },
     tires: { front: tire(), rear: tire() },
-    rubs: { bottom: 0, wall: 0, wallSide: 0 },
+    rubs: { bottom: 0 },
     contactResponse: { phase: 'driving', seconds: 0, sequence: 0, seed: 0, yaw: 0 },
   };
   return slot;
@@ -137,7 +130,7 @@ export function createCompetitorObservation(
 
 /**
  * The race's copy of one competitor at the end of a fixed step at `simulationSeconds`; the brake lamp follows that
- * step's input, and `wallRub` is its body's barrier rubbing of the step.
+ * step's input.
  */
 export function writeCompetitorObservation(
   observation: CompetitorObservation,
@@ -145,7 +138,6 @@ export function writeCompetitorObservation(
   input: DrivingInput,
   simulationSeconds: number,
   contactResponse: ContactResponseObservation = { phase: 'driving', seconds: 0, sequence: 0, seed: 0, yaw: 0 },
-  wallRub: { readonly work: number; readonly side: number } = NO_WALL_RUB,
 ): void {
   const out = observation as CompetitorObservationSlot;
   out.x = vehicle.x;
@@ -173,8 +165,6 @@ export function writeCompetitorObservation(
   Object.assign(out.tires.front, vehicle.tires.front);
   Object.assign(out.tires.rear, vehicle.tires.rear);
   out.rubs.bottom = vehicle.bumpStopWork;
-  out.rubs.wall = wallRub.work;
-  out.rubs.wallSide = wallRub.side;
 }
 
 /**

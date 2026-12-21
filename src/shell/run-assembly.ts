@@ -542,13 +542,7 @@ async function assembleCourseRun(
             : undefined,
         );
         if (performanceHud && measurements)
-          performanceHud.frame(
-            started,
-            measurements.stripGround,
-            renderMilliseconds,
-            measurements.wallPixels,
-            active.puffs.count,
-          );
+          performanceHud.frame(started, measurements.stripGround, renderMilliseconds, active.puffs.count);
       },
     };
   };

@@ -14,7 +14,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 73;
+export const COURSE_DOCUMENT_VERSION = 74;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -225,53 +225,6 @@ export interface CrossingDocument {
   readonly near: NearStartDocument;
 }
 
-/**
- * One color Strip of a wall: the road's Strip with height in place of lateral. Each knot gives the Strip's `bottom` and
- * `top` in metres above the road at that station, under the road Strip's edge rule (bottom <= top). Its color has the road Strip's meanings; a wall has no
- * material, so a wall Strip never leaves color unchanged and its color is not null.
- */
-interface WallStripDocument {
-  readonly kind: 'strip';
-  readonly color: number | 'transparent';
-  readonly knots: readonly { readonly at: CoursePosition; readonly bottom: number; readonly top: number }[];
-}
-export type WallStripElementDocument = RepeatElement<WallStripDocument>;
-
-/**
- * A wall along a Boundary from `start` to `end`. A solid wall is a line vehicles cannot cross; `solid` is null for a
- * wall vehicles pass through. Its picture is its `strips`, read like the road's with height as lateral, each within
- * `[start, end]`. An invisible wall has no strips and must be solid.
- */
-export interface WallDocument {
-  readonly boundary: string;
-  readonly start: CoursePosition;
-  readonly end: CoursePosition;
-  readonly solid: SolidWallDocument | null;
-  readonly strips: readonly WallStripElementDocument[];
-}
-
-/**
- * A solid wall's ends, at `start` and at `end`: each null where it joins a course limit or another solid wall, or the
- * thickness (m) of a declared free end, a fixed object that wide.
- */
-export interface SolidWallDocument {
-  readonly freeStart: number | null;
-  readonly freeEnd: number | null;
-}
-
-/**
- * A ceiling: a level surface `height` metres above the road over Positions `start` to `end` and laterals `left` to
- * `right` (null open to infinity, as a Strip's edges), one RGB555 color. Looks alone: no material, no body, no shadow.
- */
-export interface CeilingDocument {
-  readonly start: CoursePosition;
-  readonly end: CoursePosition;
-  readonly left: Lateral | null;
-  readonly right: Lateral | null;
-  readonly height: number;
-  readonly color: number;
-}
-
 export interface SectionDocument {
   readonly id: string;
   /** The centreline from the Section's origin, facing +Z. */
@@ -284,9 +237,6 @@ export interface SectionDocument {
   readonly centerLateral: CourseLateralLine;
   readonly boundaries: readonly BoundaryDocument[];
   readonly strips: readonly StripElementDocument[];
-  readonly walls: readonly WallDocument[];
-  /** The Section's ceilings ([Ceilings](../../docs/content-and-gameplay.md#ceilings)). */
-  readonly ceilings: readonly CeilingDocument[];
   readonly sprites: readonly RepeatElement<SpriteDocument>[];
   /** The vehicles that cross the Section's road by themselves ([Crossing cars](../../docs/content-and-gameplay.md#crossing-cars)). */
   readonly crossings: readonly CrossingDocument[];
@@ -781,74 +731,6 @@ function nearStart(value: unknown, path: string): NearStartDocument {
     throw new CourseInputError('invalid_value', `${path}/across`, 'A walking point moves level and across');
   return Object.freeze({ ...out, between: Object.freeze([from, to] as const) });
 }
-function wallStrip(value: unknown, path: string): WallStripDocument {
-  const v = readRecord(value, path, ['kind', 'color', 'knots']);
-  if (v.kind !== 'strip')
-    throw new CourseInputError('unsupported_feature', `${path}/kind`, 'Unknown wall Strip construct');
-  const height = { min: -COURSE_DOCUMENT_LIMITS.wallHeightMeters, max: COURSE_DOCUMENT_LIMITS.wallHeightMeters };
-  return Object.freeze({
-    kind: 'strip',
-    color: v.color === 'transparent' ? v.color : readRgb555(v.color, `${path}/color`),
-    knots: readArray(
-      v.knots,
-      `${path}/knots`,
-      (item, at) => {
-        const knot = readRecord(item, at, ['at', 'bottom', 'top']);
-        return Object.freeze({
-          at: position(knot.at, `${at}/at`),
-          bottom: readNumber(knot.bottom, `${at}/bottom`, height),
-          top: readNumber(knot.top, `${at}/top`, height),
-        });
-      },
-      { max: COURSE_DOCUMENT_LIMITS.knots },
-    ),
-  });
-}
-function wall(value: unknown, path: string): WallDocument {
-  const v = readRecord(value, path, ['boundary', 'start', 'end', 'solid', 'strips']);
-  const solid = v.solid === null ? null : solidWall(v.solid, `${path}/solid`);
-  const strips = readArray(
-    v.strips,
-    `${path}/strips`,
-    (item, at) => repeated(item, at, COURSE_DOCUMENT_LIMITS.stripElements, wallStrip),
-    { max: COURSE_DOCUMENT_LIMITS.stripElements },
-  );
-  if (strips.length === 0 && !solid)
-    throw new CourseInputError('invalid_value', `${path}/solid`, 'An invisible wall (no strips) must be solid');
-  return Object.freeze({
-    boundary: readString(v.boundary, `${path}/boundary`, ID),
-    start: position(v.start, `${path}/start`),
-    end: position(v.end, `${path}/end`),
-    solid,
-    strips,
-  });
-}
-function ceiling(value: unknown, path: string): CeilingDocument {
-  const v = readRecord(value, path, ['start', 'end', 'left', 'right', 'height', 'color']);
-  return Object.freeze({
-    start: position(v.start, `${path}/start`),
-    end: position(v.end, `${path}/end`),
-    left: v.left === null ? null : lateral(v.left, `${path}/left`),
-    right: v.right === null ? null : lateral(v.right, `${path}/right`),
-    height: readNumber(v.height, `${path}/height`, {
-      min: 0,
-      max: COURSE_DOCUMENT_LIMITS.wallHeightMeters,
-      exclusiveMin: true,
-    }),
-    color: readRgb555(v.color, `${path}/color`),
-  });
-}
-function solidWall(value: unknown, path: string): SolidWallDocument {
-  const v = readRecord(value, path, ['freeStart', 'freeEnd']);
-  const thickness = (end: unknown, at: string) =>
-    end === null
-      ? null
-      : readNumber(end, at, { min: 0, max: COURSE_DOCUMENT_LIMITS.lateralMeters, exclusiveMin: true });
-  return Object.freeze({
-    freeStart: thickness(v.freeStart, `${path}/freeStart`),
-    freeEnd: thickness(v.freeEnd, `${path}/freeEnd`),
-  });
-}
 function environments(value: unknown, path: string): SectionDocument['environments'] {
   return readArray(
     value,
@@ -868,8 +750,6 @@ function section(value: unknown, path: string): SectionDocument {
     'centerLateral',
     'boundaries',
     'strips',
-    'walls',
-    'ceilings',
     'sprites',
     'crossings',
     'environments',
@@ -907,8 +787,6 @@ function section(value: unknown, path: string): SectionDocument {
     strips: readArray(v.strips, `${path}/strips`, (item, at) => stripElement(item, at), {
       max: COURSE_DOCUMENT_LIMITS.stripElements,
     }),
-    walls: readArray(v.walls, `${path}/walls`, wall, { max: COURSE_DOCUMENT_LIMITS.walls }),
-    ceilings: readArray(v.ceilings, `${path}/ceilings`, ceiling, { max: COURSE_DOCUMENT_LIMITS.ceilings }),
     sprites: readArray(
       v.sprites,
       `${path}/sprites`,

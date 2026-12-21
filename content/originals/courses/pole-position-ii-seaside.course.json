@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 73,
+  "version": 74,
   "entry": "seaside-1",
   "maxLaps": 4,
   "bearing": 0,
@@ -1616,8 +1616,6 @@
           "material": null
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -2320,8 +2318,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",
@@ -3083,8 +3079,6 @@
           "material": "GRASS"
         }
       ],
-      "walls": [],
-      "ceilings": [],
       "sprites": [
         {
           "kind": "sprite",

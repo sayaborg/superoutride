@@ -6,8 +6,6 @@ import { mirroredExtend, mirroredFrame, type SpriteAsset, type SpriteFrame } fro
 import { castBoardShadow, turnBoardShadow } from '../image/board-shadow.js';
 import type { CourseWindow, RouteSky } from './background-transition.js';
 import type { CourseSprite } from './course-sprite.js';
-import type { RouteWall } from './course-wall.js';
-import type { RouteCeiling } from './course-ceiling.js';
 import type { StripGroundReader } from './strip-ground-sampler.js';
 
 /** The road as a camera stands on it: its plan and its height along one ruler. */
@@ -20,8 +18,6 @@ export interface RoadReaders {
 export interface CourseView extends RoadReaders {
   readonly extent: { readonly start: number; readonly end: number };
   readonly ground: StripGroundReader;
-  readonly walls: readonly RouteWall[];
-  readonly ceilings: readonly RouteCeiling[];
   /** The windows along the ruler, in order. */
   readonly windows: readonly CourseWindow[];
   skyAt(s: number): RouteSky;
@@ -180,8 +176,7 @@ export function halfBright(asset: SpriteAsset): SpriteAsset {
 }
 
 /**
- * The course read the other way, `reverseRoad`'s ruler throughout: its drawn height, extent, ground, walls and ceilings follow
- * the road; the sky stands where it stands, its turn the camera's; a picture stands at its reversed station. Every
+ * The course read the other way, `reverseRoad`'s ruler throughout: its drawn height, extent and ground follow the road; the sky stands where it stands, its turn the camera's; a picture stands at its reversed station. Every
  * picture without its own image for each direction is read `turned`, standing or lying, as the reversed ruler reads
  * it; a standing one alone, a board seen from behind, is also at `halfBright`. A course picture's road heading is the
  * reversed road's, turned half round. `view` is a forward view.
@@ -190,10 +185,9 @@ export function reverseCourseView(view: CourseView): CourseView {
   const road = reverseRoad(view);
   // The road's own laterals, mirrored: negating the divisor negates each exactly, so each point is the road's own.
   const mirroredLaterals = { first: 0, k: 1, times: 0, minus: 0, over: 1 };
-  const mirror = (reader: StripGroundReader, lateral: -1 | 1) => {
+  const mirror = (reader: StripGroundReader) => {
     const reading: StripGroundReader = {
       sampleSpan(pixels, offset, count, s, laterals, depth, stats, shade) {
-        if (lateral === 1) return reader.sampleSpan(pixels, offset, count, -s, laterals, depth, stats, shade);
         mirroredLaterals.first = laterals.first;
         mirroredLaterals.k = laterals.k;
         mirroredLaterals.times = laterals.times;
@@ -214,33 +208,7 @@ export function reverseCourseView(view: CourseView): CourseView {
         return -view.extent.start;
       },
     }),
-    ground: mirror(view.ground, -1),
-    // A wall's colors run up its height, which no reversal turns.
-    walls: Object.freeze(
-      view.walls.map((wall) =>
-        Object.freeze({
-          start: -wall.end,
-          end: -wall.start,
-          holds: (s: number) => wall.holds(-s),
-          lateralAt: (s: number) => -wall.lateralAt(-s),
-          bottom: wall.bottom,
-          top: wall.top,
-          color: mirror(wall.color, 1),
-        }),
-      ),
-    ),
-    // A ceiling's footprint is read as the ground is, mirrored.
-    ceilings: Object.freeze(
-      view.ceilings.map((ceiling) =>
-        Object.freeze({
-          start: -ceiling.end,
-          end: -ceiling.start,
-          holds: (s: number) => ceiling.holds(-s),
-          height: ceiling.height,
-          color: mirror(ceiling.color, -1),
-        }),
-      ),
-    ),
+    ground: mirror(view.ground),
     // A camera looking back sees through no window: the rule is for the side a window faces.
     windows: Object.freeze([]),
     skyAt: (s: number) => view.skyAt(-s),

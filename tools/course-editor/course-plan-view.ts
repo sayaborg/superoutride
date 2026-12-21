@@ -7,7 +7,6 @@ export const PLAN_LAYERS = [
   'strips',
   'boundaries',
   'lanes',
-  'walls',
   'sprites',
   'objects',
   'gates',
@@ -22,9 +21,6 @@ const LAYER_OF: Partial<Record<CourseElement['kind'], PlanLayer>> = {
   boundary: 'boundaries',
   'boundary-knot': 'boundaries',
   'boundary-vertex': 'boundaries',
-  wall: 'walls',
-  'wall-strip': 'walls',
-  'wall-strip-knot': 'walls',
   sprite: 'sprites',
   object: 'objects',
   gate: 'gates',
@@ -228,11 +224,8 @@ export function createPlanView(
           context.setLineDash([]);
         }
       } else {
-        context.strokeStyle =
-          own ??
-          lineColor ??
-          (element.kind === 'wall' ? '#d2a8ff' : element.kind === 'lane' || dashed ? '#e3b341' : '#8e9aa6');
-        context.lineWidth = (element.kind === 'wall' || element.kind === 'road' ? 2 : 1.2) * pixel;
+        context.strokeStyle = own ?? lineColor ?? (element.kind === 'lane' || dashed ? '#e3b341' : '#8e9aa6');
+        context.lineWidth = (element.kind === 'road' ? 2 : 1.2) * pixel;
         if (dashed) context.setLineDash([3 * pixel, 5 * pixel]);
         context.stroke(path);
         context.setLineDash([]);
@@ -255,8 +248,7 @@ export function createPlanView(
           element.kind === 'gate' ? 12 : 20,
           color ?? (element.kind === 'gate' ? '#7ee787' : '#6cb6ff'),
         );
-      else if (element.kind !== 'boundary' && element.kind !== 'strip' && element.kind !== 'wall')
-        point(drawn, element, color);
+      else if (element.kind !== 'boundary' && element.kind !== 'strip') point(drawn, element, color);
       style.marks(element, drawn);
     }
     // Problems, the selection and the cursor over everything.

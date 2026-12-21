@@ -45,38 +45,12 @@ export function createSectionView(canvas: HTMLCanvasElement, events: { pick(elem
       hi = Math.max(10, ...finite) + 3;
     const x = (l: number) =>
       MARGIN.left + ((Math.max(lo, Math.min(hi, l)) - lo) / (hi - lo)) * (canvas.width - MARGIN.left - MARGIN.right);
-    // Walls rise from the road; heights are metres above it.
-    const walls = of('wall').filter(
-      (w) => (w.positions.start?.s ?? Infinity) <= s && s <= (w.positions.end?.s ?? -Infinity),
-    );
-    const knots = of('wall-strip-knot');
-    const wallPieces = walls.flatMap((wall) => {
-      const l = lateralAt(wall.lines.line, s);
-      if (l === null) return [];
-      return of('wall-strip')
-        .filter((strip) => strip.pointer.startsWith(`${wall.pointer}/strips/`))
-        .flatMap((strip) => {
-          const own = knots.filter(
-            (k) => k.pointer.startsWith(`${strip.pointer}/knots/`) && k.s !== null && sameCopy(k, strip),
-          );
-          const i = own.findIndex((k, j) => j > 0 && k.s! >= s && own[j - 1]!.s! <= s);
-          if (i < 1) return [];
-          const a = own[i - 1]!,
-            b = own[i]!,
-            t = (s - a.s!) / (b.s! - a.s! || 1);
-          const at = (key: 'bottom' | 'top') =>
-            Number(a.values[key]) + (Number(b.values[key]) - Number(a.values[key])) * t;
-          return [{ l, bottom: at('bottom'), top: at('top'), color: strip.values.color }];
-        });
-    });
-    const top = Math.max(2, ...wallPieces.map((p) => p.top)),
-      bottom = Math.min(-0.5, ...wallPieces.map((p) => p.bottom));
-    // The Strips' rows take at most half the height, thinner as they grow many, so the walls keep the rest.
+    const [top, bottom] = [2, -0.5];
+    // The Strips' rows take at most half the height, thinner as they grow many.
     const inner = canvas.height - MARGIN.top - MARGIN.bottom;
     const row = Math.min(ROW, inner / 2 / Math.max(1, strips.length));
     const tall = inner - strips.length * row;
     const ground = MARGIN.top + (tall * top) / (top - bottom);
-    const yOf = (h: number) => ground - (h / (top - bottom)) * tall;
     // Strips in their order: each a row under the road line, later rows lower; its colour and material.
     strips.forEach(({ element, left, right }, i) => {
       const y = ground + 4 + i * row;
@@ -89,11 +63,6 @@ export function createSectionView(canvas: HTMLCanvasElement, events: { pick(elem
         c.fillText(String(element.values.material), x(Math.max(left, lo)) + 2, y + ROW - 3);
       }
     });
-    // Walls.
-    for (const piece of wallPieces) {
-      c.fillStyle = stripColor(piece.color) ?? '#d2a8ff';
-      c.fillRect(x(piece.l) - 3, yOf(piece.top), 6, Math.max(1, yOf(piece.bottom) - yOf(piece.top)));
-    }
     // The road line and the lane centres.
     c.strokeStyle = '#e8edf2';
     c.beginPath();
@@ -176,9 +145,4 @@ export function createSectionView(canvas: HTMLCanvasElement, events: { pick(elem
       draw();
     },
   };
-}
-
-/** Whether a knot is the same repetition as its Strip. */
-function sameCopy(knot: CourseElement, strip: CourseElement): boolean {
-  return JSON.stringify(knot.copies.map((c) => c.index)) === JSON.stringify(strip.copies.map((c) => c.index));
 }

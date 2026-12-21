@@ -58,10 +58,10 @@ async function course() {
 }
 
 /**
- * The rubbing work one step of the barrier contacts takes from a vehicle at route station `s` and route lateral `l`,
- * moving 20 m/s along the road, backward where `backward`, and 5 m/s to its right; it must be pushed.
+ * Whether one step of the barrier contacts pushes a vehicle at route station `s` and route lateral `l`, moving 20 m/s
+ * along the road, backward where `backward`, and 5 m/s to its right.
  */
-function rubbed(scene, s, l, backward = false) {
+function pushes(scene, s, l, backward = false) {
   const { runtime } = scene;
   runtime.refresh(Math.max(runtime.route.start, s - 50), s + 50);
   const vehicle = createVehicle(model, runtime.readers, { s, l, initialSpeed: 20 });
@@ -79,7 +79,6 @@ function rubbed(scene, s, l, backward = false) {
     previous: { s, l },
     recovered: false,
     contactForce: { x: 0, y: 0, z: 0 },
-    wallRub: { work: 0, side: 0 },
   };
   const barriers = createBarrierContacts(
     runtime.readers.coordinates,
@@ -92,8 +91,7 @@ function rubbed(scene, s, l, backward = false) {
   );
   let pushed = false;
   barriers([body], () => (pushed = true));
-  assert.ok(pushed, 'a line pushes the vehicle');
-  return body.wallRub.work;
+  return pushed;
 }
 
 /** The underpass's opening's left edge, metres right of P: where its course limit closes in. */
@@ -117,11 +115,7 @@ function intoOpening(scene) {
   return [occurrence.start + middle, l];
 }
 
-test("the underpass's opening is a course limit: it pushes, and is no thing to rub", async () => {
+test("the underpass's opening is a course limit: it pushes a car at its edge", async () => {
   const scene = await course();
-  assert.equal(rubbed(scene, ...intoOpening(scene)), 0);
-  // A fresh scene, its window at the Route's start.
-  const fresh = await course();
-  const start = fresh.runtime.route.start;
-  assert.equal(rubbed(fresh, start + model.compiledVehicle.footprint / 2 - 0.2, 0, true), 0, 'nor is the Route start');
+  assert.ok(pushes(scene, ...intoOpening(scene)));
 });

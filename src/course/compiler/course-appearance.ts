@@ -3,15 +3,8 @@ import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import { type CoursePosition, type SectionDocument } from '../course-document.js';
 import type { CompiledCoursePosition } from '../course-geometry.js';
 import { CourseInputError, requireCourse } from '../course-diagnostics.js';
-import type {
-  CourseAppearance,
-  CourseSpriteImage,
-  CourseSpriteResource,
-  CourseWallAppearance,
-} from '../course-appearance.js';
-import type { StripGround } from '../strip-ground.js';
+import type { CourseAppearance, CourseSpriteImage, CourseSpriteResource } from '../course-appearance.js';
 import type { CourseLines } from '../course-lanes.js';
-import type { CompiledWall } from './course-walls.js';
 import type { CourseSpritePlacement } from './course-objects.js';
 import type { CompiledCourseImageSource } from './course-image-source.js';
 import type { StripColorPairExtent } from './course-strip-ground.js';
@@ -28,13 +21,7 @@ const openings = new WeakMap<CourseImage, SpriteAsset | null>();
 /** A course sky is a tile picture 80 tiles (640 px) high and opaque, so it writes every pixel it covers. */
 export const SKY_TILE_ROWS = 80;
 
-export const COURSE_APPEARANCE_RECIPE = Object.freeze({ id: 'superoutride.course-appearance', version: 17 });
-
-/** A visible wall's picture: its color ground and the height range its opaque Strips span. */
-function compileWallAppearance(wall: CompiledWall & { readonly color: StripGround }): CourseWallAppearance {
-  const { left: bottom, right: top } = wall.color.coverage;
-  return Object.freeze({ boundary: wall.boundary, start: wall.start, end: wall.end, bottom, top, color: wall.color });
-}
+export const COURSE_APPEARANCE_RECIPE = Object.freeze({ id: 'superoutride.course-appearance', version: 18 });
 
 /** Share one immutable image/palette binding across every Section in a compilation. */
 export function createCourseSpriteResources() {
@@ -72,8 +59,6 @@ export function compileCourseAppearance(
   resource: ReturnType<typeof createCourseSpriteResources>,
   resolve: (at: CoursePosition, path: string) => CompiledCoursePosition,
   path: string,
-  walls: readonly CompiledWall[],
-  ceilings: CourseAppearance['ceilings'],
   placements: readonly CourseSpritePlacement[],
   pairs: readonly StripColorPairExtent[],
   lines: CourseLines,
@@ -81,7 +66,6 @@ export function compileCourseAppearance(
   ground: Pick<CourseAppearance, 'color' | 'colorFrom' | 'under'>,
 ): CourseAppearance {
   const source = section.environments;
-  const visible = walls.filter((wall): wall is CompiledWall & { readonly color: StripGround } => wall.color !== null);
   const image = (id: string, at: string) => {
     const asset = assets.get(id);
     if (!asset) throw new CourseInputError('unresolved_reference', at, 'Unknown course asset');
@@ -268,8 +252,6 @@ export function compileCourseAppearance(
     ...ground,
     environments: Object.freeze(environments),
     sprites: Object.freeze(sprites),
-    walls: Object.freeze(visible.map(compileWallAppearance)),
-    ceilings,
     weather: Object.freeze(particles),
   });
 }

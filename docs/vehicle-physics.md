@@ -191,7 +191,7 @@ The force law (`physics/body-contact.ts`) is a spring-damper on the reduced mass
 F = max(0, μ(ω²x + 2ζωv))     ω = 2π × bodyContact.frequencyHertz, ζ = bodyContact.dampingRatio
 ```
 
-`x` is the overlap along the axis and `v` the approach speed along it. It never pulls. Walls, course limits and
+`x` is the overlap along the axis and `v` the approach speed along it. It never pulls. Course limits and
 standing objects push by the same law ([Content and gameplay](content-and-gameplay.md#barrier-lines)). On the reduced mass the
 relative motion is the oscillator `x'' = −ω²x − 2ζωx'`, so the frequency and damping ratio hold for every pair of
 vehicles, cars and motorcycles alike.
@@ -238,7 +238,7 @@ vehicle that falls through material-free ground recovers in the step its CG pass
 ground supports from below (its suspension reaching up to it) recovers there as well.
 
 A vehicle to whose wheels drive reaches while its speed stays below 0.15 m/s for 44 fixed steps recovers, whatever
-holds it (K, 2026-11-12): an object, a course limit, a wall or another vehicle, or nothing. Recovery reads the
+holds it (K, 2026-11-12): an object, a course limit or another vehicle, or nothing. Recovery reads the
 vehicle's state alone, not its driving input. Drive reaches the wheels in a step when any of its substeps delivers
 positive drive torque to the driven wheels after the protections bound it (`control.driveTorque`, the step's largest
 delivered torque, an observation physics writes and never reads); the speed is `hypot(longitudinalSpeed,
@@ -254,7 +254,7 @@ vehicle whose centre is nonetheless outside the coordinate domain, which should 
 that step, its `lastReason` `outside-domain` a record for development, not a condition (the auditor's choice); outside
 the domain recovery queries no surface and counts no stuck steps.
 
-No collision shape meets the ground (body contact footprints act only between vehicles, walls and objects), so
+No collision shape meets the ground (body contact footprints act only between vehicles, course limits and objects), so
 overturning is judged by pose and height: an inverted body
 higher than its ride CG height above the surface is still rotating in the air and may right itself
 before landing; at or below that height it has landed inverted. Any inverted CG below the surface

@@ -10,22 +10,18 @@ import type { ContactLog } from './contact-log.js';
 import type { ContactBody, createContactFaces } from './body-contacts.js';
 
 /**
- * The race's wall and course-limit contacts for one fixed step of `step` seconds, from the state at the step's start,
- * added to each body's contact force. A barrier line acts on a vehicle whose centre's Section station lies on it: the
- * overlap is half the vehicle's overall width less its centre's lateral distance from the line, measured toward the side
- * the line keeps it on (a course limit: its own side; a wall: the side the vehicle's centre was on when it began to touch
- * the wall, kept by the contact faces while they overlap). Overlapping, it pushes along the road's horizontal right,
+ * The race's course-limit contacts for one fixed step of `step` seconds, from the state at the step's start, added to
+ * each body's contact force. A course limit acts on a vehicle whose centre's Section station lies on it: the overlap is
+ * half the vehicle's overall width less its centre's lateral distance from the line, measured toward the side the line
+ * keeps it on. Overlapping, it pushes along the road's horizontal right,
  * away from the line, with the body contact spring-damper on the vehicle's own mass (the line does not move) and the
  * approach speed: how fast the overlap grows, the vehicle's lateral speed toward the line plus the line's slope times its
  * speed along the road (a slanted line closes on a vehicle driving along it). Friction along the road's tangent opposes
  * the vehicle's speed along the road, at
  * `barrierFriction` times the push, never enough to reverse that speed within the step. Height is not compared. Each
  * body a line pushes is passed to `pushed`. Every line touch is recorded in the contact faces, so a line's contact begins
- * as a pair's does; `log` receives each begun contact (a `wall`, course limits included, with its damper term's work
- * over the step). Each push of a solid wall adds its friction's work over the step, the friction times the speed it
- * opposes, to the body's `wallRub` with the vehicle's side toward the wall, which every call first clears: a wall is a
- * thing in the course, while a course limit, a Route end or a seam's step is a line of its rules, which nothing rubs
- * (K, 2026-12-16).
+ * as a pair's does; `log` receives each begun contact (a `wall`, with its damper term's work over the step). A course
+ * limit, a Route end or a seam's step is a line of the course's rules, which nothing rubs (K, 2026-12-16).
  *
  * The Route's ends are course limits across the road (K, 2026-11-12): its start (`ends.start`) keeps vehicles after it
  * and its terminal (`ends.terminal`, the end of a Section no Link leaves; none on a circuit) before it. Each acts as a
@@ -49,13 +45,6 @@ export function createBarrierContacts(
   log: ContactLog,
 ) {
   const sample = createPlanCoordinateSample();
-  // A push's rubbing: its friction's work over the step, and the vehicle's side toward the wall, against the axis `n`
-  // away from it, read on the vehicle's right (cos yaw, -sin yaw).
-  const rub = (body: ContactBody, work: number, nx: number, nz: number) => {
-    const { yaw } = body.vehicle;
-    body.wallRub.work += work;
-    body.wallRub.side = Math.sign(nz * Math.sin(yaw) - nx * Math.cos(yaw));
-  };
   // The Route end at `station` keeping `body` on its `keep` side (1: after it, -1: before it), as the limit `key`.
   const end = (body: ContactBody, station: number, keep: 1 | -1, key: string, pushed: (body: ContactBody) => void) => {
     const { vehicle } = body;
@@ -99,8 +88,6 @@ export function createBarrierContacts(
   };
   return (bodies: readonly ContactBody[], pushed: (body: ContactBody) => void) => {
     for (const body of bodies) {
-      body.wallRub.work = 0;
-      body.wallRub.side = 0;
       end(body, ends.start, 1, 'route start', pushed);
       if (ends.terminal !== null) end(body, ends.terminal, -1, 'route terminal', pushed);
       const vehicle = body.vehicle;
@@ -124,7 +111,7 @@ export function createBarrierContacts(
         if (s < line.start || s > line.end) return;
         const offset = l - line.lateralAt(s);
         const key = `line ${occurrence.section.id} ${index}`;
-        const side = line.keep !== 0 ? line.keep : faces.lineSide(body.id, key, offset < 0 ? -1 : 1);
+        const side = line.keep;
         const overlap = footprint / 2 - side * offset;
         if (overlap <= 0) return;
         const began = faces.touchLine(body.id, key, side);
@@ -142,8 +129,6 @@ export function createBarrierContacts(
         const friction = Math.sign(along) * Math.min(contact.barrierFriction * push, (mass * Math.abs(along)) / step);
         body.contactForce.x += push * nx - friction * tx;
         body.contactForce.z += push * nz - friction * tz;
-        // A wall, which keeps no side of its own, is a thing that rubs; a course limit is not.
-        if (line.keep === 0) rub(body, friction * along * step, nx, nz);
         pushed(body);
       });
     }
