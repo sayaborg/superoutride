@@ -21,6 +21,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
 import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
+import { holdToBound } from './tuning-allowances.mjs';
 
 const definitionContent = await readDeliveredContent();
 const definitions = await loadVehicleDefinitions(definitionContent, await loadEngineSounds(definitionContent));
@@ -150,9 +151,15 @@ test('the fastest vehicle over the end of the road at its top speed recovers at 
       recovered = { s: vehicle.course.s, speed: vehicle.longitudinalSpeed };
   }
   assert.ok(recovered, 'never recovered');
-  // Up to 0.05 m past the 8 m backtrack while K tunes Stage VT-1's values (docs/NEXT.md): it stops 0.03 m past it
-  // (2026-12-21). It returns to 1e-6 at the end of K's tuning, or is decided again then.
-  assert.ok(recovered.s < end && recovered.s >= end - 8 - 0.05, `${recovered.s - end}`);
+  // At the 8 m backtrack, or past it by a tuning allowance.
+  assert.ok(recovered.s < end, `${recovered.s - end}`);
+  holdToBound(
+    'recovery past the end',
+    fastest.v.compiledVehicle.id,
+    1e-6,
+    (past) => recovered.s >= end - 8 - past,
+    `${fastest.v.compiledVehicle.id} recovered ${(recovered.s - end).toFixed(4)} m from the end`,
+  );
   assert.ok(Math.abs(recovered.speed) < 1e-9, `${recovered.speed}`);
   // At rest, it stays before the end.
   for (let i = 0; i < 2 * 60; i++) {
