@@ -1,13 +1,14 @@
 {
   "format": "superoutride.reference-times",
-  "version": 4,
-  "courseBuildSha256": "67cee7bb28ba5eb3fadec086410e292aa70aab1aea88823880e7c63348fae4cf",
-  "procedureSha256": "ef8a809e6c433e587dce6525514c9c73370b6dc816da26fc12f1af8975bdc4ef",
+  "version": 5,
+  "courseBuildSha256": "14f608d5f29808b5c68d7be2f35853f84bc6411f73416c3269d035a8a2bc953a",
+  "procedureSha256": "320dc87cff96945b1f6b3521be955923645b79040051e7a1c2a05233ad33b8f5",
+  "racingLinesSha256": "58c06cd550116dcafae512aed093c1b5d0a2244d3e8b053b5bb2a433bff78187",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
-      "vehicleSha256": "b9fc706054812fb2dd0b3f716092e17b78cc546c9f30303cd3e2b6df5d906357",
+      "vehicleSha256": "ad6c27204d18136c611c96533d3d4827b81cd640020460a31e16854a5a76227b",
       "initialSeconds": 97.93786649584783,
       "after": [
         ["DEVIL'S CANYON-CP", [92.31249630624924]],
@@ -18,7 +19,7 @@
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
-      "vehicleSha256": "04f1add0c146190624537cdb8875e1d7f02d14df6d996c5a0da214c86634e096",
+      "vehicleSha256": "a80547c1a90a793da51ed4a658040632ab1abcb152c1d187c3b7e79bd5945052",
       "initialSeconds": 120.94028241394314,
       "after": [
         ["DEVIL'S CANYON-CP", [102.99742212494841]],
@@ -29,7 +30,7 @@
     },
     {
       "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
-      "vehicleSha256": "fd9b898d67ca7af049fc6eb934a9b929d556273c563340beb44bb58d79254da7",
+      "vehicleSha256": "04f7640505950ab0c966d63c8c8cf8b85e65737afb5e123fea5fe8fe10155691",
       "initialSeconds": 159.85227559225916,
       "after": [
         ["DEVIL'S CANYON-CP", [140.68401935950186]],
@@ -40,7 +41,7 @@
     },
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
-      "vehicleSha256": "77b8a4b4bfd107fa74f1bc4c2ff7dbeb12e0129f72724aeb93065fdd10954f2d",
+      "vehicleSha256": "1fbc9a2756c2d7e8a2d9a571dd8b9c40c83579c898ee5e5f15695bdc058cf993",
       "initialSeconds": 135.7490553610313,
       "after": [
         ["DEVIL'S CANYON-CP", [115.82454278369758]],

@@ -69,6 +69,8 @@ async function measure(verb: 'generate' | 'regenerate' | 'compare') {
     JSON.stringify({
       ok: true,
       seconds,
+      // Why each product measured again was stale.
+      stale: plan.reasons,
       measured: plan.jobs.map(({ vehicleId, courses: due, loudness }) => ({
         vehicle: vehicleId,
         courses: due,

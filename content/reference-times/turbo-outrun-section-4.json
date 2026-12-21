@@ -1,13 +1,14 @@
 {
   "format": "superoutride.reference-times",
-  "version": 4,
-  "courseBuildSha256": "2f1ac762a34a93b4f108ce02f8705b5615a9c334a44d601c209942103123cdc6",
-  "procedureSha256": "ef8a809e6c433e587dce6525514c9c73370b6dc816da26fc12f1af8975bdc4ef",
+  "version": 5,
+  "courseBuildSha256": "e9b641c704b633184aebc92fb9a90db21ab19c0ccd14443f63ea428c85a1e45d",
+  "procedureSha256": "320dc87cff96945b1f6b3521be955923645b79040051e7a1c2a05233ad33b8f5",
+  "racingLinesSha256": "a1400746a8aabb9d9b0a7f3feca0e80289789febba7648435a6eeb408d7fbb55",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "FERRARI_F40_1988",
-      "vehicleSha256": "1e487adacc60386bb546aae233a4a17c173fc45878fab7a1903cc2210047179a",
+      "vehicleSha256": "3febe5dcf087c554f1acdcb734400bcc93428c8b3bcfee8a31bf074bf5a254dc",
       "initialSeconds": 94.63123246007144,
       "after": [
         ["oklahoma-city-CP", [57.60047102415696]],
