@@ -84,13 +84,55 @@ function hash(a: number, b: number, c: number): number {
 /** `value` within `[0, period)`. */
 const wrap = (value: number, period: number) => value - Math.floor(value / period) * period;
 
+/** Where a particle lies and what it shows: metres along and across the road and up from it, and its picture. */
+export interface WeatherParticle {
+  along: number;
+  across: number;
+  up: number;
+  /** Its picture: 0 in the air, then each landing picture in turn. */
+  picture: number;
+}
+
+/**
+ * Particle `k` of cell `(i, j)`, in the field of `motion`'s wind, at `time`, with `pictures` pictures: fixed in the
+ * world but for the wind, which drives it across, and its fall, from the volume's top to the road, after which it shows
+ * its landing pictures in turn, over and over. One that does not fall is held at its own height in the volume. A
+ * function of its cell, number and the time alone.
+ */
+export function weatherParticle(
+  i: number,
+  j: number,
+  k: number,
+  motion: WeatherMotion,
+  pictures: number,
+  time: number,
+  out: WeatherParticle,
+): WeatherParticle {
+  const { height, landingFrameSeconds } = WEATHER_VOLUME;
+  out.along = (i + hash(i, j, 4 * k)) * CELL_METERS;
+  out.across = (j + hash(i, j, 4 * k + 1)) * CELL_METERS + motion.acrossMps * time;
+  const seed = hash(i, j, 4 * k + 2);
+  if (motion.fallMps <= 0) {
+    out.up = seed * height;
+    out.picture = 0;
+    return out;
+  }
+  const falling = height / motion.fallMps,
+    cycle = falling + (pictures - 1) * landingFrameSeconds;
+  const phase = wrap(seed * cycle + time, cycle);
+  const landed = phase >= falling;
+  out.up = landed ? 0 : height - motion.fallMps * phase;
+  out.picture = landed ? 1 + Math.min(pictures - 2, Math.floor((phase - falling) / landingFrameSeconds)) : 0;
+  return out;
+}
+
 /**
  * The weather's particles ([Weather](../../docs/content-and-gameplay.md#weather)), owned by the observer like its puffs.
  * Particles fill the volume about the camera everywhere, each fixed in the world but for its fall and the wind, and
  * are drawn where they lie in a weather stretch, in its pictures and by its motion: so a stretch's particles come and go
  * as the volume enters and leaves it, and come from ahead as the car drives on. Each fixed step `advance` moves time on;
- * `sprites` gives the frame's particles. A particle's place is a function of its cell, its number and the time alone,
- * from a fixed seed: the same run draws the same particles.
+ * `sprites` gives the frame's particles: first what the camera sees (the volume's stations and lateral, the stretches
+ * within it and their winds), then each particle there (`weatherParticle`). The same run draws the same particles.
  */
 export function createWeather() {
   let time = 0;
@@ -101,31 +143,33 @@ export function createWeather() {
     return resolved;
   };
   const stretches: RouteStretch[] = [];
+  // The wind speeds of the stretches in view, each a field of cells of its own.
+  const winds: number[] = [];
   const sprites: CourseSprite[] = [];
   const pool: CourseSprite[] = [];
+  const particle: WeatherParticle = { along: 0, across: 0, up: 0, picture: 0 };
   const projection = { s: 0, l: 0, inDomain: false },
     workspace = createPlanProjectionWorkspace(),
     sample = createPlanCoordinateSample(),
     point = { x: 0, z: 0 };
 
-  /** The route's weather stretches within `[from, to]`, read from the resident window's occurrences. */
+  /** The route's weather stretches within `[from, to]`, read from the resident window's occurrences, and their winds. */
   const readStretches = (occurrences: readonly RouteOccurrence[], from: number, to: number) => {
     stretches.length = 0;
+    winds.length = 0;
     for (const occurrence of occurrences) {
       if (occurrence.end < from || occurrence.start > to) continue;
       for (const { stretch, pictures } of occurrence.section.appearance.weather) {
         const start = routeS(occurrence, stretch.start),
           end = routeS(occurrence, stretch.end);
         if (end < from || start > to) continue;
-        stretches.push({
-          start,
-          end,
-          motion: WEATHER_MOTION[stretch.falling][stretch.wind],
-          pictures: pictures.map(asset),
-        });
+        const motion = WEATHER_MOTION[stretch.falling][stretch.wind];
+        stretches.push({ start, end, motion, pictures: pictures.map(asset) });
+        if (!winds.includes(motion.acrossMps)) winds.push(motion.acrossMps);
       }
     }
   };
+  const stretchAt = (along: number) => stretches.find((t) => along >= t.start && along < t.end);
 
   return Object.freeze({
     /** One fixed step: time moves on. */
@@ -135,7 +179,8 @@ export function createWeather() {
     /** Every particle `camera` sees this frame, in the air or landing, casting no shadow; reused frame to frame. */
     sprites(camera: CameraState, scene: WeatherScene): readonly CourseSprite[] {
       sprites.length = 0;
-      const { ahead, side, height, landingFrameSeconds } = WEATHER_VOLUME;
+      // What the camera sees: the volume from the camera to `ahead` beyond the player, `side` about its lateral.
+      const { ahead, side, height } = WEATHER_VOLUME;
       const s = cameraRulerStation(camera, camera.s);
       const player = camera.reversed ? s - cameraDistance(camera) : s + cameraDistance(camera);
       const [from, to] = camera.reversed ? [player - ahead, s] : [s, player + ahead];
@@ -145,12 +190,11 @@ export function createWeather() {
       point.z = camera.z;
       const l = scene.world.coordinates.locateLocal(point, s, projection, workspace).l;
       // Every cell holds as many particles as the densest weather's volume, the fraction by chance; a stretch keeps its
-      // share of them.
+      // share of them. The wind drives each field of cells across, each speed its own, so a particle comes and goes
+      // only at the volume's sides, and at a stretch's ends, which its place along the road never crosses.
       const expected = (DENSEST * CELL_METERS * CELL_METERS * height) / 1000;
       let used = 0;
-      // The wind drives the whole field of cells across, each speed its own: a particle is fixed in the world but for its
-      // fall and the wind, and comes and goes only at the volume's sides.
-      for (const acrossMps of new Set(stretches.map((t) => t.motion.acrossMps))) {
+      for (const acrossMps of winds) {
         const drift = acrossMps * time;
         for (let i = Math.floor(from / CELL_METERS); i * CELL_METERS < to; i++)
           for (let j = Math.floor((l - side - drift) / CELL_METERS); j * CELL_METERS + drift < l + side; j++) {
@@ -158,30 +202,19 @@ export function createWeather() {
             for (let k = 0; k < count; k++) {
               const along = (i + hash(i, j, 4 * k)) * CELL_METERS;
               if (along < from || along >= to) continue;
-              const stretch = stretches.find((t) => along >= t.start && along < t.end);
+              const stretch = stretchAt(along);
               if (!stretch || stretch.motion.acrossMps !== acrossMps) continue;
               if (hash(i, j, 4 * k + 3) * DENSEST >= stretch.motion.perThousandCubicMetres) continue;
-              const { motion, pictures } = stretch;
-              const across = (j + hash(i, j, 4 * k + 1)) * CELL_METERS + drift;
-              if (across < l - side || across >= l + side) continue;
-              // Up: falling from the volume's top to the road, then showing its landing pictures in turn, over and over;
-              // one that does not fall is held at its own height in the volume.
-              const falling = height / motion.fallMps;
-              const cycle = falling + (pictures.length - 1) * landingFrameSeconds;
-              const phase = motion.fallMps > 0 ? wrap(hash(i, j, 4 * k + 2) * cycle + time, cycle) : 0;
-              const landed = phase >= falling;
+              weatherParticle(i, j, k, stretch.motion, stretch.pictures.length, time, particle);
+              if (particle.across < l - side || particle.across >= l + side) continue;
               const sprite = pool[used] ?? (pool[used] = createParticle());
               used++;
-              scene.world.coordinates.toWorld(along, across, sample);
+              scene.world.coordinates.toWorld(along, particle.across, sample);
               sprite.x = sample.x;
               sprite.z = sample.z;
-              sprite.y =
-                scene.world.height.sample(along) +
-                (landed ? 0 : motion.fallMps > 0 ? height - motion.fallMps * phase : hash(i, j, 4 * k + 2) * height);
+              sprite.y = scene.world.height.sample(along) + particle.up;
               sprite.sRender = along;
-              sprite.asset = landed
-                ? pictures[1 + Math.min(pictures.length - 2, Math.floor((phase - falling) / landingFrameSeconds))]!
-                : pictures[0]!;
+              sprite.asset = stretch.pictures[particle.picture]!;
               sprites.push(sprite);
             }
           }
