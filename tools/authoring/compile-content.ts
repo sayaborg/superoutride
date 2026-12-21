@@ -144,7 +144,7 @@ export async function compileContent(
 ): Promise<ContentCompilation> {
   const stages = createStageRunner(previous?.stages, store);
   try {
-    const value = await compile(store, measured, stages.run, courses ?? null);
+    const value = await compile(measured, stages.run, courses ?? null);
     return Object.freeze({ ok: true as const, value, stages: stages.stages() });
   } catch (error) {
     if (error instanceof ContentLoadError)
@@ -172,12 +172,7 @@ function parseJson(bytes: Uint8Array, document: string): unknown {
 const deliveredFile = (kind: ContentKind, id: string, bytes: Uint8Array<ArrayBuffer>): DeliveredFile =>
   Object.freeze({ kind, id, bytes });
 
-async function compile(
-  store: ContentStore,
-  measured: boolean,
-  stage: Stage,
-  only: readonly string[] | null,
-): Promise<CompiledContent> {
+async function compile(measured: boolean, stage: Stage, only: readonly string[] | null): Promise<CompiledContent> {
   // The files of a directory with an extension in a stage's store: each one's name, its path under `content/` and its
   // bytes.
   const read = async (from: ContentStore, directory: string, extension = '.json') => {
@@ -192,9 +187,9 @@ async function compile(
     return files;
   };
   type Read = Awaited<ReturnType<typeof read>>;
-  // Where each course and image lies: in its hand-made place or the originals'. A stage reads a course or an image at
-  // its place, which its record keeps.
-  const places = await readContentPlaces(store);
+  // Where each course and image lies: in its hand-made place or the originals', a stage of its own whose listings decide
+  // it; a stage that reads a course or an image at its place reads this stage.
+  const places = await stage('places', (from) => readContentPlaces(from));
   // Each document's file name is its manifest identity; catalogs admit these sources as delivery does.
   const sources = async (directory: string, files: Read) => {
     const result: DocumentSource[] = [];
@@ -210,7 +205,7 @@ async function compile(
     documents.map((source) => deliveredFile(kind, source.id, encodeContentJson(source.value)));
 
   // The vehicle sprite sets, one document each, each admitted on its own and delivered as authored.
-  const sprites = await stage('sprites', [], async (from) => {
+  const sprites = await stage('sprites', async (from) => {
     const diagnostics: AdmissionDiagnostic<string>[] = [];
     const sets: Record<string, VehicleSpriteSet> = {},
       documents: Record<string, VehicleSpriteSetDocument> = {};
@@ -238,46 +233,46 @@ async function compile(
   });
 
   // The text tiles are delivered as authored once admitted.
-  const textTiles = await stage('text-tiles', [], async (from) => {
+  const textTiles = await stage('text-tiles', async (from) => {
     const value = parseJson(await from.read('text-tiles/default.json'), 'content/text-tiles/default.json');
     requireLoaded(admit('content/text-tiles/default.json', () => compileTextTiles(value)));
     return [deliveredFile('image', TEXT_TILES_ID, encodeContentJson(value))];
   });
 
   // The screen pictures are delivered as authored once admitted; series name their images among them.
-  const screenPictures = await stage('screen-pictures', [], async (from) => {
+  const screenPictures = await stage('screen-pictures', async (from) => {
     const read = await documents(from, SCREEN_PICTURES_DIRECTORY);
     return { catalog: requireLoaded(compileScreenPictures(read)), files: delivered('screen-picture', read) };
   });
 
-  const materials = await stage('materials', [], async (from) => {
+  const materials = await stage('materials', async (from) => {
     const read = await documents(from, 'materials');
     return { catalog: requireLoaded(compileSurfaceMaterials(read)), files: delivered('material', read) };
   });
   const materialIds = () => materials.value.catalog.source.materials.map((material) => material.id);
 
   // A catalog material without a surface sound and a surface sound for an unknown material are rejected here.
-  const surfaceSounds = await stage('surface-sounds', [materials], async (from) => {
+  const surfaceSounds = await stage('surface-sounds', async (from) => {
     const read = await documents(from, 'surface-sounds');
     resolveSurfaceSoundRecords(requireLoaded(compileSurfaceSounds(read)), materialIds());
     return delivered('surface-sound', read);
   });
 
   // The puffs, admitted against the material catalog; their pictures are baked when the game loads.
-  const puffs = await stage('puffs', [materials], async (from) => {
+  const puffs = await stage('puffs', async (from) => {
     const read = await documents(from, 'puffs');
     requireLoaded(compilePuffs(read, materialIds()));
     return delivered('puffs', read);
   });
 
   // The contact explosion: its script, an original's, and the pictures it names, each admitted as delivered.
-  const explosions = await stage('contact-explosion', [], async (from) => {
+  const explosions = await stage('contact-explosion', async (from) => {
     const scriptPath = explosionPath(CONTACT_EXPLOSION_SCRIPT),
       scriptValue = parseJson(await from.read(scriptPath), `content/${scriptPath}`),
       script = requireLoaded(admit(`content/${scriptPath}`, () => readExplosionScript(scriptValue)));
     const files = [deliveredFile('explosion', CONTACT_EXPLOSION_SCRIPT, encodeContentJson(scriptValue))];
     for (const name of explosionPictureNames(script)) {
-      const path = imagePath(places, name),
+      const path = imagePath(places.value, name),
         value = parseJson(await from.read(path), `content/${path}`);
       requireLoaded(admit(`content/${path}`, () => readCourseImage(value)));
       files.push(deliveredFile('explosion-picture', name, encodeContentJson(value)));
@@ -285,14 +280,14 @@ async function compile(
     return files;
   });
 
-  const audio = await stage('audio', [], async (from) => {
+  const audio = await stage('audio', async (from) => {
     const read = await documents(from, 'audio');
     return { settings: requireLoaded(compileAudioSettings(read)), files: delivered('audio', read) };
   });
 
   // Recordings are delivered as their authored bytes once admitted; music documents are admitted against them, with
   // titles that fit one line of the text grid.
-  const recordings = await stage('recordings', [], async (from) => {
+  const recordings = await stage('recordings', async (from) => {
     const recordingSources: RecordingSource[] = [];
     for (const group of RECORDING_GROUPS)
       for (const name of await from.list(group)) {
@@ -314,12 +309,12 @@ async function compile(
     };
   });
 
-  const sounds = await stage('engine-sounds', [], async (from) => {
+  const sounds = await stage('engine-sounds', async (from) => {
     const read = await documents(from, 'engine-sounds');
     return { catalog: requireLoaded(compileEngineSounds(read)), files: delivered('engine-sound', read) };
   });
 
-  const definitions = await stage('definitions', [sprites, sounds], async (from) => {
+  const definitions = await stage('definitions', async (from) => {
     const vehicles = await documents(from, 'vehicles'),
       listings = await documents(from, 'vehicle-listings'),
       driving = await documents(from, 'driving');
@@ -339,16 +334,16 @@ async function compile(
   // Each course is its own stage: its document, the images it reads and the materials. A course and its images are
   // delivered only once the course compiles.
   const courses: CompileStage<{ compiled: CompiledCourse; files: DeliveredFile[] }>[] = [];
-  for (const [id, file] of places.courses) {
+  for (const [id, file] of places.value.courses) {
     if (only && !only.includes(id)) continue;
     courses.push(
-      await stage(`course:${file}`, [materials], async (from) => {
+      await stage(`course:${file}`, async (from) => {
         const path = `content/${file}`;
         const document = requireLoaded(readCourseDocumentBytes(await from.read(file), path));
         const prepared = await compileCourseImages(
           document,
           await readCourseImages(courseImageNames(document), (name) =>
-            from.read(imagePath(places, name.slice(0, -'.json'.length))),
+            from.read(imagePath(places.value, name.slice(0, -'.json'.length))),
           ),
         );
         const compiled = requireLoaded(
@@ -371,7 +366,8 @@ async function compile(
       }),
     );
   }
-  const compiledCourses = courses.map((course) => course.value.compiled);
+  // The compiled courses, read where they are used, so a stage that reads them records each.
+  const compiledCourses = () => courses.map((course) => course.value.compiled);
   // A measurement job's selection stops here: it reads the definitions, the materials, the audio and its courses.
   if (only)
     return Object.freeze({
@@ -380,21 +376,21 @@ async function compile(
       materials: materials.value.catalog,
       definitions: definitions.value.definitions,
       audio: audio.value.settings,
-      courses: Object.freeze(compiledCourses),
+      courses: Object.freeze(compiledCourses()),
       unraisedCourseTexts: 0,
       unpicturedSeries: 0,
       seriesClasses: Object.freeze([]),
     });
   // The index takes each course's name and description from the course texts, which every course has an entry in, and
   // its race tracks from the course sounds naming it.
-  const courseIndex = await stage('course-index', [...courses, recordings], async (from) => {
+  const courseIndex = await stage('course-index', async (from) => {
     const document = `content/${COURSE_TEXTS_PATH}`;
     const value = parseJson(await from.read(COURSE_TEXTS_PATH), document);
     const texts = requireLoaded(
       admit(document, () =>
         courseTextsOf(
           readCourseTexts(value),
-          compiledCourses.map((course) => course.id),
+          compiledCourses().map((course) => course.id),
         ),
       ),
     );
@@ -408,7 +404,7 @@ async function compile(
       admit(`content/${COURSE_SOUNDS_DIRECTORY}`, () =>
         courseRaceTracks(
           courseSounds,
-          compiledCourses.map((course) => course.id),
+          compiledCourses().map((course) => course.id),
         ),
       ),
     );
@@ -420,7 +416,7 @@ async function compile(
           COURSE_INDEX_ID,
           encodeContentJson(
             courseIndexDocument(
-              texts.ordered.map((id) => compiledCourses.find((course) => course.id === id)!),
+              texts.ordered.map((id) => compiledCourses().find((course) => course.id === id)!),
               texts.byCourse,
               raceTracks,
             ),
@@ -431,12 +427,12 @@ async function compile(
   });
 
   // Every class is admitted against its compiled course.
-  const series = await stage('series', [definitions, screenPictures, recordings, ...courses], async (from) => {
+  const series = await stage('series', async (from) => {
     const documents = await sources('series', await read(from, 'series', '.series.json'));
     const catalog = requireLoaded(
       compileSeriesCatalog(
         documents,
-        compiledCourses.map((course) => course.id),
+        compiledCourses().map((course) => course.id),
         definitions.value.definitions.vehicles,
         screenPictures.value.catalog,
         recordings.value.tracks,
@@ -448,7 +444,7 @@ async function compile(
       // each run.
       return series.classes.filter(isFixedClass).flatMap((settings) =>
         settings.courses.map((road) => {
-          const course = compiledCourses.find((c) => c.id === road.course)!;
+          const course = compiledCourses().find((c) => c.id === road.course)!;
           const { vehicles } = definitions.value.definitions;
           return Object.freeze({
             course,
@@ -468,7 +464,7 @@ async function compile(
   });
 
   // The front end's selection is admitted against the series, the screen pictures, the tracks and the courses.
-  const frontEnd = await stage('front-end', [series, screenPictures, recordings], async (from) => {
+  const frontEnd = await stage('front-end', async (from) => {
     const read = await documents(from, FRONT_END_DIRECTORY);
     const selection = requireLoaded(
       compileFrontEndSelectionSources(
@@ -499,14 +495,14 @@ async function compile(
     ...frontEnd.value.files,
   ];
   if (measured) {
-    const products = await stage('measured', [definitions, materials, audio, series, ...courses], (from) =>
+    const products = await stage('measured', (from) =>
       measuredFiles(
         from,
         definitions.value.definitions,
         materials.value.catalog,
         audio.value.settings,
         series.value.seriesClasses,
-        compiledCourses,
+        compiledCourses(),
       ),
     );
     files.push(...products.value);
@@ -517,7 +513,7 @@ async function compile(
     materials: materials.value.catalog,
     definitions: definitions.value.definitions,
     audio: audio.value.settings,
-    courses: Object.freeze(compiledCourses),
+    courses: Object.freeze(compiledCourses()),
     unraisedCourseTexts: courseIndex.value.unraised,
     unpicturedSeries: frontEnd.value.unpictured,
     seriesClasses: series.value.seriesClasses,

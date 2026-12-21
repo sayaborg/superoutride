@@ -26,26 +26,31 @@ function memoryStore(files) {
 }
 
 /**
- * Two stages over `store`: `a` reads `a.json` and the files it names; `b` uses `a` and reads every file of `b/`.
- * Each returns what it read and counts its runs in `runs`.
+ * Three stages over `store`: `a` reads `a.json` and the files it names; `b` reads `a`'s value, named in no list, and
+ * every file of `b/`; `c` reads `optional.json`, or says none when it does not read. Each returns what it read and
+ * counts its runs in `runs`.
  */
 async function compile(store, previous, runs) {
   const { run, stages } = createStageRunner(previous, store);
   try {
-    const a = await run('a', [], async (from) => {
+    const a = await run('a', async (from) => {
       runs.a = (runs.a ?? 0) + 1;
       const names = JSON.parse(text(await from.read('a.json')));
       const parts = [];
       for (const name of names) parts.push(text(await from.read(`images/${name}`)));
       return parts.join(',');
     });
-    const b = await run('b', [a], async (from) => {
+    const b = await run('b', async (from) => {
       runs.b = (runs.b ?? 0) + 1;
       const parts = [a.value];
       for (const name of await from.list('b')) parts.push(text(await from.read(`b/${name}`)));
       return parts.join('|');
     });
-    return { ok: true, value: b.value, stages: stages() };
+    const c = await run('c', async (from) => {
+      runs.c = (runs.c ?? 0) + 1;
+      return from.read('optional.json').then(text, () => 'none');
+    });
+    return { ok: true, value: `${b.value}#${c.value}`, stages: stages() };
   } catch (error) {
     return { ok: false, message: error.message, stages: stages() };
   }
@@ -63,7 +68,7 @@ const base = memoryStore(
 
 test('a stage runs again exactly when something it read changed, and its result equals a full compile', async () => {
   const first = await compile(base, undefined, {});
-  assert.equal(first.value, 'X,Y|one');
+  assert.equal(first.value, 'X,Y|one#none');
   // Each change: what runs again, given the first compile's stages.
   for (const [changes, again] of [
     [[], []],
@@ -78,6 +83,8 @@ test('a stage runs again exactly when something it read changed, and its result 
     [[['b/2', bytes('two')]], ['b']],
     [[['b/1', bytes('uno')]], ['b']],
     [[['b/1', null]], ['b']],
+    // A file c failed to read, now there: c, which caught the failure, runs again.
+    [[['optional.json', bytes('here')]], ['c']],
   ]) {
     const store = createLayeredStore(base, new Map(changes));
     const runs = {};
@@ -96,7 +103,21 @@ test('a stage runs again exactly when something it read changed, and its result 
 test('a stage only reads', async () => {
   const { run } = createStageRunner(undefined, base);
   await assert.rejects(
-    run('w', [], (from) => from.write('a.json', bytes('[]'))),
+    run('w', (from) => from.write('a.json', bytes('[]'))),
     /only reads/,
   );
+});
+
+test('stages run one at a time, and a value read outside every stage is no use', async () => {
+  const { run, stages } = createStageRunner(undefined, base);
+  await assert.rejects(
+    run('outer', () => run('inner', () => 1)),
+    /one at a time/,
+  );
+  const a = await run('a', () => 1);
+  const outside = a.value;
+  await run('b', () => outside + 1);
+  await run('c', () => a.value + 1);
+  assert.deepEqual(stages().get('b').uses, []);
+  assert.deepEqual(stages().get('c').uses, [['a', a.key]]);
 });
