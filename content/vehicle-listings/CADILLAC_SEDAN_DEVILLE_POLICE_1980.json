@@ -3,7 +3,7 @@
   "version": 8,
   "form": "car",
   "selectionOrder": 63,
-  "mechanics": "CADILLAC_SEDAN_DEVILLE_POLICE_1980",
+  "mechanics": "CADILLAC_SEDAN_DEVILLE_1980",
   "visuals": {
     "spriteSet": "cadillac-sedan-deville-police-1980",
     "palette": "red-and-white",
