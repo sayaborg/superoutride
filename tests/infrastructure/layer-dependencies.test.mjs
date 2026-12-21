@@ -63,8 +63,8 @@ function toolDirectoryOf(relative) {
 
 // The road data tool's layers, lowest first: the rules every original shares, the CPUs, Sega's 16-bit hardware, the Out
 // Run hardware, the Pole Position hardware, the Namco System 2 hardware, Taito's, JALECO's and KONAMI's,
-// then each original; its commands (the tool's
-// root and each original's `-commands` module) lie above them all.
+// then each original; its commands (the tool's root's and `outrun-sounds-commands`) lie above them all. The research
+// tool (`tools/research/`) lies above the road data tool, which never reads it.
 const roadDataLayers = [
   'shared',
   'cpu',
@@ -205,11 +205,6 @@ function checkDirection(from, to) {
         /^tools\/road-data\/road-data\.ts$/.test(from),
       `road data command imports another command: ${edge}`,
     );
-    // An original's dump is a leaf: its commands alone read it, no conversion.
-    assert.ok(
-      !/-dump\.[jt]s$/.test(to) || source.rank > roadDataLayers.length,
-      `road data dump read below the commands: ${edge}`,
-    );
   }
 }
 
@@ -292,11 +287,6 @@ test('root and layer direction rejects inverse dependencies without broad exempt
   assert.doesNotThrow(() => checkDirection(road('outrun/outrun-commands'), road('road-data-commands')));
   assert.doesNotThrow(() => checkDirection(road('turbo-outrun/turbo-outrun-commands'), road('outrun/b')));
   assert.doesNotThrow(() => checkDirection(road('outrun/a'), road('outrun/b')));
-  assert.throws(
-    () => checkDirection(road('outrun/outrun-course'), road('outrun/outrun-dump')),
-    /dump read below the commands/,
-  );
-  assert.doesNotThrow(() => checkDirection(road('outrun/outrun-commands'), road('outrun/outrun-dump')));
   assert.throws(
     () => checkDirection(road('at-speed-commands'), 'tools/road-data/outrun/outrun-commands.js'),
     /command imports another command/,

@@ -12,7 +12,8 @@ and [CISCO HEAT](cisco-heat-road-data.md). What the conversion does not yet cove
 ([Courses of the originals](NEXT.md#courses-of-the-originals)).
 
 The road data tool (`tools/road-data/`) lies in layers, each a directory, lowest first. A module imports only its own
-layer's and those below, no original imports another, and an original's dump is a leaf its commands alone read; the
+layer's and those below and no original imports another; the research on the ROMs lies apart, in the research tool
+(`tools/research/`, its directories named as these), which uses these layers and which none of them uses; the
 [dependency check](../tests/infrastructure/layer-dependencies.test.mjs) holds this. Each module's comment says what it
 holds and links the section here that states its rule; this is their one map.
 
@@ -57,8 +58,7 @@ holds and links the section here that states its rule; this is their one map.
   - _K's_: the [shared constants](#shared-constants) (`shared-constants`) and K's table of looks (`sprite-table.json`).
 - **The CPUs** (`cpu/`), how a CPU's program is read, whatever its board: a 16-bit program's words and the halves it is
   interleaved from and a program from its pairs of ROMs (`program-words`), the instructions a 68000 routine can run, walked by their encodings
-  (`routine-paths`), a 68000 for the research commands (`cpu-68000`), and a Z80's and a Z8002's instructions read as
-  Zilog's manuals encode them, for the research listings (`z80-instructions`, `z8000-instructions`).
+  (`routine-paths`) and a 68000 for the research commands (`cpu-68000`).
 - **Sega's 16-bit hardware** (`sega-16/`), how its hardware is read and nothing of the port: the images the ROMs make
   (`rom-images`: the tile ROMs' bit planes and a tile's pixels, the sprite ROMs'
   words, the road ROM's lines and an edge's pixels a line fitted across them), the sprite hardware's pixels (`sprite-pixels`), and the display the originals draw on (`display`: its screen's 224 rows, its pixels' 15/14 aspect, the shadow pen 10, the
@@ -68,10 +68,10 @@ holds and links the section here that states its rule; this is their one map.
   others on the hardware share: the road tables in OUTRUN's format (`road-tables`: palette words and their colors,
   curves, widths and heights, scenery points, road paths and height tables, the road widths they give), the clock
   ([`clock`](#the-programs-clock)), the hills with OUTRUN's road position and stripes' period (`hills`) and the heights'
-  procedure (`height-procedure`), the ticks at one speed (`ticks`), how objects approach the car (`object-approach`: an
+  procedure (`height-procedure`), how objects approach the car (`object-approach`: an
   approach table's step and where an object at a line stands, `lineAhead`), the road ROM's nearest line two roads are
   checked against (`road-line`), the strips as boards (`strips`), the background layers (`backgrounds`), its constants
-  ([`constants`](#the-hardwares-constants)), and the grades' rule on the hardware (`screen-frames`, `table-grades`).
+  ([`constants`](#the-hardwares-constants)), and the grades' rule on the hardware (`table-grades`).
 - **The Pole Position hardware** (`pole-position-hardware/`), how Namco's Pole Position hardware is read: its display
   (`display`: its frames a second, its 224 rows and 256 columns, its pixels' 6/7 aspect), its colors (`colors`: a
   palette PROM's color and a road palette's colors, one a lateral step) and its sprites (`sprites`: a sprite's pixels
@@ -108,14 +108,14 @@ holds and links the section here that states its rule; this is their one map.
   places and hits (`chase-hq-objects`) and pictures (`chase-hq-boards`), its course tables and road position
   (`chase-hq-road`), its heights (`chase-hq-heights`), its plan (`chase-hq-plan`), its road's picture at its nearest row
   (`chase-hq-road-picture`), its road across, its lanes, limits, bands and materials (`chase-hq-road-across`), its
-  skies' bands and their changes (`chase-hq-backgrounds`), its conversion (`chase-hq-course`), its dump
-  (`chase-hq-dump`), its commands (`chase-hq-commands`) and its top speed run on its code (`chase-hq-goals`). TOP
+  skies' bands and their changes (`chase-hq-backgrounds`), its conversion (`chase-hq-course`) and its top
+  speed run on its code (`chase-hq-goals`). TOP
   SPEED's (`top-speed/`) are its programs' and tile ROMs (`top-speed-rom`), its course tables, paths, courses and road
   position (`top-speed-road`), its heights (`top-speed-heights`), its plan (`top-speed-plan`), its road across, its
   lanes, limits and ground (`top-speed-road-across`), its road's picture at its nearest line (`top-speed-road-picture`),
   its skies' bands, color sets and changes (`top-speed-backgrounds`), its sprites' tiles and map (`top-speed-sprites`),
   its things' descriptors (`top-speed-things`), places and hits (`top-speed-objects`) and pictures (`top-speed-boards`),
-  its conversion (`top-speed-course`), its dump (`top-speed-dump`) and its commands (`top-speed-commands`). CONTINENTAL
+  and its conversion (`top-speed-course`). CONTINENTAL
   CIRCUS's (`continental-circus/`) are its programs' and tile ROM (`continental-circus-rom`), its skies' bands
   (`continental-circus-backgrounds`), its courses' laps and clock (`continental-circus-road`), its road's picture and
   scale across and its car's limits (`continental-circus-road-picture`), its road's colors
@@ -131,23 +131,25 @@ holds and links the section here that states its rule; this is their one map.
   (`cisco-heat-screen-frames`), its objects (`cisco-heat-objects`) and its conversion (`cisco-heat-course`). WEC LE MANS 24's (`wec-le-mans-24/`) are its programs' and sprite and road ROMs
   (`wec-le-mans-24-rom`), its pictures and colours (`wec-le-mans-24-sprites`), its curve and height tables
   (`wec-le-mans-24-road`), its road's picture and colours, scale across and car's limit
-  (`wec-le-mans-24-road-picture`), its race laid end to end (`wec-le-mans-24-race`), its conversion
-  (`wec-le-mans-24-course`) and its commands
-  (`wec-le-mans-24-commands`).
+  (`wec-le-mans-24-road-picture`), its race laid end to end (`wec-le-mans-24-race`) and its
+  conversion (`wec-le-mans-24-course`).
 - **The commands**, at the tool's root: the entry (`road-data`), the register of the originals (`originals-register`:
   each original's ROM source and conversion, in the order they are raised; the one list of them), what the commands
   share (`road-data-commands`), a conversion's outputs (`original-outputs`), each conversion's command, every original
   raised at once and the read accounts (`originals-commands`), and OUTRUN's local originals
   (`outrun/outrun-sounds-commands`).
-- **The research commands**, which the [research tool](development.md#research-tools) runs and the road data tool
-  does not: each original's dump and checks (its `<original>-commands` module), the grades' pieces solved
-  (`screen-pieces-commands`), the checks against the originals' ticks (`at-speed-commands`, `height-ticks-commands`,
-  `goal-ticks-commands`, `row-ticks-commands`), and the research aids, which read a ROM set's bytes for a description
-  (`research-commands`).
+- **The research** (`tools/research/`), which the [research tool](development.md#research-tools) runs and the road data
+  tool does not: its entry (`research`), each original's dump and checks (in its directory, its `-dump`, `-ticks` and
+  `-commands` modules), the ticks at one speed and the grades' frames on the Out Run hardware (`out-run-hardware/`:
+  `ticks`, `screen-frames`), a Z80's and a Z8002's instructions read as Zilog's manuals encode them, for the research
+  listings (`cpu/`: `z80-instructions`, `z8000-instructions`), the grades' pieces solved (`screen-pieces-commands`),
+  the checks against the originals' ticks (`at-speed-commands`, `height-ticks-commands`, `goal-ticks-commands`,
+  `row-ticks-commands`), and the research aids, which read a ROM set's bytes for a description (`research-commands`).
 
 ### An original's modules
 
-Each original's modules are `<original>-<role>`, one role a suffix, every original's alike:
+Each original's modules are `<original>-<role>`, one role a suffix, every original's alike; the research's (`-ticks`,
+`-dump`, `-commands`) lie in its directory under `tools/research/`:
 
 | Suffix           | Role                                                                                                                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -162,7 +164,7 @@ Each original's modules are `<original>-<role>`, one role a suffix, every origin
 | `-layout`        | one course laid out as a course document: its plan, profile, Sections, lanes, strips, objects and gates                                          |
 | `-course`        | its conversion: from its ROM set, its courses, pictures, skies and report                                                                        |
 | `-constants`     | its own constants and fixed rules, each with its reason                                                                                          |
-| `-dump`          | its research dump, a leaf its commands alone read                                                                                                |
+| `-dump`          | its research dump, which its research commands write and read                                                                                    |
 | `-commands`      | its research commands: their arguments, the reading of its zips and the dumps' writing                                                           |
 
 A role an original lacks its chapter names, with why. A role one original alone has is its own module, named for it:
