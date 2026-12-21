@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "seaside-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 4,
   "bearing": 0,
   "sections": [
@@ -1677,7 +1677,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "seaside-2",
@@ -2510,7 +2511,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "seaside-3",
@@ -3279,24 +3281,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "seaside-1-seaside-2",
-      "from": { "section": "seaside-1", "lane": "a" },
-      "to": "seaside-2"
-    },
-    {
-      "id": "seaside-2-seaside-3",
-      "from": { "section": "seaside-2", "lane": "a" },
-      "to": "seaside-3"
-    },
-    {
-      "id": "seaside-3-seaside-1",
-      "from": { "section": "seaside-3", "lane": "a" },
-      "to": "seaside-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

@@ -11,7 +11,10 @@ import type { CourseGround } from '../course-ground.js';
 import type { CourseCrossing, CourseObject } from '../course-objects.js';
 import type { CourseWeather } from '../course-weather.js';
 
-/** Canonical reusable node, including back-references. Topology may intentionally cycle. */
+/** A course's kind: a circuit laps its Sections, a linear course ends with its last. */
+export type CourseType = 'CIRCUIT' | 'LINEAR';
+
+/** One Section of a course's sequence; a circuit's last Section's `exit` refers back to its first. */
 export interface CompiledSection {
   readonly id: string;
   readonly segments: readonly CompiledPlanSegment[];
@@ -32,14 +35,14 @@ export interface CompiledSection {
   /** The cars that cross the road by themselves, in station order. */
   readonly crossings: readonly CourseCrossing[];
   readonly appearance: CourseAppearance;
-  readonly incoming: readonly CompiledLink[];
-  readonly outgoing: readonly CompiledLink[];
+  /** The Link to the next Section of the sequence; null at a linear course's last Section. */
+  readonly exit: CompiledLink | null;
 }
 
 /** Derived terminal cross-section. Its chainage is either zero or the Section length. */
 export interface CompiledCut {
   readonly section: CompiledSection;
-  /** The lane the cut runs through: a Link's named lane, or the entered Section's centre lane. */
+  /** The lane the cut runs through: the leaving Section's exit lane, or the entered Section's centre lane. */
   readonly lane: CompiledLane;
   /** The cut lane's centre, the lateral of the cut's frame. */
   readonly lateralOrigin: number;
@@ -61,7 +64,6 @@ export interface CompiledLimitStep {
 
 /** A seam's geometry: the cut it leaves by, the cut it enters by and the frame map between. */
 export interface CompiledLink {
-  readonly id: string;
   readonly from: CompiledCut;
   readonly to: CompiledCut;
   /** Maps the `from` Section's frame to the `to` Section's frame, like `worldFromSection`. */

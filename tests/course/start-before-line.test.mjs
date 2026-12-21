@@ -46,8 +46,8 @@ function circuit(start, climb = 0, lastTurn = 120, closed = true) {
   const id = (k) => `sector-${k + 1}`;
   const document = {
     format: 'superoutride.course',
-    version: 74,
-    entry: id(0),
+    version: 75,
+    kind: closed ? 'CIRCUIT' : 'LINEAR',
     maxLaps: closed ? 3 : 1,
     bearing: 0,
     sections: [0, 1, 2].map((k) => ({
@@ -121,11 +121,7 @@ function circuit(start, climb = 0, lastTurn = 120, closed = true) {
           ? { kind: 'finish', id: 'RING-FINISH', at: { joint: closed ? 'end' : `c${k}`, offset: 0 } }
           : { kind: 'checkpoint', id: `RING-CP${k + 1}`, at: { joint: 'end', offset: 0 } },
       ],
-    })),
-    links: (closed ? [0, 1, 2] : [0, 1]).map((k) => ({
-      id: `${id(k)}-to-${id((k + 1) % 3)}`,
-      from: { section: id(k), lane: 'a' },
-      to: id((k + 1) % 3),
+      exit: closed || k < 2 ? { lane: 'a' } : null,
     })),
   };
   return normalizeCoursePositions(document).document;
@@ -154,16 +150,19 @@ test("a circuit's Route begins before its line, in the Section returning to its 
   const course = await startIn('sector-3');
   const last = course.sections.find((s) => s.id === 'sector-3');
   assert.equal(course.gates.start, last);
-  const builder = createCourseRoute(course.entry, course.gates.start);
+  const builder = createCourseRoute(course.sections[0], course.gates.start);
   const { route } = builder;
   const length = last.coordinates.domain.end;
   const [before, entry] = route.occurrences;
   assert.equal(route.start, -length);
   assert.deepEqual([before.section, before.start, before.end], [last, -length, 0]);
-  assert.deepEqual([entry.section, entry.start, entry.incoming?.to.section], [course.entry, 0, course.entry]);
+  assert.deepEqual(
+    [entry.section, entry.start, entry.incoming?.to.section],
+    [course.sections[0], 0, course.sections[0]],
+  );
   // The Section before the line meets the entry in the world as the lap does.
   const end = pose(last, length, before.worldFromSection),
-    origin = pose(course.entry, 0, entry.worldFromSection);
+    origin = pose(course.sections[0], 0, entry.worldFromSection);
   assert.ok(Math.hypot(end.x - origin.x, end.z - origin.z) < 1e-6);
   builder.extendThrough(3 * length);
   const again = route.occurrences.find((o) => o.ordinal > 1 && o.section === last);
@@ -177,10 +176,10 @@ test('a Link carries the height its Sections differ by at the seam, and each lap
   const course = await startIn('sector-1', 4);
   const last = course.sections.find((s) => s.id === 'sector-3');
   assert.deepEqual(
-    course.sections.map((s) => s.outgoing[0].rise),
+    course.sections.map((s) => s.exit.rise),
     [0, 0, 4],
   );
-  const builder = createCourseRoute(course.entry);
+  const builder = createCourseRoute(course.sections[0]);
   const length = course.sections.reduce((sum, s) => sum + s.coordinates.domain.end, 0);
   builder.extendThrough(2 * length + 1);
   const readers = createCourseRouteReaders(builder.route);
@@ -199,22 +198,22 @@ test('a Link carries the height its Sections differ by at the seam, and each lap
 test('a ring that does not close is a circuit: each lap goes on from where the one before ends', async () => {
   const course = await startIn('sector-1', 4, 100);
   assert.equal(course.type, 'CIRCUIT');
-  const builder = createCourseRoute(course.entry);
+  const builder = createCourseRoute(course.sections[0]);
   const length = course.sections.reduce((sum, s) => sum + s.coordinates.domain.end, 0);
   builder.extendThrough(length + 1);
   const last = builder.route.occurrences.find((o) => o.section.id === 'sector-3');
-  const again = builder.route.occurrences.find((o) => o.ordinal > 0 && o.section === course.entry);
+  const again = builder.route.occurrences.find((o) => o.ordinal > 0 && o.section === course.sections[0]);
   // The second lap's entry lies where the first lap's last Section ends, 20° short of a turn, 4 m up.
   const end = pose(last.section, last.section.coordinates.domain.end, last.worldFromSection),
-    start = pose(course.entry, 0, again.worldFromSection);
+    start = pose(course.sections[0], 0, again.worldFromSection);
   assert.ok(Math.hypot(end.x - start.x, end.z - start.z) < 1e-9);
   assert.ok(Math.hypot(start.x, start.z) > 10);
-  assert.ok(Math.abs(again.heading - course.entry.segments[0].start.heading - (340 * Math.PI) / 180) < 1e-9);
+  assert.ok(Math.abs(again.heading - course.sections[0].segments[0].start.heading - (340 * Math.PI) / 180) < 1e-9);
   assert.equal(again.heightOrigin, 4);
 });
 
-test('a start in any other Section than the entry or the one returning to it is refused', async () => {
-  await assert.rejects(startIn('sector-2'), /start gate must belong to the entry Section/);
+test("a start in any Section but the first, or a circuit's last, is refused", async () => {
+  await assert.rejects(startIn('sector-2'), /start gate must belong to the first Section/);
 });
 
 test('from a start before the line, laps and checkpoints count from the line, as the reference run times them', async () => {
@@ -274,7 +273,7 @@ test("a racing line's timing reads the race's own FINISH lines and times the run
 
 test('the Route start holds a vehicle rolling back past it, and the camera has room', async () => {
   const course = await startIn('sector-3');
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const { route } = scene.runtime;
   const rearmost = courseStartGrid(course.gates, false).at(-1);
   assert.ok(gridRouteS(route, rearmost) - cameraDistance(CAMERA_DEFINITION) >= route.start);

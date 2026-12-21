@@ -107,7 +107,7 @@ async function drive(
   );
   const vehicleConfiguration = createRunVehicle(entry, content.definitions.driving);
   const catalog = { vehicles: content.definitions.vehicles };
-  const scene = createCourseScene(course.entry, course.gates, catalog.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, catalog.vehicles);
   const id = entry.compiledVehicle.id;
   const rules: ClassRules = Object.freeze({
     course: course.id,

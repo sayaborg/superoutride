@@ -14,7 +14,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 74;
+export const COURSE_DOCUMENT_VERSION = 75;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -65,12 +65,12 @@ export interface BoundaryDocument {
   readonly knots: readonly { readonly at: CoursePosition; readonly lateral: Lateral }[];
 }
 
-export interface LinkDocument {
-  readonly id: string;
-  /** The lane the Link leaves by, at its Section's end; it continues as the next Section's centre lane. */
-  readonly from: { readonly section: string; readonly lane: string };
-  /** The Section the Link enters. */
-  readonly to: string;
+/**
+ * How a Section leaves for the next Section of the course: by its lane `lane` at its end, which continues as the next
+ * Section's centre lane.
+ */
+export interface SectionExitDocument {
+  readonly lane: string;
 }
 
 /**
@@ -244,6 +244,8 @@ export interface SectionDocument {
   /** The Section's weather stretches, in order and apart; where none lies the weather is clear. */
   readonly weather: readonly WeatherDocument[];
   readonly gates: readonly CourseGateDocument[];
+  /** How the Section leaves for the next one; null at a linear course's last Section, which nothing follows. */
+  readonly exit: SectionExitDocument | null;
 }
 
 export interface CourseLandmarkDocument {
@@ -288,20 +290,26 @@ export interface CourseRules {
   readonly maxLaps: number;
 }
 
+/** A course's kinds: a circuit runs its Sections round in laps, a linear course once, to its last Section's end. */
+export const COURSE_KINDS = Object.freeze(['CIRCUIT', 'LINEAR'] as const);
+export type CourseKind = (typeof COURSE_KINDS)[number];
+
+/**
+ * A course: its Sections in order, the first the one a run enters. Each Section is followed by the next in the list;
+ * the last by the first on a circuit, by nothing on a linear course.
+ */
 export interface CourseDocument {
   readonly format: 'superoutride.course';
   readonly version: typeof COURSE_DOCUMENT_VERSION;
-  /** The Section a course run enters. */
-  readonly entry: string;
+  readonly kind: CourseKind;
   /** The most laps a run may take on this course. */
   readonly maxLaps: number;
   /**
-   * The compass direction of the road at the entry Section's origin, degrees clockwise from north in [0, 360):
+   * The compass direction of the road at the first Section's origin, degrees clockwise from north in [0, 360):
    * presentation data that only the course map reads.
    */
   readonly bearing: number;
   readonly sections: readonly SectionDocument[];
-  readonly links: readonly LinkDocument[];
 }
 
 function position(value: unknown, path: string): CoursePosition {
@@ -755,6 +763,7 @@ function section(value: unknown, path: string): SectionDocument {
     'environments',
     'weather',
     'gates',
+    'exit',
   ]);
   return Object.freeze({
     id: readString(v.id, `${path}/id`, ID),
@@ -797,7 +806,13 @@ function section(value: unknown, path: string): SectionDocument {
     environments: environments(v.environments, `${path}/environments`),
     weather: readArray(v.weather, `${path}/weather`, weather, { max: COURSE_DOCUMENT_LIMITS.weatherStretches }),
     gates: readArray(v.gates, `${path}/gates`, gate, { max: COURSE_DOCUMENT_LIMITS.gates }),
+    exit: v.exit === null ? null : sectionExit(v.exit, `${path}/exit`),
   });
+}
+
+function sectionExit(value: unknown, path: string): SectionExitDocument {
+  const v = readRecord(value, path, ['lane']);
+  return Object.freeze({ lane: readString(v.lane, `${path}/lane`, ID) });
 }
 
 function gate(value: unknown, path: string): CourseGateDocument {
@@ -861,34 +876,17 @@ export function readCourseDocument(input: unknown, document = ''): CourseResult<
     // Format and version are checked before the current schema's fields.
     const v = readDocument(
       input,
-      ['format', 'version', 'entry', 'maxLaps', 'bearing', 'sections', 'links'],
+      ['format', 'version', 'kind', 'maxLaps', 'bearing', 'sections'],
       'superoutride.course',
       COURSE_DOCUMENT_VERSION,
     );
     const result: CourseDocument = Object.freeze({
       format: 'superoutride.course',
       version: COURSE_DOCUMENT_VERSION,
-      entry: readString(v.entry, '/entry', ID),
+      kind: readEnum(v.kind, COURSE_KINDS, '/kind'),
       maxLaps: readNumber(v.maxLaps, '/maxLaps', { min: 1, max: RUN_RULE_LIMITS.laps, integer: true }),
       bearing: readNumber(v.bearing, '/bearing', { min: 0, max: 360, exclusiveMax: true }),
-      sections: readIdentified(v.sections, '/sections', section, { max: COURSE_DOCUMENT_LIMITS.sections }),
-      links: readIdentified(
-        v.links,
-        '/links',
-        (item, at) => {
-          const link = readRecord(item, at, ['id', 'from', 'to']);
-          const from = readRecord(link.from, `${at}/from`, ['section', 'lane']);
-          return Object.freeze({
-            id: readString(link.id, `${at}/id`, ID),
-            from: Object.freeze({
-              section: readString(from.section, `${at}/from/section`, ID),
-              lane: readString(from.lane, `${at}/from/lane`, ID),
-            }),
-            to: readString(link.to, `${at}/to`, ID),
-          });
-        },
-        { max: COURSE_DOCUMENT_LIMITS.links },
-      ),
+      sections: readIdentified(v.sections, '/sections', section, { min: 1, max: COURSE_DOCUMENT_LIMITS.sections }),
     });
     const gateIds = new Set<string>();
     let gateCount = 0;

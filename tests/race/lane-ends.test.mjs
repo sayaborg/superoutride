@@ -15,7 +15,7 @@ const materials = await loadSurfaceMaterials(content);
 const course = await loadDeliveredCourse(content, 'chase-hq-1', materials);
 
 test("every lane's end names a lane to merge toward beside the driver's own lane, where the driver is", () => {
-  const builder = createCourseRoute(course.entry);
+  const builder = createCourseRoute(course.sections[0]);
   const { route } = builder;
   builder.extendThrough(Infinity);
   const field = createCourseLaneField(route);

@@ -4,7 +4,6 @@ import { AdmissionError, type AdmissionCode, type AdmissionDiagnostic } from '..
 type CourseDiagnosticCode =
   | AdmissionCode
   | 'parse_failure'
-  | 'empty_course'
   | 'empty_section'
   | 'invalid_position'
   | 'invalid_plan'

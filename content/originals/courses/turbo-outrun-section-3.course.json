@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "miami",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -11191,7 +11191,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "miami-2",
@@ -33310,7 +33311,8 @@
           "id": "miami-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "new-orleans",
@@ -65010,7 +65012,8 @@
           "id": "new-orleans-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "san-antonio",
@@ -106828,7 +106831,8 @@
           "id": "san-antonio-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "dallas",
@@ -130098,7 +130102,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "dallas-2",
@@ -136863,34 +136868,8 @@
           "id": "dallas-GOAL",
           "at": { "joint": "end", "offset": -187.381004 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "miami-miami-2",
-      "from": { "section": "miami", "lane": "b" },
-      "to": "miami-2"
-    },
-    {
-      "id": "miami-2-new-orleans",
-      "from": { "section": "miami-2", "lane": "b" },
-      "to": "new-orleans"
-    },
-    {
-      "id": "new-orleans-san-antonio",
-      "from": { "section": "new-orleans", "lane": "b" },
-      "to": "san-antonio"
-    },
-    {
-      "id": "san-antonio-dallas",
-      "from": { "section": "san-antonio", "lane": "b" },
-      "to": "dallas"
-    },
-    {
-      "id": "dallas-dallas-2",
-      "from": { "section": "dallas", "lane": "b" },
-      "to": "dallas-2"
+      ],
+      "exit": null
     }
   ]
 }

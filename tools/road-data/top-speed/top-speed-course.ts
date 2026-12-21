@@ -109,7 +109,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 39;
+export const TOP_SPEED_CONVERSION_VERSION = 40;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;

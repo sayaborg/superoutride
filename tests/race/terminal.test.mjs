@@ -33,7 +33,7 @@ const load = (stem) => loadDeliveredCourse(definitionContent, stem, materials);
 test('outside projection follows previous chainage across clamped and tangent-ray candidates', async () => {
   const course = await load('super-hang-on-africa');
   // The linear chain loaded through its terminal Section.
-  const chain = createCourseRoute(course.entry);
+  const chain = createCourseRoute(course.sections[0]);
   chain.extendThrough(Infinity);
   const { route } = chain;
   const readers = createCourseRouteReaders(route);
@@ -51,8 +51,8 @@ test('outside projection follows previous chainage across clamped and tangent-ra
   readers.coordinates.locateLocal(world, route.end + 39, out, workspace);
   assert.ok(Math.abs(out.s - (route.end + 40)) < 1e-8);
   // A genuine in-domain foot still wins over an endpoint nearer previous s: 10 m into the entry Section's first arc.
-  const arc = course.entry.segments.find((segment) => segment.curvature !== 0).sStart;
-  for (const coordinates of [course.entry.coordinates, readers.coordinates]) {
+  const arc = course.sections[0].segments.find((segment) => segment.curvature !== 0).sStart;
+  for (const coordinates of [course.sections[0].coordinates, readers.coordinates]) {
     coordinates.toWorld(arc + 10, 0, world);
     coordinates.locateLocal(world, arc, out, workspace);
     assert.ok(out.inDomain);
@@ -89,7 +89,7 @@ test('Run accepts a short terminal runout, including solo play; a loop is not a 
   };
   assert.doesNotThrow(() => resolveRunSetup(short, alone, configuration, 0, vehicle));
   const ringCourse = await load('tsukuba');
-  const ring = createCourseRoute(ringCourse.entry);
+  const ring = createCourseRoute(ringCourse.sections[0]);
   ring.extendThrough(ring.route.end + 1);
   assert.equal(ring.route.terminal, null);
   const ringAlone = fieldClass(ringCourse, 'TESTAROSSA');
@@ -110,7 +110,7 @@ test('the fastest vehicle over the end of the road at its top speed recovers at 
   const fastest = definitions.vehicles
     .map((v) => ({ v, cap: createRunMechanics(createRunVehicle(v, definitions.driving)).speedCap }))
     .reduce((a, b) => (b.cap > a.cap ? b : a));
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const prepared = await prepareRun(
     definitionContent,
     { vehicles: definitions.vehicles, driving: definitions.driving, materials },

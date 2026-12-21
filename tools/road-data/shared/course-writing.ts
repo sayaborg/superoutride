@@ -5,38 +5,33 @@
 import {
   COURSE_DOCUMENT_VERSION,
   type CourseDocument,
-  type LinkDocument,
   type SectionDocument,
 } from '../../../src/course/course-document.js';
 import { BEARING } from './shared-constants.js';
 
-/** The Link from Section `from`, leaving by its lane `lane`, into Section `to`: its id the two Sections' ids joined. */
-export const link = (from: string, lane: string, to: string): LinkDocument => ({
-  id: `${from}-${to}`,
-  from: { section: from, lane },
-  to,
-});
-
-/** The Links joining `sections` in order, each leaving by lane `lane`; with `loop`, the last into the first too. */
-export const chainLinks = (sections: readonly { readonly id: string }[], lane: string, loop = false) =>
-  (loop ? sections : sections.slice(0, -1)).map((section, i) =>
-    link(section.id, lane, sections[(i + 1) % sections.length]!.id),
-  );
+/** A Section as a conversion lays it: everything but its exit, which its place in the course gives it. */
+export type SectionBody = Omit<SectionDocument, 'exit'>;
 
 /**
- * The course document of `sections`, entered at the first, joined by `links`, run at most `maxLaps` times (a
- * non-circuit once, the course format's rule), bearing `BEARING` at its entry. Its name is its course text's.
+ * The course document of `sections` in order, the first entered, each leaving for the next by its lane in `exits`:
+ * one lane for each Section but the last on a linear course, one for each on a circuit, whose last leaves for the
+ * first. A circuit is run at most `maxLaps` times, a linear course once (the course format's rule); it bears `BEARING`
+ * at its first Section. Its name is its course text's.
  */
 export const courseDocument = (
-  sections: readonly SectionDocument[],
-  links: readonly LinkDocument[],
+  sections: readonly SectionBody[],
+  exits: readonly string[],
   maxLaps = 1,
-): CourseDocument => ({
-  format: 'superoutride.course',
-  version: COURSE_DOCUMENT_VERSION,
-  entry: sections[0]!.id,
-  maxLaps,
-  bearing: BEARING,
-  sections,
-  links,
-});
+): CourseDocument => {
+  const circuit = exits.length === sections.length;
+  if (!circuit && exits.length !== sections.length - 1)
+    throw new RangeError(`${exits.length} exits for ${sections.length} Sections`);
+  return {
+    format: 'superoutride.course',
+    version: COURSE_DOCUMENT_VERSION,
+    kind: circuit ? 'CIRCUIT' : 'LINEAR',
+    maxLaps,
+    bearing: BEARING,
+    sections: sections.map((section, i) => ({ ...section, exit: i < exits.length ? { lane: exits[i]! } : null })),
+  };
+};

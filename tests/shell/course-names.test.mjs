@@ -191,7 +191,7 @@ test('a course name as long as the course texts admit fits every screen that sho
     fieldClass(course, player.compiledVehicle.id),
     { mode: 'RACE', vehicleId: player.compiledVehicle.id, color: null },
   );
-  const scene = createCourseScene(course.entry, course.gates, vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, vehicles);
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
   race.start();
   const observed = race.observe().player;

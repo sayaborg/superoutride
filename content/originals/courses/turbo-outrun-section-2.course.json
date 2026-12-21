@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "chicago",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -10378,7 +10378,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "chicago-2",
@@ -22055,7 +22056,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "chicago-3",
@@ -27807,7 +27809,8 @@
           "id": "chicago-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "st-louis",
@@ -63966,7 +63969,8 @@
           "id": "st-louis-CP",
           "at": { "joint": "c31", "offset": -11.144359 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "memphis",
@@ -89138,7 +89142,8 @@
           "id": "memphis-CP",
           "at": { "joint": "end", "offset": -36 }
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "atlanta",
@@ -129312,34 +129317,8 @@
           "id": "atlanta-GOAL",
           "at": { "joint": "s57", "offset": 78.976653 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "chicago-chicago-2",
-      "from": { "section": "chicago", "lane": "b" },
-      "to": "chicago-2"
-    },
-    {
-      "id": "chicago-2-chicago-3",
-      "from": { "section": "chicago-2", "lane": "b" },
-      "to": "chicago-3"
-    },
-    {
-      "id": "chicago-3-st-louis",
-      "from": { "section": "chicago-3", "lane": "b" },
-      "to": "st-louis"
-    },
-    {
-      "id": "st-louis-memphis",
-      "from": { "section": "st-louis", "lane": "b" },
-      "to": "memphis"
-    },
-    {
-      "id": "memphis-atlanta",
-      "from": { "section": "memphis", "lane": "b" },
-      "to": "atlanta"
+      ],
+      "exit": null
     }
   ]
 }

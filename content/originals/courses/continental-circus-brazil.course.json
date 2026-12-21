@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "continental-circus-brazil-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -8697,7 +8697,8 @@
           "id": "continental-circus-brazil-CP1",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-brazil-2",
@@ -17331,7 +17332,8 @@
           "id": "continental-circus-brazil-CP2",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-brazil-3",
@@ -25984,24 +25986,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "continental-circus-brazil-1-continental-circus-brazil-2",
-      "from": { "section": "continental-circus-brazil-1", "lane": "a" },
-      "to": "continental-circus-brazil-2"
-    },
-    {
-      "id": "continental-circus-brazil-2-continental-circus-brazil-3",
-      "from": { "section": "continental-circus-brazil-2", "lane": "a" },
-      "to": "continental-circus-brazil-3"
-    },
-    {
-      "id": "continental-circus-brazil-3-continental-circus-brazil-1",
-      "from": { "section": "continental-circus-brazil-3", "lane": "a" },
-      "to": "continental-circus-brazil-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

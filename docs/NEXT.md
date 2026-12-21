@@ -29,8 +29,9 @@ Each line is one area as it stands, with the document that owns it.
 - **Features no course uses.** Three of the format's general constructs, each part of a rule every course follows: `text` Strips, the road's
   lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
   color; and the environments' `repeat`, the one repeat every element list takes.
-- **Course format.** Plans of straights and arcs, positions measured from joints, lanes, Lateral values, Strips, gates
-  and images named by file; circuits are cycles of two or more Sections, closed or not ([Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close))
+- **Course format.** A course is its Sections in order, each leaving by its `exit` for the next: plans of straights and
+  arcs, positions measured from joints, lanes, Lateral values, Strips, gates and images named by file; a circuit's last
+  Section leaves for its first, closed or not ([Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close))
   ([CourseDocument](content-and-gameplay.md#coursedocument)).
 - **Drawing.** Strips author surface color and material; every pixel of the ground and pictures shows the
   point its centre meets ([Strip rendering](architecture.md#strip-rendering),
@@ -89,9 +90,8 @@ K's second audit (2026-12-22) is mended part by part, each by one principle; eac
 - AS-6, a measurement by what its run read: the planned lap at the race's lines, the reference times holding their
   lines, the course identity without picture indices, the measured products' inputs enumerated, and the content
   compile's steps by type.
-- **AS-1 — A course is a sequence of Sections.** Left: the course format as a sequence of
-  Sections, each leaving by its `exit` (S1); leaving and joining by reference, not by a boundary's name (A3); and an
-  appearance within its Section (L05).
+- **AS-1 — A course is a sequence of Sections.** Left: leaving and joining by reference, not by a boundary's name (A3);
+  and an appearance within its Section (L05).
 - AS-10, judgement before calculation: the drift AI's phase decided before its controls (A5); the boundaries of the
   racing line's corridor, weather, exhaust and the sound settings' types (B3–B6); shared bodies only where the meaning
   is shared (B7); the driving harness's stepping apart from its observations (A9); tolerances by what they guarantee

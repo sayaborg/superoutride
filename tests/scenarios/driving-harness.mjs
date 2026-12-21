@@ -138,7 +138,7 @@ async function assembleRun(course, scenario, policy) {
   const runClass = classed
     ? scenarioClass(course, scenario)
     : fieldClass(course, entry.compiledVehicle.id, { rivals: scenario.rivals ?? 0 });
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const request = { mode: scenario.mode ?? 'RACE', vehicleId: entry.compiledVehicle.id, color: null };
   const prepared = await prepareRun(content, catalog, course, runClass, request, policy.initialSpeed ?? 0);
   const setup = prepared.resolve(scenario.seed ?? 0);

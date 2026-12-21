@@ -47,30 +47,36 @@ export function compileCourseCut(section: CompiledSection, lane: CompiledLane, s
 }
 
 /**
- * A Section's entry: its centre lane at s=0. A Link's destination has exactly one road there; the course's entry
- * Section may have any number.
+ * A Section's entry by a Link: its centre lane at s=0, where it begins with exactly one road. (A course's first Section
+ * may begin with any number when no Link enters it.)
  */
-export function entryCut(section: CompiledSection, destination: boolean, path: string): CompiledCut {
+export function entryCut(section: CompiledSection, path: string): CompiledCut {
   requireCourse(
-    !destination || courseRoadsAt(section.lanes, 0).length === 1,
+    courseRoadsAt(section.lanes, 0).length === 1,
     path,
-    "A Link's destination Section begins with exactly one road",
+    'A Section entered by a Link begins with exactly one road',
     'invalid_link',
   );
   return compileCourseCut(section, section.lanes.center, 0);
 }
 
 /**
- * The Link from `from` to `to`. The named lane continues as the next Section's centre lane, and the lanes either side
- * of it, in order, as the lanes either side of that: the two roads have as many lanes, of the same widths. The
- * transform lays the named lane's centre on the next Section's centre lane's centre; the Link carries the height step
- * (`rise`) and the grades agree at the seam.
+ * The Link from `from` to `to`, the next Section. The exit lane continues as the next Section's centre lane, and the
+ * lanes either side of it, in order, as the lanes either side of that: the two roads have as many lanes, of the same
+ * widths. The transform lays the exit lane's centre on the next Section's centre lane's centre; the Link carries the
+ * height step (`rise`) and the grades agree at the seam.
  */
-export function compileCourseLink(id: string, from: CompiledCut, to: CompiledCut, path: string): CompiledLink {
-  requireCourse(from.section !== to.section, path, `Link ${id} cannot return to its own Section`, 'invalid_topology');
+export function compileCourseLink(from: CompiledCut, to: CompiledCut, path: string): CompiledLink {
   const toFromFrom = compilePlanarTransform(from.pose, to.pose);
   const end = from.section.coordinates.domain.end;
-  const a = roadOf(from.section, from.lane, end, `${path}/from/lane`),
+  // The road does not part at a seam: the Section ends in the one road its exit lane is in.
+  requireCourse(
+    courseRoadsAt(from.section.lanes, end).length === 1,
+    path,
+    'A Section with an exit ends with exactly one road',
+    'invalid_topology',
+  );
+  const a = roadOf(from.section, from.lane, end, `${path}/lane`),
     b = roadOf(to.section, to.lane, 0, path);
   requireCourse(
     a.road.lanes.length === b.road.lanes.length &&
@@ -81,7 +87,7 @@ export function compileCourseLink(id: string, from: CompiledCut, to: CompiledCut
           COURSE_LINK_RECIPE.edgeToleranceMeters,
       ),
     path,
-    `Link ${id} joins roads of different lanes: the named lane continues as the centre lane, its neighbours in order`,
+    'The exit joins roads of different lanes: the exit lane continues as the centre lane, its neighbours in order',
     'seam_edge_mismatch',
   );
   const aHeight = from.section.height.sampleDifferential(end);
@@ -92,10 +98,10 @@ export function compileCourseLink(id: string, from: CompiledCut, to: CompiledCut
   requireCourse(
     Math.abs(aHeight.dYdS - bHeight.dYdS) <= COURSE_LINK_RECIPE.gradeTolerance,
     path,
-    `Grade disagrees at Link ${id}`,
+    'Grade disagrees at the exit',
     'seam_grade_mismatch',
   );
-  return Object.freeze({ id, from, to, toFromFrom, rise, limitSteps: limitSteps(from, to) });
+  return Object.freeze({ from, to, toFromFrom, rise, limitSteps: limitSteps(from, to) });
 }
 
 /**
@@ -127,62 +133,4 @@ function limitSteps(from: CompiledCut, to: CompiledCut): readonly CompiledLimitS
     );
   }
   return Object.freeze(steps);
-}
-
-export function compileCourseTopology(entry: CompiledSection, sections: readonly CompiledSection[]) {
-  let hasCycle = false;
-  const visited = new Set<CompiledSection>(),
-    active = new Set<CompiledSection>();
-  const visit = (section: CompiledSection): void => {
-    if (active.has(section)) {
-      hasCycle = true;
-      return;
-    }
-    if (visited.has(section)) return;
-    active.add(section);
-    for (const link of section.outgoing) visit(link.to.section);
-    active.delete(section);
-    visited.add(section);
-  };
-  visit(entry);
-  requireCourse(
-    visited.size === sections.length,
-    '/sections',
-    'Every Section must be reachable from the entry Section',
-    'invalid_topology',
-  );
-  // A course does not branch (K, 2026-11-12): a Section has one outgoing Link at most.
-  const type = hasCycle ? 'CIRCUIT' : 'LINEAR';
-  for (const [index, section] of sections.entries()) {
-    const path = `/sections/${index}`;
-    // Each Link leaves by a lane of its own road, and every road at the end has a Link (one at least).
-    const end = section.coordinates.domain.end;
-    const roads = courseRoadsAt(section.lanes, end);
-    const exits = section.outgoing.map((link) => roads.findIndex((road) => road.lanes.includes(link.from.lane)));
-    requireCourse(
-      new Set(exits).size === exits.length && (exits.length === 0 || exits.length === roads.length),
-      path,
-      'Each road at the Section end needs a Link of its own',
-      'invalid_topology',
-    );
-    requireCourse(section.outgoing.length <= 1, path, 'A Section has one outgoing Link at most', 'invalid_topology');
-    if (type === 'LINEAR') requireCourse(section.incoming.length <= 1, path, 'LINEAR cannot merge', 'invalid_topology');
-  }
-  if (type === 'CIRCUIT') {
-    requireCourse(
-      sections.length >= 2 &&
-        sections.every((section) => section.outgoing.length === 1 && section.incoming.length === 1),
-      '/links',
-      'CIRCUIT requires at least two Sections, each with one incoming and one outgoing Link',
-      'invalid_topology',
-    );
-  } else {
-    requireCourse(
-      entry.incoming.length === 0,
-      '/entry',
-      'Entry Section cannot have an incoming Link',
-      'invalid_topology',
-    );
-  }
-  return type;
 }

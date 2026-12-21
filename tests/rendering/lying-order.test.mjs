@@ -84,7 +84,7 @@ function greens(scene, s, back) {
 test('of two pictures lying over each other, the one placed later is drawn on top from either way and is the one a tire treads', async () => {
   const [later, earlier] = await Promise.all([course(false), course(true)]);
   const occurrenceOf = ({ compiled, section }) => {
-    const scene = createCourseScene(compiled.entry, compiled.gates, definitions.vehicles);
+    const scene = createCourseScene(compiled.sections[0], compiled.gates, definitions.vehicles);
     // The Route read on until it holds the Section.
     const held = () => scene.runtime.route.occurrences.find((o) => o.section.id === section);
     for (let s = 0; !held(); s += 100) scene.runtime.refresh(s, s + 100);

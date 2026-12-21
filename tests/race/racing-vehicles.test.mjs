@@ -93,7 +93,7 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
       vehicleId: id,
       color: null,
     });
-    const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+    const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
     const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
     race.start();
     while (race.outcome.status === 'READY') race.advance(idle);
@@ -152,7 +152,7 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
     });
     await mkdir(new URL('../../dist/vehicle-validation/', import.meta.url), { recursive: true });
     await writeFile(new URL(`../../dist/vehicle-validation/${id}.png`, import.meta.url), PNG.sync.write(png));
-    const resetScene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+    const resetScene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
     const reset = createCourseRace({ setup: prepared.resolve(0), runtime: resetScene.runtime });
     reset.start();
     assert.equal(reset.player.actor.vehicle.speed, 0);

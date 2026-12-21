@@ -49,7 +49,7 @@ export function addCourseLane(
   };
 }
 
-/** The Pointers in the course naming lane `id` of the Section at `section`: references, grid slots, Links, centre. */
+/** The Pointers in the course naming lane `id` of the Section at `section`: references, grid slots, its exit, centre. */
 function laneUsers(document: Json, section: string, id: string): string[] {
   const found: string[] = [];
   const visit = (value: Json | undefined, pointer: string) => {
@@ -64,13 +64,6 @@ function laneUsers(document: Json, section: string, id: string): string[] {
     if (record.centerLane === id) found.push(`${section}/centerLane`);
     visit(record, section);
   }
-  const links = valueAt(document, '/links');
-  const sectionId = isRecord(record) ? record.id : null;
-  if (Array.isArray(links))
-    links.forEach((link, i) => {
-      if (isRecord(link) && isRecord(link.from) && link.from.section === sectionId && link.from.lane === id)
-        found.push(`/links/${i}/from/lane`);
-    });
   return found;
 }
 

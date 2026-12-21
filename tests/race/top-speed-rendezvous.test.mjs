@@ -39,7 +39,7 @@ async function raceOf(road, seed) {
   );
   const request = { mode: 'RACE', vehicleId: RX_7, color: null };
   const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(seed);
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
   const lanes = createCourseLaneField(scene.runtime.route, setup.racingLines);

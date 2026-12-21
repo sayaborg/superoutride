@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "coconut-beach",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -21294,7 +21294,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "coconut-beach-2",
@@ -23214,7 +23215,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "coconut-beach-left",
@@ -28566,7 +28568,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "coconut-beach-left-2",
@@ -29694,7 +29697,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "gateway",
@@ -44844,7 +44848,8 @@
           "id": "GATEWAY-CP",
           "at": { "joint": "s0", "offset": 16.387239 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "gateway-2",
@@ -54036,7 +54041,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "gateway-left",
@@ -58548,7 +58554,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "gateway-left-2",
@@ -59396,7 +59403,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "desert",
@@ -73388,7 +73396,8 @@
           "id": "DESERT-CP",
           "at": { "joint": "s0", "offset": 16.379416 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "desert-2",
@@ -83889,7 +83898,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "desert-left",
@@ -86901,7 +86911,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "desert-left-2",
@@ -87794,7 +87805,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "wilderness",
@@ -101756,7 +101768,8 @@
           "id": "WILDERNESS-CP",
           "at": { "joint": "s0", "offset": 18.374282 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "wilderness-2",
@@ -107758,7 +107771,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "wilderness-left",
@@ -112162,7 +112176,8 @@
           "at": { "joint": "c0", "offset": 0 },
           "side": "left"
         }
-      ]
+      ],
+      "exit": { "lane": "b" }
     },
     {
       "id": "wilderness-left-2",
@@ -113461,7 +113476,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "vineyard",
@@ -125426,7 +125442,8 @@
           "id": "VINEYARD-CP",
           "at": { "joint": "s0", "offset": 16.39115 }
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "vineyard-2",
@@ -132604,7 +132621,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "vineyard-3",
@@ -135758,7 +135776,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "vineyard-goal",
@@ -142263,104 +142282,8 @@
           "id": "VINEYARD-GOAL",
           "at": { "joint": "s0", "offset": 2.002689 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "coconut-beach-coconut-beach-2",
-      "from": { "section": "coconut-beach", "lane": "b" },
-      "to": "coconut-beach-2"
-    },
-    {
-      "id": "coconut-beach-2-coconut-beach-left",
-      "from": { "section": "coconut-beach-2", "lane": "b" },
-      "to": "coconut-beach-left"
-    },
-    {
-      "id": "coconut-beach-left-coconut-beach-left-2",
-      "from": { "section": "coconut-beach-left", "lane": "b" },
-      "to": "coconut-beach-left-2"
-    },
-    {
-      "id": "coconut-beach-left-2-gateway",
-      "from": { "section": "coconut-beach-left-2", "lane": "b" },
-      "to": "gateway"
-    },
-    {
-      "id": "gateway-gateway-2",
-      "from": { "section": "gateway", "lane": "e" },
-      "to": "gateway-2"
-    },
-    {
-      "id": "gateway-2-gateway-left",
-      "from": { "section": "gateway-2", "lane": "b" },
-      "to": "gateway-left"
-    },
-    {
-      "id": "gateway-left-gateway-left-2",
-      "from": { "section": "gateway-left", "lane": "b" },
-      "to": "gateway-left-2"
-    },
-    {
-      "id": "gateway-left-2-desert",
-      "from": { "section": "gateway-left-2", "lane": "b" },
-      "to": "desert"
-    },
-    {
-      "id": "desert-desert-2",
-      "from": { "section": "desert", "lane": "e" },
-      "to": "desert-2"
-    },
-    {
-      "id": "desert-2-desert-left",
-      "from": { "section": "desert-2", "lane": "b" },
-      "to": "desert-left"
-    },
-    {
-      "id": "desert-left-desert-left-2",
-      "from": { "section": "desert-left", "lane": "b" },
-      "to": "desert-left-2"
-    },
-    {
-      "id": "desert-left-2-wilderness",
-      "from": { "section": "desert-left-2", "lane": "b" },
-      "to": "wilderness"
-    },
-    {
-      "id": "wilderness-wilderness-2",
-      "from": { "section": "wilderness", "lane": "e" },
-      "to": "wilderness-2"
-    },
-    {
-      "id": "wilderness-2-wilderness-left",
-      "from": { "section": "wilderness-2", "lane": "b" },
-      "to": "wilderness-left"
-    },
-    {
-      "id": "wilderness-left-wilderness-left-2",
-      "from": { "section": "wilderness-left", "lane": "b" },
-      "to": "wilderness-left-2"
-    },
-    {
-      "id": "wilderness-left-2-vineyard",
-      "from": { "section": "wilderness-left-2", "lane": "b" },
-      "to": "vineyard"
-    },
-    {
-      "id": "vineyard-vineyard-2",
-      "from": { "section": "vineyard", "lane": "e" },
-      "to": "vineyard-2"
-    },
-    {
-      "id": "vineyard-2-vineyard-3",
-      "from": { "section": "vineyard-2", "lane": "e" },
-      "to": "vineyard-3"
-    },
-    {
-      "id": "vineyard-3-vineyard-goal",
-      "from": { "section": "vineyard-3", "lane": "b" },
-      "to": "vineyard-goal"
+      ],
+      "exit": null
     }
   ]
 }

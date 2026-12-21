@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "monaco-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 4,
   "bearing": 0,
   "sections": [
@@ -19815,7 +19815,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "monaco-2",
@@ -32219,19 +32220,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "monaco-1-monaco-2",
-      "from": { "section": "monaco-1", "lane": "a" },
-      "to": "monaco-2"
-    },
-    {
-      "id": "monaco-2-monaco-1",
-      "from": { "section": "monaco-2", "lane": "a" },
-      "to": "monaco-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

@@ -54,7 +54,7 @@ async function course() {
     materials,
   );
   assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
-  return createCourseScene(compiled.value.entry, compiled.value.gates, definitions.vehicles);
+  return createCourseScene(compiled.value.sections[0], compiled.value.gates, definitions.vehicles);
 }
 
 /**

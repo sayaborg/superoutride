@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "italy-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 4,
   "bearing": 0,
   "sections": [
@@ -6257,7 +6257,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "italy-2",
@@ -21434,19 +21435,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "italy-1-italy-2",
-      "from": { "section": "italy-1", "lane": "a" },
-      "to": "italy-2"
-    },
-    {
-      "id": "italy-2-italy-1",
-      "from": { "section": "italy-2", "lane": "a" },
-      "to": "italy-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

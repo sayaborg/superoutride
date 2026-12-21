@@ -14,13 +14,12 @@ import type {
   EnvironmentDocument,
   LaneDocument,
   Lateral,
-  SectionDocument,
   SpriteDocument,
   StripElementDocument,
 } from '../../../src/course/course-document.js';
 import { computedValue } from '../../authoring/course-joints.js';
 import { contractUnmet } from './conversion-errors.js';
-import { courseDocument, link } from './course-writing.js';
+import { courseDocument, type SectionBody } from './course-writing.js';
 import { CoursePath, type PathPiece } from './course-path.js';
 import { laidProfile, type RoadHeights, type VerticalRadii } from './vertical-curves.js';
 import { ruleGrid, startGate, type StartGrids } from './grid-rule.js';
@@ -132,7 +131,7 @@ export function layRoad(options: RoadLayout): {
   };
   const write = (profile: Profile): CourseDocument => {
     const linkLanes: string[] = [];
-    const sections = spans.map((span, i): SectionDocument => {
+    const sections = spans.map((span, i): SectionBody => {
       const { from, to } = span;
       const plan = writtenPlan(path, span);
       const stations = sectionStations(plan);
@@ -176,8 +175,7 @@ export function layRoad(options: RoadLayout): {
         ],
       };
     });
-    const links = spans.slice(0, -1).map((span, i) => link(span.id, linkLanes[i]!, spans[i + 1]!.id));
-    return courseDocument(sections, links);
+    return courseDocument(sections, linkLanes.slice(0, -1));
   };
   const document = write(laidProfile(heights));
   return { document, spans, heights };

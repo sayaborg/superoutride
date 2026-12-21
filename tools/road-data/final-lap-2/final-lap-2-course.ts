@@ -59,7 +59,7 @@ import { joinedChanges } from '../shared/color-stretches.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 32;
+export const FINAL_LAP_2_CONVERSION_VERSION = 33;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and

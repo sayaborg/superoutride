@@ -1,13 +1,10 @@
 import { RUN_RULE_LIMITS } from './run-rules.js';
 
-const graphSections = 128;
-
 /** Admission ceilings, not device budgets. Derivation: content-and-gameplay.md, Numeric and resource domains. */
 export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   jsonBytes: 64 * 1024 * 1024,
   idCodeUnits: 128,
-  sections: graphSections,
-  links: 3 * graphSections,
+  sections: 128,
   images: 2048,
   planElements: 1024,
   profile: 1024,

@@ -26,6 +26,7 @@ import { createProfileView } from './course-profile-view.js';
 import { createSectionView } from './course-section-view.js';
 import { createGameView } from './course-game-view.js';
 import { createFormPanel } from './course-form-panel.js';
+import { moveCourseSection } from '../authoring/course-forms.js';
 import { createCleaningPanel } from './course-cleaning-panel.js';
 import { createFindingsBar } from './course-findings-bar.js';
 import { createUnderlayControls } from './course-underlay-controls.js';
@@ -145,7 +146,9 @@ export const createCourseModule = (page: CoursePage): EditorModule => ({
       layerBoxes.append(label);
     }
     const side = make('div', '', { class: 'course-side' });
-    side.append(make('h3', 'Sections and Links'), sections, make('h3', 'Selection'), selection);
+    // A chosen reordering of the Sections, shown with the seams it removes and makes until it is applied or dropped.
+    const sectionMove = make('div', '', { class: 'course-form-result' });
+    side.append(make('h3', 'Sections'), sections, sectionMove, make('h3', 'Selection'), selection);
     // The document's text, which a search worker parses: sending the text is a copy, the parsed document a clone.
     const documentText = () => (document === null ? null : text);
     const cleaning = createCleaningPanel({
@@ -539,26 +542,68 @@ export const createCourseModule = (page: CoursePage): EditorModule => ({
       ),
     );
 
-    /** The Sections, each with where its Link goes: the entry and the circuit's return. */
+    /**
+     * Show a Section's move in the order before it is made: the order is the road, so the move removes seams and makes
+     * new ones, which the author sees before applying it as one step.
+     */
+    const chooseSectionMove = (id: string, index: number, to: number) => {
+      const from = reading();
+      if (!from) return;
+      const moved = moveCourseSection(from.document, index, to);
+      if (!moved.ok) {
+        sectionMove.replaceChildren(make('p', moved.reason, { class: 'hint invalid' }));
+        return;
+      }
+      const label = `Move ${id} to place ${to + 1}`;
+      const apply = make('button', 'Apply', { type: 'button' }),
+        cancel = make('button', 'Cancel', { type: 'button' });
+      apply.addEventListener('click', () => {
+        sectionMove.replaceChildren();
+        commitFrom(from, moved.document, label);
+      });
+      cancel.addEventListener('click', () => sectionMove.replaceChildren());
+      const seams = (title: string, names: readonly string[]) =>
+        make('div', `${title}: ${names.length ? names.join(', ') : 'none'}`);
+      sectionMove.replaceChildren(
+        make('div', label),
+        seams('Seams before', moved.seams.removed),
+        seams('Seams after', moved.seams.made),
+        apply,
+        cancel,
+      );
+    };
+
+    /** The Sections in order, each with its seam to the next: the lane it leaves by, and a circuit's return. */
     const showSections = () => {
       if (!structure) {
         sections.replaceChildren();
         return;
       }
+      const list = structure.sections;
       sections.replaceChildren(
-        ...structure.sections.map((section) => {
-          const outgoing = structure!.links.filter((link) => link.from.section === section.id);
+        ...list.map((section, index) => {
+          const next = index + 1 < list.length ? list[index + 1]! : structure!.kind === 'CIRCUIT' ? list[0]! : null;
           const item = make('li');
           const button = make('button', section.id, { type: 'button', 'data-section': section.id });
           if (section.id === sectionId) button.setAttribute('aria-pressed', 'true');
           button.addEventListener('click', () => openSection(section.id));
           const marks = [
-            section.id === structure!.entry ? 'entry' : null,
+            index === 0 ? 'entry' : null,
             section.length === null ? 'plan does not compile' : `${section.length.toFixed(1)} m`,
           ].filter(Boolean);
           item.append(button, ` ${marks.join(' · ')}`);
-          for (const link of outgoing)
-            item.append(make('div', `→ ${link.to} (${link.id}, from lane ${link.from.lane})`, { class: 'hint' }));
+          if (!original())
+            for (const [label, to] of [
+              ['↑', index - 1],
+              ['↓', index + 1],
+            ] as const)
+              if (to >= 0 && to < list.length) {
+                const move = make('button', label, { type: 'button', title: `Move ${section.id} to place ${to + 1}` });
+                move.addEventListener('click', () => chooseSectionMove(section.id, index, to));
+                item.append(' ', move);
+              }
+          if (section.exit && next)
+            item.append(make('div', `→ ${next.id} (from lane ${section.exit.lane})`, { class: 'hint' }));
           return item;
         }),
       );
@@ -821,7 +866,7 @@ export const createCourseModule = (page: CoursePage): EditorModule => ({
           null;
       const at = wanted?.course === id ? wanted : null;
       wanted = null;
-      const entry = structure?.entry ?? structure?.sections[0]?.id ?? null;
+      const entry = structure?.sections[0]?.id ?? null;
       if (at && structure?.sections.some((section) => section.id === at.section)) {
         cursor = at.s;
         openSection(at.section);

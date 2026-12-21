@@ -73,7 +73,7 @@ const layout = (section = parts) => ({
   section,
 });
 
-test('a road is cut where its original changes at once, and its course limits jump only at the Links', () => {
+test('a road is cut where its original changes at once, and its course limits jump only at the seams', () => {
   const { document, spans } = layRoad(layout());
   const read = readCourseDocument(writtenCourse(document));
   assert.ok(read.ok, JSON.stringify(read.diagnostics ?? read).slice(0, 600));
@@ -93,11 +93,13 @@ test('a road is cut where its original changes at once, and its course limits ju
     [-2, -2],
     [-10, -10],
   ]);
+  assert.equal(document.kind, 'LINEAR');
   assert.deepEqual(
-    document.links.map((l) => [l.from.section, l.to]),
+    document.sections.map((s) => [s.id, s.exit !== null]),
     [
-      ['test-1', 'test-2'],
-      ['test-2', 'test-3'],
+      ['test-1', true],
+      ['test-2', true],
+      ['test-3', false],
     ],
   );
 });

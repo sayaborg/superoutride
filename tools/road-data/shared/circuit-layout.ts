@@ -3,8 +3,8 @@
  * as an original raised from a curve table lays it: cut into Sections, its profile, two lanes either side of P, its road
  * across in bands striped along it, its start line's rows, its boards, sky and gates.
  */
-import type { CourseDocument, Lateral, SectionDocument } from '../../../src/course/course-document.js';
-import { chainLinks, courseDocument } from '../shared/course-writing.js';
+import type { CourseDocument, Lateral } from '../../../src/course/course-document.js';
+import { courseDocument, type SectionBody } from '../shared/course-writing.js';
 import { CoursePath, type PathPiece } from './course-path.js';
 import { laidProfile, type RoadHeights, type VerticalRadii } from './vertical-curves.js';
 import { computedValue } from '../../authoring/course-joints.js';
@@ -281,7 +281,7 @@ export function layCourse(options: {
     limit: options.limit,
   };
   const write = (profile: Profile): CourseDocument => {
-    const sections: SectionDocument[] = starts.map((from, i) => {
+    const sections: SectionBody[] = starts.map((from, i) => {
       const to = ends[i]!;
       const plan = writtenPlan(path, { from, to }, true);
       const stations = sectionStations(plan);
@@ -469,9 +469,13 @@ export function layCourse(options: {
           ...sectionGates(stations, from, checkpoints, { id: `${id}-GOAL`, s: length }),
           ...(last ? [startGate(at, grids)] : []),
         ],
-      } as SectionDocument;
+      } as SectionBody;
     });
-    return courseDocument(sections, chainLinks(sections, 'a', true), laps);
+    return courseDocument(
+      sections,
+      sections.map(() => 'a'),
+      laps,
+    );
   };
   return {
     document: write(options.profile ?? laidProfile(heights)),

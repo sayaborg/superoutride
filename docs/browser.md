@@ -921,7 +921,7 @@ becomes the record, so ending the run, or leaving it any other way, never loses 
 offered once, at its finish, as the record of its goal, with its gate times. An equal time keeps the earlier record; a
 stored record whose identities are not current counts as none and is replaced. While driven, each of the player's
 crossings is compared with the record run's crossing of the same index (within the lap on a CIRCUIT), from the start:
-the course's goal is the last FINISH along its one route (`courseRouteLinks`). What a run compares with is its own:
+the course's goal is its one FINISH, in its last Section. What a run compares with is its own:
 the records it read when it was assembled and the records it has set since, whatever another page stores meanwhile.
 READY, the PRE-RACE card and RESULT show the record as it stood before the run: READY and the PRE-RACE card the
 class's fastest at any goal (`shownRecord`, the one record of a course with one goal), RESULT the record at the goal

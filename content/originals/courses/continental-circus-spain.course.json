@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "continental-circus-spain-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -10025,7 +10025,8 @@
           "id": "continental-circus-spain-CP1",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-spain-2",
@@ -18186,7 +18187,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "continental-circus-spain-3",
@@ -19504,24 +19506,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "continental-circus-spain-1-continental-circus-spain-2",
-      "from": { "section": "continental-circus-spain-1", "lane": "a" },
-      "to": "continental-circus-spain-2"
-    },
-    {
-      "id": "continental-circus-spain-2-continental-circus-spain-3",
-      "from": { "section": "continental-circus-spain-2", "lane": "a" },
-      "to": "continental-circus-spain-3"
-    },
-    {
-      "id": "continental-circus-spain-3-continental-circus-spain-1",
-      "from": { "section": "continental-circus-spain-3", "lane": "a" },
-      "to": "continental-circus-spain-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

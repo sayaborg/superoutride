@@ -13,7 +13,7 @@ import { createRouteCrossSections } from './route-cross-sections.js';
 
 /** A whole run of `course` through `laps` laps: its Route laid through its completing FINISH and its race lines. */
 export function layCourseRun(course: CompiledCourse, laps: number) {
-  const builder = createCourseRoute(course.entry, course.gates.start);
+  const builder = createCourseRoute(course.sections[0], course.gates.start);
   const lines = createRouteCrossSections(builder.route, course, laps);
   while (!lines.race.some((line) => line.finish) && builder.extend());
   return Object.freeze({ route: builder.route, lines });

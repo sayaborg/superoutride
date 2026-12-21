@@ -6,7 +6,6 @@ import {
 } from '../core/planar-transform.js';
 import type { CompiledLink, CompiledSection } from './compiler/course-graph.js';
 import type { CompiledCourse } from './compiler/compiled-course.js';
-import { COURSE_DOCUMENT_LIMITS } from './course-limits.js';
 
 /** One traversal of a Section, shared by all vehicles. Stations never change when the resident window advances. */
 export interface RouteOccurrence {
@@ -50,7 +49,7 @@ export type CourseRoute = RouteView;
 /** The Route's only writer: its owner extends it. */
 export interface CourseRouteBuilder {
   readonly route: CourseRoute;
-  /** Append the tail Section's successor, through its one outgoing Link; false at a terminal. */
+  /** Append the tail Section's successor, through its exit; false at a linear course's end. */
   extend(): boolean;
   /** Extend until the requested station is present or the Route ends. */
   extendThrough(s: number): void;
@@ -85,13 +84,13 @@ function occurrenceAt(occurrences: readonly RouteOccurrence[], s: number): Route
 
 function terminalOf(occurrences: readonly RouteOccurrence[]): number | null {
   const tail = occurrences.at(-1)!;
-  return tail.section.outgoing.length === 0 ? tail.end : null;
+  return tail.section.exit === null ? tail.end : null;
 }
 
 /**
- * Assemble the Route from the admitted entry and canonical successor Links. Where the start's Section `start` is not the
- * entry (a circuit's Section returning to it), the Route begins with it before the entry, its stations negative and
- * its frame the one its Link to the entry gives it; the entry stays at 0 in the world's frame.
+ * Assemble the Route from a course's first Section `entry`, each Section followed by the next through its exit. Where
+ * the start's Section `start` is not the entry (a circuit's last), the Route begins with it before the entry, its
+ * stations negative and its frame the one its exit to the entry gives it; the entry stays at 0 in the world's frame.
  */
 export function createCourseRoute(entry: CompiledSection, start: CompiledSection = entry): CourseRouteBuilder {
   const origin = Object.freeze({
@@ -110,7 +109,7 @@ export function createCourseRoute(entry: CompiledSection, start: CompiledSection
   });
   let occurrences: readonly RouteOccurrence[] = Object.freeze([origin]);
   if (start !== entry) {
-    const link = start.outgoing.find((l) => l.to.section === entry)!;
+    const link = start.exit!;
     const length = start.coordinates.domain.end;
     const worldFromSection = link.toFromFrom;
     occurrences = Object.freeze([
@@ -133,7 +132,7 @@ export function createCourseRoute(entry: CompiledSection, start: CompiledSection
   }
   const extend = (): boolean => {
     const previous = occurrences.at(-1)!;
-    const link = previous.section.outgoing[0];
+    const link = previous.section.exit;
     if (!link) return false;
     const start = previous.end;
     const end = start + link.to.section.coordinates.domain.end;
@@ -185,16 +184,10 @@ export function createCourseRoute(entry: CompiledSection, start: CompiledSection
  * A course's Route from its entry as its map draws it: one lap of a circuit, else to its end; each occurrence carries
  * its transform to the world.
  */
-export function courseMapRoute(course: Pick<CompiledCourse, 'entry' | 'type'>): readonly RouteOccurrence[] {
-  const builder = createCourseRoute(course.entry);
-  const occurrences: RouteOccurrence[] = [];
-  for (let i = 0; i <= COURSE_DOCUMENT_LIMITS.sections; i++) {
-    const occurrence = builder.route.occurrences[i]!;
-    occurrences.push(occurrence);
-    if (!builder.extend()) break;
-    if (course.type === 'CIRCUIT' && builder.route.occurrences[i + 1]!.section === course.entry) break;
-  }
-  return Object.freeze(occurrences);
+export function courseMapRoute(course: Pick<CompiledCourse, 'sections'>): readonly RouteOccurrence[] {
+  const builder = createCourseRoute(course.sections[0]);
+  while (builder.route.occurrences.length < course.sections.length) builder.extend();
+  return builder.route.occurrences;
 }
 
 /**

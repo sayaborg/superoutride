@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "japan-1",
+  "version": 75,
+  "kind": "CIRCUIT",
   "maxLaps": 4,
   "bearing": 0,
   "sections": [
@@ -17781,7 +17781,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "japan-2",
@@ -19507,7 +19508,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "japan-3",
@@ -30698,7 +30700,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "japan-4",
@@ -36461,7 +36464,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "japan-5",
@@ -47273,34 +47277,8 @@
             }
           ]
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "japan-1-japan-2",
-      "from": { "section": "japan-1", "lane": "a" },
-      "to": "japan-2"
-    },
-    {
-      "id": "japan-2-japan-3",
-      "from": { "section": "japan-2", "lane": "a" },
-      "to": "japan-3"
-    },
-    {
-      "id": "japan-3-japan-4",
-      "from": { "section": "japan-3", "lane": "a" },
-      "to": "japan-4"
-    },
-    {
-      "id": "japan-4-japan-5",
-      "from": { "section": "japan-4", "lane": "a" },
-      "to": "japan-5"
-    },
-    {
-      "id": "japan-5-japan-1",
-      "from": { "section": "japan-5", "lane": "a" },
-      "to": "japan-1"
+      ],
+      "exit": { "lane": "a" }
     }
   ]
 }

@@ -19,15 +19,9 @@ import {
 import { courseImageNames, type CourseDocument, type CourseRules, type SectionDocument } from '../course-document.js';
 import { compileCourseGeometry, resolveCoursePosition } from '../course-geometry.js';
 import { compileMaterialCoordinateDomain } from '../course-coordinate-domain.js';
-import type { CompiledSection, CompiledLink } from './course-graph.js';
+import type { CompiledSection, CourseType } from './course-graph.js';
 import { COURSE_PHYSICAL_RECIPE, compileCoursePhysicalContent } from './course-physical-content.js';
-import {
-  COURSE_LINK_RECIPE,
-  compileCourseCut,
-  entryCut,
-  compileCourseLink,
-  compileCourseTopology,
-} from './course-links.js';
+import { COURSE_LINK_RECIPE, compileCourseCut, entryCut, compileCourseLink } from './course-links.js';
 import {
   COURSE_IMAGE_SOURCE_RECIPE,
   compileCourseImageSources,
@@ -41,17 +35,16 @@ import { compileCourseSpriteObjects, compileCourseSpritePlacements } from './cou
 import { compileCourseGates } from './course-rules.js';
 import type { SurfaceMaterialCatalog } from '../surface-material.js';
 
-/** A Section compiled but not yet closed: its links and appearance come when every Section is compiled. */
-interface OpenSection extends Omit<CompiledSection, 'incoming' | 'outgoing' | 'appearance'> {
-  readonly incoming: CompiledLink[];
-  readonly outgoing: CompiledLink[];
+/** A Section compiled but not yet closed: its exit and appearance come when every Section is compiled. */
+interface OpenSection extends Omit<CompiledSection, 'exit' | 'appearance'> {
+  exit: CompiledSection['exit'];
   appearance: CompiledSection['appearance'];
 }
 
 /** Upper-level immutable product. Consumers receive its ordinary reader/data facets, never this root. */
 export interface CompiledCourse {
   readonly id: string;
-  readonly type: ReturnType<typeof compileCourseTopology>;
+  readonly type: CourseType;
   readonly rules: CourseRules;
   /** The entry Section's road direction at its origin, degrees clockwise from north: the course map's north. */
   readonly bearing: number;
@@ -62,9 +55,11 @@ export interface CompiledCourse {
     /** The SHA-256 of what runs read of it (`dataDigest`): what its measured products and records are kept against. */
     readonly buildSha256: string;
   };
-  readonly sections: readonly CompiledSection[];
-  readonly entry: CompiledSection;
-  readonly links: readonly CompiledLink[];
+  /**
+   * The Sections in order, the first where a run enters: each one's exit leads to the next, a circuit's last one's to
+   * the first.
+   */
+  readonly sections: readonly [CompiledSection, ...CompiledSection[]];
 }
 
 const COURSE_COMPILER = Object.freeze({
@@ -199,8 +194,8 @@ async function compileSection(
     crossings,
     // Set by `compileAppearance`, once every Section is compiled and before anything reads it.
     appearance: null as unknown as OpenSection['appearance'],
-    incoming: [],
-    outgoing: [],
+    // Set once every Section is compiled: the Link to the next.
+    exit: null,
   };
   /** Appearance compiles once every Section is compiled. */
   const compileAppearance = () => {
@@ -244,7 +239,6 @@ export async function compileCourseDocument(
 ): Promise<CourseResult<CompiledCourse>> {
   const slices = work.slices ?? UNSLICED;
   try {
-    requireCourse(document.sections.length > 0, '/sections', 'A course requires a Section', 'empty_course');
     const images = await compileCourseImageSources(courseImageNames(document), assetSources, slices);
     if (!images.ok) return images;
     const assets = new Map(images.value.map((asset) => [asset.id, asset]));
@@ -254,49 +248,44 @@ export async function compileCourseDocument(
       work.compiled?.((index + 1) / document.sections.length);
       return open;
     });
-    const sections = opened.map((open) => open.section);
-    const sectionTable = new Map(sections.map((section) => [section.id, section]));
-    const sectionOf = (id: string) => sectionTable.get(id);
-    const entry = reference(sectionOf, document.entry, '/entry');
-    // Every destination and the course entrance has one unambiguous entry cross-section.
-    const entrances = new Map(
-      sections
-        .filter((s) => s === entry || document.links.some((l) => l.to === s.id))
-        .map((s) => [
-          s,
-          entryCut(
-            s,
-            document.links.some((l) => l.to === s.id),
-            `/sections/${document.sections.findIndex((item) => item.id === s.id)}/lanes`,
-          ),
-        ]),
+    const sections = opened.map((open) => open.section) as [OpenSection, ...OpenSection[]];
+    // The course is its Sections in order (K, 2026-12-22): each leaves by its exit for the next, a circuit's last for
+    // the first, and a linear course's last by none.
+    const type: CourseType = document.kind;
+    requireCourse(
+      type === 'LINEAR' || sections.length >= 2,
+      '/sections',
+      'A circuit has two Sections at least',
+      'invalid_topology',
     );
-    const links = await compileStage(document.links, slices, (source, index) => {
-      const path = `/links/${index}`;
-      const from = reference(sectionOf, source.from.section, `${path}/from/section`);
-      const to = reference(sectionOf, source.to, `${path}/to`);
-      const lane = reference((id) => courseLane(from.lanes, id), source.from.lane, `${path}/from/lane`);
-      const cut = compileCourseCut(from, lane, from.coordinates.domain.end);
-      const link = compileCourseLink(source.id, cut, entrances.get(to)!, path);
-      from.outgoing.push(link);
-      to.incoming.push(link);
-      return link;
+    await compileStage(sections, slices, (from, index) => {
+      const path = `/sections/${index}/exit`;
+      const exit = document.sections[index]!.exit;
+      const nextIndex = index + 1 < sections.length ? index + 1 : type === 'CIRCUIT' ? 0 : null;
+      requireCourse(
+        (exit === null) === (nextIndex === null),
+        path,
+        nextIndex === null ? "A linear course's last Section has no exit" : 'A Section another follows has an exit',
+        'invalid_topology',
+      );
+      if (exit === null || nextIndex === null) return;
+      const lane = reference((id) => courseLane(from.lanes, id), exit.lane, `${path}/lane`);
+      const to = sections[nextIndex]!;
+      from.exit = compileCourseLink(
+        compileCourseCut(from, lane, from.coordinates.domain.end),
+        entryCut(to, `/sections/${nextIndex}/lanes`),
+        path,
+      );
     });
-    const type = compileCourseTopology(entry, sections);
     await compileStage(opened, slices, (open) => open.compileAppearance());
     const gates = compileCourseGates(
       document,
       type,
       sections,
-      entry,
       new Map(opened.map((open) => [open.section, open.joints])),
     );
-    // Close every cycle before freezing/publication. No open Section or construction table escapes.
-    for (const section of sections) {
-      Object.freeze(section.incoming);
-      Object.freeze(section.outgoing);
-      Object.freeze(section);
-    }
+    // Close a circuit's cycle before freezing/publication. No open Section or construction table escapes.
+    for (const section of sections) Object.freeze(section);
     // The course as runs read it: everything it holds but its map's bearing, its Sections' appearance and where it lays
     // them in the plan, with the compiler that made it
     // ([identity](../../../docs/content-and-gameplay.md#compiled-identity-and-project-publication)).
@@ -306,13 +295,14 @@ export async function compileCourseDocument(
       outside.set(section, OUTSIDE_IDENTITY.section);
       for (const segment of section.segments) outside.set(segment, OUTSIDE_IDENTITY.segment);
     }
-    for (const link of links) {
+    for (const { exit: link } of sections) {
+      if (!link) continue;
       outside.set(link, OUTSIDE_IDENTITY.link);
       outside.set(link.from, OUTSIDE_IDENTITY.cut);
       outside.set(link.to, OUTSIDE_IDENTITY.cut);
     }
     const buildSha256 = await dataDigest(
-      { compiler: COURSE_COMPILER, type, rules, gates, entry, links, sections },
+      { compiler: COURSE_COMPILER, type, rules, gates, sections },
       (owner, key) => outside.get(owner)?.has(key) === true,
     );
     return courseSuccess(
@@ -323,9 +313,7 @@ export async function compileCourseDocument(
         bearing: document.bearing,
         gates,
         identity: Object.freeze({ sourceSha256: sha256, buildSha256 }),
-        sections: Object.freeze(sections),
-        entry,
-        links: Object.freeze(links),
+        sections: Object.freeze(sections) as CompiledCourse['sections'],
       }),
     );
   } catch (error) {

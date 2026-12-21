@@ -94,7 +94,7 @@ test('CHASE: the rival passes the held player at its top speed READY_SECONDS int
   const [, chaser] = setup.entries;
   assert.equal(chaser.slot, null);
   assert.equal(chaser.beside, courseStartGrid(course.gates, false)[1]);
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const run = createCourseRace({ setup, runtime: scene.runtime });
   const at = (c) => c.actor.vehicle.course.s;
   const from = at(run.player);

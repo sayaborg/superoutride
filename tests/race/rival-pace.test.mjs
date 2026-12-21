@@ -59,7 +59,7 @@ test('a lap ahead or behind holds a bound', () => {
 /** A run on TSUKUBA through READY to GO and `steps` steps from it, the player driven by its standard driver. */
 async function run(request, runClass, steps) {
   const course = await loadDeliveredCourse(content, 'tsukuba', materials);
-  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const prepared = await prepareRun(content, catalog, course, runClass, request);
   const setup = prepared.resolve(0);
   const race = createCourseRace({ setup, runtime: scene.runtime });

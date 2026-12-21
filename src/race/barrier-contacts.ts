@@ -32,8 +32,8 @@ import type { ContactBody, createContactFaces } from './body-contacts.js';
  * A seam's limit steps are course limits across the road too (K, 2026-11-16): where the seam's two Sections hold a side's
  * limit at different laterals, a vehicle whose centre lies between the two laterals (beyond the narrower Section's limit,
  * within the wider's) and within half its footprint of the seam meets the step as it meets a Route end, kept in the wider
- * Section. A vehicle reads the steps at its occurrence's start (its incoming Link's) and at its end (the outgoing
- * Link's), each in its own route laterals.
+ * Section. A vehicle reads the steps at its occurrence's start (its incoming Link's) and at its end (its Section's
+ * exit's), each in its own route laterals.
  */
 export function createBarrierContacts(
   coordinates: PlanCoordinateReader,
@@ -84,7 +84,7 @@ export function createBarrierContacts(
     const l = vehicle.course.l + origin;
     for (const step of link.limitSteps)
       if (step.side === 'left' ? l >= step.outer && l < step.inner : l > step.inner && l <= step.outer)
-        end(body, station, step.keep, `step ${link.id} ${step.side}`, pushed);
+        end(body, station, step.keep, `step ${link.from.section.id} ${step.side}`, pushed);
   };
   return (bodies: readonly ContactBody[], pushed: (body: ContactBody) => void) => {
     for (const body of bodies) {
@@ -94,13 +94,13 @@ export function createBarrierContacts(
       const occurrence = route.at(vehicle.course.s);
       if (!occurrence) continue;
       if (occurrence.incoming) steps(body, occurrence.incoming, occurrence.start, occurrence.lateralOrigin, pushed);
-      const outgoing = occurrence.section.outgoing[0];
-      if (outgoing)
+      const { exit } = occurrence.section;
+      if (exit)
         steps(
           body,
-          outgoing,
+          exit,
           occurrence.end,
-          occurrence.lateralOrigin + outgoing.to.lateralOrigin - outgoing.from.lateralOrigin,
+          occurrence.lateralOrigin + exit.to.lateralOrigin - exit.from.lateralOrigin,
           pushed,
         );
       const s = routeSectionS(occurrence, vehicle.course.s),

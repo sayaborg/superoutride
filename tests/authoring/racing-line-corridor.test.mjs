@@ -19,8 +19,8 @@ function ring(bodies) {
   const id = (k) => `sector-${k + 1}`;
   return normalizeCoursePositions({
     format: 'superoutride.course',
-    version: 74,
-    entry: id(0),
+    version: 75,
+    kind: 'CIRCUIT',
     maxLaps: 3,
     bearing: 0,
     sections: [0, 1, 2].map((k) => ({
@@ -91,11 +91,7 @@ function ring(bodies) {
           ? { kind: 'finish', id: 'RING-FINISH', at: { joint: 'end', offset: 0 } }
           : { kind: 'checkpoint', id: `RING-CP${k + 1}`, at: { joint: 'end', offset: 0 } },
       ],
-    })),
-    links: [0, 1, 2].map((k) => ({
-      id: `${id(k)}-to-${id((k + 1) % 3)}`,
-      from: { section: id(k), lane: 'a' },
-      to: id((k + 1) % 3),
+      exit: { lane: 'a' },
     })),
   }).document;
 }

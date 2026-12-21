@@ -6,10 +6,10 @@ import {
   SECTION_END_JOINT,
   type CourseDocument,
   type CoursePosition,
-  type SectionDocument,
   type StripColor,
   type StripDocument,
 } from '../../../src/course/course-document.js';
+import type { SectionBody } from './course-writing.js';
 import { courseElementLeaves, expansionWork } from '../../../src/course/course-repeat.js';
 
 /**
@@ -35,7 +35,7 @@ export interface SkyGround {
 const work = () => expansionWork(Number.MAX_SAFE_INTEGER);
 
 /** A Section's station of `at`: its joint's, from the start of the plan, and its offset. */
-function stationOf(section: SectionDocument, at: CoursePosition): number {
+function stationOf(section: SectionBody, at: CoursePosition): number {
   let s = 0;
   for (const element of section.plan) {
     if (element.id === at.joint) return s + at.offset;
@@ -53,7 +53,7 @@ const settled = (c: StripColor) => (typeof c === 'number' ? c : c.to);
  * farthest color (`far`'s last where it has them), none where it is transparent or leaves the color as it is; the
  * course's `ground` where no Strip is open to that side.
  */
-function farthestGround(section: SectionDocument, s: number, ground: number | undefined) {
+function farthestGround(section: SectionBody, s: number, ground: number | undefined) {
   const sides: { left?: number | null; right?: number | null } = {};
   for (const { element, offset } of courseElementLeaves(section.strips, '/strips', work())) {
     if (element.kind !== 'strip') continue;

@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "africa-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -4814,7 +4814,8 @@
           "id": "africa-CP1",
           "at": { "joint": "c36", "offset": -129.227115 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "africa-2",
@@ -7527,7 +7528,8 @@
           "id": "africa-CP3",
           "at": { "joint": "c38", "offset": -40.465379 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "africa-2-2",
@@ -9975,7 +9977,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "africa-3",
@@ -14037,7 +14040,8 @@
           "id": "africa-CP5",
           "at": { "joint": "s67", "offset": 15.594666 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "africa-goal",
@@ -14485,29 +14489,8 @@
           "id": "africa-GOAL",
           "at": { "joint": "s0", "offset": 88.005557 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "africa-1-africa-2",
-      "from": { "section": "africa-1", "lane": "a" },
-      "to": "africa-2"
-    },
-    {
-      "id": "africa-2-africa-2-2",
-      "from": { "section": "africa-2", "lane": "a" },
-      "to": "africa-2-2"
-    },
-    {
-      "id": "africa-2-2-africa-3",
-      "from": { "section": "africa-2-2", "lane": "a" },
-      "to": "africa-3"
-    },
-    {
-      "id": "africa-3-africa-goal",
-      "from": { "section": "africa-3", "lane": "a" },
-      "to": "africa-goal"
+      ],
+      "exit": null
     }
   ]
 }

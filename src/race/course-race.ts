@@ -147,16 +147,11 @@ export function createCourseRace(options: {
   const lines = createRouteCrossSections(runtime.route, course, configuration.lapCount);
   // The lanes and the racing line every driver and recovery reads.
   const laneField = createCourseLaneField(runtime.route, options.setup.racingLines);
-  // A circuit's lap: its Sections around the cycle from the entry.
-  let lapLength: number | null = null;
-  if (course.type === 'CIRCUIT') {
-    lapLength = 0;
-    let section = course.entry;
-    do {
-      lapLength += section.coordinates.domain.end;
-      section = section.outgoing[0]!.to.section;
-    } while (section !== course.entry);
-  }
+  // A circuit's lap: its Sections, each once.
+  const lapLength =
+    course.type === 'CIRCUIT'
+      ? course.sections.reduce((sum, section) => sum + section.coordinates.domain.end, 0)
+      : null;
   // A driver takes the racing line at route station s from lateral l, holding l's offset from the line (written to
   // `offset`).
   const lineProbe: LaneIntent = { lane: LINE, at: 0 };

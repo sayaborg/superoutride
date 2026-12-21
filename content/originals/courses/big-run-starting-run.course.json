@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "big-run-starting-run-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -7679,7 +7679,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "e" }
     },
     {
       "id": "big-run-starting-run-2",
@@ -18066,7 +18067,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "e" }
     },
     {
       "id": "big-run-starting-run-3",
@@ -18767,7 +18769,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-starting-run-4",
@@ -27936,7 +27939,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "b" }
     },
     {
       "id": "big-run-starting-run-5",
@@ -34920,29 +34924,8 @@
           "id": "big-run-starting-run-GOAL",
           "at": { "joint": "end", "offset": -322.285714 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "big-run-starting-run-1-big-run-starting-run-2",
-      "from": { "section": "big-run-starting-run-1", "lane": "e" },
-      "to": "big-run-starting-run-2"
-    },
-    {
-      "id": "big-run-starting-run-2-big-run-starting-run-3",
-      "from": { "section": "big-run-starting-run-2", "lane": "e" },
-      "to": "big-run-starting-run-3"
-    },
-    {
-      "id": "big-run-starting-run-3-big-run-starting-run-4",
-      "from": { "section": "big-run-starting-run-3", "lane": "b" },
-      "to": "big-run-starting-run-4"
-    },
-    {
-      "id": "big-run-starting-run-4-big-run-starting-run-5",
-      "from": { "section": "big-run-starting-run-4", "lane": "b" },
-      "to": "big-run-starting-run-5"
+      ],
+      "exit": null
     }
   ]
 }

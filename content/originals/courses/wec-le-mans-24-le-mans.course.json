@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "wec-le-mans-24-le-mans-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -813,7 +813,8 @@
           "id": "wec-le-mans-24-le-mans-CP1",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-2",
@@ -4037,7 +4038,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-3",
@@ -5199,7 +5201,8 @@
           "id": "wec-le-mans-24-le-mans-CP2",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-4",
@@ -9229,7 +9232,8 @@
           "id": "wec-le-mans-24-le-mans-CP3",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-5",
@@ -11686,7 +11690,8 @@
           "id": "wec-le-mans-24-le-mans-CP4",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-6",
@@ -14910,7 +14915,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-7",
@@ -16072,7 +16078,8 @@
           "id": "wec-le-mans-24-le-mans-CP5",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-8",
@@ -20201,7 +20208,8 @@
           "id": "wec-le-mans-24-le-mans-CP6",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-9",
@@ -22757,7 +22765,8 @@
           "id": "wec-le-mans-24-le-mans-CP7",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-10",
@@ -25981,7 +25990,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-11",
@@ -27143,7 +27153,8 @@
           "id": "wec-le-mans-24-le-mans-CP8",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-12",
@@ -31272,7 +31283,8 @@
           "id": "wec-le-mans-24-le-mans-CP9",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "a" }
     },
     {
       "id": "wec-le-mans-24-le-mans-13",
@@ -34826,69 +34838,8 @@
           "id": "wec-le-mans-24-le-mans-GOAL",
           "at": { "joint": "s95", "offset": 114.725926 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "wec-le-mans-24-le-mans-1-wec-le-mans-24-le-mans-2",
-      "from": { "section": "wec-le-mans-24-le-mans-1", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-2"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-2-wec-le-mans-24-le-mans-3",
-      "from": { "section": "wec-le-mans-24-le-mans-2", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-3"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-3-wec-le-mans-24-le-mans-4",
-      "from": { "section": "wec-le-mans-24-le-mans-3", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-4"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-4-wec-le-mans-24-le-mans-5",
-      "from": { "section": "wec-le-mans-24-le-mans-4", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-5"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-5-wec-le-mans-24-le-mans-6",
-      "from": { "section": "wec-le-mans-24-le-mans-5", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-6"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-6-wec-le-mans-24-le-mans-7",
-      "from": { "section": "wec-le-mans-24-le-mans-6", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-7"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-7-wec-le-mans-24-le-mans-8",
-      "from": { "section": "wec-le-mans-24-le-mans-7", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-8"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-8-wec-le-mans-24-le-mans-9",
-      "from": { "section": "wec-le-mans-24-le-mans-8", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-9"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-9-wec-le-mans-24-le-mans-10",
-      "from": { "section": "wec-le-mans-24-le-mans-9", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-10"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-10-wec-le-mans-24-le-mans-11",
-      "from": { "section": "wec-le-mans-24-le-mans-10", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-11"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-11-wec-le-mans-24-le-mans-12",
-      "from": { "section": "wec-le-mans-24-le-mans-11", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-12"
-    },
-    {
-      "id": "wec-le-mans-24-le-mans-12-wec-le-mans-24-le-mans-13",
-      "from": { "section": "wec-le-mans-24-le-mans-12", "lane": "a" },
-      "to": "wec-le-mans-24-le-mans-13"
+      ],
+      "exit": null
     }
   ]
 }

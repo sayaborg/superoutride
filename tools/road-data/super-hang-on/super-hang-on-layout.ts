@@ -36,9 +36,8 @@ import { type EndingFigure, ROAD_MATERIAL } from './super-hang-on-constants.js';
 import { isKerb, stageGround } from '../shared/ground-material.js';
 import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
-import { chainLinks, courseDocument } from '../shared/course-writing.js';
+import { courseDocument, type SectionBody } from '../shared/course-writing.js';
 import {
-  type SectionDocument,
   type StripElementDocument,
   type CourseGateDocument,
   type LaneDocument,
@@ -357,7 +356,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
           startHeading,
         }),
       ),
-      chainLinks(spans, 'a'),
+      spans.slice(1).map(() => 'a'),
     );
   return {
     /**
@@ -394,7 +393,7 @@ function sectionDocument(
     readonly inputs: SuperHangOnCourseInputs;
     readonly path: CoursePath;
     readonly unit: number;
-    readonly elements: SectionDocument['plan'];
+    readonly elements: SectionBody['plan'];
     readonly origin: number;
     readonly first: boolean;
     readonly last: boolean;
@@ -411,7 +410,7 @@ function sectionDocument(
     readonly skyChanges: readonly number[];
     readonly startHeading: number;
   },
-): SectionDocument {
+): SectionBody {
   const { inputs, path, unit, elements, origin } = context;
   // The Section's length is its elements' as written, and every station lies within it.
   const stations = sectionStations(elements);

@@ -153,7 +153,7 @@ export function createCourseFrameRenderer(
 
 /** A course's Section by ID, or the entry Section. */
 export function courseSection(course: CompiledCourse, id?: string): CompiledSection {
-  const section = id === undefined ? course.entry : course.sections.find((candidate) => candidate.id === id);
+  const section = id === undefined ? course.sections[0] : course.sections.find((candidate) => candidate.id === id);
   if (!section) throw new RangeError('Unknown Section');
   return section;
 }

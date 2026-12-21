@@ -1,7 +1,7 @@
 {
   "format": "superoutride.course",
-  "version": 74,
-  "entry": "top-speed-c-1",
+  "version": 75,
+  "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
   "sections": [
@@ -1650,7 +1650,8 @@
             }
           ]
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-2",
@@ -2842,7 +2843,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-3",
@@ -4831,7 +4833,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-4",
@@ -13637,7 +13640,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-5",
@@ -15846,7 +15850,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-6",
@@ -16934,7 +16939,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-7",
@@ -21615,7 +21621,8 @@
           "id": "top-speed-c-CP1",
           "at": { "joint": "end", "offset": -147.424839 }
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-8",
@@ -22424,7 +22431,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-9",
@@ -23641,7 +23649,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-10",
@@ -25239,7 +25248,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-11",
@@ -28029,7 +28039,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-12",
@@ -28784,7 +28795,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-13",
@@ -29585,7 +29597,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-14",
@@ -33183,7 +33196,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-15",
@@ -34831,7 +34845,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-16",
@@ -39249,7 +39264,8 @@
           "id": "top-speed-c-CP2",
           "at": { "joint": "c4", "offset": -171.995646 }
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-17",
@@ -40434,7 +40450,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-18",
@@ -41392,7 +41409,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-19",
@@ -41979,7 +41997,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-20",
@@ -43006,7 +43025,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-21",
@@ -45320,7 +45340,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-22",
@@ -46117,7 +46138,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-23",
@@ -46911,7 +46933,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-24",
@@ -47262,7 +47285,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-25",
@@ -47881,7 +47905,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-26",
@@ -48229,7 +48254,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-27",
@@ -48847,7 +48873,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-28",
@@ -49656,7 +49683,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-29",
@@ -50103,7 +50131,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-30",
@@ -51401,7 +51430,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-c-31",
@@ -53746,7 +53776,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-c-32",
@@ -54679,7 +54710,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-33",
@@ -56828,7 +56860,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-34",
@@ -57478,7 +57511,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-35",
@@ -58287,7 +58321,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-36",
@@ -58656,7 +58691,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-37",
@@ -59324,7 +59360,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-38",
@@ -60322,7 +60359,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-39",
@@ -60769,7 +60807,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-40",
@@ -61187,7 +61226,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-41",
@@ -61882,7 +61922,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-42",
@@ -62233,7 +62274,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-43",
@@ -62671,7 +62713,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-44",
@@ -66405,7 +66448,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-45",
@@ -68482,7 +68526,8 @@
           "id": "top-speed-c-CP3",
           "at": { "joint": "c1", "offset": -49.141613 }
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-46",
@@ -69434,7 +69479,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-47",
@@ -70940,7 +70986,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-48",
@@ -72541,7 +72588,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-49",
@@ -74047,7 +74095,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-50",
@@ -75003,7 +75052,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-51",
@@ -76545,7 +76595,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-c-52",
@@ -79053,7 +79104,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-c-53",
@@ -79975,7 +80027,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-c-54",
@@ -81122,7 +81175,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-55",
@@ -87351,7 +87405,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-56",
@@ -90598,7 +90653,8 @@
           "id": "top-speed-c-CP4",
           "at": { "joint": "end", "offset": 0 }
         }
-      ]
+      ],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-57",
@@ -91492,7 +91548,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-58",
@@ -91853,7 +91910,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-59",
@@ -92837,7 +92895,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-60",
@@ -94268,7 +94327,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-61",
@@ -95876,7 +95936,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-62",
@@ -98535,7 +98596,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-63",
@@ -99197,7 +99259,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-64",
@@ -100625,7 +100688,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-65",
@@ -102062,7 +102126,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-c-66",
@@ -104087,7 +104152,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-c-67",
@@ -104925,7 +104991,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-68",
@@ -105290,7 +105357,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-69",
@@ -106231,7 +106299,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-70",
@@ -107248,7 +107317,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-71",
@@ -107685,7 +107755,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-72",
@@ -109171,7 +109242,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-c-73",
@@ -110970,7 +111042,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-c-74",
@@ -111828,7 +111901,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "c" }
     },
     {
       "id": "top-speed-c-75",
@@ -112652,7 +112726,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-76",
@@ -114115,7 +114190,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-77",
@@ -116541,7 +116617,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-78",
@@ -117393,7 +117470,8 @@
         }
       ],
       "weather": [],
-      "gates": []
+      "gates": [],
+      "exit": { "lane": "d" }
     },
     {
       "id": "top-speed-c-79",
@@ -118089,399 +118167,8 @@
           "id": "top-speed-c-GOAL",
           "at": { "joint": "s0", "offset": 98.283226 }
         }
-      ]
-    }
-  ],
-  "links": [
-    {
-      "id": "top-speed-c-1-top-speed-c-2",
-      "from": { "section": "top-speed-c-1", "lane": "d" },
-      "to": "top-speed-c-2"
-    },
-    {
-      "id": "top-speed-c-2-top-speed-c-3",
-      "from": { "section": "top-speed-c-2", "lane": "d" },
-      "to": "top-speed-c-3"
-    },
-    {
-      "id": "top-speed-c-3-top-speed-c-4",
-      "from": { "section": "top-speed-c-3", "lane": "d" },
-      "to": "top-speed-c-4"
-    },
-    {
-      "id": "top-speed-c-4-top-speed-c-5",
-      "from": { "section": "top-speed-c-4", "lane": "d" },
-      "to": "top-speed-c-5"
-    },
-    {
-      "id": "top-speed-c-5-top-speed-c-6",
-      "from": { "section": "top-speed-c-5", "lane": "d" },
-      "to": "top-speed-c-6"
-    },
-    {
-      "id": "top-speed-c-6-top-speed-c-7",
-      "from": { "section": "top-speed-c-6", "lane": "d" },
-      "to": "top-speed-c-7"
-    },
-    {
-      "id": "top-speed-c-7-top-speed-c-8",
-      "from": { "section": "top-speed-c-7", "lane": "d" },
-      "to": "top-speed-c-8"
-    },
-    {
-      "id": "top-speed-c-8-top-speed-c-9",
-      "from": { "section": "top-speed-c-8", "lane": "d" },
-      "to": "top-speed-c-9"
-    },
-    {
-      "id": "top-speed-c-9-top-speed-c-10",
-      "from": { "section": "top-speed-c-9", "lane": "d" },
-      "to": "top-speed-c-10"
-    },
-    {
-      "id": "top-speed-c-10-top-speed-c-11",
-      "from": { "section": "top-speed-c-10", "lane": "d" },
-      "to": "top-speed-c-11"
-    },
-    {
-      "id": "top-speed-c-11-top-speed-c-12",
-      "from": { "section": "top-speed-c-11", "lane": "d" },
-      "to": "top-speed-c-12"
-    },
-    {
-      "id": "top-speed-c-12-top-speed-c-13",
-      "from": { "section": "top-speed-c-12", "lane": "d" },
-      "to": "top-speed-c-13"
-    },
-    {
-      "id": "top-speed-c-13-top-speed-c-14",
-      "from": { "section": "top-speed-c-13", "lane": "d" },
-      "to": "top-speed-c-14"
-    },
-    {
-      "id": "top-speed-c-14-top-speed-c-15",
-      "from": { "section": "top-speed-c-14", "lane": "d" },
-      "to": "top-speed-c-15"
-    },
-    {
-      "id": "top-speed-c-15-top-speed-c-16",
-      "from": { "section": "top-speed-c-15", "lane": "d" },
-      "to": "top-speed-c-16"
-    },
-    {
-      "id": "top-speed-c-16-top-speed-c-17",
-      "from": { "section": "top-speed-c-16", "lane": "d" },
-      "to": "top-speed-c-17"
-    },
-    {
-      "id": "top-speed-c-17-top-speed-c-18",
-      "from": { "section": "top-speed-c-17", "lane": "d" },
-      "to": "top-speed-c-18"
-    },
-    {
-      "id": "top-speed-c-18-top-speed-c-19",
-      "from": { "section": "top-speed-c-18", "lane": "d" },
-      "to": "top-speed-c-19"
-    },
-    {
-      "id": "top-speed-c-19-top-speed-c-20",
-      "from": { "section": "top-speed-c-19", "lane": "d" },
-      "to": "top-speed-c-20"
-    },
-    {
-      "id": "top-speed-c-20-top-speed-c-21",
-      "from": { "section": "top-speed-c-20", "lane": "d" },
-      "to": "top-speed-c-21"
-    },
-    {
-      "id": "top-speed-c-21-top-speed-c-22",
-      "from": { "section": "top-speed-c-21", "lane": "d" },
-      "to": "top-speed-c-22"
-    },
-    {
-      "id": "top-speed-c-22-top-speed-c-23",
-      "from": { "section": "top-speed-c-22", "lane": "d" },
-      "to": "top-speed-c-23"
-    },
-    {
-      "id": "top-speed-c-23-top-speed-c-24",
-      "from": { "section": "top-speed-c-23", "lane": "d" },
-      "to": "top-speed-c-24"
-    },
-    {
-      "id": "top-speed-c-24-top-speed-c-25",
-      "from": { "section": "top-speed-c-24", "lane": "d" },
-      "to": "top-speed-c-25"
-    },
-    {
-      "id": "top-speed-c-25-top-speed-c-26",
-      "from": { "section": "top-speed-c-25", "lane": "d" },
-      "to": "top-speed-c-26"
-    },
-    {
-      "id": "top-speed-c-26-top-speed-c-27",
-      "from": { "section": "top-speed-c-26", "lane": "d" },
-      "to": "top-speed-c-27"
-    },
-    {
-      "id": "top-speed-c-27-top-speed-c-28",
-      "from": { "section": "top-speed-c-27", "lane": "d" },
-      "to": "top-speed-c-28"
-    },
-    {
-      "id": "top-speed-c-28-top-speed-c-29",
-      "from": { "section": "top-speed-c-28", "lane": "d" },
-      "to": "top-speed-c-29"
-    },
-    {
-      "id": "top-speed-c-29-top-speed-c-30",
-      "from": { "section": "top-speed-c-29", "lane": "d" },
-      "to": "top-speed-c-30"
-    },
-    {
-      "id": "top-speed-c-30-top-speed-c-31",
-      "from": { "section": "top-speed-c-30", "lane": "c" },
-      "to": "top-speed-c-31"
-    },
-    {
-      "id": "top-speed-c-31-top-speed-c-32",
-      "from": { "section": "top-speed-c-31", "lane": "c" },
-      "to": "top-speed-c-32"
-    },
-    {
-      "id": "top-speed-c-32-top-speed-c-33",
-      "from": { "section": "top-speed-c-32", "lane": "d" },
-      "to": "top-speed-c-33"
-    },
-    {
-      "id": "top-speed-c-33-top-speed-c-34",
-      "from": { "section": "top-speed-c-33", "lane": "d" },
-      "to": "top-speed-c-34"
-    },
-    {
-      "id": "top-speed-c-34-top-speed-c-35",
-      "from": { "section": "top-speed-c-34", "lane": "d" },
-      "to": "top-speed-c-35"
-    },
-    {
-      "id": "top-speed-c-35-top-speed-c-36",
-      "from": { "section": "top-speed-c-35", "lane": "d" },
-      "to": "top-speed-c-36"
-    },
-    {
-      "id": "top-speed-c-36-top-speed-c-37",
-      "from": { "section": "top-speed-c-36", "lane": "d" },
-      "to": "top-speed-c-37"
-    },
-    {
-      "id": "top-speed-c-37-top-speed-c-38",
-      "from": { "section": "top-speed-c-37", "lane": "d" },
-      "to": "top-speed-c-38"
-    },
-    {
-      "id": "top-speed-c-38-top-speed-c-39",
-      "from": { "section": "top-speed-c-38", "lane": "d" },
-      "to": "top-speed-c-39"
-    },
-    {
-      "id": "top-speed-c-39-top-speed-c-40",
-      "from": { "section": "top-speed-c-39", "lane": "d" },
-      "to": "top-speed-c-40"
-    },
-    {
-      "id": "top-speed-c-40-top-speed-c-41",
-      "from": { "section": "top-speed-c-40", "lane": "d" },
-      "to": "top-speed-c-41"
-    },
-    {
-      "id": "top-speed-c-41-top-speed-c-42",
-      "from": { "section": "top-speed-c-41", "lane": "d" },
-      "to": "top-speed-c-42"
-    },
-    {
-      "id": "top-speed-c-42-top-speed-c-43",
-      "from": { "section": "top-speed-c-42", "lane": "d" },
-      "to": "top-speed-c-43"
-    },
-    {
-      "id": "top-speed-c-43-top-speed-c-44",
-      "from": { "section": "top-speed-c-43", "lane": "d" },
-      "to": "top-speed-c-44"
-    },
-    {
-      "id": "top-speed-c-44-top-speed-c-45",
-      "from": { "section": "top-speed-c-44", "lane": "d" },
-      "to": "top-speed-c-45"
-    },
-    {
-      "id": "top-speed-c-45-top-speed-c-46",
-      "from": { "section": "top-speed-c-45", "lane": "d" },
-      "to": "top-speed-c-46"
-    },
-    {
-      "id": "top-speed-c-46-top-speed-c-47",
-      "from": { "section": "top-speed-c-46", "lane": "d" },
-      "to": "top-speed-c-47"
-    },
-    {
-      "id": "top-speed-c-47-top-speed-c-48",
-      "from": { "section": "top-speed-c-47", "lane": "d" },
-      "to": "top-speed-c-48"
-    },
-    {
-      "id": "top-speed-c-48-top-speed-c-49",
-      "from": { "section": "top-speed-c-48", "lane": "d" },
-      "to": "top-speed-c-49"
-    },
-    {
-      "id": "top-speed-c-49-top-speed-c-50",
-      "from": { "section": "top-speed-c-49", "lane": "d" },
-      "to": "top-speed-c-50"
-    },
-    {
-      "id": "top-speed-c-50-top-speed-c-51",
-      "from": { "section": "top-speed-c-50", "lane": "d" },
-      "to": "top-speed-c-51"
-    },
-    {
-      "id": "top-speed-c-51-top-speed-c-52",
-      "from": { "section": "top-speed-c-51", "lane": "c" },
-      "to": "top-speed-c-52"
-    },
-    {
-      "id": "top-speed-c-52-top-speed-c-53",
-      "from": { "section": "top-speed-c-52", "lane": "c" },
-      "to": "top-speed-c-53"
-    },
-    {
-      "id": "top-speed-c-53-top-speed-c-54",
-      "from": { "section": "top-speed-c-53", "lane": "c" },
-      "to": "top-speed-c-54"
-    },
-    {
-      "id": "top-speed-c-54-top-speed-c-55",
-      "from": { "section": "top-speed-c-54", "lane": "d" },
-      "to": "top-speed-c-55"
-    },
-    {
-      "id": "top-speed-c-55-top-speed-c-56",
-      "from": { "section": "top-speed-c-55", "lane": "d" },
-      "to": "top-speed-c-56"
-    },
-    {
-      "id": "top-speed-c-56-top-speed-c-57",
-      "from": { "section": "top-speed-c-56", "lane": "d" },
-      "to": "top-speed-c-57"
-    },
-    {
-      "id": "top-speed-c-57-top-speed-c-58",
-      "from": { "section": "top-speed-c-57", "lane": "d" },
-      "to": "top-speed-c-58"
-    },
-    {
-      "id": "top-speed-c-58-top-speed-c-59",
-      "from": { "section": "top-speed-c-58", "lane": "d" },
-      "to": "top-speed-c-59"
-    },
-    {
-      "id": "top-speed-c-59-top-speed-c-60",
-      "from": { "section": "top-speed-c-59", "lane": "d" },
-      "to": "top-speed-c-60"
-    },
-    {
-      "id": "top-speed-c-60-top-speed-c-61",
-      "from": { "section": "top-speed-c-60", "lane": "d" },
-      "to": "top-speed-c-61"
-    },
-    {
-      "id": "top-speed-c-61-top-speed-c-62",
-      "from": { "section": "top-speed-c-61", "lane": "d" },
-      "to": "top-speed-c-62"
-    },
-    {
-      "id": "top-speed-c-62-top-speed-c-63",
-      "from": { "section": "top-speed-c-62", "lane": "d" },
-      "to": "top-speed-c-63"
-    },
-    {
-      "id": "top-speed-c-63-top-speed-c-64",
-      "from": { "section": "top-speed-c-63", "lane": "d" },
-      "to": "top-speed-c-64"
-    },
-    {
-      "id": "top-speed-c-64-top-speed-c-65",
-      "from": { "section": "top-speed-c-64", "lane": "d" },
-      "to": "top-speed-c-65"
-    },
-    {
-      "id": "top-speed-c-65-top-speed-c-66",
-      "from": { "section": "top-speed-c-65", "lane": "c" },
-      "to": "top-speed-c-66"
-    },
-    {
-      "id": "top-speed-c-66-top-speed-c-67",
-      "from": { "section": "top-speed-c-66", "lane": "c" },
-      "to": "top-speed-c-67"
-    },
-    {
-      "id": "top-speed-c-67-top-speed-c-68",
-      "from": { "section": "top-speed-c-67", "lane": "d" },
-      "to": "top-speed-c-68"
-    },
-    {
-      "id": "top-speed-c-68-top-speed-c-69",
-      "from": { "section": "top-speed-c-68", "lane": "d" },
-      "to": "top-speed-c-69"
-    },
-    {
-      "id": "top-speed-c-69-top-speed-c-70",
-      "from": { "section": "top-speed-c-69", "lane": "d" },
-      "to": "top-speed-c-70"
-    },
-    {
-      "id": "top-speed-c-70-top-speed-c-71",
-      "from": { "section": "top-speed-c-70", "lane": "d" },
-      "to": "top-speed-c-71"
-    },
-    {
-      "id": "top-speed-c-71-top-speed-c-72",
-      "from": { "section": "top-speed-c-71", "lane": "d" },
-      "to": "top-speed-c-72"
-    },
-    {
-      "id": "top-speed-c-72-top-speed-c-73",
-      "from": { "section": "top-speed-c-72", "lane": "c" },
-      "to": "top-speed-c-73"
-    },
-    {
-      "id": "top-speed-c-73-top-speed-c-74",
-      "from": { "section": "top-speed-c-73", "lane": "c" },
-      "to": "top-speed-c-74"
-    },
-    {
-      "id": "top-speed-c-74-top-speed-c-75",
-      "from": { "section": "top-speed-c-74", "lane": "c" },
-      "to": "top-speed-c-75"
-    },
-    {
-      "id": "top-speed-c-75-top-speed-c-76",
-      "from": { "section": "top-speed-c-75", "lane": "d" },
-      "to": "top-speed-c-76"
-    },
-    {
-      "id": "top-speed-c-76-top-speed-c-77",
-      "from": { "section": "top-speed-c-76", "lane": "d" },
-      "to": "top-speed-c-77"
-    },
-    {
-      "id": "top-speed-c-77-top-speed-c-78",
-      "from": { "section": "top-speed-c-77", "lane": "d" },
-      "to": "top-speed-c-78"
-    },
-    {
-      "id": "top-speed-c-78-top-speed-c-79",
-      "from": { "section": "top-speed-c-78", "lane": "d" },
-      "to": "top-speed-c-79"
+      ],
+      "exit": null
     }
   ]
 }

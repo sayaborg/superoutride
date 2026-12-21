@@ -4,8 +4,8 @@ import type { CompiledSection } from '../course/compiler/course-graph.js';
 /**
  * The side of the next parting along the course after station `s` of `section`, while no checkpoint or finish comes
  * before it: from the gate before a parting (the start, before the first) to the parting, a run is told which road its
- * course takes there. Null where a checkpoint or finish or the road's end comes first. The look follows each
- * Section's one outgoing Link and goes round a circuit at most once; it holds no distance of its own.
+ * course takes there. Null where a checkpoint or finish or the road's end comes first. The look follows the
+ * Sections in order and goes round a circuit at most once; it holds no distance of its own.
  */
 export function nextParting(
   gates: CompiledCourse['gates'],
@@ -21,8 +21,8 @@ export function nextParting(
       (l) => l.at.s > after,
     );
     if (parting && (!landmark || parting.at.s < landmark.at.s)) return parting.side;
-    if (landmark || at.outgoing.length !== 1) return null;
-    at = at.outgoing[0]!.to.section;
+    if (landmark || !at.exit) return null;
+    at = at.exit.to.section;
     after = -Infinity;
   }
   return null;
