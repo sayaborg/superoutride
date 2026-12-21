@@ -14,11 +14,10 @@ import type {
   EntryMessage,
   EntryMessages,
   ForkMessages,
-  SeriesClass,
   SeriesEntry,
   StageInterval,
 } from '../content/series-catalog.js';
-import type { RunConfiguration } from './run-configuration.js';
+import { classGridSlots, ownEntry, type RunConfiguration } from './run-configuration.js';
 import type { TrafficSettings } from '../course/run-rules.js';
 import { drawRivalPairs, vehicleColors } from './free-play-field.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
@@ -173,11 +172,6 @@ const fieldGrid = (course: CompiledCourse, field: readonly EntryVehicle[]) =>
     field.every((entry) => entry.vehicle.vehicleDefinition.listing.form === 'bike'),
   );
 
-// The RACE class entry the player takes: the rearmost grid entry of its vehicle.
-// An entry without a vehicle is the player's own vehicle (a class of any vehicle).
-const ownEntry = <E extends SeriesEntry>(runClass: { readonly entries: readonly E[] }, vehicleId: string | null) =>
-  runClass.entries.filter((entry) => entry.slot !== null && (entry.vehicle ?? vehicleId) === vehicleId).at(-1);
-
 /**
  * The player's color in a run: in a class whose colors are fixed (RACE and TIME ATTACK alike), its own entry's;
  * else the chosen color, else the vehicle's default color. Selection screens show the same color.
@@ -230,17 +224,14 @@ export function resolveRunSetup(
   if (configuration.rivalCount > 0 && !field.vehicleOf)
     throw new RangeError('A run with rivals requires their run vehicles');
   if (configuration.traffic && !field.vehicleOf) throw new RangeError('A run with traffic requires its run vehicles');
-  // Each crossing car's vehicle, which it drives in its sprite set's palette.
+  // Each crossing car's vehicle, which it drives in the palette its course names, admitted with the course
+  // (`admitCourseVehicles`).
   const crossingIds = crossingVehicleIds(course);
   if (crossingIds.length && !field.vehicleOf)
     throw new RangeError('A course with crossing cars requires their run vehicles');
   const crossingVehicles = new Map(
     crossingIds.map((id) => [id, field.vehicleOf!(id).vehicle.vehicleDefinition] as const),
   );
-  for (const section of course.sections)
-    for (const crossing of section.crossings)
-      if (!spriteSetColors(crossingVehicles.get(crossing.vehicle)!.spriteSet).includes(crossing.palette))
-        throw new RangeError(`Crossing car ${crossing.vehicle} has no palette ${crossing.palette}`);
   // Each run vehicle's model and limits, built once; entries and traffic sharing a vehicle share them.
   const mechanics = new Map<RunVehicle, RunMechanics>();
   const mechanicsOf = (runVehicle: RunVehicle) => {
@@ -331,37 +322,6 @@ export function resolveRunSetup(
 }
 
 export type RunSetup = ReturnType<typeof resolveRunSetup>;
-
-/**
- * Where a class's RACE starts its field, by its course grid's slot indices, the player in `playerVehicleId`: the
- * player's slot, and each other entry, in entry order, with its slot, null for one appearing on the road. The player
- * takes the rearmost grid entry of its vehicle; `own` keeps every grid entry's slot, `last` gives the player the
- * rearmost of the grid entries' slots and the other grid entries, in order, the slots in front of it, and `first` the
- * frontmost, and them the slots behind it.
- */
-export function classGridSlots<E extends SeriesEntry>(
-  runClass: { readonly entries: readonly E[]; readonly playerSlot: SeriesClass['playerSlot'] },
-  playerVehicleId: string | null,
-) {
-  const own = ownEntry(runClass, playerVehicleId)!;
-  const slots = runClass.entries.filter((entry) => entry.slot !== null).map((entry) => entry.slot!);
-  const otherGridSlots =
-    runClass.playerSlot === 'own' ? null : runClass.playerSlot === 'last' ? slots.slice(0, -1) : slots.slice(1);
-  let gridIndex = 0;
-  return Object.freeze({
-    player: runClass.playerSlot === 'own' ? own.slot! : runClass.playerSlot === 'last' ? slots.at(-1)! : slots[0]!,
-    others: Object.freeze(
-      runClass.entries
-        .filter((entry) => entry !== own)
-        .map((entry) =>
-          Object.freeze({
-            entry,
-            slot: entry.slot === null ? null : otherGridSlots ? otherGridSlots[gridIndex++]! : entry.slot,
-          }),
-        ),
-    ),
-  });
-}
 
 /**
  * RACE: the class's entries, the player taking the rearmost entry of its vehicle (`classGridSlots`). Entries without a

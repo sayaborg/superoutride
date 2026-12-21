@@ -17,10 +17,15 @@ import { compileCourseDocument, type CompiledCourse } from '../../src/course/com
 import {
   admitSeriesClass,
   classOnCourse,
+  classVehicles,
   compileSeriesCatalog,
-  isFixedClass,
+  runsAnyCourse,
   type CourseClass,
+  type SeriesClass,
 } from '../../src/content/series-catalog.js';
+import { admitCourseVehicles } from '../../src/content/course-vehicles.js';
+import { compileRunConfiguration } from '../../src/race/run-configuration.js';
+import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
 import { courseImageNames, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { CourseAssetError, courseFailures } from '../../src/course/course-diagnostics.js';
 import type { SurfaceMaterialCatalog } from '../../src/course/surface-material.js';
@@ -37,14 +42,14 @@ import {
   readVehicleSpriteSetDocument,
   type VehicleSpriteSetDocument,
 } from '../../src/vehicle/vehicle-sprite-library.js';
-import type { VehicleSpriteSet } from '../../src/vehicle/vehicle-sprite-set.js';
+import { spriteSetColors, type VehicleSpriteSet } from '../../src/vehicle/vehicle-sprite-set.js';
 import type { AdmissionDiagnostic } from '../../src/core/admission.js';
 import {
   CONTACT_EXPLOSION_SCRIPT,
   explosionPictureNames,
   readExplosionScript,
 } from '../../src/content/contact-explosion-pictures.js';
-import { admit } from '../../src/core/admission.js';
+import { admit, requireAdmission } from '../../src/core/admission.js';
 import { compileTextTiles } from '../../src/image/text-tiles.js';
 import { TEXT_TILES_ID } from '../../src/content/text-tiles-catalog.js';
 import { compileScreenPictures, SCREEN_PICTURES_DIRECTORY } from '../../src/content/screen-picture-catalog.js';
@@ -457,27 +462,29 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
         recordings.value.tracks,
       ),
     );
+    const { vehicles } = definitions.value.definitions;
+    // Every course is admitted against the vehicle catalog: its crossing cars' vehicles and colors.
+    for (const course of compiledCourses())
+      requireLoaded(admitCourseVehicles(course, vehicles, `content/${places.value.courses.get(course.id)!}`));
+    // Every run the selection offers is admitted as a run admits it: each class on each course it offers (its own,
+    // or every course), with each vehicle it offers (`classVehicles`) in each color the player may choose, in RACE
+    // and, on a class of its own courses, TIME ATTACK. Each class on each course is published with every vehicle it
+    // offers there.
     const seriesClasses = catalog.series.flatMap((series) => {
       const source = documents.find((s) => s.id === series.id)!;
-      // A class of its own courses and vehicles is admitted here on each of them; one of any course or vehicle at
-      // each run.
-      return series.classes.filter(isFixedClass).flatMap((settings) =>
-        settings.courses.map((road) => {
-          const course = compiledCourses().find((c) => c.id === road.course)!;
-          const { vehicles } = definitions.value.definitions;
-          return Object.freeze({
-            course,
-            settings: requireLoaded(
-              admitSeriesClass(
-                classOnCourse(settings, course, settings.vehicles[0]!, vehicles),
-                course,
-                vehicles,
-                source.path,
-              ),
-            ),
-          });
-        }),
-      );
+      return series.classes.flatMap((named, index) => {
+        const roads = runsAnyCourse(named)
+          ? compiledCourses()
+          : named.courses.map((road) => compiledCourses().find((c) => c.id === road.course)!);
+        return roads.map((course) => {
+          const offered = classVehicles(named, vehicles);
+          const [settings] = offered.map((vehicle) =>
+            admitOfferedRuns(named, index, course, vehicle, vehicles, source.path),
+          );
+          const ids = Object.freeze(offered.map((vehicle) => vehicle.compiledVehicle.id));
+          return Object.freeze({ course, settings: Object.freeze({ ...settings!, vehicles: ids }) });
+        });
+      });
     });
     return { catalog, seriesClasses: Object.freeze(seriesClasses), files: delivered('series', documents) };
   });
@@ -537,6 +544,42 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
     unpicturedSeries: frontEnd.value.unpictured,
     seriesClasses: series.value.seriesClasses,
   });
+}
+
+/**
+ * The runs of class `named` (the `index`-th of its series) on `course` in `vehicle`, admitted as run assembly admits a
+ * request (`classOnCourse`, `admitSeriesClass`, `compileRunConfiguration`): in each color the player may choose (its
+ * entry's in a class of fixed colors, else every color of its sprite set), in RACE and, on a class of its own courses,
+ * TIME ATTACK. Its class on the course with that vehicle.
+ */
+function admitOfferedRuns(
+  named: SeriesClass,
+  index: number,
+  course: CompiledCourse,
+  vehicle: CompiledVehicleDefinition,
+  vehicles: readonly CompiledVehicleDefinition[],
+  document: string,
+): CourseClass {
+  const vehicleId = vehicle.compiledVehicle.id;
+  const runClass = requireLoaded(
+    admitSeriesClass(classOnCourse(named, course, vehicleId, vehicles), course, vehicles, document),
+  );
+  const colors = named.fixedColors ? [null] : spriteSetColors(vehicle.spriteSet);
+  const modes = runsAnyCourse(named) ? (['RACE'] as const) : (['RACE', 'TIME_ATTACK'] as const);
+  for (const color of colors)
+    for (const mode of modes)
+      requireLoaded(
+        admit(document, () => {
+          try {
+            compileRunConfiguration({ mode, vehicleId, color }, course, runClass, { vehicles });
+          } catch (error) {
+            if (!(error instanceof RangeError)) throw error;
+            const run = `${course.id} in ${vehicleId}${color === null ? '' : ` ${color}`}, ${mode}`;
+            requireAdmission(false, 'invalid_value', `/classes/${index}`, `${run}: ${error.message}`);
+          }
+        }),
+      );
+  return runClass;
 }
 
 /**
