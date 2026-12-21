@@ -73,8 +73,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 71,
-    name: 'RING',
+    version: 72,
     entry: id(0),
     maxLaps: 3,
     bearing: 0,
@@ -220,7 +219,6 @@ function line() {
   const [section] = document.sections;
   return normalizeCoursePositions({
     ...document,
-    name: 'LINE',
     maxLaps: 1,
     sections: [
       {

@@ -1,7 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 71,
-  "name": "TSUKUBA",
+  "version": 72,
   "entry": "sector-1",
   "maxLaps": 30,
   "bearing": 12,

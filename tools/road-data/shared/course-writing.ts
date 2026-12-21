@@ -24,18 +24,16 @@ export const chainLinks = (sections: readonly { readonly id: string }[], lane: s
   );
 
 /**
- * The course document named `name` of `sections`, entered at the first, joined by `links`, run at most `maxLaps`
- * times (a non-circuit once, the course format's rule), bearing `BEARING` at its entry.
+ * The course document of `sections`, entered at the first, joined by `links`, run at most `maxLaps` times (a
+ * non-circuit once, the course format's rule), bearing `BEARING` at its entry. Its name is its course text's.
  */
 export const courseDocument = (
-  name: string,
   sections: readonly SectionDocument[],
   links: readonly LinkDocument[],
   maxLaps = 1,
 ): CourseDocument => ({
   format: 'superoutride.course',
   version: COURSE_DOCUMENT_VERSION,
-  name,
   entry: sections[0]!.id,
   maxLaps,
   bearing: BEARING,

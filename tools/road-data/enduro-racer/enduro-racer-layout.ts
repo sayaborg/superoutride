@@ -37,7 +37,6 @@ import { type CrossSection } from './enduro-racer-cross-section.js';
 import { type ObjectSpot } from './enduro-racer-scenery.js';
 import { CYCLE, inStage3 } from './enduro-racer-screen.js';
 import {
-  COURSE_NAME,
   FORD_MATERIAL,
   JUMP,
   RAMP_BANDS,
@@ -222,7 +221,6 @@ export function layCourse(inputs: CourseInputs) {
   /** The course with `profile` its heights. */
   const write = (profile: Profile) =>
     courseDocument(
-      COURSE_NAME,
       sectionDocuments(laying, { path, spans, written, origins, stretches, placed, slopes, profile }),
       chainLinks(spans, 'a'),
     );

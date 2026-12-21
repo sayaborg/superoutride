@@ -1,7 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 71,
-  "name": "TEST",
+  "version": 72,
   "entry": "test-1",
   "maxLaps": 4,
   "bearing": 0,

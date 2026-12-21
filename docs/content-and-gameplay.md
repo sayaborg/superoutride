@@ -65,10 +65,8 @@ What of an image a course's identity holds is what runs read of it, as the [iden
 rule says: a solid sprite's dimensions and a tread's lying texels count, any other pixel or color does not.
 [Development](development.md#build-outputs) owns the index and output layout.
 
-A course's display name and description are its [course texts](#course-texts), outside the course document. The
-document's `name` is admitted (nonblank text in the [text tiles'](image-assets.md#text-tiles) characters without
-surrounding whitespace, at most `nameCodeUnits` long) and otherwise read by nothing; it remains part of the document
-and its identity until GD-2b removes it ([NEXT](NEXT.md#course-names-and-descriptions)).
+A course's display name and description are its [course texts](#course-texts), outside the course document, which
+carries no name.
 
 IDs are opaque nonblank strings without surrounding whitespace and compare exactly. A course's only
 identifier is its file name without `.course.json`, which is also its manifest ID; the document carries
@@ -572,7 +570,6 @@ Section gives 384. This also contains OutRun's 15 nodes/20 Links and the selecte
 | ------------------------------------------------------------------------ | -----------------: | ---------------------------------------------------------------------------------------------------------------------- |
 | Document `jsonBytes`                                                     |       64 MiB UTF-8 | 50 stages × 2 km/stage × 1000 records/km × 256 encoded bytes/record × 2, rounded up                                    |
 | `idCodeUnits`                                                            |                128 | 64-character stable paths/names × 2                                                                                    |
-| `nameCodeUnits`                                                          |                 21 | No longer used: the display name is the course texts'; GD-2b removes it with the document's `name`                     |
 | Graph `sections` / `links`                                               |          128 / 384 | 50 positions × 2, rounded up; three outgoing choices per Section                                                       |
 | Images a course names (`images`)                                         |               2048 | (50 × 16 local image types + 128 shared types) × 2, rounded up                                                         |
 | Section `plan` elements                                                  |               1024 | (21 × 20 + 2) × 2, rounded up: height nodes' density, for plans that turn a road table's steps                         |

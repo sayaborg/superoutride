@@ -1,7 +1,6 @@
 import type { RepeatElement } from './course-repeat.js';
 import { COURSE_DOCUMENT_LIMITS } from './course-limits.js';
 import { RUN_RULE_LIMITS } from './run-rules.js';
-import { TEXT_CHARACTERS } from '../image/text-tiles.js';
 import { CourseInputError, courseFailure, courseSuccess, type CourseResult } from './course-diagnostics.js';
 import {
   AdmissionError,
@@ -15,7 +14,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 71;
+export const COURSE_DOCUMENT_VERSION = 72;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -330,8 +329,6 @@ export interface CourseRules {
 export interface CourseDocument {
   readonly format: 'superoutride.course';
   readonly version: typeof COURSE_DOCUMENT_VERSION;
-  /** Admitted and read by nothing else: a course's display name is its course text's (GD-2b removes this). */
-  readonly name: string;
   /** The Section a course run enters. */
   readonly entry: string;
   /** The most laps a run may take on this course. */
@@ -961,18 +958,13 @@ export function readCourseDocument(input: unknown, document = ''): CourseResult<
     // Format and version are checked before the current schema's fields.
     const v = readDocument(
       input,
-      ['format', 'version', 'name', 'entry', 'maxLaps', 'bearing', 'sections', 'links'],
+      ['format', 'version', 'entry', 'maxLaps', 'bearing', 'sections', 'links'],
       'superoutride.course',
       COURSE_DOCUMENT_VERSION,
     );
     const result: CourseDocument = Object.freeze({
       format: 'superoutride.course',
       version: COURSE_DOCUMENT_VERSION,
-      name: readString(v.name, '/name', {
-        maxLength: COURSE_DOCUMENT_LIMITS.nameCodeUnits,
-        pattern: TEXT_CHARACTERS,
-        patternMessage: 'Expected printable ASCII text',
-      }),
       entry: readString(v.entry, '/entry', ID),
       maxLaps: readNumber(v.maxLaps, '/maxLaps', { min: 1, max: RUN_RULE_LIMITS.laps, integer: true }),
       bearing: readNumber(v.bearing, '/bearing', { min: 0, max: 360, exclusiveMax: true }),

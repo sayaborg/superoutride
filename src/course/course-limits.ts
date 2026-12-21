@@ -6,7 +6,6 @@ const graphSections = 128;
 export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   jsonBytes: 64 * 1024 * 1024,
   idCodeUnits: 128,
-  nameCodeUnits: 21,
   sections: graphSections,
   links: 3 * graphSections,
   images: 2048,

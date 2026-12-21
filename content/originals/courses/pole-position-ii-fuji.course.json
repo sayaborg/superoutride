@@ -1,7 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 71,
-  "name": "FUJI",
+  "version": 72,
   "entry": "fuji-1",
   "maxLaps": 4,
   "bearing": 0,

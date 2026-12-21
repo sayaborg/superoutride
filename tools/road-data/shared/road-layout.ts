@@ -179,7 +179,7 @@ export function layRoad(options: RoadLayout): {
       };
     });
     const links = spans.slice(0, -1).map((span, i) => link(span.id, linkLanes[i]!, spans[i + 1]!.id));
-    return courseDocument(name, sections, links);
+    return courseDocument(sections, links);
   };
   const document = write(laidProfile(heights));
   return { document, spans, heights };
