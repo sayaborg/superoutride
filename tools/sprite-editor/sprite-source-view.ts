@@ -137,9 +137,10 @@ export function mountSourceView(
       : null;
   /**
    * One edit of the recipe `from` was read as: `change` made to it as it stands when the edit's turn comes (built on
-   * this page's own edits since), refused when another page has changed it.
+   * this page's own edits since), refused when another page has changed it; an `exact` change, worked out from `from`
+   * (a generated palette), is refused by any write since.
    */
-  const save = (from: RecipeReading, change: (recipe: SpriteRecipe) => SpriteRecipe, label: string) =>
+  const save = (from: RecipeReading, change: (recipe: SpriteRecipe) => SpriteRecipe, label: string, exact = false) =>
     void context
       .change(
         [[from.path, from.revision]],
@@ -149,6 +150,7 @@ export function mountSourceView(
           return [[from.path, new TextEncoder().encode(formatSavedJson(change(recipe)))]];
         },
         `${label} (${from.name})`,
+        exact,
       )
       .catch((error: Error) => (note.textContent = `${from.name}: ${error.message}`));
 
@@ -316,22 +318,29 @@ export function mountSourceView(
       return;
     }
     const base = `${SPRITE_SOURCES_DIRECTORY}/${chosen}`;
-    // A new source is made from no file: its edits carry the revisions found.
-    context.setFile(`${base}.png`, bytes, context.revision(`${base}.png`), `Add source ${chosen}`);
-    context.replace(
-      `${base}.json`,
-      {
-        format: SPRITE_RECIPE_FORMAT,
-        version: SPRITE_RECIPE_VERSION,
-        crop: { x: 0, y: 0, width: decodedNew.width, height: decodedNew.height },
-        widthMeters: decodedNew.width / SPRITE_SOURCE_TEXELS_PER_METER,
-        anchor: defaultSpriteAnchor(decodedNew.width),
-        mask: [],
-        palettes: null,
-      } satisfies SpriteRecipe,
-      context.revision(`${base}.json`),
-      `Add recipe ${chosen}`,
+    // A new source never replaces one of its name: a name taken is said, and nothing is written.
+    if ([`${base}.png`, `${base}.json`].some((path) => context.paths().includes(path))) {
+      note.textContent = `${chosen} is a source already: open it, or give the new one another name.`;
+      return;
+    }
+    // A new source is made from no file, its PNG and recipe in one edit, carrying the revisions found.
+    const recipe: SpriteRecipe = {
+      format: SPRITE_RECIPE_FORMAT,
+      version: SPRITE_RECIPE_VERSION,
+      crop: { x: 0, y: 0, width: decodedNew.width, height: decodedNew.height },
+      widthMeters: decodedNew.width / SPRITE_SOURCE_TEXELS_PER_METER,
+      anchor: defaultSpriteAnchor(decodedNew.width),
+      mask: [],
+      palettes: null,
+    };
+    const written = await context.setFiles(
+      [
+        [`${base}.png`, bytes, context.revision(`${base}.png`)],
+        [`${base}.json`, new TextEncoder().encode(formatSavedJson(recipe)), context.revision(`${base}.json`)],
+      ],
+      `Add source ${chosen}`,
     );
+    if (written === null) return;
     newName.value = '';
     opened = chosen;
     added(chosen);
@@ -374,6 +383,7 @@ export function mountSourceView(
             from,
             (recipe) => ({ ...recipe, palettes: { ...recipe.palettes, [first]: original } }),
             'Generate palette',
+            true,
           );
         },
         (error: Error) => (note.textContent = `${from.name}: ${error.message}`),

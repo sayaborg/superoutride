@@ -187,14 +187,18 @@ export function createProductControls(
    * screen read them, refused when another page has changed them. A PNG the edit writes (`from.png`, imported now, or
    * `from.made`) comes with its own recipe. An original's edit is its first only while the course still names the
    * original: once this page's own edit has renamed it, the next is an ordinary edit of the product picture, which
-   * neither writes the made PNG again nor renames.
+   * neither writes the made PNG again nor renames. An `exact` edit carries a result worked out from `from` (an imported
+   * PNG, palettes): any write of its files since refuses it. It settles true when written.
    */
   const edit = async (
     from: Reading,
     change: ((recipe: SpriteRecipe) => SpriteRecipe) | null,
     label: string,
-    course: ((images: readonly string[]) => CourseEdit) | null = null,
-  ) => {
+    {
+      course = null,
+      exact = false,
+    }: { course?: ((images: readonly string[]) => CourseEdit) | null; exact?: boolean } = {},
+  ): Promise<boolean> => {
     const paths = context.paths();
     const base = `${SPRITE_SOURCES_DIRECTORY}/${from.name}`;
     const recipePath = `${base}.json`,
@@ -286,24 +290,30 @@ export function createProductControls(
           return writes;
         },
         () => (renaming ? `${existed ? 'Use' : 'Make'} ${from.name}: ${label}` : `${label} (${from.name})`),
+        exact,
       );
-      if (written === null) return;
+      if (written === null) return false;
       note.textContent = `${made}${
         lowResolution
           ? ' The saved PNG holds fewer than two pixels across each texel now: import the PNG again (Import PNG…).'
           : ''
       }`.trim();
       if (from.first) choose(from.name);
+      return true;
     } catch (error) {
       note.textContent = `${from.name}: ${error instanceof Error ? error.message : error}`;
+      return false;
     }
   };
 
   /** Set the collision width of the picture's placements with a body (or change each one's), from `from`. */
   const setWidth = (from: Reading, width: number | { readonly step: number }, label = 'Set collision width') =>
-    edit(from, null, label, (images) =>
-      typeof width === 'number' ? { kind: 'widths', images, width } : { kind: 'step widths', images, step: width.step },
-    );
+    edit(from, null, label, {
+      course: (images) =>
+        typeof width === 'number'
+          ? { kind: 'widths', images, width }
+          : { kind: 'step widths', images, step: width.step },
+    });
 
   /**
    * The original course's collision widths of the picture's original over its width (m); null without them. It rejects
@@ -547,12 +557,14 @@ export function createProductControls(
     },
     /** The reading shown, which an edit begins from. */
     reading: () => reading,
-    /** Write `from` as it is (its recipe, PNG and images, the course renamed for a first edit): one edit. */
-    write: (from: Reading, label: string) => edit(from, null, label),
-    /** One edit of the reading shown, its recipe changed by `change`. */
-    change(change: (recipe: SpriteRecipe) => SpriteRecipe, label: string) {
-      if (reading) void edit(reading, change, label);
-    },
+    /**
+     * Write `from`, a reading carrying a result worked out from it (an imported PNG), as it is (its recipe, PNG and
+     * images, the course renamed for a first edit): one exact edit, true when written.
+     */
+    write: (from: Reading, label: string) => edit(from, null, label, { exact: true }),
+    /** One exact edit of `from`, its recipe changed by `change` worked out from it (palettes): true when written. */
+    change: (from: Reading, change: (recipe: SpriteRecipe) => SpriteRecipe, label: string) =>
+      edit(from, change, label, { exact: true }),
     /** The palette shown, null for the default. */
     palette: () => shownPalette.value || null,
     /** Move the base point by whole texels, from the reading shown. */

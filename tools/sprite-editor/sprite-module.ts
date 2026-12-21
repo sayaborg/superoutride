@@ -153,10 +153,11 @@ export const spriteModule: EditorModule = {
       const onto = key ? (list.used().find((picture) => `used ${picture.name}` === key) ?? null) : null;
       void pngImport.drop(files, list.used(), list.course(), onto);
     });
-    // The arrow keys move the base point or the collision lines one texel, outside a field.
+    // The arrow keys move the base point or the collision lines one texel, outside a field, unless a view inside took
+    // the key for its own (Baking's composition): one key changes one thing.
     main.addEventListener('keydown', (event) => {
       const step = ARROWS[event.key];
-      if (!step || (event.target as HTMLElement).closest('input, select, textarea')) return;
+      if (!step || event.defaultPrevented || (event.target as HTMLElement).closest('input, select, textarea')) return;
       event.preventDefault();
       controls.arrow(...step);
     });

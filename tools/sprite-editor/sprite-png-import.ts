@@ -70,7 +70,7 @@ export function createPngImport(context: EditorContext, importInWorker: SpriteIm
       const { png } = registered;
       const key = `${name} ${await contentDigest(png)}`;
       const recipe = registered.recipe;
-      await controls.write(
+      const written = await controls.write(
         {
           target: { picture, course, source: null },
           name,
@@ -84,6 +84,8 @@ export function createPngImport(context: EditorContext, importInWorker: SpriteIm
         },
         label,
       );
+      // Refused or failed, the controls said why; nothing was written.
+      if (!written) return;
       const { iou, edges } = registered;
       status.textContent =
         `${label}: outline IoU ${iou.toFixed(3)} with picture 3 (edges left ${edges.left}, right ${edges.right}, ` +
@@ -97,20 +99,33 @@ export function createPngImport(context: EditorContext, importInWorker: SpriteIm
 
   choose.addEventListener('click', () => file.click());
   file.addEventListener('change', async () => {
-    const chosen = file.files?.[0];
+    const chosen = file.files?.[0],
+      target = shown;
     file.value = '';
-    if (chosen && shown)
-      await importPng(shown.picture, shown.course, new Uint8Array(await chosen.arrayBuffer()), `Import ${chosen.name}`);
+    if (chosen && target)
+      await importPng(
+        target.picture,
+        target.course,
+        new Uint8Array(await chosen.arrayBuffer()),
+        `Import ${chosen.name}`,
+      );
   });
+  // The picture an import or the palettes are for is the one shown when it is asked for, held as it was: choosing
+  // another meanwhile changes nothing of it, and a write of its files meanwhile refuses the result.
   again.addEventListener('click', async () => {
-    if (!shown?.picture.source) return;
-    const bytes = await context.store.read(`${SPRITE_SOURCES_DIRECTORY}/${shown.picture.source}.png`);
-    await importPng(shown.picture, shown.course, bytes, 'Register again', true);
+    const target = shown;
+    if (!target?.picture.source) return;
+    try {
+      const bytes = await context.store.read(`${SPRITE_SOURCES_DIRECTORY}/${target.picture.source}.png`);
+      await importPng(target.picture, target.course, bytes, 'Register again', true);
+    } catch (error) {
+      status.textContent = `Register again: ${error instanceof Error ? error.message : error}`;
+    }
   });
   alternates.addEventListener('click', async () => {
     const reading = controls.reading();
     const made = reading?.target.source?.made;
-    if (!reading || !made || !shown) return;
+    if (!reading || !made) return;
     const palettes = await importInWorker
       .palettes({
         master: made.master,
@@ -122,8 +137,8 @@ export function createPngImport(context: EditorContext, importInWorker: SpriteIm
       })
       .catch((error: Error) => void (status.textContent = `Make alternate palettes: ${error.message}`));
     if (!palettes) return;
-    controls.change((recipe) => ({ ...recipe, palettes }), 'Make alternate palettes');
-    status.textContent = `Made palettes ${Object.keys(palettes).join(', ')} from the default.`;
+    if (await controls.change(reading, (recipe) => ({ ...recipe, palettes }), 'Make alternate palettes'))
+      status.textContent = `Made palettes ${Object.keys(palettes).join(', ')} from the default.`;
   });
 
   return {
