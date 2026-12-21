@@ -11,11 +11,11 @@ import type { Json } from '../authoring/json-pointer.js';
 /**
  * One change of a product course the sprite editor makes: pictures renamed, the collision width of the placements of
  * `images` set to `width` or moved by `step` (to a tenth of a millimetre), a bake entry's pieces baked into `image`, or
- * a baked picture's pieces put back. A rename or a putting back that is `optional` and finds nothing to change is no
- * refusal: it changes nothing and counts 0.
+ * a baked picture's pieces put back. A rename or a putting back that finds nothing to change changes nothing and counts
+ * 0; a refusal of any edit refuses them all.
  */
 export type CourseEdit =
-  | { readonly kind: 'rename'; readonly renames: readonly (readonly [string, string])[]; readonly optional: boolean }
+  | { readonly kind: 'rename'; readonly renames: readonly (readonly [string, string])[] }
   | { readonly kind: 'widths'; readonly images: readonly string[]; readonly width: number }
   | { readonly kind: 'step widths'; readonly images: readonly string[]; readonly step: number }
   | {
@@ -30,7 +30,6 @@ export type CourseEdit =
       readonly kind: 'unbake';
       readonly image: string;
       readonly pieces: readonly UnbakedPiece[];
-      readonly optional: boolean;
     };
 
 /** A product course's document changed off the page's thread by `edits`, in order. */
@@ -63,13 +62,7 @@ export function editCourse(request: CourseEditRequest): CourseEdited {
             : edit.kind === 'bake'
               ? bakeCoursePieces(document, edit.entry, edit.included, edit.image, edit.across, edit.up)
               : unbakeCoursePieces(document, edit.image, edit.pieces);
-    if (!result.ok) {
-      if ((edit.kind === 'rename' || edit.kind === 'unbake') && edit.optional) {
-        changes.push(0);
-        continue;
-      }
-      return { bytes: null, changes, reason: result.reason };
-    }
+    if (!result.ok) return { bytes: null, changes, reason: result.reason };
     changes.push(result.changes.length);
     document = result.document;
   }

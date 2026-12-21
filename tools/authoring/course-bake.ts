@@ -4,6 +4,26 @@ import { childPointer, valueAt, withValue, type Json } from './json-pointer.js';
 /** Offsets within this many metres are the same arrangement's. */
 const SAME = 1e-4;
 
+/**
+ * What a baked placement keeps of its pieces, and what Revert gives each back: a sprite placement holding anything else
+ * (a `tread`, which a tire reads, or a body) means more than its picture, which one picture cannot keep, so it is no
+ * piece; nor is one whose palette's name holds `+`, which joins the pieces' palettes in the baked placement's and could
+ * not be split again. A baked placement holding anything else is not put back.
+ */
+const BAKED_FIELDS: ReadonlySet<string> = new Set([
+  'kind',
+  'image',
+  'palette',
+  'at',
+  'lateral',
+  'groundOffset',
+  'body',
+]);
+const bakeable = (element: { readonly [key: string]: Json | undefined }) =>
+  element.kind === 'sprite' && element.body === null && Object.keys(element).every((key) => BAKED_FIELDS.has(key));
+const bakePiece = (element: { readonly [key: string]: Json | undefined }) =>
+  bakeable(element) && !String(element.palette).includes('+');
+
 /** One piece of a bake group: a sprite placement without a body, by its place in the course document. */
 export interface BakePlacement {
   /** The placement's JSON Pointer. */
@@ -50,8 +70,9 @@ export function withLateralOffset(lateral: Json, offset: number): Json {
 
 /**
  * The bake entries of a course document: in each element list (a Section's sprites or a repeat's elements), two or
- * more sprite placements without a body at the same `at` and laterals from the same line make
- * a group; groups of one arrangement are one entry, in the order they first stand.
+ * more sprite placements holding nothing but what a bake keeps (`BAKED_FIELDS`: no body, no tread, a palette without
+ * `+`) at the same `at`
+ * and laterals from the same line make a group; groups of one arrangement are one entry, in the order they first stand.
  */
 export function findBakeEntries(document: Json): readonly BakeEntry[] {
   const sites: BakeSite[] = [];
@@ -63,7 +84,7 @@ export function findBakeEntries(document: Json): readonly BakeEntry[] {
       const pointer = childPointer(list, String(i));
       if (element.kind === 'repeat') return visit(element.elements, childPointer(pointer, 'elements'));
       const lateral = lateralLine(element.lateral ?? null);
-      if (element.kind !== 'sprite' || element.body !== null || !lateral) return;
+      if (!bakePiece(element) || !lateral) return;
       const key = JSON.stringify([element.at, lateral.line]);
       const group = groups.get(key) ?? {
         site: { list, at: element.at!, lateral: element.lateral! },
@@ -198,10 +219,14 @@ export interface UnbakedPiece {
 
 /**
  * Every placement of the baked picture `image` gives way to its pieces again, in their order and at its place: each
- * piece's picture, its palette from the placement's combination (split by `+`), the placement's `at` and lateral line at its offset plus the piece's `across`, its ground offset plus the piece's `up`, and no body.
+ * piece's picture, its palette from the placement's combination (split by `+`), the placement's `at` and lateral line
+ * at its offset plus the piece's `across`, its ground offset plus the piece's `up`, and no body. Finding none changes
+ * nothing; a placement of it that holds what a bake does not write (a tread given it since), or whose combination names
+ * another number of pieces, refuses the whole, since putting it back would lose that.
  */
 export function unbakeCoursePieces(document: Json, image: string, pieces: readonly UnbakedPiece[]): CourseEditResult {
   const changes: CourseChange[] = [];
+  let refusal: string | null = null;
   const restore = (elements: Json[], list: string): Json[] =>
     elements.flatMap((element, i): Json[] => {
       if (typeof element !== 'object' || element === null || Array.isArray(element)) return [element];
@@ -211,7 +236,10 @@ export function unbakeCoursePieces(document: Json, image: string, pieces: readon
       if (element.kind !== 'sprite' || element.image !== image) return [element];
       const line = lateralLine(element.lateral ?? null);
       const palettes = String(element.palette).split('+');
-      if (!line || palettes.length !== pieces.length) return [element];
+      if (!bakeable(element) || !line || palettes.length !== pieces.length) {
+        refusal ??= `${pointer} shows ${image} with more than baking wrote, which putting its pieces back would lose`;
+        return [element];
+      }
       changes.push({ pointer, before: element, after: undefined });
       return pieces.map((piece, j) => ({
         kind: 'sprite',
@@ -235,9 +263,8 @@ export function unbakeCoursePieces(document: Json, image: string, pieces: readon
         : section;
     }),
   );
-  return changes.length
-    ? { ok: true, document: restored, changes }
-    : { ok: false, reason: `No placement shows ${image}` };
+  if (refusal) return { ok: false, reason: refusal };
+  return { ok: true, document: changes.length ? restored : document, changes };
 }
 
 /** A metre value to a billionth, so sums' last digits stay out of the document. */
