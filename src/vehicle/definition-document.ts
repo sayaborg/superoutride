@@ -40,8 +40,6 @@ const COLOR_NAME_LENGTH = 24;
 const COLOR_NAME = new RegExp(`^[A-Z0-9 .'&/-]{1,${COLOR_NAME_LENGTH}}$`);
 /** A gear's name is one character a segment digit draws. */
 const GEAR_NAME = new RegExp(`^[${SEGMENT_CHARACTERS}]$`);
-/** The longest word of a listed period, market or specification: SELECT VEHICLE wraps them by words to this width. */
-export const LISTING_LINE_LENGTH = 14;
 /** SELECT VEHICLE's name line, manufacturer and model, fits columns 1–39. */
 const NAME_LINE_LENGTH = 39;
 /**
@@ -49,10 +47,6 @@ const NAME_LINE_LENGTH = 39;
  * page's headings.
  */
 const YEAR_LINE_LENGTH = 20;
-/** A listed period's, market's or specification's words: the text broken at spaces and after each slash. */
-export function listingWords(value: string): string[] {
-  return value.split(/ +|(?<=\/)/).filter((word) => word.length > 0);
-}
 export interface VehicleMetadata {
   readonly manufacturer: string;
   readonly model: string;
@@ -274,32 +268,20 @@ export function compileVehicleListingDocument(
         pattern: TEXT_CHARACTERS,
         patternMessage: 'Expected characters the text tiles draw',
       });
-    // A listed text SELECT VEHICLE wraps by words: none longer than the line.
-    const listed = (value: unknown, path: string) => {
-      const text = drawable(value, path);
-      requireAdmission(
-        listingWords(text).every((word) => word.length <= LISTING_LINE_LENGTH),
-        'invalid_value',
-        path,
-        `Expected words of at most ${LISTING_LINE_LENGTH} characters`,
-      );
-      return text;
-    };
     const named = (value: unknown, path: string, keys: readonly string[]) => {
       const record = readRecord(value, path, keys);
       return Object.fromEntries(keys.map((key) => [key, drawable(record[key], `${path}/${key}`)]));
     };
     const anchor = named(meta.physicsAnchor, '/metadata/physicsAnchor', ['modelYear', 'market']);
-    listed(anchor.market, '/metadata/physicsAnchor/market');
     const metadata = {
       ...Object.fromEntries(strings.map((key) => [key, drawable(meta[key], `/metadata/${key}`)])),
       engineKind: readEnum(meta.engineKind, ENGINE_KINDS, '/metadata/engineKind'),
-      period: listed(meta.period, '/metadata/period'),
+      period: drawable(meta.period, '/metadata/period'),
       identifier:
         meta.identifier === null
           ? null
           : named(meta.identifier, '/metadata/identifier', ['officialLabel', 'shortLabel']),
-      selectedSpecification: readArray(meta.selectedSpecification, '/metadata/selectedSpecification', listed),
+      selectedSpecification: readArray(meta.selectedSpecification, '/metadata/selectedSpecification', drawable),
       physicsAnchor: anchor,
     } as unknown as VehicleMetadata;
     requireAdmission(

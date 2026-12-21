@@ -157,6 +157,10 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
 - AU-4, the driving: each value of a run is settled once where it is decided. Left: the checkpoint clock (G01), the
   one list of occupied places (P1-03), the cornering limits' cache (P1-01) and lifted ground (G02), traffic's turn and
   the observed range (P1-02, G04), then G06, T03, T06, T07, A04 and A01.
+- AU-5, what is seen and heard by one rule, the old removed: the vehicle card's texts admitted as it draws them; the
+  ground pictures' mirror in one place (G05); what is seen and what a tire treads by one order (G07); nothing reaches
+  what has ended (R01, R05); inputs admitted as far as they stay finite (R02, R03, R06, R07); the forces' order
+  (G03); measured loads (A06, A07); the ceiling's description (D02).
 
 ## Stage WR — Everything by the one straightened world
 
@@ -2525,8 +2529,7 @@ line until the cards are designed. What follows goes to K first:
   course's and a vehicle's card the same in every series and in FREE PLAY. Four styles are built to choose among ([card
   styles](browser.md#card-styles)), SHEET first (K, 2026-11-20: no decorated part, as much as the card holds): when K
   has chosen, the others, SETTINGS' CARD DESIGN and the C key go, the small
-  print becomes a text-tile font, and the SELECT VEHICLE screen no row shows since GD-5 (`vehicle-screen.ts` and its
-  pages) goes with them. To follow in the chosen design: SERIES (its description, researched and rewritten as K asked),
+  print becomes a text-tile font. To follow in the chosen design: SERIES (its description, researched and rewritten as K asked),
   each vehicle's description (the same), RULES, SETTINGS and CONTROLS. For K: as K's
   prototype offered, a course without laps drawn as its stages' heights rather than from above.
 - **The main picture:** K's 40×30 picture, whose clear parts show the attract demo; until it comes the title logo
