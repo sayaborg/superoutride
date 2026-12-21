@@ -68,12 +68,13 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
     assert.ok(result.restartKph > 100);
     assert.ok(result.maximumLateralAcceleration > 1);
     if (id === 'LOTUS_79_SPECIAL') {
-      // Provisional while K tunes Stage VT-1's values (NEXT): 345 to 355 before them.
+      // 350 to 360 km/h while K tunes Stage VT-1's values (docs/NEXT.md): it reaches 356.7 (2026-12-21). It returns
+      // to 345 to 355 at the end of K's tuning, or is decided again then.
       assert.ok(result.terminalRangeKph[0] >= 350 && result.terminalRangeKph[1] <= 360);
       assert.ok(Math.abs(result.samples.at(-1).acceleration) < 0.001);
     }
   });
-  test(`${id}: FREE PLAY starts, renders and resets with its delivered pictures`, async () => {
+  test(`${id}: starts, renders and resets with its delivered pictures, alone in a class of its own`, async () => {
     const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === id);
     assert.equal(entry.spriteSet.yawVariants, 64);
     assert.equal(entry.spriteSet.bankVariants, entry.listing.form === 'bike' ? 7 : 1);

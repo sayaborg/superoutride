@@ -1,7 +1,8 @@
 import { scenarioTests } from './driving-harness.mjs';
 
-// Each newly selectable car drives and renders through the delivered catalog and ordinary FREE PLAY scene.
-// Replay checks include the physics state and rendered frame digest, with a rival in the same shared scene.
+// Each newly selectable car drives on TSUKUBA from the delivered catalog through the product scene, in a class of its
+// own (`fieldClass`) with one rival of the same car, its frames rendered. A replay repeats every step's vehicle state,
+// camera and puffs (the harness's digest); no pixels are compared.
 scenarioTests({
   tsukuba: [
     'PORSCHE_928_S4_1987',
@@ -15,7 +16,7 @@ scenarioTests({
     'CHEVROLET_NOVA_1975',
     'CHEVROLET_NOVA_POLICE_1975',
   ].map((vehicleId) => ({
-    name: `${vehicleId}: FREE PLAY drive and render`,
+    name: `${vehicleId}: drives and renders beside a rival of its own`,
     vehicleId,
     policy: 'finish',
     seconds: 25,

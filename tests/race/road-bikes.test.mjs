@@ -71,7 +71,7 @@ for (const [id, gears] of identities) {
     assert.ok(braking.shifts.every((shift) => shift.to === shift.from - 1));
   });
 
-  test(`${id}: FREE PLAY renders its lamps, follows engine audio, contacts normally and resets`, async () => {
+  test(`${id}: renders its lamps, follows engine audio, contacts normally and resets, in a class of its own`, async () => {
     const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === id);
     const prepared = await prepareRun(
       content,

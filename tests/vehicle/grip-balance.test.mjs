@@ -4,9 +4,6 @@ import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
-import { createPlanCoordinateReader } from '../../src/course/geometry/plan-coordinate-reader.js';
-import { compilePlanPath } from '../../src/course/geometry/plan-path.js';
-import { Profile } from '../../src/course/geometry/profile.js';
 import { compileVehicleMechanicsDocument } from '../../src/vehicle/definition-document.js';
 import { createVehicle, updateVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
@@ -15,33 +12,13 @@ import { createSteeringRule, driverSteering } from '../../src/vehicle/steering-r
 import { createVehicleLimits } from '../../src/vehicle/vehicle-limits.js';
 import { createPlannedInput, plannedPedals } from '../../src/race/planned-driver.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
+import { flatWorld } from './flat-world.mjs';
 
 // A vehicle's grip balance (K, 2026-11-16) on a flat reference surface of unit grip and no rolling resistance. The
 // balanced vehicles are made here alone; no catalog vehicle gives one.
 const content = await readDeliveredContent();
 const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
-const reference = Object.freeze({ id: 'REFERENCE', gripFactor: 1, rollingResistance: 0 });
 const testarossa = definitions.vehicles.find((entry) => entry.compiledVehicle.id === 'TESTAROSSA');
-
-function flatWorld() {
-  const plan = compilePlanPath({ x: 0, z: -20000, heading: 0 }, [{ kind: 'straight', length: 40000 }]);
-  const coordinates = createPlanCoordinateReader(plan.segments, plan.length, (_s, out) => {
-    out.left = -20000;
-    out.right = 20000;
-    return out;
-  });
-  const end = coordinates.domain.end;
-  const height = new Profile(end, [
-    { s: 0, y: 0, curveLength: 0 },
-    { s: end, y: 0, curveLength: 0 },
-  ]);
-  return {
-    extent: { start: coordinates.domain.start, end, terminal: end },
-    coordinates,
-    height,
-    surfaces: { sample: () => reference, tread: () => null },
-  };
-}
 
 /** TESTAROSSA's definition with its mechanics given `gripBalance` (none when undefined). */
 function withBalance(gripBalance) {

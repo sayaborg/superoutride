@@ -102,8 +102,10 @@ function into(scene, pick) {
   runtime.refresh(runtime.route.start, runtime.route.start + 100);
   let reach = runtime.route.start + 100;
   let occurrence;
-  while (!(occurrence = runtime.route.occurrences.find((o) => o.section.barriers.some((b) => b.keep === 0))))
+  while (!(occurrence = runtime.route.occurrences.find((o) => o.section.barriers.some((b) => b.keep === 0)))) {
+    assert.ok(reach < runtime.route.start + 100_000, `no Section with a wall in the first ${reach} m`);
     runtime.refresh(reach, (reach += 1000));
+  }
   const lines = occurrence.section.barriers;
   const wall = lines.find((b) => b.keep === 0);
   const middle = (wall.start + wall.end) / 2;
