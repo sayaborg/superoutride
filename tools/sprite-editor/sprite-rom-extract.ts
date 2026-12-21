@@ -25,13 +25,18 @@ export type RomExtract = ImageData;
  */
 export function createRomExtracts() {
   type Answer = { readonly id: number; readonly error?: string } & Partial<RomZipsAnswer & RomExtractAnswer>;
-  const ask = createWorkerRequests<Answer>('../../tools/sprite-editor/sprite-rom-worker.js', 'ROM');
   const listeners = new Set<() => void>();
   const extracts = new Map<string, Promise<RomExtract | null>>();
   let zips: readonly string[] = [],
     ready = false,
     problem: string | null = null;
   const told = () => listeners.forEach((listener) => listener());
+  // The zips live in the worker: one that fails loses them, so nothing is ready until they are dropped again.
+  const ask = createWorkerRequests<Answer>('../../tools/sprite-editor/sprite-rom-worker.js', 'ROM', () => {
+    [zips, ready, problem] = [[], false, 'The ROM worker stopped and lost the zips; drop them again.'];
+    extracts.clear();
+    told();
+  });
   return {
     /** Read dropped zips with those read before. */
     async load(files: readonly File[]) {

@@ -56,6 +56,8 @@ export function createDocumentsModule(): EditorModule {
   let current: string | null = null,
     root: Json | undefined,
     rootText: string | null = null,
+    // Why the open file, which the store holds, could not be read; empty when it was read or is absent.
+    unread = '',
     // The revision the open document was read at.
     rootRevision = 0,
     shownBytes = 0;
@@ -135,8 +137,17 @@ export function createDocumentsModule(): EditorModule {
   const open = async (path: string, refresh = false) => {
     if (path !== current) opened.clear();
     current = path;
-    const read = await context.readFile(path).catch(() => null);
+    // An absent file is one the store does not list; a listed file that fails to read is said, never shown as absent.
+    let read: Awaited<ReturnType<EditorContext['readFile']>> | null = null,
+      failed = '';
+    if (context.paths().includes(path))
+      try {
+        read = await context.readFile(path);
+      } catch (error) {
+        failed = error instanceof Error ? error.message : String(error);
+      }
     if (current !== path) return;
+    unread = failed;
     const bytes = read?.bytes ?? null;
     rootRevision = read?.revision ?? context.revision(path);
     rootText = bytes ? new TextDecoder().decode(bytes) : null;
@@ -165,7 +176,14 @@ export function createDocumentsModule(): EditorModule {
     if (root === undefined) {
       pane.replaceChildren(
         header,
-        make('p', rootText === null ? 'The file is absent.' : `Not a JSON document (${byteLength} bytes).`),
+        make(
+          'p',
+          unread
+            ? `The file could not be read: ${unread}`
+            : rootText === null
+              ? 'The file is absent.'
+              : `Not a JSON document (${byteLength} bytes).`,
+        ),
       );
       return;
     }

@@ -1,4 +1,5 @@
 import { formatSavedJson } from '../../src/content/saved-json.js';
+import { readIfPresent } from '../authoring/content-store.js';
 import type { EditorContext, EditorModule } from '../browser-shared/editor-context.js';
 import { make } from '../browser-shared/dom.js';
 
@@ -90,8 +91,15 @@ export const changesModule: EditorModule = {
       const listed = new Map([...changes.keys()].map((changed) => [changed, context.revision(changed)]));
       const items = [];
       for (const [changed, bytes] of [...changes].sort(([a], [b]) => (a < b ? -1 : 1))) {
-        const original = await context.published.read(changed).catch(() => null);
-        const kind = bytes === null ? 'deleted' : original === null ? 'added' : 'changed';
+        // Whether the build has the file is read from its index: a build file that fails to read is said, not added.
+        let original: Uint8Array<ArrayBuffer> | null = null,
+          unread = '';
+        try {
+          original = await readIfPresent(context.published, changed);
+        } catch (error) {
+          unread = error instanceof Error ? error.message : String(error);
+        }
+        const kind = bytes === null ? 'deleted' : original === null && !unread ? 'added' : 'changed';
         const item = make('li');
         const revert = make('button', 'Revert', { type: 'button' });
         revert.addEventListener('click', () => context.revert(changed, listed.get(changed)!));
@@ -101,7 +109,8 @@ export const changesModule: EditorModule = {
           after = text(bytes);
         // Documents compare by value in the saved layout.
         const [layoutBefore, layoutAfter] = [before, after].map((value) => (value === null ? null : saved(value)));
-        if (layoutBefore && layoutAfter) details.append(difference(layoutBefore, layoutAfter));
+        if (unread) details.append(make('p', `The build’s file could not be read: ${unread}`));
+        else if (layoutBefore && layoutAfter) details.append(difference(layoutBefore, layoutAfter));
         else if (before !== null && after !== null) details.append(difference(before, after));
         else
           details.append(
