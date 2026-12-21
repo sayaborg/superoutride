@@ -186,16 +186,40 @@ export type WatchedCourses = ReturnType<typeof createWatchedCourses>;
 const LOADING_SHARES = Object.freeze({ files: 0.7, compiled: 0.8, prepared: 0.9 });
 
 /**
- * Assemble a run for `request`, started at once: the run lifetime of the course, its run settings, field, products
- * and scene, the player's sprites and camera, and the run's DEV controls. `state` is its run screen's state, which the
- * run's DEV controls and race end change.
+ * Assemble the player's run for `request`, started at once: the run lifetime of the course, its run settings, field,
+ * products and scene, the player's sprites and camera, and the run's DEV controls. `state` is its run screen's state,
+ * which the run's DEV controls and race end change; `report` follows its loading. The run belongs to its requester
+ * until handed over (`handOver`); a failed assembly holds nothing.
  */
-export async function assembleRun(
+export function assemblePlayedRun(
   page: RunPage,
   request: RunRequest,
   state: RunScreenState,
-  report?: RunAssemblyReport,
-  watched?: WatchedCourses,
+  report: RunAssemblyReport,
+): Promise<Run> {
+  return assembleRun(page, request, state, report, null);
+}
+
+/**
+ * Assemble a watched run for `request` (the attract demo's), started at once, holding its course among `courses`
+ * while it lives; as `assemblePlayedRun` otherwise.
+ */
+export function assembleWatchedRun(
+  page: RunPage,
+  request: RunRequest,
+  state: RunScreenState,
+  courses: WatchedCourses,
+): Promise<Run> {
+  return assembleRun(page, request, state, null, courses);
+}
+
+/** A played run reports its loading; a watched one holds its course among the watched runs' courses. */
+async function assembleRun(
+  page: RunPage,
+  request: RunRequest,
+  state: RunScreenState,
+  report: RunAssemblyReport | null,
+  watched: WatchedCourses | null,
 ): Promise<Run> {
   const { content, materials, series } = page;
   // A run drives its class on the course it names: one of the class's, or any for a class of any course.
@@ -218,15 +242,7 @@ export async function assembleRun(
   // A watched run holds its course while it lives.
   const held = watched?.hold(courseId, load) ?? null;
   try {
-    const run = await assembleCourseRun(
-      page,
-      request,
-      state,
-      report,
-      held?.compiling ?? load(),
-      named,
-      watched !== undefined,
-    );
+    const run = await assembleCourseRun(page, request, state, report, held?.compiling ?? load(), named, held !== null);
     if (!held) return run;
     return Object.freeze({
       ...run,
@@ -246,7 +262,7 @@ async function assembleCourseRun(
   page: RunPage,
   request: RunRequest,
   state: RunScreenState,
-  report: RunAssemblyReport | undefined,
+  report: RunAssemblyReport | null,
   compiling: Promise<CompiledCourse>,
   named: SeriesClass,
   watched: boolean,
@@ -262,6 +278,9 @@ async function assembleCourseRun(
     course,
     vehicles,
   );
+  // The run's track, which the request names among the delivered tracks; MUSIC OFF has none.
+  const track = request.track === null ? null : page.music.find((t) => t.id === request.track);
+  if (track === undefined) throw new RangeError(`Unknown track ${request.track}`);
   // The one path from a request to a run: its admission and the products it needs, loaded once.
   const prepared = await prepareRun(content, { vehicles, driving }, course, runClass, rulesRequest(request));
   const settings = prepared.configuration;
@@ -330,37 +349,6 @@ async function assembleCourseRun(
   });
   // The onlooker's camera of the latest step; null for the player's, as a played run is always seen.
   let onlooker: CameraState | null = null;
-  // The run's DEV controls, only with DEV and never in a watched run.
-  const devControls =
-    page.dev && !watched
-      ? mountRunDevControls(vehicle, {
-          canRecover: () => state.live && active.race.outcome.status === 'RUNNING',
-          recover: () => {
-            active.race.recoverPlayer();
-            lifecycle.reset();
-          },
-          // Tuned definitions have no delivered identity, so the rebuilt run has no time budgets, rivals, traffic or
-          // time limit: the player alone in its class (`aloneClass`), to the class's laps. It starts from the grid at
-          // once, unpaused; a new run restores the product run and the delivered definitions.
-          rebuildRun: (tunedVehicle) => {
-            const alone = aloneClass(runClass, settings.vehicleId);
-            active = build({
-              vehicle: tunedVehicle,
-              runClass: alone,
-              configuration: compileRunConfiguration(
-                { mode: 'RACE', vehicleId: settings.vehicleId, color: settings.color },
-                course,
-                alone,
-                { vehicles },
-              ),
-            });
-            lifecycle.update(true);
-            afterEndingSteps = 0;
-            start();
-            state.restart();
-          },
-        })
-      : null;
   // Every run shares the compiled course's ground, so its maximum is derived once.
   performanceHud?.setCourse({
     maxActiveStrips: Math.max(
@@ -373,9 +361,6 @@ async function assembleCourseRun(
   });
   // Fixed steps since the run's ending, which RESULT waits on.
   let afterEndingSteps = 0;
-  // The run's track, which the request names among the delivered tracks; MUSIC OFF has none.
-  const track = request.track === null ? null : page.music.find((t) => t.id === request.track);
-  if (track === undefined) throw new RangeError(`Unknown track ${request.track}`);
   const music = createRunMusic(shell, track);
   const effects = createRunEffects((effect) => shell.playRecording(`effects/${effect}`, 'effects'));
   // The goal the course's route reaches: the last FINISH along it. The records read it when they need it.
@@ -553,6 +538,38 @@ async function assembleCourseRun(
     active.race.start();
   };
   start();
+  // The run's DEV controls, only with DEV and never in a watched run: mounted last, as nothing after can fail, and
+  // removed with the run.
+  const devControls =
+    page.dev && !watched
+      ? mountRunDevControls(vehicle, {
+          canRecover: () => state.live && active.race.outcome.status === 'RUNNING',
+          recover: () => {
+            active.race.recoverPlayer();
+            lifecycle.reset();
+          },
+          // Tuned definitions have no delivered identity, so the rebuilt run has no time budgets, rivals, traffic or
+          // time limit: the player alone in its class (`aloneClass`), to the class's laps. It starts from the grid at
+          // once, unpaused; a new run restores the product run and the delivered definitions.
+          rebuildRun: (tunedVehicle) => {
+            const alone = aloneClass(runClass, settings.vehicleId);
+            active = build({
+              vehicle: tunedVehicle,
+              runClass: alone,
+              configuration: compileRunConfiguration(
+                { mode: 'RACE', vehicleId: settings.vehicleId, color: settings.color },
+                course,
+                alone,
+                { vehicles },
+              ),
+            });
+            lifecycle.update(true);
+            afterEndingSteps = 0;
+            start();
+            state.restart();
+          },
+        })
+      : null;
   return {
     tick,
     draw,

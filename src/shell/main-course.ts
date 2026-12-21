@@ -37,7 +37,8 @@ import { createSelectionFlow } from './selection-flow.js';
 import { createCardFaces } from './card-face.js';
 import { CARD_STYLES } from './card-styles.js';
 import { loadFrontEndSelection } from '../content/front-end-selection.js';
-import { assembleRun, createWatchedCourses, type Run, type RunPage } from './run-assembly.js';
+import { assemblePlayedRun, assembleWatchedRun, createWatchedCourses, type Run, type RunPage } from './run-assembly.js';
+import { createPageRun, handOver } from './run-owner.js';
 import { createDemoReel } from './demo-director.js';
 import { readUrlRunRequest, type RunRequest } from './run-request.js';
 import { loadSurfaceMaterials } from '../content/surface-material-catalog.js';
@@ -172,8 +173,8 @@ async function startPage(): Promise<void> {
       mustGet('export-puffs-button').addEventListener('click', () =>
         downloadDefinition(`${PUFFS_ID}.json`, puffSettings.read()),
       );
-    // The one run, which the current run screen shows.
-    let run: Run | null = null;
+    // The page's one played run, which the current run screen shows.
+    const pageRun = createPageRun<Run>();
     const audioSettings = await reading.read(loadAudioSettings);
     const surfaceSounds = await reading.read(loadSurfaceSounds);
     const engineLoudness = await reading.read((delivery) =>
@@ -250,10 +251,6 @@ async function startPage(): Promise<void> {
       workSlices: () => createWorkSlices(LOADING_SLICE_MILLISECONDS, () => performance.now(), nextTask),
     };
 
-    // The page holds one course: a request disposes of the current run before loading the next, which starts at once.
-    // One assembly runs at a time; a request made while one runs is ignored. A failure leaves no run and shows LOAD
-    // FAILED.
-    let assembling = false;
     // A run that could not be requested or assembled shows LOAD FAILED with RETRY and BACK; its reason goes to the
     // console and, with DEV, outside the frame with Retry.
     const fail = (error: unknown, retryRun: () => void, back: () => void) => {
@@ -275,58 +272,55 @@ async function startPage(): Promise<void> {
     };
     // Leaving a run for a selection screen ends it.
     const leave = (show: () => void) => {
-      run?.dispose();
-      run = null;
+      pageRun.end();
       show();
     };
     // `back` leaves LOAD FAILED: to the screen that requested the run, by default TITLE. A run the URL names starts
     // directly, for development and tests: its PRE-RACE card leaves once it is loaded, without black between.
-    const request = async (next: RunRequest, back = () => flow.title(), direct = false) => {
-      if (assembling) return;
-      assembling = true;
-      run?.dispose();
-      run = null;
-      if (status) {
-        status.replaceChildren('Loading course…');
-        status.hidden = false;
-      }
-      try {
-        // The PRE-RACE card stands while the run loads, at least its minimum time.
-        let shown = () => {};
-        const standing = new Promise<void>((resolve) => (shown = resolve));
-        const card = createPreRaceScreen(
-          shell.framebuffer,
-          textLayer,
-          present,
-          preRaceCardOf(next, series, courseIndex),
-          () => shown(),
-        );
-        host.show(card.screen);
-        shell.playRecording('effects/prerace', 'effects');
-        const state = createRunScreenState(() => host.refresh());
-        const assembled = await assembleRun(page, next, state, {
-          progress: (fraction) => card.progress(fraction),
-          prepared: (facts) => card.facts(facts),
-        });
-        run = assembled;
-        card.loaded();
-        if (!direct) await standing;
-        if (status) status.hidden = true;
-        // The title track fades out over the black transition into READY.
-        menuMusic.fadeOut(TRANSITION_STEPS * SIM_DT);
-        const screen = createRunScreen(state, assembled, shell.framebuffer, textLayer, {
-          retry: () => void request(next, back),
-          changeVehicle: () => leave(() => flow.vehicle(next)),
-          select: () => leave(() => flow.select(next)),
-          title: () => leave(() => flow.title()),
-        });
-        if (direct) host.cut(screen);
-        else host.show(screen);
-      } catch (error) {
-        fail(error, () => void request(next, back), back);
-      } finally {
-        assembling = false;
-      }
+    const request = (next: RunRequest, back = () => flow.title(), direct = false): Promise<void> => {
+      // The PRE-RACE card stands while the run loads, at least its minimum time.
+      let card: ReturnType<typeof createPreRaceScreen>;
+      let shown = () => {};
+      const standing = new Promise<void>((resolve) => (shown = resolve));
+      const state = createRunScreenState(() => host.refresh());
+      return pageRun.request(
+        () => {
+          if (status) {
+            status.replaceChildren('Loading course…');
+            status.hidden = false;
+          }
+          card = createPreRaceScreen(
+            shell.framebuffer,
+            textLayer,
+            present,
+            preRaceCardOf(next, series, courseIndex),
+            () => shown(),
+          );
+          host.show(card.screen);
+          shell.playRecording('effects/prerace', 'effects');
+          return assemblePlayedRun(page, next, state, {
+            progress: (fraction) => card.progress(fraction),
+            prepared: (facts) => card.facts(facts),
+          });
+        },
+        // The run screen takes the run once the card has stood.
+        async (assembled) => {
+          card.loaded();
+          if (!direct) await standing;
+          if (status) status.hidden = true;
+          // The title track fades out over the black transition into READY.
+          menuMusic.fadeOut(TRANSITION_STEPS * SIM_DT);
+          const screen = createRunScreen(state, assembled, shell.framebuffer, textLayer, {
+            retry: () => void request(next, back),
+            changeVehicle: () => leave(() => flow.vehicle(next)),
+            select: () => leave(() => flow.select(next)),
+            title: () => leave(() => flow.title()),
+          });
+          if (direct) host.cut(screen);
+          else host.show(screen);
+        },
+        (error) => fail(error, () => void request(next, back), back),
+      );
     };
     if (dev) {
       const devPanel = mustGet<HTMLDetailsElement>('dev-panel');
@@ -354,17 +348,19 @@ async function startPage(): Promise<void> {
       vehicles,
       courseIndex,
       createDemoRandom(Date.now()),
-      async (next, words, random) => {
+      (next, words, random) => {
         const state = createRunScreenState(() => {});
-        const run = await assembleRun(page, next, state, undefined, watchedCourses);
-        return createDemoReel(
-          run,
-          () => state.finished,
-          vehicles,
-          page.cameraDefinition(),
-          player.settings.coursePictures,
-          words,
-          random,
+        // The reel takes the watched run, and releases it with itself.
+        return handOver(assembleWatchedRun(page, next, state, watchedCourses), (run) =>
+          createDemoReel(
+            run,
+            () => state.finished,
+            vehicles,
+            page.cameraDefinition(),
+            player.settings.coursePictures,
+            words,
+            random,
+          ),
         );
       },
       shell.sceneLayer,

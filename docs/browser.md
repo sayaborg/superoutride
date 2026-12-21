@@ -67,7 +67,12 @@ run's observations to them.
 The page is loaded once. A URL that names a course, the selection screens and RETRY request a run, and every request
 passes the one assembly, after which the run starts once the PRE-RACE card leaves; a DEV tuning rebuild replaces the run inside its run. Assembly is
 asynchronous and one runs at a time: a request made during an assembly is ignored. The page holds one course: a
-request first disposes of the current run, removing the listeners and DOM it added, then loads the next. A new run
+request first disposes of the current run, removing the listeners and DOM it added, then loads the next. A run has one
+owner at a time ([run owner](../src/shell/run-owner.ts)): its request holds it while it loads and until its run screen
+takes it, and only then does the page; whatever fails on the way (the assembly, the PRE-RACE card's hand-over, the run
+screen) disposes of what was made before LOAD FAILED shows, so RETRY, BACK and leaving a run each find nothing held but
+the run the page shows. A run is assembled for its use, played (`assemblePlayedRun`) or watched (`assembleWatchedRun`),
+and takes what must be removed with it, its DEV controls, last, once nothing after can fail. A new run
 starts from delivered content, so DEV driving tuning and its displayed values return to the delivered definition.
 Sound, input, fullscreen, the DEV sound settings, the DEV camera adjustment, the
 RESULT delay and the SLOW DOWN utilizations belong to the page and persist. A failed assembly leaves no run and shows LOAD FAILED; its reason goes to
@@ -401,7 +406,7 @@ before (K, 2026-12-16; it was the class, K, 2026-11-14). A turn shows a reel of 
 course film, a camera travelling the course with no vehicle on it, then the race film, a watched run seen through its
 director's shots. A film steps, draws through its camera, says when it has ended and gives the words the ticker runs
 over it; the demo only turns them. It holds at most two reels, the shown series' and the next series'. Each reel's run
-is a watched run: no player input reaches it (the player's run driver drives the turn's vehicle in its color), it has no
+is a watched run, which its reel takes as it is made and releases with itself (a reel that cannot be made releases it): no player input reaches it (the player's run driver drives the turn's vehicle in its color), it has no
 HUD, no sound and no record, touches no page state (driving input, DEV displays) and is drawn through the camera its
 onlooker chooses after each step. The demo has one rule of chance, one drawn other than the one before, or any with none before (`drawOther`),
 for the series and the race film's shot alike, and one random source, which it takes as an argument (the product seeds it
