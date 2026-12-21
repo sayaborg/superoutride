@@ -146,7 +146,9 @@ channels scaled by the remaining eighths, and the next screen brightens from bla
 black. A screen may declare that it thins away (LOADING): a change from it goes instead by line thinning over 16 fixed
 steps ([Image assets](image-assets.md#background-transitions)), the next screen current at once and presented on a
 growing share of lines, the frame the screen presented last held on the rest. During a transition no screen advances,
-the route is the menu's, and menu commands are dropped. The screen host owns the transition and the shell presents each
+the route is the menu's, and menu commands are dropped. A fixed step gives its menu commands, then its tick, to the
+screen current at its start, and nothing more once a command has changed the screen or begun to: a screen left or
+being left receives nothing. The screen host owns the transition and the shell presents each
 frame at the host's brightness and share of lines; the lines' order and their merging are
 [line thinning's](../src/view/line-thinning.ts), which the rows and every other change by thinning use. A screen declares the wallpaper it
 stands on (a series' picture: the rows of a series' world and the PRE-RACE card); a change between two screens standing
