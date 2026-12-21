@@ -579,8 +579,9 @@ the page says "Not exported: …" with the reason. Each picture's files are name
 The browser keeps the edited template and each note.
 
 **Baking** (a section above the comparison) lists the chosen course's bake entries (`findBakeEntries`). In each element
-list (a Section's sprites or a repeat's elements), two or more placements without a body at the same `at` and
-laterals from the same line (the centreline, a Boundary or a lane's side) make a group. Groups with
+list (a Section's sprites or a repeat's elements), two or more placements holding nothing but what one baked
+placement keeps (no body, no `tread`, which a tire reads, nothing else, and a palette whose name has no `+`, the
+separator of a baked placement's combination) at the same `at` and laterals from the same line (the centreline, a Boundary or a lane's side) make a group. Groups with
 the same pictures in the same order at the same offsets from the first piece (within 0.1 mm), their palettes free, are
 one entry with its count of sites. While none is chosen ("— choose pieces to bake —", as when the section opens and
 after a bake), nothing is read and Bake is disabled. Until a chosen entry's pictures are read, Bake is disabled and
@@ -628,7 +629,9 @@ named goes to it. An imported PNG registers every piece's transform
 anew, and its palettes are made again for the combinations it has (`alternatePiecePalettes`). Revert picture returns its
 files to the build's. When this working state made it, the pieces stand again at every placement
 (`unbakeCoursePieces`, from each piece's kept placement), its combination split back into the pieces' palettes, side by
-side in their order where the baked placement stood, as they stood before baking.
+side in their order where the baked placement stood, as they stood before baking: the same fields, order and place. A
+baked placement given more since (a tread, a body), whose putting back would lose it, refuses the whole Revert, and
+nothing is written.
 
 **K's PNGs** come back by **Import PNG…**, or by dropping them on the page or on a picture of the list. A PNG dropped on
 the page goes to the course's picture whose original its file name starts with (`enduror-10398…` or

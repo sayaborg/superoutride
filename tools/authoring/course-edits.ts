@@ -306,7 +306,8 @@ export function renameCoursePictures(document: Json, renames: ReadonlyMap<string
       return { ...section, sprites: section.sprites.map((item, j) => element(item, `/sections/${i}/sprites/${j}`)) };
     }),
   );
-  return changes.length ? { ok: true, document: renamed, changes } : { ok: false, reason: 'No placement names them' };
+  // Finding no placement naming them changes nothing: it is no refusal.
+  return { ok: true, document: changes.length ? renamed : document, changes };
 }
 
 /** A placement's body's one part where it is one part on the placement's lateral, else null. */

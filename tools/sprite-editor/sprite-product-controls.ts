@@ -238,7 +238,7 @@ export function createProductControls(
             const renames: [string, string][] = [[picture.name, from.name]];
             if (picture.mirrored) renames.push([`${picture.name}-mirrored`, `${from.name}-mirrored`]);
             const edited = await courses.edit(courseId, bytes, [
-              ...(from.first ? [{ kind: 'rename' as const, renames, optional: true }] : []),
+              ...(from.first ? [{ kind: 'rename' as const, renames }] : []),
               ...(course ? [course(names)] : []),
             ]);
             renamed = from.first ? edited.changes[0]! : 0;
@@ -448,7 +448,6 @@ export function createProductControls(
             across: placement!.across,
             up: placement!.up,
           })),
-          optional: true,
         },
       ]);
       if (unbaked.changes[0]) {
@@ -463,7 +462,7 @@ export function createProductControls(
       const coursePath = coursePathIn(paths, course);
       const document = await context.readFile(coursePath);
       // Only finding no placement naming the picture leaves the course as it is; a failure stops the whole revert.
-      const renamed = await courses.edit(course, document.bytes, [{ kind: 'rename', renames, optional: true }]);
+      const renamed = await courses.edit(course, document.bytes, [{ kind: 'rename', renames }]);
       if (renamed.changes[0]) {
         back.push([coursePath, renamed.bytes, document.revision]);
         renamedNote = `; ${renamed.changes[0]} names in ${course} name ${basis.image} again`;
