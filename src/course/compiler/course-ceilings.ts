@@ -5,6 +5,7 @@ import type { CompiledCoursePosition } from '../course-geometry.js';
 import type { StripBudget } from '../strip-budget.js';
 import type { SurfaceMaterialCatalog } from '../surface-material.js';
 import type { WorkSlices } from '../../core/work-slices.js';
+import { CourseInputError } from '../course-diagnostics.js';
 import { compileCourseStripColor } from './course-strip-ground.js';
 
 /**
@@ -30,7 +31,14 @@ export async function compileCourseCeilings(
         start: resolve(start, `${at}/start`).s,
         end: resolve(end, `${at}/end`).s,
         height,
-        color: await compileCourseStripColor([strip], length, at, resolve, lines, materials, budget, slices),
+        color: await compileCourseStripColor([strip], length, at, resolve, lines, materials, budget, slices).catch(
+          (error: unknown) => {
+            // The footprint is the ceiling itself, a list of one Strip (`<ceiling>/0`) to the Strip compiler, whose
+            // fields are the ceiling's: what is said of it is said where the ceiling writes it.
+            if (!(error instanceof CourseInputError) || !error.path.startsWith(`${at}/0`)) throw error;
+            throw new CourseInputError(error.code, `${at}${error.path.slice(at.length + 2)}`, error.message);
+          },
+        ),
       }),
     );
   }

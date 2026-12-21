@@ -66,6 +66,9 @@ export type CourseElementKind =
   | 'sprite'
   | 'object'
   | 'environment'
+  | 'ceiling'
+  | 'crossing'
+  | 'weather'
   | 'gate'
   | 'grid-slot'
   | 'lane'
@@ -516,6 +519,11 @@ function readSection(
     for (const field of options.laterals ?? []) {
       const written = source[field] as Lateral | null | undefined;
       if (written === null || written === undefined) continue;
+      // A draft's lateral that is neither a number nor a reference is said where it is written, and read as none.
+      if (typeof written !== 'number' && (typeof written !== 'object' || Array.isArray(written))) {
+        problem ??= { code: 'unreadable', message: 'A lateral is a number or a reference', pointer: `${at}/${field}` };
+        continue;
+      }
       let l: number | null = null;
       if (s !== null)
         try {
@@ -803,6 +811,33 @@ function readSection(
     kept(`environment ${leafKey(section.environments, `${pointer}/environments`, path, offset, copies)}`, () =>
       add('environment', path, source, { offset, copies, positions: ['at'], values: { name: source.name } }),
     ),
+  );
+  // Ceilings, crossings and weather: each one at its written Positions, so what is said of them opens where it is written.
+  list(section.ceilings).forEach((ceiling, i) =>
+    kept(`ceiling ${i} ${memo?.id(ceiling)}`, () => {
+      const v = record(ceiling);
+      add('ceiling', `${pointer}/ceilings/${i}`, v, {
+        positions: ['start', 'end'],
+        laterals: ['left', 'right'],
+        values: { height: v.height, color: v.color },
+      });
+    }),
+  );
+  list(section.crossings).forEach((crossing, i) =>
+    kept(`crossing ${i} ${memo?.id(crossing)}`, () => {
+      const v = record(crossing);
+      add('crossing', `${pointer}/crossings/${i}`, v, {
+        positions: ['at'],
+        laterals: ['lateral'],
+        values: { vehicle: v.vehicle },
+      });
+    }),
+  );
+  list(section.weather).forEach((weather, i) =>
+    kept(`weather ${i} ${memo?.id(weather)}`, () => {
+      const v = record(weather);
+      add('weather', `${pointer}/weather/${i}`, v, { positions: ['start', 'end'], values: { falling: v.falling } });
+    }),
   );
   list(section.gates).forEach((gate, i) => {
     const at = `${pointer}/gates/${i}`;

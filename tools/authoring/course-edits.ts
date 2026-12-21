@@ -24,13 +24,19 @@ export function savedCourseDocument(document: Json): Json {
   return admitted.ok ? (admitted.value as unknown as Json) : document;
 }
 
-/** A value on the nearest multiple of `step`; unchanged without a step. */
+/**
+ * A value on the nearest multiple of `step`, n·step, made once from the whole number n; unchanged without a step. A step
+ * written with d decimals (its fewest, at most 15) makes it the whole number n·(step·10^d) over 10^d, one division: the
+ * double nearest the decimal (0.3, not 0.30000000000000004, for 3 steps of 0.1). Either way a value already on the grid
+ * stays as it is, however often it is snapped.
+ */
 export function snapCourseValue(value: number, step: number | null = null): number {
   if (step === null) return value;
   if (!(step > 0)) throw new RangeError('A snapping step must be positive');
-  // The multiple, with the step's decimals, so 0.1-steps stay short in the saved document.
-  const decimals = Math.max(0, -Math.floor(Math.log10(step)) + 1);
-  return Number((Math.round(value / step) * step).toFixed(Math.min(decimals, 12)));
+  const n = Math.round(value / step);
+  for (let scale = 1; scale <= 1e15; scale *= 10)
+    if (Math.round(step * scale) / scale === step) return (n * Math.round(step * scale)) / scale;
+  return n * step;
 }
 
 /**
