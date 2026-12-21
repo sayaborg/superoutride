@@ -2,7 +2,7 @@
   "format": "superoutride.reference-times",
   "version": 3,
   "courseBuildSha256": "d04aaf0ad4d6ec94ac788847cbfad3602391b5037be3f0cc8e399a3aaad03918",
-  "procedureSha256": "e520056201a18ee00b37614de7734f71ac805c859c5ad2411d9adf6fa5dcdad7",
+  "procedureSha256": "24fc65593247ebacb29493ca17603ea62625af00585ab20da6364b433b059061",
   "vehicles": [
     {
       "vehicleId": "FERRARI_F40_1988",
