@@ -21,6 +21,7 @@ import {
 } from '../course/run-rules.js';
 import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
+import type { CompiledSection } from '../course/compiler/course-graph.js';
 import { courseStartGrid } from '../course/compiler/course-rules.js';
 import { appearancePlace, courseForkAt, layCourseRun } from '../course/course-run.js';
 import { MAXIMUM_VEHICLE_SPEED_KILOMETERS_PER_HOUR, type VehicleId } from '../vehicle/physics/vehicle-definitions.js';
@@ -81,7 +82,7 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 30;
+export const SERIES_DOCUMENT_VERSION = 31;
 /** A message's line holds at most the text layer's 40 columns (`TEXT_COLUMNS`), its speaker's with the colon after. */
 export const MESSAGE_LINE_LENGTH = 40;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
@@ -127,9 +128,18 @@ export interface SeriesEntry {
   readonly stages: StageInterval | null;
   readonly slot: number | null;
   readonly appears: RoadAppearance | null;
+  /**
+   * The course whose road the entry runs (K, 2026-12-21: at a fork it always says goodbye, at a merge always hello),
+   * with no stages, slot or appearance: on the player's course it comes in at each joining that names that course and
+   * leaves at the parting the next one mirrors (`ownRoadEntries`); null for an entry of its own stages.
+   */
+  readonly course: string | null;
   /** What the entry says as it joins the run or at a fork; null for nothing. */
   readonly messages: EntryMessages | null;
 }
+
+/** An entry of a run's field: one of its own stages, as `ownRoadEntries` resolves each running its own course's road. */
+export type FieldEntry = Omit<SeriesEntry, 'course'>;
 
 /**
  * An entry's messages by event (K, 2026-12-08 and 2026-12-20): `join` as it appears on the road, `fork` at the fork it
@@ -273,8 +283,8 @@ export interface CourseClass
   extends Omit<SeriesClass, 'courses' | 'vehicles'>, Omit<ClassCourse, 'entries' | 'traffic'> {
   readonly course: string;
   readonly vehicles: readonly VehicleId[];
-  /** The field; an entry's color null is drawn by the run's seed. */
-  readonly entries: readonly (SeriesEntry & { readonly vehicle: VehicleId })[];
+  /** The field, each entry of its own stages (`ownRoadEntries`); an entry's color null is drawn by the run's seed. */
+  readonly entries: readonly (FieldEntry & { readonly vehicle: VehicleId })[];
   readonly traffic: readonly TrafficSettings[] | null;
 }
 
@@ -417,7 +427,7 @@ function readSeries(
       // The values a road decides, where `record` gives them (the class's, or one of its courses').
       const roadValues = (record: Record<string, unknown>, path: string): Partial<Omit<ClassCourse, 'course'>> => ({
         ...('entries' in record && {
-          entries: readEntries(record.entries, `${path}/entries`, vehicles, vehicleOf, chase !== null),
+          entries: readEntries(record.entries, `${path}/entries`, vehicles, vehicleOf, chase !== null, courseIds),
         }),
         ...('traffic' in record && {
           traffic: record.traffic === null ? null : readTraffic(record.traffic, `${path}/traffic`, vehicles, vehicleOf),
@@ -481,7 +491,7 @@ function readSeries(
         requireAdmission(
           own.timeMargin === null &&
             Object.keys(rankLimits).length === 0 &&
-            own.entries!.every((e) => e.stages === null),
+            own.entries!.every((e) => e.stages === null && e.course === null),
           'invalid_value',
           at,
           'A class on any course has no clock, rank limits or stages',
@@ -578,6 +588,7 @@ function readEntries(
   candidates: readonly VehicleId[] | null,
   vehicleOf: (id: string) => CompiledVehicleDefinition | undefined,
   chase: boolean,
+  courseIds: readonly string[],
 ): readonly SeriesEntry[] {
   let previous = -1,
     index = -1;
@@ -586,7 +597,14 @@ function readEntries(
     path,
     (item, at) => {
       index += 1;
-      const record = readRecord(item, at, ['vehicle', 'color', 'stages', 'slot', 'appears', 'messages']);
+      const ownRoad = typeof item === 'object' && item !== null && Object.hasOwn(item, 'course');
+      const record = readRecord(
+        item,
+        at,
+        ownRoad
+          ? ['vehicle', 'color', 'course', 'messages']
+          : ['vehicle', 'color', 'stages', 'slot', 'appears', 'messages'],
+      );
       let id: string | null = null,
         color: string | null = null;
       if (candidates === null)
@@ -612,6 +630,24 @@ function readEntries(
           `${id} has no color ${color}`,
         );
       }
+      // An entry running its own course's road comes in where it joins the player's and leaves where they part.
+      if (ownRoad) {
+        const course = readString(record.course, `${at}/course`);
+        requireAdmission(
+          courseIds.includes(course),
+          'unresolved_reference',
+          `${at}/course`,
+          `Unknown course ${course}`,
+        );
+        requireAdmission(
+          !chase && id !== null,
+          'invalid_value',
+          at,
+          "A rival running its own course is a named vehicle's, not a CHASE rival's",
+        );
+        const messages = readMessages(record.messages, `${at}/messages`, { join: true, fork: true, onward: false });
+        return Object.freeze({ vehicle: id, color, stages: null, slot: null, appears: null, course, messages });
+      }
       const stages = record.stages === null ? null : readStages(record.stages, `${at}/stages`);
       const messages = readMessages(record.messages, `${at}/messages`, {
         join: record.appears !== null,
@@ -626,7 +662,7 @@ function readEntries(
           at,
           'A CHASE rival takes part throughout, with no slot or appearance on the road',
         );
-        return Object.freeze({ vehicle: id, color, stages, slot: null, appears: null, messages });
+        return Object.freeze({ vehicle: id, color, stages, slot: null, appears: null, course: null, messages });
       }
       // A grid entry stands in a slot from STAGE 1; any other appears on the road in its first stage.
       if (record.appears === null) {
@@ -648,7 +684,7 @@ function readEntries(
           'Grid entries must be in grid order, one per slot',
         );
         previous = slot;
-        return Object.freeze({ vehicle: id, color, stages, slot, appears: null, messages });
+        return Object.freeze({ vehicle: id, color, stages, slot, appears: null, course: null, messages });
       }
       requireAdmission(
         record.slot === null,
@@ -676,6 +712,7 @@ function readEntries(
           lane: readString(appears.lane, `${at}/appears/lane`),
           offset,
         }),
+        course: null,
         messages,
       });
     },
@@ -817,7 +854,9 @@ export function classOnCourse(
   if (runClass.vehicles === null && player && !standsOnGrid(player))
     throw new RangeError(`${vehicleId} stands on no grid, so a class of any vehicle cannot run it`);
   const vehicleOf = (id: string) => id ?? vehicleId;
-  const entries = road.entries.map((entry) => Object.freeze({ ...entry, vehicle: vehicleOf(entry.vehicle!) }));
+  const entries = ownRoadEntries(road.entries, course).map(({ course: _, ...entry }) =>
+    Object.freeze({ ...entry, vehicle: vehicleOf(entry.vehicle!) }),
+  );
   const bike = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id)?.listing.form === 'bike';
   const grid = courseStartGrid(
     course.gates,
@@ -839,6 +878,72 @@ export function classOnCourse(
           Object.freeze({ ...group, vehicles: Object.freeze(group.vehicles.map((v) => v ?? vehicleId)) }),
         ),
       ),
+  });
+}
+
+/**
+ * How far ahead of the player a rival coming in at a joining comes in, as a rival appearing on the road does (Stage
+ * TM-2).
+ */
+const OWN_ROAD_OFFSET = 50;
+
+/**
+ * The field `entries` on `course` (one of laps 1) with each entry running its own course's road as the stretches it
+ * drives with the player (K, 2026-12-21): it comes in at each joining that names its course, on that joining's lane
+ * from where it lies, `OWN_ROAD_OFFSET` ahead of the player once the lane has room there; and it leaves at the parting
+ * the next such joining mirrors, the fork it reaches there after it came in, its message at it the entry's fork
+ * message; after the last, it drives to the end. Its first joining mirrors none: no such rival stands on the grid.
+ */
+function ownRoadEntries(entries: readonly SeriesEntry[], course: CompiledCourse): readonly SeriesEntry[] {
+  if (entries.every((entry) => entry.course === null)) return entries;
+  const { route } = layCourseRun(course, 1);
+  const intervalOf = (section: CompiledSection) => course.gates.intervals.find((i) => i.section === section)!;
+  const occurrences = route.occurrences;
+  const gates = occurrences.flatMap((o) => {
+    const { checkpoints, finish } = intervalOf(o.section);
+    return [...checkpoints, ...(finish ? [finish] : [])].map((gate) => o.start + gate.at.s);
+  });
+  const stageAt = (s: number) => gates.filter((gate) => gate <= s).length + 1;
+  const partings = occurrences.flatMap((o) => intervalOf(o.section).partings.map((p) => ({ o, s: o.start + p.at.s })));
+  const joinings = occurrences.flatMap((o) =>
+    intervalOf(o.section).joinings.map((j) => ({ o, j, s: o.start + j.at.s })),
+  );
+  return entries.flatMap((entry) => {
+    if (entry.course === null) return [entry];
+    const own = joinings.filter(({ j }) => j.courses.includes(entry.course!));
+    if (own.length === 0 || own[0]!.j.parting !== null)
+      throw new RangeError(`${course.id} has no joining first bringing in ${entry.course}'s road`);
+    return own.map((coming, k) => {
+      const next = own[k + 1];
+      const parting = next && partings.find((p) => p.o.section === next.j.parting && p.s > coming.s);
+      if (next && !parting) throw new RangeError(`${course.id}'s road parts from ${entry.course}'s before it comes in`);
+      const stage = parting && stageAt(parting.s);
+      const messages = entry.messages && {
+        join: entry.messages.join,
+        fork: parting ? entry.messages.fork : null,
+        onward: null,
+      };
+      return Object.freeze({
+        vehicle: entry.vehicle,
+        color: entry.color,
+        stages: Object.freeze({
+          first: stageAt(coming.s),
+          last: stage ?? gates.length,
+          fork: parting
+            ? partings.filter((p) => p.s > coming.s && p.s <= parting.s && stageAt(p.s) === stage).length
+            : null,
+        }),
+        slot: null,
+        appears: Object.freeze({
+          section: coming.o.section.id,
+          at: coming.j.at.s,
+          lane: coming.j.lane,
+          offset: OWN_ROAD_OFFSET,
+        }),
+        course: null,
+        messages: messages && (messages.join || messages.fork) ? Object.freeze(messages) : null,
+      });
+    });
   });
 }
 

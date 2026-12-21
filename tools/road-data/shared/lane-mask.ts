@@ -102,6 +102,13 @@ export interface MirroredStretch {
   readonly until: number;
 }
 
+/** A stretch of road, stations `from` to `to`, whose edges are those from station `source` on, as far. */
+export interface CopiedStretch {
+  readonly from: number;
+  readonly to: number;
+  readonly source: number;
+}
+
 /**
  * Each lane's width along the road, mask `first` from station `start`, then each change in `changes` in order: each
  * side's edge moving from where it stands at the change's stretch's start to the change's mask's lanes, by the
@@ -118,6 +125,7 @@ export function laneWidths(
   changes: readonly MaskChange[],
   cuts: readonly number[],
   mirrored: readonly MirroredStretch[] = [],
+  copied: readonly CopiedStretch[] = [],
 ) {
   const [left, right] = sidesOf(lanes, first);
   const edges: [Edge, Edge] = [[[start, left]], [[start, right]]];
@@ -170,6 +178,17 @@ export function laneWidths(
     });
   }
   mirror(Infinity);
+  // Each copied stretch's edges, once its source is laid: its source's points, as far from its start.
+  for (const c of copied)
+    for (const edge of edges) {
+      const length = c.to - c.from;
+      const [atFrom, atTo] = [edgeAt(edge, c.source), edgeAt(edge, c.source + length)];
+      const inside = edge
+        .filter(([s]) => s > c.source && s < c.source + length)
+        .map(([s, e]): [number, number] => [s - c.source + c.from, e]);
+      const [before, after] = [edge.filter(([s]) => s < c.from), edge.filter(([s]) => s > c.to)];
+      edge.splice(0, edge.length, ...before, [c.from, atFrom], ...inside, [c.to, atTo], ...after);
+    }
   return lanes.names.map((lane, k) => {
     const [side, i] = k < lanes.centre ? [0, lanes.centre - 1 - k] : [1, k - lanes.centre];
     const width = (e: number) => lanes.width * Math.min(1, Math.max(0, e - i));

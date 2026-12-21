@@ -69,8 +69,8 @@ export interface SectionParts {
   readonly sprites?: readonly SpriteDocument[];
   /** Its cars that cross the road by themselves. */
   readonly crossings?: readonly CrossingDocument[];
-  /** Where its roads part, and the side its road takes there. */
-  readonly partings?: readonly Extract<CourseGateDocument, { kind: 'parting' }>[];
+  /** Where its roads part, and the side its road takes there; and where they join, and whose roads come in. */
+  readonly partings?: readonly Extract<CourseGateDocument, { kind: 'parting' | 'joining' }>[];
 }
 
 /** A road's course: its options, each Section's parts by `section`. */

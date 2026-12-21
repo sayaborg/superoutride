@@ -102,13 +102,14 @@ import {
   recordsPastGoal,
   STAGES,
   mirroredMasks,
+  gatheredStart,
   rejoinedStages,
   TOP_SPEED,
   TOP_SPEED_REJOINED_ROUTES,
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 38;
+export const TOP_SPEED_CONVERSION_VERSION = 39;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -185,7 +186,7 @@ export function topSpeedCourses(set: RomSet) {
       ...route,
       name: `${TOP_SPEED_ROUTES[k]!.id.at(-1)!.toUpperCase()} REJOINED`,
       stages: rejoinedStages(stages),
-      sections: mirroredMasks(courseSections(rejoinedStages(stages), route.forks)),
+      sections: gatheredStart(mirroredMasks(courseSections(rejoinedStages(stages), route.forks)), STAGE_RECORDS),
       merges: true,
     })),
   ];
@@ -493,7 +494,37 @@ export function topSpeedCourses(set: RomSet) {
     // Its roads not taken, each over its fork's 30.7 m from its branch's start; and REJOINED's roads merging, each
     // over the same 30.7 m up to its stage's end.
     const notTaken = branches[course]!;
-    const merging = route.merges ? roadsMerging(notTaken, STAGE_RECORDS) : [];
+    const mirroredMerging = route.merges ? roadsMerging(notTaken, STAGE_RECORDS) : [];
+    // REJOINED's start (`gatheredStart`): the records from `startSource` on at its end, its stage 4's last, with the
+    // roads merging there, their pictures and their fork pictures, as far from its start.
+    const startSource = run[0]!.record.copies ?? null;
+    const startMerging =
+      startSource === null
+        ? []
+        : mirroredMerging.flatMap((m, k) =>
+            m.to * RECORD_METRES - m.steps * m.step >= startSource * RECORD_METRES - 1e-6 && m.to <= 4 * STAGE_RECORDS
+              ? [{ ...m, to: m.to - startSource, mirrors: k }]
+              : [],
+          );
+    const merging = [...mirroredMerging, ...startMerging];
+    // Whose roads come in where each road merges (K, 2026-12-21): the other REJOINED courses that took the other side
+    // at the fork it mirrors, having taken this course's sides at its stage's forks before it.
+    const sides = (c: number, stage: number) =>
+      branches[c]!.filter((n) => Math.floor(n.from / STAGE_RECORDS) === stage).map((n) => n.beside);
+    const comingIn = (k: number) => {
+      const stage = Math.floor(notTaken[k]!.from / STAGE_RECORDS);
+      const own = sides(course, stage);
+      const i = notTaken.filter((n) => Math.floor(n.from / STAGE_RECORDS) === stage).indexOf(notTaken[k]!);
+      return routes.flatMap((other, c) => {
+        const theirs = sides(c, stage);
+        return other.merges &&
+          c !== course &&
+          theirs.slice(0, i).join() === own.slice(0, i).join() &&
+          theirs[i] !== own[i]
+          ? [other.id]
+          : [];
+      });
+    };
     // Its forks' pictures (`topSpeedForkPicture`), by the camera's record, metres from its start: over each fork's
     // record and those before it in its section that look ahead to it, each half's band at its P in place of the line
     // there, the halves `left` and `right` metres from P over the gap's records, the ground's color between them; and
@@ -551,6 +582,14 @@ export function topSpeedCourses(set: RomSet) {
           }))
         : []),
     ];
+    if (startSource !== null)
+      forkParts.push(
+        ...forkParts
+          .filter(
+            (f) => f.from >= startSource * RECORD_METRES - 1e-6 && f.to <= 4 * STAGE_RECORDS * RECORD_METRES + 1e-6,
+          )
+          .map((f) => ({ ...f, from: f.from - startSource * RECORD_METRES, to: f.to - startSource * RECORD_METRES })),
+      );
     const goal = run.length * RECORD_METRES;
     const go = GO_POSITIONS * POSITION_METRES;
     // The own car alone at GO in lane d, the general form on it and lane c beside it.
@@ -599,10 +638,18 @@ export function topSpeedCourses(set: RomSet) {
       ...placed[course]!.flatMap((t) => {
         if (t.mouth) return [];
         const lateral = (t.lateral - P) * metresAcross;
+        const half = t.hit ? t.hit.half * metresAcross : 0;
         return [
           {
             s: back + t.record * RECORD_METRES + t.ahead * POSITION_METRES,
             lateral,
+            // Where it stands across: its hit's parts, or its lateral where it has none.
+            feet: t.hit
+              ? t.hit.middles.map(
+                  (m) => [lateral + m * metresAcross - half, lateral + m * metresAcross + half] as const,
+                )
+              : [[lateral, lateral] as const],
+            record: t.record,
             sprites: spritesOf(t.shown, (colored) => bodyOf(t.hit, lateral, metresAcross, colored, t.posts)),
           },
         ];
@@ -610,9 +657,12 @@ export function topSpeedCourses(set: RomSet) {
       // Its tunnels' mouths, each its face at the middle between its two things, with no body.
       ...mouthsOf[course]!.map((m) => {
         const face = faces.get(mouthFaceName(m.pair))!;
+        const lateral = (m.lateral - P) * metresAcross;
         return {
           s: back + m.record * RECORD_METRES + m.ahead * POSITION_METRES,
-          lateral: (m.lateral - P) * metresAcross,
+          lateral,
+          feet: [[lateral, lateral] as const],
+          record: m.record,
           sprites: [{ image: face.name, palette: face.palette, lateral: 0, groundOffset: 0, body: null }],
         };
       }),
@@ -686,6 +736,7 @@ export function topSpeedCourses(set: RomSet) {
       masks.changes.map((c) => ({ ...c, at: onStep(c.at) })),
       cuts,
       masks.mirrored.map((m) => ({ from: onStep(m.from), to: onStep(m.to), until: onStep(m.until) })),
+      masks.copied.map((c) => ({ from: onStep(c.from), to: onStep(c.to), source: onStep(c.source) })),
     );
     const groundRuns = groundAlong(main, records);
     const groundSides = {
@@ -694,15 +745,41 @@ export function topSpeedCourses(set: RomSet) {
     };
     // Its limits' stretches at the course's stations, the first from its start.
     const along = stretches.map((x, i) => ({ ...x, from: i === 0 ? 0 : x.from + back, to: x.to + back }));
-    const reach = Math.max(...stretches.map((s) => Math.max(Math.abs(s.left), Math.abs(s.right))));
-    // The things beside its roads not taken, each at its lateral from its road's P as it slides away, with no body:
-    // the car, held within its limits, reaches none. One whose hit, or whose water, lies within the limits is
-    // reported (`reached`), not given a body; `clear` how far the nearest of them lies beyond the limits.
+    // Of a road beside, its P's lateral `d` metres along it, between its steps on a straight line.
     const offsetOf = (n: { readonly step: number; readonly offset: (k: number) => number }, d: number) => {
       const k = d / n.step,
         k0 = Math.floor(k + 1e-9);
       return n.offset(k0) + (n.offset(k0 + 1) - n.offset(k0)) * (k - k0);
     };
+    // REJOINED's forks and merges are Ys (K, 2026-12-21): of the lateral `c` at which the original draws a road beside
+    // from the course's road, the course's own road lies -c/2 from its line and the road beside +c/2, one function
+    // with the sign the side's, so that the two mirror each other about the line; its whole cross-section lies
+    // `shift(s)` metres right of its line, held from its fork's slide to its merge's. A to D keep the original's,
+    // their own road straight on.
+    const ys = [
+      ...mirroredMerging.map((m, k) => ({ n: m, from: back + notTaken[k]!.from * RECORD_METRES })),
+      ...startMerging.map((m) => ({ n: m, from: -Infinity })),
+    ].map(({ n, from }) => ({ n, from, to: back + n.to * RECORD_METRES, length: n.steps * n.step }));
+    const shift = (s: number) =>
+      ys.reduce((sum, { n, from, to, length }) => {
+        const d = Math.min(length, Math.max(0, s - from), Math.max(0, to - s));
+        return sum - offsetOf(n, length - d) / 2;
+      }, 0);
+    // Its stations from `a` to `b` with where the shift bends between them.
+    const shiftBends = ys
+      .flatMap(({ n, from, to }) =>
+        Array.from({ length: n.steps + 1 }, (_, k) => [from + k * n.step, to - k * n.step]).flat(),
+      )
+      .filter(Number.isFinite);
+    const withBends = (stations: readonly number[]) =>
+      [
+        ...new Set([...stations, ...shiftBends.filter((s) => s > stations[0]! + 1e-6 && s < stations.at(-1)! - 1e-6)]),
+      ].sort((x, y) => x - y);
+    const shiftReach = Math.max(0, ...shiftBends.map((s) => Math.abs(shift(s))));
+    const reach = Math.max(...stretches.map((s) => Math.max(Math.abs(s.left), Math.abs(s.right)))) + shiftReach;
+    // The things beside its roads not taken, each at its lateral from its road's P as it slides away, with no body:
+    // the car, held within its limits, reaches none. One whose hit, or whose water, lies within the limits is
+    // reported (`reached`), not given a body; `clear` how far the nearest of them lies beyond the limits.
     const limitsAt = (s: number) => along.find((x) => s < x.to - 1e-9) ?? along.at(-1)!;
     // Whether a range across lies within the limits at `s`, and how far the nearest of them lies beyond the limits.
     let clear = Infinity;
@@ -759,9 +836,34 @@ export function topSpeedCourses(set: RomSet) {
         return [{ ...patch, s: back + n.from * RECORD_METRES + d, lateral: offsetOf(n, d) + patch.lateral }];
       }),
     );
-    const things = [...ownThings, ...patchThings, ...bankThings, ...besideThings, ...branchPatches].sort(
-      (a, b) => a.s - b.s || a.lateral - b.lateral,
-    );
+    // REJOINED's roads beside its own are roads the field drives (K, 2026-12-21): no thing of its own stands on one,
+    // as no car is set down on a thing (`placeClear`). A thing whose feet lie across one of them as it is drawn, from
+    // its P outward over its lanes and its edge, is not placed; A to D, whose roads beside no one drives, keep all.
+    const drivenBeside = route.merges
+      ? [
+          ...notTaken.map((n) => ({ n, from: back + n.from * RECORD_METRES })),
+          ...merging.map((n) => ({ n, from: back + n.to * RECORD_METRES - n.steps * n.step })),
+        ]
+      : [];
+    const onDriven = (t: (typeof ownThings)[number]) =>
+      drivenBeside.some(({ n, from }) => {
+        const d = t.s - from;
+        if (!(d > 0 && d < n.steps * n.step)) return false;
+        const sign = n.beside === 'right' ? 1 : -1;
+        const inner = sign * offsetOf(n, d);
+        return t.feet.some(([a, b]) => {
+          const [x, y] = sign > 0 ? [a, b] : [-b, -a];
+          return y >= inner && x <= inner + n.lanes * LANE_METRES + edge;
+        });
+      });
+    const offDriven = ownThings.filter(onDriven);
+    const things = [
+      ...ownThings.filter((t) => !offDriven.includes(t)),
+      ...patchThings,
+      ...bankThings,
+      ...besideThings,
+      ...branchPatches,
+    ].sort((a, b) => a.s - b.s || a.lateral - b.lateral);
     // Its things as the read account counts them: its own road's placed where they stand on the course (a flat thing
     // as the ground's Strips or its picture, a piece of no picture that hits as its gate's body, a bank as its band), one of no piece
     // and no hit drawing nothing; those beside a road not taken placed where they lie on it as drawn, a piece of no
@@ -940,6 +1042,27 @@ export function topSpeedCourses(set: RomSet) {
       const pieces = lanes[k]!.pieces;
       return ([...pieces].reverse().find((p) => p.from <= s + (before ? -1e-9 : 1e-9)) ?? pieces[0]!).width(s);
     };
+    // Where each road merging comes in (`comingIn`): on its lane one out from P's nearest, from where that lane opens
+    // about its picture's start; its parting where its fork's road not taken begins, a start's none.
+    const joinings = merging.map((m, j) => {
+      const lane = m.beside === 'right' ? 'e' : 'b';
+      const picture = back + m.to * RECORD_METRES - m.steps * m.step;
+      const knots = lanes[LANES.indexOf(lane)]!.pieces.flatMap((p) => p.knots);
+      const opens = knots
+        .filter(([, w], i) => w === 0 && (knots[i + 1]?.[1] ?? 0) > 0)
+        .map(([at]) => at)
+        .sort((x, y) => Math.abs(x - picture) - Math.abs(y - picture))[0];
+      if (opens === undefined || Math.abs(opens - picture) > 1.5 * RECORD_METRES)
+        throw contractUnmet(`${name}'s lane ${lane} does not open where its road ${j} merges`);
+      const k = j < mirroredMerging.length ? j : startMerging[j - mirroredMerging.length]!.mirrors;
+      return {
+        s: opens,
+        lane,
+        parting: j < mirroredMerging.length ? back + notTaken[k]!.from * RECORD_METRES : null,
+        courses: comingIn(k),
+      };
+    });
+    const idAt = new Map<number, string>();
     const steps = (from: number, to: number) => {
       const out = [from];
       for (let s = Math.ceil((from - back) / STEP_METRES + 1e-3) * STEP_METRES + back; s < to - 1e-3; s += STEP_METRES)
@@ -971,10 +1094,45 @@ export function topSpeedCourses(set: RomSet) {
       })),
       finish: { id: `${id}-GOAL`, s: back + goal },
       section: (span, positionAt) => {
+        // A Section's ID by its start, which a later Section's joining names its parting by: Sections are laid in order.
+        idAt.set(span.from, span.id);
         const widthOf = (k: number, s: number) => laneWidthAt(k, s, s === span.to);
         // Where the Section writes its lanes: the heights' steps and the lanes' points.
-        const laneStations = withLanePoints(steps(span.from, span.to), lanes);
+        const laneStations = withLanePoints(withBends(steps(span.from, span.to)), lanes);
         const widths = LANES.map((_, k) => simplified(laneStations.map((s) => [s, micrometre(widthOf(k, s))])));
+        // Where a REJOINED Section's road lies across (`shift`): its P, a Boundary where it moves, a lateral `x`
+        // metres from it; and its limits moved with it.
+        const bends = withBends([span.from, span.to]);
+        const moves = bends.some((s) => Math.abs(shift(s)) > 1e-9);
+        const roadP = moves
+          ? [
+              {
+                id: 'road-p',
+                knots: simplified(bends.map((s) => [s, micrometre(shift(s))] as [number, number])).map(
+                  ([s, lateral]) => ({ at: positionAt(s), lateral }),
+                ),
+              },
+            ]
+          : [];
+        const fromRoadP = (x: number) => (moves ? { boundary: 'road-p', offset: micrometre(x) } : micrometre(x));
+        const shiftedLimits = (limits: ReturnType<typeof spanLimits>) =>
+          moves
+            ? {
+                ...limits,
+                ...Object.fromEntries(
+                  (['left', 'right'] as const).map((side) => {
+                    const line = limits[side];
+                    const at = (s: number) => {
+                      const k = line.findIndex(([x]) => x >= s - 1e-9);
+                      const [x0, y0] = line[Math.max(0, k - 1)]!;
+                      const [x1, y1] = line[Math.max(0, k)]!;
+                      return x1 === x0 ? y1 : y0 + ((y1 - y0) * (s - x0)) / (x1 - x0);
+                    };
+                    return [side, withBends(line.map(([x]) => x)).map((s) => [s, at(s) + shift(s)] as const)];
+                  }),
+                ),
+              }
+            : limits;
         const present = LANES.filter((_, k) => widths[k]!.some(([, w]) => w !== 0));
         const laneDocs: LaneDocument[] = present.map((lane) => {
           const knots = widths[LANES.indexOf(lane)]!;
@@ -991,7 +1149,9 @@ export function topSpeedCourses(set: RomSet) {
         const centre = simplified(
           laneStations.map((s) => [
             s,
-            micrometre(((LANES.indexOf(centerLane) < 3 ? -1 : 1) * widthOf(LANES.indexOf(centerLane), s)) / 2),
+            micrometre(
+              ((LANES.indexOf(centerLane) < 3 ? -1 : 1) * widthOf(LANES.indexOf(centerLane), s)) / 2 + shift(s),
+            ),
           ]),
         );
         // Its bands, as the picture draws them (`topSpeedRoadPicture`): its body over its lanes, each edge's inner band
@@ -1109,7 +1269,7 @@ export function topSpeedCourses(set: RomSet) {
           const [a, b] = [Math.max(span.from, from), Math.min(span.to, from + n.steps * n.step)];
           if (!(b - a > 1e-6)) return [];
           const sign = n.beside === 'right' ? 1 : -1;
-          const offsetAt = (s: number) => offsetOf(n, s - from);
+          const offsetAt = (s: number) => offsetOf(n, s - from) + shift(s);
           const knots = [
             a,
             ...Array.from({ length: n.steps + 1 }, (_, k) => from + k * n.step).filter(
@@ -1161,8 +1321,8 @@ export function topSpeedCourses(set: RomSet) {
           ];
         });
         const outerBand = (from: number, to: number) => ({
-          left: from,
-          right: to,
+          left: from + shift(span.from),
+          right: to + shift(span.from),
           colors: partColors('outer')(setAt(span.from)),
           material: ROAD,
         });
@@ -1184,7 +1344,7 @@ export function topSpeedCourses(set: RomSet) {
         });
         const windowOf = (mouth: (typeof mouths)[number]) => ({
           image: mouth.face.name,
-          lateral: (mouth.lateral - P) * metresAcross,
+          lateral: (mouth.lateral - P) * metresAcross + shift(mouth.s),
           groundOffset: 0,
         });
         type Knot = {
@@ -1229,7 +1389,7 @@ export function topSpeedCourses(set: RomSet) {
             ...bands,
             ...flatRuns.flatMap((w) => {
               const [a, b] = [Math.max(span.from, w.from), Math.min(span.to, w.to)];
-              return b - a > 1e-6 ? flatStrips(w, positionAt(a), positionAt(b), micrometre) : [];
+              return b - a > 1e-6 ? flatStrips(w, positionAt(a), positionAt(b), fromRoadP) : [];
             }),
             ...lines,
             ...centreLines,
@@ -1240,19 +1400,32 @@ export function topSpeedCourses(set: RomSet) {
             .filter((t) => t.s >= span.from && (t.s < span.to || (span.to >= length - 1e-6 && t.s <= span.to)))
             .flatMap((t) =>
               t.sprites.map((sprite) =>
-                spriteElement({ ...sprite, at: positionAt(t.s), lateral: t.lateral + sprite.lateral }),
+                spriteElement({ ...sprite, at: positionAt(t.s), lateral: t.lateral + shift(t.s) + sprite.lateral }),
               ),
             ),
-          boundaries: notTakenParts.flatMap((n) => n.boundaries),
+          boundaries: [...notTakenParts.flatMap((n) => n.boundaries), ...roadP],
           // REJOINED's partings (A to D keep their HUD as it was, K 2026-12-20): where a road not taken begins its
           // roads part, its road taking the other side.
-          partings: (route.merges ? notTaken : [])
-            .filter((n) => Math.abs(back + n.from * RECORD_METRES - span.from) < 1e-6)
-            .map((n) => ({
-              kind: 'parting' as const,
-              at: positionAt(span.from),
-              side: n.beside === 'right' ? ('left' as const) : ('right' as const),
-            })),
+          // and where they join, each road merging's on its lane, whose roads come in, and the parting it mirrors.
+          partings: [
+            ...(route.merges ? notTaken : [])
+              .filter((n) => Math.abs(back + n.from * RECORD_METRES - span.from) < 1e-6)
+              .map((n) => ({
+                kind: 'parting' as const,
+                at: positionAt(span.from),
+                side: n.beside === 'right' ? ('left' as const) : ('right' as const),
+              })),
+            ...joinings
+              .filter((g) => g.s >= span.from - 1e-6 && g.s < span.to - 1e-6)
+              .sort((a, b) => a.s - b.s)
+              .map((g) => ({
+                kind: 'joining' as const,
+                at: positionAt(g.s),
+                lane: g.lane,
+                parting: g.parting === null ? null : [...idAt].find(([from]) => Math.abs(from - g.parting!) < 1e-6)![1],
+                courses: g.courses,
+              })),
+          ],
           outermost: [
             {
               band: outerBand(l - edge, l - innerOut),
@@ -1265,7 +1438,7 @@ export function topSpeedCourses(set: RomSet) {
               right: lane(last, 'right', edge),
             },
           ],
-          limits: spanLimits(along, span.from, span.to, groundSides),
+          limits: shiftedLimits(spanLimits(along, span.from, span.to, groundSides)),
           environments: [
             environment(opening),
             ...knots.filter((k) => k.s > span.from + 1e-6 && k.s < span.to - 1e-6).map(environment),
@@ -1308,24 +1481,16 @@ export function topSpeedCourses(set: RomSet) {
       gates: placed[course]!.filter((t) => t.posts.length).length,
       // The things beside its roads not taken, their water's runs, those the car could reach within its limits, and
       // how far the nearest's hit or water lies beyond them, metres.
-      // Its roads merging (REJOINED's), and its own things that stand on one as it is drawn, as the original's
-      // records place them: where each stands, metres from its stage's end, and how far out, metres.
+      // Its roads merging (REJOINED's), and its own things not placed as they would stand on a road the field
+      // drives: the record each stands in, where, metres, how far out, metres, and its picture.
       merging: {
         roads: merging.length,
-        on: ownThings.flatMap((t) =>
-          merging.flatMap((m) => {
-            const end = back + m.to * RECORD_METRES;
-            const sign = m.beside === 'right' ? 1 : -1;
-            const inner = sign * offsetOf(m, t.s - (end - m.steps * m.step));
-            const out = sign * t.lateral;
-            return t.s > end - m.steps * m.step &&
-              t.s < end &&
-              out > inner &&
-              out < inner + m.lanes * LANE_METRES + edge
-              ? [{ before: round1(end - t.s), out: round3(out), image: t.sprites[0]?.image ?? '' }]
-              : [];
-          }),
-        ),
+        off: offDriven.map((t) => ({
+          record: t.record,
+          at: round1(t.s),
+          lateral: round3(t.lateral),
+          image: t.sprites[0]?.image ?? '',
+        })),
       },
       notTaken: {
         roads: notTaken.length,

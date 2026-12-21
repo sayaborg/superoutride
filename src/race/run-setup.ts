@@ -14,7 +14,7 @@ import type {
   EntryMessage,
   EntryMessages,
   ForkMessages,
-  SeriesEntry,
+  FieldEntry,
   StageInterval,
 } from '../content/series-catalog.js';
 import { classGridSlots, ownEntry, type RunConfiguration } from './run-configuration.js';
@@ -176,7 +176,7 @@ const fieldGrid = (course: CompiledCourse, field: readonly EntryVehicle[]) =>
  * else the chosen color, else the vehicle's default color. Selection screens show the same color.
  */
 export function runPlayerColor(
-  runClass: { readonly entries: readonly SeriesEntry[]; readonly fixedColors: boolean } | null,
+  runClass: { readonly entries: readonly FieldEntry[]; readonly fixedColors: boolean } | null,
   vehicle: CompiledVehicleDefinition,
   chosen: string | null,
 ): string {

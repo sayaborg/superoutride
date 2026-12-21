@@ -181,7 +181,7 @@ Four more courses, TOP SPEED A REJOINED to D REJOINED (`top-speed-a-rejoined` to
 `TOP_SPEED_REJOINED_ROUTES`), are A to D's words over the stages with the least change that makes every road of a
 stage one that a course runs and merges back (K, 2026-12-20): in the original a stage's roads split and never visibly
 meet, each ending in its own goal section, and the next stage starts from the one section 0. They are converted as A
-to D are ([TOP SPEED's courses](#top-speeds-courses)), with two changes; A to D are unchanged by them.
+to D are ([TOP SPEED's courses](#top-speeds-courses)), with these changes; A to D are unchanged by them.
 
 - **Links removed** (`REJOINED_REMOVED`, `rejoinedStages`): stage 4's crossings from section 3 to 8 and from 4 to 7,
   its fork from 6 to 13 and stage 5's from 5 to 11, each the link no course takes or the plainer of a stage's two
@@ -205,6 +205,26 @@ to D are ([TOP SPEED's courses](#top-speeds-courses)), with two changes; A to D 
   the original has it (0x3C to 0x1C), leading on to the road past the goal. Curves, heights and things are the course's
   own; things placed beside the mask's outermost lanes stand beside the mirrored lanes, and one each on C and D stands
   on a merging road (the report's `merging`).
+- **A Y, not a ト** (K, 2026-12-21): in the original the course's own road goes straight on at a fork and the road
+  not taken slides out, so that whichever way a car goes its own road is the straight one, a world for one car alone.
+  REJOINED's four roads are one map: at a fork both roads leave, each half the slide's 7.8 m over its 30.7 m, and at a
+  merge both come in, the same slide's halves in a mirror. The course's road takes half of each fork's slide toward
+  the side it takes, from the fork's slide's end to its merge's slide's start, as a lateral shift of its centre line
+  (`shift`), the ROM's curves untouched; its lanes, limits, things and pictures move with it, flat things' Strips from
+  a Boundary `road-p` where it moves, and the road not taken and the road merging stand off it as before, so each has
+  the other half. A and D, B and C are each other's mirror.
+- **Its start, stage 4's end** (`gatheredStart`, K 2026-12-21): the player starts alone and the four roads meet just
+  after GO, not in the original. Stage 1's first half takes the masks of stage 4's second, record by record (the
+  records' `copies`), with its roads merging, their pictures, their lanes (`laneWidths`' copied stretches) and the
+  fork's picture, as far from GO: A with B and C with D, then the two, at the same records on every course, each
+  coming in on the side it comes in by at stage 4's end, from where it stands apart on its own road, before stage 1's
+  road goes on as the original's.
+- **Its joinings** (K, 2026-12-21): each road merging is a [`joining`
+  gate](content-and-gameplay.md#section-gates-and-run-settings) on its lane one out from P's nearest on the side it
+  comes in by, e or b, from where that lane opens about its picture's start; its `courses` the other REJOINED courses
+  that took the other side at the fork it mirrors, having taken the course's sides at that stage's forks before it;
+  its `parting` the Section of that fork's parting, a start's none (on A: B at the start's first merge and at stages 4
+  and 5's first, C and D at the start's second and at each stage's last). RENDEZVOUS's SPORTS CARS read them.
 
 ## Its plan
 

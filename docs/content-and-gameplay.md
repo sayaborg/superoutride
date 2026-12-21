@@ -486,12 +486,13 @@ Section `gates` is an array with these records. Every `at` uses the enclosing Se
 those IDs are unique across the whole course, including across the two kinds. They are stable keys
 for author-confirmed time limits. Array order supplies checkpoint order within each Section.
 
-| Kind         | Fields after `kind` | Placement                                                                                                         |
-| ------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `start`      | `grid`, `bikeGrid`  | Exactly one, in the entry Section or a circuit's Section returning to it, when race settings exist                |
-| `checkpoint` | `id`, `at`          | Increasing Section positions after zero, through a continuation's terminal station and strictly before its finish |
-| `finish`     | `id`, `at`          | One per terminal Section; in a circuit, only at the terminal station of the Section returning to entry            |
-| `parting`    | `at`, `side`        | Increasing Section positions from zero through its end                                                            |
+| Kind         | Fields after `kind`                | Placement                                                                                                         |
+| ------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `start`      | `grid`, `bikeGrid`                 | Exactly one, in the entry Section or a circuit's Section returning to it, when race settings exist                |
+| `checkpoint` | `id`, `at`                         | Increasing Section positions after zero, through a continuation's terminal station and strictly before its finish |
+| `finish`     | `id`, `at`                         | One per terminal Section; in a circuit, only at the terminal station of the Section returning to entry            |
+| `parting`    | `at`, `side`                       | Increasing Section positions from zero through its end                                                            |
+| `joining`    | `at`, `lane`, `parting`, `courses` | Increasing Section positions from zero through its end                                                            |
 
 A start gate has two grids, each a list of slots `{at, lateral}`: `grid` serves every run, and `bikeGrid`, when it
 is not null, serves a run whose competitors all ride bikes, in place of `grid`; a run with a car starts from
@@ -509,7 +510,13 @@ A circuit has exactly one finish; other circuit Sections have none. A `parting` 
 side, `left` or `right`, this course's road takes there. Compiled `gates` keep each Section's partings in order; a run
 reads the side of the next parting along the course when no checkpoint or finish comes before it (`nextParting`,
 following each Section's one outgoing Link; a branch or the road's end stops it), and the HUD shows it
-([Product](product.md#9-hud)).
+([Product](product.md#9-hud)). A `joining` gate is route information too (K, 2026-12-21; course format version 73):
+where another road comes in, from `at`, on its Section's lane `lane`; the courses whose road it is, `courses` (one at
+least, at most sixteen, by ID); and `parting`, the ID of the Section holding the one parting those courses left this
+course's road at, the fork the merge mirrors, or null where they were never on it. Compiled `gates` keep each
+Section's joinings in order, each with its lane, its parting's Section and its courses; a rival running its own course
+reads them ([Series documents](#series-documents)). TOP SPEED REJOINED alone has them ([TOP SPEED
+REJOINED](top-speed-road-data.md#top-speed-rejoined)).
 
 `entry` names the Section a run enters. `maxLaps` is a position-free setting: an integer from 1 through 99;
 non-circuits use 1. [Series](#series-documents) own RACE settings. `bearing` is the compass direction of the road at
@@ -1164,7 +1171,7 @@ competitors present.
 
 ## Series documents
 
-A series document (`superoutride.series` version 30) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series` version 31) is the one owner of its classes, the races it runs. A series
 holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
 repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
@@ -1255,8 +1262,15 @@ increasing slots. An entry appearing on the road has `stages`, `slot: null` and 
 (K, 2026-12-07; every entry coming in on a lane, K 2026-12-21): the ID of the Section, the point in it, `at` metres (0 or more) into
 it, from which the entry's place is where that lane first holds it, the ID of a lane of that Section, and its
 distance from the player in metres along the road, ahead positive and behind negative, never 0. The Section begins in
-that stage on a run of the course, and its point falls short of the stage's next race gate. Every entry has `messages` (K,
-2026-12-07): null, or what
+that stage on a run of the course, and its point falls short of the stage's next race gate. An entry running its own
+course's road (K, 2026-12-21: at a fork it always says goodbye, at a merge always hello) has, in place of `stages`,
+`slot` and `appears`, `course`, the ID of a course: on the course a run takes it comes in at each
+[`joining`](#section-gates-and-run-settings) naming that course, on the joining's lane from its `at`, 50 m ahead of the
+player as an appearing entry is, once the lane has room there; and it leaves at the parting the next such joining
+mirrors, the fork it reaches there after it came in; after the last it drives to the end (`ownRoadEntries`). Each such
+stretch is the field's entry of its stages and appearance, its `join` message as it comes in and its `fork` message
+where it leaves; it has no `onward`. Its first joining mirrors no parting: it never stands on the grid. Every entry has
+`messages` (K, 2026-12-07): null, or what
 the entry says at its own events, `{ "join": <message>, "fork": { "ahead": <message>, "behind": <message> }, "onward":
 { "ahead": <message>, "behind": <message> } }`, each of the three null for nothing and one at least not null. `join`
 shows as an entry appearing on the road appears, so only such an entry has one: a grid entry never joins. `fork` shows
@@ -1482,24 +1496,21 @@ Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F of 1981 weighing 1 each, one
 drives the racing line. It stands on its own picture (K, 2026-12-20) and plays OUTRUN's title track for
 now.
 
-Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs the same rule on
-[TOP SPEED A to D REJOINED](top-speed-road-data.md#top-speed-rejoined), whose roads merge again before each CHECK
-POINT, with no clock. The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUNRISE RED from the grid's first slot
-(`own`). TOP SPEED is American, so are its rivals, slowest first: the Firebird Trans Am of 1979 in STARLIGHT BLACK
-appears on lane c 50 m ahead of the player as it reaches TOP SPEED's third Section, early in stage 1, and leaves at
-stage 3's first fork; the Corvette C4 of 1984 in WHITE comes in at stage 2's merge and leaves at stage 4's first
-fork; the Corvette C3 of 1970 in DAYTONA YELLOW comes in at stage 3's last merge and leaves at stage 4's second, its
-last. Each comes in on the road coming in's own lanes (K, 2026-12-21: [each merge its fork in a
-mirror](top-speed-road-data.md#top-speed-rejoined)): on the middle lane of the half that road brings, two from P on
-the side it comes in by, e or b, where that lane, widening from nothing, first holds it, 50 m ahead of the player, so
-it is seen drive in before that lane ends ([Race time and events](#race-time-and-events)); `section` is the Section
-where that lane begins. At stage 4's two merges the three come back: the C3 where it left, at the first, 50 m ahead,
-and the Trans Am and the C4 together at the last, 74 and 62 m ahead; they drive stage 5 to the GOAL. Each says a line as it joins and, at the fork it leaves at, one where it passes there first and another
-where the player does: the Trans Am "Nice little import. Think it'll keep up?", "This is my exit. Catch ya down the
-road!" and "Not bad for a rotary. See ya around."; the C4 "Coming through! Mind if I ride along?", "Gotta split. Keep
-it between the lines!" and "Okay, you've got moves. Later!"; the C3 "Room for one more, partner?", "Adios, amigo!
-Don't wait up!" and "Easy there, cowboy. Till next time.". At the gathering the Trans Am's entry alone says one, as
-ALL: "Look who's back!". Its traffic is ARCADE TRIBUTE - TOP SPEED's lane group on the same road.
+Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs
+[TOP SPEED A to D REJOINED](top-speed-road-data.md#top-speed-rejoined), whose four roads meet just after GO, part at
+each fork and merge again before each CHECK POINT, with no clock, by one rule (K, 2026-12-21: at a fork always
+goodbye, at a merge always hello): four cars drive A to D, one each, every rival running its own course's road
+([Series documents](#series-documents)). The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUNRISE RED from the
+grid's first slot (`own`), alone at GO. TOP SPEED is American, so are its rivals, who drive the other three courses in
+their order, A to D: the Corvette C3 of 1970 in DAYTONA YELLOW the first, the Corvette C4 of 1984 in WHITE the second
+and the Firebird Trans Am of 1979 in STARLIGHT BLACK the third (on A: B, C and D). So every fork parts the player from
+the rivals whose road goes the other way, and every merge brings them back on its own lanes, all four driving stage 5
+to the GOAL. Each says a line as it comes in and, as it leaves, one where it passes the fork first and another where
+the player does: the C3 "Howdy, partner! Mind the company?", "Trail splits here, partner. Adios!" and "Easy there,
+cowboy. Till the next merge."; the C4 "Coming through! Room for one more?", "Splitting off. See you down the line!" and
+"You lead, I turn. See you at the merge."; the Trans Am "Hey, rotary! Let's see what you got.", "My road goes this
+way. Catch ya later!" and "Not bad, rotary. See ya at the merge!". Its traffic is ARCADE TRIBUTE - TOP SPEED's lane
+group on the same road.
 
 ## Front end selection document
 

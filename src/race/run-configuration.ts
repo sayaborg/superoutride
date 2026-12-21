@@ -1,7 +1,7 @@
 import type { TrafficSettings } from '../course/run-rules.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { courseStartGrid } from '../course/compiler/course-rules.js';
-import type { ClassRules, SeriesClass, SeriesEntry } from '../content/series-catalog.js';
+import type { ClassRules, SeriesClass, FieldEntry } from '../content/series-catalog.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { spriteSetHasColor } from '../vehicle/vehicle-sprite-set.js';
 
@@ -14,7 +14,7 @@ export function gridRivalCapacity(slots: number): number {
  * The RACE class entry the player takes: the rearmost grid entry of its vehicle; an entry without a vehicle is the
  * player's own vehicle (a class of any vehicle). Undefined where the class has none.
  */
-export const ownEntry = <E extends SeriesEntry>(
+export const ownEntry = <E extends FieldEntry>(
   runClass: { readonly entries: readonly E[] },
   vehicleId: string | null,
 ) => runClass.entries.filter((entry) => entry.slot !== null && (entry.vehicle ?? vehicleId) === vehicleId).at(-1);
@@ -27,7 +27,7 @@ export const ownEntry = <E extends SeriesEntry>(
  * and the other grid entries, in order, the slots in front of it, and `first` the frontmost, and them the slots behind
  * it.
  */
-export function classGridSlots<E extends SeriesEntry>(
+export function classGridSlots<E extends FieldEntry>(
   runClass: { readonly entries: readonly E[]; readonly playerSlot: SeriesClass['playerSlot'] },
   playerVehicleId: string | null,
 ) {
