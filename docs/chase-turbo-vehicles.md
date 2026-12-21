@@ -31,16 +31,7 @@ two Novas [the 1975 Nova 4-Door Sedan](#chevrolet-nova-of-1975-sources-versus-au
 It records the chosen real-car specification, the limits of the evidence, the provisional authoring inputs and
 validation. Shared physics, images, sound and selection behavior retain their existing owners.
 
-The 1989 Corvette C4 has been removed, the 1984 car taking its place on TURBO OUTRUN's racing line (C4R-2, K
-2026-12-01); the 1989 Porsche 930 has been removed, the 1986 car taking its place (MF-6c, K 2026-11-22).
-The 1977 Nova 250 and police Nova have been removed, the 1975 Nova 4-Door Sedan and its police car taking their places
-(NV-1, NV-2, K 2026-11-26).
-The early-1964 Austin Mini 850 has been removed, the Morris 850 of 1960 taking its place in TURBO OUTRUN's traffic
-(M850-3, K 2026-11-30). The 1995 Wrangler S YJ has been removed, the Wrangler of 1987 taking its place in TURBO
-OUTRUN's and ENDURO RACER's traffic (YJ-3, K 2026-11-30). The 1980 Toyota pickup has been removed, no series running it
-(ZT-4, K 2026-12-01). The 1984 928 S has been removed, OUT RUN's traffic no longer running it (TF-3b, K
-2026-11-24, 2026-11-30 and 2026-12-01); the ten others remain. The 1984 300ZX 2+2 and its police car have been removed, the 1984 300ZX Turbo and its police car taking their places (ZT-3, K 2026-12-01).
-The unidentified box truck is deferred. These fourteen additions bring the selectable catalog from 21 to 35.
+The unidentified box truck is deferred.
 They enter existing FREE PLAY car/all pools through catalog membership; no course, series, traffic policy,
 pursuit behavior, HUD, gear label or physics mechanism is added. They use ordinary contact and recovery.
 
@@ -166,8 +157,7 @@ A source-verified secondary value means that page was read, not that it has prim
    p98 and p99. M28.19/20, 4664 cc, 9.3:1, SAE J1349 174 kW at 5250, 357 Nm at 4000, maximum 6100 rpm;
    one overhead cam per bank and 225/50 VR16 tires. This resolves secondary pages that incorrectly say 4464 cc,
    DOHC or 5500 rpm. [928GT transmission chart](https://www.928gt.com/t-928trans.aspx) gives US 1983–84
-   manual final ratio 2.36 and US 1987–88 manual 2.20. The 1984 928 S these supported has been removed (TF-3b);
-   the chart's 2.20 still supports the S4's final drive.
+   manual final ratio 2.36 and US 1987–88 manual 2.20. The chart's 2.20 supports the S4's final drive.
 3. **Ferrari official model specifications**, [GTO](https://www.ferrari.com/en-EN/auto/gto) and
    [F40](https://www.ferrari.com/en-EN/auto/f40). GTO: 294 kW at 7000, 496 Nm at 3800, 2855.08 cc, 7.6:1,
    1160 kg dry. F40: 351.5 kW at 7000, 577 Nm at 4000, 2936.25 cc, 7.7:1, 1100 kg dry. Both list dimensions,
@@ -193,8 +183,8 @@ A source-verified secondary value means that page was read, not that it has prim
 8. **Secondary model histories**, [Esprit](https://en.wikipedia.org/wiki/Lotus_Esprit),
    [Countach](https://en.wikipedia.org/wiki/Lamborghini_Countach), [930](https://en.wikipedia.org/wiki/Porsche_930),
    [959](https://en.wikipedia.org/wiki/Porsche_959). These support engine families and headline anchors, with
-   exact-year application still provisional where noted in the CSV. The 930's anchor is the European 930/66's 300 PS at 5500 and 430 Nm at 4000 (MF-6a), no longer the US 282 hp. The QV's carburetted 455 PS is distinct from
-   the US injected 420 hp. The 959's mass is K's 1,600 kg ([below](#porsche-959-of-1987-sources-versus-authored)), no longer the 1450 kg Komfort curb mass first adopted.
+   exact-year application still provisional where noted in the CSV. The 930's anchor is the European 930/66's 300 PS at 5500 and 430 Nm at 4000 (MF-6a), not the US 282 hp. The QV's carburetted 455 PS is distinct from
+   the US injected 420 hp. The 959's mass is K's 1,600 kg ([below](#porsche-959-of-1987-sources-versus-authored)), not the 1450 kg Komfort curb mass.
 9. **Mini secondary specifications**, [Mini 850](https://www.uniquecarsandparts.com/mini_850_technical_specifications.htm),
    supported the early-1964 Austin Mini 850, which the Morris 850 of 1960 replaced (M850-3); no value now rests on it.
 10. **Nova production records**, [NovaResource](https://www.novaresource.org/production.htm), supported the supplied
@@ -537,8 +527,7 @@ K takes the car chased in CHASE H.Q.'s third stage for the Porsche 911 Turbo 3.3
 car with the 4MT (MF-6, [item 13](#evidence-actually-consulted)), not a vehicle added again; its driving and sound are
 unchanged.
 
-- Its pictures are baked from K's model ([Model solids](image-assets.md#model-solids)), no longer generated from four
-  views. The model was made to this ledger's dimensions (4,291 × 1,775 × 1,310 mm, 2,272 mm wheelbase, 1,432 / 1,501 mm
+- Its pictures are baked from K's model ([Model solids](image-assets.md#model-solids)). The model was made to this ledger's dimensions (4,291 × 1,775 × 1,310 mm, 2,272 mm wheelbase, 1,432 / 1,501 mm
   tracks); its overhangs, 936 and 1,084 mm, not fitted, are within 4 mm of auto-data's 932 and 1,087 mm. Its wheels are
   the tires' nominal size (205/55 VR16 and 245/45 VR16: 0.316 and 0.3135 m), while its driving keeps 0.304 and 0.306 m.
 - Its four colors keep their keys and the silver default; their names are Porsche's: SILVER METALLIC, BLACK, GUARDS
@@ -556,8 +545,7 @@ K takes the car chased in CHASE H.Q.'s fourth stage for the Ferrari GTO of 1984,
 claims the original says so. It is the existing `FERRARI_GTO_1984`, the 1984 European car with the 5MT (MF-7,
 [item 14](#evidence-actually-consulted)), not a vehicle added again; its driving and sound are unchanged.
 
-- Its pictures are baked from K's model ([Model solids](image-assets.md#model-solids)), no longer drawn by shape
-  authoring (removed in C4M-2). The model was made to this ledger's dimensions (4,225 × 1,850 × 1,150 mm, 2,450 mm
+- Its pictures are baked from K's model ([Model solids](image-assets.md#model-solids)). The model was made to this ledger's dimensions (4,225 × 1,850 × 1,150 mm, 2,450 mm
   wheelbase, 1,559 / 1,562 mm tracks); its overhangs, 1,021 and 754 mm, were not fitted nor compared with a source. Its
   wheels are the tires' nominal size (225/50 VR16 and 255/50 VR16: 0.3157 and 0.3307 m), while its driving keeps 0.305
   and 0.319 m. - Its two colors (K, 2026-11-24) are ROSSO CORSA, the real car's red and the default, and H.Q. BLUE, the
@@ -956,7 +944,7 @@ Since K's decision of 2026-11-30 the [Cargo CF6000 of 1986](#ford-cargo-cf6000-o
 its place in OUT RUN's traffic, and it runs in no series (K plans it for CISCO HEAT).
 
 K's decisions (2026-11-25) are the year and the specification, that it is added to OUT RUN's traffic, the four key
-colors (since 2026-11-30 the box's sides white with the SAYA BORG logo and the grille matte black, K), the wheels' grey discs, the eight colors and
+colors (the box's sides white with the SAYA BORG logo and the grille matte black, K, 2026-11-30), the wheels' grey discs, the eight colors and
 the two-speed axle written as its high range alone (five forward gears). The source column is the stage auditor's
 reading (2026-11-25), not read for the PRs that wrote this section: Ford's 1980 Revised Broadcast Booklet (**F**), a
 1980 F-700 sold at auction, Purple Wave EA2806 (**P**, its listing and photographs), Commercial Car Journal of October
@@ -2017,12 +2005,9 @@ colors, and the traffic it joins.
 `CORVETTE_C4_1984` is one of the ledger's selections, the 1984 US Corvette Base Coupe (1YY07), its debut year, with the
 L83 Cross-Fire V8 and the Doug Nash 4+3 manual, of which the four base gears and fourth with overdrive are represented,
 the overdrive as a fifth gear the driver chooses, `o` (K, 2026-12-02; in the car it does not engage at full throttle);
-it drives TURBO OUTRUN's racing line ([Stage
-C4R](NEXT.md#stage-c4r--the-corvette-c4-of-1984-on-turbo-outruns-racing-line)). K had it made from K's model (K,
-2026-12-01 and 2026-12-02): its pictures are baked from the model, no longer drawn by shape authoring, and its
-definition was set again from Chevrolet's 1984 catalogue and the ledger's conventions; its ID, name, sound, selection
-order (41) and traffic are unchanged. The dimensions, colors, estimates and the tools' removal are the stage auditor's,
-which K accepted.
+it drives TURBO OUTRUN's racing line. K had it made from K's model (K, 2026-12-01 and 2026-12-02): its pictures are
+baked from the model, and its definition is set from Chevrolet's 1984 catalogue and the ledger's conventions; its
+selection order is 41. The dimensions, colors and estimates are the stage auditor's, which K accepted.
 
 The source column is the stage auditor's reading (2026-12-02), not read for the PR that wrote this section, of
 Chevrolet's 1984 Corvette dealer catalogue (**A**, a primary source,

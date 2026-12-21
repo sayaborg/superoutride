@@ -645,7 +645,7 @@ slopes (S 0x1F00–0x2208, its segments laid at S 0x1F22), the nearest line on r
 So no road this game's camera draws gives OUTRUN's screen exactly, and the best look, L*, is large on some pieces (2.0
 rows on table 21, 39.5 on table 33 at 293 km/h): what of the screen no road can show. The rule is read so: of the roads
 this game allows, those that look within the original's row step (1/16 row) of the one that looks nearest the
-original's, and of them the flattest. Read through a level camera instead (the stage auditor, 2026-12-02), the 65 pieces fit the original's large
+original's, and of them the flattest. Read through a level camera instead, the 65 pieces fit the original's large
 hills better (table 33: 22.8 rows from the original against 37.5), but seen through this game's camera the road so read
 looks worse in all 65 (a median of 4.7 rows more, and in 40 farther from the original than a level road): this game's
 look is what is matched.
@@ -1680,7 +1680,7 @@ longer or wider than its kind's stands on no grid: it runs in traffic and stands
      the original's places in the lane the last of them is not in;
    - bikes four a row, two in each lane a quarter of its width either side of its centre, left to right, each row 3 m
      behind the one before, behind the original's places 3 m behind the last of them.
-4. **Clear places** (2026-12-21). A vehicle stands only where its kind's grid body lies whole on the road (the centre
+4. **Clear places**. A vehicle stands only where its kind's grid body lies whole on the road (the centre
    lane's road) and no fixed object stands across its column, from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead of it:
    a driver's steering reach from rest, within which a vehicle starting there could not steer around the object
    (`gridPlaceClear`, which a test holds to every delivered course). An original's place that is not clear stands at
@@ -1951,8 +1951,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
   passages are not drawn to each other, a depth being chainage
   ([Height and projection](architecture.md#height-and-projection)), nor do they meet, an object being met at its
   route position ([Body contact](content-and-gameplay.md#body-contact)). The course viewer, drawing the plan in true
-  3D, shows such an object over the other road as it shows crossing roads meeting (K, 2026-12-09; it ends ENDURO
-  RACER's rule of 2026-10-21, which left 177 of its objects out).
+  3D, shows such an object over the other road as it shows crossing roads meeting (K, 2026-12-09).
 - Pictures by chosen lines at their size class; check the course's texel and image bounds.
 
 ### 7. Skies

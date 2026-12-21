@@ -370,8 +370,7 @@ Section's limit meets it as it meets a side limit ([Barrier lines](#barrier-line
 ground inside the limits. A course
 limit pushes and the ground supports: behind a limit the ground continues
 ([Architecture](architecture.md#material-cross-sections)); inside the limits it is the material table, where
-material-free ground is a hole that a vehicle falls through. A Section with `openLimits`, which earlier versions of the
-format declared, is refused when read (`invalid_value`).
+material-free ground is a hole that a vehicle falls through.
 
 ### Ceilings
 
@@ -503,7 +502,7 @@ A grid may hold more slots than a run's sixteen competitors (`startGridSlots`, 3
 sixteen slots, and its last slot is the sixteenth, or on a shorter grid the grid's last. FREE PLAY and TIME ATTACK
 fill the slots a run uses from the front: the rivals in order, then the player, in the first when it has no rivals; a
 RACE's grid entries take the slots their class gives them ([Run setup](#run-setup)). Each slot of either grid must be
-on supported material, at/after its Section's start and before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](#recovery); a test holds it; `gridPlaceClear`, 2026-12-21): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m, a driver's steering reach from rest) ahead of it. The originals' grids are laid so ([The grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero.
+on supported material, at/after its Section's start and before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](#recovery); a test holds it, `gridPlaceClear`): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m, a driver's steering reach from rest) ahead of it. The originals' grids are laid so ([The grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero.
 At a checkpoint or finish there is a road, and every lane wider than zero there is supported across its edges. Runtime crossing width is the coordinate domain at the line. A checkpoint at a continuation seam
 belongs to the preceding Section, while the runtime bounds use the successor's domain at that station.
 A circuit has exactly one finish; other circuit Sections have none. A `parting` gate is route information, neither shape nor picture: where the roads part and the
@@ -1117,8 +1116,7 @@ has passed too but it stands at or beyond the player); a stage ending at the GOA
 its `stages`' alone: at the fork they name it leaves as above (`leaves`), at any other it drives on. The race
 publishes each step's joins and forks, in order (`presenceEvents`).
 
-A run's places are resolved one way, for content compilation and the race alike (`course-run.ts`; audit of
-2026-12-21). A run's Route starts in the start's Section (the entry, or a circuit's Section returning to it). Route
+A run's places are resolved one way, for content compilation and the race alike (`course-run.ts`). A run's Route starts in the start's Section (the entry, or a circuit's Section returning to it). Route
 station s lies in STAGE 1 + the number of the run's race lines at or before it (`stageAt`; a circuit's Section run
 before its entry places none, so a lap's first stage begins at its FINISH line). A fork is a parting at the start of
 its Section with a road not taken's picture beginning there (`courseForkAt`), in the stage its station lies in. An
@@ -1238,12 +1236,12 @@ is visibility, not a rule. `racingLines` says whose racing lines its classes dri
 vehicles time the lines of the courses it runs ([Racing lines](#racing-lines)); `borrowed`, a series set on another's
 courses (the game's own series, a way of playing on the originals' roads) drives the lines that course's own series
 time and times none, so it never moves their lines, reference times or clocks. FREE PLAY, which offers every course,
-borrows. Version 23 added `racingLines`. `classes` lists at least one class in selection order. A class is one set of
+borrows. `classes` lists at least one class in selection order. A class is one set of
 rules and the courses it runs (K, 2026-12-19): its `id`, unique within the series, its display name `title` in full
 (at most a course name's 40 of the text tiles' characters, which break at the last space that fits into one or two
 lines of at most 23: the PRE-RACE card writes it from column 17 of the 40), `courses`, its `laps` (1 through 99), its
 RACE vehicle candidates `vehicles` (at least one, unique and in the catalog, in selection order), `entries`,
-`playerSlot`, `start`, `rankLimits`, `traffic` (null, or one or two traffic groups whose vehicles are catalog
+`playerSlot`, `chase`, `rankLimits`, `traffic` (null, or one or two traffic groups whose vehicles are catalog
 vehicles; see [Traffic](#traffic)), `timeMargin`, the clock's margin (positive, finite and at most 10), or null for a
 RACE without a clock (K, 2026-11-10: for a course whose reference run cannot finish, ENDURO RACER's): it needs no
 reference times, and `fixedColors`, whether the player drives in its entry's color rather than its own chosen color.
@@ -1251,16 +1249,14 @@ reference times, and `fixedColors`, whether the player drives in its entry's col
 `stages` (null for the whole run, or `{first, last, fork}` with `last` at least `first` and no later than the stage
 count of a run of each course it is the field of: the run's race lines; `fork`
 the fork of its last stage it leaves at, counting from 1, no more than the forks that stage holds on that run, or
-null where it drives through that stage, K 2026-12-20, version 29) and one appearance. A grid entry, taking part from
+null where it drives through that stage, K 2026-12-20) and one appearance. A grid entry, taking part from
 STAGE 1, has a grid `slot` index (0 through 15) and `appears: null`; grid entries are in grid order with strictly
 increasing slots. An entry appearing on the road has `stages`, `slot: null` and `appears: {section, at, lane, offset}`
-(K, 2026-12-07; version 25 replaced `ahead: {distance, section, lane}`, version 26 its `behind`, a distance behind the
-player, with `offset`; version 29 added `road`, a road coming in's picture to come in along, and version 30 removed it,
-every entry coming in on a lane, K 2026-12-21): the ID of the Section, the point in it, `at` metres (0 or more) into
+(K, 2026-12-07; every entry coming in on a lane, K 2026-12-21): the ID of the Section, the point in it, `at` metres (0 or more) into
 it, from which the entry's place is where that lane first holds it, the ID of a lane of that Section, and its
 distance from the player in metres along the road, ahead positive and behind negative, never 0. The Section begins in
 that stage on a run of the course, and its point falls short of the stage's next race gate. Every entry has `messages` (K,
-2026-12-07; version 24 added it, version 27 replaced its `part` with `fork`, version 29 added `onward`): null, or what
+2026-12-07): null, or what
 the entry says at its own events, `{ "join": <message>, "fork": { "ahead": <message>, "behind": <message> }, "onward":
 { "ahead": <message>, "behind": <message> } }`, each of the three null for nothing and one at least not null. `join`
 shows as an entry appearing on the road appears, so only such an entry has one: a grid entry never joins. `fork` shows
@@ -1282,11 +1278,9 @@ the field together from the grid at GO: `{ "seconds": <n> }`, GO coming `n` seco
 at its top speed, `n` at least `READY_SECONDS` (3) so that the lamps count ([race time and
 events](#race-time-and-events)). A `chase` class has two entries: the player's in a grid slot and its rival's, from
 STAGE 1 to the end, with no slot and no appearance on the road, as it stands on no grid; a course it runs has a grid
-slot beside the player's. Like any race it is won by being ahead at the goal. Version 21 replaced `start` (`grid` or
-`chase`, the rival leaving from the slot behind) with `chase`. `rankLimits` maps a race gate ID to its rank limit N.
+slot beside the player's. Like any race it is won by being ahead at the goal. `rankLimits` maps a race gate ID to its rank limit N.
 
-`courses` lists the courses the class runs, at least one and each once, in SELECT COURSE's order (K, 2026-12-19;
-version 28 replaced `course`): each `{ "course": <ID> }`, a delivered course, which may also give, for its road alone,
+`courses` lists the courses the class runs, at least one and each once, in SELECT COURSE's order (K, 2026-12-19): each `{ "course": <ID> }`, a delivered course, which may also give, for its road alone,
 the three values a road decides: `entries` (its field, as a CHASE H.Q. stage's car to chase or a RENDEZVOUS stage's
 rival), `traffic` (its density, a whole traffic value) and `timeMargin` (its clock, as OUTRUN A's none). A value a
 course leaves out is the class's, and the class gives it unless every course gives its own, in which case it gives
@@ -1970,8 +1964,8 @@ target² ≤ behind² + 2 × a × margin
 ```
 
 Nearer than its gap, a driver plans below the leader's speed in proportion to the gap it has (`behind`), so it falls
-back to its gap rather than holding a closer one at the leader's speed (the margin cut at 0 alone, as before Stage
-AP-5e, left such a driver following too close).
+back to its gap rather than holding a closer one at the leader's speed (a margin cut at 0 alone would leave such a driver
+following too close).
 
 The rules among vehicles hand it to the plan as an end (its station, `(F₁ + F₂)/2`, `gap` and `v_a`); the gap is
 theirs, the response distance and the braking the driver's.
@@ -2143,8 +2137,7 @@ where a width ends, the one toward the followed road at a seam; at a standing ob
 its road there for its vehicle that does not end within the lookahead, the left one when both qualify, and none when neither does. The driver moves toward it
 one lane at a time, the next lane being its lane's neighbour where it is, on the side that lane lies where its lane ends
 (lane order holds across seams): an end in a later Section names its lane in that Section's lanes, the driver moves in
-its own Section's, and where its own has no lane on that side it does not move yet (the auditor's addition,
-2026-11-16). Each
+its own Section's, and where its own has no lane on that side it does not move yet. Each
 step that its lane ends ahead, the driver moves to the next lane toward it when that lane is free (the free-lane test
 above) and every driven vehicle behind in it can follow the driver, the plan constraint above with the driver as the
 vehicle ahead at its speed; vehicles in the lanes that continue do not yield. While its lane still ends there, that end
@@ -2356,10 +2349,10 @@ which every placement updates at once, where it is made: a rival's appearance, a
 traffic's appearance alike, so a vehicle placed is present for every placement after it in the same step. Of two due
 at one place in one step, the later waits. Recovery places no vehicle where the
 resident Route does not hold it whole either: its target lies at least the vehicle's reach after the resident Route's
-start, so a recovered vehicle's centre is always inside the coordinate domain (the auditor's addition, 2026-11-16). A
+start, so a recovered vehicle's centre is always inside the coordinate domain. A
 vehicle behind that, which recoveries backing 8 m each can walk back to after the Route behind it has been let go, is
 placed there. A recovery's place keeps the one rule of a vehicle's place, a grid slot's
-([Section gates](#section-gates-and-run-settings), 2026-12-21): the vehicle's square footprint lies whole on the road,
+([Section gates](#section-gates-and-run-settings)): the vehicle's square footprint lies whole on the road,
 no fixed object stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead, and it overlaps no
 present vehicle or standing object. Recovery takes the nearest such lateral, by centimetres, to the centre of its
 recovery lane; where none is clear, the same a `backtrackDistance` behind, and so on. A recovery that reaches that first place without a free place, like an appearance
@@ -2558,9 +2551,8 @@ lines alone.
 
 A product course, `<original id>-product`, is a course document of its own (K, 2026-10-29): started once from its
 original course's content and mended by hand from then on, in the course editor and by the course command; a later
-change of the original reaches it only when K takes it. Nothing derives it. None is in the repository now:
-`enduro-racer-product` was removed on K's decision of 2026-11-06, and none is made until K starts product courses
-again. A product course's placements show the original pictures with the original's collision widths until K's first
+change of the original reaches it only when K takes it. Nothing derives it. None is in the repository now (K,
+2026-11-06), and none is made until K starts product courses again. A product course's placements show the original pictures with the original's collision widths until K's first
 edit of a picture in the sprite editor makes its product picture ([Image assets](image-assets.md#sprite-operations),
 `product-<original name>`) and renames its placements. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
