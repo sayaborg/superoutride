@@ -2,7 +2,7 @@ import { rgba, rgbaToRgb555 } from '../../src/image/rgb555.js';
 import { VEHICLE_PICTURE_SIZES, type VehicleSpriteSetDocument } from '../../src/vehicle/vehicle-sprite-library.js';
 import { cameraDistance, type CameraDefinition } from '../../src/view/camera.js';
 import { PLAYER_DEPTH_PIXELS_PER_METER } from '../../src/view/display-scale.js';
-import type { Rgb, VehiclePictureRecipe } from './vehicle-picture-recipe.js';
+import { sameAfter, type Rgb, type VehiclePictureRecipe } from './vehicle-picture-recipe.js';
 import type { VehicleSolid } from './vehicle-solid.js';
 import type { ModelRoleRecipe } from './vehicle-model-recipe.js';
 
@@ -22,7 +22,7 @@ export interface VehiclePictureStyle extends Pick<
  */
 
 /** Each texel is the mean of this many camera pixels a side at full size, twice as many at each smaller size. */
-const SUPERSAMPLE = 6;
+export const TEXEL_PIXELS = 6;
 /** A surface point covers this many camera pixels a side, which closes the gaps between neighbouring points. */
 const POINT_PIXELS = 4;
 /** A texel is opaque, lamp, paint or glass when at least this share of it is. */
@@ -117,9 +117,15 @@ export interface DrawnSize {
   readonly stepShare: Float32Array;
 }
 
-/** The colors of the slots a texel can take, in slot order, and the ranges of each kind. */
+/**
+ * The colors of the slots a texel can take, in slot order, and the ranges of each kind. Every palette shares the slots
+ * after the body's (`reference` is any of them for those), so no palette is the others' reference.
+ */
 function slotColors(recipe: VehiclePictureStyle) {
-  const reference = Object.values(recipe.palettes)[0]!;
+  const palettes = Object.values(recipe.palettes);
+  const reference = palettes[0]!;
+  if (palettes.some((palette) => !sameAfter(palette, reference, recipe.slots.body)))
+    throw new Error('Every palette shares the slots after the body');
   const body = recipe.slots.body,
     neutral = recipe.slots.neutral;
   const glassDark = body + neutral,
@@ -211,7 +217,7 @@ function hollowsOf(
   steps: ModelRoleRecipe['steps'] | null,
 ) {
   const cellPixels = sub / hollows.cells;
-  if (!Number.isInteger(cellPixels)) throw new RangeError('A texel holds a whole number of hollow cells');
+  if (!Number.isInteger(cellPixels)) throw new Error('A texel holds a whole number of hollow cells');
   const columns = w / cellPixels,
     rows = h / cellPixels,
     perCell = cellPixels * cellPixels;
@@ -282,7 +288,7 @@ export function drawSize(
   size: number,
 ): DrawnSize {
   const texel = 2 ** size;
-  const sub = SUPERSAMPLE * texel;
+  const sub = TEXEL_PIXELS * texel;
   const distance = cameraDistance(camera) * texel;
   const focal = camera.focalLength * sub;
   const scale = PLAYER_DEPTH_PIXELS_PER_METER / texel; // texels per metre at the base point

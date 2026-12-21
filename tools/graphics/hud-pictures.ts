@@ -445,9 +445,13 @@ function topBridgeFrames(image: RgbaImage, picture: TopBridgeRecipe, recipe: Hud
   });
 }
 
-/** Draw one HUD picture from its source by its recipe: its frames and its palette of `recipe.colors` colors. */
-export function drawHudPicture(
+/**
+ * Draw one HUD picture from its source (`source`, its path) by its recipe: its frames and its palette of
+ * `recipe.colors` colors. A source that leaves no frame an opaque pixel is refused: a picture of nothing has no colors.
+ */
+function drawHudPicture(
   image: RgbaImage,
+  source: string,
   picture: HudPictureRecipe,
   recipe: HudPictureRecipes,
   turn: HudPicture,
@@ -456,6 +460,11 @@ export function drawHudPicture(
     picture.kind === 'steeringWheel'
       ? steeringWheelFrames(image, picture, recipe, turn)
       : topBridgeFrames(image, picture, recipe, turn);
+  requireInput(
+    frames.some(({ opaque }) => opaque.includes(1)),
+    source,
+    "The source leaves no frame an opaque pixel at the recipe's alpha threshold",
+  );
   return quantize(frames, recipe.colors);
 }
 
@@ -480,8 +489,12 @@ export async function drawHudPictures(store: ContentStore, PNG: typeof PngDecode
   );
   const drawn = new Map<HudPicture, DrawnHudPicture>();
   for (const name of names) {
-    const image = await decodeSpritePng(await store.read(`${HUD_PICTURE_SOURCES_DIRECTORY}/${name}.png`), PNG);
-    drawn.set(HUD_PICTURES[name]!, drawHudPicture(image, recipes.pictures[name]!, recipes, HUD_PICTURES[name]!));
+    const source = `${HUD_PICTURE_SOURCES_DIRECTORY}/${name}.png`;
+    const image = await decodeSpritePng(await store.read(source), PNG);
+    drawn.set(
+      HUD_PICTURES[name]!,
+      drawHudPicture(image, `content/${source}`, recipes.pictures[name]!, recipes, HUD_PICTURES[name]!),
+    );
   }
   return drawn;
 }
