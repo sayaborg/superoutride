@@ -1,12 +1,12 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "de9848a372231ccc8a92a0ff2439e67f695e1ae98e9e1bb63f84fc5cbb6d365b",
+  "courseBuildSha256": "43c819062f7d78315b1fb56396d9f6f8bb1608f3d4a867e1c208614f02da3427",
   "procedureSha256": "43d5dd567bea0c89decf57314052a2e4dd105ec7d196bbec588c7b3b63c61589",
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
-      "vehicleSha256": "db19de98c79096124d79c1bae2f36337c4b92f13f1b0dec476e4acf0c5ce83a7",
+      "vehicleSha256": "b9fc706054812fb2dd0b3f716092e17b78cc546c9f30303cd3e2b6df5d906357",
       "initialSeconds": 97.76966955326999,
       "after": [
         ["DEVIL'S CANYON-CP", [101.07620375632332]],
@@ -17,7 +17,7 @@
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
-      "vehicleSha256": "175a1e4bd30c0d3e01844eedda947cf139c317cc27f1fe32c71631e0fcc300f4",
+      "vehicleSha256": "04f1add0c146190624537cdb8875e1d7f02d14df6d996c5a0da214c86634e096",
       "initialSeconds": 120.92508113588858,
       "after": [
         ["DEVIL'S CANYON-CP", [103.06559534792811]],
@@ -28,7 +28,7 @@
     },
     {
       "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
-      "vehicleSha256": "9a31448471f17d3506ca798c2e576c586b1e6239502814285a0945992a6a71c4",
+      "vehicleSha256": "fd9b898d67ca7af049fc6eb934a9b929d556273c563340beb44bb58d79254da7",
       "initialSeconds": 159.8747289408272,
       "after": [
         ["DEVIL'S CANYON-CP", [140.74716403491726]],
@@ -39,7 +39,7 @@
     },
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
-      "vehicleSha256": "d7bd65ce7ac3324c13cd2e181c960bd10f66ea4bf757b926f386d65a2dc23fca",
+      "vehicleSha256": "77b8a4b4bfd107fa74f1bc4c2ff7dbeb12e0129f72724aeb93065fdd10954f2d",
       "initialSeconds": 135.42780571410702,
       "after": [
         ["DEVIL'S CANYON-CP", [115.88379764038265]],

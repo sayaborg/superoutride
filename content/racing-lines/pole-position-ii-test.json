@@ -1,14 +1,14 @@
 {
   "format": "superoutride.racing-line",
   "version": 3,
-  "courseBuildSha256": "64c241b795ed6f3d99ebf15aa595e2e0af997eec8f128e18bfee549bfcb093d2",
+  "courseBuildSha256": "70d977eae88fb17c05d96fcf7ccf568574282611a546c514cf6091f3d6e41463",
   "procedureSha256": "e04159b618144e0333472ba213c8450de6a5db74632814f4c59005de8fd7265b",
   "spacing": 5,
   "lengthWeight": 0,
   "vehicles": [
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
-      "vehicleSha256": "637fcd35a70d4a9658513b9bb8cce0a1f7f17fd50e1e5218b752e880452f99da",
+      "vehicleSha256": "e04569af30116e07ec908567358d50716aafce41c0ca1f3583eb79914cbb5021",
       "seconds": 47.943,
       "minimumCurvatureSeconds": 47.943
     }

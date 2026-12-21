@@ -1,12 +1,12 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "308d72994126e7569c6841cfe8278afa33ebc9d64269cb235341f28a7c7a98a5",
+  "courseBuildSha256": "30b29b6da32516f3d6bbd8e42631288a55e583ca974c90bf2a1fe092575f6692",
   "procedureSha256": "43d5dd567bea0c89decf57314052a2e4dd105ec7d196bbec588c7b3b63c61589",
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
-      "vehicleSha256": "db19de98c79096124d79c1bae2f36337c4b92f13f1b0dec476e4acf0c5ce83a7",
+      "vehicleSha256": "b9fc706054812fb2dd0b3f716092e17b78cc546c9f30303cd3e2b6df5d906357",
       "initialSeconds": 97.6792391942458,
       "after": [
         ["GATEWAY-CP", [93.43207460048937]],
@@ -17,7 +17,7 @@
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
-      "vehicleSha256": "175a1e4bd30c0d3e01844eedda947cf139c317cc27f1fe32c71631e0fcc300f4",
+      "vehicleSha256": "04f1add0c146190624537cdb8875e1d7f02d14df6d996c5a0da214c86634e096",
       "initialSeconds": 120.81891706090347,
       "after": [
         ["GATEWAY-CP", [128.7469486718341]],
@@ -28,7 +28,7 @@
     },
     {
       "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
-      "vehicleSha256": "9a31448471f17d3506ca798c2e576c586b1e6239502814285a0945992a6a71c4",
+      "vehicleSha256": "fd9b898d67ca7af049fc6eb934a9b929d556273c563340beb44bb58d79254da7",
       "initialSeconds": 159.90025958224476,
       "after": [
         ["GATEWAY-CP", [208.83588206261987]],
@@ -39,7 +39,7 @@
     },
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
-      "vehicleSha256": "d7bd65ce7ac3324c13cd2e181c960bd10f66ea4bf757b926f386d65a2dc23fca",
+      "vehicleSha256": "77b8a4b4bfd107fa74f1bc4c2ff7dbeb12e0129f72724aeb93065fdd10954f2d",
       "initialSeconds": 135.33194204630195,
       "after": [
         ["GATEWAY-CP", [155.07574489329983]],

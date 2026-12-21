@@ -1,12 +1,12 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "f839cba417517d7d96fca7061b290f82dd841347ae84b8d2a23d61185efe2950",
+  "courseBuildSha256": "5bff30cdfb8d5a770e3ba9f1ef6f056b1e4d0a8345c09ccedfb4fc4d61e78cd0",
   "procedureSha256": "43d5dd567bea0c89decf57314052a2e4dd105ec7d196bbec588c7b3b63c61589",
   "vehicles": [
     {
       "vehicleId": "FERRARI_F40_1988",
-      "vehicleSha256": "038d6570c67f728b3113bdfa33007272df5ef1ffe1b11d506440617873499a77",
+      "vehicleSha256": "1e487adacc60386bb546aae233a4a17c173fc45878fab7a1903cc2210047179a",
       "initialSeconds": 94.63123246007144,
       "after": [
         ["oklahoma-city-CP", [57.60047102415696]],
