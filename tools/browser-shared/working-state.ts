@@ -13,9 +13,11 @@ export interface WorkingFile {
 }
 
 /**
- * One build's working state: the changes every editing page open on that build shares. `revision` counts its writes;
- * `saved` is the content of each changed file when the state was last saved as an archive or opened from one (a path
- * it does not name was the build's own).
+ * One build's working state: the changes every editing page open on that build shares. `revision` counts its writes,
+ * and is what every write is checked against: one is taken only while the state is at the revision its writer made it
+ * from. It never goes back: a state discarded or removed keeps its record, empty, at its next revision. `saved` is the
+ * content of each changed file when the state was last saved as an archive or opened from one (a path it does not name
+ * was the build's own).
  */
 export interface WorkingState {
   readonly commit: string;
@@ -39,14 +41,15 @@ export interface WorkingWrite {
   /** The new content (`WorkingFile.content`); ignored for `build`. */
   readonly content: string;
   readonly base: string | null;
-  /** The revision the writer expects the file at. */
-  readonly expected: number;
 }
 
-/** A write taken, at a new revision, or refused, naming the first path written since and the revision it is at. */
+/**
+ * A write taken, at a new revision, or refused: the state is at `revision`, past the one its writer expected, and
+ * `paths` are the files it holds that were written since (none when what changed was a file returned to the build's).
+ */
 export type WriteResult =
   | { readonly ok: true; readonly revision: number }
-  | { readonly ok: false; readonly path: string; readonly revision: number };
+  | { readonly ok: false; readonly revision: number; readonly paths: readonly string[] };
 
 /** What a page tells the build's others: files written, or the state replaced (every page's history is void). */
 export type WorkingMessage =
@@ -99,7 +102,6 @@ interface Transaction {
   file(commit: string, path: string): Promise<FileRecord | undefined>;
   putState(record: StateRecord): void;
   putFile(record: FileRecord): void;
-  deleteState(commit: string): void;
   deleteFile(commit: string, path: string): void;
 }
 
@@ -164,7 +166,6 @@ async function indexedBackend(events: WorkingStateEvents): Promise<Backend> {
           file: (commit, path) => request(files.get([commit, path])) as Promise<FileRecord | undefined>,
           putState: (record) => void states.put(record),
           putFile: (record) => void files.put(record),
-          deleteState: (commit) => void states.delete(commit),
           deleteFile: (commit, path) => void files.delete([commit, path]),
         });
       } catch (error) {
@@ -225,23 +226,37 @@ async function convertVersion1(database: IDBDatabase) {
   });
 }
 
+/**
+ * The records in this page's memory, kept as IndexedDB keeps them: one transaction at a time, in the order asked, and a
+ * transaction that fails keeps none of its writes.
+ */
 function memoryBackend(inPage: InPageReason): Backend {
-  const states = new Map<string, StateRecord>(),
+  let states = new Map<string, StateRecord>(),
     files = new Map<string, FileRecord>();
   const key = (commit: string, path: string) => `${commit}\n${path}`;
+  let turn: Promise<unknown> = Promise.resolve();
   return {
     inPage,
-    run: (_write, work) =>
-      work({
-        state: async (commit) => states.get(commit),
-        states: async () => [...states.values()],
-        files: async (commit) => [...files.values()].filter((file) => file.commit === commit),
-        file: async (commit, path) => files.get(key(commit, path)),
-        putState: (record) => void states.set(record.commit, record),
-        putFile: (record) => void files.set(key(record.commit, record.path), record),
-        deleteState: (commit) => void states.delete(commit),
-        deleteFile: (commit, path) => void files.delete(key(commit, path)),
-      }),
+    run<T>(_write: boolean, work: (transaction: Transaction) => Promise<T>): Promise<T> {
+      const done = turn.then(async () => {
+        const nextStates = new Map(states),
+          nextFiles = new Map(files);
+        const result = await work({
+          state: async (commit) => nextStates.get(commit),
+          states: async () => [...nextStates.values()],
+          files: async (commit) => [...nextFiles.values()].filter((file) => file.commit === commit),
+          file: async (commit, path) => nextFiles.get(key(commit, path)),
+          putState: (record) => void nextStates.set(record.commit, record),
+          putFile: (record) => void nextFiles.set(key(record.commit, record.path), record),
+          deleteFile: (commit, path) => void nextFiles.delete(key(commit, path)),
+        });
+        states = nextStates;
+        files = nextFiles;
+        return result;
+      });
+      turn = done.catch(() => undefined);
+      return done;
+    },
   };
 }
 
@@ -267,6 +282,21 @@ async function readState(transaction: Transaction, commit: string): Promise<Work
     saved: Object.freeze({ ...(record?.saved ?? {}) }),
   });
 }
+
+/**
+ * What a removal of a build's state is checked against: its records as they stand (a broken one's included), each
+ * write changing it.
+ */
+const markOf = (record: StateRecord | undefined, files: readonly FileRecord[]) =>
+  JSON.stringify([
+    record ? [record.format, record.version, record.revision] : null,
+    files.map((file) => [file.path, file.format, file.version, file.revision]).sort(),
+  ]);
+
+/** The revision after every one a build's records name, broken ones' whole numbers among them. */
+const nextRevision = (record: StateRecord | undefined, files: readonly FileRecord[]) =>
+  Math.max(0, ...[record, ...files].map((held) => (held && Number.isSafeInteger(held.revision) ? held.revision : 0))) +
+  1;
 
 const channelName = (commit: string) => `${DATABASE}:${commit}`;
 
@@ -301,6 +331,14 @@ export async function openWorkingState(commit: string, events: WorkingStateEvent
     revision,
   });
 
+  // Why a write made from `expected` is refused: the state is past it, with the files written since; null to take it.
+  const refusal = async (transaction: Transaction, expected: number) => {
+    const at = (await transaction.state(commit))?.revision ?? 0;
+    if (at === expected) return null;
+    const since = (await transaction.files(commit)).filter((file) => file.revision > expected);
+    return { ok: false as const, revision: at, paths: since.map((file) => file.path) };
+  };
+
   return Object.freeze({
     /** Why the state lives in this page alone, or null when it outlives the page (IndexedDB opened). */
     inPage: backend.inPage,
@@ -319,40 +357,49 @@ export async function openWorkingState(commit: string, events: WorkingStateEvent
         return { revision: record?.revision ?? 0, saved: Object.freeze({ ...(record?.saved ?? {}) }), files };
       }),
     /**
-     * Apply `writes` together when each path is still at the revision its writer expects, else none of them. A file
-     * written as the build's own leaves the state. A `whole` write names every file the state held when its writer read
-     * it (those it drops as the build's own): a file the state holds that it does not name was written since, and
-     * refuses it as any other. Every page's history is void after a whole write, and `whole.saved` marks its content
-     * saved (an archive opened, a discard).
+     * Apply `writes` together when the state is still at `expected`, the revision its writer made them from, else none of
+     * them. A file written as the build's own leaves the state.
      */
-    async write(writes: readonly WorkingWrite[], whole?: { readonly saved: boolean }): Promise<WriteResult> {
-      const result = await backend.run<WriteResult>(true, async (transaction) => {
-        for (const write of writes) {
-          const at = (await transaction.file(commit, write.path))?.revision ?? 0;
-          if (at !== write.expected) return { ok: false, path: write.path, revision: at };
-        }
-        if (whole) {
-          const named = new Set(writes.map((write) => write.path));
-          const unnamed = (await transaction.files(commit)).find((file) => !named.has(file.path));
-          if (unnamed) return { ok: false, path: unnamed.path, revision: unnamed.revision };
-        }
+    async write(writes: readonly WorkingWrite[], expected: number): Promise<WriteResult> {
+      const result = await backend.run(true, async (transaction) => {
+        const refused = await refusal(transaction, expected);
+        if (refused) return refused;
         const record = await transaction.state(commit);
-        const revision = (record?.revision ?? 0) + 1;
+        const revision = expected + 1;
         for (const write of writes)
           if (write.bytes === 'build') transaction.deleteFile(commit, write.path);
           else transaction.putFile(fileRecord(write.path, { ...write, bytes: write.bytes }, revision));
-        const content = Object.fromEntries(
-          writes.filter((write) => write.bytes !== 'build').map((write) => [write.path, write.content]),
-        );
-        transaction.putState(stateRecord(revision, whole?.saved ? content : (record?.saved ?? {})));
-        return { ok: true, revision };
+        transaction.putState(stateRecord(revision, record?.saved ?? {}));
+        return { ok: true as const, revision };
       });
-      if (result.ok) tell(whole ? { type: 'reset' } : { type: 'changed', paths: writes.map((write) => write.path) });
+      if (result.ok) tell({ type: 'changed', paths: writes.map((write) => write.path) });
+      return result;
+    },
+    /**
+     * Replace the whole state with `files` when it is still at `expected`, else leave it: every page's history is void
+     * after it, and `saved` marks its content saved (an archive opened, a discard).
+     */
+    async replace(
+      files: readonly (WorkingWrite & { readonly bytes: Uint8Array<ArrayBuffer> | null })[],
+      expected: number,
+      saved: boolean,
+    ): Promise<WriteResult> {
+      const result = await backend.run(true, async (transaction) => {
+        const refused = await refusal(transaction, expected);
+        if (refused) return refused;
+        const revision = expected + 1;
+        for (const file of await transaction.files(commit)) transaction.deleteFile(commit, file.path);
+        for (const file of files) transaction.putFile(fileRecord(file.path, file, revision));
+        const content = Object.fromEntries(files.map((file) => [file.path, file.content]));
+        transaction.putState(stateRecord(revision, saved ? content : {}));
+        return { ok: true as const, revision };
+      });
+      if (result.ok) tell({ type: 'reset' });
       return result;
     },
     /**
      * Mark `saved` (each archived path's content) as the content an archive holds: what was written after the archive
-     * was made stays unsaved.
+     * was made stays unsaved. It changes no file, so the revision stays.
      */
     async markSaved(saved: Readonly<Record<string, string>>) {
       await backend.run(true, async (transaction) => {
@@ -361,30 +408,45 @@ export async function openWorkingState(commit: string, events: WorkingStateEvent
       });
       tell({ type: 'changed', paths: [] });
     },
-    /** The other builds' states this browser holds, each with its revision and count of files; broken ones flagged. */
+    /**
+     * The other builds' states this browser holds with files, each with its count of files and its mark (what a removal
+     * is checked against); broken ones flagged.
+     */
     others: () =>
       backend.run(false, async (transaction) => {
-        const found: { commit: string; revision: number; count: number; broken: boolean }[] = [];
+        const found: { commit: string; count: number; broken: boolean; mark: string }[] = [];
         for (const record of await transaction.states()) {
           if (record.commit === commit) continue;
           const files = await transaction.files(record.commit);
           const broken = !admitted(record) || !files.every(admitted);
-          found.push({ commit: record.commit, revision: record.revision, count: files.length, broken });
+          if (files.length || broken)
+            found.push({ commit: record.commit, count: files.length, broken, mark: markOf(record, files) });
         }
         return found;
       }),
-    /** Another build's state, read whole. */
-    readOther: (other: string) => backend.run(false, (transaction) => readState(transaction, other)),
+    /** Another build's state, read whole, with its mark. */
+    readOther: (other: string) =>
+      backend.run(false, async (transaction) => ({
+        state: await readState(transaction, other),
+        mark: markOf(await transaction.state(other), await transaction.files(other)),
+      })),
     /**
-     * Remove another build's state if it is still at `revision` (none of its pages wrote since it was read; null
-     * removes it as it is), telling its pages it was replaced. False when it changed meanwhile.
+     * Remove another build's files, broken or not, if its records are still those K was asked about (`mark`, from
+     * `others` or `readOther`), telling its pages it was replaced. False when they changed meanwhile. The state's record
+     * stays, empty, at its next revision: a write or a removal made from what was read before is refused as any other.
      */
-    async removeOther(other: string, revision: number | null) {
+    async removeOther(other: string, mark: string) {
       const removed = await backend.run(true, async (transaction) => {
-        const record = await transaction.state(other);
-        if (revision !== null && (record?.revision ?? 0) !== revision) return false;
-        for (const file of await transaction.files(other)) transaction.deleteFile(other, file.path);
-        transaction.deleteState(other);
+        const record = await transaction.state(other),
+          files = await transaction.files(other);
+        if (markOf(record, files) !== mark) return false;
+        for (const file of files) transaction.deleteFile(other, file.path);
+        transaction.putState({
+          ...WORKING_STATE_FORMAT,
+          commit: other,
+          revision: nextRevision(record, files),
+          saved: {},
+        });
         return true;
       });
       if (removed) {
@@ -404,12 +466,7 @@ export async function openWorkingState(commit: string, events: WorkingStateEvent
         for (const file of files)
           if (seen.paths.includes(file.path) && !admitted(file)) transaction.deleteFile(commit, file.path);
         const record = await transaction.state(commit);
-        const last = Math.max(
-          0,
-          ...files.map((file) => (Number.isSafeInteger(file.revision) ? file.revision : 0)),
-          Number.isSafeInteger(record?.revision) ? record!.revision : 0,
-        );
-        if (seen.state && !admitted(record)) transaction.putState(stateRecord(last + 1, {}));
+        if (seen.state && !admitted(record)) transaction.putState(stateRecord(nextRevision(record, files), {}));
       });
       tell({ type: 'reset' });
     },

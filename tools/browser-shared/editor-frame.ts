@@ -311,26 +311,16 @@ async function start(
     else if (broken) alert('The working state stored for this build cannot be read: remove it first (in the header).');
     return closed || broken !== null;
   };
-  // Write files to the working state, each expected at `expected`'s revision (`whole`: the files name the whole state).
-  // Refused, or failing in the browser (no space left, say), nothing is written, K is told and the page shows the state
-  // as it is; the page goes on. The caller records the step, then `moved`.
-  const write = async (
-    files: readonly EditedFile[],
-    expected: (path: string) => number,
-    refused: (path: string, by: 'this page' | 'another page') => string,
-    whole?: { readonly saved: boolean },
-  ): Promise<number | null> => {
+  // Write files to the working state as one write made from the state this page holds (its revision): refused when
+  // another page wrote anything since, as said by `refused`. Refused, or failing in the browser (no space left, say),
+  // nothing is written, K is told and the page shows the state as it is; the page goes on. The caller records the step,
+  // then `moved`.
+  const write = async (files: readonly EditedFile[], refused: (paths: string) => string): Promise<number | null> => {
     let result: WriteResult;
     try {
       result = await working.write(
-        files.map((file) => ({
-          path: file.path,
-          bytes: file.after,
-          content: file.afterContent,
-          base: file.base,
-          expected: expected(file.path),
-        })),
-        whole,
+        files.map((file) => ({ path: file.path, bytes: file.after, content: file.afterContent, base: file.base })),
+        current.revision,
       );
     } catch (error) {
       alert(
@@ -339,8 +329,7 @@ async function start(
       return null;
     }
     if (!result.ok) {
-      // The file's revision now is this page's own last write when the edit came from a screen not yet drawn again.
-      alert(refused(result.path, history.mine(result.path) === result.revision ? 'this page' : 'another page'));
+      alert(refused(result.paths.join(', ') || 'The working state'));
       await readAll();
       moved();
       return null;
@@ -364,9 +353,20 @@ async function start(
     return false;
   };
   // Write one edit of files, each with the revision its edit was made from (`readAt`), and record it as one step: refused
-  // when another page has written a file since. A file equal to the build's own is no change. Its turn in the page's
-  // order is the caller's.
+  // when a file has been written since, by this page (a screen not yet drawn again) or another. A file equal to the
+  // build's own is no change. Its turn in the page's order is the caller's.
   const writeEdit = async (files: readonly (readonly [string, EditedBytes, number])[], label: string) => {
+    const since = files.find(([path, , at]) => revision(path) !== at);
+    if (since) {
+      const [path] = since;
+      alert(
+        history.mine(path) === revision(path)
+          ? `${path} changed in this page since this screen read it; edit again`
+          : `${path} changed in another page; edit again`,
+      );
+      moved();
+      return null;
+    }
     const edited: EditedFile[] = [];
     for (const [path, bytes] of files) {
       const base = baseOf(path);
@@ -382,15 +382,10 @@ async function start(
         afterContent: same ? BUILD : content,
       });
     }
-    const readAt = new Map(files.map(([path, , at]) => [path, at]));
-    const expected = (path: string) => readAt.get(path)!;
-    const at = await write(edited, expected, (path, by) =>
-      by === 'this page'
-        ? `${path} changed in this page since this screen read it; edit again`
-        : `${path} changed in another page; edit again`,
-    );
+    const found = new Map(files.map(([path, , at]) => [path, at]));
+    const at = await write(edited, (paths) => `${paths} changed in another page; edit again`);
     if (at === null) return null;
-    history.push(label, edited, expected, at);
+    history.push(label, edited, (path) => found.get(path)!, at);
     moved();
     return at;
   };
@@ -561,16 +556,18 @@ async function start(
     }
   });
 
-  // Undo and redo move through this page's own edits, each file expected where this page last left it; one whose
-  // file another page has written since is refused.
+  // Undo and redo move through this page's own edits: one whose file another page has written since (the file is not
+  // where this page last left it, or its epoch moved on) is refused.
   const undoRefused = (path: string) => `${path} changed in another page since; this undo was not made`;
   const redoRefused = (path: string) => `${path} changed in another page since; this redo was not made`;
+  const writtenSince = (step: NonNullable<typeof history.toUndo>) =>
+    (history.closed(step) ?? step.files.find((file) => revision(file.path) !== history.mine(file.path)))?.path;
   const undo = () =>
     inOrder(async () => {
       const step = history.toUndo;
       if (!step || refusedWhileBroken()) return;
-      const closed = history.closed(step);
-      if (closed) return alert(undoRefused(closed.path));
+      const since = writtenSince(step);
+      if (since) return alert(undoRefused(since));
       const back = step.files.map((file) => ({
         ...file,
         before: file.after,
@@ -578,7 +575,7 @@ async function start(
         after: file.before,
         afterContent: file.beforeContent,
       }));
-      const at = await write(back, (path) => history.mine(path) ?? -1, undoRefused);
+      const at = await write(back, undoRefused);
       if (at === null) return;
       history.undone(at);
       moved();
@@ -587,9 +584,9 @@ async function start(
     inOrder(async () => {
       const step = history.toRedo;
       if (!step || refusedWhileBroken()) return;
-      const closed = history.closed(step);
-      if (closed) return alert(redoRefused(closed.path));
-      const at = await write(step.files, (path) => history.mine(path) ?? -1, redoRefused);
+      const since = writtenSince(step);
+      if (since) return alert(redoRefused(since));
+      const at = await write(step.files, redoRefused);
       if (at === null) return;
       history.redone(at);
       moved();
@@ -681,31 +678,25 @@ async function start(
     }[],
     saved: boolean,
   ) {
-    const named = new Set(files.map((file) => file.path));
-    const edited: EditedFile[] = [
-      ...files.map((file) => ({ ...file, after: file.bytes, afterContent: file.content })),
-      ...[...seen.files.keys()]
-        .filter((path) => !named.has(path))
-        .map((path) => ({ path, after: 'build' as const, afterContent: BUILD })),
-    ].map((file) => ({
-      path: file.path,
-      base: baseOf(file.path),
-      before: editedBytes(seen.files.get(file.path)),
-      beforeContent: seen.files.get(file.path)?.content ?? BUILD,
-      after: file.after,
-      afterContent: file.afterContent,
-    }));
-    const at = await write(
-      edited,
-      (path) => seen.files.get(path)?.revision ?? 0,
-      (path) => `${path} changed since you chose; nothing was replaced`,
-      { saved },
-    );
-    if (at === null) return false;
-    history.clear();
+    let result: WriteResult;
+    try {
+      result = await working.replace(
+        files.map((file) => ({ ...file, base: baseOf(file.path) })),
+        seen.revision,
+        saved,
+      );
+    } catch (error) {
+      alert(
+        `The browser could not keep this change, so nothing was written: ${error instanceof Error ? error.message : error}`,
+      );
+      return false;
+    }
+    if (!result.ok)
+      alert(`${result.paths.join(', ') || 'The working state'} changed since you chose; nothing was replaced`);
+    else history.clear();
     await readAll();
     moved();
-    return true;
+    return result.ok;
   }
   element('discard').addEventListener('click', () =>
     inOrder(async () => {
@@ -743,19 +734,19 @@ async function start(
     for (const listed of await working.others()) {
       const name = `build ${listed.commit.slice(0, 7)}`;
       if (listed.broken) {
-        if (confirm(`This browser holds a working state of ${name} that cannot be read. Remove it?`))
-          await guarded(async () => void (await working.removeOther(listed.commit, null)));
-        continue;
-      }
-      if (!listed.count) {
-        await guarded(async () => void (await working.removeOther(listed.commit, listed.revision)));
+        if (confirm(`This browser holds a working state of ${name} that cannot be read. Remove it?`)) {
+          let removed = false;
+          await guarded(async () => void (removed = await working.removeOther(listed.commit, listed.mark)));
+          if (!removed)
+            alert(`The working state of ${name} changed while you chose; it is kept and offered again next time.`);
+        }
         continue;
       }
       const answer = await askOtherBuild(listed.commit, listed.count);
       if (answer === 'keep') continue;
       // What K answered about is read again: a change since the question leaves the state for the next opening.
-      const other = await working.readOther(listed.commit);
-      if (other.revision !== listed.revision) {
+      const { state: other, mark } = await working.readOther(listed.commit);
+      if (mark !== listed.mark) {
         alert(`The changes of ${name} changed while you chose; they are kept and offered again next time.`);
         continue;
       }
@@ -768,7 +759,7 @@ async function start(
         if (!(await bring(other.commit, there, 'Replace this build’s unsaved changes?', false))) continue;
       }
       let removed = false;
-      await guarded(async () => void (removed = await working.removeOther(other.commit, other.revision)));
+      await guarded(async () => void (removed = await working.removeOther(other.commit, mark)));
       if (!removed) alert(`The changes of ${name} changed meanwhile and were kept.`);
     }
 
