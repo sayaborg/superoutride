@@ -1,3 +1,4 @@
+import { readonlyMap } from '../../core/admission.js';
 import { compileCourseGround } from '../course-ground.js';
 import { compileCourseTreads } from '../course-treads.js';
 import { createStripBudget } from '../strip-budget.js';
@@ -148,8 +149,10 @@ async function compileSection(
     resolveCoursePosition(position, joints, at);
   const lanes = compileCourseLanes(section, resolve, length, `${path}/lanes`);
   const boundaries = compileCourseBoundaries(section.boundaries, lanes, resolve, `${path}/boundaries`);
-  const boundaryTable = new Map(boundaries.map((boundary) => [boundary.id, boundary]));
-  const lines: CourseLines = Object.freeze({ boundaries: boundaryTable, lanes });
+  const lines: CourseLines = Object.freeze({
+    boundaries: readonlyMap(boundaries.map((boundary) => [boundary.id, boundary])),
+    lanes,
+  });
   // The road's and the walls' Strips spend from one Section budget.
   const stripBudget = createStripBudget();
   const { pairs, ...strips } = await compileCourseStrips(

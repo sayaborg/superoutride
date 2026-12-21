@@ -1,4 +1,12 @@
-import { admit, readArray, readNumber, readRecord, readString, requireAdmission } from '../core/admission.js';
+import {
+  admit,
+  readArray,
+  readNumber,
+  readRecord,
+  readonlyMap,
+  readString,
+  requireAdmission,
+} from '../core/admission.js';
 import { readCourseImage, type CourseImage } from '../image/sprite.js';
 import { eachInTurn, type ContentDelivery } from './content-delivery.js';
 import { decodeContentJson } from './content-manifest.js';
@@ -165,5 +173,5 @@ export async function loadContactExplosion(
       pictures.set(names[index]!, requireLoaded(admit(`images/${names[index]}.json`, () => readCourseImage(picture))));
     },
   );
-  return Object.freeze({ script, pictures });
+  return Object.freeze({ script, pictures: readonlyMap(pictures) });
 }

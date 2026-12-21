@@ -1,4 +1,5 @@
 import { contentDigest } from '../../src/core/content-digest.js';
+import { readonlyMap } from '../../src/core/admission.js';
 import type { ContentStore } from './content-store.js';
 
 /**
@@ -84,7 +85,7 @@ export function createStageRunner(previous: CompileStages | undefined, base: Con
     next.set(name, stage);
     return stage;
   };
-  return Object.freeze({ run, stages: () => Object.freeze(new Map(next)) as CompileStages });
+  return Object.freeze({ run, stages: (): CompileStages => readonlyMap(next) });
 }
 
 const sortedPairs = (map: ReadonlyMap<string, string>) =>

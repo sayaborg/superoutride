@@ -1,3 +1,4 @@
+import { readonlyMap } from '../core/admission.js';
 import { CourseInputError, requireCourse } from './course-diagnostics.js';
 import { COURSE_DOCUMENT_LIMITS } from './course-limits.js';
 import { SECTION_END_JOINT, type CoursePosition, type SectionDocument } from './course-document.js';
@@ -53,7 +54,11 @@ export function compileCourseGeometry(section: SectionDocument, path: string) {
       `${path}/plan`,
       `Compiled ruler exceeds ${COURSE_DOCUMENT_LIMITS.lengthMeters} m`,
     );
-  const joints: CourseJoints = Object.freeze({ length: plan.length, stations, order: Object.freeze(order) });
+  const joints: CourseJoints = Object.freeze({
+    length: plan.length,
+    stations: readonlyMap(stations),
+    order: Object.freeze(order),
+  });
   return { ...plan, joints };
 }
 

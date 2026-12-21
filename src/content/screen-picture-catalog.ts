@@ -1,4 +1,4 @@
-import { admit, requireAdmission, type AdmissionResult } from '../core/admission.js';
+import { admit, readonlyMap, requireAdmission, type AdmissionResult } from '../core/admission.js';
 import { compileTilePicture, type TilePicture } from '../image/tile-picture.js';
 import type { ContentDelivery } from './content-delivery.js';
 import { UNSLICED, type WorkSlices } from '../core/work-slices.js';
@@ -85,7 +85,7 @@ function screenPictureCatalog(pictures: Map<string, TilePicture>): AdmissionResu
   return admit(`content/${SCREEN_PICTURES_DIRECTORY}/`, () => {
     for (const { id } of [TITLE_LOGO, CONTROLS_PICTURE])
       requireAdmission(pictures.has(id), 'unresolved_reference', '', `Missing ${id}`);
-    return pictures as ScreenPictureCatalog;
+    return readonlyMap(pictures) as ScreenPictureCatalog;
   });
 }
 
