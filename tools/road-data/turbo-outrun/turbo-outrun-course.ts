@@ -108,9 +108,8 @@ import {
 /** The conversion's version, recorded in the specification beside the course it wrote. */
 export const TURBO_OUTRUN_CONVERSION_VERSION = 77;
 
-/** Leg `leg`'s course (0 to 3): its id and its name, `TURBO OUTRUN SEC.1` to `SEC.4` (K, 2026-10-26). */
+/** Leg `leg`'s course's id (0 to 3); its name is its course text's. */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;
-const courseName = (leg: number) => `TURBO OUTRUN SEC.${leg + 1}`;
 
 /** A stage's Sections' ids' stem: its name's words in lower case, a dot parting them as a space does, joined by hyphens. */
 export const stageSlug = (name: string) => name.toLowerCase().split(/[ .]+/).filter(Boolean).join('-');
@@ -303,7 +302,6 @@ export function turboOutrunCourses(set: RomSet) {
     /** The leg's course with `profile` its heights. */
     const write = (profile: Profile) =>
       courseDocument(
-        courseName(leg),
         pieces.map((piece, i) =>
           sectionDocument(piece, {
             layout,

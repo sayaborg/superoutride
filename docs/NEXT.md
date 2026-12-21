@@ -149,15 +149,6 @@ Implement the stages in order. Each PR's restart instructions supply its detaile
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
 
-## Stage AU — The audit of 2026-12-21, by principles
-
-K's audit of the whole repository (2026-12-21) is taken up by principles, in parts that run side by side; each part
-keeps its one line here, what remains of it, and removes it when it ends. The last part removes this section.
-
-- AU-3, content is checked once where it is admitted, by the functions a run resolves it with: remaining, the course
-  name's one owner (C11), after AU-1 names a course's measured identity by what the run reads, so that removing the
-  course document's `name` does not stale every course's measurements.
-
 ## Stage WC — No walls, no ceilings: the ground and boards alone
 
 K (2026-12-21): a Section's `walls` and `ceilings` are features being removed; no new work uses them. The world drawn
@@ -2636,10 +2627,6 @@ material and in natural English of the period; a real course's says which years'
 and after. The file lists all 66 courses in the reference games' order, TSUKUBA last, those not yet raised among them: a
 stage that raises one uses its id and its entry, and a product course takes its original's entry. Descriptions are kept
 unwrapped; the course card's design sets the box they wrap into and the check that they fit.
-
-GD-2b, when no stage has a course change open, removes `name` from the course document: the road data tools stop
-writing it, the originals are raised again, and every course's identity changes once and its measured products are made
-again.
 
 ### Reference and remaster goals
 

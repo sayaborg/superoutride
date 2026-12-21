@@ -13,10 +13,9 @@ import type { Mound } from '../shared/jump-mound.js';
 export const ROAD_MATERIAL = 'PACKED_DIRT';
 export const FORD_MATERIAL = 'WATER';
 /**
- * The course's and its stages' names, K's: the main program holds no text ENDURO RACER (its attract text names ENDURO
- * alone) and writes the stages' numbers apart from its STAGE heading.
+ * The stages' names, K's: the main program writes the stages' numbers apart from its STAGE heading. The course's name is
+ * its course text's.
  */
-export const COURSE_NAME = 'ENDURO RACER';
 export const stageName = (stage: number) => `STAGE ${stage + 1}`;
 /** Where the checkpoints and the finish stand: the CHECK banner's and the GOAL board's scenery types. */
 export const CHECK_TYPE = 0x48;

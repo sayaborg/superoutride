@@ -1,7 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 71,
-  "name": "STAGE 4",
+  "version": 72,
   "entry": "cisco-heat-stage-4-1",
   "maxLaps": 1,
   "bearing": 0,

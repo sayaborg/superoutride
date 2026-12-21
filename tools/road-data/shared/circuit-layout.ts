@@ -496,7 +496,7 @@ export function layCourse(options: {
         ],
       } as SectionDocument;
     });
-    return courseDocument(name, sections, chainLinks(sections, 'a', true), laps);
+    return courseDocument(sections, chainLinks(sections, 'a', true), laps);
   };
   return {
     document: write(options.profile ?? laidProfile(heights)),

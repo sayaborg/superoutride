@@ -334,7 +334,6 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
   const startHeading = path.pose(0).heading;
   const write = (ground: number, image: (use: PictureUse) => string) =>
     courseDocument(
-      inputs.name,
       spans.map((span, i) =>
         sectionDocument(span, {
           inputs,

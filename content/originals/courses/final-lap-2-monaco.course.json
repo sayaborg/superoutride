@@ -1,7 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 71,
-  "name": "MONACO",
+  "version": 72,
   "entry": "monaco-1",
   "maxLaps": 4,
   "bearing": 0,

@@ -610,7 +610,7 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
             links.push(link(ids[i]!, starts[i + 1] !== undefined ? l.road.span.centreLane : l.road.leaves, next));
         });
       });
-      return courseDocument(options.name, sections, links);
+      return courseDocument(sections, links);
     };
     return {
       /**

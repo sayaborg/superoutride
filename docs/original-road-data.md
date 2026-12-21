@@ -263,7 +263,7 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   what each was solved from, so a conversion stops where either differs rather than reading stale pieces.
 - **Ownership.** The conversion owns every file of an original, whole; no person edits one (K, 2026-10-30). A
   course is its canon and its extract. The canon is what the ROMs determine by constants and rules: the course's
-  `name`, `entry`, `maxLaps`, `bearing` and `links`, and each Section's `plan`, `profile`, `lanes`, `centerLane`,
+  `entry`, `maxLaps`, `bearing` and `links`, and each Section's `plan`, `profile`, `lanes`, `centerLane`,
   `centerLateral`, `boundaries`, `strips`, `walls` and `gates`. The extract is its pictures and their
   placements: each Section's `sprites` and `environments`. Raising a course again writes it from the ROMs alone, and
   `--check` compares every byte (`OriginalOutputs.course`). A name is read from its original's ROMs where the original
