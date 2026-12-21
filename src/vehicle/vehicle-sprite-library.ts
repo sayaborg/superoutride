@@ -71,34 +71,29 @@ export const VEHICLE_SPRITE_SET_FIELDS = [
 
 const EXTENT = { min: 1, max: 1 << 16, integer: true };
 
-const ROW = /^[0-9a-f]*$/;
-
 /** A frame of `extra` fields besides its own, with its rows as a pattern. */
 function readFrame(value: unknown, path: string, extra: readonly string[] = []) {
   const frame = readRecord(value, path, ['width', 'height', 'anchorX', 'anchorY', 'rows', ...extra]);
   const width = readNumber(frame.width, `${path}/width`, EXTENT);
   const height = readNumber(frame.height, `${path}/height`, EXTENT);
-  const rows = readArray(
+  // Each row's hexadecimal digits, read straight into the pattern's symbols.
+  const indices = new Uint8Array(width * height);
+  let offset = 0;
+  readArray(
     frame.rows,
     `${path}/rows`,
     (row, at) => {
-      requireAdmission(
-        typeof row === 'string' && row.length === width && ROW.test(row),
-        'invalid_value',
-        at,
-        `Expected ${width} hexadecimal digits`,
-      );
-      return row as string;
+      let valid = typeof row === 'string' && row.length === width;
+      for (let x = 0; valid && x < width; x++) {
+        const code = (row as string).charCodeAt(x);
+        // `0`–`9` and `a`–`f`.
+        valid = (code >= 48 && code <= 57) || (code >= 97 && code <= 102);
+        indices[offset++] = code <= 57 ? code - 48 : code - 87;
+      }
+      requireAdmission(valid, 'invalid_value', at, `Expected ${width} hexadecimal digits`);
     },
     { length: height },
   );
-  const indices: number[] = [];
-  for (const row of rows)
-    for (let x = 0; x < width; x++) {
-      const code = row.charCodeAt(x);
-      // `0`–`9` and `a`–`f`, which the row's admission established.
-      indices.push(code <= 57 ? code - 48 : code - 87);
-    }
   const read: SpriteFrame = Object.freeze({
     width,
     height,
