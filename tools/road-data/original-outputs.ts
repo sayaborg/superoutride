@@ -2,10 +2,10 @@
  * What a conversion writes ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)):
  * the files it raises from the ROMs, each by its path in the originals' place, saved or compared together.
  */
-import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { AuthoringError } from '../authoring/authoring-error.js';
+import { applyContentChanges, ioFailure } from '../node/node-content-store.js';
+import { ORIGINALS_PLACE } from '../authoring/content-places.js';
 import type { RomSet, RomSource } from './shared/rom-set.js';
 import { command, readSource, zipOptions, type RoadDataCommand } from './road-data-commands.js';
 import { originalFile, OriginalOutputs, type Conversion } from './shared/conversion.js';
@@ -46,20 +46,6 @@ export interface OutputsSettled {
 
 const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((byte, k) => byte === b[k]);
 
-/** An I/O failure at a file of the originals' place, as a diagnostic naming it and its code, its cause kept. */
-const ioFailure = (file: string, what: string, error: unknown) =>
-  new AuthoringError(
-    [
-      {
-        kind: 'tool',
-        code: 'io_failed',
-        path: `/${file}`,
-        message: `${file} cannot be ${what} (${(error as NodeJS.ErrnoException).code ?? error})`,
-      },
-    ],
-    { cause: error },
-  );
-
 /**
  * Every output compared with its committed file, naming every difference and every file not committed; it writes
  * nothing. A committed file that cannot be read (but missing) is a failure naming it, never taken as missing.
@@ -86,35 +72,14 @@ export async function settleOutputs(outputs: OriginalOutputs): Promise<OutputsSe
 }
 
 /**
- * The originals' place made what every check found it should be, together: each file of `writes` written and each of
- * `removals` removed, only once every new file is written beside its place. A write that fails leaves the place as it
- * was, naming the file; the replacing renames come last.
+ * The originals' place made what every check found it should be: each file of `writes` written and each of `removals`
+ * removed, as one change set (`applyContentChanges`), all or none.
  */
-export async function writeOriginals(writes: ReadonlyMap<string, Uint8Array>, removals: readonly string[] = []) {
-  const staged: [temporary: string, file: string][] = [];
-  try {
-    for (const [place, bytes] of writes) {
-      const file = originalFile(place),
-        temporary = `${file}.${randomUUID()}.tmp`;
-      try {
-        await mkdir(path.dirname(file), { recursive: true });
-        await writeFile(temporary, bytes);
-      } catch (error) {
-        throw ioFailure(file, 'written', error);
-      }
-      staged.push([temporary, file]);
-    }
-    for (const [temporary, file] of staged)
-      await rename(temporary, file).catch((error: unknown) => {
-        throw ioFailure(file, 'written', error);
-      });
-    for (const place of removals)
-      await rm(originalFile(place)).catch((error: unknown) => {
-        throw ioFailure(originalFile(place), 'removed', error);
-      });
-  } finally {
-    for (const [temporary] of staged) await rm(temporary, { force: true });
-  }
+export function writeOriginals(writes: ReadonlyMap<string, Uint8Array>, removals: readonly string[] = []) {
+  return applyContentChanges([
+    ...[...writes].map(([place, bytes]) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes })),
+    ...removals.map((place) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes: null })),
+  ]);
 }
 
 /** What a settlement tells: its counts and the files changed and missing, without their bytes. */

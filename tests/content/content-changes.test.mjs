@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -12,38 +12,109 @@ import { spriteImportChanges } from '../../tools/graphics/sprite-import.ts';
 
 const bytes = (text) => new TextEncoder().encode(text);
 
-// A change set is written all or nothing: a failure while staging leaves the directory as it was (C08).
-test('content changes are applied all or nothing', async () => {
+// A change set is applied all or nothing, whatever step fails or stops it (C08, F1).
+const tree = async (directory) =>
+  Object.fromEntries(
+    await Promise.all(
+      (await readdir(directory, { recursive: true, withFileTypes: true }))
+        .filter((entry) => entry.isFile())
+        .map(async (entry) => {
+          const file = path.join(entry.parentPath, entry.name);
+          return [path.relative(directory, file), await readFile(file, 'utf8')];
+        }),
+    ),
+  );
+async function inDirectory(work) {
   const directory = await mkdtemp(path.join(tmpdir(), 'content-changes-'));
-  const root = pathToFileURL(`${directory}/`);
   try {
-    await writeFile(path.join(directory, 'kept.json'), 'kept');
-    await writeFile(path.join(directory, 'blocked'), 'a file where a directory would go');
-    await assert.rejects(
-      applyContentChanges(
-        [
-          { path: 'new.json', bytes: bytes('new') },
-          { path: 'kept.json', bytes: null },
-          { path: 'blocked/inner.json', bytes: bytes('inner') },
-        ],
-        root,
-      ),
-    );
-    assert.deepEqual((await readdir(directory)).sort(), ['blocked', 'kept.json']);
-
-    await applyContentChanges(
-      [
-        { path: 'new.json', bytes: bytes('new') },
-        { path: 'kept.json', bytes: null },
-        { path: 'sub/inner.json', bytes: bytes('inner') },
-      ],
-      root,
-    );
-    assert.deepEqual((await readdir(directory)).sort(), ['blocked', 'new.json', 'sub']);
-    assert.equal(await readFile(path.join(directory, 'sub/inner.json'), 'utf8'), 'inner');
+    await writeFile(path.join(directory, 'a.json'), 'old a');
+    await writeFile(path.join(directory, 'gone.json'), 'old gone');
+    await mkdir(path.join(directory, 'b'));
+    await work(directory, pathToFileURL(`${directory}/`));
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+}
+const set = [
+  { path: 'a.json', bytes: bytes('new a') },
+  { path: 'gone.json', bytes: null },
+  { path: 'sub/c.json', bytes: bytes('new c') },
+];
+const applied = { 'a.json': 'new a', 'sub/c.json': 'new c' };
+const before = { 'a.json': 'old a', 'gone.json': 'old gone' };
+// The node calls, failing as `fail` says: the nth call of a kind throws, or from then on every call does.
+const failing = (kind, nth, always = false) => {
+  let count = 0;
+  const call =
+    (name, real) =>
+    async (...args) => {
+      if (name === kind && ++count >= nth && (always || count === nth))
+        throw Object.assign(new Error(`${name} failed`), { code: 'EIO' });
+      if (always && count >= nth) throw Object.assign(new Error('stopped'), { code: 'EIO' });
+      return real(...args);
+    };
+  return {
+    lstat: call('lstat', lstat),
+    mkdir: call('mkdir', (directory) => mkdir(directory, { recursive: true })),
+    writeFile: call('writeFile', writeFile),
+    readFile: call('readFile', readFile),
+    rename: call('rename', rename),
+    rm: call('rm', (file) => rm(file, { force: true })),
+  };
+};
+
+test('a change set is applied whole, and a path that is not a file to change writes nothing', async () => {
+  await inDirectory(async (directory, root) => {
+    for (const refused of [
+      [{ path: 'b', bytes: bytes('over a directory') }],
+      [{ path: 'a.json/inner.json', bytes: bytes('under a file') }],
+      [
+        { path: 'd.json', bytes: bytes('one') },
+        { path: 'd.json', bytes: bytes('two') },
+      ],
+    ]) {
+      await assert.rejects(applyContentChanges([...set, ...refused], root), (error) => error.diagnostics?.length > 0);
+      assert.deepEqual(await tree(directory), before);
+    }
+    await applyContentChanges(set, root);
+    assert.deepEqual(await tree(directory), applied);
+  });
+});
+
+test('a failure while writing, replacing or removing leaves the directory as it was', async () => {
+  // The record's first call aside: the second new file written; a.json set aside, its new file taking its place,
+  // gone.json set aside, sub/c.json taking its place; the record marking the set applied.
+  for (const [kind, nth] of [
+    ['writeFile', 3],
+    ['rename', 2],
+    ['rename', 3],
+    ['rename', 4],
+    ['rename', 5],
+    ['rename', 6],
+  ])
+    await inDirectory(async (directory, root) => {
+      await assert.rejects(applyContentChanges(set, root, failing(kind, nth)), /cannot be/);
+      assert.deepEqual(await tree(directory), before, `${kind} ${nth}`);
+    });
+});
+
+test('a change set stopped part way is undone before the next one applies', async () => {
+  for (const nth of [2, 3, 4, 5, 6]) {
+    await inDirectory(async (directory, root) => {
+      // Every call from the nth rename on fails, the undoing too, as when the process ends there.
+      await assert.rejects(applyContentChanges(set, root, failing('rename', nth, true)));
+      assert.notDeepEqual(await tree(directory), before);
+      await applyContentChanges([{ path: 'e.json', bytes: bytes('e') }], root);
+      assert.deepEqual(await tree(directory), { ...before, 'e.json': 'e' }, `rename ${nth}`);
+    });
+  }
+  // Stopped once applied, while what was set aside goes (the first removal is of a record left half written, none):
+  // the next one finishes it.
+  await inDirectory(async (directory, root) => {
+    await assert.rejects(applyContentChanges(set, root, failing('rm', 2, true)));
+    await applyContentChanges([{ path: 'e.json', bytes: bytes('e') }], root);
+    assert.deepEqual(await tree(directory), { ...applied, 'e.json': 'e' });
+  });
 });
 
 // The sprite import's one change set, which `--check` names and an import and apply-changes write (C06, C08).

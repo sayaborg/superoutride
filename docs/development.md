@@ -468,12 +468,21 @@ place holds, when such a source does not import, or when the content would not c
 again with Node, and its course images are the import's, never the archive's (the browser and Node may differ in a
 computation's last digit), the sprite command's change set over the checkout seen through the archive: `<name>`,
 `<name>-mirrored` when its recipe mirrors it, and a `<name>-mirrored` the import no longer makes is deleted. Then it
-writes and deletes the files under `content/` all or nothing (`applyContentChanges`: every new file is written beside
-its target before any takes its place or any removal happens) and prints, on one line, what it wrote,
+writes and deletes the files under `content/` as one change set, all or none (`applyContentChanges`, below) and prints, on one line, what it wrote,
 deleted and imported and each picture whose bytes differ from the archive's (which the PR names); on a second line,
 the courses whose measured products are now stale and whether engine loudness is, found from the saved products'
 identities without solving a racing line or running anything (`staleMeasurements`). Then run
 `npm run measure -- generate` and `npm test`.
+
+Every command that writes several files under `content/` (applying changes, the sprite import, the measured products,
+the originals raised again) writes them as one **change set** (`applyContentChanges`), all of it or none. The file
+system changes one file at a time, so the set keeps a record of itself, `content/.content-changes.json`, from before
+its first file is written until it is done. It checks every path first (each named once, none inside another, each a
+file or nothing under directories or nothing; otherwise nothing is written), writes each new file beside its place,
+then sets each replaced or removed file aside as it takes its place, and marks the record applied before the files set
+aside go. A failure at any step puts back what was set aside and removes what was new. A process that ends part way
+leaves the record: the next change set first undoes it (finishes it, once marked applied), so a command run again
+starts from the files as they were. Directories made for new files may stay.
 
 ### Product pictures, step by step
 
