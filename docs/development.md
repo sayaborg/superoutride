@@ -87,6 +87,8 @@ through the browser's path (`prepareRun`: the run admission, the products it nee
 The player is driven by the product's driver: an advance without input hands the player to its run driver, the standard
 driver ([Driver roles](content-and-gameplay.md#driver-roles)), which plans, follows, passes and merges by the drivers'
 rules. Policies that need other inputs script them: the course limit and broadside policies hold pedals and steering.
+The harness drives a run alone; what a run shows is its observers' (`driving-observers.mjs`, and a policy's own in
+`driving-policies.mjs`), each reading every step and judging the run at its end, so a new check is one more observer.
 `npm test` runs them on every
 CI build. After `npm run build`, use `npm run test:scenarios` alone. The Node test runner reports total wall time and
 per-scenario times; these are observations, not timing gates.
