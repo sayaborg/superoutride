@@ -24,7 +24,7 @@ Each line is one area as it stands, with the document that owns it.
   data tool ([Original road data](original-road-data.md), [Courses of the originals](#courses-of-the-originals)). Stage
   EX has put them on their road path P: their plans raised from the ROMs' heading tables, their widths unrounded and
   straight between the originals' points, their material ended at the plan's clearance and their ground at each
-  original's own limit beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the
+  original's own limit beside the road; OUTRUN's forks and goals are the original's, with partings, and the
   lying pictures have no material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
 - **Features no course uses.** Three of the format's general constructs, each part of a rule every course follows: `text` Strips, the road's
   lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
@@ -87,7 +87,6 @@ PRs hold rationale and verification evidence. Each stage first consolidates the 
 
 K's second audit (2026-12-22) is mended part by part, each by one principle; each part keeps its one line here.
 
-- **AS-1 — A course is a sequence of Sections.** Left: leaving and joining by reference, not by a boundary's name (A3).
 - AS-10, judgement before calculation: the drift AI's phase decided before its controls (A5); the boundaries of the
   racing line's corridor, weather, exhaust and the sound settings' types (B3–B6); shared bodies only where the meaning
   is shared (B7); the driving harness's stepping apart from its observations (A9); tolerances by what they guarantee

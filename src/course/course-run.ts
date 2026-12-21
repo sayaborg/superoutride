@@ -1,14 +1,13 @@
 import type { CompiledCourse } from './compiler/compiled-course.js';
-import type { CompiledSection } from './compiler/course-graph.js';
 import { laneOpening } from './course-lanes.js';
 import { createCourseRoute, type CourseRoute, type RouteOccurrence } from './course-route.js';
-import { roadNotTakenPicture, type RoadNotTakenPicture } from './road-not-taken.js';
 import { createRouteCrossSections } from './route-cross-sections.js';
 
 /**
  * Where a run is, resolved one way for content compilation and the race alike: a run's Route starts in the start's
  * Section (`gates.start`: the entry, or a circuit's Section returning to it), its stages are counted by its race lines
- * (`createRouteCrossSections`), and its forks and appearances are found on that Route by the functions below.
+ * (`createRouteCrossSections`), its forks are the partings its Sections begin at
+ * (`CompiledSection.parting`), and its appearances are found on that Route by `appearancePlace`.
  */
 
 /**
@@ -21,19 +20,6 @@ export function layCourseRun(course: CompiledCourse, laps: number) {
   const { route, hold } = createCourseRoute(course.sections[0], course.gates.start);
   hold(route.origin, race.find((line) => line.finish)?.s ?? Infinity);
   return Object.freeze({ route, lines, race });
-}
-
-/** A fork: a parting at the start of its Section whose road not taken has a picture there. */
-export interface CourseFork {
-  readonly parting: CompiledCourse['gates']['intervals'][number]['partings'][number];
-  readonly picture: RoadNotTakenPicture;
-}
-
-/** The fork at the start of `section`, or null where none is left at. */
-export function courseForkAt(course: Pick<CompiledCourse, 'gates'>, section: CompiledSection): CourseFork | null {
-  const parting = course.gates.intervals.find((i) => i.section === section)?.partings.find((p) => p.at.s === 0);
-  const picture = parting && roadNotTakenPicture(section);
-  return picture && Math.abs(picture.from) < 1e-6 ? Object.freeze({ parting: parting!, picture }) : null;
 }
 
 /** Where an entry appearing on the road appears: its Section, native station and lane ID. */

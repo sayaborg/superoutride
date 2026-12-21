@@ -105,12 +105,12 @@ for (const word of ['a', 'b', 'c', 'd'])
         return [...i.checkpoints, ...(i.finish ? [i.finish] : [])].map((g) => o.start + g.at.s);
       });
       const stageAt = (s) => gates.filter((g) => g <= s).length + 1;
-      const along = (kind) =>
-        road.flatMap((o) => {
-          const interval = course.gates.intervals.find((x) => x.section === o.section);
-          return interval[kind].map((g) => ({ g, section: o.section.id, s: o.start + g.at.s }));
-        });
-      const [partings, joinings] = [along('partings'), along('joinings')];
+      const partings = road.filter((o) => o.section.parting).map((o) => ({ section: o.section.id, s: o.start }));
+      const joinings = road.flatMap((o) =>
+        course.gates.intervals
+          .find((x) => x.section === o.section)
+          .joinings.map((g) => ({ g, section: o.section.id, s: o.start + g.at.s })),
+      );
       // Each stretch comes in at a joining that names its course and leaves at the parting the next one mirrors: the
       // `fork`-th of its last stage beyond where it comes in.
       const joinedAt = (e) => joinings.find((j) => j.section === e.appears.section).s;

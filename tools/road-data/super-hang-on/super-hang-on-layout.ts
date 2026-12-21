@@ -641,6 +641,7 @@ function sectionDocument(
     environments,
     weather: [],
     gates,
+    parting: null,
   };
 }
 

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 75,
+  "version": 76,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -3636,6 +3636,7 @@
           ]
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -5815,6 +5816,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -6404,6 +6406,7 @@
           "at": { "joint": "s0", "offset": 4.740741 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -8872,6 +8875,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -12332,6 +12336,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -12639,6 +12644,7 @@
           "at": { "joint": "s0", "offset": 4.740741 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -14019,6 +14025,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -16990,6 +16997,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -17742,6 +17750,7 @@
           "at": { "joint": "s0", "offset": 4.740742 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -20303,6 +20312,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -21898,6 +21908,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -23984,6 +23995,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -24785,6 +24797,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -25533,6 +25546,7 @@
           "at": { "joint": "s0", "offset": 4.740741 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -28186,6 +28200,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -31699,6 +31714,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -32045,6 +32061,7 @@
           "at": { "joint": "s0", "offset": 16.592593 }
         }
       ],
+      "parting": null,
       "exit": null
     }
   ]

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 75,
+  "version": 76,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -33443,6 +33443,7 @@
           "at": { "joint": "s37", "offset": 0.034286 }
         }
       ],
+      "parting": null,
       "exit": null
     }
   ]

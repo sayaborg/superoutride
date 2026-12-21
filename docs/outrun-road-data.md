@@ -700,7 +700,7 @@ after the one before, the next's centre lane's centre on the Link's lane's centr
   positions before the stage's end, and the fork's banner about 11 positions into the next stage. Each stands at the
   world point the original's x gives from its middle there (the V's middle from a fork's 362), measured on the plan
   it stands beside.
-- **Guidance** is not the road's (K, 2026-10-24): the road is the original's, and each fork's `parting` gate tells the
+- **Guidance** is not the road's (K, 2026-10-24): the road is the original's, and each fork's `parting` tells the
   HUD the side taken.
 - **Gates.** The grids on COCONUT BEACH (a road with a start's on its start, as there) by [the grid's
   rule](original-road-data.md#the-grid), on lanes a and b, with no rival of the original's: the car grid's first slot at
@@ -710,8 +710,8 @@ after the one before, the next's centre lane's centre on the Link's lane's centr
   checkpoint `<STAGE>-CP` in each stage after a fork where the fork's banner's left half (the entry of drawing 6 of type
   60, its point at 398, the first brought out) passes the car, 10.8 positions into the stage, just after the roads have
   closed to six lanes (the original grants its time there, 0x4812); the finish `<STAGE>-GOAL` at each stage of row 5's
-  1948; and a `parting` at the start of each fork piece, where the roads part, with the side its road takes, which the
-  HUD shows.
+  1948; and the Section each fork piece starts begins at a `parting`: the side its road takes, which the HUD
+  shows, and as the road not taken's edges its own Boundaries, all of them that road's picture's.
 - **Skies.** Each stage's Sections show its sky. Every sky faces at the course's GO as the hardware shows its scroll's
   start there (the front's pixel 1888 at the middle, 75.6°), its yaw origin there ([Sky
   baking](original-road-data.md#sky-baking); K, 2026-10-29). A stage's sky, road and ground change in a fork piece from where the car reaches

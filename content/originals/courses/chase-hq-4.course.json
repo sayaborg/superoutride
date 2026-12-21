@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 75,
+  "version": 76,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -4951,6 +4951,7 @@
           ]
         }
       ],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -5567,6 +5568,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -6379,6 +6381,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -8693,6 +8696,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -14159,6 +14163,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -15832,6 +15837,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -16941,6 +16947,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -17939,6 +17946,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -19451,6 +19459,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -19926,6 +19935,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -21425,6 +21435,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -22744,6 +22755,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -24858,6 +24870,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -29583,6 +29596,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -32059,6 +32073,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -35393,6 +35408,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -39544,6 +39560,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -41707,6 +41724,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -43493,6 +43511,7 @@
           "at": { "joint": "end", "offset": -24.423045 }
         }
       ],
+      "parting": null,
       "exit": null
     }
   ]

@@ -2,7 +2,7 @@ import { admit, requireAdmission, type AdmissionResult } from '../core/admission
 import type { TrafficSettings } from '../course/run-rules.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { courseStartGrid, type CompiledGridSlot } from '../course/compiler/course-rules.js';
-import { appearancePlace, courseForkAt, layCourseRun } from '../course/course-run.js';
+import { appearancePlace, layCourseRun } from '../course/course-run.js';
 import {
   courseOffer,
   runsAnyCourse,
@@ -470,9 +470,8 @@ export function referencePlan(
  * The field `entries` on `course` with each entry running its own course's road as the stretches it drives with the
  * player (K, 2026-12-21): it comes in at each joining that names its course, on that joining's lane from where it
  * lies, `OWN_ROAD_OFFSET` ahead of the player once the lane has room there; and it leaves at the parting the next such
- * joining mirrors, the fork (`courseForkAt`, as the race finds forks) its last stage reaches there after it came in,
- * its message at it the entry's fork message; after the last, it drives to the end. Its first joining mirrors none: no
- * such rival stands on the grid. Stages are the run's (`stageAt`), as the race counts them.
+ * joining mirrors, the fork its last stage reaches there after it came in, its message at it the entry's fork message;
+ * after the last, it drives to the end. Its first joining mirrors none: no such rival stands on the grid. Stages are the run's (`stageAt`), as the race counts them.
  */
 function ownRoadEntries(
   entries: readonly SeriesEntry[],
@@ -501,7 +500,7 @@ function ownRoadEntries(
       const next = own[k + 1];
       const parting = next && route.occurrences.find((o) => o.section === next.j.parting && o.start > coming.s);
       requireAdmission(
-        !next || (parting !== undefined && courseForkAt(course, parting.section) !== null),
+        !next || parting !== undefined,
         'invalid_value',
         `${entry.source}/course`,
         `Joining ${k + 1} of ${entry.course}'s road on ${course.id}: it parts at no fork before it comes in again`,
@@ -519,7 +518,7 @@ function ownRoadEntries(
                   o.start > coming.s &&
                   o.start <= parting.start &&
                   lines.stageAt(o.start) === last &&
-                  courseForkAt(course, o.section),
+                  o.section.parting,
               ).length
             : null,
         }),
@@ -568,9 +567,7 @@ function admitStages(
     // An entry leaving at a fork leaves at one its last stage holds.
     if (entry.stages.fork !== null) {
       const { last } = entry.stages;
-      const forks = route.occurrences.filter(
-        (o) => courseForkAt(course, o.section) && lines.stageAt(o.start) === last,
-      ).length;
+      const forks = route.occurrences.filter((o) => o.section.parting && lines.stageAt(o.start) === last).length;
       requireAdmission(
         entry.stages.fork <= forks,
         'invalid_value',

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 75,
+  "version": 76,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -814,6 +814,7 @@
           "at": { "joint": "end", "offset": 0 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -4039,6 +4040,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -5202,6 +5204,7 @@
           "at": { "joint": "end", "offset": 0 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -9233,6 +9236,7 @@
           "at": { "joint": "end", "offset": 0 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -11691,6 +11695,7 @@
           "at": { "joint": "end", "offset": 0 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -14916,6 +14921,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -16079,6 +16085,7 @@
           "at": { "joint": "end", "offset": 0 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -20209,6 +20216,7 @@
           "at": { "joint": "end", "offset": 0 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -22766,6 +22774,7 @@
           "at": { "joint": "end", "offset": 0 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -25991,6 +26000,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -27154,6 +27164,7 @@
           "at": { "joint": "end", "offset": 0 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -31284,6 +31295,7 @@
           "at": { "joint": "end", "offset": 0 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -34839,6 +34851,7 @@
           "at": { "joint": "s95", "offset": 114.725926 }
         }
       ],
+      "parting": null,
       "exit": null
     }
   ]

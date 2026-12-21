@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "e9e7b1a481b3c257847a5a16cfc835ac3a797208012e243215aa6e45d61c1914",
+  "courseBuildSha256": "04f43d27dcc5622813dc33f3ac5aa7d89da3578c22d885a17d142181039f80d1",
   "procedureSha256": "320dc87cff96945b1f6b3521be955923645b79040051e7a1c2a05233ad33b8f5",
   "racingLinesSha256": "b8a3b44676e6123e2e33806a390a87be2d98035c0fc57e270a7960089a3246f0",
   "crossings": [],
@@ -13,8 +13,8 @@
       "after": [
         ["GATEWAY-CP", [93.42792942530606]],
         ["DESERT-CP", [113.44674742364353]],
-        ["OLD CAPITAL-CP", [89.84562811649062]],
-        ["DESOLATION HILL-CP", [94.22708720378427]]
+        ["OLD CAPITAL-CP", [89.84562811649033]],
+        ["DESOLATION HILL-CP", [94.2270872037846]]
       ]
     },
     {
@@ -24,8 +24,8 @@
       "after": [
         ["GATEWAY-CP", [128.73767938333566]],
         ["DESERT-CP", [142.28881918745844]],
-        ["OLD CAPITAL-CP", [105.49494229234307]],
-        ["DESOLATION HILL-CP", [118.21043141624352]]
+        ["OLD CAPITAL-CP", [105.49494229234352]],
+        ["DESOLATION HILL-CP", [118.21043141624307]]
       ]
     },
     {
@@ -46,8 +46,8 @@
       "after": [
         ["GATEWAY-CP", [155.06516030631997]],
         ["DESERT-CP", [148.353584098385]],
-        ["OLD CAPITAL-CP", [118.69884906316145]],
-        ["DESOLATION HILL-CP", [126.3003938536906]]
+        ["OLD CAPITAL-CP", [118.69884906316406]],
+        ["DESOLATION HILL-CP", [126.30039385368798]]
       ]
     }
   ]

@@ -38,23 +38,24 @@ CourseDocument {
 Section {
   id, plan, profile: [{at, y, curveLength}], lanes, centerLane, centerLateral,
   boundaries, strips, sprites, crossings, environments, weather, gates,
-  exit: {lane} | null
+  parting: {side, roadNotTaken} | null, exit: {lane} | null
 }
 ```
 
 ### Geometry and reference records
 
-| Record       | Fields                                                                             |
-| ------------ | ---------------------------------------------------------------------------------- |
-| Straight     | `kind: "straight"`, `id`, positive `length`                                        |
-| Arc          | `kind: "arc"`, `id`, positive `length` and `radius`, `turn: "left" \| "right"`     |
-| Position     | `at: {joint, offset}`; interval `start`/`end` use the same `{joint, offset}` value |
-| Lane         | `kind: "lane"`, `id`, `width`                                                      |
-| Median       | `kind: "median"`, `width`                                                          |
-| Width        | a number, or `[{at, width}]`                                                       |
-| Lateral line | a number, or `[{at, lateral}]`                                                     |
-| Boundary     | `id`, `knots: [{at,lateral}]`                                                      |
-| Exit         | `lane`: the lane the Section leaves by for the next                                |
+| Record       | Fields                                                                              |
+| ------------ | ----------------------------------------------------------------------------------- |
+| Straight     | `kind: "straight"`, `id`, positive `length`                                         |
+| Arc          | `kind: "arc"`, `id`, positive `length` and `radius`, `turn: "left" \| "right"`      |
+| Position     | `at: {joint, offset}`; interval `start`/`end` use the same `{joint, offset}` value  |
+| Lane         | `kind: "lane"`, `id`, `width`                                                       |
+| Median       | `kind: "median"`, `width`                                                           |
+| Width        | a number, or `[{at, width}]`                                                        |
+| Lateral line | a number, or `[{at, lateral}]`                                                      |
+| Boundary     | `id`, `knots: [{at,lateral}]`                                                       |
+| Parting      | `side`, `roadNotTaken`: the [parting](#section-gates-and-run-settings) it begins at |
+| Exit         | `lane`: the lane the Section leaves by for the next                                 |
 
 Courses and their images lie in two places under `content/`: the originals' place, `content/originals/`, holds the
 original courses and pictures, which the road data tool raises from the ROMs alone and no person edits (what a person may touch of an original's
@@ -450,7 +451,6 @@ for author-confirmed time limits. Array order supplies checkpoint order within e
 | `start`      | `grid`, `bikeGrid`                 | Exactly one, in the first Section or a circuit's last                                                             |
 | `checkpoint` | `id`, `at`                         | Increasing Section positions after zero, through a continuation's terminal station and strictly before its finish |
 | `finish`     | `id`, `at`                         | One, in the last Section; on a circuit, at its end                                                                |
-| `parting`    | `at`, `side`                       | Increasing Section positions from zero through its end                                                            |
 | `joining`    | `at`, `lane`, `parting`, `courses` | Increasing Section positions from zero through its end                                                            |
 
 A start gate has two grids, each a list of slots `{at, lateral}`: `grid` serves every run, and `bikeGrid`, when it
@@ -467,14 +467,20 @@ RACE's grid entries take the slots their class gives them ([Run setup](#run-setu
 on supported material, at/after its Section's start and before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](#recovery); a test holds it, `gridPlaceClear`): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m, a driver's steering reach from rest) ahead of it. The originals' grids are laid so ([The grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero.
 At a checkpoint or finish there is a road, and every lane wider than zero there is supported across its edges. Runtime crossing width is the coordinate domain at the line. A checkpoint at a continuation seam
 belongs to the preceding Section, while the runtime bounds use the successor's domain at that station.
-A circuit has exactly one finish; other circuit Sections have none. A `parting` gate is route information, neither shape nor picture: where the roads part and the
-side, `left` or `right`, this course's road takes there. Compiled `gates` keep each Section's partings in order; a run
+A circuit has exactly one finish; other circuit Sections have none.
+
+Where roads part, a Section begins: its `parting` is null, or `{side, roadNotTaken}`, the side, `left` or `right`, its
+own road takes, and the IDs of two or more of its Boundaries, each running from its start, that edge the road not
+taken (K, 2026-12-22; course format version 76). One naming a Boundary the Section lacks, one twice or one that begins
+later is refused at that name. A Boundary's own name says nothing to the race, and a Section in which that road's
+picture goes on is only drawn. A linear course's first Section, which no road leads to, begins at no parting. A run
 reads the side of the next parting along the course when no checkpoint or finish comes before it (`nextParting`,
-following the Sections in order; the road's end stops it), and the HUD shows it
-([Product](product.md#9-hud)). A `joining` gate is route information too (K, 2026-12-21; course format version 73):
-where another road comes in, from `at`, on its Section's lane `lane`; the courses whose road it is, `courses` (one at
-least, at most sixteen, by ID); and `parting`, the ID of the Section holding the one parting those courses left this
-course's road at, the fork the merge mirrors, or null where they were never on it. Compiled `gates` keep each
+following the Sections in order; the road's end stops it), and the HUD shows it ([Product](product.md#9-hud)); a
+competitor may leave there by the road not taken ([Race time and events](#race-time-and-events)).
+
+A `joining` gate is route information (K, 2026-12-21; course format version 73): where another road comes in, from `at`, on its Section's lane `lane`; the courses whose road it is, `courses` (one at
+least, at most sixteen, by ID); and `parting`, the ID of the Section beginning at the parting where those courses left this
+course's road, the fork the merge mirrors, or null where they were never on it. Compiled `gates` keep each
 Section's joinings in order, each with its lane, its parting's Section and its courses; a rival running its own course
 reads them ([Series documents](#series-documents)). TOP SPEED REJOINED alone has them ([TOP SPEED
 REJOINED](top-speed-road-data.md#top-speed-rejoined)).
@@ -553,7 +559,7 @@ assumptions, not a reconstruction of Cool Riders' exact map.
 | Section `activeStrips`                                                   |                 64 | 16 base layers + 14 glyph/marking runs + 2 kerbs, doubled; counts hidden pieces                                        |
 | Section `stripSlabs` (all color and material tables)                     |            1048576 | Expanded-piece budget × two endpoints × four for crossing subdivisions                                                 |
 | Section resolved `boundaryVertices`                                      |              65536 | 32 Boundaries × 1024 knots × 2 for inherited vertices                                                                  |
-| Course `gates` (also bounds each Section array)                          |               2048 | 50 stage positions × (8 checkpoints + 2 partings or joinings + 1 finish) × 2, plus one start, rounded up               |
+| Course `gates` (also bounds each Section array)                          |               2048 | 50 stage positions × (8 checkpoints + 2 joinings + 1 finish) × 2, plus one start, rounded up                           |
 | Start gate grid slots (each grid)                                        |                 16 | `RUN_RULE_LIMITS.competitors`: a grid holds no slot a run does not use                                                 |
 | `lengthMeters` (chainage, signed offsets and lengths)                    |            42000 m | 21 km × 2                                                                                                              |
 | `lateralMeters` / `heightMeters`                                         |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                              |
@@ -1054,22 +1060,22 @@ the (k−1)-th gate to the k-th; STAGE 1 runs from GO to the first gate. A compe
 is present in the run until the player has crossed its last stage's closing gate and the competitor is out of view:
 behind the camera, or farther from it than the farthest rendered depth, both read from the camera window in the Route
 runtime's loading coverage, or until it leaves by a road not taken. Leaving is final. A competitor whose stages name a
-fork to leave at, the `fork`-th parting with a road not taken's picture that it reaches in its last stage (K,
+fork to leave at, the `fork`-th parting that it reaches in its last stage (K,
 2026-12-20), leaves there, whichever of it and the player passes there first (K, 2026-12-07); one naming none drives
 through its last stage. When the player passes first, the competitor, behind it, leaves the run in that step wherever
 it is. When it comes first (K, 2026-12-02): once it is in the Section that ends at the parting, with the parting
-within its driver's lookahead (480 m), it keeps the lane of that Section where the picture's middle begins (of the
+within its driver's lookahead (480 m), it keeps the lane of that Section where the road not taken's middle begins (of the
 lanes at the Section's end there for its vehicle, `roomy`, on the side not taken of their middle, the nearest to it:
 on a narrow road the outer one) as traffic keeps its lane, its lane held to the parting (`until`: where it ends beyond
 is not its concern). At the parting, still on the side taken of the road's middle, it leaves the run there; otherwise
-it leaves its physics and goes on along the picture's middle, halfway between its outermost edges, its lateral off the
-middle at the parting closing evenly to none at the picture's end, at the speed it had there, heading along its way
+it leaves its physics and goes on along the road not taken's middle, halfway between its outermost edges, its lateral off the
+middle at the parting closing evenly to none at that road's end, at the speed it had there, heading along its way
 (`placeVehicle`: placed on the plan and profile, no tire, contact, recovery or powertrain law), out of contact and of
-every driver's sight, and leaves when the picture ends (where its first edge ends) or when it is out of view,
-whichever is first. The picture is the parting's Section's `leaving-*` boundaries from its start, the road not taken's
-edges ([OUTRUN's pieces](outrun-road-data.md#pieces)); a parting without them is not left at. Reaching a fork is an
+every driver's sight, and leaves when that road ends (where its first edge ends) or when it is out of view,
+whichever is first. Its edges are the Boundaries the parting names (`roadNotTaken`, [Section
+gates](#section-gates-and-run-settings)). Reaching a fork is an
 event of its own, apart from leaving (K, 2026-12-08): a competitor with a stage interval reaches each fork ahead of it
-while it is present, a parting with a road not taken's picture, once, in the step in which it or the player first
+while it is present, a parting, once, in the step in which it or the player first
 passes there (the parting's station, as leaving reads it), `ahead` where it does (in one step, also where the player
 has passed too but it stands at or beyond the player); a stage ending at the GOAL has none. Whether it leaves there is
 its `stages`' alone: at the fork they name it leaves as above (`leaves`), at any other it drives on. The race
@@ -1077,8 +1083,8 @@ publishes each step's joins and forks, in order (`presenceEvents`).
 
 A run's places are resolved one way, for content compilation and the race alike (`course-run.ts`). A run's Route starts in the start's Section (the entry, or a circuit's Section returning to it). Route
 station s lies in STAGE 1 + the number of the run's race lines at or before it (`stageAt`; a circuit's Section run
-before its entry places none, so a lap's first stage begins at its FINISH line). A fork is a parting at the start of
-its Section with a road not taken's picture beginning there (`courseForkAt`), in the stage its station lies in. An
+before its entry places none, so a lap's first stage begins at its FINISH line). A fork is a Section that begins at a
+`parting`, in the stage its start lies in. An
 appearance's place (`appearancePlace`) lies on the first occurrence of its Section that begins in the entry's first
 stage, on its lane, where that lane first has room for the entry's vehicle (`roomy` for its footprint) `at` metres or
 more into the Section and before its end, short of that stage's next race line; on a circuit that occurrence may be a
@@ -1510,7 +1516,7 @@ carries its JSON pointer, `source`): an entry expanded at several joinings, or a
 The plan's field is its offer's entries, a class of any course's cut to the slots its grid holds; an entry naming no
 vehicle is the player's. An entry running its own course's road (`course`) comes in at each joining of the course that
 names its course, `OWN_ROAD_OFFSET` (50 m) ahead of the player on the joining's lane, and leaves at the parting the
-next such joining mirrors: the fork, as the race finds forks (`courseForkAt`), its last stage reaches there; its
+next such joining mirrors: the fork its last stage reaches there; its
 stages are the run's, as the race counts them (`stageAt`). The run is laid once, to its laps' finish, and places
 every stage, fork and appearance as the race places them. The grid is the course's bike grid when every competitor
 rides a bike, else its grid. The plan also lists every vehicle the run may drive (`vehicleIds`: the player's, the
@@ -2487,7 +2493,7 @@ data](outrun-road-data.md#outruns-roads)))
 are LINEAR courses written by the road data tool from the original's road data ([OUTRUN road
 data](outrun-road-data.md#outruns-roads)), which owns their plan, lanes, strips, hills, scenery, start, forks and goals. Each stage after a fork has its checkpoint where the original's
 checkpoint banner passes the car, and the finish is at the last stage's end. Their scenery is the ROMs' sprites,
-provisionally; where a road is chosen, its `parting` gate tells the HUD the side taken.
+provisionally; where a road is chosen, the `parting` a Section begins at tells the HUD the side taken.
 
 SUPER HANG-ON's courses (`super-hang-on-africa` AFRICA, `super-hang-on-asia` ASIA, `super-hang-on-america` AMERICA,
 `super-hang-on-europe` EUROPE) are LINEAR courses, each one of the original's four from its start to its goal, written
@@ -2632,7 +2638,7 @@ more, counted to the left and to the right as `[left, right]`; the longest strai
 bend, and the tightest radius the tightest bend's, null on a road without one. A circuit's road closes, so a corner or
 a straight across its line counts once. For the course's card (K, 2026-11-20): `ascentMeters` and `descentMeters` are
 the heights the road gains and loses in all, read every 4 m; `turnRadians` is how far the plan turns in all, to either
-hand, its curvature over its length; `partings` counts the [parting gates](#section-gates-and-run-settings) along the
+hand, its curvature over its length; `partings` counts the [partings](#section-gates-and-run-settings) along the
 route. `road` is the road holding each Section's centre lane, read every 4 m: `{widthMeters: [least, most], lanes:
 [least, most], surfaces}`, its width edge to edge, its lanes wider than 0, and `surfaces` the materials under its lanes'
 centres as `[material, share]`, each material once with its share of the readings, the larger first. The index writes

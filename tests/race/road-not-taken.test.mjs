@@ -89,11 +89,10 @@ test("a rival at its last stage's parting goes on along the road not taken's pic
     if (!rival.present) continue;
     const { s, l } = rival.actor.vehicle.course;
     const occurrence = route.at(s);
-    const parting = course.gates.intervals.find((i) => i.section === occurrence.section)?.partings[0];
-    if (!parting || occurrence.section.id !== 'gateway-right') continue;
+    if (occurrence.section.id !== 'gateway-right') continue;
     // On the picture: its native lateral, the picture's middle there, and whether a course limit pushed it.
     const at = s - occurrence.start;
-    const edges = occurrence.section.boundaries.filter((b) => b.id.startsWith('leaving-'));
+    const { edges } = occurrence.section.parting.roadNotTaken;
     const ls = edges.map((b) => courseBoundaryAt(b, at));
     along.push({
       at,

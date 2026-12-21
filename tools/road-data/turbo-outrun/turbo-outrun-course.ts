@@ -442,6 +442,7 @@ function sectionDocument(piece: Piece, context: SectionContext): SectionBody {
     environments: sectionEnvironments(context, frame),
     weather: sectionWeather(context, frame),
     gates: sectionGateDocuments(context, frame),
+    parting: null,
   };
 }
 

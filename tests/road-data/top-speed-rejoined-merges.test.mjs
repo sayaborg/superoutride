@@ -22,9 +22,11 @@ function stagesOf(road) {
   const stages = [{ forks: [], merges: [] }];
   sections.forEach((section, k) => {
     const stage = stages.at(-1);
-    for (const parting of section.gates.filter((g) => g.kind === 'parting')) {
+    if (section.parting) {
+      // The road not taken's edges are its own, its P and its outer side.
       const [leaving] = roads(section, 'leaving');
-      stage.forks.push({ takes: parting.side === 'right' ? 1 : -1, leaves: side(section, leaving) });
+      assert.deepEqual(section.parting.roadNotTaken, [`${leaving}-centre`, `${leaving}-outer`]);
+      stage.forks.push({ takes: section.parting.side === 'right' ? 1 : -1, leaves: side(section, leaving) });
     }
     // A merging road's last Section, where it comes in.
     for (const joining of roads(section, 'joining'))
@@ -75,10 +77,8 @@ for (const [road, word] of Object.entries(WORDS))
     const partings = [[], [], [], [], []];
     const joinings = [[], [], [], [], []];
     for (const section of sections) {
-      for (const gate of section.gates) {
-        if (gate.kind === 'parting') partings[stage].push(section.id);
-        if (gate.kind === 'joining') joinings[stage].push(gate);
-      }
+      if (section.parting) partings[stage].push(section.id);
+      joinings[stage].push(...section.gates.filter((g) => g.kind === 'joining'));
       if (section.gates.some((g) => g.kind === 'checkpoint')) stage += 1;
     }
     joinings.forEach((stageJoinings, s) => {

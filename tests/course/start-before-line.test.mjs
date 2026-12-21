@@ -45,7 +45,7 @@ function circuit(start, climb = 0, lastTurn = 120, closed = true) {
   const id = (k) => `sector-${k + 1}`;
   const document = {
     format: 'superoutride.course',
-    version: 75,
+    version: 76,
     kind: closed ? 'CIRCUIT' : 'LINEAR',
     maxLaps: closed ? 3 : 1,
     bearing: 0,
@@ -120,6 +120,7 @@ function circuit(start, climb = 0, lastTurn = 120, closed = true) {
           ? { kind: 'finish', id: 'RING-FINISH', at: { joint: closed ? 'end' : `c${k}`, offset: 0 } }
           : { kind: 'checkpoint', id: `RING-CP${k + 1}`, at: { joint: 'end', offset: 0 } },
       ],
+      parting: null,
       exit: closed || k < 2 ? { lane: 'a' } : null,
     })),
   };

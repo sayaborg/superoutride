@@ -37,8 +37,8 @@ import {
 } from './planned-driver.js';
 import { courseBoundaryAt } from '../course/course-boundaries.js';
 import { roomy } from '../course/course-lanes.js';
-import type { RoadNotTakenPicture } from '../course/road-not-taken.js';
-import { appearancePlace, courseForkAt } from '../course/course-run.js';
+import { roadNotTakenMiddle, type RoadNotTaken } from '../course/course-parting.js';
+import { appearancePlace } from '../course/course-run.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import { createVehicle, placeVehicle, updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-physics.js';
 import { createStartPhase, type StartStatus } from './start-phase.js';
@@ -314,8 +314,8 @@ export function createCourseRace(options: {
   const competitors = [player, ...rivals];
   // The competitors present in the run, the player first, in competitor order, and their present vehicles.
   let active = competitors.filter((c) => c.present);
-  // The rivals going on along a road not taken's picture (`leave`), each with its way there.
-  const onPicture = new Map<(typeof competitors)[number], PictureWay>();
+  // The rivals going on along a road not taken (`leave`), each with its way there.
+  const onWay = new Map<(typeof competitors)[number], WayOff>();
   // The rivals outside the live window, running as points (`runPoint`), each with its speed plan's workspace.
   const points = new Map<(typeof competitors)[number], ReturnType<typeof createPlannedDriverWorkspace>>();
   let activeBodies = active.map((c) => c.body);
@@ -327,9 +327,9 @@ export function createCourseRace(options: {
     active = competitors.filter((c) => c.present);
     activeBodies = active.map((c) => c.body);
     bodies.length = 0;
-    // A rival going on along a road not taken's picture, or running as a point, is out of contact and out of every
+    // A rival going on along a road not taken, or running as a point, is out of contact and out of every
     // driver's sight.
-    bodies.push(...active.filter((c) => !onPicture.has(c) && !points.has(c)).map((c) => c.body), ...traffic);
+    bodies.push(...active.filter((c) => !onWay.has(c) && !points.has(c)).map((c) => c.body), ...traffic);
   };
   // Body contacts push present vehicles apart, by one face rule for every pair (fixed objects included); the run's
   // driving definition holds the spring-damper.
@@ -504,38 +504,42 @@ export function createCourseRace(options: {
   // its last stage. The player first, it leaves the run at once wherever it is (`forkAfter`). It first, it leaves by the
   // road not taken (K, 2026-12-02): once it is in the
   // Section that ends at the parting, with the parting within its driver's lookahead, it keeps the lane there where the
-  // road not taken's picture begins, held to the parting; at the parting it leaves the run if it is still on the side of
-  // the road's middle taken, and otherwise leaves its physics and goes on along the picture's middle at the speed it
-  // had, heading along it, out of contact (`goOn`), until the picture ends or it is out of view. The picture is the
-  // parting's Section's `leaving-*` boundaries from its start, the road not taken's edges; a parting without them is
-  // not left at.
+  // road not taken begins, held to the parting; at the parting it leaves the run if it is still on the side of the
+  // road's middle taken, and otherwise leaves its physics and goes on along the road not taken's middle at the speed it
+  // had, heading along it, out of contact (`goOn`), until that road ends or it is out of view. The next Section's
+  // `parting` says which side its road takes and which of its Boundaries edge the road not taken.
   const toParting = new Map<
     (typeof competitors)[number],
     {
       readonly s: number;
-      readonly way: RoutePicture;
+      readonly way: RoadBeside;
       readonly notTaken: 1 | -1;
       lane?: { readonly section: string; readonly index: number };
     }
   >();
   // The forks each rival has reached in its last stage.
   const lastForks = new Map<(typeof competitors)[number], number>();
-  // A rival with stages reaches each fork ahead of it while it takes part, the parting at its stages' ends that has a
-  // road not taken's picture, once, whichever of it and the player passes there first (K, 2026-12-08); the player
+  // A rival with stages reaches each fork ahead of it while it takes part, the parting at its stages' ends,
+  // once, whichever of it and the player passes there first (K, 2026-12-08); the player
   // first, at its last stage's, it leaves at once. Each one's next fork is the first beyond the station it was first
   // seen at, or beyond the last fork it reached, on the Route as far as it is laid.
   const forkAfter = new Map<(typeof competitors)[number], number>();
   const partingAfter = (s: number) =>
-    runtime.route.occurrences.find((o) => o.start > s && courseForkAt(course, o.section))?.start ?? null;
-  // The parting at the end of the occurrence at route station `s`, within `lookahead`, with its picture.
+    runtime.route.occurrences.find((o) => o.start > s && o.section.parting)?.start ?? null;
+  // The parting at the end of the occurrence at route station `s`, within `lookahead`, with its road not taken.
   const partingAhead = (s: number, lookahead: number) => {
     const here = runtime.route.at(s);
     const next = here && runtime.route.numbered(here.ordinal + 1);
     if (!next || next.start > s + lookahead) return null;
-    const { parting, picture: leaving } = courseForkAt(course, next.section) ?? {};
-    if (!parting || !leaving) return null;
+    const { parting } = next.section;
+    if (!parting) return null;
     const notTaken: 1 | -1 = parting.side === 'left' ? 1 : -1;
-    return { here, s: next.start, way: { ...leaving, start: next.start, origin: next.lateralOrigin }, notTaken };
+    return {
+      here,
+      s: next.start,
+      way: { road: parting.roadNotTaken, start: next.start, origin: next.lateralOrigin },
+      notTaken,
+    };
   };
   // A rival heads for lane `index` of the Section it is in, held to route station `until`, from where it is: its target
   // blends from its lateral to the lane's centre by a cosine over the length a move of that size takes (`moveLength`),
@@ -560,7 +564,7 @@ export function createCourseRace(options: {
     let left = false;
     const playerS = player.actor.vehicle.course.s;
     for (const c of rivals) {
-      if (!c.present || c.stages === null || onPicture.has(c)) continue;
+      if (!c.present || c.stages === null || onWay.has(c)) continue;
       const { s, l } = c.actor.vehicle.course;
       if (!forkAfter.has(c)) forkAfter.set(c, s);
       const fork = partingAfter(forkAfter.get(c)!);
@@ -589,13 +593,11 @@ export function createCourseRace(options: {
         // Its next fork, the one it leaves at.
         if (!ahead || ahead.s !== fork) continue;
         toParting.set(c, ahead);
-        // The lane of its Section where the picture's middle begins: of the lanes at the Section's end there for its
+        // The lane of its Section where the road not taken's middle begins: of the lanes at the Section's end there for its
         // vehicle (`roomy`) on the side not taken of their middle, the nearest to it.
-        const { here } = ahead;
-        const { from, middle } = ahead.way;
-        const { notTaken } = ahead;
+        const { here, way, notTaken } = ahead;
         const end = here.end - here.start;
-        const begin = middle(from) - ahead.way.origin + here.lateralOrigin;
+        const begin = roadNotTakenMiddle(way.road, 0) - way.origin + here.lateralOrigin;
         const lanes = here.section.lanes.elements.flatMap((e) => (e.kind === 'lane' ? [e.lane] : []));
         const centres = lanes.map((lane) => courseBoundaryAt(lane.center, end));
         const outer = lanes.flatMap((lane) => [courseBoundaryAt(lane.left, end), courseBoundaryAt(lane.right, end)]);
@@ -626,30 +628,30 @@ export function createCourseRace(options: {
         c.present = false;
         continue;
       }
-      // Its lateral off the picture's middle there closes evenly to none at the picture's end.
+      // Its lateral off the road not taken's middle there closes evenly to none at that road's end.
       const at = s - parting.way.start;
-      const off = l + parting.way.origin - parting.way.middle(at);
-      onPicture.set(c, { ...parting.way, at, from: at, off, speed: c.actor.vehicle.speed });
+      const off = l + parting.way.origin - roadNotTakenMiddle(parting.way.road, at);
+      onWay.set(c, { ...parting.way, at, from: at, off, speed: c.actor.vehicle.speed });
     }
-    // One gone on along a road not taken's picture leaves at the picture's end or out of view.
-    for (const [c, way] of onPicture)
-      if (!c.present || way.at >= way.to || outOfView(c.actor.vehicle.course.s)) {
-        onPicture.delete(c);
+    // One gone on along a road not taken leaves at that road's end or out of view.
+    for (const [c, way] of onWay)
+      if (!c.present || way.at >= way.road.end || outOfView(c.actor.vehicle.course.s)) {
+        onWay.delete(c);
         c.present = false;
         left = true;
       }
     if (left) refreshBodies();
   };
-  // One step along the picture's middle at its speed: the arc length moved in the Section's plan.
-  const goOn = (c: (typeof competitors)[number], way: PictureWay) => {
+  // One step along its way at its speed: the arc length moved in the Section's plan.
+  const goOn = (c: (typeof competitors)[number], way: WayOff) => {
     const { body } = c;
     body.previous.s = body.vehicle.course.s;
     body.previous.l = body.vehicle.course.l;
     body.recovered = false;
     let step = way.speed * SIM_DT;
     const ds = 0.25;
-    while (step > 0 && way.at < way.to) {
-      const next = Math.min(way.to, way.at + ds);
+    while (step > 0 && way.at < way.road.end) {
+      const next = Math.min(way.road.end, way.at + ds);
       const run = Math.hypot(next - way.at, wayLateral(way, next) - wayLateral(way, way.at));
       if (run > step) {
         way.at += ((next - way.at) * step) / run;
@@ -662,9 +664,9 @@ export function createCourseRace(options: {
     placeOnWay(c, way);
   };
   // Places one on its way where it is along it, heading along it.
-  const placeOnWay = (c: (typeof competitors)[number], way: PictureWay) => {
+  const placeOnWay = (c: (typeof competitors)[number], way: WayOff) => {
     const ds = 0.25;
-    const at = Math.min(way.at, way.to - ds);
+    const at = Math.min(way.at, way.road.end - ds);
     const turn = Math.atan2(wayLateral(way, at + ds) - wayLateral(way, at), ds);
     placeVehicle(runtime.readers, c.body.vehicle, c.body.model, {
       s: way.start + way.at,
@@ -675,7 +677,7 @@ export function createCourseRace(options: {
   };
   // A rival outside the live window runs as a point (K, 2026-12-16): at each step the speed its driver's plan asks for
   // where it is (its pace's utilization, no acceleration limit), along the Route, on its own path's lateral, placed as
-  // one going on along a picture is; no contact, recovery or safety net. Inside the window it enters as traffic appears
+  // one going on along a road not taken is; no contact, recovery or safety net. Inside the window it enters as traffic appears
   // (Stage LW addendum 1): at the point's place and lateral, unless that lies on another vehicle's footprint or a vehicle
   // behind could not stop for it, at the speed its driver plans there behind the vehicle ahead (`appearanceSpeed`), then
   // drives its vehicle, its contacts sweeping nothing before it. Until it can enter it goes on as a point and tries again
@@ -684,7 +686,7 @@ export function createCourseRace(options: {
     let changed = false;
     for (const c of points.keys()) if (!c.present) points.delete(c);
     for (const c of active) {
-      if (c === player || onPicture.has(c) || (c === chaser && !chase!.passed)) continue;
+      if (c === player || onWay.has(c) || (c === chaser && !chase!.passed)) continue;
       const outside = !live(c.actor.vehicle.course.s);
       if (outside) {
         if (!points.has(c)) {
@@ -999,7 +1001,7 @@ export function createCourseRace(options: {
       }
       // A CHASE rival is where its rule places it until it draws level with the player.
       if (active[i] === chaser && !chase!.passed) continue;
-      const way = onPicture.get(active[i]!);
+      const way = onWay.get(active[i]!);
       const point = points.get(active[i]!);
       if (way) goOn(active[i]!, way);
       else if (point) runPoint(active[i]!, point);
@@ -1343,19 +1345,22 @@ export type RaceFacts = Pick<
   };
 };
 
-/** A picture on the Route: where its Section begins and its lateral origin there. */
-interface RoutePicture extends RoadNotTakenPicture {
+/** A road not taken on the Route: where its Section begins and its lateral origin there. */
+interface RoadBeside {
+  readonly road: RoadNotTaken;
   readonly start: number;
   readonly origin: number;
 }
 /**
- * A way along a road not taken's picture: how far along (native station), from where, at what speed, and its lateral
- * off the middle, `off` at its start, closing evenly to the middle at the picture's end.
+ * A way along a road not taken: how far along (native station), from where, at what speed, and its lateral off the
+ * road's middle, `off` at its start, closing evenly to the middle at the road's end.
  */
-interface PictureWay extends RoutePicture {
+interface WayOff extends RoadBeside {
   at: number;
+  readonly from: number;
   readonly off: number;
   readonly speed: number;
 }
-/** A way's native lateral at native station `at`: the picture's middle and what remains of its offset. */
-const wayLateral = (way: PictureWay, at: number) => way.middle(at) + (way.off * (way.to - at)) / (way.to - way.from);
+/** A way's native lateral at native station `at`: the road's middle and what remains of its offset. */
+const wayLateral = (way: WayOff, at: number) =>
+  roadNotTakenMiddle(way.road, at) + (way.off * (way.road.end - at)) / (way.road.end - way.from);

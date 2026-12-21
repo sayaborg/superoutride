@@ -5,6 +5,7 @@ import type { CourseAppearance } from '../course-appearance.js';
 import type { CompiledPlanSegment } from '../course-geometry.js';
 import type { CompiledBoundary } from '../course-boundaries.js';
 import type { CompiledLane, CompiledLanes } from '../course-lanes.js';
+import type { CompiledParting } from '../course-parting.js';
 import type { StripMaterial } from '../strip-material.js';
 import type { CourseBarrierLine } from '../course-barriers.js';
 import type { CourseGround } from '../course-ground.js';
@@ -35,6 +36,8 @@ export interface CompiledSection {
   /** The cars that cross the road by themselves, in station order. */
   readonly crossings: readonly CourseCrossing[];
   readonly appearance: CourseAppearance;
+  /** The parting at its start, null where no roads part there. */
+  readonly parting: CompiledParting | null;
   /** The Link to the next Section of the sequence; null at a linear course's last Section. */
   readonly exit: CompiledLink | null;
 }

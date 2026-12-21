@@ -128,9 +128,9 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   roads](original-road-data.md#two-roads), `roadsNotTaken`): its lanes on its side by its first record's mask, out from
   its own P, its body, lines and edge as the course's, at its P the fork picture's band ([Its
   forks](#top-speeds-courses)), striped as the course's, drawn over it, of no material, as the original slows a car by
-  its lateral alone, its P and its outer side its Section's `leaving-*` Boundaries, the Section beginning with it. On
-  REJOINED alone ([TOP SPEED REJOINED](#top-speed-rejoined)) a `parting` stands at that Section's start with the side
-  the course's road takes, which the HUD shows and where a rival leaves by the road not taken ([Race time and
+  its lateral alone, its P and its outer side two of its Section's Boundaries, the Section beginning with it. On
+  REJOINED alone ([TOP SPEED REJOINED](#top-speed-rejoined)) that Section begins at a `parting`, those two its
+  `roadNotTaken` and the side the one the course's road takes, which the HUD shows and where a rival leaves by the road not taken ([Race time and
   events](content-and-gameplay.md#race-time-and-events)); A to D keep their HUD as it was (K, 2026-12-20). Its P lies
   where the other branch's line lies from the course's, the two leaving the fork's end on one heading, each turned by
   its own records (M 0x5B64, 0x5C34), plus the program's slide outward, the camera's advance since the branch's start

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 75,
+  "version": 76,
   "kind": "CIRCUIT",
   "maxLaps": 4,
   "bearing": 0,
@@ -1556,6 +1556,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -1975,6 +1976,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -2409,6 +2411,7 @@
           ]
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     }
   ]

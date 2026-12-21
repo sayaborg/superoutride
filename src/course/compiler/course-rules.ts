@@ -93,37 +93,6 @@ export function compileCourseGates(
     'invalid_rules',
   );
   const gatePath = (value: CompiledCourseLandmark) => landmarks.find((g) => g.value === value)!.path;
-  // Each Section's gates of a kind, in order along it, compiled by `compile`.
-  const ordered = <K extends 'parting' | 'joining', T>(
-    section: CompiledSection,
-    kind: K,
-    compile: (
-      gate: Extract<(typeof authored)[number]['gate'], { kind: K }>,
-      at: CompiledCoursePosition,
-      path: string,
-    ) => T,
-  ) => {
-    let last = -Infinity;
-    return Object.freeze(
-      authored.flatMap(({ gate, section: owner, path }) => {
-        if (gate.kind !== kind || owner !== section) return [];
-        const position = resolve(section, gate.at, `${path}/at`);
-        check(
-          position.s >= 0 && position.s <= endS(section) && position.s > last,
-          path,
-          `${kind === 'parting' ? 'Partings' : 'Joinings'} lie in their Section in order`,
-        );
-        last = position.s;
-        return [compile(gate as Extract<typeof gate, { kind: K }>, position, path)];
-      }),
-    );
-  };
-  const partings = new Map(
-    sections.map((section) => [
-      section,
-      ordered(section, 'parting', (gate, at) => Object.freeze({ at, side: gate.side })),
-    ]),
-  );
   const intervals = sections.map((section, index) => {
     const path = `/sections/${index}/gates`;
     const gates = checkpoints.filter((g) => g.section === section);
@@ -146,8 +115,13 @@ export function compileCourseGates(
       );
       previous = gate.at.s;
     }
-    // A joining comes in on a lane of its Section; the Section it mirrors holds one parting.
-    const joinings = ordered(section, 'joining', (gate, at, path) => {
+    // Its joinings in order along it, each on a lane of it, mirroring a Section that begins at a parting.
+    let joined = -Infinity;
+    const joinings = authored.flatMap(({ gate, section: owner, path }) => {
+      if (gate.kind !== 'joining' || owner !== section) return [];
+      const at = resolve(section, gate.at, `${path}/at`);
+      check(at.s >= 0 && at.s <= endS(section) && at.s > joined, path, 'Joinings lie in their Section in order');
+      joined = at.s;
       check(
         section.lanes.elements.some((e) => e.kind === 'lane' && e.lane.id === gate.lane),
         `${path}/lane`,
@@ -155,18 +129,17 @@ export function compileCourseGates(
       );
       const parting = gate.parting === null ? null : sections.find((s) => s.id === gate.parting);
       check(
-        parting !== undefined && (parting === null || partings.get(parting)!.length === 1),
+        parting !== undefined && (parting === null || parting.parting !== null),
         `${path}/parting`,
-        'A joining mirrors a Section holding one parting',
+        'A joining mirrors a Section that begins at a parting',
       );
-      return Object.freeze({ at, lane: gate.lane, parting: parting ?? null, courses: gate.courses });
+      return [Object.freeze({ at, lane: gate.lane, parting: parting ?? null, courses: gate.courses })];
     });
     return Object.freeze({
       section,
       checkpoints: Object.freeze(gates),
       finish,
-      partings: partings.get(section)!,
-      joinings,
+      joinings: Object.freeze(joinings),
     });
   });
   const surface = startSection.material;
