@@ -2142,7 +2142,9 @@ centre of mass). From it:
 - Inertia: the wheels' rotational inertia at their rolling radii adds to the mass along the travel.
 - Steady speed: the fastest speed whose lateral demand on a path of curvature `κ` lies within the lateral limit and
   whose drive covers drag, grade, rolling and cornering drag; the speed cap is its value on a level straight at full
-  utilization. Where `n` reaches 0 the vehicle is airborne and any speed holds.
+  utilization. Where `n` reaches 0 the vehicle is airborne and its tires carry no force: on a straight path any speed
+  holds, on a curved one none does, so over a crest the cornering and steady speeds are at most the speed at which `n`
+  falls to 0, the lesser of it and the grip's limit. Every speed below the limit holds, so bisection finds it.
 
 The control inverts the mechanics' own relations. The pedals ask a target acceleration of one pedal, never both: the
 throttle opening that delivers the force for it, drag and the resistances by inverting the affine opening-to-wheel-torque
