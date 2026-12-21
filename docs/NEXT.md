@@ -161,10 +161,6 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
 - **AU-2, editing: one way to write, and an edit keeps its meaning or refuses.** Left: measured in a browser before
   anything changes, the workbench's redraws and measuring workers (E09) and the course map's terrain solve and GPU
   targets (E12).
-- AU-5, what is seen and heard by one rule, the old removed: the vehicle card's texts admitted as it draws them; the
-  ground pictures' mirror in one place (G05); what is seen and what a tire treads by one order (G07); nothing reaches
-  what has ended (R01, R05); inputs admitted as far as they stay finite (R02, R03, R06, R07); the forces' order
-  (G03); measured loads (A06, A07); the ceiling's description (D02).
 - AU-6, a vehicle's pictures from its recipe alone, by one process. Left: `vfr750r`'s set, generated from no recipe
   the repository keeps, wants one or a redraw; D07's sweep of old terms and dated notes beyond the pictures' own.
 
