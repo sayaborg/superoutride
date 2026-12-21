@@ -121,8 +121,9 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
    * A zip against set `--set`'s ROM list in MAME's driver sources (`--driver`, files joined by commas; their ROM_START
    * blocks and GAME lines alone), the ROMs of the devices it names (`--devices`, their ROM_START blocks: a custom
    * chip's own ROM) with it, and a clone's parent's zip beside it: the ROMs missing (no entry has the CRC), extra (an
-   * entry of the set's own zip no listed ROM has), renamed (the CRC under another name) and NO_DUMP. A ROM is any line
-   * of a block naming a file and its CRC, whatever its macro. It matches when the first three are none.
+   * entry of the set's own zip no listed ROM has), renamed (no entry has its name and CRC together, but its CRC lies
+   * under another name, which it names: two ROMs whose names are swapped are both) and NO_DUMP. A ROM is any line of a
+   * block naming a file and its CRC, whatever its macro. It matches when the first three are none.
    */
   'research-set': command(
     { '--driver': 'value', '--set': 'value', '--devices': 'value', '--zip': 'value', '--parent-zip': 'value' },
@@ -163,12 +164,16 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
       };
       const own = await read('--zip');
       const all = [...own, ...(await read('--parent-zip'))];
-      const crcs = new Set(all.map((f) => hex(f.crc, 8)));
+      // A ROM matches an entry by its name and CRC together; one whose CRC lies under another name is renamed, so two
+      // ROMs whose names are swapped are both.
+      const entry = (f: { name: string; crc: number }) => `${f.name}:${hex(f.crc, 8)}`;
+      const entries = new Set(all.map(entry));
       const listed = new Set(roms.map((r) => r.crc));
-      const names = new Set(all.map((f) => f.name));
-      const missing = roms.filter((r) => !crcs.has(r.crc));
+      const unmatched = roms.filter((r) => !entries.has(`${r.name}:${r.crc}`));
+      const under = (r: { crc: string }) => all.filter((f) => hex(f.crc, 8) === r.crc).map((f) => f.name);
+      const missing = unmatched.filter((r) => !under(r).length);
+      const renamed = unmatched.filter((r) => under(r).length).map((r) => ({ ...r, under: under(r) }));
       const extra = own.filter((f) => !listed.has(hex(f.crc, 8))).map((f) => ({ name: f.name, crc: hex(f.crc, 8) }));
-      const renamed = roms.filter((r) => !names.has(r.name) && crcs.has(r.crc));
       yield {
         ok: !missing.length && !extra.length && !renamed.length,
         set: name,

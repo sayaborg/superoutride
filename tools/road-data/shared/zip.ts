@@ -17,8 +17,8 @@ async function inflateRaw(bytes: Uint8Array): Promise<Uint8Array> {
 }
 
 /**
- * The files of a zip archive's bytes, by name: each stored or deflated file inflated and checked against the CRC-32
- * its central directory records. It reads no file and needs no Node module. Bytes that are no zip it reads, broken or
+ * The files of a zip archive's bytes, by name (without folders; a name held twice is refused): each stored or deflated
+ * file inflated and checked against the CRC-32 its central directory records. It reads no file and needs no Node module. Bytes that are no zip it reads, broken or
  * cut short, fail with a diagnostic at `where` (the zip's name) and the error that showed it.
  */
 export async function readZip(bytes: Uint8Array, where = 'zip'): Promise<Map<string, ZipFile>> {
@@ -71,6 +71,8 @@ async function zipFiles(bytes: Uint8Array, where: string): Promise<Map<string, Z
       `/${where}/${name}`,
       'The file does not match its CRC-32',
     );
+    // A ROM is found by its name and CRC-32 together: a zip naming a file twice (in two folders) says which it is not.
+    requireInput(!files.has(name), `/${where}/${name}`, `The zip archive holds ${name} twice`);
     files.set(name, { name, crc, data });
   }
   return files;
