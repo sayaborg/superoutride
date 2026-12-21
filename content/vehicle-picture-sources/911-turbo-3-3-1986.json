@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "911_TURBO_3_3_1986",
   "yawVariants": 64,
   "model": {
     "sha256": "a589debdfc8ce91e652a1cdd04ed405346bd2711f46d3984913880dae4344a5d",
+    "source": {
+      "branch": "codex/911-turbo-3-3-1986-glb-source",
+      "commit": "b8446c017152ce8c04c1b90b96d2b3632cd40e36",
+      "path": "content/vehicle-picture-sources/911-turbo-3-3-1986.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

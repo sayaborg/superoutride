@@ -24,7 +24,7 @@ import { TEXEL_PIXELS } from './vehicle-pictures.js';
  * production-only data, saved under `content/vehicle-picture-sources/<set>.json`.
  */
 export const VEHICLE_MODEL_RECIPE_FORMAT = 'superoutride.vehicle-model-recipe';
-export const VEHICLE_MODEL_RECIPE_VERSION = 1;
+export const VEHICLE_MODEL_RECIPE_VERSION = 2;
 
 /** What a role's test reads of a base color (each channel 0–1): its channels, value, saturation, luma and g/r. */
 export const COLOR_TERMS = ['r', 'g', 'b', 'value', 'saturation', 'luma', 'g/r'] as const;
@@ -53,6 +53,13 @@ export interface ModelRole {
 }
 
 /** What every model recipe has: the model, its place on the base point and its sampling. */
+/** A model's place in the repository: a file at a fixed commit of the branch that keeps it. */
+export interface ModelSource {
+  readonly branch: string;
+  readonly commit: string;
+  readonly path: string;
+}
+
 export interface ModelRecipeBase {
   /** The mechanics document whose axles place the model: `content/vehicles/<vehicle>.json`. */
   readonly vehicle: string;
@@ -60,6 +67,11 @@ export interface ModelRecipeBase {
   readonly model: {
     /** The SHA-256 of the one model this recipe is for, as lowercase hexadecimal. */
     readonly sha256: string;
+    /**
+     * Where the model is kept, off main: the file `path` at the fixed `commit` of K's branch `branch`, which the
+     * pictures command fetches when no model is given.
+     */
+    readonly source: ModelSource;
     /** Which of the model's axes, signed, is the vehicle's right, up and forward. */
     readonly right: Axis;
     readonly up: Axis;
@@ -159,13 +171,13 @@ export interface ModelPaintRecipe extends ModelRecipeBase {
   readonly paints: { readonly colors: readonly Rgb[]; readonly within: number; readonly lamp: Rgb };
   /**
    * The steps of each paint's ramp, of the glass's (0 without a glossy finish) and of the greys' (14 slots in all),
-   * measured from the pictures at size 0 of every `sampleYaws`th direction and every bank.
+   * measured from the pictures at size 0 of `measuredYaws` directions evenly spaced from the first and every bank.
    */
   readonly ramps: {
     readonly paints: readonly number[];
     readonly glass: number;
     readonly grey: number;
-    readonly sampleYaws: number;
+    readonly measuredYaws: number;
   };
   /** How its samples are lit: a plain finish, or a glossy one that mirrors its surroundings. */
   readonly finish: PlainFinish | GlossyFinish;
@@ -288,9 +300,24 @@ export function readVehicleModelRecipe(value: unknown): VehicleModelRecipe {
     typeof document.model === 'object' && document.model !== null && Object.hasOwn(document.model, 'frontHub')
       ? 'frontHub'
       : 'frontWheels';
-  const m = readRecord(document.model, '/model', ['sha256', 'right', 'up', 'forward', front]);
+  const m = readRecord(document.model, '/model', ['sha256', 'source', 'right', 'up', 'forward', front]);
+  const s = readRecord(m.source, '/model/source', ['branch', 'commit', 'path']);
   const model = {
     sha256: readString(m.sha256, '/model/sha256', SHA256_TEXT),
+    source: Object.freeze({
+      branch: readString(s.branch, '/model/source/branch', {
+        pattern: /^codex\/[a-z0-9-]+-glb-source$/,
+        patternMessage: 'Expected a branch codex/<name>-glb-source',
+      }),
+      commit: readString(s.commit, '/model/source/commit', {
+        pattern: /^[0-9a-f]{40}$/,
+        patternMessage: 'Expected a full commit id',
+      }),
+      path: readString(s.path, '/model/source/path', {
+        pattern: /^content\/vehicle-picture-sources\/[a-z0-9-]+\.glb$/,
+        patternMessage: 'Expected content/vehicle-picture-sources/<name>.glb',
+      }),
+    }),
     right: readEnum(m.right, AXES, '/model/right'),
     up: readEnum(m.up, AXES, '/model/up'),
     forward: readEnum(m.forward, AXES, '/model/forward'),
@@ -458,13 +485,13 @@ function readPaints(document: Readonly<Record<string, unknown>>, base: ModelReci
         light: readLight(document.light),
         gloss: readNumber(document.gloss, '/gloss', { min: 0, max: 4 }),
       });
-  const r = readRecord(document.ramps, '/ramps', ['paints', ...(glossy ? ['glass'] : []), 'grey', 'sampleYaws']);
+  const r = readRecord(document.ramps, '/ramps', ['paints', ...(glossy ? ['glass'] : []), 'grey', 'measuredYaws']);
   const step = (v: unknown, at: string) => readNumber(v, at, { min: 1, max: 14, integer: true });
   const ramps = Object.freeze({
     paints: readArray(r.paints, '/ramps/paints', step, { length: paints.colors.length }),
     glass: glossy ? step(r.glass, '/ramps/glass') : 0,
     grey: step(r.grey, '/ramps/grey'),
-    sampleYaws: readNumber(r.sampleYaws, '/ramps/sampleYaws', { min: 1, max: 256, integer: true }),
+    measuredYaws: readNumber(r.measuredYaws, '/ramps/measuredYaws', { min: 1, max: 256, integer: true }),
   });
   requireAdmission(
     ramps.paints.reduce((sum, n) => sum + n, ramps.glass + ramps.grey) === 14,
@@ -473,9 +500,9 @@ function readPaints(document: Readonly<Record<string, unknown>>, base: ModelReci
     'The ramps share the 14 picture colors',
   );
   requireAdmission(
-    base.yawVariants % ramps.sampleYaws === 0,
+    base.yawVariants % ramps.measuredYaws === 0,
     'invalid_value',
-    '/ramps/sampleYaws',
+    '/ramps/measuredYaws',
     "Expected a number of directions that divides the set's",
   );
   const wheels = readArray(document.wheels, '/wheels', (v, at): ModelWheel => {

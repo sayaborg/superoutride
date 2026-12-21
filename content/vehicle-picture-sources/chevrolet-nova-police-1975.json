@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "CHEVROLET_NOVA_POLICE_1975",
   "yawVariants": 64,
   "model": {
     "sha256": "4ed464305f3f0599ebde78910dae87b9b24aac6dc189f4ed7544aed884b89ebf",
+    "source": {
+      "branch": "codex/chevrolet-nova-police-1975-glb-source",
+      "commit": "f9b3913a181e710975589d194304ebac1abb549b",
+      "path": "content/vehicle-picture-sources/chevrolet-nova-police-1975.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -30,7 +35,7 @@
     "paints": [4, 3, 1, 1],
     "glass": 2,
     "grey": 3,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

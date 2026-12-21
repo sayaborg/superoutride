@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "MCLAREN_M23_PP_SPEC",
   "yawVariants": 64,
   "model": {
     "sha256": "450fa9eecf56b40a02399e954cfc6ad065d9f39d0fdfc5a8a026c8180d1e60bd",
+    "source": {
+      "branch": "codex/m23-glb-source",
+      "commit": "01d4d0e9e2764f3cc861b6f953e12f0382512dc3",
+      "path": "content/vehicle-picture-sources/mclaren-m23-pp-spec.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",

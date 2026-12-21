@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "COUNTACH_5000_QV_1985",
   "yawVariants": 64,
   "model": {
     "sha256": "a21ffd163bf82e3820c6b974ec2c9ef9446d340383dfde39d739de8abe27a7cc",
+    "source": {
+      "branch": "codex/countach-5000-qv-1985-glb-source",
+      "commit": "1e5c87fcc0b1aecbbc3c967fbe48f7ec27362478",
+      "path": "content/vehicle-picture-sources/countach-5000-qv-1985.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

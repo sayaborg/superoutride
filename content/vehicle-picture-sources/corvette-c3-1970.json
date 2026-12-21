@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "CORVETTE_C3_1970",
   "yawVariants": 64,
   "model": {
     "sha256": "bc6733bd71e958c674a1052062999ce27cb08e780040e7871c2200dfda6ab052",
+    "source": {
+      "branch": "codex/corvette-c3-1970-glb-source",
+      "commit": "4dfc8004a97e52996d4a8b296625c94977ca7e6d",
+      "path": "content/vehicle-picture-sources/corvette-c3-1970.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

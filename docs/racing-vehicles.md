@@ -218,7 +218,7 @@ npm test
 ```
 
 The M23 ARCADE SPEC's set is not among them: it is baked from K's model, which is kept off main, by
-`npm run pictures -- mclaren-m23-pp-spec replace --model <file.glb>` ([Model solids](image-assets.md#model-solids)).
+`npm run pictures -- mclaren-m23-pp-spec replace` ([Model solids](image-assets.md#model-solids)).
 
 `npm run contact-explosion` makes the explosion's sound alone; its pictures are POLE POSITION II's, which the road data
 tool writes ([Authored contact response](content-and-gameplay.md#authored-contact-response)).

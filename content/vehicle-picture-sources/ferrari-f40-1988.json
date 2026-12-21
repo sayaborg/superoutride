@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "FERRARI_F40_1988",
   "yawVariants": 64,
   "model": {
     "sha256": "1d15daa64c325c7645dc6101fc0aaf7a190388d070b5f4bbdc7dd0e48c7e9eeb",
+    "source": {
+      "branch": "codex/f40-1988-glb-source",
+      "commit": "0f6efd3ea1fb30af8387bf3d394b3a1cdbbff9e1",
+      "path": "content/vehicle-picture-sources/ferrari-f40-1988.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

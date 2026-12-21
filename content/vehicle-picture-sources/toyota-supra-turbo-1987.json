@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "TOYOTA_SUPRA_TURBO_1987",
   "yawVariants": 64,
   "model": {
     "sha256": "21ba6b6e4c6d275f8fe460def7517e2c608a8085a3ba228cd7786183eafca000",
+    "source": {
+      "branch": "codex/toyota-supra-turbo-1987-glb-source",
+      "commit": "ffcf49115720e1d482ab78c67571b1841fb543bd",
+      "path": "content/vehicle-picture-sources/toyota-supra-turbo-1987.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -25,7 +30,7 @@
     "paints": [7],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

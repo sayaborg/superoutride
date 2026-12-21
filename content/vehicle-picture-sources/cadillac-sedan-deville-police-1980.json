@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "CADILLAC_SEDAN_DEVILLE_POLICE_1980",
   "yawVariants": 64,
   "model": {
     "sha256": "6a7626ef66f793596c0bae5fcf1bca2636363c3d24b85ff3c79a98388b28fd8e",
+    "source": {
+      "branch": "codex/cadillac-sedan-deville-police-1980-glb-source",
+      "commit": "0a2c41dbacb92afa374708b8625a83293c7efd00",
+      "path": "content/vehicle-picture-sources/cadillac-sedan-deville-police-1980.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -29,7 +34,7 @@
     "paints": [5, 3, 1],
     "glass": 2,
     "grey": 3,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

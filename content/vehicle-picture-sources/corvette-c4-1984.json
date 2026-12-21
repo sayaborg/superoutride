@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "CORVETTE_C4_1984",
   "yawVariants": 64,
   "model": {
     "sha256": "1b4ace19e2377ba2b308f696f59958de59460dddc2720e389b8750e782996334",
+    "source": {
+      "branch": "codex/corvette-c4-1984-glb-source",
+      "commit": "7a8fcbebb93ab1ed0726a28f51b787ddbd882336",
+      "path": "content/vehicle-picture-sources/corvette-c4-1984.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -25,7 +30,7 @@
     "paints": [7],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

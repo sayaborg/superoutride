@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "FORD_ECONOLINE_E_150_1983",
   "yawVariants": 64,
   "model": {
     "sha256": "bbaddb6844fda0b31f471eb14da4f2ab3eaa68cceac00fad5110ef46906ff088",
+    "source": {
+      "branch": "codex/ford-econoline-e-150-1983-glb-source",
+      "commit": "d12c8a6284947c6d00423856d726f49ee3ca5b61",
+      "path": "content/vehicle-picture-sources/ford-econoline-e-150-1983.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -25,7 +30,7 @@
     "paints": [7],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

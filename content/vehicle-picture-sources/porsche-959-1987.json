@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "PORSCHE_959_1987",
   "yawVariants": 64,
   "model": {
     "sha256": "e426f91da1fc2a51db8f175ad2c362e6bb7c251822519d8e13412339062851c9",
+    "source": {
+      "branch": "codex/porsche-959-1987-glb-source",
+      "commit": "def75e0c9d0795d298807e733f1327c0db083c07",
+      "path": "content/vehicle-picture-sources/porsche-959-1987.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [
