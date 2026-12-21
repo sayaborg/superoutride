@@ -7,7 +7,7 @@
  * Addresses are OUTRUN's.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
-import { phaseGains, phaseSteps, phaseUnit, type ProgramClock } from './clock.js';
+import { PHASE_SPEED, phaseGains, phaseSteps, phaseUnit, type ProgramClock } from './clock.js';
 import type { HeightTable } from './road-tables.js';
 
 /** Every segment's slope but kind 4's is held at this, 16.16 rows a line (S 0x2044). */
@@ -375,7 +375,8 @@ export interface DrivenRun {
  * Table `number` run alone from its point, its base `base`, in the limit of a speed falling to 0: between one phase
  * unit and the next the state settles, its ticks gaining nothing; then a tick gains 1 (a `phaseUnit` of road). A hold
  * is counted at `kmh`, the phase word's whole gains tick by tick from a carry of 0 (`phaseGains`), each tick a `kmh ×
- * step / 65536` of road. Each table counts its units from its start. Ends when the procedure starts table 0 again.
+ * step / 65536` of road, `kmh` a whole speed; a hold that cannot count down at it (a tick's gain over the table's step
+ * floors to 0) is refused. Each table counts its units from its start. Ends when the procedure starts table 0 again.
  */
 export function driveTable(
   number: number,
@@ -434,7 +435,13 @@ export function driveTable(
       const speed = kmh(at / scale),
         holdTick = speed * clock.step * phaseSteps(clock);
       const gains = phaseGains(clock, speed);
-      while (holds(s, counts)) {
+      // The gains repeat every `PHASE_SPEED` ticks: a wait not counted down over that many never is.
+      for (let n = 0, wait = s.wait; holds(s, counts); n++) {
+        if (n > 0 && n % PHASE_SPEED === 0) {
+          if (s.wait === wait)
+            throw new RangeError(`Height table ${number}'s hold does not count down at ${speed} km/h`);
+          wait = s.wait;
+        }
         tick(s, gains.next().value, counts, tables);
         window(s, counts);
         sample(w, at + holdTick);

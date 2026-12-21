@@ -4,13 +4,20 @@
  * side by side, tick by tick at the original's top speed, and compares every tick's 512 line words. It writes nothing.
  */
 import { romDiffers } from './shared/conversion-errors.js';
-import { phaseGains, type ProgramClock } from './out-run-hardware/clock.js';
+import { PHASE_SPEED, phaseGains, type ProgramClock } from './out-run-hardware/clock.js';
 import { Cpu68000 } from './cpu/cpu-68000.js';
 import { level, procedureTick } from './out-run-hardware/height-procedure.js';
 import { assemblePrograms, OUTRUN_ROMS } from './outrun/outrun-rom.js';
 import { OUTRUN_HEIGHT_TABLES, readClock, readTopKmh, outrunCourseTables } from './outrun/outrun-road.js';
 import { readHeightTable, type HeightTable } from './out-run-hardware/road-tables.js';
-import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
+import {
+  command,
+  namedOption,
+  numberOption,
+  readSource,
+  zipOptions,
+  type RoadDataCommands,
+} from './road-data-commands.js';
 import { assembleTurboOutrunPrograms, TURBO_OUTRUN_ROMS } from './turbo-outrun/turbo-outrun-rom.js';
 import {
   readConstants,
@@ -68,7 +75,8 @@ function compare(o: Original, table: number, kmh: number) {
   const s = level(o.clock.heights.level);
   const gains = phaseGains(o.clock, kmh);
   let phase = 0,
-    after: number | null = null;
+    after: number | null = null,
+    period = '';
   for (let tick = 0; tick < MOST_TICKS; tick++) {
     const gain = gains.next().value as number;
     phase = (phase + gain) & 0xffff;
@@ -88,6 +96,12 @@ function compare(o: Original, table: number, kmh: number) {
         return { ticks: tick + 1, unlike: { tick: tick - BEFORE, line: k, code, model: words[k]! } };
     }
     if (tick > BEFORE && after === null && s.state === 1 && s.pending === 0) after = tick;
+    // The gains repeat every `PHASE_SPEED` ticks: a state that comes back to itself over them never runs on.
+    if (after === null && tick > BEFORE && tick % PHASE_SPEED === 0) {
+      const now = JSON.stringify(s);
+      if (now === period) throw new RangeError(`Table ${table} of ${o.name} does not run on at ${kmh} km/h`);
+      period = now;
+    }
     if (after !== null && tick - after >= AFTER) return { ticks: tick + 1, unlike: null };
   }
   throw romDiffers(`Table ${table} of ${o.name} runs past ${MOST_TICKS} ticks`);
@@ -124,24 +138,21 @@ export const HEIGHT_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
           named: named.turbo,
         },
       ];
-      const only = options.get('--table'),
-        kmh = options.get('--kmh');
-      let runs = 0,
-        ticks = 0;
+      // Every table the courses name, or those `--table` names; each at the original's top speed or `--kmh`.
+      const all = originals.flatMap((o) => o.named.map((table) => ({ o, table })));
+      const runs = namedOption(options, '--table', all, ({ table }) => String(table));
+      let ticks = 0;
       const unlike: unknown[] = [];
-      for (const o of originals)
-        for (const table of o.named) {
-          if (only !== undefined && Number(only) !== table) continue;
-          const run = compare(o, table, kmh === undefined ? o.kmh : Number(kmh));
-          runs++;
-          ticks += run.ticks;
-          if (run.unlike) unlike.push({ original: o.name, table, ...run.unlike });
-        }
+      for (const { o, table } of runs) {
+        const run = compare(o, table, numberOption(options, '--kmh', { whole: true, least: 1 }, o.kmh));
+        ticks += run.ticks;
+        if (run.unlike) unlike.push({ original: o.name, table, ...run.unlike });
+      }
       if (unlike.length)
         throw Object.assign(new Error("The heights' procedure differs from the original's code"), {
           diagnostics: unlike.map((u) => ({ kind: 'tool', code: 'unlike', path: '', message: JSON.stringify(u) })),
         });
-      yield { ok: true, runs, ticks };
+      yield { ok: true, runs: runs.length, of: all.length, ticks };
     },
     [OUTRUN_ROMS, TURBO_OUTRUN_ROMS],
   ),

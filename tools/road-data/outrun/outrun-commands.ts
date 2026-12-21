@@ -15,6 +15,8 @@ import { readClock, readTopKmh, type Stage } from './outrun-road.js';
 import { pathOffset, pathTurn, takenAt, type HeightTable } from '../out-run-hardware/road-tables.js';
 import {
   dumpDirectory,
+  namedOption,
+  numberOption,
   ORIGINALS_DIRECTORY,
   readSource,
   zipOptions,
@@ -50,7 +52,8 @@ export const OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
       const summary = stages.map((stage) => {
         const starts = stage.curves.map((c) => c.position);
         // The path aligned with the curves: a stage's path may run ahead of them.
-        const offset = pathOffset(stage.curves, stage.path, length);
+        const offset = pathOffset(stage.curves, stage.path, length),
+          last = stage.path.x.length - 1;
         return {
           number: `0x${stage.number.toString(16)}`,
           curves: stage.curves.length,
@@ -62,16 +65,27 @@ export const OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
           turn: degrees(pathTurn(stage.path, 0, length)),
           segments: stage.curves.map((c, i) => {
             const end = Math.min(starts[i + 1] ?? length, length);
+            // A segment's turn and a curve's rate over the path's positions it covers, 0 to the path's last.
+            const covered = (from: number, to: number) =>
+              [Math.max(from - offset, 0), Math.max(Math.min(to - offset, last), 0)] as const;
+            const span = covered(c.position, end);
             // A curve's rate inside it: a join spreads its turn over a position or two either side.
-            const inside = [c.position + JOIN - offset, end - JOIN - offset] as const;
+            const inside = covered(c.position + JOIN, end - JOIN);
+            const insideTurn = inside[1] > inside[0] ? Math.abs(pathTurn(stage.path, ...inside)) : 0;
             return {
               from: c.position,
               to: end,
               kind: c.kind,
               radius: c.radius,
-              measured:
-                c.kind === 1 ? null : round1((inside[1] - inside[0]) / Math.abs(pathTurn(stage.path, ...inside))),
-              turn: degrees(pathTurn(stage.path, c.position - offset, end - offset)),
+              ...(c.kind === 1
+                ? { unmeasured: 'a straight' }
+                : insideTurn > 0
+                  ? { measured: round1((inside[1] - inside[0]) / insideTurn) }
+                  : { unmeasured: 'the path does not turn inside it' }),
+              turn: degrees(span[1] > span[0] ? pathTurn(stage.path, ...span) : 0),
+              ...(span[0] + offset !== c.position || span[1] + offset !== end
+                ? { pathCovers: [span[0] + offset, span[1] + offset] }
+                : {}),
             };
           }),
         };
@@ -100,16 +114,14 @@ export const OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
         heightTables: Record<string, HeightTable>;
       };
       const { programs } = await readPrograms(options);
-      const kmh = Number(options.get('--kmh') ?? readTopKmh(programs));
-      requireInput(kmh > 0, '/arguments/--kmh', '--kmh is a speed above 0');
-      const only = options.get('--stage');
+      const kmh = numberOption(options, '--kmh', { whole: true, least: 1 }, readTopKmh(programs));
       const clock = readClock(programs);
       const tables = new Map(Object.entries(dump.heightTables).map(([n, table]) => [Number(n), table]));
       const positions = Array.from({ length: dump.stageLength * 4 }, (_, i) => i / 4);
       const stages = [];
-      for (const stage of dump.stages) {
-        const name = `0x${stage.number.toString(16)}`;
-        if (only && only !== name) continue;
+      const stageName = (stage: Stage) => `0x${stage.number.toString(16)}`;
+      for (const stage of namedOption(options, '--stage', dump.stages, stageName)) {
+        const name = stageName(stage);
         const taken = takenAt(stage.widthsHeights);
         const tops = hillsAlong(taken, tables, positions, () => kmh, clock);
         await atomicWrite(
