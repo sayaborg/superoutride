@@ -839,7 +839,11 @@ Owned records and arrays are immutable, including nested image data. Live actor,
 clock state belong to runs. Object identity is local to a compilation; cross-build identity uses digests.
 
 A course's identity is what runs read of it, taken from the compiled course itself, never from a list of its inputs.
-`buildSha256` is the `dataDigest` (`src/core/data-digest.ts`) of the compiled course with its compiler record: its type,
+`dataDigest` (`src/core/data-digest.ts`) digests a value in its canonical form: arrays in order, an object's properties
+and a map's entries in the order of their names, and a value met twice as its value each time, so neither the order a
+document or compiler wrote its keys in nor whether two equal values are one object changes an identity; a value whose
+objects refer to each other names them (a Section met anywhere but in the course's list of Sections counts as its ID).
+`buildSha256` is the `dataDigest` of the compiled course with its compiler record: its type,
 rules, gates and Sections, in order, with everything they hold — exit Link, plan, lanes, Boundaries, heights, weather,
 materials (each surface material's values), barriers, ground and treads, solid objects and crossings — but not its
 map's bearing, not its Sections' appearance (`appearance`, `color`, `colorFrom`, `under`), which no run reads, and not
@@ -1653,8 +1657,12 @@ reference times' `after`). The
 times are seconds before any class margin, as the reference runs measured them, and are delivered so; only a
 Run's budget rounds, once, after its margin is applied.
 
-A saved product is current while its identities equal the current course build, run vehicle and procedure
-identities (the engine loudness: its own sources and procedure). Builds admit the saved products ([`compileContent`](../tools/authoring/compile-content.ts)) and derive the
+Each measured product holds the identities of what its measurement reads, and is current while they equal the current
+ones, whatever else changed: racing lines their course, procedure and timing vehicles; reference times their course,
+procedure, the racing lines their runs drove, the crossing cars' vehicles and each vehicle; the engine loudness its
+procedure and each vehicle's inputs ([Audio](audio.md#engine-loudness)). A record compares a course's and a vehicle's
+run identities, and a build its files' digests: three questions, each answered by its own identities. The measurement
+plan says, for each saved product it measures again, why: the first of its identities that is stale, by its field. Builds admit the saved products ([`compileContent`](../tools/authoring/compile-content.ts)) and derive the
 delivered racing lines, reference times and schedules from them, each once. A saved product that is stale, absent or
 owned by nothing measured, or reference times whose entries are not the vehicles the
 classes run on that course in catalog order (a measurement no class uses is stale), fail

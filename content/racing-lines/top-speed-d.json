@@ -1,14 +1,14 @@
 {
   "format": "superoutride.racing-line",
   "version": 3,
-  "courseBuildSha256": "1ad2fe05cb058de419152d23f9a552240a0b740eba921e5edc3b620adfa81e6d",
+  "courseBuildSha256": "c709b041a4e558c6c40b2c5c2cae8c3d7dc36b8a2e05bcc5599d6c5ca510a566",
   "procedureSha256": "5e2834a7bc10d87a7dd55ed5ada93b230522ba94fa640599eb1da3c13381a1f5",
   "spacing": 5,
   "lengthWeight": 0.0001,
   "vehicles": [
     {
       "vehicleId": "RX_7_TURBO_II_1987",
-      "vehicleSha256": "ba15ebe4f04fa311ce522d6c9e2242d94f036bbb2a3ddce32ac12c02f8ad3cec",
+      "vehicleSha256": "961cb8fcbda7f8eb53bc40056a3cbb1745191e6963e050db4a6e0ceae90308fe",
       "seconds": 480.263,
       "minimumCurvatureSeconds": 481.85
     }

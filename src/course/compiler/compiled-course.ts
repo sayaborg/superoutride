@@ -288,11 +288,12 @@ export async function compileCourseDocument(
     // Close a circuit's cycle before freezing/publication. No open Section or construction table escapes.
     for (const section of sections) Object.freeze(section);
     // The course as runs read it: everything it holds but its map's bearing, its Sections' appearance and where it lays
-    // them in the plan, with the compiler that made it
+    // them in the plan, with the compiler that made it; each Section held in its list and met elsewhere by its ID
     // ([identity](../../../docs/content-and-gameplay.md#compiled-identity-and-project-publication)).
+    const held = sections.map((section) => ({ ...section }));
     const outside = new Map<object, ReadonlySet<string>>(),
       rules = Object.freeze({ maxLaps: document.maxLaps });
-    for (const section of sections) {
+    for (const section of held) {
       outside.set(section, OUTSIDE_IDENTITY.section);
       for (const segment of section.segments) outside.set(segment, OUTSIDE_IDENTITY.segment);
     }
@@ -303,8 +304,11 @@ export async function compileCourseDocument(
       outside.set(link.to, OUTSIDE_IDENTITY.cut);
     }
     const buildSha256 = await dataDigest(
-      { compiler: COURSE_COMPILER, type, rules, gates, sections },
-      (owner, key) => outside.get(owner)?.has(key) === true,
+      { compiler: COURSE_COMPILER, type, rules, gates, sections: held },
+      {
+        leave: (owner, key) => outside.get(owner)?.has(key) === true,
+        names: new Map(sections.map((section) => [section, section.id])),
+      },
     );
     return courseSuccess(
       Object.freeze({

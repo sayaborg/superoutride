@@ -249,7 +249,8 @@ npm run measure -- trace --course tsukuba --vehicle TESTAROSSA --out /tmp/refere
 `generate` solves again each course's stale or absent racing lines first (a line is also stale when a vehicle that times
 it changed), then measures again only the reference
 times and the engine loudness whose identities are stale or that are absent (reference times hold the identity of the
-lines their runs drove, so lines solved again to another shape make their course's reference times stale), writes them, removes saved products no course owns, and prints what it measured with each changed
+lines their runs drove, so lines solved again to another shape make their course's reference times stale), writes them, removes saved products no course owns, and prints why each stale product was stale (`stale`: its file and
+stale field, and the reason) and what it measured with each changed
 time (`before`, `after` and `difference` by gate and lap). `regenerate` measures and writes everything. `compare`
 measures everything, writes nothing, and fails listing the files that would change; CI does not run it. `trace` writes
 one reference run of a course a class runs (route index and laps optional; laps default to the first class running

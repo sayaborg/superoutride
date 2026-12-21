@@ -121,7 +121,7 @@ try {
   // Pictures this checkout's import makes otherwise than the archive's: name each in the PR.
   console.log(JSON.stringify({ ok: true, build: commit, written, deleted, imported, differing }));
   const stale = await staleMeasurements(store, compiled.value);
-  console.log(JSON.stringify({ measure: stale.courses, engineLoudness: stale.loudness }));
+  console.log(JSON.stringify({ measure: stale.courses, engineLoudness: stale.loudness, stale: stale.reasons }));
 } catch (error) {
   reportError(error);
 }

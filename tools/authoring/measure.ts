@@ -22,10 +22,12 @@ import {
 } from './measured-products.js';
 import type { CompiledContent } from './compile-content.js';
 import type { ContentStore } from './content-store.js';
+import type { AdmissionResult } from '../../src/core/admission.js';
 import {
   ENGINE_LOUDNESS_FORMAT,
   engineLoudnessSources,
   readEngineLoudness,
+  type EngineLoudnessSources,
   type EngineLoudnessDocument,
 } from '../../src/content/engine-loudness.js';
 import { ENGINE_LOUDNESS_PATH, engineLoudnessProcedureSha256, measureEngineLoudness } from './engine-loudness.js';
@@ -68,7 +70,15 @@ export interface MeasuredChange {
   readonly text: string | null;
 }
 
+/** Why a saved measured product is not current: the path of the file, and of its stale field, and the reason. */
+export interface MeasurementReason {
+  readonly path: string;
+  readonly reason: string;
+}
+
 export interface MeasurementPlan {
+  /** Why each saved product it measures again is not current (none when everything is asked). */
+  readonly reasons: readonly MeasurementReason[];
   /** The jobs to run: one per vehicle with anything stale (everything when asked). */
   readonly jobs: readonly MeasureJob[];
   /** The courses whose racing lines are solved: those stale (every course when asked). */
@@ -118,6 +128,15 @@ export function runMeasureJob(
  * those of a course whose lines are stale are current while they hold the saved lines'.
  */
 async function assessMeasurement(store: ContentStore, content: CompiledContent, everything: boolean, solve: boolean) {
+  // Why each saved product is not current, by its path: its first stale or malformed field's diagnostic, or absent.
+  const reasons: MeasurementReason[] = [];
+  const noteStale = (path: string, read: AdmissionResult<unknown> | null) => {
+    const [diagnostic] = read && !read.ok ? read.diagnostics : [];
+    reasons.push({
+      path: `${path}${diagnostic?.path ?? ''}`,
+      reason: !savedNames.has(path) ? 'It is absent' : (diagnostic?.message ?? 'Its racing lines are absent'),
+    });
+  };
   const savedNames = new Set([
     ...(await store.list('reference-times')).map((name) => `reference-times/${name}`),
     ...(await store.list('racing-lines')).map((name) => `racing-lines/${name}`),
@@ -159,7 +178,9 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
   for (const course of content.courses) {
     const saved = await savedJson(racingLinePath(course.id));
     const timing = racingLineTiming(course.id);
-    const stale = everything || !readSavedRacingLines(course, lineSha256, timing, saved).ok;
+    const read = readSavedRacingLines(course, lineSha256, timing, saved);
+    if (!everything && !read.ok) noteStale(racingLinePath(course.id), read);
+    const stale = everything || !read.ok;
     const next =
       stale && solve
         ? measureRacingLines(course, RACING_LINE_PROCEDURE, lineSha256, timing, content.definitions.vehicles)
@@ -191,18 +212,18 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
       linesSha256 === null
         ? null
         : readSavedReferenceTimes(course, referenceSha256, linesSha256, crossings, identities(candidates), saved);
+    if (!everything && read && !read.whole.ok) noteStale(referenceTimesPath(course.id), read.whole);
+    if (!everything && !read) noteStale(referenceTimesPath(course.id), null);
     courses.push({ course, candidates, crossings, linesSha256, saved, whole: read?.whole.ok === true });
     fresh.set(course.id, read?.current ?? new Map());
   }
-  // Each catalog vehicle's saved engine loudness while its identities are current; any other change measures all.
-  const loudnessSources = engineLoudnessSources(content.definitions.vehicles, content.audio.sha256);
+  // Each catalog vehicle's saved engine loudness while what it is measured from is unchanged.
+  const loudnessSources = await engineLoudnessSources(content.definitions.vehicles, content.audio.control);
   const loudnessSha256 = await engineLoudnessProcedureSha256();
   const savedLoudness = await savedJson(ENGINE_LOUDNESS_PATH);
-  const freshLoudness = new Map<string, number>();
-  if (!everything) {
-    const current = readEngineLoudness(savedLoudness, loudnessSources, '', { procedureSha256: loudnessSha256 });
-    if (current.ok) for (const [vehicleId, lufs] of current.value) freshLoudness.set(vehicleId, lufs);
-  }
+  const loudness = readEngineLoudness(savedLoudness, loudnessSources, '', { procedureSha256: loudnessSha256 });
+  const freshLoudness: ReadonlyMap<string, number> = everything ? new Map() : loudness.current;
+  if (!everything && !loudness.whole.ok) noteStale(ENGINE_LOUDNESS_PATH, loudness.whole);
   /** The courses whose reference times `vehicleId` must run again. */
   const due = (vehicleId: string) =>
     courses
@@ -212,6 +233,7 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
       )
       .map(({ course }) => course.id);
   return {
+    reasons,
     vehicles,
     lines,
     staleLines,
@@ -234,8 +256,9 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
  * solving or running anything.
  */
 export async function staleMeasurements(store: ContentStore, content: CompiledContent) {
-  const { vehicles, staleLines, due, freshLoudness } = await assessMeasurement(store, content, false, false);
+  const { reasons, vehicles, staleLines, due, freshLoudness } = await assessMeasurement(store, content, false, false);
   return {
+    reasons,
     courses: [...new Set([...staleLines.map(({ course }) => course.id), ...[...vehicles.keys()].flatMap(due)])],
     loudness: [...vehicles.keys()].some((vehicleId) => !freshLoudness.has(vehicleId)),
   };
@@ -252,6 +275,7 @@ export async function planMeasurement(
   everything: boolean,
 ): Promise<MeasurementPlan> {
   const {
+    reasons,
     vehicles,
     lines,
     staleLines,
@@ -310,7 +334,7 @@ export async function planMeasurement(
     freshLoudness,
     extra,
   });
-  return { jobs, racingLines: staleLines.map(({ course }) => course.id), extra, assemble };
+  return { reasons, jobs, racingLines: staleLines.map(({ course }) => course.id), extra, assemble };
 }
 
 /** The files a measurement's results save, from what its plan read, as plain values. */
@@ -329,7 +353,7 @@ function assembler(plan: {
     readonly fresh: ReadonlyMap<string, SavedReferenceVehicle>;
   }[];
   readonly referenceSha256: string;
-  readonly loudnessSources: ReturnType<typeof engineLoudnessSources>;
+  readonly loudnessSources: EngineLoudnessSources;
   readonly loudnessSha256: string;
   readonly savedLoudness: unknown;
   readonly freshLoudness: ReadonlyMap<string, number>;
@@ -382,8 +406,7 @@ function assembler(plan: {
       const loudness: EngineLoudnessDocument = {
         ...ENGINE_LOUDNESS_FORMAT,
         procedureSha256: loudnessSha256,
-        audioSha256: loudnessSources.audioSha256,
-        vehicles: loudnessSources.vehicles.map((sources) => ({
+        vehicles: loudnessSources.map((sources) => ({
           ...sources,
           lufs: results.get(sources.vehicleId)?.lufs ?? freshLoudness.get(sources.vehicleId)!,
         })),

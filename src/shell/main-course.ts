@@ -178,7 +178,7 @@ async function startPage(): Promise<void> {
     const audioSettings = await reading.read(loadAudioSettings);
     const surfaceSounds = await reading.read(loadSurfaceSounds);
     const engineLoudness = await reading.read((delivery) =>
-      loadEngineLoudness(delivery, vehicles, audioSettings.sha256),
+      loadEngineLoudness(delivery, vehicles, audioSettings.control),
     );
     reading.finish();
     const shell = devices.joinAudio(

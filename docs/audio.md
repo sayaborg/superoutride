@@ -219,12 +219,13 @@ gate 10 LU below the gated mean. The procedure's record (`ENGINE_LOUDNESS_PROCED
 rate and what it meters; the SHA-256 of its JSON is its identity, and a change to its results raises its
 version.
 
-`content/engine-loudness/default.json` is the one `superoutride.engine-loudness` version 6 document, with exactly
-`format`, `version`, `procedureSha256`, `audioSha256` (the audio document's SHA-256) and `vehicles`: every catalog
-vehicle once, in catalog order, with `vehicleId`, `vehicleSha256` (its mechanics document's SHA-256), `soundSha256`
-(its engine sound document's) and `lufs`, its one loudness (LUFS). The
+`content/engine-loudness/default.json` is the one `superoutride.engine-loudness` version 7 document, with exactly
+`format`, `version`, `procedureSha256` and `vehicles`: every catalog vehicle once, in catalog order, with `vehicleId`,
+`inputsSha256` (`engineLoudnessInputs`: the `dataDigest` of what its measurement reads, its engine sound's acoustic
+values, its idle and redline engine speeds and the audio's observation window, and nothing else of the vehicle, its
+sound's document or the audio settings) and `lufs`, its one loudness (LUFS). The
 measurement tool writes it ([Development](development.md#measured-products)),
-measuring every vehicle again when any identity differs; a build admits it as a
+measuring again each vehicle whose inputs differ, and every vehicle when the procedure does; a build admits it as a
 [measured product](content-and-gameplay.md#measured-products), refusing it as stale when any identity differs, and
 delivers it as saved (kind `engine-loudness`, ID `default`). [`readEngineLoudness`](../src/content/engine-loudness.ts)
 is its one reader; a vehicle whose `lufs` is not a number is refused at its `lufs`.

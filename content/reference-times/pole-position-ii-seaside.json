@@ -1,13 +1,14 @@
 {
   "format": "superoutride.reference-times",
-  "version": 4,
-  "courseBuildSha256": "31d341c915f4fed786a902ed5cf56a018f9cc296df451c31f3f1f38b64ad7fd1",
-  "procedureSha256": "ef8a809e6c433e587dce6525514c9c73370b6dc816da26fc12f1af8975bdc4ef",
+  "version": 5,
+  "courseBuildSha256": "6a9b91fe823dac5c817803f8825f7a8f701daaf0a33610d1e15a3419a70efb5a",
+  "procedureSha256": "320dc87cff96945b1f6b3521be955923645b79040051e7a1c2a05233ad33b8f5",
+  "racingLinesSha256": "e390be4cd1c85ac1d59ae14ced9e62a6fcc0d3505f677d4c50795dcc81620560",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
-      "vehicleSha256": "e04569af30116e07ec908567358d50716aafce41c0ca1f3583eb79914cbb5021",
+      "vehicleSha256": "8bbd2e2839bba7201485a092fd2b979f8bc9caab070844bcb7567e5a3e01eb45",
       "initialSeconds": 69.44079267345413,
       "after": [["seaside-GOAL", [72.37379162296997, 72.50047931102839, 72.47225690709843]]]
     }

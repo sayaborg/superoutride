@@ -653,13 +653,13 @@ async function measuredFiles(
   requireLoaded(
     readEngineLoudness(
       loudness,
-      engineLoudnessSources(definitions.vehicles, audio.sha256),
+      await engineLoudnessSources(definitions.vehicles, audio.control),
       `content/${ENGINE_LOUDNESS_PATH}`,
       {
         procedureSha256: await engineLoudnessProcedureSha256(),
         mismatch: staleMeasurement,
       },
-    ),
+    ).whole,
   );
   add('engine-loudness', ENGINE_LOUDNESS_ID, encodeContentJson(loudness));
   const lineSha256 = await procedureSha256(RACING_LINE_PROCEDURE);
