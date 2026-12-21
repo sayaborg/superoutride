@@ -138410,13 +138410,6 @@
           "background": { "image": "cisco-heat-sky-3-0-0-0", "horizonY": 320, "yawOrigin": 35.487821 },
           "window": null,
           "transition": 0
-        },
-        {
-          "at": { "joint": "s8", "offset": -68.476056 },
-          "name": "STAGE 4",
-          "background": { "image": "cisco-heat-sky-3-0-0-8", "horizonY": 320, "yawOrigin": 35.487821 },
-          "window": null,
-          "transition": 177.777778
         }
       ],
       "weather": [],

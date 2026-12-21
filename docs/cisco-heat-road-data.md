@@ -204,6 +204,10 @@ CPU's, road 2's the second's, alike but for their sky's fade.
 - **Its sky's entries** 57 to 62 are its first set of 16 pens each (M 0xED9C, from M 0xDB2A's table, a long a stage);
   from its stage's position (M 0xEFF6, a long a stage: 310,000 in STAGE 1, 560,000 in the others) its fade (M 0xEF62)
   lays the eight sets after it over them 16 bytes a tick, 96 ticks, over layer 0, and in STAGE 5 over both (`skyFade`).
+  The screen shows layer 1's sky, the second layer drawn over the first with pen 15 clear (Its two layers, below;
+  `SHOWN_SKY_LAYER`): MAME shows STAGE 1's sky keeping its first set past 310,000 while layer 0's fades. So the fade of
+  STAGES 1 to 4, over layer 0 alone, changes no sky the screen shows, as the original draws it; STAGE 5's alone does
+  (`shownSkyFade`).
 - **Its colour changes** (M 0xF00A, `colourChanges`): two lists a stage of 10-byte records, a word its kind, a long its
   position and a long its colours' address. Its position list (M 0xF21C, M 0xDC7E's from its second long) takes each
   record once the car's position reaches its own; its corners' list (M 0xDB3E, a long a stage) one a right angle, in
@@ -458,8 +462,9 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   rear frame (the first frame the cars take by their angle, M 0xCE52; its frames' table at M 0x5CDC) 79 colored
   columns; a car's zoom is its objects' table's word w as (w / 2 & 127) + (w / 8 & 31) (M 0xCDB4), 128 its own size,
   at 92 to 96 positions, where its road shows 0.809 to 0.815 pixels a unit; so it is 97.3 units, a unit 20.2 mm.
-- **Its skies** are its planes' scenes in force, each at the row offset it is loaded at, with the sky's entries' first
-  set, and their last from where its fade begins, laid over its 96 ticks at 200 km/h; a scene's start is a change at
+- **Its skies** are its planes' scenes in force, each at the row offset it is loaded at, with the shown layer's sky's
+  entries' first set, and their last from where a fade the screen shows begins (STAGE 5's), laid over its 96 ticks at
+  200 km/h; a scene's start is a change at
   once ([its skies](#its-skies), Their rows), and changes that overlap are joined; a sky's yaw is its facing band's middle column where its scene
   loads, of its band's pixels a turn ([its skies](#its-skies)). Below the horizon its planes go on as their scenes lay
   them, each column where no band reaches its row above's color, as its road's clear pens show them (K, 2026-12-11; [the
@@ -591,10 +596,12 @@ start to its end ([its conversion](#its-conversion)):
   start, rows and rate), its first and each one after starting before the next scene's start or the stage's end. Each
   is placed in its sky, its rises and its rows its plane's moves ([its skies](#its-skies)).
 - **The sky's sets** (M 0xED9C, M 0xEF62): its first set and the eight its fade lays, the first and the last placed
-  ([its colours](#its-colours)), those between `effect`: the fade's steps, the original moving its palette over time,
-  where this game changes its sky by its change; all but the first `off-course` where the fade begins past the
-  end.
-- **The sky's fade** (M 0xEFF6): where its fade begins, placed where it begins before the end, as its skies' change.
+  where the screen shows the fade ([its colours](#its-colours): STAGE 5), those between `effect`: the fade's steps, the
+  original moving its palette over time, where this game changes its sky by its change; all but the first `effect`
+  where the fade lays over layer 0 alone, which the screen does not show (STAGES 1 to 4), and `off-course` where it
+  begins past the end.
+- **The sky's fade** (M 0xEFF6): where its fade begins, placed where the screen shows it before the end, as its skies'
+  change; else `effect` or `off-course`, as its sets.
 - **The colour changes** (M 0xF00A): its two lists' records ([its colours](#its-colours)), placed where the car takes
   them before the end, as its colour steps; `off-course` past the end.
 
