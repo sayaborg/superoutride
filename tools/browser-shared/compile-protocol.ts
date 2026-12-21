@@ -40,8 +40,8 @@ export interface ProductRow {
 
 /**
  * A compile's outcome. It carries the delivered series documents (which the runs' classes read) and a row for each
- * delivered file; the delivery itself stays in the worker until a run asks for it (`DeliveryRequest`), so a compile
- * never moves the whole delivery onto the page's thread.
+ * delivered file; the delivery itself stays in the worker, which serves a game the files it asks for
+ * (`DeliveryRequest`), so the whole delivery never moves.
  */
 export type CompileResponse = { readonly type: 'compiled' } & (
   | {
@@ -65,22 +65,15 @@ export type CompileResponse = { readonly type: 'compiled' } & (
     }
 );
 
-/** The delivery of the compile of `generation`: what a run lays out for the game. */
-export interface DeliveryRequest {
-  readonly type: 'delivery';
-  readonly id: number;
-  readonly generation: number;
-}
-
 /**
- * The delivered files of the compile asked for (the products without the stale measured ones when only those were
- * stale), transferred; null when the worker has answered a later compile since.
+ * A game's hold on a delivery. `hold` takes the delivery of the compile of `generation` for the game while it is still
+ * the worker's latest (else the game holds nothing); the worker keeps it, laid out once for every game that holds it,
+ * until `release`. `serve` answers the game's file requests on `port` (`WorkbenchFileRequest`) from what it holds.
  */
-export interface DeliveryResponse {
-  readonly type: 'delivery';
-  readonly id: number;
-  readonly files: readonly DeliveredFile[] | null;
-}
+export type DeliveryRequest =
+  | { readonly type: 'hold'; readonly game: number; readonly generation: number }
+  | { readonly type: 'serve'; readonly game: number; readonly port: MessagePort }
+  | { readonly type: 'release'; readonly game: number };
 
 /**
  * A view of a compiled course: a Section's numeric report, or the game's frame at a position.

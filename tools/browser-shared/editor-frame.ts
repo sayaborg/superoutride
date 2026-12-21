@@ -4,13 +4,11 @@ import { AUTHORED_DIRECTORY, CONTENT_PATH, type AuthoredIndex } from '../authori
 import { readIfPresent, type ContentStore } from '../authoring/content-store.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
 import { openPublishedStore } from '../authoring/published-store.js';
-import type { DeliveredFile } from '../authoring/compile-content.js';
 import type {
   CompileRequest,
   CompileResponse,
   CourseQuery,
   DeliveryRequest,
-  DeliveryResponse,
   QueryRequest,
   QueryResponse,
   EditorDiagnostic,
@@ -198,16 +196,14 @@ async function start(
   // Queries about the compiled courses, answered in the order asked.
   const queries = new Map<number, (answer: QueryResponse) => void>();
   let queryId = 0;
-  // Deliveries asked for by runs, answered by id.
-  const deliveries = new Map<number, (files: readonly DeliveredFile[] | null) => void>();
-  const ask = (request: CompileRequest | QueryRequest | DeliveryRequest) =>
-    (worker ?? startWorker()).postMessage(request);
+  // Games holding a delivery, by number.
+  let games = 0;
+  const ask = (request: CompileRequest | QueryRequest | DeliveryRequest, transfer: Transferable[] = []) =>
+    (worker ?? startWorker()).postMessage(request, transfer);
   const startWorker = () => {
     const started = new Worker(new URL('tools/browser-shared/compile-worker.js', page.buildRoot), { type: 'module' });
     worker = started;
-    started.addEventListener('message', ({ data }: MessageEvent<CompileResponse | QueryResponse | DeliveryResponse>) =>
-      answered(data),
-    );
+    started.addEventListener('message', ({ data }: MessageEvent<CompileResponse | QueryResponse>) => answered(data));
     const fail = (message: string) => {
       if (worker !== started) return;
       started.terminate();
@@ -216,8 +212,6 @@ async function start(
       for (const [id, answer] of queries)
         answer({ type: 'answer', id, generation: null, milliseconds: 0, kind: 'failed', message: failure });
       queries.clear();
-      for (const answer of deliveries.values()) answer(null);
-      deliveries.clear();
       running = false;
       compiled = -1;
       state = {
@@ -250,15 +244,10 @@ async function start(
     compile();
     if (pendingNotify) notify();
   });
-  const answered = (data: CompileResponse | QueryResponse | DeliveryResponse) => {
+  const answered = (data: CompileResponse | QueryResponse) => {
     if (data.type === 'answer') {
       queries.get(data.id)?.(data);
       queries.delete(data.id);
-      return;
-    }
-    if (data.type === 'delivery') {
-      deliveries.get(data.id)?.(data.files);
-      deliveries.delete(data.id);
       return;
     }
     running = false;
@@ -524,12 +513,14 @@ async function start(
         queries.set(id, resolve);
         ask({ type: 'query', id, query });
       }),
-    delivery: (step: number) =>
-      new Promise<readonly DeliveredFile[] | null>((resolve) => {
-        const id = ++queryId;
-        deliveries.set(id, resolve);
-        ask({ type: 'delivery', id, generation: step });
-      }),
+    holdDelivery(step: number) {
+      const game = ++games;
+      ask({ type: 'hold', game, generation: step });
+      return {
+        serve: (port: MessagePort) => ask({ type: 'serve', game, port }, [port]),
+        release: () => worker?.postMessage({ type: 'release', game } satisfies DeliveryRequest),
+      };
+    },
     addPreview(files: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[]) {
       preview = new Map([...preview, ...files]);
       compiled = -1;

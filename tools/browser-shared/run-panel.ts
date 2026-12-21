@@ -56,7 +56,7 @@ export function createRunPanel(context: EditorContext, course: () => string | nu
   };
   context.subscribe(update);
   update();
-  const runGame = createGameRunner(context.commit, context.delivery);
+  const runGame = createGameRunner(context.commit, context.holdDelivery);
   go.addEventListener('click', () => {
     const current = runProducts(context.compile()),
       id = course();

@@ -57,15 +57,16 @@ function contentPath(kind: ContentKind, id: string, sha256: string): string {
 /**
  * The delivery layout, its sole authority: each delivered file's bytes at its path, and `manifest.json` indexing them.
  * The manifest comes last. Consumers resolve logical identities through it. The compile names each kind and ID once,
- * and the manifest admits no name twice.
+ * and the manifest admits no name twice. `digest` is each file's SHA-256 (one that keeps digests saves hashing again).
  */
 export async function layoutDelivery(
   files: readonly DeliveredFile[],
+  digest: (bytes: Uint8Array<ArrayBuffer>) => Promise<string> = contentDigest,
 ): Promise<ReadonlyMap<string, Uint8Array<ArrayBuffer>>> {
   const entries: ContentEntry[] = [];
   const layout = new Map<string, Uint8Array<ArrayBuffer>>();
   for (const { kind, id, bytes } of files) {
-    const sha256 = await contentDigest(bytes);
+    const sha256 = await digest(bytes);
     const path = contentPath(kind, id, sha256);
     entries.push({ kind, id, path, sha256, size: bytes.length });
     layout.set(path, bytes);
