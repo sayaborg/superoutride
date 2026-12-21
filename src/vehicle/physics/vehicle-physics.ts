@@ -35,7 +35,6 @@ import {
 } from './vehicle-state.js';
 import { createContactWorkspace, deriveContactObservation, reorientContactObservation } from './vehicle-contact.js';
 import { applySuspensionBumpStops, createBumpStopWorkspace } from './suspension-bump-stop.js';
-import { addTreadPush, clearTreadPush, createTreadPushWorkspace } from './tread-push.js';
 
 /**
  * m/s: smooth the travel-direction steering angle at standstill. A value the author chose, not derived: it decides how
@@ -441,14 +440,7 @@ export function updateVehicle(
     vehicle.frontWheelOmega = frontWheel.omega;
     vehicle.rearWheelOmega = rearWheel.omega;
 
-    const { force: tireForce, moment: tireMoment } = resolved.wrench;
-    // The tires' treads, pushed aside, push back at each tire's place.
-    const push = workspace.treadPush;
-    clearTreadPush(push);
-    addTreadPush(front, body, push);
-    addTreadPush(rear, body, push);
-    const totalForce = add3(tireForce, push.force, push.force),
-      totalMoment = add3(tireMoment, push.moment, push.moment);
+    const { force: totalForce, moment: totalMoment } = resolved.wrench;
 
     vehicle.velocityX += ((totalForce.x + externalForce.x) / compiledVehicle.mass) * substep;
     vehicle.velocityY += ((totalForce.y + externalForce.y) / compiledVehicle.mass) * substep;
@@ -668,7 +660,6 @@ function createStepWorkspace(model: VehicleModel) {
     powertrain: createPowertrainStep(),
     driveTorqueBounds: createDriveTorqueBounds(),
     bumpStop: createBumpStopWorkspace(),
-    treadPush: createTreadPushWorkspace(),
   };
 }
 
