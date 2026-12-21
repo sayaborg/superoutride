@@ -4,6 +4,7 @@
  */
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { applyContentChanges, ioFailure } from '../node/node-content-store.js';
 import { ORIGINALS_PLACE } from '../authoring/content-places.js';
 import type { RomSet, RomSource } from './shared/rom-set.js';
@@ -14,6 +15,7 @@ import { clearGrids } from './shared/clear-grids.js';
 import { compileSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { authoredDocumentSource } from '../../src/content/document-catalog.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
+import { spriteTable } from './shared/sprite-rules.js';
 
 /**
  * A conversion's outputs and report from `set`, the shadows at its standing pictures' feet taken ([Shadows at the
@@ -76,10 +78,14 @@ export async function settleOutputs(outputs: OriginalOutputs): Promise<OutputsSe
  * removed, as one change set (`applyContentChanges`), all or none.
  */
 export function writeOriginals(writes: ReadonlyMap<string, Uint8Array>, removals: readonly string[] = []) {
-  return applyContentChanges([
-    ...[...writes].map(([place, bytes]) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes })),
-    ...removals.map((place) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes: null })),
-  ]);
+  return applyContentChanges(
+    [
+      ...[...writes].map(([place, bytes]) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes })),
+      ...removals.map((place) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes: null })),
+    ],
+    // The `content/` the place was read from (`originalFile`).
+    pathToFileURL(`${path.resolve('content')}/`),
+  );
 }
 
 /** What a settlement tells: its counts and the files changed and missing, without their bytes. */
@@ -110,6 +116,63 @@ export async function placedOriginals(): Promise<string[]> {
     .filter((entry) => entry.isFile())
     .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
     .sort();
+}
+
+/**
+ * What raising every original gave: the conversions that failed, by name; each output's writers, by its path; the
+ * outputs that differ from the committed files, the bytes each is to become; and the pictures some original draws, by
+ * their table keys (`tableKey`).
+ */
+export interface Raised {
+  readonly failed: readonly string[];
+  readonly writers: ReadonlyMap<string, readonly string[]>;
+  readonly writes: ReadonlyMap<string, Uint8Array>;
+  readonly drawn: ReadonlySet<string>;
+}
+
+/**
+ * The originals raised, judged once ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)):
+ * a raise is sound when every conversion ran, no two write one file and K's table (`judged`, its pictures' ids) judges
+ * only pictures some original draws. What is not sound is a fault and nothing is written. A sound raise is written,
+ * the place made exactly its outputs, a file no conversion writes removed; with `check`, nothing is written and it is
+ * ok only where the place already is so, each file that differs, is missing or is extra named.
+ */
+export async function concludeOriginals(
+  raised: Raised,
+  check: boolean,
+  judged: Iterable<string> = spriteTable().keys(),
+) {
+  const { failed, writers, writes, drawn } = raised;
+  const ran = failed.length === 0;
+  const diagnostic = (path: string, message: string) => ({ kind: 'tool', code: 'invalid_input', path, message });
+  // Which files no conversion writes, and which pictures none draws, can be told only once every conversion has run.
+  const extra = ran ? (await placedOriginals()).filter((place) => !writers.has(place)) : null;
+  const faults = [
+    ...[...writers]
+      .filter(([, names]) => names.length > 1)
+      .map(([place, names]) =>
+        diagnostic(`/${originalFile(place)}`, `${originalFile(place)} is written by ${names.join(' and ')}`),
+      ),
+    ...(ran ? [...judged].filter((id) => !drawn.has(id)) : []).map((id) =>
+      diagnostic(
+        `/tools/road-data/shared/sprite-table.json/pictures/${id}`,
+        `K's table judges ${id}, a picture no original draws`,
+      ),
+    ),
+  ];
+  const sound = ran && faults.length === 0;
+  const differences = check && extra ? outputsDiagnostics({ changed: [], missing: [] }, extra) : [];
+  const written = sound && !check;
+  if (written) await writeOriginals(writes, extra!);
+  const diagnostics = [...faults, ...differences];
+  return {
+    ok: sound && (!check || (writes.size === 0 && differences.length === 0)),
+    checked: check,
+    written,
+    failed,
+    extra,
+    ...(diagnostics.length ? { diagnostics } : {}),
+  };
 }
 
 /**

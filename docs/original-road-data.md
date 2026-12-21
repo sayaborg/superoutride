@@ -1748,10 +1748,12 @@ every output with its committed file and names every one that differs or is miss
 all of it or none, as [Development](development.md#applying-changes) gives it), or with `--check` none.
 Each conversion's command reports so in one form: its result with its outputs' count and the changed and missing ones.
 
-`originals` writes only once every conversion has run, none has failed and no two write one file (each such file is
-named with both); then the originals' place holds exactly their outputs: a file in it that none writes is removed, or
-with `--check` named; an original's own command cannot tell another's files, so `originals` alone looks. Otherwise it
-writes nothing. Each conversion's result is one line of JSON; one that fails (a zip missing, a set refused, an output
+`originals` judges the raise once (`concludeOriginals`): it is sound when every conversion has run, none has failed,
+no two write one file (each such file is named with both) and K's table judges only pictures some original draws (each
+stale judgement named). A raise that is not sound writes nothing and fails, with `--check` or without: what a check
+fails on, a write fails on too, but for the differences writing mends. A sound raise makes the originals' place
+exactly their outputs: a file in it that none writes is removed, or with `--check` named; an original's own command
+cannot tell another's files, so `originals` alone looks. Each conversion's result is one line of JSON; one that fails (a zip missing, a set refused, an output
 differing) is reported on its line and the rest still run, and the command then ends with a failure. The last line
 says whether it wrote, and names the files no conversion writes and the courses whose document or pictures changed,
 whose identities may change with them: their measured products are made again with `npm run measure -- generate`
