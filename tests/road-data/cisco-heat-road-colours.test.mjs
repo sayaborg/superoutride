@@ -3,6 +3,8 @@ import test from 'node:test';
 import {
   LAST_SKY_SET,
   rowEntry,
+  SHOWN_SKY_LAYER,
+  shownSkyFade,
   skyFade,
   stagePalettes,
 } from '../../tools/road-data/cisco-heat/cisco-heat-road-colours.ts';
@@ -59,8 +61,11 @@ const COLORS = 0x12000;
 const THIRD = 0x13000;
 const SKIES = 0x14000;
 const STARTS = 0x15000;
-/** A raw palette word for a place: unique, its colour its RGB555. */
-const raw = (where, entry, pen) => ((where & 7) << 13) | ((entry & 0x3f) << 4) | (pen & 15) | 1;
+/**
+ * A raw palette word for a place, its colour unique: its bits 1 to 15, all a colour's (RRRRGGGGBBBBRGBx), the place's
+ * table, entry (a sky's set × 8 + its entry, up to 127) and pen; so a layer or a set taken for another shows.
+ */
+const raw = (where, entry, pen) => (((where & 7) << 11) | ((entry & 0x7f) << 4) | (pen & 15)) << 1;
 
 /** A main program with its road layers' palettes and its sky's fade where CISCO HEAT's main has them. */
 function mainProgram() {
@@ -176,6 +181,7 @@ test("a stage's palettes are the base, its 14 colors made into entries 1 to 42, 
   const [faded0, faded1] = stagePalettes(main, 1, LAST_SKY_SET);
   assert.equal(faded0[58][0], rgb555Of(raw(6, 8 * 8 + 1, 0)));
   assert.equal(faded1[58][0], rgb555Of(raw(6, 1, 0)));
+  assert.notEqual(faded0[58][0], faded1[58][0]);
   const [, fifth] = stagePalettes(main, 4, LAST_SKY_SET);
   assert.equal(fifth[58][0], rgb555Of(raw(6, 8 * 8 + 1, 0)));
   assert.throws(() => stagePalettes(main, 5), RangeError);
@@ -186,6 +192,11 @@ test("a stage's sky fades from its position over 96 ticks, over layer 0 and in S
   const main = mainProgram();
   assert.deepEqual(skyFade(main, 0), { at: 100000, ticks: 96, layers: [0] });
   assert.deepEqual(skyFade(main, 4), { at: 500000, ticks: 96, layers: [0, 1] });
+  // The screen shows layer 1's sky: STAGE 1's fade, over layer 0 alone, is no change of it; STAGE 5's is, before its end.
+  assert.equal(SHOWN_SKY_LAYER, 1);
+  assert.equal(shownSkyFade(main, 0, 200000), null);
+  assert.deepEqual(shownSkyFade(main, 4, 600000), skyFade(main, 4));
+  assert.equal(shownSkyFade(main, 4, 500000), null);
   put(main, 0xef82, [0x3d7c, 0x0500, 0x0054]);
   assert.throws(() => skyFade(main, 0), /fade/);
 });
