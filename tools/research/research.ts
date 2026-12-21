@@ -5,21 +5,21 @@
  * uses.
  */
 import { runCommands } from '../road-data/road-data-commands.js';
-import { OUTRUN_COMMANDS } from '../road-data/outrun/outrun-commands.js';
-import { SUPER_HANG_ON_COMMANDS } from '../road-data/super-hang-on/super-hang-on-commands.js';
-import { TURBO_OUTRUN_COMMANDS } from '../road-data/turbo-outrun/turbo-outrun-commands.js';
-import { ENDURO_RACER_COMMANDS } from '../road-data/enduro-racer/enduro-racer-commands.js';
-import { POLE_POSITION_II_COMMANDS } from '../road-data/pole-position-ii/pole-position-ii-commands.js';
-import { FINAL_LAP_2_COMMANDS } from '../road-data/final-lap-2/final-lap-2-commands.js';
-import { CHASE_HQ_COMMANDS } from '../road-data/chase-hq/chase-hq-commands.js';
-import { TOP_SPEED_COMMANDS } from '../road-data/top-speed/top-speed-commands.js';
-import { WEC_LE_MANS_24_COMMANDS } from '../road-data/wec-le-mans-24/wec-le-mans-24-commands.js';
-import { SCREEN_PIECES_COMMANDS } from '../road-data/screen-pieces-commands.js';
-import { AT_SPEED_COMMANDS } from '../road-data/at-speed-commands.js';
-import { HEIGHT_TICKS_COMMANDS } from '../road-data/height-ticks-commands.js';
-import { GOAL_TICKS_COMMANDS } from '../road-data/goal-ticks-commands.js';
-import { ROW_TICKS_COMMANDS } from '../road-data/row-ticks-commands.js';
-import { RESEARCH_COMMANDS } from '../road-data/research-commands.js';
+import { OUTRUN_COMMANDS } from './outrun/outrun-commands.js';
+import { SUPER_HANG_ON_COMMANDS } from './super-hang-on/super-hang-on-commands.js';
+import { TURBO_OUTRUN_COMMANDS } from './turbo-outrun/turbo-outrun-commands.js';
+import { ENDURO_RACER_COMMANDS } from './enduro-racer/enduro-racer-commands.js';
+import { POLE_POSITION_II_COMMANDS } from './pole-position-ii/pole-position-ii-commands.js';
+import { FINAL_LAP_2_COMMANDS } from './final-lap-2/final-lap-2-commands.js';
+import { CHASE_HQ_COMMANDS } from './chase-hq/chase-hq-commands.js';
+import { TOP_SPEED_COMMANDS } from './top-speed/top-speed-commands.js';
+import { WEC_LE_MANS_24_COMMANDS } from './wec-le-mans-24/wec-le-mans-24-commands.js';
+import { SCREEN_PIECES_COMMANDS } from './screen-pieces-commands.js';
+import { AT_SPEED_COMMANDS } from './at-speed-commands.js';
+import { HEIGHT_TICKS_COMMANDS } from './height-ticks-commands.js';
+import { GOAL_TICKS_COMMANDS } from './goal-ticks-commands.js';
+import { ROW_TICKS_COMMANDS } from './row-ticks-commands.js';
+import { RESEARCH_COMMANDS } from './research-commands.js';
 
 await runCommands({
   ...OUTRUN_COMMANDS,
