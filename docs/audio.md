@@ -236,8 +236,10 @@ The game's source of these six records is content: `content/audio/default.json` 
 version 9 document (manifest kind `audio`, ID `default`) with exactly the fields `format`, `version`, `unified`,
 `rolling`, `mix`, `control`, `rival` and `impact`, each holding every field of its record as a number.
 [`compileAudioDocument`](../src/audio/audio-document.ts) checks format, version and shapes with the admission
-toolkit and leaves value validation to each record's resolver (`resolveMixSettings` and the others); a resolver's
-`RangeError` becomes an `invalid_value` diagnostic at the field it names, such as `/mix/engineDriveLufs`. The
+toolkit and leaves value validation to each record's resolver (`resolveMixSettings` and the others), each its ranges
+checked by one rule (`resolveRangedSettings`) and its cross-field rules after; a resolver refuses at the field its rule
+reads (a `DefinitionDomainError`), which becomes an `invalid_value` diagnostic there, such as `/mix/engineDriveLufs`,
+`/rolling/lowOrder` (an order is a whole number) or `/unified/resonanceDampingPerSecond` (underdamped). The
 content layer ([audio catalog](../src/content/audio-catalog.ts)) admits and delivers it, and the shell loads it
 at startup: the DEV sound panels and the scene's first sync start from its values, each panel's reset returns to
 them, and the DEV export saves the panels' current values in the same format. [`DEFAULT_AUDIO_SETTINGS`](../src/audio/audio-defaults.ts)

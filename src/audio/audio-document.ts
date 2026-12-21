@@ -1,11 +1,4 @@
-import {
-  AdmissionError,
-  admit,
-  readDocument,
-  readNumber,
-  readRecord,
-  type AdmissionResult,
-} from '../core/admission.js';
+import { admitDomain, admit, readDocument, readNumber, readRecord, type AdmissionResult } from '../core/admission.js';
 import { resolveControlSettings, type ControlSettings } from './audio-control-policy.js';
 import { resolveRivalSettings, type RivalSettings } from './audio-scene.js';
 import { resolveMixSettings, type MixSettings } from './sound-graph.js';
@@ -66,8 +59,8 @@ export function audioSettingsDocument(settings: AudioSettings) {
 
 /**
  * Admit the `superoutride.audio` version 9 document. The reader checks format, version and each record's exact
- * numeric fields; each record's resolver alone validates its values. A resolver's `RangeError` becomes an
- * `invalid_value` diagnostic at the named field (`/mix/engineDriveLufs`), or at the record for a cross-field rule.
+ * numeric fields; each record's resolver alone validates its values, refusing at the field its rule reads, which becomes
+ * an `invalid_value` diagnostic there (`/mix/engineDriveLufs`, `/unified/resonanceDampingPerSecond`).
  */
 export function compileAudioDocument(
   value: unknown,
@@ -80,17 +73,10 @@ export function compileAudioDocument(
       const keys = Object.keys(DEFAULT_AUDIO_SETTINGS[section]);
       const record = readRecord(v[section], `/${section}`, keys);
       const numbers = Object.fromEntries(keys.map((key) => [key, readNumber(record[key], `/${section}/${key}`)]));
-      try {
-        return (RESOLVERS[section] as (value: object) => AudioSettings[K])(numbers);
-      } catch (error) {
-        if (!(error instanceof RangeError)) throw error;
-        const key = error.message.slice(error.message.lastIndexOf(': ') + 2);
-        throw new AdmissionError(
-          'invalid_value',
-          keys.includes(key) ? `/${section}/${key}` : `/${section}`,
-          error.message,
-        );
-      }
+      return admitDomain(
+        () => (RESOLVERS[section] as (value: object) => AudioSettings[K])(numbers),
+        (field) => `/${section}/${field}`,
+      );
     };
     return Object.freeze({
       unified: read('unified'),

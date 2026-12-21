@@ -69,8 +69,9 @@ function createRecordSoundSettings<R>(
       const change = (): void => {
         try {
           records = { ...records, [id]: compile(withValue(records[id]!, path, Number(input.value))) };
-        } catch {
-          // The record's value check refused it: keep the previous value.
+        } catch (error) {
+          // The record's value check refused it (a `RangeError`): keep the previous value.
+          if (!(error instanceof RangeError)) throw error;
           input.value = String(valueAt(records[id], path));
           return;
         }

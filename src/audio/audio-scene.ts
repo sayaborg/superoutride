@@ -14,6 +14,7 @@ import { createRecordingPlayback, type RecordingPlayback, type PlaybackOptions }
 import type { SurfaceSound, TireSurfaceSounds } from './surface-sounds.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 import type { VehicleAudioObservation } from './vehicle-audio-observation.js';
+import { resolveRangedSettings } from './setting-ranges.js';
 
 /** Physical world position in meters. */
 export interface AudioPosition {
@@ -57,15 +58,7 @@ export const RIVAL_SETTING_RANGES: Readonly<Record<keyof RivalSettings, { min: n
   });
 
 export function resolveRivalSettings(overrides: Partial<RivalSettings> = {}): RivalSettings {
-  const settings = { ...DEFAULT_AUDIO_SETTINGS.rival };
-  for (const key of Object.keys(RIVAL_SETTING_RANGES) as (keyof RivalSettings)[]) {
-    const value = overrides[key] === undefined ? settings[key] : overrides[key];
-    const range = RIVAL_SETTING_RANGES[key];
-    if (!Number.isFinite(value) || value < range.min || value > range.max)
-      throw new RangeError(`invalid rival settings: ${key}`);
-    settings[key] = value;
-  }
-  return Object.freeze(settings);
+  return resolveRangedSettings(RIVAL_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.rival, overrides);
 }
 
 /** Inverse-distance (spherical spreading) pressure law, unity within the reference distance. */

@@ -29,8 +29,9 @@ export function createSoundSettingsPanel<T extends Readonly<Record<keyof T, numb
       (value) => {
         try {
           settings = resolve({ ...settings, [key]: value });
-        } catch {
-          // A cross-field domain rejected the value: keep the previous setting.
+        } catch (error) {
+          // The settings' check refused the value (a `RangeError`): keep the previous setting.
+          if (!(error instanceof RangeError)) throw error;
           control.setValue(settings[key]!);
           return;
         }

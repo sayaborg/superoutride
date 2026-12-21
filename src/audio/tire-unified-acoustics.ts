@@ -1,4 +1,6 @@
 import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { resolveRangedSettings } from './setting-ranges.js';
+import { DefinitionDomainError } from '../core/admission.js';
 /**
  * UNIFIED is an authored acoustic surrogate, NOT a local rubber/contact solve. The friction mapping's form follows from
  * physics (`FrictionSynthesis`); every value is a listening setting (`UnifiedSettings`). Only the random seeds are
@@ -40,19 +42,13 @@ export type UnifiedSettings = Readonly<Record<keyof typeof UNIFIED_SETTING_RANGE
  * defaults, and both modes underdamped (half damping below the lower modal frequency).
  */
 export function resolveUnifiedSettings(value: Partial<UnifiedSettings> = {}): UnifiedSettings {
-  if (value === null || typeof value !== 'object' || Array.isArray(value))
-    throw new TypeError('unified settings must be an object');
-  const result = {} as Record<keyof UnifiedSettings, number>;
-  for (const key of Object.keys(UNIFIED_SETTING_RANGES) as (keyof UnifiedSettings)[]) {
-    const range = UNIFIED_SETTING_RANGES[key];
-    const number = value[key] === undefined ? DEFAULT_AUDIO_SETTINGS.unified[key] : value[key];
-    if (!Number.isFinite(number) || number < range.min || number > range.max)
-      throw new RangeError(`invalid unified settings: ${key}`);
-    result[key] = number;
-  }
+  const result = resolveRangedSettings(UNIFIED_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.unified, value);
   if (result.resonanceDampingPerSecond / 2 >= 2 * Math.PI * result.lowFrequencyHz)
-    throw new RangeError('invalid unified settings: resonanceDampingPerSecond');
-  return Object.freeze(result);
+    throw new DefinitionDomainError(
+      'resonanceDampingPerSecond',
+      'Half of resonanceDampingPerSecond lies below the lower modal frequency, 2π lowFrequencyHz (underdamped)',
+    );
+  return result;
 }
 
 export function sameUnifiedSettings(a: UnifiedSettings, b: UnifiedSettings): boolean {

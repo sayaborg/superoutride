@@ -1,4 +1,6 @@
 import { DEFAULT_AUDIO_SETTINGS } from './audio-defaults.js';
+import { resolveRangedSettings } from './setting-ranges.js';
+import { DefinitionDomainError } from '../core/admission.js';
 /**
  * Rotation-driven rolling generator. No value derives from physics: every sound value is a listening setting
  * (`RollingSettings`). Only the noise stream indices and the internal control rate are structural constants.
@@ -38,19 +40,10 @@ export const ROLLING_SETTING_RANGES = Object.freeze({
 export type RollingSettings = Readonly<Record<keyof typeof ROLLING_SETTING_RANGES, number>>;
 
 export function resolveRollingSettings(value: Partial<RollingSettings> = {}): RollingSettings {
-  if (value === null || typeof value !== 'object' || Array.isArray(value))
-    throw new TypeError('rolling sound settings must be an object');
-  const result = {} as Record<keyof RollingSettings, number>;
-  for (const key of Object.keys(ROLLING_SETTING_RANGES) as (keyof RollingSettings)[]) {
-    const range = ROLLING_SETTING_RANGES[key];
-    const number = value[key] === undefined ? DEFAULT_AUDIO_SETTINGS.rolling[key] : value[key];
-    if (!Number.isFinite(number) || number < range.min || number > range.max)
-      throw new RangeError(`invalid rolling settings: ${key}`);
-    result[key] = number;
-  }
-  if (!Number.isInteger(result.lowOrder) || !Number.isInteger(result.highOrder))
-    throw new RangeError('invalid rolling settings: orders must be integers');
-  return Object.freeze(result);
+  const result = resolveRangedSettings(ROLLING_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.rolling, value);
+  for (const order of ['lowOrder', 'highOrder'] as const)
+    if (!Number.isInteger(result[order])) throw new DefinitionDomainError(order, `${order} is a whole number`);
+  return result;
 }
 
 export function sameRollingSettings(a: RollingSettings, b: RollingSettings): boolean {
