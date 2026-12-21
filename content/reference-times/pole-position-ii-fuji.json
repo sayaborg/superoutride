@@ -1,12 +1,12 @@
 {
   "format": "superoutride.reference-times",
   "version": 3,
-  "courseBuildSha256": "eea5e76c8b7da55540d59b7f0446907b203beb8a36b102116c9a4fccbda0cf98",
+  "courseBuildSha256": "283eb5c15a7086482b3f284e7efe4052a64c99bf85ce4cad7c3e9780bd68f6df",
   "procedureSha256": "43d5dd567bea0c89decf57314052a2e4dd105ec7d196bbec588c7b3b63c61589",
   "vehicles": [
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
-      "vehicleSha256": "637fcd35a70d4a9658513b9bb8cce0a1f7f17fd50e1e5218b752e880452f99da",
+      "vehicleSha256": "e04569af30116e07ec908567358d50716aafce41c0ca1f3583eb79914cbb5021",
       "initialSeconds": 56.1915759620194,
       "after": [["fuji-GOAL", [50.0231050825506, 49.95849333569177, 49.946520766717896]]]
     }
