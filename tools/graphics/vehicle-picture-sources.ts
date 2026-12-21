@@ -1,11 +1,12 @@
 import type { PNG as PngDecoder } from 'pngjs';
 import { admit, readString, requireAdmission } from '../../src/core/admission.js';
-import { contentDigest } from '../../src/core/content-digest.js';
+import { authoredDocumentSource } from '../../src/content/document-catalog.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { compileVehicleMechanicsDocument } from '../../src/vehicle/definition-document.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import type { ContentStore } from '../authoring/content-store.js';
+import { completeVehicleMechanics } from '../authoring/vehicle-tunes.js';
 import { decodeSpritePng } from './sprite-png.js';
 import {
   readVehiclePictureRecipe,
@@ -85,7 +86,7 @@ export async function generateShapeSpriteSet(
 
 /**
  * The admitted mechanics document `vehicle` drives, whose dimensions a recipe's solid takes: the one its listing,
- * `vehicle-listings/<vehicle>.json`, names (the listing's other facts are the catalog's to admit).
+ * `vehicle-listings/<vehicle>.json`, names (the listing's other facts are the catalog's to admit), complete.
  */
 export async function readVehicleMechanics(store: ContentStore, vehicle: string) {
   const json = async (path: string) => JSON.parse(new TextDecoder().decode(await store.read(path))) as unknown;
@@ -97,17 +98,19 @@ export async function readVehicleMechanics(store: ContentStore, vehicle: string)
       return readString((listing as { mechanics?: unknown }).mechanics, '/mechanics');
     }),
   );
-  const path = `vehicles/${id}.json`;
-  const bytes = await store.read(path);
-  const { source } = requireLoaded(
-    compileVehicleMechanicsDocument(
-      JSON.parse(new TextDecoder().decode(bytes)),
-      vehicle,
-      `content/${path}`,
-      await contentDigest(bytes),
-    ),
-  );
-  return source;
+  const sources = [];
+  for (const name of await store.list('vehicles'))
+    if (name.endsWith('.json'))
+      sources.push(
+        await authoredDocumentSource(
+          name.slice(0, -'.json'.length),
+          `content/vehicles/${name}`,
+          await json(`vehicles/${name}`),
+        ),
+      );
+  const source = requireLoaded(await completeVehicleMechanics(sources)).find((candidate) => candidate.id === id);
+  if (!source) throw new RangeError(`${vehicle}'s listing names the unknown mechanics ${id}`);
+  return requireLoaded(compileVehicleMechanicsDocument(source.value, vehicle, source.path, source.sha256)).source;
 }
 
 /** A drawn set as its saved file, `sprites/<set>.json`. */

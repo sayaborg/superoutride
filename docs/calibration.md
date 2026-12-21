@@ -87,8 +87,9 @@ order, two-space indentation, 120 columns, a below-root value on one line when i
 more than primitives or an array Prettier always breaks, otherwise one entry per line with an array of numbers filling
 each line, and JSON's own number and string spelling. The files in
 `content/driving/` and `content/vehicles/` are kept in that layout, so an untuned export is
-byte-identical to its content file. To adopt tuned values, replace `content/driving/default.json`
-(or a vehicle file) with the export and rebuild; admission, identity and generated references follow
+byte-identical to its content file, a tune's excepted: its export is the complete document the build makes of it.
+To adopt tuned values, replace `content/driving/default.json` (or a mechanics file; a tune's, with the values it
+gives) with the export and rebuild; admission, identity and generated references follow
 the new file. Tires are dimensionless
 coefficients per unit normal load; one set serves both stations of a vehicle, the vehicle's own or the game-wide
 default. Driving assists are not difficulty controls.
@@ -209,8 +210,10 @@ screen.
 
 The [vehicle mechanics documents](../content/vehicles/) and [vehicle listings](../content/vehicle-listings/) are the
 sole authority for per-vehicle values. A mechanics document may give the vehicle its own tire and `wheelSlip` in place
-of the game-wide defaults ([Vehicle settings](#vehicle-settings)). A DRIFT SPEC vehicle is derived from a
-vehicle in the catalog (K, 2026-12-18): `Z31_DRIFT_TUNED` from `NISSAN_300ZX_TURBO_1984`, `A70_DRIFT_TUNED` from
+of the game-wide defaults ([Vehicle settings](#vehicle-settings)). A DRIFT SPEC vehicle's mechanics are a tune of a
+vehicle's in the catalog ([Material, vehicle and driving documents](vehicle-physics.md#material-vehicle-and-driving-documents)),
+which gives its tire, wheel slip protection, rear brake, final drive and torque curve and takes the rest from its base
+(K, 2026-12-18): `Z31_DRIFT_TUNED` from `NISSAN_300ZX_TURBO_1984`, `A70_DRIFT_TUNED` from
 `TOYOTA_SUPRA_TURBO_1987` and `FC3S_DRIFT_TUNED` from `RX_7_TURBO_II_1987` (K, 2026-12-19); and, for SUNDAY DRIVERS'
 traffic, each of OUTRUN's lane traffic tuned on its own (K, 2026-12-20): `BEETLE_DRIFT_TUNED`, `C3_DRIFT_TUNED`,
 `CARGO_DRIFT_TUNED`, `E30_DRIFT_TUNED`, `SJ410_DRIFT_TUNED`, `W123_DRIFT_TUNED` and `MORRIS_DRIFT_TUNED` from `VOLKSWAGEN_BEETLE_1500_1968`,

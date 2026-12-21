@@ -1,74 +1,16 @@
 {
-  "format": "superoutride.vehicle-mechanics",
-  "version": 8,
-  "overallLength": 4.849,
-  "overallWidth": 1.786,
-  "overallHeight": 1.438,
-  "frontTrack": 1.488,
-  "rearTrack": 1.446,
-  "mass": 1470,
-  "yawInertia": 3271,
-  "pitchInertia": 3134,
-  "frontAxle": 1.3137,
-  "rearAxle": 1.4813,
-  "desiredCgHeight": 0.55,
-  "frontRideFrequency": 1.5,
-  "rearRideFrequency": 1.5,
-  "frontDampingRatio": 0.4,
-  "rearDampingRatio": 0.4,
-  "frontQTravel": 0.3,
-  "rearQTravel": 0.3,
-  "frontWheelRadius": 0.321,
-  "rearWheelRadius": 0.321,
-  "frontWheelInertia": 2.576,
-  "rearWheelInertia": 2.782,
-  "frontDriveTorqueFraction": 0,
-  "frontBrakeTorqueMax": 3525,
-  "rearBrakeTorqueMax": 1900,
-  "quadraticDrag": 0.5525,
-  "wheelSlip": {
-    "drive": false,
-    "brake": true
-  },
-  "tire": {
-    "grip": 1.1,
-    "stiffness": 33,
-    "slidingRatio": 0.8
-  },
+  "format": "superoutride.vehicle-tune",
+  "version": 1,
+  "base": "MERCEDES_BENZ_240D_1977",
+  "wheelSlip": { "drive": false, "brake": true },
+  "tire": { "grip": 1.1, "stiffness": 33, "slidingRatio": 0.8 },
   "powertrain": {
-    "displacementCc": 2404,
-    "cycle": 4,
-    "compressionRatio": 21.5,
-    "idleRpm": 750,
-    "redlineRpm": 4900,
-    "finalDriveRatio": 3.69,
-    "gearRatios": [
-      3.9,
-      2.3,
-      1.41,
-      1
-    ],
     "torqueCurve": [
-      {
-        "rpm": 750,
-        "torqueNewtonMeters": 79.46
-      },
-      {
-        "rpm": 1575,
-        "torqueNewtonMeters": 687.06
-      },
-      {
-        "rpm": 2400,
-        "torqueNewtonMeters": 808.3
-      },
-      {
-        "rpm": 4200,
-        "torqueNewtonMeters": 643.9
-      },
-      {
-        "rpm": 4900,
-        "torqueNewtonMeters": 527.99
-      }
+      { "rpm": 750, "torqueNewtonMeters": 79.46 },
+      { "rpm": 1575, "torqueNewtonMeters": 687.06 },
+      { "rpm": 2400, "torqueNewtonMeters": 808.3 },
+      { "rpm": 4200, "torqueNewtonMeters": 643.9 },
+      { "rpm": 4900, "torqueNewtonMeters": 527.99 }
     ]
   }
 }

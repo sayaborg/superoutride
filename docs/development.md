@@ -35,8 +35,8 @@ owns its rule; nothing here restates one.
   everything the vehicle is made of: its mechanics, its engine sound and its pictures
   ([Material, vehicle and driving documents](vehicle-physics.md#material-vehicle-and-driving-documents)).
 - **Its mechanics.** The document `content/vehicles/<ID>.json` the listing's `mechanics` names: a new one for a new
-  physical vehicle, or one already there that the vehicle shares, as a police car shares its car's
-  ([Calibration](calibration.md) owns the values' meanings).
+  physical vehicle, one already there that the vehicle shares, as a police car shares its car's, or a tune of one, as
+  a DRIFT SPEC is, which gives only what it changes ([Calibration](calibration.md) owns the values' meanings).
 - **Its engine sound.** Its own, `content/engine-sounds/<ID>.json`, its exhaust by the rules of
   [Exhaust topologies](calibration.md#exhaust-topologies), which the listing's `sound` names
   ([Observations and engine sounds](audio.md#observations-and-engine-sounds)).
