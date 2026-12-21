@@ -556,8 +556,10 @@ Vehicle pictures and their generator follow this contract; this section is its o
 Course images are saved at their full size alone ([Completed sprite images](#completed-sprite-images)); their
 shadows are cast by the game ([Board shadows](architecture.md#board-shadows)).
 
-A picture may be drawn flipped left to right about its anchor (`flip`), as a late-1980s board's sprite hardware flips
-one; its shadow is cast from it as it is drawn. A camera looking back along the road ([Architecture](architecture.md#a-camera-looking-back))
+A picture may be drawn flipped left to right about its anchor, as a late-1980s board's sprite hardware flips one: a
+flipped picture is its mirror (`mirroredFrame`), its texels and its anchor mirrored and its sides continuing swapped,
+made once, and every drawing of it, its shadow cast from it and what it lays on the ground, reads the mirror as it reads
+any picture. A camera looking back along the road ([Architecture](architecture.md#a-camera-looking-back))
 reads the road on a reversed ruler, and two separate properties follow. First, as that ruler's consequence and no
 rule of a board's, every picture without its own image for each direction, standing or lying (a course image, a tire
 puff, an explosion, a strip lying on the road), is read flipped and so continuing sideways the other way (`mirrored`); a

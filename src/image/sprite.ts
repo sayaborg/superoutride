@@ -62,21 +62,31 @@ export interface SpriteExtend {
 
 /**
  * An image the renderer draws: its sizes, size `k` at `40 / 2^k` texels per metre (a course image has its full size
- * alone, a vehicle picture every size of its set), for an image continuing sideways how it continues, whether all of it
- * lies on the ground, and whether it is drawn flipped left to right about its base point, as a late-1980s board's
- * sprite hardware flips one. Its shadows are as it is drawn: a flipped image's are cast from it flipped.
+ * alone, a vehicle picture every size of its set), for an image continuing sideways how it continues, and whether all
+ * of it lies on the ground. Its texels are as drawn: an image flipped left to right is its mirror (`mirroredFrame`).
  */
 export interface SpriteAsset {
   readonly name: string;
   readonly levels: readonly SpriteLevel[];
   readonly extend?: SpriteExtend;
   readonly lies?: true;
-  readonly flip?: true;
 }
 
-/** A frame's base point across, in texel-centre coordinates, as `flip` draws it. */
-export const frameAnchorX = (frame: SpriteFrame, flip: boolean | undefined) =>
-  flip ? frame.width - 1 - frame.anchorX : frame.anchorX;
+/**
+ * `frame` flipped left to right about its base point, as a late-1980s board's sprite hardware flips one: the one
+ * mirror every drawing of a flipped image reads, its texels and its base point mirrored.
+ */
+export function mirroredFrame<F extends SpriteFrame>(frame: F): F {
+  const { width, height, pattern } = frame;
+  const indices = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++)
+    for (let x = 0, row = y * width; x < width; x++) indices[row + x] = pattern.indexAt(row + width - 1 - x);
+  return Object.freeze({
+    ...frame,
+    anchorX: width - 1 - frame.anchorX,
+    pattern: new IndexedPattern(width, height, indices),
+  });
+}
 
 export interface CourseImageDocument {
   readonly format: 'superoutride.course-image';
@@ -242,8 +252,8 @@ export function extendedColumn(column: number, width: number, extend: SpriteExte
   return width - right + (from - Math.floor(from / right) * right);
 }
 
-/** `extend` as an image drawn flipped left to right continues: its sides swapped. */
-export const flippedExtend = (extend: SpriteExtend): SpriteExtend =>
+/** `extend` as the mirror of its image continues: its sides swapped. */
+export const mirroredExtend = (extend: SpriteExtend): SpriteExtend =>
   Object.freeze({
     ...(extend.right !== undefined && { left: extend.right }),
     ...(extend.left !== undefined && { right: extend.left }),

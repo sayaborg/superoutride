@@ -1,5 +1,5 @@
 import { meanColor } from '../image/image-filter.js';
-import { frameAnchorX, spriteLyingFrom, type CourseImage } from '../image/sprite.js';
+import { spriteLyingFrom, type CourseImage } from '../image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
 import type { SpriteDocument } from './course-document.js';
 import { CourseInputError, requireCourse } from './course-diagnostics.js';
@@ -32,7 +32,6 @@ interface PlacedTread extends CourseTread {
   readonly from: number;
   readonly width: number;
   readonly height: number;
-  readonly flip: boolean;
   readonly opaque: (offset: number) => boolean;
 }
 
@@ -90,12 +89,11 @@ export function compileCourseTreads(
         far: at.s + pictureDepthAt(from - v, D) - D,
         s: at.s,
         l,
-        u: frameAnchorX(level, asset.flip) + 0.5,
+        u: level.anchorX + 0.5,
         v,
         from,
         width,
         height,
-        flip: asset.flip === true,
         opaque: (offset: number) => pattern.indexAt(offset) !== 0,
       }),
     );
@@ -122,8 +120,7 @@ export function compileCourseTreads(
         const v = Math.floor(t.v + pictureRowsAt(z, D));
         const column = Math.floor(t.u + (l - t.l) / pictureTexelAcross(z));
         if (v < t.from || v >= t.height || column < 0 || column >= t.width) continue;
-        const u = t.flip ? t.width - 1 - column : column;
-        if (t.opaque(v * t.width + u)) return t;
+        if (t.opaque(v * t.width + column)) return t;
       }
       return null;
     },
