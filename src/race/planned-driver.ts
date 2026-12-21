@@ -1260,13 +1260,14 @@ export function steeringPathReach(speed: number): number {
 }
 
 /**
- * How far ahead (m) a driver moving at `speed` (m/s) traces its steering path for: its response distance, at least
- * `minimumLookahead` and at most the plan's lookahead.
+ * How far ahead (m) a driver moving at `speed` (m/s) traces its steering path for: the pursuit lookahead that closes a
+ * lateral error at the driver's own path-following frequency, √2·v/ω (a pursuit of lookahead L closes at ω = √2·v/L),
+ * so the path its rules judge by is the path it drives; at least `minimumLookahead` and at most the plan's lookahead.
  */
 export function steeringLookahead(speed: number): number {
   return Math.min(
     PLANNED_DRIVER.lookahead,
-    Math.max(PLANNED_DRIVER.minimumLookahead, speed * PLANNED_DRIVER.responseSeconds),
+    Math.max(PLANNED_DRIVER.minimumLookahead, (Math.SQRT2 * speed) / PLANNED_DRIVER.pathFrequency),
   );
 }
 

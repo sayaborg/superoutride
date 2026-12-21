@@ -117,11 +117,12 @@ difference is visible driving, not a hidden correction.
 **Traffic** vehicles are not competitors: they take no rank and have no part in records.
 Traffic appears only on roads of two or more lanes.
 They are ordinary vehicles with ordinary drivers, travelling the player's way. Where each one appears along the
-road, its vehicle, color and lane follow from the run's seed. Traffic is a flow along the road at the traffic speed,
-the same for every traffic vehicle of its group as on a public road; it is there as vehicles within 300 m of the
-player either way, a window holding all the player sees, so rivals behind the player meet it as those ahead do. A
-traffic vehicle appears where it crosses into that window, ahead or behind, keeps its lane at the traffic speed,
-slowing for corners as any driver does, and leaves once it is outside the window. A traffic vehicle never changes lanes
+road, its vehicle, color and lane follow from the run's seed. Traffic is there as vehicles within 300 m of the
+player either way, a window holding all the player sees, so rivals behind the player meet it as those ahead do, and
+the window always holds its density's number of vehicles, whatever the player drives (K, 2026-12-20). A traffic
+vehicle keeps its lane at the traffic speed, slowing for corners as any driver does, and leaves once it is outside the
+window; another then appears at the window's other end, ahead of the player for one left behind, behind it for one
+gone ahead. A traffic vehicle never changes lanes
 to pass: behind a slower vehicle it matches that vehicle's speed. Where its lane ends, it merges into the lane beside it
 once that lane is free. Rivals beyond the window run by their plans alone, without their vehicles' physics.
 A class's traffic is of one or two groups, each with its own density, vehicle candidates and speed (K, 2026-11-30 and
@@ -227,7 +228,7 @@ where every class of the series has the same; each class also has its time margi
 | Series         | Classes and courses                                                             | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic                       |
 | -------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------- | ----------- | ----------------------------- |
 | RENDEZVOUS     | SUPERCARS: OUTRUN A, B, C LEFT, C RIGHT, D, E (LINEAR)                          | TESTAROSSA                                                                                | as OUTRUN's | none        | 1, a rival a stage to come | own         | lanes                         |
-| GHOST RIDERS   | SUPERBIKES: TURBO OUTRUN SECTION 1–4, OUTRUN A–E, TOP SPEED A–D, CHASE H.Q. 1–5 | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | off         | none        | 16, whole race             | last        | lanes, 40/km                  |
+| GHOST RIDERS   | SUPERBIKES: TURBO OUTRUN SECTION 1–4, OUTRUN A–E, TOP SPEED A–D, CHASE H.Q. 1–5 | GSX-R750 (1985), GPZ900R (1984), GSX1100S KATANA (1982), VFR750R (RC30)                   | off         | none        | 16, whole race             | last        | lanes, 6.5–20.9/km            |
 | CANNONBALL     | SPORTS CARS: TURBO OUTRUN SECTION 1–4, TOP SPEED A–D                            | sixteen sports cars of the 1980s, one of each                                             | off         | none        | 16, whole race             | last        | lanes                         |
 | SUNDAY DRIVERS | FAMILY CARS: OUTRUN A, B, C LEFT, C RIGHT, D, E                                 | BEETLE 1500 (1968), NOVA (1975), LTD COUNTRY SQUIRE (1979)                                | as OUTRUN's | none        | 1, the player alone        | own         | lines, DRIFT SPEC, full speed |
 | SIDEWAYS       | DRIFT SPEC: TSUKUBA (CIRCUIT), POLE POSITION II FUJI, TEST, SUZUKA, SEASIDE     | RX-7, 300ZX and SUPRA DRIFT SPEC                                                          | off         | none        | 8, whole race              | last        | off                           |
@@ -248,7 +249,7 @@ where every class of the series has the same; each class also has its time margi
   H.Q. (K, 2026-12-19; not CISCO HEAT's streets), as riders filter between the cars of an open road. It borrows
   its roads' racing lines, which it never moves (K, 2026-12-02). Each course is run once without a clock, the bikes racing for
   their places alone, as CANNONBALL's field does (K, 2026-12-20); the player rides one of the four bikes and starts last, the other fifteen in front of it. The
-  traffic keeps its lanes alone, its road's lane vehicles at 40 a kilometre; nothing drives the racing line, chases
+  traffic keeps its lanes alone, its road's lane vehicles at 6.5 to 20.9 a kilometre; nothing drives the racing line, chases
   the player or boosts. It stands on its own picture (K, 2026-12-20) and borrows TURBO OUTRUN's title track for now.
 - **CANNONBALL** (K, 2026-12-02/03 and 2026-12-19) is a race across the open road of sixteen sports cars of the 1980s,
   one of each: the 911 TURBO, CORVETTE C3 and C4, COUNTACH 5000 QV, F40, GTO, TESTAROSSA, FIREBIRD TRANS AM, 928 S4,
