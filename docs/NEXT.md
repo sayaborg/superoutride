@@ -98,6 +98,8 @@ K's second audit (2026-12-22) is mended part by part, each by one principle; eac
 - AS-9, the originals raised again from named inputs alone: a raise that a check would fail writes nothing; the grid's
   rule and the borrowed pictures named in the conversion's own data; TOP SPEED's rejoined courses composed apart from
   its reading; a raise into an empty place compared with the committed files; the research tools apart from the raise.
+- AS-4, a race's fixed step by its owners: left, `createCourseRace`'s step as one short function over who is in the run,
+  the driving, the judgement and what is published (S4), once a Route holds one lap (AS-2).
 - AS-8, the run's one owner and the player's records: the records saved apart from the settings, each change one
   read, compare and write in storage (R04); a run held by its requester until its screen takes it (A4).
 
