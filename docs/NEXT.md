@@ -92,8 +92,6 @@ K's second audit (2026-12-22) is mended part by part, each by one principle; eac
 - **AS-1 — A course is a sequence of Sections.** Left: the course format as a sequence of
   Sections, each leaving by its `exit` (S1); leaving and joining by reference, not by a boundary's name (A3); and an
   appearance within its Section (L05).
-- AS-7, the authoring tools decide saving in one place: the change set on disk (F1), the outputs' owners (L02, L08),
-  how asynchronous work ends (R05, R09, R08), how a trial run is delivered, and the course's one work screen (A11).
 - AS-10, judgement before calculation: the drift AI's phase decided before its controls (A5); the boundaries of the
   racing line's corridor, weather, exhaust and the sound settings' types (B3–B6); shared bodies only where the meaning
   is shared (B7); the driving harness's stepping apart from its observations (A9); tolerances by what they guarantee
@@ -781,9 +779,9 @@ the PNG codec carries its license.
 
 | Page          | Entry                | Place                  | Holds                                                                    |
 | ------------- | -------------------- | ---------------------- | ------------------------------------------------------------------------ |
-| Course editor | `course-editor.html` | `tools/course-editor/` | the workbench's Course module and course-\* screens; a Run of its course |
+| Course editor | in the course screen | `tools/course-editor/` | the workbench's Course module and course-\* screens; a Run of its course |
 | Sprite editor | `sprite-editor.html` | `tools/sprite-editor/` | product pictures and everything the Sprites module does                  |
-| Course viewer | `course-viewer.html` | `tools/course-viewer/` | as now: it reads the current build                                       |
+| Course viewer | `course-viewer.html` | `tools/course-viewer/` | the course screen: the current build, the editor's compile once editing  |
 | Workbench     | `workbench.html`     | `tools/workbench/`     | Documents, Changes, Measure, Run and Music                               |
 
 **Shared parts.** What two or more pages use is in `tools/browser-shared/` once; each page holds only its screens:
@@ -801,9 +799,9 @@ not `import.meta.url`, since a shared chunk need not lie beside its page. The ar
 
 **Course editor.** The Course module and its screens move as they are; their layout is K's to change after use. Its
 Run is the workbench's Run part (FREE PLAY, and RACE and TIME ATTACK when the course is in a class and measured). A
-diagnostic or finding opens its document in the workbench's Documents module, in an open workbench or a new tab. A link
-opens the course in the current build's course viewer (`course-viewer.html?course=<id>`), noting that the viewer
-shows no working state. An original course is shown read-only.
+diagnostic or finding opens its document in the workbench's Documents module, in an open workbench or a new tab. The
+course screen (`course-viewer.html`) holds it and goes between it and the 3D view at one place. An
+original course is shown read-only.
 
 **Sprite editor.** It reads every picture and course from the working state. A chosen product course (a `-product`
 course, remembered by the browser; none now) heads it. One list shows the pictures that course

@@ -133,7 +133,8 @@ for (let attempt = 1; attempt <= 10; attempt++) {
     // The performance HUD is filled by rendered frames of the shared scene, not static HTML.
     const status = await startedStatus(page, userDataDirectory);
     assert.ok(status, 'Published game did not reach its first rendered run frame');
-    // Each browser tool's one address leads to this build's page, the course viewer's too. An editing page's store is
+    // Each browser tool's one address leads to this build's page, the course screen's too (the course editor's page is
+    // the frame it holds). An editing page's store is
     // the build's published authored files: the authoring core compiles them over HTTP, as the pages do, into exactly
     // the published delivery, checked both ways (checked once).
     const workbenchPage: URL = new URL(`build/${sha}/tools/workbench/workbench.html`, root);
@@ -152,7 +153,6 @@ for (let attempt = 1; attempt <= 10; attempt++) {
       new URL('sprite-import-worker.js', spriteEditorPage),
       new URL('sprite-look-worker.js', spriteEditorPage),
       new URL('sprite-rom-worker.js', spriteEditorPage),
-      new URL('course-editor.html', root),
       courseEditorPage,
       new URL('course-editor.js', courseEditorPage),
       new URL('course-editor.css', courseEditorPage),
