@@ -88,19 +88,24 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
       },
     };
     Object.freeze(ground);
-    const placements = mapped.flatMap(({ occurrence, native }) =>
-      native.sprites
-        .map((entry, index) => ({ ...entry, index }))
+    // Each placement's place among the Route's pictures (`lyingOrder`): its occurrence's, then its own in its Section.
+    let placed = 0;
+    const placements = mapped.flatMap(({ occurrence, native }) => {
+      const first = placed;
+      placed += native.sprites.length;
+      return native.sprites
+        .map((entry, index) => ({ ...entry, index, placement: first + index }))
         .filter(({ sprite }) => route.at(routeS(occurrence, sprite.sRender)) === occurrence)
-        .map(({ sprite, pieces, index }) => {
+        .map(({ sprite, pieces, index, placement }) => {
           const place = {
             ...placeInWorld(occurrence, sprite),
             sRender: routeS(occurrence, sprite.sRender),
+            placement,
           };
           const positioned: CourseSprite = Object.freeze({ ...sprite, ...place });
           return { occurrence, sprite: positioned, movable: pieces !== null, index };
-        }),
-    );
+        });
+    });
     // The windows of the environments on the Route, each picture at its knot in its occurrence.
     const windows: CourseWindow[] = skies.environments.flatMap((environment) => {
       const { occurrence } = environment;

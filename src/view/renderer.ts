@@ -23,6 +23,7 @@ import { drawWallColumn, type RouteWall, type WallWorkspace } from './course-wal
 
 import { deriveVehicleLeanRadians } from './vehicle-visuals.js';
 import { groundShadowSpans, layOnGround, paintGroundPictures, type GroundFrame } from './ground-pictures.js';
+import { lyingOrder } from '../course/course-treads.js';
 import { spriteFolds, type SpriteAsset } from '../image/sprite.js';
 import type { BasePoint } from './base-point.js';
 
@@ -131,7 +132,7 @@ export function createRenderWorkspace() {
     shade: [] as number[],
     /**
      * The frame's frames lying on the road (`layOnGround`): pictures and shadows, each in order of the station where
-     * its lying rows begin, far to near; those on the current ground row, far base points to near; and their pool.
+     * its lying rows begin, far to near; those on the current ground row, pictures in their lying order; and their pool.
      */
     groundPictures: [] as GroundFrame[],
     groundShadows: [] as GroundFrame[],
@@ -532,7 +533,7 @@ export function renderDriving(
     onShadows = workspace.onShadows;
   onPictures.length = onShadows.length = 0;
   // The ground frames reaching a ground row at station `s`: rows come far to near, so each frame joins once its lying
-  // rows begin and leaves once they end.
+  // rows begin and leaves once they end. Pictures are kept in their lying order, the one a tire reads too.
   const reach = (frames: readonly GroundFrame[], next: number, on: GroundFrame[], s: number) => {
     let kept = 0;
     for (const frame of on) if (frame.sNear <= s) on[kept++] = frame;
@@ -543,7 +544,7 @@ export function renderDriving(
         on.push(frames[next]!);
         joined = true;
       }
-    if (joined) on.sort((a, b) => b.s - a.s);
+    if (joined && on === onPictures) on.sort(lyingOrder);
     return next;
   };
   mergeTerrainAndSprites(
@@ -571,7 +572,7 @@ export function renderDriving(
         shade,
       );
       terrainOutputPixels += stripStats.outputPixels - before;
-      // Then the pictures lying on this ground row, far base points to near, darkened as its shadows darken it.
+      // Then the pictures lying on this ground row, in their lying order, darkened as its shadows darken it.
       if (onPictures.length) spriteWrittenPixels += paintGroundPictures(target, line, onPictures, shade, k);
       // At equal depth: ground, then walls, then ceilings, then sprites.
       for (let i = 0; i < shownWalls.length; i++) {

@@ -64,8 +64,10 @@ export interface GroundFrame {
   /** The stations its lying rows span, `[sNear, sFar]`. */
   sNear: number;
   sFar: number;
-  /** Its base point's station: frames lying on one ground row draw from far base points to near. */
+  /** Its base point's station. */
   s: number;
+  /** Its picture's place among the Route's pictures: pictures lying on one ground row draw by it (`lyingOrder`). */
+  placement: number;
 }
 
 /** A ground frame to fill, reused frame to frame. */
@@ -92,6 +94,7 @@ const createGroundFrame = (): GroundFrame => ({
   sNear: 0,
   sFar: 0,
   s: 0,
+  placement: 0,
 });
 
 /** The ground beneath a picture's base point, projected; reused. */
@@ -108,6 +111,8 @@ interface GroundPlaced {
   readonly y: number;
   readonly z: number;
   readonly l?: number;
+  /** A course picture's place among the Route's pictures; a picture of none lies first. */
+  readonly placement?: number;
   readonly asset: SpriteAsset;
   readonly shadow: SpriteShadowPlace | null;
 }
@@ -196,6 +201,7 @@ export function layOnGround(
     const from = spriteLyingFrom(asset);
     const out = (pool[used] ??= createGroundFrame());
     if (fill(out, level, 0, level.paletteRgb555, asset, s, l, level.anchorX, level.anchorY, from, level.height)) {
+      out.placement = sprite.placement ?? 0;
       pictures.push(out);
       used++;
     }
@@ -426,8 +432,8 @@ export function frameRowSpans(
 }
 
 /**
- * Paint the pictures `pictures` lying on `line` into its display row of `target` at fineness `k`, far base points to
- * near, each pixel the texel its logical centre meets, at half brightness within `shade` (ascending `[start, end)`
+ * Paint the pictures `pictures` lying on `line` into its display row of `target` at fineness `k`, in their order
+ * (`lyingOrder`), each pixel the texel its logical centre meets, at half brightness within `shade` (ascending `[start, end)`
  * pairs, the row's shadows). Returns the pixels written.
  */
 export function paintGroundPictures(
