@@ -170,11 +170,6 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
   (G03); measured loads (A06, A07); the ceiling's description (D02).
 - AU-6, a vehicle's pictures from its recipe alone, by one process. Left: `vfr750r`'s set, generated from no recipe
   the repository keeps, wants one or a redraw; D07's sweep of old terms and dated notes beyond the pictures' own.
-- AU-7, a ROM conversion and its checks name what they read and check it all before they write: everything written
-  only once every original is raised (M07), a zip's files by name and CRC together (M09), TOP SPEED's banks apart from
-  their water (M01), CISCO HEAT's sky by the layer its screen shows (M02), the 68000's unread instructions refused
-  (M06), whole settings in a part's comparison (M08), an overpass's last cell (M10) and the dependency rule's numbered
-  names (T04).
 
 ## Stage WR — Everything by the one straightened world
 
