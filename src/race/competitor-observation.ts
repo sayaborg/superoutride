@@ -2,7 +2,10 @@ import type { DrivingInput } from '../vehicle/driving-input.js';
 import type { PowertrainShiftObservation } from '../vehicle/physics/automatic-powertrain.js';
 import type { VehicleMotionRead, VehicleRenderRead } from '../vehicle/physics/vehicle-contract.js';
 import type { VehicleState } from '../vehicle/physics/vehicle-physics.js';
-import type { TireObservation, VehicleTireObservation } from '../vehicle/physics/vehicle-tire-observation.js';
+import {
+  createVehicleTireObservation,
+  type VehicleTireObservation,
+} from '../vehicle/physics/vehicle-tire-observation.js';
 import type { RunVehicle } from '../content/run-vehicle.js';
 import type { ContactResponseObservation } from './contact-response.js';
 
@@ -55,10 +58,7 @@ export interface CompetitorObservation extends VehicleMotionRead, VehicleRenderR
 }
 
 type Mutable<T> = { -readonly [Key in keyof T]: T[Key] };
-type MutableTire = Mutable<TireObservation>;
-type CompetitorObservationSlot = Mutable<
-  Omit<CompetitorObservation, 'course' | 'control' | 'powertrain' | 'tires' | 'rubs'>
-> & {
+type CompetitorObservationSlot = Mutable<Omit<CompetitorObservation, 'course' | 'control' | 'powertrain' | 'rubs'>> & {
   course: { s: number; l: number };
   control: Mutable<CompetitorObservation['control']>;
   powertrain: {
@@ -70,7 +70,6 @@ type CompetitorObservationSlot = Mutable<
     afterfire: number;
     shiftSeconds: number | null;
   };
-  tires: { front: MutableTire; rear: MutableTire };
   rubs: Mutable<CompetitorObservation['rubs']>;
 };
 
@@ -80,19 +79,6 @@ export function createCompetitorObservation(
   color: string,
   form: CompetitorObservation['form'],
 ): CompetitorObservation {
-  const tire = (): MutableTire => ({
-    longitudinalVelocity: 0,
-    lateralVelocity: 0,
-    wheelSpeed: 0,
-    wheelAngularSpeed: 0,
-    load: 0,
-    longitudinalPower: 0,
-    lateralPower: 0,
-    slidingPower: 0,
-    utilization: 0,
-    slidingFraction: 0,
-    surface: null,
-  });
   const slot: CompetitorObservationSlot = {
     id,
     vehicleId,
@@ -121,7 +107,7 @@ export function createCompetitorObservation(
       afterfire: 0,
       shiftSeconds: null,
     },
-    tires: { front: tire(), rear: tire() },
+    tires: createVehicleTireObservation(),
     rubs: { bottom: 0 },
     contactResponse: { phase: 'driving', seconds: 0, sequence: 0, seed: 0, yaw: 0 },
   };
