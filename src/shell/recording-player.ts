@@ -33,7 +33,9 @@ interface Request {
  * belong to the scene they were made on and a new scene starts without them; decoded effects and impacts are kept; one
  * music track is kept at a time (a request for another releases the previous). A request bound again (to a new scene)
  * takes only its latest binding's decode, so an earlier one finishing later makes nothing.
- * A recording that cannot be decoded reports once through `onFailure` and stays silent; it is not decoded again.
+ * A recording that cannot be read or decoded on the current scene reports once through `onFailure` and stays silent for
+ * the page's life: it is not read again. A failure on a scene already replaced is that scene's (its context closed), not
+ * the recording's: it reports nothing and touches nothing of the current scene.
  * Once the page's audio has begun (`begin`), the player owns every looped request until it is stopped: a request made
  * without a scene, or whose scene was replaced, sounds from its start on the next scene. Before that a request is
  * silent, and a recording played once belongs to the scene it was asked of.
@@ -42,29 +44,29 @@ export function createRecordingPlayer(
   read: (id: string) => Promise<Uint8Array>,
   onFailure: (id: string, error: unknown) => void,
 ) {
-  const decoded = new Map<string, Promise<AudioBuffer | null>>();
+  const failed = new Set<string>();
   const looped = new Set<Request>();
   let scene: AudioScene | null = null,
-    decodedOn: AudioScene | null = null,
     begun = false;
+  // The decodes of one scene: a new scene starts a new map, and a decode settles only into its own.
+  let decodes = { owner: null as AudioScene | null, byId: new Map<string, Promise<AudioBuffer | null>>() };
   const decode = (id: string, owner: AudioScene): Promise<AudioBuffer | null> => {
-    if (decodedOn !== owner) {
-      decoded.clear();
-      decodedOn = owner;
-    }
-    const known = decoded.get(id);
+    if (failed.has(id)) return Promise.resolve(null);
+    if (decodes.owner !== owner) decodes = { owner, byId: new Map() };
+    const { byId } = decodes;
+    const known = byId.get(id);
     if (known) return known;
-    if (id.startsWith('music/'))
-      for (const key of [...decoded.keys()]) if (key.startsWith('music/')) decoded.delete(key);
+    if (id.startsWith('music/')) for (const key of [...byId.keys()]) if (key.startsWith('music/')) byId.delete(key);
     const pending = read(id)
       .then((bytes) => owner.decodeRecording(bytes))
       .catch((error: unknown) => {
-        // A scene retired while decoding (its context closed) is not the recording's failure.
-        if (scene !== owner) decoded.delete(id);
-        else onFailure(id, error);
+        if (scene === owner && !failed.has(id)) {
+          failed.add(id);
+          onFailure(id, error);
+        }
         return null;
       });
-    decoded.set(id, pending);
+    byId.set(id, pending);
     return pending;
   };
   // A request's playback on `owner`, from the recording's start, once it is decoded.
