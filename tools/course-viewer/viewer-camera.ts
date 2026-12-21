@@ -205,8 +205,11 @@ export function attachFlyControls(element: HTMLElement, camera: FlyCamera, move:
 
   element.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse') {
-      if (event.button === 0 && document.pointerLockElement !== element)
+      if (event.button === 0 && document.pointerLockElement !== element) {
+        // Held, so a release outside the view still ends the drag.
+        element.setPointerCapture(event.pointerId);
         dragging = { x: event.clientX, y: event.clientY };
+      }
       return;
     }
     element.setPointerCapture(event.pointerId);
@@ -246,6 +249,7 @@ export function attachFlyControls(element: HTMLElement, camera: FlyCamera, move:
   };
   element.addEventListener('pointerup', end);
   element.addEventListener('pointercancel', end);
+  element.addEventListener('lostpointercapture', end);
   element.addEventListener('dblclick', () => void element.requestPointerLock());
   element.addEventListener(
     'wheel',

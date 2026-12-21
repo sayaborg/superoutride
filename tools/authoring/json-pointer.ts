@@ -10,6 +10,11 @@ export function pointerTokens(pointer: string): string[] {
     .map((token) => token.replaceAll('~1', '/').replaceAll('~0', '~'));
 }
 
+/** Whether `pointer` is `ancestor` or names a value inside it (`/plan/1` holds `/plan/1/radius`, not `/plan/10`). */
+export function pointerWithin(pointer: string, ancestor: string): boolean {
+  return ancestor === '' || pointer === ancestor || pointer.startsWith(`${ancestor}/`);
+}
+
 /** The pointer of a child of `pointer`. */
 export function childPointer(pointer: string, key: string | number): string {
   return `${pointer}/${String(key).replaceAll('~', '~0').replaceAll('/', '~1')}`;

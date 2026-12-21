@@ -1,7 +1,7 @@
 import type { SectionDocument } from '../../src/course/course-document.js';
 import { compileCourseGeometry, nearestCourseJoint, type CourseJoints } from '../../src/course/course-geometry.js';
 import type { CourseChange } from './course-edits.js';
-import { childPointer, valueAt, withValue, type Json } from './json-pointer.js';
+import { childPointer, pointerWithin, valueAt, withValue, type Json } from './json-pointer.js';
 
 /** Numbers an operation computes from resolved values are written to this step, which drops floating-point noise. */
 const COMPUTED_STEP = 1e-9;
@@ -89,7 +89,7 @@ export function withNormalizedPositions(
 ): { document: Json; changes: CourseChange[] } {
   const normalized = normalizeCoursePositions(document, changedSections(changes));
   const rewritten = normalized.changes.map((change) => change.pointer);
-  const within = (pointer: string) => rewritten.some((p) => pointer === p || pointer.startsWith(`${p}/`));
+  const within = (pointer: string) => rewritten.some((p) => pointerWithin(pointer, p));
   return {
     document: normalized.document,
     changes: [

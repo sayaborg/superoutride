@@ -71,17 +71,20 @@ export function createSectionView(canvas: HTMLCanvasElement, events: { pick(elem
     });
     const top = Math.max(2, ...wallPieces.map((p) => p.top)),
       bottom = Math.min(-0.5, ...wallPieces.map((p) => p.bottom));
-    const ground =
-      MARGIN.top + ((canvas.height - MARGIN.top - MARGIN.bottom - strips.length * ROW) * top) / (top - bottom);
-    const yOf = (h: number) =>
-      ground - (h / (top - bottom)) * (canvas.height - MARGIN.top - MARGIN.bottom - strips.length * ROW);
+    // The Strips' rows take at most half the height, thinner as they grow many, so the walls keep the rest.
+    const inner = canvas.height - MARGIN.top - MARGIN.bottom;
+    const row = Math.min(ROW, inner / 2 / Math.max(1, strips.length));
+    const tall = inner - strips.length * row;
+    const ground = MARGIN.top + (tall * top) / (top - bottom);
+    const yOf = (h: number) => ground - (h / (top - bottom)) * tall;
     // Strips in their order: each a row under the road line, later rows lower; its colour and material.
     strips.forEach(({ element, left, right }, i) => {
-      const y = ground + 4 + i * ROW;
+      const y = ground + 4 + i * row;
       const color = stripColor(element.values.color);
       c.fillStyle = color ?? '#2a333d';
-      c.fillRect(x(left), y, x(right) - x(left), ROW - 2);
-      if (element.values.material) {
+      c.fillRect(x(left), y, x(right) - x(left), Math.max(1, row - 2));
+      // A row too thin for its material's name shows its colour alone.
+      if (element.values.material && row === ROW) {
         c.fillStyle = '#e8edf2';
         c.fillText(String(element.values.material), x(Math.max(left, lo)) + 2, y + ROW - 3);
       }

@@ -11,7 +11,7 @@ import {
   type ResolvedLine,
   type SectionPlan,
 } from './course-structure.js';
-import { valueAt, withValue, type Json } from './json-pointer.js';
+import { pointerWithin, valueAt, withValue, type Json } from './json-pointer.js';
 import type { ProfileReader } from '../../src/course/geometry/profile.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { SECTION_END_JOINT } from '../../src/course/course-document.js';
@@ -60,11 +60,7 @@ function scoped(document: Json, scope: CleaningScope, structure = readCourseStru
           const key = `${element.kind} ${element.pointer}`;
           if (element.point !== 'authored' || seen.has(key)) return [];
           if (scope.kinds && !scope.kinds.includes(element.kind)) return [];
-          if (
-            scope.pointers &&
-            !scope.pointers.some((p) => element.pointer === p || element.pointer.startsWith(`${p}/`))
-          )
-            return [];
+          if (scope.pointers && !scope.pointers.some((p) => pointerWithin(element.pointer, p))) return [];
           seen.add(key);
           return [{ element, index }];
         }),
@@ -691,11 +687,10 @@ export function mergeCandidates(
   // Colours in scope: each near a more used one takes it. A Section's scope holds every colour written in it; elements or
   // kinds hold the colours written in those elements.
   const section = scope.section === undefined ? '' : sectionPointer(document, scope.section);
-  const holders = elements.map(({ element }) => `${element.pointer}/`);
   const colors = colorsOf(document).filter(
     (c) =>
-      c.pointer.startsWith(section) &&
-      ((!scope.pointers && !scope.kinds) || holders.some((holder) => c.pointer.startsWith(holder))),
+      pointerWithin(c.pointer, section) &&
+      ((!scope.pointers && !scope.kinds) || elements.some(({ element }) => pointerWithin(c.pointer, element.pointer))),
   );
   const counts = new Map<number, number>();
   for (const { color } of colors) counts.set(color, (counts.get(color) ?? 0) + 1);
