@@ -220,45 +220,56 @@ export interface DriftSteer {
 }
 
 /**
- * One vehicle's drift state: the corner it drifts (`side`, the sign of its curvature; 0 while it grips) and the gear it
- * holds there, the corner
- * side it gave up, whether it is leaving, the asked angle, the controllers' memory and the previous step's
- * observations. Its driver's workspace holds it.
+ * What a drift driver does now, decided once a step before any control: `grip` drives the grip input; `open` pulls the
+ * handbrake on full throttle; `build` holds full throttle until the angle reaches `startAngle`; `hold` holds the asked
+ * angle; `leave` straightens the vehicle, to grip.
  */
-export function createDriftState() {
-  return {
-    side: 0,
-    gear: 0,
-    givenUp: 0,
-    leaving: false,
-    seconds: 0,
-    asked: 0,
-    throttleIntegral: 0,
-    lateralIntegral: 0,
-    travel: NaN,
-    sideslip: NaN,
-    toward: NaN,
-    lateral: 0,
-    throttleCap: 1,
-  };
-}
-export type DriftState = ReturnType<typeof createDriftState>;
+export type DriftPhase = 'grip' | 'open' | 'build' | 'hold' | 'leave';
+
+/** Why a drift last started, turned to leaving or ended. */
+export type DriftReason =
+  /** Driven on afresh. */
+  | 'afresh'
+  /** Started: a drifted corner ahead at its speed; already sliding its way; swung across from the corner before. */
+  | 'corner'
+  | 'sliding'
+  | 'switch'
+  /** Leaving: a corner the other way too slow to swing into; the corner over; the slowest point ahead past it. */
+  | 'other-way'
+  | 'corner-over'
+  | 'braking'
+  /** Gripping: the angle did not build, so the corner is given up; straightened. */
+  | 'given-up'
+  | 'straight';
+
+const afresh = () => ({
+  phase: 'grip' as DriftPhase,
+  reason: 'afresh' as DriftReason,
+  side: 0,
+  gear: 0,
+  givenUp: 0,
+  seconds: 0,
+  asked: 0,
+  throttleIntegral: 0,
+  lateralIntegral: 0,
+  travel: NaN,
+  sideslip: NaN,
+  toward: NaN,
+  lateral: 0,
+  throttleCap: 1,
+});
+
+/**
+ * One vehicle's drift state: its phase and why it last changed, the corner it drifts (`side`, the sign of its
+ * curvature; 0 while it grips) and the gear it holds there, the corner side it gave up, the seconds it has drifted, the
+ * asked angle, the controllers' memory and the previous step's observations. Its driver's workspace holds it.
+ */
+export type DriftState = ReturnType<typeof afresh>;
+export const createDriftState: () => DriftState = afresh;
 
 /** Forget the drift state: the vehicle is driven on afresh. */
 export function resetDriftState(state: DriftState): void {
-  state.side = 0;
-  state.gear = 0;
-  state.givenUp = 0;
-  state.leaving = false;
-  state.seconds = 0;
-  state.asked = 0;
-  state.throttleIntegral = 0;
-  state.lateralIntegral = 0;
-  state.travel = NaN;
-  state.sideslip = NaN;
-  state.toward = NaN;
-  state.lateral = 0;
-  state.throttleCap = 1;
+  Object.assign(state, afresh());
 }
 
 /**
@@ -349,14 +360,35 @@ function slipOf(tire: TireObservation) {
     : 0;
 }
 
+/** What a step's decision and controls read of the vehicle, written once before them. */
+const seen = {
+  /** m/s, and the travel direction's sideslip (rad) and its rate. */
+  speed: 0,
+  sideslip: 0,
+  sideslipRate: 0,
+  /** m: how far ahead the corner at hand is read, and the plan. */
+  reach: 0,
+  approach: 0,
+};
+type DriftSeen = Readonly<typeof seen>;
 const least = { speed: 0, curvature: 0 };
 const pedals = { opening: 0, wheelTorquePerOpening: 0 };
 
+/** The driver's input, written in place. */
+interface DriftInput {
+  steering: number;
+  throttle: number | boolean;
+  brake: number | boolean;
+  holdGear: boolean;
+  handbrake: boolean;
+}
+
 /**
  * The drift style's input over the grip input `input` (the planned driver's, written in place) for `model`'s vehicle,
- * travelling in the direction `travel` (rad). Where the plan drifts a corner it drifts it in the gear the plan gives
- * it, holding that gear: the throttle holds the angle a steady drift there asks and the steering the path; elsewhere it
- * drives the grip input under its own spin control, the automatic shifting.
+ * travelling in the direction `travel` (rad). A step observes, decides its phase (`decidePhase`), and only then drives:
+ * in `grip` the grip input under its own spin control, the automatic shifting; in any other phase a drift in the gear
+ * the plan gives the corner, holding that gear, the throttle holding the angle a steady drift there asks and the
+ * steering the path.
  */
 export function driftDrivingInput(
   model: VehicleModel,
@@ -365,125 +397,192 @@ export function driftDrivingInput(
   plan: DriftPlanRead,
   state: DriftState,
   travel: number,
-  input: {
-    steering: number;
-    throttle: number | boolean;
-    brake: number | boolean;
-    holdGear: boolean;
-    handbrake: boolean;
-  },
+  input: DriftInput,
 ): void {
+  observe(car, state, travel, model.step);
+  // In flight, or with either axle unloaded, the grip input holds, the phase waiting.
+  const grounded = car.tires.front.load !== 0 && car.tires.rear.load !== 0;
+  if (grounded) decidePhase(car.powertrain.gear, plan, state, seen, model.step);
+  if (!grounded || state.phase === 'grip') return gripControls(drift, car, plan, state, seen, input);
+  driftControls(model, drift, car, plan, state, seen, input);
+}
+
+/** Read the vehicle into `seen`, and into `state` what is followed from step to step. */
+function observe(car: VehicleDrivingRead, state: DriftState, travel: number, step: number) {
   const D = DRIFT_DRIVER;
-  const { step, tires } = model;
   const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
   const sideslip = wrapAngle(car.yaw - travel);
-  const reach = Math.max(D.lookMetres, speed * D.lookSeconds);
-  const near = plan.count === 0 ? 0 : plan.segmentCells[segmentAhead(plan, reach)]!;
-  const nearCurvature = plan.count === 0 ? 0 : plan.curvatures[near]!;
-  const nearDrift = plan.count === 0 ? 0 : Math.sqrt(plan.cornering.drifts[near]!);
-  const { speed: leastSpeed, curvature: leastCurvature } = leastAhead(
-    plan,
-    speed * D.planSeconds + D.planMetres,
-    least,
-  );
-  const target = plan.plan.target;
   // The first step after a start, a recovery or a takeover has no previous step to take rates from.
   const first = Number.isNaN(state.travel);
+  seen.speed = speed;
+  seen.sideslip = sideslip;
+  seen.sideslipRate = first ? 0 : wrapAngle(sideslip - state.sideslip) / step;
+  seen.reach = Math.max(D.lookMetres, speed * D.lookSeconds);
+  seen.approach = speed * D.planSeconds + D.planMetres;
   // The measured lateral acceleration: the speed times the travel direction's rate, smoothed.
   const travelRate = first ? 0 : wrapAngle(travel - state.travel) / step;
-  state.travel = travel;
   state.lateral += (speed * travelRate - state.lateral) * Math.min(1, step / D.lateralSeconds);
   // The driver's own spin control: the throttle's cap falls while the rear wheels spin past the limit.
-  const spin = slipOf(car.tires.rear);
   if (!first)
     state.throttleCap = clamp(
-      state.throttleCap + (spin > D.slipLimit ? -D.slipRate : D.slipRate / 2) * step,
+      state.throttleCap + (slipOf(car.tires.rear) > D.slipLimit ? -D.slipRate : D.slipRate / 2) * step,
       D.leastCap,
       1,
     );
-  const sideslipRate = Number.isNaN(state.sideslip) ? 0 : wrapAngle(sideslip - state.sideslip) / step;
+  state.travel = travel;
   state.sideslip = sideslip;
-  const approach = speed * D.planSeconds + D.planMetres;
-  const grip = () => {
-    // While it grips the steering damps the sideslip's rate.
-    input.steering = clamp(input.steering - D.gripDamping * sideslipRate, -1, 1);
-    // It lifts while it slides past `startAngle` either way, so a slide it does not drift dies away.
-    const lift = clamp(2 - Math.abs(sideslip) / D.startAngle, 0, 1);
-    input.throttle = Math.min(+input.throttle, state.throttleCap, lift);
-    input.brake = Math.min(+input.brake, lift);
-    // Before a drifted corner the gear it drifts in, once reached, is held through the braking, below the redline.
-    input.holdGear =
-      car.powertrain.engineRpm < drift.redline &&
-      car.powertrain.gear === gearAhead(plan, approach, Math.sign(strongestAhead(plan, approach)));
-    input.handbrake = false;
-  };
-  const enter = (side: number, gear: number) => {
-    state.side = side;
-    state.gear = gear;
-    state.seconds = 0;
-    state.throttleIntegral = 0;
-    state.lateralIntegral = 0;
-    state.toward = NaN;
-    state.asked = Math.max(0, side * sideslip);
-    state.leaving = false;
-  };
-  // In flight, or with either axle unloaded, the grip input holds.
-  if (car.tires.front.load === 0 || car.tires.rear.load === 0) return grip();
+}
+
+/** Start a drift of the corner side `side` in `gear`. */
+function startDrift(state: DriftState, side: number, gear: number, sideslip: number, reason: DriftReason) {
+  state.phase = 'open';
+  state.reason = reason;
+  state.side = side;
+  state.gear = gear;
+  state.seconds = 0;
+  state.throttleIntegral = 0;
+  state.lateralIntegral = 0;
+  state.toward = NaN;
+  state.asked = Math.max(0, side * sideslip);
+}
+
+/** Turn a drift to leaving; one already leaving keeps its reason. */
+function leaveDrift(state: DriftState, reason: DriftReason) {
+  if (state.phase === 'leave') return;
+  state.phase = 'leave';
+  state.reason = reason;
+}
+
+function endDrift(state: DriftState, reason: DriftReason) {
+  state.phase = 'grip';
+  state.reason = reason;
+  state.side = 0;
+}
+
+/** Decide `state`'s phase from the plan ahead, the angle at hand and the `gear` the automatic has selected. */
+function decidePhase(gear: number, plan: DriftPlanRead, state: DriftState, seen: DriftSeen, step: number) {
+  const D = DRIFT_DRIVER;
+  const { speed, sideslip, reach } = seen;
   // A given-up corner stays given up until it ends.
   if (state.givenUp !== 0 && strongestAhead(plan, reach, state.givenUp) === 0) state.givenUp = 0;
-  if (state.side === 0) {
+  if (state.phase === 'grip') {
     // A drift starts in the gear the plan drifts the corner `entrySeconds` ahead in, once the automatic has selected it,
     // not while sliding the other way, where the speed reaches the drift's at that corner's tightest, so that the rear
     // tire nears its sliding force; or once the vehicle already slides its way.
     const entry = Math.max(D.lookMetres, speed * D.entrySeconds);
-    const k = strongestAhead(plan, entry);
-    const side = Math.sign(k);
-    const gear = gearAhead(plan, entry, side);
-    if (
-      k !== 0 &&
-      side !== state.givenUp &&
-      car.tires.rear.load > 0 &&
-      car.powertrain.gear === gear &&
-      side * sideslip > -D.startAngle &&
-      (speed * D.enterOver >= tightestDrift(plan, entry, side) || side * sideslip > D.startAngle)
-    )
-      enter(side, gear);
-    else return grip();
+    const side = Math.sign(strongestAhead(plan, entry));
+    if (side === 0 || side === state.givenUp || gear !== gearAhead(plan, entry, side)) return;
+    const toward = side * sideslip;
+    if (toward > D.startAngle) startDrift(state, side, gear, sideslip, 'sliding');
+    else if (toward > -D.startAngle && speed * D.enterOver >= tightestDrift(plan, entry, side))
+      startDrift(state, side, gear, sideslip, 'corner');
+    else return;
   }
+  const { speed: leastSpeed, curvature: leastCurvature } = leastAhead(plan, seen.approach, least);
   // A corner the other way close ahead: swing across when its speed allows, else straighten for the brakes.
   if (strongestAhead(plan, Math.max(D.switchMetres, speed * D.switchSeconds), -state.side) !== 0) {
-    if (speed <= leastSpeed * D.enterOver) enter(-state.side, state.gear);
-    else state.leaving = true;
+    if (speed <= leastSpeed * D.enterOver) startDrift(state, -state.side, state.gear, sideslip, 'switch');
+    else leaveDrift(state, 'other-way');
   }
-  const side = state.side;
   state.seconds += step;
-  const toward = side * sideslip;
-  const towardRate = Number.isNaN(state.toward) ? 0 : (toward - state.toward) / step;
-  state.toward = toward;
   // Leave when the corner ends ahead, or when the slowest point ahead lies past it (brake in a straight line).
-  if (strongestAhead(plan, reach, side) === 0) state.leaving = true;
-  if (leastSpeed < speed / D.capOver && side * leastCurvature <= 0) state.leaving = true;
-  // A corner whose angle does not build is given up: grip until it ends.
-  if (!state.leaving && state.seconds > D.giveUpSeconds && toward < D.giveUpAngle) {
-    state.givenUp = side;
-    state.side = 0;
-    return grip();
+  if (strongestAhead(plan, reach, state.side) === 0) leaveDrift(state, 'corner-over');
+  if (leastSpeed < speed / D.capOver && state.side * leastCurvature <= 0) leaveDrift(state, 'braking');
+  const toward = state.side * sideslip;
+  if (state.phase === 'leave') {
+    if (toward < D.leastAngle) endDrift(state, 'straight');
+  } else if (state.seconds > D.giveUpSeconds && toward < D.giveUpAngle) {
+    // A corner whose angle does not build is given up: grip until it ends.
+    state.givenUp = state.side;
+    endDrift(state, 'given-up');
+  } else if (toward >= D.startAngle) state.phase = 'hold';
+  // It opens with the handbrake, the clutch open and the engine revving, however fast it comes in: the braked rear
+  // wheels let the rear step out and scrub the speed, then the clutch's bite and the throttle hold it. The angle builds
+  // on within the scrub's speed.
+  else if (state.seconds < D.pullSeconds) state.phase = 'open';
+  else state.phase = speed <= plan.plan.target * D.capOver ? 'build' : 'hold';
+}
+
+/** Gripping: the grip input under the driver's own spin control. */
+function gripControls(
+  drift: DriftDriving,
+  car: VehicleDrivingRead,
+  plan: DriftPlanRead,
+  state: DriftState,
+  { sideslip, sideslipRate, approach }: DriftSeen,
+  input: DriftInput,
+) {
+  const D = DRIFT_DRIVER;
+  // The steering damps the sideslip's rate.
+  input.steering = clamp(input.steering - D.gripDamping * sideslipRate, -1, 1);
+  // It lifts while it slides past `startAngle` either way, so a slide it does not drift dies away.
+  const lift = clamp(2 - Math.abs(sideslip) / D.startAngle, 0, 1);
+  input.throttle = Math.min(+input.throttle, state.throttleCap, lift);
+  input.brake = Math.min(+input.brake, lift);
+  // Before a drifted corner the gear it drifts in, once reached, is held through the braking, below the redline.
+  input.holdGear =
+    car.powertrain.engineRpm < drift.redline &&
+    car.powertrain.gear === gearAhead(plan, approach, Math.sign(strongestAhead(plan, approach)));
+  input.handbrake = false;
+}
+
+/** Drifting: the pedals hold the angle its phase asks, and the steering the path. */
+function driftControls(
+  model: VehicleModel,
+  drift: DriftDriving,
+  car: VehicleDrivingRead,
+  plan: DriftPlanRead,
+  state: DriftState,
+  seen: DriftSeen,
+  input: DriftInput,
+) {
+  const toward = state.side * seen.sideslip;
+  const towardRate = Number.isNaN(state.toward) ? 0 : (toward - state.toward) / model.step;
+  state.toward = toward;
+  askAngle(drift, plan, state, seen, model.step);
+  drivePedals(model, drift, car, plan, state, seen.speed, toward, towardRate, input);
+  input.steering = driftSteering(model, drift, car, plan.steer, state, toward, towardRate);
+  input.holdGear = true;
+}
+
+/** Move the asked angle towards a steady drift's at the speed at hand, its driven wheels rolling at its gear's band. */
+function askAngle(
+  drift: DriftDriving,
+  plan: DriftPlanRead,
+  state: DriftState,
+  { speed, reach }: DriftSeen,
+  step: number,
+) {
+  const D = DRIFT_DRIVER;
+  let goal = 0;
+  if (state.phase !== 'leave') {
+    const near = plan.count === 0 ? -1 : plan.segmentCells[segmentAhead(plan, reach)]!;
+    const nearCurvature = near < 0 ? 0 : plan.curvatures[near]!;
+    const nearDrift = near < 0 ? 0 : Math.sqrt(plan.cornering.drifts[near]!);
+    const band = drift.gears.find((g) => g.gear === state.gear)?.band ?? 0;
+    const steady = steadyAngle(drift, Math.max(Math.min(speed, nearDrift), 1), nearCurvature, band);
+    goal = clamp(steady, D.leastAngle, D.mostAngle);
   }
-  if (state.leaving && toward < D.leastAngle) {
-    state.side = 0;
-    return grip();
-  }
-  // The asked angle: a steady drift's at the speed at hand, its driven wheels rolling at its gear's band.
-  const band = drift.gears.find((g) => g.gear === state.gear)?.band ?? 0;
-  const goal = state.leaving
-    ? 0
-    : clamp(
-        steadyAngle(drift, Math.max(Math.min(speed, nearDrift), 1), nearCurvature, band),
-        D.leastAngle,
-        D.mostAngle,
-      );
   const rate = (D.mostAngle / D.angleSeconds) * step;
   state.asked += clamp(goal - state.asked, -rate, rate);
+}
+
+/** The pedals and the handbrake of a drift `toward` its corner, moving at `towardRate`. */
+function drivePedals(
+  model: VehicleModel,
+  drift: DriftDriving,
+  car: VehicleDrivingRead,
+  plan: DriftPlanRead,
+  state: DriftState,
+  speed: number,
+  toward: number,
+  towardRate: number,
+  input: DriftInput,
+) {
+  const D = DRIFT_DRIVER;
+  const { target } = plan.plan;
+  const pull = state.phase === 'open';
+  const building = pull || state.phase === 'build';
   // The throttle holds the angle: from the opening that drives the steady drift's rear tire, its sliding force's part
   // along the body at the asked angle, with feedback on the angle's error.
   const error = state.asked - toward;
@@ -491,7 +590,7 @@ export function driftDrivingInput(
   const rear = compiledVehicle.rearStation;
   const sliding =
     drift.slidingRatio *
-    tires.rear.grip *
+    model.tires.rear.grip *
     plan.steer.grip *
     effectiveTireLoad(model.tireLoadSensitivity, car.tires.rear.load, rear.suspension.staticLoad) *
     Math.sin(state.asked);
@@ -507,16 +606,10 @@ export function driftDrivingInput(
     1,
   );
   const unbounded = steady + D.throttleGain * error - D.throttleDamping * towardRate + state.throttleIntegral;
-  let throttle = clamp(unbounded, 0, 1);
+  // While the angle builds the throttle alone acts, full.
+  let throttle = building ? 1 : clamp(unbounded, 0, 1);
   let brake = 0;
-  // While the angle builds, within the scrub's speed or under the handbrake, the throttle alone acts, full.
-  // It opens with the handbrake, the clutch open and the engine revving, however fast it comes in: the braked rear
-  // wheels let the rear step out and scrub the speed, then the clutch's bite and the throttle hold it.
-  const kicking = !state.leaving && toward < D.startAngle;
-  const pull = kicking && state.seconds < D.pullSeconds;
-  const initiating = kicking && (pull || speed <= target * D.capOver);
-  if (initiating) throttle = 1;
-  if (!initiating && speed > target * D.capOver) {
+  if (!building && speed > target * D.capOver) {
     // Too fast for the plan here: scrub with the angle, and brake while the angle allows.
     throttle = Math.min(throttle, D.cappedThrottle);
     if (toward < state.asked + D.scrubSlack) {
@@ -533,25 +626,54 @@ export function driftDrivingInput(
     clamp((drift.closed - car.powertrain.engineRpm) / (drift.closed - drift.redline), 0, 1),
   );
   // The integral follows the angle's error only while the throttle acts on it unbounded.
-  if (!initiating && !(error > 0 && throttle < unbounded) && !(error < 0 && throttle > unbounded))
+  if (!building && !(error > 0 && throttle < unbounded) && !(error < 0 && throttle > unbounded))
     state.throttleIntegral = clamp(
-      state.throttleIntegral + D.throttleIntegral * error * step,
+      state.throttleIntegral + D.throttleIntegral * error * model.step,
       -D.throttleIntegralBound,
       D.throttleIntegralBound,
     );
-  // The steering keeps the path: the steady drift's front share, its tire's sliding ratio of its bound over the rule's
-  // utilization, closing the error between the lateral acceleration the path asks and the measured one through the
-  // front tire's authority, its lateral force per unit input over the mass.
-  const front = compiledVehicle.frontStation;
+  input.brake = brake;
+  if (drift.rearDriven) {
+    // Over-rotated beyond the slack, it lifts.
+    input.throttle = brake > 0 || overRotation(state, toward) > 0 ? 0 : throttle;
+    input.handbrake = pull;
+  } else {
+    // With no drive to the rear the handbrake holds the angle: pulled while the angle is short of the asked one, the
+    // throttle pulling the front through once released.
+    input.handbrake = state.phase !== 'leave' && brake === 0 && (pull || error > -D.handbrakeSlack);
+    input.throttle = input.handbrake ? 1 : brake > 0 ? 0 : speed < target ? 1 : D.cappedThrottle;
+  }
+}
+
+/** How far (rad) the angle is past the asked one and its slack. */
+const overRotation = (state: DriftState, toward: number) => Math.max(0, toward - state.asked - DRIFT_DRIVER.overSlack);
+
+/**
+ * The steering that keeps the path: the steady drift's front share, its tire's sliding ratio of its bound over the
+ * rule's utilization, closing the error between the lateral acceleration the path asks and the measured one through the
+ * front tire's authority, its lateral force per unit input over the mass.
+ */
+function driftSteering(
+  model: VehicleModel,
+  drift: DriftDriving,
+  car: VehicleDrivingRead,
+  steer: DriftSteer,
+  state: DriftState,
+  toward: number,
+  towardRate: number,
+) {
+  const D = DRIFT_DRIVER;
+  const { side } = state;
+  const front = model.compiledVehicle.frontStation;
   const authority =
     (D.steering.utilization *
-      tires.front.grip *
-      plan.steer.grip *
+      model.tires.front.grip *
+      steer.grip *
       effectiveTireLoad(model.tireLoadSensitivity, car.tires.front.load, front.suspension.staticLoad)) /
-    compiledVehicle.mass;
-  const lateralError = (side * (plan.steer.lateral - state.lateral)) / authority;
+    model.compiledVehicle.mass;
+  const lateralError = (side * (steer.lateral - state.lateral)) / authority;
   state.lateralIntegral = clamp(
-    state.lateralIntegral + D.lateralIntegral * lateralError * step,
+    state.lateralIntegral + D.lateralIntegral * lateralError * model.step,
     -D.lateralIntegralBound,
     D.lateralIntegralBound,
   );
@@ -563,17 +685,5 @@ export function driftDrivingInput(
     toward > state.asked ? Math.min(1, steadyShare) : 1,
   );
   // Over-rotation: front force into the turn adds yaw, so it is taken back beyond the asked angle and a slack.
-  const over = Math.max(0, toward - state.asked - D.overSlack);
-  input.steering = clamp(side * (share - D.steeringDamping * towardRate - D.overGain * over), -1, 1);
-  // Over-rotated beyond the slack, it lifts.
-  input.throttle = brake > 0 || over > 0 ? 0 : throttle;
-  input.brake = brake;
-  input.holdGear = true;
-  input.handbrake = pull;
-  if (!drift.rearDriven) {
-    // With no drive to the rear the handbrake holds the angle: pulled while the angle is short of the asked one, the
-    // throttle pulling the front through once released.
-    input.handbrake = !state.leaving && brake === 0 && (pull || error > -D.handbrakeSlack);
-    input.throttle = brake > 0 || input.handbrake ? (input.handbrake ? 1 : 0) : speed < target ? 1 : 0.3;
-  }
+  return clamp(side * (share - D.steeringDamping * towardRate - D.overGain * overRotation(state, toward)), -1, 1);
 }
