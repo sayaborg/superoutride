@@ -12,6 +12,7 @@ import {
 import type { ContentDelivery } from './content-delivery.js';
 import { requireLoaded } from './content-load-error.js';
 import { spriteSetFacts, type VehicleSpriteFacts, type VehicleSpriteSet } from '../vehicle/vehicle-sprite-set.js';
+import { loadVehicleSpriteFacts } from './vehicle-sprite-index.js';
 import { admitSingleDocument, type DocumentSource } from './document-catalog.js';
 import type { EngineSoundCatalog } from './engine-sound-catalog.js';
 
@@ -114,15 +115,14 @@ export function compileVehicleDefinitions(
 }
 
 /**
- * Transport verifies every payload SHA before either admission boundary sees decoded content. The sprite sets' facts are
- * those given, else the delivered sets', read here.
+ * Transport verifies every payload SHA before either admission boundary sees decoded content. Listings resolve against
+ * the sprite index's facts; no set is read.
  */
 export async function loadVehicleDefinitions(
   content: ContentDelivery,
   sounds: EngineSoundCatalog,
-  sprites?: VehicleSpriteFacts,
 ): Promise<VehicleDefinitions> {
-  sprites ??= spriteFactsOf(await loadVehicleSpriteSets(content));
+  const sprites = await loadVehicleSpriteFacts(content);
   const driving = await content.documents('driving'),
     vehicles = await content.documents('vehicle'),
     listings = await content.documents('vehicle-listing');

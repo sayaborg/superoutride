@@ -988,8 +988,8 @@ documents ask for them, frozen). The browser's slices are its own ([Browser](bro
 The page's startup reads its delivered files in the same slices through one counted reading
 (`createCountedReading`, `content/content-delivery.ts`): its files are a plan of manifest entries, its loaders run one
 at a time and the files each takes count as read, by their manifest sizes, once it returns. A catalog's documents are decoded one unit each, and
-a vehicle sprite set is admitted in steps (`admitInSlices` over `vehicleSpriteSetDocumentSteps`), one a picture; tools
-and the build read the same documents through, with no slices.
+a vehicle sprite set, read when first drawn, is admitted in steps (`admitInSlices` over `vehicleSpriteSetDocumentSteps`),
+one a picture; tools and the build read the same documents through, with no slices.
 
 ## Definition delivery
 
@@ -1001,7 +1001,8 @@ TypeScript sound products and returns deeply immutable records that publish each
 what they compile to or name, never a copy of a document field. [Vehicle physics](vehicle-physics.md#material-vehicle-and-driving-documents)
 owns the versioned formats and their format-specific admission rules. Composition roots load the collection before scene/run creation and explicitly pass it to
 selection controls, HUD/audio, scene coverage, reference tools and scenarios. `compileVehicleDefinitions` admits the collection from
-definition documents and the sprite sets' facts: consumers call it through `loadVehicleDefinitions` with delivered content, and the
+definition documents and the sprite sets' facts: consumers call it through `loadVehicleDefinitions` with delivered content,
+which reads the facts from the [vehicle sprite index](image-assets.md#vehicle-sprite-index) and no set, and the
 content build calls it directly with the documents and the facts of the sets it has just admitted. A definition holds
 its set's facts alone; whatever draws a vehicle (the run's pictures, the selection's cards, tools) receives the read
 sets and takes the vehicle's by its set ID (`VehicleSpriteSetOf`).

@@ -7,7 +7,7 @@ import type { CameraDefinition, CameraState } from '../view/camera.js';
 import { STEPS_PER_SECOND } from '../race/fixed-step.js';
 import type { SlowDownUtilizations } from '../race/slow-down.js';
 import { createVehicleSprites } from '../view/vehicle-sprites.js';
-import type { VehicleSpriteSetOf } from '../vehicle/vehicle-sprite-set.js';
+import type { PageSpriteSets } from './page-sprite-sets.js';
 import type { BrowserDrivingShell } from './driving-shell.js';
 import { mountRunDevControls } from './run-controls.js';
 import { createDrivingLifecycle } from './driving-lifecycle.js';
@@ -97,8 +97,8 @@ export interface RunPage {
   readonly music: MusicCatalog;
   readonly vehicles: Awaited<ReturnType<typeof loadVehicleDefinitions>>['vehicles'];
   readonly driving: Awaited<ReturnType<typeof loadVehicleDefinitions>>['driving'];
-  /** The vehicles' sprite sets, by set ID, which the player's and the race's pictures draw. */
-  readonly spriteSetOf: VehicleSpriteSetOf;
+  /** The vehicles' sprite sets, by set ID: a run reads its vehicles' before it is built, and its pictures draw them. */
+  readonly spriteSets: Pick<PageSpriteSets, 'of' | 'read'>;
   readonly raceSprites: ReturnType<typeof createRaceSprites>;
   /** The puffs' document and pictures, loaded once. */
   readonly puffs: CompiledPuffs;
@@ -314,10 +314,14 @@ async function assembleCourseRun(
     const weather = createWeather();
     return { setup, scene, race, records, messages, puffs, weather };
   };
+  // The sprite sets of every vehicle the run may draw.
+  await page.spriteSets.read(
+    prepared.vehicleIds.map((id) => vehicles.find((v) => v.compiledVehicle.id === id)!.spriteSet.id),
+  );
   let active = build(null);
   report?.progress(LOADING_SHARES.prepared);
   // The player's color is resolved with the run; a DEV rebuild keeps it.
-  const sprites = createVehicleSprites(page.spriteSetOf(entry.spriteSet.id), active.setup.entries[0]!.color);
+  const sprites = createVehicleSprites(page.spriteSets.of(entry.spriteSet.id), active.setup.entries[0]!.color);
   const lifecycle = createDrivingLifecycle(createCameraRig(), {
     world: () => active.scene.world,
     cameraDefinition: page.cameraDefinition,

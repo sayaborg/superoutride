@@ -350,7 +350,7 @@ function vehicleParts(vehicle: CompiledVehicleDefinition, shown: VehicleCardColo
 
 /**
  * A vehicle's card (SELECT VEHICLE; K, 2026-11-12: the same card wherever it appears) in `style`: its manufacturer and
- * model and its period; its picture, from its sprite set `set`, in its color, still at the yaw image 40 of 64; its engine's power (RED) and torque
+ * model and its period; its picture, from its sprite set `set` (none while the set is not read), in its color, still at the yaw image 40 of 64; its engine's power (RED) and torque
  * (YELLOW) over 20 % to 110 % of its redline; its engine, power and torque with their speeds (their labels in their
  * curves' colors, the graph's legend), redline, mass, power to mass, gears (their names where its listing gives them,
  * else their count) with the final drive, and drive; its model year, type, length, width, height, wheelbase, weight on
@@ -359,7 +359,7 @@ function vehicleParts(vehicle: CompiledVehicleDefinition, shown: VehicleCardColo
  */
 export function vehicleCard(
   vehicle: CompiledVehicleDefinition,
-  set: VehicleSpriteSet,
+  set: VehicleSpriteSet | null,
   shown: VehicleCardColor,
   driving: CompiledDrivingDefinition,
   style: CardStyle,
@@ -376,7 +376,7 @@ export function vehicleCard(
     graph: ReturnType<typeof graphOf> | null;
   } | null)[] = [];
   let inks: { line: number; power: number; torque: number } | null = null;
-  const pictures = () => (images ??= createVehiclePaletteVariant(set, shown.color));
+  const pictures = () => (images ??= createVehiclePaletteVariant(set!, shown.color));
   const drawPicture = (
     target: SoftwareSurface,
     x: number,
@@ -396,7 +396,7 @@ export function vehicleCard(
     faces: style.faces(parts),
     paint(canvas: PageCanvas, face: number) {
       const { picture, chart, words } = style.page(canvas, parts, face);
-      const fit = picture && pictureFit(pictures(), picture.box),
+      const fit = picture && set && pictureFit(pictures(), picture.box),
         graph = chart && graphOf(vehicle, chart.box);
       if (picture && fit) drawPicture(canvas.surface, 0, 0, REST_TURN, fit);
       if (graph) drawGraph(canvas, vehicle, graph, fuelCutEnterRedlineRatio);

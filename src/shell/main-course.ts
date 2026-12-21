@@ -11,8 +11,8 @@ import { CAMERA_DEFINITION } from '../view/camera-definition.js';
 import { createBrowserDevices } from './driving-shell.js';
 import { createAudioLifecycle } from './audio-lifecycle.js';
 import { mustGet } from './dom.js';
-import { loadVehicleDefinitions, loadVehicleSpriteSet, spriteFactsOf } from '../content/vehicle-catalog.js';
-import type { VehicleSpriteSet } from '../vehicle/vehicle-sprite-set.js';
+import { loadVehicleDefinitions } from '../content/vehicle-catalog.js';
+import { createPageSpriteSets } from './page-sprite-sets.js';
 import { createCountedReading } from '../content/content-delivery.js';
 import { startupFiles } from './startup-files.js';
 import { loadEngineSounds } from '../content/engine-sound-catalog.js';
@@ -148,15 +148,11 @@ async function startPage(): Promise<void> {
     const materials = await reading.read(loadSurfaceMaterials);
     const materialIds = materials.source.materials.map((material) => material.id);
     const engineSounds = await reading.read(loadEngineSounds);
-    // Each vehicle sprite set is read on its own, its admission sliced between its pictures.
-    const sets: Record<string, VehicleSpriteSet> = {};
-    for (const { id } of content.manifest.files.filter((file) => file.kind === 'vehicle-sprite-set'))
-      sets[id] = await reading.read((delivery) => loadVehicleSpriteSet(delivery, id, slices));
-    const definitions = await reading.read((delivery) =>
-      loadVehicleDefinitions(delivery, engineSounds, spriteFactsOf(sets)),
+    // The vehicles are admitted against the sprite index; each sprite set is read when a run or a card first needs it.
+    const { vehicles, driving } = await reading.read((delivery) => loadVehicleDefinitions(delivery, engineSounds));
+    const spriteSets = createPageSpriteSets(content, () =>
+      createWorkSlices(LOADING_SLICE_MILLISECONDS, () => performance.now(), nextTask),
     );
-    const { vehicles, driving } = definitions;
-    const spriteSetOf = (id: string) => sets[id]!;
     const courseIndex = await reading.read(loadCourseIndex);
     const screenPictures = await reading.read((delivery) => loadScreenPictures(delivery, slices));
     const music = await reading.read((delivery) => loadMusic(delivery, TEXT_COLUMNS));
@@ -166,7 +162,7 @@ async function startPage(): Promise<void> {
     const frontEnd = await reading.read((delivery) => loadFrontEndSelection(delivery, series, screenPictures, music));
     const explosion = await reading.read((delivery) => loadContactExplosion(delivery, slices));
     // A stopped vehicle is drawn on the frames its explosion's script draws it standing.
-    const raceSprites = createRaceSprites(vehicles, spriteSetOf, (response) =>
+    const raceSprites = createRaceSprites(vehicles, spriteSets.of, (response) =>
       explosionShowsVehicle(explosion.script, response),
     );
     const puffs = await reading.read((delivery) => loadPuffs(delivery, materialIds, slices));
@@ -239,7 +235,7 @@ async function startPage(): Promise<void> {
       music,
       vehicles,
       driving,
-      spriteSetOf,
+      spriteSets,
       raceSprites,
       puffs,
       explosion,
@@ -395,7 +391,7 @@ async function startPage(): Promise<void> {
         series,
         frontEnd,
         vehicles,
-        spriteSetOf,
+        spriteSets,
         driving,
         music,
         player,

@@ -5,6 +5,7 @@ import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { loadCourseIndex } from '../../src/content/course-index.js';
 import { loadTextTiles } from '../../src/content/text-tiles-catalog.js';
 import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
+import { createPageSpriteSets } from '../../src/shell/page-sprite-sets.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSeriesCatalog, standsOnGrid } from '../../src/content/series-catalog.js';
 import { loadScreenPictures, mainPicture } from '../../src/content/screen-picture-catalog.js';
@@ -24,6 +25,8 @@ import { openPlayerRecord } from '../../src/shell/player-record.js';
 const content = await readDeliveredContent();
 const { vehicles, driving } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
 const sets = await loadVehicleSpriteSets(content);
+// Every sprite set, read before the rows.
+const readSets = { held: (id) => sets[id] ?? null, read: async () => {} };
 const pictures = await loadScreenPictures(content);
 const music = await loadMusic(content, TEXT_COLUMNS);
 const series = await loadSeriesCatalog(content, vehicles, pictures, music);
@@ -39,8 +42,8 @@ const seriesNames = delivered.seriesRow(true).map((entry) => entry.name);
 const freePlay = series.series.find((s) => s.id === 'free-play');
 
 // A selection over the delivered content, its devices recording what the rows asked for. `frontEnd` may add a series
-// without a document beside the delivered one.
-function selection({ dev = true, frontEnd = delivered } = {}) {
+// without a document beside the delivered one; `spriteSets` are every set read, unless given.
+function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } = {}) {
   const log = { music: [], runs: [], shown: 0, engines: [] };
   const flow = createSelectionFlow(
     {
@@ -48,7 +51,7 @@ function selection({ dev = true, frontEnd = delivered } = {}) {
       series,
       frontEnd,
       vehicles,
-      spriteSetOf: (id) => sets[id],
+      spriteSets,
       driving,
       music,
       player: openPlayerRecord(null),
@@ -514,4 +517,33 @@ test("RESULT's SELECT and CHANGE VEHICLE rebuild the rows above from the run, an
   const plain = selection({ dev: false });
   plain.flow.select(free);
   assert.equal(plain.screen.row.kind, 'title');
+});
+
+test("a card is made without its vehicles' pictures until their sprite sets are read, and asks for them", async () => {
+  const spriteSets = createPageSpriteSets(content);
+  const { flow, screen } = selection({ spriteSets });
+  const vehicle = club.classes[1].vehicles[0];
+  flow.vehicle({
+    seriesId: club.id,
+    classId: club.classes[1].id,
+    courseId: 'tsukuba',
+    session: 'RACE',
+    vehicleId: vehicle,
+    color: null,
+    track: null,
+  });
+  const card = screen.row.cards[screen.index];
+  const set = vehicles.find((v) => v.compiledVehicle.id === vehicle).spriteSet.id;
+  // Made without its picture, the card asks for its set, and is made again with it once read.
+  const reading = card.page();
+  assert.equal(spriteSets.held(set), null);
+  assert.equal(card.page(), reading);
+  for (let i = 0; !spriteSets.held(set); i++) {
+    assert.ok(i < 500, 'the card asked for its set');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.deepEqual(spriteSets.held(set), sets[set]);
+  const pictured = card.page();
+  assert.notEqual(pictured, reading);
+  assert.equal(card.page(), pictured);
 });

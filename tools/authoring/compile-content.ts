@@ -49,6 +49,7 @@ import { compileTextTiles } from '../../src/image/text-tiles.js';
 import { TEXT_TILES_ID } from '../../src/content/text-tiles-catalog.js';
 import { compileScreenPictures, SCREEN_PICTURES_DIRECTORY } from '../../src/content/screen-picture-catalog.js';
 import { COURSE_INDEX_ID, courseIndexDocument } from '../../src/content/course-index.js';
+import { VEHICLE_SPRITE_INDEX_ID, vehicleSpriteIndexDocument } from '../../src/content/vehicle-sprite-index.js';
 import { COURSE_TEXTS_PATH, courseTextsOf, readCourseTexts } from '../../src/content/course-texts.js';
 import { COURSE_SOUNDS_DIRECTORY, courseRaceTracks, readCourseSounds } from '../../src/content/course-sounds.js';
 import { compileFrontEndSelectionSources, FRONT_END_DIRECTORY } from '../../src/content/front-end-selection.js';
@@ -208,7 +209,8 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
   const delivered = (kind: ContentKind, documents: readonly DocumentSource[]) =>
     documents.map((source) => deliveredFile(kind, source.id, encodeContentJson(source.value)));
 
-  // The vehicle sprite sets, one document each, each admitted on its own and delivered as authored.
+  // The vehicle sprite sets, one document each, each admitted on its own and delivered as authored, and their facts
+  // delivered in one index, which the game reads in their place until it draws a set.
   const sprites = await stage('sprites', async (from) => {
     const diagnostics: AdmissionDiagnostic<string>[] = [];
     const sets: Record<string, VehicleSpriteSet> = {},
@@ -227,6 +229,13 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
       files.push(deliveredFile('vehicle-sprite-set', file.id, encodeContentJson(value)));
     }
     if (diagnostics.length) throw new ContentLoadError(diagnostics);
+    files.push(
+      deliveredFile(
+        'vehicle-sprite-index',
+        VEHICLE_SPRITE_INDEX_ID,
+        encodeContentJson(vehicleSpriteIndexDocument(sets)),
+      ),
+    );
     return {
       sprites: Object.freeze({
         sets: Object.freeze(sets),
