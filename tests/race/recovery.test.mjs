@@ -206,8 +206,7 @@ function line() {
 }
 
 const template = content.manifest.files.find((file) => file.kind === 'course' && file.id === 'tsukuba');
-// The fixtures are delivered alone, without measured products: their drivers drive their centre lines.
-const files = content.manifest.files.filter((file) => file.kind !== 'racing-line');
+const { files } = content.manifest;
 const fixtures = { ring: () => ring(), line };
 // A movable object's picture casts a shadow, as every standing picture does: an original's picture renamed.
 const pictureEntry = content.manifest.files.find((file) => file.kind === 'image' && file.id === 'outrun-015');
@@ -239,15 +238,18 @@ async function ringWith(objects, rightRunoff, crossings) {
 const course = await loadDeliveredCourse(delivered, 'ring', materials);
 const lineCourse = await loadDeliveredCourse(delivered, 'line', materials);
 
+/** Prepare `entry`'s run on a fixture, whose racing line nothing measures: its drivers drive its centre lines. */
+const prepare = (course, entry, options) =>
+  prepareRun(delivered, catalog, {
+    ...fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id, options),
+    racingLine: false,
+  });
+
 /** A run on the ring (or `on`) in a class of its own (`fieldPlan`) with `rivals` rivals, through READY to GO. */
 async function run({ rivals = 0, entry = TESTAROSSA, ready = idle, on = course, progressSeconds } = {}) {
   const course = on;
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
-  const prepared = await prepareRun(
-    delivered,
-    catalog,
-    fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id, { rivals }),
-  );
+  const prepared = await prepare(course, entry, { rivals });
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime, progressSeconds });
   race.start();
   while (race.outcome.status === 'READY') race.advance(ready);
@@ -408,11 +410,7 @@ test('a vehicle held while drive reaches its wheels recovers on the 44th counted
 test('two vehicles pushing head on both recover', async () => {
   const { scene } = await run();
   // Two present vehicles alone, nose to nose, both with the throttle open, through the race's own contacts and step.
-  const prepared = await prepareRun(
-    delivered,
-    catalog,
-    fieldPlan(course, catalog.vehicles, TESTAROSSA.compiledVehicle.id),
-  );
+  const prepared = await prepare(course, TESTAROSSA);
   const setup = prepared.resolve(0);
   const { vehicle: entry } = setup.entries[0];
   const { model } = setup.mechanicsOf(entry);

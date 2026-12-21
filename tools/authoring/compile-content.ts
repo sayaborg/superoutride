@@ -22,7 +22,7 @@ import {
   type SeriesClass,
 } from '../../src/content/series-catalog.js';
 import { admitCourseVehicles } from '../../src/content/course-vehicles.js';
-import { planRun, type Session } from '../../src/race/run-plan.js';
+import { classSessions, planRun, type Session } from '../../src/race/run-plan.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
 import { courseImageNames, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { CourseAssetError, courseFailures } from '../../src/course/course-diagnostics.js';
@@ -116,9 +116,11 @@ export interface CompiledContent {
 
 export type { CompileStages } from './compile-stages.js';
 
-/** What the measured products read of a class's runs on a course: its series, laps, clock and offered vehicles. */
+/** A class's runs on a course: its series and ID, its laps and clock there, and the sessions and vehicles it offers. */
 export interface OfferedRuns {
   readonly series: CompiledSeries;
+  readonly classId: string;
+  readonly sessions: readonly Session[];
   readonly laps: number;
   readonly timeMargin: number | null;
   readonly vehicles: readonly string[];
@@ -522,6 +524,8 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
           const [plan] = offered.map((vehicleId) => planOfferedRuns(named, course, vehicleId, vehicles, source.path));
           const settings: OfferedRuns = Object.freeze({
             series,
+            classId: named.id,
+            sessions: classSessions(named),
             laps: plan!.laps!,
             timeMargin: plan!.timeMargin,
             vehicles: Object.freeze(offered),
@@ -601,8 +605,7 @@ function planOfferedRuns(
   vehicles: readonly CompiledVehicleDefinition[],
   document: string,
 ) {
-  const sessions: readonly Session[] = runsAnyCourse(named) ? ['RACE'] : ['RACE', 'TIME_ATTACK'];
-  const [race] = sessions.map((session) =>
+  const [race] = classSessions(named).map((session) =>
     requireLoaded(planRun({ runClass: named, session, vehicleId, color: null }, course, vehicles, document)),
   );
   return race!;

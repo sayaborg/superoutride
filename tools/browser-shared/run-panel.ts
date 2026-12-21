@@ -1,73 +1,70 @@
 import type { EditorContext } from './editor-context.js';
-import { make } from './dom.js';
-import { compiledClasses, createGameRunner, runProducts } from './game-run.js';
+import type { OfferedRun } from './compile-protocol.js';
+import { make, offer } from './dom.js';
+import { createGameRunner, runProducts } from './game-run.js';
+import { runParameters, SESSION_NAMES } from '../../src/race/run-address.js';
 
 /**
  * The one Run of the editing pages, the course editor's and the workbench's: run `course` on this compile in a new tab
- * of the game page (`createGameRunner`, `dev=1`, `workbench=<commit>`): FREE PLAY with a chosen vehicle, and RACE or
- * TIME ATTACK of each class that runs the course (`<series>/<class>` on it, driving its first vehicle) while the measurements
- * are current; while they are stale, FREE PLAY without rivals, traffic or a time limit. Later edits do not reach an
- * open game. The page calls `update` when its course changes.
+ * of the game page (`createGameRunner`, `dev=1`, `workbench=<commit>`). It offers the runs the compile planned on the
+ * course (`OfferedRun`), each in the vehicles its class offers; a class of one vehicle leaves none to choose. While the
+ * measurements are stale it offers each class once, as a trial (`trialPlan`). Later edits do not reach an open game.
+ * The page calls `update` when its course changes.
  */
 export function createRunPanel(context: EditorContext, course: () => string | null) {
-  const vehicle = make('select');
   const run = make('select');
+  const vehicle = make('select');
   const go = make('button', 'Run', { type: 'button' });
   const note = make('span', '', { role: 'status', class: 'hint' });
   const label = make('label', 'Vehicle ');
   label.append(vehicle);
   const element = make('div', '', { class: 'course-run' });
-  element.append(label, ' ', run, ' ', go, ' ', note);
-  const fill = (select: HTMLSelectElement, options: readonly (readonly [string, string])[]) => {
-    const chosen = select.value;
-    if (options.map(([value]) => value).join() === [...select.options].map((option) => option.value).join()) return;
-    select.replaceChildren(...options.map(([value, text]) => make('option', text, { value })));
-    if (options.some(([value]) => value === chosen)) select.value = chosen;
+  element.append(run, ' ', label, ' ', go, ' ', note);
+  // The runs offered, and the chosen one's vehicles, each at its option's place.
+  let runs: readonly OfferedRun[] = [];
+  let vehicles: readonly string[] = [];
+  const offerVehicles = () => {
+    const chosen = vehicles[vehicle.selectedIndex];
+    vehicles = runs[run.selectedIndex]?.vehicles ?? [];
+    offer(vehicle, vehicles, chosen === undefined ? 0 : vehicles.indexOf(chosen));
+    label.hidden = vehicles.length < 2;
   };
   const update = () => {
-    const vehicles = context
-      .paths()
-      .filter((path) => /^vehicle-listings\/[^/]+\.json$/.test(path))
-      .map((path) => path.slice('vehicle-listings/'.length, -'.json'.length));
-    fill(
-      vehicle,
-      vehicles.map((id) => [id, id]),
-    );
     const current = runProducts(context.compile());
-    // A class's sessions are offered while the measurements are current; FREE PLAY always.
-    const classes = current?.measured
-      ? compiledClasses(current.compiled).filter((c) => c.courses.includes(course() ?? ''))
-      : [];
-    fill(run, [
-      ['free-play', 'FREE PLAY'],
-      ...classes.flatMap(({ id }) => [
-        [`race ${id}`, `RACE ${id}`] as const,
-        [`attack ${id}`, `TIME ATTACK ${id}`] as const,
-      ]),
-    ]);
-    go.disabled = !current || !course();
+    const chosen = runs[run.selectedIndex];
+    runs = (current?.compiled.runs ?? []).filter(
+      ({ courseId, session }) => courseId === course() && (current!.measured || session === 'RACE'),
+    );
+    offer(
+      run,
+      runs.map(
+        ({ seriesId, classId, session }) =>
+          `${current!.measured ? SESSION_NAMES[session] : 'TRIAL'} ${seriesId}/${classId}`,
+      ),
+      runs.findIndex(
+        (r) => r.seriesId === chosen?.seriesId && r.classId === chosen.classId && r.session === chosen.session,
+      ),
+    );
+    offerVehicles();
+    go.disabled = runs.length === 0;
     note.textContent = !current
       ? context.compile().status === 'running'
         ? 'Compiling…'
         : 'The compile failed: fix its diagnostics to run.'
       : current.measured
         ? 'Opens the game in a new tab with this compile; later edits do not reach it.'
-        : 'Measurements are stale: FREE PLAY without rivals, traffic or a time limit.';
+        : 'Measurements are stale: a trial, the player alone without a time limit.';
   };
+  run.addEventListener('change', offerVehicles);
   context.subscribe(update);
   update();
   const runGame = createGameRunner(context.commit, context.holdDelivery);
   go.addEventListener('click', () => {
     const current = runProducts(context.compile()),
-      id = course();
-    if (!current || !id) return;
-    const [session = 'free-play', classId = ''] = run.value.split(' ');
-    const [seriesId = '', className = ''] = classId.split('/');
-    // A session names a class, whose first vehicle it drives; FREE PLAY names the course and a vehicle.
-    const place: Record<string, string> =
-      session === 'free-play' || !current.measured
-        ? { course: id, vehicle: vehicle.value }
-        : { series: seriesId, class: className, course: id, session };
+      chosen = runs[run.selectedIndex],
+      vehicleId = vehicles[vehicle.selectedIndex];
+    if (!current || !chosen || !vehicleId) return;
+    const place = runParameters({ ...chosen, vehicleId, trial: !current.measured });
     if (!runGame(place, current.compiled)) note.textContent = 'The browser blocked the new tab: allow pop-ups.';
   });
   return { element, update };

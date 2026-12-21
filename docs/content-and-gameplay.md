@@ -921,7 +921,7 @@ that; and a lane ends at a seam it does not continue across. Its driver merges t
 continues (below), crossing a median only then. The race carries each driver's lane to its station every step. The
 lane field's target (`targetL`) is the centre of the intent's lane, carried to the station. The racing line is one
 more lane of every road it lies on (`LINE`): its target is the course's racing line, or the centre lane's centre
-without delivered racing lines; it never ends and is not carried across seams, and the lanes beside it are the nearest
+in a trial (`trialPlan`), which drives on no measured product; it never ends and is not carried across seams, and the lanes beside it are the nearest
 lane on each side of it in the centre lane's road. A grid rival takes the racing line from its slot, its path offset
 starting as its slot's offset from the line ([Path offsets](#path-offsets)); the player's run driver (the attract demo
 and the takeover) takes the racing line from where the player is. The recovery lane (`recoveryL`) keeps its own rule
@@ -1523,7 +1523,8 @@ stage interval; one appearing on the road has no slot, and a CHASE rival passes 
 ATTACK stands the player alone in the first slot of the grid its vehicle starts from, without rivals, traffic, clock
 or rank limits: on a LINEAR course to the class's laps, on a CIRCUIT without a lap count (`laps` null), a run without a
 finish, whose finish lines count laps and never finish it ([race time and events](#race-time-and-events)); DEV's
-rebuilt run stands the player alone the same way, to the plan's laps (`alonePlan`). A reference run stands the vehicle
+rebuilt run stands the player alone the same way, to the plan's laps (`alonePlan`). A trial (`trialPlan`) is the same start on no measured product, its drivers on the
+centre lane. A reference run stands the vehicle
 alone in the grid's last slot, a plan of no class (`referencePlan`). The player's color, in every start, is its
 entry's when the class fixes colors, otherwise the player's chosen color (the player record's color for the vehicle
 when its sprite set declares it), otherwise the vehicle's default color.

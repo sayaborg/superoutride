@@ -1,12 +1,11 @@
 import type { EditorContext, EditorModule } from '../browser-shared/editor-context.js';
-import { make } from '../browser-shared/dom.js';
+import { make, offer } from '../browser-shared/dom.js';
 import { courseIdOfPath } from '../authoring/content-places.js';
 import { createRunPanel } from '../browser-shared/run-panel.js';
 
 /**
- * Run the game on this compile: a chosen course with the run panel the course editor's Run is (`createRunPanel`):
- * FREE PLAY with a chosen vehicle, and RACE or TIME ATTACK of each class that runs the course while the measurements
- * are current, in a new tab of the game page that takes the delivery of this compile.
+ * Run the game on this compile: a chosen course with the run panel the course editor's Run is (`createRunPanel`): each run
+ * the course's classes offer, in a new tab of the game page that takes the delivery of this compile.
  */
 export const runModule: EditorModule = {
   id: 'run',
@@ -23,11 +22,7 @@ export const runModule: EditorModule = {
         .paths()
         .map(courseIdOfPath)
         .filter((id) => id !== null);
-      if (ids.join() !== [...course.options].map((option) => option.value).join()) {
-        const chosen = course.value;
-        course.replaceChildren(...ids.map((id) => make('option', id, { value: id })));
-        if (ids.includes(chosen)) course.value = chosen;
-      }
+      offer(course, ids, ids.indexOf(course.value));
       panel.update();
     };
     course.addEventListener('change', update);

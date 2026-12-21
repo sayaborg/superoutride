@@ -30,8 +30,8 @@ export function createGameRunner(commit: string, hold: (step: number) => Deliver
     held.serve(port1);
     (source as Window).postMessage({ type: WORKBENCH_DELIVERY }, location.origin, [port2]);
   });
-  return (place: Readonly<Record<string, string>>, compiled: CompiledState): boolean => {
-    const parameters = new URLSearchParams({ dev: '1', workbench: commit, ...place });
+  return (place: URLSearchParams, compiled: CompiledState): boolean => {
+    const parameters = new URLSearchParams([['dev', '1'], ['workbench', commit], ...place]);
     // The window opens within the click, so the browser allows it.
     const game = open(new URL(`index.html?${parameters}`, siteRoot()));
     if (!game) return false;
@@ -43,7 +43,7 @@ export function createGameRunner(commit: string, hold: (step: number) => Deliver
 
 /**
  * The products a run takes now: the compile's, or, while only measured products are stale, the compile's without
- * them (`measured` false: FREE PLAY alone, without rivals, traffic or a time limit); null while there are none.
+ * them (`measured` false: trials alone, `trialPlan`); null while there are none.
  */
 export function runProducts(
   state: CompileState,
@@ -51,18 +51,6 @@ export function runProducts(
   if (state.status === 'ok') return { compiled: state.last, measured: true };
   if (state.status === 'failed' && state.unmeasured) return { compiled: state.unmeasured, measured: false };
   return null;
-}
-
-/** The compile's classes, as `<series>/<class>` with the courses each runs, from its delivered series documents. */
-export function compiledClasses(
-  compiled: CompiledState,
-): { readonly id: string; readonly courses: readonly string[] }[] {
-  return compiled.series.flatMap((file) => {
-    const series = JSON.parse(new TextDecoder().decode(file.bytes)) as {
-      classes: { id: string; courses: { course: string }[] | null }[];
-    };
-    return series.classes.map((c) => ({ id: `${file.id}/${c.id}`, courses: (c.courses ?? []).map((r) => r.course) }));
-  });
 }
 
 /**

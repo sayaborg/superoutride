@@ -62,7 +62,7 @@ test('a run reads only the files it asks for from the compile it opened on, and 
   const { game } = installPages();
   const worker = workerHolds({ generation: 7, files });
   const run = createGameRunner('x', worker.hold);
-  assert.equal(run({ course: 'a' }, { step: 7, seconds: 0, series: [], products: [] }), true);
+  assert.equal(run(new URLSearchParams({ course: 'a' }), { step: 7, seconds: 0, runs: [], products: [] }), true);
 
   const { browserContent } = await import('../../src/shell/browser-content.ts');
   const content = await browserContent();

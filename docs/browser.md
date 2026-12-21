@@ -556,18 +556,19 @@ URL request that cannot be built fails like an assembly.
 
 Run parameters are case-sensitive:
 
-| Parameter | Meaning                                                                                                                                         |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `series`  | Series ID; with `class`, names a run of that class                                                                                              |
-| `class`   | Class ID within `series`                                                                                                                        |
-| `session` | A class run's session: `race` (RACE, the default) or `attack` (TIME ATTACK); other values fail                                                  |
-| `course`  | Lowercase delivered course ID: one of the class's courses, any for a class of any course; alone, FREE PLAY's SOLO on it (K, 2026-11-19)         |
-| `vehicle` | Exact catalog vehicle ID for a class of any vehicle, such as `TESTAROSSA`, one that stands on a grid; absent, the first such in selection order |
+| Parameter | Meaning                                                                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `series`  | Series ID; with `class`, names a run of that class                                                                                                                                         |
+| `class`   | Class ID within `series`                                                                                                                                                                   |
+| `trial`   | `1` runs a trial of the run: its player alone on the centre lane, on no measured product (an editing page's run while measurements are stale)                                              |
+| `session` | A class run's session: `race` (RACE, the default) or `attack` (TIME ATTACK); other values fail                                                                                             |
+| `course`  | Lowercase delivered course ID: one of the class's courses, any for a class of any course; alone, FREE PLAY's SOLO on it (K, 2026-11-19)                                                    |
+| `vehicle` | Exact catalog vehicle ID, such as `TESTAROSSA`: one the class offers, in a class of any vehicle one that stands on a grid; absent, the class's first, or the first such in selection order |
 
-RACE runs the named [class](content-and-gameplay.md#series-documents): the class's first vehicle (or `vehicle` in a
-class of any vehicle), its entries and laps on `course`, one of its courses, which may be left out for a class of one
-course, with its clock; TIME ATTACK runs the class's first vehicle alone on that course, and a class of any course has
+RACE runs the named [class](content-and-gameplay.md#series-documents): `vehicle` or the class's first, its entries and laps on `course`, one of its courses, which may be left out for a class of one
+course, with its clock; TIME ATTACK runs that vehicle alone on that course, and a class of any course has
 none. `series` without `class` or the reverse, a course the class does not run, none for a class of several or of any,
+a vehicle the class does not offer,
 and an unknown class, course, vehicle or session are errors. Other parameters, an old `mode`, `clock`, `rivals`, `laps`, `pool` or
 `traffic` among them, are other URL data and ignored. A class whose course's reference times are missing from delivery
 fails to load.

@@ -20,11 +20,9 @@ export interface RunCatalog {
  * Prepare the run of `plan` (`planRun`): the one path from a plan to a run, which the browser and the driving scenarios
  * share. It admits the course against the vehicle catalog (`admitCourseVehicles`), then loads from delivery, once
  * each, what the run needs: every vehicle the plan may drive (`vehicleIds`) with its reference identity, the clock's
- * time budgets (the course's reference times for the player's vehicle with the plan's margin) and the course's racing
- * lines. `resolve(seed)` resolves the run with a seed; a DEV rebuild passes its tuned vehicle and its plan
- * (`alonePlan`), which has no budgets. A delivery without measured products (no racing lines in its manifest: the
- * workbench's build while measurements are stale) admits only a plan without a clock, whose drivers drive the centre
- * lane for the racing line.
+ * time budgets (the course's reference times for the player's vehicle with the plan's margin) and, for a plan whose
+ * drivers drive it (`racingLine`), the course's racing line; a product missing from delivery fails the run. `resolve(seed)` resolves the run with a seed; a DEV rebuild passes its tuned vehicle and its plan
+ * (`alonePlan`), which has no budgets.
  */
 export async function prepareRun(content: ContentDelivery, catalog: RunCatalog, plan: RunPlan) {
   const { vehicles, driving } = catalog;
@@ -32,8 +30,6 @@ export async function prepareRun(content: ContentDelivery, catalog: RunCatalog, 
   // The course's crossing cars drive catalog vehicles in their colors, admitted as the build admits them.
   const document = content.manifest.files.find((file) => file.kind === 'course' && file.id === course.id)?.path;
   requireLoaded(admitCourseVehicles(course, vehicles, document ?? course.id));
-  const measured = content.manifest.files.some((file) => file.kind === 'racing-line');
-  if (!measured && plan.timeMargin !== null) throw new RangeError('Without measured products a run has no time limit');
   const loadEntryVehicle = async (id: string): Promise<EntryVehicle & { readonly sha256: string }> => {
     const vehicle = createRunVehicle(
       vehicles.find((v) => v.compiledVehicle.id === id)!,
@@ -57,8 +53,7 @@ export async function prepareRun(content: ContentDelivery, catalog: RunCatalog, 
           (value, document) => readCourseTimeBudgets(course, player.sha256, plan.timeMargin!, value, document),
         )
       : null;
-  // The course's racing lines, delivered with the measured products.
-  const racingLines = measured
+  const racingLines = plan.racingLine
     ? await admitProduct(content, 'racing-line', course.id, (value, document) =>
         readRacingLines(course, value, document),
       )
