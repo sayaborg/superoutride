@@ -1,9 +1,7 @@
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { rm } from 'node:fs/promises';
 import { compileContent, type CompiledContent } from '../authoring/compile-content.js';
-import { createNodeContentStore, CONTENT_ROOT } from '../build/node-content-store.js';
-import { formatSavedJson } from '../../src/content/saved-json.js';
+import { applyContentChanges, createNodeContentStore } from '../build/node-content-store.js';
 import { createRunVehicle, runVehicleSha256 } from '../../src/content/run-vehicle.js';
 import {
   atomicWrite,
@@ -51,31 +49,22 @@ async function measure(verb: 'generate' | 'regenerate' | 'compare') {
     requireCompiled(await compileContent(store, { measured: false })),
     verb !== 'generate',
   );
-  const { writes, report } = plan.assemble(await runJobs(plan.jobs));
+  const { changes, report } = plan.assemble(await runJobs(plan.jobs));
   const seconds = Math.round((performance.now() - started) / 100) / 10;
   if (verb === 'compare') {
-    const differences: string[] = [];
-    for (const { path: file, text } of writes) {
-      const current = await store
-        .read(file)
-        .then((bytes) => new TextDecoder().decode(bytes))
-        .catch((error) => {
-          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-          return null;
-        });
-      if (current !== text) differences.push(file);
-    }
-    differences.push(...plan.extra);
+    const differences = changes.map((change) => change.path);
     console.log(
       JSON.stringify({ ok: !differences.length, seconds, differences, report: differences.length ? report : [] }),
     );
     if (differences.length) process.exitCode = 1;
     return;
   }
-  for (const { path: file, text, previous } of writes)
-    if (previous === null || formatSavedJson(previous) !== text)
-      await store.write(file, new TextEncoder().encode(text));
-  for (const file of plan.extra) await rm(new URL(file, CONTENT_ROOT));
+  await applyContentChanges(
+    changes.map(({ path: file, text }) => ({
+      path: file,
+      bytes: text === null ? null : new TextEncoder().encode(text),
+    })),
+  );
   console.log(
     JSON.stringify({
       ok: true,
@@ -85,7 +74,8 @@ async function measure(verb: 'generate' | 'regenerate' | 'compare') {
         courses: due,
         loudness,
       })),
-      removed: plan.extra,
+      written: changes.filter((change) => change.text !== null).map((change) => change.path),
+      removed: changes.filter((change) => change.text === null).map((change) => change.path),
       report,
     }),
   );

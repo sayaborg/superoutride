@@ -9,8 +9,11 @@ export interface CompileRequest {
   /** The build's `authored/` directory. */
   readonly root: string;
   readonly changes: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[];
-  /** Preview measurements: saved-product files the workbench measured, used only while current and never saved. */
-  readonly preview: readonly (readonly [string, Uint8Array<ArrayBuffer>])[];
+  /**
+   * Preview measurements: saved-product files the workbench measured, or null for one it removes, used only while
+   * current and never saved.
+   */
+  readonly preview: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[];
 }
 
 /** Which measured products a compile used: the saved ones, the preview's, or none because they are stale. */

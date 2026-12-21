@@ -189,7 +189,7 @@ async function start(
   const worker = new Worker(new URL('tools/browser-shared/compile-worker.js', page.buildRoot), { type: 'module' });
   let state: CompileState = { status: 'running', last: null };
   // Preview measurements live beside the compile, never in the changes: no step, no archive, no change list.
-  let preview = new Map<string, Uint8Array<ArrayBuffer>>();
+  let preview = new Map<string, Uint8Array<ArrayBuffer> | null>();
   let running = false,
     compiled = -1;
   const compile = () => {
@@ -202,7 +202,7 @@ async function start(
       generation,
       root: authoredRoot.href,
       changes: [...changes()],
-      preview: [...preview].map(([path, bytes]) => [path, bytes.slice()] as const),
+      preview: [...preview].map(([path, bytes]) => [path, bytes && bytes.slice()] as const),
     } satisfies CompileRequest);
   };
   document.addEventListener('visibilitychange', () => {
@@ -504,7 +504,7 @@ async function start(
         deliveries.set(id, resolve);
         worker.postMessage({ type: 'delivery', id, generation: step } satisfies DeliveryRequest);
       }),
-    addPreview(files: readonly (readonly [string, Uint8Array<ArrayBuffer>])[]) {
+    addPreview(files: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[]) {
       preview = new Map([...preview, ...files]);
       compiled = -1;
       moved();

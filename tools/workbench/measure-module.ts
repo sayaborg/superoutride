@@ -107,18 +107,20 @@ export const measureModule: EditorModule = {
         if (message.type === 'plan') {
           showPlan(message);
           jobs = message.jobs.length;
-          if (!jobs && !message.racingLines.length && !message.extra.length) idle('Nothing to measure.');
         } else if (message.type === 'progress')
           progress.textContent = `Measuring: ${message.done} of ${jobs} vehicles done · ${message.vehicle}: ${message.phase}`;
         else if (message.type === 'done') {
-          const files = message.files.flatMap(([path, text]) =>
-            text === null ? [] : [[path, new TextEncoder().encode(text)] as const],
+          // The plan's one change set, removals included, as preview measurements.
+          const files = message.files.map(
+            ([path, text]) => [path, text === null ? null : new TextEncoder().encode(text)] as const,
           );
           if (files.length) context.addPreview(files);
           report.textContent = JSON.stringify(message.report, null, 2);
           report.hidden = !message.report.length;
           idle(
-            `Measured in ${message.seconds.toFixed(1)} s for this build only: ${files.length} preview file${files.length === 1 ? '' : 's'}, not saved. The saved measurements come from npm run measure -- generate.`,
+            files.length
+              ? `Measured in ${message.seconds.toFixed(1)} s for this build only: ${files.length} preview change${files.length === 1 ? '' : 's'}, not saved. The saved measurements come from npm run measure -- generate.`
+              : 'Nothing to measure.',
           );
         } else idle(`Measurement failed: ${message.message}`);
       });

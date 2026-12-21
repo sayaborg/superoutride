@@ -62,11 +62,10 @@ export interface MeasureResult {
   readonly lufs: number | null;
 }
 
-/** A saved file to write: its path under `content/`, its text, and the value saved there before (null if none). */
-export interface MeasuredWrite {
+/** A change to the saved products: a file's path under `content/` and its new text, or null to remove it. */
+export interface MeasuredChange {
   readonly path: string;
-  readonly text: string;
-  readonly previous: unknown;
+  readonly text: string | null;
 }
 
 export interface MeasurementPlan {
@@ -76,8 +75,12 @@ export interface MeasurementPlan {
   readonly racingLines: readonly string[];
   /** Saved measured products nothing measured owns. */
   readonly extra: readonly string[];
-  /** The files the results save, with what changed by gate and lap. */
-  assemble(results: ReadonlyMap<string, MeasureResult>): { writes: MeasuredWrite[]; report: unknown[] };
+  /**
+   * The changes the results make to the saved products, the one answer every caller applies, compares or previews:
+   * each file whose text differs from the one saved, each product nothing owns removed; and what changed by gate and
+   * lap.
+   */
+  assemble(results: ReadonlyMap<string, MeasureResult>): { changes: MeasuredChange[]; report: unknown[] };
 }
 
 /**
@@ -299,6 +302,7 @@ export async function planMeasurement(
     loudnessSha256,
     savedLoudness,
     freshLoudness,
+    extra,
   });
   return { jobs, racingLines: staleLines.map(({ course }) => course.id), extra, assemble };
 }
@@ -322,15 +326,21 @@ function assembler(plan: {
   readonly loudnessSha256: string;
   readonly savedLoudness: unknown;
   readonly freshLoudness: ReadonlyMap<string, number>;
+  readonly extra: readonly string[];
 }) {
   const { everything, referenceSha256, loudnessSources, loudnessSha256, savedLoudness, freshLoudness } = plan;
   return (results: ReadonlyMap<string, MeasureResult>) => {
     const report: unknown[] = [];
-    const writes: MeasuredWrite[] = [];
+    const changes: MeasuredChange[] = [];
+    // A file is written only where its text differs from what is saved there.
+    const write = (path: string, value: unknown, previous: unknown) => {
+      const text = formatSavedJson(value);
+      if (previous === null || formatSavedJson(previous) !== text) changes.push({ path, text });
+    };
     // Racing lines, in course order.
     for (const { id, saved, next } of plan.lines) {
       report.push({ racingLines: id });
-      writes.push({ path: racingLinePath(id), text: formatSavedJson(next), previous: saved });
+      write(racingLinePath(id), next, saved);
     }
     // Reference times, each course's vehicles in catalog order.
     for (const { id, buildSha256, candidates, crossings, saved, whole, fresh: entries } of plan.courses) {
@@ -356,7 +366,7 @@ function assembler(plan: {
         crossings,
         vehicles: vehiclesOut,
       };
-      writes.push({ path: referenceTimesPath(id), text: formatSavedJson(file), previous: saved });
+      write(referenceTimesPath(id), file, saved);
     }
     // The engine loudness, every catalog vehicle in catalog order, written when any was measured.
     const measuredLoudness = [...results.values()].filter((result) => result.lufs !== null);
@@ -371,9 +381,10 @@ function assembler(plan: {
         })),
       };
       for (const { vehicleId, lufs } of measuredLoudness) report.push({ engineLoudness: vehicleId, lufs });
-      writes.push({ path: ENGINE_LOUDNESS_PATH, text: formatSavedJson(loudness), previous: savedLoudness });
+      write(ENGINE_LOUDNESS_PATH, loudness, savedLoudness);
     }
-    return { writes, report };
+    for (const path of plan.extra) changes.push({ path, text: null });
+    return { changes, report };
   };
 }
 

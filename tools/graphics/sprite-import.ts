@@ -312,3 +312,30 @@ export function courseImageFile(picture: CourseImageDocument) {
     bytes: new TextEncoder().encode(formatSavedJson(picture)),
   };
 }
+
+/**
+ * What importing source `name` changes in `store`, the one answer that checking, applying and an archive's application
+ * share: each course image file the import makes whose bytes differ from the one saved (or that is not saved), and its
+ * reflection, `<name>-mirrored`, removed when the recipe no longer mirrors and one is saved. Each change is a path under
+ * `content/` and its bytes, or null to remove it.
+ */
+export async function spriteImportChanges(
+  store: ContentStore,
+  name: string,
+  PNG: typeof PngDecoder,
+): Promise<{ readonly path: string; readonly bytes: Uint8Array<ArrayBuffer> | null }[]> {
+  const { recipe, master } = await importSpriteSource(store, name, PNG);
+  const files = importedImageFiles(recipe, master);
+  const saved = new Set((await store.list('images')).map((file) => `images/${file}`));
+  const changes: { readonly path: string; readonly bytes: Uint8Array<ArrayBuffer> | null }[] = [];
+  for (const file of files)
+    if (!saved.has(file.path) || !equalBytes(await store.read(file.path), file.bytes)) changes.push(file);
+  const mirrored = `images/${name}-mirrored.json`;
+  if (!files.some((file) => file.path === mirrored) && saved.has(mirrored))
+    changes.push({ path: mirrored, bytes: null });
+  return changes;
+}
+
+/** Whether two byte arrays hold the same bytes. */
+export const equalBytes = (a: Uint8Array, b: Uint8Array) =>
+  a.length === b.length && a.every((value, i) => value === b[i]);
