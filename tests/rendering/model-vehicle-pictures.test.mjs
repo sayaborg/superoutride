@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { readGlbModel } from '../../tools/graphics/glb-model.ts';
 import { buildModelVehicleSolid } from '../../tools/graphics/model-vehicle-solid.ts';
@@ -466,211 +466,67 @@ test('a glossy finish mirrors and glares by roughness, darkens by occlusion and 
   );
 });
 
-test('the NSR500 of 1984’s saved set: two paint ramps of three and eight greys, in eight liveries', async () => {
-  const value = JSON.parse(await readFile(new URL(`../../content/sprites/${PAINTED}.json`, import.meta.url), 'utf8'));
-  const { set } = readVehicleSpriteSetDocument(value, PAINTED);
-  assert.equal(set.yawVariants, 64);
-  assert.equal(set.bankVariants, 7);
-  assert.equal(set.bankDegrees, 60);
-  const palettes = Object.values(value.palettes);
-  assert.equal(palettes.length, 8);
-  // The greys and the lamp are every livery's; each livery's two ramps, the red's place and the blue's, are its own.
-  for (const palette of palettes) assert.deepEqual(palette.slice(6), palettes[0].slice(6));
-  assert.equal(new Set(palettes.map((p) => p.slice(0, 3).join())).size, 8, 'the first ramp');
-  assert.equal(new Set(palettes.map((p) => p.slice(3, 6).join())).size, 8, 'the second ramp');
-  // No palette color, nor the lamp's, is the model's magenta.
-  const magenta = 0x7c1f;
-  for (const color of [...palettes.flat(), value.brakeLamp.off, value.brakeLamp.on]) assert.notEqual(color, magenta);
-  const used = new Set();
-  for (const picture of value.pictures) {
-    assert.equal(picture.sizes.length, 6);
-    picture.sizes.forEach((size, level) =>
-      assert.ok(
-        size.shadow.rows.some((row) => /[^0]/.test(row)),
-        `a shadow at size ${level}`,
-      ),
+/** Every recipe that colors its model by paint ramps, by its saved set's name: the content's, not a list kept here. */
+const SOURCES = new URL('../../content/vehicle-picture-sources/', import.meta.url);
+const models = [];
+for (const file of (await readdir(SOURCES)).filter((name) => name.endsWith('.json')).sort()) {
+  const value = JSON.parse(await readFile(new URL(file, SOURCES), 'utf8'));
+  if (value.format === 'superoutride.vehicle-model-recipe')
+    models.push({ name: file.slice(0, -'.json'.length), recipe: value });
+}
+const painted = models.filter(({ recipe }) => recipe.ramps?.paints);
+
+test('every model recipe’s saved set is checked: the M23’s by its roles, every other by its paint ramps', () => {
+  assert.deepEqual(
+    models.filter((model) => !painted.includes(model)).map(({ name }) => name),
+    [SET],
+  );
+});
+
+for (const { name, recipe } of painted)
+  test(`${name}’s saved set: its recipe's directions, banks, ramps and liveries`, async () => {
+    const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
+    const { set } = readVehicleSpriteSetDocument(value, name);
+    assert.equal(set.yawVariants, recipe.yawVariants);
+    assert.equal(set.bankVariants, recipe.banks?.count ?? 1);
+    if (recipe.banks) assert.equal(set.bankDegrees, recipe.banks.degrees);
+    const liveries = Object.keys(recipe.liveries);
+    assert.deepEqual(Object.keys(value.palettes).sort(), [...liveries].sort());
+    const palettes = liveries.map((livery) => value.palettes[livery]);
+    // The palette's slots in the recipe's order: each paint's ramp, then the glass, the greys and the lamp.
+    const ramps = recipe.ramps.paints,
+      painting = ramps.reduce((sum, steps) => sum + steps, 0),
+      slots = painting + (recipe.ramps.glass ?? 0) + recipe.ramps.grey + 1;
+    // The glass, the greys and the lamp are every livery's.
+    for (const palette of palettes) assert.deepEqual(palette.slice(painting), palettes[0].slice(painting));
+    // A paint the liveries color apart is each livery's own: its ramp differs in every livery.
+    ramps.forEach((steps, paint) => {
+      const start = ramps.slice(0, paint).reduce((sum, n) => sum + n, 0);
+      const colors = new Set(liveries.map((livery) => recipe.liveries[livery][paint].join()));
+      if (colors.size === liveries.length)
+        assert.equal(
+          new Set(palettes.map((p) => p.slice(start, start + steps).join())).size,
+          liveries.length,
+          `paint ${paint}`,
+        );
+    });
+    // No palette color, nor the lamp's, is the model's magenta.
+    const magenta = 0x7c1f;
+    for (const color of [...palettes.flat(), value.brakeLamp.off, value.brakeLamp.on]) assert.notEqual(color, magenta);
+    const used = new Set();
+    for (const picture of value.pictures) {
+      assert.equal(picture.sizes.length, 6);
+      picture.sizes.forEach((size, level) =>
+        assert.ok(
+          size.shadow.rows.some((row) => /[^0]/.test(row)),
+          `a shadow at size ${level}`,
+        ),
+      );
+      for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
+    }
+    // Every slot of every ramp shows at size 0, and so does the lamp.
+    assert.deepEqual(
+      [...used].sort(),
+      Array.from({ length: slots + 1 }, (_, slot) => slot.toString(16)),
     );
-    for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
-  }
-  // Every slot of the three ramps shows at size 0, and so does the lamp.
-  assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
-});
-
-test('the XR600R of 1985’s saved set: paint ramps of three, two and three, six greys, eight liveries', async () => {
-  const name = 'xr600r-1985';
-  const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
-  const { set } = readVehicleSpriteSetDocument(value, name);
-  assert.equal(set.yawVariants, 64);
-  assert.equal(set.bankVariants, 7);
-  assert.equal(set.bankDegrees, 60);
-  const palettes = Object.values(value.palettes);
-  assert.equal(palettes.length, 8);
-  // The six greys (slots 9–14) and the lamp are every livery's; the red's place (1–3) and the yellow's (6–8) are each
-  // livery's own.
-  for (const palette of palettes) assert.deepEqual(palette.slice(8), palettes[0].slice(8));
-  assert.equal(new Set(palettes.map((p) => p.slice(0, 3).join())).size, 8, 'the red’s place');
-  assert.equal(new Set(palettes.map((p) => p.slice(5, 8).join())).size, 8, 'the yellow’s place');
-  // No palette color, nor the lamp's, is the model's magenta.
-  const magenta = 0x7c1f;
-  for (const color of [...palettes.flat(), value.brakeLamp.off, value.brakeLamp.on]) assert.notEqual(color, magenta);
-  const used = new Set();
-  for (const picture of value.pictures) {
-    assert.equal(picture.sizes.length, 6);
-    picture.sizes.forEach((size, level) =>
-      assert.ok(
-        size.shadow.rows.some((row) => /[^0]/.test(row)),
-        `a shadow at size ${level}`,
-      ),
-    );
-    for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
-  }
-  // Every slot of the four ramps shows at size 0, and so does the lamp.
-  assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
-});
-
-for (const [vehicle, name, liveries, count] of [
-  ['the TESTAROSSA of 1984', 'testarossa', 'eight', 8],
-  ['the RX-7 Turbo II of 1987', 'rx-7-turbo-ii-1987', 'eight', 8],
-  ['the 928 S4 of 1987', 'porsche-928-s4-1987', 'eight', 8],
-  ['the Turbo Esprit of 1984', 'turbo-esprit-1984', 'four', 4],
-  ['the Countach 5000 QV of 1985', 'countach-5000-qv-1985', 'four', 4],
-  ['the 911 Turbo 3.3 of 1986', '911-turbo-3-3-1986', 'four', 4],
-  ['the GTO of 1984', 'ferrari-gto-1984', 'two', 2],
-  ['the Beetle 1500 of 1968', 'volkswagen-beetle-1500-1968', 'seven', 7],
-  ['the F-150 of 1975', 'ford-f-150-1975', 'eight', 8],
-  ['the Corvette Stingray of 1970', 'corvette-c3-1970', 'eight', 8],
-  ['the Nova of 1975', 'chevrolet-nova-1975', 'eight', 8],
-  ['the 325i Convertible of 1987', 'bmw-325i-convertible-1987', 'eight', 8],
-  ['the 300ZX Turbo of 1984', 'nissan-300zx-turbo-1984', 'eight', 8],
-  ['the Econoline E-150 of 1983', 'ford-econoline-e-150-1983', 'eight', 8],
-  ['the Morris 850 of 1960', 'morris-850-1960', 'three', 3],
-  ['the SJ 410 Pick-up of 1983', 'suzuki-sj-410-pick-up-1983', 'three', 3],
-  ['the 240D of 1977', 'mercedes-benz-240d-1977', 'eight', 8],
-  ['the Wrangler of 1987', 'jeep-wrangler-1987', 'eight', 8],
-  ['the Sedan deVille of 1980', 'cadillac-sedan-deville-1980', 'eight', 8],
-  ['the Firebird Trans Am of 1979', 'pontiac-firebird-trans-am-1979', 'eight', 8],
-  ['the Supra Turbo of 1987', 'toyota-supra-turbo-1987', 'seven', 7],
-  ['the Corvette C4 of 1984', 'corvette-c4-1984', 'eight', 8],
-  ['the M3 of 1987', 'bmw-m3-1987', 'four', 4],
-  ['the V8 Vantage of 1987', 'aston-martin-v8-vantage-1987', 'four', 4],
-])
-  test(`${vehicle}’s saved set: seven paint steps, three glass steps, four greys, ${liveries} liveries`, async () => {
-    const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
-    const { set } = readVehicleSpriteSetDocument(value, name);
-    assert.equal(set.yawVariants, 64);
-    assert.equal(set.bankVariants, 1);
-    const palettes = Object.values(value.palettes);
-    assert.equal(palettes.length, count);
-    // The glass (slots 8–10), the greys (11–14) and the lamp are every livery's; the paint (1–7) is each livery's own.
-    for (const palette of palettes) assert.deepEqual(palette.slice(7), palettes[0].slice(7));
-    assert.equal(new Set(palettes.map((p) => p.slice(0, 7).join())).size, count, 'the paint');
-    // No palette color, nor the lamp's, is the model's magenta.
-    const magenta = 0x7c1f;
-    for (const color of [...palettes.flat(), value.brakeLamp.off, value.brakeLamp.on]) assert.notEqual(color, magenta);
-    const used = new Set();
-    for (const picture of value.pictures) {
-      assert.equal(picture.sizes.length, 6);
-      for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
-    }
-    // Every slot of the three ramps shows at size 0, and so does the lamp.
-    assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
-  });
-
-for (const [vehicle, name] of [
-  ['the F-700 of 1980', 'ford-f-700-1980'],
-  ['the Cargo CF6000 of 1986', 'ford-cargo-cf-6000-1986'],
-])
-  test(`${vehicle}’s saved set: four paints of 3, 2, 1 and 3 steps, two glass steps, three greys, eight liveries`, async () => {
-    const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
-    const { set } = readVehicleSpriteSetDocument(value, name);
-    assert.equal(set.yawVariants, 64);
-    assert.equal(set.bankVariants, 1);
-    const palettes = Object.values(value.palettes);
-    assert.equal(palettes.length, 8);
-    // The glass (slots 10–11), the greys (12–14) and the lamp are every livery's; the four paints (1–9) are its own.
-    for (const palette of palettes) assert.deepEqual(palette.slice(9), palettes[0].slice(9));
-    assert.equal(new Set(palettes.map((p) => p.slice(0, 9).join())).size, 8, 'the paints');
-    // No palette color, nor the lamp's, is the model's magenta.
-    const magenta = 0x7c1f;
-    for (const color of [...palettes.flat(), value.brakeLamp.off, value.brakeLamp.on]) assert.notEqual(color, magenta);
-    const used = new Set();
-    for (const picture of value.pictures) {
-      assert.equal(picture.sizes.length, 6);
-      for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
-    }
-    // Every slot of the six ramps shows at size 0, and so does the lamp.
-    assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
-  });
-
-test('the LTD Country Squire of 1979’s saved set: a body of 5 steps, wood of 2, three glass steps, four greys, two liveries', async () => {
-  const name = 'ford-ltd-country-squire-1979';
-  const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
-  const { set } = readVehicleSpriteSetDocument(value, name);
-  assert.equal(set.yawVariants, 64);
-  assert.equal(set.bankVariants, 1);
-  const palettes = Object.values(value.palettes);
-  assert.equal(palettes.length, 2);
-  // The wood (slots 6–7), the glass (8–10), the greys (11–14) and the lamp are every livery's; the body (1–5) is its own.
-  for (const palette of palettes) assert.deepEqual(palette.slice(5), palettes[0].slice(5));
-  assert.equal(new Set(palettes.map((p) => p.slice(0, 5).join())).size, 2, 'the body');
-  // No palette color, nor the lamp's, is the model's magenta.
-  const magenta = 0x7c1f;
-  for (const color of [...palettes.flat(), value.brakeLamp.off, value.brakeLamp.on]) assert.notEqual(color, magenta);
-  const used = new Set();
-  for (const picture of value.pictures) {
-    assert.equal(picture.sizes.length, 6);
-    for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
-  }
-  // Every slot of the four ramps shows at size 0, and so does the lamp.
-  assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
-});
-
-for (const [vehicle, name] of [['the police Nova of 1975', 'chevrolet-nova-police-1975']])
-  test(`${vehicle}’s saved set: four paints of 4, 3, 1 and 1 steps, two glass steps, three greys, four liveries`, async () => {
-    const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
-    const { set } = readVehicleSpriteSetDocument(value, name);
-    assert.equal(set.yawVariants, 64);
-    assert.equal(set.bankVariants, 1);
-    const palettes = Object.values(value.palettes);
-    assert.equal(palettes.length, 4);
-    // The glass (slots 10–11), the greys (12–14) and the lamp are every livery's; the body (1–4) is each livery's own.
-    for (const palette of palettes) assert.deepEqual(palette.slice(9), palettes[0].slice(9));
-    assert.equal(new Set(palettes.map((p) => p.slice(0, 4).join())).size, 4, 'the body');
-    // No palette color, nor the lamp's, is the model's magenta.
-    const magenta = 0x7c1f;
-    for (const color of [...palettes.flat(), value.brakeLamp.off, value.brakeLamp.on]) assert.notEqual(color, magenta);
-    const used = new Set();
-    for (const picture of value.pictures) {
-      assert.equal(picture.sizes.length, 6);
-      for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
-    }
-    // Every slot of the six ramps shows at size 0, and so does the lamp.
-    assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
-  });
-
-for (const [vehicle, name] of [
-  ['the police 300ZX Turbo of 1984', 'nissan-300zx-turbo-police-1984'],
-  ['the police Sedan deVille of 1980', 'cadillac-sedan-deville-police-1980'],
-])
-  test(`${vehicle}’s saved set: three paints of 5, 3 and 1 steps, two glass steps, three greys, four liveries`, async () => {
-    const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
-    const { set } = readVehicleSpriteSetDocument(value, name);
-    assert.equal(set.yawVariants, 64);
-    assert.equal(set.bankVariants, 1);
-    const palettes = Object.values(value.palettes);
-    assert.equal(palettes.length, 4);
-    // The glass (slots 10–11), the greys (12–14) and the lamp are every livery's; the body (1–5) is each livery's own.
-    // The white (6–8) and the lens (9) are keyed alike in every livery but may differ by a step, as the police Nova's.
-    for (const palette of palettes) assert.deepEqual(palette.slice(9), palettes[0].slice(9));
-    assert.equal(new Set(palettes.map((p) => p.slice(0, 5).join())).size, 4, 'the body');
-    // No palette color, nor the lamp's, is the model's magenta.
-    const magenta = 0x7c1f;
-    for (const color of [...palettes.flat(), value.brakeLamp.off, value.brakeLamp.on]) assert.notEqual(color, magenta);
-    const used = new Set();
-    for (const picture of value.pictures) {
-      assert.equal(picture.sizes.length, 6);
-      for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
-    }
-    // Every slot of the five ramps shows at size 0, and so does the lamp.
-    assert.deepEqual([...used].sort(), [...'0123456789abcdef']);
   });
