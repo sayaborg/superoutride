@@ -311,13 +311,13 @@ The exhausts are written as the exhaust kernel reads them: one diameter and tube
 ## Reproduction and validation
 
 ```sh
-npm run chase-turbo-validation
+npm run vehicle-validation
 npm run measure -- generate
 npm test
 ```
 
 The [validation report](chase-turbo-vehicles/validation.md) is a record of the ten's measurements as last made with
-the Corvette C4 of 1984's fourth gear (Stage C4O); the command writes today's to `dist/chase-turbo-validation/`.
+the Corvette C4 of 1984's fourth gear (Stage C4O); the command writes today's to `dist/vehicle-validation/`.
 
 The validation observer uses the existing solver for fixed-duration acceleration, shifts, braking and restart;
 it does not create game reference times. Catalog-dependent non-series line-comparison products and engine
