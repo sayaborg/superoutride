@@ -1,48 +1,149 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { NO_RECORDS, openPlayerRecord } from '../../src/shell/player-record.js';
+import { openPlayerRecord, timeAttackRecordKey } from '../../src/shell/player-record.js';
+import { createRunRecords } from '../../src/shell/run-records.js';
 
-const KEY = 'super-outride-player';
-/** A storage holding `text` under the record's key, as localStorage would. */
-function storageOf(text) {
-  const items = new Map([[KEY, text]]);
-  return { items, getItem: (key) => items.get(key) ?? null, setItem: (key, value) => items.set(key, value) };
+const SETTINGS = 'super-outride-settings',
+  RECORDS = 'super-outride-records';
+/** A storage the site's pages share, holding `items`, as localStorage would. */
+function sharedStorage(items = {}) {
+  const map = new Map(Object.entries(items));
+  return { items: map, getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, value) };
 }
 const DEFAULT_SETTINGS = openPlayerRecord(null).settings;
-const saved = (settings) => ({ version: 14, settings, records: { timeAttack: {} } });
 
-test('a record of this version is read back as it was saved', () => {
-  const storage = storageOf(null);
-  openPlayerRecord(storage).updateSettings({ slowDown: !DEFAULT_SETTINGS.slowDown, resolution: '640x480' });
-  const read = openPlayerRecord(storage).settings;
-  assert.equal(read.slowDown, !DEFAULT_SETTINGS.slowDown);
-  assert.equal(read.resolution, '640x480');
+// A TIME ATTACK class on a LINEAR course with one goal, and a run of it that reaches the goal in `seconds`.
+const SELECTION = Object.freeze({
+  seriesId: 'series',
+  classId: 'class',
+  courseId: 'course',
+  courseSha256: 'a'.repeat(64),
+  vehicleSha256: new Map([['vehicle', 'b'.repeat(64)]]),
+  goals: ['goal'],
+  vehicleId: 'vehicle',
+  circuit: false,
+});
+const KEY = timeAttackRecordKey('series', 'class', 'course', 'goal');
+const finish = (run, seconds) =>
+  run.step(
+    [
+      {
+        competitorId: 'player',
+        landmark: { id: 'goal' },
+        kind: 'finish',
+        lap: 1,
+        finish: true,
+        timeSeconds: seconds,
+        extensionMs: null,
+      },
+    ],
+    'player',
+    () => 'goal',
+  );
+// The stored record's time as a page opened now reads it; null without one.
+const storedMs = (storage) => openPlayerRecord(storage).records.timeAttack[KEY]?.timeMs ?? null;
+
+test('settings and records are read back as they were saved, each from its own entry', () => {
+  const storage = sharedStorage();
+  const player = openPlayerRecord(storage);
+  player.updateSettings({ slowDown: !DEFAULT_SETTINGS.slowDown, resolution: '640x480' });
+  finish(createRunRecords(player, SELECTION), 60);
+  const read = openPlayerRecord(storage);
+  assert.equal(read.settings.slowDown, !DEFAULT_SETTINGS.slowDown);
+  assert.equal(read.settings.resolution, '640x480');
+  assert.equal(storedMs(storage), 60_000);
+  assert.deepEqual([...storage.items.keys()].sort(), [RECORDS, SETTINGS]);
+  assert.equal(JSON.parse(storage.items.get(SETTINGS)).timeAttack, undefined);
+  assert.equal(JSON.parse(storage.items.get(RECORDS)).slowDown, undefined);
 });
 
-test('any other version or any malformed value starts from the defaults, and the next save replaces it', () => {
+// R04: pages of the site open at once (A, B, then E) race their records, CLEAR RECORDS and their settings.
+test('records are judged against the latest stored, and saving settings never writes records', () => {
+  const storage = sharedStorage();
+  const a = openPlayerRecord(storage),
+    b = openPlayerRecord(storage);
+  const runA = createRunRecords(a, SELECTION),
+    runB = createRunRecords(b, SELECTION);
+  finish(runA, 60);
+  assert.equal(storedMs(storage), 60_000);
+  // B, opened and started before A's record, is slower: A's record stands.
+  finish(runB, 75);
+  assert.equal(storedMs(storage), 60_000);
+  assert.equal(runB.outcome().newRecord, false);
+  a.clearRecords();
+  assert.equal(storedMs(storage), null);
+  // B's settings, read before the clear, bring no record back.
+  b.updateSettings({ slowDown: !b.settings.slowDown });
+  assert.equal(storedMs(storage), null);
+  const e = openPlayerRecord(storage);
+  finish(createRunRecords(a, SELECTION), 55);
+  assert.equal(storedMs(storage), 55_000);
+  e.updateSettings({ coursePictures: 'NORMAL' });
+  assert.equal(storedMs(storage), 55_000);
+  // A change of one setting keeps the others another page saved.
+  assert.equal(openPlayerRecord(storage).settings.slowDown, !DEFAULT_SETTINGS.slowDown);
+});
+
+test('a run that read the records before they were cleared records nothing after', () => {
+  const storage = sharedStorage();
+  const player = openPlayerRecord(storage);
+  const before = createRunRecords(player, SELECTION);
+  player.clearRecords();
+  finish(before, 50);
+  assert.equal(storedMs(storage), null);
+  assert.equal(before.outcome().newRecord, false);
+  finish(createRunRecords(player, SELECTION), 70);
+  assert.equal(storedMs(storage), 70_000);
+});
+
+test("what a run compares with is what it read and what it set, not another page's later record", () => {
+  const storage = sharedStorage();
+  const a = openPlayerRecord(storage),
+    b = openPlayerRecord(storage);
+  finish(createRunRecords(a, SELECTION), 60);
+  const run = createRunRecords(b, SELECTION);
+  finish(createRunRecords(a, SELECTION), 50);
+  assert.equal(run.shown.timeMs, 60_000);
+  finish(run, 55);
+  // The split compares with the 60 s record the run read; the 50 s record stored meanwhile stands.
+  assert.equal(run.split.differenceMs, -5_000);
+  assert.equal(run.outcome().previous.timeMs, 60_000);
+  assert.equal(run.outcome().newRecord, false);
+  assert.equal(storedMs(storage), 50_000);
+});
+
+test('any other version or any malformed value reads as the defaults, and the next save replaces it', () => {
   const settings = { ...DEFAULT_SETTINGS, slowDown: !DEFAULT_SETTINGS.slowDown };
+  const saved = { version: 1, ...settings };
   const texts = [
-    // Earlier versions, even of this version's shape, and an unknown later one.
-    ...[12, 13, 15, '14', null].map((version) => JSON.stringify({ ...saved(settings), version })),
+    // Other versions, even of this version's shape.
+    ...[0, 2, '1', null].map((version) => JSON.stringify({ ...saved, version })),
+    // The single entry of earlier versions is another shape.
+    JSON.stringify({ version: 1, settings, records: { timeAttack: {} } }),
     // Values that coerce to a valid one, or throw when coerced.
-    ...[{ toString: 0 }, ['MAX'], { valueOf: 0 }].map((resolution) =>
-      JSON.stringify(saved({ ...settings, resolution })),
-    ),
-    JSON.stringify(saved({ ...settings, volumes: { master: '100', music: 100, effects: 100 } })),
-    JSON.stringify(saved({ ...settings, cameras: ['FACING', 'FACING'] })),
-    JSON.stringify({ ...saved(settings), records: [] }),
-    JSON.stringify([saved(settings)]),
+    ...[{ toString: 0 }, ['MAX'], { valueOf: 0 }].map((resolution) => JSON.stringify({ ...saved, resolution })),
+    JSON.stringify({ ...saved, volumes: { master: '100', music: 100, effects: 100 } }),
+    JSON.stringify({ ...saved, cameras: ['FACING', 'FACING'] }),
+    JSON.stringify([saved]),
     '{',
     'null',
     '"text"',
   ];
   for (const text of texts) {
-    const storage = storageOf(text);
-    const record = openPlayerRecord(storage);
-    assert.equal(record.settings.slowDown, DEFAULT_SETTINGS.slowDown, text);
-    assert.deepEqual(record.records, NO_RECORDS, text);
-    record.updateSettings({});
-    assert.equal(JSON.parse(storage.items.get(KEY)).version, 14, text);
+    const storage = sharedStorage({ [SETTINGS]: text });
+    const player = openPlayerRecord(storage);
+    assert.equal(player.settings.slowDown, DEFAULT_SETTINGS.slowDown, text);
+    player.updateSettings({});
+    assert.equal(JSON.parse(storage.items.get(SETTINGS)).version, 1, text);
+  }
+  for (const records of [
+    { version: 2, generation: 0, timeAttack: {} },
+    { version: 1, generation: -1, timeAttack: {} },
+    { version: 1, generation: 0.5, timeAttack: {} },
+    { version: 1, timeAttack: {} },
+  ]) {
+    const storage = sharedStorage({ [RECORDS]: JSON.stringify(records) });
+    assert.deepEqual(openPlayerRecord(storage).records, { generation: 0, timeAttack: {} });
   }
 });
 
@@ -56,9 +157,13 @@ test('storage that refuses reading or writing leaves the record in memory', () =
     },
   };
   for (const storage of [refusing, null]) {
-    const record = openPlayerRecord(storage);
-    assert.equal(record.settings.resolution, DEFAULT_SETTINGS.resolution);
-    record.updateSettings({ resolution: 'MAX' });
-    assert.equal(record.settings.resolution, 'MAX');
+    const player = openPlayerRecord(storage);
+    assert.equal(player.settings.resolution, DEFAULT_SETTINGS.resolution);
+    player.updateSettings({ resolution: 'MAX' });
+    assert.equal(player.settings.resolution, 'MAX');
+    finish(createRunRecords(player, SELECTION), 60);
+    assert.equal(player.records.timeAttack[KEY].timeMs, 60_000);
+    player.clearRecords();
+    assert.deepEqual(player.records.timeAttack, {});
   }
 });

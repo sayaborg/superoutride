@@ -1,7 +1,6 @@
 import type { Card } from './card-rows.js';
 import type { CardStyle } from './card-styles.js';
 import {
-  NO_RECORDS,
   RESOLUTION_STEPS,
   STEERING_UTILIZATIONS,
   VOLUME_NAMES,
@@ -157,7 +156,7 @@ export function clearRecordCards(player: PlayerRecord, back: () => void): readon
       name: 'YES',
       line,
       confirm: () => {
-        player.updateRecords(NO_RECORDS);
+        player.clearRecords();
         back();
         return 'confirm' as const;
       },
