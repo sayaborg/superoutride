@@ -2185,7 +2185,7 @@ appearance as a later stage's entry. Positions in the window when the run starts
 A position passes unused this time, to be tried again when it next crosses in, while its vehicle is present, when the
 resident Route does not reach it, when its road there has one lane there for it (traffic appears only on roads of two
 or more lanes there for it), when its place overlaps another vehicle's footprint ([Body contact](#body-contact)), a
-vehicle present or one that appeared at an earlier position in the same step, or when a vehicle behind in its lane
+vehicle present, one that appeared at an earlier position in the same step included, or when a vehicle behind in its lane
 whose driver never changes lanes to pass, another traffic vehicle in practice, could not stop for it (the appearance
 rule above). A traffic vehicle leaves once its own route station is outside the window; its position may appear again
 when it next crosses in. Traffic slower than the player so appears at the window's front end and leaves at its rear
@@ -2302,7 +2302,10 @@ objects. It changes no mechanics; it reports quantities the contacts already com
   stores energy and is not included. A pair's and a line's contact begins as the contact faces say; a movable object's
   contact is the step it is pushed and knocked.
 
-Recovery and appearance place no vehicle on another present vehicle's footprint. Recovery places no vehicle where the
+Recovery and appearance place no vehicle on another present vehicle's footprint. The present vehicles are one list,
+which every placement updates at once, where it is made: a rival's appearance, a point's entering the live window and
+traffic's appearance alike, so a vehicle placed is present for every placement after it in the same step. Of two due
+at one place in one step, the later waits. Recovery places no vehicle where the
 resident Route does not hold it whole either: its target lies at least the vehicle's reach after the resident Route's
 start, so a recovered vehicle's centre is always inside the coordinate domain (the auditor's addition, 2026-11-16). A
 vehicle behind that, which recoveries backing 8 m each can walk back to after the Route behind it has been let go, is
