@@ -895,10 +895,8 @@ record as it stood before
 the run: READY and the PRE-RACE card the class's fastest at any goal (`shownRecord`, the one record
 of a course with one goal), RESULT the record at the goal the run was judged at. The judgement and the HUD's record belong to the run they were made for.
 
-Loading admits version 14 with exactly these keys and value types, and the settings of version 13 and of version 12,
-whose `resolution` was `ARCADE` or `DISPLAY` (K, 2026-12-17), read as `320x240` and `MAX` (K, 2026-12-18); their
-records, keyed without the course (K, 2026-12-19), are dropped, as there is no records menu to keep them for. There are
-no other migration readers. An absent, unreadable, unparsable or other-version
+Loading admits version 14 with exactly these keys and value types. There are no migration readers (K, 2026-12-21: no
+compatibility with earlier records): an absent, unreadable, unparsable or other-version
 record, or one whose settings are malformed, starts from the defaults and is replaced by the next save. A record
 entry whose key or value is malformed is dropped alone. Each settings or records change saves the whole record at
 once. Where localStorage is missing or reading or writing it throws, the record lives in memory for the page and the

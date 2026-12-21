@@ -6,15 +6,6 @@ import { createSteeringRule, STEERING_REFERENCES, type SteeringRule } from '../v
 /** The browser's one versioned player record; see [Browser operation](../../docs/browser.md#player-record). */
 const PLAYER_RECORD_KEY = 'super-outride-player';
 const PLAYER_RECORD_VERSION = 14;
-/**
- * The two versions before, their settings read as this version's and their records, keyed by class without its course
- * (K, 2026-12-19), dropped; the next save writes this version. Version 12's `resolution` was `ARCADE` or `DISPLAY` (K,
- * 2026-12-17), read as `320x240` and `MAX` (K, 2026-12-18).
- */
-const PREVIOUS_PLAYER_RECORD_VERSION = 13;
-const OLDER_PLAYER_RECORD_VERSION = 12;
-const PREVIOUS_RESOLUTIONS: Readonly<Record<string, Resolution>> = Object.freeze({ ARCADE: '320x240', DISPLAY: 'MAX' });
-
 export const VOLUME_NAMES = ['master', 'music', 'effects'] as const;
 export type VolumeName = (typeof VOLUME_NAMES)[number];
 const CAMERA_YAW_SOURCES: readonly CameraYawSource[] = ['FACING', 'MOVING'];
@@ -113,12 +104,12 @@ const DEFAULT_SETTINGS = freezeSettings({
   coursePictures: 'BOARD',
   resolution: '320x240',
 });
-/** No records: what an older record or CLEAR RECORDS leaves. */
+/** No records: where none was read, and what CLEAR RECORDS leaves. */
 export const NO_RECORDS = freezeRecords({ timeAttack: {} });
 
 /**
- * Opens the player record in `storage`. An absent, unreadable or corrupt record, or one of a version other than this
- * and the previous, starts from the defaults, and the next save replaces it; a malformed record entry alone is dropped.
+ * Opens the player record in `storage`. An absent, unreadable or corrupt record, or one of another version, starts from
+ * the defaults, and the next save replaces it; a malformed record entry alone is dropped.
  * Storage failures leave the record in memory; none of these stops the game.
  */
 export function openPlayerRecord(storage: Storage | null): PlayerRecord {
@@ -176,34 +167,17 @@ function readRecord(storage: Storage | null): { settings: PlayerSettings; record
   return admitPlayerRecord(value);
 }
 
-/**
- * The settings and records of a current-version record with exactly the declared shape, or the settings of an earlier
- * version's read as this version's, without its records; else null.
- */
+/** The settings and records of a record of this version with exactly the declared shape, else null. */
 function admitPlayerRecord(value: unknown): { settings: PlayerSettings; records: PlayerRecords } | null {
-  if (!hasExactKeys(value, ['version', 'settings', 'records'])) return null;
-  const settings =
-    value.version === PLAYER_RECORD_VERSION
-      ? admitSettings(value.settings)
-      : value.version === PREVIOUS_PLAYER_RECORD_VERSION
-        ? admitSettings(value.settings)
-        : value.version === OLDER_PLAYER_RECORD_VERSION
-          ? admitSettings(withRenamedResolution(value.settings))
-          : null;
+  if (!hasExactKeys(value, ['version', 'settings', 'records']) || value.version !== PLAYER_RECORD_VERSION) return null;
+  const settings = admitSettings(value.settings);
   if (!settings || !hasExactKeys(value.records, ['timeAttack'])) return null;
-  const current = value.version === PLAYER_RECORD_VERSION;
   return {
     settings,
     records: freezeRecords({
-      timeAttack: current ? admitEntries(value.records.timeAttack, isTimeAttackKey, admitTimeAttackRecord) : {},
+      timeAttack: admitEntries(value.records.timeAttack, isTimeAttackKey, admitTimeAttackRecord),
     }),
   };
-}
-
-/** Version 12's settings with `resolution` renamed to this version's, or null when it is none of version 12's. */
-function withRenamedResolution(settings: unknown): unknown {
-  if (!isObject(settings) || !Object.hasOwn(PREVIOUS_RESOLUTIONS, settings.resolution as string)) return null;
-  return { ...settings, resolution: PREVIOUS_RESOLUTIONS[settings.resolution as string] };
 }
 
 /** Settings of exactly the declared shape, or null. */
