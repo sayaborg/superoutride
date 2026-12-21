@@ -9,10 +9,11 @@ CB900FB/SC01; GSX1100SZ the 1982 United Kingdom Katana/GS110X; GPZ900R_A1 the 19
 ZX900-A1/ZX900A; GSX_R750_1985 the 1985 United Kingdom E02 GSX-R750F/GR75A; and VMAX1200_1985 the
 1985 United States 49-state VMX12N/1FK, excluding California's NC/1JH.
 
-The [numeric ledger](road-bikes/numeric-ledger.csv) audits every numeric mechanics/sound field but the exhaust's
-diameter and tubes ([Audio](audio.md#observations-and-engine-sounds)).
-The [validation report](road-bikes/validation.md) contains measured acceleration, shifts, braking,
-conditions and picture links; [full solver traces](road-bikes/measurements.json) retain the samples.
+The [numeric ledger](road-bikes/numeric-ledger.csv) is the source record of the five motorcycles (not the XR600R of
+1985, whose evidence is its section): for each numeric mechanics and sound field but the exhaust's diameter and tubes
+([Audio](audio.md#observations-and-engine-sounds)), its original value, source and conversion; the value adopted is
+the vehicle definition's alone. The [validation report](road-bikes/validation.md) is a record of the five's
+measurements when they were added, with its [solver traces](road-bikes/measurements.json).
 
 | Runtime ID    | Model year / market | Sales model / frame or manufacturer family | Engine                                         | Forward gears / drive |
 | ------------- | ------------------- | ------------------------------------------ | ---------------------------------------------- | --------------------- |
@@ -54,7 +55,7 @@ period suspension or mass-distribution claim.
 
 The numeric ledger distinguishes `source verified`, `calculated`, `engineering estimate` and `game design`.
 Calculations retain their inputs' uncertainty. Original crankshaft power, rear-wheel measurements and units
-remain distinct. Runtime vehicle JSON is the sole numerical authority; the CSV is an audit, not a second loader.
+remain distinct.
 
 ## Existing traffic and eligibility
 

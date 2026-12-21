@@ -47,9 +47,11 @@ pursuit behavior, HUD, gear label or physics mechanism is added. They use ordina
 **These are provisional vehicle reconstructions, not fourteen fully verified factory simulations.** Published
 power and dimension anchors are used where identified below; several gear ratios, masses and much of the
 geometry and acoustics still require better primary evidence. The [numeric ledger](chase-turbo-vehicles/numeric-ledger.csv)
-classifies every numerical mechanics and sound input but the exhaust's diameter and tubes
-([Audio](audio.md#observations-and-engine-sounds)). Runtime JSON remains the sole numerical authority;
-the ledger is an audit, not an input loader. Do not interpret a precise decimal as measurement precision.
+is the source record of the ten vehicles it names (the 928 S4, Turbo Esprit, Countach, 911 Turbo 3.3, GTO, F40, 959,
+Corvette C4 and the two Novas; each later vehicle's evidence is its own section): for each numerical mechanics and
+sound input but the exhaust's diameter and tubes ([Audio](audio.md#observations-and-engine-sounds)), its
+classification, source and basis. The value adopted is the vehicle definition's alone. Do not interpret a precise
+decimal as measurement precision.
 
 ## Fixed identities
 
@@ -324,7 +326,8 @@ npm run measure -- generate
 npm test
 ```
 
-The generated [validation report](chase-turbo-vehicles/validation.md) is committed for direct review.
+The [validation report](chase-turbo-vehicles/validation.md) is a record of the ten's measurements as last made with
+the Corvette C4 of 1984's fourth gear (Stage C4O); the command writes today's to `dist/chase-turbo-validation/`.
 
 The validation observer uses the existing solver for fixed-duration acceleration, shifts, braking and restart;
 it does not create game reference times. Catalog-dependent non-series line-comparison products and engine

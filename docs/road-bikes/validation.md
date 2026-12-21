@@ -1,9 +1,11 @@
 # Road-bike validation
 
-The [source ledger](../road-bikes.md) owns the specification choices and uncertainties. These are
-shared-game-solver results, not real motorcycle performance claims. [Full measurements](measurements.json)
-include 240 one-second acceleration samples per bike, every braking step, shift-event RPM and conditions.
-The runtime mechanics JSON remains authoritative; no values were changed to enforce a performance order.
+A record, not a current figure: the five motorcycles' measurements when they were added, through the solver of that
+time; the tire law and suspensions have changed since ([Vehicle physics](../vehicle-physics.md)).
+`npm run road-bike-validation` measures them today into `dist/road-bike-validation/`. The [source
+ledger](../road-bikes.md) owns the specification choices and uncertainties. These are shared-game-solver results, not
+real motorcycle performance claims. [Full measurements](measurements.json) include 240 one-second acceleration samples
+per bike, every braking step, shift-event RPM and conditions. No values were changed to enforce a performance order.
 
 ## Conditions and interpretation
 
