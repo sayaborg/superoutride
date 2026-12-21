@@ -23,7 +23,7 @@ import { drawRivalMarker, markerWord } from '../view/rival-marker.js';
 import type { createCoursePerformanceHud } from './course-performance-hud.js';
 import { prepareRun } from '../race/run-preparation.js';
 import {
-  classCourse,
+  courseOffer,
   classOnCourse,
   loadSeriesClass,
   type CourseClass,
@@ -202,7 +202,7 @@ export async function assembleRun(
   const named = series.seriesClass(request.seriesId, request.classId);
   if (!named) throw new RangeError(`Unknown class ${request.classId} of series ${request.seriesId}`);
   const courseId = request.courseId;
-  classCourse(named, courseId);
+  courseOffer(named, courseId);
   const load = () =>
     loadDeliveredCourse(
       content,

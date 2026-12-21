@@ -10,7 +10,7 @@ import type { Screen } from './screen-host.js';
 import { SCREEN_BACKGROUND, writeCentred } from './menu.js';
 import { formatMilliseconds, NO_TIME } from './race-time.js';
 import { courseLength } from './course-page.js';
-import { classCourse, classTitleLines } from '../content/series-catalog.js';
+import { courseOffer, classTitleLines } from '../content/series-catalog.js';
 import { SESSION_NAMES, type RunRequest } from './run-request.js';
 import type { SeriesCatalog } from '../content/series-catalog.js';
 import type { CourseIndex } from '../content/course-index.js';
@@ -53,7 +53,7 @@ export function preRaceCardOf(request: RunRequest, series: SeriesCatalog, course
   const named = series.seriesClass(request.seriesId, request.classId);
   if (!named) throw new RangeError(`Unknown class ${request.classId} of series ${request.seriesId}`);
   const courseId = request.courseId;
-  classCourse(named, courseId);
+  courseOffer(named, courseId);
   const course = courses.find((c) => c.id === courseId);
   if (!course) throw new RangeError(`Unknown course ${courseId}`);
   return Object.freeze({
