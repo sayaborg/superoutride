@@ -101,9 +101,9 @@ K's second audit (2026-12-22) is mended part by part, each by one principle; eac
 - AS-9, the originals raised again from named inputs alone: a raise that a check would fail writes nothing; the grid's
   rule and the borrowed pictures named in the conversion's own data; TOP SPEED's rejoined courses composed apart from
   its reading; a raise into an empty place compared with the committed files; the research tools apart from the raise.
-- AS-5, vehicles as complete forms and what they derive from: a listing names the mechanics it drives. What remains is
-  the police cars driving their cars' mechanics, a SPEC written as its one step from its base and made complete by the
-  build, and the engine sound's cylinder volume finite and positive.
+- AS-5, vehicles as complete forms and what they derive from: a listing names the mechanics it drives, and a police car
+  drives its car's. What remains is a SPEC written as its one step from its base and made complete by the build, and
+  the engine sound's cylinder volume finite and positive.
 
 ## Stage WR — Everything by the one straightened world
 

@@ -57,7 +57,7 @@ decimal as measurement precision.
 | PORSCHE_959_1987           | 1987 European 959 Komfort, left-hand drive         | 2849 cc twin-turbo flat six; G59.01 G+5 MT, AWD                 | White, covered oval lamps and integrated rear wing                      |
 | CORVETTE_C4_1984           | 1984 MY US Base Coupe, 1YY07                       | L83 5733 cc Cross-Fire V8; Doug Nash 4+3                        | Red, K's model; four round rear lamps, no high-mounted stop lamp        |
 | CHEVROLET_NOVA_1975        | 1975 MY US Nova 4-Door Sedan, 1XX69                | LM1 5735 cc OHV V8, 4-bbl; Turbo Hydra-Matic, 3.08 axle         | Red, K's model; four-door body, chrome bumpers, no plates or badges     |
-| CHEVROLET_NOVA_POLICE_1975 | The Nova of 1975 as a police car (1XX69, not 9C1)  | The Nova of 1975's, the same file's values                      | Black and white, K's model; door stars, a roof lamp                     |
+| CHEVROLET_NOVA_POLICE_1975 | The Nova of 1975 as a police car (1XX69, not 9C1)  | The Nova of 1975's, its mechanics document                      | Black and white, K's model; door stars, a roof lamp                     |
 
 The supplied report's year choices are selections, not new identifications of the arcade sprites. In particular, The
 Countach's 1985 is K's choice (2026-11-22), not a claim about the arcade original; the GTO's 1984, its debut year, is
@@ -614,7 +614,7 @@ It launches, shifts through all three gears and restarts from rest (86 km/h 8 s 
 ### The police Nova of 1975
 
 `CHEVROLET_NOVA_POLICE_1975` is the Nova of 1975 as a police car (K, 2026-11-26), in the place of the police Nova of
-1977: its definition is a second file of the same values, which a test holds equal, its listing names the Nova's sound,
+1977: its listing names the Nova's mechanics and sound,
 and it keeps its predecessor's place in the selection order (45). 9C1's equipment, tyres, brakes and added mass are not
 followed (K), so on the flat it measures as the Nova. It differs in its pictures alone: baked from K's second model, the
 Nova's body with five boxes of roof lamp, in four liveries, BLACK & WHITE the default
@@ -1151,8 +1151,7 @@ It launches, shifts through all five gears and restarts from rest (113 km/h 8 s 
 ### The police 300ZX Turbo of 1984
 
 `NISSAN_300ZX_TURBO_POLICE_1984` is the 300ZX Turbo of 1984 as a police car (K, 2026-11-30 and 12-01), in the police
-300ZX 2+2's place: its definition is a second file of the same values, which a test holds equal, its listing names the
-300ZX Turbo's sound, and on the flat it measures as the 300ZX Turbo; its selection order is 53, the police 2+2's. It differs in its
+300ZX 2+2's place: its listing names the 300ZX Turbo's mechanics and sound, and on the flat it measures as the 300ZX Turbo; its selection order is 53, the police 2+2's. It differs in its
 pictures alone: baked from K's second model, the 300ZX Turbo's body with a roof lamp, after CISCO HEAT's sedans (white
 doors, the roof the body's color), in four liveries, RED & WHITE the default ([Model solids](image-assets.md#model-solids)).
 It is a police car that never was. Its roof lamp is part of its pictures; it does not introduce flashing, sirens or
@@ -1904,8 +1903,7 @@ third then holds 168.4 km/h. No shift rule or value was changed for it.
 ### The police Sedan deVille of 1980
 
 `CADILLAC_SEDAN_DEVILLE_POLICE_1980` is the Sedan deVille of 1980 as a police car (K, 2026-11-30 and 12-01), after CISCO
-HEAT's Cadillac, added beside it: its definition is a second file of the same values, which a test holds equal, its
-listing names the Sedan deVille's sound, and on the flat it measures as the Sedan deVille; its selection order is 63. It
+HEAT's Cadillac, added beside it: its listing names the Sedan deVille's mechanics and sound, and on the flat it measures as the Sedan deVille; its selection order is 63. It
 differs in its pictures alone: baked from K's second model, the Sedan deVille's body with a roof lamp, its four doors,
 roof and pillars white, in four liveries, RED & WHITE the default ([Model solids](image-assets.md#model-solids)). Its
 roof lamp is part of its pictures; it does not introduce flashing, sirens or pursuit AI. No series runs it yet.
