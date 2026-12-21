@@ -161,8 +161,7 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
 - **AU-2, editing: one way to write, and an edit keeps its meaning or refuses.** Left: measured in a browser before
   anything changes, the workbench's redraws and measuring workers (E09) and the course map's terrain solve and GPU
   targets (E12).
-- AU-3, content is checked once where it is admitted, by the functions a run resolves it with: remaining, a grid
-  slot's point once (C01), a series' picture by its definition alone (C10), the course name's one owner (C11), the
+- AU-3, content is checked once where it is admitted, by the functions a run resolves it with: remaining, a series' picture by its definition alone (C10), the course name's one owner (C11), the
   tools' one reading of numeric arguments (C12) and test subjects read from the content (T05).
 - AU-4, the driving: each value of a run is settled once where it is decided. Left: the checkpoint clock (G01), the
   one list of occupied places (P1-03), the cornering limits' cache (P1-01) and lifted ground (G02), traffic's turn and
