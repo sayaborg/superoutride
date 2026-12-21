@@ -1,4 +1,4 @@
-import { classCourse, runsAnyCourse, standsOnGrid, type SeriesCatalog } from '../content/series-catalog.js';
+import { courseOffer, runsAnyCourse, standsOnGrid, type SeriesCatalog } from '../content/series-catalog.js';
 import type { MusicTrack } from '../audio/music-document.js';
 import type { RunRulesRequest } from '../race/run-configuration.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
@@ -26,7 +26,7 @@ export const SESSION_NAMES: Readonly<Record<SessionName, string>> = Object.freez
 
 /**
  * A requested run, a run of a class: its series, class and course, one of the class's courses or for a class of any
- * course any, and its session. The run's assembly admits it (`classCourse`).
+ * course any, and its session. The run's assembly admits it (`courseOffer`).
  */
 export interface RunRequest extends RunChoice {
   readonly seriesId: string;
@@ -94,7 +94,7 @@ export function readUrlRunRequest(
   const course = courseId ?? only;
   if (course === null)
     throw new RangeError(`Class ${named.id} of series ${named.series.id} runs the course a URL names`);
-  classCourse(named, course);
+  courseOffer(named, course);
   const vehicleId = named.vehicles?.[0] ?? params.get('vehicle') ?? vehicles.find(standsOnGrid)!.compiledVehicle.id;
   // An unknown vehicle has no defaults of its own; the run's admission rejects it.
   const vehicle = vehicles.find((v) => v.compiledVehicle.id === vehicleId);

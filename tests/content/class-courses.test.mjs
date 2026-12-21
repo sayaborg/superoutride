@@ -6,7 +6,7 @@ import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
-import { classCourse, compileSeriesCatalog } from '../../src/content/series-catalog.js';
+import { courseOffer, compileSeriesCatalog } from '../../src/content/series-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 
 const content = await readDeliveredContent();
@@ -36,8 +36,8 @@ test("a course of a class gives its road's own values, and leaves the rest to th
     runClass.courses.map((road) => [road.course, road.timeMargin]),
     courseIds.map((id) => [id, id === 'outrun-a' ? null : 1.35]),
   );
-  assert.equal(classCourse(runClass, 'outrun-e'), runClass.courses[5]);
-  assert.throws(() => classCourse(runClass, 'tsukuba'), RangeError);
+  assert.equal(courseOffer(runClass, 'outrun-e'), runClass.courses[5]);
+  assert.throws(() => courseOffer(runClass, 'tsukuba'), RangeError);
 });
 
 test("a value is the class's or every course's, never both or neither, and a course is run once", () => {

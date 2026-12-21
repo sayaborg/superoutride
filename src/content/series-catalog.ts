@@ -214,7 +214,7 @@ export interface SeriesClass {
    * Its courses in selection order, each with the values its road decides; for any course offered, one of no course
    * (`course` null).
    */
-  readonly courses: readonly ClassCourse[];
+  readonly courses: readonly CourseOffer[];
   /** Its laps; on any course, at most the course's lap maximum. */
   readonly laps: number;
   /** RACE vehicle candidates in selection order; null for any catalog vehicle. */
@@ -241,7 +241,7 @@ export interface SeriesClass {
  * One course of a class, and the values its road alone decides (K, 2026-12-19), each the class's where the road leaves
  * it: its field, its traffic and its clock.
  */
-export interface ClassCourse {
+export interface CourseOffer {
   /** The course; null for any course offered. */
   readonly course: string | null;
   /** The whole field, grid entries in grid order; the player takes the rearmost grid entry of its vehicle. */
@@ -257,7 +257,7 @@ export interface ClassCourse {
 /** The values a class's course may give for its road alone; any it leaves out are the class's. */
 const ROAD_VALUES = ['entries', 'traffic', 'timeMargin'] as const;
 /** Where in its series document each admitted class course's field is written: the course's, or its class's. */
-const entriesPaths = new WeakMap<ClassCourse, string>();
+const entriesPaths = new WeakMap<CourseOffer, string>();
 
 /** Whether `runClass` runs any course offered rather than courses of its own. */
 export const runsAnyCourse = (runClass: SeriesClass): boolean => runClass.courses[0]!.course === null;
@@ -266,7 +266,7 @@ export const runsAnyCourse = (runClass: SeriesClass): boolean => runClass.course
  * The course `courseId` of `runClass`: its own course of that ID, or on any course its one; a course it does not run is
  * a `RangeError`.
  */
-export function classCourse(runClass: SeriesClass, courseId: string): ClassCourse {
+export function courseOffer(runClass: SeriesClass, courseId: string): CourseOffer {
   const found = runsAnyCourse(runClass) ? runClass.courses[0] : runClass.courses.find((c) => c.course === courseId);
   if (!found) throw new RangeError(`Class ${runClass.id} of series ${runClass.series.id} does not run ${courseId}`);
   return found;
@@ -280,7 +280,7 @@ export const isFixedClass = (runClass: SeriesClass): runClass is FixedClass =>
 
 /** A class on its course with the player's vehicle: what a run of it drives, nothing left open. */
 export interface CourseClass
-  extends Omit<SeriesClass, 'courses' | 'vehicles'>, Omit<ClassCourse, 'entries' | 'traffic'> {
+  extends Omit<SeriesClass, 'courses' | 'vehicles'>, Omit<CourseOffer, 'entries' | 'traffic'> {
   readonly course: string;
   readonly vehicles: readonly VehicleId[];
   /** The field, each entry of its own stages (`ownRoadEntries`); an entry's color null is drawn by the run's seed. */
@@ -425,7 +425,7 @@ function readSeries(
         'A class of any vehicle fixes no colors',
       );
       // The values a road decides, where `record` gives them (the class's, or one of its courses').
-      const roadValues = (record: Record<string, unknown>, path: string): Partial<Omit<ClassCourse, 'course'>> => ({
+      const roadValues = (record: Record<string, unknown>, path: string): Partial<Omit<CourseOffer, 'course'>> => ({
         ...('entries' in record && {
           entries: readEntries(record.entries, `${path}/entries`, vehicles, vehicleOf, chase !== null, courseIds),
         }),
@@ -483,7 +483,7 @@ function readSeries(
         );
       }
       const courses = roads.map(({ course, path, values }) => {
-        const road = Object.freeze({ course, ...own, ...values } as ClassCourse);
+        const road = Object.freeze({ course, ...own, ...values } as CourseOffer);
         entriesPaths.set(road, 'entries' in values ? path : at);
         return road;
       });
@@ -837,7 +837,7 @@ function requireUnique(values: readonly string[], path: string, kind: string): v
 
 /**
  * The class on `course` with the player in `vehicleId`, a vehicle of the catalog `vehicles` (one of the class's
- * candidates, when it has them), with that course's values (`classCourse`): a class of any course takes `course`, its
+ * candidates, when it has them), with that course's values (`courseOffer`): a class of any course takes `course`, its
  * laps cut to the course's lap maximum and its grid entries to the slots its grid holds; a class of any vehicle takes
  * the player's vehicle for its candidates, every entry and its traffic, a vehicle that stands on a grid
  * (`standsOnGrid`). A class of its own courses runs nothing else, and a class of any vehicle no vehicle standing on no
@@ -849,7 +849,7 @@ export function classOnCourse(
   vehicleId: VehicleId,
   vehicles: readonly CompiledVehicleDefinition[],
 ): CourseClass {
-  const road = classCourse(runClass, course.id);
+  const road = courseOffer(runClass, course.id);
   const player = vehicles.find((v) => v.compiledVehicle.id === vehicleId);
   if (runClass.vehicles === null && player && !standsOnGrid(player))
     throw new RangeError(`${vehicleId} stands on no grid, so a class of any vehicle cannot run it`);
@@ -963,7 +963,7 @@ export function admitSeriesClass(
 ): AdmissionResult<CourseClass> {
   const index = settings.series.classes.findIndex((c) => c.id === settings.id);
   // Where the field is written: its course's, or its class's.
-  const field = entriesPaths.get(classCourse(settings.series.classes[index]!, settings.course))!;
+  const field = entriesPaths.get(courseOffer(settings.series.classes[index]!, settings.course))!;
   const bike = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id)!.listing.form === 'bike';
   const bikesOnly = settings.entries.every((entry) => bike(entry.vehicle));
   const grid = courseStartGrid(course.gates, bikesOnly);

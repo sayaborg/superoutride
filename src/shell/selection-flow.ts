@@ -1,6 +1,6 @@
 import type { CourseIndex, CourseIndexEntry } from '../content/course-index.js';
 import {
-  classCourse,
+  courseOffer,
   runsAnyCourse,
   classVehicles,
   type CompiledSeries,
@@ -283,7 +283,7 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
   const vehicleRow = (): CardRow => {
     const runClass = classChoice!;
     const course = courseId!;
-    const onCourse = { ...classCourse(runClass, course), fixedColors: runClass.fixedColors };
+    const onCourse = { ...courseOffer(runClass, course), fixedColors: runClass.fixedColors };
     const candidates = classVehicles(runClass, vehicles);
     const colorOf = (v: CompiledVehicleDefinition) =>
       runPlayerColor(onCourse, v, colors.get(v.compiledVehicle.id) ?? recordedColor(player, v));

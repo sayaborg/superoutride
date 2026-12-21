@@ -1,5 +1,5 @@
 import type { CourseIndexEntry } from '../content/course-index.js';
-import type { ClassCourse, SeriesClass, SeriesEntry } from '../content/series-catalog.js';
+import type { CourseOffer, SeriesClass, SeriesEntry } from '../content/series-catalog.js';
 import { TEXT_PALETTES } from '../image/text-tiles.js';
 import { runPlayerColor } from '../race/run-setup.js';
 import { classGridSlots } from '../race/run-configuration.js';
@@ -49,7 +49,7 @@ const ANY = 'ANY',
 
 /** One course of a class as its card shows it: the course (null for any) and its field on the course's grid. */
 interface CardCourse {
-  readonly road: ClassCourse;
+  readonly road: CourseOffer;
   readonly course: CourseIndexEntry | null;
   readonly cars: readonly GridCar[];
   readonly rivals: readonly Rival[];
@@ -275,7 +275,7 @@ function drawGrid(
  */
 function gridCourse(
   runClass: SeriesClass,
-  road: ClassCourse,
+  road: CourseOffer,
   course: CourseIndexEntry | null,
   vehicles: Vehicles,
 ): CardCourse {
