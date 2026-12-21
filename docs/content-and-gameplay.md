@@ -453,7 +453,10 @@ A start gate has two grids, each a list of slots `{at, lateral}`: `grid` serves 
 is not null, serves a run whose competitors all ride bikes, in place of `grid`; a run with a car starts from
 `grid`. Which one a run starts from thus depends only on its field's vehicles, in every mode (`courseStartGrid`).
 Slots are listed in grid order, from the front of the grid to its back: their route s never increases along the list,
-and no two slots of a grid stand at the same point (`invalid_gate` at the later, naming both).
+and each slot holds its grid's body (`GRID_BODIES`: a car's in `grid`, which holds a bike's too, a bike's in `bikeGrid`)
+clear of every other's: two slots nearer than the body's length along the road and its width across, both, by more
+than the format's step, are refused (`invalid_gate` at the later, naming both; `gridBodiesOverlap`, the one test the
+originals' grid rule lays its places by too).
 A grid holds at most a run's sixteen competitors (`RUN_RULE_LIMITS.competitors`), one limit with the run's: a run
 may use every slot. FREE PLAY and TIME ATTACK fill the slots a run uses from the front: the rivals in order, then the player, in the first when it has no rivals; a
 RACE's grid entries take the slots their class gives them ([Run setup](#run-setup)). Each slot of either grid must be

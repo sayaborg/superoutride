@@ -90,8 +90,8 @@ K's second audit (2026-12-22) is mended part by part, each by one principle; eac
   lines, the course identity without picture indices, the measured products' inputs enumerated, and the content
   compile's steps by type.
 - **AS-1 — A course is a sequence of Sections.** Left: the course format as a sequence of
-  Sections, each leaving by its `exit` (S1); leaving and joining by reference, not by a boundary's name (A3); an
-  appearance within its Section (L05); grid slots apart by the grid bodies (L09).
+  Sections, each leaving by its `exit` (S1); leaving and joining by reference, not by a boundary's name (A3); and an
+  appearance within its Section (L05).
 - AS-7, the authoring tools decide saving in one place: the change set on disk (F1), the outputs' owners (L02, L08),
   how asynchronous work ends (R05, R09, R08), how a trial run is delivered, and the course's one work screen (A11).
 - AS-10, judgement before calculation: the drift AI's phase decided before its controls (A5); the boundaries of the

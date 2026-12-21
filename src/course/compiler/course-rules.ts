@@ -1,7 +1,9 @@
 import { readonlyMap } from '../../core/admission.js';
+import { FORMAT_STEP_METERS } from '../course-coordinate-domain.js';
 import type { compileCourseTopology } from './course-links.js';
 import type { CourseDocument, CourseGridSlotDocument, CourseLandmarkDocument } from '../course-document.js';
 import { requireCourse } from '../course-diagnostics.js';
+import { GRID_BODIES, gridBodiesOverlap, type GridBody } from '../run-rules.js';
 import { resolveCoursePosition, type CompiledCoursePosition, type CourseJoints } from '../course-geometry.js';
 import { courseBoundaryAt } from '../course-boundaries.js';
 import { courseRoadsAt } from '../course-lanes.js';
@@ -174,7 +176,7 @@ export function compileCourseGates(
   const firstGate = first.checkpoints[0]?.at.s ?? first.finish?.at.s ?? endS(startSection);
   const lines = { boundaries: readonlyMap(startSection.boundaries.map((b) => [b.id, b])), lanes: startSection.lanes };
   // Grid order runs from the front of the grid to its back.
-  const compileGrid = (slots: readonly CourseGridSlotDocument[], path: string) => {
+  const compileGrid = (slots: readonly CourseGridSlotDocument[], path: string, body: GridBody) => {
     check(slots.length > 0, path, 'Grid must contain the player');
     let front = Infinity;
     const points: { readonly s: number; readonly l: number }[] = [];
@@ -190,16 +192,24 @@ export function compileCourseGates(
         front = position.s;
         const l = resolveCourseLateral(slot.lateral, position.s, lines, `${path}/${i}/lateral`);
         check(surface.sample(position.s, l) !== null, `${path}/${i}`, 'Grid must be supported');
-        // Each slot stands at a point of its own.
-        const same = points.findIndex((point) => point.s === position.s && point.l === l);
-        check(same < 0, `${path}/${i}`, `Grid slots ${same} and ${i} stand at the same point`);
+        // Each slot holds a grid body clear of the others' (`GRID_BODIES`), to the format's step: places a rule laid
+        // touching may resolve a step nearer from the joints they are written from.
+        const met = points.findIndex((point) =>
+          gridBodiesOverlap(body, point.s - position.s, point.l - l, FORMAT_STEP_METERS),
+        );
+        check(
+          met < 0,
+          `${path}/${i}`,
+          `Grid slots ${met} and ${i} overlap: their bodies, ${body.length} m long and ${body.width} m wide, meet`,
+        );
         points.push({ s: position.s, l });
         return Object.freeze({ at: position, l });
       }),
     );
   };
-  const grid = compileGrid(startGate.grid, `${start.path}/grid`);
-  const bikeGrid = startGate.bikeGrid && compileGrid(startGate.bikeGrid, `${start.path}/bikeGrid`);
+  // A grid serves cars and, with no bike grid, bikes, whose bodies a car's holds.
+  const grid = compileGrid(startGate.grid, `${start.path}/grid`, GRID_BODIES.car);
+  const bikeGrid = startGate.bikeGrid && compileGrid(startGate.bikeGrid, `${start.path}/bikeGrid`, GRID_BODIES.bike);
   return Object.freeze({
     /** The start's Section: the entry, or a circuit's Section returning to it, whose grid lies before its line. */
     start: startSection,

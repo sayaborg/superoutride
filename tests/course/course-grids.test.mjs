@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdir, readFile } from 'node:fs/promises';
-import { RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
+import { GRID_BODIES, RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
 import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
@@ -32,7 +32,7 @@ test('every course has a car grid and a bike grid, each a run of competitors', a
   assert.ok(courses > 2);
 });
 
-test('two slots of a grid at one point are refused, naming both', async () => {
+test('two slots of a grid whose bodies overlap are refused, naming both', async () => {
   const place = new URL('../../content/originals/', import.meta.url);
   const materials = await loadSurfaceMaterials(await readDeliveredContent());
   const read = readCourseDocumentBytes(
@@ -60,11 +60,21 @@ test('two slots of a grid at one point are refused, naming both', async () => {
     );
   };
   assert.equal((await compiled((grid) => grid)).ok, true);
-  // The third slot copied over the fourth.
-  const result = await compiled((grid) => grid.map((slot, i) => (i === 3 ? grid[2] : slot)));
-  assert.equal(result.ok, false);
-  assert.match(result.diagnostics[0].path, /\/grid\/3$/);
-  assert.match(result.diagnostics[0].message, /slots 2 and 3/);
+  // Two slots beside each other, then one behind the other: refused when nearer than a car's body by more than the
+  // format's step, admitted when as far apart as its width or length, or farther.
+  const { width, length } = GRID_BODIES.car;
+  const pair =
+    (along, across) =>
+    ([front]) => [front, { at: { ...front.at, offset: front.at.offset - along }, lateral: front.lateral - across }];
+  for (const [along, across] of [
+    [0, width],
+    [length, 0],
+  ])
+    for (const d of [-1e-3, 0, 1e-3]) {
+      const result = await compiled(pair(along && along + d, across && across + d));
+      assert.equal(result.ok, d >= 0, `${along} m along and ${across} m across, ${d} more`);
+      if (!result.ok) assert.match(result.diagnostics[0].message, /slots 0 and 1 overlap/);
+    }
 });
 
 test("every course's grid places are clear: each grid body on the road, nothing fixed in its column ahead", async () => {

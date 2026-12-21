@@ -31,6 +31,17 @@ export const GRID_BODIES = Object.freeze({
   bike: Object.freeze({ length: 2.4, width: 0.9 }),
 });
 
+/** A grid body: metres along and across. */
+export type GridBody = (typeof GRID_BODIES)[keyof typeof GRID_BODIES];
+
+/**
+ * Whether two grid bodies `body`, standing `along` metres apart along the road and `across` metres across it, overlap:
+ * nearer than the body's length along and its width across, both, by more than `tolerance`. Bodies that touch do not
+ * overlap.
+ */
+export const gridBodiesOverlap = (body: GridBody, along: number, across: number, tolerance = 0) =>
+  Math.abs(along) + tolerance < body.length && Math.abs(across) + tolerance < body.width;
+
 /**
  * How far ahead of a vehicle's place, a grid's slot or a recovery's, its column is kept clear of fixed objects, metres
  * (2026-12-21): a driver's steering reach from rest, four of its least lookaheads. Within it a vehicle starting from
