@@ -10,7 +10,8 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { inputError, requireInput } from '../authoring/authoring-error.js';
-import { command, numberOption, type RoadDataCommands, type RoadDataOptions } from './road-data-commands.js';
+import { command, type RoadDataCommands, type RoadDataOptions } from './road-data-commands.js';
+import { numberOption } from '../course/authoring-io.js';
 import { readZip } from './shared/zip.js';
 import { decodeZ80, type Instruction } from './cpu/z80-instructions.js';
 import { decodeZ8000 } from './cpu/z8000-instructions.js';
@@ -251,7 +252,7 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
   /** The printable ASCII runs of a program image, at least `--min` long (5), or those matching `--match`. */
   'research-strings': command({ '--image': 'value', '--min': 'value', '--match': 'value' }, async function* (options) {
     const image = await bytesOf(required(options, '--image'), '--image');
-    const least = numberOption(options, '--min', { whole: true, least: 1 }, 5);
+    const least = numberOption(options, '--min', { whole: true, min: 1 }, 5);
     const wanted = options.has('--match') ? new RegExp(options.get('--match')!, 'i') : null;
     let start = -1;
     for (let a = 0; a <= image.length; a++) {
@@ -282,7 +283,7 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
     { '--listing': 'value', '--cpu': 'value', '--address': 'value', '--depth': 'value' },
     async function* (options) {
       const which = cpu(options, ['68000', 'z80', 'z8002']);
-      const depth = numberOption(options, '--depth', { whole: true, least: 0 }, 3);
+      const depth = numberOption(options, '--depth', { whole: true, min: 0 }, 3);
       const targets = new Map<number, { source: number; op: string }[]>();
       const starts = new Set<number>();
       for (const { line } of await listing(required(options, '--listing'))) {

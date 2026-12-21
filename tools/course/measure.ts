@@ -40,15 +40,13 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
-import { options, jsonFile, finite, atomicWrite, reportError } from './authoring-io.js';
+import { options, jsonFile, number, atomicWrite, reportError, outsideOriginals, valueOptions } from './authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { readObservations } from './observations.js';
 
-const integer = (n: unknown, p: string, min: number, max: number) => {
-  finite(n, p, min, max);
-  requireInput(Number.isInteger(n), p, 'Expected an integer');
-  return n as number;
-};
+const integer = (n: unknown, p: string, min: number, max: number) => number(n, p, { min, max, whole: true });
+/** The digits a HUD template is keyed by, one each. */
+const DIGITS = '0123456789';
 const median = (values: readonly number[]) => {
   const v = [...values].sort((a, b) => a - b);
   return (v[Math.floor((v.length - 1) / 2)]! + v[Math.ceil((v.length - 1) / 2)]!) / 2;
@@ -92,18 +90,43 @@ function measure(png: Pick<PNG, 'width' | 'height' | 'data'>, c: MeasurementCali
     road = c.road,
     hud = c.hud;
   requireInput(cam && sky && road && hud, '/calibration', 'Camera, horizon, road and HUD calibration are required');
-  finite(cam.focalLengthPixels, '/camera/focalLengthPixels', 1, 100000);
-  finite(cam.heightMeters, '/camera/heightMeters', 0.01, 100);
-  finite(cam.centerXPixels, '/camera/centerXPixels', 0, w - 1);
-  finite(cam.horizonReferencePixels, '/camera/horizonReferencePixels', 0, h - 1);
+  number(cam.focalLengthPixels, '/camera/focalLengthPixels', { min: 1, max: 100000 });
+  number(cam.heightMeters, '/camera/heightMeters', { min: 0.01, max: 100 });
+  number(cam.centerXPixels, '/camera/centerXPixels', { min: 0, max: w - 1 });
+  number(cam.horizonReferencePixels, '/camera/horizonReferencePixels', { min: 0, max: h - 1 });
   for (const [key, model] of [
     ['horizon', sky],
     ['road', road],
     ['hud', hud],
   ] as const) {
     palette(model.palette, `/${key}/palette`);
-    finite(model.tolerance, `/${key}/tolerance`, 0, 255);
+    number(model.tolerance, `/${key}/tolerance`, { min: 0, max: 255 });
   }
+  // The HUD's cells and templates, checked before the frame is read.
+  integer(hud.digitWidth, '/hud/digitWidth', 1, 64);
+  integer(hud.digitHeight, '/hud/digitHeight', 1, 64);
+  integer(hud.spacing, '/hud/spacing', 0, 64);
+  integer(hud.count, '/hud/count', 1, 4);
+  integer(hud.x, '/hud/x', 0, w - hud.count * hud.digitWidth - (hud.count - 1) * hud.spacing);
+  integer(hud.y, '/hud/y', 0, h - hud.digitHeight);
+  number(hud.maxMismatchFraction, '/hud/maxMismatchFraction', { min: 0, max: 0.49 });
+  requireInput(
+    typeof hud.templates === 'object' &&
+      hud.templates !== null &&
+      !Array.isArray(hud.templates) &&
+      Object.keys(hud.templates).length === DIGITS.length &&
+      [...DIGITS].every((digit) => Object.hasOwn(hud.templates, digit)),
+    '/hud/templates',
+    'Provide all ten aligned binary digit templates, one for each digit 0 to 9',
+  );
+  for (const rows of Object.values(hud.templates))
+    requireInput(
+      Array.isArray(rows) &&
+        rows.length === hud.digitHeight &&
+        rows.every((r) => typeof r === 'string' && r.length === hud.digitWidth && /^[01]+$/.test(r)),
+      '/hud/templates',
+      'Template dimensions must match HUD cells',
+    );
   const matches = (x: number, y: number, model: PaletteModel) => {
     const at = (y * w + x) * 4;
     return model.palette.some((rgb) => rgb.every((v, i) => Math.abs(png.data[at + i]! - v) <= model.tolerance));
@@ -172,26 +195,6 @@ function measure(png: Pick<PNG, 'width' | 'height' | 'data'>, c: MeasurementCali
       widthMeters: ((r.right - r.left + 1) * z) / cam.focalLengthPixels,
     };
   });
-  integer(hud.digitWidth, '/hud/digitWidth', 1, 64);
-  integer(hud.digitHeight, '/hud/digitHeight', 1, 64);
-  integer(hud.spacing, '/hud/spacing', 0, 64);
-  integer(hud.count, '/hud/count', 1, 4);
-  integer(hud.x, '/hud/x', 0, w - hud.count * hud.digitWidth - (hud.count - 1) * hud.spacing);
-  integer(hud.y, '/hud/y', 0, h - hud.digitHeight);
-  finite(hud.maxMismatchFraction, '/hud/maxMismatchFraction', 0, 0.49);
-  requireInput(
-    hud.templates && Object.keys(hud.templates).sort().join('') === '0123456789',
-    '/hud/templates',
-    'Provide all ten aligned binary digit templates',
-  );
-  for (const rows of Object.values(hud.templates))
-    requireInput(
-      Array.isArray(rows) &&
-        rows.length === hud.digitHeight &&
-        rows.every((r) => typeof r === 'string' && r.length === hud.digitWidth && /^[01]+$/.test(r)),
-      '/hud/templates',
-      'Template dimensions must match HUD cells',
-    );
   let digits = '';
   const mismatches = [];
   for (let i = 0; i < hud.count; i++) {
@@ -240,8 +243,9 @@ try {
     '/arguments',
     'Usage: node --import tsx tools/course/measure.ts request.json --out observations.json',
   );
-  const opts = options(args, ['--out']);
-  requireInput(opts.has('--out'), '/out', 'Observation output is required');
+  const opts = options(args, valueOptions(['--out']));
+  requireInput(opts.has('--out'), '/arguments/--out', 'Observation output is required');
+  const output = await outsideOriginals(opts.get('--out')!);
   const request = (await jsonFile(file)).value as MeasurementRequest;
   requireInput(
     request.format === 'superoutride.frame-measurement' && request.version === 1,
@@ -256,7 +260,7 @@ try {
   const measurements = [];
   let station = 0;
   for (const [i, frame] of request.frames.entries()) {
-    finite(frame.timeSeconds, `/frames/${i}/timeSeconds`, 0);
+    number(frame.timeSeconds, `/frames/${i}/timeSeconds`, { min: 0 });
     requireInput(!i || frame.timeSeconds > request.frames[i - 1]!.timeSeconds, '/frames', 'Frame times must increase');
     const bytes = await readFile(path.resolve(path.dirname(file), frame.path));
     requireInput(
@@ -301,11 +305,11 @@ try {
     ],
     measurements,
   });
-  await atomicWrite(opts.get('--out')!, JSON.stringify(observations, null, 2) + '\n');
+  await atomicWrite(output, JSON.stringify(observations, null, 2) + '\n');
   console.log(
     JSON.stringify({
       ok: true,
-      output: path.resolve(opts.get('--out')!),
+      output,
       frames: measurements.length,
       lengthMeters: station,
     }),

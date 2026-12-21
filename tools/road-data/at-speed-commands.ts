@@ -10,7 +10,8 @@ import { TURBO_OUTRUN_ROMS } from './turbo-outrun/turbo-outrun-rom.js';
 import { turboOutrunAtSpeed } from './turbo-outrun/turbo-outrun-ticks.js';
 import { SUPER_HANG_ON_ROMS } from './super-hang-on/super-hang-on-rom.js';
 import { superHangOnAtSpeed } from './super-hang-on/super-hang-on-ticks.js';
-import { command, numberOption, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
+import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
+import { numberOption } from '../course/authoring-io.js';
 
 /** The speed the ticks run at unless told otherwise, km/h: low, so a tick advances the road a small part of a position. */
 const LOW_KMH = 15;
@@ -18,7 +19,7 @@ export const AT_SPEED_COMMANDS: RoadDataCommands = Object.freeze({
   'positions-at-speed': command(
     { '--kmh': 'value', ...zipOptions(OUTRUN_ROMS, TURBO_OUTRUN_ROMS, SUPER_HANG_ON_ROMS) },
     async function* (options) {
-      const kmh = numberOption(options, '--kmh', { whole: true, least: 1 }, LOW_KMH);
+      const kmh = numberOption(options, '--kmh', { whole: true, min: 1 }, LOW_KMH);
       const originals = [
         outrunAtSpeed((await readSource(OUTRUN_ROMS, options)).set, kmh),
         turboOutrunAtSpeed((await readSource(TURBO_OUTRUN_ROMS, options)).set, kmh),

@@ -10,14 +10,8 @@ import { level, procedureTick } from './out-run-hardware/height-procedure.js';
 import { assemblePrograms, OUTRUN_ROMS } from './outrun/outrun-rom.js';
 import { OUTRUN_HEIGHT_TABLES, readClock, readTopKmh, outrunCourseTables } from './outrun/outrun-road.js';
 import { readHeightTable, type HeightTable } from './out-run-hardware/road-tables.js';
-import {
-  command,
-  namedOption,
-  numberOption,
-  readSource,
-  zipOptions,
-  type RoadDataCommands,
-} from './road-data-commands.js';
+import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
+import { namedOption, numberOption } from '../course/authoring-io.js';
 import { assembleTurboOutrunPrograms, TURBO_OUTRUN_ROMS } from './turbo-outrun/turbo-outrun-rom.js';
 import {
   readConstants,
@@ -144,7 +138,7 @@ export const HEIGHT_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
       let ticks = 0;
       const unlike: unknown[] = [];
       for (const { o, table } of runs) {
-        const run = compare(o, table, numberOption(options, '--kmh', { whole: true, least: 1 }, o.kmh));
+        const run = compare(o, table, numberOption(options, '--kmh', { whole: true, min: 1 }, o.kmh));
         ticks += run.ticks;
         if (run.unlike) unlike.push({ original: o.name, table, ...run.unlike });
       }
