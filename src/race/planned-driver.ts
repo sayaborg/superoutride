@@ -29,7 +29,7 @@ import {
  * driver's input for the same state and observations ([Calibration](../../docs/calibration.md)).
  */
 export const PLANNED_DRIVER = Object.freeze({
-  version: 10,
+  version: 11,
   /**
    * Every planned driver's one steering rule, a driver's aid and not physics: the centre reference, full steering
    * input reaching the front tire's whole lateral force bound. It is independent of the driver's utilization, which
@@ -264,9 +264,28 @@ const CELLS = Math.ceil(PLANNED_DRIVER.lookahead / PLANNED_DRIVER.spacing) + 2;
 const cells = () => new Float64Array(CELLS);
 
 /**
- * A plan's cornering speeds, cached by cell: each depends on the cell's geometry and also on the limits, the planned
- * utilization, the speed cap, the drift values (together its key) and the curvature and grip it reads. Plans of several
- * utilizations over one workspace's cells each keep their own.
+ * A cell's inputs to its cornering speeds, in the order the limits take them: its path curvature, grade angle,
+ * vertical curvature, planned grip and rolling resistance. One function writes them, so the cache's key and the
+ * computation read the same values.
+ */
+const CORNER_INPUTS = 5;
+function writeCornerInputs(ws: Workspace, i: number, out: Float64Array) {
+  out[0] = ws.curvatures[i]!;
+  out[1] = ws.grades[i]!;
+  out[2] = ws.verticals[i]!;
+  out[3] = ws.planGrips[i]!;
+  out[4] = ws.rollings[i]!;
+}
+
+/** The cornering speed at utilization `u` of the corner inputs `inputs`. */
+const cornerSpeed = (limits: VehicleLimits, inputs: Float64Array, u: number) =>
+  limits.corneringSpeed(inputs[0]!, inputs[1]!, inputs[2]!, inputs[3]!, inputs[4]!, u);
+
+/**
+ * A plan's cornering speeds, cached by cell. A cell's speeds are a function of the driver's limits, planned
+ * utilization, speed cap and drift values (together its key) and of the cell's corner inputs (`writeCornerInputs`), and
+ * the cache keeps each cell's speeds with exactly those: an entry is read again only when every one of them is the
+ * same. Plans of several utilizations over one workspace's cells each keep their own.
  */
 export function createPlannedCornering() {
   return {
@@ -282,9 +301,11 @@ export function createPlannedCornering() {
      */
     drifts: cells(),
     leastDrifts: cells(),
-    curvatures: cells().fill(NaN),
-    grips: cells().fill(NaN),
+    /** Each cell's corner inputs its speeds were computed from, and the key they were computed under. */
+    inputs: Array.from({ length: CELLS }, () => new Float64Array(CORNER_INPUTS).fill(NaN)),
     keys: cells().fill(NaN),
+    /** The cell being read's corner inputs. */
+    read: new Float64Array(CORNER_INPUTS),
   };
 }
 type Cornering = ReturnType<typeof createPlannedCornering>;
@@ -498,21 +519,17 @@ function readCornering(driver: PlannedDriver, planned: number, ws: Workspace, co
     cornering.key++;
   }
   const { drift } = driver;
+  const { read } = cornering;
   for (let j = 1; j <= ws.count; j++) {
     const i = ws.segmentCells[j]!,
-      curvature = ws.curvatures[i]!,
-      grip = ws.planGrips[i]!;
-    if (cornering.keys[i] === cornering.key && cornering.curvatures[i] === curvature && cornering.grips[i] === grip)
-      continue;
-    const speed = driver.limits.corneringSpeed(
-      curvature,
-      ws.grades[i]!,
-      ws.verticals[i]!,
-      grip,
-      ws.rollings[i]!,
-      planned,
-    );
-    cornering.squared[i] = Math.min(driver.speedCap, speed) ** 2;
+      inputs = cornering.inputs[i]!;
+    writeCornerInputs(ws, i, read);
+    let same = cornering.keys[i] === cornering.key;
+    for (let k = 0; same && k < CORNER_INPUTS; k++) same = inputs[k] === read[k];
+    if (same) continue;
+    inputs.set(read);
+    cornering.keys[i] = cornering.key;
+    cornering.squared[i] = Math.min(driver.speedCap, cornerSpeed(driver.limits, inputs, planned)) ** 2;
     // A drift is planned on the tires' sliding force at the planned utilization, a steady drift's lateral acceleration
     // being its sliding rear tire's, `entryOver` faster: it comes in hot. It holds no slower than its least lateral
     // force allows.
@@ -520,20 +537,10 @@ function readCornering(driver: PlannedDriver, planned: number, ws: Workspace, co
       cornering.drifts[i] =
         Math.min(
           driver.speedCap,
-          driver.limits.corneringSpeed(
-            curvature,
-            ws.grades[i]!,
-            ws.verticals[i]!,
-            grip,
-            ws.rollings[i]!,
-            planned * drift.slidingRatio * DRIFT_DRIVER.entryOver,
-          ),
+          cornerSpeed(driver.limits, inputs, planned * drift.slidingRatio * DRIFT_DRIVER.entryOver),
         ) ** 2;
-      cornering.leastDrifts[i] = leastDriftSpeed(drift, curvature, grip) ** 2;
+      cornering.leastDrifts[i] = leastDriftSpeed(drift, inputs[0]!, inputs[3]!) ** 2;
     }
-    cornering.keys[i] = cornering.key;
-    cornering.curvatures[i] = curvature;
-    cornering.grips[i] = grip;
   }
 }
 

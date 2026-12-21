@@ -1810,8 +1810,11 @@ cell asks for. A driver's utilization is the fraction of its tires' limits it pl
 the plan corners at the limit itself (K, 2026-11-12). The steering rule's full input reaches the front tire's whole
 bound (100 %), so the utilization's remaining share of the limit is left for closing the path-following error. The load factor `n(v) = cos θ + v²·kv/g` enters every limit. The workspace caches a cell's geometry
 by road, path and interval (a path whose content changes is a new path: a change of lane or offset), and a plan's
-cornering speeds cache a cell's cornering speed also by limits, planned utilization, speed cap, curvature and grip, so
-plans of several utilizations over one workspace's cells keep their own ([SLOW DOWN](browser.md#slow-down)). Each plan
+cornering speeds cache a cell's cornering speed by everything it is computed from: the driver's limits, planned
+utilization, speed cap and drift values, and the cell's corner inputs (curvature, grade, vertical curvature, planned
+grip and rolling resistance), written by one function for the key and the computation alike, so a plan's speed at a
+place never depends on what its workspace read before, and plans of several utilizations over one workspace's cells
+keep their own ([SLOW DOWN](browser.md#slow-down)). Each plan
 runs two passes over the cells' end nodes from the vehicle's station:
 
 - Forward, from the vehicle's speed: each node the previous node's speed driven over the segment at the drive limit
