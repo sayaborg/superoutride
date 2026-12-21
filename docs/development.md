@@ -381,7 +381,8 @@ build, `null` for an added file, and whether it is deleted), and marks saved the
 written after it was made stays unsaved) once the archive is written: through the browser's save picker where it has
 one, so a cancelled save marks nothing, else as a download K confirms was kept. The entries' CRC-32s are worked out a megabyte in each task
 (`writeChangeArchiveInTasks`), so the page is never held long however many or large the changed files are. Open archive admits an archive
-whose every entry is the list or a changed file it names at its `content/` path, and replaces the working state with its
+whose every entry is the list or a changed file it names at its `content/` path, each path once (an archive naming an
+entry twice is refused, whatever their order), and replaces the working state with its
 changes, asking first when the state has unsaved changes, and marks it saved. A file already equal to this build's is
 dropped first; then, when the archive was made on another build and a file it changes was changed by this build too, the
 page names the file and asks which version to keep; it never merges. Discard empties the working state after asking.

@@ -9,6 +9,7 @@ import {
   SPRITE_RECIPE_FORMAT,
   SPRITE_RECIPE_VERSION,
   SPRITE_SOURCES_DIRECTORY,
+  spriteSourceNameFault,
   type SpriteRecipe,
 } from '../graphics/sprite-import.js';
 import type { SourceImage, SpriteCrop } from '../graphics/sprite-source-compiler.js';
@@ -307,8 +308,10 @@ export function mountSourceView(
     const file = newFile.files?.[0];
     newFile.value = '';
     const chosen = newName.value.trim();
-    if (!file || !/^[a-z0-9][a-z0-9_-]*$/i.test(chosen)) {
-      note.textContent = 'Name the source (letters, digits, - and _) before choosing its PNG.';
+    if (!file) return;
+    const fault = spriteSourceNameFault(chosen);
+    if (fault) {
+      note.textContent = `${fault}: name the source before choosing its PNG.`;
       return;
     }
     const bytes = new Uint8Array(await file.arrayBuffer());

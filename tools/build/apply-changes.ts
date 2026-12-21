@@ -6,7 +6,13 @@ import { imagePath, inOriginalsPlace, readContentPlaces } from '../authoring/con
 import { compileContent } from '../authoring/compile-content.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
 import { staleMeasurements } from '../authoring/measure.js';
-import { equalBytes, spriteImportChanges, SPRITE_SOURCES_DIRECTORY } from '../graphics/sprite-import.js';
+import {
+  equalBytes,
+  spriteImportChanges,
+  spriteSourceNameFault,
+  SPRITE_SOURCES_DIRECTORY,
+} from '../graphics/sprite-import.js';
+import { reflectionName } from '../graphics/sprite-mirror.js';
 import { reportError } from '../node/authoring-io.js';
 import { AuthoringError, requireInput } from '../authoring/authoring-error.js';
 import { applyContentChanges, createNodeContentStore } from '../node/node-content-store.js';
@@ -50,11 +56,13 @@ try {
         .map((change) => change.path.slice(SPRITE_SOURCES_DIRECTORY.length + 1).replace(/\.(png|json)$/, '')),
     ),
   ];
-  const imagesOf = (name: string) => [`images/${name}.json`, `images/${name}-mirrored.json`];
+  const misnamed = sources.map(spriteSourceNameFault).filter((fault) => fault !== null);
+  requireInput(!misnamed.length, '/archive', `Sprite sources the archive adds are misnamed: ${misnamed.join('; ')}`);
+  const imagesOf = (name: string) => [`images/${name}.json`, `images/${reflectionName(name)}.json`];
   const ownImages = new Set(sources.flatMap(imagesOf));
   const places = await readContentPlaces(store);
   const taken = sources
-    .flatMap((name) => [name, `${name}-mirrored`])
+    .flatMap((name) => [name, reflectionName(name)])
     .filter((name) => inOriginalsPlace(imagePath(places, name)));
   requireInput(
     !taken.length,

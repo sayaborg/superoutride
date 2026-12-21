@@ -1,3 +1,4 @@
+import { REFLECTION, reflectionName } from '../graphics/sprite-mirror.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import type { CourseImage } from '../../src/image/sprite.js';
 import { courseIdOfPath, imagePathIn, inOriginalsPlace } from '../authoring/content-places.js';
@@ -142,10 +143,10 @@ export async function readPictureLists(
   let originalPlacements = 0;
   for (const [name, count] of [...uses].sort(([a], [b]) => a.localeCompare(b))) {
     // A reflection the course also uses unreflected is part of that image's entry.
-    const base = name.endsWith('-mirrored') ? name.slice(0, -'-mirrored'.length) : null;
+    const base = name.endsWith(REFLECTION) ? name.slice(0, -REFLECTION.length) : null;
     if (base !== null && uses.has(base)) continue;
-    const mirrored = uses.has(`${name}-mirrored`);
-    const placements = count + (mirrored ? uses.get(`${name}-mirrored`)! : 0);
+    const mirrored = uses.has(reflectionName(name));
+    const placements = count + (mirrored ? uses.get(reflectionName(name))! : 0);
     // A source's reflection the course uses alone comes from that source.
     const source = sources.has(name) ? name : base !== null && sources.has(base) ? base : null;
     const recipeRead = source ? await recipe(source) : null;
@@ -193,16 +194,16 @@ export async function readPictureLists(
     if (kind === 'product')
       if (typeof look?.iou !== 'number') marks.push('OUTLINE?');
       else if (look.iou < REGISTRATION_IOU_LIMIT) marks.push('OUTLINE');
-    const files = [imagePathIn(paths, name), ...(mirrored ? [imagePathIn(paths, `${name}-mirrored`)] : [])];
+    const files = [imagePathIn(paths, name), ...(mirrored ? [imagePathIn(paths, reflectionName(name))] : [])];
     if (source) files.push(`${SPRITE_SOURCES_DIRECTORY}/${source}.png`, `${SPRITE_SOURCES_DIRECTORY}/${source}.json`);
     if (files.some((path) => changes.has(path))) marks.push('CHANGED');
-    const shown = [...(widths.get(name) ?? []), ...(mirrored ? (widths.get(`${name}-mirrored`) ?? []) : [])];
+    const shown = [...(widths.get(name) ?? []), ...(mirrored ? (widths.get(reflectionName(name)) ?? []) : [])];
     used.push({
       name,
       mirrored,
       placements,
       widths: [...new Set(shown)].sort((a, b) => a - b),
-      parted: parted.has(name) || (mirrored && parted.has(`${name}-mirrored`)),
+      parted: parted.has(name) || (mirrored && parted.has(reflectionName(name))),
       courseRevision,
       kind,
       baked,
