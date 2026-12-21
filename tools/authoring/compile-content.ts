@@ -76,6 +76,7 @@ import {
   readSavedRacingLines,
   racingLineVehicles,
   readSavedReferenceTimes,
+  crossingVehicleIds,
   referenceTimes,
   referenceTimesPath,
   staleMeasurement,
@@ -685,16 +686,17 @@ async function measuredFiles(
   const times = new Map<string, SavedReferenceTimes>();
   for (const { course, vehicles } of courses) {
     const path = referenceTimesPath(course.id);
-    const candidates = vehicles.map((vehicleId) => ({
-      vehicleId,
-      vehicleSha256: vehicleSha256.get(vehicleId)!,
-    }));
-    times.set(
-      course.id,
-      requireLoaded(
-        readSavedReferenceTimes(course, candidates, referenceSha256, await savedJson(path), `content/${path}`),
-      ),
+    const identities = (ids: readonly string[]) =>
+      ids.map((vehicleId) => ({ vehicleId, vehicleSha256: vehicleSha256.get(vehicleId)! }));
+    const saved = readSavedReferenceTimes(
+      course,
+      referenceSha256,
+      identities(crossingVehicleIds(course)),
+      identities(vehicles),
+      await savedJson(path),
+      `content/${path}`,
     );
+    times.set(course.id, requireLoaded(saved.whole));
   }
   for (const entry of definitions.vehicles) {
     const id = entry.compiledVehicle.id,
