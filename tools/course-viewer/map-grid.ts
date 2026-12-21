@@ -189,7 +189,7 @@ const CONTINUATION = 1;
 /**
  * The ribbons' sides on the grid, as the terrain's walls stand on them (`RibbonSides`): every grid edge between a node a
  * ribbon covers and one it does not that its left or right edge crosses, unless another ribbon covering the second
- * carries the road on there (within `CONTINUATION` of its height), as at a seam or a fork. A side's length is shared
+ * carries the road on there (within `CONTINUATION` of its height), as at a seam or where roads part. A side's length is shared
  * among the edges it crosses, `spacing / (|n_x| + |n_z|)` each for its normal n; an edge two sides cross keeps the first.
  */
 export function ribbonSides(grid: MapGrid, ribbons: readonly MapRibbon[]): RibbonSides {

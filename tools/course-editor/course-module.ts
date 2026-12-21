@@ -543,13 +543,12 @@ export const courseModule: EditorModule = {
       ),
     );
 
-    /** The Sections, each with where its Links go: the entry, merges and the circuit's return. */
+    /** The Sections, each with where its Link goes: the entry and the circuit's return. */
     const showSections = () => {
       if (!structure) {
         sections.replaceChildren();
         return;
       }
-      const incoming = (section: string) => structure!.links.filter((link) => link.to === section).length;
       sections.replaceChildren(
         ...structure.sections.map((section) => {
           const outgoing = structure!.links.filter((link) => link.from.section === section.id);
@@ -559,8 +558,6 @@ export const courseModule: EditorModule = {
           button.addEventListener('click', () => openSection(section.id));
           const marks = [
             section.id === structure!.entry ? 'entry' : null,
-            outgoing.length > 1 ? `fork ×${outgoing.length}` : null,
-            incoming(section.id) > 1 ? 'merge' : null,
             section.length === null ? 'plan does not compile' : `${section.length.toFixed(1)} m`,
           ].filter(Boolean);
           item.append(button, ` ${marks.join(' · ')}`);

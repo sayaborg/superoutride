@@ -464,7 +464,7 @@ belongs to the preceding Section, while the runtime bounds use the successor's d
 A circuit has exactly one finish; other circuit Sections have none. A `parting` gate is route information, neither shape nor picture: where the roads part and the
 side, `left` or `right`, this course's road takes there. Compiled `gates` keep each Section's partings in order; a run
 reads the side of the next parting along the course when no checkpoint or finish comes before it (`nextParting`,
-following each Section's one outgoing Link; a branch or the road's end stops it), and the HUD shows it
+following each Section's one outgoing Link; the road's end stops it), and the HUD shows it
 ([Product](product.md#9-hud)). A `joining` gate is route information too (K, 2026-12-21; course format version 73):
 where another road comes in, from `at`, on its Section's lane `lane`; the courses whose road it is, `courses` (one at
 least, at most sixteen, by ID); and `parting`, the ID of the Section holding the one parting those courses left this
@@ -833,7 +833,7 @@ from +x in degrees, from −360 to 360.
 ## Compiled identity and project publication
 
 CompiledCourse contains canonical Section, plan segment, Boundary, lane, Link,
-asset and landmark references plus immutable material tables. Merges reuse the same successor; loops refer to the same source.
+asset and landmark references plus immutable material tables. A circuit's cycle refers to the same Sections.
 Owned records and arrays are immutable, including nested image data. Live actor, route-lock and
 clock state belong to runs. Object identity is local to a compilation; cross-build identity uses digests.
 
@@ -897,7 +897,7 @@ measurements ([Measured products](#measured-products)).
 All vehicles use one selected sequence of RouteOccurrences, including repeated circuit laps. Route
 stations are 0 at the entry Section's beginning, negative before it where a circuit starts in its Section returning to
 the entry (the Route then begins with that Section), and never rebase at seams. An occurrence's identity
-and incoming Link distinguish repeated visits and retain the selected predecessor through merges.
+and incoming Link distinguish a circuit's repeated visits.
 [Architecture](architecture.md#coordinates-and-readers) owns transforms, reader composition and
 extension/retention distances. Geometry/content indexes and race cross-section lists rebuild when
 the shared sequence changes. All actors retain their route coordinates at a seam.

@@ -7,7 +7,7 @@ import { materialOuterEdges } from '../../src/course/course-coordinate-domain.js
 
 /**
  * The course laid out in the world as its map lays it (`courseMapRoute`): the Route from the entry, one lap of a circuit,
- * each fork taking its first exit, each occurrence placed by its transform to the world.
+ * each occurrence placed by its transform to the world.
  */
 
 /** Metres: the viewer's tolerance for drawing a curve or a vertical curve as straight pieces. */

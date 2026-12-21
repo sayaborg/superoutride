@@ -317,7 +317,7 @@ export function buildSectionEnds(layout: CourseLayout): LineLayer {
   return { lines, labels };
 }
 
-/** The start, each checkpoint and finish, and each fork's lock and closure, across the road. */
+/** The start, each checkpoint and finish, across the road. */
 export function buildGates(layout: CourseLayout): LineLayer {
   const lines = new LineBuilder(),
     labels: Label[] = [];
