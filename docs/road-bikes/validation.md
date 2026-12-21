@@ -2,14 +2,14 @@
 
 A record, not a current figure: the five motorcycles' measurements when they were added, through the solver of that
 time; the tire law and suspensions have changed since ([Vehicle physics](../vehicle-physics.md)).
-`npm run road-bike-validation` measures them today into `dist/road-bike-validation/`. The [source
+`npm run vehicle-validation` measures them today into `dist/vehicle-validation/`. The [source
 ledger](../road-bikes.md) owns the specification choices and uncertainties. These are shared-game-solver results, not
 real motorcycle performance claims. [Full measurements](measurements.json) include 240 one-second acceleration samples
 per bike, every braking step, shift-event RPM and conditions. No values were changed to enforce a performance order.
 
 ## Conditions and interpretation
 
-The authored catalog is admitted by `npm run road-bike-validation`. Each bike starts from rest at s=100 m
+Each bike starts from rest at s=100 m
 on a 60 km straight, flat, windless ASPHALT, grip factor 1 and rolling resistance 0.014, alone.
 Fixed mass includes 75 kg rider, 5 kg equipment and 10 L fuel; the individual fluid adjustments are in the ledger.
 Full throttle is requested for 240 s, with the existing input actuator rates, automatic shifts, launch assistance,
@@ -194,13 +194,13 @@ angles at all seven banks, eight images per row. PNGs preserve native texels.
 
 ```sh
 for set in cb900f-1981 gsx1100sz gpz900r-a1 gsx-r750-1985 vmax1200-1985; do npm run pictures -- $set replace; done
-npm run road-bike-validation
+npm run vehicle-validation -- CB900F_1981 GSX1100SZ GPZ900R_A1 GSX_R750_1985 VMAX1200_1985
 npm run measure -- generate
 npm test
 ```
 
 Check sheets are under `dist/pictures/`; solver traces and the five actual game-renderer PNGs
-are under `dist/road-bike-validation/`. `npm test` builds first and generates game PNGs during the road-bike
+are under `dist/vehicle-validation/`. `npm test` builds first and generates game PNGs during the road-bike
 scenarios. It clears `dist`, so preserve the picture/measurement outputs before running it, or rerun their
 commands afterwards. Published review copies live in this directory. No manual PNG painting is required.
 

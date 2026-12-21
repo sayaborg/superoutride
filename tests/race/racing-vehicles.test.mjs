@@ -144,8 +144,8 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
       const c = unpackRgba(rgb555ToRgba(pixel));
       png.data.set([c.r, c.g, c.b, 255], i * 4);
     });
-    await mkdir(new URL('../../dist/racing-validation/', import.meta.url), { recursive: true });
-    await writeFile(new URL(`../../dist/racing-validation/${id}.png`, import.meta.url), PNG.sync.write(png));
+    await mkdir(new URL('../../dist/vehicle-validation/', import.meta.url), { recursive: true });
+    await writeFile(new URL(`../../dist/vehicle-validation/${id}.png`, import.meta.url), PNG.sync.write(png));
     const resetScene = createCourseScene(course.entry, course.gates, definitions.vehicles);
     const reset = createCourseRace({ setup: prepared.resolve(0), runtime: resetScene.runtime });
     reset.start();

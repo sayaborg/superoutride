@@ -104,14 +104,14 @@ or recordings of the actual machines.
 
 ```sh
 for set in cb900f-1981 gsx1100sz gpz900r-a1 gsx-r750-1985 vmax1200-1985; do npm run pictures -- $set replace; done
-npm run road-bike-validation
+npm run vehicle-validation -- CB900F_1981 GSX1100SZ GPZ900R_A1 GSX_R750_1985 VMAX1200_1985
 npm run measure -- generate
 npm test
 ```
 
 Each set is baked from its shape recipe in `content/vehicle-picture-sources/` ([Shape solids](image-assets.md#shape-solids)) by the
-common baker and camera. The measurement command uses the shared solver for these five IDs; the racing commands retain
-their previous five-vehicle targets.
+common baker and camera. [Vehicle validation](development.md#vehicle-validation)
+measures the five through the shared solver.
 
 ## Honda CB900F and Suzuki GSX1100SZ specification ledger
 

@@ -30,9 +30,7 @@
     "check:dependencies": "node --test tests/infrastructure/layer-dependencies.test.mjs",
     "check:links": "node --import tsx tools/docs/check-links.ts",
     "check:sprites": "npm run sprite -- import --all --check",
-    "racing-validation": "node --import tsx tools/build/racing-validation.ts",
-    "road-bike-validation": "node --import tsx tools/build/road-bike-validation.ts",
-    "chase-turbo-validation": "node --import tsx tools/build/chase-turbo-validation.ts",
+    "vehicle-validation": "node --import tsx tools/build/vehicle-validation.ts",
     "drift-evaluation": "node --import tsx tools/course/drift-evaluation.ts"
   },
   "devDependencies": {

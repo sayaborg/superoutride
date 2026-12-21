@@ -1,27 +1,37 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { compileContent } from '../authoring/compile-content.js';
+import { requireInput } from '../authoring/authoring-error.js';
 import { createNodeContentStore } from '../node/node-content-store.js';
 import { requireCompiled, reportError } from '../node/authoring-io.js';
 import { measureRacingVehicle, measureVehicleBraking } from './racing-vehicle-check.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { VEHICLE_SUBSTEPS } from '../../src/vehicle/physics/vehicle-model.js';
 
-const ids = ['CB900F_1981', 'GSX1100SZ', 'GPZ900R_A1', 'GSX_R750_1985', 'VMAX1200_1985'];
-
+/**
+ * Measures catalog vehicles through the ordinary solver on one flat straight: every vehicle in selection order, or the
+ * vehicles the arguments name. It writes `dist/vehicle-validation/measurements.json` and alters no vehicle data.
+ */
 try {
   const { definitions } = requireCompiled(await compileContent(createNodeContentStore(), { measured: false }));
-  const vehicles = ids.map((id) => {
-    const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === id);
-    if (!entry) throw new Error(`The admitted vehicle catalog is missing ${id}`);
-    const result = measureRacingVehicle(entry, definitions.driving);
-    const { terminalRangeKph: finalTenSecondsRangeKph, ...observed } = result;
-    const end = result.samples.at(-1)!;
-    const recent = result.samples.filter((sample) => sample.time >= result.seconds - 10);
+  const catalog = definitions.vehicles;
+  const named = process.argv.slice(2);
+  named.forEach((id, index) =>
+    requireInput(
+      catalog.some((entry) => entry.compiledVehicle.id === id),
+      `/arguments/${index}`,
+      `${id} is not a catalog vehicle`,
+    ),
+  );
+  const chosen = named.length ? catalog.filter((entry) => named.includes(entry.compiledVehicle.id)) : catalog;
+  const vehicles = chosen.map((entry) => {
+    const id = entry.compiledVehicle.id;
+    const { terminalRangeKph: finalTenSecondsRangeKph, ...observed } = measureRacingVehicle(entry, definitions.driving);
+    const end = observed.samples.at(-1)!;
+    const recent = observed.samples.filter((sample) => sample.time >= observed.seconds - 10);
     const p = entry.compiledVehicle.powertrain;
     const measurement = {
       ...observed,
       accelerationEnd: {
-        reason: 'fixed-duration',
         time: end.time,
         distance: end.distance,
         kph: end.kph,
@@ -38,7 +48,7 @@ try {
         gear: index + 1,
         ratio,
         totalReduction: ratio * p.finalDriveRatio,
-        redlineKph: result.redlineKph[index],
+        redlineKph: observed.redlineKph[index],
         nominalPostUpshiftRpm:
           index + 1 < p.gearRatios.length ? (p.redlineRpm * p.gearRatios[index + 1]!) / ratio : null,
       })),
@@ -47,12 +57,8 @@ try {
     console.log(
       JSON.stringify({
         id,
-        end: measurement.accelerationEnd,
-        braking100: {
-          seconds: measurement.braking100.seconds,
-          metres: measurement.braking100.metres,
-          endKph: measurement.braking100.endKph,
-        },
+        end: { kph: end.kph, rpm: end.rpm, gear: end.gear, settled: measurement.accelerationEnd.settled },
+        braking100: { seconds: measurement.braking100.seconds, metres: measurement.braking100.metres },
       }),
     );
     return measurement;
@@ -84,7 +90,7 @@ try {
     },
     vehicles,
   };
-  const directory = new URL('../../dist/road-bike-validation/', import.meta.url);
+  const directory = new URL('../../dist/vehicle-validation/', import.meta.url);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('measurements.json', directory), JSON.stringify(report, null, 2) + '\n');
 } catch (error) {

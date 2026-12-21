@@ -54,8 +54,8 @@ owns its rule; nothing here restates one.
   set and the loudness entry, and writes the sprite index ([Build outputs](#build-outputs)).
 
 Not part of adding one: the product courses and pictures made from an original, which wait for K to start them again
-([Product pictures, step by step](#product-pictures-step-by-step)), and the per-ledger validation commands below, which
-observe their ledgers' own selections.
+([Product pictures, step by step](#product-pictures-step-by-step)), and [Vehicle validation](#vehicle-validation), which
+measures a vehicle and changes nothing.
 
 ## Commands
 
@@ -73,6 +73,7 @@ observe their ledgers' own selections.
 | `npm run build`               | Clear dist, check and bundle the game, build tools and generate content |
 | `npm test`                    | All checks, build, startup and screens smoke and driving scenarios      |
 | `npm run pictures -- <set>`   | Generate a vehicle sprite set from its recipe                           |
+| `npm run vehicle-validation`  | Measure catalog vehicles on a flat straight; alters no vehicle data     |
 | `npm run hud-tiles`           | Draw the HUD part tiles and pictures into the text tiles                |
 | `npm run skies`               | Draw the course skies that have sources into course images              |
 | `python3 -m http.server 8000` | Serve the checkout, game and tools                                      |
@@ -1423,33 +1424,13 @@ The Pages workflow runs it twice: every build, a pull request's included, stages
 commit and checks it served locally (`http://127.0.0.1:8000/`) before anything is deployed, so a build whose site
 cannot start never reaches main; a push to main checks the deployed site again.
 
-## Racing vehicle authoring
+## Vehicle validation
 
-Four of the six racing vehicles' pictures are drawn from shape recipes by the [pictures command](#pictures-command)
-([Shape solids](image-assets.md#shape-solids)); the McLaren M23 ARCADE SPEC's are baked from a model, as are the NSR500
-of 1984's. The six IDs, historic evidence and visual limitations are in the [racing vehicle ledger](racing-vehicles.md).
-
-`npm run racing-validation` compiles the authored catalog and measures all seven through the ordinary solver on a flat
-60 km dry straight
-from rest for 240 seconds, then brakes and restarts, and checks a separate cornering transient. It writes
-`dist/racing-validation/measurements.json`; no measurements alter the vehicle data. The racing-vehicle scenario tests
-also save actual shared-scene driving frames to that directory.
-
-## Production road motorcycle authoring
-
-The five selections in the [road motorcycle ledger](road-bikes.md) are drawn from shape recipes by the
-[pictures command](#pictures-command) ([Shape solids](image-assets.md#shape-solids)), each recipe giving its
-machine's provisional geometry and palettes.
-
-`npm run road-bike-validation` measures these five admitted vehicles through the shared solver and writes
-`dist/road-bike-validation/measurements.json`. It records 240 seconds of acceleration, the final speed range and
-whether it has settled, actual upshifts and downshifts, braking, an eight-second restart, left/right steering
-transients and a separate braking run starting at exactly 100 km/h. The report states the surface, inputs,
-initial conditions and stop criteria. The delivered-catalog tests save actual game frames to the same directory.
-The racing validation command keeps its original targets. Neither measurement command edits vehicle data.
-
-## CHASE H.Q. and Turbo OutRun vehicle validation
-
-`npm run chase-turbo-validation` observes the ledger's ten admitted selections through the existing
-acceleration, braking, restart and cornering observer. It writes conditions and traces to
-`dist/chase-turbo-validation/measurements.json`. It does not edit vehicle data or create series reference times.
+`npm run vehicle-validation` measures every catalog vehicle in selection order, or with IDs after `--` those vehicles
+alone, through the ordinary solver on a flat 60 km dry straight: 240 s of full throttle from rest, the final speed range
+and whether it has settled, the shifts, braking to a stop, an eight-second restart, a steering transient, the gearing at
+the redline and a separate stop from exactly 100 km/h. It writes the conditions and each vehicle's traces to
+`dist/vehicle-validation/measurements.json` and alters no vehicle data; a ledger's validation record is what it gave
+then ([Racing vehicles](racing-vehicles.md), [Road motorcycles](road-bikes.md),
+[Arcade car selections](chase-turbo-vehicles.md)). The racing vehicles' and road motorcycles' tests save game frames
+to the same directory.

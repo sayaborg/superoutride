@@ -143,7 +143,7 @@ for (const [id, gears] of identities) {
       const c = unpackRgba(rgb555ToRgba(pixel));
       png.data.set([c.r, c.g, c.b, 255], i * 4);
     });
-    const directory = new URL('../../dist/road-bike-validation/', import.meta.url);
+    const directory = new URL('../../dist/vehicle-validation/', import.meta.url);
     await mkdir(directory, { recursive: true });
     await writeFile(new URL(`${id}.png`, directory), PNG.sync.write(png));
     race.advance({ ...idle, brake: true });
