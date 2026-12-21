@@ -2,6 +2,61 @@
 
 Use Node.js 24. [AGENTS](../AGENTS.md) owns checks and release procedure.
 
+## Adding a course or a vehicle
+
+One course or one vehicle at a time, from its inputs to what the build delivers. Each step names the document that
+owns its rule; nothing here restates one.
+
+### A course
+
+- **An original's course** is raised from its ROMs, never written by hand: follow
+  [Raising an original from its ROMs](original-road-data.md#raising-an-original-from-its-roms) for a new original, and
+  [Raising the originals again](original-road-data.md#raising-the-originals-again) for one already read. Its conversion
+  writes its courses, boards, pictures and skies under `content/originals/`; `npm run road-data -- originals --check`
+  shows that every original's outputs are the committed ones ([Road data commands](#road-data-commands)).
+- **A course made by hand** is one course document, `content/courses/<id>.course.json`
+  ([CourseDocument](content-and-gameplay.md#coursedocument)), with its images under `content/images/` from their
+  sources ([Course image sources](image-assets.md#course-image-sources)). [The course editor](#course-editor) and
+  [the course commands](#course-commands) make it; `npm run course -- compile <file>` admits it and
+  `npm run course -- findings <file>` lists what to clean.
+- **Its words and sounds.** Its name and description are its entry in `content/course-texts.json`
+  ([Course texts](content-and-gameplay.md#course-texts)); a course without one fails the build. Its own sounds, if any,
+  are a course-sound document ([Course sounds](content-and-gameplay.md#course-sounds)).
+- **A series that runs it.** A class lists it in `courses` ([Series documents](content-and-gameplay.md#series-documents));
+  the vehicles of a series whose `racingLines` are `own` time its racing lines.
+- **Measured again.** `npm run measure -- generate` solves its racing lines and measures its reference times
+  ([Measured products](#measured-products)), writing them under `content/`; only what is stale or absent is measured.
+- **Checked and delivered.** `npm test`, its driving scenarios included. The build admits the course and
+  its measured products and delivers them ([Build outputs](#build-outputs)).
+
+### A vehicle
+
+- **Its two documents.** The mechanics, `content/vehicles/<ID>.json`, and the listing,
+  `content/vehicle-listings/<ID>.json`, of the same ID, the listing with a `selectionOrder` of its own
+  ([Material, vehicle and driving documents](vehicle-physics.md#material-vehicle-and-driving-documents);
+  [Calibration](calibration.md) owns the values' meanings).
+- **Its engine sound.** Its own, `content/engine-sounds/<ID>.json`, its exhaust by the rules of
+  [Exhaust topologies](calibration.md#exhaust-topologies), which the listing's `sound` names
+  ([Observations and engine sounds](audio.md#observations-and-engine-sounds)).
+- **Its pictures.** A recipe, `content/vehicle-picture-sources/<set>.json`: from K's model, kept at a fixed commit of
+  its own branch ([Model solids](image-assets.md#model-solids)), or from shapes
+  ([Shape solids](image-assets.md#shape-solids)). `npm run pictures -- <set>` writes `content/sprites/<set>.json` and a
+  check sheet ([Pictures command](#pictures-command)); the listing's `visuals` name the set.
+- **Its sources.** Its section in the ledger of its kind ([Racing vehicles](racing-vehicles.md),
+  [Road motorcycles](road-bikes.md), [Arcade car selections](chase-turbo-vehicles.md)): the evidence read, the values
+  adopted and the estimates. The definition alone holds the adopted values.
+- **Where it runs.** A series' class names it among its `vehicles`, its `entries` or a traffic group
+  ([Series documents](content-and-gameplay.md#series-documents)); only one within its form's grid body stands on a
+  grid ([Run setup](content-and-gameplay.md#run-setup)).
+- **Measured again.** `npm run measure -- generate` measures its engine loudness ([Engine loudness](audio.md#engine-loudness)),
+  and, where a series times racing lines with it, those lines and their reference times.
+- **Checked and delivered.** `npm test`, its driving scenarios included. The build admits the documents, the
+  set and the loudness entry, and writes the sprite index ([Build outputs](#build-outputs)).
+
+Not part of adding one: the product courses and pictures made from an original, which wait for K to start them again
+([Product pictures, step by step](#product-pictures-step-by-step)), and the per-ledger validation commands below, which
+observe their ledgers' own selections.
+
 ## Commands
 
 | Command                       | Purpose                                                                 |
