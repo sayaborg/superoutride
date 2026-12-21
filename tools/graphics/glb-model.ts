@@ -11,9 +11,11 @@ import type { PNG as PngDecoder } from 'pngjs';
 const GLB_MAGIC = 0x46546c67,
   JSON_CHUNK = 0x4e4f534a,
   BIN_CHUNK = 0x004e4942;
-/** The components an accessor may hold and their sizes in bytes. */
-const COMPONENT_BYTES: Readonly<Record<number, number>> = { 5121: 1, 5123: 2, 5125: 4, 5126: 4 };
-const TYPE_SIZES: Readonly<Record<string, number>> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+/** A vertex attribute's one component: a 32-bit float. */
+const FLOAT = 5126;
+/** The unsigned integers a primitive's corners may be, and their sizes in bytes. */
+const CORNER_BYTES: Readonly<Record<number, number>> = { 5121: 1, 5123: 2, 5125: 4 };
+const TYPE_SIZES = { SCALAR: 1, VEC2: 2, VEC3: 3 } as const;
 const TRIANGLES = 4;
 
 /** A texture as 8-bit RGBA, rows from the top. */
@@ -177,15 +179,23 @@ export function readGlbModel(bytes: Uint8Array, PNG: typeof PngDecoder, surface 
       throw new RangeError('A buffer view runs past the binary chunk');
     return { bytes: bin.subarray(offset, offset + length), stride: Number(bufferView.byteStride ?? 0) };
   };
-  /** An accessor's values as numbers, `size` to an element; normalized integers are read as written. */
-  const read = (i: number) => {
+  /**
+   * An accessor's values as numbers, of `type` (its element's size): a vertex attribute's as 32-bit floats, a primitive's
+   * corners as unsigned integers; a normalized accessor, or one of another component, is refused by name.
+   */
+  const read = (i: number, what: string, type: 'SCALAR' | 'VEC2' | 'VEC3', components: 'floats' | 'corners') => {
     const accessor = accessors[index(i, accessors.length, 'an accessor')]!;
     const component = Number(accessor.componentType),
-      size = TYPE_SIZES[String(accessor.type)],
-      count = Number(accessor.count),
-      bytesPer = COMPONENT_BYTES[component];
-    if (!size || !bytesPer || !Number.isInteger(count) || count < 0) throw new TypeError('Unsupported accessor');
+      size = TYPE_SIZES[type],
+      count = Number(accessor.count);
+    if (accessor.type !== type) throw new TypeError(`Expected ${what} as ${type}`);
+    if (accessor.normalized === true || !(components === 'floats' ? component === FLOAT : CORNER_BYTES[component]))
+      throw new TypeError(
+        `Expected ${what} as ${components === 'floats' ? '32-bit floats' : 'unsigned integers, not normalized'}`,
+      );
+    if (!Number.isInteger(count) || count < 0) throw new TypeError(`Expected a count of ${what}`);
     if (accessor.sparse !== undefined) throw new TypeError('Sparse accessors are not read');
+    const bytesPer = components === 'floats' ? 4 : CORNER_BYTES[component]!;
     const { bytes: data, stride } = viewBytes(Number(accessor.bufferView));
     const offset = Number(accessor.byteOffset ?? 0),
       step = stride || size * bytesPer;
@@ -197,7 +207,7 @@ export function readGlbModel(bytes: Uint8Array, PNG: typeof PngDecoder, surface 
       for (let c = 0; c < size; c++) {
         const at = offset + n * step + c * bytesPer;
         out[n * size + c] =
-          component === 5126
+          component === FLOAT
             ? dv.getFloat32(at, true)
             : component === 5125
               ? dv.getUint32(at, true)
@@ -205,7 +215,7 @@ export function readGlbModel(bytes: Uint8Array, PNG: typeof PngDecoder, surface 
                 ? dv.getUint16(at, true)
                 : dv.getUint8(at);
       }
-    return { values: out, size, count };
+    return { values: out, count };
   };
 
   const textures = list(json.textures, 'textures').map((v) => record(v, 'a texture')),
@@ -285,14 +295,14 @@ export function readGlbModel(bytes: Uint8Array, PNG: typeof PngDecoder, surface 
         const primitive = record(p, 'a primitive');
         if (Number(primitive.mode ?? TRIANGLES) !== TRIANGLES) throw new TypeError('Expected triangle primitives');
         const attributes = record(primitive.attributes, 'attributes');
-        const position = read(Number(attributes.POSITION));
-        const uv = attributes.TEXCOORD_0 === undefined ? null : read(Number(attributes.TEXCOORD_0));
-        const normal = attributes.NORMAL === undefined ? null : read(Number(attributes.NORMAL));
-        if (
-          position.size !== 3 ||
-          (uv && (uv.size !== 2 || uv.count !== position.count)) ||
-          (normal && (normal.size !== 3 || normal.count !== position.count))
-        )
+        const position = read(Number(attributes.POSITION), 'positions', 'VEC3', 'floats');
+        const uv =
+          attributes.TEXCOORD_0 === undefined
+            ? null
+            : read(Number(attributes.TEXCOORD_0), 'texture coordinates', 'VEC2', 'floats');
+        const normal =
+          attributes.NORMAL === undefined ? null : read(Number(attributes.NORMAL), 'normals', 'VEC3', 'floats');
+        if ((uv && uv.count !== position.count) || (normal && normal.count !== position.count))
           throw new TypeError('Expected positions, normals and texture coordinates for every vertex');
         const positions = new Float64Array(position.count * 3);
         for (let v = 0; v < position.count; v++) {
@@ -317,7 +327,7 @@ export function readGlbModel(bytes: Uint8Array, PNG: typeof PngDecoder, surface 
         const corners =
           primitive.indices === undefined
             ? Uint32Array.from({ length: position.count }, (_, k) => k)
-            : Uint32Array.from(read(Number(primitive.indices)).values);
+            : Uint32Array.from(read(Number(primitive.indices), 'corners', 'SCALAR', 'corners').values);
         if (corners.length % 3) throw new RangeError('Expected whole triangles');
         for (const corner of corners) index(corner, position.count, 'a vertex');
         primitives.push(

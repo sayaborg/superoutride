@@ -241,6 +241,13 @@ export function readVehiclePictureRecipe(value: unknown): VehiclePictureRecipe {
     '/palettes',
     `A set has 1 to ${MOST_VEHICLE_COLORS} colors`,
   );
+  const [first, ...others] = Object.values(palettes);
+  requireAdmission(
+    others.every((palette) => sameAfter(palette, first!, slots.body)),
+    'invalid_value',
+    '/palettes',
+    'Every palette shares the neutrals, the glass and the accents: a color replaces the body colors alone',
+  );
   const lamp = readRecord(document.brakeLamp, '/brakeLamp', ['off', 'on']);
   const surfaceRecord = readRecord(document.surface, '/surface', ['stations', 'across', 'heights']);
   const rising = (values: readonly number[], path: string, sign: number) =>
@@ -347,4 +354,9 @@ export function readVehiclePictureRecipe(value: unknown): VehiclePictureRecipe {
     palettes,
     brakeLamp: { off: readRgb(lamp.off, '/brakeLamp/off'), on: readRgb(lamp.on, '/brakeLamp/on') },
   };
+}
+
+/** Whether two palettes agree in every slot after the first `body`. */
+export function sameAfter(a: readonly Rgb[], b: readonly Rgb[], body: number) {
+  return a.length === b.length && a.every((color, slot) => slot < body || color.join() === b[slot]!.join());
 }

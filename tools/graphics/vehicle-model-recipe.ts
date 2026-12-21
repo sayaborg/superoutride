@@ -11,6 +11,7 @@ import {
 import { SHA256_TEXT } from '../../src/core/content-digest.js';
 import { MOST_VEHICLE_COLORS } from '../../src/vehicle/vehicle-sprite-library.js';
 import type { Rgb } from './vehicle-picture-recipe.js';
+import { TEXEL_PIXELS } from './vehicle-pictures.js';
 
 /**
  * A vehicle model recipe: how one vehicle's GLB model becomes its solid and its sprite set. It names the model by its
@@ -109,7 +110,7 @@ export interface ModelRoleRecipe extends ModelRecipeBase {
     readonly shininess: number;
   };
   /**
-   * The hollows' darkening from a picture's depths, held `cells` to a texel a side: for each of `widths` (metres at the
+   * The hollows' darkening from a picture's depths, held `cells` to a texel a side (a divisor of its camera pixels): for each of `widths` (metres at the
    * base point, the blur's sigma), `hollow` loses `weight × clamp((z − blurred z) / depth, 0, most)`; a blur counts the
    * vehicle alone.
    */
@@ -335,13 +336,28 @@ function readDirection(value: unknown, at: string) {
   return [d[0] / length, d[1] / length, d[2] / length] as const;
 }
 
+/**
+ * The main light's direction, made unit: any but straight away from the viewer (0, 0, −1), where the light's half-way
+ * direction with the view, which places its highlight, does not exist.
+ */
+function readMainLight(value: unknown, at: string) {
+  const main = readDirection(value, at);
+  requireAdmission(
+    main[0] !== 0 || main[1] !== 0 || main[2] > 0,
+    'invalid_value',
+    at,
+    'Expected a main light not straight away from the viewer',
+  );
+  return main;
+}
+
 const lightWeight = (v: unknown, at: string) => readNumber(v, at, { min: 0, max: 4 });
 
 /** A light fixed to the picture: its main and fill directions (made unit) and weights. */
 function readLight(value: unknown): ModelRoleRecipe['light'] {
   const l = readRecord(value, '/light', ['main', 'fill', 'ambient', 'sky', 'mainWeight', 'fillWeight', 'shininess']);
   return Object.freeze({
-    main: readDirection(l.main, '/light/main'),
+    main: readMainLight(l.main, '/light/main'),
     fill: readDirection(l.fill, '/light/fill'),
     ambient: lightWeight(l.ambient, '/light/ambient'),
     sky: lightWeight(l.sky, '/light/sky'),
@@ -369,7 +385,7 @@ function readGlossyFinish(document: Readonly<Record<string, unknown>>): GlossyFi
     'greyGain',
   ]);
   const light = Object.freeze({
-    main: readDirection(l.main, '/light/main'),
+    main: readMainLight(l.main, '/light/main'),
     fill: readDirection(l.fill, '/light/fill'),
     ambient: lightWeight(l.ambient, '/light/ambient'),
     sky: lightWeight(l.sky, '/light/sky'),
@@ -541,12 +557,18 @@ function readRoles(document: Readonly<Record<string, unknown>>, base: ModelRecip
   const light = readLight(document.light);
   const h = readRecord(document.hollows, '/hollows', ['cells', 'widths', 'depth', 'most', 'weight']);
   const hollows = {
-    cells: readNumber(h.cells, '/hollows/cells', { min: 1, max: 12, integer: true }),
+    cells: readNumber(h.cells, '/hollows/cells', { min: 1, max: TEXEL_PIXELS, integer: true }),
     widths: readArray(h.widths, '/hollows/widths', (v, at) => readNumber(v, at, { min: 0.001, max: 1 }), { max: 4 }),
     depth: readNumber(h.depth, '/hollows/depth', { min: 0.001, max: 10 }),
     most: readNumber(h.most, '/hollows/most', SHARE),
     weight: readNumber(h.weight, '/hollows/weight', SHARE),
   };
+  requireAdmission(
+    TEXEL_PIXELS % hollows.cells === 0,
+    'invalid_value',
+    '/hollows/cells',
+    `Expected a number of cells that divides a texel's ${TEXEL_PIXELS} camera pixels a side`,
+  );
   const st = readRecord(document.steps, '/steps', ['sizes', 'reach', 'depth', 'share']);
   const steps = {
     sizes: readArray(st.sizes, '/steps/sizes', (v, at) => readNumber(v, at, { min: 0, max: 5, integer: true })),
