@@ -1,7 +1,7 @@
 import {
   admit,
   readDocument,
-  readIdentified,
+  readArray,
   readRecord,
   readString,
   requireAdmission,
@@ -24,30 +24,28 @@ export const FRONT_END_SELECTION_ID = 'selection';
 export const FRONT_END_DIRECTORY = 'front-end';
 export const FRONT_END_SELECTION_FORMAT = Object.freeze({
   format: 'superoutride.front-end-selection',
-  version: 4,
+  version: 5,
 } as const);
 
-/** The saved document: the series SELECT SERIES offers and FREE PLAY's groups of courses, each in its order. */
-export interface FrontEndSelectionDocument {
-  /**
-   * Each series by its ID. A series without a document yet names what its document will hold, its title track, title
-   * and description, and its picture (null until it has one); one with a document names none of them (null).
-   */
-  readonly series: readonly {
-    readonly id: string;
-    readonly music: string | null;
-    readonly title: string | null;
-    readonly description: string | null;
-    readonly image: string | null;
-  }[];
+/** What a series without a document yet shows of it: its title track, title, description and picture. */
+export interface SeriesTeaser {
+  readonly id: string;
+  readonly music: string;
+  readonly title: string;
+  readonly description: string;
+  readonly image: string;
 }
 
-/** A series SELECT SERIES shows: its picture, its document (null before it has one), title track, name and description. */
+/** The saved document: SELECT SERIES' series in its order, each by the ID of its document or, before it has one, a teaser. */
+export interface FrontEndSelectionDocument {
+  readonly series: readonly (string | SeriesTeaser)[];
+}
+
+/** A series SELECT SERIES shows: its picture, its document (null for a teaser), title track, name and description. */
 export interface SelectableSeries {
   readonly id: string;
   /**
-   * The screen picture its definition names (its document's `image`, or its entry's before it has a document): 40×30
-   * tiles and opaque; null for a series without a world of its own, whose card shows the main world (FREE PLAY).
+   * The screen picture its document or teaser names: 40×30 tiles and opaque; null for a series without a world of its own, whose card shows the main world (FREE PLAY).
    */
   readonly picture: TilePicture | null;
   readonly series: CompiledSeries | null;
@@ -57,18 +55,23 @@ export interface SelectableSeries {
   readonly description: string;
 }
 
-/** The admitted selection: the series shown and the listed series without a picture yet. */
+/** The admitted selection. */
 export interface FrontEndSelection {
-  /** SELECT SERIES' series with a picture, in the document's order, then with `dev` the DEV series in theirs. */
+  /** SELECT SERIES' series in the document's order, then with `dev` the DEV series in theirs. */
   seriesRow(dev: boolean): readonly SelectableSeries[];
-  /** How many listed series have no picture yet and are not shown. */
-  readonly unpictured: number;
 }
 
-/**
- * Admit the `superoutride.front-end-selection` version 4 document: series IDs unique, each with its music ID, title,
- * description and picture name, or none of them.
- */
+const id = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
+const readTeaser = (entry: Readonly<Record<string, unknown>>, at: string): SeriesTeaser =>
+  Object.freeze({
+    id: readString(entry.id, `${at}/id`, id),
+    music: readString(entry.music, `${at}/music`, id),
+    title: courseTextString(entry.title, `${at}/title`, COURSE_TEXT_LIMITS.nameCodeUnits),
+    description: courseTextString(entry.description, `${at}/description`, COURSE_TEXT_LIMITS.descriptionCodeUnits),
+    image: readString(entry.image, `${at}/image`, id),
+  });
+
+/** Admit the `superoutride.front-end-selection` version 5 document: series IDs, each once, and teasers whole. */
 export function readFrontEndSelection(value: unknown, document = ''): AdmissionResult<FrontEndSelectionDocument> {
   return admit(document, () => {
     const data = readDocument(
@@ -77,27 +80,24 @@ export function readFrontEndSelection(value: unknown, document = ''): AdmissionR
       FRONT_END_SELECTION_FORMAT.format,
       FRONT_END_SELECTION_FORMAT.version,
     );
-    const id = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
-    const series = readIdentified(data.series, '/series', (item, at) => {
-      const entry = readRecord(item, at, ['id', 'music', 'title', 'description', 'image']);
-      const text = (key: 'title' | 'description', limit: number) =>
-        entry[key] === null ? null : courseTextString(entry[key], `${at}/${key}`, limit);
-      return Object.freeze({
-        id: readString(entry.id, `${at}/id`, id),
-        music: entry.music === null ? null : readString(entry.music, `${at}/music`, id),
-        title: text('title', COURSE_TEXT_LIMITS.nameCodeUnits),
-        description: text('description', COURSE_TEXT_LIMITS.descriptionCodeUnits),
-        image: entry.image === null ? null : readString(entry.image, `${at}/image`, id),
-      });
+    const seen = new Set<string>();
+    const series = readArray(data.series, '/series', (item, at) => {
+      const entry =
+        typeof item === 'string'
+          ? readString(item, at, id)
+          : readTeaser(readRecord(item, at, ['id', 'music', 'title', 'description', 'image']), at);
+      const named = typeof entry === 'string' ? entry : entry.id;
+      requireAdmission(!seen.has(named), 'duplicate_id', at, `Series ${named} is listed twice`);
+      seen.add(named);
+      return entry;
     });
     return Object.freeze({ series: Object.freeze(series) });
   });
 }
 
 /**
- * Admit the selection against the content: a series with a document takes its title track and picture from it and
- * lists neither, and one without names a delivered track and its picture, a 40×30-tile opaque screen picture, or none
- * yet, when it is passed over; a DEV series is not listed, and every other series document is.
+ * Admit the selection against the content: an ID names a series with a document, not a DEV one, and every such series
+ * is listed; a teaser is of a series without one, on a delivered track, with a 40×30-tile opaque screen picture.
  */
 export function compileFrontEndSelection(
   source: DocumentSource,
@@ -109,72 +109,47 @@ export function compileFrontEndSelection(
   if (!read.ok) return read;
   const document = read.value;
   return admit(source.path, () => {
-    const listed: SelectableSeries[] = [];
-    let unpictured = 0;
-    document.series.forEach((entry, i) => {
+    const documented = (compiled: CompiledSeries): SelectableSeries =>
+      Object.freeze({
+        id: compiled.id,
+        picture: compiled.image,
+        series: compiled,
+        titleTrack: compiled.music.title,
+        name: compiled.title,
+        description: compiled.description,
+      });
+    const listed = document.series.map((entry, i): SelectableSeries => {
       const at = `/series/${i}`;
-      const compiled = series.series.find((s) => s.id === entry.id) ?? null;
-      requireAdmission(!compiled?.dev, 'invalid_value', `${at}/id`, `DEV series ${entry.id} is not listed`);
-      for (const key of ['music', 'title', 'description'] as const)
-        requireAdmission(
-          (compiled === null) !== (entry[key] === null),
-          'invalid_value',
-          `${at}/${key}`,
-          compiled
-            ? `Series ${entry.id} takes its title track, title and description from its document`
-            : `Series ${entry.id} has no document yet and names its title track, title and description`,
-        );
-      const titleTrack = compiled ? compiled.music.title : music.find((track) => track.id === entry.music);
-      requireAdmission(titleTrack !== undefined, 'unresolved_reference', `${at}/music`, `Unknown track ${entry.music}`);
-      // A series' picture is the one its definition names: its document's, else its entry's, which none passes over.
-      requireAdmission(
-        compiled === null || entry.image === null,
-        'invalid_value',
-        `${at}/image`,
-        `Series ${entry.id} takes its picture from its document`,
-      );
-      if (!compiled && entry.image === null) {
-        unpictured++;
-        return;
+      const named = typeof entry === 'string' ? entry : entry.id;
+      const compiled = series.series.find((s) => s.id === named);
+      if (typeof entry === 'string') {
+        requireAdmission(compiled !== undefined, 'unresolved_reference', at, `Series ${named} has no document`);
+        requireAdmission(!compiled.dev, 'invalid_value', at, `DEV series ${named} is not listed`);
+        return documented(compiled);
       }
-      const picture = compiled ? compiled.image : seriesImage(entry.image, pictures, `${at}/image`);
-      listed.push(
-        Object.freeze({
-          id: entry.id,
-          picture,
-          series: compiled,
-          titleTrack,
-          name: compiled?.title ?? entry.title!,
-          description: compiled?.description ?? entry.description!,
-        }),
-      );
+      requireAdmission(compiled === undefined, 'invalid_value', at, `Series ${named} has a document: list its ID`);
+      const titleTrack = music.find((track) => track.id === entry.music);
+      requireAdmission(titleTrack !== undefined, 'unresolved_reference', `${at}/music`, `Unknown track ${entry.music}`);
+      return Object.freeze({
+        id: entry.id,
+        picture: seriesImage(entry.image, pictures, `${at}/image`),
+        series: null,
+        titleTrack,
+        name: entry.title,
+        description: entry.description,
+      });
     });
     for (const compiled of series.series)
       requireAdmission(
-        compiled.dev || document.series.some((entry) => entry.id === compiled.id),
+        compiled.dev || listed.some((shown) => shown.series === compiled),
         'unresolved_reference',
         '/series',
         `Series ${compiled.id} is not listed`,
       );
-    // With `dev`, the DEV series follow, in document order.
-    const dev = series.series
-      .filter((s) => s.dev)
-      .map((s) =>
-        Object.freeze({
-          id: s.id,
-          picture: s.image,
-          series: s,
-          titleTrack: s.music.title,
-          name: s.title,
-          description: s.description,
-        }),
-      );
     const shown = Object.freeze(listed),
-      withDev = Object.freeze([...listed, ...dev]);
-    return Object.freeze({
-      seriesRow: (devShown: boolean) => (devShown ? withDev : shown),
-      unpictured,
-    });
+      // With `dev`, the DEV series follow, in document order.
+      withDev = Object.freeze([...listed, ...series.series.filter((s) => s.dev).map(documented)]);
+    return Object.freeze({ seriesRow: (dev: boolean) => (dev ? withDev : shown) });
   });
 }
 
