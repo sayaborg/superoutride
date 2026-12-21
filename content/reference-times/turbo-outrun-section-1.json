@@ -2,16 +2,16 @@
   "format": "superoutride.reference-times",
   "version": 3,
   "courseBuildSha256": "b96c17bc06cd96c03c6fca2649649cf1c5786b27e210616932638e0671108568",
-  "procedureSha256": "4ed246b4609c9c948fcc9ac0c2c99168055974012a21d165ee46229230418fbe",
+  "procedureSha256": "43d5dd567bea0c89decf57314052a2e4dd105ec7d196bbec588c7b3b63c61589",
   "vehicles": [
     {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "038d6570c67f728b3113bdfa33007272df5ef1ffe1b11d506440617873499a77",
-      "initialSeconds": 69.7172050442088,
+      "initialSeconds": 64.92391662366293,
       "after": [
-        ["new-york-CP", [63.447396252326556]],
-        ["washington-d-c-CP", [51.53257391291899]],
-        ["pittsburgh-CP", [59.702094616131234]]
+        ["new-york-CP", [63.90687417661462]],
+        ["washington-d-c-CP", [52.01412757384881]],
+        ["pittsburgh-CP", [59.2803740022199]]
       ]
     }
   ]

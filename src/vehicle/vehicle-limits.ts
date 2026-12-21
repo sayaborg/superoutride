@@ -63,7 +63,9 @@ export interface VehicleLimits {
    * m/s: the fastest steady speed on a path of curvature `curvature` (1/m) at grade angle `grade` (rad) and vertical
    * curvature `vertical` (1/m), on `grip` with rolling resistance `rolling`, at utilization `utilization`: the lateral
    * demand within the lateral limit, and drive enough for drag, grade, rolling and cornering drag within what the
-   * circles leave the driven axles. Where the load factor reaches 0 the vehicle leaves the ground: any speed holds.
+   * circles leave the driven axles. Where the load factor reaches 0 the vehicle leaves the ground, where its tires carry
+   * no force: on a straight path any speed holds, on a curved one none does, so over a crest the speed is at most the
+   * one at which the load factor falls to 0. Every speed below it holds whenever it does, so bisection finds it.
    */
   steadySpeed(
     curvature: number,
@@ -206,7 +208,8 @@ export function createVehicleLimits(model: VehicleModel): VehicleLimits {
     const k = Math.abs(curvature);
     const feasible = (v: number) => {
       const n = Math.cos(grade) + (v * v * vertical) / VEHICLE_GRAVITY;
-      if (!(n > 0)) return true;
+      // Off the ground the tires carry no force: a straight path holds, a curved one does not.
+      if (!(n > 0)) return k === 0;
       const lateral = v * v * k;
       const longitudinal =
         drag(v) + corneringDrag(lateral, n, grip) + VEHICLE_GRAVITY * (Math.sin(grade) + rolling * n);

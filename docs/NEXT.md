@@ -161,9 +161,6 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
 - **AU-2, editing: one way to write, and an edit keeps its meaning or refuses.** Left: measured in a browser before
   anything changes, the workbench's redraws and measuring workers (E09) and the course map's terrain solve and GPU
   targets (E12).
-- AU-4, the driving: each value of a run is settled once where it is decided. Left: the checkpoint clock (G01), the
-  one list of occupied places (P1-03), the cornering limits' cache (P1-01) and lifted ground (G02), traffic's turn and
-  the observed range (P1-02, G04), then G06, T03, T06, T07, A04 and A01.
 - AU-5, what is seen and heard by one rule, the old removed: the vehicle card's texts admitted as it draws them; the
   ground pictures' mirror in one place (G05); what is seen and what a tire treads by one order (G07); nothing reaches
   what has ended (R01, R05); inputs admitted as far as they stay finite (R02, R03, R06, R07); the forces' order
