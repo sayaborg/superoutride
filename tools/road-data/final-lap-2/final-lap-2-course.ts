@@ -8,6 +8,7 @@ import { CoursePath } from '../shared/course-path.js';
 import { curveReport, OriginalOutputs, ringsReport, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { layCourse } from '../shared/circuit-layout.js';
+import { straightThrough } from '../shared/piecewise-linear.js';
 import { VERTICAL_RULES, PASSAGE_STEP } from '../shared/shared-constants.js';
 import type { Band } from '../shared/road-surface.js';
 import { bandScale, bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
@@ -58,7 +59,7 @@ import { joinedChanges } from '../shared/color-stretches.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 31;
+export const FINAL_LAP_2_CONVERSION_VERSION = 32;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -376,8 +377,7 @@ export function finalLap2Courses(set: RomSet) {
     const narrowest = left.reduce((k, x, j) => (x > left[k]! ? j : k), 0);
     const lane = across.width / 2;
     // Each underpass: its picture and its bands once, at its table's place, as everything its ROMs place; and the
-    // stretch the master hits its walls over, each wall a line along its part's inner face (K, 2026-12-05), led in from
-    // the part's outer edge over its width before and after the stretch, its ends there free and as thick as the part.
+    // stretch the master hits its walls over (K, 2026-12-05), where the limits close in to its opening.
     const crossed = crossings(pieces, length, PASSAGE_STEP);
     const heightAt = profileOf(road.bends, [], road.kinks).height;
     const placed = underpasses[c]!.map((o) => {
@@ -385,22 +385,6 @@ export function finalLap2Courses(set: RomSet) {
       const [from, to] = [-1, 1].map((side) => station(o.step * STEP_UNITS + side * reachUnits.walls));
       return { o, s, from: from!, to: to! };
     });
-    const wallLines = placed.flatMap(({ o, from, to }, k) =>
-      walls.map((part, j) => ({
-        id: `underpass-${k + 1}-${j ? 'right' : 'left'}`,
-        knots: (
-          [
-            [from - part.width, part.outer],
-            [from, part.face],
-            [to, part.face],
-            [to + part.width, part.outer],
-          ] as const
-        ).map(([at, across]) => [at, o.x * lateral + across] as const),
-        free: part.width,
-        from: from - part.width,
-        to: to + part.width,
-      })),
-    );
     // Its limits, the program's ([FINAL LAP 2's road
     // across](../../../docs/final-lap-2-road-data.md#final-lap-2s-road-across)): each step's at its start, straight
     // between.
@@ -410,6 +394,19 @@ export function finalLap2Courses(set: RomSet) {
       right: lapLine(movedOver(stepLimits.map((l) => l.right * lateral)), station, length),
       ground: across.bands[0]!.material,
     };
+    // Where the master hits the underpass's walls, the limits close in to its opening's edges, a side whose edge lies
+    // beyond the program's limit there keeping the program's.
+    const limitLine = { left: straightThrough(limits.left), right: straightThrough(limits.right) };
+    const narrowings = placed.map(({ o, from, to }) => {
+      const edge = (side: -1 | 1) => {
+        const face = walls.find((w) => Math.sign(w.face) === side);
+        if (!face) return null;
+        const x = o.x * lateral + face.face;
+        const program = side < 0 ? limitLine.left : limitLine.right;
+        return [from, to].every((s) => side * (x - program.at(s)) < 0) ? x : null;
+      };
+      return { from, to, left: edge(-1), right: edge(1) };
+    });
     const objects = [
       ...scenery[c]!.map((o) => {
         const board = boardOf.get(o.kind)!;
@@ -487,8 +484,7 @@ export function finalLap2Courses(set: RomSet) {
       // The skies' pixel 0, the line's heading, at the camera's centre at the course's start.
       skyYawOrigin: skyYawOrigin(0, bandTurn(BACK_WIDTH)),
       objects,
-      lines: wallLines.map(({ id, knots }) => ({ id, knots })),
-      walls: wallLines.map(({ id, from, to, free }) => ({ line: id, from, to, free })),
+      narrowings,
       limits,
       lane,
       leastLaneRadius: laneRadius(lane),

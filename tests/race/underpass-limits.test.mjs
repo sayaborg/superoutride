@@ -21,7 +21,7 @@ import { createContactLog } from '../../src/race/contact-log.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 
-// FINAL LAP 2 JAPAN: its two underpass walls are solid, drawn by the pictures beside them.
+// FINAL LAP 2 JAPAN: its underpass holds a car within its opening by its course limits, as any limit holds it.
 const content = new URL('../../content/originals/', import.meta.url);
 const delivered = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(delivered);
@@ -96,33 +96,30 @@ function rubbed(scene, s, l, backward = false) {
   return body.wallRub.work;
 }
 
-/** The route station and lateral 0.2 m into `line` of the walls' Section, at the middle of its first wall. */
-function into(scene, pick) {
+/** The underpass's opening's left edge, metres right of P: where its course limit closes in. */
+const OPENING_LEFT = -5.023348;
+
+/** The route station and lateral 0.2 m into the left limit at the middle of the Section where it closes in. */
+function intoOpening(scene) {
   const { runtime } = scene;
   runtime.refresh(runtime.route.start, runtime.route.start + 100);
   let reach = runtime.route.start + 100;
+  const closes = (o) =>
+    o.section.barriers.some((b) => b.keep === 1 && Math.abs(b.lateralAt((b.start + b.end) / 2) - OPENING_LEFT) < 1e-3);
   let occurrence;
-  while (!(occurrence = runtime.route.occurrences.find((o) => o.section.barriers.some((b) => b.keep === 0)))) {
-    assert.ok(reach < runtime.route.start + 100_000, `no Section with a wall in the first ${reach} m`);
+  while (!(occurrence = runtime.route.occurrences.find(closes))) {
+    assert.ok(reach < runtime.route.start + 20000, `no Section whose limit closes in the first ${reach} m`);
     runtime.refresh(reach, (reach += 1000));
   }
-  const lines = occurrence.section.barriers;
-  const wall = lines.find((b) => b.keep === 0);
-  const middle = (wall.start + wall.end) / 2;
-  const line = pick(lines);
-  // On the side the line keeps: a limit's own, a wall's toward the Section's centre line.
-  const side = line.keep !== 0 ? line.keep : -Math.sign(line.lateralAt(middle));
-  const l = line.lateralAt(middle) - occurrence.lateralOrigin + side * (model.compiledVehicle.overallWidth / 2 - 0.2);
+  const line = occurrence.section.barriers.find((b) => b.keep === 1);
+  const middle = (line.start + line.end) / 2;
+  const l = line.lateralAt(middle) - occurrence.lateralOrigin + (model.compiledVehicle.overallWidth / 2 - 0.2);
   return [occurrence.start + middle, l];
 }
 
-const firstWall = (lines) => lines.find((line) => line.keep === 0);
-const leftLimit = (lines) => lines.find((line) => line.keep === 1);
-
-test('the body rubs a solid wall, never a course limit or a Route end', async () => {
+test("the underpass's opening is a course limit: it pushes, and is no thing to rub", async () => {
   const scene = await course();
-  assert.ok(rubbed(scene, ...into(scene, firstWall)) > 0, 'a wall is rubbed');
-  assert.equal(rubbed(scene, ...into(scene, leftLimit)), 0, 'a course limit is no thing to rub');
+  assert.equal(rubbed(scene, ...intoOpening(scene)), 0);
   // A fresh scene, its window at the Route's start.
   const fresh = await course();
   const start = fresh.runtime.route.start;

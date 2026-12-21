@@ -408,12 +408,12 @@ kinds' pictures as boards (`final-lap-2-boards`, `finalap2-<kind>`):
 
   **Its place.** The face is laid once, at its table's place, as everything its ROMs
   place, and its walls' stretch the metres its 0x190 units span either side of it (K, 2026-12-16; it was moved to where
-  the lap on its model passed under itself, K, 2026-12-04). Each wall is an invisible solid wall (`walls` of
-  `layCourse`) along its part's inner face, the opening's edge, over that stretch (K, 2026-12-05): the original hits the
-  car's centre where it lies 0x15E0 laterals from the object, this course the car's side at the picture's face, so no
-  car runs into the picture. Before and after the stretch it is led in, over the part's width (1.50 m), from the part's
-  outer edge, its ends there free and as thick as the part, so that a car on the shoulder is turned in along the
-  lead-in.
+  the lap on its model passed under itself, K, 2026-12-04). Over that stretch the course's limits close in to the
+  opening's edges (`narrowings` of `layCourse`, a Section of their own, cut at its ends; Stage WC, K 2026-12-21: a
+  course has no walls): the left one to the opening's left edge, 5.02 m left of P, the bands keeping their colors and
+  their material reaching it alone; the right edge, 13.13 m right of P, lies beyond the right limit (10.89 m), which
+  stays. The original hits the car's centre where it lies 0x15E0 laterals from the object, this course the car's side at
+  the opening's edge, so no car runs into the picture.
 
   **Replacements that cannot be avoided.** The original's face 2 has two y split at row 64 by its raster, so its bank
   changes by the screen's row, where a board does not; where the sprites' bottom passes the screen's bottom, its bank
