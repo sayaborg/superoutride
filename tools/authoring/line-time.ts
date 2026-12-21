@@ -33,7 +33,7 @@ export function plannedCrossings(
   const driver = compilePlannedDriver(model, limits, utilization, speedCap, false);
   const grid = courseStartGrid(course.gates, vehicle.vehicleDefinition.listing.form === 'bike');
   const { runtime } = createCourseScene(course.sections[0], course.gates, catalog);
-  const race = createRouteCrossSections(runtime.route, course, course.type === 'CIRCUIT' ? 2 : 1);
+  const race = createRouteCrossSections(course, course.type === 'CIRCUIT' ? 2 : 1);
   const lane = racingLinePath(runtime.route, lines);
   const workspace = createPlannedDriverWorkspace();
   const node = { s: 0, distance: 0, speed: 0 };

@@ -1,12 +1,11 @@
 import type { CompiledCourse } from './compiler/compiled-course.js';
 import type { CompiledCourseLandmark } from './compiler/course-rules.js';
-import { routeS, routeSectionS, type CourseRoute, type RouteOccurrence } from './course-route.js';
+import { layCourseLap } from './course-route.js';
 
 export interface RouteCrossSection {
   readonly s: number;
   readonly left: number;
   readonly right: number;
-  readonly occurrence: RouteOccurrence;
 }
 
 export interface RouteRaceLine extends RouteCrossSection {
@@ -34,95 +33,60 @@ export function routeCrossingFraction(
 }
 
 /**
- * One shared index over the append-only Route. Stable route stations survive list replacement. A circuit's race lines
- * run to the finish of lap `lapCount`, and without end when it is null: a run without a finish, whose finish lines
- * count laps and never finish it.
+ * A run's race lines, by number from 0: each of a lap's checkpoints and FINISH, one lap after another from the entry
+ * (a Section run before it, from a start before the line, places none). A lap's lines are kept once and line `i` is the
+ * lap's `i` modulo their count, on its lap: nothing is kept of the lines or the laps passed. A circuit's run through the
+ * FINISH of lap `lapCount`, and without end when it is null: its FINISH lines count laps and none finishes the run.
  */
-export function createRouteCrossSections(route: CourseRoute, course: CompiledCourse, lapCount: number | null) {
-  const rules = new Map(course.gates.intervals.map((interval) => [interval.section, interval]));
-  let indexed: readonly RouteOccurrence[] = [];
-  let race: readonly RouteRaceLine[] = [];
-  const laps = new WeakMap<RouteOccurrence, number>();
-  // Follow finish lines from the entry through occurrences the index has not yet seen.
-  let cursor = course.sections[0],
-    cursorStart = 0,
-    cursorLap = 1;
-  const occurrenceLap = (occurrence: RouteOccurrence) => {
-    if (course.type !== 'CIRCUIT') return 1;
-    const known = laps.get(occurrence);
-    if (known !== undefined) return known;
-    while (cursorStart < occurrence.start) {
-      if (rules.get(cursor)!.finish) cursorLap++;
-      cursorStart += cursor.coordinates.domain.end;
-      cursor = cursor.exit!.to.section;
-    }
-    laps.set(occurrence, cursorLap);
-    return cursorLap;
-  };
+export function createRouteCrossSections(course: CompiledCourse, lapCount: number | null) {
+  const lap = layCourseLap(course.sections[0]);
   const bounds = { left: 0, right: 0 };
-  const line = (occurrence: RouteOccurrence, nativeS: number): RouteCrossSection => {
-    const s = routeS(occurrence, nativeS);
-    const owner = route.at(s)!;
-    owner.section.coordinates.domain.lateralAt(routeSectionS(owner, s), bounds);
-    return {
-      s,
-      left: bounds.left - owner.lateralOrigin,
-      right: bounds.right - owner.lateralOrigin,
-      occurrence,
-    };
+  // A lap's lines, each in the Section holding its station (the one after a seam), with its closed width there.
+  const lapLines = lap.sections.flatMap((section, index) => {
+    const { checkpoints, finish } = course.gates.intervals.find((interval) => interval.section === section)!;
+    return [...checkpoints, ...(finish ? [finish] : [])].map((landmark) => {
+      const seam = landmark.at.s === section.coordinates.domain.end && lap.has(index + 1);
+      const owner = seam ? index + 1 : index,
+        native = seam ? 0 : landmark.at.s;
+      lap.sections[owner % lap.sections.length]!.coordinates.domain.lateralAt(native, bounds);
+      const kind: RouteRaceLine['kind'] = landmark === finish ? 'finish' : 'checkpoint';
+      return { landmark, kind, owner, native, ...bounds };
+    });
+  });
+  const lapOf = (i: number) => Math.floor(i / lapLines.length);
+  const count = lapLines.length === 0 ? 0 : lapLines.length * (lap.circuit ? (lapCount ?? Infinity) : 1);
+  const stationOf = (i: number) => {
+    const { owner, native } = lapLines[i % lapLines.length]!;
+    return lap.startOf(lapOf(i) * lap.sections.length + owner) + native;
   };
-  const sync = () => {
-    if (indexed === route.occurrences) return;
-    indexed = route.occurrences;
-    const nextRace: RouteRaceLine[] = [];
-    for (const occurrence of indexed) {
-      const interval = rules.get(occurrence.section)!;
-      const lap = occurrenceLap(occurrence);
-      // A circuit's Section run before its entry, from a start before its line, places no line: laps count from it.
-      if (occurrence.start >= 0 && (lapCount === null || lap <= lapCount)) {
-        for (const landmark of interval.checkpoints)
-          nextRace.push(
-            Object.freeze({ ...line(occurrence, landmark.at.s), landmark, kind: 'checkpoint', lap, finish: false }),
-          );
-        if (interval.finish)
-          nextRace.push(
-            Object.freeze({
-              ...line(occurrence, interval.finish.at.s),
-              landmark: interval.finish,
-              kind: 'finish',
-              lap,
-              finish: course.type !== 'CIRCUIT' || lap === lapCount,
-            }),
-          );
-      }
-    }
-    race = Object.freeze(nextRace);
+  const line = (i: number): RouteRaceLine | null => {
+    if (i >= count) return null;
+    const { landmark, kind, owner, left, right } = lapLines[i % lapLines.length]!;
+    const lateralOrigin = lap.lateralOriginOf(lapOf(i) * lap.sections.length + owner);
+    return Object.freeze({
+      s: stationOf(i),
+      left: left - lateralOrigin,
+      right: right - lateralOrigin,
+      landmark,
+      kind,
+      lap: lapOf(i) + 1,
+      finish: kind === 'finish' && (!lap.circuit || lapOf(i) + 1 === lapCount),
+    });
   };
-  // How many race lines lie at or before route station `s`.
+  // How many race lines lie at or before route station `s`: those of the laps ended before its own, and on from there.
   const linesTo = (s: number) => {
-    sync();
-    let lo = 0,
-      hi = race.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >>> 1;
-      if (race[mid]!.s <= s) lo = mid + 1;
-      else hi = mid;
-    }
-    return lo;
+    let i = Math.min(count, Math.max(0, Math.floor(s / lap.length) - 1) * lapLines.length);
+    while (i < count && stationOf(i) <= s) i++;
+    return i;
   };
   return Object.freeze({
-    get race() {
-      sync();
-      return race;
-    },
-    after(s: number): RouteRaceLine | null {
-      // The index first: it brings the lines up to the Route before they are read.
-      const index = linesTo(s);
-      return race[index] ?? null;
-    },
+    /** How many the run has; `Infinity` without end. */
+    count,
+    /** Line `i`; null past the run's last. */
+    line,
+    /** The first beyond route station `s`; null past the run's last. */
+    after: (s: number) => line(linesTo(s)),
     /** The stage route station `s` lies in: one more than the race lines at or before it. */
-    stageAt(s: number): number {
-      return linesTo(s) + 1;
-    },
+    stageAt: (s: number) => linesTo(s) + 1,
   });
 }

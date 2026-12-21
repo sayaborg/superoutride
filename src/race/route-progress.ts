@@ -13,7 +13,7 @@ export interface RouteRaceEvent {
   readonly finish: boolean;
 }
 /**
- * Linear, branch and circuit races consume the same ordered route lines. A competitor joining at route station `fromS`
+ * Linear and circuit races consume the same ordered route lines. A competitor joining at route station `fromS`
  * (one appearing on the road) awaits only the lines after it. Each step proposes the lines its motion crossed, in route
  * order, and accepts none: its owner accepts them one at a time, in that order, for as long as the race runs.
  */
@@ -22,14 +22,13 @@ export function createRouteProgress(
   initial: RoutePosition,
   fromS = -Infinity,
 ) {
-  let acceptedS = fromS;
   const state = {
-    next: lines.after(acceptedS),
+    /** The line it must cross next, wherever it is: one missed stays required. */
+    next: lines.after(fromS),
     s: initial.s,
     status: 'RUNNING' as 'RUNNING' | 'FINISHED',
     acceptedFinishCount: 0,
   };
-  let indexed = lines.race;
   // The open step's crossing candidates and their lines, and how many of them were accepted.
   const candidates: RouteRaceEvent[] = [];
   const crossed: RouteRaceLine[] = [];
@@ -41,12 +40,6 @@ export function createRouteProgress(
       candidates.length = crossed.length = accepted = 0;
       if (state.status === 'FINISHED') return candidates;
       state.s = current.s;
-      if (indexed !== lines.race) {
-        indexed = lines.race;
-        const next = lines.after(acceptedS);
-        // Refresh a line's domain after extension; a missed line stays required.
-        if (!state.next || next?.s === state.next.s) state.next = next;
-      }
       if (recovered) return candidates;
       for (let line = state.next; line; line = lines.after(line.s)) {
         const u = routeCrossingFraction(line, previous, current);
@@ -63,9 +56,8 @@ export function createRouteProgress(
     accept(): boolean {
       const line = crossed[accepted++];
       if (!line) throw new Error('No crossing candidate left to accept');
-      acceptedS = line.s;
       if (line.kind === 'finish') state.acceptedFinishCount += 1;
-      state.next = lines.after(acceptedS);
+      state.next = lines.after(line.s);
       if (!line.finish) return false;
       state.status = 'FINISHED';
       state.s = line.s;

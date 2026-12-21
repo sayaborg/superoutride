@@ -11,12 +11,16 @@ import { createRouteCrossSections } from './route-cross-sections.js';
  * (`createRouteCrossSections`), and its forks and appearances are found on that Route by the functions below.
  */
 
-/** A whole run of `course` through `laps` laps: its Route laid through its completing FINISH and its race lines. */
+/**
+ * A whole run of `course` through `laps` laps: its race lines, all of them (`race`) and by number (`lines`), and its
+ * Route laid through its completing FINISH.
+ */
 export function layCourseRun(course: CompiledCourse, laps: number) {
+  const lines = createRouteCrossSections(course, laps);
+  const race = Object.freeze(Array.from({ length: lines.count }, (_, i) => lines.line(i)!));
   const builder = createCourseRoute(course.sections[0], course.gates.start);
-  const lines = createRouteCrossSections(builder.route, course, laps);
-  while (!lines.race.some((line) => line.finish) && builder.extend());
-  return Object.freeze({ route: builder.route, lines });
+  builder.extendThrough(race.find((line) => line.finish)?.s ?? Infinity);
+  return Object.freeze({ route: builder.route, lines, race });
 }
 
 /** A fork: a parting at the start of its Section whose road not taken has a picture there. */

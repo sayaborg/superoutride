@@ -506,7 +506,7 @@ function ownRoadEntries(
         `${entry.source}/course`,
         `Joining ${k + 1} of ${entry.course}'s road on ${course.id}: it parts at no fork before it comes in again`,
       );
-      const last = parting ? lines.stageAt(parting.start) : lines.race.length;
+      const last = parting ? lines.stageAt(parting.start) : lines.count;
       return {
         vehicle: entry.vehicle,
         color: entry.color,
@@ -558,7 +558,7 @@ function admitStages(
     const at = (value: string) => (source.joining === null ? `${source.path}/${value}` : `${source.path}/course`);
     const joining = source.joining === null ? '' : `joining ${source.joining + 1}: `;
     const { route, lines } = run();
-    const stageCount = lines.race.length;
+    const stageCount = lines.count;
     requireAdmission(
       entry.stages.last <= stageCount,
       'invalid_value',

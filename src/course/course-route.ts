@@ -1,14 +1,16 @@
 import {
-  compilePlanarTransform,
   composePlanarTransforms,
+  IDENTITY_TRANSFORM,
   invertPlanarTransform,
+  repeatPlanarTransform,
   type PlanarTransform,
 } from '../core/planar-transform.js';
 import type { CompiledLink, CompiledSection } from './compiler/course-graph.js';
 import type { CompiledCourse } from './compiler/compiled-course.js';
 
-/** One traversal of a Section, shared by all vehicles. Stations never change when the resident window advances. */
+/** One traversal of a Section, shared by all vehicles: a lap's Section placed on that lap (`layCourseLap`). */
 export interface RouteOccurrence {
+  /** Its place in the course's sequence, laps counted through: 0 the entry's first, negative before it. */
   readonly ordinal: number;
   readonly section: CompiledSection;
   readonly incoming: CompiledLink | null;
@@ -20,8 +22,8 @@ export interface RouteOccurrence {
   readonly rotation: number;
   /** The road's heading at the occurrence's start, continued along the Route from its entry (radians, not wrapped). */
   readonly heading: number;
-  /** The road's turn since the Route first entered this occurrence's Section: 0 the first time, a lap's on a circuit. */
-  readonly repeatTurn: number;
+  /** That heading on the entry's own lap: the same on every lap. */
+  readonly lapHeading: number;
   readonly worldFromSection: PlanarTransform;
   readonly sectionFromWorld: PlanarTransform;
 }
@@ -58,8 +60,6 @@ export interface CourseRouteBuilder {
 /** A contiguous suffix of the Route that is resident for physical and rendering readers. */
 export type RouteWindow = RouteView;
 
-const identity = compilePlanarTransform({ x: 0, z: 0, heading: 0 }, { x: 0, z: 0, heading: 0 });
-
 /** The road's turn over `section` from its start to its station `s`: its plan's curvature summed, not wrapped. */
 export function sectionTurn(section: CompiledSection, s: number): number {
   let turn = 0;
@@ -87,75 +87,101 @@ function terminalOf(occurrences: readonly RouteOccurrence[]): number | null {
   return tail.section.exit === null ? tail.end : null;
 }
 
+/** Where a Section begins on the entry's own lap. */
+type LapPlace = Pick<RouteOccurrence, 'start' | 'lateralOrigin' | 'heightOrigin' | 'heading' | 'worldFromSection'>;
+
 /**
- * Assemble the Route from a course's first Section `entry`, each Section followed by the next through its exit. Where
- * the start's Section `start` is not the entry (a circuit's last), the Route begins with it before the entry, its
- * stations negative and its frame the one its exit to the entry gives it; the entry stays at 0 in the world's frame.
+ * One lap of a course from its first Section `entry`, each Section followed by the next through its exit: all the road
+ * there is, however long a run. A circuit's lap carries the entry's place to the next lap's, and every lap is the
+ * entry's moved on by it so many times; a linear course is one lap. The Section numbered `ordinal` is found from the lap
+ * alone, by no Section between.
  */
-export function createCourseRoute(entry: CompiledSection, start: CompiledSection = entry): CourseRouteBuilder {
-  const origin = Object.freeze({
-    ordinal: 0,
-    section: entry,
-    incoming: null,
+export function layCourseLap(entry: CompiledSection) {
+  const sections = [entry];
+  for (let section = entry.exit?.to.section; section && section !== entry; section = section.exit?.to.section)
+    sections.push(section);
+  // Where each Section begins; after them, where the last ends: on a circuit, the entry's place on the next lap.
+  let next: LapPlace = {
     start: 0,
-    end: entry.coordinates.domain.end,
     lateralOrigin: 0,
     heightOrigin: 0,
-    rotation: 0,
     heading: entry.segments[0]!.start.heading,
-    repeatTurn: 0,
-    worldFromSection: identity,
-    sectionFromWorld: identity,
+    worldFromSection: IDENTITY_TRANSFORM,
+  };
+  const places = sections.map((section) => {
+    const place = next;
+    const { exit } = section;
+    const length = section.coordinates.domain.end;
+    next = {
+      start: place.start + length,
+      lateralOrigin: place.lateralOrigin + (exit ? exit.to.lateralOrigin - exit.from.lateralOrigin : 0),
+      heightOrigin: place.heightOrigin + (exit ? exit.rise : 0),
+      heading: place.heading + sectionTurn(section, length),
+      worldFromSection: exit
+        ? composePlanarTransforms(place.worldFromSection, invertPlanarTransform(exit.toFromFrom))
+        : place.worldFromSection,
+    };
+    return place;
   });
-  let occurrences: readonly RouteOccurrence[] = Object.freeze([origin]);
-  if (start !== entry) {
-    const link = start.exit!;
-    const length = start.coordinates.domain.end;
-    const worldFromSection = link.toFromFrom;
-    occurrences = Object.freeze([
-      Object.freeze({
-        ordinal: 0,
-        section: start,
-        incoming: null,
-        start: -length,
-        end: 0,
-        lateralOrigin: link.from.lateralOrigin - link.to.lateralOrigin,
-        heightOrigin: -link.rise,
+  const circuit = sections.at(-1)!.exit !== null;
+  const count = sections.length;
+  const lapOf = (ordinal: number) => Math.floor(ordinal / count);
+  // The entry's own lap's value `of` a Section's place, moved on by the laps before it.
+  const at = (ordinal: number, of: 'start' | 'lateralOrigin' | 'heightOrigin') => {
+    const lap = lapOf(ordinal);
+    return lap * next[of] + places[ordinal - lap * count]![of];
+  };
+  return Object.freeze({
+    sections: Object.freeze(sections) as readonly CompiledSection[],
+    circuit,
+    /** Metres of road in the lap. */
+    length: next.start,
+    /** Whether the road has a Section numbered `ordinal`: on a circuit always, before the entry too. */
+    has: (ordinal: number) => circuit || (ordinal >= 0 && ordinal < count),
+    /** The route station Section `ordinal` begins at, where the one before it ends. */
+    startOf: (ordinal: number) => at(ordinal, 'start'),
+    lateralOriginOf: (ordinal: number) => at(ordinal, 'lateralOrigin'),
+    /** Section `ordinal` on the Route. */
+    occurrence(ordinal: number): RouteOccurrence {
+      const lap = lapOf(ordinal);
+      const index = ordinal - lap * count;
+      const place = places[index]!;
+      const worldFromSection = composePlanarTransforms(
+        repeatPlanarTransform(next.worldFromSection, lap),
+        place.worldFromSection,
+      );
+      return Object.freeze({
+        ordinal,
+        section: sections[index]!,
+        incoming: sections.at(index - 1)!.exit,
+        start: at(ordinal, 'start'),
+        end: at(ordinal + 1, 'start'),
+        lateralOrigin: at(ordinal, 'lateralOrigin'),
+        heightOrigin: at(ordinal, 'heightOrigin'),
         rotation: Math.atan2(worldFromSection.sine, worldFromSection.cosine),
-        heading: origin.heading - sectionTurn(start, length),
-        repeatTurn: 0,
+        heading: lap * (next.heading - places[0]!.heading) + place.heading,
+        lapHeading: place.heading,
         worldFromSection,
         sectionFromWorld: invertPlanarTransform(worldFromSection),
-      }),
-      Object.freeze({ ...origin, ordinal: 1, incoming: link }),
-    ]);
-  }
+      });
+    },
+  });
+}
+
+/**
+ * Assemble the Route from a course's first Section `entry`. Where the start's Section `start` is not the entry (a
+ * circuit's last), the Route begins with it on the lap before, its stations negative; the entry stays at 0 in the
+ * world's frame.
+ */
+export function createCourseRoute(entry: CompiledSection, start: CompiledSection = entry): CourseRouteBuilder {
+  const lap = layCourseLap(entry);
+  let occurrences: readonly RouteOccurrence[] = Object.freeze(
+    (start === entry ? [0] : [-1, 0]).map((ordinal) => lap.occurrence(ordinal)),
+  );
   const extend = (): boolean => {
-    const previous = occurrences.at(-1)!;
-    const link = previous.section.exit;
-    if (!link) return false;
-    const start = previous.end;
-    const end = start + link.to.section.coordinates.domain.end;
-    const worldFromSection = composePlanarTransforms(previous.worldFromSection, invertPlanarTransform(link.toFromFrom));
-    const heading = previous.heading + sectionTurn(previous.section, previous.section.coordinates.domain.end);
-    const first = occurrences.find((occurrence) => occurrence.section === link.to.section);
-    occurrences = Object.freeze([
-      ...occurrences,
-      Object.freeze({
-        ordinal: previous.ordinal + 1,
-        section: link.to.section,
-        incoming: link,
-        start,
-        end,
-        lateralOrigin: previous.lateralOrigin + link.to.lateralOrigin - link.from.lateralOrigin,
-        heightOrigin: previous.heightOrigin + link.rise,
-        rotation: Math.atan2(worldFromSection.sine, worldFromSection.cosine),
-        heading,
-        repeatTurn: first ? heading - first.heading : 0,
-        worldFromSection,
-        sectionFromWorld: invertPlanarTransform(worldFromSection),
-      }),
-    ]);
+    const ordinal = occurrences.at(-1)!.ordinal + 1;
+    if (!lap.has(ordinal)) return false;
+    occurrences = Object.freeze([...occurrences, lap.occurrence(ordinal)]);
     return true;
   };
   const route: CourseRoute = Object.freeze({
@@ -185,9 +211,8 @@ export function createCourseRoute(entry: CompiledSection, start: CompiledSection
  * its transform to the world.
  */
 export function courseMapRoute(course: Pick<CompiledCourse, 'sections'>): readonly RouteOccurrence[] {
-  const builder = createCourseRoute(course.sections[0]);
-  while (builder.route.occurrences.length < course.sections.length) builder.extend();
-  return builder.route.occurrences;
+  const lap = layCourseLap(course.sections[0]);
+  return lap.sections.map((_, index) => lap.occurrence(index));
 }
 
 /**
@@ -237,8 +262,9 @@ export function routeSectionS(occurrence: RouteOccurrence, s: number): number {
   return s - occurrence.start;
 }
 
+/** A Section's end is its occurrence's exactly: the seam both its Sections read. */
 export function routeS(occurrence: RouteOccurrence, nativeS: number): number {
-  return occurrence.start + nativeS;
+  return nativeS === occurrence.section.coordinates.domain.end ? occurrence.end : occurrence.start + nativeS;
 }
 
 /** A grid slot's route station: a grid stands in the start's Section, the Route's first occurrence. */

@@ -40,8 +40,8 @@ export function createRouteSkies() {
     for (const occurrence of occurrences) {
       let sky = skies.get(occurrence);
       if (!sky) {
-        // Each yaw origin in the Route's continued frame, as the Route first entered the Section: the same every lap.
-        const turn = occurrence.heading - occurrence.repeatTurn - occurrence.section.segments[0]!.start.heading;
+        // Each yaw origin in the Route's continued frame on the entry's own lap: the same every lap.
+        const turn = occurrence.lapHeading - occurrence.section.segments[0]!.start.heading;
         // A knot whose picture is the one in force changes nothing, so a change runs on across a Section border into
         // a Section that begins with its picture.
         const begun: SkyChange[] = [];
