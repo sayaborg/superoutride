@@ -22,9 +22,8 @@ export function createCourseWorld(
   if (Math.min(...slots.map((slot) => slot.at.s)) < window.cameraDistance)
     throw new RangeError('Driving requires the rearmost grid position to have camera space behind it');
   const coverage = resolveLoadingCoverage(window, vehicles);
-  // A circuit starting in the Section returning to `section`, its entry, runs that Section first.
-  const start = gates.start.outgoing.some((link) => link.to.section === section) ? gates.start : section;
-  const runtime = createRouteRuntime(section, start, coverage);
+  // A run's Route starts in the start's Section: the entry, or a circuit's Section returning to it (`layCourseRun`).
+  const runtime = createRouteRuntime(section, gates.start, coverage);
   const stations = slots.map((slot) => gridRouteS(runtime.route, slot));
   runtime.refresh(Math.min(...stations), Math.max(...stations));
   return runtime;

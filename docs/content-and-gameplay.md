@@ -1089,6 +1089,15 @@ has passed too but it stands at or beyond the player); a stage ending at the GOA
 its `stages`' alone: at the fork they name it leaves as above (`leaves`), at any other it drives on. The race
 publishes each step's joins and forks, in order (`presenceEvents`).
 
+A run's places are resolved one way, for content compilation and the race alike (`course-run.ts`; audit of
+2026-12-21). A run's Route starts in the start's Section (the entry, or a circuit's Section returning to it). Route
+station s lies in STAGE 1 + the number of the run's race lines at or before it (`stageAt`; a circuit's Section run
+before its entry places none, so a lap's first stage begins at its FINISH line). A fork is a parting at the start of
+its Section with a road not taken's picture beginning there (`courseForkAt`), in the stage its station lies in. An
+appearance's place (`appearancePlace`) lies on the first occurrence of its Section that begins in the entry's first
+stage, on its lane, where that lane first has room for the entry's vehicle (`roomy` for its footprint) `at` metres or
+more into the Section, short of that stage's next race line; on a circuit that occurrence may be a later lap's.
+
 A rival drives its vehicle only inside the live window ([Traffic](#traffic)), as far from the player as around the lap
 on a circuit, as drivers see it (K, 2026-12-16). Outside it, at the start of a step, it runs as a point: in each step it
 moves along the Route at the speed its driver's plan asks for where it is (its pace's utilization, its speed cap, no
@@ -1102,9 +1111,8 @@ it. One going on along a picture, and a CHASE rival until it draws level with th
 A competitor that is not present is not
 moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
 competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes
-in; K, 2026-12-21: where the road's lane first holds it) appears, in the entry's first stage, where its Section's lane
-first has room for it (`roomy`) `at` metres or more into the Section: in the first step it can once the player is
-its `offset` behind that place, at the player's route station plus its `offset`, ahead or behind it, on that lane
+in; K, 2026-12-21: where the road's lane first holds it) appears, in the entry's first stage, at its place
+(`appearancePlace`, above): in the first step it can once the player is its `offset` behind that place, at the player's route station plus its `offset`, ahead or behind it, on that lane
 (carried across seams as a driver's lane is), moving at the player's speed then and `APPEARANCE_CLOSING` (8 m/s, the same for every
 appearance) more, and awaits only the race gates after that station. An
 appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the drivers' rules
@@ -1213,8 +1221,8 @@ RACE without a clock (K, 2026-11-10: for a course whose reference run cannot fin
 reference times, and `fixedColors`, whether the player drives in its entry's color rather than its own chosen color.
 `entries` lists the whole field, 1 through 16 entries, each a catalog vehicle, a color its sprite set declares,
 `stages` (null for the whole run, or `{first, last, fork}` with `last` at least `first` and no later than the stage
-count of a run of each course it is the field of: its race gates along its route, times the laps on a circuit; `fork`
-the fork of its last stage it leaves at, counting from 1, no more than the partings that stage holds on that run, or
+count of a run of each course it is the field of: the run's race lines; `fork`
+the fork of its last stage it leaves at, counting from 1, no more than the forks that stage holds on that run, or
 null where it drives through that stage, K 2026-12-20, version 29) and one appearance. A grid entry, taking part from
 STAGE 1, has a grid `slot` index (0 through 15) and `appears: null`; grid entries are in grid order with strictly
 increasing slots. An entry appearing on the road has `stages`, `slot: null` and `appears: {section, at, lane, offset}`
@@ -1275,8 +1283,8 @@ IDs, the vehicle catalog, the screen pictures and the tracks. A course may be ru
 series. A class is admitted against its compiled course: `laps` within `maxLaps`, every entry's slot within the slots
 its field uses of the grid it starts from (the bike grid when every entry is a bike and the course has one), no bike
 among the candidate vehicles of a field that is not all bikes on a course with a bike grid (below, [Measured
-products](#measured-products)), every appearing entry's Section beginning in its first stage, its
-point short of the next race gate, and having its lane, and rank limits naming
+products](#measured-products)), every appearing entry having its place in its first stage for its vehicle
+(`appearancePlace`, [Race time and events](#race-time-and-events)), and rank limits naming
 checkpoint or FINISH gates of that course with N an integer from 1 to below the field size (the number of entries). The
 build admits every class; a Run admits the class it drives.
 
