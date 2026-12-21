@@ -2322,8 +2322,8 @@ controls and the series images.
 They are saved under `content/screen-pictures/<name>.json`, each named by its file, and delivered as authored (manifest
 kind `screen-picture`); delivery admits them once (`compileScreenPictures`). `title-logo` is required and is 36×14 tiles
 (288×112 pixels) and may be transparent; a series image is 40×30 tiles (the 320×240 frame) and opaque, checked where
-its [series document](content-and-gameplay.md#series-documents) names it and where the
-[front end selection](content-and-gameplay.md#front-end-selection-document) names a series' picture by its ID.
+its [series document](content-and-gameplay.md#series-documents) or, for a series without a document yet, the
+[front end selection](content-and-gameplay.md#front-end-selection-document) names it (`seriesImage`).
 
 `controls`, K's picture of the touch and keyboard controls, is the one [LOADING](browser.md#screens) stands on. It is
 required, as the title logo is, and is 40×30 tiles (the 320×240 frame), its transparent pixels showing black; its

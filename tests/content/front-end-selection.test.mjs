@@ -18,11 +18,12 @@ const series = (id, dev = false, world = true) =>
     music: { title: world ? music[0] : null },
     classes: [],
   });
-// A listed series' entry: one with a document names nothing, one without names its title track, title and description.
-const listed = (id, music = null) =>
+// A listed series' entry: one with a document names nothing, one without names its title track, title, description
+// and picture, its ID's unless given (null for none yet).
+const listed = (id, music = null, image = id) =>
   music === null
-    ? { id, music, title: null, description: null }
-    : { id, music, title: id.toUpperCase(), description: `${id} described` };
+    ? { id, music, title: null, description: null, image: null }
+    : { id, music, title: id.toUpperCase(), description: `${id} described`, image };
 const catalog = (...all) => Object.freeze({ series: all, seriesClass: () => null });
 const document = (seriesEntries) => ({ ...FRONT_END_SELECTION_FORMAT, series: seriesEntries });
 // The selection admitted as the build admits it: the selection, or the one diagnostic's path and message.
@@ -66,16 +67,18 @@ test('the authored selection lists the series', async () => {
   assert.equal(selection.unpictured, 0);
 });
 
-test('a listed series shows once its picture exists, and the series admit only what is whole', () => {
-  // A series with no picture yet is passed over and counted; one with no document yet names its title track.
+test('a listed series shows the picture its definition names, and the series admit only what is whole', () => {
+  // A series without a document names its title track and picture, or none yet, when it is passed over and counted; one
+  // with a document shows its document's picture, whatever the pictures of its ID.
   const selection = admitted(
-    document([listed('club'), listed('tribute', 'placeholder-two'), listed('later', 'placeholder-one')]),
+    document([
+      listed('club'),
+      listed('tribute', 'placeholder-two', 'tribute-world'),
+      listed('later', 'placeholder-one', null),
+    ]),
     {
       all: [series('club'), series('lab', true)],
-      pictures: new Map([
-        ['club', picture()],
-        ['tribute', picture()],
-      ]),
+      pictures: new Map([['tribute-world', picture()]]),
     },
   );
   assert.deepEqual(
@@ -96,10 +99,10 @@ test('a listed series shows once its picture exists, and the series admit only w
       ['free', true, null],
     ],
   );
-  // DEV series come with dev=1 before the list's last card (FREE PLAY's), each with its document's image, whatever its ID.
+  // DEV series follow the list with dev=1, each with its document's image.
   assert.deepEqual(
     selection.seriesRow(true).map((s) => s.id),
-    ['club', 'lab', 'tribute'],
+    ['club', 'tribute', 'lab'],
   );
   assert.equal(selection.unpictured, 1);
 
@@ -121,9 +124,19 @@ test('a listed series shows once its picture exists, and the series admit only w
     path: '/series/1/title',
     message: 'Series new has no document yet and names its title track, title and description',
   });
-  assert.deepEqual(admitted(document([listed('club')]), { pictures: new Map([['club', picture(36, 14)]]) }), {
-    path: '/series/0/id',
-    message: 'The picture club is an opaque 40×30-tile picture',
+  assert.deepEqual(
+    admitted(document([listed('club'), listed('new', 'placeholder-one')]), {
+      pictures: new Map([['new', picture(36, 14)]]),
+    }),
+    { path: '/series/1/image', message: 'A series image is an opaque screen picture of 40×30 tiles' },
+  );
+  assert.deepEqual(admitted(document([listed('club'), listed('new', 'placeholder-one', 'none')])), {
+    path: '/series/1/image',
+    message: 'Unknown screen picture none',
+  });
+  assert.deepEqual(admitted(document([{ ...listed('club'), image: 'club' }])), {
+    path: '/series/0/image',
+    message: 'Series club takes its picture from its document',
   });
   assert.deepEqual(
     admitted(document([listed('club'), listed('lab')]), {

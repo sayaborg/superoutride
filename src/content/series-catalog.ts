@@ -33,7 +33,7 @@ import { courseTextString } from './course-texts.js';
 import type { TilePicture } from '../image/tile-picture.js';
 import type { MusicTrack } from '../audio/music-document.js';
 import type { MusicCatalog } from './recording-catalog.js';
-import { SERIES_IMAGE, type ScreenPictureCatalog } from './screen-picture-catalog.js';
+import { seriesImage, type ScreenPictureCatalog } from './screen-picture-catalog.js';
 
 /**
  * A class title in full: at most a course name's 40 characters, in the lines the PRE-RACE card writes it in from
@@ -345,15 +345,7 @@ function readSeries(
   );
   const id = readString(root.id, '/id');
   requireAdmission(id === source.id, 'invalid_value', '/id', `Series ID must match its file name ${source.id}`);
-  const imageName = root.image === null ? null : readString(root.image, '/image');
-  const image = imageName === null ? null : pictures.get(imageName);
-  requireAdmission(image !== undefined, 'unresolved_reference', '/image', `Unknown screen picture ${imageName}`);
-  requireAdmission(
-    image === null || (image.columns === SERIES_IMAGE.columns && image.rows === SERIES_IMAGE.rows && image.opaque),
-    'invalid_value',
-    '/image',
-    `A series image is an opaque screen picture of ${SERIES_IMAGE.columns}×${SERIES_IMAGE.rows} tiles`,
-  );
+  const image = seriesImage(root.image === null ? null : readString(root.image, '/image'), pictures, '/image');
   const track = (value: unknown, path: string) => {
     if (value === null) return null;
     const name = readString(value, path);
