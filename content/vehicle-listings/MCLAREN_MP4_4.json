@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 23,
   "visuals": {
@@ -14,10 +14,9 @@
     "manufacturer": "McLaren Honda",
     "model": "MP4/4",
     "period": "1988",
-    "mobileLabel": "MP4/4",
     "engine": "V6",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "MP4/4", "shortLabel": "MP4/4" },
+    "officialLabel": "MP4/4",
     "selectedSpecification": ["Senna #12", "Italian GP", "PROVISIONAL"],
     "physicsAnchor": { "modelYear": "1988", "market": "Italian GP" }
   }

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 41,
   "visuals": {
@@ -24,10 +24,9 @@
     "manufacturer": "Chevrolet",
     "model": "Corvette",
     "period": "1984",
-    "mobileLabel": "C4",
     "engine": "V8",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "C4 / 1YY07", "shortLabel": "C4" },
+    "officialLabel": "C4 / 1YY07",
     "selectedSpecification": ["L83", "4+3 manual"],
     "physicsAnchor": { "modelYear": "1984", "market": "US" }
   }

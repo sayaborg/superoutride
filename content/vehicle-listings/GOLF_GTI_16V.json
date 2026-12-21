@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 4,
   "visuals": {
@@ -14,10 +14,9 @@
     "manufacturer": "Volkswagen",
     "model": "Golf GTI 16V",
     "period": "1986-1989",
-    "mobileLabel": "GTI",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Mk2", "shortLabel": "Mk2" },
+    "officialLabel": "Mk2",
     "selectedSpecification": ["small bumpers"],
     "physicsAnchor": { "modelYear": "1988", "market": "European/ROW" }
   }

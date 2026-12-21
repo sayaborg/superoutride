@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 15,
   "visuals": {
@@ -23,13 +23,9 @@
     "manufacturer": "Ford",
     "model": "Cargo CF6000 DRIFT SPEC",
     "period": "1986",
-    "mobileLabel": "CARGO",
     "engine": "I6",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "CF6000",
-      "shortLabel": "CF6000"
-    },
+    "officialLabel": "CF6000",
     "selectedSpecification": [
       "6.6L RACE TUNE",
       "153 in / 5MT"

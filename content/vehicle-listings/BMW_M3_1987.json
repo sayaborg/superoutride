@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 65,
   "visuals": {
@@ -19,13 +19,9 @@
     "manufacturer": "BMW",
     "model": "M3",
     "period": "1987",
-    "mobileLabel": "M3",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "E30 M3",
-      "shortLabel": "M3"
-    },
+    "officialLabel": "E30 M3",
     "selectedSpecification": [
       "S14B23 2.3 L",
       "5MT",

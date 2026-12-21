@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 55,
   "visuals": {
@@ -18,10 +18,9 @@
     "manufacturer": "Morris",
     "model": "850",
     "period": "1960",
-    "mobileLabel": "MORRIS 850",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "ADO15", "shortLabel": "ADO15" },
+    "officialLabel": "ADO15",
     "selectedSpecification": ["USA", "4MT"],
     "physicsAnchor": { "modelYear": "1960", "market": "USA" }
   }

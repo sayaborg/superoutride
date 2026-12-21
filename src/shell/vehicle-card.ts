@@ -289,7 +289,7 @@ function vehicleParts(vehicle: CompiledVehicleDefinition, shown: VehicleCardColo
     wheelbase = v.frontAxle + v.rearAxle,
     load = Math.round((v.rearAxle / wheelbase) * 100);
   const millimeters = (meters: number) => integer(meters * 1000);
-  const type = metadata.identifier?.officialLabel.toUpperCase() ?? '';
+  const type = metadata.officialLabel?.toUpperCase() ?? '';
   const facts: PageFact[] = [
     { label: 'ENGINE', value: metadata.engine.toUpperCase(), note: `${integer(p.displacementCc)}CC` },
     {

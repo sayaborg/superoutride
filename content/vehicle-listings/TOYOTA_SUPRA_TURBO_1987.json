@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 61,
   "visuals": {
@@ -22,10 +22,9 @@
     "manufacturer": "Toyota",
     "model": "Supra Turbo",
     "period": "1987",
-    "mobileLabel": "SUPRA",
     "engine": "I6T",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Supra Turbo", "shortLabel": "SUPRA" },
+    "officialLabel": "Supra Turbo",
     "selectedSpecification": ["7M-GTE 3.0 L", "5MT", "3.91 axle"],
     "physicsAnchor": { "modelYear": "1987", "market": "US" }
   }

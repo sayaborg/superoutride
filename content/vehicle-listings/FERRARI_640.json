@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 24,
   "visuals": {
@@ -14,10 +14,9 @@
     "manufacturer": "Ferrari",
     "model": "640 / F1-89",
     "period": "1989",
-    "mobileLabel": "F1-89",
     "engine": "V12",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "F1-89", "shortLabel": "F1-89" },
+    "officialLabel": "F1-89",
     "selectedSpecification": ["Mansell #27", "Belgian GP dry", "PROVISIONAL"],
     "physicsAnchor": { "modelYear": "1989", "market": "Belgian GP dry" }
   }

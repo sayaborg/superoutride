@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "bike",
   "selectionOrder": 29,
   "visuals": {
@@ -19,13 +19,9 @@
     "manufacturer": "Kawasaki",
     "model": "GPZ900R",
     "period": "1984",
-    "mobileLabel": "GPZ900R",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "ZX900-A1",
-      "shortLabel": "ZX900-A1"
-    },
+    "officialLabel": "ZX900-A1",
     "selectedSpecification": [],
     "physicsAnchor": {
       "modelYear": "1984",

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 50,
   "visuals": {
@@ -23,10 +23,9 @@
     "manufacturer": "Ford",
     "model": "F-700",
     "period": "1980",
-    "mobileLabel": "F-700",
     "engine": "V8",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "F-700", "shortLabel": "F-700" },
+    "officialLabel": "F-700",
     "selectedSpecification": ["370-4V", "4x2 / 171 in / 5MT", "14 ft van body"],
     "physicsAnchor": { "modelYear": "1980", "market": "USA" }
   }

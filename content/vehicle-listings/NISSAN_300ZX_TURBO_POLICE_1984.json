@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 53,
   "visuals": {
@@ -19,10 +19,9 @@
     "manufacturer": "Nissan",
     "model": "300ZX Turbo Police Car",
     "period": "1984",
-    "mobileLabel": "300ZX POLICE",
     "engine": "V6T",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "300ZX Police", "shortLabel": "300ZX Police" },
+    "officialLabel": "300ZX Police",
     "selectedSpecification": ["VG30ET 3.0 L", "5MT", "3.545 axle"],
     "physicsAnchor": { "modelYear": "1984", "market": "US" }
   }

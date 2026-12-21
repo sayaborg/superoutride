@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 40,
   "visuals": {
@@ -20,10 +20,9 @@
     "manufacturer": "Porsche",
     "model": "959 Komfort",
     "period": "1987",
-    "mobileLabel": "959",
     "engine": "F6",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "959", "shortLabel": "959" },
+    "officialLabel": "959",
     "selectedSpecification": ["Komfort", "G+5", "fixed AWD split"],
     "physicsAnchor": { "modelYear": "1987", "market": "Europe" }
   }

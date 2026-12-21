@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 33,
   "visuals": {
@@ -19,10 +19,9 @@
     "manufacturer": "Lotus",
     "model": "Turbo Esprit",
     "period": "1984",
-    "mobileLabel": "Type 82",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Type 82", "shortLabel": "Type 82" },
+    "officialLabel": "Type 82",
     "selectedSpecification": ["5MT"],
     "physicsAnchor": { "modelYear": "1984", "market": "UK" }
   }
