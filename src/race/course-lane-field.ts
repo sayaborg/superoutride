@@ -1,7 +1,7 @@
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import { routeSectionS, type RouteOccurrence } from '../course/course-route.js';
 import { courseBoundaryAt, type CompiledBoundary } from '../course/course-boundaries.js';
-import { courseRoadOf, laneOpening, roomy, type CompiledLane, type CourseRoad } from '../course/course-lanes.js';
+import { courseRoadOf, roomy, type CompiledLane, type CourseRoad } from '../course/course-lanes.js';
 import type { CourseRoute } from '../course/course-route.js';
 import type { RacingLines } from '../content/racing-line.js';
 
@@ -213,19 +213,6 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       if (intent.lane === LINE) return true;
       const { occurrence, at } = place(s);
       return roomy(courseBoundaryAt(lanesOf(occurrence.section)[laneIn(intent, s)]!.width, at), intent.width);
-    },
-    /**
-     * Where lane `lane` (a lane index) of `occurrence` first has room for a vehicle `vehicle` wide (`roomy`) at or
-     * after route station `from` within the occurrence, as a route station; null where it has none.
-     */
-    opening(occurrence: RouteOccurrence, lane: number, from: number, vehicle = 0): number | null {
-      const at = laneOpening(
-        lanesOf(occurrence.section)[lane]!.width,
-        Math.max(0, routeSectionS(occurrence, from)),
-        occurrence.end - occurrence.start,
-        vehicle,
-      );
-      return at === null ? null : occurrence.start + at;
     },
     /** Rewrite an intent's lane as its lane at route station `s`. */
     carry(intent: { lane: number; at: number }, s: number) {

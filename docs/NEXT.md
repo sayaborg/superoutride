@@ -161,6 +161,10 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
 - **AU-2, editing: one way to write, and an edit keeps its meaning or refuses.** Left: measured in a browser before
   anything changes, the workbench's redraws and measuring workers (E09) and the course map's terrain solve and GPU
   targets (E12).
+- AU-3, content is checked once where it is admitted, by the functions a run resolves it with: remaining, every
+  candidate the selection offers assembled before delivery and the crossing cars' vehicles and colors joined there
+  (C04, C02), a grid slot's point once (C01), a series' picture by its definition alone (C10), the course name's one
+  owner (C11), the tools' one reading of numeric arguments (C12) and test subjects read from the content (T05).
 - AU-6, a vehicle's pictures from its recipe alone, by one process. Left: `vfr750r`'s set, generated from no recipe
   the repository keeps, wants one or a redraw; D07's sweep of old terms and dated notes beyond the pictures' own.
 
