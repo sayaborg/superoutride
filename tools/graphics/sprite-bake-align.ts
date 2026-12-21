@@ -22,13 +22,14 @@ export interface PieceSeam {
 }
 
 /**
- * What aligning found for one piece: the seam difference at its best position (null for the piece that stays, or one
- * no neighbour reaches), whether it matched (`ALIGN_MATCH_LIMIT`) and so moved, and whether its best position lay on
- * the edge of the widest search.
+ * What aligning found for one piece: `anchor`, the largest, which stays; `matched`, moved to a seam within
+ * `ALIGN_MATCH_LIMIT`; `unmatched`, whose best seam differs more, left in place; `unjudged`, which no neighbour reaches
+ * or whose seams never compare `ALIGN_LEAST_PAIRS` pairs, left in place. The seam difference at its best position (null
+ * for the anchor and the unjudged), and whether that position lay on the edge of the widest search.
  */
 export interface PieceAligned {
+  readonly outcome: 'anchor' | 'matched' | 'unmatched' | 'unjudged';
   readonly difference: number | null;
-  readonly matched: boolean;
   readonly edge: boolean;
 }
 
@@ -56,7 +57,8 @@ const linear = (rgb555: number) => [
  * distance of the texel pairs compared, both opaque, positions with fewer than `ALIGN_LEAST_PAIRS` pairs not chosen and
  * the smaller move chosen on a tie. While the best position lies on the search's edge, the search widens a texel at a
  * time up to `ALIGN_MAX_REACH`. A piece whose best position differs more than `ALIGN_MATCH_LIMIT` has no matching
- * seam and does not move; the pieces placed after it compare against it only when it is all they meet. The pairs are the seam as drawn, a later piece over an earlier one: texels side
+ * seam and does not move, nor does one whose seams are never judged; the pieces placed after either compare against it
+ * only when it is all they meet. The pairs are the seam as drawn, a later piece over an earlier one: texels side
  * by side or one above the other of which one shows the one piece and the other the other, wherever their opaque edges
  * meet and whatever clear margin their frames have. A piece no neighbour reaches does not move.
  */
@@ -123,7 +125,13 @@ export function alignBakePieces(pieces: readonly BakePiece[]): PieceAlignment {
   const largest = pieces.reduce((best, _, i) => (area(i) > area(best) ? i : best), 0);
   const moves: Point[] = pieces.map(() => ({ x: 0, y: 0 }));
   const at = (i: number, move: Point) => ({ x: starts[i]!.x + move.x, y: starts[i]!.y + move.y });
-  const found: PieceAligned[] = pieces.map(() => ({ difference: null, matched: true, edge: false }));
+  const found: PieceAligned[] = pieces.map((_, i) => ({
+    outcome: i === largest ? 'anchor' : 'unjudged',
+    difference: null,
+    edge: false,
+  }));
+  /** Whether a piece stands where a seam put it, or is the anchor: what later pieces are compared against first. */
+  const placedBySeam = (i: number) => found[i]!.outcome === 'anchor' || found[i]!.outcome === 'matched';
   /** The best move of piece j within `reach` against the pieces `against`, or null where no position is judged. */
   const search = (j: number, against: readonly number[], reach: number) => {
     let best: { move: Point; difference: number } | null = null;
@@ -153,16 +161,16 @@ export function alignBakePieces(pieces: readonly BakePiece[]): PieceAlignment {
     for (const j of neighbours[queue.shift()!]!) {
       if (placedPieces.has(j)) continue;
       const fixed = neighbours[j]!.filter((i) => placedPieces.has(i));
-      // A piece that matched nothing is compared against only when it is all this one meets.
-      const matched = fixed.filter((i) => found[i]!.matched);
-      const against = matched.length ? matched : fixed;
+      // A piece left in place is compared against only when it is all this one meets.
+      const trusted = fixed.filter(placedBySeam);
+      const against = trusted.length ? trusted : fixed;
       let reach = ALIGN_REACH,
         best = search(j, against, reach);
       const onEdge = () => !!best && Math.max(Math.abs(best.move.x), Math.abs(best.move.y)) === reach;
       while (onEdge() && reach < ALIGN_MAX_REACH) best = search(j, against, ++reach);
       if (best) {
         const matches = best.difference <= ALIGN_MATCH_LIMIT;
-        found[j] = { difference: best.difference, matched: matches, edge: onEdge() };
+        found[j] = { outcome: matches ? 'matched' : 'unmatched', difference: best.difference, edge: onEdge() };
         if (matches) moves[j] = best.move;
       }
       placedPieces.add(j);

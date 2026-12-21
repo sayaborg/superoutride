@@ -1,7 +1,13 @@
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage } from '../../src/image/sprite.js';
 import { coursePathIn, imagePathIn, inOriginalsPlace } from '../authoring/content-places.js';
-import { bakeRefusal, sameBakeEntry, siteCombination, type BakeEntry } from '../authoring/course-bake.js';
+import {
+  bakeRefusal,
+  combinationName,
+  sameBakeEntry,
+  siteCombination,
+  type BakeEntry,
+} from '../authoring/course-bake.js';
 import type { EditorContext } from '../browser-shared/editor-context.js';
 import { make } from '../browser-shared/dom.js';
 import { bakedPieceTransform, composePieces, type BakePiece, type ComposedPieces } from '../graphics/sprite-bake.js';
@@ -326,7 +332,7 @@ export function createBakeView(
     const found = (await courses.read(id)).entries;
     const labels = found.map((candidate) => {
       const pieces = candidate.sites[0]!.pieces;
-      const combinations = new Set(candidate.sites.map((site) => site.pieces.map((p) => p.palette).join('+')));
+      const combinations = new Set(candidate.sites.map((site) => combinationName(site.pieces.map((p) => p.palette))));
       return `${pieces.map((piece) => piece.image).join(', ')} ×${candidate.sites.length}${combinations.size > 1 ? `, ${combinations.size} color combinations` : ''}`;
     });
     // The chosen entry is found again by its arrangement; once it is gone, K's choices for it go too.
@@ -394,10 +400,11 @@ export function createBakeView(
       if (choice !== choices) return;
       chosen.indices.forEach((i, n) => (moved[i] = { ...moves[n]! }));
       const difference = (value: number | null) => (value === null ? '—' : value.toFixed(3));
-      // A piece without a matching seam stays where the original places it; one whose best position lay on the
-      // widest search's edge is said so.
-      const notes = found.flatMap(({ difference: d, matched, edge }, n) => [
-        ...(matched ? [] : [`${names[n]}: no matching seam (${difference(d)}); left in place`]),
+      // A piece without a matching seam, or with no seam judged, stays where the original places it; one whose best
+      // position lay on the widest search's edge is said so.
+      const notes = found.flatMap(({ outcome, difference: d, edge }, n) => [
+        ...(outcome === 'unmatched' ? [`${names[n]}: no matching seam (${difference(d)}); left in place`] : []),
+        ...(outcome === 'unjudged' ? [`${names[n]}: no seam judged; left in place`] : []),
         ...(edge ? [`${names[n]}: best at the edge of the search`] : []),
       ]);
       aligned.textContent =
@@ -457,8 +464,8 @@ export function createBakeView(
       const now = reading.entries.find((candidate) => sameBakeEntry(candidate, taken.entry));
       if (
         !now ||
-        siteCombination(now.sites[0]!, taken.included).join() !==
-          siteCombination(taken.entry.sites[0]!, taken.included).join()
+        combinationName(siteCombination(now.sites[0]!, taken.included)) !==
+          combinationName(siteCombination(taken.entry.sites[0]!, taken.included))
       )
         throw new RangeError('The pieces changed in the course since they were drawn here; look again and bake');
       const refusal = bakeRefusal(now, taken.included);
