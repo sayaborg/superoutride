@@ -3,6 +3,7 @@ import { formatSavedJson } from '../../src/content/saved-json.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../src/image/sprite.js';
 import { coursePathIn, imageNameOfPath, imagePathIn, inOriginalsPlace } from '../authoring/content-places.js';
 import type { EditorContext } from '../browser-shared/editor-context.js';
+import type { EditedBytes } from '../browser-shared/history.js';
 import { make } from '../browser-shared/dom.js';
 import { confirmField, drawField, finiteNumber } from '../browser-shared/pending-edit.js';
 import { SPRITE_DITHERS } from '../graphics/sprite-colors.js';
@@ -415,17 +416,17 @@ export function createProductControls(
     const paths = context.paths();
     const source = `${SPRITE_SOURCES_DIRECTORY}/${from.name}`;
     const changes = context.changes();
-    const built = (path: string) => context.published.read(path).catch(() => null);
     const files = [
       `${source}.png`,
       `${source}.json`,
       imagePathIn(paths, from.name),
       imagePathIn(paths, `${from.name}-mirrored`),
     ];
-    const back: (readonly [string, Uint8Array<ArrayBuffer> | null, number])[] = [];
-    for (const path of files.filter((path) => changes.has(path)))
-      back.push([path, await built(path), context.revision(path)]);
-    const inBuild = (await built(`${source}.json`)) !== null;
+    // Each changed file goes back to the build's own, which the page holds without reading it.
+    const back: (readonly [string, EditedBytes, number])[] = files
+      .filter((path) => changes.has(path))
+      .map((path) => [path, 'build', context.revision(path)]);
+    const inBuild = (await context.published.list(SPRITE_SOURCES_DIRECTORY)).includes(`${from.name}.json`);
     if (
       picture.marks.includes('REDRAWN') &&
       changes.has(`${source}.png`) &&

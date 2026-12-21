@@ -180,7 +180,9 @@ export async function readPictureLists(
     if (kind === 'product' && recipeRead) {
       // Redrawn once its PNG is no longer its original's body (one original) or the one baking wrote (a baked picture);
       // stale when an original's body has changed since.
-      const png = await digest(`${SPRITE_SOURCES_DIRECTORY}/${source}.png`).catch(() => null);
+      // An absent PNG is redrawn away; one that fails to read fails the listing, never marks it.
+      const pngPath = `${SPRITE_SOURCES_DIRECTORY}/${source}.png`;
+      const png = paths.includes(pngPath) ? await digest(pngPath) : null;
       const redrawn = png !== (basis ? basis.bodySha256 : recipeRead.bakedSha256);
       if (redrawn) marks.push('REDRAWN');
       if (!look?.bodies) marks.push('STALE?');

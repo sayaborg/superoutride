@@ -1,5 +1,7 @@
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { compileAudioDocument } from '../../src/audio/audio-document.js';
+import { compileMusicDocument } from '../../src/audio/music-document.js';
+import { readIfPresent } from '../authoring/content-store.js';
 import { createRecordingPlayback, type RecordingPlayback } from '../../src/audio/recording-playback.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import type { EditorContext, EditorModule } from '../browser-shared/editor-context.js';
@@ -97,6 +99,8 @@ export const musicModule: EditorModule = {
     // The selected track's document as it stands, and its decoded recording.
     let path: string | null = null,
       value: MusicDocument | null = null,
+      // The loop the document admits with, as the product reads it; null while it does not admit (being mended).
+      admittedLoop: { readonly start: number; readonly end: number } | null = null,
       // The revision the document was read at.
       revision = 0,
       buffer: AudioBuffer | null = null,
@@ -112,10 +116,12 @@ export const musicModule: EditorModule = {
       playback?.stop();
       playback = null;
     };
-    const loop = () => ({
-      start: dragging?.point === 'start' ? dragging.seconds : value!.loop.start,
-      end: dragging?.point === 'end' ? dragging.seconds : value!.loop.end,
-    });
+    // The loop shown and played: the admitted one, with a point being dragged where it is.
+    const loop = () =>
+      admittedLoop && {
+        start: dragging?.point === 'start' ? dragging.seconds : admittedLoop.start,
+        end: dragging?.point === 'end' ? dragging.seconds : admittedLoop.end,
+      };
     const reading = (): MusicReading | null => (path && value ? { path, value, revision } : null);
     // Each field's shown value and the reading it was drawn from, which its edit is made from.
     const drawnFrom = new Map<HTMLElement, MusicReading | null>();
@@ -157,7 +163,9 @@ export const musicModule: EditorModule = {
         }
         graphics.fillRect(x, middle - high * middle, 1, Math.max(1, (high - low) * middle));
       }
-      const { start: from, end: to } = loop();
+      const points = loop();
+      if (!points) return;
+      const { start: from, end: to } = points;
       const xOf = (seconds: number) => (seconds / buffer!.duration) * wave.width;
       graphics.fillStyle = 'rgba(126, 231, 135, 0.15)';
       graphics.fillRect(xOf(from), 0, xOf(to) - xOf(from), wave.height);
@@ -187,18 +195,24 @@ export const musicModule: EditorModule = {
       const id = track.value;
       if (!id) return;
       const documentPath = `music/${id}.json`;
+      // The document is listed, so a failure to read or parse it is said; it is never taken for an absent one.
       let next: MusicDocument | null = null,
-        nextRevision = context.revision(documentPath);
+        nextRevision = context.revision(documentPath),
+        problem = '';
       try {
         const read = await context.readFile(documentPath);
         nextRevision = read.revision;
         next = JSON.parse(new TextDecoder().decode(read.bytes)) as MusicDocument;
-      } catch {
-        next = null;
+      } catch (error) {
+        problem = `${documentPath} could not be read: ${error instanceof Error ? error.message : error}`;
       }
+      const admitted = next && compileMusicDocument(next, id, documentPath, '');
+      if (admitted && !admitted.ok)
+        problem = admitted.diagnostics.map((d) => `${documentPath}${d.path}: ${d.message}`).join('; ');
       if (documentPath !== path) halt();
       path = documentPath;
       value = next;
+      admittedLoop = admitted?.ok ? admitted.value.loop : null;
       revision = nextRevision;
       for (const [input, text] of [
         [title, next?.title],
@@ -208,11 +222,18 @@ export const musicModule: EditorModule = {
       ] as const)
         drawField(input, text === undefined ? '' : String(text), reading(), drawnFrom, followsHere);
       // The recording decodes again only when its path or bytes change.
-      const bytes = await context.store.read(`music/${id}.m4a`).catch(() => null);
+      const recording = `music/${id}.m4a`;
+      let bytes: Uint8Array<ArrayBuffer> | null = null,
+        unread = '';
+      try {
+        bytes = await readIfPresent(context.store, recording);
+      } catch (error) {
+        unread = error instanceof Error ? error.message : String(error);
+      }
       const key = bytes && `${id} ${await contentDigest(bytes)}`;
       if (!bytes) {
         buffer = decoded = null;
-        note.textContent = `music/${id}.m4a is missing.`;
+        note.textContent = unread ? `${recording} could not be read: ${unread}` : `${recording} is missing.`;
       } else if (key !== decoded) {
         decoded = key;
         buffer = null;
@@ -225,11 +246,17 @@ export const musicModule: EditorModule = {
           note.textContent = `This browser cannot decode music/${id}.m4a: ${error instanceof Error ? error.message : error}`;
         }
       }
-      fromStart.disabled = seam.disabled = !buffer || !value?.loop;
+      // A document that does not admit is shown as it stands, to be mended; it is not played.
+      if (problem) note.textContent = `${problem}; mend it to listen.`;
+      fromStart.disabled = seam.disabled = !buffer || !admittedLoop;
       draw();
     };
+    // One show at a time; one that fails is said and the next still runs.
     let showing = Promise.resolve();
-    const refresh = () => (showing = showing.then(show));
+    const refresh = () =>
+      (showing = showing
+        .then(show)
+        .catch((error: unknown) => void (note.textContent = error instanceof Error ? error.message : String(error))));
     context.subscribe(() => void refresh());
     track.addEventListener('change', () => void refresh());
     group.addEventListener('change', () => void refresh());
@@ -271,10 +298,10 @@ export const musicModule: EditorModule = {
     pointerDrag<LoopDrag>(wave, {
       start: (event) => {
         const from = reading();
-        if (!buffer || !from) return null;
+        if (!buffer || !from || !admittedLoop) return null;
         const seconds = secondsAt(event);
         return {
-          point: Math.abs(seconds - from.value.loop.start) <= Math.abs(seconds - from.value.loop.end) ? 'start' : 'end',
+          point: Math.abs(seconds - admittedLoop.start) <= Math.abs(seconds - admittedLoop.end) ? 'start' : 'end',
           seconds,
           from,
         };
@@ -296,7 +323,7 @@ export const musicModule: EditorModule = {
     const play = async (from: number) => {
       halt();
       const ticket = intent;
-      if (!buffer || !value || !audio) return;
+      if (!buffer || !loop() || !audio) return;
       const bytes = await context.store.read('audio/default.json');
       const settings = compileAudioDocument(
         JSON.parse(new TextDecoder().decode(bytes)),
@@ -309,15 +336,16 @@ export const musicModule: EditorModule = {
         return;
       }
       await audio.resume();
-      if (ticket !== intent || !buffer || !value) return;
+      const points = loop();
+      if (ticket !== intent || !buffer || !points) return;
       playback = createRecordingPlayback(audio, audio.destination, buffer, () => settings.value.control, {
-        loop: loop(),
+        loop: points,
         from,
       });
       playback.play();
     };
     fromStart.addEventListener('click', () => void play(0));
-    seam.addEventListener('click', () => void play(Math.max(0, loop().end - SEAM_LEAD_SECONDS)));
+    seam.addEventListener('click', () => void play(Math.max(0, (loop()?.end ?? 0) - SEAM_LEAD_SECONDS)));
     stop.addEventListener('click', halt);
 
     // A chosen file is the recording's new bytes at `<group>/<name>.m4a`: one edit. Admission checks its name and

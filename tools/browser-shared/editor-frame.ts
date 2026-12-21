@@ -483,15 +483,14 @@ async function start(
     },
     change,
     replace: (path: string, value: unknown, readAt: number, label = `Edit ${path}`) =>
-      void edit([[path, new TextEncoder().encode(formatSavedJson(value)), readAt]], label).catch(() => {}),
+      edit([[path, new TextEncoder().encode(formatSavedJson(value)), readAt]], label).catch(() => null),
     setFile: (
       path: string,
       bytes: Uint8Array<ArrayBuffer> | null,
       readAt: number,
       label = `${bytes ? 'Set' : 'Delete'} ${path}`,
     ) => void edit([[path, bytes, readAt]], label).catch(() => {}),
-    setFiles: (files: readonly (readonly [string, Uint8Array<ArrayBuffer> | null, number])[], label: string) =>
-      edit(files, label),
+    setFiles: (files: readonly (readonly [string, EditedBytes, number])[], label: string) => edit(files, label),
     preview: () => preview,
     query: (query: CourseQuery) =>
       new Promise<QueryResponse>((resolve) => {
@@ -607,7 +606,7 @@ async function start(
     event.preventDefault();
   });
 
-  // Saving downloads one archive of the whole working state, whichever page saves it.
+  // Saving writes one archive of the whole working state, whichever page saves it.
   const guarded = async (work: () => Promise<void>) => {
     try {
       await work();
@@ -618,9 +617,11 @@ async function start(
   element('save').addEventListener('click', () =>
     inOrder(() =>
       guarded(async () => {
-        // The saved mark is the archive's content: what is written after it was made stays unsaved.
-        const archived = contentOf(current.files);
-        await download(commit, current.files);
+        // The saved mark is the archive's content: what is written after it was made stays unsaved, and an archive
+        // not written (the save cancelled) marks nothing.
+        const files = current.files;
+        const archived = contentOf(files);
+        if (!(await saveArchive(commit, files))) return;
         await working.markSaved(archived);
         current = Object.freeze({ ...current, saved: archived });
         notify();
@@ -759,7 +760,7 @@ async function start(
         continue;
       }
       if (answer === 'save') {
-        await download(other.commit, other.files);
+        await saveArchive(other.commit, other.files);
         continue;
       }
       if (answer === 'bring') {
@@ -884,17 +885,48 @@ async function isPublishedBuild(commit: string): Promise<boolean> {
   }
 }
 
-/** Download the archive of a working state's files, made on the build `commit`, a part in each task. */
-async function download(commit: string, files: ReadonlyMap<string, WorkingFile>) {
+/** The browser's file picker for saving, where it has one. */
+type SavePicker = (options: {
+  suggestedName: string;
+  types: { description: string; accept: Record<string, string[]> }[];
+}) => Promise<{ createWritable(): Promise<{ write(data: BufferSource): Promise<void>; close(): Promise<void> }> }>;
+
+/**
+ * Save the archive of a working state's files, made on the build `commit`, a part in each task. It settles true only
+ * once the archive is written: through the browser's file picker where it has one (cancelling it writes nothing), else
+ * as a download that K confirms was kept.
+ */
+async function saveArchive(commit: string, files: ReadonlyMap<string, WorkingFile>): Promise<boolean> {
+  const name = `superoutride-changes-${commit.slice(0, 7)}.zip`;
+  const picker = (window as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+  // The picker is asked first, while the press that asked to save still allows it; one that cannot open downloads.
+  let target: Awaited<ReturnType<SavePicker>> | null = null;
+  if (picker)
+    try {
+      target = await picker({
+        suggestedName: name,
+        types: [{ description: 'Change archive', accept: { 'application/zip': ['.zip'] } }],
+      });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return false;
+    }
   const archive = await writeChangeArchiveInTasks({
     commit,
     changes: [...files].map(([path, file]) => ({ path, base: file.base, bytes: file.bytes })),
   });
+  if (target) {
+    const writable = await target.createWritable();
+    await writable.write(archive);
+    await writable.close();
+    return true;
+  }
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([archive], { type: 'application/zip' }));
-  link.download = `superoutride-changes-${commit.slice(0, 7)}.zip`;
+  link.download = name;
   link.click();
-  URL.revokeObjectURL(link.href);
+  // The download reads the address after this task; it is let go once that has long begun.
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  return confirm(`Was ${name} saved? Only a saved archive marks the changes saved.`);
 }
 
 /** What to do with the changes another build left in this browser; `keep` leaves them (the prompt was dismissed). */

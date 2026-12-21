@@ -1,10 +1,4 @@
-import type { ContentStore } from './content-store.js';
-
-/** The directory part of a path under `content/`, empty at the root. */
-function directoryOf(path: string): string {
-  const slash = path.lastIndexOf('/');
-  return slash < 0 ? '' : path.slice(0, slash);
-}
+import { directoryOf, type ContentStore } from './content-store.js';
 
 /**
  * A content store seen through changes: a changed path reads its new bytes, a deleted one reads as absent, every other

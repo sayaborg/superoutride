@@ -299,11 +299,12 @@ deleted path with its difference from the build, each with a revert; it also set
 and deletes a file by path. Edits, undo, redo, reverts, opening an archive and saving run in one order in a page, each after
 those asked for before it, so an archive holds every edit made before it was saved.
 
-**Save changes**, **Open archive** and **Discard** act on the whole working state from any page. Save changes downloads
+**Save changes**, **Open archive** and **Discard** act on the whole working state from any page. Save changes writes
 one stored (uncompressed) zip: each changed or added file at its `content/` path, and `workbench-changes.json`
 (`superoutride.workbench-changes` version 1: the build's `commit` and, for each changed path, the digest it had in that
 build, `null` for an added file, and whether it is deleted), and marks saved the content the archive holds (what was
-written after it was made stays unsaved). The entries' CRC-32s are worked out a megabyte in each task
+written after it was made stays unsaved) once the archive is written: through the browser's save picker where it has
+one, so a cancelled save marks nothing, else as a download K confirms was kept. The entries' CRC-32s are worked out a megabyte in each task
 (`writeChangeArchiveInTasks`), so the page is never held long however many or large the changed files are. Open archive admits an archive
 whose every entry is the list or a changed file it names at its `content/` path, and replaces the working state with its
 changes, asking first when the state has unsaved changes, and marks it saved. A file already equal to this build's is

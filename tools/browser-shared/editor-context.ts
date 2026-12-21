@@ -1,4 +1,5 @@
 import type { ContentStore } from '../authoring/content-store.js';
+import type { EditedBytes } from './history.js';
 import type { DeliveredFile } from '../authoring/compile-content.js';
 import type { CourseQuery, EditorDiagnostic, ProductRow, QueryResponse } from './compile-protocol.js';
 
@@ -88,18 +89,18 @@ export interface EditorContext {
     label: string | (() => string),
     exact?: boolean,
   ): Promise<number | null>;
-  /** Replace the document at `path` with an admitted-or-not JSON value, saved in the saved layout: one edit. */
-  replace(path: string, value: unknown, readAt: number, label?: string): void;
+  /**
+   * Replace the document at `path` with an admitted-or-not JSON value, saved in the saved layout: one edit. The promise
+   * settles with the revision written, or null when nothing was.
+   */
+  replace(path: string, value: unknown, readAt: number, label?: string): Promise<number | null>;
   /** Set a file's bytes, or delete it with null: one edit. */
   setFile(path: string, bytes: Uint8Array<ArrayBuffer> | null, readAt: number, label?: string): void;
   /**
-   * Set several files' bytes (null deletes) as one edit: one step, undone together. The promise settles with the
-   * revision written, or null when nothing was (the edit refused and said).
+   * Set several files' bytes (null deletes, 'build' returns it to the build's own file) as one edit: one step, undone
+   * together. The promise settles with the revision written, or null when nothing was (the edit refused and said).
    */
-  setFiles(
-    files: readonly (readonly [string, Uint8Array<ArrayBuffer> | null, number])[],
-    label: string,
-  ): Promise<number | null>;
+  setFiles(files: readonly (readonly [string, EditedBytes, number])[], label: string): Promise<number | null>;
   /** The preview measurements: saved-product files measured here, used while current, never saved or undone. */
   preview(): ReadonlyMap<string, Uint8Array<ArrayBuffer>>;
   /**
