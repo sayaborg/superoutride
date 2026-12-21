@@ -138,8 +138,6 @@ export function createRenderWorkspace() {
     onPictures: [] as GroundFrame[],
     onShadows: [] as GroundFrame[],
     groundPool: [] as GroundFrame[],
-    /** The watched picture drawn alone, to find which of its pixels the finished frame still shows. */
-    watch: null as SoftwareSurface | null,
     /** The frame's windows within the visible interval, far to near, and each one's depth. */
     windows: [] as CourseWindow[],
     windowD: [] as number[],
@@ -174,14 +172,37 @@ export interface ShownPicture {
 }
 
 /**
- * Where `sprite` shows in `target` as drawn so far: drawn alone into `mask` over its bounds, it shows where some pixel of
- * it is still the frame's; null where what was drawn after it (the nearer ground over a crest, a wall, a picture
- * between) covers it, or where it lies outside the frame.
+ * The mark a watched picture's pixels carry while the frame is drawn: bit 15, which no RGB555 color sets. A pixel shows
+ * the picture while it holds the mark, whatever its color; anything drawn over it writes a color without it.
+ */
+const WATCH_MARK = 0x8000;
+const markedPictures = new WeakMap<SpriteAsset, SpriteAsset>();
+/** `asset` with every color marked (`WATCH_MARK`), made once for each picture. */
+function markedPicture(asset: SpriteAsset): SpriteAsset {
+  let marked = markedPictures.get(asset);
+  if (!marked)
+    markedPictures.set(
+      asset,
+      (marked = Object.freeze({
+        ...asset,
+        levels: Object.freeze(
+          asset.levels.map((level) =>
+            Object.freeze({ ...level, paletteRgb555: Object.freeze(level.paletteRgb555.map((c) => c | WATCH_MARK)) }),
+          ),
+        ),
+      })),
+    );
+  return marked;
+}
+
+/**
+ * Where `sprite`, drawn marked (`WATCH_MARK`), shows in `target` as drawn so far, which the sky fills first: where some
+ * pixel within its bounds still holds the mark; null where what was drawn after it (the nearer ground over a crest, a wall, a picture between)
+ * covers all of it, or where it lies outside the frame. Its marks are then taken off, leaving its colors.
  */
 function shownPicture(
   target: SoftwareSurface,
   sprite: VisibleCourseSprite,
-  mask: SoftwareSurface,
   heightRatio: number,
   k: number,
 ): ShownPicture | null {
@@ -191,15 +212,15 @@ function shownPicture(
     right = Math.min(target.width - 1, Math.ceil(pixelAt(x + bounds.right, k))),
     top = Math.max(0, Math.floor(pixelAt(y + bounds.top, k))),
     bottom = Math.min(target.height - 1, Math.ceil(pixelAt(y + bounds.bottom, k)));
-  if (left > right || top > bottom) return null;
-  for (let row = top; row <= bottom; row++)
-    mask.pixels.fill(UNWRITTEN, row * target.width + left, row * target.width + right + 1);
-  drawScaledSprite(mask, sprite.asset, x, y, scale, top, bottom + 1, sprite.widthRatio, heightRatio, k);
+  let shows = false;
+  const pixels = target.pixels;
   for (let row = top; row <= bottom; row++)
     for (let i = row * target.width + left, end = row * target.width + right; i <= end; i++)
-      if (mask.pixels[i] !== UNWRITTEN && mask.pixels[i] === target.pixels[i])
-        return { x: x + (bounds.left + bounds.right) / 2, top: y + bounds.top };
-  return null;
+      if (pixels[i]! & WATCH_MARK) {
+        shows = true;
+        pixels[i]! &= ~WATCH_MARK;
+      }
+  return shows ? { x: x + (bounds.left + bounds.right) / 2, top: y + bounds.top } : null;
 }
 
 /**
@@ -429,13 +450,16 @@ export function renderDriving(
   laidFirst.fill(-1);
   laidSprite.length = laidRow.length = laidNext.length = 0;
 
+  // The watched picture among the world's, drawn marked (`WATCH_MARK`): where it shows is where its marks survive.
+  const watchedIndex = watched === null ? -1 : sprites.findIndex((sprite) => sprite.name === watched);
+  const watchedSprite = watchedIndex >= 0 ? sprites[watchedIndex]! : null;
   // A picture's rows from `rowStart` to the one before `rowEnd`.
   const drawRows = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number) => {
     if (rowStart >= rowEnd) return;
     const { x, y, scale } = sprite.projection;
     const stats = drawScaledSprite(
       target,
-      sprite.asset,
+      sprite === watchedSprite ? markedPicture(sprite.asset) : sprite.asset,
       x,
       y,
       scale,
@@ -576,10 +600,7 @@ export function renderDriving(
 
   // The watched picture shows where what is drawn after it, up to the player's picture, leaves any of it: the player's
   // own picture, and the pictures nearer, hide none of it.
-  const watchedIndex = watched === null ? -1 : sprites.findIndex((sprite) => sprite.name === watched);
-  if (watchedIndex >= 0 && (workspace.watch?.width !== target.width || workspace.watch.height !== target.height))
-    workspace.watch = new SoftwareSurface(target.width, target.height);
-  const watch = () => shownPicture(target, sprites[watchedIndex]!, workspace.watch!, heightRatio, k);
+  const watch = () => shownPicture(target, watchedSprite!, heightRatio, k);
   let shown = watchedIndex >= 0 && watchedIndex < nearSprites ? watch() : null;
   const playerStats = selected
     ? drawScaledSprite(

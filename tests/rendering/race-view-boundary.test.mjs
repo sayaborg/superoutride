@@ -1,5 +1,6 @@
 import { createVehicleSprites } from '../../src/view/vehicle-sprites.js';
 import assert from 'node:assert/strict';
+import { IndexedPattern } from '../../src/image/indexed-image.js';
 import test from 'node:test';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
@@ -132,6 +133,45 @@ test('the opponent is the competitor just above the player, or second when the p
     shown = frameShows();
   }
   assert.ok(shown && Number.isFinite(shown.x) && shown.top < frame.height, 'the rival comes into view');
+  // Behind a picture of one of its own colors, it shows nowhere: what shows is which picture a pixel holds, not its
+  // color. The frame finished with the mark is the frame without it.
+  {
+    const observed = race.observe();
+    const camera = updateCamera(rig, scene.world, observed.player, CAMERA_DEFINITION, 'FACING');
+    const others = pictures(observed.rivals, camera, scene.world);
+    const watched = others.find((picture) => picture.name === race.opponent.id);
+    const render = (drawn, id) => [
+      scene.render(frame, null, camera, drawn, [], [], null, id),
+      new Uint16Array(frame.pixels),
+    ];
+    const [open, marked] = render(others, race.opponent.id);
+    const [, plain] = render(others, null);
+    const [, without] = render(
+      others.filter((picture) => picture !== watched),
+      null,
+    );
+    assert.ok(open !== null);
+    assert.deepEqual(marked, plain);
+    const color = plain[plain.findIndex((pixel, i) => pixel !== without[i])];
+    const W = 1600,
+      H = 800;
+    const level = {
+      width: W,
+      height: H,
+      anchorX: (W - 1) / 2,
+      anchorY: H - 0.5,
+      pattern: new IndexedPattern(W, H, new Uint8Array(W * H).fill(1)),
+      paletteRgb555: [0, color],
+      shadow: null,
+    };
+    const cover = {
+      ...watched,
+      name: 'cover',
+      sRender: watched.sRender - 1,
+      asset: { name: 'cover', levels: [level] },
+    };
+    assert.equal(render([...others, cover], race.opponent.id)[0], null);
+  }
   // A picture the frame does not draw is not found.
   const camera = updateCamera(rig, scene.world, race.observe().player, CAMERA_DEFINITION, 'FACING');
   assert.equal(scene.render(frame, null, camera, [], [], [], null, race.opponent.id), null);
