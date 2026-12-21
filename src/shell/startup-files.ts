@@ -3,13 +3,13 @@ import type { ContentEntry, ContentManifest } from '../content/content-manifest.
 import { TEXT_TILES_ID } from '../content/text-tiles-catalog.js';
 
 /**
- * The kinds the page reads whole at startup, in the order it reads them; courses, their products and the recordings are
- * read after it.
+ * The kinds the page reads whole at startup, in the order it reads them; courses, their products, the vehicle sprite
+ * sets and the recordings are read after it, when needed.
  */
 const STARTUP_KINDS: readonly ContentKind[] = [
   'material',
   'engine-sound',
-  'vehicle-sprite-set',
+  'vehicle-sprite-index',
   'driving',
   'vehicle',
   'vehicle-listing',

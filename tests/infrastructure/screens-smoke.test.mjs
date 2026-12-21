@@ -52,7 +52,7 @@ test('the front end screens render from the delivered content', async () => {
       series,
       frontEnd,
       vehicles,
-      spriteSetOf: (id) => sets[id],
+      spriteSets: { held: (id) => sets[id] ?? null, read: async () => {} },
       driving,
       music,
       player,

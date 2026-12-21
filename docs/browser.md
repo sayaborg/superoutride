@@ -41,14 +41,13 @@ work (`LOADING_SLICE_MILLISECONDS`), each followed by a yield to the event loop 
 loop and input run between them and TITLE, the attract demo and the PRE-RACE card keep drawing while a course loads. The
 page's own startup reads once the files decided from the manifest before reading starts
 ([startup files](../src/shell/startup-files.ts)): the text tiles, then every file of the kinds the page reads whole
-(materials, engine sounds, vehicle sprite sets, vehicle and driving documents, the course index, screen pictures, music
+(materials, engine sounds, the vehicle sprite index, vehicle and driving documents, the course index, screen pictures, music
 documents, series, FREE PLAY rules, the front end, the contact explosion and the puffs, audio
-settings, surface sounds and engine loudness); courses, their products and recordings are read after it and are not
-among them. Its progress is the share of those files' bytes read (K, 2026-11-13): the sizes the manifest gives of the
+settings, surface sounds and engine loudness); courses, their products, the vehicle sprite sets and recordings are read
+after it and are not among them. Its progress is the share of those files' bytes read (K, 2026-11-13): the sizes the manifest gives of the
 files read, fetched, verified against their digests, decoded and admitted, over the sizes of them all. A file counts
 once read whole; nothing counts within one. Once the frame stands, every file left is fetched at once in reading order, and the startup's work runs in
-the same 8 ms slices: each file's decoding and its admission are units of work, and a vehicle sprite set's admission
-pauses between its pictures. The frame stands as soon as the text tiles are read, and the startup stands on LOADING
+the same 8 ms slices: each file's decoding and its admission are units of work. The frame stands as soon as the text tiles are read, and the startup stands on LOADING
 ([Screens](#screens)).
 Every run assembly, a DEV tuning rebuild included, picks a new run seed from `crypto.getRandomValues`;
 the composition root is the only place that draws randomness.
@@ -73,6 +72,18 @@ starts from delivered content, so DEV driving tuning and its displayed values re
 Sound, input, fullscreen, the DEV sound settings, the DEV camera adjustment, the
 RESULT delay and the SLOW DOWN utilizations belong to the page and persist. A failed assembly leaves no run and shows LOAD FAILED; its reason goes to
 the console and, with `dev=1`, outside the frame with Retry.
+
+### Vehicle sprite sets
+
+The page reads a vehicle sprite set when it first draws it, and holds it for the page's life
+([page sprite sets](../src/shell/page-sprite-sets.ts)); startup reads none. Each set is read in 8 ms slices of its own,
+its admission pausing between its pictures, so the frame loop runs while it is read. A run's assembly reads the sets of
+every vehicle the run may drive (the player's and those of `runDemand`) before it builds the run, as part of its
+loading; the attract demo's runs are assembled the same way. A card that draws vehicles, a vehicle's or a class's, is
+made without their pictures while any of their sets is unread, its text, chart and grid slots drawn, and asks for them;
+once every one is read it is made again with its pictures. A class's grid shows its cars once all of them are read,
+never some. A failed reading holds nothing: the card stays without its pictures, and the next that needs the set, a
+run's assembly, reads it again and, failing, shows LOAD FAILED.
 
 ## Screens
 

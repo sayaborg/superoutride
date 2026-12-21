@@ -601,8 +601,8 @@ references ([Vehicle physics](vehicle-physics.md#material-vehicle-and-driving-do
 
 Each set is delivered as authored, one file per set (manifest `vehicle-sprite-set`, its ID the set's name), and admitted
 when it is read, in the build with diagnostics at the set document's own pointers and in the page as its file arrives.
-The page reads every set at startup, before any vehicle is defined, so a vehicle always holds its pictures. The vehicle
-domain owns the admitted sets at run time: for a vehicle's color and lamp state it makes the set's one 16-slot palette
+The page reads a set only when it first draws it ([Browser](browser.md#vehicle-sprite-sets)); vehicles are admitted
+before, against the [vehicle sprite index](#vehicle-sprite-index). The vehicle domain owns the admitted sets at run time: for a vehicle's color and lamp state it makes the set's one 16-slot palette
 once and draws every picture with it, and it selects yaw/bank pictures. The image domain supplies only the generic
 sprite reader.
 
@@ -619,6 +619,16 @@ mixture's color in every color and lamp state; their shadows are the vehicle's o
 by each size's contract camera. Cars have 48 yaw images (7.5° apart); motorcycles 48 yaw by 5 bank images
 (`bankDegrees` 60). Their body is slots 1–3, one color from the highlight to the shade, which each color replaces; the
 brake lamp's off and on colors are 13379 and 31974.
+
+### Vehicle sprite index
+
+The content build derives one vehicle sprite index from the sets it has admitted (manifest `vehicle-sprite-index`, ID
+`sprites`, `superoutride.vehicle-sprite-index` version 1): `{format, version, sets: [{id, colors, bankVariants}]}`, each
+set's facts (`VehicleSpriteSetFacts`) in the order the build read them: its name, its color names in declaration order
+and its bank count. The sets are its only source, so a set and its entry always agree. Admission
+([`vehicle-sprite-index.ts`](../src/content/vehicle-sprite-index.ts)) requires every delivered set indexed once and no
+other, 1 to 8 colors, each named once, and a whole bank count of at least 1. Vehicles, series and runs read a set's
+facts from the index; only what draws a vehicle reads the set.
 
 ## Vehicle picture generator
 

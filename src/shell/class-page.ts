@@ -7,7 +7,7 @@ import {
   createVehiclePaletteVariant,
   selectVehicleSprite,
   type VehicleSpriteImages,
-  type VehicleSpriteSetOf,
+  type VehicleSpriteSet,
 } from '../vehicle/vehicle-sprite-set.js';
 import { PLAYER_DEPTH_PIXELS_PER_METER } from '../view/display-scale.js';
 import { drawScaledSprite, scaledSpriteBounds } from '../view/sprite.js';
@@ -268,53 +268,74 @@ function drawGrid(
 }
 
 /**
+ * A course's grid for the class's card: the class's field there as its RACE starts it with the player in the class's
+ * first vehicle (`classGridSlots`), each in its entry's color, the player's in the color its run takes unless chosen
+ * otherwise; entries appearing on the road are not on it. In a class of any vehicle each car's vehicle is null.
+ */
+function gridCourse(
+  runClass: SeriesClass,
+  road: ClassCourse,
+  course: CourseIndexEntry | null,
+  vehicles: Vehicles,
+): CardCourse {
+  const player = runClass.vehicles && vehicles(runClass.vehicles[0]!);
+  const slots = classGridSlots({ ...road, playerSlot: runClass.playerSlot }, player?.compiledVehicle.id ?? null);
+  const cars: readonly GridCar[] = [
+    {
+      slot: slots.player,
+      vehicle: player,
+      color: player && runPlayerColor({ ...road, fixedColors: runClass.fixedColors }, player, null),
+      player: true,
+    },
+    ...slots.others.flatMap(({ entry, slot }) =>
+      slot === null
+        ? []
+        : [
+            {
+              slot,
+              vehicle: entry.vehicle === null ? null : vehicles(entry.vehicle),
+              color: entry.color,
+              player: false,
+            },
+          ],
+    ),
+  ];
+  return { road, course, cars, rivals: slots.others.map(({ entry }) => entry) };
+}
+
+/** The sprite sets a class's card draws: those of the cars on its first course's grid. */
+export const classPageSpriteSets = (runClass: SeriesClass, vehicles: Vehicles): readonly string[] => [
+  ...new Set(
+    gridCourse(runClass, runClass.courses[0]!, null, vehicles).cars.flatMap((car) =>
+      car.vehicle ? [car.vehicle.spriteSet.id] : [],
+    ),
+  ),
+];
+
+/**
  * A class's card (SELECT CLASS) in `style` (K, 2026-11-19): its title, tagged with its series, its facts in rows, and
- * its first course's starting grid, each car drawn from its sprite set (`setOf`). A course's grid is the class's field
- * there as its RACE starts it with the player in the class's first vehicle (`classGridSlots`), each in its entry's
- * color, the player's in the color its run takes unless chosen otherwise; entries appearing on the road are not on it. A class of any vehicle shows its slots alone,
- * and a class of any course (`courses` null) its whole field, which a course's grid may cut.
+ * its first course's starting grid (`gridCourse`). A class of any vehicle shows its slots alone, and a class of any
+ * course (`courses` null) its whole field, which a course's grid may cut. The grid's cars are drawn from their sprite
+ * sets (`setOf`) once every one is read (`classPageSpriteSets`); until then it shows the slots alone.
  */
 export function classPage(
   runClass: SeriesClass,
   courses: readonly CourseIndexEntry[] | null,
   vehicles: Vehicles,
-  setOf: VehicleSpriteSetOf,
+  setOf: (id: string) => VehicleSpriteSet | null,
   style: CardStyle,
 ): CardPage {
-  const player = runClass.vehicles && vehicles(runClass.vehicles[0]!);
-  const cardCourse = (road: ClassCourse, course: CourseIndexEntry | null): CardCourse => {
-    const slots = classGridSlots({ ...road, playerSlot: runClass.playerSlot }, player?.compiledVehicle.id ?? null);
-    const cars: readonly GridCar[] = [
-      {
-        slot: slots.player,
-        vehicle: player,
-        color: player && runPlayerColor({ ...road, fixedColors: runClass.fixedColors }, player, null),
-        player: true,
-      },
-      ...slots.others.flatMap(({ entry, slot }) =>
-        slot === null
-          ? []
-          : [
-              {
-                slot,
-                vehicle: entry.vehicle === null ? null : vehicles(entry.vehicle),
-                color: entry.color,
-                player: false,
-              },
-            ],
-      ),
-    ];
-    return { road, course, cars, rivals: slots.others.map(({ entry }) => entry) };
-  };
-  const shown = runClass.courses.map((road, i) => cardCourse(road, courses?.[i] ?? null));
-  const { cars } = shown[0]!;
+  const shown = runClass.courses.map((road, i) => gridCourse(runClass, road, courses?.[i] ?? null, vehicles));
+  const grid = shown[0]!.cars;
+  const pictured = grid.every((car) => !car.vehicle || setOf(car.vehicle.spriteSet.id));
+  const cars = pictured ? grid : grid.map((car) => ({ ...car, vehicle: null }));
   const parts = classParts(runClass, shown, vehicles);
   // Each vehicle's images in each color shown, made once.
   const made = new Map<string, VehicleSpriteImages>();
   const images = (car: GridCar) => {
     const key = `${car.vehicle!.compiledVehicle.id}/${car.color}`;
     let shown = made.get(key);
-    if (!shown) made.set(key, (shown = createVehiclePaletteVariant(setOf(car.vehicle!.spriteSet.id), car.color!)));
+    if (!shown) made.set(key, (shown = createVehiclePaletteVariant(setOf(car.vehicle!.spriteSet.id)!, car.color!)));
     return shown;
   };
   return Object.freeze({

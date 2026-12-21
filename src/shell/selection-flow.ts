@@ -10,7 +10,8 @@ import {
 import type { FrontEndSelection, SelectableSeries } from '../content/front-end-selection.js';
 import { runPlayerColor } from '../race/run-setup.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
-import { spriteSetColors, type VehicleSpriteSetOf } from '../vehicle/vehicle-sprite-set.js';
+import { spriteSetColors } from '../vehicle/vehicle-sprite-set.js';
+import type { PageSpriteSets } from './page-sprite-sets.js';
 import type { SoftwareSurface } from '../view/software-surface.js';
 import type { TextLayer } from '../view/text-layer.js';
 import type { TilePicture } from '../image/tile-picture.js';
@@ -33,7 +34,7 @@ import {
 } from './card-rows.js';
 import type { CardPage } from './card-face.js';
 import type { CardStyle } from './card-styles.js';
-import { classPage } from './class-page.js';
+import { classPage, classPageSpriteSets } from './class-page.js';
 import { coursePage } from './course-page.js';
 import { vehicleCard } from './vehicle-card.js';
 import type { CompiledDrivingDefinition } from '../vehicle/compiled-driving-definition.js';
@@ -47,8 +48,8 @@ export interface SelectionCatalog {
   readonly series: SeriesCatalog;
   readonly frontEnd: FrontEndSelection;
   readonly vehicles: readonly CompiledVehicleDefinition[];
-  /** The vehicles' sprite sets, by set ID, which their cards draw. */
-  readonly spriteSetOf: VehicleSpriteSetOf;
+  /** The vehicles' sprite sets, by set ID, which their cards draw once read. */
+  readonly spriteSets: Pick<PageSpriteSets, 'held' | 'read'>;
   /** The driving definition the vehicles run under: their cards' engines rev and their graphs end at its fuel cut. */
   readonly driving: CompiledDrivingDefinition;
   /** The delivered tracks; the SETTINGS audition plays the latest, else the first. */
@@ -197,15 +198,29 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       },
     });
   const vehicleOf = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id)!;
-  // The class, course and vehicle cards' pages, one a card: made in the card style, and a vehicle's in the color, it is
-  // shown in, and made again when shown in another.
+  // The class, course and vehicle cards' pages, one a card: made in the card style and the look (a vehicle's color, and
+  // whether its pictures are read) it is shown in, and made again when shown in another.
   const pages = new Map<string, { readonly shown: string; readonly page: CardPage }>();
-  const pageOf = (card: string, make: (style: CardStyle) => CardPage, color = '') => {
+  const pageOf = (card: string, make: (style: CardStyle) => CardPage, look = '') => {
     const style = catalog.cardStyle.current(),
-      shown = `${style.id}/${color}`;
+      shown = `${style.id}/${look}`;
     let held = pages.get(card);
     if (held?.shown !== shown) pages.set(card, (held = { shown, page: make(style) }));
     return held.page;
+  };
+  // A card that draws vehicles is made without their pictures until their sprite sets (`ids`) are read, and then made
+  // again. Made without them, it asks for them; a failed reading leaves it so, and the run that needs the sets reads
+  // them again and fails visibly.
+  const picturedPageOf = (card: string, ids: readonly string[], make: (style: CardStyle) => CardPage, color = '') => {
+    const pictured = ids.every((id) => catalog.spriteSets.held(id) !== null);
+    return pageOf(
+      card,
+      (style) => {
+        if (!pictured) catalog.spriteSets.read(ids).catch(() => {});
+        return make(style);
+      },
+      `${color}/${pictured ? 'pictured' : 'reading'}`,
+    );
   };
   const coursePageOf = (id: string) => pageOf(`course/${id}`, (style) => coursePage(courseOf(id), style));
   const classRow = (): CardRow => {
@@ -219,8 +234,14 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
         name: c.title,
         dim: runsAnyCourse(c) && offered.length === 0,
         page: () =>
-          pageOf(`class/${chosen.id}/${c.id}`, (style) =>
-            classPage(c, runsAnyCourse(c) ? null : coursesOf(c).map(courseOf), vehicleOf, catalog.spriteSetOf, style),
+          picturedPageOf(`class/${chosen.id}/${c.id}`, classPageSpriteSets(c, vehicleOf), (style) =>
+            classPage(
+              c,
+              runsAnyCourse(c) ? null : coursesOf(c).map(courseOf),
+              vehicleOf,
+              catalog.spriteSets.held,
+              style,
+            ),
           ),
         confirm: () => {
           // Another class offers its own courses and vehicles.
@@ -278,10 +299,11 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
           name: `${manufacturer} ${model}`.toUpperCase(),
           page: () => {
             const color = colorOf(v);
-            return pageOf(
+            return picturedPageOf(
               `vehicle/${v.compiledVehicle.id}/${changes}`,
+              [v.spriteSet.id],
               (style) =>
-                vehicleCard(v, catalog.spriteSetOf(v.spriteSet.id), { color, changes }, catalog.driving, style),
+                vehicleCard(v, catalog.spriteSets.held(v.spriteSet.id), { color, changes }, catalog.driving, style),
               color,
             );
           },

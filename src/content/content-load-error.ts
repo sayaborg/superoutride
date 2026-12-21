@@ -16,6 +16,7 @@ export type ContentKind =
   | 'vehicle'
   | 'vehicle-listing'
   | 'vehicle-sprite-set'
+  | 'vehicle-sprite-index'
   | 'driving'
   | 'material'
   | 'engine-sound'

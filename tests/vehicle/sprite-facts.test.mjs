@@ -3,6 +3,12 @@ import test from 'node:test';
 import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { compileVehicleDefinitions, loadVehicleSpriteSets, spriteFactsOf } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
+import {
+  loadVehicleSpriteFacts,
+  readVehicleSpriteIndex,
+  VEHICLE_SPRITE_INDEX_ID,
+} from '../../src/content/vehicle-sprite-index.js';
+import { startupFiles } from '../../src/shell/startup-files.js';
 
 // A vehicle is admitted against its sprite set's facts alone (its ID, color names and bank count), never its pictures;
 // what draws it reads the set by that ID.
@@ -39,4 +45,18 @@ test("a listing is refused at its sprite set's facts: a color or bank count the 
   const banked = without({ bankVariants: 3 });
   assert.ok(!banked.ok);
   assert.ok(banked.diagnostics.some((d) => d.path === '/visuals/spriteSet'));
+});
+
+test("the delivered sprite index holds every set's facts, and startup reads it in place of the sets", async () => {
+  assert.deepEqual(await loadVehicleSpriteFacts(content), spriteFactsOf(sets));
+  const kinds = new Set(startupFiles(content.manifest).map((entry) => entry.kind));
+  assert.ok(kinds.has('vehicle-sprite-index') && !kinds.has('vehicle-sprite-set'));
+  // An index that leaves out a delivered set, or names one not delivered, is refused.
+  const index = await content.json('vehicle-sprite-index', VEHICLE_SPRITE_INDEX_ID);
+  const refused = (sets, path) => {
+    const read = readVehicleSpriteIndex(content.manifest, { ...index, sets });
+    assert.ok(!read.ok && read.diagnostics.some((d) => d.path === path), path);
+  };
+  refused(index.sets.slice(1), '/sets');
+  refused([...index.sets.slice(1), { ...index.sets[0], id: 'undelivered' }], `/sets/${index.sets.length - 1}/id`);
 });

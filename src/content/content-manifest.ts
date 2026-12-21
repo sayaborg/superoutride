@@ -44,6 +44,7 @@ const CONTENT_KINDS: readonly ContentKind[] = [
   'vehicle',
   'vehicle-listing',
   'vehicle-sprite-set',
+  'vehicle-sprite-index',
   'driving',
   'material',
   'engine-sound',

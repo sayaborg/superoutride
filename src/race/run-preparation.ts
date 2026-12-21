@@ -70,6 +70,8 @@ export async function prepareRun(
     : null;
   return Object.freeze({
     configuration,
+    /** The vehicles the run may drive: the player's first, then every other in first-use order (`runDemand`). */
+    vehicleIds: Object.freeze([...fieldVehicles.keys()]),
     /** The player's run vehicle and its reference identity. */
     vehicle: player.vehicle,
     vehicleSha256: player.sha256,

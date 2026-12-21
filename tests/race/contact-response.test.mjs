@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readDeliveredContent } from '../../tools/course/read-content.ts';
-import { loadVehicleDefinitions, loadVehicleSpriteSets, spriteFactsOf } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleSpriteFacts } from '../../src/content/vehicle-sprite-index.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
@@ -24,7 +25,7 @@ import { fieldClass } from './field-class.mjs';
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
 const definitions = await loadVehicleDefinitions(content, sounds);
-const sprites = spriteFactsOf(await loadVehicleSpriteSets(content));
+const sprites = await loadVehicleSpriteFacts(content);
 const materials = await loadSurfaceMaterials(content);
 const course = await loadDeliveredCourse(content, 'tsukuba', materials);
 const original = definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');

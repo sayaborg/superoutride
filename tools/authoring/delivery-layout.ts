@@ -11,6 +11,8 @@ function contentPath(kind: ContentKind, id: string, sha256: string): string {
       return `vehicle-listings/${id}.json`;
     case 'vehicle-sprite-set':
       return `sprites/${id}.json`;
+    case 'vehicle-sprite-index':
+      return 'vehicle-sprite-index.json';
     case 'driving':
       return `driving/${id}.json`;
     case 'material':
