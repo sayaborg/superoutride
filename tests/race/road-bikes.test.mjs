@@ -129,7 +129,7 @@ for (const [id, gears] of identities) {
           gearNames: entry.listing.visuals.gearNames,
           slowDown: false,
         },
-        record: null,
+        recordMs: null,
         split: null,
         message: null,
       },

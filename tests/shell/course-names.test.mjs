@@ -207,7 +207,7 @@ test('a course name as long as the course texts admit fits every screen that sho
         gearNames: player.listing.visuals.gearNames,
         slowDown: false,
       },
-      record: null,
+      recordMs: null,
       split: null,
       message: null,
     },

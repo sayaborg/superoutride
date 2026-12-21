@@ -61,7 +61,7 @@ function facts(race = {}) {
       gearNames: null,
       slowDown: false,
     },
-    record: null,
+    recordMs: null,
     split: null,
     message: null,
   };
@@ -131,4 +131,16 @@ test('the gear shows red while the handbrake opens the clutch', () => {
     free = gearPalettes(false);
   assert.equal(pulled.size, 1);
   assert.notDeepEqual(pulled, free);
+});
+
+test('before GO a TIME ATTACK record shows its time alone, centred on row 12 (K, 2026-12-21)', () => {
+  const text = recordingText();
+  writeHud(
+    { ...facts({ outcome: { status: 'READY', cause: null, endSeconds: null } }), recordMs: 83_456 },
+    text,
+    false,
+  );
+  const record = text.lines.find((l) => l.row === 12);
+  assert.equal(record.line, `RECORD 1'23"456`);
+  assert.equal(record.column, Math.floor((40 - record.line.length) / 2));
 });

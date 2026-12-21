@@ -194,7 +194,7 @@ test('the front end screens render from the delivered content', async () => {
         raceSeconds: 291.234,
         laps: null,
         bestLapSeconds: 57.123,
-        record: null,
+        recordMs: null,
       }),
       end: () => false,
     },
