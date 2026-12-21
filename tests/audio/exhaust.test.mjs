@@ -355,11 +355,13 @@ function drive({ sound, compiledVehicle }, quantum) {
   return out;
 }
 
-test('the exhaust kernel renders the same sound one sample at a time as 128 at a time', () => {
+test('the exhaust kernel renders the same sound one sample at a time, 128 at a time and a segment at once', () => {
   for (const vehicle of vehicles) {
-    const single = drive(vehicle, 1),
-      quanta = drive(vehicle, 128);
-    const differs = single.findIndex((value, n) => value !== quanta[n]);
-    assert.equal(differs, -1, `${vehicle.compiledVehicle.id} differs at sample ${differs}`);
+    const whole = drive(vehicle, 12032);
+    for (const quantum of [1, 128]) {
+      const divided = drive(vehicle, quantum);
+      const differs = whole.findIndex((value, n) => !Object.is(value, divided[n]));
+      assert.equal(differs, -1, `${vehicle.compiledVehicle.id} ${quantum} at a time differs at sample ${differs}`);
+    }
   }
 });

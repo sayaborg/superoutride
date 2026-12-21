@@ -151,10 +151,12 @@ export class Exhaust {
   private readonly pressure: Float64Array;
   // Mouths: each tube's returned wave, and the low-pass's coefficient.
   private readonly returned: Float64Array;
-  private readonly follow: number;
+  private readonly mouth: number;
   // Cylinders: the gas each holds (its volume at the outside's pressure) and that gas's density there over the tubes'.
   private readonly gas: Float64Array;
   private readonly density: Float64Array;
+  /** How far, in cycles, the crank has turned since each cylinder's valve opened. */
+  private readonly since: Float64Array;
   private readonly clearance: number;
   /** The crank's angle at the middle of a valve's opening, and its turn over a cycle. */
   private readonly centre: number;
@@ -222,7 +224,7 @@ export class Exhaust {
     this.pressure = new Float64Array(junctions);
     this.returned = new Float64Array(tubes.length);
     // ka = 1: the angular frequency c / radius.
-    this.follow = 1 - Math.exp((-2 * GAS.waveSpeed) / (diameter * rate));
+    this.mouth = 1 - Math.exp((-2 * GAS.waveSpeed) / (diameter * rate));
     this.clearance = sound.sweptVolume / (sound.compressionRatio - 1);
     this.centre = sound.cycleRevolutions === 2 ? 1.5 * Math.PI : Math.PI;
     this.turn = sound.cycleRevolutions * 2 * Math.PI;
@@ -231,6 +233,7 @@ export class Exhaust {
     // As it begins, every cylinder holds the outside's air.
     this.gas = Float64Array.from(sound.firingPhases, (opens) => this.volume((1 - opens) % 1));
     this.density = Float64Array.from(sound.firingPhases, () => TUBE_KELVIN / GAS.intakeKelvin);
+    this.since = new Float64Array(sound.firingPhases.length);
     this.unburned = new Float64Array(sound.firingPhases.length);
     this.burning = new Float64Array(sound.firingPhases.length);
     this.burnt = new Float64Array(sound.firingPhases.length);
@@ -256,7 +259,11 @@ export class Exhaust {
     this.afterfires++;
   }
 
-  /** Renders `count` samples from `offset`: `rpm` and `opening` are each sample's targets; `burns` false cuts the fuel. */
+  /**
+   * Renders `count` samples from `offset`: `rpm` and `opening` are each sample's targets; `burns` false cuts the fuel.
+   * A sample is three steps, each reading only what the one before decided: its inputs (`follow`), its events
+   * (`fire`) and its sound (the waves through valves, junctions, mouths, friction and wall).
+   */
   render(
     out: Float64Array,
     offset: number,
@@ -265,147 +272,190 @@ export class Exhaust {
     opening: ArrayLike<number>,
     burns: boolean,
   ): void {
-    const { sound, cells, first, end, cell, arriving, leaving, poles, shelves, states } = this;
-    const { pressure, portStart, portLine, returned, follow } = this;
-    const { gas, density, throatMost, perSample, unburned, burning, burnt, burnSamples } = this;
-    const { tubes, diameter } = sound.exhaust;
-    const { rubbed, friction, middle } = this;
-    const { valve } = sound.exhaust;
-    const cylinders = sound.firingPhases.length;
+    const { cells, cell, arriving } = this;
+    const { diameter } = this.sound.exhaust;
+    const lines = 2 * this.sound.exhaust.tubes.length;
+    for (let k = 0; k < count; k++) {
+      const previous = this.phase;
+      this.follow(rpm[k]!, opening[k]!);
+      this.fire(previous, burns);
+      // A line's cell holds the wave that left its length ago.
+      for (let l = 0; l < lines; l++) arriving[l] = cells[cell[l]!]!;
+      this.meet();
+      this.breathe();
+      const heard = this.leave();
+      this.rub();
+      this.pass();
+      out[offset + k] = diameter * heard;
+    }
+  }
+
+  /** The sample's inputs: the engine's speed and the throttle follow their targets, and the crank turns. */
+  private follow(rpm: number, opening: number): void {
+    this.rpm += this.smoothing * (rpm - this.rpm);
+    this.opening += this.smoothing * (opening - this.opening);
+    this.phase = (this.phase + this.rpm / this.cycleSamples) % 1;
+  }
+
+  /**
+   * The sample's events, from the crank's turn since `previous`: a valve that opened takes a new charge, and a valve
+   * shut lights the charge it let out unburned.
+   */
+  private fire(previous: number, burns: boolean): void {
+    const { sound, phase, since, unburned } = this;
+    const { open } = sound.exhaust.valve;
+    for (let i = 0; i < since.length; i++) {
+      const opens = sound.firingPhases[i]!;
+      const turned = phase - opens + 1;
+      since[i] = turned >= 1 ? turned - 1 : turned;
+      if (phase >= previous ? opens > previous && opens <= phase : opens > previous || opens <= phase)
+        this.charge(i, burns);
+      if (since[i]! >= open && unburned[i]! > 0) {
+        this.burning[i] = unburned[i]!;
+        this.burnt[i] = 0;
+        unburned[i] = 0;
+      }
+    }
+  }
+
+  /** Cylinder i's new charge, as its valve opens: burned, unburned to afterfire, or the outside's air with the fuel cut. */
+  private charge(i: number, burns: boolean): void {
+    const { sound } = this;
+    const volume = this.volume(this.since[i]!);
+    this.chargeSeed ^= this.chargeSeed << 13;
+    this.chargeSeed ^= this.chargeSeed >>> 17;
+    this.chargeSeed ^= this.chargeSeed << 5;
+    const charge =
+      ENGINE.closedCharge +
+      (1 - ENGINE.closedCharge) * this.opening +
+      LISTENED.chargeVariation * (this.chargeSeed / 2147483648);
+    const inPipe = burns && this.afterfires > 0;
+    this.afterfires = Math.max(0, this.afterfires - 1);
+    // The heat it did not get in the cylinder, as the swelling it makes at the outside's pressure.
+    if (inPipe)
+      this.unburned[i] =
+        (charge *
+          sound.sweptVolume *
+          (GAS.burnedKelvin - GAS.intakeKelvin) *
+          (volume / this.clearance) ** (GAS.gamma - 1)) /
+        (GAS.gamma * GAS.intakeKelvin);
+    const kelvin = burns && !inPipe ? GAS.burnedKelvin : GAS.intakeKelvin;
+    const opened = (charge * (kelvin / GAS.intakeKelvin) * sound.sweptVolume) / volume;
+    this.gas[i] = volume * opened ** (1 / GAS.gamma);
+    this.density[i] = (TUBE_KELVIN / kelvin) * opened ** ((GAS.gamma - 1) / GAS.gamma);
+  }
+
+  /** Junctions: each one's pressure, from the waves arriving at it. */
+  private meet(): void {
+    const { pressure, portStart, portLine, arriving } = this;
+    for (let j = 0; j < pressure.length; j++) {
+      let sum = 0;
+      for (let port = portStart[j]!; port < portStart[j + 1]!; port++) sum += arriving[portLine[port]!]!;
+      pressure[j] = (2 * sum) / (portStart[j + 1]! - portStart[j]!);
+    }
+  }
+
+  /** Valves: each cylinder's tube's wave leaving its valve, less the flow into the valve and the afterfire's. */
+  private breathe(): void {
+    const { sound, since, arriving, leaving, gas, density, burning, burnt, throatMost, perSample, burnSamples } = this;
+    const { valve, tubes } = sound.exhaust;
+    for (let i = 0; i < since.length; i++) {
+      const back = arriving[tubes.length + i]!;
+      // The flow from the tube's end into the valve.
+      let flow = 0;
+      if (since[i]! < valve.open) {
+        const volume = this.volume(since[i]!);
+        const position = since[i]! / valve.open;
+        const lift = 4 * position * (1 - position);
+        const throat = Math.min(1, throatMost * lift * lift);
+        if (throat > 0) {
+          const fill = gas[i]! / volume,
+            root = Math.cbrt(fill);
+          const full = fill * root;
+          const d = 2 * back - (full - 1) / GAS.gamma;
+          const size = Math.abs(d);
+          const K = d > 0 ? 1 / (throat * throat) - 1 : ((1 + (1 / throat - 1) ** 2) * density[i]!) / fill;
+          const g = 1 + (perSample * root) / volume;
+          const most = d > 0 ? CHOKED * throat : CHOKED * throat * Math.sqrt((fill * full) / density[i]!);
+          const m = size === 0 ? 0 : Math.min(through(size, K, g), most);
+          flow = d > 0 ? m : -m;
+          // A cylinder lets out no more in a sample than it holds.
+          if (perSample * -flow < gas[i]!) gas[i]! += perSample * flow;
+          else {
+            flow = -gas[i]! / perSample;
+            gas[i] = 0;
+          }
+        }
+      }
+      if (burning[i]! > 0) {
+        flow -=
+          (burning[i]! * (1 - Math.cos((2 * Math.PI * (burnt[i]! + 0.5)) / burnSamples))) / (burnSamples * perSample);
+        if (++burnt[i]! >= burnSamples) burning[i] = 0;
+      }
+      leaving[i] = back - flow;
+    }
+  }
+
+  /** Junctions' tubes take their junction's pressure, and mouths return their wave: what the mouths are heard to say. */
+  private leave(): number {
+    const { tubes } = this.sound.exhaust;
+    const { pressure, arriving, leaving, returned, mouth } = this;
     const up = tubes.length;
+    let heard = 0;
+    for (let t = 0; t < up; t++) {
+      const { from, to } = tubes[t]!;
+      if (from !== null) leaving[t] = pressure[from]! - arriving[up + t]!;
+      if (to !== null) {
+        leaving[up + t] = pressure[to]! - arriving[t]!;
+        continue;
+      }
+      returned[t]! += mouth * (arriving[t]! - returned[t]!);
+      leaving[up + t] = -returned[t]!;
+      heard += arriving[t]! - returned[t]!;
+    }
+    return heard;
+  }
+
+  /** Friction: the two waves passing each tube's middle. */
+  private rub(): void {
+    const { cells, first, end, rubbed, friction, middle } = this;
+    const up = this.sound.exhaust.tubes.length;
+    for (let r = 0; r < rubbed.length; r++) {
+      const t = rubbed[r]!;
+      const down = middle[t]!,
+        back = middle[up + t]!;
+      const above = cells[down]!,
+        below = cells[back]!;
+      const d = 2 * (above - below);
+      const m = d > 0 ? through(d, friction[t]!, 2) : -through(-d, friction[t]!, 2);
+      cells[down] = below + m;
+      cells[back] = above - m;
+      if (++middle[t]! === end[t]!) middle[t] = first[t]!;
+      if (++middle[up + t]! === end[up + t]!) middle[up + t] = first[up + t]!;
+    }
+  }
+
+  /** Each wave leaving takes its line's cell, less what the wall takes: the four shelves, one after another. */
+  private pass(): void {
+    const { cells, first, end, cell, leaving, poles, shelves, states } = this;
     const p0 = poles[0]!,
       p1 = poles[1]!,
       p2 = poles[2]!,
       p3 = poles[3]!;
-    for (let k = 0; k < count; k++) {
-      this.rpm += this.smoothing * (rpm[k]! - this.rpm);
-      this.opening += this.smoothing * (opening[k]! - this.opening);
-      const previous = this.phase;
-      const phase = (previous + this.rpm / this.cycleSamples) % 1;
-      this.phase = phase;
-      // A line's cell holds the wave that left its length ago.
-      for (let l = 0; l < 2 * up; l++) arriving[l] = cells[cell[l]!]!;
-
-      // Junctions.
-      for (let j = 0; j < pressure.length; j++) {
-        let sum = 0;
-        for (let port = portStart[j]!; port < portStart[j + 1]!; port++) sum += arriving[portLine[port]!]!;
-        pressure[j] = (2 * sum) / (portStart[j + 1]! - portStart[j]!);
-      }
-
-      // Valves.
-      for (let i = 0; i < cylinders; i++) {
-        const opens = sound.firingPhases[i]!;
-        let since = phase - opens + 1;
-        if (since >= 1) since -= 1;
-        const back = arriving[up + i]!;
-        // The flow from the tube's end into the valve.
-        let flow = 0;
-        if (since < valve.open) {
-          const volume = this.volume(since);
-          if (phase >= previous ? opens > previous && opens <= phase : opens > previous || opens <= phase) {
-            // The valve opens on a new charge.
-            this.chargeSeed ^= this.chargeSeed << 13;
-            this.chargeSeed ^= this.chargeSeed >>> 17;
-            this.chargeSeed ^= this.chargeSeed << 5;
-            const charge =
-              ENGINE.closedCharge +
-              (1 - ENGINE.closedCharge) * this.opening +
-              LISTENED.chargeVariation * (this.chargeSeed / 2147483648);
-            const inPipe = burns && this.afterfires > 0;
-            this.afterfires = Math.max(0, this.afterfires - 1);
-            // The heat it did not get in the cylinder, as the swelling it makes at the outside's pressure.
-            if (inPipe)
-              unburned[i] =
-                (charge *
-                  sound.sweptVolume *
-                  (GAS.burnedKelvin - GAS.intakeKelvin) *
-                  (volume / this.clearance) ** (GAS.gamma - 1)) /
-                (GAS.gamma * GAS.intakeKelvin);
-            const kelvin = burns && !inPipe ? GAS.burnedKelvin : GAS.intakeKelvin;
-            const opened = (charge * (kelvin / GAS.intakeKelvin) * sound.sweptVolume) / volume;
-            gas[i] = volume * opened ** (1 / GAS.gamma);
-            density[i] = (TUBE_KELVIN / kelvin) * opened ** ((GAS.gamma - 1) / GAS.gamma);
-          }
-          const position = since / valve.open;
-          const lift = 4 * position * (1 - position);
-          const throat = Math.min(1, throatMost * lift * lift);
-          if (throat > 0) {
-            const fill = gas[i]! / volume,
-              root = Math.cbrt(fill);
-            const full = fill * root;
-            const d = 2 * back - (full - 1) / GAS.gamma;
-            const size = Math.abs(d);
-            const K = d > 0 ? 1 / (throat * throat) - 1 : ((1 + (1 / throat - 1) ** 2) * density[i]!) / fill;
-            const g = 1 + (perSample * root) / volume;
-            const most = d > 0 ? CHOKED * throat : CHOKED * throat * Math.sqrt((fill * full) / density[i]!);
-            const m = size === 0 ? 0 : Math.min(through(size, K, g), most);
-            flow = d > 0 ? m : -m;
-            // A cylinder lets out no more in a sample than it holds.
-            if (perSample * -flow < gas[i]!) gas[i]! += perSample * flow;
-            else {
-              flow = -gas[i]! / perSample;
-              gas[i] = 0;
-            }
-          }
-        } else if (unburned[i]! > 0) {
-          burning[i] = unburned[i]!;
-          burnt[i] = 0;
-          unburned[i] = 0;
-        }
-        if (burning[i]! > 0) {
-          flow -=
-            (burning[i]! * (1 - Math.cos((2 * Math.PI * (burnt[i]! + 0.5)) / burnSamples))) / (burnSamples * perSample);
-          if (++burnt[i]! >= burnSamples) burning[i] = 0;
-        }
-        leaving[i] = back - flow;
-      }
-
-      // Junctions' tubes, and mouths.
-      let heard = 0;
-      for (let t = 0; t < up; t++) {
-        const { from, to } = tubes[t]!;
-        if (from !== null) leaving[t] = pressure[from]! - arriving[up + t]!;
-        if (to !== null) {
-          leaving[up + t] = pressure[to]! - arriving[t]!;
-          continue;
-        }
-        returned[t]! += follow * (arriving[t]! - returned[t]!);
-        leaving[up + t] = -returned[t]!;
-        heard += arriving[t]! - returned[t]!;
-      }
-
-      // Friction: the two waves passing each tube's middle.
-      for (let r = 0; r < rubbed.length; r++) {
-        const t = rubbed[r]!;
-        const down = middle[t]!,
-          back = middle[up + t]!;
-        const above = cells[down]!,
-          below = cells[back]!;
-        const d = 2 * (above - below);
-        const m = d > 0 ? through(d, friction[t]!, 2) : -through(-d, friction[t]!, 2);
-        cells[down] = below + m;
-        cells[back] = above - m;
-        if (++middle[t]! === end[t]!) middle[t] = first[t]!;
-        if (++middle[up + t]! === end[up + t]!) middle[up + t] = first[up + t]!;
-      }
-      // Each wave leaving takes its line's cell, less what the wall takes: the four shelves, one after another.
-      for (let l = 0; l < 2 * up; l++) {
-        const w0 = leaving[l]!,
-          q = 4 * l,
-          s = 8 * l;
-        const w1 = shelves[s]! * w0 + states[q]!;
-        states[q] = shelves[s + 1]! * w0 - p0 * w1;
-        const w2 = shelves[s + 2]! * w1 + states[q + 1]!;
-        states[q + 1] = shelves[s + 3]! * w1 - p1 * w2;
-        const w3 = shelves[s + 4]! * w2 + states[q + 2]!;
-        states[q + 2] = shelves[s + 5]! * w2 - p2 * w3;
-        const w4 = shelves[s + 6]! * w3 + states[q + 3]!;
-        states[q + 3] = shelves[s + 7]! * w3 - p3 * w4;
-        cells[cell[l]!] = w4;
-        if (++cell[l]! === end[l]!) cell[l] = first[l]!;
-      }
-      out[offset + k] = diameter * heard;
+    for (let l = 0; l < leaving.length; l++) {
+      const w0 = leaving[l]!,
+        q = 4 * l,
+        s = 8 * l;
+      const w1 = shelves[s]! * w0 + states[q]!;
+      states[q] = shelves[s + 1]! * w0 - p0 * w1;
+      const w2 = shelves[s + 2]! * w1 + states[q + 1]!;
+      states[q + 1] = shelves[s + 3]! * w1 - p1 * w2;
+      const w3 = shelves[s + 4]! * w2 + states[q + 2]!;
+      states[q + 2] = shelves[s + 5]! * w2 - p2 * w3;
+      const w4 = shelves[s + 6]! * w3 + states[q + 3]!;
+      states[q + 3] = shelves[s + 7]! * w3 - p3 * w4;
+      cells[cell[l]!] = w4;
+      if (++cell[l]! === end[l]!) cell[l] = first[l]!;
     }
   }
 }

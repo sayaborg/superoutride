@@ -110,8 +110,10 @@ the cylinder, `g m + K m²/2 = |d|`, `K = 1/a² − 1` into the cylinder and `(1
 `m = 2|d| / (g + sqrt(g² + 2K|d|))` (`through`), and no faster than sound in the throat. A cylinder starts holding the outside's air; its valve opens with the
 middle of its opening at the middle of the exhaust stroke (a two-stroke's at bottom dead centre), and as it opens the
 cylinder takes its charge, `closedCharge + (1 − closedCharge) × opening` of a full one varied by up to `chargeVariation`
-(seeded xorshift32 at firings), burned unless the fuel is cut or it afterfires. Nothing allocates while rendering, and
-the sound is the same however the calls divide the samples.
+(seeded xorshift32 at firings), burned unless the fuel is cut or it afterfires. A sample is three steps, each reading only what the
+one before decided: its inputs (the engine's speed and the throttle followed, the crank turned), its events (a valve
+opening takes its charge, a valve shut lights its afterfire) and its sound. Nothing allocates while rendering, and the
+sound is the same however the calls divide the samples.
 
 **What it reads.** The engine sound's exhaust as it is written ([its rules](#observations-and-engine-sounds)): the
 valve, the one diameter and the tubes, cylinder `i`'s tube `i`. Junctions are numbered from 0, so their count is the
