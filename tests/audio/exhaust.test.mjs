@@ -303,6 +303,20 @@ test('an afterfire sounds in the exhaust kernel', () => {
   }
 });
 
+test('two afterfires asked together each burn a charge of their own', () => {
+  const { sound, compiledVehicle } = vehicle('911_TURBO_3_3_1986');
+  const rpm = compiledVehicle.powertrain.idleRpm * 2;
+  // The kernel asked for `count` afterfires at once, then a quarter second at that rpm with the throttle shut.
+  const fired = (count) => {
+    const kernel = new Exhaust(sound, rate, 0.025);
+    for (let i = 0; i < count; i++) kernel.afterfire();
+    const out = new Float64Array(rate / 4);
+    kernel.render(out, 0, out.length, new Float64Array(out.length).fill(rpm), new Float64Array(out.length), true);
+    return level(out).rms;
+  };
+  assert.ok(fired(2) > fired(1) + 1, `${fired(2)} dB for two against ${fired(1)} dB for one`);
+});
+
 test('the exhaust kernel refuses a rate not above twice its highest shelf', () => {
   const { sound } = vehicles[0];
   assert.throws(() => new Exhaust(sound, 20480, 0.025), RangeError);

@@ -168,7 +168,8 @@ export class Exhaust {
   private readonly burning: Float64Array;
   private readonly burnt: Float64Array;
   private readonly burnSamples: number;
-  private afterfiring = false;
+  /** The afterfires asked for and not yet burning: each takes the next charge in turn. */
+  private afterfires = 0;
   private readonly smoothing: number;
   private readonly cycleSamples: number;
   private phase = 0;
@@ -247,9 +248,12 @@ export class Exhaust {
     );
   }
 
-  /** The next charge leaves its cylinder unburned and burns in the pipe. When is the game's to say. */
+  /**
+   * One more charge leaves its cylinder unburned and burns in the pipe: the next not yet taken by an earlier afterfire,
+   * consumed even when the fuel is cut. When is the game's to say.
+   */
   afterfire(): void {
-    this.afterfiring = true;
+    this.afterfires++;
   }
 
   /** Renders `count` samples from `offset`: `rpm` and `opening` are each sample's targets; `burns` false cuts the fuel. */
@@ -308,8 +312,8 @@ export class Exhaust {
               ENGINE.closedCharge +
               (1 - ENGINE.closedCharge) * this.opening +
               LISTENED.chargeVariation * (this.chargeSeed / 2147483648);
-            const inPipe = burns && this.afterfiring;
-            this.afterfiring = false;
+            const inPipe = burns && this.afterfires > 0;
+            this.afterfires = Math.max(0, this.afterfires - 1);
             // The heat it did not get in the cylinder, as the swelling it makes at the outside's pressure.
             if (inPipe)
               unburned[i] =
