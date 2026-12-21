@@ -26,9 +26,7 @@ Each line is one area as it stands, with the document that owns it.
   straight between the originals' points, their material ended at the plan's clearance and their ground at each
   original's own limit beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the
   lying pictures have no material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
-- **Features no course uses.** A grid longer than 16 slots (`startGridSlots` 32) stays in the engine
-  ([Content and gameplay](content-and-gameplay.md)).
-  So do three of the format's general constructs, each part of a rule every course follows: `text` Strips, the road's
+- **Features no course uses.** Three of the format's general constructs, each part of a rule every course follows: `text` Strips, the road's
   lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
   color; and the environments' `repeat`, the one repeat every element list takes.
 - **Course format.** Plans of straights and arcs, positions measured from joints, lanes, Lateral values, Strips, gates
@@ -91,7 +89,7 @@ K's second audit (2026-12-22) is mended part by part, each by one principle; eac
 - AS-6, a measurement by what its run read: the planned lap at the race's lines, the reference times holding their
   lines, the course identity without picture indices, the measured products' inputs enumerated, and the content
   compile's steps by type.
-- **AS-1 — A course is a sequence of Sections.** Left: the grid's one limit (B1); the course format as a sequence of
+- **AS-1 — A course is a sequence of Sections.** Left: the course format as a sequence of
   Sections, each leaving by its `exit` (S1); leaving and joining by reference, not by a boundary's name (A3); an
   appearance within its Section (L05); grid slots apart by the grid bodies (L09).
 

@@ -191,7 +191,7 @@ export function runPlayerColor(
  * player the rearmost entry of its vehicle, standing in that entry's slot (`own`), the rearmost of their slots (`last`)
  * or the frontmost (`first`), and every other entry its own vehicle (from `field.vehicleOf`) and color; TIME ATTACK
  * stands the player alone in the grid's first slot (`aloneClass`), without traffic. The grid is the
- * slots the field's vehicles start from (`courseStartGrid`), whose last is the sixteenth or a shorter grid's last. Traffic
+ * slots the field's vehicles start from (`courseStartGrid`), sixteen at most. Traffic
  * candidates come from `field.vehicleOf` with their drivers, compiled once. The player's color is
  * `runPlayerColor`'s.
  */

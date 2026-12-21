@@ -12,7 +12,7 @@ import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '.
 
 const places = ['../../content/courses/', '../../content/originals/courses/'].map((p) => new URL(p, import.meta.url));
 
-test('every course has a car grid and a bike grid, each with a run of competitors', async () => {
+test('every course has a car grid and a bike grid, each a run of competitors', async () => {
   let courses = 0;
   for (const place of places)
     for (const file of (await readdir(place)).filter((f) => f.endsWith('.course.json'))) {
@@ -20,11 +20,13 @@ test('every course has a car grid and a bike grid, each with a run of competitor
       const starts = document.sections.flatMap((s) => s.gates.filter((g) => g.kind === 'start'));
       assert.equal(starts.length, 1, file);
       const [start] = starts;
-      assert.ok(start.grid.length >= RUN_RULE_LIMITS.competitors, `${file}: its car grid`);
-      assert.ok(
-        start.bikeGrid !== null && start.bikeGrid.length >= RUN_RULE_LIMITS.competitors,
-        `${file}: its bike grid`,
-      );
+      assert.equal(start.grid.length, RUN_RULE_LIMITS.competitors, `${file}: its car grid`);
+      assert.equal(start.bikeGrid?.length, RUN_RULE_LIMITS.competitors, `${file}: its bike grid`);
+      // A grid holds no slot a run does not use: one more is refused.
+      start.grid.push(start.grid.at(-1));
+      const read = readCourseDocument(document, file);
+      assert.equal(read.ok, false, `${file}: a seventeenth slot`);
+      assert.match(read.diagnostics[0].path, /\/grid$/);
       courses++;
     }
   assert.ok(courses > 2);
