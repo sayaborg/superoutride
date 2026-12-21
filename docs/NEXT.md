@@ -176,7 +176,10 @@ the course's limits, as a tunnel's walls already are (K, 2026-12-20). This carri
 - WC-1, done: `extend` continues `up` too.
 - WC-2, done: CONTINENTAL CIRCUS MONACO's tunnel laid as boards: every ceiling record, its mouth's included, a board
   continuing right and up; its zone's side face, the inner wall, at each of its zone's stations.
-- WC-3: TSUKUBA's 12 walls as rows of boards along their Boundaries.
+- WC-3, done: TSUKUBA's 12 walls as rows of boards along their Boundaries: a board every 2 m, 2 m wide outward from
+  its Boundary (gap-free on a straight while a board is at least two thirds of the spacing wide), a short post (under
+  0.5 m along) a narrow board as wide as it is long; a board solid from the ground to its top continues outward to the
+  frame's edge, so a rail stays whole in a hairpin. 28 images, 3,509 boards and 1,761 posts.
 - WC-4: FINAL LAP 2 JAPAN's underpass's two solid walls as the course's limits over their stretch.
 - WC-5, the cleanup: `walls` and `ceilings` removed from the course format, its compiler, renderer, contacts, editor,
   viewer and documents; this section and Stage RM's and Stage TW's notes of them with it.
