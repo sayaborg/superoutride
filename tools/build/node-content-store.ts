@@ -33,3 +33,30 @@ export function createNodeContentStore(root: URL = CONTENT_ROOT): ContentStore {
     },
   });
 }
+
+/**
+ * Apply changes to the files under `root`, each a path and its new bytes or null to remove it, all or nothing as far as
+ * the file system allows: every new file is written beside its target first, and only when all are written does each
+ * take its place and each removal happen; a failure before then leaves `root` as it was.
+ */
+export async function applyContentChanges(
+  changes: readonly { readonly path: string; readonly bytes: Uint8Array<ArrayBuffer> | null }[],
+  root: URL = CONTENT_ROOT,
+): Promise<void> {
+  const staged: { readonly temporary: URL; readonly target: URL }[] = [];
+  try {
+    for (const { path, bytes } of changes) {
+      if (!bytes) continue;
+      const target = new URL(path, root),
+        temporary = new URL(`${path}.${randomUUID()}.tmp`, root);
+      await mkdir(new URL('./', target), { recursive: true });
+      staged.push({ temporary, target });
+      await writeFile(temporary, bytes);
+    }
+  } catch (error) {
+    await Promise.all(staged.map(({ temporary }) => rm(temporary, { force: true })));
+    throw error;
+  }
+  for (const { temporary, target } of staged) await rename(temporary, target);
+  for (const { path, bytes } of changes) if (!bytes) await rm(new URL(path, root), { force: true });
+}

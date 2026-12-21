@@ -101,8 +101,11 @@ export interface EditorContext {
    * together. The promise settles with the revision written, or null when nothing was (the edit refused and said).
    */
   setFiles(files: readonly (readonly [string, EditedBytes, number])[], label: string): Promise<number | null>;
-  /** The preview measurements: saved-product files measured here, used while current, never saved or undone. */
-  preview(): ReadonlyMap<string, Uint8Array<ArrayBuffer>>;
+  /**
+   * The preview measurements: saved-product files measured here, or null for one the measurement removes, used while
+   * current, never saved or undone.
+   */
+  preview(): ReadonlyMap<string, Uint8Array<ArrayBuffer> | null>;
   /**
    * Ask about a compiled course: answered from the latest compile that succeeded, whose generation (the history step it
    * compiled) the answer carries.
@@ -114,7 +117,7 @@ export interface EditorContext {
    */
   delivery(step: number): Promise<readonly DeliveredFile[] | null>;
   /** Add preview measurements and compile again. */
-  addPreview(files: readonly (readonly [string, Uint8Array<ArrayBuffer>])[]): void;
+  addPreview(files: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[]): void;
   /** The published build's `authored/` directory, which workers open. */
   readonly root: string;
   /** Called after every change of state: an edit, an undo or a compile. */

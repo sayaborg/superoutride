@@ -384,9 +384,10 @@ npm run sprite -- import --all --check
 
 `import` makes the master of `content/sprite-sources/<name>.png` and its recipe, or of every source with `--all`, and
 writes it as `content/images/<name>.json` (replacing one of that name), and its reflection as `<name>-mirrored` when the
-recipe has `mirror`; the result lists its images and those that differed from the saved ones (`changed`) or were not
-saved (`missing`), which it wrote. With `--check` it writes nothing and fails naming every image that differs or is
-missing: `npm run check:sprites`, which `check` and `npm test` run, holds
+recipe has `mirror`, and removes a `-mirrored` the recipe no longer makes. Those are one change set
+(`spriteImportChanges`): the images that differ from the saved ones (`changed`), those not saved (`missing`) and the
+reflections to remove (`removed`), which the result lists and an import writes all or nothing. With `--check` it writes
+nothing and fails naming every change of that set: `npm run check:sprites`, which `check` and `npm test` run, holds
 [every course image with a source to its import](image-assets.md#sprite-operations).
 
 ### Applying changes
@@ -404,8 +405,10 @@ checkout is not the one the archive names (an added file must not exist), when t
 originals' place, when a sprite source the archive adds or changes would write a picture of a name the originals'
 place holds, when such a source does not import, or when the content would not compile. Every such source is imported
 again with Node, and its course images are the import's, never the archive's (the browser and Node may differ in a
-computation's last digit): `<name>`, `<name>-mirrored` when its recipe mirrors it, and a `<name>-mirrored` the import no
-longer makes is deleted. Then it writes and deletes the files under `content/` and prints, on one line, what it wrote,
+computation's last digit), the sprite command's change set over the checkout seen through the archive: `<name>`,
+`<name>-mirrored` when its recipe mirrors it, and a `<name>-mirrored` the import no longer makes is deleted. Then it
+writes and deletes the files under `content/` all or nothing (`applyContentChanges`: every new file is written beside
+its target before any takes its place or any removal happens) and prints, on one line, what it wrote,
 deleted and imported and each picture whose bytes differ from the archive's (which the PR names); on a second line,
 the courses whose measured products are now stale and whether engine loudness is, found from the saved products'
 identities without solving a racing line or running anything (`staleMeasurements`). Then run

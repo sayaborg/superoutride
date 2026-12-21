@@ -1,6 +1,5 @@
 import { compileContent } from '../authoring/compile-content.js';
 import { planMeasurement, runMeasureJob, type MeasureResult } from '../authoring/measure.js';
-import { formatSavedJson } from '../../src/content/saved-json.js';
 import { workerStore } from '../browser-shared/worker-store.js';
 import type { JobMessage, JobRequest, MeasureMessage, MeasureRequest } from './measure-protocol.js';
 
@@ -63,11 +62,8 @@ scope.addEventListener('message', async ({ data }) => {
       }
     };
     await Promise.all(Array.from({ length: Math.max(1, data.workers) }, consume));
-    const { writes, report } = plan.assemble(results);
-    const files: [string, string | null][] = writes
-      .filter(({ text, previous }) => previous === null || formatSavedJson(previous) !== text)
-      .map(({ path, text }) => [path, text]);
-    for (const path of plan.extra) files.push([path, null]);
+    const { changes, report } = plan.assemble(results);
+    const files: [string, string | null][] = changes.map(({ path, text }) => [path, text]);
     scope.postMessage({ type: 'done', seconds: (performance.now() - started) / 1000, files, report });
   } catch (error) {
     scope.postMessage({ type: 'error', message: error instanceof Error ? error.message : String(error) });
