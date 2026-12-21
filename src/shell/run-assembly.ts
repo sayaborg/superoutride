@@ -16,7 +16,7 @@ import type { loadVehicleDefinitions } from '../content/vehicle-catalog.js';
 import { createCourseRace } from '../race/course-race.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import { runResult } from './run-result.js';
-import { writeHud, type HudFacts } from './run-hud.js';
+import { writeHud } from './run-hud.js';
 import type { TextLayer } from '../view/text-layer.js';
 import { drawRivalMarker, markerWord } from '../view/rival-marker.js';
 import type { createCoursePerformanceHud } from './course-performance-hud.js';
@@ -376,13 +376,6 @@ async function assembleCourseRun(
     string | null
   >((found, section) => finishes.get(section) ?? found, null);
   const routeGoal = (): string | null => goal;
-  // The record READY shows, with the name of the vehicle it was set with.
-  const readyRecord = (): HudFacts['record'] => {
-    const shown = active.records?.shown;
-    if (!shown) return null;
-    const listing = vehicles.find((v) => v.compiledVehicle.id === shown.vehicleId)?.listing;
-    return { timeMs: shown.timeMs, vehicle: listing ? listing.metadata.model.toUpperCase() : shown.vehicleId };
-  };
   // The PRE-RACE card's facts: the field, the player's slot on its grid and the record READY shows.
   if (report) {
     const { entries } = active.setup;
@@ -520,7 +513,7 @@ async function assembleCourseRun(
             player: observations.player,
             camera: lifecycle.camera,
             run: hudRun(active.setup),
-            record: readyRecord(),
+            recordMs: active.records?.shown?.timeMs ?? null,
             split: active.records?.split ?? null,
             message: active.messages.shown,
           },
