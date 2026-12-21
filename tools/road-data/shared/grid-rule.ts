@@ -1,5 +1,5 @@
 import type { CourseGateDocument, CoursePosition, Lateral } from '../../../src/course/course-document.js';
-import { GRID_BODIES, RUN_RULE_LIMITS } from '../../../src/course/run-rules.js';
+import { GRID_BODIES, gridBodiesOverlap, RUN_RULE_LIMITS, type GridBody } from '../../../src/course/run-rules.js';
 import { nearestClear } from '../../../src/course/vehicle-place.js';
 import { laneCentre, micrometre } from './section-writing.js';
 import { GRID_FORMS } from './shared-constants.js';
@@ -52,8 +52,6 @@ export interface StartGrids extends GridStand {
   readonly laneWidth: number;
 }
 
-type Body = { readonly length: number; readonly width: number };
-
 /** A lateral moved `metres` right. */
 const shifted = (lateral: Lateral, metres: number): Lateral =>
   typeof lateral === 'number'
@@ -61,8 +59,8 @@ const shifted = (lateral: Lateral, metres: number): Lateral =>
     : { ...lateral, offset: micrometre(lateral.offset + metres) };
 
 /** Whether bodies `body` at places `p` and `q` overlap. */
-const overlap = (body: Body, p: OriginalPlace, q: OriginalPlace) =>
-  Math.abs(q.ahead - p.ahead) < body.length && Math.abs(q.right - p.right) < body.width;
+const overlap = (body: GridBody, p: OriginalPlace, q: OriginalPlace) =>
+  gridBodiesOverlap(body, q.ahead - p.ahead, q.right - p.right);
 
 /**
  * The original's places at GO, front to back, as many as a run's competitors: a rule's in the order it lays them; a
@@ -157,7 +155,7 @@ export function ruleGrid(kind: GridKind, options: StartGrids, clear: GridClear =
   const reach = Math.max(...options.limits);
   const laidOriginals: { readonly place: GridPlace; readonly right: number }[] = [];
   const beside = (s: number, right: number) =>
-    laidOriginals.every((p) => Math.abs(p.place.s - s) >= body.length || Math.abs(p.right - right) >= body.width);
+    laidOriginals.every((p) => !gridBodiesOverlap(body, p.place.s - s, p.right - right));
   originals.forEach((place, k) => {
     const moved = (d: number) => ({ s: place.s, lateral: shifted(place.lateral, d) });
     const d = nearestClear(reach, (d) => beside(place.s, originalRights[k]! + d) && clear(kind, moved(d)));
