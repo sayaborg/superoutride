@@ -120,7 +120,8 @@ through the contact's frame (`s + t·(right·tangent)/J`, `l + t·(right·surfac
 the contact. A tire stands on the tread lying there, else the ground's material ([Treads](content-and-gameplay.md#treads)).
 The station's tire law reads the mean of its tires' grip factors and rolling resistances, a tire on no material
 counting zero. A loaded station's tires on a tread push its layer aside: each meets `½ ρ v² w d` against its place's
-velocity over the ground, the part along the ground, applied at its place with the tire forces.
+velocity over the ground, the part along the ground, applied at its place with the tire forces, in the one wrench
+that integration and pitch protection both evaluate.
 
 ### Suspension
 
@@ -544,14 +545,15 @@ steering](#actuators-and-steering)): the drive side, TCS and MSR, which bounds t
 brake side, ABS, which bounds the pedal brake. The player's input drives with the vehicle's `wheelSlip`, every planned
 driver with both sides on. They only bound the opening and the pedal brake, so they are an aid on the input side; pitch
 protection always acts. TCS, MSR and ABS invert the wheel residual at the peak slip `P = grip*3*mu/c`, along the wheel.
-With the pedal brake request and zero drive, a station's brake at zero drive is its ABS-limited brake where ABS acts,
-else its pedal brake:
+A station's brake against a drive torque is its pedal brake, ABS-limited against that drive where ABS acts, plus its
+handbrake (below); one function composes it for the bounds and for the wheel solve. Its brake at zero
+drive is that brake against zero drive:
 
 - TCS gives each forward-moving driven station an upper drive-torque bound: the net torque that
   reaches maximum rolling speed in the step, plus that station's brake at zero drive.
 - MSR gives each driven station moving forward faster than tire v0 a lower drive-torque bound
-  (engine braking): the net torque that reaches minimum rolling speed, plus the same brake, capped at zero. The pedal
-  brake takes its share first; engine braking gets the rest.
+  (engine braking): the net torque that reaches minimum rolling speed, plus the same brake, capped at zero. The
+  brakes take their share first; engine braking gets the rest.
 
 Each total bound is the station bound divided by its fixed drive fraction, taking the tighter
 station; one opening drives both axles, so a limit on either axle changes drive to both. Stations
@@ -582,7 +584,8 @@ h'' + 2*w*h' + w^2*h >= 0      w = 6 rad/s
 h = limit - pitch (nose up)    h = pitch + limit (nose down)
 ```
 
-`h''` uses the body pitch acceleration of the integration wrench; the road line's own acceleration is
+`h''` uses the body pitch acceleration of the integration wrench, every force and moment on the body but the bump
+stops' each added once, the treads' push included; the road line's own acceleration is
 neglected. The nose-up side is part of the drive-torque bound: with the brake request fixed, it tests
 the drive torque the requested opening would deliver (capped by TCS), and if that fails but zero
 drive holds, 12 bounded bisections of total drive torque select a feasible sampled lower endpoint;
