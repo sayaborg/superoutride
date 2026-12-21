@@ -26,8 +26,8 @@ Each line is one area as it stands, with the document that owns it.
   straight between the originals' points, their material ended at the plan's clearance and their ground at each
   original's own limit beside the road; OUTRUN's forks and goals are the original's, with parting gates, and the
   lying pictures have no material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
-- **Features no course uses.** BRANCH (forks, seam joins and signs shown by a fork's choice) and a grid longer than 16 slots (`startGridSlots` 32) stay
-  in the engine ([Content and gameplay](content-and-gameplay.md)).
+- **Features no course uses.** A grid longer than 16 slots (`startGridSlots` 32) stays in the engine
+  ([Content and gameplay](content-and-gameplay.md)).
   So do three of the format's general constructs, each part of a rule every course follows: `text` Strips, the road's
   lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
   color; and the environments' `repeat`, the one repeat every element list takes.
@@ -91,6 +91,9 @@ K's second audit (2026-12-22) is mended part by part, each by one principle; eac
 - AS-6, a measurement by what its run read: the planned lap at the race's lines, the reference times holding their
   lines, the course identity without picture indices, the measured products' inputs enumerated, and the content
   compile's steps by type.
+- **AS-1 — A course is a sequence of Sections.** Left: the grid's one limit (B1); the course format as a sequence of
+  Sections, each leaving by its `exit` (S1); leaving and joining by reference, not by a boundary's name (A3); an
+  appearance within its Section (L05); grid slots apart by the grid bodies (L09).
 
 ## Stage WR — Everything by the one straightened world
 
@@ -1671,7 +1674,7 @@ Choices made where Stage FE left them open, each recorded in its PR:
   ARGENTO METALLIZZATO, BLU SERA METALLIZZATO, AZZURRO METALLIZZATO, VERDE SCURO METALLIZZATO; GOLF GTI 16V TORNADO RED, ALPINE
   WHITE, BLACK, SILVER; FXRT SPORT
   GLIDE VIVID BLACK; every other color its plain name. To confirm or replace.
-- PRE-RACE: the start bar stands at the entry Section's origin; a BRANCH map takes each fork's first exit; FREE PLAY has
+- PRE-RACE: the start bar stands at the entry Section's origin; FREE PLAY has
   no BEST line; RETRY passes the card too; the course format change changed every course identity, so records saved
   in browsers no longer count (reference times were re-measured, unchanged).
 - Attract demo (FE-8b; filmed since 2026-11-12, [browser](browser.md#card-rows)): the classes of one course share one

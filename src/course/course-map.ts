@@ -25,7 +25,7 @@ export interface CourseMap {
 
 /**
  * The map of a compiled course, north up by its bearing: the centreline of its route from the entry, one lap on a
- * circuit, taking each fork's first exit, with its checkpoint gates. A world point (x, z) whose road faces the entry's
+ * circuit, with its checkpoint gates. A world point (x, z) whose road faces the entry's
  * heading 0 lies `bearing` clockwise from north, so it maps to east `x cos b + z sin b`, north `z cos b − x sin b`.
  */
 export function createCourseMap(course: CompiledCourse): CourseMap {

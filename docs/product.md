@@ -60,7 +60,9 @@ no world of its own and stands in the main world, without music. The courses its
 every delivered course.
 
 LINEAR means one route without laps (not a straight road), and CIRCUIT a lapped course. Courses do not branch
-(K, 2026-11-12). Stages are rule intervals; they need not coincide with
+(K, 2026-11-12): the player drives one road on each course, and nothing on a course lets a driver choose another. A
+road may be seen leaving (its picture), another course's road may join it, and a competitor may leave the run where
+the roads part; none of these is a road the player drives. Stages are rule intervals; they need not coincide with
 course Sections. Series, courses and vehicles are all available from the start;
 there is no unlocking, currency or progression.
 

@@ -12,7 +12,7 @@ import { CONDUCT, pathOffsetAt, type LaneIntent } from '../../src/race/lane-foll
 /**
  * The viewer's drive: one car going along a lane of the Route, the camera riding on it. The car keeps to its lane's
  * centre as the race carries a driver's lane along the Route (`createCourseLaneField`'s `carry` and `targetL`: across
- * each seam the lane continues), at each fork taking the first exit as the course map does; where its lane ends ahead
+ * each seam the lane continues); where its lane ends ahead
  * (narrower than the car, or a seam it does not continue across) it moves to the lane beside it that continues, as a
  * driver's path offset moves, by a cosine blend over `max(CONDUCT.blendLeast, speed · CONDUCT.blendSeconds)`.
  */
