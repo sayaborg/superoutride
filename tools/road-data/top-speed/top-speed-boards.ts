@@ -275,7 +275,7 @@ export function topSpeedMouthFaces(
  * The descriptors' pieces across the view (`across`: by default their type 5, at screen columns) as bands across the road
  * ([Strips](../../../docs/original-road-data.md#strips)), a pixel `pixel` metres across and down: each descriptor's such
  * pieces drawn once at their full size, laid by their screen columns, its middle the thing's lateral, and beyond its
- * edges the columns of its last piece, right and mirrored left, one image cut from one grid continuing outward by them
+ * edges its last column (every piece there), right and mirrored left, one image cut from one grid continuing outward by them
  * (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres). A band whose picture's
  * own edges are ragged (`clear`: a cloud bank's) keeps its clear texels.
  */
@@ -305,14 +305,16 @@ export function topSpeedBands(
           return pens[(p.flipY ? BIG_SPRITE - 1 - y : y) * BIG_SPRITE + (p.flipX ? BIG_SPRITE - 1 - x : x)]!;
         });
       };
-      // The pieces laid by their columns, and beyond the right edge its last piece's columns, their mirror left.
+      // The pieces laid by their columns, and beyond the right edge its last column (every piece there, so every row),
+      // their mirror left.
       const x0 = Math.min(...pieces.map((p) => p.x));
-      const last = pieces.reduce((a, p) => (p.x > a.x ? p : a));
+      const x1 = Math.max(...pieces.map((p) => p.x));
+      const last = pieces.filter((p) => p.x === x1);
       const shifted = pieces.map((p) => ({ ...p, x: p.x - x0 + BIG_SPRITE }));
-      const width = Math.max(...shifted.map((p) => p.x)) + 2 * BIG_SPRITE;
-      const lastPiece = { ...last, x: width - BIG_SPRITE };
-      const mirrored = { ...last, x: 0, flipX: !last.flipX };
-      const all = [...shifted, lastPiece, mirrored];
+      const width = x1 - x0 + 3 * BIG_SPRITE;
+      const lastColumn = last.map((p) => ({ ...p, x: width - BIG_SPRITE }));
+      const mirrored = last.map((p) => ({ ...p, x: 0, flipX: !p.flipX }));
+      const all = [...shifted, ...lastColumn, ...mirrored];
       const laid = layPieces(
         all.map((p, k) => ({
           unit: name,

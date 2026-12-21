@@ -393,8 +393,9 @@ A thing is drawn by its sub program's sprite builder (S 0x164EA), the main progr
   0x100 or 0x180 pixels, S 0x16A30 to 0x16A44) are drawn once in its picture at their full size, as a tunnel's mouth is
   ([Strips](original-road-data.md#strips)); its pieces across the view (type 5, at screen columns 0, 112 and 240: a
   tunnel's ceiling above its right mouth, which is its mouth's face's) are a band across the road at its lateral,
-  floating at their height, continuing outward each way by its last piece's columns (`topSpeedBands`,
-  `topspeed-<index>-across`). A descriptor with no
+  floating at their height, continuing outward each way by its last column: every piece at its outermost screen column,
+  so every row it draws continues, and a deck such as TOP SPEED A's overpass (`098` and `100`) is one flat face from
+  edge to edge as the original draws it (`topSpeedBands`, `topspeed-<index>-across`). A descriptor with no
   piece places no picture: a gate's right half, which holds its right post's hit alone ([Its hit](#its-things)). The
   GOAL gate stands where the original stands it (K, 2026-11-10): 0x1000 positions (12.3 m) past the goal, on the
   first record [past it](#top-speeds-courses), its point 5.40 m left of P, its picture reaching from 7.51 m left of P
@@ -490,7 +491,7 @@ Its sky changes and tunnels are its records' own bytes; it has a table of every 
 their REJOINED, [TOP SPEED REJOINED](#top-speed-rejoined)), their
 27 skies (`top-speed-sky-<horizon>-<clouds>-<set>`), their things' pictures and bands (`topspeed-<index>`,
 `topspeed-<index>-across`) and their mouths' faces to `content/originals/images/` (`top-speed-course`; its
-conversion's version 35).
+conversion's version 38).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): GO 1.82 m
 (0x260) into its first section ([The start](#its-course-tables)); its plan by the turn the instructions give, its
