@@ -222,52 +222,74 @@ export function createCardRows(
       [world, view] = [set.world, set.view];
     }
   };
-  const act = (command: MenuCommand): MenuResponse | null => {
-    if (!view) return null;
-    // PAUSE opens SETTINGS from any row, and closes it again (K, 2026-11-19).
-    if (command === 'PAUSE') return pause();
-    const { row } = view;
-    const card = row.cards[view.index];
-    if (row.kind === 'title') {
-      if (command === 'CONFIRM') return card?.confirm?.() ?? null;
-      if (command === 'LEFT' || command === 'RIGHT' || command === 'UP' || command === 'DOWN') main.steer(command);
-      return null;
-    }
-    // A list card takes every command: LEFT and RIGHT change the chosen entry, UP and DOWN choose another.
-    if (card?.items) {
-      const item = card.items[view.item]!;
-      if (command === 'LEFT' || command === 'RIGHT') return item.change?.(command === 'LEFT' ? -1 : 1) ? 'move' : null;
-      if (command === 'UP' || command === 'DOWN') {
-        const next = view.item + (command === 'UP' ? -1 : 1);
-        if (next < 0 || next >= card.items.length) return null;
-        view.item = next;
-        return 'move';
-      }
-      if (command === 'CONFIRM') return item.confirm?.() ?? card.confirm?.() ?? null;
-      if (command === 'BACK') return row.back?.() ?? null;
-      return null;
-    }
-    if (command === 'LEFT' || command === 'RIGHT') {
-      const direction = command === 'LEFT' ? -1 : 1,
-        count = row.cards.length;
-      const next = view.index + direction;
+  // What each command does on the row in view, a table per kind of row: a command absent does nothing.
+  type Commands = Partial<Record<MenuCommand, () => MenuResponse | null>>;
+  const steer = (command: 'LEFT' | 'RIGHT' | 'UP' | 'DOWN') => () => (main.steer(command), null);
+  // TITLE: CONFIRM is its card's; the arrows steer the demo, in silence.
+  const titleCommands = (card: Card | undefined): Commands => ({
+    CONFIRM: () => card?.confirm?.() ?? null,
+    LEFT: steer('LEFT'),
+    RIGHT: steer('RIGHT'),
+    UP: steer('UP'),
+    DOWN: steer('DOWN'),
+  });
+  // A list card takes every command: LEFT and RIGHT change the chosen entry, UP and DOWN choose another.
+  const listCommands = (shown: NonNullable<View>, card: Card, items: readonly Card[]): Commands => {
+    const item = items[shown.item]!;
+    const change = (by: -1 | 1) => () => (item.change?.(by) ? 'move' : null);
+    const choose = (by: -1 | 1) => () => {
+      const next = shown.item + by;
+      if (next < 0 || next >= items.length) return null;
+      shown.item = next;
+      return 'move';
+    };
+    return {
+      LEFT: change(-1),
+      RIGHT: change(1),
+      UP: choose(-1),
+      DOWN: choose(1),
+      CONFIRM: () => item.confirm?.() ?? card.confirm?.() ?? null,
+      BACK: () => shown.row.back?.() ?? null,
+    };
+  };
+  // A row of cards: LEFT and RIGHT choose a card, wrapping a row of three or more and shaking one of one or two at its
+  // ends; UP and DOWN change the card's value; CONFIRM is the card's, denied on one that offers nothing.
+  const rowCommands = (shown: NonNullable<View>, card: Card | undefined): Commands => {
+    const { row } = shown;
+    const move = (direction: -1 | 1) => () => {
+      const count = row.cards.length,
+        next = shown.index + direction;
       if (count < 3 && (next < 0 || next >= count)) {
         begin({ kind: 'shake', direction, steps: 0 });
         return null;
       }
-      view.index = (next + count) % count;
+      shown.index = (next + count) % count;
       row.moved?.();
       begin({ kind: 'slide', direction, steps: 0 });
       return row.kind === 'series' ? 'slide' : 'move';
-    }
-    if (command === 'UP' || command === 'DOWN') return card?.change?.(command === 'UP' ? 1 : -1) ? 'move' : null;
-    if (command === 'CONFIRM') {
-      if (!card) return null;
-      if (card.dim || card.deny) return 'deny';
-      return card.confirm?.() ?? null;
-    }
-    if (command === 'BACK') return row.back?.() ?? null;
-    return null;
+    };
+    const change = (by: -1 | 1) => () => (card?.change?.(by) ? 'move' : null);
+    return {
+      LEFT: move(-1),
+      RIGHT: move(1),
+      UP: change(1),
+      DOWN: change(-1),
+      CONFIRM: () => (!card ? null : card.dim || card.deny ? 'deny' : (card.confirm?.() ?? null)),
+      BACK: () => row.back?.() ?? null,
+    };
+  };
+  const act = (command: MenuCommand): MenuResponse | null => {
+    if (!view) return null;
+    // PAUSE opens SETTINGS from any row, and closes it again (K, 2026-11-19).
+    if (command === 'PAUSE') return pause();
+    const card = view.row.cards[view.index];
+    const commands =
+      view.row.kind === 'title'
+        ? titleCommands(card)
+        : card?.items
+          ? listCommands(view, card, card.items)
+          : rowCommands(view, card);
+    return commands[command]?.() ?? null;
   };
 
   // A world that is a series' picture.
