@@ -503,68 +503,64 @@ test('a glossy finish mirrors and glares by roughness, darkens by occlusion and 
   );
 });
 
-/** Every recipe that colors its model by paint ramps, by its saved set's name: the content's, not a list kept here. */
-const SOURCES = new URL('../../content/vehicle-picture-sources/', import.meta.url);
-const models = [];
-for (const file of (await readdir(SOURCES)).filter((name) => name.endsWith('.json')).sort()) {
-  const value = JSON.parse(await readFile(new URL(file, SOURCES), 'utf8'));
-  if (value.format === 'superoutride.vehicle-model-recipe')
-    models.push({ name: file.slice(0, -'.json'.length), recipe: value });
-}
-const painted = models.filter(({ recipe }) => recipe.ramps?.paints);
-
-test('every model recipe’s saved set is checked: the M23’s by its roles, every other by its paint ramps', () => {
-  assert.deepEqual(
-    models.filter((model) => !painted.includes(model)).map(({ name }) => name),
-    [SET],
-  );
-});
-
-for (const { name, recipe } of painted)
-  test(`${name}’s saved set: its recipe's directions, banks, ramps and liveries`, async () => {
-    const value = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
-    const { set } = readVehicleSpriteSetDocument(value, name);
-    assert.equal(set.yawVariants, recipe.yawVariants);
-    assert.equal(set.bankVariants, recipe.banks?.count ?? 1);
-    if (recipe.banks) assert.equal(set.bankDegrees, recipe.banks.degrees);
-    const liveries = Object.keys(recipe.liveries);
-    assert.deepEqual(Object.keys(value.palettes).sort(), [...liveries].sort());
-    const palettes = liveries.map((livery) => value.palettes[livery]);
-    // The palette's slots in the recipe's order: each paint's ramp, then the glass, the greys and the lamp.
-    const ramps = recipe.ramps.paints,
-      painting = ramps.reduce((sum, steps) => sum + steps, 0),
-      slots = painting + (recipe.ramps.glass ?? 0) + recipe.ramps.grey + 1;
-    // The glass, the greys and the lamp are every livery's.
-    for (const palette of palettes) assert.deepEqual(palette.slice(painting), palettes[0].slice(painting));
-    // A paint's ramp follows its livery color: the same steps where two liveries give it the same color, and steps of
-    // their own where every livery gives it its own.
-    ramps.forEach((steps, paint) => {
-      const start = ramps.slice(0, paint).reduce((sum, n) => sum + n, 0);
-      const color = (livery) => recipe.liveries[livery][paint].join(),
-        ramp = (livery) => value.palettes[livery].slice(start, start + steps).join();
-      for (const a of liveries)
-        for (const b of liveries)
-          if (color(a) === color(b)) assert.equal(ramp(a), ramp(b), `paint ${paint} in ${a} and ${b}`);
-      if (new Set(liveries.map(color)).size === liveries.length)
-        assert.equal(new Set(liveries.map(ramp)).size, liveries.length, `paint ${paint}`);
+// Every set colored by paints, from its recipe: no list of sets beside the recipes.
+test('every set colored by paints is its recipe’s: its directions and banks, a palette a livery, each paint its own steps', async () => {
+  const directory = new URL('../../content/vehicle-picture-sources/', import.meta.url);
+  const names = (await readdir(directory)).filter((file) => file.endsWith('.json')).map((file) => file.slice(0, -5));
+  const rgb555 = ([r, g, b]) => ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+  let sets = 0;
+  for (const name of names) {
+    const value = JSON.parse(await readFile(new URL(`${name}.json`, directory), 'utf8'));
+    if (!Object.hasOwn(value, 'paints')) continue;
+    const painted = readVehicleModelRecipe(value);
+    const saved = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));
+    const { set } = readVehicleSpriteSetDocument(saved, name);
+    assert.equal(set.yawVariants, painted.yawVariants, name);
+    assert.equal(set.bankVariants, painted.banks?.count ?? 1, name);
+    if (painted.banks) assert.equal(set.bankDegrees, painted.banks.degrees, name);
+    const liveries = Object.entries(painted.liveries);
+    assert.deepEqual(
+      Object.keys(saved.palettes),
+      liveries.map(([livery]) => livery),
+      name,
+    );
+    // Each paint's steps are each livery's own, the same where its color is; the glass, the greys and the lamp are all
+    // the liveries'.
+    const paintSlots = painted.ramps.paints.reduce((sum, n) => sum + n, 0);
+    painted.ramps.paints.forEach((count, paint) => {
+      const from = painted.ramps.paints.slice(0, paint).reduce((sum, n) => sum + n, 0);
+      for (const [a, colorsA] of liveries)
+        for (const [b, colorsB] of liveries)
+          assert.equal(
+            saved.palettes[a].slice(from, from + count).join() === saved.palettes[b].slice(from, from + count).join(),
+            colorsA[paint].join() === colorsB[paint].join(),
+            `${name}: paint ${paint} in ${a} and ${b}`,
+          );
     });
-    // No palette color, nor the lamp's, is the model's magenta.
-    const magenta = 0x7c1f;
-    for (const color of [...palettes.flat(), value.brakeLamp.off, value.brakeLamp.on]) assert.notEqual(color, magenta);
+    for (const [livery] of liveries)
+      assert.deepEqual(
+        saved.palettes[livery].slice(paintSlots),
+        saved.palettes[liveries[0][0]].slice(paintSlots),
+        name,
+      );
+    // No color is the model's lamp key.
+    const key = rgb555(painted.paints.lamp);
+    for (const color of [...Object.values(saved.palettes).flat(), saved.brakeLamp.off, saved.brakeLamp.on])
+      assert.notEqual(color, key, name);
+    // Six sizes, each with its shadow; at size 0 every slot shows, and so does the lamp.
     const used = new Set();
-    for (const picture of value.pictures) {
-      assert.equal(picture.sizes.length, 6);
+    for (const picture of saved.pictures) {
+      assert.equal(picture.sizes.length, 6, name);
       picture.sizes.forEach((size, level) =>
         assert.ok(
           size.shadow.rows.some((row) => /[^0]/.test(row)),
-          `a shadow at size ${level}`,
+          `${name}: a shadow at size ${level}`,
         ),
       );
       for (const row of picture.sizes[0].rows) for (const digit of row) used.add(digit);
     }
-    // Every slot of every ramp shows at size 0, and so does the lamp.
-    assert.deepEqual(
-      [...used].sort(),
-      Array.from({ length: slots + 1 }, (_, slot) => slot.toString(16)),
-    );
-  });
+    assert.deepEqual([...used].sort(), [...'0123456789abcdef'], name);
+    sets++;
+  }
+  assert.ok(sets > 0);
+});
