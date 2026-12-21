@@ -14,9 +14,10 @@ const scope = globalThis as unknown as {
   postMessage(message: MeasureMessage | JobMessage): void;
 };
 
-const compiled = async (root: string, changes: MeasureRequest['changes']) => {
+// A job compiles its own courses alone, as the measurement tool's worker does; the coordinator compiles all, to plan.
+const compiled = async (root: string, changes: MeasureRequest['changes'], courses?: readonly string[]) => {
   const store = await workerStore(root, changes);
-  const result = await compileContent(store, { measured: false });
+  const result = await compileContent(store, { measured: false, courses });
   if (!result.ok) throw new Error(`The content does not compile: ${result.diagnostics[0]?.message ?? ''}`);
   return { store, content: result.value };
 };
@@ -24,14 +25,16 @@ const compiled = async (root: string, changes: MeasureRequest['changes']) => {
 scope.addEventListener('message', async ({ data }) => {
   try {
     if (data.role === 'job') {
-      const { content } = await compiled(data.root, data.changes);
+      const { content } = await compiled(data.root, data.changes, data.job.courses);
       const result = runMeasureJob(content, data.job, (phase) => scope.postMessage({ type: 'progress', phase }));
       scope.postMessage({ type: 'result', result });
       return;
     }
     const started = performance.now();
-    const { store, content } = await compiled(data.root, data.changes);
-    const plan = await planMeasurement(store, content, data.everything);
+    // The plan holds plain values; the compiled content it was made from is out of scope before the jobs run.
+    const plan = await compiled(data.root, data.changes).then(({ store, content }) =>
+      planMeasurement(store, content, data.everything),
+    );
     scope.postMessage({
       type: 'plan',
       jobs: plan.jobs.map((job) => ({ vehicle: job.vehicleId, courses: job.courses, loudness: job.loudness })),

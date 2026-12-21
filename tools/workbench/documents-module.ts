@@ -4,7 +4,15 @@ import type { EditorDiagnostic } from '../browser-shared/compile-protocol.js';
 import type { EditorContext, EditorModule } from '../browser-shared/editor-context.js';
 import { make } from '../browser-shared/dom.js';
 import { confirmField } from '../browser-shared/pending-edit.js';
-import { childPointer, nearestPointer, valueAt, withValue, type Json } from '../authoring/json-pointer.js';
+import {
+  childPointer,
+  nearestPointer,
+  pointerTokens,
+  pointerWithin,
+  valueAt,
+  withValue,
+  type Json,
+} from '../authoring/json-pointer.js';
 import { imagePathIn, inOriginalsPlace } from '../authoring/content-places.js';
 
 /** Children of an opened container are shown this many at a time. */
@@ -87,12 +95,23 @@ export function createDocumentsModule(): EditorModule {
       )
       .catch((error: Error) => alert(`${from.path}: ${error.message}`));
 
-  /** Show the document list with each document's marks. */
+  // What the list shows: its paths, the open one and each document's marks.
+  let listed = '';
+  /** Show the document list with each document's marks; rebuilt only when one of them changed. */
   const showList = () => {
     const changes = context.changes(),
-      diagnostics = diagnosticsByDocument(context);
+      diagnostics = diagnosticsByDocument(context),
+      paths = context.paths();
+    const shown = JSON.stringify([
+      current,
+      paths,
+      [...changes.keys()],
+      [...diagnostics].map(([path, found]) => [path, found.length]),
+    ]);
+    if (shown === listed) return;
+    listed = shown;
     const groups = new Map<string, string[]>();
-    for (const path of context.paths()) {
+    for (const path of paths) {
       const directory = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
       groups.set(directory, [...(groups.get(directory) ?? []), path]);
     }
@@ -242,8 +261,14 @@ export function createDocumentsModule(): EditorModule {
     box.append(children);
     let shown = 0;
     const more = make('button', '', { type: 'button' });
+    // The children a page at a time, and at least as far as the place being revealed, past any page.
+    const revealedChild = () => {
+      if (highlight === null || highlight === pointer || !pointerWithin(highlight, pointer)) return -1;
+      const token = pointerTokens(highlight)[pointerTokens(pointer).length];
+      return entries.findIndex(([key]) => key === token);
+    };
     const showMore = () => {
-      const next = entries.slice(shown, shown + PAGE);
+      const next = entries.slice(shown, Math.max(shown + PAGE, revealedChild() + 1));
       for (const [key, item] of next) children.append(node(item, childPointer(pointer, key), key, located));
       shown += next.length;
       more.remove();

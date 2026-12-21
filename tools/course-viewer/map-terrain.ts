@@ -62,6 +62,8 @@ export interface RibbonSides {
 export interface Terrain {
   readonly heights: Float32Array;
   readonly walls: Float32Array;
+  /** The spacings, metres, whose solve a step or iteration limit ended before it settled; none when all settled. */
+  readonly unsettled: readonly number[];
 }
 
 export interface TerrainParameters {
@@ -1086,7 +1088,8 @@ function anchorFloating(
  * (each standing wall's cost a constant force `μ ℓ` against its way) by conjugate gradients, preconditioned by the
  * multigrid V-cycle of `cutLevel`'s operator and each wall's own share; then a held node the ground pulls down harder than its ribbons
  * pull it up let go, a free node above its cap held, a wall that crossed zero laid down and a fallen wall the ground
- * pushes harder than its cost stood up, until neither set changes (or for `MAXIMUM_STEPS` steps at most).
+ * pushes harder than its cost stood up, until neither set changes (or for `MAXIMUM_STEPS` steps at most). Whether it
+ * settled: neither set changed and the last solve reached the tolerance; false when a limit ended it first.
  */
 function solveLevel(
   level: ClassLevel,
@@ -1095,7 +1098,7 @@ function solveLevel(
   pull: Float64Array,
   walls: Walls,
   progress: (step: number) => void,
-) {
+): boolean {
   const { held } = level;
   const { terms, ends, cost, J, sign, diagonal } = walls;
   const n = x.length,
@@ -1165,6 +1168,7 @@ function solveLevel(
       for (let k = 0; k < n; k++) pH[k] = zH[k]! + beta * pH[k]!;
       for (let e = 0; e < m; e++) pJ[e] = zJ[e]! + beta * pJ[e]!;
     }
+    const reached = size() <= goal;
     // The gradient everywhere: the held nodes' and fallen walls' multipliers.
     multiply(x, J, qH, qJ, true);
     changedHeld = 0;
@@ -1194,10 +1198,11 @@ function solveLevel(
       changed++;
     }
     if (!changed && !changedHeld) {
-      if (goal === TOLERANCE) break;
+      if (goal === TOLERANCE) return reached;
       settled = true;
     }
   }
+  return false;
 }
 
 /**
@@ -1317,6 +1322,7 @@ export function solveTerrain(
     });
   }
   let previous: CoarserSolution | null = null;
+  const unsettled: number[] = [];
   for (let g = grids.length - 1; g >= 0; g--) {
     const grid = grids[g]!;
     const { nx, nz, stride, sides } = grid;
@@ -1366,7 +1372,8 @@ export function solveTerrain(
         x[k] = cap[k]!;
       }
     const walls = createWalls(wallTerms(sides, nx, nz, grid.spacing, tension), sides, nx, wall, J);
-    solveLevel(level, cap, x, pull, walls, (step) => progress({ spacing: grid.spacing, step }));
+    if (!solveLevel(level, cap, x, pull, walls, (step) => progress({ spacing: grid.spacing, step })))
+      unsettled.push(grid.spacing);
     const capped = new Uint8Array(n);
     for (let k = 0; k < n; k++) {
       if (x[k]! > cap[k]!) x[k] = cap[k]!;
@@ -1374,5 +1381,5 @@ export function solveTerrain(
     }
     previous = { nx, x, held: level.held, capped, sides, walls: walls.J };
   }
-  return { heights: Float32Array.from(previous!.x), walls: Float32Array.from(previous!.walls) };
+  return { heights: Float32Array.from(previous!.x), walls: Float32Array.from(previous!.walls), unsettled };
 }

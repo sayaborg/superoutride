@@ -34,6 +34,8 @@ export type MapMessage =
       readonly walls: WallMesh;
       /** The stripes, or none where no ribbon has a band. */
       readonly stripes: Stripes | null;
+      /** The spacings, metres, whose terrain solve a limit ended before it settled; none when all settled. */
+      readonly unsettled: readonly number[];
       /** Seconds the terrain and the stripes took. */
       readonly seconds: { readonly terrain: number; readonly stripes: number };
     }
