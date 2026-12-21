@@ -75,8 +75,12 @@ export function createUnderlayControls(host: UnderlayHost) {
     status,
   );
 
-  let image: { bitmap: ImageBitmap; name: string; sha256: string } | null = null;
+  type Laid = { bitmap: ImageBitmap; name: string; sha256: string };
+  let image: Laid | null = null;
   let placement: Placement | null = null;
+  // The saved underlays the placement was laid from, which a save edits: the course's document as read then, at its
+  // revision; null when it could not be read.
+  let from: { course: string; value: CourseUnderlays | null; revision: number } | null = null;
   let picking: { u: number; v: number }[] | null = null;
   const pathOf = (course: string) => `${COURSE_UNDERLAYS_DIRECTORY}/${course}.json`;
   /**
@@ -102,22 +106,39 @@ export function createUnderlayControls(host: UnderlayHost) {
     );
   };
   /**
-   * Lay the open image for the open Section: where it was saved, else at the view's centre at 1 m per pixel. Its
-   * numbers stay as adjusted until the image, the course or the Section changes.
+   * Lay an image for the open Section: where it was saved, else at the view's centre at 1 m per pixel. Each request is
+   * numbered when it is made, before anything is read: only the latest one lays, its image and placement together, and
+   * an earlier one's image is let go. The numbers stay as adjusted until the image, the course or the Section changes.
    */
   let placed = '',
     placing = 0;
-  const place = async (again = false) => {
+  const lay = async (next: Promise<Laid | null> | null) => {
     const course = host.course(),
       section = host.section();
-    const key = `${course} ${section}`;
-    if (!again && key === placed) return;
-    placed = key;
-    // Only the latest request lays the image: an earlier answer, for another course, Section or image, is dropped.
+    placed = `${course} ${section}`;
     const request = ++placing;
-    if (!image) return show();
+    const latest = () => request === placing;
+    let chosen: Laid | null;
+    try {
+      chosen = next ? await next : image;
+    } catch (error) {
+      if (latest()) status.textContent = `The image could not be opened (${failure(error)}).`;
+      return;
+    }
+    // An image chosen by a request that is no longer the latest is let go.
+    const drop = () => {
+      if (chosen && chosen !== image) chosen.bitmap.close();
+    };
+    if (!latest()) return drop();
+    if (!chosen) return;
     const read = course === null ? null : await saved(course).catch((error: unknown) => failure(error));
-    if (request !== placing || !image) return;
+    if (!latest()) return drop();
+    if (chosen !== image) image?.bitmap.close();
+    image = chosen;
+    from =
+      course === null || typeof read === 'string'
+        ? null
+        : { course, value: read?.value ?? null, revision: read!.revision };
     const entry = typeof read === 'string' ? undefined : read?.value?.sections[section ?? ''];
     if (typeof read === 'string') {
       const { x, z } = host.centre();
@@ -136,17 +157,25 @@ export function createUnderlayControls(host: UnderlayHost) {
     }
     show();
   };
+  /** Lay the open image again when the course or the Section changed (`again`: whatever changed). */
+  const place = async (again = false) => {
+    if (!again && `${host.course()} ${host.section()}` === placed) return;
+    await lay(null);
+  };
 
-  file.addEventListener('change', async () => {
+  file.addEventListener('change', () => {
     const chosen = file.files?.[0];
     if (!chosen) return;
-    const bytes = new Uint8Array(await chosen.arrayBuffer());
-    image = {
-      bitmap: await createImageBitmap(new Blob([bytes])),
-      name: chosen.name,
-      sha256: await contentDigest(bytes),
-    };
-    await place(true);
+    void lay(
+      chosen.arrayBuffer().then(async (buffer) => {
+        const bytes = new Uint8Array(buffer);
+        return {
+          bitmap: await createImageBitmap(new Blob([bytes])),
+          name: chosen.name,
+          sha256: await contentDigest(bytes),
+        };
+      }),
+    );
   });
   opacity.addEventListener('input', show);
   for (const [key, input] of Object.entries(fields))
@@ -160,22 +189,20 @@ export function createUnderlayControls(host: UnderlayHost) {
     picking = [];
     status.textContent = 'Click the first point on the image, then the second.';
   });
-  // A save belongs to the course, Section, image and numbers shown when it was asked for, whatever is chosen meanwhile.
+  // A save belongs to the course, Section, image and numbers shown when it was asked for, whatever is chosen meanwhile,
+  // and edits the saved underlays as they were read when the image was laid: a write of them since refuses it.
   save.addEventListener('click', async () => {
-    const course = host.course(),
-      section = host.section(),
+    const section = host.section(),
       laid = image,
-      numbers = placement;
-    if (!laid || !numbers || !course || !section) return;
-    let before: Awaited<ReturnType<typeof saved>>;
-    try {
-      before = await saved(course);
-    } catch (error) {
-      status.textContent = `Not saved: the saved alignments could not be read (${failure(error)}).`;
+      numbers = placement,
+      read = from;
+    if (!laid || !numbers || !section) return;
+    if (!read || read.course !== host.course()) {
+      status.textContent = 'Not saved: the saved alignments could not be read when the image was laid.';
       return;
     }
     const sections = {
-      ...(before.value?.sections ?? {}),
+      ...(read.value?.sections ?? {}),
       [section]: {
         image: laid.name,
         sha256: laid.sha256,
@@ -185,12 +212,15 @@ export function createUnderlayControls(host: UnderlayHost) {
         rotation: numbers.rotation,
       },
     };
+    const value = { ...COURSE_UNDERLAYS_FORMAT, sections };
     const written = await host.save(
-      pathOf(course),
-      { ...COURSE_UNDERLAYS_FORMAT, sections },
-      before.revision,
-      `Save underlay alignment of ${course} ${section}`,
+      pathOf(read.course),
+      value,
+      read.revision,
+      `Save underlay alignment of ${read.course} ${section}`,
     );
+    // What this save wrote is what the next one edits.
+    if (written !== null && from === read) from = { ...read, value, revision: written };
     status.textContent = written === null ? 'Not saved: nothing was written.' : `Saved for ${section}.`;
   });
 

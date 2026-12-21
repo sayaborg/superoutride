@@ -865,7 +865,9 @@ puts it back where the drag began) or by number, turned by
 number and shown at a chosen opacity. "Save alignment" saves the numbers, one step, as the course's
 [underlay alignments](content-and-gameplay.md#course-authoring-operations); opening the same image again lays it
 where it was saved, and an image whose SHA-256 differs from the saved one is named as different and laid with the
-saved numbers.
+saved numbers. Only the image chosen last is laid, its picture and its numbers together, whichever finishes opening
+first; one that does not open leaves the one laid. A save edits the alignments as they were read when the image was
+laid, at their revision: a write of them since refuses it.
 
 ### Course viewer
 

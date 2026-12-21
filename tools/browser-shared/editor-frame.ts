@@ -1,7 +1,7 @@
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import { AUTHORED_DIRECTORY, CONTENT_PATH, type AuthoredIndex } from '../authoring/authored-index.js';
-import type { ContentStore } from '../authoring/content-store.js';
+import { readIfPresent, type ContentStore } from '../authoring/content-store.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
 import { openPublishedStore } from '../authoring/published-store.js';
 import type { DeliveredFile } from '../authoring/compile-content.js';
@@ -423,16 +423,12 @@ async function start(
           moved();
           return resolve(null);
         }
-        const files = new Map<string, Uint8Array<ArrayBuffer> | null>();
-        for (const [path] of from)
-          files.set(
-            path,
-            await view()
-              .read(path)
-              .catch(() => null),
-          );
+        // Whether a file is there is the store's listing (the build's index under the changes): an absent or deleted
+        // one is null, and one listed that fails to read rejects the edit, `make` never called.
         let writes: FileWrites;
         try {
+          const files = new Map<string, Uint8Array<ArrayBuffer> | null>();
+          for (const [path] of from) files.set(path, await readIfPresent(view(), path));
           writes = await make(files);
         } catch (error) {
           return reject(error);
