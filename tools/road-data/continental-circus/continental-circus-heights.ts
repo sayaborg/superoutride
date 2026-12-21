@@ -82,23 +82,6 @@ export function lapHills(main: Uint8Array, lap: ContinentalCircusLap): Hill[] {
   return out;
 }
 
-/**
- * A lap's height at `p` positions from its line, the main program's units (M 0x7910 to 0x7988): within a hill its
- * sample there over its base, between hills the height the last reached; up is its negative (M 0x5BC4 to 0x5BE2).
- */
-export function lapHeight(hills: readonly Hill[], p: number): number {
-  let h = 0;
-  for (const hill of hills) {
-    if (p < hill.start) break;
-    if (p >= hill.end) {
-      h = hill.base - hill.samples[0]!;
-      continue;
-    }
-    return hill.base + hill.samples[Math.floor((p - hill.start) / SAMPLE_POSITIONS)]!;
-  }
-  return h;
-}
-
 /** A queue of hills' rises: grades up, units a position, at positions from the line. */
 export interface Rises {
   readonly positions: readonly number[];

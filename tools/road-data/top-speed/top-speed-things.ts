@@ -76,11 +76,6 @@ function tables(sub: Uint8Array) {
   return { indices: ih * 0x10000 + il, descriptors: dh * 0x10000 + dl };
 }
 
-/** The descriptor index of code `code`. */
-export function thingIndex(sub: Uint8Array, code: number): number {
-  return sub[tables(sub).indices + (code & 0xfff)]!;
-}
-
 /**
  * The thing of descriptor `index`: its head (word 0 its pieces, word 2 its sprite and palette, 0 none, word 4 its
  * anchor, byte 6 bit 7 a left variant after it, byte 7 bit 6 its flip across, byte 8 bit 7 its flip down, byte 9 bits 4
