@@ -34,7 +34,7 @@ export interface CourseFigures {
   readonly descentMeters: number;
   /** How far the road turns in all, to either hand, in radians. */
   readonly turnRadians: number;
-  /** The places where the roads part along the route: its `parting` gates. */
+  /** The places where the roads part along the route: its Sections that begin at a parting. */
   readonly partings: number;
   /**
    * The road the route runs, the one holding its Sections' centre lanes: its least and most width in metres and lanes,
@@ -138,11 +138,7 @@ export function createCourseFigures(course: CompiledCourse): CourseFigures {
     ascentMeters: ascent,
     descentMeters: descent,
     turnRadians: turn,
-    partings: occurrences.reduce(
-      (sum, occurrence) =>
-        sum + course.gates.intervals.find((interval) => interval.section === occurrence.section)!.partings.length,
-      0,
-    ),
+    partings: occurrences.filter((occurrence) => occurrence.section.parting).length,
     road: Object.freeze({
       widthMeters: Object.freeze(widths),
       lanes: Object.freeze(lanes),

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 75,
+  "version": 76,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -925,6 +925,7 @@
           ]
         }
       ],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -3438,6 +3439,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -4070,6 +4072,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -5900,6 +5903,7 @@
           "courses": ["top-speed-b-rejoined"]
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -8382,6 +8386,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -11173,6 +11178,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -11943,6 +11949,7 @@
           "courses": ["top-speed-c-rejoined", "top-speed-d-rejoined"]
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -13757,6 +13764,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -15613,6 +15621,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -16513,6 +16522,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -20074,6 +20084,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -22196,6 +22207,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -24406,6 +24418,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -25495,6 +25508,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -30177,6 +30191,7 @@
           "at": { "joint": "end", "offset": -147.424839 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -30987,6 +31002,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -32205,6 +32221,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -33804,6 +33821,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -37658,13 +37676,11 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ],
+      "gates": [],
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["leaving-0-centre", "leaving-0-outer"]
+      },
       "exit": { "lane": "c" }
     },
     {
@@ -38399,6 +38415,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -39259,6 +39276,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -40115,6 +40133,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -42617,6 +42636,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -43929,6 +43949,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -44740,6 +44761,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -45534,6 +45556,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -46110,6 +46133,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -47429,6 +47453,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -48350,6 +48375,7 @@
           "courses": ["top-speed-c-rejoined", "top-speed-d-rejoined"]
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -50184,6 +50210,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -52816,6 +52843,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -53931,6 +53959,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -55380,6 +55409,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -57612,6 +57642,7 @@
           "at": { "joint": "s0", "offset": 147.424839 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -58798,6 +58829,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -59757,6 +59789,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -60345,6 +60378,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -61373,6 +61407,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -63657,13 +63692,11 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ],
+      "gates": [],
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["leaving-1-centre", "leaving-1-outer"]
+      },
       "exit": { "lane": "c" }
     },
     {
@@ -64527,6 +64560,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -65051,6 +65085,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -65852,6 +65887,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -67424,6 +67460,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -67835,6 +67872,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -68522,6 +68560,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -68892,6 +68931,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -69967,6 +70007,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -72289,6 +72330,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -72947,6 +72989,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -74792,6 +74835,7 @@
           "courses": ["top-speed-c-rejoined", "top-speed-d-rejoined"]
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -76906,6 +76950,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -78354,6 +78399,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -79526,6 +79572,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -81463,6 +81510,7 @@
           "at": { "joint": "s0", "offset": 20.068629 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -82416,6 +82464,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -83923,6 +83972,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -86779,13 +86829,11 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ],
+      "gates": [],
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["leaving-2-centre", "leaving-2-outer"]
+      },
       "exit": { "lane": "c" }
     },
     {
@@ -88535,6 +88583,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -90119,6 +90168,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -92970,13 +93020,11 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ],
+      "gates": [],
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["leaving-3-centre", "leaving-3-outer"]
+      },
       "exit": { "lane": "c" }
     },
     {
@@ -94216,6 +94264,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -95451,6 +95500,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -96564,6 +96614,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -97268,6 +97319,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -99272,6 +99324,7 @@
           "courses": ["top-speed-b-rejoined"]
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -101241,6 +101294,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -104084,6 +104138,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -105003,6 +105058,7 @@
           "courses": ["top-speed-c-rejoined", "top-speed-d-rejoined"]
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -107068,6 +107124,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -109142,6 +109199,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -110042,6 +110100,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -111815,6 +111874,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -113028,6 +113088,7 @@
           "at": { "joint": "end", "offset": 0 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -113727,6 +113788,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -113958,6 +114020,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -114943,6 +115006,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -116375,6 +116439,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -117984,6 +118049,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -121111,13 +121177,11 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ],
+      "gates": [],
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["leaving-4-centre", "leaving-4-outer"]
+      },
       "exit": { "lane": "d" }
     },
     {
@@ -122916,6 +122980,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -123643,6 +123708,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -125293,6 +125359,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -126959,6 +127026,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -127963,6 +128031,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -128803,6 +128872,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -131992,13 +132062,11 @@
         }
       ],
       "weather": [],
-      "gates": [
-        {
-          "kind": "parting",
-          "at": { "joint": "c0", "offset": 0 },
-          "side": "left"
-        }
-      ],
+      "gates": [],
+      "parting": {
+        "side": "left",
+        "roadNotTaken": ["leaving-5-centre", "leaving-5-outer"]
+      },
       "exit": { "lane": "c" }
     },
     {
@@ -133047,6 +133115,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "c" }
     },
     {
@@ -134171,6 +134240,7 @@
           "courses": ["top-speed-b-rejoined"]
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -136260,6 +136330,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -138517,6 +138588,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -139268,6 +139340,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -139884,6 +139957,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -140162,6 +140236,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -140820,6 +140895,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -141511,6 +141587,7 @@
           "courses": ["top-speed-c-rejoined", "top-speed-d-rejoined"]
         }
       ],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -142731,6 +142808,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -143766,6 +143844,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -146049,6 +146128,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -148231,6 +148311,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -149112,6 +149193,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "d" }
     },
     {
@@ -149809,6 +149891,7 @@
           "at": { "joint": "s0", "offset": 98.283226 }
         }
       ],
+      "parting": null,
       "exit": null
     }
   ]

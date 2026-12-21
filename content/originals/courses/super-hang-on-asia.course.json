@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 75,
+  "version": 76,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -2908,6 +2908,7 @@
           "at": { "joint": "s21", "offset": 97.348896 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -5629,6 +5630,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -7545,6 +7547,7 @@
           "at": { "joint": "s0", "offset": 88.005556 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -10133,6 +10136,7 @@
           "at": { "joint": "c3", "offset": -42.801214 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -12595,6 +12599,7 @@
           "at": { "joint": "s44", "offset": 3.91549 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -15266,6 +15271,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -17336,6 +17342,7 @@
           "at": { "joint": "c1", "offset": -42.801215 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -20234,6 +20241,7 @@
           "at": { "joint": "c5", "offset": -84.846248 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -22837,6 +22845,7 @@
           "at": { "joint": "s0", "offset": 88.005554 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -25127,6 +25136,7 @@
           "at": { "joint": "c0", "offset": 12.956998 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -25533,6 +25543,7 @@
           "at": { "joint": "s0", "offset": 88.005554 }
         }
       ],
+      "parting": null,
       "exit": null
     }
   ]

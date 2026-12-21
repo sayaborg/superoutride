@@ -177,8 +177,12 @@ export interface SectionStructure {
 export interface CourseStructure {
   /** The course's kind as written (`CIRCUIT` or `LINEAR`), null when it writes none. */
   readonly kind: string | null;
-  /** The Sections in order, each with the lane it leaves by for the next as written (null: none). */
+  /**
+   * The Sections in order, each with the side its road takes at the parting it begins at and the lane it leaves by for
+   * the next, as written (null: none).
+   */
   readonly sections: readonly (SectionStructure & {
+    readonly parting: string | null;
     readonly exit: { readonly pointer: string; readonly lane: string } | null;
   })[];
   /** The document admission's diagnostic, when it rejects the document; the form is read as far as it goes. */
@@ -221,9 +225,10 @@ export function readCourseStructure(value: unknown): CourseStructure {
   const document = record(value);
   const sections = list(document.sections).map((section, i) => {
     const pointer = `/sections/${i}`;
-    const exit = record(section).exit;
+    const { exit, parting } = record(section);
     return {
       ...readSection(record(section) as unknown as SectionDocument, pointer).structure,
+      parting: parting ? String(record(parting).side ?? '') : null,
       exit: exit ? { pointer: `${pointer}/exit`, lane: String(record(exit).lane ?? '') } : null,
     };
   });

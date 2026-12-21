@@ -14,6 +14,7 @@ import type {
   EnvironmentDocument,
   LaneDocument,
   Lateral,
+  SectionPartingDocument,
   SpriteDocument,
   StripElementDocument,
 } from '../../../src/course/course-document.js';
@@ -68,8 +69,10 @@ export interface SectionParts {
   readonly sprites?: readonly SpriteDocument[];
   /** Its cars that cross the road by themselves. */
   readonly crossings?: readonly CrossingDocument[];
-  /** Where its roads part, and the side its road takes there; and where they join, and whose roads come in. */
-  readonly partings?: readonly Extract<CourseGateDocument, { kind: 'parting' | 'joining' }>[];
+  /** Where roads join its own, and whose come in. */
+  readonly joinings?: readonly Extract<CourseGateDocument, { kind: 'joining' }>[];
+  /** The parting it begins at; none where no roads part at its start. */
+  readonly parting?: SectionPartingDocument | null;
 }
 
 /** A road's course: its options, each Section's parts by `section`. */
@@ -171,8 +174,9 @@ export function layRoad(options: RoadLayout): {
         gates: [
           ...(first ? [startGate(positionAt, options.grids)] : []),
           ...sectionGates(stations, from, options.checkpoints, finish),
-          ...(parts.partings ?? []),
+          ...(parts.joinings ?? []),
         ],
+        parting: parts.parting ?? null,
       };
     });
     return courseDocument(sections, linkLanes.slice(0, -1));

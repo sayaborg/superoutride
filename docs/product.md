@@ -463,7 +463,7 @@ The lower row, from the left:
 
 There are no labels and no shift light. Text and HUD parts use one original font of 8×8 tiles (uppercase and lowercase
 letters, digits and symbols) in the same indexed format as sprites and backgrounds: 15 colors and transparency per
-palette, one palette per tile. Where a course's roads part, its `parting` gate says which side its road takes
+palette, one palette per tile. Where a course's roads part, the Section's `parting` says which side its road takes
 ([Section gates](content-and-gameplay.md#section-gates-and-run-settings)), and the HUD shows it from the gate before
 (the start, before the first) to where the roads part (a proposal K decides on Pages); a course with none shows none.
 DEV UI stays separate from the HUD.

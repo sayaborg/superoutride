@@ -71,7 +71,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
   const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
   const document = {
     format: 'superoutride.course',
-    version: 75,
+    version: 76,
     kind: 'CIRCUIT',
     maxLaps: 3,
     bearing: 0,
@@ -178,6 +178,7 @@ function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = 
           ? { kind: 'finish', id: 'RING-FINISH', at: { joint: 'end', offset: 0 } }
           : { kind: 'checkpoint', id: `RING-CP${k + 1}`, at: { joint: 'end', offset: 0 } },
       ],
+      parting: null,
       exit: { lane: 'a' },
     })),
   };

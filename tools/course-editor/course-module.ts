@@ -589,6 +589,7 @@ export const createCourseModule = (page: CoursePage): EditorModule => ({
           button.addEventListener('click', () => openSection(section.id));
           const marks = [
             index === 0 ? 'entry' : null,
+            section.parting === null ? null : `roads part, its own ${section.parting}`,
             section.length === null ? 'plan does not compile' : `${section.length.toFixed(1)} m`,
           ].filter(Boolean);
           item.append(button, ` ${marks.join(' · ')}`);

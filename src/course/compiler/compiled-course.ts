@@ -4,6 +4,7 @@ import { compileCourseTreads } from '../course-treads.js';
 import { createStripBudget } from '../strip-budget.js';
 import { compileCourseStrips } from './course-strip-ground.js';
 import { compileCourseLanes, validateCourseLanes } from './course-lanes.js';
+import { compileCourseParting } from './course-parting.js';
 import { courseLane, type CourseLines } from '../course-lanes.js';
 import { createPlanCoordinateReader } from '../geometry/plan-coordinate-reader.js';
 import { dataDigest } from '../../core/data-digest.js';
@@ -192,6 +193,7 @@ async function compileSection(
     ground: compileCourseGround(strips.material, compileCourseTreads(placements, materials), `${path}/strips`),
     objects,
     crossings,
+    parting: section.parting && compileCourseParting(section.parting, boundaries, `${path}/parting`),
     // Set by `compileAppearance`, once every Section is compiled and before anything reads it.
     appearance: null as unknown as OpenSection['appearance'],
     // Set once every Section is compiled: the Link to the next.
@@ -257,6 +259,12 @@ export async function compileCourseDocument(
       type === 'LINEAR' || sections.length >= 2,
       '/sections',
       'A circuit has two Sections at least',
+      'invalid_topology',
+    );
+    requireCourse(
+      type === 'CIRCUIT' || sections[0].parting === null,
+      '/sections/0/parting',
+      "No road leads to a linear course's first Section, so none part at its start",
       'invalid_topology',
     );
     await compileStage(sections, slices, (from, index) => {

@@ -14,7 +14,7 @@ import {
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 
-export const COURSE_DOCUMENT_VERSION = 75;
+export const COURSE_DOCUMENT_VERSION = 76;
 const ID = { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits };
 
 /** A station: `offset` metres (negative before) from a joint, the start of the plan element `joint` or `"end"`. */
@@ -71,6 +71,15 @@ export interface BoundaryDocument {
  */
 export interface SectionExitDocument {
   readonly lane: string;
+}
+
+/**
+ * A parting at a Section's start: the side this course's road takes there, and two or more Boundaries of the Section,
+ * each running from its start, that edge the road not taken. A competitor leaving there goes along their middle.
+ */
+export interface SectionPartingDocument {
+  readonly side: 'left' | 'right';
+  readonly roadNotTaken: readonly string[];
 }
 
 /**
@@ -244,6 +253,8 @@ export interface SectionDocument {
   /** The Section's weather stretches, in order and apart; where none lies the weather is clear. */
   readonly weather: readonly WeatherDocument[];
   readonly gates: readonly CourseGateDocument[];
+  /** The parting its road begins at; null where no roads part at its start. */
+  readonly parting: SectionPartingDocument | null;
   /** How the Section leaves for the next one; null at a linear course's last Section, which nothing follows. */
   readonly exit: SectionExitDocument | null;
 }
@@ -270,11 +281,9 @@ export type CourseGateDocument =
       readonly grid: readonly CourseGridSlotDocument[];
       readonly bikeGrid: readonly CourseGridSlotDocument[] | null;
     }
-  /** Where the roads part, and the side this course's road takes there: route information, neither shape nor picture. */
-  | { readonly kind: 'parting'; readonly at: CoursePosition; readonly side: 'left' | 'right' }
   /**
    * Where a road comes in (K, 2026-12-21): from `at`, its lane `lane` of the Section; the courses whose road it is,
-   * `courses`; and the Section `parting` holding the parting they left this course's road at, the one it mirrors, or
+   * `courses`; and the Section `parting` beginning at the parting they left this course's road at, the one it mirrors, or
    * null where they were never on it. Route information, neither shape nor picture.
    */
   | {
@@ -763,6 +772,7 @@ function section(value: unknown, path: string): SectionDocument {
     'environments',
     'weather',
     'gates',
+    'parting',
     'exit',
   ]);
   return Object.freeze({
@@ -806,7 +816,19 @@ function section(value: unknown, path: string): SectionDocument {
     environments: environments(v.environments, `${path}/environments`),
     weather: readArray(v.weather, `${path}/weather`, weather, { max: COURSE_DOCUMENT_LIMITS.weatherStretches }),
     gates: readArray(v.gates, `${path}/gates`, gate, { max: COURSE_DOCUMENT_LIMITS.gates }),
+    parting: v.parting === null ? null : sectionParting(v.parting, `${path}/parting`),
     exit: v.exit === null ? null : sectionExit(v.exit, `${path}/exit`),
+  });
+}
+
+function sectionParting(value: unknown, path: string): SectionPartingDocument {
+  const v = readRecord(value, path, ['side', 'roadNotTaken']);
+  return Object.freeze({
+    side: readEnum(v.side, ['left', 'right'], `${path}/side`),
+    roadNotTaken: readArray(v.roadNotTaken, `${path}/roadNotTaken`, (item, at) => readString(item, at, ID), {
+      min: 2,
+      max: COURSE_DOCUMENT_LIMITS.boundaries,
+    }),
   });
 }
 
@@ -841,14 +863,6 @@ function gate(value: unknown, path: string): CourseGateDocument {
       kind,
       id: readString(v.id, `${path}/id`, ID),
       at: position(v.at, `${path}/at`),
-    });
-  }
-  if (kind === 'parting') {
-    const v = readRecord(value, path, ['kind', 'at', 'side']);
-    return Object.freeze({
-      kind,
-      at: position(v.at, `${path}/at`),
-      side: readEnum(v.side, ['left', 'right'], `${path}/side`),
     });
   }
   if (kind === 'joining') {

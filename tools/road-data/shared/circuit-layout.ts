@@ -469,6 +469,7 @@ export function layCourse(options: {
           ...sectionGates(stations, from, checkpoints, { id: `${id}-GOAL`, s: length }),
           ...(last ? [startGate(at, grids)] : []),
         ],
+        parting: null,
       } as SectionBody;
     });
     return courseDocument(

@@ -15,15 +15,11 @@ export function nextParting(
   let at = section,
     after = s;
   for (let k = 0; k <= gates.intervals.length; k++) {
-    const interval = gates.intervals.find((i) => i.section === at)!;
-    const parting = interval.partings.find((p) => p.at.s > after);
-    const landmark = [...interval.checkpoints, ...(interval.finish ? [interval.finish] : [])].find(
-      (l) => l.at.s > after,
-    );
-    if (parting && (!landmark || parting.at.s < landmark.at.s)) return parting.side;
-    if (landmark || !at.exit) return null;
+    const { checkpoints, finish } = gates.intervals.find((i) => i.section === at)!;
+    if (!at.exit || [...checkpoints, ...(finish ? [finish] : [])].some((l) => l.at.s > after)) return null;
     at = at.exit.to.section;
     after = -Infinity;
+    if (at.parting) return at.parting.side;
   }
   return null;
 }

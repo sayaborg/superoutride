@@ -539,6 +539,7 @@ function sectionDocument(span: SectionSpan, context: SectionContext): SectionBod
     environments,
     weather: [],
     gates,
+    parting: null,
   };
 }
 

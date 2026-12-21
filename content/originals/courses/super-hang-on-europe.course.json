@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 75,
+  "version": 76,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -5084,6 +5084,7 @@
           "at": { "joint": "c49", "offset": -54.48039 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -10286,6 +10287,7 @@
           "at": { "joint": "c29", "offset": -0.756181 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -15052,6 +15054,7 @@
           "at": { "joint": "c39", "offset": -38.129543 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -17523,6 +17526,7 @@
           "at": { "joint": "s57", "offset": 55.303865 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -20266,6 +20270,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -25043,6 +25048,7 @@
           "at": { "joint": "s46", "offset": 85.669721 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -28912,6 +28918,7 @@
           "at": { "joint": "c37", "offset": -21.778697 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -33089,6 +33096,7 @@
           "at": { "joint": "c62", "offset": -5.42785 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -36328,6 +36336,7 @@
           "at": { "joint": "c80", "offset": 71.654711 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -37817,6 +37826,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -41786,6 +41796,7 @@
           "at": { "joint": "c70", "offset": -5.42785 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -42133,6 +42144,7 @@
           "at": { "joint": "s0", "offset": 88.005558 }
         }
       ],
+      "parting": null,
       "exit": null
     }
   ]

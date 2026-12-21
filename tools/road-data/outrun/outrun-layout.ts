@@ -745,7 +745,10 @@ function sectionDocument(l: Laid, section: SectionInput): SectionBody {
   const frame: SectionFrame = { l, section, size, atStation, at, local, stations, written, knots, ref, verge, vergeAt };
   const within = leavingWithin(l, from, to, at);
   const { strips, clipped } = sectionStrips(frame, within);
+  // A Section's own Boundaries are all the road not taken's: its picture's edges, and the ground it clips.
+  const boundaries = [...(within?.boundaries ?? []), ...clipped];
   const gates = sectionGateDocuments(frame);
+  const { choice } = span;
   const environments = sectionSkies(frame);
 
   return {
@@ -761,13 +764,18 @@ function sectionDocument(l: Laid, section: SectionInput): SectionBody {
     lanes,
     centerLane: span.centreLane,
     centerLateral,
-    boundaries: [...(within?.boundaries ?? []), ...clipped],
+    boundaries,
     strips,
     sprites: sectionSprites(frame),
     crossings: [],
     environments,
     weather: [],
     gates,
+    // The Section beginning where the roads part names the side its road takes and the road not taken's edges.
+    parting:
+      choice?.parts === from
+        ? { side: choice.side < 0 ? 'left' : 'right', roadNotTaken: boundaries.map((boundary) => boundary.id) }
+        : null,
   };
 }
 
@@ -1167,23 +1175,15 @@ function startGrids(span: Span, go: number, ground: number): StartGrids {
   };
 }
 
-/**
- * A Section's gates: the grid if it is the road's first, its checkpoints and finish, and where the roads part, the side
- * the road takes (route information the HUD shows).
- */
+/** A Section's gates: the grid if it is the road's first, its checkpoints and its finish. */
 function sectionGateDocuments(frame: SectionFrame) {
   const { span } = frame.l.road;
   const { section, at } = frame;
-  const { from, to } = section;
   const gates: CourseGateDocument[] = [];
   if (section.first)
     gates.push(startGate((s) => frame.atStation(micrometre(s)), startGrids(span, section.go, section.ground)));
   for (const c of section.checkpoints) gates.push({ kind: 'checkpoint', id: c.id, at: at(c.p) });
   if (section.finish) gates.push({ kind: 'finish', id: section.finish.id, at: at(section.finish.p) });
-  // Where the roads part, the side the road takes: route information the HUD shows.
-  const { choice } = span;
-  if (choice && choice.parts >= from && choice.parts < to)
-    gates.push({ kind: 'parting', at: at(choice.parts), side: choice.side < 0 ? 'left' : 'right' });
   return gates;
 }
 

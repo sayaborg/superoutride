@@ -1,6 +1,6 @@
 {
   "format": "superoutride.course",
-  "version": 75,
+  "version": 76,
   "kind": "LINEAR",
   "maxLaps": 1,
   "bearing": 0,
@@ -4815,6 +4815,7 @@
           "at": { "joint": "c36", "offset": -129.227115 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -7529,6 +7530,7 @@
           "at": { "joint": "c38", "offset": -40.465379 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -9978,6 +9980,7 @@
       ],
       "weather": [],
       "gates": [],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -14041,6 +14044,7 @@
           "at": { "joint": "s67", "offset": 15.594666 }
         }
       ],
+      "parting": null,
       "exit": { "lane": "a" }
     },
     {
@@ -14490,6 +14494,7 @@
           "at": { "joint": "s0", "offset": 88.005557 }
         }
       ],
+      "parting": null,
       "exit": null
     }
   ]

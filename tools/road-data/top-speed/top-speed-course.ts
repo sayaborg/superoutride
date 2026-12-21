@@ -116,7 +116,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 40;
+export const TOP_SPEED_CONVERSION_VERSION = 41;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -1300,6 +1300,7 @@ export function topSpeedCourses(set: RomSet) {
           });
           return [
             {
+              n,
               boundaries: [boundaryOf(centreId, offsetAt), boundaryOf(outerId, (s) => offsetAt(s) + sign * across)],
               strips: [
                 ...water,
@@ -1318,6 +1319,8 @@ export function topSpeedCourses(set: RomSet) {
             },
           ];
         });
+        const parts =
+          (route.merges && notTaken.find((n) => Math.abs(back + n.from * RECORD_METRES - span.from) < 1e-6)) || null;
         const outerBand = (from: number, to: number) => ({
           left: from + shift(span.from),
           right: to + shift(span.from),
@@ -1400,28 +1403,23 @@ export function topSpeedCourses(set: RomSet) {
               ),
             ),
           boundaries: [...notTakenParts.flatMap((n) => n.boundaries), ...roadP],
-          // REJOINED's partings (A to D keep their HUD as it was, K 2026-12-20): where a road not taken begins its
-          // roads part, its road taking the other side.
-          // and where they join, each road merging's on its lane, whose roads come in, and the parting it mirrors.
-          partings: [
-            ...(route.merges ? notTaken : [])
-              .filter((n) => Math.abs(back + n.from * RECORD_METRES - span.from) < 1e-6)
-              .map((n) => ({
-                kind: 'parting' as const,
-                at: positionAt(span.from),
-                side: n.beside === 'right' ? ('left' as const) : ('right' as const),
-              })),
-            ...joinings
-              .filter((g) => g.s >= span.from - 1e-6 && g.s < span.to - 1e-6)
-              .sort((a, b) => a.s - b.s)
-              .map((g) => ({
-                kind: 'joining' as const,
-                at: positionAt(g.s),
-                lane: g.lane,
-                parting: g.parting === null ? null : [...idAt].find(([from]) => Math.abs(from - g.parting!) < 1e-6)![1],
-                courses: g.courses,
-              })),
-          ],
+          // REJOINED's parting (A to D keep their HUD as it was, K 2026-12-20): its Section begins where a road not
+          // taken does, its road taking the other side.
+          parting: parts && {
+            side: parts.beside === 'right' ? ('left' as const) : ('right' as const),
+            roadNotTaken: notTakenParts.find(({ n }) => n === parts)!.boundaries.map(({ id }) => id),
+          },
+          // Where they join, each road merging's on its lane, whose roads come in, and the parting it mirrors.
+          joinings: joinings
+            .filter((g) => g.s >= span.from - 1e-6 && g.s < span.to - 1e-6)
+            .sort((a, b) => a.s - b.s)
+            .map((g) => ({
+              kind: 'joining' as const,
+              at: positionAt(g.s),
+              lane: g.lane,
+              parting: g.parting === null ? null : [...idAt].find(([from]) => Math.abs(from - g.parting!) < 1e-6)![1],
+              courses: g.courses,
+            })),
           outermost: [
             {
               band: outerBand(l - edge, l - innerOut),
