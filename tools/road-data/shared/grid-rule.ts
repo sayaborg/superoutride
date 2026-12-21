@@ -1,5 +1,6 @@
 import type { CourseGateDocument, CoursePosition, Lateral } from '../../../src/course/course-document.js';
 import { GRID_BODIES, RUN_RULE_LIMITS } from '../../../src/course/run-rules.js';
+import { nearestClear } from '../../../src/course/vehicle-place.js';
 import { laneCentre, micrometre } from './section-writing.js';
 import { GRID_FORMS } from './shared-constants.js';
 
@@ -158,12 +159,9 @@ export function ruleGrid(kind: GridKind, options: StartGrids, clear: GridClear =
   const beside = (s: number, right: number) =>
     laidOriginals.every((p) => Math.abs(p.place.s - s) >= body.length || Math.abs(p.right - right) >= body.width);
   originals.forEach((place, k) => {
-    for (let cm = 0; cm <= reach * 100; cm++)
-      for (const d of cm ? [-cm, cm] : [0]) {
-        const moved = { s: place.s, lateral: shifted(place.lateral, d / 100) };
-        const right = originalRights[k]! + d / 100;
-        if (beside(place.s, right) && clear(kind, moved)) return void laidOriginals.push({ place: moved, right });
-      }
+    const moved = (d: number) => ({ s: place.s, lateral: shifted(place.lateral, d) });
+    const d = nearestClear(reach, (d) => beside(place.s, originalRights[k]! + d) && clear(kind, moved(d)));
+    if (d !== null) laidOriginals.push({ place: moved(d), right: originalRights[k]! + d });
   });
   const places = laidOriginals.map(({ place }) => place);
   for (let j = 0; places.length < RUN_RULE_LIMITS.competitors; j++) {
