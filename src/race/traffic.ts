@@ -126,8 +126,8 @@ interface TrafficGroup {
  * The run's traffic, its one or two groups' flows shown in the live window (Stage LW): a position appears where its
  * flow stands when it crosses either end of the window into it, every group's in Route order, drives as rivals do, and
  * leaves once its vehicle is outside the window; it may appear again when it next crosses in, never while its vehicle
- * is present. A position that cannot appear when it crosses in waits for its next crossing. A vehicle appearing in an
- * update counts as occupying its place for the positions after it in that update, of either group. It shares the
+ * is present. A position that cannot appear when it crosses in waits for its next crossing. A vehicle is present, and
+ * occupies its place for every placement after it, from the moment it appears (`presentChanged`). It shares the
  * Route, the vehicle models, placement and the drivers' lane decisions with the competitors, and reads the live window
  * (`live`).
  */
@@ -152,6 +152,8 @@ export function createTrafficField(options: {
   /** The live window: the player's Route station and how far it reaches either way. */
   readonly live: { readonly center: () => number; readonly meters: number };
   readonly simulationSeconds: () => number;
+  /** Called at once whenever a traffic vehicle appears or leaves, so the race's present vehicles stay current. */
+  readonly presentChanged: () => void;
 }) {
   const { runtime, laneField, modelOf, placement, laneDriving, takeLine, live } = options;
   const outside = (s: number) => Math.abs(s - live.center()) > live.meters;
@@ -173,14 +175,13 @@ export function createTrafficField(options: {
     };
   });
   const now = { first: 0, last: -1 };
-  // The positions an update visits, and the traffic appearing in it, which the present vehicles do not hold yet.
+  // The positions an update visits.
   const visits: TrafficVisit[] = [];
-  const appearing: TrafficVehicle[] = [];
   // The vehicle of each group's positions present, by group, then position.
   const present = (group: TrafficGroup, position: number) =>
     vehicles.some((motion) => motion.group === group && motion.position === position);
   // A position passes unused when its vehicle is present, the Route does not reach it, its road has one lane, its
-  // place is occupied, by a present vehicle or one appearing before it in the same update, or a vehicle behind whose
+  // place is occupied, by a present vehicle (one appearing before it in the same update included), or a vehicle behind whose
   // driver does not pass could not stop for it.
   const appear = ({ group, position, s }: TrafficVisit) => {
     if (present(group, position) || !runtime.window.at(s)) return;
@@ -198,7 +199,7 @@ export function createTrafficField(options: {
     intent.lane = road[trafficDraw(seed, 'lane', position, road.length)]!;
     let lane = (station: number) => laneField.targetL(station, intent);
     const l = lane(s);
-    if (placement.occupied(model, s, l, appearing)) return;
+    if (placement.occupied(model, s, l)) return;
     const speed = laneDriving.appearanceSpeed(model, s, intent, candidate.driver);
     if (speed === null) return;
     // Traffic of the racing line takes it from its lane's centre where it appears, as an appearing rival does.
@@ -250,7 +251,7 @@ export function createTrafficField(options: {
       },
     );
     vehicles.push(motion);
-    appearing.push(motion);
+    options.presentChanged();
     writeCompetitorObservation(motion.observation, vehicle, motion.step.input, options.simulationSeconds());
   };
   return Object.freeze({
@@ -261,14 +262,13 @@ export function createTrafficField(options: {
       for (const motion of vehicles)
         advancePresentVehicle(runtime.readers, motion, laneDriving.drive(motion), motion.driving.driver.steering);
     },
-    /**
-     * Traffic outside the live window leaves, then the positions that crossed into it appear; true when either changed.
-     */
-    update(): boolean {
-      if (groups.length === 0) return false;
+    /** Traffic outside the live window leaves, then the positions that crossed into it appear. */
+    update() {
+      if (groups.length === 0) return;
       const before = vehicles.length;
       for (let i = vehicles.length - 1; i >= 0; i -= 1)
         if (outside(vehicles[i]!.vehicle.course.s)) vehicles.splice(i, 1);
+      if (vehicles.length !== before) options.presentChanged();
       // Every group's positions in the window now that were not at its last update, in Route order (a sort that keeps
       // each group's own order).
       // The update ends a step, which the simulation seconds count once it is over.
@@ -284,9 +284,7 @@ export function createTrafficField(options: {
         was.last = now.last;
       }
       visits.sort((a, b) => a.s - b.s);
-      appearing.length = 0;
       for (const visit of visits) appear(visit);
-      return vehicles.length !== before || appearing.length > 0;
     },
   });
 }

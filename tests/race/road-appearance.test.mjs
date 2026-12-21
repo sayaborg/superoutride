@@ -23,6 +23,7 @@ import { courseRoadsAt } from '../../src/course/course-lanes.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { readFileSync } from 'node:fs';
 
 const content = await readDeliveredContent();
@@ -182,6 +183,52 @@ test("stage 1's rival appears at its point once the player is its offset behind:
   const roads = courseRoadsAt(occurrence.section.lanes, at);
   assert.equal(roads.length, 2);
   assert.ok(roads[1].lanes.includes(lane), 'on the right road');
+});
+
+test('two rivals due at one place in one step appear one after the other: the later waits until the place is free', async () => {
+  // RENDEZVOUS A with its first rival entered twice: both are due on COCONUT BEACH's lane e at once.
+  const { settings, course } = await onRoad('a');
+  const twice = [settings.entries[0], settings.entries[1], ...settings.entries.slice(1)];
+  const runClass = requireLoaded(
+    admitSeriesClass(
+      { ...settings, entries: twice, traffic: null, timeMargin: null },
+      course,
+      definitions.vehicles,
+      'test',
+    ),
+  );
+  const request = { mode: 'RACE', vehicleId: 'TESTAROSSA', color: null };
+  const setup = (await prepareRun(content, catalog, course, runClass, request, 0)).resolve(1);
+  const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
+  const race = createCourseRace({ setup, runtime: scene.runtime });
+  race.start();
+  const [first, second] = race.rivals;
+  const footprint = (c) => ({
+    s: c.actor.vehicle.course.s,
+    l: c.actor.vehicle.course.l,
+    length: c.actor.model.compiledVehicle.footprint,
+    width: c.actor.model.compiledVehicle.footprint,
+  });
+  // A rival appearing stands on no other present vehicle's footprint.
+  const free = (c) =>
+    [race.player, ...race.rivals].every(
+      (other) => other === c || !other.present || !footprintsOverlap(footprint(c), footprint(other)),
+    );
+  let firstAt = null,
+    secondAt = null;
+  for (let tick = 0; tick < 120 / SIM_DT && secondAt === null; tick++) {
+    race.advance(null);
+    if (first.present && firstAt === null) {
+      firstAt = tick;
+      assert.ok(free(first), `the first rival appears on another vehicle at step ${tick}`);
+    }
+    if (second.present && secondAt === null) {
+      secondAt = tick;
+      assert.ok(free(second), `the second rival appears on another vehicle at step ${tick}`);
+    }
+  }
+  assert.ok(firstAt !== null && secondAt !== null, 'both appear');
+  assert.ok(secondAt > firstAt, 'the later waits');
 });
 
 /**
