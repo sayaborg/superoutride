@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 66,
   "visuals": {
@@ -19,13 +19,9 @@
     "manufacturer": "Aston Martin",
     "model": "V8 Vantage",
     "period": "1987",
-    "mobileLabel": "V8 VANTAGE",
     "engine": "V8",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "V8 Vantage",
-      "shortLabel": "VANTAGE"
-    },
+    "officialLabel": "V8 Vantage",
     "selectedSpecification": [
       "X-Pack 5.3 L",
       "5MT",

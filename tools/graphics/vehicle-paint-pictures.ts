@@ -24,9 +24,9 @@ const NO_STEPS = Object.freeze({ sizes: [], reach: 0, depth: 0, share: 1 });
  * `sampleYaws`th direction and every bank, the texels of the group are split by brightness into its number of steps
  * (one-dimensional k-means from even quantiles), each step the mean color of its texels. A texel takes the step of its
  * group nearest its brightness; a lamp texel slot 15, and up to size 4 a picture showing no lamp draws its fullest lamp
- * texel so. Slots run each paint's steps, then the glass's, then the greys', each from dark to light. The first livery
- * is the model's own paints in the measured steps; another livery's paint steps keep the measured steps' relation to
- * the paint (each step `a` times the paint plus `b` of white, fitted to the measured step) about its own color.
+ * texel so. Slots run each paint's steps, then the glass's, then the greys', each from dark to light. A livery's
+ * color that is its paint's own takes the measured steps; any other keeps the measured steps' relation to the paint
+ * (each step `a` times the paint plus `b` of white, fitted to the measured step) about its own color.
  */
 export function drawPaintedSpriteSet(
   banks: readonly ModelVehicleSolid[],
@@ -110,24 +110,21 @@ export function drawPaintedSpriteSet(
 
   const rgb555 = ([r, g, b]: Rgb) => rgbaToRgb555(rgba(r, g, b));
   const unpainted = steps.slice(paints).flatMap((step) => step.colors);
-  const [own, ...others] = Object.keys(recipe.liveries);
-  const palette = (livery: readonly Rgb[], measured: boolean) =>
+  const palette = (livery: readonly Rgb[]) =>
     [
-      ...livery.flatMap((color, paint) =>
-        measured
+      ...livery.flatMap((color, paint) => {
+        const key = recipe.paints.colors[paint]!;
+        return sameRgb(color, key)
           ? steps[paint]!.colors
-          : steps[paint]!.colors.map((step) => recolored(step, recipe.paints.colors[paint]!, color)),
-      ),
+          : steps[paint]!.colors.map((step) => recolored(step, key, color));
+      }),
       ...unpainted,
     ].map(rgb555);
   return {
     yawVariants: recipe.yawVariants,
     bankVariants: banks.length,
     ...(banks.length > 1 ? { bankDegrees: recipe.banks!.degrees } : {}),
-    palettes: Object.fromEntries([
-      [own!, palette(recipe.liveries[own!]!, true)],
-      ...others.map((name) => [name, palette(recipe.liveries[name]!, false)]),
-    ]),
+    palettes: Object.fromEntries(Object.entries(recipe.liveries).map(([name, livery]) => [name, palette(livery)])),
     brakeLamp: { off: rgb555(recipe.brakeLamp.off), on: rgb555(recipe.brakeLamp.on) },
     assets,
     pictures,
@@ -273,6 +270,8 @@ export function measureSteps(luma: readonly number[], rgb: readonly number[], co
   });
   return { centres, colors };
 }
+
+const sameRgb = (a: Rgb, b: Rgb) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 
 /** The index of the centre nearest `value` (the first of equals); centres rise. */
 function nearest(centres: readonly number[], value: number) {

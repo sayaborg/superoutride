@@ -2,7 +2,7 @@ import { wrapAngle } from '../core/math.js';
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileKnot, ProfileReader } from '../course/geometry/profile.js';
 import { halveRgb555 } from '../image/rgb555.js';
-import type { SpriteAsset, SpriteFrame } from '../image/sprite.js';
+import { mirroredExtend, mirroredFrame, type SpriteAsset, type SpriteFrame } from '../image/sprite.js';
 import { castBoardShadow, turnBoardShadow } from '../image/board-shadow.js';
 import type { CourseWindow, RouteSky } from './background-transition.js';
 import type { CourseSprite } from './course-sprite.js';
@@ -121,18 +121,21 @@ const flippedShadows = new WeakMap<SpriteFrame, SpriteFrame | null>(),
   turnedShadows = new WeakMap<SpriteFrame, SpriteFrame>();
 
 /**
- * `asset` flipped left to right, each level's shadow `shadowOf` it; one continuing sideways continues as its own columns
- * say, so the other way as drawn.
+ * `asset` flipped left to right: each level its mirror (`mirroredFrame`), with its shadow `shadowOf` the level and its
+ * mirror; one continuing sideways continues from its sides as the mirror has them.
  */
-function flipped(asset: SpriteAsset, shadowOf: (level: SpriteAsset['levels'][number]) => SpriteFrame | null) {
-  const { flip, ...rest } = asset;
-  const levels = asset.levels.map((level) =>
-    level.shadow ? Object.freeze({ ...level, shadow: shadowOf(level) }) : level,
-  );
+function flipped(
+  asset: SpriteAsset,
+  shadowOf: (level: SpriteAsset['levels'][number], mirror: SpriteFrame) => SpriteFrame | null,
+): SpriteAsset {
+  const levels = asset.levels.map((level) => {
+    const mirror = mirroredFrame(level);
+    return Object.freeze({ ...mirror, shadow: level.shadow ? shadowOf(level, mirror) : null });
+  });
   return {
-    ...rest,
+    ...asset,
     levels: Object.freeze(levels),
-    ...(!flip && { flip: true as const }),
+    ...(asset.extend && { extend: mirroredExtend(asset.extend) }),
   };
 }
 
@@ -142,9 +145,9 @@ function flipped(asset: SpriteAsset, shadowOf: (level: SpriteAsset['levels'][num
  */
 export function mirrored(asset: SpriteAsset): SpriteAsset {
   return made(mirrors, asset, () =>
-    flipped(asset, (level) => {
+    flipped(asset, (level, mirror) => {
       let shadow = flippedShadows.get(level.shadow!);
-      if (shadow === undefined) flippedShadows.set(level.shadow!, (shadow = castBoardShadow(level, !asset.flip)));
+      if (shadow === undefined) flippedShadows.set(level.shadow!, (shadow = castBoardShadow(mirror)));
       return shadow;
     }),
   );

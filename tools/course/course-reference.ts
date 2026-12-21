@@ -13,7 +13,7 @@ import {
 } from '../../src/core/admission.js';
 import { SHA256_TEXT } from '../../src/core/content-digest.js';
 import { createCourseRoute } from '../../src/course/course-route.js';
-import { createRouteCrossSections, type RouteRaceLine } from '../../src/race/route-cross-sections.js';
+import { createRouteCrossSections, type RouteRaceLine } from '../../src/course/route-cross-sections.js';
 
 /** The race lines a run of the course's route and `laps` crosses, in order through its completing FINISH. */
 function expectedRaceLines(course: CompiledCourse, laps: number) {

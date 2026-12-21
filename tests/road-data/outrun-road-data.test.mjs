@@ -113,6 +113,15 @@ test('a zip archive is read, stored and deflated, each file checked against its 
   const broken = zip([{ name: 'a.bin', data: a }]);
   broken[30 + 'a.bin'.length] ^= 0xff;
   await assert.rejects(() => readZip(broken), /CRC-32/);
+  // Two files of one name in two folders: which is the ROM is not said, so the zip is refused, not one taken.
+  const twice = zip([
+    { name: 'outrun/a.bin', data: a },
+    { name: 'other/a.bin', data: b },
+  ]);
+  await assert.rejects(
+    () => readZip(twice),
+    (error) => /a\.bin twice/.test(error.diagnostics[0].message),
+  );
 });
 
 test('a program interleaves its even and odd ROMs, and a ROM set of other CRCs is refused', () => {
@@ -291,6 +300,12 @@ test("the original's hills: level road tops at row 151, a crest's window raises 
   const [run] = tableRuns([{ position: 1, kind: 0, value: 9, speed: 0 }], new Map([[9, valley]]), () => 293, CLOCK);
   assert.ok(Math.abs(run.rise - 1 - 424 * phaseUnit(CLOCK)) < 1e-12);
   assert.ok(Math.abs(run.holdEnd - run.rise - 34 * ((293 * 0x12f) / 65536)) < 1e-9);
+  // At 1 km/h a tick gains the phase word 0 or 1, 12 of the count, under the step of 20: the wait is never counted down,
+  // and the run is refused rather than left to run without end.
+  assert.throws(
+    () => tableRuns([{ position: 1, kind: 0, value: 9, speed: 0 }], new Map([[9, valley]]), () => 1, CLOCK),
+    RangeError,
+  );
   // A kind 0 table [0 ×6, 576, 576, −576 ×3, 0 ×6] from position 1: its crest at row 112.5 near 40; level after.
   const crest = {
     kind: 0,

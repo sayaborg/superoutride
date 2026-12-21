@@ -149,6 +149,35 @@ Implement the stages in order. Each PR's restart instructions supply its detaile
 Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
 PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
 
+## Stage AU — The audit of 2026-12-21, by principles
+
+K's audit of the whole repository (2026-12-21) is taken up by principles, in parts that run side by side; each part
+keeps its one line here, what remains of it, and removes it when it ends. The last part removes this section.
+
+- **AU-1, what was made is current by what was read when it was made.** Left: the course and vehicle identities from
+  what driving reads, with every measurement measured again (P0-02, D01, C05); one plan and one apply for measurements
+  and pictures (C06, C08); the delivery checked both ways and one path rule for stores (C09, C07); read-only boundaries
+  on published content (A03).
+- **AU-2, editing: one way to write, and an edit keeps its meaning or refuses.** Left: measured in a browser before
+  anything changes, the workbench's redraws and measuring workers (E09) and the course map's terrain solve and GPU
+  targets (E12).
+- AU-4, the driving: each value of a run is settled once where it is decided. Left: the checkpoint clock (G01), the
+  one list of occupied places (P1-03), the cornering limits' cache (P1-01) and lifted ground (G02), traffic's turn and
+  the observed range (P1-02, G04), then G06, T03, T06, T07, A04 and A01.
+- AU-5, what is seen and heard by one rule, the old removed: the vehicle card's texts admitted as it draws them; the
+  ground pictures' mirror in one place (G05); what is seen and what a tire treads by one order (G07); nothing reaches
+  what has ended (R01, R05); inputs admitted as far as they stay finite (R02, R03, R06, R07); the forces' order
+  (G03); measured loads (A06, A07); the ceiling's description (D02).
+- AU-6, a vehicle's pictures from its recipe alone, by one process: the recipes' admitted domains (V03, V04, V05); the
+  shapes' differences in their recipes (V01); one list of generated sets, shared inputs left unchanged, palette keys
+  told apart (V06, V07); the models' storage traced from each recipe (A08); same-content pairs (A10); `sampleYaws` and
+  the units' names (D03, D07).
+- AU-7, a ROM conversion and its checks name what they read and check it all before they write: everything written
+  only once every original is raised (M07), a zip's files by name and CRC together (M09), TOP SPEED's banks apart from
+  their water (M01), CISCO HEAT's sky by the layer its screen shows (M02), the 68000's unread instructions refused
+  (M06), whole settings in a part's comparison (M08), an overpass's last cell (M10) and the dependency rule's numbered
+  names (T04).
+
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,
@@ -2521,8 +2550,7 @@ line until the cards are designed. What follows goes to K first:
   course's and a vehicle's card the same in every series and in FREE PLAY. Four styles are built to choose among ([card
   styles](browser.md#card-styles)), SHEET first (K, 2026-11-20: no decorated part, as much as the card holds): when K
   has chosen, the others, SETTINGS' CARD DESIGN and the C key go, the small
-  print becomes a text-tile font, and the SELECT VEHICLE screen no row shows since GD-5 (`vehicle-screen.ts` and its
-  pages) goes with them. To follow in the chosen design: SERIES (its description, researched and rewritten as K asked),
+  print becomes a text-tile font. To follow in the chosen design: SERIES (its description, researched and rewritten as K asked),
   each vehicle's description (the same), RULES, SETTINGS and CONTROLS. For K: as K's
   prototype offered, a course without laps drawn as its stages' heights rather than from above.
 - **The main picture:** K's 40×30 picture, whose clear parts show the attract demo; until it comes the title logo

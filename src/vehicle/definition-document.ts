@@ -30,37 +30,25 @@ import type { EngineSoundCatalog } from '../audio/engine-sound-document.js';
 import { compileVehicleEngineSound, type VehicleEngineSound } from '../audio/vehicle-engine-sound.js';
 
 export type VehicleForm = 'car' | 'bike';
-/** The longest engine label, which SELECT VEHICLE shows before the displacement. */
-const ENGINE_LABEL_LENGTH = 5;
 /**
- * The longest color display name, Ferrari's VERDE SCURO METALLIZZATO (K, 2026-11-19): the vehicle card's COLOR line draws
- * a name too long for its normal font in the small print ([card styles](../shell/card-styles.ts)).
+ * The longest texts of a vehicle's listing, in characters, as far as its card draws them in every style
+ * ([card styles](../shell/card-styles.ts)): the manufacturer, a space and the model in two title lines of 26; the period
+ * as the tag under the title; the model year and the official label as fact values; the engine label before the
+ * displacement; and a color's display name, the longest Ferrari's VERDE SCURO METALLIZZATO (K, 2026-11-19), in the
+ * small print where the normal font cannot hold it.
  */
-const COLOR_NAME_LENGTH = 24;
-const COLOR_NAME = new RegExp(`^[A-Z0-9 .'&/-]{1,${COLOR_NAME_LENGTH}}$`);
+export const VEHICLE_TEXT_LIMITS = Object.freeze({ name: 52, period: 54, fact: 19, engine: 5, colorName: 24 });
+const COLOR_NAME = new RegExp(`^[A-Z0-9 .'&/-]{1,${VEHICLE_TEXT_LIMITS.colorName}}$`);
 /** A gear's name is one character a segment digit draws. */
 const GEAR_NAME = new RegExp(`^[${SEGMENT_CHARACTERS}]$`);
-/** The longest word of a listed period, market or specification: SELECT VEHICLE wraps them by words to this width. */
-export const LISTING_LINE_LENGTH = 14;
-/** SELECT VEHICLE's name line, manufacturer and model, fits columns 1–39. */
-const NAME_LINE_LENGTH = 39;
-/**
- * SELECT VEHICLE's model year line, the year, two spaces and the official label, fits columns 1–20, left of the
- * page's headings.
- */
-const YEAR_LINE_LENGTH = 20;
-/** A listed period's, market's or specification's words: the text broken at spaces and after each slash. */
-export function listingWords(value: string): string[] {
-  return value.split(/ +|(?<=\/)/).filter((word) => word.length > 0);
-}
 export interface VehicleMetadata {
   readonly manufacturer: string;
   readonly model: string;
-  readonly identifier: Readonly<{ officialLabel: string; shortLabel: string }> | null;
+  /** The maker's official label for the vehicle, such as a chassis code, or null for none. */
+  readonly officialLabel: string | null;
   readonly selectedSpecification: readonly string[];
   readonly period: string;
   readonly physicsAnchor: Readonly<{ modelYear: string; market: string }>;
-  readonly mobileLabel: string;
   /** The engine's layout and cylinders in at most five characters, such as F12 or V8. */
   readonly engine: string;
   /**
@@ -76,7 +64,7 @@ const ENGINE_KINDS = Object.keys(ENGINE_KIND_CYCLES) as EngineKind[];
 export const VEHICLE_MECHANICS_FORMAT = 'superoutride.vehicle-mechanics';
 export const VEHICLE_MECHANICS_VERSION = 8;
 export const VEHICLE_LISTING_FORMAT = 'superoutride.vehicle-listing';
-export const VEHICLE_LISTING_VERSION = 6;
+export const VEHICLE_LISTING_VERSION = 7;
 /** The mechanics document: the vehicle's physical description, the values physics reads and its dimensions. */
 export interface VehicleMechanicsDocument extends Omit<VehicleDefinition, 'id'> {
   readonly format: typeof VEHICLE_MECHANICS_FORMAT;
@@ -259,12 +247,12 @@ export function compileVehicleListingDocument(
       '/selectionOrder',
       'Expected a positive safe integer',
     );
-    const strings = ['manufacturer', 'model', 'mobileLabel', 'engine'] as const;
+    const strings = ['manufacturer', 'model', 'engine'] as const;
     const meta = readRecord(v.metadata, '/metadata', [
       ...strings,
       'engineKind',
       'period',
-      'identifier',
+      'officialLabel',
       'selectedSpecification',
       'physicsAnchor',
     ]);
@@ -274,53 +262,37 @@ export function compileVehicleListingDocument(
         pattern: TEXT_CHARACTERS,
         patternMessage: 'Expected characters the text tiles draw',
       });
-    // A listed text SELECT VEHICLE wraps by words: none longer than the line.
-    const listed = (value: unknown, path: string) => {
-      const text = drawable(value, path);
-      requireAdmission(
-        listingWords(text).every((word) => word.length <= LISTING_LINE_LENGTH),
-        'invalid_value',
-        path,
-        `Expected words of at most ${LISTING_LINE_LENGTH} characters`,
-      );
-      return text;
-    };
     const named = (value: unknown, path: string, keys: readonly string[]) => {
       const record = readRecord(value, path, keys);
       return Object.fromEntries(keys.map((key) => [key, drawable(record[key], `${path}/${key}`)]));
     };
     const anchor = named(meta.physicsAnchor, '/metadata/physicsAnchor', ['modelYear', 'market']);
-    listed(anchor.market, '/metadata/physicsAnchor/market');
     const metadata = {
       ...Object.fromEntries(strings.map((key) => [key, drawable(meta[key], `/metadata/${key}`)])),
       engineKind: readEnum(meta.engineKind, ENGINE_KINDS, '/metadata/engineKind'),
-      period: listed(meta.period, '/metadata/period'),
-      identifier:
-        meta.identifier === null
-          ? null
-          : named(meta.identifier, '/metadata/identifier', ['officialLabel', 'shortLabel']),
-      selectedSpecification: readArray(meta.selectedSpecification, '/metadata/selectedSpecification', listed),
+      period: drawable(meta.period, '/metadata/period'),
+      officialLabel: meta.officialLabel === null ? null : drawable(meta.officialLabel, '/metadata/officialLabel'),
+      selectedSpecification: readArray(meta.selectedSpecification, '/metadata/selectedSpecification', drawable),
       physicsAnchor: anchor,
     } as unknown as VehicleMetadata;
-    requireAdmission(
-      metadata.engine.length > 0 && metadata.engine.length <= ENGINE_LABEL_LENGTH,
-      'invalid_value',
-      '/metadata/engine',
-      `Expected 1 to ${ENGINE_LABEL_LENGTH} characters`,
-    );
-    requireAdmission(
-      `${metadata.manufacturer} ${metadata.model}`.length <= NAME_LINE_LENGTH,
-      'invalid_value',
+    const fits = (text: string, limit: number, path: string, what: string) =>
+      requireAdmission(text.length <= limit, 'invalid_value', path, `Expected ${what} of at most ${limit} characters`);
+    fits(metadata.engine, VEHICLE_TEXT_LIMITS.engine, '/metadata/engine', 'an engine label');
+    fits(
+      `${metadata.manufacturer} ${metadata.model}`,
+      VEHICLE_TEXT_LIMITS.name,
       '/metadata/model',
-      `Expected manufacturer and model of at most ${NAME_LINE_LENGTH} characters with the space between`,
+      'manufacturer and model with the space between',
     );
-    requireAdmission(
-      `${metadata.physicsAnchor.modelYear}  ${metadata.identifier?.officialLabel ?? ''}`.trimEnd().length <=
-        YEAR_LINE_LENGTH,
-      'invalid_value',
-      metadata.identifier ? '/metadata/identifier/officialLabel' : '/metadata/physicsAnchor/modelYear',
-      `Expected the model year, two spaces and the official label in at most ${YEAR_LINE_LENGTH} characters`,
+    fits(metadata.period, VEHICLE_TEXT_LIMITS.period, '/metadata/period', 'a period');
+    fits(
+      metadata.physicsAnchor.modelYear,
+      VEHICLE_TEXT_LIMITS.fact,
+      '/metadata/physicsAnchor/modelYear',
+      'a model year',
     );
+    if (metadata.officialLabel !== null)
+      fits(metadata.officialLabel, VEHICLE_TEXT_LIMITS.fact, '/metadata/officialLabel', 'an official label');
     const gearsNamed = typeof v.visuals === 'object' && v.visuals !== null && Object.hasOwn(v.visuals, 'gearNames');
     const visual = readRecord(v.visuals, '/visuals', [
       'spriteSet',
@@ -336,7 +308,7 @@ export function compileVehicleListingDocument(
       colorNames: readDictionary(visual.colorNames, '/visuals/colorNames', (name, path) =>
         readString(name, path, {
           pattern: COLOR_NAME,
-          patternMessage: `Expected 1 to ${COLOR_NAME_LENGTH} uppercase characters the text tiles draw`,
+          patternMessage: `Expected 1 to ${VEHICLE_TEXT_LIMITS.colorName} uppercase characters the text tiles draw`,
         }),
       ),
       ...(gearsNamed

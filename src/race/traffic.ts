@@ -121,7 +121,8 @@ interface TrafficGroup {
  * run begins, from its drawn offset (`trafficOffset`) on, and keeps that many places for the whole run. A vehicle
  * outside the window leaves, and its place waits to appear at the window's other end as a new position: one left behind
  * appears at the front end, one gone ahead at the rear end. A waiting place tries every update, in Route order across
- * the groups, and a vehicle appearing in an update counts as occupying its place for those after it. Traffic drives as
+ * the groups, and a vehicle is present, occupying its place for every placement after it, from the moment it appears
+ * (`presentChanged`). Traffic drives as
  * rivals do; it shares the Route, the vehicle models, placement and the drivers' lane decisions with the competitors,
  * and reads the live window (`live`).
  */
@@ -146,6 +147,8 @@ export function createTrafficField(options: {
   /** The live window: the player's Route station and how far it reaches either way. */
   readonly live: { readonly center: () => number; readonly meters: number };
   readonly simulationSeconds: () => number;
+  /** Called at once whenever a traffic vehicle appears or leaves, so the race's present vehicles stay current. */
+  readonly presentChanged: () => void;
 }) {
   const { runtime, laneField, modelOf, placement, laneDriving, takeLine, live } = options;
   const outside = (s: number) => Math.abs(s - live.center()) > live.meters;
@@ -164,12 +167,11 @@ export function createTrafficField(options: {
     for (let s = rear + trafficOffset(traffic.spacing, seed); s <= live.center() + live.meters; s += traffic.spacing)
       slots.push({ group, motion: null, position: group.next++, at: { s } });
   }
-  // The waiting places an update visits, and the traffic appearing in it, which the present vehicles do not hold yet.
+  // The waiting places an update visits.
   const visits: TrafficVisit[] = [];
-  const appearing: TrafficVehicle[] = [];
   // A place waits on when the Route does not reach its station, its road has one lane, its place is occupied, by a
-  // present vehicle or one appearing before it in the same update, or a vehicle behind whose driver does not pass could
-  // not stop for it.
+  // present vehicle (one appearing before it in the same update included), or a vehicle behind whose driver does not
+  // pass could not stop for it.
   const appear = ({ slot, s }: TrafficVisit) => {
     if (!runtime.window.at(s)) return;
     const { group, position } = slot;
@@ -187,7 +189,7 @@ export function createTrafficField(options: {
     intent.lane = road[trafficDraw(seed, 'lane', position, road.length)]!;
     let lane = (station: number) => laneField.targetL(station, intent);
     const l = lane(s);
-    if (placement.occupied(model, s, l, appearing)) return;
+    if (placement.occupied(model, s, l)) return;
     const speed = laneDriving.appearanceSpeed(model, s, intent, candidate.driver);
     if (speed === null) return;
     // Traffic of the racing line takes it from its lane's centre where it appears, as an appearing rival does.
@@ -239,7 +241,7 @@ export function createTrafficField(options: {
     );
     slot.motion = motion;
     vehicles.push(motion);
-    appearing.push(motion);
+    options.presentChanged();
     writeCompetitorObservation(motion.observation, vehicle, motion.step.input, options.simulationSeconds());
   };
   return Object.freeze({
@@ -250,9 +252,9 @@ export function createTrafficField(options: {
       for (const motion of vehicles)
         advancePresentVehicle(runtime.readers, motion, laneDriving.drive(motion), motion.driving.driver.steering);
     },
-    /** Traffic outside the live window leaves, then the waiting places appear; true when either changed. */
-    update(): boolean {
-      if (slots.length === 0) return false;
+    /** Traffic outside the live window leaves, then the waiting places appear. */
+    update() {
+      if (slots.length === 0) return;
       const before = vehicles.length;
       const center = live.center();
       for (const slot of slots) {
@@ -263,18 +265,17 @@ export function createTrafficField(options: {
         slot.position = slot.group.next++;
         slot.at = { end: s < center ? 1 : -1 };
       }
+      if (vehicles.length !== before) options.presentChanged();
       visits.length = 0;
       for (const slot of slots)
         if (!slot.motion) visits.push({ slot, s: 's' in slot.at ? slot.at.s : center + slot.at.end * live.meters });
       // In Route order; the sort keeps the places' own order at one station.
       visits.sort((a, b) => a.s - b.s);
-      appearing.length = 0;
       for (const visit of visits) {
         appear(visit);
         // A place the run began with waits, once it could not appear there, at the front end.
         if (!visit.slot.motion && 's' in visit.slot.at) visit.slot.at = { end: 1 };
       }
-      return vehicles.length !== before || appearing.length > 0;
     },
   });
 }

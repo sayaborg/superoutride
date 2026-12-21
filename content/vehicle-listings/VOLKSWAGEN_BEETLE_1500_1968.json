@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 47,
   "visuals": {
@@ -22,10 +22,9 @@
     "manufacturer": "Volkswagen",
     "model": "Beetle 1500",
     "period": "1968",
-    "mobileLabel": "BEETLE 1500",
     "engine": "F4",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Type 1 / 113", "shortLabel": "113" },
+    "officialLabel": "Type 1 / 113",
     "selectedSpecification": ["USA", "4MT"],
     "physicsAnchor": { "modelYear": "1968", "market": "USA" }
   }

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "bike",
   "selectionOrder": 12,
   "visuals": {
@@ -23,13 +23,9 @@
     "manufacturer": "Honda",
     "model": "XR600R",
     "period": "1985",
-    "mobileLabel": "XR600R",
     "engine": "1",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "XR600R",
-      "shortLabel": "XR600R"
-    },
+    "officialLabel": "XR600R",
     "selectedSpecification": ["PROVISIONAL"],
     "physicsAnchor": {
       "modelYear": "1985",

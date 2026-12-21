@@ -311,12 +311,14 @@ async function start(
     else if (broken) alert('The working state stored for this build cannot be read: remove it first (in the header).');
     return closed || broken !== null;
   };
-  // Write files to the working state, each expected at `expected`'s revision. Refused, or failing in the browser (no
-  // space left, say), nothing is written and K is told; the page goes on. The caller records the step, then `moved`.
+  // Write files to the working state, each expected at `expected`'s revision (`whole`: the files name the whole state).
+  // Refused, or failing in the browser (no space left, say), nothing is written, K is told and the page shows the state
+  // as it is; the page goes on. The caller records the step, then `moved`.
   const write = async (
     files: readonly EditedFile[],
     expected: (path: string) => number,
     refused: (path: string, by: 'this page' | 'another page') => string,
+    whole?: { readonly saved: boolean },
   ): Promise<number | null> => {
     let result: WriteResult;
     try {
@@ -328,6 +330,7 @@ async function start(
           base: file.base,
           expected: expected(file.path),
         })),
+        whole,
       );
     } catch (error) {
       alert(
@@ -406,18 +409,22 @@ async function start(
       });
     });
   // One edit made, in its turn, from the files of `from` as this page holds them then: refused when another page has
-  // written one since the revision it was read at; built on this page's own writes otherwise.
+  // written one since the revision it was read at; built on this page's own writes otherwise, unless `exact` (the edit
+  // carries a result worked out from that reading), when any write since refuses it.
   const change = (
     from: readonly (readonly [string, number])[],
     make: (files: ReadonlyMap<string, Uint8Array<ArrayBuffer> | null>) => Promise<FileWrites>,
     label: string | (() => string),
+    exact = false,
   ) =>
     new Promise<number | null>((resolve, reject) =>
       inOrder(async () => {
         if (refusedWhileBroken()) return resolve(null);
-        const stale = from.find(([path, at]) => !history.follows(path, at, revision(path)));
+        const stale = from.find(([path, at]) =>
+          exact ? revision(path) !== at : !history.follows(path, at, revision(path)),
+        );
         if (stale) {
-          alert(`${stale[0]} changed in another page; edit again`);
+          alert(`${stale[0]} changed ${exact ? 'since it was read' : 'in another page'}; edit again`);
           moved();
           return resolve(null);
         }
@@ -476,15 +483,14 @@ async function start(
     },
     change,
     replace: (path: string, value: unknown, readAt: number, label = `Edit ${path}`) =>
-      void edit([[path, new TextEncoder().encode(formatSavedJson(value)), readAt]], label).catch(() => {}),
+      edit([[path, new TextEncoder().encode(formatSavedJson(value)), readAt]], label).catch(() => null),
     setFile: (
       path: string,
       bytes: Uint8Array<ArrayBuffer> | null,
       readAt: number,
       label = `${bytes ? 'Set' : 'Delete'} ${path}`,
     ) => void edit([[path, bytes, readAt]], label).catch(() => {}),
-    setFiles: (files: readonly (readonly [string, Uint8Array<ArrayBuffer> | null, number])[], label: string) =>
-      edit(files, label),
+    setFiles: (files: readonly (readonly [string, EditedBytes, number])[], label: string) => edit(files, label),
     preview: () => preview,
     query: (query: CourseQuery) =>
       new Promise<QueryResponse>((resolve) => {
@@ -600,7 +606,7 @@ async function start(
     event.preventDefault();
   });
 
-  // Saving downloads one archive of the whole working state, whichever page saves it.
+  // Saving writes one archive of the whole working state, whichever page saves it.
   const guarded = async (work: () => Promise<void>) => {
     try {
       await work();
@@ -611,9 +617,11 @@ async function start(
   element('save').addEventListener('click', () =>
     inOrder(() =>
       guarded(async () => {
-        // The saved mark is the archive's content: what is written after it was made stays unsaved.
-        const archived = contentOf(current.files);
-        await download(commit, current.files);
+        // The saved mark is the archive's content: what is written after it was made stays unsaved, and an archive
+        // not written (the save cancelled) marks nothing.
+        const files = current.files;
+        const archived = contentOf(files);
+        if (!(await saveArchive(commit, files))) return;
         await working.markSaved(archived);
         current = Object.freeze({ ...current, saved: archived });
         notify();
@@ -639,7 +647,9 @@ async function start(
   // already equal to this build's is dropped first, then a file this build changed too is the author's choice. Only an
   // archive's changes are saved; changes brought from a working state are in no archive yet.
   async function bring(from: string, brought: readonly ArchivedChange[], question: string, saved: boolean) {
-    if (current.files.size && unsaved(current) && !confirm(question)) return false;
+    // The state K is asked about is the one replaced: a page's write meanwhile refuses the replacement.
+    const seen = current;
+    if (seen.files.size && unsaved(seen) && !confirm(question)) return false;
     const pending: (ArchivedChange & { readonly content: string })[] = [];
     for (const change of brought) {
       const base = baseOf(change.path);
@@ -654,18 +664,44 @@ async function start(
     }
     const chosen = await resolveConflicts(index, from, pending);
     if (!chosen) return false;
-    const files = new Map(
-      chosen.map((change) => [
-        change.path,
-        { bytes: change.bytes, base: baseOf(change.path), content: change.content },
-      ]),
+    return replaceState(
+      seen,
+      chosen.map((change) => ({ path: change.path, bytes: change.bytes, content: change.content })),
+      saved,
     );
-    let done = false;
-    await guarded(async () => {
-      await working.replace(files, saved);
-      done = true;
-    });
-    if (!done) return false;
+  }
+  // Replace the whole state, as this page held it when K chose (`seen`), with `files`: one write, refused when any page
+  // wrote since; every page's history is then void. `saved` marks the new content saved.
+  async function replaceState(
+    seen: WorkingState,
+    files: readonly {
+      readonly path: string;
+      readonly bytes: Uint8Array<ArrayBuffer> | null;
+      readonly content: string;
+    }[],
+    saved: boolean,
+  ) {
+    const named = new Set(files.map((file) => file.path));
+    const edited: EditedFile[] = [
+      ...files.map((file) => ({ ...file, after: file.bytes, afterContent: file.content })),
+      ...[...seen.files.keys()]
+        .filter((path) => !named.has(path))
+        .map((path) => ({ path, after: 'build' as const, afterContent: BUILD })),
+    ].map((file) => ({
+      path: file.path,
+      base: baseOf(file.path),
+      before: editedBytes(seen.files.get(file.path)),
+      beforeContent: seen.files.get(file.path)?.content ?? BUILD,
+      after: file.after,
+      afterContent: file.afterContent,
+    }));
+    const at = await write(
+      edited,
+      (path) => seen.files.get(path)?.revision ?? 0,
+      (path) => `${path} changed since you chose; nothing was replaced`,
+      { saved },
+    );
+    if (at === null) return false;
     history.clear();
     await readAll();
     moved();
@@ -673,14 +709,10 @@ async function start(
   }
   element('discard').addEventListener('click', () =>
     inOrder(async () => {
-      if (refusedWhileBroken() || !current.files.size) return;
+      const seen = current;
+      if (refusedWhileBroken() || !seen.files.size) return;
       if (!confirm('Discard every change of this build, in every page?')) return;
-      await guarded(async () => {
-        await working.replace(new Map(), true);
-        history.clear();
-        await readAll();
-        moved();
-      });
+      await replaceState(seen, [], true);
     }),
   );
   removeBroken.addEventListener('click', () =>
@@ -728,7 +760,7 @@ async function start(
         continue;
       }
       if (answer === 'save') {
-        await download(other.commit, other.files);
+        await saveArchive(other.commit, other.files);
         continue;
       }
       if (answer === 'bring') {
@@ -853,17 +885,48 @@ async function isPublishedBuild(commit: string): Promise<boolean> {
   }
 }
 
-/** Download the archive of a working state's files, made on the build `commit`, a part in each task. */
-async function download(commit: string, files: ReadonlyMap<string, WorkingFile>) {
+/** The browser's file picker for saving, where it has one. */
+type SavePicker = (options: {
+  suggestedName: string;
+  types: { description: string; accept: Record<string, string[]> }[];
+}) => Promise<{ createWritable(): Promise<{ write(data: BufferSource): Promise<void>; close(): Promise<void> }> }>;
+
+/**
+ * Save the archive of a working state's files, made on the build `commit`, a part in each task. It settles true only
+ * once the archive is written: through the browser's file picker where it has one (cancelling it writes nothing), else
+ * as a download that K confirms was kept.
+ */
+async function saveArchive(commit: string, files: ReadonlyMap<string, WorkingFile>): Promise<boolean> {
+  const name = `superoutride-changes-${commit.slice(0, 7)}.zip`;
+  const picker = (window as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+  // The picker is asked first, while the press that asked to save still allows it; one that cannot open downloads.
+  let target: Awaited<ReturnType<SavePicker>> | null = null;
+  if (picker)
+    try {
+      target = await picker({
+        suggestedName: name,
+        types: [{ description: 'Change archive', accept: { 'application/zip': ['.zip'] } }],
+      });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return false;
+    }
   const archive = await writeChangeArchiveInTasks({
     commit,
     changes: [...files].map(([path, file]) => ({ path, base: file.base, bytes: file.bytes })),
   });
+  if (target) {
+    const writable = await target.createWritable();
+    await writable.write(archive);
+    await writable.close();
+    return true;
+  }
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([archive], { type: 'application/zip' }));
-  link.download = `superoutride-changes-${commit.slice(0, 7)}.zip`;
+  link.download = name;
   link.click();
-  URL.revokeObjectURL(link.href);
+  // The download reads the address after this task; it is let go once that has long begun.
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  return confirm(`Was ${name} saved? Only a saved archive marks the changes saved.`);
 }
 
 /** What to do with the changes another build left in this browser; `keep` leaves them (the prompt was dismissed). */

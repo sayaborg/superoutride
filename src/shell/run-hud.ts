@@ -51,10 +51,9 @@ export interface HudFacts {
     readonly slowDown: boolean;
   };
   /**
-   * The TIME ATTACK record READY shows, from the records before the run: its time and the display name of the vehicle it
-   * was set with. Null without one.
+   * The time of the TIME ATTACK record READY shows, from the records before the run, in milliseconds; null without one.
    */
-  readonly record: { readonly timeMs: number; readonly vehicle: string } | null;
+  readonly recordMs: number | null;
   /** The difference from the record at the latest compared crossing (`createRunRecords`); null before one. */
   readonly split: RecordSplit | null;
   /** The rival's message showing (`createRunMessages`); null for none. */
@@ -490,9 +489,8 @@ const HUD_ELEMENTS: readonly HudElement[] = [
   },
   {
     middle: true,
-    when: ({ race, record }) => beforeGo(race) && record !== null,
-    write: ({ record }, text) =>
-      write(text, 'record', `RECORD ${formatMilliseconds(record!.timeMs)} ${record!.vehicle}`, small('WHITE')),
+    when: ({ race, recordMs }) => beforeGo(race) && recordMs !== null,
+    write: ({ recordMs }, text) => write(text, 'record', `RECORD ${formatMilliseconds(recordMs!)}`, small('WHITE')),
   },
   {
     // The difference from the record run at the latest compared crossing: green when faster, red otherwise.

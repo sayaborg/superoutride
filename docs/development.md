@@ -299,17 +299,21 @@ deleted path with its difference from the build, each with a revert; it also set
 and deletes a file by path. Edits, undo, redo, reverts, opening an archive and saving run in one order in a page, each after
 those asked for before it, so an archive holds every edit made before it was saved.
 
-**Save changes**, **Open archive** and **Discard** act on the whole working state from any page. Save changes downloads
+**Save changes**, **Open archive** and **Discard** act on the whole working state from any page. Save changes writes
 one stored (uncompressed) zip: each changed or added file at its `content/` path, and `workbench-changes.json`
 (`superoutride.workbench-changes` version 1: the build's `commit` and, for each changed path, the digest it had in that
 build, `null` for an added file, and whether it is deleted), and marks saved the content the archive holds (what was
-written after it was made stays unsaved). The entries' CRC-32s are worked out a megabyte in each task
+written after it was made stays unsaved) once the archive is written: through the browser's save picker where it has
+one, so a cancelled save marks nothing, else as a download K confirms was kept. The entries' CRC-32s are worked out a megabyte in each task
 (`writeChangeArchiveInTasks`), so the page is never held long however many or large the changed files are. Open archive admits an archive
 whose every entry is the list or a changed file it names at its `content/` path, and replaces the working state with its
 changes, asking first when the state has unsaved changes, and marks it saved. A file already equal to this build's is
 dropped first; then, when the archive was made on another build and a file it changes was changed by this build too, the
 page names the file and asks which version to keep; it never merges. Discard empties the working state after asking.
-Opening an archive and discarding clear every page's history. The working state is the browser's alone: only archives
+Opening an archive, bringing changes and discarding are each one whole write: the same write as an edit's, naming every
+file the state held when K was asked (the files it drops return to the build's own), each expected at the revision it
+was read at; a file any page wrote since, or one it does not name, refuses the whole of it, and the page says so and
+shows the state as it is. Taken, it clears every page's history. The working state is the browser's alone: only archives
 enter the repository.
 
 The page of the build the site publishes now (`version.txt`; a local build has none, and a published page whose
@@ -576,8 +580,9 @@ the page says "Not exported: …" with the reason. Each picture's files are name
 The browser keeps the edited template and each note.
 
 **Baking** (a section above the comparison) lists the chosen course's bake entries (`findBakeEntries`). In each element
-list (a Section's sprites or a repeat's elements), two or more placements without a body at the same `at` and
-laterals from the same line (the centreline, a Boundary or a lane's side) make a group. Groups with
+list (a Section's sprites or a repeat's elements), two or more placements holding nothing but what one baked
+placement keeps (no body, no `tread`, which a tire reads, nothing else, and a palette whose name has no `+`, the
+separator of a baked placement's combination) at the same `at` and laterals from the same line (the centreline, a Boundary or a lane's side) make a group. Groups with
 the same pictures in the same order at the same offsets from the first piece (within 0.1 mm), their palettes free, are
 one entry with its count of sites. While none is chosen ("— choose pieces to bake —", as when the section opens and
 after a bake), nothing is read and Bake is disabled. Until a chosen entry's pictures are read, Bake is disabled and
@@ -625,7 +630,9 @@ named goes to it. An imported PNG registers every piece's transform
 anew, and its palettes are made again for the combinations it has (`alternatePiecePalettes`). Revert picture returns its
 files to the build's. When this working state made it, the pieces stand again at every placement
 (`unbakeCoursePieces`, from each piece's kept placement), its combination split back into the pieces' palettes, side by
-side in their order where the baked placement stood, as they stood before baking.
+side in their order where the baked placement stood, as they stood before baking: the same fields, order and place. A
+baked placement given more since (a tread, a body), whose putting back would lose it, refuses the whole Revert, and
+nothing is written.
 
 **K's PNGs** come back by **Import PNG…**, or by dropping them on the page or on a picture of the list. A PNG dropped on
 the page goes to the course's picture whose original its file name starts with (`enduror-10398…` or
@@ -1077,7 +1084,12 @@ by the one CRC-32), a set from its zips (`RomSet`), each original's programs and
 ENDURO RACER's sprite sizes and palettes (`enduro-racer-sprites`); it reaches no Node module, so a browser page runs it
 too, as the dependency check holds. The commands alone read the zips' files (`readSource`). Each command
 declares the options it takes, flags and options taking a value, and refuses, naming it, an option it does not take, one
-given twice, an option's missing value and any other argument. It prints its results, one line of JSON each, or its
+given twice, an option's missing value and any other argument. A number is admitted only in its domain
+(`numberOption`: finite, whole where it counts, within its range), and an option naming what a command checks or
+writes (a table, a stage, a piece) only where it names at least one (`namedOption`, which names what it could): no check
+passes on nothing. A check counts what it ran and of how many (`of`), so a part is told from the whole. A run that
+cannot go on (a height table's hold not counted down at a speed, its gains repeating every `PHASE_SPEED` ticks) is
+refused, never left to run without end. It prints its results, one line of JSON each, or its
 diagnostics; a result whose `ok` is false or a diagnostic ends it with a failure. What it reads fails by kind
 (`conversion-errors`): an input (an argument, a zip, a document) with `invalid_input`; the ROMs not as this tool reads
 them, a table, an instruction or a picture unlike its description, with `rom_differs` (kind `rom`); and a part of the
@@ -1105,7 +1117,7 @@ originals and sets whose ROMs it read on the last two. A broken internal invaria
 | `continental-circus-course` | Write CONTINENTAL CIRCUS's eight courses, raised from its zip, to `content/originals/courses/`, and their skies to `content/originals/images/`, or with `--check` fail naming every file that differs or is missing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `big-run-course`            | Write BIG RUN's six courses, raised from its zip, to `content/originals/courses/`, and the pictures their objects show and their skies to `content/originals/images/`, or with `--check` fail naming every file that differs or is missing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `cisco-heat-course`         | Write CISCO HEAT's five courses, raised from its zip, to `content/originals/courses/`, and the pictures their objects show and their skies to `content/originals/images/`, or with `--check` fail naming every file that differs or is missing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `originals`                 | Raise every original again from its zips in its ROM directory, one line of JSON each, and remove what no conversion writes from `content/originals/`, or with `--check` compare them all, name every file that differs, is missing or is written by none, and write nothing; a failure is reported and the rest still run ([Raising the originals again](original-road-data.md#raising-the-originals-again))                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `originals`                 | Raise every original again from its zips in its ROM directory, one line of JSON each, and once all have run unfailed write what differs and remove what no conversion writes from `content/originals/`, or with `--check` compare them all, name every file that differs, is missing or is written by none, and write nothing; a failure is reported, the rest still run and nothing is written ([Raising the originals again](original-road-data.md#raising-the-originals-again))                                                                                                                                                                                                                                                                                                                                 |
 | `account`                   | Print every original's [read account](original-road-data.md#the-read-account), raised from its zips, a line of JSON a table with its original named; a line with records `unread` is not ok, so the command fails while any is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `screen-pieces`             | Solve the grades' pieces from the ROM zips (all, or those `--table`, `--kmh`, `--cycle`, `--hill`, `--laps`, `--course` and `--piece` name), writing `tools/road-data/shared/screen-pieces.json` as each is solved, or with `--check` fail naming each that differs and by how much; `--sensitivity` names those a ±1e-9 row shift moves; `--starts` solves each from two starts and stops where they differ; `--trace <dir>` leaves in `<dir>/<original>/<piece>/` a line a round and every 100 inner iterations (`trace.log`: its stage, time, look, violations, ∫ g²) and each stage's state at its last round's end, from which the same command continues a solve stopped, to the same piece; it prints each piece's cells, seconds, each start's best look and its two starts' differences; about 45 minutes |
 | `positions-at-speed`        | Run OUTRUN's, TURBO OUTRUN's and SUPER HANG-ON's objects tick by tick at `--kmh` (15) as their programs do and compare each with the speed-0 limit ([Time made into position](original-road-data.md#time-made-into-position)): by road, stage or course, the pairs within a tick's advance, the most apart, the unpaired; it writes nothing                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |

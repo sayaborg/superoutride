@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 44,
   "visuals": {
@@ -23,10 +23,9 @@
     "manufacturer": "Chevrolet",
     "model": "Nova 4-Door Sedan",
     "period": "1975",
-    "mobileLabel": "NOVA",
     "engine": "V8",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Nova", "shortLabel": "Nova" },
+    "officialLabel": "Nova",
     "selectedSpecification": ["LM1 350 4-bbl", "Turbo Hydra-Matic", "3.08 axle"],
     "physicsAnchor": { "modelYear": "1975", "market": "US" }
   }

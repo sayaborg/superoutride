@@ -67,7 +67,7 @@ import { siteRoot } from '../browser-shared/game-run.js';
 import { createRunPanel } from '../browser-shared/run-panel.js';
 import { confirmField, drawField, finiteNumber } from '../browser-shared/pending-edit.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
-import { valueAt, type Json } from '../authoring/json-pointer.js';
+import { pointerWithin, valueAt, type Json } from '../authoring/json-pointer.js';
 import { courseIdOfPath, coursePathIn, inOriginalsPlace } from '../authoring/content-places.js';
 
 /**
@@ -779,7 +779,15 @@ export const courseModule: EditorModule = {
         if (courses.includes(chosen)) course.value = chosen;
       }
       const nextId = course.value || null;
-      const read = nextId ? await context.readFile(coursePathIn(context.paths(), nextId)).catch(() => null) : null;
+      // A listed course that fails to read is said, never shown as no course.
+      let read: Awaited<ReturnType<EditorContext['readFile']>> | null = null,
+        unread = '';
+      if (nextId)
+        try {
+          read = await context.readFile(coursePathIn(context.paths(), nextId));
+        } catch (error) {
+          unread = error instanceof Error ? error.message : String(error);
+        }
       const nextText = read ? new TextDecoder().decode(read.bytes) : null;
       // The same text read again is of a newer revision too.
       if (nextId === id && read) documentRevision = read.revision;
@@ -789,28 +797,34 @@ export const courseModule: EditorModule = {
       showViewer();
       text = nextText;
       documentRevision = read?.revision ?? 0;
-      try {
-        document = nextText === null ? null : JSON.parse(nextText);
-        structure = document === null ? null : readCourseStructure(document);
-        status = structure?.admission
-          ? `The document does not admit: ${structure.admission.code} at ${structure.admission.pointer}: ${structure.admission.message}`
-          : original()
-            ? `${path()} is an original course, shown read-only: its product course is the one to mend.`
-            : '';
-        note.textContent = status;
-        addPlan.disabled = original();
-      } catch (error) {
+      if (unread) {
         document = structure = null;
-        note.textContent = status = `${path()} is not JSON: ${error instanceof Error ? error.message : error}`;
-      }
-      // Keep the Section and the selection across edits; a new course opens at its entry.
+        note.textContent = status = `${path()} could not be read: ${unread}`;
+      } else
+        try {
+          document = nextText === null ? null : JSON.parse(nextText);
+          structure = document === null ? null : readCourseStructure(document);
+          status = structure?.admission
+            ? `The document does not admit: ${structure.admission.code} at ${structure.admission.pointer}: ${structure.admission.message}`
+            : original()
+              ? `${path()} is an original course, shown read-only: its product course is the one to mend.`
+              : '';
+          note.textContent = status;
+          addPlan.disabled = original();
+        } catch (error) {
+          document = structure = null;
+          note.textContent = status = `${path()} is not JSON: ${error instanceof Error ? error.message : error}`;
+        }
+      // Keep the Section and the selection across edits; a new course opens at its entry with nothing selected, as no
+      // element of one course is another's.
       const keep = !reopened && structure?.sections.some((section) => section.id === sectionId);
-      if (selected && structure) {
-        const again = structure.sections
-          .flatMap((section) => section.elements)
-          .find((e) => e.pointer === selected!.pointer && e.kind === selected!.kind);
-        selected = again ?? null;
-      }
+      if (selected)
+        selected =
+          (!reopened &&
+            structure?.sections
+              .flatMap((section) => section.elements)
+              .find((e) => e.pointer === selected!.pointer && e.kind === selected!.kind)) ||
+          null;
       openSection(keep ? sectionId : (structure?.entry ?? structure?.sections[0]?.id ?? null));
       showSelected();
     };
@@ -820,7 +834,7 @@ export const courseModule: EditorModule = {
       if (state.status !== 'failed') return [];
       return state.diagnostics.flatMap((d) => {
         const at = 'path' in d ? (d.path ?? '') : '';
-        return 'document' in d && d.document === `content/${path()}` && at.startsWith(pointer)
+        return 'document' in d && d.document === `content/${path()}` && pointerWithin(at, pointer)
           ? [{ code: d.code, message: d.message, path: at }]
           : [];
       });
@@ -831,9 +845,7 @@ export const courseModule: EditorModule = {
       const pointers = structure.sections.flatMap((section) => section.elements.map((e) => e.pointer));
       view.setProblems(
         diagnosticsOf('').flatMap(({ path: at }) => {
-          const owner = pointers
-            .filter((p) => at === p || at.startsWith(`${p}/`))
-            .sort((a, b) => b.length - a.length)[0];
+          const owner = pointers.filter((p) => pointerWithin(at, p)).sort((a, b) => b.length - a.length)[0];
           return owner ? [owner] : [];
         }),
       );

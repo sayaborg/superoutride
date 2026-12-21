@@ -389,10 +389,10 @@ director's shots. A film steps, draws through its camera, says when it has ended
 over it; the demo only turns them. It holds at most two reels, the shown series' and the next series'. Each reel's run
 is a watched run: no player input reaches it (the player's run driver drives the turn's vehicle in its color), it has no
 HUD, no sound and no record, touches no page state (driving input, DEV displays) and is drawn through the camera its
-onlooker chooses after each step. The demo has one rule of chance, one drawn other than the one before (`drawOther`),
+onlooker chooses after each step. The demo has one rule of chance, one drawn other than the one before, or any with none before (`drawOther`),
 for the series and the race film's shot alike, and one random source, which it takes as an argument (the product seeds it
 with the start time; tests give a fixed sequence) and which the race, the physics and the driving never see. The series'
-class (of a series with more than one), its vehicle (of a class with more than one) and its color, in a class that does not fix it, are drawn plainly, as is the course
+class (of a series with more than one), its vehicle (of a class with more than one, drawn once and then found) and its color, in a class that does not fix it, are drawn plainly, as is the course
 film's start. Each holds its course's compilation, which held runs of one course share; a compilation no held run uses
 is released. A film is stepped in the race's fixed step, through the frame loop as a run is, only while it is shown, so
 a run waits in READY while its course film is shown. A turn lasts until its race film ends (the player's GOAL or GAME
@@ -513,107 +513,6 @@ TITLE. Leaving the run ends it. A run rebuilt by DEV tuning restarts
 the run, clearing `paused` and `finished`, so it drives at once. Neither a run's start nor a DEV rebuild resets driving
 input: it is the page's, neutral until the run screen is live (the screen host suspends it on every other route), and a
 rebuilt run, live at once, reads it as it stands, so a key held through the rebuild stays held.
-
-### SELECT VEHICLE
-
-SELECT VEHICLE's catalog pages wait for the vehicle's card ([NEXT](NEXT.md#card-ui)): until its contents are designed
-no row shows them, and their [modules](../src/shell/vehicle-screen.ts) stand ready for it. SELECT VEHICLE is a catalog
-page per vehicle on the 40×30 text grid, its values read from the compiled vehicle and its listing as the simulation
-holds them. Rows 0–11 stand on every page; below them two pages, DRIVETRAIN and CHASSIS,
-take turns. `src/shell/vehicle-page.ts` holds every position, scale and time named here.
-
-| Rows  | Columns | Content                                                                                                                                                                                                                          |
-| ----- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | 13–26   | `SELECT VEHICLE` (WHITE)                                                                                                                                                                                                         |
-| 0     | –38     | `◀ n/N ▶`, the vehicle among the offered vehicles, ending at column 38 whatever its digits (DARK)                                                                                                                                |
-| 2     | 1–39    | manufacturer and model (YELLOW)                                                                                                                                                                                                  |
-| 3     | 1–20    | `physicsAnchor.modelYear`, two spaces and the identifier's official label in upper case (DARK)                                                                                                                                   |
-| 3     | 22–39   | the page's headings over its diagram                                                                                                                                                                                             |
-| 4–10  | 0–19    | the turning picture                                                                                                                                                                                                              |
-| 4–11  | 22–39   | the page's diagram                                                                                                                                                                                                               |
-| 11    | 1–21    | the color's display name, `▲ GUARDS RED 3/4 ▼` (WHITE), within 1–21 for a name of up to 13 characters and a set's at most eight colors (a longer one, up to 24, runs on over the diagram's row); with fixed colors its name only |
-| 12    | 1–      | the page tabs                                                                                                                                                                                                                    |
-| 12    | 30–37   | `PAGE n/2` (DARK)                                                                                                                                                                                                                |
-| 14–29 | 0–39    | the page's values                                                                                                                                                                                                                |
-
-The picture turns through the yaw images, one every six fixed steps, in the shown color. Each vehicle has one scale,
-the largest from the player depth down (in steps of 1 %) at which every yaw image, standing at one anchor, fits columns
-0–19 by rows 4–10 (160×56 pixels), and that anchor centres the images in the box.
-
-Each page stays 360 fixed steps (6 s), then the next follows, DRIVETRAIN after CHASSIS; no key turns the pages and
-no black stands between them. A change of vehicle returns to DRIVETRAIN at the start of its time; a change of color keeps the page and its time.
-The tabs on row 12 name the pages from column 1, two columns apart, the shown page WHITE and the others DARK. Under the
-shown page's name, on y 103, its time line runs DIM across the name's width, YELLOW from the left over the share of
-the page's time gone; a DIM rule crosses the frame on y 106. Over a wallpaper the frame stands at quarter brightness,
-the graph's box (x 172–319, y 22–97) and the tabs (y 96–111) at an eighth and the values (y 112–239) at a sixteenth, so
-the text reads over the picture.
-
-Values are written with labels DARK and values WHITE: the left column's labels at column 0 and values at column 8, the
-right column's at columns 20 and 28. Power and torque are integers from 10 up and have one decimal below (`8.8kW`);
-RPM, millimetres, kilograms, inertias and brake torques are integers; ratios have three decimals below 10 and two from 10 up (`14.47`), wheel inertias one,
-and ride frequency, damping and drag two. A left value ends by column 18 and a right value by column 39.
-
-#### DRIVETRAIN
-
-Row 3 heads the graph with `GEARS` (YELLOW) at column 22. The graph is drawn in pixels under the text, in x 176–319
-and y 32–95, on a DARK grid of lines every 10 % of a redline axis from 20 % to 110 %, 16 pixels for each 10 % (the last
-clipped at x 319), and at 25, 50, 75 and 100 % of its height, the axes (x 176, y 95) a lighter grey. It shows each
-gear's engine speed against road speed: its horizontal axis runs from 0 at x 176 to the top gear's
-road speed at redline at x 319, and its vertical axis from 0 on row 95 to redline on the top grid line, where the
-redline is a RED line dashed every second pixel. Each gear is a straight line, a pixel wide and joined vertically
-between columns, from the origin to its road speed at redline: DIM up to the previous gear's speed at redline and
-YELLOW from there. At each gear's speed at redline a YELLOW upright line drops from redline to the next gear's engine
-speed, so the gears draw a saw tooth. The graph has no axis numbers.
-
-The left column starts with `GEAR` at column 0, `RATIO` at column 5 and `KMH` at column 16 on row 14, then one row per
-gear: its label (`1ST` …) at column 0, its ratio at column 4, a bar and its road speed at redline in km/h right-aligned
-in columns 16–18. The road speed is `redlineRpm` turning the driven wheels' rolling radius through the gear and the final
-drive; the driven wheels are the front if `frontDriveTorqueFraction` exceeds one half, otherwise the rear. The bars share
-one scale for every vehicle, 0 to 320 km/h across x 72–127, on y 2–5 of the gear's row: DIM up to the previous gear's
-speed and YELLOW from there to the gear's own, a saw tooth over the gears; a speed beyond 320 km/h stops at x 127. `FINAL` (`finalDriveRatio`) and `DRIVE` (`RWD`, `FWD`, or `AWD 47/53`
-from `frontDriveTorqueFraction` 0, 1 or otherwise its front/rear percent) follow as values.
-
-| Rows 14–15, right | Example       | Source                            |
-| ----------------- | ------------- | --------------------------------- |
-| `TIRE`            | `632/662mm`   | twice the front/rear wheel radius |
-| `WHL I`           | `2.7/3.4kgm2` | front/rear wheel inertia          |
-
-#### CHASSIS
-
-Row 3 heads the side view with `SIDE` (WHITE) at column 22, and `CG` and `W/BASE` (YELLOW) at columns 27 and 30. The
-side view is drawn in the graph's box at 30 px/m, the vehicle facing right with its wheelbase centred on x
-248 and the ground a grey line across x 176–319 on y 80:
-
-- each wheel a disc of its rolling radius standing on the ground at its axle, a WHITE ring a pixel wide filled DIM,
-  with a WHITE hub;
-- the wheelbase a YELLOW dimension line 3 pixels under the ground, with ticks 5 pixels deep at the axles;
-- the centre of mass, `frontAxle` behind the front axle at `desiredCgHeight`, a disc of radius 3.5 quartered YELLOW
-  and black on a dotted YELLOW plumb line to the ground;
-- the overall length and height a dotted DARK box from the ground. The listing holds no overhangs, so the length is
-  centred on the wheelbase.
-
-Under each wheel on row 11 its static load share is written, `R60%` and `F40%` (WHITE; the front share is
-`rearAxle / wheelbase`), each label's four columns centred under its wheel, moved apart evenly to keep a column between
-them, and kept within columns 22–39.
-
-The left column has the listing's `ERA` (`period`), `MKT` (`physicsAnchor.market`) and `SPEC` (each `selectedSpecification` entry in turn), with
-labels at column 0 and values at column 5, in upper case. Each is wrapped to lines of at most 14 characters by words:
-the text breaks at spaces and after each slash, a line takes words while they fit, a space between them except after a
-slash, and further lines have no label. Lines past row 29 are not shown.
-
-| Rows 14–27, right           | Example       | Source                         |
-| --------------------------- | ------------- | ------------------------------ |
-| `LENGTH`, `WIDTH`, `HEIGHT` | `4485mm`      | overall dimensions             |
-| `W/BASE`                    | `2550mm`      | `frontAxle + rearAxle`         |
-| `MASS`                      | `1625kg`      | `mass`                         |
-| `CG HT`                     | `478mm`       | `desiredCgHeight`              |
-| `YAW I`, `PITCH I`          | `3100kgm2`    | inertias                       |
-| `RIDE`                      | `1.50/1.50Hz` | front/rear ride frequency      |
-| `DAMPING`                   | `0.40/0.40`   | front/rear damping ratio       |
-| `TRAVEL`                    | `300/300mm`   | front/rear `qTravel`           |
-| `BRAKE`                     | `4800/3000Nm` | front/rear brake torque maxima |
-| `DRAG`                      | `0.44kg/m`    | `quadraticDrag`                |
-| `TRACK` (four-wheelers)     | `1518/1660mm` | front/rear track               |
 
 ## Selection and URL parameters
 
@@ -805,7 +704,7 @@ characters.
 | 7     | Ornate small: `EXTEND +12"0` (seconds and tenths), SUNSET, while TIME is SUNSET after an extension                                                                          |
 | 7     | Ornate small: TIME ATTACK with a record, the difference from the record run for 2 s after each compared crossing                                                            |
 | 8–9   | Ornate large, columns 15–23: `SLOW DOWN` while the race shows a stage and SLOW DOWN is ON: YELLOW, ORANGE, or RED blinking ([SLOW DOWN](#slow-down))                        |
-| 10–12 | Ornate small WHITE, before GO: the course's display name, the session (or FREE PLAY) and, in TIME ATTACK when one exists, `RECORD 1'23"456 <VEHICLE>` (its vehicle's model) |
+| 10–12 | Ornate small WHITE, before GO: the course's display name, the session (or FREE PLAY) and, in TIME ATTACK when one exists, `RECORD 1'23"456`, its time alone (K, 2026-12-21) |
 | 10–11 | Ornate small, centred, while a rival's message shows: its speaker in capitals with a colon (SUNSET) over its line (WHITE)                                                   |
 | 13–14 | Three 2×2-tile signal lamps: before GO the race's lamps lit are LAMP_RED and the rest LAMP_OFF; all LAMP_GREEN for 1 s after GO                                             |
 | 16–19 | Ornate large, from the ending until RESULT: GOAL (SUNSET), or GAME OVER (RED) with TIME UP or RANK OUT (RED) below it                                                       |
@@ -830,8 +729,9 @@ player, or second when the player leads; K, 2026-12-07) has its distance under P
 the player's rounded to the metre, signed `+` ahead and `-` behind; STAGE leaves the row of POS no room for it. A
 CHASE's rival has its distance (`approachGap`) from READY's beginning, before it appears where it would be (K,
 2026-11-20). The opponent has its marker once drawn ([rival marker](../src/view/rival-marker.ts)). The renderer
-finds where the frame still shows any pixel of the opponent's picture (`ShownPicture`: the picture drawn alone over its
-bounds, and kept where the frame's pixel is still its own) once what lies between has been drawn, the nearer ground
+finds where the frame still shows any pixel of the opponent's picture (`ShownPicture`: the picture is drawn with
+every color marked by bit 15, which no RGB555 color sets, and shows where a pixel still holds the mark, whatever its
+color; the marks are then taken off) once what lies between has been drawn, the nearer ground
 past a crest, a wall or a picture between, and before the player's own picture, which never hides it. An opponent
 beyond what the frame draws, or off it, has no marker. The marker is its word over a `▼` in the normal font, YELLOW
 with the font's shadow, 16 pixels high and 8 wide a character at any distance, the word and the arrow centred 2 pixels
@@ -996,10 +896,8 @@ record as it stood before
 the run: READY and the PRE-RACE card the class's fastest at any goal (`shownRecord`, the one record
 of a course with one goal), RESULT the record at the goal the run was judged at. The judgement and the HUD's record belong to the run they were made for.
 
-Loading admits version 14 with exactly these keys and value types, and the settings of version 13 and of version 12,
-whose `resolution` was `ARCADE` or `DISPLAY` (K, 2026-12-17), read as `320x240` and `MAX` (K, 2026-12-18); their
-records, keyed without the course (K, 2026-12-19), are dropped, as there is no records menu to keep them for. There are
-no other migration readers. An absent, unreadable, unparsable or other-version
+Loading admits version 14 with exactly these keys and value types. There are no migration readers (K, 2026-12-21: no
+compatibility with earlier records): an absent, unreadable, unparsable or other-version
 record, or one whose settings are malformed, starts from the defaults and is replaced by the next save. A record
 entry whose key or value is malformed is dropped alone. Each settings or records change saves the whole record at
 once. Where localStorage is missing or reading or writing it throws, the record lives in memory for the page and the

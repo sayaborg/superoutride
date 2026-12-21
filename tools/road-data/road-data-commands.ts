@@ -78,6 +78,58 @@ export async function readSource(source: RomSource, options: RoadDataOptions) {
   return { zips, set: new RomSet(source.sets.join(' and '), files) };
 }
 
+/** A number's domain: whole or not, within `least` to `most`. */
+export interface NumberDomain {
+  readonly whole?: boolean;
+  readonly least?: number;
+  readonly most?: number;
+}
+
+/**
+ * An option's number within its domain, or `fallback` where the option is not given; any other value (not a number,
+ * not finite, not whole where it must be, out of its range) is refused naming the option and its domain.
+ */
+export function numberOption(
+  options: RoadDataOptions,
+  name: string,
+  { whole = false, least = -Infinity, most = Infinity }: NumberDomain,
+  fallback: number,
+): number {
+  const text = options.get(name);
+  if (text === undefined) return fallback;
+  const n = text.trim() === '' ? NaN : Number(text);
+  const range = [Number.isFinite(least) ? `at least ${least}` : '', Number.isFinite(most) ? `at most ${most}` : '']
+    .filter(Boolean)
+    .join(' and ');
+  requireInput(
+    Number.isFinite(n) && (!whole || Number.isInteger(n)) && n >= least && n <= most,
+    `/arguments/${name}`,
+    `${name} is a ${whole ? 'whole ' : ''}number${range ? ` ${range}` : ''}, not ${text}`,
+  );
+  return n;
+}
+
+/**
+ * What an option names among `candidates`, each by its name (`nameOf`): every candidate where the option is not given;
+ * given, those it names, and none is refused, naming what it could name. A check therefore never passes on nothing.
+ */
+export function namedOption<T>(
+  options: RoadDataOptions,
+  name: string,
+  candidates: readonly T[],
+  nameOf: (candidate: T) => string,
+): readonly T[] {
+  const named = options.get(name);
+  if (named === undefined) return candidates;
+  const chosen = candidates.filter((candidate) => nameOf(candidate) === named);
+  requireInput(
+    chosen.length > 0,
+    `/arguments/${name}`,
+    `${name} ${named} names nothing; it names one of ${[...new Set(candidates.map(nameOf))].join(', ')}`,
+  );
+  return chosen;
+}
+
 /**
  * A command's arguments read by the options it takes: `--name value`, or a flag alone. An option it does not take, one
  * given twice, a value missing and an argument that is no option are refused, naming them.

@@ -1,6 +1,6 @@
 import { SoftwareSurface } from './software-surface.js';
 import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
-import { extendedColumn, frameAnchorX, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteAsset } from '../image/sprite.js';
+import { extendedColumn, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteAsset } from '../image/sprite.js';
 import { selectVehiclePictureSize } from '../vehicle/vehicle-sprite-set.js';
 
 // Palette index 0 is transparent in every sprite image.
@@ -42,7 +42,7 @@ export function scaledSpriteBounds(
   const scale = levelScale(pixelsPerMeter, levelIndex),
     sx = scale * widthRatio,
     sy = scale * heightRatio;
-  const left = -sx * (frameAnchorX(level, asset.flip) + 0.5),
+  const left = -sx * (level.anchorX + 0.5),
     top = -sy * (level.anchorY + 0.5);
   return { left, top, right: left + sx * level.width, bottom: top + sy * level.height };
 }
@@ -54,9 +54,9 @@ export function scaledSpriteBounds(
  * for its logical centre (`pixelCentre`) and the frame's left and top edges, the size's texel `s` logical pixels at
  * `pixelsPerMeter`, `sx = s × widthRatio` across and `sy = s × heightRatio` down, a texel's edge
  * belonging to the greater texel. Every display row from `rowStart` to the one before `rowEnd` is drawn, those below
- * the anchor too, flipped about the anchor when the image flips. An image continuing sideways (`extend`, a course image
- * drawn at its one size) continues on each side it names to the frame's edge, whether or not its own columns lie on
- * the frame: a column beyond reads its outermost columns there (`extendedColumn`), mirrored with it when it flips.
+ * the anchor too. An image continuing sideways (`extend`, a course image drawn at its one size) continues on each side
+ * it names to the frame's edge, whether or not its own columns lie on the frame: a column beyond reads its outermost
+ * columns there (`extendedColumn`).
  */
 export function drawScaledSprite(
   target: SoftwareSurface,
@@ -77,14 +77,11 @@ export function drawScaledSprite(
     scale = texel * heightRatio;
   if (!(scale > 0) || !Number.isFinite(scale) || !(scaleX > 0)) return { outputSamples: 0, writtenPixels: 0 };
 
-  const left = xAnchor - scaleX * (frameAnchorX(level, asset.flip) + 0.5);
+  const left = xAnchor - scaleX * (level.anchorX + 0.5);
   const top = yAnchor - scale * (level.anchorY + 0.5);
   const extend = asset.extend;
   const y0 = Math.max(0, rowStart, Math.floor(pixelAt(top, k) - 0.5) - 1);
   const y1 = Math.min(target.height - 1, rowEnd - 1, Math.ceil(pixelAt(top + scale * level.height, k)) + 1);
-  // Which drawn sides continue: a flipped image's sides swapped.
-  const drawnLeft = extend && (asset.flip ? extend.right : extend.left),
-    drawnRight = extend && (asset.flip ? extend.left : extend.right);
 
   let outputSamples = 0;
   let writtenPixels = 0;
@@ -99,15 +96,14 @@ export function drawScaledSprite(
     const targetRow = y * target.width;
     const patternRow = sy * width;
     // The pixels whose centres the row may hold, one more each side; each pixel's point decides.
-    const x0 = drawnLeft ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1);
-    const x1 = drawnRight
+    const x0 = extend?.left ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1);
+    const x1 = extend?.right
       ? target.width - 1
       : Math.min(target.width - 1, Math.ceil(pixelAt(left + scaleX * width, k)) + 1);
     if (extend) {
       // An image continuing sideways: pixel by pixel, each meeting its column as it continues.
       for (let x = x0; x <= x1; x += 1) {
-        const drawn = Math.floor((pixelCentre(x, k) - left) / scaleX);
-        const sx = extendedColumn(asset.flip ? width - 1 - drawn : drawn, width, extend);
+        const sx = extendedColumn(Math.floor((pixelCentre(x, k) - left) / scaleX), width, extend);
         if (sx < 0) continue;
         outputSamples += 1;
         const index = pattern.indexAt(patternRow + sx);
@@ -123,15 +119,12 @@ export function drawScaledSprite(
     outputSamples += pixelFrom(width, left, scaleX, k, x0, end) - pixelFrom(0, left, scaleX, k, x0, end);
     const wide = scaleX * k >= 2;
     for (let r = pattern.firstRun(sy), last = pattern.firstRun(sy + 1); r < last; r++) {
-      // The run's columns as drawn: a flipped image's mirrored.
-      const first = asset.flip ? width - pattern.runEnd(r) : pattern.runStart(r),
-        after = asset.flip ? width - pattern.runStart(r) : pattern.runEnd(r);
-      const from = pixelFrom(first, left, scaleX, k, x0, end),
-        to = pixelFrom(after, left, scaleX, k, from, end);
+      const from = pixelFrom(pattern.runStart(r), left, scaleX, k, x0, end),
+        to = pixelFrom(pattern.runEnd(r), left, scaleX, k, from, end);
       for (let x = from; x < to;) {
         const sx = Math.floor((pixelCentre(x, k) - left) / scaleX);
         const next = wide ? pixelFrom(sx + 1, left, scaleX, k, x + 1, to) : x + 1;
-        const color = palette[pattern.indexAt(patternRow + (asset.flip ? width - 1 - sx : sx))]!;
+        const color = palette[pattern.indexAt(patternRow + sx)]!;
         for (let i = targetRow + x; i < targetRow + next; i++) pixels[i] = color;
         writtenPixels += next - x;
         x = next;

@@ -21,11 +21,11 @@ const subject = (name: string, words: string) => `${name}  ${words}`.toUpperCase
 
 /**
  * A machine's words, built from its listing's facts and nothing written for the demo (K, 2026-11-14): its period, its
- * identifier, its engine and its selected specification.
+ * official label, its engine and its selected specification.
  */
 export function machineWords(metadata: VehicleMetadata): string {
-  const { period, identifier, engine, selectedSpecification } = metadata;
-  return [period, identifier?.officialLabel, engine, ...selectedSpecification].filter(Boolean).join(', ');
+  const { period, officialLabel, engine, selectedSpecification } = metadata;
+  return [period, officialLabel, engine, ...selectedSpecification].filter(Boolean).join(', ');
 }
 
 /** A series the attract demo runs: its classes whose RACEs it runs, one at least. */
@@ -100,7 +100,9 @@ export function createAttractDemo(
       shown = classes[draw(classes.length)]!,
       road = shown.courses[draw(shown.courses.length)]!,
       courseId = road.course!;
-    const vehicle = vehicles.find((v) => v.compiledVehicle.id === shown.vehicles[draw(shown.vehicles.length)])!;
+    // The vehicle is drawn once, then found: the class's vehicles are admitted with it.
+    const vehicleId = shown.vehicles[draw(shown.vehicles.length)]!,
+      vehicle = vehicles.find((v) => v.compiledVehicle.id === vehicleId)!;
     const colors = spriteSetColors(vehicle.spriteSet);
     const color = runPlayerColor({ ...road, fixedColors: shown.fixedColors }, vehicle, colors[draw(colors.length)]!);
     const { metadata } = vehicle.listing,

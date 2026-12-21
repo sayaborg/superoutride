@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 16,
   "visuals": {
@@ -23,13 +23,9 @@
     "manufacturer": "BMW",
     "model": "325i Convertible DRIFT SPEC",
     "period": "1987",
-    "mobileLabel": "E30",
     "engine": "I6",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "E30",
-      "shortLabel": "E30"
-    },
+    "officialLabel": "E30",
     "selectedSpecification": [
       "M20 TURBO",
       "5MT"

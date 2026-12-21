@@ -556,8 +556,10 @@ Vehicle pictures and their generator follow this contract; this section is its o
 Course images are saved at their full size alone ([Completed sprite images](#completed-sprite-images)); their
 shadows are cast by the game ([Board shadows](architecture.md#board-shadows)).
 
-A picture may be drawn flipped left to right about its anchor (`flip`), as a late-1980s board's sprite hardware flips
-one; its shadow is cast from it as it is drawn. A camera looking back along the road ([Architecture](architecture.md#a-camera-looking-back))
+A picture may be drawn flipped left to right about its anchor, as a late-1980s board's sprite hardware flips one: a
+flipped picture is its mirror (`mirroredFrame`), its texels and its anchor mirrored and its sides continuing swapped,
+made once, and every drawing of it, its shadow cast from it and what it lays on the ground, reads the mirror as it reads
+any picture. A camera looking back along the road ([Architecture](architecture.md#a-camera-looking-back))
 reads the road on a reversed ruler, and two separate properties follow. First, as that ruler's consequence and no
 rule of a board's, every picture without its own image for each direction, standing or lying (a course image, a tire
 puff, an explosion, a strip lying on the road), is read flipped and so continuing sideways the other way (`mirrored`); a
@@ -832,9 +834,10 @@ step of its group whose brightness is nearest its own; a lamp texel slot 15, and
 lamp texel while one texel's pixels are at least 2 % lamp draws its fullest such texel as the lamp. No dither is drawn.
 Slots 1 onward are each paint's steps, then the glass's and then the greys', each from dark to light (14 in all).
 
-A livery gives a color for each paint; the glass, the greys and the lamp are every livery's. The first is the model's own paints
-in their measured steps. Another livery keeps each measured step's relation to its paint: the step as `a` times the
-paint plus `b` of white, fitted by least squares over the three channels, applied to the livery's color.
+A livery gives a color for each paint; the glass, the greys and the lamp are every livery's. A livery's color that is
+its paint's own key color takes the measured steps as they are, whichever livery it is in; any other color keeps each
+measured step's relation to its paint: the step as `a` times the paint plus `b` of white, fitted by least squares over
+the three channels, applied to the livery's color. So every livery that gives a paint the same color draws it alike.
 
 With `wheels`, each wheel is spun: the samples inside its rim, within half its width of its centre along the axle (the
 vehicle's right axis), are taken out and given back as rings round the axle, a `spacing` apart in every direction,

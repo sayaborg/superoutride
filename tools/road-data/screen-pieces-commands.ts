@@ -29,7 +29,14 @@ import {
   outrunCourseTables,
 } from './outrun/outrun-road.js';
 import { readHeightTable, type HeightTable } from './out-run-hardware/road-tables.js';
-import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
+import {
+  command,
+  namedOption,
+  readSource,
+  zipOptions,
+  type RoadDataCommands,
+  type RoadDataOptions,
+} from './road-data-commands.js';
 import { cellPositionsOf, closedCellPositions, type PieceFrames } from './shared/screen-frames.js';
 import { outrunFrames } from './out-run-hardware/screen-frames.js';
 import { climbBeneath, climbsAlong, tableRuns, type Climb } from './out-run-hardware/hills.js';
@@ -391,37 +398,36 @@ const ENDURO_RACER_ABOUT =
   "the cycle start at or before the hill's start; its length in cycles), read through its level camera at this game's " +
   "focal length. A stretch starts at the camera's station when the road position is the stretch's first.";
 
-/**
- * Which pieces: every one, or those `--table` (with `--kmh` for a held one), `--cycle`, `--hill`, `--laps` (FINAL LAP 2's
- * four), `--course` and `--piece` (one by its name) name.
- */
-function chosen(options: ReadonlyMap<string, string>) {
-  const table = options.get('--table'),
-    hill = options.get('--hill'),
-    course = options.get('--course'),
-    piece = options.get('--piece');
-  const some =
-    table !== undefined ||
-    hill !== undefined ||
-    course !== undefined ||
-    piece !== undefined ||
-    options.has('--cycle') ||
-    options.has('--laps');
-  const named = (name: string) => !some || piece === name;
-  return {
-    table: (n: number, name: string, kmh?: number) =>
-      named(name) ||
-      (table !== undefined && Number(table) === n && (kmh === undefined || options.get('--kmh') === String(kmh))),
-    cycle: named('cycle') || options.has('--cycle'),
-    hill: (k: number, name: string) => named(name) || (hill !== undefined && Number(hill) === k),
-    course: (name: string) => named(name) || options.has('--laps') || course === name,
-  };
-}
+/** The options naming pieces: a piece is solved where one names it, every piece where none is given. */
+const SELECTORS = ['--table', '--cycle', '--hill', '--laps', '--course', '--piece'] as const;
 
-/** A piece of the file's, by its name: solved where chosen, kept otherwise, when it is taken. */
+/**
+ * A piece of the file's, by its name: solved where chosen, kept otherwise. `names` holds what each option naming it
+ * calls it (`--piece` its name; a flag `yes`).
+ */
 interface NextPiece {
   readonly piece: string;
-  readonly take: () => KeptPiece;
+  readonly names: Readonly<Partial<Record<(typeof SELECTORS)[number] | '--kmh', string>>>;
+  readonly solve: () => KeptPiece;
+}
+
+/**
+ * Which pieces to solve: every one, or those `--table` (narrowed by `--kmh` for a held one), `--cycle`, `--hill`,
+ * `--laps` (FINAL LAP 2's four), `--course` and `--piece` name, each option given naming at least one (`namedOption`).
+ */
+function chosenPieces(options: RoadDataOptions, pieces: readonly NextPiece[]): ReadonlySet<NextPiece> {
+  const given = SELECTORS.filter((name) => options.has(name));
+  requireInput(!options.has('--kmh') || options.has('--table'), '/arguments/--kmh', '--kmh narrows --table');
+  if (!given.length) return new Set(pieces);
+  const named = (name: (typeof SELECTORS)[number] | '--kmh', among: readonly NextPiece[]) =>
+    namedOption(
+      options,
+      name,
+      among.filter((p) => p.names[name] !== undefined),
+      (p) => p.names[name]!,
+    );
+  const tables = () => (options.has('--kmh') ? named('--kmh', named('--table', pieces)) : named('--table', pieces));
+  return new Set(given.flatMap((name) => (name === '--table' ? tables() : named(name, pieces))));
 }
 
 export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
@@ -442,7 +448,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
     },
     async function* (options) {
       const check = options.has('--check');
-      const which = chosen(options);
       const outrun = assemblePrograms((await readSource(OUTRUN_ROMS, options)).set);
       const turbo = assembleTurboOutrunPrograms((await readSource(TURBO_OUTRUN_ROMS, options)).set);
       const er = assembleEnduroRacerPrograms((await readSource(ENDURO_RACER_ROMS, options)).set);
@@ -501,8 +506,12 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
         const name = `table ${t.table}${t.kmh !== undefined ? ` at ${t.kmh} km/h` : ''}`;
         return {
           piece: name,
-          take: () => {
-            if (!which.table(t.table, name, t.kmh)) return keptPiece('outrun', name);
+          names: {
+            '--piece': name,
+            '--table': String(t.table),
+            ...(t.kmh !== undefined ? { '--kmh': String(t.kmh) } : {}),
+          },
+          solve: () => {
             const inputs = tableInputs(t.tables(t.table), t.clock, t.distances, t.kmh);
             const read = outrunFrames(t.tables, t.table, t.runAt, t.clock, t.distances);
             const beneath = beneathOf(t.places, read, t.clock);
@@ -521,23 +530,22 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       const inputs = enduroRacerInputs(screen, metres);
       const cycle: NextPiece = {
         piece: 'cycle',
-        take: () =>
-          which.cycle
-            ? take(
-                'enduro-racer',
-                { piece: 'cycle', inputs, cycles: 1 },
-                enduroRacerCycleFrames(screen, metres),
-                kepts.get('enduro-racer/cycle'),
-                ruleOf('enduro-racer', 1 / ENDURO_RACER_ROW_PARTS, starts),
-              )
-            : keptPiece('enduro-racer', 'cycle'),
+        names: { '--piece': 'cycle', '--cycle': 'yes' },
+        solve: () =>
+          take(
+            'enduro-racer',
+            { piece: 'cycle', inputs, cycles: 1 },
+            enduroRacerCycleFrames(screen, metres),
+            kepts.get('enduro-racer/cycle'),
+            ruleOf('enduro-racer', 1 / ENDURO_RACER_ROW_PARTS, starts),
+          ),
       };
       const hills = screen.hills.map((_, i): NextPiece => {
         const name = `hill ${i + 1}`;
         return {
           piece: name,
-          take: () => {
-            if (!which.hill(i + 1, name)) return keptPiece('enduro-racer', name);
+          names: { '--piece': name, '--hill': String(i + 1) },
+          solve: () => {
             const frames = enduroRacerHillFrames(screen, i + 1, metres, readStages(er).positions);
             const cycles = ((frames.b - frames.a) * frames.cellPositions) / CYCLE;
             return take(
@@ -555,18 +563,15 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       const slopes = readSlopeTables(fl2);
       const laps = readNames(fl2).map((name, c): NextPiece => ({
         piece: name,
-        take: () => {
-          if (!which.course(name)) return keptPiece('final-lap-2', name);
-          const lap = finalLap2LapFrames(projection, slopes[c]!, fl2Metres);
-          const head = { piece: name, inputs: finalLap2Inputs(projection, slopes[c]!, fl2Metres), cycles: 1 };
-          return take(
+        names: { '--piece': name, '--course': name, '--laps': 'yes' },
+        solve: () =>
+          take(
             'final-lap-2',
-            head,
-            lap,
+            { piece: name, inputs: finalLap2Inputs(projection, slopes[c]!, fl2Metres), cycles: 1 },
+            finalLap2LapFrames(projection, slopes[c]!, fl2Metres),
             kepts.get(`final-lap-2/${name}`),
             ruleOf('final-lap-2', 1 / FINAL_LAP_2_ROW_PARTS, starts),
-          );
-        },
+          ),
       }));
       const outrunClock = readClock(outrun);
       const originals = [
@@ -608,11 +613,15 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
           }))
           .filter((o) => o.pieces.length > 0),
       });
+      const every = originals.flatMap((o) => o.pieces);
+      const chosen = chosenPieces(options, every);
       for (const { original, pieces } of originals)
         for (const next of pieces) {
-          const count = solved.length;
-          taken.set(`${original}/${next.piece}`, next.take());
-          if (solved.length === count) continue;
+          if (!chosen.has(next)) {
+            taken.set(`${original}/${next.piece}`, keptPiece(original, next.piece));
+            continue;
+          }
+          taken.set(`${original}/${next.piece}`, next.solve());
           // Written as each piece is solved, so that a solve stopped keeps the pieces it has solved.
           if (!check) await atomicWrite(FILE, formatSavedJson(fileNow()));
           yield {
@@ -631,7 +640,16 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             (search ? `; ${moved.map((d) => `${d.piece} (${d.metres} m)`).join(', ') || 'none'} move` : ''),
         );
       else await atomicWrite(FILE, formatSavedJson(fileNow()));
-      yield { ok: true, checked: check, solved: solved.length, seconds, cells, differ, ...(search ? { moved } : {}) };
+      yield {
+        ok: true,
+        checked: check,
+        solved: solved.length,
+        of: every.length,
+        seconds,
+        cells,
+        differ,
+        ...(search ? { moved } : {}),
+      };
     },
     [OUTRUN_ROMS, TURBO_OUTRUN_ROMS, ENDURO_RACER_ROMS, FINAL_LAP_2_ROMS],
   ),

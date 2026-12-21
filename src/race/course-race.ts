@@ -3,8 +3,8 @@ import { createCheckpointClock, raceEventSeconds } from './checkpoint-clock.js';
 import { rankRaceProgress } from './race-ranking.js';
 import { createRankLimitJudge, createRunOutcome, type RunStatus } from './run-outcome.js';
 import { createRouteProgress, type RouteRaceEvent } from './route-progress.js';
-import { createRouteCrossSections } from './route-cross-sections.js';
-import { createCourseLaneField, LINE, roomy } from './course-lane-field.js';
+import { createRouteCrossSections } from '../course/route-cross-sections.js';
+import { createCourseLaneField, LINE } from './course-lane-field.js';
 import { createRecoveryState, recoverVehicle, type RecoveryState } from './recovery.js';
 import {
   beginContactResponse,
@@ -36,6 +36,8 @@ import {
   plannedSpeed,
 } from './planned-driver.js';
 import { courseBoundaryAt } from '../course/course-boundaries.js';
+import { roomy } from '../course/course-lanes.js';
+import { roadNotTakenPicture, type RoadNotTakenPicture } from '../course/road-not-taken.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import { createVehicle, placeVehicle, updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-physics.js';
@@ -328,9 +330,12 @@ export function createCourseRace(options: {
   // The rivals outside the live window, running as points (`runPoint`), each with its speed plan's workspace.
   const points = new Map<(typeof competitors)[number], ReturnType<typeof createPlannedDriverWorkspace>>();
   let activeBodies = active.map((c) => c.body);
-  // Every vehicle present: the present competitors, then the traffic. Contacts, sightings and placement read it.
+  // Every vehicle present: the present competitors, then the traffic. Contacts, sightings and placement read it. Each
+  // change of who is present refreshes it at once, where the change is made, so a vehicle placed is seen by the next
+  // placement of the same update, a rival's, a point's entering or traffic's alike.
   const bodies: PresentVehicle[] = [];
   const refreshBodies = () => {
+    active = competitors.filter((c) => c.present);
     activeBodies = active.map((c) => c.body);
     bodies.length = 0;
     // A rival going on along a road not taken's picture, or running as a point, is out of contact and out of every
@@ -446,7 +451,6 @@ export function createCourseRace(options: {
     stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'join' }));
   };
   const appear = () => {
-    let appeared = false;
     const playerS = player.actor.vehicle.course.s;
     for (let i = 0; i < rivals.length; i += 1) {
       const c = rivals[i]!;
@@ -481,10 +485,6 @@ export function createCourseRace(options: {
       c.body.driving = driving;
       if (keeps) joining.set(c, keeps);
       show(c, entry, { s, l, initialSpeed });
-      appeared = true;
-    }
-    if (appeared) {
-      active = competitors.filter((c) => c.present);
       refreshBodies();
     }
   };
@@ -510,10 +510,7 @@ export function createCourseRace(options: {
       c.present = false;
       departed = true;
     }
-    if (departed) {
-      active = active.filter((c) => c.present);
-      refreshBodies();
-    }
+    if (departed) refreshBodies();
   };
   // A rival with a last stage leaves at that stage's parting its stages name, the `fork`-th it reaches there,
   // whichever of it and the player passes there first (K, 2026-12-07 and 2026-12-20); one naming none drives through
@@ -539,7 +536,7 @@ export function createCourseRace(options: {
   // The parting at the start of Section `section` with its road not taken's picture; null where none is left at.
   const partingAt = (section: CompiledSection) => {
     const parting = course.gates.intervals.find((i) => i.section === section)?.partings.find((p) => p.at.s === 0);
-    const leaving = parting && picture(section);
+    const leaving = parting && roadNotTakenPicture(section);
     return leaving && Math.abs(leaving.from) < 1e-6 ? { parting: parting!, picture: leaving } : null;
   };
   // A rival with stages reaches each fork ahead of it while it takes part, the parting at its stages' ends that has a
@@ -676,10 +673,7 @@ export function createCourseRace(options: {
         c.present = false;
         left = true;
       }
-    if (left) {
-      active = active.filter((c) => c.present);
-      refreshBodies();
-    }
+    if (left) refreshBodies();
   };
   // One step along the picture's middle at its speed: the arc length moved in the Section's plan.
   const goOn = (c: (typeof competitors)[number], way: PictureWay) => {
@@ -736,7 +730,7 @@ export function createCourseRace(options: {
       }
       if (!points.has(c) || !enter(c)) continue;
       points.delete(c);
-      changed = true;
+      refreshBodies();
     }
     if (changed) refreshBodies();
   };
@@ -813,7 +807,6 @@ export function createCourseRace(options: {
       if (!c.appeared) {
         takeLine(intent, chase!.passS, chase!.entry.beside!.l, offset!);
         c.present = c.appeared = true;
-        active = competitors.filter((competitor) => competitor.present);
       }
       const l = laneField.targetL(s, intent);
       c.body.actor = spawn(chase!.entry, { s, l, initialSpeed: chase!.speed });
@@ -866,6 +859,7 @@ export function createCourseRace(options: {
     takeLine: (intent, s, l) => takeLine(intent, s, l),
     live: { center: () => player.actor.vehicle.course.s, meters: liveWindow },
     simulationSeconds: () => simulationSeconds,
+    presentChanged: () => refreshBodies(),
   });
   // The traffic present, in order of appearance.
   const traffic: readonly TrafficMotion[] = trafficField.vehicles;
@@ -1056,7 +1050,7 @@ export function createCourseRace(options: {
       maxS = Math.max(maxS, body.vehicle.course.s);
     }
     runtime.refresh(minS, maxS);
-    if (trafficField.update()) refreshBodies();
+    trafficField.update();
   };
 
   const step = (input: DrivingInput | null) => {
@@ -1382,18 +1376,8 @@ export type RaceFacts = Pick<
   };
 };
 
-/**
- * A road not taken's picture in a Section, from its `leaving-*` boundaries, its edges. The stretch `from` to `to` (native stations) where all of them run, and its middle there,
- * halfway between the outermost (native lateral).
- */
-interface Picture {
-  readonly section: CompiledSection;
-  readonly from: number;
-  readonly to: number;
-  middle(at: number): number;
-}
 /** A picture on the Route: where its Section begins and its lateral origin there. */
-interface RoutePicture extends Picture {
+interface RoutePicture extends RoadNotTakenPicture {
   readonly start: number;
   readonly origin: number;
 }
@@ -1408,23 +1392,3 @@ interface PictureWay extends RoutePicture {
 }
 /** A way's native lateral at native station `at`: the picture's middle and what remains of its offset. */
 const wayLateral = (way: PictureWay, at: number) => way.middle(at) + (way.off * (way.to - at)) / (way.to - way.from);
-
-/** The road not taken's picture in `section`, or null where it has none. */
-function picture(section: CompiledSection): Picture | null {
-  const edges = section.boundaries.filter((boundary) => boundary.id.startsWith('leaving-'));
-  if (edges.length < 2) return null;
-  const from = Math.max(...edges.map((edge) => edge.vertices[0]!.at.s));
-  const to = Math.min(...edges.map((edge) => edge.vertices.at(-1)!.at.s));
-  if (to <= from) return null;
-  const middle = (station: number) => {
-    let low = Infinity,
-      high = -Infinity;
-    for (const edge of edges) {
-      const l = courseBoundaryAt(edge, station);
-      low = Math.min(low, l);
-      high = Math.max(high, l);
-    }
-    return (low + high) / 2;
-  };
-  return { section, from, to, middle };
-}

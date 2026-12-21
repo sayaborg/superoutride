@@ -24,7 +24,7 @@
   "rearWheelInertia": 6.43,
   "frontDriveTorqueFraction": 0,
   "frontBrakeTorqueMax": 19800,
-  "rearBrakeTorqueMax": 10650,
+  "rearBrakeTorqueMax": 17040,
   "quadraticDrag": 3.0625,
   "wheelSlip": {
     "drive": false,
@@ -41,7 +41,7 @@
     "compressionRatio": 17,
     "idleRpm": 700,
     "redlineRpm": 2850,
-    "finalDriveRatio": 4.88,
+    "finalDriveRatio": 3.4,
     "gearRatios": [
       6.99,
       4.09,

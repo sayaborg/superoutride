@@ -1727,17 +1727,20 @@ finding its zips in its ROM directory. A conversion takes its original's ROM set
 and gives its outputs and its report (`Conversion`); its command reads the zips, which its report names, and saves or
 compares the outputs. A conversion's outputs are the files it writes, whatever their names: its courses, the boards and
 pictures their objects show and its skies, each by its path in the originals' place, `content/originals/`
-(`conversion`); a course is the format's document, its Positions normalized, as the course format admits it. One part saves them all (`original-outputs`), writing those whose bytes
-differ, or with `--check` writes nothing and names every output that differs from the committed file or is missing.
+(`conversion`); a course is the format's document, its Positions normalized, as the course format admits it. One part settles them all (`original-outputs`): it compares
+every output with its committed file and names every one that differs or is missing, a committed file it cannot read
+(but missing) failing by name; only then are those that differ written, together (`writeOriginals`: every new file
+beside its place before any replaces one, so a write that fails leaves the place as it was), or with `--check` none.
 Each conversion's command reports so in one form: its result with its outputs' count and the changed and missing ones.
 
-Once every conversion has run, the originals' place holds exactly their outputs: a file in it that none writes is
-removed, or with `--check` named; an original's own command cannot tell another's files, so `originals` alone looks.
-Each conversion's result is one line of JSON; one that fails (a zip missing, a set refused, an output differing) is
-reported on its line and the rest still run, and the command then ends with a failure. The last line names the files
-no conversion writes and the courses whose document or pictures changed, whose identities may change with them: their
-measured products are made again with `npm run measure -- generate` ([Measured
-products](development.md#measured-products)).
+`originals` writes only once every conversion has run, none has failed and no two write one file (each such file is
+named with both); then the originals' place holds exactly their outputs: a file in it that none writes is removed, or
+with `--check` named; an original's own command cannot tell another's files, so `originals` alone looks. Otherwise it
+writes nothing. Each conversion's result is one line of JSON; one that fails (a zip missing, a set refused, an output
+differing) is reported on its line and the rest still run, and the command then ends with a failure. The last line
+says whether it wrote, and names the files no conversion writes and the courses whose document or pictures changed,
+whose identities may change with them: their measured products are made again with `npm run measure -- generate`
+([Measured products](development.md#measured-products)).
 
 The grades' pieces are the repository's (`tools/road-data/shared/screen-pieces.json`): the commands read them and do not solve
 them ([Profile from the original's screen](#profile-from-the-originals-screen)).

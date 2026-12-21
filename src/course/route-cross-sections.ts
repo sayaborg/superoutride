@@ -1,6 +1,6 @@
-import type { CompiledCourse } from '../course/compiler/compiled-course.js';
-import type { CompiledCourseLandmark } from '../course/compiler/course-rules.js';
-import { routeS, routeSectionS, type CourseRoute, type RouteOccurrence } from '../course/course-route.js';
+import type { CompiledCourse } from './compiler/compiled-course.js';
+import type { CompiledCourseLandmark } from './compiler/course-rules.js';
+import { routeS, routeSectionS, type CourseRoute, type RouteOccurrence } from './course-route.js';
 
 export interface RouteCrossSection {
   readonly s: number;

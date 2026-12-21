@@ -1,0 +1,126 @@
+import { contentDigest } from '../../src/core/content-digest.js';
+import type { ContentStore } from './content-store.js';
+
+/**
+ * One completed stage: its value, and what it read to make it: each file's digest by path, each directory's listing,
+ * and the keys of the earlier stages whose values it read. Its key names that record. Reading `value` while another
+ * stage runs records this stage among that one's uses; reading it outside any stage records nothing.
+ */
+export interface CompileStage<T = unknown> {
+  readonly key: string;
+  readonly value: T;
+  /**
+   * Each file read, `[path, its SHA-256 or how reading it failed]`, and each directory listed, `[directory, its names
+   * as JSON or how listing it failed]`, by path.
+   */
+  readonly reads: readonly (readonly [string, string])[];
+  readonly lists: readonly (readonly [string, string])[];
+  /** Each earlier stage whose value it read, `[name, key]`, by name. */
+  readonly uses: readonly (readonly [string, string])[];
+}
+
+/** Each completed stage by name, which a later compile may reuse. */
+export type CompileStages = ReadonlyMap<string, CompileStage>;
+
+/**
+ * The stages of one compile, run one at a time. A stage runs on a store that records what it reads, a read or listing
+ * that fails included; it never writes. The earlier stages whose values it reads are recorded as it reads them. Given
+ * the stages of a `previous` compile, a stage takes its earlier value when everything that earlier stage read is
+ * unchanged (each file's bytes or failure, each directory's names) and every stage it read is this compile's of the
+ * same key; otherwise it runs. So what a stage made is current by what it read, never by a list kept beside it. A stage
+ * that fails is not kept.
+ */
+export function createStageRunner(previous: CompileStages | undefined, base: ContentStore) {
+  const next = new Map<string, CompileStage>();
+  let running: { readonly name: string; readonly uses: Map<string, string> } | null = null;
+  const completed = <T>(name: string, record: Omit<CompileStage, 'value'>, value: T): CompileStage<T> =>
+    Object.freeze({
+      ...record,
+      get value() {
+        running?.uses.set(name, record.key);
+        return value;
+      },
+    });
+  const run = async <T>(name: string, make: (store: ContentStore) => Promise<T> | T): Promise<CompileStage<T>> => {
+    if (running) throw new Error(`Stage ${name} started while ${running.name} runs; stages run one at a time`);
+    const earlier = previous?.get(name);
+    if (earlier && (await unchanged(earlier, next, base))) {
+      // Taken anew, so that reading its value records its use in this compile.
+      const { key, reads, lists, uses } = earlier;
+      const stage = completed(name, { key, reads, lists, uses }, earlier.value as T);
+      next.set(name, stage);
+      return stage;
+    }
+    const reads = new Map<string, string>(),
+      lists = new Map<string, string>(),
+      uses = new Map<string, string>();
+    const recording: ContentStore = Object.freeze({
+      async read(path: string) {
+        const { bytes, record, error } = await reading(base, path);
+        reads.set(path, record);
+        if (!bytes) throw error;
+        return bytes;
+      },
+      async list(directory: string) {
+        const { names, record, error } = await listing(base, directory);
+        lists.set(directory, record);
+        if (!names) throw error;
+        return names;
+      },
+      write(): Promise<void> {
+        throw new Error(`Stage ${name} writes; a stage only reads`);
+      },
+    });
+    running = { name, uses };
+    let value: T;
+    try {
+      value = await make(recording);
+    } finally {
+      running = null;
+    }
+    const record = { reads: sortedPairs(reads), lists: sortedPairs(lists), uses: sortedPairs(uses) };
+    const key = await contentDigest(new TextEncoder().encode(JSON.stringify([name, record])));
+    const stage = completed(name, { key, ...record }, value);
+    next.set(name, stage);
+    return stage;
+  };
+  return Object.freeze({ run, stages: () => Object.freeze(new Map(next)) as CompileStages });
+}
+
+const sortedPairs = (map: ReadonlyMap<string, string>) =>
+  Object.freeze([...map].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map((pair) => Object.freeze(pair)));
+
+/** How a failed read or listing is recorded: its error's code, else its message. */
+const failure = (error: unknown) =>
+  `failed: ${(error as { code?: unknown } | null)?.code ?? (error instanceof Error ? error.message : String(error))}`;
+
+/** Read `path`: its bytes and their digest, or the error and how it failed. */
+async function reading(store: ContentStore, path: string) {
+  try {
+    const bytes = await store.read(path);
+    return { bytes, record: await contentDigest(bytes), error: null };
+  } catch (error) {
+    return { bytes: null, record: failure(error), error };
+  }
+}
+
+/** List `directory`: its names and them as JSON, or the error and how it failed. */
+async function listing(store: ContentStore, directory: string) {
+  try {
+    const names = await store.list(directory);
+    return { names, record: JSON.stringify(names), error: null };
+  } catch (error) {
+    return { names: null, record: failure(error), error };
+  }
+}
+
+/**
+ * Whether `stage` read the same in `store` as when it ran, each file's bytes or failure and each listing, and each stage
+ * it read is among this compile's `done` stages with the same key.
+ */
+async function unchanged(stage: CompileStage, done: CompileStages, store: ContentStore): Promise<boolean> {
+  if (stage.uses.some(([name, key]) => done.get(name)?.key !== key)) return false;
+  for (const [directory, record] of stage.lists) if ((await listing(store, directory)).record !== record) return false;
+  for (const [path, record] of stage.reads) if ((await reading(store, path)).record !== record) return false;
+  return true;
+}

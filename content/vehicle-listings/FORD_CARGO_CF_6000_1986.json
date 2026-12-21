@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 56,
   "visuals": {
@@ -23,10 +23,9 @@
     "manufacturer": "Ford",
     "model": "Cargo CF6000",
     "period": "1986",
-    "mobileLabel": "CF6000",
     "engine": "I6",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Cargo CF6000", "shortLabel": "CF6000" },
+    "officialLabel": "Cargo CF6000",
     "selectedSpecification": ["6.6L turbo diesel", "153 in / 5MT", "16 ft van body"],
     "physicsAnchor": { "modelYear": "1986", "market": "USA" }
   }

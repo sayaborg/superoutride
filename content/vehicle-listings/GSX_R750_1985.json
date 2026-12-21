@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "bike",
   "selectionOrder": 30,
   "visuals": {
@@ -19,13 +19,9 @@
     "manufacturer": "Suzuki",
     "model": "GSX-R750",
     "period": "1985",
-    "mobileLabel": "GSX-R750",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "GSX-R750F",
-      "shortLabel": "GSX-R750F"
-    },
+    "officialLabel": "GSX-R750F",
     "selectedSpecification": [],
     "physicsAnchor": {
       "modelYear": "1985",

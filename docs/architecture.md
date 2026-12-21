@@ -601,8 +601,8 @@ transparent ground shows it, as a cliff's face.
 A board whose image continues sideways (`extend`, [Image assets](image-assets.md#completed-sprite-images)) goes on
 within its plane, at its anchor's depth, on each side the image names to the frame's edge, whether or not its own
 columns lie on the frame: its outermost columns on that side, as many as it names, repeated outward at its full size,
-never shrunk, so it is the true form of one plane at one depth (`extendedColumn`). A flipped image continues as its own
-columns say, so its sides swap as drawn. Each repetition is drawn as the picture is, row for row, and its lying rows and
+never shrunk, so it is the true form of one plane at one depth (`extendedColumn`). A flipped image is its mirror, its
+sides swapped with it ([Image assets](image-assets.md#picture-contract)). Each repetition is drawn as the picture is, row for row, and its lying rows and
 shadow repeat on the road alike.
 
 Every picture with a road heading is a board in the road's section at its base point's station: a course image,
@@ -830,9 +830,9 @@ base point; every row of the picture is drawn, those below the anchor included.
 
 Within the size drawn, nothing reduced beforehand, a texel `s` screen pixels at `p`, `sy = s cos φ` down and `sx`
 across (`sx = s`, but a standing board's `sx = s cos θ`, [Sprites and Painter](#sprites-and-painter)), its frame's
-left and top edges lie at `left = xAnchor − sx(aX + 0.5)` and `top = yAnchor − sy(aY + 0.5)` (a flipped image's `aX` mirrored, `w − 1 − aX`), and
+left and top edges lie at `left = xAnchor − sx(aX + 0.5)` and `top = yAnchor − sy(aY + 0.5)`, and
 the pixel `(x, y)` draws the texel holding `((x + 0.5 − left)/sx, (y + 0.5 − top)/sy)`, a texel's edge belonging to the
-greater texel; a flipped image reads that texel's column mirrored, and a board continuing sideways reads, beyond a side
+greater texel (a flipped image is its mirror, [Image assets](image-assets.md#picture-contract)), and a board continuing sideways reads, beyond a side
 it continues, the column of its outermost ones there that its point falls in. A pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel
 narrower than a pixel shows only where a pixel's centre meets it. This is the Strips' point rule ([Strip rendering](#strip-rendering)), departing
 alike from the period boards' scalers.
@@ -901,9 +901,11 @@ supplies one, and the build and Node tools use the file-system store in `tools/b
 and compiles every authored document in the build's dependency order, the saved measured products last, and returns
 every delivered file (kind, ID and bytes) with the compiled products tools consume, or the admission diagnostics and no
 product; `measured: false` stops before the measured products for tools that produce or do not use them. Each stage,
-and each course on its own, is keyed by the SHA-256 of what it reads: its documents' bytes and the keys of the earlier
-stages it uses. Given a `previous` compilation (succeeded or failed; each carries its completed stages), a stage whose
-key is unchanged takes its earlier result instead of running again, so a changed course recompiles only that course,
+and each course on its own, reads the store through a recorder (`tools/authoring/compile-stages.ts`) and keeps what it
+actually read: each file's SHA-256 (or how reading it failed), each directory's names and each earlier stage whose
+value it read, recorded as it reads it; stages run one at a time. No list of a stage's inputs, files or stages, is kept
+beside the code that reads them; where each course and image lies is a stage too. Given a `previous` compilation (succeeded or failed; each carries its completed
+stages), a stage whose every read is unchanged takes its earlier result instead of running again, so a changed course recompiles only that course,
 the course index, the series and the measured products, and the products equal those of a compile without
 `previous`. Reused products are shared between compilations; callers read delivered bytes and never modify them. The
 build and the CLI compile without `previous`. The one edit,

@@ -96,7 +96,10 @@ export function createCleaningPanel(host: CleaningPanelHost) {
   // a finding's proposal measured, in a worker of the panel's own (`createCourseSearch`), apart from the compile and
   // the findings: a newer search ends the one under way, and the worker ends with its answer, holding nothing.
   const worker = createCourseSearch();
+  // The candidates belong to the request they were found by, too: a change of operation, scope or amount discards
+  // them, so what is applied is what was found.
   let candidates: CleaningCandidate[] = [],
+    found: CleaningRequest | null = null,
     source: Json | null = null,
     // The document the search under way was asked for.
     searching: Json | null = null,
@@ -111,9 +114,16 @@ export function createCleaningPanel(host: CleaningPanelHost) {
     clear();
     searches++;
     candidates = [];
+    found = null;
     source = null;
     list.replaceChildren();
   };
+  for (const input of [operation, scope, step, tolerance, values])
+    input.addEventListener('change', () => {
+      if (!candidates.length && searching === null) return;
+      discard();
+      status.textContent = 'The search changed; find the candidates again.';
+    });
   /** Find the chosen operation's candidates over the chosen scope, each checked. */
   const search = () => {
     const document = host.document();
@@ -157,6 +167,7 @@ export function createCleaningPanel(host: CleaningPanelHost) {
         return;
       }
       candidates = [...answer.candidates];
+      found = request;
       source = document;
       status.textContent = `${candidates.length} candidate${candidates.length === 1 ? '' : 's'} · ${Math.round(answer.milliseconds ?? 0)} ms. ${STALE}`;
       showCandidates();
@@ -167,16 +178,22 @@ export function createCleaningPanel(host: CleaningPanelHost) {
   const showCandidates = () => {
     host.mark(candidates.map((c) => c.pointer));
     const table = make('table', '', { class: 'course-form-changes' });
+    // Each candidate is chosen unless its move is measured at points alone (its plan changes) or it changes a value a
+    // candidate chosen before it changes (two near Positions each taking the other's): K chooses those.
+    const chosen: CleaningCandidate[] = [];
     candidates.forEach((candidate, i) => {
       const row = make('tr');
       const box = make('input', '', { type: 'checkbox', 'data-candidate': String(i) });
-      box.checked = true;
+      box.checked = candidate.exact && applyCleaning(source!, [...chosen, candidate]).ok;
+      if (box.checked) chosen.push(candidate);
       const where = make('button', candidate.description, { type: 'button', class: 'link' });
       where.addEventListener('click', () => host.select(candidate.pointer));
       const moves = Number.isFinite(candidate.shift)
-        ? candidate.shift === 0
-          ? 'no change to driving'
-          : `driving changes: ${candidate.shift.toFixed(3)} m`
+        ? !candidate.exact
+          ? `the plan changes: driving changes by at least ${candidate.shift.toFixed(3)} m`
+          : candidate.shift === 0
+            ? 'no change to driving'
+            : `driving changes: ${candidate.shift.toFixed(3)} m`
         : 'does not resolve';
       const cell = make('td');
       cell.append(box);
@@ -189,12 +206,19 @@ export function createCleaningPanel(host: CleaningPanelHost) {
       apply = make('button', 'Apply chosen', { type: 'button' }),
       drop = make('button', 'Clear', { type: 'button' });
     const summary = make('div', '', { class: 'hint' });
+    // Candidates found within a tolerance are applied together only within it.
+    const within = () => (found && 'tolerance' in found ? found.tolerance : null);
     preview.addEventListener('click', () => {
       const document = host.document();
       if (!document || document !== source) return;
-      const result = applyCleaning(document, checked());
+      const result = applyCleaning(document, checked(), within());
+      if (!result.ok) {
+        host.preview(null);
+        summary.textContent = `Not applicable together: ${result.reason}.`;
+        return;
+      }
       host.preview(result);
-      summary.textContent = `Shift ${result.shift.toFixed(3)} m · ${result.sections
+      summary.textContent = `Shift ${result.exact ? '' : 'at least '}${result.shift.toFixed(3)} m · ${result.sections
         .map(
           (s) =>
             `${s.id}: centreline ${s.centreline.toFixed(3)} m, length ${s.length >= 0 ? '+' : ''}${s.length.toFixed(3)} m`,
@@ -204,12 +228,15 @@ export function createCleaningPanel(host: CleaningPanelHost) {
     apply.addEventListener('click', () => {
       const document = host.document(),
         chosen = checked();
-      if (!document || document !== source || !chosen.length) return;
+      if (!document || document !== source || !found || !chosen.length) return;
+      const result = applyCleaning(document, chosen, within());
+      if (!result.ok) {
+        summary.textContent = `Not applied: ${result.reason}.`;
+        return;
+      }
+      const label = `${OPERATIONS[found.operation]}: ${chosen.length}`;
       discard();
-      host.commit(
-        applyCleaning(document, chosen).document,
-        `${OPERATIONS[operation.value as keyof typeof OPERATIONS]}: ${chosen.length}`,
-      );
+      host.commit(result.document, label);
     });
     drop.addEventListener('click', () => {
       discard();
@@ -276,8 +303,15 @@ export function createCleaningPanel(host: CleaningPanelHost) {
       status.textContent = 'The document changed; find the candidates again.';
       return;
     }
+    const request: CleaningRequest =
+      kind === 'round'
+        ? { operation: kind, step: amount, values: ROUNDED_VALUES, scope: {} }
+        : kind === 'merge'
+          ? { operation: kind, colorTolerance: amount, scope: {} }
+          : { operation: kind, tolerance: amount, scope: {} };
     const shown = (measured: CleaningCandidate) => {
       candidates = [measured];
+      found = request;
       source = document;
       status.textContent = `The finding's candidate. ${STALE}`;
       showCandidates();

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 60,
   "visuals": {
@@ -17,10 +17,9 @@
     "manufacturer": "Ford",
     "model": "LTD Country Squire",
     "period": "1979",
-    "mobileLabel": "SQUIRE",
     "engine": "V8",
     "engineKind": "4-stroke",
-    "identifier": { "officialLabel": "Country Squire", "shortLabel": "SQUIRE" },
+    "officialLabel": "Country Squire",
     "selectedSpecification": ["USA", "5.0L V8", "3AT"],
     "physicsAnchor": { "modelYear": "1979", "market": "USA" }
   }

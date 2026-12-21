@@ -7,7 +7,8 @@ import {
   type CourseUnderlays,
   type UnderlayAlignment,
 } from '../authoring/course-underlays.js';
-import type { ContentStore } from '../authoring/content-store.js';
+import { readIfPresent, type ContentStore } from '../authoring/content-store.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import type { PlanDrag } from './course-plan-view.js';
 import { make } from '../browser-shared/dom.js';
@@ -25,8 +26,8 @@ export interface UnderlayHost {
   /** The plan point at the centre of the view, where a new underlay starts. */
   centre(): { x: number; z: number };
   show(underlay: { image: CanvasImageSource; alignment: Placement; opacity: number } | null): void;
-  /** Replace the course's underlay document, as read at `readAt`: one step. */
-  save(path: string, value: CourseUnderlays, readAt: number, label: string): void;
+  /** Replace the course's underlay document, as read at `readAt`: one step; settles with the revision written, or null. */
+  save(path: string, value: CourseUnderlays, readAt: number, label: string): Promise<number | null>;
 }
 
 /**
@@ -78,21 +79,21 @@ export function createUnderlayControls(host: UnderlayHost) {
   let placement: Placement | null = null;
   let picking: { u: number; v: number }[] | null = null;
   const pathOf = (course: string) => `${COURSE_UNDERLAYS_DIRECTORY}/${course}.json`;
-  /** The saved alignments of `course`, the course the request was made for. */
-  /** The course's saved underlays (null without them) and the revision they were read at. */
-  const saved = async (course: string | null) => {
-    if (course === null) return { value: null, revision: 0 };
+  /**
+   * The course's saved underlays (null when it has none) and the revision they were read at. A document there that
+   * cannot be read, or does not admit, rejects: nothing is laid or saved as if it were absent.
+   */
+  const saved = async (course: string) => {
     const path = pathOf(course);
     // The revision and the bytes of one moment.
     const revision = host.revision(path);
-    const bytes = await host
-      .store()
-      .read(path)
-      .catch(() => null);
-    if (!bytes) return { value: null, revision };
-    const read = readCourseUnderlays(JSON.parse(new TextDecoder().decode(bytes)), path);
-    return { value: read.ok ? read.value : null, revision };
+    const bytes = await readIfPresent(host.store(), path);
+    return {
+      value: bytes && requireLoaded(readCourseUnderlays(JSON.parse(new TextDecoder().decode(bytes)), path)),
+      revision,
+    };
   };
+  const failure = (error: unknown) => (error instanceof Error ? error.message : String(error));
   const show = () => {
     for (const [key, input] of Object.entries(fields))
       input.value = placement ? String(Number(placement[key as keyof Placement].toFixed(6))) : '';
@@ -115,9 +116,14 @@ export function createUnderlayControls(host: UnderlayHost) {
     // Only the latest request lays the image: an earlier answer, for another course, Section or image, is dropped.
     const request = ++placing;
     if (!image) return show();
-    const entry = (await saved(course)).value?.sections[section ?? ''];
+    const read = course === null ? null : await saved(course).catch((error: unknown) => failure(error));
     if (request !== placing || !image) return;
-    if (entry) {
+    const entry = typeof read === 'string' ? undefined : read?.value?.sections[section ?? ''];
+    if (typeof read === 'string') {
+      const { x, z } = host.centre();
+      placement = { scale: 1, x, z, rotation: 0 };
+      status.textContent = `The saved alignments could not be read (${read}); laid at the view's centre.`;
+    } else if (entry) {
       placement = { scale: entry.scale, x: entry.x, z: entry.z, rotation: entry.rotation };
       status.textContent =
         entry.sha256 === image.sha256
@@ -161,7 +167,13 @@ export function createUnderlayControls(host: UnderlayHost) {
       laid = image,
       numbers = placement;
     if (!laid || !numbers || !course || !section) return;
-    const before = await saved(course);
+    let before: Awaited<ReturnType<typeof saved>>;
+    try {
+      before = await saved(course);
+    } catch (error) {
+      status.textContent = `Not saved: the saved alignments could not be read (${failure(error)}).`;
+      return;
+    }
     const sections = {
       ...(before.value?.sections ?? {}),
       [section]: {
@@ -173,13 +185,13 @@ export function createUnderlayControls(host: UnderlayHost) {
         rotation: numbers.rotation,
       },
     };
-    host.save(
+    const written = await host.save(
       pathOf(course),
       { ...COURSE_UNDERLAYS_FORMAT, sections },
       before.revision,
       `Save underlay alignment of ${course} ${section}`,
     );
-    status.textContent = `Saved for ${section}.`;
+    status.textContent = written === null ? 'Not saved: nothing was written.' : `Saved for ${section}.`;
   });
 
   /** A press on the plan the underlay takes: a point for the scale, or a drag that moves the image. */

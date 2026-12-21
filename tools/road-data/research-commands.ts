@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { inputError, requireInput } from '../authoring/authoring-error.js';
-import { command, type RoadDataCommands, type RoadDataOptions } from './road-data-commands.js';
+import { command, numberOption, type RoadDataCommands, type RoadDataOptions } from './road-data-commands.js';
 import { readZip } from './shared/zip.js';
 import { decodeZ80, type Instruction } from './cpu/z80-instructions.js';
 import { decodeZ8000 } from './cpu/z8000-instructions.js';
@@ -121,8 +121,9 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
    * A zip against set `--set`'s ROM list in MAME's driver sources (`--driver`, files joined by commas; their ROM_START
    * blocks and GAME lines alone), the ROMs of the devices it names (`--devices`, their ROM_START blocks: a custom
    * chip's own ROM) with it, and a clone's parent's zip beside it: the ROMs missing (no entry has the CRC), extra (an
-   * entry of the set's own zip no listed ROM has), renamed (the CRC under another name) and NO_DUMP. A ROM is any line
-   * of a block naming a file and its CRC, whatever its macro. It matches when the first three are none.
+   * entry of the set's own zip no listed ROM has), renamed (no entry has its name and CRC together, but its CRC lies
+   * under another name, which it names: two ROMs whose names are swapped are both) and NO_DUMP. A ROM is any line of a
+   * block naming a file and its CRC, whatever its macro. It matches when the first three are none.
    */
   'research-set': command(
     { '--driver': 'value', '--set': 'value', '--devices': 'value', '--zip': 'value', '--parent-zip': 'value' },
@@ -163,12 +164,16 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
       };
       const own = await read('--zip');
       const all = [...own, ...(await read('--parent-zip'))];
-      const crcs = new Set(all.map((f) => hex(f.crc, 8)));
+      // A ROM matches an entry by its name and CRC together; one whose CRC lies under another name is renamed, so two
+      // ROMs whose names are swapped are both.
+      const entry = (f: { name: string; crc: number }) => `${f.name}:${hex(f.crc, 8)}`;
+      const entries = new Set(all.map(entry));
       const listed = new Set(roms.map((r) => r.crc));
-      const names = new Set(all.map((f) => f.name));
-      const missing = roms.filter((r) => !crcs.has(r.crc));
+      const unmatched = roms.filter((r) => !entries.has(`${r.name}:${r.crc}`));
+      const under = (r: { crc: string }) => all.filter((f) => hex(f.crc, 8) === r.crc).map((f) => f.name);
+      const missing = unmatched.filter((r) => !under(r).length);
+      const renamed = unmatched.filter((r) => under(r).length).map((r) => ({ ...r, under: under(r) }));
       const extra = own.filter((f) => !listed.has(hex(f.crc, 8))).map((f) => ({ name: f.name, crc: hex(f.crc, 8) }));
-      const renamed = roms.filter((r) => !names.has(r.name) && crcs.has(r.crc));
       yield {
         ok: !missing.length && !extra.length && !renamed.length,
         set: name,
@@ -246,8 +251,7 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
   /** The printable ASCII runs of a program image, at least `--min` long (5), or those matching `--match`. */
   'research-strings': command({ '--image': 'value', '--min': 'value', '--match': 'value' }, async function* (options) {
     const image = await bytesOf(required(options, '--image'), '--image');
-    const least = Number(options.get('--min') ?? 5);
-    requireInput(Number.isInteger(least) && least > 0, '/--min', '--min is a positive whole number');
+    const least = numberOption(options, '--min', { whole: true, least: 1 }, 5);
     const wanted = options.has('--match') ? new RegExp(options.get('--match')!, 'i') : null;
     let start = -1;
     for (let a = 0; a <= image.length; a++) {
@@ -278,8 +282,7 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
     { '--listing': 'value', '--cpu': 'value', '--address': 'value', '--depth': 'value' },
     async function* (options) {
       const which = cpu(options, ['68000', 'z80', 'z8002']);
-      const depth = Number(options.get('--depth') ?? 3);
-      requireInput(Number.isInteger(depth) && depth >= 0, '/--depth', '--depth is a whole number');
+      const depth = numberOption(options, '--depth', { whole: true, least: 0 }, 3);
       const targets = new Map<number, { source: number; op: string }[]>();
       const starts = new Set<number>();
       for (const { line } of await listing(required(options, '--listing'))) {

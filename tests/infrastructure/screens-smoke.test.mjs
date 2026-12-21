@@ -194,7 +194,7 @@ test('the front end screens render from the delivered content', async () => {
         raceSeconds: 291.234,
         laps: null,
         bestLapSeconds: 57.123,
-        record: null,
+        recordMs: null,
       }),
       end: () => false,
     },
@@ -216,8 +216,15 @@ test('the front end screens render from the delivered content', async () => {
   await capture('free-play-vehicle');
   send('PAUSE');
   await capture('settings');
-  // CLEAR RECORDS is the list's fourteenth entry.
-  send(...Array(13).fill('DOWN'), 'CONFIRM');
+  // Down SETTINGS' list to CLEAR RECORDS by its name, whatever stands before it, and into its question.
+  const entries = screen.row.cards[screen.index].items.map((item) => item.name);
+  assert.ok(entries.includes('CLEAR RECORDS'), `SETTINGS lists ${entries}`);
+  for (let i = 0; i < entries.length && entries[screen.item] !== 'CLEAR RECORDS'; i++) send('DOWN');
+  send('CONFIRM');
+  assert.deepEqual(
+    screen.row.cards.map((card) => card.name),
+    ['NO', 'YES'],
+  );
   await capture('clear-records');
 });
 

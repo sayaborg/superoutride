@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ATTRACT_SECONDS, createAttractDemo } from '../../src/shell/attract-demo.js';
+import { ATTRACT_SECONDS, attractSeries, createAttractDemo, createDemoRandom } from '../../src/shell/attract-demo.js';
+import { readDeliveredContent } from '../../tools/course/read-content.ts';
+import { loadCourseIndex } from '../../src/content/course-index.js';
+import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
+import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
+import { loadMusic } from '../../src/content/recording-catalog.js';
+import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { createSceneFrame } from '../../src/view/display-scale.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 
@@ -168,9 +176,50 @@ test('a turn thins in over the turn before, and the ticker runs the course, then
 });
 
 test("a turn draws its series other than the one before, and the series' class plainly", async () => {
-  // Drawing 0.99: the first series of two, its second class; then the series other than it.
+  // Drawing 0.99: the first turn draws from every series, the last of two; then the series other than it, its second
+  // class.
   const { demo, runs } = demoOf(Infinity, 0, [[classOf('a'), classOf('b')], [classOf('c')]], () => 0.99);
   demo.enter();
   await settle();
-  assert.deepEqual(held(runs), ['b', 'c']);
+  assert.deepEqual(held(runs), ['c', 'b']);
+});
+
+// Over the delivered series, classes and vehicles: whatever the start time draws, the first turn's run is one its class
+// admits, every series can be the first, and the next turn's series is another.
+test('every draw of the delivered demo requests a run its class admits', async () => {
+  const content = await readDeliveredContent();
+  const { vehicles } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+  const pictures = await loadScreenPictures(content);
+  const catalog = await loadSeriesCatalog(content, vehicles, pictures, await loadMusic(content, TEXT_COLUMNS));
+  const series = attractSeries(catalog.series);
+  const courseIndex = await loadCourseIndex(content);
+  // A reel that stands still: only the draws matter here.
+  const still = () => ({ films: [{ subjects: ['FILM'], ended: false, step: () => false, draw() {} }], dispose() {} });
+  const firsts = new Set();
+  for (let seed = 0; seed < 2000; seed++) {
+    const requests = [];
+    const demo = createAttractDemo(
+      series,
+      vehicles,
+      courseIndex,
+      createDemoRandom(seed),
+      async (request) => (requests.push(request), still()),
+      () => scene,
+    );
+    demo.enter();
+    await settle();
+    assert.equal(requests.length, 2, `seed ${seed}`);
+    for (const request of requests) {
+      const shownClass = series.flat().find((c) => c.series.id === request.seriesId && c.id === request.classId);
+      assert.ok(shownClass?.vehicles.includes(request.vehicleId), `seed ${seed}: ${JSON.stringify(request)}`);
+      assert.ok(
+        shownClass.courses.some((road) => road.course === request.courseId),
+        `seed ${seed}`,
+      );
+    }
+    assert.notEqual(requests[1].seriesId, requests[0].seriesId, `seed ${seed}`);
+    firsts.add(requests[0].seriesId);
+    demo.dispose();
+  }
+  assert.deepEqual([...firsts].sort(), series.map((classes) => classes[0].series.id).sort());
 });

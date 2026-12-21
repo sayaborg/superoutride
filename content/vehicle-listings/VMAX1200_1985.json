@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "bike",
   "selectionOrder": 31,
   "visuals": {
@@ -19,13 +19,9 @@
     "manufacturer": "Yamaha",
     "model": "VMAX1200",
     "period": "1985",
-    "mobileLabel": "VMAX",
     "engine": "V4",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "VMX12N / 1FK",
-      "shortLabel": "1FK"
-    },
+    "officialLabel": "VMX12N / 1FK",
     "selectedSpecification": [
       "5-SPEED",
       "SHAFT DRIVE",

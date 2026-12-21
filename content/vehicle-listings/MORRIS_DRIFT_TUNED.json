@@ -1,6 +1,6 @@
 {
   "format": "superoutride.vehicle-listing",
-  "version": 6,
+  "version": 7,
   "form": "car",
   "selectionOrder": 19,
   "visuals": {
@@ -18,13 +18,9 @@
     "manufacturer": "Morris",
     "model": "850 DRIFT SPEC",
     "period": "1960",
-    "mobileLabel": "850",
     "engine": "I4",
     "engineKind": "4-stroke",
-    "identifier": {
-      "officialLabel": "850",
-      "shortLabel": "850"
-    },
+    "officialLabel": "850",
     "selectedSpecification": [
       "848 TURBO",
       "4MT"

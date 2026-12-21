@@ -13,6 +13,22 @@ export interface ContentStore {
   write(path: string, bytes: Uint8Array<ArrayBuffer>): Promise<void>;
 }
 
+/** The directory part of a path under `content/`, empty at the root. */
+export function directoryOf(path: string): string {
+  const slash = path.lastIndexOf('/');
+  return slash < 0 ? '' : path.slice(0, slash);
+}
+
+/**
+ * The bytes saved at `path`, or null when the store holds no file there. Absence is read from the store's listing, so
+ * a file that is there but cannot be read rejects: a failed read is never taken for an absent file.
+ */
+export async function readIfPresent(store: ContentStore, path: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  const directory = directoryOf(path);
+  const name = directory ? path.slice(directory.length + 1) : path;
+  return (await store.list(directory)).includes(name) ? store.read(path) : null;
+}
+
 /**
  * The one edit: replace the document at `path` with an admitted value, saved in the repository's JSON layout. The
  * authoring core compiles the edited store again; selection, undo and views belong to its callers.

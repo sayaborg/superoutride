@@ -115,9 +115,12 @@ export function readPath(sub: Uint8Array, address: number, positions: number): P
 
 /**
  * The heading's change from position `from` to `to` along a path, radians, counterclockwise positive in the vectors'
- * (x, y): the sum of each step's turn, each within ±π. Only the vectors' directions count.
+ * (x, y): the sum of each step's turn, each within ±π. Only the vectors' directions count. A span outside the path's
+ * positions, 0 to its last, is refused.
  */
 export function pathTurn(path: Path, from: number, to: number): number {
+  if (!(Number.isInteger(from) && Number.isInteger(to) && from >= 0 && to >= from && to < path.x.length))
+    throw new RangeError(`The path's positions are 0 to ${path.x.length - 1}, not ${from} to ${to}`);
   let turn = 0;
   for (let i = from; i < to; i++) {
     const a = Math.atan2(path.y[i]!, path.x[i]!),

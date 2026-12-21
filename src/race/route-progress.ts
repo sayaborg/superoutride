@@ -3,7 +3,7 @@ import {
   type createRouteCrossSections,
   type RoutePosition,
   type RouteRaceLine,
-} from './route-cross-sections.js';
+} from '../course/route-cross-sections.js';
 
 export interface RouteRaceEvent {
   readonly landmark: RouteRaceLine['landmark'];
