@@ -22,6 +22,7 @@ import { HUD_LAYOUT, writeHud } from '../../src/shell/run-hud.js';
 import { HUD_TILES } from '../../src/image/text-tiles.js';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { fieldClass } from './field-class.mjs';
+import { holdToBound } from './tuning-allowances.mjs';
 
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
@@ -69,9 +70,14 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
     assert.ok(result.restartKph > 100);
     assert.ok(result.maximumLateralAcceleration > 1);
     if (id === 'LOTUS_79_SPECIAL') {
-      // 350 to 360 km/h while K tunes Stage VT-1's values (docs/NEXT.md): it reaches 356.7 (2026-12-21). It returns
-      // to 345 to 355 at the end of K's tuning, or is decided again then.
-      assert.ok(result.terminalRangeKph[0] >= 350 && result.terminalRangeKph[1] <= 360);
+      // Its terminal speed, 345 to 355 km/h, or its tuning allowance.
+      holdToBound(
+        'terminal speed',
+        id,
+        [345, 355],
+        ([low, high]) => result.terminalRangeKph[0] >= low && result.terminalRangeKph[1] <= high,
+        `${id} reaches ${result.terminalRangeKph.map((v) => v.toFixed(1)).join(' to ')} km/h`,
+      );
       assert.ok(Math.abs(result.samples.at(-1).acceleration) < 0.001);
     }
   });

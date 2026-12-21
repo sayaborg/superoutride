@@ -23,6 +23,7 @@ import {
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { wrapAngle } from '../../src/core/math.js';
 import { flatWorld } from '../vehicle/flat-world.mjs';
+import { holdToBound } from './tuning-allowances.mjs';
 
 // The plan's model against the mechanics, for each catalog vehicle on a flat reference surface of unit grip and no
 // rolling resistance: a steady 100 m circle at the plan's cornering speed, and a straight full stop from 30 m/s. Each
@@ -32,19 +33,12 @@ const content = await readDeliveredContent();
 const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
 const PROTECTED = Object.freeze({ drive: true, brake: true });
 const UTILIZATION = 0.9,
-  RADIUS = 100,
-  TOLERANCE = 0.05;
-// The vehicles whose stop misses the plan by more than TOLERANCE, each with its miss as measured and when it is decided
-// again. The shared racing tire and suspension of Stage VT-1 (docs/NEXT.md), which K tunes while playing: MP4/4 stops
-// 5.9 % and the 640 15.5 % past the plan (2026-12-21); at the end of K's tuning they return to TOLERANCE or are decided
-// again.
-const BRAKING_TOLERANCE = new Map([
-  ['MCLAREN_MP4_4', 0.07],
-  ['FERRARI_640', 0.16],
-  // The Beetle's DRIFT SPEC values (K's): rear-heavy, it stops 5.07 % short of the plan with any rear brake from 1,450
-  // N m up (5.0 % at 1,400). Decided again when K changes its values.
-  ['BEETLE_DRIFT_TUNED', 0.051],
-]);
+  RADIUS = 100;
+// What the plan's model guarantees: the mechanics hold its steady circle, radius and lateral acceleration, within 5 %.
+const MODEL_TOLERANCE = 0.05;
+// What the plan's approximation keeps to: its braking distance, without the actuator's response or load transfer,
+// within 5 % of the mechanics'. A vehicle K is still tuning may miss it by its allowance (`TUNING_ALLOWANCES`).
+const PLAN_TOLERANCE = 0.05;
 
 const testarossa = definitions.vehicles.find((entry) => entry.compiledVehicle.id === 'TESTAROSSA');
 const balanced = compileVehicleMechanicsDocument(
@@ -102,11 +96,11 @@ for (const [id, entry] of checked) {
     }
     speed /= samples;
     radius /= samples;
-    assert.ok(Math.abs(radius / RADIUS - 1) <= TOLERANCE, `${id}: radius ${radius.toFixed(1)} m`);
+    assert.ok(Math.abs(radius / RADIUS - 1) <= MODEL_TOLERANCE, `${id}: radius ${radius.toFixed(1)} m`);
     const lateral = speed ** 2 / radius,
       plan = planned ** 2 / RADIUS;
     assert.ok(
-      Math.abs(lateral / plan - 1) <= TOLERANCE,
+      Math.abs(lateral / plan - 1) <= MODEL_TOLERANCE,
       `${id}: lateral ${lateral.toFixed(2)} m/s² against the plan's ${plan.toFixed(2)}`,
     );
   });
@@ -144,8 +138,11 @@ for (const [id, entry] of checked) {
     const dv = 0.01;
     for (let v = from; v > 0; v -= dv)
       plan += (v * dv * limits.inertia) / (limits.brakeLimit(1, 1, 1, 0) + limits.drag(v));
-    assert.ok(
-      Math.abs(distance / plan - 1) <= (BRAKING_TOLERANCE.get(id) ?? TOLERANCE),
+    holdToBound(
+      'braking',
+      id,
+      PLAN_TOLERANCE,
+      (tolerance) => Math.abs(distance / plan - 1) <= tolerance,
       `${id}: stopped in ${distance.toFixed(2)} m against the plan's ${plan.toFixed(2)} m`,
     );
   });
