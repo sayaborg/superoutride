@@ -17,7 +17,7 @@ Use Node.js 24. [AGENTS](../AGENTS.md) owns checks and release procedure.
 | `npm run check:sprites`       | Check that course images are their sources' imports, byte for byte      |
 | `npm run build`               | Clear dist, check and bundle the game, build tools and generate content |
 | `npm test`                    | All checks, build, startup and screens smoke and driving scenarios      |
-| `npm run pictures -- <set>`   | Generate a vehicle sprite set from its views and recipe                 |
+| `npm run pictures -- <set>`   | Generate a vehicle sprite set from its recipe                           |
 | `npm run hud-tiles`           | Draw the HUD part tiles and pictures into the text tiles                |
 | `npm run skies`               | Draw the course skies that have sources into course images              |
 | `python3 -m http.server 8000` | Serve the checkout, game and tools                                      |
@@ -1022,8 +1022,9 @@ exiting 1):
 npm run pictures -- golf-gti-16v
 ```
 
-It reads `content/vehicle-picture-sources/<set>.json` and the four views beside it, the mechanics document the recipe
-names and the product camera definition, and writes `content/sprites/<set>.json`. A set made from a model
+It reads `content/vehicle-picture-sources/<set>.json` (with a four-view recipe, the four views beside it), the
+mechanics document the recipe names and the product camera definition, and writes `content/sprites/<set>.json`; a shape
+recipe ([Shape solids](image-assets.md#shape-solids)) needs nothing more. A set made from a model
 ([Model solids](image-assets.md#model-solids)) takes its model from outside the repository, by its path:
 
 ```sh
@@ -1352,12 +1353,9 @@ cannot start never reaches main; a push to main checks the deployed site again.
 
 ## Racing vehicle authoring
 
-`npm run racing-pictures -- <vehicle ID|all> [replace]` bakes the original procedural provisional shapes in
-`tools/graphics/racing-vehicle-shapes.ts` through the shared vehicle picture camera. It refuses to overwrite a saved
-set without `replace`, and writes six complete direction/bank check sheets to `dist/racing-pictures/`.
-The procedural shapes are those of four of the six racing vehicles; the McLaren M23 ARCADE SPEC's pictures are baked from
-a model, as are the NSR500 of 1984's. The six IDs, historic evidence and visual
-limitations are in the [racing vehicle ledger](racing-vehicles.md).
+Four of the six racing vehicles' pictures are drawn from shape recipes by the [pictures command](#pictures-command)
+([Shape solids](image-assets.md#shape-solids)); the McLaren M23 ARCADE SPEC's are baked from a model, as are the NSR500
+of 1984's. The six IDs, historic evidence and visual limitations are in the [racing vehicle ledger](racing-vehicles.md).
 
 `npm run racing-validation` compiles the authored catalog and measures all seven through the ordinary solver on a flat
 60 km dry straight
@@ -1367,10 +1365,9 @@ also save actual shared-scene driving frames to that directory.
 
 ## Production road motorcycle authoring
 
-`npm run road-bike-pictures -- <vehicle ID|all> [replace]` bakes the five selections in the
-[road motorcycle ledger](road-bikes.md). `tools/graphics/road-bike-shapes.ts` supplies their provisional geometry,
-surface classifications and palettes to the existing common picture baker. Its `all` selects only these five
-road motorcycles, leaving the racing sets untouched. Saved sets require `replace` to overwrite.
+The five selections in the [road motorcycle ledger](road-bikes.md) are drawn from shape recipes by the
+[pictures command](#pictures-command) ([Shape solids](image-assets.md#shape-solids)), each recipe giving its
+machine's provisional geometry and palettes.
 
 `npm run road-bike-validation` measures these five admitted vehicles through the shared solver and writes
 `dist/road-bike-validation/measurements.json`. It records 240 seconds of acceleration, the final speed range and
