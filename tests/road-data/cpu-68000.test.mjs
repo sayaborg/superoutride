@@ -276,3 +276,17 @@ test('nop changes nothing; a watch reads the registers before the instruction at
   ]);
   assert.equal(cpu.ccr, 0);
 });
+
+test('an add or subtract with X (addx, subx) is refused, not run as a plain one', () => {
+  // addx.b D1,D0 and subx.b D1,D0, D0 = 7, D1 = 2, X set: run as add.b D0,D1 they would leave D1 9 and 251.
+  for (const op of [0xd101, 0x9101])
+    assert.throws(
+      () =>
+        run([op, RTS], (c) => {
+          c.d[0] = 7;
+          c.d[1] = 2;
+          c.ccr = X;
+        }),
+      /does not run/,
+    );
+});

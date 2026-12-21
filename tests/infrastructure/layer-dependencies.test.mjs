@@ -135,8 +135,8 @@ function checkDirection(from, to) {
     );
     // A command imports no other command's module: the entry and the register of the originals alone gather them.
     assert.ok(
-      !/[a-z]-commands\.[jt]s$/.test(to) ||
-        /road-data-commands\.[jt]s$/.test(to) ||
+      !/-commands\.[jt]s$/.test(to) ||
+        /^tools\/road-data\/road-data-commands\.[jt]s$/.test(to) ||
         /^tools\/road-data\/(?:road-data|originals-register)\.ts$/.test(from),
       `road data command imports another command: ${edge}`,
     );
@@ -208,6 +208,12 @@ test('root and layer direction rejects inverse dependencies without broad exempt
     /command imports another command/,
   );
   assert.doesNotThrow(() => checkDirection(road('originals-register'), 'tools/road-data/outrun/outrun-commands.js'));
+  // A command's name ending in a digit (`final-lap-2-commands`) is a command's all the same.
+  for (const original of ['final-lap-2', 'wec-le-mans-24']) {
+    const commands = `tools/road-data/${original}/${original}-commands.js`;
+    assert.throws(() => checkDirection(road('at-speed-commands'), commands), /command imports another command/);
+    assert.doesNotThrow(() => checkDirection(road('originals-register'), commands));
+  }
   assert.doesNotThrow(() => checkDirection(road('outrun/outrun-commands'), road('road-data-commands')));
   assert.throws(
     () => checkDirection(road('outrun/a'), 'tools/road-data/outrun/outrun-commands.js'),

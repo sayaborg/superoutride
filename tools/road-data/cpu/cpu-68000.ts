@@ -3,7 +3,7 @@
  * original's own code ([Development](../../../docs/development.md#road-data-commands)): the program read-only from address
  * 0, a work RAM and the regions beside it the routine reads and writes (a shared RAM, a chip's RAM), and the
  * instructions the routines it runs use, with their condition codes, X among them: moves and register lists, adds,
- * subtracts, compares, decimal adds and subtracts, multiplies, divides, logic, bits, shifts and rotations, branches,
+ * subtracts (not `addx` and `subx`), compares, decimal adds and subtracts, multiplies, divides, logic, bits, shifts and rotations, branches,
  * calls, jumps through tables, frames, traps, returns and `nop` ([Running an original's code](../../../docs/original-road-data.md#rules-of-the-originals)).
  * Any other instruction, an odd word access or a write outside the RAM and its regions is an error: the routine is not
  * one this CPU runs. A call may watch addresses, reading the registers and memory before the instruction at each runs.
@@ -690,6 +690,8 @@ export class Cpu68000 {
           else this.a[high] = this.a[high]! + (kind === 0x9 ? -v : v);
           return;
         }
+        // addx and subx (a register or predecrement pair, X carried) are not run: no routine checked uses them.
+        if (kind !== 0xb && opmode & 4 && mode <= 1) throw this.unknown();
         const size = sizeOf(opmode & 3);
         const p = this.place(mode, reg, size);
         const dn: Place = { kind: 'd', reg: high };
