@@ -7,8 +7,9 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { ORIGINALS_ROOT } from '../node/originals.js';
-import { inputError } from '../authoring/authoring-error.js';
-import { outsideOriginals, type OptionKinds } from '../node/authoring-io.js';
+import { inputError, requireInput } from '../authoring/authoring-error.js';
+import { options, outsideOriginals, reportError, type OptionKinds } from '../node/authoring-io.js';
+import { namingSources } from './shared/conversion-errors.js';
 import { RomSet, type RomSource } from './shared/rom-set.js';
 import { readZip } from './shared/zip.js';
 
@@ -78,4 +79,53 @@ export async function readSource(source: RomSource, options: RoadDataOptions) {
     files.push(await readZip(bytes, zip));
   }
   return { zips, set: new RomSet(source.sets.join(' and '), files) };
+}
+
+/**
+ * Whether `version` (`major.minor.patch`) meets every comparator of `range` (`>=24 <25`, as package.json's `engines`
+ * writes it), each a full or partial version compared part by part.
+ */
+function meets(version: string, range: string): boolean {
+  const parts = (v: string) => v.split('.').map(Number);
+  const compare = (a: number[], b: number[]) => {
+    for (let k = 0; k < b.length; k++) if (a[k] !== b[k]) return (a[k] ?? 0) - b[k]!;
+    return 0;
+  };
+  return range.split(/\s+/).every((comparator) => {
+    const [, op = '=', bound = ''] = /^(>=|<=|>|<|=)?v?([\d.]+)$/.exec(comparator) ?? [];
+    const c = compare(parts(version), parts(bound));
+    return { '>=': c >= 0, '<=': c <= 0, '>': c > 0, '<': c < 0, '=': c === 0 }[op as '='];
+  });
+}
+
+/**
+ * A tool of `commands` run on the process's arguments, its command first ([Road data
+ * commands](../../docs/development.md#road-data-commands)): each result printed as one JSON line, a result whose `ok` is
+ * false or an error ending it with 1, its diagnostics naming the originals whose ROMs it read. It runs on the Node
+ * version package.json's `engines` names alone: another may differ in a last digit (`Math.pow`) and fail a check as if
+ * the ROMs differed.
+ */
+export async function runCommands(commands: RoadDataCommands) {
+  const [name, ...rest] = process.argv.slice(2);
+  let run: RoadDataCommand | undefined;
+  try {
+    const { node } = (
+      JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')) as {
+        engines: { node: string };
+      }
+    ).engines;
+    requireInput(
+      meets(process.versions.node, node),
+      '/node',
+      `The road data tool runs on Node ${node} (package.json's engines), not ${process.versions.node}`,
+    );
+    run = name !== undefined && Object.hasOwn(commands, name) ? commands[name] : undefined;
+    requireInput(run, '/arguments', `Unknown command ${name ?? ''}`);
+    for await (const result of run.run(options(rest, run.options))) {
+      console.log(JSON.stringify(result));
+      if ((result as { ok?: unknown }).ok === false) process.exitCode = 1;
+    }
+  } catch (error) {
+    reportError(namingSources(error, run?.sources ?? []));
+  }
 }

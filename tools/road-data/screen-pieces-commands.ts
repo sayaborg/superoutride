@@ -376,7 +376,7 @@ interface PiecesFile {
 
 const ABOUT =
   "The pieces of the grades' rule (Original road data, Profile from the original's screen), solved from the ROM zips by " +
-  "`npm run road-data -- screen-pieces`. Each piece is its grades on its cells' borders over its stretch, evenly " +
+  "`npm run research -- screen-pieces`. Each piece is its grades on its cells' borders over its stretch, evenly " +
   "apart from the stretch's start, linear along each cell; the grade is 0 at both ends but on a lap (`closed`), whose " +
   "grades at its start and end are one. Looks are rows of the original's 224, both ways, over the hill frames: its own, " +
   "the best of the roads allowed (best; none where its screen shows no hill) and the level road's (levelLook).";

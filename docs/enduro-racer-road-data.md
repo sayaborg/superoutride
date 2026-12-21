@@ -207,7 +207,7 @@ at 16 positions and hill 1 at every position from 1530 to 1959.
 
 ## ENDURO RACER's dump
 
-`npm run road-data -- enduro-racer-read` ([Development](development.md#road-data-commands)) reads both zips and writes
+`npm run research -- enduro-racer-read` ([Development](development.md#road-data-commands)) reads both zips and writes
 `superoutride.enduro-racer-road-data` version 3, `enduro-racer.json` in `reference-media/enduro-racer/rom-data/`: the
 ROMs' names and CRCs; the bike's place; where and how each stage's background comes in; the stages' ends; the road paths; each
 stage's road and ground colors; the fords; the stripes' pattern; the scenery table, its types and the scaled

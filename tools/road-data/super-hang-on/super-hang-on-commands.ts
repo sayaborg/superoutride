@@ -5,10 +5,8 @@
 import path from 'node:path';
 import { atomicWrite } from '../../node/authoring-io.js';
 import { superHangOnDump } from './super-hang-on-dump.js';
-import { SUPER_HANG_ON_CONVERSION } from './super-hang-on-course.js';
 import { readSource, zipOptions, type RoadDataCommands, command, dumpOutput } from '../road-data-commands.js';
 import { SUPER_HANG_ON_ROMS } from './super-hang-on-rom.js';
-import { conversionCommand } from '../original-outputs.js';
 
 export const SUPER_HANG_ON_COMMANDS: RoadDataCommands = Object.freeze({
   'super-hang-on-read': command(
@@ -32,5 +30,4 @@ export const SUPER_HANG_ON_COMMANDS: RoadDataCommands = Object.freeze({
     },
     [SUPER_HANG_ON_ROMS],
   ),
-  'super-hang-on-course': conversionCommand(SUPER_HANG_ON_CONVERSION, SUPER_HANG_ON_ROMS),
 });

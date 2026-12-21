@@ -8,12 +8,10 @@ import { readClock } from './turbo-outrun-road.js';
 import { turboOutrunDump } from './turbo-outrun-dump.js';
 import { assembleTurboOutrunPrograms, TURBO_OUTRUN_ROMS } from './turbo-outrun-rom.js';
 import { turboOutrunObjects } from './turbo-outrun-scenery.js';
-import { TURBO_OUTRUN_CONVERSION } from './turbo-outrun-course.js';
 import { pathTurn } from '../out-run-hardware/road-tables.js';
 import { readSource, zipOptions, type RoadDataCommands, command, dumpOutput } from '../road-data-commands.js';
 import { assemblePrograms, OUTRUN_ROMS } from '../outrun/outrun-rom.js';
 import { OUTRUN_HEIGHT_TABLES } from '../outrun/outrun-road.js';
-import { conversionCommand } from '../original-outputs.js';
 import { round3 } from '../shared/conversion.js';
 
 export const TURBO_OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
@@ -96,5 +94,4 @@ export const TURBO_OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
     },
     [TURBO_OUTRUN_ROMS, OUTRUN_ROMS],
   ),
-  'turbo-outrun-course': conversionCommand(TURBO_OUTRUN_CONVERSION, TURBO_OUTRUN_ROMS),
 });

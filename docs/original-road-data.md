@@ -121,28 +121,29 @@ holds and links the section here that states its rule; this is their one map.
   scale across and its car's limits (`continental-circus-road-picture`), its road's colors
   (`continental-circus-road-colors`), its heights (`continental-circus-heights`), its sprites' ROMs and colors
   (`continental-circus-sprites`), its things' descriptions and hits (`continental-circus-things`) and pictures
-  (`continental-circus-boards`), its conversion (`continental-circus-course`) and
-  its commands (`continental-circus-commands`). BIG RUN's (`big-run/`) are its programs' and tile, road and sprite ROMs
+  (`continental-circus-boards`) and its conversion (`continental-circus-course`). BIG RUN's (`big-run/`) are its programs' and tile, road and sprite ROMs
   (`big-run-rom`), its course tables, tick, road position, goals, checkpoints, grids and held stretches
   (`big-run-road`), its skies (`big-run-backgrounds`), its road's picture (`big-run-road-picture`), its objects
-  (`big-run-objects`), its conversion (`big-run-course`) and its commands (`big-run-commands`). CISCO HEAT's (`cisco-heat/`) are its programs' and tile, road and
+  (`big-run-objects`) and its conversion (`big-run-course`). CISCO HEAT's (`cisco-heat/`) are its programs' and tile, road and
   sprite ROMs (`cisco-heat-rom`), its course tables, tick, road position, goals and right angles (`cisco-heat-road`),
   its skies (`cisco-heat-backgrounds`), its road's pictures (`cisco-heat-road-picture`) and colours
   (`cisco-heat-road-colours`), its camera (`cisco-heat-camera`), its screen's rows and stages' ends
-  (`cisco-heat-screen-frames`), its objects (`cisco-heat-objects`), its conversion (`cisco-heat-course`) and its
-  commands (`cisco-heat-commands`). WEC LE MANS 24's (`wec-le-mans-24/`) are its programs' and sprite and road ROMs
+  (`cisco-heat-screen-frames`), its objects (`cisco-heat-objects`) and its conversion (`cisco-heat-course`). WEC LE MANS 24's (`wec-le-mans-24/`) are its programs' and sprite and road ROMs
   (`wec-le-mans-24-rom`), its pictures and colours (`wec-le-mans-24-sprites`), its curve and height tables
   (`wec-le-mans-24-road`), its road's picture and colours, scale across and car's limit
   (`wec-le-mans-24-road-picture`), its race laid end to end (`wec-le-mans-24-race`), its conversion
   (`wec-le-mans-24-course`) and its commands
   (`wec-le-mans-24-commands`).
-- **The commands**, at the tool's root and in each original's `<original>-commands` module: the entry (`road-data`),
-  the register of the originals (`originals-register`: each original's ROM source, conversion and commands, in the
-  order they are raised; the one list of them, which the entry and `originals` read), what the commands share
-  (`road-data-commands`), a conversion's outputs (`original-outputs`), every original raised at
-  once (`originals-commands`), the grades' pieces solved (`screen-pieces-commands`), the checks against the
-  originals' ticks (`at-speed-commands`, `height-ticks-commands`, `goal-ticks-commands`), and the research commands,
-  which read a ROM set's bytes for a description (`research-commands`).
+- **The commands**, at the tool's root: the entry (`road-data`), the register of the originals (`originals-register`:
+  each original's ROM source and conversion, in the order they are raised; the one list of them), what the commands
+  share (`road-data-commands`), a conversion's outputs (`original-outputs`), each conversion's command, every original
+  raised at once and the read accounts (`originals-commands`), and OUTRUN's local originals
+  (`outrun/outrun-sounds-commands`).
+- **The research commands**, which the [research tool](development.md#research-tools) runs and the road data tool
+  does not: each original's dump and checks (its `<original>-commands` module), the grades' pieces solved
+  (`screen-pieces-commands`), the checks against the originals' ticks (`at-speed-commands`, `height-ticks-commands`,
+  `goal-ticks-commands`, `row-ticks-commands`), and the research aids, which read a ROM set's bytes for a description
+  (`research-commands`).
 
 ### An original's modules
 
@@ -162,7 +163,7 @@ Each original's modules are `<original>-<role>`, one role a suffix, every origin
 | `-course`        | its conversion: from its ROM set, its courses, pictures, skies and report                                                                        |
 | `-constants`     | its own constants and fixed rules, each with its reason                                                                                          |
 | `-dump`          | its research dump, a leaf its commands alone read                                                                                                |
-| `-commands`      | its commands: their arguments, the reading of its zips and the saving                                                                            |
+| `-commands`      | its research commands: their arguments, the reading of its zips and the dumps' writing                                                           |
 
 A role an original lacks its chapter names, with why. A role one original alone has is its own module, named for it:
 OUTRUN's pieces its roads lay (`outrun-pieces`), the figures after its goals (`outrun-goal-figures`) and its sounds
@@ -820,7 +821,7 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   inner solve starts afresh from the round's point, so a solve continued from a state gives the piece it would have.
 - **The pieces kept.** The pieces lie in the repository (`tools/road-data/shared/screen-pieces.json`), and the courses
   read them: solving them all with `--starts` takes about 45 minutes for their 79 pieces.
-  `npm run road-data -- screen-pieces` solves them from the ROM zips and writes the file: every piece the courses run
+  `npm run research -- screen-pieces` solves them from the ROM zips and writes the file: every piece the courses run
   (the tables OUTRUN's spans and TURBO OUTRUN's stages name, every kind, a held one at its original's top speed, ENDURO
   RACER's cycle and hills and FINAL LAP 2's laps), again as each piece is solved, those not yet
   solved as kept, so that a solve stopped keeps the pieces it has solved, and it prints each piece as it is solved, its
@@ -1818,13 +1819,15 @@ courses.
 Besides what its conversion writes, a raised original holds these in the repository (K, 2026-10-23):
 
 - its directory of modules, `tools/road-data/<original>/` ([the map](#original-road-data)): its ROM set's source
-  (`<original>-rom`, its `RomSource`), its readers and conversion, and its commands (`<original>-commands`);
-- its conversion command, `<original>-course`, with its `--check` ([Road data commands](development.md#road-data-commands));
+  (`<original>-rom`, its `RomSource`), its readers and conversion, and its research commands, if any
+  (`<original>-commands`);
+- its conversion command, `<original>-course`, with its `--check` ([Road data commands](development.md#road-data-commands)),
+  which its entry in the register makes;
 - its chapter, `<original>-road-data.md`, naming its ROM set, whose ROMs' CRC-32s and conversion's version its
   modules hold;
 - its research note, `research/<original>.md`;
-- its entry in the register of the originals (`originals-register`), which the tool's entry and `originals`, the command
-  raising every original ([Raising the originals again](#raising-the-originals-again)), read.
+- its entry in the register of the originals (`originals-register`), which its conversion command and `originals`, the
+  command raising every original ([Raising the originals again](#raising-the-originals-again)), read.
 
 ### 0. Rules
 

@@ -3,18 +3,13 @@
  * result, or its diagnostics and exits 1.
  */
 import path from 'node:path';
-import { mkdir, readFile } from 'node:fs/promises';
-import { spawnSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { atomicWrite, namedOption, numberOption } from '../../node/authoring-io.js';
-import { requireInput } from '../../authoring/authoring-error.js';
 import { hillsAlong } from '../out-run-hardware/hills.js';
-import { OUTRUN_CONVERSION } from './outrun-course.js';
-import { commandSample, OUTRUN_SOUNDS, PCM_OUTPUT_RATE, samplePcm } from './outrun-sounds.js';
-import { assemblePrograms, assembleSound, OUTRUN_ROMS } from './outrun-rom.js';
+import { assemblePrograms, OUTRUN_ROMS } from './outrun-rom.js';
 import { readClock, readTopKmh, type Stage } from './outrun-road.js';
 import { pathOffset, pathTurn, takenAt, type HeightTable } from '../out-run-hardware/road-tables.js';
 import {
-  ORIGINALS_DIRECTORY,
   readSource,
   zipOptions,
   type RoadDataOptions,
@@ -22,7 +17,6 @@ import {
   command,
   dumpOutput,
 } from '../road-data-commands.js';
-import { conversionCommand } from '../original-outputs.js';
 import { round1 } from '../shared/conversion.js';
 import { outrunDump } from './outrun-dump.js';
 
@@ -150,37 +144,6 @@ export const OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
         });
       }
       yield { ok: true, kmh, stages };
-    },
-    [OUTRUN_ROMS],
-  ),
-  'outrun-course': conversionCommand(OUTRUN_CONVERSION, OUTRUN_ROMS),
-  'outrun-sounds': command(
-    zipOptions(OUTRUN_ROMS),
-    async function* (options) {
-      // The original's voices and effects as the local originals of this game's recordings, AAC-LC at 44.1 kHz.
-      const { zips, set } = await readPrograms(options);
-      const { program, banks } = assembleSound(set);
-      const written: string[] = [];
-      for (const [recording, command] of OUTRUN_SOUNDS) {
-        const sample = commandSample(program, command);
-        const pcm = samplePcm(banks, sample);
-        const file = path.join(ORIGINALS_DIRECTORY, `${recording}.m4a`);
-        await mkdir(path.dirname(file), { recursive: true });
-        // ffmpeg resamples the chip's output and encodes it, bit-exact so the same ROMs give the same file.
-        const result = spawnSync(
-          'ffmpeg',
-          [
-            ...['-v', 'error', '-y', '-f', 's16le', '-ar', String(PCM_OUTPUT_RATE)],
-            ...['-ac', '1', '-i', 'pipe:0', '-ar', '44100', '-c:a', 'aac', '-b:a', '96k'],
-            ...['-fflags', '+bitexact', '-flags:a', '+bitexact', '-map_metadata', '-1', file],
-          ],
-          { input: new Uint8Array(pcm.buffer) },
-        );
-        requireInput(result.error === undefined, '/ffmpeg', 'The sounds command needs ffmpeg on the path');
-        requireInput(result.status === 0, '/ffmpeg', `ffmpeg did not encode ${recording}: ${String(result.stderr)}`);
-        written.push(file);
-      }
-      yield { ok: true, zips, originals: written };
     },
     [OUTRUN_ROMS],
   ),
