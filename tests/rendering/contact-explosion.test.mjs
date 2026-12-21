@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { loadContactExplosion } from '../../src/content/contact-explosion-pictures.js';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
@@ -89,6 +89,7 @@ test("debris moves by the original's integers: each step, its drag, its gravity 
 
 test("a stopped vehicle's explosion draws by its script: vehicle, fireball and debris, then nothing", async () => {
   const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+  const sets = await loadVehicleSpriteSets(content);
   const materials = await loadSurfaceMaterials(content);
   const course = await loadDeliveredCourse(content, 'tsukuba', materials);
   const entry = definitions.vehicles[0];
@@ -110,7 +111,11 @@ test("a stopped vehicle's explosion draws by its script: vehicle, fireball and d
   at(0);
   const camera = updateCamera(createCameraRig(), scene.world, actor, CAMERA_DEFINITION, 'FACING');
   const explosions = createContactExplosionSprites(explosion);
-  const vehicles = createRaceSprites(definitions.vehicles, (r) => explosionShowsVehicle(script, r));
+  const vehicles = createRaceSprites(
+    definitions.vehicles,
+    (id) => sets[id],
+    (r) => explosionShowsVehicle(script, r),
+  );
   const drawn = (frame) => {
     at(frame);
     const sprites = explosions([actor], scene.world.coordinates);

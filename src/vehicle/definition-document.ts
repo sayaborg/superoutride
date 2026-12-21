@@ -1,6 +1,10 @@
-import type { SpriteAssets } from './vehicle-sprite-library.js';
 import { HUD_PICTURES, SEGMENT_CHARACTERS, TEXT_CHARACTERS, type HudPicture } from '../image/text-tiles.js';
-import { spriteSetColors, spriteSetHasColor, type VehicleSpriteSet } from './vehicle-sprite-set.js';
+import {
+  spriteSetColors,
+  spriteSetHasColor,
+  type VehicleSpriteFacts,
+  type VehicleSpriteSetFacts,
+} from './vehicle-sprite-set.js';
 import { compileVehicle, type VehicleDefinition, type CompiledVehicle } from './physics/vehicle-definitions.js';
 import { compileDriving } from './physics/compiled-driving.js';
 import type { TireCharacteristics } from './physics/tire-friction-calibration.js';
@@ -105,7 +109,7 @@ export interface CompiledVehicleMechanics {
  */
 export interface CompiledVehicleListing {
   readonly source: VehicleListingDocument;
-  readonly spriteSet: VehicleSpriteSet;
+  readonly spriteSet: VehicleSpriteSetFacts;
   readonly steeringPicture: HudPicture;
   readonly sound: CompiledEngineSound;
 }
@@ -120,7 +124,8 @@ export interface CompiledVehicleDefinition {
   /** The delivered mechanics document's SHA-256; null for a DEV-tuned one. */
   readonly mechanicsSha256: string | null;
   readonly listing: VehicleListingDocument;
-  readonly spriteSet: VehicleSpriteSet;
+  /** Its sprite set's facts; its pictures are read by the set's ID when drawn. */
+  readonly spriteSet: VehicleSpriteSetFacts;
   readonly steeringPicture: HudPicture;
   readonly compiledVehicle: CompiledVehicle;
   readonly sound: VehicleEngineSound;
@@ -213,11 +218,11 @@ export function compileVehicleMechanicsDocument(
   });
 }
 
-/** A listing resolves its sprite set, default color and sound against their admitted catalogs. */
+/** A listing resolves its sprite set (by its facts), default color and sound against their admitted catalogs. */
 export function compileVehicleListingDocument(
   value: unknown,
   document: string,
-  sprites: SpriteAssets,
+  sprites: VehicleSpriteFacts,
   sounds: EngineSoundCatalog,
 ): AdmissionResult<CompiledVehicleListing> {
   return admit(document, () => {
@@ -319,13 +324,13 @@ export function compileVehicleListingDocument(
           }
         : {}),
     };
-    if (!Object.hasOwn(sprites.sets, visuals.spriteSet))
+    if (!Object.hasOwn(sprites, visuals.spriteSet))
       throw new AdmissionError(
         'unresolved_reference',
         '/visuals/spriteSet',
         `Unknown sprite set: ${visuals.spriteSet}`,
       );
-    const spriteSet = sprites.sets[visuals.spriteSet]!;
+    const spriteSet = sprites[visuals.spriteSet]!;
     requireAdmission(
       v.form === 'car' ? spriteSet.bankVariants === 1 : spriteSet.bankVariants >= 3 && spriteSet.bankVariants % 2 === 1,
       'invalid_value',

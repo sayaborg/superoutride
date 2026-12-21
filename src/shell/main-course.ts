@@ -11,7 +11,7 @@ import { CAMERA_DEFINITION } from '../view/camera-definition.js';
 import { createBrowserDevices } from './driving-shell.js';
 import { createAudioLifecycle } from './audio-lifecycle.js';
 import { mustGet } from './dom.js';
-import { loadVehicleDefinitions, loadVehicleSpriteSet, spriteAssets } from '../content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSet, spriteFactsOf } from '../content/vehicle-catalog.js';
 import type { VehicleSpriteSet } from '../vehicle/vehicle-sprite-set.js';
 import { createCountedReading } from '../content/content-delivery.js';
 import { startupFiles } from './startup-files.js';
@@ -153,9 +153,10 @@ async function startPage(): Promise<void> {
     for (const { id } of content.manifest.files.filter((file) => file.kind === 'vehicle-sprite-set'))
       sets[id] = await reading.read((delivery) => loadVehicleSpriteSet(delivery, id, slices));
     const definitions = await reading.read((delivery) =>
-      loadVehicleDefinitions(delivery, engineSounds, spriteAssets(sets)),
+      loadVehicleDefinitions(delivery, engineSounds, spriteFactsOf(sets)),
     );
     const { vehicles, driving } = definitions;
+    const spriteSetOf = (id: string) => sets[id]!;
     const courseIndex = await reading.read(loadCourseIndex);
     const screenPictures = await reading.read((delivery) => loadScreenPictures(delivery, slices));
     const music = await reading.read((delivery) => loadMusic(delivery, TEXT_COLUMNS));
@@ -165,7 +166,9 @@ async function startPage(): Promise<void> {
     const frontEnd = await reading.read((delivery) => loadFrontEndSelection(delivery, series, screenPictures, music));
     const explosion = await reading.read((delivery) => loadContactExplosion(delivery, slices));
     // A stopped vehicle is drawn on the frames its explosion's script draws it standing.
-    const raceSprites = createRaceSprites(vehicles, (response) => explosionShowsVehicle(explosion.script, response));
+    const raceSprites = createRaceSprites(vehicles, spriteSetOf, (response) =>
+      explosionShowsVehicle(explosion.script, response),
+    );
     const puffs = await reading.read((delivery) => loadPuffs(delivery, materialIds, slices));
     // DEV's PUFFS group and its export, for the page's lifetime; new runs throw with its values.
     const puffSettings = dev ? mountPuffSettings(mustGet('puff-settings'), puffs) : null;
@@ -236,6 +239,7 @@ async function startPage(): Promise<void> {
       music,
       vehicles,
       driving,
+      spriteSetOf,
       raceSprites,
       puffs,
       explosion,
@@ -391,6 +395,7 @@ async function startPage(): Promise<void> {
         series,
         frontEnd,
         vehicles,
+        spriteSetOf,
         driving,
         music,
         player,

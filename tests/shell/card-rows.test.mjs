@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { loadCourseIndex } from '../../src/content/course-index.js';
 import { loadTextTiles } from '../../src/content/text-tiles-catalog.js';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSeriesCatalog, standsOnGrid } from '../../src/content/series-catalog.js';
 import { loadScreenPictures, mainPicture } from '../../src/content/screen-picture-catalog.js';
@@ -23,6 +23,7 @@ import { openPlayerRecord } from '../../src/shell/player-record.js';
 
 const content = await readDeliveredContent();
 const { vehicles, driving } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+const sets = await loadVehicleSpriteSets(content);
 const pictures = await loadScreenPictures(content);
 const music = await loadMusic(content, TEXT_COLUMNS);
 const series = await loadSeriesCatalog(content, vehicles, pictures, music);
@@ -47,6 +48,7 @@ function selection({ dev = true, frontEnd = delivered } = {}) {
       series,
       frontEnd,
       vehicles,
+      spriteSetOf: (id) => sets[id],
       driving,
       music,
       player: openPlayerRecord(null),

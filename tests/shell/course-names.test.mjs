@@ -7,7 +7,7 @@ import { COURSE_TEXTS_FORMAT, courseTextsOf, readCourseTexts } from '../../src/c
 import { COURSE_TEXT_LIMITS } from '../../src/course/course-limits.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
 import { loadTextTiles } from '../../src/content/text-tiles-catalog.js';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
@@ -119,6 +119,7 @@ test('a course name as long as the course texts admit fits every screen that sho
   const courses = (await loadCourseIndex(content)).map((course) => Object.freeze({ ...course, name }));
   const sounds = await loadEngineSounds(content);
   const { vehicles, driving } = await loadVehicleDefinitions(content, sounds);
+  const sets = await loadVehicleSpriteSets(content);
   const pictures = await loadScreenPictures(content);
   const music = await loadMusic(content, TEXT_COLUMNS);
   const series = await loadSeriesCatalog(content, vehicles, pictures, music);
@@ -156,6 +157,7 @@ test('a course name as long as the course texts admit fits every screen that sho
               ? null
               : runClass.courses.map((road) => courses.find((c) => c.id === road.course)),
             vehicleOf,
+            (id) => sets[id],
             style,
           ),
         },

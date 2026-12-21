@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { measureRacingVehicle } from '../../tools/course/racing-vehicle-check.ts';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
@@ -26,6 +26,7 @@ import { fieldClass } from './field-class.mjs';
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
 const definitions = await loadVehicleDefinitions(content, sounds);
+const sets = await loadVehicleSpriteSets(content);
 const materials = await loadSurfaceMaterials(content);
 const course = await loadDeliveredCourse(content, 'tsukuba', materials);
 const courseName = (await loadCourseIndex(content)).find((entry) => entry.id === 'tsukuba').name;
@@ -76,7 +77,7 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
   });
   test(`${id}: starts, renders and resets with its delivered pictures, alone in a class of its own`, async () => {
     const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === id);
-    assert.equal(entry.spriteSet.yawVariants, 64);
+    assert.equal(sets[entry.spriteSet.id].yawVariants, 64);
     assert.equal(entry.spriteSet.bankVariants, entry.listing.form === 'bike' ? 7 : 1);
     // Every color the set has is named: eight for the NSR500 of 1984, four for the others.
     assert.deepEqual(Object.keys(entry.listing.visuals.colorNames), entry.spriteSet.colors);
@@ -98,7 +99,7 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
     const camera = updateCamera(createCameraRig(), scene.world, player, CAMERA_DEFINITION, 'FACING');
     const frame = createLogicalFrame(),
       text = createTextLayer(tiles);
-    const visual = createVehicleSprites(entry);
+    const visual = createVehicleSprites(sets[entry.spriteSet.id], entry.listing.visuals.palette);
     scene.render(frame, { vehicle: player, set: visual.off }, camera, [], [], []);
     // The gear's segment glyph: its name where the listing names it, else its number.
     const gearCells = new Map();

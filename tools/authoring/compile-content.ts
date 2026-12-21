@@ -1,4 +1,9 @@
-import { compileVehicleDefinitions, type VehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import {
+  compileVehicleDefinitions,
+  spriteFactsOf,
+  type VehicleDefinitions,
+  type VehicleSpriteSets,
+} from '../../src/content/vehicle-catalog.js';
 import { compileEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import {
   ContentLoadError,
@@ -30,7 +35,6 @@ import { compilePuffs } from '../../src/content/puff-catalog.js';
 import { readCourseImage } from '../../src/image/sprite.js';
 import {
   readVehicleSpriteSetDocument,
-  type SpriteAssets,
   type VehicleSpriteSetDocument,
 } from '../../src/vehicle/vehicle-sprite-library.js';
 import type { VehicleSpriteSet } from '../../src/vehicle/vehicle-sprite-set.js';
@@ -87,7 +91,7 @@ export interface CompiledContent {
   readonly files: readonly DeliveredFile[];
   /** The vehicle sprite sets: admitted, and each set's admitted document by name. */
   readonly sprites: {
-    readonly assets: SpriteAssets;
+    readonly sets: VehicleSpriteSets;
     readonly documents: Readonly<Record<string, VehicleSpriteSetDocument>>;
   };
   readonly materials: SurfaceMaterialCatalog;
@@ -225,7 +229,7 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
     if (diagnostics.length) throw new ContentLoadError(diagnostics);
     return {
       sprites: Object.freeze({
-        assets: Object.freeze({ sets: Object.freeze(sets) }),
+        sets: Object.freeze(sets),
         documents: Object.freeze(documents),
       }),
       files,
@@ -319,7 +323,13 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
       listings = await documents(from, 'vehicle-listings'),
       driving = await documents(from, 'driving');
     const value = requireLoaded(
-      compileVehicleDefinitions(sprites.value.sprites.assets, sounds.value.catalog, driving, vehicles, listings),
+      compileVehicleDefinitions(
+        spriteFactsOf(sprites.value.sprites.sets),
+        sounds.value.catalog,
+        driving,
+        vehicles,
+        listings,
+      ),
     );
     return {
       definitions: value,

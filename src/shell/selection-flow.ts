@@ -10,7 +10,7 @@ import {
 import type { FrontEndSelection, SelectableSeries } from '../content/front-end-selection.js';
 import { runPlayerColor } from '../race/run-setup.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
-import { spriteSetColors } from '../vehicle/vehicle-sprite-set.js';
+import { spriteSetColors, type VehicleSpriteSetOf } from '../vehicle/vehicle-sprite-set.js';
 import type { SoftwareSurface } from '../view/software-surface.js';
 import type { TextLayer } from '../view/text-layer.js';
 import type { TilePicture } from '../image/tile-picture.js';
@@ -47,6 +47,8 @@ export interface SelectionCatalog {
   readonly series: SeriesCatalog;
   readonly frontEnd: FrontEndSelection;
   readonly vehicles: readonly CompiledVehicleDefinition[];
+  /** The vehicles' sprite sets, by set ID, which their cards draw. */
+  readonly spriteSetOf: VehicleSpriteSetOf;
   /** The driving definition the vehicles run under: their cards' engines rev and their graphs end at its fuel cut. */
   readonly driving: CompiledDrivingDefinition;
   /** The delivered tracks; the SETTINGS audition plays the latest, else the first. */
@@ -218,7 +220,7 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
         dim: runsAnyCourse(c) && offered.length === 0,
         page: () =>
           pageOf(`class/${chosen.id}/${c.id}`, (style) =>
-            classPage(c, runsAnyCourse(c) ? null : coursesOf(c).map(courseOf), vehicleOf, style),
+            classPage(c, runsAnyCourse(c) ? null : coursesOf(c).map(courseOf), vehicleOf, catalog.spriteSetOf, style),
           ),
         confirm: () => {
           // Another class offers its own courses and vehicles.
@@ -278,7 +280,8 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
             const color = colorOf(v);
             return pageOf(
               `vehicle/${v.compiledVehicle.id}/${changes}`,
-              (style) => vehicleCard(v, { color, changes }, catalog.driving, style),
+              (style) =>
+                vehicleCard(v, catalog.spriteSetOf(v.spriteSet.id), { color, changes }, catalog.driving, style),
               color,
             );
           },

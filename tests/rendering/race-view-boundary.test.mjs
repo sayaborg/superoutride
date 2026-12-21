@@ -7,7 +7,7 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
@@ -26,13 +26,14 @@ import { drawRivalMarker } from '../../src/view/rival-marker.js';
 
 const definitionContent = await readDeliveredContent();
 const definitions = await loadVehicleDefinitions(definitionContent, await loadEngineSounds(definitionContent));
+const sets = await loadVehicleSpriteSets(definitionContent);
 
 async function setup() {
   const materials = await loadSurfaceMaterials(definitionContent);
   const course = await loadDeliveredCourse(definitionContent, 'tsukuba', materials);
   const testarossa = definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
   const scene = createCourseScene(course.entry, course.gates, definitions.vehicles);
-  const assets = createVehicleSprites(testarossa);
+  const assets = createVehicleSprites(sets[testarossa.spriteSet.id], testarossa.listing.visuals.palette);
   const compiledVehicle = createRunVehicle(
     definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA'),
     definitions.driving,
@@ -81,7 +82,11 @@ test('the view assembles fifteen rival sprites from race observations', async ()
   const observed = race.observe();
   assert.equal(observed.rivals.length, 15);
   const camera = updateCamera(createCameraRig(), scene.world, observed.player, CAMERA_DEFINITION, 'FACING');
-  const sprites = createRaceSprites(definitions.vehicles, () => true)(observed.rivals, camera, scene.world);
+  const sprites = createRaceSprites(
+    definitions.vehicles,
+    (id) => sets[id],
+    () => true,
+  )(observed.rivals, camera, scene.world);
   assert.equal(sprites.length, observed.rivals.length);
   assert.deepEqual(
     sprites.map((s) => s.name),
@@ -109,7 +114,11 @@ test('the opponent is the competitor just above the player, or second when the p
   assert.deepEqual([race.opponent.id, race.opponent.rank, race.opponent.gap > 0], [race.rivals[0].id, 1, true]);
   const frame = createLogicalFrame();
   const rig = createCameraRig();
-  const pictures = createRaceSprites(definitions.vehicles, () => true);
+  const pictures = createRaceSprites(
+    definitions.vehicles,
+    (id) => sets[id],
+    () => true,
+  );
   const frameShows = () => {
     const observed = race.observe();
     const camera = updateCamera(rig, scene.world, observed.player, CAMERA_DEFINITION, 'FACING');

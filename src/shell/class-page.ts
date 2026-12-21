@@ -7,6 +7,7 @@ import {
   createVehiclePaletteVariant,
   selectVehicleSprite,
   type VehicleSpriteImages,
+  type VehicleSpriteSetOf,
 } from '../vehicle/vehicle-sprite-set.js';
 import { PLAYER_DEPTH_PIXELS_PER_METER } from '../view/display-scale.js';
 import { drawScaledSprite, scaledSpriteBounds } from '../view/sprite.js';
@@ -268,15 +269,16 @@ function drawGrid(
 
 /**
  * A class's card (SELECT CLASS) in `style` (K, 2026-11-19): its title, tagged with its series, its facts in rows, and
- * its first course's starting grid. A course's grid is the class's field there as its RACE starts it with the player in
- * the class's first vehicle (`classGridSlots`), each in its entry's color, the player's in the color its run takes
- * unless chosen otherwise; entries appearing on the road are not on it. A class of any vehicle shows its slots alone,
+ * its first course's starting grid, each car drawn from its sprite set (`setOf`). A course's grid is the class's field
+ * there as its RACE starts it with the player in the class's first vehicle (`classGridSlots`), each in its entry's
+ * color, the player's in the color its run takes unless chosen otherwise; entries appearing on the road are not on it. A class of any vehicle shows its slots alone,
  * and a class of any course (`courses` null) its whole field, which a course's grid may cut.
  */
 export function classPage(
   runClass: SeriesClass,
   courses: readonly CourseIndexEntry[] | null,
   vehicles: Vehicles,
+  setOf: VehicleSpriteSetOf,
   style: CardStyle,
 ): CardPage {
   const player = runClass.vehicles && vehicles(runClass.vehicles[0]!);
@@ -312,7 +314,7 @@ export function classPage(
   const images = (car: GridCar) => {
     const key = `${car.vehicle!.compiledVehicle.id}/${car.color}`;
     let shown = made.get(key);
-    if (!shown) made.set(key, (shown = createVehiclePaletteVariant(car.vehicle!.spriteSet, car.color!)));
+    if (!shown) made.set(key, (shown = createVehiclePaletteVariant(setOf(car.vehicle!.spriteSet.id), car.color!)));
     return shown;
   };
   return Object.freeze({

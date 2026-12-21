@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { loadTextTiles } from '../../src/content/text-tiles-catalog.js';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
 import { CLASS_TITLE, loadSeriesCatalog } from '../../src/content/series-catalog.js';
@@ -33,6 +33,7 @@ import { SIM_DT } from '../../src/race/fixed-step.js';
 test('the front end screens render from the delivered content', async () => {
   const content = await readDeliveredContent();
   const { vehicles, driving } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+  const sets = await loadVehicleSpriteSets(content);
   const pictures = await loadScreenPictures(content);
   const frame = createLogicalFrame();
   const tiles = await loadTextTiles(content);
@@ -51,6 +52,7 @@ test('the front end screens render from the delivered content', async () => {
       series,
       frontEnd,
       vehicles,
+      spriteSetOf: (id) => sets[id],
       driving,
       music,
       player,

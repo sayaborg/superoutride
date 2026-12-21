@@ -17,7 +17,7 @@ import { CARD_STYLES } from '../../src/shell/card-styles.js';
 import { coursePage } from '../../src/shell/course-page.js';
 import { drawSmallPrint, smallPrintDraws } from '../../src/shell/small-print.js';
 import { vehicleCard } from '../../src/shell/vehicle-card.js';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { VEHICLE_TEXT_LIMITS } from '../../src/vehicle/definition-document.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { spriteSetColors } from '../../src/vehicle/vehicle-sprite-set.js';
@@ -27,6 +27,7 @@ const content = await readDeliveredContent();
 const tiles = await loadTextTiles(content);
 const courses = await loadCourseIndex(content);
 const { vehicles, driving } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+const sets = await loadVehicleSpriteSets(content);
 const BEHIND = 0x1234;
 
 test('words break at spaces into lines of their columns, a longer word where its line ends', () => {
@@ -142,7 +143,7 @@ test("in every style every delivered vehicle's card fits in each of its colors, 
     for (const vehicle of vehicles)
       for (const changes of [true, false]) {
         const [first, second] = spriteSetColors(vehicle.spriteSet).map((color) => {
-          const page = vehicleCard(vehicle, { color, changes }, driving, style);
+          const page = vehicleCard(vehicle, sets[vehicle.spriteSet.id], { color, changes }, driving, style);
           for (let face = 1; face < page.faces; face++) draw(faces, faceOf(page), at(face, FACE_TURN.thin));
           return draw(faces, faceOf(page), 0);
         });
@@ -182,7 +183,13 @@ test('in every style the card of the longest vehicle the listing admits stays wi
       };
       for (const style of CARD_STYLES) {
         const faces = createCardFaces(tiles, () => style);
-        const page = vehicleCard(longest, { color: colors[0], changes: true }, driving, style);
+        const page = vehicleCard(
+          longest,
+          sets[longest.spriteSet.id],
+          { color: colors[0], changes: true },
+          driving,
+          style,
+        );
         for (let face = 0; face < page.faces; face++) draw(faces, faceOf(page), at(face, FACE_TURN.thin));
       }
     }
@@ -215,7 +222,13 @@ test("a vehicle's card at rest in focus turns its picture and revs its engine", 
   const style = CARD_STYLES[0];
   const faces = createCardFaces(tiles, () => style);
   const vehicle = vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
-  const page = vehicleCard(vehicle, { color: spriteSetColors(vehicle.spriteSet)[0], changes: true }, driving, style);
+  const page = vehicleCard(
+    vehicle,
+    sets[vehicle.spriteSet.id],
+    { color: spriteSetColors(vehicle.spriteSet)[0], changes: true },
+    driving,
+    style,
+  );
   assert.equal(page.faces, 1);
   const still = draw(faces, faceOf(page), 0);
   const moved = (steps) => {

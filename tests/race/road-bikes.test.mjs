@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { readDeliveredContent } from '../../tools/course/read-content.ts';
 import { measureRacingVehicle, measureVehicleBraking } from '../../tools/course/racing-vehicle-check.ts';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
@@ -27,6 +27,7 @@ import { fieldClass } from './field-class.mjs';
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
 const definitions = await loadVehicleDefinitions(content, sounds);
+const sets = await loadVehicleSpriteSets(content);
 const materials = await loadSurfaceMaterials(content);
 const course = await loadDeliveredCourse(content, 'tsukuba', materials);
 const courseName = (await loadCourseIndex(content)).find((entry) => entry.id === 'tsukuba').name;
@@ -99,11 +100,11 @@ for (const [id, gears] of identities) {
     assert.equal(player.vehicleId, id);
     assert.ok(player.speed > 5);
     assert.equal(player.brakeLampOn, false);
-    const visual = createVehicleSprites(entry);
+    const visual = createVehicleSprites(sets[entry.spriteSet.id], entry.listing.visuals.palette);
     assert.equal(entry.spriteSet.colors.length, 4);
-    assert.notEqual(entry.spriteSet.brakeLamp.off, entry.spriteSet.brakeLamp.on);
+    assert.notEqual(sets[entry.spriteSet.id].brakeLamp.off, sets[entry.spriteSet.id].brakeLamp.on);
     assert.ok(
-      entry.spriteSet.pictures.some((row) =>
+      sets[entry.spriteSet.id].pictures.some((row) =>
         row.some((picture) => {
           const frame = picture.sizes[0];
           for (let index = 0; index < frame.width * frame.height; index++)
