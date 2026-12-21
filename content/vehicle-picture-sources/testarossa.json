@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "TESTAROSSA",
   "yawVariants": 64,
   "model": {
     "sha256": "c9ef7c068926ebf8cea1cdfdcd1aff2d59d6b61e3511c4b2434a64327a446321",
+    "source": {
+      "branch": "codex/testarossa-1984-glb-source",
+      "commit": "b9f4c711275e918a7af813d1484abc3788b4be87",
+      "path": "content/vehicle-picture-sources/ferrari-testarossa-1984.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

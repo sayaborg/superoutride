@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "MERCEDES_BENZ_240D_1977",
   "yawVariants": 64,
   "model": {
     "sha256": "832aa76f9dc42f4d981c8539789d09fa9f187c28e2ae815ce3c6776072bf1799",
+    "source": {
+      "branch": "codex/mercedes-benz-240d-1977-glb-source",
+      "commit": "b2c16bce5b7d923903d412777fd8061aa3d464f2",
+      "path": "content/vehicle-picture-sources/mercedes-benz-240d-1977.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -25,7 +30,7 @@
     "paints": [7],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

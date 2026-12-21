@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "PORSCHE_928_S4_1987",
   "yawVariants": 64,
   "model": {
     "sha256": "c43ba50118018550779e23a08cbad6f09e65f1b49275231c9b38026d5d72ab35",
+    "source": {
+      "branch": "codex/928-s4-1987-glb-source",
+      "commit": "b673d5829e78e5bc1a31baed583ae028fca72fa7",
+      "path": "content/vehicle-picture-sources/porsche-928-s4-1987.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

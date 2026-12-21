@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "SUZUKI_SJ410_PICKUP_1983",
   "yawVariants": 64,
   "model": {
     "sha256": "4c5fc5771954d06f6a1021b7a7608b29cf37a5d42c57d47f67703f6aebe14447",
+    "source": {
+      "branch": "codex/suzuki-sj-410-pick-up-1983-glb-source",
+      "commit": "48c11796297f701cff9bd38853b130b4e7218210",
+      "path": "content/vehicle-picture-sources/suzuki-sj-410-pick-up-1983.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -25,7 +30,7 @@
     "paints": [7],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

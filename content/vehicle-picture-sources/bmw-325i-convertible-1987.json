@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "BMW_325I_CONVERTIBLE_1987",
   "yawVariants": 64,
   "model": {
     "sha256": "95834f1de4bd06aa7a7ba874676f80528e8fbb44f5346e992d1f8aa529ca8308",
+    "source": {
+      "branch": "codex/bmw-325i-convertible-1987-glb-source",
+      "commit": "188e0d0c6cd8599651591f739c227dc049f0e0e6",
+      "path": "content/vehicle-picture-sources/bmw-325i-convertible-1987.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -25,7 +30,7 @@
     "paints": [7],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],

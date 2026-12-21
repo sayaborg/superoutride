@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "TURBO_ESPRIT_1984",
   "yawVariants": 64,
   "model": {
     "sha256": "e2a7254d321d3a3ba3cdc17acc8d7fda3981c3f1982ccf74c7324331ac805859",
+    "source": {
+      "branch": "codex/turbo-esprit-1984-glb-source",
+      "commit": "0559ac9c49c9120ae8573f424fa99c75bad409b3",
+      "path": "content/vehicle-picture-sources/turbo-esprit-1984.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -45,7 +50,7 @@
     ],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [

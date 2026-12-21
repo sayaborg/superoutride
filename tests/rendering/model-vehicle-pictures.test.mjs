@@ -308,13 +308,36 @@ test('a model recipe admits only what the baker can draw: a main light with a ha
     refused({ ...recipeValue, hollows: { ...recipeValue.hollows, cells } }, '/hollows/cells');
 });
 
+test('a model recipe traces its model to where it is kept: a branch, a fixed commit and a path, or it is refused', () => {
+  const { source, ...untraced } = recipeValue.model;
+  assert.equal(readVehicleModelRecipe(recipeValue).model.source.commit, source.commit);
+  assert.throws(
+    () => readVehicleModelRecipe({ ...recipeValue, model: untraced }),
+    (error) => error.path === '/model/source',
+  );
+  for (const [field, value] of [
+    ['branch', 'main'],
+    ['commit', 'codex/m23-glb-source'],
+    ['commit', source.commit.slice(0, 12)],
+    ['path', 'mclaren-m23-pp-spec.glb'],
+  ])
+    assert.throws(
+      () =>
+        readVehicleModelRecipe({
+          ...recipeValue,
+          model: { ...recipeValue.model, source: { ...source, [field]: value } },
+        }),
+      (error) => error.path === `/model/source/${field}`,
+    );
+});
+
 test('the model recipe refuses a model whose SHA-256 is not its own', async () => {
   await assert.rejects(
     generateModelSpriteSet(
       createNodeContentStore(),
       SET,
       recipeValue,
-      glb({ quads: [quad(2, 0, 1, [0, 1], [0, 1])] }),
+      async () => glb({ quads: [quad(2, 0, 1, [0, 1], [0, 1])] }),
       PNG,
     ),
     (error) => error instanceof RangeError && /SHA-256/.test(error.message),
@@ -387,7 +410,7 @@ test('a model colored by paints stands on its front hub, spins its wheels and dr
     yawVariants: 4,
     spacing: 0.02,
     model: { ...paintedValue.model, frontHub: [0, 0.3, 1] },
-    ramps: { ...paintedValue.ramps, sampleYaws: 4 },
+    ramps: { ...paintedValue.ramps, measuredYaws: 4 },
     wheels: [wheel],
   };
   const painted = readVehicleModelRecipe(value);
@@ -454,7 +477,7 @@ test('a glossy finish mirrors and glares by roughness, darkens by occlusion and 
     spacing: 0.01,
     model: { ...paintedValue.model, frontHub: [0, 0.3, 0] },
     paints: { colors: [[231, 10, 14]], within: 8, lamp: [255, 0, 255] },
-    ramps: { paints: [7], glass: 3, grey: 4, sampleYaws: 16 },
+    ramps: { paints: [7], glass: 3, grey: 4, measuredYaws: 16 },
     glass: { color: [14, 14, 16], within: 4, rough: 0.5 },
     light: {
       main: [-0.25, 0.85, 0.46],

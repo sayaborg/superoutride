@@ -1,10 +1,15 @@
 {
   "format": "superoutride.vehicle-model-recipe",
-  "version": 1,
+  "version": 2,
   "vehicle": "FORD_LTD_COUNTRY_SQUIRE_1979",
   "yawVariants": 64,
   "model": {
     "sha256": "71c8ce509542a01153d4dd63e996869e3b680c4673502a0245a86565a13025d0",
+    "source": {
+      "branch": "codex/ford-ltd-country-squire-1979-glb-source",
+      "commit": "68e110c64d99a9331cc4c726d8989738e44cf1fc",
+      "path": "content/vehicle-picture-sources/ford-ltd-country-squire-1979.glb"
+    },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
@@ -25,7 +30,7 @@
     "paints": [5, 2],
     "glass": 3,
     "grey": 4,
-    "sampleYaws": 16
+    "measuredYaws": 16
   },
   "light": {
     "main": [-0.25, 0.85, 0.46],
