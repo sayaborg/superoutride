@@ -94,6 +94,10 @@ K's second audit (2026-12-22) is mended part by part, each by one principle; eac
   appearance within its Section (L05); grid slots apart by the grid bodies (L09).
 - AS-7, the authoring tools decide saving in one place: the change set on disk (F1), the outputs' owners (L02, L08),
   how asynchronous work ends (R05, R09, R08), how a trial run is delivered, and the course's one work screen (A11).
+- AS-10, judgement before calculation: the drift AI's phase decided before its controls (A5); the boundaries of the
+  racing line's corridor, weather, exhaust and the sound settings' types (B3–B6); shared bodies only where the meaning
+  is shared (B7); the driving harness's stepping apart from its observations (A9); tolerances by what they guarantee
+  (B8); expectations derived before a run is compared; C1 and C2.
 
 ## Stage WR — Everything by the one straightened world
 
