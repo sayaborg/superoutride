@@ -158,9 +158,6 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
   what driving reads, with every measurement measured again (P0-02, D01, C05); one plan and one apply for measurements
   and pictures (C06, C08); the delivery checked both ways and one path rule for stores (C09, C07); read-only boundaries
   on published content (A03).
-- **AU-2, editing: one way to write, and an edit keeps its meaning or refuses.** Left: measured in a browser before
-  anything changes, the workbench's redraws and measuring workers (E09) and the course map's terrain solve and GPU
-  targets (E12).
 - AU-3, content is checked once where it is admitted, by the functions a run resolves it with: remaining, the course
   name's one owner (C11), after AU-1 names a course's measured identity by what the run reads, so that removing the
   course document's `name` does not stale every course's measurements.

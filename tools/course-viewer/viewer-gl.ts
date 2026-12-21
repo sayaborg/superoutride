@@ -751,10 +751,9 @@ const SHADOW_NEAREST = 1;
 /** How far the cascades' splits lean from even toward geometric. */
 const SHADOW_SPLIT = 0.8;
 
-/** The light's shadow maps: a depth texture of a layer for each cascade, its side, and the side asked for. */
+/** The light's shadow maps: a depth texture of a layer for each cascade, and its side. */
 interface ShadowMaps {
   readonly size: number;
-  readonly asked: number;
   readonly texture: WebGLTexture;
   readonly framebuffers: WebGLFramebuffer[];
 }
@@ -1002,6 +1001,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
   // The frame's light, or none: each lit drawing reads it, and its shadow maps where it casts shadows.
   let light: Light | null = null;
   let shadows: ShadowMaps | null = null;
+  let shadowsAsked = 0;
   let shadowsDrawn: ShadowFrame | null = null;
   const setLight = (p: Program, shade: boolean) => {
     gl.uniform1f(p.uniforms.get('uShade')!, shade && light ? 1 : 0);
@@ -1019,21 +1019,23 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     gl.uniform1i(p.uniforms.get('uCascades')!, frame.count);
     gl.uniform1f(p.uniforms.get('uShadowSize')!, shadows.size);
   };
-  /** Shadow maps of `size` texels a side, made (or made again) as asked; smaller where the GPU cannot hold them. */
-  const shadowMaps = (size: number): ShadowMaps => {
-    if (shadows?.asked === size) return shadows;
+  /**
+   * Shadow maps of `size` texels a side, made (or made again) as asked: halved while the GPU cannot hold them or cannot
+   * draw into them, down to 512; none below that.
+   */
+  const shadowMaps = (size: number): ShadowMaps | null => {
+    if (shadowsAsked === size) return shadows;
+    shadowsAsked = size;
     if (shadows) {
       gl.deleteTexture(shadows.texture);
       for (const framebuffer of shadows.framebuffers) gl.deleteFramebuffer(framebuffer);
+      shadows = null;
     }
     for (let side = size; ; side /= 2) {
       const texture = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
       gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT32F, side, side, CASCADES);
-      if (gl.getError() === gl.OUT_OF_MEMORY && side > 512) {
-        gl.deleteTexture(texture);
-        continue;
-      }
+      const held = gl.getError() !== gl.OUT_OF_MEMORY;
       for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
         gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.LINEAR);
       for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
@@ -1046,8 +1048,12 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, texture, 0, layer);
         return framebuffer;
       });
-      shadows = { size: side, asked: size, texture, framebuffers };
-      return shadows;
+      // Every layer is the same texture: the last one bound speaks for all.
+      if (held && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE)
+        return (shadows = { size: side, texture, framebuffers });
+      gl.deleteTexture(texture);
+      for (const framebuffer of framebuffers) gl.deleteFramebuffer(framebuffer);
+      if (side <= 512) return null;
     }
   };
   /**
@@ -1525,7 +1531,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     /**
      * The light's shadow maps for this frame, `size` texels a side: the cascades over the view (`lightCascades`), each
      * drawn from the light with the shown ground, walls (`meshes`), the course map's terrain at the view's own detail and
-     * the standing boards (`boards`). Without a light, none.
+     * the standing boards (`boards`). Without a light, none. False where the GPU cannot hold any maps, so none are drawn.
      */
     drawShadowMaps(
       view: ViewParameters,
@@ -1533,16 +1539,17 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       withTerrain: boolean,
       boards: readonly (GpuMesh | null)[],
       size: number,
-    ) {
+    ): boolean {
       shadowsDrawn = null;
-      if (!light) return;
+      if (!light) return true;
       const casters = [...meshes, ...boards].flatMap((m) => (m?.count ? (m.chunks ?? []) : []));
       if (withTerrain && terrainGrid) casters.push(...terrainGrid.blocks.map((block) => block.box));
       const bound = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
       const maps = shadowMaps(size);
       gl.bindFramebuffer(gl.FRAMEBUFFER, bound);
+      if (!maps) return false;
       const found = lightCascades(view, light, casters, casters, maps.size);
-      if (!found) return;
+      if (!found) return true;
       const stride = withTerrain && terrainGrid ? terrainStride(view) : 1;
       gl.viewport(0, 0, maps.size, maps.size);
       gl.enable(gl.DEPTH_TEST);
@@ -1582,6 +1589,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       gl.viewport(0, 0, view.width, view.height);
       gl.depthFunc(gl.LEQUAL);
       shadowsDrawn = found.frame;
+      return true;
     },
     /** The largest texture's side the GPU holds. */
     get largestTexture(): number {

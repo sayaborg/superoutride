@@ -540,7 +540,11 @@ function buildExportSettings() {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = 'Export PNG';
-  button.addEventListener('click', () => void exportPicture());
+  // A picture the GPU cannot draw says so where the view's state is told.
+  button.addEventListener(
+    'click',
+    () => void exportPicture().catch((error: Error) => (status.textContent = error.message)),
+  );
   layersPanel.append(heading, width, background, button);
 }
 
@@ -639,7 +643,9 @@ function solveMap() {
         course.terrain = { key, grid: data.grid, seconds: data.seconds.terrain + data.seconds.stripes, low, high };
         mapStatus =
           `terrain on a ${size(data.grid)} in ${data.seconds.terrain.toFixed(1)} s, ` +
-          `${low.toFixed(1)} to ${high.toFixed(1)} m; stripes in ${data.seconds.stripes.toFixed(1)} s`;
+          `${low.toFixed(1)} to ${high.toFixed(1)} m; stripes in ${data.seconds.stripes.toFixed(1)} s` +
+          // A solve a limit ended is drawn as it stood, and said.
+          (data.unsettled.length ? `; not settled at ${data.unsettled.join(', ')} m (stopped at its limit)` : '');
         requestDraw();
       }
     }
@@ -661,8 +667,15 @@ function solveMap() {
 /** Each pair's brighter and darker colors as the game presents them, RGBA bytes. */
 const pairColors = (pairs: MapBands['pairs']) => Uint8Array.from(pairs.flatMap((pair) => pair.flatMap(rgb555Bytes)));
 
+/** Whether the GPU held the light's shadow maps when last asked. */
+let shadowsHeld = true;
+
 function showStatus() {
-  if (loaded) status.textContent = describe(loaded) + (mapMode ? `; course map: ${mapStatus}` : '');
+  if (!loaded) return;
+  status.textContent =
+    describe(loaded) +
+    (mapMode ? `; course map: ${mapStatus}` : '') +
+    (shadowsHeld ? '' : '; no shadows: the GPU cannot hold their maps');
 }
 
 function layersChanged(key: LayerKey) {
@@ -1149,7 +1162,17 @@ function render(
             shown.get('movable') ? boards.movableStanding : null,
           ]
         : [];
-    gpu.drawShadowMaps(view, [ground, shown.get('walls') ? loaded.walls : null], mapMode, standing, shadowSize);
+    const held = gpu.drawShadowMaps(
+      view,
+      [ground, shown.get('walls') ? loaded.walls : null],
+      mapMode,
+      standing,
+      shadowSize,
+    );
+    if (held !== shadowsHeld) {
+      shadowsHeld = held;
+      showStatus();
+    }
   }
   gpu.drawMesh(ground, view, { ground: true, shade: true });
   if (mapMode) gpu.drawTerrain(view, TERRAIN_COLOR, mapSettings.stripes);

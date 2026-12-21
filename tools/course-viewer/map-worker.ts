@@ -16,7 +16,7 @@ scope.addEventListener('message', ({ data }) => {
     const grid = chooseMapGrid(data.ribbons, data.spacing, data.margin);
     const { low, count } = rasterizeRibbons(grid, data.ribbons);
     const sides = ribbonSides(grid, data.ribbons);
-    const { heights, walls } = solveTerrain({ ...grid, low, count, sides }, data.parameters, (progress) =>
+    const { heights, walls, unsettled } = solveTerrain({ ...grid, low, count, sides }, data.parameters, (progress) =>
       scope.postMessage({ type: 'progress', grid, stage: 'terrain', ...progress }),
     );
     const mesh = buildWallMesh(grid, heights, sides, walls);
@@ -34,7 +34,7 @@ scope.addEventListener('message', ({ data }) => {
       mesh.cut.buffer,
       ...(stripes ? [stripes.psi.buffer, stripes.omega.buffer, stripes.pairs.buffer] : []),
     ];
-    scope.postMessage({ type: 'done', grid, heights, walls: mesh, stripes, seconds }, transfer);
+    scope.postMessage({ type: 'done', grid, heights, walls: mesh, stripes, unsettled, seconds }, transfer);
   } catch (error) {
     scope.postMessage({ type: 'error', message: error instanceof Error ? error.message : String(error) });
   }
