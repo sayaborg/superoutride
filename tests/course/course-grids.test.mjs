@@ -71,7 +71,7 @@ test("every course's grid places are clear: each grid body on the road, nothing 
   const { loadDeliveredCourse } = await import('../../src/content/load-delivered-course.js');
   const { loadSurfaceMaterials } = await import('../../src/content/surface-material-catalog.js');
   const { courseStartGrid } = await import('../../src/course/compiler/course-rules.js');
-  const { gridPlaceClear } = await import('../../src/course/grid-clearance.js');
+  const { gridPlaceClear } = await import('../../src/course/vehicle-place.js');
   const { GRID_BODIES } = await import('../../src/course/run-rules.js');
   const content = await readDeliveredContent();
   const materials = await loadSurfaceMaterials(content);
@@ -89,7 +89,7 @@ test("every course's grid places are clear: each grid body on the road, nothing 
 });
 
 test('a grid keeps clear as far as a driver steers from rest', async () => {
-  const { GRID_CLEAR_AHEAD } = await import('../../src/course/run-rules.js');
+  const { PLACE_CLEAR_AHEAD } = await import('../../src/course/run-rules.js');
   const { steeringPathReach } = await import('../../src/race/planned-driver.js');
-  assert.equal(GRID_CLEAR_AHEAD, steeringPathReach(0));
+  assert.equal(PLACE_CLEAR_AHEAD, steeringPathReach(0));
 });

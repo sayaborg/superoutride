@@ -40,8 +40,6 @@ export interface RecoveryPolicy {
   readonly fallDepth: number;
   /** Metres recovery backs off along the Route. */
   readonly backtrackDistance: number;
-  /** Metres left between a recovered vehicle's footprint and the competitor it is placed behind. */
-  readonly placementClearance: number;
 }
 
 export const RECOVERY_POLICY: RecoveryPolicy = Object.freeze({
@@ -51,7 +49,6 @@ export const RECOVERY_POLICY: RecoveryPolicy = Object.freeze({
   // K, 2026-11-12.
   fallDepth: 3,
   backtrackDistance: 8,
-  placementClearance: 1,
 });
 
 /**

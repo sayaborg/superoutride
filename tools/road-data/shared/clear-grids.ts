@@ -8,7 +8,7 @@ import type { CourseDocument } from '../../../src/course/course-document.js';
 import { courseImageNames, readCourseDocumentBytes } from '../../../src/course/course-document.js';
 import { compileCourseDocument } from '../../../src/course/compiler/compiled-course.js';
 import { resolveCourseLateral } from '../../../src/course/compiler/course-lateral.js';
-import { gridPlaceClear } from '../../../src/course/grid-clearance.js';
+import { gridPlaceClear } from '../../../src/course/vehicle-place.js';
 import { GRID_BODIES } from '../../../src/course/run-rules.js';
 import type { SurfaceMaterialCatalog } from '../../../src/course/surface-material.js';
 import { requireLoaded } from '../../../src/content/content-load-error.js';
