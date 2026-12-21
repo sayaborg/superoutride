@@ -101,3 +101,28 @@ export function courseLineOf(
   if ('boundary' in reference) return boundary(reference.boundary);
   return courseLane(lanes, reference.lane)?.[reference.side];
 }
+
+/**
+ * Whether a lane `width` wide is there for a vehicle `vehicle` wide: a lane of positive width no narrower than the
+ * vehicle. A lane of zero width is there for none.
+ */
+export const roomy = (width: number, vehicle = 0) => width > 0 && width >= vehicle;
+
+/**
+ * Where a lane of width `width` first has room for a vehicle `vehicle` wide at or after native station `from` through
+ * `to` (`roomy`). Null where it has none.
+ */
+export function laneOpening(width: CompiledBoundary, from: number, to: number, vehicle: number): number | null {
+  let s0 = from,
+    l0 = courseBoundaryAt(width, from);
+  if (roomy(l0, vehicle)) return from;
+  for (const vertex of width.vertices) {
+    if (vertex.at.s <= from) continue;
+    const s1 = Math.min(vertex.at.s, to),
+      l1 = vertex.at.s <= to ? vertex.l : courseBoundaryAt(width, to);
+    if (roomy(l1, vehicle)) return vehicle > l0 ? s0 + ((vehicle - l0) / (l1 - l0)) * (s1 - s0) : s1;
+    if (vertex.at.s >= to) break;
+    [s0, l0] = [vertex.at.s, vertex.l];
+  }
+  return null;
+}

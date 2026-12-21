@@ -3,8 +3,8 @@ import { createCheckpointClock, raceEventSeconds } from './checkpoint-clock.js';
 import { rankRaceProgress } from './race-ranking.js';
 import { createRankLimitJudge, createRunOutcome, type RunStatus } from './run-outcome.js';
 import { createRouteProgress, type RouteRaceEvent } from './route-progress.js';
-import { createRouteCrossSections } from './route-cross-sections.js';
-import { createCourseLaneField, LINE, roomy } from './course-lane-field.js';
+import { createRouteCrossSections } from '../course/route-cross-sections.js';
+import { createCourseLaneField, LINE } from './course-lane-field.js';
 import { createRecoveryState, recoverVehicle, type RecoveryState } from './recovery.js';
 import {
   beginContactResponse,
@@ -36,6 +36,8 @@ import {
   plannedSpeed,
 } from './planned-driver.js';
 import { courseBoundaryAt } from '../course/course-boundaries.js';
+import { roomy } from '../course/course-lanes.js';
+import { roadNotTakenPicture, type RoadNotTakenPicture } from '../course/road-not-taken.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import { createVehicle, placeVehicle, updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-physics.js';
@@ -539,7 +541,7 @@ export function createCourseRace(options: {
   // The parting at the start of Section `section` with its road not taken's picture; null where none is left at.
   const partingAt = (section: CompiledSection) => {
     const parting = course.gates.intervals.find((i) => i.section === section)?.partings.find((p) => p.at.s === 0);
-    const leaving = parting && picture(section);
+    const leaving = parting && roadNotTakenPicture(section);
     return leaving && Math.abs(leaving.from) < 1e-6 ? { parting: parting!, picture: leaving } : null;
   };
   // A rival with stages reaches each fork ahead of it while it takes part, the parting at its stages' ends that has a
@@ -1382,18 +1384,8 @@ export type RaceFacts = Pick<
   };
 };
 
-/**
- * A road not taken's picture in a Section, from its `leaving-*` boundaries, its edges. The stretch `from` to `to` (native stations) where all of them run, and its middle there,
- * halfway between the outermost (native lateral).
- */
-interface Picture {
-  readonly section: CompiledSection;
-  readonly from: number;
-  readonly to: number;
-  middle(at: number): number;
-}
 /** A picture on the Route: where its Section begins and its lateral origin there. */
-interface RoutePicture extends Picture {
+interface RoutePicture extends RoadNotTakenPicture {
   readonly start: number;
   readonly origin: number;
 }
@@ -1408,23 +1400,3 @@ interface PictureWay extends RoutePicture {
 }
 /** A way's native lateral at native station `at`: the picture's middle and what remains of its offset. */
 const wayLateral = (way: PictureWay, at: number) => way.middle(at) + (way.off * (way.to - at)) / (way.to - way.from);
-
-/** The road not taken's picture in `section`, or null where it has none. */
-function picture(section: CompiledSection): Picture | null {
-  const edges = section.boundaries.filter((boundary) => boundary.id.startsWith('leaving-'));
-  if (edges.length < 2) return null;
-  const from = Math.max(...edges.map((edge) => edge.vertices[0]!.at.s));
-  const to = Math.min(...edges.map((edge) => edge.vertices.at(-1)!.at.s));
-  if (to <= from) return null;
-  const middle = (station: number) => {
-    let low = Infinity,
-      high = -Infinity;
-    for (const edge of edges) {
-      const l = courseBoundaryAt(edge, station);
-      low = Math.min(low, l);
-      high = Math.max(high, l);
-    }
-    return (low + high) / 2;
-  };
-  return { section, from, to, middle };
-}
