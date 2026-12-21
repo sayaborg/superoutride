@@ -108,7 +108,7 @@ import {
   TOP_SPEED_ROUTES,
 } from './top-speed-road.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 36;
+export const TOP_SPEED_CONVERSION_VERSION = 37;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -1239,7 +1239,9 @@ export function topSpeedCourses(set: RomSet) {
           sprites: things
             .filter((t) => t.s >= span.from && (t.s < span.to || (span.to >= length - 1e-6 && t.s <= span.to)))
             .flatMap((t) =>
-              t.sprites.map((sprite) => spriteElement({ ...sprite, at: positionAt(t.s), lateral: t.lateral })),
+              t.sprites.map((sprite) =>
+                spriteElement({ ...sprite, at: positionAt(t.s), lateral: t.lateral + sprite.lateral }),
+              ),
             ),
           boundaries: notTakenParts.flatMap((n) => n.boundaries),
           // REJOINED's partings (A to D keep their HUD as it was, K 2026-12-20): where a road not taken begins its

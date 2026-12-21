@@ -109171,7 +109171,7 @@
               "image": "topspeed-158-right-water",
               "palette": "p088",
               "at": { "joint": "c0", "offset": 12.285403 },
-              "lateral": 19.07027,
+              "lateral": 22.09015,
               "groundOffset": 0,
               "body": null
             }
@@ -109187,7 +109187,7 @@
               "image": "topspeed-158-right-water",
               "palette": "p088",
               "at": { "joint": "c1", "offset": -8.446215 },
-              "lateral": 19.07027,
+              "lateral": 22.09015,
               "groundOffset": 0,
               "body": null
             }
@@ -109203,7 +109203,7 @@
               "image": "topspeed-158-right-water",
               "palette": "p088",
               "at": { "joint": "c1", "offset": 16.124591 },
-              "lateral": 19.07027,
+              "lateral": 22.09015,
               "groundOffset": 0,
               "body": null
             }
@@ -109219,7 +109219,7 @@
               "image": "topspeed-158-right-water",
               "palette": "p088",
               "at": { "joint": "s2", "offset": -8.446215 },
-              "lateral": 19.07027,
+              "lateral": 22.09015,
               "groundOffset": 0,
               "body": null
             }
@@ -109235,7 +109235,7 @@
               "image": "topspeed-158-right-water",
               "palette": "p088",
               "at": { "joint": "s2", "offset": 16.124591 },
-              "lateral": 19.07027,
+              "lateral": 22.09015,
               "groundOffset": 0,
               "body": null
             }
@@ -109246,7 +109246,7 @@
           "image": "topspeed-158-right-water",
           "palette": "p088",
           "at": { "joint": "end", "offset": -8.446215 },
-          "lateral": 19.07027,
+          "lateral": 22.09015,
           "groundOffset": 0,
           "body": null
         },
@@ -111047,7 +111047,7 @@
           "image": "topspeed-158-right-water",
           "palette": "p088",
           "at": { "joint": "c0", "offset": 0 },
-          "lateral": 19.07027,
+          "lateral": 22.09015,
           "groundOffset": 0,
           "body": null
         },
@@ -111065,7 +111065,7 @@
           "image": "topspeed-158-right-water",
           "palette": "p088",
           "at": { "joint": "c0", "offset": 8.446215 },
-          "lateral": 22.178548,
+          "lateral": 25.198427,
           "groundOffset": 0,
           "body": null
         },
@@ -111083,7 +111083,7 @@
           "image": "topspeed-158-right-water",
           "palette": "p088",
           "at": { "joint": "c0", "offset": 16.124592 },
-          "lateral": 26.610763,
+          "lateral": 29.630643,
           "groundOffset": 0,
           "body": null
         },
@@ -111101,7 +111101,7 @@
           "image": "topspeed-158-right-water",
           "palette": "p088",
           "at": { "joint": "c0", "offset": 24.570806 },
-          "lateral": 33.013062,
+          "lateral": 36.032941,
           "groundOffset": 0,
           "body": null
         }
