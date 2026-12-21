@@ -2221,5 +2221,5 @@ rpm), where its power meets its drag. No shift rule or value was changed for it.
 The stage auditor's reading (2026-12-03) of A to D above, not read for these PRs. The power is a secondary source's,
 the sources disagreeing (403 bhp; ADAC's 375 PS). No axle load, idle or redline speed, camshaft timing, valve size or
 exhaust drawing was read. Not decided, for K ([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the
-estimates and secondary values above, the three colors' base colors but the key's, and the colors' names, from
+estimates and secondary values above, the four liveries' base colors and their names, from
 secondary sources.

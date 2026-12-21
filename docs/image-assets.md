@@ -2224,32 +2224,21 @@ The listing's default is `henna-red`, the model's red, the key's and the recipe'
 on HENNA RED as 1/4. The model is K's `bmw-m3-1987.glb` (SHA-256 `66936e39…`), kept on K's branch
 `codex/bmw-m3-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3029, 1.281).
 
-**The V8 Vantage of 1987.** Its set, `aston-martin-v8-vantage-1987`, is baked from K's model of the 1987 Aston Martin
-V8 Vantage, the X-Pack saloon, by the Econoline E-150's recipe with only the vehicle, model, wheels and liveries
-replaced (the stage auditor's): the same one key color, the body's red (200, 20, 26) within 8, the same light,
-reflections, glare, glass key, ramps (seven paint steps, three glass steps and four greys), spacing (0.004 m), 64
-directions and brake lamp colors. The brake lamp is the tail lamps' red lens outside the amber, its dividers included;
-the red lamps under the bumper (the rear fog lamps) and the black valance about them are as the model came. The VANTAGE
-on the boot lid is painted body colour and its raised plate smoothed, and the lettering on the front fenders' strakes
-is made the strakes' silver and smoothed (K); the winged badges on the bonnet and the boot lid are as the model came.
-The glass is every dark part within the windows' outlines (K's texture drew the interior behind them), each pane's
-surface evened (moved by 3.9 mm at most, in the rear window); the bright trim stays (K). The magenta (255, 0, 255) is
-the brake lamp.
+**The V8 Vantage of 1987.** The set `aston-martin-v8-vantage-1987` uses K's X-Pack saloon model. Its recipe
+samples at 0.004 m in 64 directions. Seven paint steps, three glass steps and four greys serve every livery.
+The body key is green (0, 255, 0), with tolerance 8. The glazing and mirror faces use cyan (0, 255, 255), with
+tolerance 4 and roughness 0.1, below the recipe's 0.5 cutoff. The outer lenses beyond the amber sections are
+magenta (255, 0, 255) for the brake lamps. The red fog lamps below the bumper and the amber indicators keep
+their shading in the GLB and use the grey ramp in the baked pictures.
 
-The model is in metres, +y up, +z forward and +x to the left, its origin on the road, on the centreline, halfway between
-the axles (z +1.305 and −1.305, the catalogue's 2,610 mm wheelbase). For its length, K's model's width is scaled by
-0.9614 and its height by 0.9505, and the part between the axles shortened by 0.9785 (the model's wheelbase was 2.642 m).
-Its four wheels' toe and camber are set to 0 (K's model had the front wheels toed out 2.4° and 6.5°, the rear toed in
-1.1° and 1.4°, and cambers of −1.2° to −2.4°); the front wheels are joined to the arches' black liners, whose parts
-along the tyres moved with them. It is 4,667 mm long, the overhangs, 931 mm front and 1,126 mm rear, keeping the model's
-own share (the sources give none), 1,892 mm across the flared arches, the mirrors within it, and 1,327 mm high. Its
-tyres are 255/50VR16, drawn at their nominal size (0.6614 m across, 0.255 m wide), and its four wheels are spun at that
-size: centres (±0.777, 0.3302 and 0.3299, 1.305) m front and (±0.793, 0.3301, −1.305) m rear, the 1,554 and 1,586 mm
-tracks, radius 0.3307 and width 0.255; the rims are 0.221, the 16 in rims' flanges' outer edge in the model.
+The model uses metres, +y up, +z forward and +x to the left, with the origin at road level midway between the
+axles. It measures 4,667 mm long, 1,892 mm across the arches, 1,936 mm including mirrors and 1,327 mm high.
+The overhangs follow the source model's proportions. Its four wheels are separate from the body in one mesh.
+Their centres are (±0.777, 0.3307, 1.305) m in front and (±0.793, 0.3307, −1.305) m at the rear. The recipe
+spins the 255/50VR16 tyres at a radius of 0.3307 m and a width of 0.255 m, with a 0.221 m rim flange radius.
 
-Its four liveries are Aston Martin colors by their names in secondary sources (paint sellers' lists, carross.eu and
-chipfixx.ca, astonmartins.com and classicdriver's listings). The base colors but the key's red are the stage auditor's,
-provisional, not measured from paint samples:
+The names of its four Aston Martin colors come from paint sellers' lists, carross.eu and chipfixx.ca,
+astonmartins.com and classicdriver's listings. Their base colors are provisional.
 
 | Palette           | Name            | Base color    |
 | ----------------- | --------------- | ------------- |
@@ -2258,10 +2247,9 @@ provisional, not measured from paint samples:
 | `cumberland-grey` | CUMBERLAND GREY | 74, 78, 84    |
 | `dover-white`     | DOVER WHITE     | 236, 234, 224 |
 
-The listing's default is `suffolk-red`, the model's red, the key's and the recipe's first livery, so SELECT VEHICLE
-opens on SUFFOLK RED as 1/4. The model is K's `aston-martin-v8-vantage-1987.glb` (SHA-256 `2a178a47…`), kept on K's
-branch `codex/aston-martin-v8-vantage-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0,
-0.3301, 1.305), between the two front hubs' heights.
+The default livery is `suffolk-red`, first in SELECT VEHICLE. The recipe pins `aston-martin-v8-vantage-1987.glb`
+(SHA-256 `96535f29…`) on `codex/aston-martin-v8-vantage-1987-glb-source`. The model has no wheel nodes.
+The front hub point is (0, 0.3307, 1.305).
 
 ## HUD picture generator
 

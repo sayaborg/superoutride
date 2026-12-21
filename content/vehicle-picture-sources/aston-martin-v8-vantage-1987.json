@@ -4,25 +4,25 @@
   "vehicle": "ASTON_MARTIN_V8_VANTAGE_1987",
   "yawVariants": 64,
   "model": {
-    "sha256": "2a178a477c65ef9162a907f613f7a5e910cb3e3c2349d6a6f42479a4707094dc",
+    "sha256": "96535f29c3c2bf88281b424ec39ee89204d7af3ebab29001accd3e6438567a12",
     "source": {
       "branch": "codex/aston-martin-v8-vantage-1987-glb-source",
-      "commit": "1da634b5908d434e41b5f9555f4cbcb8b6eecb40",
+      "commit": "bb3b10d254b1b9da011a54a900ab04d9068cda7a",
       "path": "content/vehicle-picture-sources/aston-martin-v8-vantage-1987.glb"
     },
     "right": "-x",
     "up": "+y",
     "forward": "+z",
-    "frontHub": [0, 0.3301, 1.305]
+    "frontHub": [0, 0.3307, 1.305]
   },
   "spacing": 0.004,
   "paints": {
-    "colors": [[200, 20, 26]],
+    "colors": [[0, 255, 0]],
     "within": 8,
     "lamp": [255, 0, 255]
   },
   "glass": {
-    "color": [10, 10, 12],
+    "color": [0, 255, 255],
     "within": 4,
     "rough": 0.5
   },
@@ -67,25 +67,25 @@
   ],
   "wheels": [
     {
-      "center": [0.777, 0.3302, 1.305],
+      "center": [0.777, 0.3307, 1.305],
       "radius": 0.3307,
       "rim": 0.221,
       "width": 0.255
     },
     {
-      "center": [-0.777, 0.3299, 1.305],
+      "center": [-0.777, 0.3307, 1.305],
       "radius": 0.3307,
       "rim": 0.221,
       "width": 0.255
     },
     {
-      "center": [0.793, 0.3301, -1.305],
+      "center": [0.793, 0.3307, -1.305],
       "radius": 0.3307,
       "rim": 0.221,
       "width": 0.255
     },
     {
-      "center": [-0.793, 0.3301, -1.305],
+      "center": [-0.793, 0.3307, -1.305],
       "radius": 0.3307,
       "rim": 0.221,
       "width": 0.255
