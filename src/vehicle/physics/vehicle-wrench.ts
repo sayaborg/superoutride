@@ -3,6 +3,7 @@ import { contactForceWorld, momentAboutCg, type ContactObservation } from './veh
 import { VEHICLE_GRAVITY, type BodyKinematics } from './vehicle-state.js';
 import { add3, scale3, type Vec3 } from '../../core/vector3.js';
 import type { CompiledVehicle } from './vehicle-definitions.js';
+import { addTreadPush, clearTreadPush, createTreadPushWorkspace } from './tread-push.js';
 
 export interface VehicleWrench {
   readonly force: Vec3;
@@ -11,10 +12,21 @@ export interface VehicleWrench {
 
 export function createWrenchWorkspace() {
   const v = () => ({ x: 0, y: 0, z: 0 });
-  return { value: { force: v(), moment: v() }, front: v(), rear: v(), a: v(), b: v(), c: v() };
+  return {
+    value: { force: v(), moment: v() },
+    front: v(),
+    rear: v(),
+    a: v(),
+    b: v(),
+    c: v(),
+    push: createTreadPushWorkspace(),
+  };
 }
 
-/** The single contact/aero/gravity/wheel-reaction assembly, shared by protection and integration. */
+/**
+ * The single contact/aero/gravity/wheel-reaction/tread-push assembly, shared by protection and integration: every
+ * force and moment on the body but the bump stops' and the barriers', each added once.
+ */
 export function evaluateVehicleWrench(
   compiledVehicle: CompiledVehicle,
   body: BodyKinematics,
@@ -47,5 +59,12 @@ export function evaluateVehicleWrench(
     a,
   );
   add3(contactMoment, wheelReaction, value.moment);
+  // The tires' treads, pushed aside, push back at each tire's place.
+  const { push } = workspace;
+  clearTreadPush(push);
+  addTreadPush(front, body, push);
+  addTreadPush(rear, body, push);
+  add3(value.force, push.force, value.force);
+  add3(value.moment, push.moment, value.moment);
   return value;
 }
