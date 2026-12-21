@@ -495,7 +495,7 @@ rule](vehicle-physics.md#actuators-and-steering)), SLOW DOWN (ON or OFF; [SLOW D
 scheduling](#display-and-scheduling)) and CARD DESIGN ([card styles](#card-styles)), the choices
 wrapping, then CONTROLS and CLEAR RECORDS. RIGHT is the next choice or more, LEFT the one before or less; CONFIRM on a
 value does nothing. CONTROLS' card is to show the keyboard, touch and gamepad controls once its contents are designed.
-CLEAR RECORDS? offers NO (first) and YES: YES empties the records, saves the player record with its settings unchanged
+CLEAR RECORDS? offers NO (first) and YES: YES empties the records (`clearRecords`), the settings untouched,
 and returns to SETTINGS, as NO and BACK do. The player record is the one owner of every volume. Each change, from
 SETTINGS or the DEV MASTER stepper, goes through the audio lifetime's one path (`setVolume`): the record keeps it, the
 stepper shows MASTER, and every volume applies at once; LEFT and RIGHT on EFFECTS sound `menu-move` at the new volume,
@@ -870,10 +870,12 @@ blocks only after this HUD asks them to ([Audio](audio.md#mix-and-lifetime)). Th
 
 ## Player record
 
-[`src/shell/player-record.ts`](../src/shell/player-record.ts) owns the browser's one player record: a
-localStorage entry `super-outride-player` holding `{ "version": 14, "settings": { … }, "records": { … } }`. The
-composition root opens it once at page load; shell controls read the admitted settings and records and change them only
-through the record.
+[`src/shell/player-record.ts`](../src/shell/player-record.ts) owns the browser's one player record: its settings and its
+records, two localStorage entries that every page of the site shares, `super-outride-settings` holding
+`{ "version": 1, …settings }` and `super-outride-records` holding `{ "version": 1, "generation": …, "timeAttack": { … } }`.
+The composition root opens it once at page load; shell controls read the admitted settings and records and change them
+only through the record. Every change reads the latest stored entry, changes it and writes it back at once, and touches
+only its own entry: saving a setting never writes a record, and a record never writes a setting.
 
 | Setting            | Shape and default                                                                                                                                                                               |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -886,7 +888,8 @@ through the record.
 | `coursePictures`   | `BOARD` or `NORMAL`: how course pictures are drawn; default `BOARD`                                                                                                                             |
 | `resolution`       | `320x240`, `640x480`, `960x720`, `1280x960` or `MAX`: how finely the scene is drawn; default `320x240`                                                                                          |
 
-`records` holds `timeAttack`, an object of TIME ATTACK records by key, one table per class and course. A key is the
+The records hold `generation`, how many times they have been cleared, and `timeAttack`, an object of TIME ATTACK
+records by key, one table per class and course. A key is the
 JSON array `[series ID, class ID, course ID, goal]`, made in one place, the goal being the FINISH gate the run reached (a circuit has one);
 JSON array keys cannot collide however IDs are spelled. A record's value is `timeMs` (on a CIRCUIT the fastest lap,
 else the fastest completion time), `splitsMs` (the record run's times at its gates in crossing order: from GO, or on a
@@ -899,25 +902,31 @@ definitions (`runVehicleSha256`), the identities time budgets carry; a record co
 the latter checked against the identity of `vehicleId` whichever vehicle the run drives. The player record publishes
 its records read-only down to every record and its splits, loaded or set alike.
 
-[`src/shell/run-records.ts`](../src/shell/run-records.ts) alone decides what a run compares with and records. Only a
+The records change in two ways only. A run offers a candidate record for its key with the generation it read when it
+was assembled (`offerTimeAttack`): against the latest stored records, the candidate becomes the record unless the
+records have been cleared since (another generation) or a current record at that key is as fast or faster. CLEAR
+RECORDS empties them and starts the next generation, so no run that read them before is recorded after. Another page
+of the site, open meanwhile, is judged against what this one stored, never against what it read when it opened.
+
+[`src/shell/run-records.ts`](../src/shell/run-records.ts) alone decides what a run compares with and offers. Only a
 TIME ATTACK run records (`createRunRecords`); RACE, FREE PLAY, the attract demo and a DEV-tuned rebuilt
 Run record and compare nothing, and a run requested by URL records as one requested from the menus. On a CIRCUIT
-each completed lap is judged against the class's record on its course when it completes: a faster lap is saved at once, with its
-gate times within the lap, and `new-record` sounds then, so ending the run, or leaving it any other way, never loses
-it. On a LINEAR course the run is judged once, at its finish, against the record of its goal, and a
-faster time is saved with its gate times. An equal time keeps the earlier record; a stored record whose identities are
-not current counts as none and is replaced. While driven, each of the player's crossings is compared with the record
-run's crossing of the same index (within the lap on a CIRCUIT) against the record as it stands, from the start: the
-course's goal is the last FINISH along its one route (`courseRouteLinks`). READY, the PRE-RACE card and RESULT show the
-record as it stood before
-the run: READY and the PRE-RACE card the class's fastest at any goal (`shownRecord`, the one record
-of a course with one goal), RESULT the record at the goal the run was judged at. The judgement and the HUD's record belong to the run they were made for.
+each completed lap is offered when it completes, with its gate times within the lap, and `new-record` sounds when it
+becomes the record, so ending the run, or leaving it any other way, never loses it. On a LINEAR course the run is
+offered once, at its finish, as the record of its goal, with its gate times. An equal time keeps the earlier record; a
+stored record whose identities are not current counts as none and is replaced. While driven, each of the player's
+crossings is compared with the record run's crossing of the same index (within the lap on a CIRCUIT), from the start:
+the course's goal is the last FINISH along its one route (`courseRouteLinks`). What a run compares with is its own:
+the records it read when it was assembled and the records it has set since, whatever another page stores meanwhile.
+READY, the PRE-RACE card and RESULT show the record as it stood before the run: READY and the PRE-RACE card the
+class's fastest at any goal (`shownRecord`, the one record of a course with one goal), RESULT the record at the goal
+the run was judged at. The judgement and the HUD's record belong to the run they were made for.
 
-Loading admits version 14 with exactly these keys and value types. There are no migration readers (K, 2026-12-21: no
-compatibility with earlier records): an absent, unreadable, unparsable or other-version
-record, or one whose settings are malformed, starts from the defaults and is replaced by the next save. A record
-entry whose key or value is malformed is dropped alone. Each settings or records change saves the whole record at
-once. Where localStorage is missing or reading or writing it throws, the record lives in memory for the page and the
+Reading admits version 1 of each entry with exactly these keys and value types. There are no migration readers (K,
+2026-12-21: no compatibility with earlier records; the single entry of earlier versions is no longer read): an absent,
+unreadable, unparsable or other-version entry, or settings that are malformed, read as the defaults (no records,
+generation 0) and are replaced by the next save. A record whose key or value is malformed is dropped alone. Where
+localStorage is missing or writing it throws, the page keeps the entry it could not write and reads it instead, and the
 game continues. SETTINGS and the DEV volume stepper ([Sound controls](#sound-controls)) save volumes, SETTINGS saves
 the cameras, steering, SLOW DOWN, COURSE PICTURES and RESOLUTION, which the frame follows from its next presented frame,
 and a run reads its vehicle form's camera and steering rule, SLOW

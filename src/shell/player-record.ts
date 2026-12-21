@@ -3,9 +3,12 @@ import { COURSE_PICTURE_DRAWINGS, type CoursePictureDrawing } from '../view/cour
 import type { VehicleForm } from '../vehicle/definition-document.js';
 import { createSteeringRule, STEERING_REFERENCES, type SteeringRule } from '../vehicle/steering-rule.js';
 
-/** The browser's one versioned player record; see [Browser operation](../../docs/browser.md#player-record). */
-const PLAYER_RECORD_KEY = 'super-outride-player';
-const PLAYER_RECORD_VERSION = 14;
+/**
+ * The browser's player record: its settings and its records, each a versioned storage entry of its own; see
+ * [Browser operation](../../docs/browser.md#player-record).
+ */
+const SETTINGS_ENTRY = { key: 'super-outride-settings', version: 1 };
+const RECORDS_ENTRY = { key: 'super-outride-records', version: 1 };
 export const VOLUME_NAMES = ['master', 'music', 'effects'] as const;
 export type VolumeName = (typeof VOLUME_NAMES)[number];
 const CAMERA_YAW_SOURCES: readonly CameraYawSource[] = ['FACING', 'MOVING'];
@@ -72,8 +75,10 @@ export interface TimeAttackRecord {
   readonly courseSha256: string;
   readonly vehicleSha256: string;
 }
-/** Records by key; keys come only from {@link timeAttackRecordKey}. */
+/** The records as stored at one time: keys come only from {@link timeAttackRecordKey}. */
 export interface PlayerRecords {
+  /** How many times the records have been cleared: a run offers its records to the generation it read. */
+  readonly generation: number;
   readonly timeAttack: Readonly<Record<string, TimeAttackRecord>>;
 }
 
@@ -85,13 +90,38 @@ export function timeAttackRecordKey(seriesId: string, classId: string, courseId:
   return JSON.stringify([seriesId, classId, courseId, goal]);
 }
 
+/**
+ * A stored record counts while it was set on the course build `courseSha256` and its vehicle's delivered definitions
+ * are still those it was set with (`vehicleSha256` by vehicle ID).
+ */
+export function recordIsCurrent(
+  stored: TimeAttackRecord,
+  courseSha256: string,
+  vehicleSha256: ReadonlyMap<string, string>,
+): boolean {
+  return stored.courseSha256 === courseSha256 && stored.vehicleSha256 === vehicleSha256.get(stored.vehicleId);
+}
+
 export interface PlayerRecord {
+  /** The settings this page last read or saved. */
   readonly settings: PlayerSettings;
-  readonly records: PlayerRecords;
-  /** Replaces the given settings and saves the record; without storage the change lives for the page. */
+  /** Applies `change` to the latest stored settings and saves them; the records are not touched. */
   updateSettings(change: Partial<PlayerSettings>): void;
-  /** Replaces the records and saves the record, as settings are saved. */
-  updateRecords(records: PlayerRecords): void;
+  /** The records as stored now. */
+  readonly records: PlayerRecords;
+  /**
+   * Offers `candidate` as the TIME ATTACK record at `key`, for a run that read the records' `generation`: against the
+   * latest stored records, it becomes the record unless they have been cleared since that run read them or a current
+   * record there (`recordIsCurrent`) is as fast or faster. True when it became the record.
+   */
+  offerTimeAttack(
+    key: string,
+    candidate: TimeAttackRecord,
+    generation: number,
+    vehicleSha256: ReadonlyMap<string, string>,
+  ): boolean;
+  /** Empties the records, starting their next generation; the settings are not touched. */
+  clearRecords(): void;
 }
 
 const DEFAULT_SETTINGS = freezeSettings({
@@ -104,39 +134,87 @@ const DEFAULT_SETTINGS = freezeSettings({
   coursePictures: 'BOARD',
   resolution: '320x240',
 });
-/** No records: where none was read, and what CLEAR RECORDS leaves. */
-export const NO_RECORDS = freezeRecords({ timeAttack: {} });
+/** No records: where none were read. */
+const NO_RECORDS = freezeRecords({ generation: 0, timeAttack: {} });
 
 /**
- * Opens the player record in `storage`. An absent, unreadable or corrupt record, or one of another version, starts from
- * the defaults, and the next save replaces it; a malformed record entry alone is dropped.
- * Storage failures leave the record in memory; none of these stops the game.
+ * Opens the player record in `storage`, which other pages of the site share: each change reads the latest stored
+ * entry, changes it and writes it back at once. An absent, unreadable or corrupt entry, or one of another version, reads
+ * as the defaults (no records), and the next save replaces it; a malformed record alone is dropped. Where storage is
+ * missing or refuses, the page keeps the entry it could not write; none of these stops the game.
  */
 export function openPlayerRecord(storage: Storage | null): PlayerRecord {
-  const read = readRecord(storage);
-  let settings = read?.settings ?? DEFAULT_SETTINGS,
-    records = read?.records ?? NO_RECORDS;
-  const save = () => {
-    try {
-      storage?.setItem(PLAYER_RECORD_KEY, JSON.stringify({ version: PLAYER_RECORD_VERSION, settings, records }));
-    } catch {
-      // Quota, privacy mode or a revoked origin keeps the change for this page only.
-    }
-  };
+  const settingsEntry = storedEntry(storage, SETTINGS_ENTRY, admitSettings),
+    recordsEntry = storedEntry(storage, RECORDS_ENTRY, admitRecords);
+  const latestSettings = () => settingsEntry.read() ?? DEFAULT_SETTINGS,
+    latestRecords = () => recordsEntry.read() ?? NO_RECORDS;
+  let settings = latestSettings();
   return {
     get settings() {
       return settings;
     },
-    get records() {
-      return records;
-    },
     updateSettings(change) {
-      settings = freezeSettings({ ...settings, ...change });
-      save();
+      settings = freezeSettings({ ...latestSettings(), ...change });
+      settingsEntry.write(settings);
     },
-    updateRecords(next) {
-      records = freezeRecords(next);
-      save();
+    get records() {
+      return latestRecords();
+    },
+    offerTimeAttack(key, candidate, generation, vehicleSha256) {
+      const latest = latestRecords();
+      const stored = latest.timeAttack[key];
+      if (latest.generation !== generation) return false;
+      if (stored && recordIsCurrent(stored, candidate.courseSha256, vehicleSha256) && candidate.timeMs >= stored.timeMs)
+        return false;
+      recordsEntry.write({ generation, timeAttack: { ...latest.timeAttack, [key]: candidate } });
+      return true;
+    },
+    clearRecords() {
+      recordsEntry.write({ generation: latestRecords().generation + 1, timeAttack: {} });
+    },
+  };
+}
+
+/**
+ * One versioned entry of the player's storage: its latest value, read again on each call and admitted by `admit` (null
+ * when absent, unreadable, unparsable, of another version or refused by `admit`), and its writing. Text the storage
+ * refuses (quota, privacy mode or a revoked origin) or cannot hold (none) is kept for this page and read instead.
+ */
+function storedEntry<T extends object>(
+  storage: Storage | null,
+  entry: { readonly key: string; readonly version: number },
+  admit: (value: unknown) => T | null,
+) {
+  let kept: string | null = null;
+  const text = (): string | null => {
+    if (kept !== null) return kept;
+    try {
+      return storage?.getItem(entry.key) ?? null;
+    } catch {
+      return null;
+    }
+  };
+  return {
+    read(): T | null {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text() ?? 'null');
+      } catch {
+        return null;
+      }
+      if (!isObject(parsed) || parsed.version !== entry.version) return null;
+      const { version: _version, ...value } = parsed;
+      return admit(value);
+    },
+    write(value: T): void {
+      kept = JSON.stringify({ version: entry.version, ...value });
+      try {
+        if (!storage) return;
+        storage.setItem(entry.key, kept);
+        kept = null;
+      } catch {
+        // The page keeps the text.
+      }
     },
   };
 }
@@ -150,34 +228,13 @@ export function browserStorage(): Storage | null {
   }
 }
 
-function readRecord(storage: Storage | null): { settings: PlayerSettings; records: PlayerRecords } | null {
-  let text: string | null;
-  try {
-    text = storage?.getItem(PLAYER_RECORD_KEY) ?? null;
-  } catch {
-    return null;
-  }
-  if (text === null) return null;
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  return admitPlayerRecord(value);
-}
-
-/** The settings and records of a record of this version with exactly the declared shape, else null. */
-function admitPlayerRecord(value: unknown): { settings: PlayerSettings; records: PlayerRecords } | null {
-  if (!hasExactKeys(value, ['version', 'settings', 'records']) || value.version !== PLAYER_RECORD_VERSION) return null;
-  const settings = admitSettings(value.settings);
-  if (!settings || !hasExactKeys(value.records, ['timeAttack'])) return null;
-  return {
-    settings,
-    records: freezeRecords({
-      timeAttack: admitEntries(value.records.timeAttack, isTimeAttackKey, admitTimeAttackRecord),
-    }),
-  };
+/** Records of exactly the declared shape, each malformed record dropped alone, or null. */
+function admitRecords(records: unknown): PlayerRecords | null {
+  if (!hasExactKeys(records, ['generation', 'timeAttack']) || !isNatural(records.generation)) return null;
+  return freezeRecords({
+    generation: records.generation,
+    timeAttack: admitEntries(records.timeAttack, isTimeAttackKey, admitTimeAttackRecord),
+  });
 }
 
 /** Settings of exactly the declared shape, or null. */
@@ -262,7 +319,7 @@ function isTimeAttackKey(key: string): boolean {
 function admitTimeAttackRecord(value: unknown): TimeAttackRecord | null {
   if (!hasExactKeys(value, ['timeMs', 'splitsMs', 'vehicleId', 'courseSha256', 'vehicleSha256'])) return null;
   const { timeMs, splitsMs, vehicleId, courseSha256, vehicleSha256 } = value;
-  if (!isMilliseconds(timeMs) || !Array.isArray(splitsMs) || !splitsMs.every(isMilliseconds)) return null;
+  if (!isNatural(timeMs) || !Array.isArray(splitsMs) || !splitsMs.every(isNatural)) return null;
   if (typeof vehicleId !== 'string' || !isSha256(courseSha256) || !isSha256(vehicleSha256)) return null;
   return { timeMs, splitsMs, vehicleId, courseSha256, vehicleSha256 };
 }
@@ -287,6 +344,7 @@ function freezeRecords(records: PlayerRecords): PlayerRecords {
   const freezeEach = <T>(table: Readonly<Record<string, T>>, freeze: (record: T) => T) =>
     Object.freeze(Object.fromEntries(Object.entries(table).map(([key, record]) => [key, freeze(record)])));
   return Object.freeze({
+    generation: records.generation,
     timeAttack: freezeEach(records.timeAttack, (record) =>
       Object.freeze({ ...record, splitsMs: Object.freeze([...record.splitsMs]) }),
     ),
@@ -311,7 +369,8 @@ function isPercent(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 100;
 }
 
-function isMilliseconds(value: unknown): value is number {
+/** A whole number, zero or more: milliseconds or a generation. */
+function isNatural(value: unknown): value is number {
   return Number.isSafeInteger(value) && (value as number) >= 0;
 }
 

@@ -1,5 +1,11 @@
 import type { RaceEvent } from '../race/course-race.js';
-import { timeAttackRecordKey, type PlayerRecord, type PlayerRecords, type TimeAttackRecord } from './player-record.js';
+import {
+  recordIsCurrent,
+  timeAttackRecordKey,
+  type PlayerRecord,
+  type PlayerRecords,
+  type TimeAttackRecord,
+} from './player-record.js';
 import { raceMilliseconds } from './race-time.js';
 
 /** The TIME ATTACK class whose records a selection reads: its series, class and course, and its vehicles. */
@@ -44,11 +50,7 @@ export interface RecordSplit {
 /** The class's stored record at `goal` while its course and vehicle identities are current, else null. */
 function currentRecord(records: PlayerRecords, at: RecordClass, goal: string): TimeAttackRecord | null {
   const stored = records.timeAttack[timeAttackRecordKey(at.seriesId, at.classId, at.courseId, goal)];
-  return stored &&
-    stored.courseSha256 === at.courseSha256 &&
-    stored.vehicleSha256 === at.vehicleSha256.get(stored.vehicleId)
-    ? stored
-    : null;
+  return stored && recordIsCurrent(stored, at.courseSha256, at.vehicleSha256) ? stored : null;
 }
 
 /**
@@ -68,36 +70,41 @@ export function shownRecord(records: PlayerRecords, at: RecordClass): ShownRecor
 }
 
 /**
- * The one owner of a TIME ATTACK run's records: what it compares with while driven, what it records and what RESULT
- * shows. It reads the player's crossings each step. On a CIRCUIT every completed lap is judged against the class's
- * record when it completes, and a faster lap is saved at once with its gate times within the lap; elsewhere the run is
- * judged once, at its finish, against the record of the goal it reached, and a faster time is saved with its gate
- * times. A record whose identities are not current counts as none; an equal time keeps the earlier record. While
- * driven, each crossing is compared with the record run's crossing of the same index (within the lap on a CIRCUIT),
- * once the goal it can reach is known: from the start with one goal, else once `goal` names it.
+ * The one owner of a TIME ATTACK run's records: what it compares with while driven, what it offers as a record and
+ * what RESULT shows. It reads the player's crossings each step. On a CIRCUIT every completed lap is offered when it
+ * completes, with its gate times within the lap; elsewhere the run is offered once, at its finish, as the record of the
+ * goal it reached, with its gate times. The stored records judge each offer as they stand then
+ * (`PlayerRecord.offerTimeAttack`): a record set meanwhile elsewhere counts, and records cleared since the run read them
+ * take none of its offers. While driven, each crossing is compared with the record run's crossing of the same index
+ * (within the lap on a CIRCUIT), once the goal it can reach is known: from the start with one goal, else once `goal`
+ * names it. What the run compares with is its own: the records it read before it started and the records it set.
  */
-export function createRunRecords(player: Pick<PlayerRecord, 'records' | 'updateRecords'>, selection: RecordSelection) {
-  // The records as they stood before the run: RESULT shows the record the run was judged against.
+export function createRunRecords(
+  player: Pick<PlayerRecord, 'records' | 'offerTimeAttack'>,
+  selection: RecordSelection,
+) {
+  // The records as they stood before the run: READY and RESULT show the record the run was judged against.
   const before = player.records;
+  // The records the run has set, by goal, which it compares with from then on.
+  const set = new Map<string, TimeAttackRecord>();
   let lapStartSeconds = 0,
     judgedGoal: string | null = null,
     newRecord = false,
     split: RecordSplit | null = null;
   const crossings: number[] = [];
+  const compared = (goal: string) => set.get(goal) ?? currentRecord(before, selection, goal);
   const judge = (goal: string, timeMs: number, splitsMs: readonly number[]): boolean => {
     judgedGoal = goal;
-    const stored = currentRecord(player.records, selection, goal);
-    if (stored !== null && timeMs >= stored.timeMs) return false;
     const key = timeAttackRecordKey(selection.seriesId, selection.classId, selection.courseId, goal);
-    const vehicleSha256 = selection.vehicleSha256.get(selection.vehicleId)!;
     const record = {
       timeMs,
       splitsMs,
       vehicleId: selection.vehicleId,
       courseSha256: selection.courseSha256,
-      vehicleSha256,
+      vehicleSha256: selection.vehicleSha256.get(selection.vehicleId)!,
     };
-    player.updateRecords({ ...player.records, timeAttack: { ...player.records.timeAttack, [key]: record } });
+    if (!player.offerTimeAttack(key, record, before.generation, selection.vehicleSha256)) return false;
+    set.set(goal, record);
     newRecord = true;
     return true;
   };
@@ -119,10 +126,10 @@ export function createRunRecords(player: Pick<PlayerRecord, 'records' | 'updateR
         if (event.competitorId !== playerId) continue;
         crossings.push(raceMilliseconds(event.timeSeconds - lapStartSeconds));
         const reachable = selection.goals.length === 1 ? selection.goals[0]! : goal();
-        const compared = reachable === null ? null : currentRecord(player.records, selection, reachable);
+        const record = reachable === null ? null : compared(reachable);
         const index = crossings.length - 1;
-        if (compared && index < compared.splitsMs.length)
-          split = { differenceMs: crossings[index]! - compared.splitsMs[index]!, atSeconds: event.timeSeconds };
+        if (record && index < record.splitsMs.length)
+          split = { differenceMs: crossings[index]! - record.splitsMs[index]!, atSeconds: event.timeSeconds };
         if (selection.circuit && event.kind === 'finish') {
           lapRecord = judge(event.landmark.id, crossings[index]!, [...crossings]) || lapRecord;
           lapStartSeconds = event.timeSeconds;
