@@ -1301,7 +1301,7 @@ function showInfo(record: BoardRecord, lying: boolean) {
     lying ? 'lying rows' : 'standing rows',
     record.movable
       ? 'movable object'
-      : record.placed.section.objects.some((object) => object.sprite === record.index)
+      : record.placed.section.appearance.objectPictures.includes(record.index)
         ? 'solid fixed object'
         : 'scenery',
     record.image.extend

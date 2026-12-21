@@ -55,12 +55,6 @@ function placeInWorld(occurrence: RouteOccurrence, sprite: CourseSprite) {
 export function createCourseRouteVisualReaders(route: RouteWindow) {
   const resources = createCourseRenderResources();
   const sections = new Map<CompiledSection, ReturnType<typeof resources.createSectionReaders>>();
-  // The solid body of a Section's movable placement, found by its placement index.
-  const movableBody = (section: CompiledSection, index: number) => {
-    const body = section.objects.find((object) => object.sprite === index && object.movable);
-    if (!body) throw new Error(`Placement ${index} of Section ${section.id} has no movable body`);
-    return body;
-  };
   const sectionReaders = (section: CompiledSection) => {
     let readers = sections.get(section);
     if (!readers) {
@@ -134,8 +128,6 @@ export function createCourseRouteVisualReaders(route: RouteWindow) {
       piecePictures(section: CompiledSection, index: number) {
         return sectionReaders(section).sprites[index]!.pieces!;
       },
-      /** The body of the movable placement at `index` of a Section. */
-      movableBody,
       /** The sky along the Route ([`createRouteSkies`](./route-sky.ts)): its yaw, the sky and the environment at a station. */
       skyYawAt: skies.skyYawAt,
       skyAt: skies.skyAt,

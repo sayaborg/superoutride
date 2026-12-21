@@ -349,16 +349,17 @@ material-free ground is a hole that a vehicle falls through.
 ### Roadside objects
 
 Compilation publishes each Section's solid objects, a physical product apart from appearance, in station order: each
-`{s, l, width, bottom, top, sprite, movable}`, a solid width across the road at station `s` and lateral `l`, from height
+`{s, l, width, bottom, top, movable}`, a solid width across the road at station `s` and lateral `l`, from height
 `bottom` to `top`. A fixed object has no depth along the road; a movable one's footprint is the square of its width,
 centred on (s, l), in contacts, drivers' sightings and placement alike, standing, flying or landed. Each part of an expanded placement's body is one, its parts in their order: at its
 placement's lateral plus its `across`, its width, from the road height plus `groundOffset` up its image's world height
-(read from the image once, at compilation); `sprite` is its placement's index among the Section's expanded sprites, the
-identity race and appearance share (every part of a body has it), and `movable` holds a movable part's mass, launch
+(read from the image once, at compilation), and `movable` holds a movable part's mass, launch
 elevation, number of pieces and start (`near`, null where none) (null for a fixed one). A solid sprite's height, and the widest its parts may be, thus come from its image's
 dimensions: redrawing the image at another size changes how it
 collides. Vehicles meet standing objects as they meet each other
-([Body contact](#body-contact)).
+([Body contact](#body-contact)). The picture each object is drawn by, its placement's index among the Section's
+expanded sprites, is its appearance's (`objectPictures`, in the objects' order), never the object's: a picture only
+drawn, placed anywhere among them, moves no object's data and no course [identity](#compiled-identity-and-project-publication).
 
 An object is identified by its Section and its index among that Section's solid objects: every occurrence of a Section
 holds the same objects, so a Section met again meets, and keeps knocked, the same ones. The race keeps the knocked
@@ -378,7 +379,7 @@ catches, under gravity alone (`VEHICLE_GRAVITY`), on its route position and heig
 one flight every flying point takes ([Flight](puffs.md#flight)); limits and other objects do not act on it. In the step its height reaches
 the road height at its station it lands: it stays there, no longer solid, for the rest of the run, outside the Route or
 off any material included; a plate lands lying face up (its turn π / 2) and turns no more. The race publishes each
-knocked object's pieces, each with its Section, placement index, piece index, state (flying or landed), turn (null for
+knocked object's pieces, each with its Section, object index, piece index, state (flying or landed), turn (null for
 an object started, whole) and place: its route position and height while flying, and once landed the Section and
 Section coordinates it lies at. The view draws a plate at the step nearest its turn less the camera's elevation over
 it: lying, the camera's elevation picks how flat it is seen.
@@ -403,7 +404,8 @@ road](architecture.md#pictures-on-the-road)). Compilation publishes each Section
 place and lying texels, which the course's [identity](#compiled-identity-and-project-publication) holds), with its
 ground: the ground reads a tread's material where one lies, else its own, so a tire's grip and rolling resistance on a
 tread are its material's (where treads overlap, the one drawn on top, [Pictures on the
-road](architecture.md#pictures-on-the-road)), and each tread's color, the linear-light mean of its lying texels in its placement's
+road](architecture.md#pictures-on-the-road): each tread keeps its place among its Section's treads as placed, so a picture
+without a tread changes no tread's order), and each tread's color, the linear-light mean of its lying texels in its placement's
 palette, which is what it throws ([Puffs](puffs.md#color)).
 
 A tread lies in a layer of its material's depth `d` (`TREAD_DEPTH`, one value per material, provisional,
@@ -846,12 +848,13 @@ from the geometry the identity holds by sine and cosine. An identity holds only 
 exactly rounded arithmetic: a build and a browser, where the workbench measures, give one course and one vehicle one
 identity (tests round each approximated `Math` result another way and expect the same identities). So a
 change of a color, of a picture's pixels outside a tread's lying texels, or of anything only drawn leaves the identity,
-its measured products and its records as they are; a change of the road, a material's values, a solid sprite's
+its measured products and its records as they are, and so does a picture only drawn placed among the others
+(the run reads no picture's index); a change of the road, a material's values, a solid sprite's
 dimensions, a tread's lying texels, a wall's Boundary or the compiler changes it. The digest counts a compiled value's
 data and leaves out its methods, so a reader whose answers runs read keeps what it reads as data beside its methods
 (a barrier its Boundary, the ground its material and treads, a tread its lying texels). `sourceSha256` is the delivered
 SHA-256 of the course document, the [document identity](#reference-times-and-clock) the catalog supplies; it names
-the source and identifies nothing a run reads. The compiler is `superoutride.course-compiler` version 55,
+the source and identifies nothing a run reads. The compiler is `superoutride.course-compiler` version 56,
 incorporating Link recipe v4, physical recipe v9, image-source recipe v3 and appearance recipe v15; a compiler change
 that changes what a run reads raises its version.
 

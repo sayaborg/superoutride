@@ -169,10 +169,12 @@ export function createCourseScene(
         lastSelection = selection;
       }
       worldSprites.length = staticSpriteCount;
-      const down = knocked.length ? new Set(knocked.map((k) => `${k.section.id} ${k.sprite}`)) : null;
+      // A knocked object's picture: its placement among its Section's sprites.
+      const picture = (k: KnockedObjectObservation) => k.section.appearance.objectPictures[k.object]!;
+      const down = knocked.length ? new Set(knocked.map((k) => `${k.section.id} ${picture(k)}`)) : null;
       for (const movable of standingMovables) if (!down?.has(movable.key)) worldSprites.push(movable.sprite);
       for (const k of knocked) {
-        const steps = renderData.piecePictures(k.section, k.sprite)[k.piece]!;
+        const steps = renderData.piecePictures(k.section, picture(k))[k.piece]!;
         // A knocked object's picture stands at its square's centre at its own height, its shadow cast on the road by its
         // raise over the ground there, none once it has landed. A broken piece is a plate, seen at the step nearest its angle to the
         // camera's line of sight: its turn less the camera's elevation over it.

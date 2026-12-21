@@ -52,10 +52,12 @@ test("a body of two parts gives two solid objects, each its part's middle and wi
   ]);
   assert.ok(before.result.ok && after.result.ok);
   // The objects one compile has and the other lacks: the placement's one part, and its two.
-  const objects = (r) =>
-    r.result.value.sections
-      .find((s) => s.id === before.section)
-      .objects.map((o) => JSON.stringify([o.s, o.l, o.width, o.bottom, o.top, o.sprite]));
+  const objects = (r) => {
+    const section = r.result.value.sections.find((s) => s.id === before.section);
+    return section.objects.map((o, i) =>
+      JSON.stringify([o.s, o.l, o.width, o.bottom, o.top, section.appearance.objectPictures[i]]),
+    );
+  };
   const [was, now] = [objects(before), objects(after)];
   const only = (a, b) => a.filter((o) => !b.includes(o)).map((o) => JSON.parse(o));
   const [[s, l, width, bottom, top, sprite]] = only(was, now);
