@@ -460,7 +460,8 @@ and `palette` one of its sprite set's colors, `at` its Section position and `lat
 positive, within `lateralMeters`, as `to`); `near` is a movable object's start (`{meters, along, across, up}`,
 [Roadside objects](#roadside-objects)) with `up` 0 (`invalid_numeric_domain` at `/near/up`) and `across` not 0 and
 towards `to` (`invalid_value` at `/near/across`). Compilation publishes each Section's crossings in station order, each
-`{vehicle, palette, s, l, to, meters, speedS, speedL}`.
+`{vehicle, palette, s, l, to, meters, speedS, speedL}`; its vehicle and palette are admitted against the vehicle
+catalog with the course (`admitCourseVehicles`, [Compiled identity and project publication](#compiled-identity-and-project-publication)).
 
 The race keeps a car for each crossing of each resident occurrence, by that occurrence: it stands at its place, then in
 the step a vehicle comes within `meters` before it along the Route (from where the vehicle was to `meters` past where it
@@ -912,6 +913,13 @@ schema reports a deterministic first error; independent semantic failures follow
 Expected failures include shape, version, reference, resource, geometry, coverage, material, topology
 and appearance errors. Failed compilation publishes no partial product.
 
+A course compiles alone: it reads the surface materials and its own images, and no other content. What it names in
+other catalogs is admitted where those catalogs and the course meet, once before delivery and once where a run loads
+it, by the same functions: its crossing cars' vehicles and colors against the vehicle catalog
+(`admitCourseVehicles`, at the crossing's Section's `crossings`), its runs against the series that run it ([Series
+documents](#series-documents)), its texts against the course texts and its measured products against their
+measurements ([Measured products](#measured-products)).
+
 ## Shared route occurrences
 
 All vehicles use one selected sequence of RouteOccurrences, including repeated circuit laps. Route
@@ -1286,7 +1294,11 @@ among the candidate vehicles of a field that is not all bikes on a course with a
 products](#measured-products)), every appearing entry having its place in its first stage for its vehicle
 (`appearancePlace`, [Race time and events](#race-time-and-events)), and rank limits naming
 checkpoint or FINISH gates of that course with N an integer from 1 to below the field size (the number of entries). The
-build admits every class; a Run admits the class it drives.
+build admits every run the selection offers as run assembly admits a request (`classOnCourse`, `admitSeriesClass`,
+`compileRunConfiguration`): each class on each course it offers (its own, or every course), with each vehicle it offers
+(`classVehicles`: its candidates, or every vehicle standing on a grid) in each color the player may choose, in RACE
+and, on a class of its own courses, TIME ATTACK; a run admits the run it drives. The measured products serve the same
+set: each class on each course with every vehicle it offers there.
 
 The game's own series are one series a way of playing (K, 2026-12-19; [Product](product.md#the-games-own-series)),
 each named by it, its ID the name in lower case. The first product series is CLUBMAN; its

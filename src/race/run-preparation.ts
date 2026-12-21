@@ -2,6 +2,8 @@ import type { ContentDelivery } from '../content/content-delivery.js';
 import { readCourseTimeBudgets } from '../content/course-time-budgets.js';
 import { admitProduct } from '../content/delivered-product.js';
 import { readRacingLines } from '../content/racing-line.js';
+import { admitCourseVehicles } from '../content/course-vehicles.js';
+import { requireLoaded } from '../content/content-load-error.js';
 import type { ClassRules } from '../content/series-catalog.js';
 import { createRunVehicle, runVehicleSha256, type RunVehicle } from '../content/run-vehicle.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
@@ -20,8 +22,8 @@ export interface RunCatalog {
 
 /**
  * Prepare a requested run on `course` of its class there, `runClass` (`classOnCourse`): the one path
- * from a request to a run, which the browser and the driving scenarios share. It admits the request
- * (`compileRunConfiguration`, with the start speed `initialSpeed`), then loads from delivery, once each, what the
+ * from a request to a run, which the browser and the driving scenarios share. It admits the course against the vehicle
+ * catalog (`admitCourseVehicles`) and the request (`compileRunConfiguration`, with the start speed `initialSpeed`), then loads from delivery, once each, what the
  * Run needs (`runDemand`): the player's and every other run vehicle with its reference identity, the
  * clock's time budgets (the course's reference times for the player's vehicle with its class's margin) and the
  * course's racing lines. `resolve(seed)` resolves the run with a seed; a DEV rebuild passes its
@@ -38,6 +40,9 @@ export async function prepareRun(
   initialSpeed = 0,
 ) {
   const { vehicles, driving, materials } = catalog;
+  // The course's crossing cars drive catalog vehicles in their colors, admitted as the build admits them.
+  const document = content.manifest.files.find((file) => file.kind === 'course' && file.id === course.id)?.path;
+  requireLoaded(admitCourseVehicles(course, vehicles, document ?? course.id));
   const configuration = compileRunConfiguration(request, course, runClass, catalog, initialSpeed);
   const demand = runDemand(configuration, runClass, course);
   const measured = content.manifest.files.some((file) => file.kind === 'racing-line');

@@ -1,13 +1,55 @@
 import type { TrafficSettings } from '../course/run-rules.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { courseStartGrid } from '../course/compiler/course-rules.js';
-import type { ClassRules } from '../content/series-catalog.js';
+import type { ClassRules, SeriesClass, SeriesEntry } from '../content/series-catalog.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { spriteSetHasColor } from '../vehicle/vehicle-sprite-set.js';
 
 /** The most rivals a grid of `slots` holds: every slot but the player's. */
 export function gridRivalCapacity(slots: number): number {
   return slots - 1;
+}
+
+/**
+ * The RACE class entry the player takes: the rearmost grid entry of its vehicle; an entry without a vehicle is the
+ * player's own vehicle (a class of any vehicle). Undefined where the class has none.
+ */
+export const ownEntry = <E extends SeriesEntry>(
+  runClass: { readonly entries: readonly E[] },
+  vehicleId: string | null,
+) => runClass.entries.filter((entry) => entry.slot !== null && (entry.vehicle ?? vehicleId) === vehicleId).at(-1);
+
+/**
+ * Where a class's RACE starts its field, by its course grid's slot indices, the player in `playerVehicleId`: the
+ * player's slot, and each other entry, in entry order, with its slot, null for one appearing on the road. The player
+ * takes the rearmost grid entry of its vehicle (`ownEntry`; a class with none for it starts no run of it, a
+ * `RangeError`); `own` keeps every grid entry's slot, `last` gives the player the rearmost of the grid entries' slots
+ * and the other grid entries, in order, the slots in front of it, and `first` the frontmost, and them the slots behind
+ * it.
+ */
+export function classGridSlots<E extends SeriesEntry>(
+  runClass: { readonly entries: readonly E[]; readonly playerSlot: SeriesClass['playerSlot'] },
+  playerVehicleId: string | null,
+) {
+  const own = ownEntry(runClass, playerVehicleId);
+  if (!own) throw new RangeError(`The field has no grid entry of ${playerVehicleId} for the player`);
+  const slots = runClass.entries.filter((entry) => entry.slot !== null).map((entry) => entry.slot!);
+  const otherGridSlots =
+    runClass.playerSlot === 'own' ? null : runClass.playerSlot === 'last' ? slots.slice(0, -1) : slots.slice(1);
+  let gridIndex = 0;
+  return Object.freeze({
+    player: runClass.playerSlot === 'own' ? own.slot! : runClass.playerSlot === 'last' ? slots.at(-1)! : slots[0]!,
+    others: Object.freeze(
+      runClass.entries
+        .filter((entry) => entry !== own)
+        .map((entry) =>
+          Object.freeze({
+            entry,
+            slot: entry.slot === null ? null : otherGridSlots ? otherGridSlots[gridIndex++]! : entry.slot,
+          }),
+        ),
+    ),
+  });
 }
 
 interface PlayerChoice {
@@ -45,7 +87,7 @@ export interface RunConfiguration extends PlayerChoice {
  * derive its rules: the one admission and derivation of every request. The vehicle must be one of the class's and the
  * color one of its sprite set. RACE takes the class's field, laps and traffic with its clock; TIME ATTACK runs alone,
  * without traffic or clock, the class's laps to a finish on a LINEAR course and without a finish on a CIRCUIT. The
- * field's grid entries fit the grid it starts from. `initialSpeed` is the start speed (the product's is 0).
+ * field's grid entries fit the grid it starts from, and the player has its own grid entry there (`classGridSlots`). `initialSpeed` is the start speed (the product's is 0).
  */
 export function compileRunConfiguration(
   request: RunRulesRequest,
@@ -91,5 +133,8 @@ export function compileRunConfiguration(
   ).length;
   const gridRivals = rules.mode === 'RACE' ? runClass.entries.filter((entry) => entry.slot !== null).length - 1 : 0;
   if (gridRivals > gridRivalCapacity(slots)) throw new RangeError('The authored grid cannot hold this field');
+  // The player stands in its own grid entry's slot, which RACE and TIME ATTACK alike start it from.
+  if (classGridSlots(runClass, request.vehicleId).player >= slots)
+    throw new RangeError(`The grid has no slot for the player in ${request.vehicleId}`);
   return Object.freeze({ ...choice, ...rules });
 }

@@ -2,7 +2,7 @@ import type { CourseIndex, CourseIndexEntry } from '../content/course-index.js';
 import {
   classCourse,
   runsAnyCourse,
-  standsOnGrid,
+  classVehicles,
   type CompiledSeries,
   type SeriesCatalog,
   type SeriesClass,
@@ -260,7 +260,7 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
     const runClass = classChoice!;
     const course = courseId!;
     const onCourse = { ...classCourse(runClass, course), fixedColors: runClass.fixedColors };
-    const candidates = runClass.vehicles ? runClass.vehicles.map(vehicleOf) : vehicles.filter(standsOnGrid);
+    const candidates = classVehicles(runClass, vehicles);
     const colorOf = (v: CompiledVehicleDefinition) =>
       runPlayerColor(onCourse, v, colors.get(v.compiledVehicle.id) ?? recordedColor(player, v));
     return row({

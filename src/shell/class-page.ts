@@ -1,7 +1,8 @@
 import type { CourseIndexEntry } from '../content/course-index.js';
 import type { ClassCourse, SeriesClass, SeriesEntry } from '../content/series-catalog.js';
 import { TEXT_PALETTES } from '../image/text-tiles.js';
-import { classGridSlots, runPlayerColor } from '../race/run-setup.js';
+import { runPlayerColor } from '../race/run-setup.js';
+import { classGridSlots } from '../race/run-configuration.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import {
   createVehiclePaletteVariant,

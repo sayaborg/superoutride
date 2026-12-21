@@ -57,6 +57,19 @@ export function standsOnGrid(vehicle: CompiledVehicleDefinition): boolean {
   return overallLength <= body.length && overallWidth <= body.width;
 }
 
+/**
+ * The vehicles a class offers the player: its candidates, or in a class of any vehicle every catalog vehicle that
+ * stands on a grid (`standsOnGrid`). SELECT VEHICLE shows them, and the build admits a run of each.
+ */
+export function classVehicles(
+  runClass: Pick<SeriesClass, 'vehicles'>,
+  vehicles: readonly CompiledVehicleDefinition[],
+): readonly CompiledVehicleDefinition[] {
+  return runClass.vehicles
+    ? runClass.vehicles.map((id) => vehicles.find((v) => v.compiledVehicle.id === id)!)
+    : vehicles.filter(standsOnGrid);
+}
+
 /** A vehicle that stands on no grid is refused as a class's candidate or entry (`standsOnGrid`). */
 function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): void {
   requireAdmission(
@@ -842,8 +855,8 @@ export function classOnCourse(
  * entry's slot is in the grid its field starts from (`courseStartGrid`), a field that is not all bikes has no bike
  * candidate on a course with a bike grid (whose reference run starts from that grid), every entry's stages and fork
  * lie in the run, every appearing entry has its place in its first stage for its vehicle (`appearancePlace`, as the
- * race finds it), and each rank limit names a race gate of the course with N below the field size. The build admits every class; a run admits the class it
- * drives.
+ * race finds it), and each rank limit names a race gate of the course with N below the field size. The build admits
+ * the class of every run the selection offers; a run admits the class it drives.
  */
 export function admitSeriesClass(
   settings: CourseClass,
