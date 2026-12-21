@@ -1,6 +1,7 @@
 import type { CourseElement, SectionPlan, SectionStructure } from '../authoring/course-structure.js';
 import type { ProfileReader } from '../../src/course/geometry/profile.js';
 import type { PlanStyle } from './course-plan-view.js';
+import { canvasPoint } from '../browser-shared/dom.js';
 import { pointerPress } from '../browser-shared/pending-edit.js';
 
 /** Metres between profile samples. */
@@ -152,13 +153,6 @@ export function createProfileView(
     );
   };
 
-  const local = (event: MouseEvent) => {
-    const box = canvas.getBoundingClientRect();
-    return {
-      x: ((event.clientX - box.left) / box.width) * canvas.width,
-      y: ((event.clientY - box.top) / box.height) * canvas.height,
-    };
-  };
   const pickAt = (px: number, py: number) => {
     let best: CourseElement | null = null,
       distance = PICK_PIXELS;
@@ -182,14 +176,14 @@ export function createProfileView(
   pointerPress(canvas, {
     down(event) {
       if (!section || !plan) return false;
-      const at = local(event);
+      const at = canvasPoint(canvas, event);
       press = { ...at, moved: false, drag: events.grab(toProfile(at.x, at.y), pickAt(at.x, at.y)) };
       frozen = press.drag !== null;
       return true;
     },
     move(event) {
       if (!press?.drag) return;
-      const at = local(event);
+      const at = canvasPoint(canvas, event);
       if (!press.moved && Math.hypot(at.x - press.x, at.y - press.y) < 3) return;
       press.moved = true;
       press.drag.move(toProfile(at.x, at.y));

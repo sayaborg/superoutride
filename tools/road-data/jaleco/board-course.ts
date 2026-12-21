@@ -26,7 +26,14 @@ import { layRoad } from '../shared/road-layout.js';
 import type { VerticalRadii } from '../shared/vertical-curves.js';
 import type { Bend, Kink } from '../shared/road-profile.js';
 import type { Material } from '../shared/road-surface.js';
-import { micrometre, simplified, spriteElement, stripElement } from '../shared/section-writing.js';
+import {
+  lateralLine,
+  micrometre,
+  simplified,
+  spriteElement,
+  stripElement,
+  widthLine,
+} from '../shared/section-writing.js';
 import { SKY_HORIZON } from '../shared/sky-baking.js';
 import { knotsWithin, readingLines } from '../shared/slanted-lines.js';
 import type { DrivenLanes, lanesOverTwoRoads } from '../shared/two-roads.js';
@@ -1059,31 +1066,20 @@ export function layBoardCourse(stage: BoardStage) {
       const inside = (s: number) => Math.min(Math.max(0, positionOf(s)), positionOf(span.to) - 1e-9);
       // Its lanes, those wide somewhere in it, along the street the course is on where two cross.
       const widthKnots = laneNames.map((l) =>
-        simplified(
-          steps.map(
-            (s) => [s, micrometre(laneAt(l, Math.max(0, positionOf(s))) * slant(inside(s)))] as [number, number],
-          ),
-        ),
+        steps.map((s): [number, number] => [s, micrometre(laneAt(l, Math.max(0, positionOf(s))) * slant(inside(s)))]),
       );
       const present = laneNames.filter((_, k) => widthKnots[k]!.some(([, w]) => w > 0));
-      const laneDocs: LaneDocument[] = present.map((l) => {
-        const w = widthKnots[laneNames.indexOf(l)]!;
-        const width = w.every(([, x]) => x === w[0]![1])
-          ? w[0]![1]
-          : w.map(([s, x]) => ({ at: positionAt(s), width: x }));
-        return { kind: 'lane', id: l, width };
-      });
+      const laneDocs: LaneDocument[] = present.map((l) => ({
+        kind: 'lane',
+        id: l,
+        width: widthLine(widthKnots[laneNames.indexOf(l)]!, positionAt),
+      }));
       // Its centre lane, the lane its Link before it leaves by.
       const centreLane = span.from > 0 ? courseLane(positionOf(span.from) - SAME_POSITION) : 'b';
-      const centre = simplified(
-        steps.map(
-          (s) =>
-            [s, micrometre(bend(inside(s), laneCentre(centreLane, Math.max(0, positionOf(s)))) * UNIT)] as [
-              number,
-              number,
-            ],
-        ),
-      );
+      const centre = steps.map((s): [number, number] => [
+        s,
+        micrometre(bend(inside(s), laneCentre(centreLane, Math.max(0, positionOf(s)))) * UNIT),
+      ]);
       // The lines a crossing's pictures are read from within this Section, each a Boundary within `LINE_TOLERANCE` of
       // its true line, and each edge's line and offset from it.
       const [pa, pb] = [Math.max(0, positionOf(span.from)), positionOf(span.to)];
@@ -1443,9 +1439,7 @@ export function layBoardCourse(stage: BoardStage) {
       return {
         lanes: laneDocs,
         centerLane: centreLane,
-        centerLateral: centre.every(([, v]) => v === centre[0]![1])
-          ? centre[0]![1]
-          : centre.map(([s, lateral]) => ({ at: positionAt(s), lateral })),
+        centerLateral: lateralLine(centre, positionAt),
         linkLane: courseLane((Math.max(0, positionOf(span.from)) + positionOf(span.to)) / 2),
         // Its lanes driven on its held road's surface's material wherever its pictures give them none (a clear run).
         strips: [

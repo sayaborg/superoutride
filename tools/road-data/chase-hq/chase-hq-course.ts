@@ -26,7 +26,14 @@ import { partedStrips, type Material } from '../shared/road-surface.js';
 import { isKerb } from '../shared/ground-material.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
-import { micrometre, simplified, spriteElement, stripElement } from '../shared/section-writing.js';
+import {
+  lateralLine,
+  micrometre,
+  simplified,
+  spriteElement,
+  stripElement,
+  widthLine,
+} from '../shared/section-writing.js';
 import {
   bandTurn,
   SkyBandsReport,
@@ -938,27 +945,20 @@ export function chaseHqCourses(set: RomSet) {
         };
         const widthOf = (k: number, s: number) => laneWidthAt(k, s, s === span.to);
         const widths = LANES.map((_, k) =>
-          simplified(steps(span.from, span.to).map((s) => [s, micrometre(widthOf(k, s))])),
+          steps(span.from, span.to).map((s): [number, number] => [s, micrometre(widthOf(k, s))]),
         );
         const present = LANES.filter((_, k) => widths[k]!.some(([, w]) => w !== 0));
-        const laneDocs: LaneDocument[] = present.map((lane) => {
-          const knots = widths[LANES.indexOf(lane)]!;
-          return {
-            kind: 'lane',
-            id: lane,
-            width: knots.every(([, w]) => w === knots[0]![1])
-              ? knots[0]![1]
-              : knots.map(([s, w]) => ({ at: positionAt(s), width: w })),
-          };
-        });
+        const laneDocs: LaneDocument[] = present.map((lane) => ({
+          kind: 'lane',
+          id: lane,
+          width: widthLine(widths[LANES.indexOf(lane)]!, positionAt),
+        }));
         // P lies between lanes c and d: the centre lane c's centre half its width left of it, else d's half right.
         const centerLane = centreFrom(span.from);
-        const centre = simplified(
-          steps(span.from, span.to).map((s) => [
-            s,
-            micrometre(((centerLane === 'c' ? -1 : 1) * widthOf(LANES.indexOf(centerLane), s)) / 2),
-          ]),
-        );
+        const centre = steps(span.from, span.to).map((s): [number, number] => [
+          s,
+          micrometre(((centerLane === 'c' ? -1 : 1) * widthOf(LANES.indexOf(centerLane), s)) / 2),
+        ]);
         const linkLane = centreFrom(span.to);
         // The stretch of the fork's 197 m within the Section, where the road not taken is drawn.
         const twoRoads = [Math.max(span.from, forkAt), Math.min(span.to, forkEnd)] as const;
@@ -1074,9 +1074,7 @@ export function chaseHqCourses(set: RomSet) {
         return {
           lanes: laneDocs,
           centerLane,
-          centerLateral: centre.every(([, v]) => v === centre[0]![1])
-            ? centre[0]![1]
-            : centre.map(([s, lateral]) => ({ at: positionAt(s), lateral })),
+          centerLateral: lateralLine(centre, positionAt),
           linkLane,
           strips: [...beyond, ...bandStrips, ...lineStrips, ...notTakenParts.strips],
           boundaries: notTakenParts.boundaries,

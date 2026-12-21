@@ -5,16 +5,24 @@
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
 import { curvePlan, lapRings, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
-import { curveReport, OriginalOutputs, ringsReport, round1, round3, type Conversion } from '../shared/conversion.js';
+import {
+  curveReport,
+  heightsReport,
+  OriginalOutputs,
+  ringsReport,
+  round1,
+  round3,
+  type Conversion,
+} from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { straightThrough } from '../shared/piecewise-linear.js';
 import { VERTICAL_RULES, PASSAGE_STEP } from '../shared/shared-constants.js';
 import type { Band } from '../shared/road-surface.js';
 import { bandScale, bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
-import { profileOf, type Bend, type Profile } from '../shared/road-profile.js';
+import { profileOf, type Bend } from '../shared/road-profile.js';
 import { laidProfile } from '../shared/vertical-curves.js';
-import { screenPieces, steepestGrade, type Piece } from '../shared/screen-pieces.js';
+import { screenPieces, type Piece } from '../shared/screen-pieces.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { finalLap2Inputs, readProjection } from './final-lap-2-screen-frames.js';
 import { assembleFinalLap2, type FinalLap2 } from './final-lap-2-rom.js';
@@ -228,17 +236,6 @@ function limitsReport(
     left: side((l) => l.left),
     right: side((l) => l.right),
     bodies: limitBodies(limits, objects, edge),
-  };
-}
-
-/** A lap's heights as the report gives them: its steepest grade, %, and its highest and lowest, metres from the line's. */
-function heightsReport(profile: Profile, length: number) {
-  const heights = Array.from({ length: Math.ceil(length) + 1 }, (_, k) => profile.height(Math.min(k, length)));
-  return {
-    steepest: round1(100 * steepestGrade(profile)),
-    highest: round1(Math.max(...heights)),
-    lowest: round1(Math.min(...heights)),
-    closes: round3(profile.height(length)),
   };
 }
 

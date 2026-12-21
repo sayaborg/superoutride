@@ -179,6 +179,24 @@ export function layPieces(pieces: readonly JoinPiece[]): Laid {
   return { width, height, pens, owner, fine, aspect, places, left, top };
 }
 
+/** Which of `of`, a thing's pieces, each of its reflection's `pieces` reflects: the one of its id at the reflected place. */
+export function reflectedPieces<T extends { readonly id: unknown; readonly piece: JoinPiece }>(
+  of: readonly T[],
+  pieces: readonly T[],
+): number[] {
+  const laid = layPieces(pieces.map((p) => p.piece));
+  const theirs = layPieces(of.map((p) => p.piece));
+  return pieces.map((p, k) => {
+    const w = p.piece.pixels.width * laid.places[k]!.times;
+    const x = laid.width - laid.places[k]!.x - w;
+    const j = of.findIndex(
+      (q, i) => q.id === p.id && theirs.places[i]!.x === x && theirs.places[i]!.y === laid.places[k]!.y,
+    );
+    if (j < 0) throw new Error(`A reflected arrangement's piece ${String(p.id)} has no counterpart`);
+    return j;
+  });
+}
+
 /**
  * How near two pieces' colored pixels lie to touch, grid pixels apart across and down at the most: a floating piece
  * and a standing one overlapping or neighbouring by side or corner (1); two floating ones with three clear pixels

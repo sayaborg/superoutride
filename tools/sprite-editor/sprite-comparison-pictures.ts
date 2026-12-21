@@ -1,8 +1,8 @@
-import { readCourseImage, type SpriteLevel, type CourseImage } from '../../src/image/sprite.js';
+import { type SpriteLevel, type CourseImage } from '../../src/image/sprite.js';
 import { placedOriginalBody } from '../graphics/sprite-basis.js';
 import { recipeOriginal, type SpriteRecipe } from '../graphics/sprite-import.js';
 import { shadowOffset, spriteLayers } from '../graphics/sprite-layers.js';
-import { assetOfBytes, type AssetBytes } from './sprite-import-bytes.js';
+import { assetOfBytes, readOriginals, type AssetBytes } from './sprite-import-bytes.js';
 import { placedProduct } from './sprite-placing.js';
 import { paintSlots, shadowWords, slotWords, type SlotRaster } from './slot-pixels.js';
 
@@ -61,18 +61,6 @@ export interface ComparisonPictures {
 /** A frame of slots with its base point. */
 type SlotFrame = SlotRaster & { readonly anchorX: number; readonly anchorY: number };
 
-// The originals read last, by key: a few, as the comparison goes from picture to picture and back.
-const read = new Map<string, CourseImage>();
-const original = (key: string, bytes: Uint8Array<ArrayBuffer>) => {
-  let asset = read.get(key);
-  if (!asset) {
-    asset = readCourseImage(JSON.parse(new TextDecoder().decode(bytes)));
-    read.set(key, asset);
-    for (const old of read.keys()) if (read.size > 8) read.delete(old);
-  }
-  return asset;
-};
-
 // The product masters asked for last, by their imports' keys.
 const products = new Map<string, CourseImage>();
 const held = (key: string, asset: AssetBytes | null) => {
@@ -93,7 +81,7 @@ export function comparisonPictures(request: ComparisonPicturesRequest): {
   readonly pictures: ComparisonPictures;
   readonly transfer: ImageBitmap[];
 } {
-  const originals = request.originals.map(({ key, bytes }) => original(key, bytes));
+  const originals = readOriginals(request.originals);
   const shapes = originals.map((asset): OriginalShape => {
     const level = asset.levels[0]!;
     return {

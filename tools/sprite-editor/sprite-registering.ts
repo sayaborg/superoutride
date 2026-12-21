@@ -9,29 +9,9 @@ import { contentDigest } from '../../src/core/content-digest.js';
 import { spriteLayers } from '../graphics/sprite-layers.js';
 import { decodeSpritePng, encodeSpritePng } from '../graphics/sprite-png.js';
 import { originalProductSource, registeredProductSource } from '../graphics/sprite-product.js';
-import type { MasterBytes } from './sprite-import-bytes.js';
+import { readOriginals, type MasterBytes, type OriginalFile } from './sprite-import-bytes.js';
 import type { SourceImage } from '../graphics/sprite-source-compiler.js';
 import { placedOriginal, placedProduct } from './sprite-placing.js';
-
-/** An original's file by the key of its revision, which a worker keeps a few of. */
-export interface OriginalFile {
-  readonly key: string;
-  readonly bytes: Uint8Array<ArrayBuffer>;
-}
-
-const read = new Map<string, CourseImage>();
-/** The originals of `files`, each read once for its key (the last few kept). */
-export function readOriginals(files: readonly OriginalFile[]): CourseImage[] {
-  return files.map(({ key, bytes }) => {
-    let asset = read.get(key);
-    if (!asset) {
-      asset = readCourseImage(JSON.parse(new TextDecoder().decode(bytes)));
-      read.set(key, asset);
-      for (const old of read.keys()) if (read.size > 8) read.delete(old);
-    }
-    return asset;
-  });
-}
 
 /**
  * The product picture's palettes made once from its master's colors: the default its import chose by the color rule

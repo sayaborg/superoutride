@@ -10,12 +10,7 @@ import { spritePen } from '../../tools/road-data/jaleco/zoom-sprites.ts';
 import { boardUses, zoomBoards } from '../../tools/road-data/jaleco/zoom-boards.ts';
 import { TRANSPARENT } from '../../tools/road-data/shared/sky-baking.ts';
 import { lanesOverTwoRoads } from '../../tools/road-data/shared/two-roads.ts';
-
-const writer = (bytes) => {
-  const put = (at, words) =>
-    words.forEach((w, i) => ((bytes[at + 2 * i] = (w >> 8) & 0xff), (bytes[at + 2 * i + 1] = w & 0xff)));
-  return { put, long: (at, v) => put(at, [(v >>> 16) & 0xffff, v & 0xffff]) };
-};
+import { writer } from './program-writer.mjs';
 
 test('a palette word is each channel’s four high bits then its low bit, put in RGB555’s places', () => {
   // Red 0b10101, green 0b01110, blue 0b11001: RRRR 1010, GGGG 0111, BBBB 1100, R 1, G 0, B 1, x.

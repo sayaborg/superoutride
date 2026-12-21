@@ -12,6 +12,7 @@ import {
   joinedColors,
   joinPlan,
   layPieces,
+  reflectedPieces,
   type JoinPiece,
   type Laid,
   type RoadPlan,
@@ -190,7 +191,7 @@ export function outrunJoining(
           pieces,
           combinations: new Map(),
           placed: 0,
-          ...(reflected ? { mirrors: { of: reflected, pieces: reflectedPieces(reflected, pieces) } } : {}),
+          ...(reflected ? { mirrors: { of: reflected, pieces: reflectedPieces(reflected.pieces, pieces) } } : {}),
         };
         arrangements.set(key, arrangement);
         for (const p of pieces) pieceNames.add(boardName(main, p.placement.use));
@@ -233,21 +234,6 @@ export function outrunJoining(
 
   /** An arrangement's reflection's key. */
   const mirrorKey = (a: Arrangement) => keyOf(a.pieces, layPieces(a.pieces.map((p) => p.piece)));
-
-  /** Which of `of`'s pieces each of `pieces`' reflects: the one of its id at the reflected place. */
-  const reflectedPieces = (of: Arrangement, pieces: readonly ArrangedPiece[]) => {
-    const laid = layPieces(pieces.map((p) => p.piece));
-    const theirs = layPieces(of.pieces.map((p) => p.piece));
-    return pieces.map((p, k) => {
-      const w = p.piece.pixels.width * laid.places[k]!.times;
-      const x = laid.width - laid.places[k]!.x - w;
-      const j = of.pieces.findIndex(
-        (q, i) => q.id === p.id && theirs.places[i]!.x === x && theirs.places[i]!.y === laid.places[k]!.y,
-      );
-      if (j < 0) throw new Error(`A reflected arrangement's piece ${p.id} has no counterpart`);
-      return j;
-    });
-  };
 
   /**
    * Each arrangement's picture: its pieces laid at the original's own size and cropped, its colors their (piece, pen)

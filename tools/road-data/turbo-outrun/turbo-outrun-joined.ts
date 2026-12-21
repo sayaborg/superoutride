@@ -12,6 +12,7 @@ import {
   joinedColors,
   joinPlan,
   layPieces,
+  reflectedPieces,
   shownPaletteName,
   type JoinPiece,
   type Laid,
@@ -129,21 +130,6 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
   /** An arrangement's reflection's key. */
   const mirrorKey = (a: Arrangement) => keyOf(a.pieces, layPieces(a.pieces.map((p) => p.piece)));
 
-  /** Which of `of`'s pieces each of `pieces`' reflects: the one of its id at the reflected place. */
-  const reflectedPieces = (of: Arrangement, pieces: readonly Placed[]) => {
-    const laid = layPieces(pieces.map((p) => p.piece));
-    const theirs = layPieces(of.pieces.map((p) => p.piece));
-    return pieces.map((p, k) => {
-      const w = p.piece.pixels.width * laid.places[k]!.times;
-      const x = laid.width - laid.places[k]!.x - w;
-      const j = of.pieces.findIndex(
-        (q, i) => q.id === p.id && theirs.places[i]!.x === x && theirs.places[i]!.y === laid.places[k]!.y,
-      );
-      if (j < 0) throw new Error(`A reflected arrangement's piece ${p.id} has no counterpart`);
-      return j;
-    });
-  };
-
   // The plan over every leg ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)),
   // a piece its size list, mirrored or not.
   const planId = (p: Placed) => `${p.id}${p.placement.use.mirrored ? '-mirrored' : ''}`;
@@ -196,7 +182,7 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
           pieces: members,
           combinations: new Map(),
           placed: 0,
-          ...(reflected ? { mirrors: { of: reflected, pieces: reflectedPieces(reflected, members) } } : {}),
+          ...(reflected ? { mirrors: { of: reflected, pieces: reflectedPieces(reflected.pieces, members) } } : {}),
         };
         arrangements.set(key, arrangement);
         for (const m of members) pieceNames.add(pictureName(m.placement.use));

@@ -660,23 +660,25 @@ function approaching() {
   return main;
 }
 
+/** The objects `points` bring out over a kilometre from GO, the road one width all the way. */
+const objectsOf = (main, points, resets = []) =>
+  roadObjects(main, points, {
+    go: 0,
+    end: 1000,
+    resets,
+    width: () => 212,
+    originalWidth: () => 212,
+    startRoad: -450,
+    startDepth: () => Infinity,
+    starts: [],
+    clock: CLOCK,
+  });
+
 test('objects pass the car where their depth, stepped once a phase unit from GO, reaches line 512, the clouds at half the rate', () => {
   const main = approaching();
   const unit = phaseUnit(CLOCK);
-  const objects = (points, resets = []) =>
-    roadObjects(main, points, {
-      go: 0,
-      end: 1000,
-      resets,
-      width: () => 212,
-      originalWidth: () => 212,
-      startRoad: -450,
-      startDepth: () => Infinity,
-      starts: [],
-      clock: CLOCK,
-    });
   // Where each object stands: a checkpoint banner's (drawing 6) or a cloud's (drawing 2).
-  const at = (type, position) => objects([{ position, count: 1, type }]).placements.map((o) => o.position);
+  const at = (type, position) => objectsOf(main, [{ position, count: 1, type }]).placements.map((o) => o.position);
   // The units of advance from depth `from` (16.16 lines) to line 512 by the test's table, a step of line × 0x400 for an
   // advance of 1.
   const units = (from, half = false) => {
@@ -693,24 +695,12 @@ test('objects pass the car where their depth, stepped once a phase unit from GO,
 
 test("a stretch's end ends the point it was running, and objects find no slot past 79", () => {
   const main = approaching();
-  const run = (points, resets) =>
-    roadObjects(main, points, {
-      go: 0,
-      end: 1000,
-      resets,
-      width: () => 212,
-      originalWidth: () => 212,
-      startRoad: -450,
-      startDepth: () => Infinity,
-      starts: [],
-      clock: CLOCK,
-    });
   // Two objects a position from 100 to 110 of 60: the stretch ending at 110 leaves the other 38 unshown.
-  const ended = run([{ position: 100, count: 60, type: 4 }], [110]);
+  const ended = objectsOf(main, [{ position: 100, count: 60, type: 4 }], [110]);
   assert.equal(ended.placements.length, 22);
   assert.equal(ended.ended.objects, 38);
   // 200 clouds two a position live more than 80 positions each: no more than 79 at once.
-  const crowded = run([{ position: 0, count: 200, type: 5 }], []);
+  const crowded = objectsOf(main, [{ position: 0, count: 200, type: 5 }], []);
   assert.equal(crowded.placements.length + crowded.dropped, 200);
   assert.ok(crowded.dropped > 0);
 });

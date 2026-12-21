@@ -1,6 +1,7 @@
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import type { UnderlayAlignment } from '../authoring/course-underlays.js';
 import type { CourseElement, ResolvedLine, SectionPlan, SectionStructure } from '../authoring/course-structure.js';
+import { canvasPoint } from '../browser-shared/dom.js';
 import { pointerPress } from '../browser-shared/pending-edit.js';
 
 /** Element layers an author shows or hides. */
@@ -299,16 +300,9 @@ export function createPlanView(
     };
     return nearest(section.elements.filter((e) => e.pointer === selected)) ?? nearest(section.elements);
   };
-  const local = (event: MouseEvent) => {
-    const box = canvas.getBoundingClientRect();
-    return {
-      x: ((event.clientX - box.left) / box.width) * canvas.width,
-      y: ((event.clientY - box.top) / box.height) * canvas.height,
-    };
-  };
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
-    const at = local(event);
+    const at = canvasPoint(canvas, event);
     const before = toPlan(at.x, at.y);
     scale *= Math.exp(-event.deltaY * 0.0015);
     const after = toPlan(at.x, at.y);
@@ -319,13 +313,13 @@ export function createPlanView(
   let press: { x: number; y: number; moved: boolean; drag: PlanDrag | null } | null = null;
   pointerPress(canvas, {
     down(event) {
-      const at = local(event);
+      const at = canvasPoint(canvas, event);
       press = { ...at, moved: false, drag: events.grab(toPlan(at.x, at.y), 1 / scale, pickAt(at.x, at.y)) };
       return true;
     },
     move(event) {
       if (!press) return;
-      const at = local(event);
+      const at = canvasPoint(canvas, event);
       if (!press.moved && Math.hypot(at.x - press.x, at.y - press.y) < 3) return;
       press.moved = true;
       if (press.drag) return press.drag.move(toPlan(at.x, at.y));

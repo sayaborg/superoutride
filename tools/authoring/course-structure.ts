@@ -301,6 +301,8 @@ export function createSectionReadingMemo(): SectionReadingMemo {
 interface SectionContext {
   readonly plan: SectionPlan | null;
   readonly planProblem: Problem | null;
+  /** A written position's station on the plan; refused, at `path`, when the plan does not compile. */
+  readonly resolve: (at: CoursePosition, path: string) => ReturnType<typeof resolveCoursePosition>;
   readonly lanes: CompiledLanes;
   readonly boundaries: ReadonlyMap<string, CompiledBoundary>;
   readonly boundaryProblem: Problem | null;
@@ -337,7 +339,7 @@ function readSectionContext(section: SectionDocument, pointer: string): SectionC
     boundaryProblem ??= problemOf(error, `${pointer}/boundaries`);
   }
   const courseLines: CourseLines = { boundaries, lanes };
-  return { plan, planProblem, lanes, boundaries, boundaryProblem, courseLines };
+  return { plan, planProblem, resolve, lanes, boundaries, boundaryProblem, courseLines };
 }
 
 /**
@@ -424,7 +426,7 @@ function readSection(
       if (memo.contexts.size > MEMO_CONTEXTS + memo.kept.size && !memo.kept.has(old)) memo.contexts.delete(old);
     context = kept;
   }
-  const { plan, planProblem, lanes, boundaries, boundaryProblem, courseLines } =
+  const { plan, planProblem, resolve, lanes, boundaries, boundaryProblem, courseLines } =
     context ?? readSectionContext(section, pointer);
   const profileKey = memo?.id(section.profile) ?? '';
   if (context && !context.heights.has(profileKey))
@@ -463,10 +465,6 @@ function readSection(
     if (!plan || s === null) return { x: null, z: null };
     const point = plan.toWorld(s, l ?? 0);
     return { x: point.x, z: point.z };
-  };
-  const resolve = (at: CoursePosition, path: string) => {
-    if (!plan) throw new CourseInputError('invalid_plan', path, planProblem?.message ?? 'The plan does not compile');
-    return resolveCoursePosition(at, plan.joints, path);
   };
 
   /** One element: its written positions and laterals resolved at the element's station. */
