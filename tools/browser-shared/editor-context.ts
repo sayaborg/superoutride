@@ -77,10 +77,11 @@ export interface EditorContext {
   /**
    * One edit made from files as this page holds them when its turn comes. `from` names each file it is made from with
    * the revision a screen read it at: when another page has written one since, the edit is refused and said; when only
-   * this page has, `make` is given the files as they stand now (null for an absent one), so edits made one after another
-   * (a value typed after Tab, an arrow key held down) each build on the one before. `make` returns the files to write
-   * (null deletes; any file outside `from` carries the revision found); the promise settles with the revision written,
-   * or null when nothing was, and rejects with `make`'s error. `label` names the history step, or gives its name once
+   * this page has, `make` is given the files as they stand now (null for an absent one; one there that fails to read
+   * rejects the edit, `make` never called), so edits made one after another (a value typed after Tab, an arrow key held
+   * down) each build on the one before. `make` returns the files to write (null deletes; any file outside `from`
+   * carries the revision found); the promise settles with the revision written, or null when nothing was, and rejects
+   * with a read's or `make`'s error. `label` names the history step, or gives its name once
    * `make` has made the writes. An `exact` edit carries a result worked out from the files as read (an imported PNG, a
    * palette made off the page's thread): any write since, this page's own included, refuses it.
    */
