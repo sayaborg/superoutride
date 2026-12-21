@@ -61,8 +61,7 @@ holds and links the section here that states its rule; this is their one map.
   Zilog's manuals encode them, for the research listings (`z80-instructions`, `z8000-instructions`).
 - **Sega's 16-bit hardware** (`sega-16/`), how its hardware is read and nothing of the port: the images the ROMs make
   (`rom-images`: the tile ROMs' bit planes and a tile's pixels, the sprite ROMs'
-  words, the road ROM's lines and an edge's pixels a line fitted across them), the sprite hardware's pixels and its
-  shadows' frames (`sprite-pixels`), and the display the originals draw on (`display`: its screen's 224 rows, its pixels' 15/14 aspect, the shadow pen 10, the
+  words, the road ROM's lines and an edge's pixels a line fitted across them), the sprite hardware's pixels (`sprite-pixels`), and the display the originals draw on (`display`: its screen's 224 rows, its pixels' 15/14 aspect, the shadow pen 10, the
   background layers' 1536 and 2048 pixels and where they show at heading 0 by a hardware's display offset,
   `layerMiddles`), which each original gives the shared rules.
 - **The Out Run hardware** (`out-run-hardware/`), the parts OUTRUN's and TURBO OUTRUN's programs lay alike and the

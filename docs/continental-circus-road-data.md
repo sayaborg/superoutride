@@ -75,7 +75,7 @@ Its heights are the main program's 3D road (`continental-circus-heights`), whole
 (M 0x77E8 to 0x7848, 0x7910 to 0x7988). A hill starts 0x40B positions before its record's place or where the hill
 before it ends, the later, so hills queue (1 of MONACO's 8 to 24 of BRAZIL's 42 held back, none of JAPAN's 10); within
 it the height is its sample there over its base, the height reached less its first sample, and after it that base less
-its first sample again, each shape running from a to −a (`lapHills`, `lapHeight`). Up is the height's negative (M 0x5BC4
+its first sample again, each shape running from a to −a (`lapHills`). Up is the height's negative (M 0x5BC4
 to 0x5BE2), a unit of it as many rows at a distance as a lateral unit is columns. Every lap closes, its last hill ending
 before its line: they reach 0.99 to 2.38 million units above the line, SPAIN 40,000 below it, the steepest step 81.8
 units a position (40.9 in MONACO and JAPAN).
