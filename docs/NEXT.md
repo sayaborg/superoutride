@@ -8,75 +8,12 @@ Each line is one area as it stands, with the document that owns it.
   TIME ATTACK and FREE PLAY's classes. Without DEV, FREE PLAY offers the courses a series runs (TSUKUBA, and for now the
   originals of the ARCADE TRIBUTE series delivered and RENDEZVOUS's roads); the other originals' courses, in no series, are DEV's
   ([Architecture](architecture.md), [Run setup](content-and-gameplay.md#run-setup)).
-- The [six racing vehicles](racing-vehicles.md) are catalog vehicles for FREE PLAY with provisional pictures and sound.
-  The NSR500 of 1984 is K's SUPER HANG-ON machine ([Stage NSR](#stage-nsr--the-nsr500-of-1984-and-super-hang-ons-one-make)).
-  Lotus 79 ARCADE SPEC and McLaren M23 ARCADE SPEC have two actual forward ratios and opt into contact explosion/recovery; the
-  M23's are two of its six, named `L` and `H`, and its pictures, baked from K's model, are in eight colors
-  ([Racing vehicles](racing-vehicles.md#mclaren-m23-historical-reference-versus-pp-spec)). The owner's scope is
-  vehicle content and this contact response; any other physics addition needs prior confirmation.
-- The [five production road motorcycles](road-bikes.md) are FREE PLAY entries with original provisional sprites,
-  four colors and four-stroke sound. Their source ledger and shared-solver measurements distinguish verified
-  specifications from estimates. Existing traffic policy and series eligibility remain unchanged; new physics
-  still requires prior confirmation. The Honda XR600R of 1985, beside them in the same ledger, is K's ENDURO RACER
-  machine ([Stage XR](#stage-xr--the-xr600r-of-1985-and-enduro-racers-machine)).
-- The [fourteen arcade car selections](chase-turbo-vehicles.md) are provisional FREE PLAY entries, bringing the catalog
-  to 35 vehicles before the M23 ARCADE SPEC, 36 with it, 37 with the NSR500 of 1984, 38 with the XR600R of 1985 and 39 with
-  the RX-7 Turbo II of 1987, K's TOP SPEED car, 38 again without the NSR500 of 1987 (Stage MF), 37 without the 911
-  TURBO 3.3 of 1989, 38 with the Beetle 1500 of 1968
-  ([Stage VW113](#stage-vw113--the-beetle-1500-of-1968-in-out-runs-traffic)), 39 with the F-150 of 1975
-  ([Stage F150](#stage-f150--the-f-150-of-1975-in-out-runs-traffic)), 40 with the Corvette Stingray of 1970
-  ([Stage C3](#stage-c3--the-corvette-stingray-of-1970-in-out-runs-traffic)), 41 with the F-700 of 1980
-  ([Stage F700](#stage-f700--the-f-700-of-1980-in-out-runs-traffic)), 42 with the 325i Convertible of 1987
-  ([Stage E30](#stage-e30--the-325i-convertible-of-1987-in-out-runs-traffic)), 43 with the 300ZX 2+2 of 1984, 44 with
-  its police car, 45 with the Econoline E-150 of
-  1983 ([Stage E150](#stage-e150--the-econoline-e-150-of-1983-in-out-runs-traffic)), 46 with the Morris 850 of 1960,
-  47 with the Cargo CF6000 of 1986 ([Stage CF](#stage-cf--the-cargo-cf6000-of-1986-and-the-f-700-repainted)) and 46
-  again without the Mini 850 of 1964, which the Morris 850 replaces
-  ([Stage M850](#stage-m850--the-morris-850-of-1960-in-turbo-outruns-traffic)), 47 with the SJ 410 Pick-up of 1983
-  ([Stage SJ](#stage-sj--the-sj-410-pick-up-of-1983-in-out-runs-traffic)), 48 with the 240D of 1977
-  ([Stage W123](#stage-w123--the-240d-of-1977-in-out-runs-and-top-speeds-traffic)), 49 with the Wrangler of 1987 and 48
-  again without the 1995 Wrangler, which it replaces
-  ([Stage YJ](#stage-yj--the-wrangler-of-1987-in-three-series-traffic)), 49 with the LTD Country Squire of 1979
-  ([Stage SQ](#stage-sq--the-ltd-country-squire-of-1979-in-top-speeds-and-chase-hqs-traffic)), 50 with the Supra
-  Turbo of 1987 ([Stage A70](#stage-a70--the-supra-turbo-of-1987-in-top-speeds-traffic)), 52 with the 300ZX Turbo
-  of 1984 and its police car, 50 again without the 300ZX 2+2 and its police car, which they replace, and 49 without
-  the Toyota pickup of 1980 ([Stage ZT](#stage-zt--the-300zx-turbo-of-1984-and-its-police-car-in-the-22s-place)) and
-  51 with the Sedan deVille of 1980 and its police car
-  ([Stage CD](#stage-cd--the-sedan-deville-of-1980-and-its-police-car)) and 52 with the Firebird Trans Am of 1979
-  ([Stage FB](#stage-fb--the-firebird-trans-am-of-1979)), and 50 without the 928 S of 1984 and the DELTA HF
-  INTEGRALE, which no series runs ([Stage TF](#stage-tf--traffic-in-two-kinds)), and 49 without the Corvette C4 of 1989
-  ([Stage C4R](#stage-c4r--the-corvette-c4-of-1984-on-turbo-outruns-racing-line)) and 50 with the M3 of 1987 and 51
-  with the V8 Vantage of 1987 ([Stage MV](#stage-mv--the-m3-and-the-v8-vantage-of-1987)), in the same ledger; the Nova 250 of 1977 is now
-  the Nova of 1975, and the police Nova of 1977 the Nova of 1975's police car
-  ([Stage NV](#stage-nv--the-nova-of-1975-and-its-police-car))
-  ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored),
-  [the Beetle's](chase-turbo-vehicles.md#volkswagen-beetle-1500-of-1968-sources-versus-authored),
-  [the F-150's](chase-turbo-vehicles.md#ford-f-150-of-1975-sources-versus-authored),
-  [the Corvette Stingray's](chase-turbo-vehicles.md#chevrolet-corvette-stingray-of-1970-sources-versus-authored),
-  [the F-700's](chase-turbo-vehicles.md#ford-f-700-of-1980-sources-versus-authored),
-  [the Nova of 1975's](chase-turbo-vehicles.md#chevrolet-nova-of-1975-sources-versus-authored),
-  [the 325i Convertible's](chase-turbo-vehicles.md#bmw-325i-convertible-of-1987-sources-versus-authored),
-  [the Econoline E-150's](chase-turbo-vehicles.md#ford-econoline-e-150-of-1983-sources-versus-authored),
-  [the Morris 850's](chase-turbo-vehicles.md#morris-850-of-1960-sources-versus-authored),
-  [the Cargo CF6000's](chase-turbo-vehicles.md#ford-cargo-cf6000-of-1986-sources-versus-authored),
-  [the SJ 410 Pick-up's](chase-turbo-vehicles.md#suzuki-sj-410-pick-up-of-1983-sources-versus-authored),
-  [the 240D's](chase-turbo-vehicles.md#mercedes-benz-240d-of-1977-sources-versus-authored),
-  [the Wrangler of 1987's](chase-turbo-vehicles.md#jeep-wrangler-of-1987-sources-versus-authored),
-  [the LTD Country Squire's](chase-turbo-vehicles.md#ford-ltd-country-squire-of-1979-sources-versus-authored),
-  [the Supra Turbo's](chase-turbo-vehicles.md#toyota-supra-turbo-of-1987-sources-versus-authored),
-  [the 300ZX Turbo's](chase-turbo-vehicles.md#nissan-300zx-turbo-of-1984-sources-versus-authored),
-  [the Sedan deVille's](chase-turbo-vehicles.md#cadillac-sedan-deville-of-1980-sources-versus-authored),
-  [the Trans Am's](chase-turbo-vehicles.md#pontiac-firebird-trans-am-of-1979-sources-versus-authored),
-  [the M3's](chase-turbo-vehicles.md#bmw-m3-of-1987-sources-versus-authored),
-  [the V8 Vantage's](chase-turbo-vehicles.md#aston-martin-v8-vantage-of-1987-sources-versus-authored)). Among the fourteen, the
-  928 S4 of 1987 is K's CHASE H.Q. car, on the real car's values ([Stage P928](#stage-p928--the-928-s4-of-1987)), and
-  the Turbo Esprit of 1984 the car it chases ([Stage E82](#stage-e82--the-turbo-esprit-of-1984-chase-hqs-rival)), the
-  Countach 5000 QV of 1985 the car it chases on the second stage
-  ([Stage C5K](#stage-c5k--the-countach-5000-qv-of-1985s-pictures)), the 911 Turbo 3.3 of 1986 the car chased in
-  its third stage ([Stage P930](#stage-p930--the-911-turbo-33-of-1986s-pictures)) and the GTO of 1984 the car chased
-  in its fourth ([Stage F114](#stage-f114--the-gto-of-1984s-pictures)). The
-  1986 Porsche 930 and 1984 Corvette C4 have replaced their 1989 versions; the unidentified box truck remains
-  deferred. The ledger owns specification limits and validation.
+- **Vehicles.** Fifty-nine catalog vehicles, each its definition, listing, engine sound and picture recipe
+  ([Vehicle physics](vehicle-physics.md), [Audio](audio.md), [Image assets](image-assets.md#vehicle-sprite-sets)); the
+  ledgers hold their sources and estimates ([Racing vehicles](racing-vehicles.md), [Road motorcycles](road-bikes.md),
+  [Arcade car selections](chase-turbo-vehicles.md)), and DRIFT SPEC's derivatives are
+  [Calibration](calibration.md)'s. Physics beyond vehicle content and the contact response needs K's prior
+  confirmation. What K has yet to see or decide is [below](#vehicles-what-k-has-yet-to-see-or-decide).
 - **Product.** TSUKUBA, the first product course, is timed by CLUBMAN, the first product series, with its
   PRODUCTION 750, GTI CUP and 911 CUP classes; the [product specification](product.md) is Stage 16's target
   ([Product courses](content-and-gameplay.md#product-courses),
@@ -106,10 +43,9 @@ Each line is one area as it stands, with the document that owns it.
   plane; the camera stands 6 m behind and 2 m above the player's base point
   ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
   [Image assets](image-assets.md)).
-- **Pictures.** GOLF GTI 16V's pictures are a generated set, VFR750R's a 3D prototype,
-  TESTAROSSA's, the RX-7 Turbo II of 1987's, the 911 TURBO 3.3 of 1986's, the GTO of 1984's, the Beetle 1500 of 1968's, the F-150 of 1975's, the Corvette Stingray of 1970's, the F-700 of 1980's, the two Novas of 1975's, the 325i Convertible of 1987's, the Econoline E-150 of 1983's, the Morris 850 of 1960's, the Cargo CF6000 of 1986's, the SJ 410 Pick-up of 1983's, the 240D of 1977's, the Wrangler of 1987's, the LTD Country Squire of 1979's, the Supra Turbo of 1987's, the 300ZX Turbo of 1984's and its police car's, the Sedan deVille of 1980's and its police car's, the Firebird Trans Am of 1979's, the Corvette C4 of 1984's, the M3 of 1987's, the V8 Vantage of 1987's, the M23 ARCADE SPEC's, the NSR500 of 1984's and
-  the XR600R of 1985's baked from K's models, the three cars' with a car's glossy finish, the other vehicles' converted provisional pictures
-  ([Vehicle picture generator](image-assets.md#vehicle-picture-generator), [Model solids](image-assets.md#model-solids)).
+- **Pictures.** Each vehicle's set is made from its recipe by one command: GOLF GTI 16V's from four views, K's models
+  baked, nine from shapes; VFR750R's and the code-drawn sets are provisional
+  ([Vehicle sprite sets](image-assets.md#vehicle-sprite-sets)).
 - **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
   admits the measured racing lines, reference times and pace schedules, which `npm run measure` saves under `content/`
   ([Build outputs](development.md#build-outputs), [Measured products](development.md#measured-products)).
@@ -121,9 +57,9 @@ Each line is one area as it stands, with the document that owns it.
   friction circle, the game-wide load sensitivity, a vehicle's grip balance between its axles), protection, steering
   and recovery ([Vehicle physics](vehicle-physics.md)); the motorcycles' tuning remains
   ([Stage TR](#stage-tr--the-brush-tire)).
-- **Audio.** The audio scene and sound graph, engine sounds by one model of the exhaust's tubes and spaces (Stage ES:
-  afterfires the powertrain decides, one kernel, the light one ([Stage EL](#stage-el--the-light-engine-sound)), a compressor before each vehicle's measured gain;
-  silencers in eight so far, [Stage MF](#stage-mf--silencers-and-turbines-in-the-engine-sounds)), tire audio (UNIFIED),
+- **Audio.** The audio scene and sound graph, engine sounds by one exhaust kernel reading each vehicle's tubes and
+  spaces, its afterfires the powertrain's, a compressor before each vehicle's measured gain
+  ([The exhaust kernel](audio.md#the-exhaust-kernel)), tire audio (UNIFIED),
   recordings and music, effects and contact sound; the recordings are placeholders until K's files replace them
   ([Audio](audio.md), [Tire audio](tire-audio.md), [placeholder recordings](#placeholder-recordings)).
 - **Puffs.** From the rear alone: tire smoke, spray and dust, sparks and the exhaust's flame, by the work a contact loses
@@ -444,18 +380,6 @@ stage of breaking things.
   way the camera looks and the light comes from behind the camera's right ([Board shadows](architecture.md#board-shadows)).
   Looking ahead nothing changes. DEV: the attract demo's FRONT, FRONT QUARTER and APPROACH shots on OUT RUN.
 
-## Stage FV — The far view's one rule
-
-K's decisions of 2026-12-16: the far view is one picture at infinity in every original, turning by physics alone, and
-the design the most consistent ([Sky baking](original-road-data.md#sky-baking)'s five rules). TOP SPEED's and CHASE
-H.Q.'s skies face where their originals load each picture, as its rule 4 asks, in place of the course's start; FV-2
-faces again only where the facing band's picture changes (CHASE H.Q. conversion version 27, TOP SPEED's 32); only their
-Sections' sky yaw origins change. Moving BIG RUN's and CISCO
-HEAT's facing (`yawOf`) onto the shared `pictureShown`: CISCO HEAT's with CHF-7, BIG RUN's with BX-4l (done).
-
-For K to look at in DEV: TOP SPEED's and CHASE H.Q.'s far view where its picture changes, out of a tunnel especially:
-the city or the clouds ahead as the original shows them there, and no jump where only the clouds or the colors change.
-
 ## Stage JX-5 — The JALECO skies at their scenes' own rows
 
 K's decision (2026-12-17): each scene's sky at the row offset it is loaded at, its plane's moves up and down not
@@ -586,876 +510,104 @@ its sky in its tunnel, so it has none: its tunnel's and JAPAN's bridge's things 
 FINAL LAP 2 JAPAN's underpass is laid once where its lap passes under itself, its walls' stretch with it. The passages
 (K, 2026-11-06) are gone.
 
-## Stage NSR — The NSR500 of 1984 and SUPER HANG-ON's one-make
-
-K's decisions of 2026-11-18 are in place (NSR-1 to NSR-6): the Honda NSR500 of 1984 is a vehicle of
-its own ([Racing vehicles](racing-vehicles.md#honda-nsr500-of-1984-historical-reference-versus-authored)), for now on
-the default tire with its CG 0.30 of its wheelbase high, its pictures baked from K's second model
-([Model solids](image-assets.md#model-solids)), and ARCADE TRIBUTE - SUPER HANG-ON is its one-make in eight liveries
-([Series documents](content-and-gameplay.md#series-documents)). What stays open, for K:
-
-- To look at in DEV: the back seen riding (the white leathers' shading, the V on the back, the tail's color, the four
-  outlets, the black knees), the spun wheels, the eight liveries near and far and BLACK/RED and WHITE/GREEN from the
-  side, and cornering on the default tire.
-- Not decided: the tire's real values, the eight liveries' values, the description text (195 characters, over the
-  190 limit, with no field to hold it), a source for the six ratios, the 1984 machine's wheelbase and front tire, and
-  AFRICA's second stage, where the reference run runs wide into the course limit twice.
-- Two-wheelers' center of gravity. They carry their mass 0.30 of the wheelbase high for now (K, 2026-11-18). An
-  estimate for the NSR500 of 1984 with its rider gives 0.66 m (0.48 of the wheelbase), but at that height a lifted
-  wheel is held at 15 degrees and the bike brakes and launches at about half the planned rate; to be handled for all
-  two-wheelers together. The estimate and its measurements are kept on `claude/nsr-6-cg-0.66-record`.
-
-## Stage XR — The XR600R of 1985 and ENDURO RACER's machine
-
-K's decisions of 2026-11-18 are in place (XR-1 to XR-3 and XR-5): the Honda XR600R of 1985 is a vehicle of its own,
-rider and machine as one, its values the stage's auditor's
-([Road motorcycles](road-bikes.md#honda-xr600r-of-1985-sources-versus-authored)), on its real tires and the default
-tire with its CG 0.30 of its wheelbase high; its pictures are baked from K's model in three paints, red, blue and yellow, of
-three, two and three steps, and six greys ([Model solids](image-assets.md#model-solids)); and ARCADE TRIBUTE - ENDURO
-RACER is ridden on it in its eight liveries ([Series documents](content-and-gameplay.md#series-documents)). It has its
-own engine sound, a single through its twin head pipes into one silencer
-([Calibration](calibration.md#exhaust-topologies)). What stays open, for K:
-
-- To look at in DEV: the back seen riding (the yellow suit's shading, the brake lamp on the tail, the silencer on the
-  right, the thin front wheel), the eight liveries near and far, WHITE/RED (a white machine) and ORANGE/BLACK (a black
-  suit), the attitude on dirt and hills, and hitting rocks and logs; and the single's sound, at idle, through the gears
-  and as a rival.
-- Not decided: the static front share, the redline and the torque curve's shape (no source), its top speed (141 km/h
-  at the fuel cut in fifth; a 1985 test gives 83 mph, 133.6 km/h, likely held by drag, so the drag and the redline,
-  both without a source, stay as they are for now), the two-wheeler's CG, the tire's real values, the eight liveries'
-  values and the rivals' liveries, the light (L2, as the NSR500 of 1984), the description, the sound's values (its
-  exhaust's lengths and diameters and the valve's lift are estimates), and the 1985 front tire's designation and
-  caster.
-
-## Stage F110 — The TESTAROSSA of 1984
-
-K's decisions of 2026-11-19: TESTAROSSA is the first, 1984 European coupé (one mirror on the left A pillar,
-centre-lock wheels, 240/45 VR 415 and 280/45 VR 415 tyres), its wheel radii 0.3155 and 0.3335 m
-([Vehicle physics](vehicle-physics.md)); its pictures are baked from K's model with a car's glossy finish
-(F110-1), in eight of Ferrari's colors whose base colors K has taken (F110-2), named in full, METALLIZZATO
-included (F110-3; [Model solids](image-assets.md#model-solids)): a color name is up to 24 characters, and the vehicle
-card draws one too long for its COLOR line's normal font in the small print ([Browser](browser.md)). The stage is
-closed (K, 2026-11-19). Not decided, and K has asked for no change:
-
-- BIANCO and ARGENTO are hard to tell apart in the pictures, and two of BIANCO's steps are the same color; K keeps both.
-- The red's steps look grainy.
-- The roughness (0.10 on the paint and glass, 0.90 on the other black parts) and the finish's values.
-- Seen squarely from the front the pictures take almost no glare (the near-level bonnet does not return a high sun to
-  the low camera).
-- Not checked against primary sources: second gear (2.104; one source gives 2.014), the compression ratio (9.2; one
-  table gives 9.3) and the mass (1625 kg; its source is not recorded).
-
-## Stage P959 — The Porsche 959 of 1987 and TURBO OUTRUN's rival
-
-K's decisions of 2026-11-19 and 20: TURBO OUTRUN's rival is the Porsche 959, the existing vehicle corrected rather than
-a new one: `PORSCHE_959_1987`, the 1987 European Komfort, left-hand drive, its values the real car's as far as they are
-known and estimated as faithfully as can be where they are not, its mass based on 1,600 kg, its gears shown G 1 2 3 4 5,
-no mechanism added (the second turbo's onset, PSK's varying split and the ride height stay out; the steady curve and the
-fixed 0.4 front share stay), its exhaust in the real car's form, four period colors in English with GRAND PRIX WHITE the
-default, and its pictures baked from K's model by the car baking of F110-1 ([Arcade car
-selections](chase-turbo-vehicles.md#porsche-959-of-1987-sources-versus-authored)). P959-1 renamed it; P959-2 corrected
-its driving, sound, listing and gear names, `G` added to the segment characters. P959-3 baked its
-pictures from K's model (`porsche-959-1987`, the model kept on `codex/porsche-959-1987-glb-source`, not for main) in the
-four colors and made it the rival of TURBO OUTRUN's four classes in place of `911_TURBO_3_3`'s `white`; the ledger's
-procedural shapes no longer draw it.
-
-- The stage auditor's choices, for K: the stage's name and its split into three PRs, the identifiers, the curve's second
-  point at 2,500 rpm (401 N m), the redline of 7,300 rpm, the mass's derived values, the drag and the 40:60 share, the
-  sound's estimates, the wheel radii kept at this ledger's 0.315 and 0.311 m, the colors' RGB, the `G`'s form (a 6
-  without its middle bar) and the rival's change in the pictures' PR.
-- To look at in DEV: SELECT VEHICLE showing the 959 as 1987, its four colors and GRAND PRIX WHITE the default; the
-  gears, G to 5, on the HUD and the card, and the `G`'s form; G's shortness, fifth's pull, the strength below 2,500 rpm
-  (more than before) and the 150 kg added; the sound against the old one, low and high; the pictures near and far in the
-  four colors (the white's bright faces and the dark grey above all), the glass's reflections, the back and the tyres;
-  and in TURBO OUTRUN the white 959 as the rival, the height of its ▼ RIVAL mark and its pace.
-- The colors' order is K's (2026-11-20): the recipe's first color is the model's own, measured rather than recolored,
-  so GUARDS RED, the model's red (231, 10, 14), comes first and SELECT VEHICLE offers GUARDS RED, GRAND PRIX WHITE,
-  SILVER METALLIC, GRAPHITE METALLIC; GRAND PRIX WHITE is the default.
-- Not decided: the four colors' RGB are provisional, not measured from paint samples, and the two metallics are solid
-  colors; the white's two brightest steps are almost one color (its steps stay seven); the redline of 7,300 rpm and the
-  torques at 2,500 and 3,000 rpm are secondary figures, not checked in the factory's curve or the owner's manual; below
-  2,500 rpm there is no source (the curve gives about 326 N m at 2,000 rpm, against the estimated 235 before); at 3,000
-  rpm the curve gives 417.5 N m against the article's 408, no point added to keep five; the second turbo's onset (about
-  4,200 to 4,300 rpm) is not in the curve (K); the wheel radii follow this ledger's rule (0.315, 0.311 m), about 2 %
-  below the tires' nominal 0.3216 and 0.3179 m, which the TESTAROSSA, the RX-7 and the F40 use, and whether to make one
-  rule is K's; the 1,600 kg is the nominal 1,450 + 150 rounded (K), the weighed figures spread over 1,530 to 1,630 kg;
-  the 40:60 share and the frontal area of 1.92 m² are not checked in primary sources; the sound's exhaust valve of 33
-  mm, its opening, the lengths and the primaries' diameter are estimates and the outlets' number is not confirmed, and
-  the cross tube ([Stage MF](#stage-mf--silencers-and-turbines-in-the-engine-sounds)), the switching valve and the
-  wastegate are not in the sound; the fixed 0.4 front share is provisional; the pictures' wheelbase is 2,301 mm against
-  the real 2,272 mm (K accepted it); the catalogue's values (ratios, final drive, the exhaust's layout, the tires) are
-  the stage auditor's reading, its hosts unreachable from the PR's environment; at TURBO OUTRUN's start the original
-  places the 959 3.26 m left of the car, and the grid stays; the turbo button is the series' question.
-
-## Stage P928 — The 928 S4 of 1987
-
-K's decisions of 2026-11-19 and 2026-11-20: CHASE H.Q.'s car is taken for the Porsche 928 S4 of 1987, US specification,
-left-hand drive, the five-speed manual G28/13 and the M28/41 engine. The existing `PORSCHE_928_S4_1987` is corrected to
-the real car's values, not added again, and its exhaust is written as the real car joins it
-([Arcade car selections](chase-turbo-vehicles.md#porsche-928-s4-of-1987-sources-versus-authored)). P928-1 has done
-that: the G28/13's ratios, the 675 rpm idle and the 1,549 mm front track, and the two banks apart to the rear silencer
-([Calibration](calibration.md#exhaust-topologies)).
-
-- P928-2 has baked `porsche-928-s4-1987` from K's model (SHA-256 `c43ba501…`, on `codex/928-s4-1987-glb-source`,
-  never on main) by the car baking of F110-1 with the RX-7's recipe, in eight colors, the default `black`
-  ([Model solids](image-assets.md#model-solids)); the four game colors, the S4's procedural shape and its ledger
-  pictures are gone. The 928 S of 1984's shape and pictures are byte-identical.
-- To look at in DEV: SELECT VEHICLE's eight colors for the 928 S4, BLACK the default; the black body's shape read
-  through its reflections and steps; the glass, the rear spoiler and the back; the rear wheels a little hidden by the
-  fenders; the bright panel between the tail lamps and the brake lamp lit; the eight colors told apart far away. The
-  sound, the banks meeting at the rear against the former separate banks, the 675 rpm idle, and the pipes' lengths and
-  the catalysts' and silencers' bodies ([Stage MF](#stage-mf--silencers-and-turbines-in-the-engine-sounds)) moved on
-  ENGINE SOUNDS; first gear's shortness and fourth's and fifth's pull. On the flat it gives 0–60 mph in 5.35 s against
-  the quoted 5.7 s (5.1 s in one list), the quarter mile in 13.83 s against 14.1 s, and 271 km/h in fifth at 5,200 rpm
-  against the claimed 165 mph (266 km/h).
-- The stage auditor's choices, awaiting K: the stage's name and split, the eight colors (K: eight "for now") with their
-  keys and provisional base colors, the wheel radii kept, the torque curve's first point moved to the idle, the
-  exhaust's estimated values and the valve's 240°, and the pictures' rim radius (0.2207 m).
-- The eight colors' base colors are provisional, not measured from paint samples; the three metallics are flat colors
-  without flake; whether all eight were offered on the 1987 US car is not checked against a primary source.
-- The wheel radii stay at the ledger's 0.305 and 0.306 m, about 3% under the tires' nominal 0.3157 and 0.3135 m;
-  TESTAROSSA, the RX-7 and the F40 (Stage F120) use the nominal radii, the 959 the ledger's. Whether to make them one is
-  K's.
-- Estimates: the torque curve's points at 675, 1,875 and 6,600 rpm; the exhaust's lengths ([Stage
-  MF](#stage-mf--silencers-and-turbines-in-the-engine-sounds)), which cylinders take the long primaries and whether the
-  42 mm is inside or outside; the 50:50 axle split, the CG height and the frontal area. The exhaust valve's 33 mm and
-  240° and the pipes' diameters are owners' and vendors' figures, not a shop manual's. The rear silencer's outlet (two
-  round tailpipes or one oval) is said to differ by year and market; the 1987 US car is written with two.
-- The cited sources were not reachable from P928-1's environment; their values are the auditor's reading.
-- The pictures (P928-2): 4,521 mm long against the car's 4,523 mm, one exhaust outlet against the car's two; the flat
-  panel between the tail lamps, in the body color, shines bright from behind, and K keeps it; the real car's PORSCHE
-  lettering recessed in it is not in the model.
-- CHASE H.Q.'s series runs it, the player's car in black and the fifth stage's in GUARDS RED, for now (Stage HQ). Not
-  decided: CHASE H.Q.'s turbo and beacon, its own tire values and its steering picture.
-
-## Stage P930 — The 911 TURBO 3.3 of 1986's pictures
-
-K's decisions of 2026-11-23: the car chased in CHASE H.Q.'s third stage is taken for the Porsche 911 Turbo (930), the
-existing `911_TURBO_3_3_1986` (1986, Europe, 4MT; MF-6), not added again; its pictures are baked from K's model by the
-car baking of F110-1 in place of the four-view set; its four colors, keys and silver default stay, named by Porsche's
-names ([Arcade car selections](chase-turbo-vehicles.md#porsche-911-turbo-33-of-1986-the-third-stages-car)). Its
-driving and sound are unchanged.
-
-- P930-1 has baked `911-turbo-3-3-1986` from K's model (SHA-256 `a589debd…`, on `codex/911-turbo-3-3-1986-glb-source`,
-  never on main) with the RX-7's recipe, in SILVER METALLIC, BLACK, GUARDS RED and GRAND PRIX WHITE
-  ([Model solids](image-assets.md#model-solids)); the four views are gone, GOLF GTI 16V's four-view set
-  byte-identical.
-- To look at in DEV: SELECT VEHICLE's four colors and their names, silver the default; CLUBMAN's 911 CUP, its
-  sixteen colors as before and the back of the car ahead; the six windows told from the matt black around them, the
-  doors' windows and the mirrors; the back: the wing's black rim, the grey band, the brake lamps and their lighting, the
-  bumper guards; the wheels' white rims and black centres; OUT RUN's traffic 911 and the four colors told apart far
-  away; the size against the earlier pictures and beside the 928 S4.
-- The stage auditor's choices, awaiting K: the stage's name and one PR, the colors' keys kept, the four base colors
-  (the 928 S4's of the same names), the pictures' rim radius (0.2207 m) and the driving left unchanged.
-- The four base colors are provisional, not measured from paint samples. Whether all four were offered on the 1986
-  European car is not checked against a primary source, and Silver Metallic's code is not fixed (L936 and 980 are
-  both given).
-- The rear track: the definition's 1,501 mm, while some sources give the 1986 car 1,492 mm. Whether to change it is K's.
-- The wheel radii: the definition's 0.304 and 0.306 m, the pictures' the tires' nominal 0.316 and 0.3135 m. Whether to
-  make them one is K's.
-- The rear band is dark grey; the real car's is a red reflector. Drawing it red needs the baking to split the greys'
-  steps, not done in this stage. The turbo script and the band's lettering are rough, as the model has them.
-- The shelf below the rear window stands above the glass in places (painted as glass); the rear window's upper edge is
-  a little jagged. The engine cover's grille, the front bumper's strip and the other small parts are as K painted them.
-- CHASE H.Q.'s series runs it as the third stage's car in SILVER for now (Stage HQ). Not decided: CHASE H.Q.'s turbo
-  and beacon.
-
-## Stage F114 — The GTO of 1984's pictures
-
-K's decisions of 2026-11-23 and 2026-11-24: the car chased in CHASE H.Q.'s fourth stage is taken for the Ferrari GTO,
-K's choice rather than a claim about the original; the 911 Turbo 3.3 of 1986 is the third stage's. The existing
-`FERRARI_GTO_1984` (1984, Europe, 5MT; MF-7) is mended, not added again: its pictures are baked from K's model by the
-car baking of F110-1, every black part matt, in two colors, ROSSO CORSA, the real car's, and H.Q. BLUE, the arcade
-original's and no real color; the four game colors go ([Model solids](image-assets.md#model-solids), [Arcade car
-selections](chase-turbo-vehicles.md#ferrari-gto-of-1984-the-fourth-stages-car)). Its driving and its sound are not
-changed, and no series runs it.
-
-- F114-1 (K adopted it, 2026-11-24): `ferrari-gto-1984` baked from K's model (SHA-256 `4a9d61f0…`, on
-  `codex/ferrari-gto-1984-glb-source`, never on main) by the RX-7's recipe, the default `rosso-corsa`; the GTO's
-  procedural shape and its ledger pictures go, as C5K-1 did. The other procedural shapes and pictures, the 928 S of
-  1984's and the PICKUP's among them, are byte-identical.
-- To look at in DEV: SELECT VEHICLE's two colors for the GTO, ROSSO CORSA the default; the six windows (reflecting)
-  told from the matt black frames round them; the back: the upright rear window and the black well behind it, the tail
-  lamps (the outer grey, the inner the brake lamp) and how they light, the panel between them, the black bumper and the
-  running gear seen below; the front: the black bumper and grille, the headlamps and the bonnet's louvres; the wheels'
-  rims white, not drawn reddish or bluish, and the tyres under the arches; the two colors told apart far away; its size
-  beside the Countach, the 911 Turbo 3.3 and the 928 S4.
-- The stage auditor's choices, adopted with F114-1 (K, 2026-11-24): the stage's name `F114` (Tipo F114) and its one PR; the default red (K:
-  "good"); the colors' keys and base colors; the pictures' rim radii (0.240 and 0.245 m, the model's); the driving left
-  as it is.
-- The two base colors are provisional, not measured from paint samples; H.Q. BLUE is the arcade original's color, its
-  base the earlier set's blue. Rosso Corsa's code is not fixed (FER 300/6 and 300/9 are both given;
-  [Arcade car selections](chase-turbo-vehicles.md#evidence-actually-consulted)).
-- The wheel radii: the definition's 0.305 and 0.319 m, the pictures' the tyres' nominal 0.3157 and 0.3307 m. Whether
-  to make them one is K's. At the nominal size the tyres stand close under the arches (17–18 mm front, 12–13 mm rear;
-  they do not touch).
-- The model's wheels are large for their tyres (rims about 0.24 m, against a 16-inch rim's 0.203 m).
-- The outer tail lamps' amber is drawn grey: drawing it amber or red needs the baking to split the greys' steps, not
-  done in this stage.
-- The flat, glossy panel between the tail lamps shines white seen almost straight from behind, as the 928 S4's does; K
-  has seen it and keeps it.
-- As the model has them: the grille's horse is rough, a small bump stays at the left wiper's root, the wall below the
-  upright rear window is a little jagged at its lower edge (wall and floor matt black), and the body's faces are not
-  smoothed (only the windscreen, the rear window, the well's floor and part of the rear panel were flattened).
-- The front fenders are 10 mm a side narrower than the rear (K's model); the overhangs are not compared with a source.
-- CHASE H.Q.'s series runs it as the fourth stage's car in H.Q. BLUE for now (Stage HQ). Not decided: CHASE H.Q.'s
-  turbo and beacon; the 928 S of 1984 keeps its procedural pictures, the fifth stage's car being the 928 S4 in red (K,
-  2026-11-24).
-
-## Stage VW113 — The Beetle 1500 of 1968 in OUT RUN's traffic
-
-K's decisions of 2026-11-24: the Volkswagen Beetle 1500 of 1968 (Type 1 / 113 Deluxe Sedan, US, left-hand drive, 4MT,
-without a sunroof, the iron-tail lamps) is a vehicle of its own, `VOLKSWAGEN_BEETLE_1500_1968`, and replaces the Mini
-850 in OUT RUN's traffic; the Mini 850 stays in TURBO OUTRUN's. Its torque curve is the DIN figures'; its exhaust has no
-expansion chamber, each primary's run within the silencer counted in its length, the four primaries of one length; the
-rear indicators stay as the model has them; its pictures are baked from K's model by the car baking
-([Arcade car selections](chase-turbo-vehicles.md#volkswagen-beetle-1500-of-1968-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)). The colors' choice and default were left to the stage auditor.
-
-- VW113-1: the vehicle added (definition, sound, listing, the set baked from K's model, SHA-256 `400113de…`, on
-  `codex/volkswagen-beetle-1500-1968-glb-source`, never on main), the engine loudness measured again.
-- VW113-2: OUT RUN's traffic takes the Beetle in the Mini 850's place, of the same weight and place in each of the six
-  classes; no measured product changes. TURBO OUTRUN's traffic keeps the Mini 850.
-- The stage auditor's choices, awaiting K: the names `VW113`, `VOLKSWAGEN_BEETLE_1500_1968` and
-  `volkswagen-beetle-1500-1968`; the seven colors, their order, keys and base colors, SAVANNA BEIGE the default; the
-  definition's estimates; the two PRs.
-- To look at in DEV: SELECT VEHICLE's seven colors, SAVANNA BEIGE the default, and the exhaust's picture (four
-  primaries, two tails); revving and driving's sound; OUT RUN's traffic with Beetles and no Mini, and the Beetle small
-  and far away; the windows told from the matt black (the bumpers' bands, the running boards); its size beside the
-  GOLF, the 911 Turbo 3.3 and the PICKUP.
-- Estimates: the rear share 0.58, the CG height (0.53 m), the wheel radius (0.31 m), the CdA (0.864 m²) and the redline
-  (4,500 rpm).
-- The valve's opening, 0.3174, is from the cam's angles at 1 mm lift; correct it when the nominal angles are read.
-- The first and third primaries' length is an estimate (±50 mm). The video's silencer is the type with two preheat
-  pipes (1971 on), the 1968 car's the type with one; the connecting pipes are the same 614 mm apart, so the inside is
-  taken as the same.
-- The 1968 US car's rear indicators were red all over (amber from 1973); the model's are amber, and K keeps them.
-- The seven base colors are provisional, not measured from paint samples; the codes are not read from the factory's
-  color table.
-- Drawn grey: the tail lamps' amber and white and the front indicators. An amber tinge of the original model stays inside
-  the headlamps.
-- The tyres' lowest point stands 5 mm above the road (the radius matched at the tread's ribs); the tyres clear the
-  fenders by 4–7 mm (they do not touch).
-- The body's faces are not smoothed; only the seven windows were made flat.
-- The owner's manual's tables (the mass, the axle loads) were not read.
-
-## Stage F150 — The F-150 of 1975 in OUT RUN's traffic
-
-K's decisions of 2026-11-25: the Ford F-150 of 1975 (Custom, Regular Cab, Styleside, 4×2, 133 in, 300 Six, 3MT) is a
-vehicle of its own, `FORD_F_150_1975`, on the dimensions the sources give, and replaces the TOYOTA PICKUP in OUT RUN's
-traffic; the TOYOTA PICKUP stays. Its pictures are baked from K's model by the car baking at a spacing of 0.004 m, its
-large mirrors and rear step bumper (options) kept, the tailgate's face and both bumpers smoothed (the FORD lettering
-gone), the box's inside in the body's color, the rear bumper at the drawing's 25 mm, the tyres round and on the road.
-Its 4.84 m run after the manifold is one tube
-([Arcade car selections](chase-turbo-vehicles.md#ford-f-150-of-1975-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)). The colors' choice and default were left to the stage auditor.
-
-- F150-1a: a grid makes room for each form's grid body, a constant since Stage GG (K, 2026-12-02; [the
-  grid](original-road-data.md#the-grid)): a car 6 × 2.15 m, within which the F-150 (5.476 m) stands on a grid.
-- F150-1: the vehicle added (definition, sound, listing, the set baked from K's model, SHA-256 `1944c926…`, on
-  `codex/ford-f-150-1975-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- F150-2: OUT RUN's traffic takes the F-150 in the TOYOTA PICKUP's place, of the same weight and place in each of the
-  six classes; no measured product changes.
-- The stage auditor's choices, awaiting K: the names `F150`, `FORD_F_150_1975` and `ford-f-150-1975`; the eight colors,
-  their base colors and WIND BLUE the default (no source gives the colors' sales); the definition's estimates; the
-  exhaust's form; the three PRs.
-- To look at in DEV: SELECT VEHICLE's eight colors, WIND BLUE the default; revving and driving's sound (a low-revving six); OUT RUN's traffic with F-150s and no TOYOTA PICKUP, and the
-  F-150 small and far away; the tyres on the road and the shadow; the box's inside in the body's color, the smooth
-  tailgate and bumpers, the rear bumper's step; its size beside the GOLF and the 911 Turbo 3.3, and in the lanes.
-- The height, 1.819 m, has no support (an owner's post about a 1979 F-100); the drawing's side view measures about
-  1.758 m at the design attitude. The height table (76BB060) was not read.
-- Estimates: the rear share 0.43, the CG height (0.70 m), the wheel radius (0.355 m), the CdA (1.65 m²), the idle
-  (650 rpm), the redline (4,000 rpm) and the final drive (3.50; only 3.25 or 3.50 could be narrowed to).
-- The power is the 120 hp rating; a table gives 101 hp for the same year. The service manual's tables, the primary
-  source, were not read. The valves and the cam are a later year's and an enthusiast's measurement.
-- The primaries' lengths are estimates; the run after the manifold is read from the drawing (±0.15 m).
-- The large mirrors and the rear bumper are options: the Custom's standard were small mirrors and no rear bumper.
-- The eight base colors are provisional; nothing supports them as the colors most sold then.
-- As the model has them: a bump like a spare tyre on the box's floor; the windscreen was flattened by up to 43 mm; a
-  thin light-blue reflection on the rear bumper's top (a grey).
-- Drawn grey: the front indicators, the side markers and the rear lamps' white.
-- Smoothed are only the four windows, the tailgate's outer face (to 0.69 m either side of the centre) and both
-  bumpers; the doors, the box's sides, the fenders and the bonnet keep their waves, and how to smooth them is not
-  decided. The rear bumper's steps beside the plate and its ends are only lightly smoothed.
-- The pictures' spacing (K, 2026-11-25): 0.004 m for the F-150 alone, the other sets 0.008 m. When every set is baked
-  again, the baker is to choose it from the size of a texel at the nearest point, not a number for each vehicle.
-- The other vehicles' tyres (K, 2026-11-25): the one rule is round, the centre one radius up and the lowest point on the
-  road. Only the F-150 keeps it now; the other models' tyres float a few millimetres (the Beetle's 5 mm), their centres
-  set from the round part. They are mended and baked again when every set is (the colors' adjustment), not in this
-  stage.
-
-## Stage C3 — The Corvette Stingray of 1970 in OUT RUN's traffic
-
-K's decisions of 2026-11-25: the Chevrolet Corvette Stingray of 1970 (Sport Coupe, Model 19437, ZQ3 350 V8, Muncie M20
-four-speed, US) is a vehicle of its own, `CORVETTE_C3_1970`, and replaces the CORVETTE C4 1984 in OUT RUN's traffic;
-the C4 1984 stays, in no series. Its power is net, estimated from gross figures; its pictures are baked from K's model
-by the car baking, its shape as the model has it, the outer two rear lamps alone as brake lamps, in eight colors. Its
-two 4.44 m runs are one tube each
-([Arcade car selections](chase-turbo-vehicles.md#chevrolet-corvette-stingray-of-1970-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)).
-
-- C3-1: the vehicle added (definition, sound, listing, the set baked from K's model, SHA-256 `bc6733bd…`, on
-  `codex/corvette-c3-1970-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- C3-2: OUT RUN's traffic takes the Corvette Stingray in the C4 1984's place, of the same weight and place in each of
-  the six classes; no measured product changes.
-- The stage auditor's choices, awaiting K: the names `C3`, `CORVETTE_C3_1970` and `corvette-c3-1970`; the eight base
-  colors and MONZA RED the default (no source gives the colors' sales); the net power's estimate; the definition's
-  estimates; the exhaust's lengths; the tyre radius 0.332 m from GM's 772 revolutions a mile; the two PRs.
-- To look at in DEV: SELECT VEHICLE's eight colors, MONZA RED the default; revving and driving's sound (a V8, two separate pipes); OUT RUN's traffic
-  with the Stingray and no C4 1984, and the Stingray small and far away; the tyres on the road and the fenders' gaps
-  (13 mm front, 20 mm rear), the shadow; from behind, the outer two lamps alone lighting under the brake; its size
-  beside the BEETLE, the GOLF and the 911 Turbo 3.3.
-- The power is an estimate: the 1971 gross-to-net ratio (210 / 270) laid on the 1970 gross figures; the 1970 car has no
-  net figures.
-- The redline, 5,300 rpm, is not checked against a source.
-- Estimates: the CG height, the CdA, the primaries' lengths and diameter and the run after each manifold (4.44 m; no
-  source gives the pipes' lengths).
-- The eight base colors are provisional. CORVETTE BRONZE is not in the February 1970 table (a later color).
-- Where the model differs from the car (K: as the model has it): a door mirror each side; all four rear lamps red (the
-  real inner two are reversing lamps); a one-piece roof (no T-top bar); the rear lamps 0.61–0.62 m high (GM: 27.1 in,
-  0.688 m).
-- The width is scaled differently front and rear; the widest point is 5 mm wider than GM's.
-- The windscreen was flattened by up to 68 mm (half of it within 3.8 mm).
-- The body's waves are not smoothed (only the four windows were made flat); how to smooth them is not decided.
-- Drawn grey: the inner rear lamps, the front indicators and the side markers.
-- The CORVETTE C4 1984 stays, in no series.
-
-## Stage F700 — The F-700 of 1980 in OUT RUN's traffic
-
-K's decisions of 2026-11-25: the Ford F-700 of 1980 (F70, 4×2 Regular Cab, 171 in, the 370-4V gasoline V8, 5MT and a
-two-speed axle written as its high range, a 14 ft × 96 in dry van, US) is a vehicle of its own, `FORD_F_700_1980`, and
-OUT RUN's traffic takes it as a seventh vehicle, none replaced. Its pictures are baked from K's model by the car baking
-at a spacing of 0.004 m, in four key colors (red, blue, yellow, white; the box's right side the original, the left
-mirrored, until Stage CF repainted the sides), the wheels' discs grey, one yellow step, in eight colors
-([Arcade car selections](chase-turbo-vehicles.md#ford-f-700-of-1980-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)).
-
-- F700-0: a vehicle taller than the camera is framed from its nearest point, so its picture's top is not cut; no saved
-  set changes.
-- F700-1: the vehicle added (definition, sound, listing, the set baked from K's model, SHA-256 `89b21b24…`, on
-  `codex/ford-f-700-1980-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- F700-2: OUT RUN's traffic takes the F-700 as its seventh vehicle, of weight 1, in each of the six classes; no measured
-  product changes.
-- The stage auditor's choices, awaiting K: the names `F700`, `FORD_F_700_1980` and `ford-f-700-1980`; the eight
-  colors' base colors and names, WHITE the default; the ramps (red 3, blue 2, yellow 1, white 3, glass 2, greys 3); the
-  brake lamps the lower lamps' red alone; the definition's estimates; the exhaust's form; the weight 1; the three PRs.
-- To look at in DEV: SELECT VEHICLE's eight colors, WHITE the default; revving and driving's sound (a V8, one outlet,
-  low revs); OUT RUN's traffic with the F-700 and the other six, and the F-700 small and far away; its back whole to
-  the top, without speckle, and the eight boxes told apart; the tyres on the road and the shadow; the brake lamps; how
-  it sits in the lanes, and the view from behind it.
-- The box's frame height, 1,099 mm (K's source), was not checked by the auditor; the 1986 truck measured 3,435 mm high
-  (its box's height not given).
-- The 1980 370-4V's power is not found; the 1990 net figures are used, and the 1980 gross reads as 197 hp (an
-  estimate).
-- Estimates: the gear and axle ratios, the compression, idle and redline (the axle's low range not written, K); the
-  empty mass, the CG height, the rear share, the wheel radius and the CdA; every exhaust number; the tyres' 1.019 m,
-  from which the cab's 2.35 m height follows (no primary source for the cab's width and height).
-- The front fenders' 2,457 mm has no source (it follows the 1986 truck's front track); the auctioned truck's bumper
-  looks narrower than its fenders, the model's about as wide; not changed.
-- The rear track is the model's 1.823 m (measured 1.840 m); the rear inner tyres are about 3 mm smaller in radius.
-- The rear doors open as two leaves (K's source shows a roll-up door); the left side's lettering was mirrored until Stage CF.
-- The brake lamps are the lower lamps alone; the box's round red corner lamps and reflectors are drawn grey.
-- The white looks grey on the rear face and the sides (lit from the front, three steps); the yellow band is one step
-  (K).
-- The eight colors' base colors and names are provisional.
-- The windscreen keeps its wipers: 71 % of it lies within 3 mm of the flat face.
-- The F-700 is longer and wider than a car's grid body: it stands on no grid, and no class runs it (K, 2026-12-02;
-  [Run setup](content-and-gameplay.md#run-setup)).
-- The pictures' spacing: 0.004 m for the F-150 and the F-700, 0.008 m for the others, until the baker chooses it when
-  every set is baked again (K, Stage F150).
-
-## Stage NV — The Nova of 1975 and its police car
-
-K's decisions of 2026-11-26: the catalog's two Novas of 1977, drawn by code, become the 1975 US Chevrolet Nova 4-Door
-Sedan (1XX69, the LM1 350 4-barrel, the Turbo Hydra-Matic, a 3.08 axle) and its police car, both baked from K's models.
-The two have the same mechanics and sound, the police car differing in looks alone; 9C1's equipment is not followed.
-Each has its own definition, the two files the same, and the police car's listing names the Nova's sound. The number
-plates and badges are flat and blank. The police car's four colors are black, green, yellow and red with white, black
-and white the default, with a star on the doors and a lamp on the roof; the Nova's eight are GM's 1975 colors
-([Arcade car selections](chase-turbo-vehicles.md#chevrolet-nova-of-1975-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)).
-
-- NV-1: the Nova 250 of 1977 replaced by `CHEVROLET_NOVA_1975` (definition, sound, listing, the set baked from K's model,
-  SHA-256 `46d411d3…`, on `codex/chevrolet-nova-1975-glb-source`, never on main), in its selection order and in TURBO
-  OUTRUN's traffic; the engine loudness measured again.
-- NV-2: the police Nova of 1977 replaced by `CHEVROLET_NOVA_POLICE_1975` (the set baked from K's second model, SHA-256
-  `4ed46430…`, on `codex/chevrolet-nova-police-1975-glb-source`, never on main), its definition the Nova's, held equal
-  by a test, its sound the Nova's; the procedural Novas' shapes removed.
-- NV-3: OUT RUN's traffic takes `CHEVROLET_NOVA_1975` as its eighth vehicle, of weight 1, in each of the six classes;
-  no measured product changes.
-- Not built in this stage (K's plans): the police car as CISCO HEAT's own car and TURBO OUTRUN's police, and the Nova in
-  CHASE H.Q.'s traffic.
-- SELECT VEHICLE offers the police car's colors in its set's order, RED & WHITE first, not K's order (BLACK & WHITE,
-  GREEN, YELLOW, RED); BLACK & WHITE stays the default. Not changed: the order is the set's.
-- The doors' star is a few pixels in the pictures; how it looks is K's to judge on a device.
-- To look at in DEV: the Nova's sound (a V8 through one crossover, one silencer and two tails; its loudness measured,
-  not heard); SELECT VEHICLE's eight colors, RED the default; the Nova small and far away in TURBO OUTRUN's traffic.
-- Estimates: the axles (a front share of 0.543), the CG height, springs, damping, travel and drag (the Nova 250's), the
-  wheel radius (FR78-14 as 205/75-14), the redline (4,400 rpm), every exhaust tube's length and the diameter; the
-  colors' base colors.
-- The measuring tool's `generate` is killed for want of memory in a 16 GB container (each worker compiles the content
-  again, about 6 GB); NV-1's and NV-2's loudness was measured by the same plan and jobs run in one process.
-
-## Stage E30 — The 325i Convertible of 1987 in OUT RUN's traffic
-
-K's decisions of 2026-11-27: the BMW 325i Convertible of 1987 (E30, US, left-hand drive, the M20B25, 5MT), its top
-folded and a driver in the left seat, is a vehicle of its own, `BMW_325I_CONVERTIBLE_1987`, and OUT RUN's traffic takes
-it, none replaced; other US courses are to take it later. Its pictures are baked from K's model at a spacing of 0.004 m
-in one key color, the body and the driver's clothes, in eight BMW colors, a dark and a light blue among them; the round
-badges and the `325i` lettering stay, and the body's sides from the doors back have the front fender's section
-([Arcade car selections](chase-turbo-vehicles.md#bmw-325i-convertible-of-1987-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)).
-
-- E30-1: the vehicle added (definition, sound, listing, the set baked from K's model, SHA-256 `95834f1d…`, on
-  `codex/bmw-325i-convertible-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- E30-2: OUT RUN's traffic takes the 325i Convertible after its vehicles, of weight 1, in each of the six classes; no
-  measured product changes.
-- Its exhaust is the first with two tubes between the same two junctions (the pipes from the converter to the rear
-  silencer); the loudness measurement runs it to −42.2 LUFS, not heard.
-- SELECT VEHICLE opens on ALPINE WHITE, the default, as 2/8: the colors are offered in the set's order, CINNABAR RED,
-  the key's, first. Not changed.
-- To look at in DEV: revving and driving's sound; the eight colors, the two blues told apart; the rear indicators'
-  amber, a grey step that barely shows; the brake lamps (the rear lamps' red and the lamp above the boot lid); the
-  front tyres 2 mm above the road.
-- Estimates: the axles (a front share of 0.51), the CG height, springs, damping, travel, the frontal area (1.86 m²),
-  idle and redline; the cam's lift and duration (not BMW's); every exhaust tube's length and the diameter; the colors'
-  base colors. Its height is the catalogue's with the top raised (1.369 m); the pictures' top is the windscreen's
-  frame, 1.366 m.
-- Not checked: BMW's 1987 color catalogue, and whether the Convertible offered all eight colors.
-
-## Stage E150 — The Econoline E-150 of 1983 in OUT RUN's traffic
-
-K's decisions of 2026-11-27: the Ford Econoline E-150 Regular Van of 1983 (US, the 138 in wheelbase, the 4.9 L inline
-six, the four-speed overdrive manual) is a vehicle of its own, `FORD_ECONOLINE_E_150_1983`, and OUT RUN's traffic takes
-it as its tenth vehicle, none replaced; K plans it also as a car standing on CISCO HEAT's streets, which neither that
-series nor standing cars on main yet allow. The model is sized to the 3,505 mm wheelbase and the base van's 5,253 mm
-length. K's model is a converted van (a roof rack, a ladder and a spare tyre at the rear, a front guard); K had its
-wipers taken off, the right side's debris levelled, the ladder made chrome and the roof's ribs body colour, the garbled
-lettering and emblems kept
-([Arcade car selections](chase-turbo-vehicles.md#ford-econoline-e-150-of-1983-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)).
-
-- E150-1: the van added (definition, sound, listing, the set baked from K's model, SHA-256 `bbaddb68…`, on
-  `codex/ford-econoline-e-150-1983-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- E150-2: OUT RUN's traffic takes the van after its vehicles, of weight 1, in each of the six classes; no measured
-  product changes.
-- The loudness measurement runs its sound to −46.2 LUFS (the F-150's, the same engine, −45.9), not heard.
-- SELECT VEHICLE opens on LIGHT DESERT TAN, the default, as 2/8: the colors are offered in the set's order, CANDYAPPLE
-  RED, the key's, first. Not changed.
-- To look at in DEV: revving and driving's sound; the eight colors; the chrome (bumpers, guard, ladder, rack) in the
-  greys; the brake lamps; the van among the traffic, the largest after the F-700 (5.25 × 2.03 × 2.06 m); its pictures'
-  length, 5.488 m end to end with the guard and the spare tyre (the definition's 5.253 m is bumper to bumper); the rack's
-  top at 2.085 m; the tyres 0 to 1 mm above the road.
-- Estimates and secondary sources: the mass (the catalogue's GVWR less its payload), the axles (a front share of 0.55),
-  the CG height (0.75 m), springs, damping, travel, the Cd and frontal area (0.50, 3.4 m²); the bore, stroke,
-  compression, power and torque (web pages, which differ: 115 hp at 3,000, 117 hp at 3,400, 122 hp at 3,000); the
-  redline (3,500 rpm, chosen for the curve's check), idle (650) and final (3.50, both the F-150's); the overdrive's
-  0.71 (0.7837 also exists; which the van had was not checked); the exhaust after the manifold (one 5 m tube); the
-  colors' base colors. The overhangs (0.617 and 1.130 m) are the model's own share, Ford giving none.
-- Its yaw inertia is 4,887 kg m², the ledger's formula rounded to the nearest (4,886.7); the stage brief gave 4,886.
-- The model's own note (`extras.note`) is from before the ladder and the roof's ribs were changed; the branch's commit
-  message is the right account. The model is not remade (its SHA-256 would change).
-- Not checked: Ford's 1983 color catalogue.
-
-## Stage M850 — The Morris 850 of 1960 in TURBO OUTRUN's traffic
-
-K's decisions of 2026-11-30: the Morris 850 of 1960 (BMC's ADO15, Mark I, as sold in the United States, left-hand drive,
-the 848 cc inline four, the four-speed manual) is a vehicle of its own, `MORRIS_850_1960`, and replaces
-`AUSTIN_MINI_850_1964` in TURBO OUTRUN's traffic. The name is the stage auditor's: K's model has the Morris grille and
-badges, and BMC sold the car in the US in 1960 both as the Austin 850 and as the Morris 850. K's model had the rear of
-each door window's two upright lines made glass, every pane made flat, the brake lamps made the red lower half of the
-rear lamps alone, the wipers taken off and the red bleed on the bright parts cleaned; the emblems, grille, mirrors,
-filler cap and tail pipe stay
-([Arcade car selections](chase-turbo-vehicles.md#morris-850-of-1960-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)).
-
-- M850-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `b59d336c…`, on
-  `codex/morris-850-1960-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- M850-2: TURBO OUTRUN's traffic takes the Morris 850 in the four places of `AUSTIN_MINI_850_1964`, of the same weights
-  and speeds; no measured product changes, and no series runs the Mini 850 any more.
-- M850-3: `AUSTIN_MINI_850_1964` removed (its definition, sound, listing, set and loudness entry, its place in the
-  ledger's validation, its scenario and its hand-drawn shape), the ledger's generated documents made again by their
-  tools; the ledger's selections are thirteen. The validation's record had not been made again since NV-2, so the
-  928 S's, the Pickup's, the C4's and the YJ's runs move with it (0–100 km/h by up to 0.02 s; the YJ's stop from
-  100 km/h 37.34 m for 36.14 m); the other nine's are unchanged.
-- The loudness measurement runs its sound to −45.3 LUFS (the Mini 850's −46.1), not heard; the other 45 vehicles'
-  entries are unchanged.
-- SELECT VEHICLE opens on CHERRY RED, the default, as 1/3, the key's, first. The selection order is 55, after the
-  Econoline's 54; the Mini 850's 42 is free.
-- To look at in DEV: revving, idling at 500 rpm and driving's sound; the three colors and their order; the wipers'
-  posts, painted over in the body color, which stand as bumps of about 3 cm, and their arms, left on the bright strip at
-  the windscreen's foot, from which they could not be told; the mirrors, 1.427 m across (the body 1.410 m); the tyres
-  0.1 to 0.2 mm above the road; the overhangs (0.497 and 0.521 m), the model's own share, BMC giving none; the amber
-  lenses above the rear lamps, as the model has them.
-- Estimates and secondary sources: the length, width and height (a transcribed handbook); the axles (a rear share of
-  0.40), the CG height (0.52 m), the drag (0.5145 kg/m) and the redline (6,000 rpm), all the Mini 850's; springs,
-  damping and travel; the idle (about 500 rpm, an OCR reading whose row is unclear); the exhaust's tubes (four branches
-  of 0.2 m, one pipe of 2.5 m) and its diameter (0.035 m, the Mini 850's); the colors' names (a magazine's extract of
-  the British launch colors; that the US car's "White, Red or Blue" were these is the stage auditor's estimate) and
-  their base colors; the tyre's drawn size (a present-day 5.20-10's).
-- Not checked: BMC's US color chart of 1960, the original pages of the workshop manual.
-
-## Stage CF — The Cargo CF6000 of 1986 and the F-700 repainted
-
-K's decisions of 2026-11-30: the van trucks are two Fords with the same Morgan dry van body, 96 in wide, of two lengths.
-The Ford Cargo CF6000 of 1986 (US, a cab-over on the 153 in wheelbase, the 6.6 L turbo diesel inline six, 5MT, a 16 ft
-box with the SUPER OUTRIDE logo) is a vehicle of its own, `FORD_CARGO_CF_6000_1986`; it takes the F-700's place in OUT
-RUN's traffic and is added to TURBO OUTRUN's. The F-700 of 1980 stays a vehicle, its box's sides white with the SAYA
-BORG logo and its grille one matte black; it then runs in no series (K plans it for CISCO HEAT)
-([Arcade car selections](chase-turbo-vehicles.md#ford-cargo-cf6000-of-1986-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)).
-
-- CF-1: the Cargo added (definition, sound, listing, the set baked from K's model, SHA-256 `dbd51a68…`, on
-  `codex/ford-cargo-cf-6000-1986-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- CF-2: OUT RUN's traffic takes the Cargo in the F-700's place, of the same weight and place in each of the six classes,
-  and TURBO OUTRUN's takes it after its five, of weight 1, in each of its four classes; no measured product changes. The
-  F-700 runs in no series.
-- CF-3: the F-700's pictures baked again from K's repainted model (SHA-256 `dc9f91c7…`, the branch's head `35103944`,
-  its vertices unmoved): its box's sides white with the SAYA BORG logo, its grille matte black; the recipe's model, its
-  blue key and the blue of `white` and `ivory` changed to the logo's (1, 140, 229). The other six colors keep their
-  values. The stage auditor's choices, which K may change: the logo's width (2.80 m), the rear face's lower band white,
-  the logo's blue in `white` and `ivory` alone.
-- Driven by the run driver, the Cargo recovers often where the F-700 does not. In FREE PLAY's RACE on OUT RUN's road B
-  for 90 s, with the Cargo as the player's car and so its 11 rivals', the field runs recover the player 4 times and the
-  rivals 30 to 31 (seeds 0 and 1; traffic off as on); the Cargo alone, 1; the F-700 the same way, 0 and 1. As OUT RUN's
-  and TURBO OUTRUN's traffic it drives its lanes. Not changed: no rule added, the definition as the stage gave it.
-  Since Stage GG neither stands on a grid, so no class runs either as the player's (K, 2026-12-02).
-- The Cargo's sound is a petrol six's, as the kernel writes every engine: no diesel combustion and no turbine (the
-  kernel has no form for them). The loudness measurement runs it to −45.6 LUFS, not heard. Its last firing phase is 5/6
-  as every six's (the stage brief wrote 0.8333333333333333, one bit under).
-- Its reach, half the diagonal of its length and painted width, is 3.874 m, under the 4 m limit; a 20 ft or 18 ft box
-  would exceed it.
-- Estimates: the Cargo's mass (5,425 kg, no empty weight found), CG height, gear ratios (the F-700's; the Clark
-  five-speed's not read), redline (2,850 rpm, above the 2,600 governor), idle, drag, the tyres' diameter, the whole
-  exhaust, the box's outer length (the F-700's 14 ft box plus 2 ft) and three of the curve's five points. No CF6000 with
-  a 16 ft box was found on record, nor whether Morgan sold a 16 ft body in 1986 (K accepted a real CF6000 with a real 16
-  ft body). Its brake lamps are the two lamps low on the box's rear (the stage auditor's choice; K may paint them).
-- To look at in DEV: the logo in each of the eight colors (it takes the keys' colors); the sound; the truck among the
-  traffic.
-
-## Stage SJ — The SJ 410 Pick-up of 1983 in OUT RUN's traffic
-
-K's decisions of 2026-11-30: OUT RUN's pick-up "like a Jimny", one of the original's six traffic vehicles (five of the
-ROM's 64 slots, three colors), is the Suzuki SJ 410 Pick-up of 1983 (West Germany, the long wheelbase, left-hand drive,
-the 963 cc four, 4MT), a vehicle of its own, `SUZUKI_SJ410_PICKUP_1983`, which OUT RUN's traffic takes after its
-vehicles. OUT RUN's traffic is European, so the European pick-up, not Japan's SJ40T; 1983 is the earliest year a primary
-source confirms. K's model had its height's proportion corrected, the garbled letters at the front kept, the rear
-lamps' red parts made the brake lamp and their garbled middle one grey, the roof's front bump levelled, every window
-made flat with the two upright bars behind the cab kept, and the inside of the bed all body colour
-([Arcade car selections](chase-turbo-vehicles.md#suzuki-sj-410-pick-up-of-1983-sources-versus-authored),
-[Model solids](image-assets.md#model-solids)). Arranging OUT RUN's traffic as the original's six vehicles at the ROM's
-weights awaits K.
-
-- SJ-1: the pick-up added (definition, sound, listing, the set baked from K's model, SHA-256 `4c5fc577…`, on
-  `codex/suzuki-sj-410-pick-up-1983-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- SJ-2: OUT RUN's traffic takes the pick-up after its vehicles, of weight 1, in each of the six classes; no measured
-  product changes.
-- The loudness measurement runs its sound to −46.2 LUFS, not heard; the other 46 vehicles' entries are unchanged. The
-  measurement tool ran out of memory here, so its own plan and jobs were run in one process.
-- SELECT VEHICLE opens on APPLE RED, the default, as 1/3, the key's, first. The selection order is 57, after the
-  Cargo's 56.
-- To look at in DEV: revving and driving's sound; the three colors; the roof bump's trace at the windscreen's top edge
-  (about 10 cm by 1.5 cm); the red sliver (about 7 mm) inside each rear lamp's frame that is not brake lamp; the mirrors,
-  1.722 m across (the body 1.460 m); the overhangs (0.661 and 0.854 m), the model's own share, the catalogue giving
-  none; the bed's inside all body colour, the bulkhead's holes with it (K).
-- Estimates and secondary sources: the axles (a rear share of 0.40), the CG height (0.65 m), the tyres' rolling radius
-  (0.35 m, the nominal size taken as an 82 series), the Cd and frontal area (0.50, 2.10 m²), the compression (8.8), idle
-  (800 rpm) and redline (6,000 rpm); the gear ratios, axle and transfer ratio (a forum post; the final 6.5365 is the
-  axle's 4.111 times the early transfer high 1.590, 1.580 after 7/1983), the front drive left out; every exhaust value;
-  the colors' names (a forum's table) and base colors. The catalogue (A) was read as transcribed, not from its pages.
-- Not checked: whether the pick-up was sold in Europe in 1982; the 1983 West German color offer.
-
-## Stage W123 — The 240D of 1977 in OUT RUN's and TOP SPEED's traffic
-
-K's decisions of 2026-11-30: a W123, the Mercedes-Benz 240D of 1977 (the US car of the first US model year, the large
-bumpers and round lamps, the 2.4 L diesel four, 4MT), is a vehicle of its own, `MERCEDES_BENZ_240D_1977`; as the 325i
-Convertible of 1987, the one US car runs in both OUT RUN's traffic and TOP SPEED's, after their vehicles. Its power and
-torque are the maker's archive's, its redline 4,900 rpm and idle 750 rpm, its colors the eight below (the stage
-auditor's advice, which K accepted). K's model had the moulding along each side made body colour, the star and the
-boot's garbled lettering kept ([Arcade car
-selections](chase-turbo-vehicles.md#mercedes-benz-240d-of-1977-sources-versus-authored), [Model
-solids](image-assets.md#model-solids)).
-
-- W123-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `832aa76f…`, on
-  `codex/mercedes-benz-240d-1977-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- W123-2: OUT RUN's traffic, in each of its six classes, and TOP SPEED's, in each of its four, take the 240D after
-  their vehicles, of weight 1; no measured product changes.
-- The loudness measurement runs its sound to −44.6 LUFS, not heard; the other 47 vehicles' entries are unchanged. The
-  measurement tool ran out of memory here, so its own plan and jobs were run in one process. Nothing of a diesel's own
-  sound is made (as the Cargo CF6000's).
-- SELECT VEHICLE opens on SIGNAL RED, the default, as 1/8, the key's, first. The selection order is 58, after the SJ 410
-  Pick-up's 57.
-- To look at in DEV: revving and driving's sound; the eight colors; the bonnet's star, the same pale red on every color
-  (kept, K); the boot's garbled lettering (kept, K); the rear lamps' outer ends, amber on the left and reddish on the
-  right, as the model came; the moulding's ridge, now body colour; the mirrors, 1.866 m across (the body 1.786 m); the
-  overhangs (0.824 and 1.230 m), the model's own share.
-- Estimates and secondary sources: the length (a secondary source's US figure), the axles (a rear share of 0.47), the
-  CG height (0.55 m), the tyres' rolling radius (0.321 m, the nominal size taken as an 82 series), the Cd and frontal
-  area (0.44, 2.05 m²), the idle and redline (a forum's quotation of the workshop manual); the mass (Europe's, without
-  the US bumpers); every exhaust value; the colors' names (a paint seller's list) and their base colors but the red.
-- Not checked: the 1977 US catalogue (dimensions, weight, power, the manual's ratios, colors).
-
-## Stage YJ — The Wrangler of 1987 in three series' traffic
-
-K's decisions of 2026-11-30: the Jeep Wrangler YJ of 1987, its first year (US, the 2.5 L four, 5MT, a bikini top over
-the front seats alone), is a vehicle of its own, `JEEP_WRANGLER_1987`, shared by three series' traffic: TOP SPEED's
-four-wheel drive, added after its vehicles, and TURBO OUTRUN's and ENDURO RACER's Jeep, in place of the 1995 Wrangler S YJ,
-which this car replaces and which then goes. The model's driver stays and the rear has no spare tyre (K). K's model had
-its wheelbase lengthened, 4.6 % short for its width, and its front shortened by about 4 cm ([Arcade car
-selections](chase-turbo-vehicles.md#jeep-wrangler-of-1987-sources-versus-authored), [Model
-solids](image-assets.md#model-solids)).
-
-- YJ-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `84aff113…`, on
-  `codex/jeep-wrangler-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- YJ-2: TURBO OUTRUN's traffic, in each of its four classes, and ENDURO RACER's, in its one, take the Wrangler of 1987
-  in the 1995 Wrangler's place, of the same weight and place; TOP SPEED's, in each of its four classes, takes it after
-  its vehicles, of weight 1; no measured product changes.
-- YJ-3: the 1995 Wrangler removed, as the Mini 850 of 1964 in M850-3 (its definition, sound, listing, hand-drawn set,
-  loudness entry, its place in the ledger's validation and scenario and its procedural shape), the ledger's generated
-  documents made again by their tools; the ledger's selections are twelve, and its three remaining procedural sets
-  rebake byte-identical.
-- The loudness measurement runs its sound to −43.5 LUFS (the 1995 Wrangler's −43.4), not heard; the other 48
-  vehicles' entries are unchanged. The measurement tool ran out of memory here, so its own plan and jobs were run in one
-  process.
-- SELECT VEHICLE opens on COLORADO RED, the default, as 1/8, the key's, first. The selection order is 59, after the 240D's
-  58; the 1995 Wrangler's 43 is left free.
-- To look at in DEV: revving and driving's sound; the eight colors (K has not seen them); the driver and seats, greyish
-  on every color, the first person in the traffic; the glass, the windscreen's front face alone, its faces seen from the
-  rear matte black; the front bumper about 4 cm thinner than the model's; the matte black top, roll bar, flares, bumpers
-  and mirrors; the mirrors, 2.107 m across (the body 1.676 m); the tyres' outer faces about 6 mm outside the flares.
-- Estimates and secondary sources: the length (without the spare) and height (the bikini top at the open body's
-  height), the axles (a rear share of 0.47), the CG height (0.67 m), drag (0.735 kg/m) and redline (5,500 rpm), all
-  the 1995 Wrangler's; the idle (750 rpm); the tyres' rolling radius (0.352 m, the nominal size); the exhaust, the 1995
-  car's value for value, nothing read for the 1987 car; the colors' names (paint charts) and their base colors but the
-  red.
-- Not checked: whether the 1987 Wrangler was offered in these eight colors.
-
-## Stage SQ — The LTD Country Squire of 1979 in TOP SPEED's and CHASE H.Q.'s traffic
-
-K's decisions of 2026-11-30: the Ford LTD Country Squire of 1979 (US, the 5.0 L V8, the three-speed automatic), a
-woodgrain family wagon, is a vehicle of its own, `FORD_LTD_COUNTRY_SQUIRE_1979`, for TOP SPEED's and CHASE H.Q.'s
-traffic. Its woodgrain is the same on every color, the rest of the body the body's key; its roof rack is silver; its two
-colors are the real car's; each side and rear window is ringed, from the inside, by the glass, a bright moulding, matte
-black and an outer bright moulding. Its steps were left to the stage auditor ([Arcade car
-selections](chase-turbo-vehicles.md#ford-ltd-country-squire-of-1979-sources-versus-authored), [Model
-solids](image-assets.md#model-solids)).
-
-- SQ-1: the car added (definition, sound, listing, the set baked from K's model with two key colors, SHA-256
-  `71c8ce50…`, on `codex/ford-ltd-country-squire-1979-glb-source`, never on main), the engine loudness measured again;
-  no series runs it.
-- SQ-2: TOP SPEED's traffic, in each of its four classes, and CHASE H.Q.'s, in each of its five, take the wagon after
-  their vehicles, of weight 1 (the stage auditor's choice, not yet K's); no measured product changes.
-- The loudness measurement runs its sound to −44.9 LUFS, not heard; the other 48 vehicles' entries are unchanged. The
-  measurement tool ran out of memory here, so its own plan and jobs were run in one process.
-- SELECT VEHICLE opens on PASTEL CHAMOIS, the default, as 1/2, the key's, first. The selection order is 60, after the
-  Wrangler of 1987's 59.
-- SQ-3: the final 2.73 and the power 135 hp, both from the EPA's 1979 Test Car List, its one row of the 302 wagon
-  (K, 2026-12-16; the curve's fourth and fifth points raised with the power); the engine loudness measured again, only
-  the wagon's entry changed (its `vehicleSha256`; its loudness unchanged). On the flat it takes third, second running
-  to its redline at 136 km/h 27.2 s after the start, and holds 162.8 km/h at 3,461 rpm after 240 s; no measured product
-  changes.
-- Not decided: the traffic it joins and its weight.
-- To look at in DEV: revving and driving's sound; the two colors; the woodgrain, one brown without grain, of two steps;
-  the light trim round the wood and the tailgate's handle, body colour; the window rings (side: silver to 17 mm from the
-  glass, matte black to 34 mm, silver to 52 mm; rear: the outer silver the 16 mm before the body colour, its upper edge
-  jagged); the windscreen's frame as the model came; the silver roof rack, which with the bumpers, grille, wheel covers
-  and mouldings falls in the same four greys; the rear lamps' red the brake lamp, the side and front lamps in the
-  greys; the garbled emblems; the mirrors, 2.051 m across (the body 2.014 m); the overhangs (1.091 and 1.456 m), the
-  model's own share.
-- Estimates and secondary sources: the axles (a rear share of 0.46), the CG height (0.60 m), the tyres' size (a
-  secondary source) and rolling radius, the Cd (a secondary source's estimate) and frontal area, the idle (650 rpm) and
-  redline (4,200 rpm); the engine's bore, stroke, compression, power and torque and the automatic's ratios (secondary
-  sources); every exhaust value; DARK CORDOVAN METALLIC's base color.
-- The model's branch's commit message gives K's original model as 146,091,216 bytes, the stage auditor's slip; it was
-  147,607,252 bytes, SHA-256 `c065f059…` (corrected in that PR's description; the branch is not rewritten).
-
-## Stage A70 — The Supra Turbo of 1987 in TOP SPEED's traffic
-
-K's decisions of 2026-11-30 to 2026-12-01: SUPER OUTRIDE's Japanese sports cars are the RX-7, the Z and the Supra; the
-Supra is the US Supra Turbo of 1987 (the fixed roof, the 7M-GTE 3.0 L turbocharged six, 5MT), a vehicle of its own,
-`TOYOTA_SUPRA_TURBO_1987`, for TOP SPEED's traffic, in the catalogue's colors but its two-tones; its brake lamps are the
-tail lamps' red outside their upright dividers alone; the rest was left to the stage auditor ([Arcade car
-selections](chase-turbo-vehicles.md#toyota-supra-turbo-of-1987-sources-versus-authored), [Model
-solids](image-assets.md#model-solids)). Traffic in two grades, ordinary and driven hard, has no mechanism yet and is not
-made in this stage.
-
-- A70-1: the car added (definition, sound, listing, the set baked from K's model, SHA-256 `21ba6b6e…`, on
-  `codex/toyota-supra-turbo-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- A70-2: TOP SPEED's traffic, in each of its four classes, takes the Supra after its vehicles, of weight 1 (the stage
-  auditor's choice); no measured product changes.
-- The loudness measurement runs its sound to −42.7 LUFS, not heard; the other 49 vehicles' entries are unchanged. The
-  measurement tool ran out of memory here, so its own plan and jobs were run in one process.
-- SELECT VEHICLE opens on RED PEARL, the default, as 1/7, the key's, first. The selection order is 61, after the LTD
-  Country Squire's 60.
-- To look at in DEV: revving and driving's sound; the seven colors; the brake lamps, the tail lamps' red outside their
-  dividers (0.455 m from the centreline) and the wing's central lamp (the stage auditor's choice), the red inside the
-  dividers as the model came; the six panes ringed in matte black; the garbled lettering, front lamps, mirrors' glass,
-  wheels and the two tail pipes on the left, as the model came; the mirrors, 1.858 m across (the body 1.745 m); the
-  overhangs (0.954 and 1.070 m), the model's own share.
-- Estimates and secondary sources: the axles (a rear share of 0.47), the CG height (0.50 m), the frontal area, the
-  tyres' rolling radius (the nominal size); the idle (the 1990 car's), the redline, the R154's ratios and the final
-  (3.909; 3.727 from mid-1988) (secondary sources); the exhaust valves (parts sellers'), their opening and every pipe's
-  length; the six colors' base colors and the names' spelling.
-
-## Stage ZT — The 300ZX Turbo of 1984 and its police car in the 2+2's place
-
-K's decisions of 2026-11-30 and 2026-12-01: the 300ZX is the 1984 US 300ZX Turbo two-seater with the standard roof
-(Z31, `HL-JTU`: US but California, GL, the VG30ET, 5MT), `NISSAN_300ZX_TURBO_1984`, and its police car
-`NISSAN_300ZX_TURBO_POLICE_1984`, after CISCO HEAT's sedans (white doors, the roof the body's color); they replace the
-300ZX 2+2 of 1984 and its police car, which then go, and the Toyota pickup of 1980, which no series runs, goes too. The
-side sills' lettering is painted out; the strip joining the rear lamps stays red, its lettering painted out; the
-emblem at the rear's upper left stays, though it cannot be read. The police Nova of 1975 and the 2+2's model branches
-stay ([Arcade car selections](chase-turbo-vehicles.md#nissan-300zx-turbo-of-1984-sources-versus-authored), [Model
-solids](image-assets.md#model-solids)).
-
-- ZT-1: the two cars added (definitions, one sound, listings, the sets baked from K's models, SHA-256 `30ed4919…` and
-  `6d64b65f…`, on `codex/nissan-300zx-turbo-1984-glb-source` and `codex/nissan-300zx-turbo-police-1984-glb-source`,
-  never on main), the police car's definition the 300ZX Turbo's, held equal by a test, its listing naming the 300ZX
-  Turbo's sound; the engine loudness measured again; no series runs them.
-- ZT-2: TOP SPEED's traffic, in each of its four classes, takes the 300ZX Turbo in the 2+2's place, of the same
-  weight; no measured product changes.
-- ZT-3: the 300ZX 2+2 and its police car removed (their definitions, sound, listings, recipes, baked sets, loudness
-  entries, tests and documents; their model branches stay); the 300ZX Turbo and its police car take their selection
-  orders, 52 and 53, and Stage Z31's section goes, its open points the 2+2's.
-- ZT-4: the Toyota pickup of 1980 removed, as the 928 S of 1984 in ORT-2 and the Mini 850 of 1964 in M850-3 (its
-  definition, sound, listing, hand-drawn set, loudness entry, its place in the ledger's validation and scenario and its
-  procedural shape), the ledger's generated documents made again by their tools; the ledger's selections are eleven,
-  its two remaining procedural sets rebake byte-identical, and its CHASE H.Q. sheet holds the 928 S of 1984 alone.
-- The loudness measurement runs their sound to −42.0 LUFS (the 2+2's −42.5), not heard; the other 50 vehicles'
-  entries are unchanged. The measurement tool ran out of memory here, so its own plan and jobs were run in one process.
-- SELECT VEHICLE opens on REGATTA RED, the default, as 1/8, the key's, first; the police car on RED & WHITE as 1/4.
-  The selection orders are the 2+2s' 52 and 53 (62 and 63 until ZT-3).
-- To look at in DEV: revving and driving's sound; the body, 1.717 m across as measured (Nissan's 1.725 m is with the
-  side molding; the wheel arches' edges, the widest point, came 4 mm inward when the tyres were moved), 1.904 m across
-  the mirrors; the tyres, round, of radius 0.319 to 0.3225 m as measured; the brake lamps, the red of the rear lamps'
-  upper row (the dark red bar under the spoiler and the lower lenses as the model came); the police car's star
-  (eight-pointed, body color, 0.34 m across) and `JALECO` (white, on the rear fenders, DejaVu Sans Bold), both drawn by
-  the stage auditor after the original's pictures, not copied; its roof lamp at the roof's middle, red, white and red,
-  its top 1.439 m above the road. It is a police car that never was.
-- Estimates and secondary sources: the mass (Hemmings' 3,050 lb; Car and Driver's road test 3,120 lb), the power and
-  torque (secondary), the redline (6,000 rpm), the axles (a rear share of 0.48, the 2+2's), the CG height and drag (the
-  2+2's), the tyres' rolling radius (half the nominal size); the turbo car's exhaust (the manual's FE chapter not read:
-  its form and every length); the colors' names (a refinish paint list) and base colors but the keys'; the police
-  liveries' blue, yellow and green, after CISCO HEAT's table.
-- The model's own note gives its width's scale as 0.954, the stage auditor's slip; it is 0.949 (corrected in the
-  branch's PR description; the branch is not rewritten).
-
-## Stage CD — The Sedan deVille of 1980 and its police car
-
-K's decisions of 2026-11-30 and 2026-12-01: CISCO HEAT's other police car is a Cadillac, as the original's, the 1980
-Sedan deVille (four doors, US federal, the 6.0 L V8, the THM-400, the 2.28 axle), `CADILLAC_SEDAN_DEVILLE_1980`, with its
-police car `CADILLAC_SEDAN_DEVILLE_POLICE_1980`, after the original's. A car of 5.6 m may be the player's. The car's
-colors are the real car's two, the body and the cloth roof (two keys), each a real color; the traffic it joins is still
-to be decided. The tyres' black does not reach over the rear fenders, and the rear doors' glass is glass to its rear
-edge ([Arcade car selections](chase-turbo-vehicles.md#cadillac-sedan-deville-of-1980-sources-versus-authored), [Model
-solids](image-assets.md#model-solids)).
-
-- CD-1: the two cars added (definitions, one sound, listings, the sets baked from K's models, SHA-256 `65649bf6…` and
-  `6a7626ef…`, on `codex/cadillac-sedan-deville-1980-glb-source` and `codex/cadillac-sedan-deville-police-1980-glb-source`,
-  never on main), the police car's definition the car's, held equal by a test, its listing naming the car's sound; the
-  engine loudness measured again; no series runs them.
-- The loudness measurement runs their sound to −44.4 LUFS, not heard; the other 49 vehicles' entries are unchanged.
-  The measurement tool ran out of memory here, so its own plan and jobs were run in one process.
-- SELECT VEHICLE opens on BORDEAUX RED, the default, as 1/8, the keys', first; the police car on RED & WHITE as 1/4. The
-  selection orders are 62 and 63, after the Supra Turbo's 61.
-- On the flat the car takes third under the existing automatic-shift rule on its 2.28: second runs it to 172.9 km/h,
-  its redline, 73 s after the start, and third holds 168.4 km/h at 2,910 rpm after 240 s.
-- Adding the two cars, 5.614 m long, changed no check; how a car longer than 5 m stands on the grid and shows as the
-  player's was not looked at in DEV.
-- To look at in DEV: revving and driving's sound; the eight colors of body and roof; the body, 1.932 m across as measured
-  (a secondary source's 1.941 m), 1.966 m across the mirrors; the tyres, 0.7035 m across and round, the fenders hanging
-  over them front and rear (K's model's shape); the rear doors' glass to the small window behind the divider; the brake
-  lamps, the red of the tall rear lamps; the police car's four white doors, roof and pillars, the body-color star on the
-  front doors (eight-pointed, 0.46 m across) and the white `JALECO` on the rear fenders (DejaVu Sans Bold), both drawn by
-  the stage auditor after the original's pictures, not copied; its roof lamp, red, white and red, its top 1.557 m above
-  the road.
-- Estimates and secondary sources: the width, power, torque and the automatic's ratios (secondary sources); the idle
-  (600 rpm), redline (4,400 rpm), axles (a rear share of 0.45), CG height (0.58 m), Cd (0.50) and frontal area, the
-  tyres' rolling radius (half the nominal size); every exhaust value; the colors' base colors but BORDEAUX RED's and the
-  roofs'; the police liveries' blue, yellow and green, after CISCO HEAT's table.
-- Not checked: which colors and roofs the 1980 Sedan deVille offered (the catalogue has no color page; only STEEL BLUE
-  is shown on a Sedan deVille).
-
-## Stage FB — The Firebird Trans Am of 1979
-
-K's decisions of 2026-12-01: the 1979 Pontiac Firebird Trans Am in its fastest form (the T/A 6.6, the 400, 4MT, the 3.23
-axle, WS6, the standard roof) is a vehicle of its own, `PONTIAC_FIREBIRD_TRANS_AM_1979`, black and gold by default, K's
-bird gold on the bonnet, the rear panel smoothed and lettered TRANS AM in gold, the fenders' and doors' lettering
-painted out. K plans it for TURBO OUTRUN's hard-driving traffic and CISCO HEAT's, in the stage that makes traffic of two
-kinds; this stage adds the car alone ([Arcade car
-selections](chase-turbo-vehicles.md#pontiac-firebird-trans-am-of-1979-sources-versus-authored), [Model
-solids](image-assets.md#model-solids)).
-
-- FB-1: the car added (definition, sound, listing, the set baked from K's model with two key colors, SHA-256
-  `d905ad5c…`, on `codex/pontiac-firebird-trans-am-1979-glb-source`, never on main), the engine loudness measured again;
-  no series runs it.
-- The loudness measurement runs its sound to −41.0 LUFS, not heard; the other 51 vehicles' entries are unchanged. The
-  measurement tool ran out of memory here, so its own plan and jobs were run in one process.
-- SELECT VEHICLE opens on STARLIGHT BLACK, the default, as 2/8: the colors are offered in the set's order, MAYAN RED,
-  the key's, first. The selection order is 64, after the police Sedan deVille's 63.
-- On the flat it reaches 100 km/h in 7.6 s and, in fourth, its top gear, runs past the 4,700 rpm redline (191 km/h)
-  to the existing fuel cut (4,935 rpm), where it stays at 197.5 to 198.8 km/h: the redline, an estimate, sets its top
-  speed. No shift rule or value was changed.
-- To look at in DEV: revving and driving's sound; the eight colors and the gold; the bird, K's outline filled with gold,
-  1.25 m across, not over the scoop; TRANS AM, 50 mm high, a short gold band in the pictures; the windows' lower line
-  0.91 m above the road, 5 cm above the catalogue's; the brake lamps, the red band under the black rear lamps (the real
-  car's whole black lens lights); in black the body's brightest step near white; the overhangs (1.151 and 1.133 m), the
-  model's own share; the rear pillars' small bird, the lamps, grille, wheels (larger than the real 15 in), underside and
-  windows as the model came.
-- Estimates and secondary sources: the height, mass, axles (a secondary source's 57.6 % front, given for the Tenth
-  Anniversary car), bore, stroke, compression, power, torque and the second to fourth ratios (secondary sources); the CG
-  height (0.50 m), Cd (0.45) and frontal area, the tyres' rolling radius, the idle (750 rpm) and redline (4,700 rpm);
-  the exhaust's valve (a secondary source), open and every length; the colors' base colors but the red's.
-- Not added: the Olds 403 automatic, the 301, the T-top, the Special Edition and the Tenth Anniversary car.
-
-## Stage MV — The M3 and the V8 Vantage of 1987
-
-K's decisions of 2026-12-02 and 2026-12-03: CANNONBALL in TOP SPEED's sixteen cars take the BMW M3 of 1987, the E30
-coupe, and the Aston Martin V8 Vantage of 1987, the X-Pack, in the XJ-S's place; OUTRUN's traffic on the racing line
-takes the M3 beside the 911 Turbo 3.3 of 1986. The M3 is the European car (the S14B23 without a catalytic converter,
-200 PS, the Getrag 265 five-speed, the 3.25 final), `BMW_M3_1987`; the V8 Vantage the X-Pack (410 bhp, the ZF
-five-speed, the 3.54 final, 255/50VR16), `ASTON_MARTIN_V8_VANTAGE_1987`. CANNONBALL was not made in this stage
-(Stage OS-2 made it, the V8 Vantage among its sixteen) ([Arcade car
-selections](chase-turbo-vehicles.md#bmw-m3-of-1987-sources-versus-authored), [Model
-solids](image-assets.md#model-solids)).
-
-- MV-1: the M3 added (definition, sound, listing, the set baked from K's model, SHA-256 `66936e39…`, on
-  `codex/bmw-m3-1987-glb-source`, never on main), the engine loudness measured again; no series runs it.
-- MV-2: in each of OUTRUN's six classes, the group on the racing line takes `BMW_M3_1987` after the 911 Turbo 3.3 of
-  1986, of weight 1 (the stage auditor's choice), the two at half each; the density, 1.5 a kilometre, the speed, up to
-  150 km/h, and the other weights stay. No measured product changes.
-- MV-3: the V8 Vantage added (definition, sound, listing, the set baked from K's model, SHA-256 `2a178a47…`, on
-  `codex/aston-martin-v8-vantage-1987-glb-source`, never on main), the engine loudness measured again; no series runs
-  it.
-- The loudness measurement runs the M3's sound to −39.9 LUFS and the V8 Vantage's to −42.1 LUFS, neither heard; each
-  time the other vehicles' entries were unchanged (49, then 50).
-- SELECT VEHICLE opens the M3 on HENNA RED and the V8 Vantage on SUFFOLK RED, each the default as 1/4, the key's, first.
-  Their selection orders are 65 and 66, after the Firebird Trans Am's 64.
-- On the flat the M3 reaches 100 km/h in 6.22 s and runs at 239.6 km/h in fifth after 240 s, below its 7,250 rpm
-  redline. The V8 Vantage reaches 100 km/h in 4.90 s and in fifth passes its 6,500 rpm redline (271 km/h), settling at
-  275.4 km/h and 6,662 rpm, below the existing fuel cut: its redline, an estimate, is below where its power meets its
-  drag. No shift rule or value was changed.
-- To look at in DEV, the M3: revving and driving's sound; the four colors; the brake lamps, the tail lamps' red lens
-  between the amber and the white reversing lamp, its dividers included; the emblems and the M3 lettering, as the model
-  came (K); the tyres' upper halves 32 to 34 mm (front) and 24 mm (rear) inside the fenders; the windows, every dark
-  part within their outlines made glass, evened by 0.44 mm at most, ringed in matte black; the mirrors, 1.716 m across
-  (the body 1.680 m); the overhangs (0.802 and 0.981 m), the model's own share.
-- To look at in DEV, the V8 Vantage: revving and driving's sound; the four colors; the brake lamps, the tail lamps' red
-  lens outside the amber, its dividers included, the rear fog lamps under the bumper and the black valance about them as
-  the model came; the boot lid's VANTAGE painted body colour and the strakes' lettering made their silver, both
-  smoothed (K), the winged badges as the model came; the windows, every dark part within their outlines made glass,
-  evened by 3.9 mm at most (the rear window), the bright trim kept (K); the wheels' toe and camber set to 0, the front
-  arches' black liners moved with the wheels where they join; the mirrors within the body's 1.892 m; the overhangs
-  (0.931 and 1.126 m), the model's own share.
-- Estimates and secondary sources, the M3: the axles (a secondary source's test car of 1988–89 with a converter), the CG
-  height (0.50 m), the frontal area, the tyres' rolling radius (the nominal size), the idle (880 rpm); the exhaust
-  valves' opening (a parts seller's inlet cam) and every pipe's length; the three colors' base colors but the key's red
-  and the colors' names (secondary sources).
-- Estimates and secondary sources, the V8 Vantage: the width, tracks, compression, power and torque (403 bhp and 375 PS
-  elsewhere), tyres and Cd (secondary sources); the axles (52 % front), the CG height (0.50 m), the frontal area, the
-  tyres' rolling radius, the idle (800 rpm) and redline (6,500 rpm); the firing order (an owners' forum), the valve, its
-  opening, the pipes' diameter and every length; the three colors' base colors but the key's red and the colors' names
-  (secondary sources).
+## Vehicles: what K has yet to see or decide
+
+Each vehicle's ledger section owns its sources, its estimates and what was not read
+([Racing vehicles](racing-vehicles.md), [Road motorcycles](road-bikes.md),
+[Arcade car selections](chase-turbo-vehicles.md)); its pictures' notes are its [Model solids](image-assets.md#model-solids)
+paragraph. What K has not chosen (the IDs and set names, the colors, their base colors and order, the default, the
+estimates, an exhaust's form) is the stage auditor's and stands until K changes it.
+
+Across vehicles, for K:
+
+- **Wheel radii.** TESTAROSSA, the RX-7 Turbo II and the F40 drive on their tyres' nominal radii; the 959, the 928 S4,
+  the 911 Turbo 3.3, the GTO, the Turbo Esprit and the Countach on the ledger's, 2 to 7 % under, while their pictures
+  draw the nominal. Whether to make one rule.
+- **Two-wheelers' center of gravity.** 0.30 of the wheelbase high for now (K, 2026-11-18). The NSR500 of 1984 with its
+  rider is estimated at 0.66 m (0.48 of the wheelbase), where a lifted wheel holds at 15° and the bike brakes and
+  launches at about half the planned rate; to be settled for every two-wheeler together (the estimate and its
+  measurements on `claude/nsr-6-cg-0.66-record`).
+- **The greys' steps.** Amber indicators, side markers and red reflectors are drawn in the greys (the 911 Turbo 3.3's
+  rear band, the GTO's outer tail lamps, the Beetle's, the F-150's and the Stingray's lamps, the F-700's corner lamps);
+  their own colors need the baking to split the greys' steps, or K's key colors on a repainted model.
+- **Bodies' waves.** Only windows (and a few faces K named) are made flat; how to smooth a body's other faces is not
+  decided.
+- **Spacing and tyres when every set is baked again** (K, 2026-11-25): the baker chooses the spacing from a texel's size
+  at the nearest point (now 0.004 m in 21 recipes and 0.008 m in 23), and every model's tyres are round, the centre
+  one radius up and the lowest point on the road (the models before the F-150's float a few millimetres).
+- **Base colors** are provisional, not measured from paint samples, and metallics are flat colors; which colors each
+  car was offered in is mostly not checked against the maker.
+- **Engine sounds** ([Calibration](calibration.md#exhaust-topologies)): every real tube's length and diameter is an
+  estimate from parts diagrams and photographs (about ±20 %), each sound's note naming its sources, to be replaced
+  where measured dimensions are found; the turbines' room is set by ear; the 959's cross tube and the F40's pipe
+  between the manifolds are in the cars and not written. The engine sound's load on real devices is not yet seen.
+- **CHASE H.Q.'s cars** (the 928 S4, the Turbo Esprit, the Countach, the 911 Turbo 3.3, the GTO): its turbo and beacon,
+  the cars' own tire values and their steering pictures. TURBO OUTRUN's turbo button is likewise the series'.
+
+To look at in DEV, by vehicle (each with its SELECT VEHICLE colors and default, its sound revving and driving, and how
+it reads small and far away):
+
+- **NSR500 of 1984**: the back seen riding (the leathers' shading, the V, the tail, the four outlets, the black knees),
+  the spun wheels, the eight liveries, cornering on the default tire. Not decided: the tire's real values, the
+  liveries' values, a source for the six ratios, the 1984 machine's wheelbase and front tire, the description (195
+  characters, over 190), and SUPER HANG-ON AFRICA's second stage, where the reference run runs wide into the limit twice.
+- **XR600R of 1985**: the back seen riding (the yellow suit, the tail's brake lamp, the right-hand silencer, the thin
+  front wheel), the liveries WHITE/RED and ORANGE/BLACK, its attitude on dirt and hills, hitting rocks and logs, the
+  single's sound as a rival. Not decided: the static front share, the redline and torque curve (no source), its top
+  speed (141 km/h against a 1985 test's 133.6 km/h), the tire's real values, the liveries and the rivals', the light,
+  the description, the sound's values, the 1985 front tire and caster.
+- **TESTAROSSA** (closed by K, 2026-11-19, no change asked): BIANCO and ARGENTO close in the pictures, the red's steps
+  grainy, the roughness and finish values, little glare from the front; second gear, compression and mass not checked
+  in primary sources.
+- **959 of 1987**: the gears G to 5 on the HUD and card and the `G`'s form; G's shortness, fifth's pull, the pull below
+  2,500 rpm; the white's bright faces and the dark grey; the rival in TURBO OUTRUN, its ▼ RIVAL mark's height and pace.
+- **928 S4 of 1987**: the black body read through its reflections; the bright panel between the tail lamps; the eight
+  colors told apart far away; the banks meeting at the rear, the 675 rpm idle; first's shortness, fourth's and fifth's
+  pull.
+- **911 Turbo 3.3 of 1986**: CLUBMAN's 911 CUP's sixteen colors; the windows against the matt black; the wing's rim, the
+  grey band, the brake lamps and bumper guards; the white rims. Not decided: the rear track (1,501 mm, some sources
+  1,492 mm).
+- **GTO of 1984**: the windows against their matt frames; the upright rear window and its black well; the tail lamps
+  and how they light; the white rims; the tyres under the arches.
+- **Beetle 1500 of 1968**: the exhaust's picture (four primaries, two tails); the windows against the matt black.
+- **F-150 of 1975**: the box's inside in the body's color, the smooth tailgate and bumpers, the rear step; its size in
+  the lanes.
+- **Corvette Stingray of 1970**: the fenders' gaps (13 and 20 mm); the outer two lamps alone lighting under the brake.
+- **F-700 of 1980** and **Cargo CF6000 of 1986**: the back whole to the top, without speckle; the eight boxes told
+  apart; the logo in each color (its width, the rear's lower band and the logo's blue are the stage auditor's); the
+  brake lamps (the Cargo's two low on the box); how they sit in the lanes.
+- **Nova of 1975 and its police car**: the V8 through one crossover; the doors' star, a few pixels. K's plans not built:
+  the police car as CISCO HEAT's own car and TURBO OUTRUN's police, the Nova in CHASE H.Q.'s traffic.
+- **325i Convertible of 1987**: the two blues told apart; the rear indicators' amber, barely shown; the brake lamps.
+- **Econoline E-150 of 1983**: the chrome in the greys; its length with the guard and spare (5.488 m against the
+  definition's 5.253 m); the rack's top at 2.085 m.
+- **Morris 850 of 1960**: idling at 500 rpm; the three colors' order; the wipers' posts, bumps of about 3 cm; the amber
+  lenses above the rear lamps.
+- **SJ 410 Pick-up of 1983**: the roof bump's trace above the windscreen; the red sliver inside each rear lamp's frame;
+  the bed's inside in the body colour. Not decided: OUT RUN's traffic as the original's six vehicles at the ROM's
+  weights.
+- **240D of 1977**: the bonnet's star and the boot's lettering (kept, K); the rear lamps' outer ends, amber and reddish.
+- **Wrangler of 1987**: the eight colors (K has not seen them); the driver and seats, greyish on every color; the glass,
+  the windscreen's front face alone; the matte black top, roll bar, flares and bumpers.
+- **LTD Country Squire of 1979**: the woodgrain, one brown of two steps; the window rings; the silver rack among the
+  greys. Not decided: the traffic it joins and its weight.
+- **Supra Turbo of 1987**: the brake lamps (outside the dividers, and the wing's lamp); the panes ringed in matte black.
+- **300ZX Turbo of 1984 and its police car**: the brake lamps (the upper row); the police car's star, `JALECO` and roof
+  lamp, drawn by the stage auditor after the original's pictures, not copied.
+- **Sedan deVille of 1980 and its police car**: the eight colors of body and roof; the fenders over the tyres; the
+  police car's white doors, roof and pillars, star, `JALECO` and roof lamp.
+- **Firebird Trans Am of 1979**: the bird and TRANS AM in gold; the brake lamps, a red band under the black rear lamps;
+  the black's brightest step near white.
+- **M3 of 1987**: the brake lamps; the tyres' upper halves inside the fenders; the windows ringed in matte black.
+- **V8 Vantage of 1987**: the brake lamps and fog lamps; the lettering made body colour and silver; the bright trim.
+- **Corvette C4 of 1984**: the brake lamps inside the four round rear lamps; the rear plate's trace; the sound at the
+  5,000 rpm redline; the overdrive `o`.
+- **F40 of 1988**: acceleration, top speed and fifth's pull in TURBO OUTRUN; the back (four lamps, the mesh panel), the
+  engine cover's reflection, the front tyres about 3 cm in.
+- **Turbo Esprit of 1984**: the wedge's edges on white and black; the louvre's dark grey, not crushed to black; the
+  flat rear bumper and its brake lamps; how low and wide beside the 928 S4.
+- **Countach 5000 QV of 1985**: the yellow's brightness and shaded side; the wing, badge and brake lamps; the airbox
+  and the NACA ducts.
 
 ## Stage OS — The game's own series named by their way of playing
 
@@ -1539,18 +691,6 @@ longer go, but for the F1 cars and the motorcycles.
   remaining procedural set, the C4 of 1984's, rebakes byte-identical, and its picture review has no CHASE H.Q. sheet
   any more. The test series' traffic takes the Morris 850 of 1960 in the DELTA HF INTEGRALE's place.
 
-## Stage C4R — The Corvette C4 of 1984 on TURBO OUTRUN's racing line
-
-K's decision of 2026-12-01: TURBO OUTRUN's US sports car driven hard on the racing line is the Corvette C4 of 1984
-(`CORVETTE_C4_1984`), and the Corvette C4 of 1989 (`CORVETTE_C4`) goes. The C4 of 1984 keeps its ID and name.
-
-- C4R-1: in each of TURBO OUTRUN's four classes, the line group takes `CORVETTE_C4_1984` in `CORVETTE_C4`'s place, first
-  of its two, of weight 1, beside `PONTIAC_FIREBIRD_TRANS_AM_1979`, at 1.5 a kilometre and up to 150 km/h as before.
-  The lanes and the other series are unchanged; no series runs `CORVETTE_C4` any more.
-- C4R-2: `CORVETTE_C4` removed, as the 928 S of 1984 in TF-3b: its definition, listing, sound, set (`corvette-c4`),
-  loudness entry, rows in [Calibration](calibration.md) and color name to confirm. No other vehicle named its sound or
-  set, and it had no picture recipe. Selection orders are not compacted.
-
 ## Stage AP — Passing and braking in traffic
 
 K's observation of 2026-12-02: with traffic, rivals stay behind a slow vehicle and seldom pass it, cars and bikes
@@ -1621,58 +761,6 @@ touches (its brake lights flicker).
   - RENDEZVOUS' running out of time (RV-5) is looked at again, now that AP-2 is in main (since 2026-12-02; K,
     2026-12-16). GHOST RIDERS has no clock (K, 2026-12-20).
 
-## Stage C4M — The Corvette C4 of 1984 from K's model
-
-K's decisions of 2026-12-01 and 2026-12-02: the Corvette C4 of 1984 (`CORVETTE_C4_1984`, the debut year, the 4+3
-manual's four base gears, the overdrive not engaging at full throttle) is made from K's model: its pictures are baked
-from it in place of the provisional set drawn by shape authoring, and its definition is set again from Chevrolet's 1984
-catalogue and the ledger's conventions. Its ID, set name, sound, selection order (41) and its driving TURBO OUTRUN's
-racing line are unchanged. The dimensions, colors, estimates and the shape tools' removal are the stage auditor's, which
-K accepted ([Arcade car selections](chase-turbo-vehicles.md#chevrolet-corvette-of-1984-sources-versus-authored), [Model
-solids](image-assets.md#model-solids)).
-
-- C4M-1: the set baked from K's model (SHA-256 `1b4ace19…`, on `codex/corvette-c4-1984-glb-source`, never on main) in
-  eight catalogue colors, RED the default; the definition's mass (1,510 kg), inertias, tyre radius (0.33 m), wheel
-  inertias, brakes, redline (5,000 rpm, the curve's check failing at 5,200) and the curve's fifth point set again; the
-  listing's colors; the engine loudness measured again; the ledger's values, CSVs and validation record.
-- C4M-2: the shape tools no picture used any more removed: `tools/graphics/chase-turbo-shapes.ts`,
-  `tools/build/chase-turbo-pictures.ts` and its `chase-turbo-pictures` command, and their outputs in the ledger (the
-  C4's eight PNGs, `review.json`, `overview.png`, `turbo-outrun.png` and the validation report's picture review) and
-  their documents; `procedural-vehicle-solid.ts`, the ledger's validation and its scenarios stay.
-- The loudness measurement (`npm run measure -- generate`, which ran to its end here) runs its sound to −42.6 LUFS (was
-  −42.57), not heard; the other 48 vehicles' entries are unchanged.
-- On the flat (the ledger's validation run) it reaches 100 km/h in 6.73 s (was 6.43) and holds fourth on the fuel cut
-  at the redline near 210 km/h after 240 s (was 215.0).
-- To look at in DEV: the brake lamps, the red lenses inside the silver rings of the four round rear lamps; the rear
-  plate's garbled lettering removed and painted body colour, a faint trace at a slant; the front plate's "CORVETTE"
-  kept; the windows as K's model has them; the mirrors, 1.882 m across (the body 1.803 m); the overhangs (0.990 and
-  1.050 m), the model's own share (a secondary source gives 1.029 and 1.008 m); the sound at the new redline.
-- Estimates and secondary sources: the power's and torque's engine speeds and the torque, the ratios and the axle split
-  (a 1989 car's 51:49) (secondary sources); the tyres' rolling radius (the nominal size); the redline; the idle, CG
-  height and drag, whose sources are not established; the colors' base colors (the key's red, the stage auditor's white
-  and black, the catalogue's printed chips for the others). The wheel inertias 2.7225 and 2.9403 are 25r² and 27r²
-  unrounded, as the stage brief gave them; the ledger's convention rounds to 0.001.
-
-## Stage C4O — The Corvette C4 of 1984's fourth gear with overdrive
-
-K's decision of 2026-12-02: above the C4's four base gears (2.88 / 1.91 / 1.33 / 1.00) the 4+3's fourth gear with
-overdrive (0.67) is a fifth gear the driver chooses, named `o` through the listing's gear names. This is a game's choice:
-in the car the computer engages the overdrive when cruising, never at full throttle. The overdrives of second and third
-(1.28, 0.89) lie between the base gears and are not represented. The gear names add no mechanism of the C4's own; the
-segment digits gain one character, the lower-case `o` (segments c, d, e and g), since an upper-case O draws as 0.
-
-- C4O-1: the segment character `o` (`SEGMENT_CHARACTERS`, its glyph in the HUD design sources made by their rule, lit
-  as in 8 where c, d, e or g is and as in OFF elsewhere); the text tiles written again, `DIGIT_o_0`…`_5` inserted after
-  `DIGIT_G_5` and the tiles after them six later. No vehicle names a gear `o` yet.
-- C4O-2: the C4's fifth gear, 0.67, named `o` (`1 2 3 4 o`), and its ledger row, validation and documents. On the
-  flat (the ledger's validation run) it shifts from fourth at 5,037 rpm to `o` at 3,375 rpm (30.4 s, 203 km/h); `o`
-  reaches the redline at 302 km/h, and after 240 s it holds 236.5 km/h at 3,935 rpm, its power against drag (was 209.5
-  km/h in fourth on the fuel cut); 0–100 and 0–200 km/h unchanged (6.73 s, 29.00 s). Secondary sources: the Corvette
-  Action Center's and Corvette Story's 1984 specifications; no shop manual read.
-- The engine loudness measured again (`npm run measure -- generate`): the fifth gear changes the C4's mechanics'
-  identity, so its entry's `vehicleSha256` is new; its loudness is unchanged (−42.6 LUFS) and the other 48 vehicles'
-  entries are unchanged.
-
 ## Stage GR — GHOST RIDERS in TURBO OUTRUN
 
 K's decision of 2026-12-01: an original series, not an ARCADE TRIBUTE, GHOST RIDERS in TURBO OUTRUN (provisional; its
@@ -1704,201 +792,6 @@ TURBO OUTRUN's roads and series are not touched.
     4,966 m, SECTION 4 at 8,180 m); the cause is not looked into. It stays in no series.
   - Bikes push traffic out of its lanes: up to 35 vehicles a run more than 1 m from their lane's centre, at most
     10.1 m (51 and 8.1 m in GR-2's runs).
-
-## Stage F120 — The F40 of 1988
-
-K's decisions of 2026-11-19 and 2026-11-20: TURBO OUTRUN's car is the Ferrari F40 of 1988, European specification, an
-ordinary road car with left-hand drive and the 5MT; the catalog's F40 is mended rather than a second one added, renamed
-`FERRARI_F40_1988` (F120-1); it takes the European final reduction and a 1,235 kg base, with no turbo mechanism added,
-and its engine sound is written as the real car's exhaust, the pipe between the manifolds included (F120-2;
-[Arcade car selections](chase-turbo-vehicles.md#ferrari-f40-of-1988-sources-versus-authored)); its pictures are baked
-from K's model by the car baking of Stage F110 in one color, ROSSO CORSA (F120-3, a draft until K has seen them;
-[Model solids](image-assets.md#model-solids)).
-
-- To look at in DEV: SELECT VEHICLE shows the F40 as of 1988; in TURBO OUTRUN, acceleration, top speed and fifth's
-  pull; its sound against the earlier one, low and high in the revs.
-- Not checked against primary sources: the 1,235 kg (a secondary table's figure; whether it holds fuel is not known)
-  and the final reduction (FIA form B-293 and two secondary lists agree; the 1988 European owner's manual is not read).
-  The stage auditor read the sources; the PRs that wrote this stage could not reach them, nor the part list's drawing.
-- The wheel radii are the tyres' nominal ones; the rolling radius inferred from a road test's 43.5 km/h per 1,000 rpm in
-  fifth is about 0.322 m, so the game's gearing is about 3.5% longer than the car's. Every car follows the same rule,
-  so it is left.
-- The exhaust valves' lift, the turbine throats, every pipe length and the primaries' diameter are estimates, and the
-  pipe between the manifolds is not written ([Stage MF](#stage-mf--silencers-and-turbines-in-the-engine-sounds)); the
-  valve timing is an owner's manual's as quoted, not read in the manual; the 54 mm downstream is a replacement maker's
-  main pipe, Ferrari's own not checked; the wastegate and the centre outlet are not sounded.
-- The idle of 1,000 rpm, the CG height of 0.44 m, the front-to-rear mass split and the frontal area stay estimates; no
-  source was found.
-- The pictures: the model's wheelbase is 2,479 mm against the car's 2,450 mm, its front fenders wider than the car's,
-  so the front tyres sit about 3 cm in on each side; the real car's outer tail lamps are amber indicators, here all four
-  brake lamps (K). In the baked pictures the red crescent on the lamp barrels and the triangle inside the front wheels do
-  not show at size 0. ROSSO CORSA's 1988 code (FER 300/6) is inferred from descriptions; the roughness and the
-  finish's values stay open as the Testarossa's.
-- To look at in DEV, the pictures: near and far, the back (the four lamps, the mesh panel), the engine cover's
-  reflection and how the front tyres sit.
-- TURBO OUTRUN's turbo button (a burst of acceleration and overheating) is the series' to decide; this stage does not
-  add it.
-
-## Stage E82 — The Turbo Esprit of 1984, CHASE H.Q.'s rival
-
-K's decisions of 2026-11-22 and 2026-11-23: the car CHASE H.Q. chases is taken for the Lotus Turbo Esprit of 1984, UK
-specification, Type 82, Giugiaro's shape; nothing here claims the original says so. The existing `TURBO_ESPRIT_1984` is
-mended, not added again. Its pictures are baked from K's model by the car baking of F110-1, in four of Lotus's colors
-named by their real names, the default white for now; the four game colors go. Its driving and sound do not change.
-
-- E82-1, a draft for K: `turbo-esprit-1984` is baked from K's model (SHA-256 `e2a7254d…`, on
-  `codex/turbo-esprit-1984-glb-source`, never on main) by the RX-7's recipe, in CALYPSO RED, MONACO WHITE, BLACK and
-  BRITISH RACING GREEN, the default `monaco-white` ([Model solids](image-assets.md#model-solids)); the Esprit's
-  procedural shape and its ledger pictures go. The Countach's and the GTO's shapes and pictures are byte-identical.
-- To look at in DEV: SELECT VEHICLE's four colors for the TURBO ESPRIT, MONACO WHITE the default; the wedge and its
-  edges read through the steps and reflections on the white and the black body; the louvre's glossy dark grey from
-  behind and the rear three-quarters, two colors with the white body; the pillars, the frames and the lettering on the
-  flanks; the flat rear bumper, where the brake lamps sit and how they light, the right-hand exhaust; the brightness of
-  the bonnet's and the roof's flat faces; the four colors told apart far away, and the louvre not crushed to black; its
-  size beside the 928 S4 (how low, how wide).
-- The stage auditor's choices, awaiting K: the stage's name (`E82`, from Type 82) and its one PR; the four colors (K:
-  "there are red, white, black and green"), their keys and provisional base colors; the louvre's gloss as the greys'
-  roughness 0.10 rather than a second paint; the pictures' rim radius (0.208 m); the driving left as it is.
-- The four colors' base colors are provisional, not measured from paint samples; British Racing Green (A42) is a
-  metallic, here a flat color without flake. Whether all four were offered on the 1984 UK Turbo Esprit is not checked
-  against a primary source; the paint-code lists read are Lotus's for every model.
-- The width, height and tracks differ between secondary sources (1,860 / 1,854 / 1,850 mm wide, 1,115 / 1,118 /
-  1,120 mm high, tracks 1,520 / 1,550, 1,537 / 1,554 and 1,540 / 1,550 mm; the definition's first). They stay as
-  defined; when a primary source is read, the definition and the pictures are mended together, since dimensions mended
-  first would leave the pictures apart from the definition.
-- The wheel radii stay at the ledger's 0.285 and 0.309 m, about 7% under the tyres' nominal 0.3075 and 0.3315 m, which
-  the pictures draw; TESTAROSSA, the RX-7 and the F40 use the nominal radii, the 959 and the 928 S4 the ledger's.
-  Whether to make them one is K's.
-- The pictures: the model's height is 0.919 of its plan shape's scale, so its wheel arches are lower and the rear tyres'
-  tops (0.663 m) sit 5 mm inside the arches' edge (0.658 m); its front fenders are 20 mm narrower than its rear, where
-  the real car is widest not checked. The "esprit" lettering on the flanks is broken as the model came (K keeps it); the
-  rear bumper's LOTUS lettering is not in the model. Secondary sources describe the early (Essex) Turbo's bumpers and
-  rear louvre as matt black; K takes the louvre for a glossy dark grey and the bumpers for the body's color. The
-  louvre is a flat, broad face that shines evenly by direction, as the 928 S4's panel between its tail lamps does.
-- CHASE H.Q.'s series runs it as the first stage's car in MONACO WHITE for now (Stage HQ). Not decided: CHASE H.Q.'s
-  turbo and beacon, the Esprit's own tire values and its steering picture.
-
-## Stage C5K — The Countach 5000 QV of 1985's pictures
-
-K's decisions of 2026-11-23: the car chased on CHASE H.Q.'s second stage is taken for the Lamborghini Countach, K's
-choice rather than a claim about the original. The existing `COUNTACH_5000_QV_1985` (1985, Europe, carburettors,
-rear wing, 5MT; MF-5) is mended, not added again: its pictures are baked from K's model of the European car (its narrow
-front bumper, the stray diagonal bar outside each rear quarter window removed) by the car baking of F110-1, every black
-part matt, in its four real colors named in full, GIALLO FLY, a bright yellow, the default; the four game colors go
-([Model solids](image-assets.md#model-solids), [Arcade car selections](chase-turbo-vehicles.md)). Its driving and its
-sound are not changed, and no series runs it.
-
-- C5K-1, a draft until K has seen the pictures: `countach-5000-qv-1985` baked from K's model (SHA-256 `a21ffd16…`, on
-  `codex/countach-5000-qv-1985-glb-source`, never on main) by the RX-7's recipe, in four colors, the default
-  `giallo-fly`; the Countach's procedural shape and its ledger pictures go, as P928-2 and P959-3 did. The other
-  procedural shapes and pictures, the GTO's, the 928 S of 1984's and the TURBO ESPRIT's among them, are byte-identical.
-- To look at in DEV: SELECT VEHICLE's four colors for the Countach, GIALLO FLY the default; the yellow's brightness and
-  its shaded side; the glass (reflecting) told from the matt black round it (without gloss); the back (the wing, the
-  badge's white letters, the low black panel, where the brake lamps are and how they light); the airbox in the body's
-  color and the rear deck's black louvres; the side NACA ducts; the four colors and the wing's shape far away (the small
-  sizes); its size beside the 928 S4 (lower, wider).
-- The stage auditor's choices, awaiting K: the stage's name `C5K` and its one PR; the four colors' keys and base colors
-  (the yellow (255, 226, 56) after K's "a little brighter"); the pictures' rim radius (0.208 m); the driving left as it
-  is.
-- The four base colors are provisional, not measured from paint samples. The yellow's shaded side turns towards olive;
-  the light is every car's, and the other yellow cars show the same, so it is not moved.
-- Whether all four colors were offered on the 1985 European car is not checked against a primary source (the colors'
-  sources are the auditor's reading; [Arcade car selections](chase-turbo-vehicles.md#evidence-actually-consulted)).
-- The wheel radii stay at the ledger's 0.288 and 0.305 m, 2–5% under the tires' nominal 0.303 and 0.311 m, which the
-  pictures draw; whether to make them one is K's.
-- The model's width is its plan's × 1.049 and its height × 0.962; at the doors and the front fenders it is 11–14 cm
-  narrower than at the rear. The real car's front width is not checked.
-- Where the diagonal bars were removed, each side keeps two small seams (about 5 cm). The finer black areas (the
-  window frames, the running gear low at the rear) are as K painted them.
-- CHASE H.Q.'s series runs it as the second stage's car in GIALLO FLY for now (Stage HQ). Not decided: CHASE H.Q.'s
-  turbo and beacon; the Countach's own tire values and its steering picture.
-
-## Stage MF — Silencers and turbines in the engine sounds
-
-K's decisions of 2026-11-21 and 2026-11-22, taken by listening on SELECT VEHICLE's ENGINE page. A pipe may carry the
-glass wool lining it (`wool`, MF-3a; [Audio](audio.md#observations-and-engine-sounds)). Eleven sounds follow K's exhaust rules of
-2026-11-22 ([Calibration](calibration.md#exhaust-topologies)): the real car's valves, joins and tube lengths, the tubes
-one size wider (× 1.14), expansion chambers set by ear with 20 mm of wool in the one nearest the engine, every turbine
-as its throat and one room of 0.12 m × 150 mm, two-strokes as the machine is. They are TESTAROSSA, the RX-7 Turbo II of
-1987, the 928 S4 of 1987, the 959 of 1987, the F40 of 1988, the TURBO ESPRIT of 1984, the Countach 5000 QV of 1985, the
-911 TURBO 3.3 of 1986, the GTO of 1984, the XR600R of 1985 and the NSR500 of 1984, whose own sound `NSR500_1984`
-replaced the NSR500 of 1987's ([Arcade car selections](chase-turbo-vehicles.md), [Racing vehicles](racing-vehicles.md)).
-The stage's name, `MF`, is the auditor's; K has not decided it. What stays open, for K:
-
-- Every real length and diameter is an estimate from parts diagrams and photographs (about ±20 %); each sound's note
-  names its sources. Where measured dimensions are found, they replace them.
-- The turbines' room (0.12 m × 150 mm, by ear; 0.12 m for the steps of 0.02 m) is larger than a real turbine wheel's
-  housing (about 0.3 L by estimate); the wheel itself is not in the model. The 959's cross tube and the F40's pipe
-  between the manifolds are in the real cars and not written (K: with the 959's, the sound was noise).
-- Not known: how the gas runs within the 959's silencer (written as its 0.70 m body run through), and which of the 928
-  S4's banks has the longer downpipe (the left is taken).
-- TESTAROSSA's twelve primaries are taken alike (0.20 m), and its real pipe from the central to the side silencer
-  (about 0.26–0.43 m) is the 0.08 m between chambers, so its tails are longer than the car's (about 0.26 m).
-- The RX-7's run is estimated from photographs of an aftermarket system; its throat is written with both passages open,
-  where below 2,700 rpm the real car closes one.
-- The XR600R's two chambers are K's: the motorcycle has none. The NSR500 of 1984's stingers differ by 0.04 m between
-  its banks (K wanted them a little apart; the 0.04 m is the auditor's), its port is the NSR500 of 1987's estimate, and
-  no source says which bank fires first.
-- The 928 S4's centre silencers are absorptive (straight-through) in the real car; the chambers stand for them.
-- The length rules (steps of 0.02 m, no simple whole-number ratios) are written rules; no check reads them.
-- The other vehicles keep the earlier rules: DELTA HF INTEGRALE, 911 TURBO 3.3, the GTO, TURBO ESPRIT and MP4/4 keep
-  the throat alone, and the other vehicles have no bodies written yet; until theirs are, their engines are loud and
-  rough (K, 2026-11-20).
-- MF-3c has removed the NSR500 of 1987, its sound and its pictures (K: two NSR500s were confusing).
-- MF-4 writes the 1984 UK TURBO ESPRIT's exhaust by the same rules, one chamber after its turbine (K: with a turbine,
-  one chamber is enough), and corrects its gears (Autocar's tables) and torque curve (its peak and power from Autocar's
-  1984 UK test, its second point at 2,500 rpm, the end of the boost's rise, from Motor Sport 1981). Not known: the
-  primaries' lengths (about ±30 %), the turbine's A/R (one owner's post) and so its 30 mm throat, the path within the
-  silencer; the pipe after the turbine is a 1985 US car's measured bore, and the run's photograph is of a replacement
-  system. The curve's 950 and 7,000 rpm points are estimates, and at 2,000 rpm it gives about 157 N m against the
-  reported 136.
-- MF-5 takes the Countach for the 1985 European carburetted car (`COUNTACH_5000_QV_1985`; K's choice), writes its
-  exhaust by the same rules, true to the car (K: "not drawn towards TESTAROSSA's"), and corrects its gears to the period
-  catalogue's. Not known: the path within the silencer box (the banks are written apart to the outlets), the pipes' inner
-  diameters (taken), the tails' length (the diagram's), the primaries' and pipes' lengths (a replacement's photograph),
-  the valve's lift and duration (a cam regrinder's), the wheelbase (2,500 mm in some sources; 2,450 mm stays) and the
-  redline (no source; 7,500 rpm stays).
-- MF-6 makes the 911 TURBO 3.3 one vehicle, the 1986 European car (`911_TURBO_3_3_1986`; 930/66, 300 PS, 4MT;
-  K's choice), its exhaust written by the same rules from Porsche's diagrams: each bank's heat exchanger taking its
-  branches in turn as the 959's log, the right bank crossing to the left, one chamber after the K27. Not known: the
-  sides' pipe lengths (about ±25 %; their difference, the engine's width, is sure), the crossing pipe's path, the run
-  after the turbine (about 0.15–0.25 m) and the path in the silencer, the branches' entry into the body, the inner
-  diameters (taken), which cylinders are at the front, the curve's 950, 3,000 and 6,800 rpm points (and a source's
-  412 N m, taken for the earlier 930/60), the redline and the tallies' accuracy.
-  Its pictures, first a four-view set (MF-6b), are now baked from K's model
-  ([Stage P930](#stage-p930--the-911-turbo-33-of-1986s-pictures)); OUT RUN's and TURBO OUTRUN's traffic shows them.
-  MF-6c removed the 1989 car; CLUBMAN's 911 CUP runs the 1986 car, its racing line and reference time on
-  TSUKUBA measured again. To check in a run: the 911 CUP's four gears, the rivals' pace and the pictures, and OUT RUN's
-  traffic 911.
-- MF-7 takes the GTO for the 1984 European car (`FERRARI_GTO_1984`, its debut year; K's choice), its dimensions the
-  period manual's (4,225 × 1,850 × 1,150 mm, K's choice; the FIA form's and Ferrari's present figures differ), rear
-  tyres 255/50 VR16, idle 950 rpm and a corrected curve, and writes its exhaust by the same rules: a tube manifold 4-2-1
-  a bank, the turbines' one form, the silencer's halves as one chamber. A ring near 2 kHz (up to about 6 dB below the
-  whole sound at 5,000 rpm) is K's to keep. Not known: the pairing inside the heat shield and where the tubes become
-  two, the tubes' lengths (about ±30 %), whether the sides are alike, the run after the turbines, the silencer's
-  height and inner path, the inner diameters (taken), the valve and throat (the F40's), the curve's 950, 3,000 and
-  7,700 rpm points, the three sets of dimensions and the reading of 1,160 kg.
-
-## Stage EL — The light engine sound
-
-K's decisions of 2026-11-22 to 2026-11-24: in the game, with the music, the settled eleven's sound was buried but for
-its cracks and (with a turbine) its intake, so a light kernel was made and heard. It is N5, a model of its own that
-reads only tubes' lengths (EL-3; a tube's width changing rang metallic), its tubes' flow rubbing on their walls (EL-5;
-without it, tubes of uneven lengths rang high and muddy). Since EL-6 it is the game's one engine sound
-([Audio](audio.md#the-exhaust-kernel)), with no ENGINE SOUND QUALITY and one measured loudness a vehicle; the former game
-kernel continues in `sayaborg/callcutter`. Since EL-7 it is the exhaust kernel, and the engine sound documents are what
-it reads. The stage's name, `EL`, is the auditor's. What remains, in order:
-
-- **EL-8.** EL-8a removed SELECT VEHICLE's ENGINE page and its exhaust diagram, which no row opened. EL-8b moved the
-  first-written exhausts' provenance to `sayaborg/callcutter`, leaving one rule ([Audio](audio.md#observations-and-engine-sounds))
-  and a one-sentence note in each document. EL-8c raised the tubes' length limit from 4 to 8 m (a vehicle to come has a tube over 4 m); it bounds
-  broken values, not the sound.
-
-What stays open, for K:
-
-- The engine's load on real devices.
-- The exhaust kernel has two listened values, `LISTENED` (a charge's variation and an afterfire's time); no other, and no
-  vehicle's exception, is to be added to it. Its friction factor, 0.02, is an assumption and is not tuned.
 
 ## Stage PS — Product pictures and courses (ENDURO RACER first)
 
