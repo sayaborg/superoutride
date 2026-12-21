@@ -123,64 +123,87 @@ function readSceneObjects(main: Uint8Array): SceneObject[] {
   let slot = 0;
   let table = 0;
   let goal: { number: number; only: boolean; end: number } | undefined;
-  instruction(main, SCENE_SETUP, [0x3839, 0x0006, 0x0be8, 0xe744], "the goal's scene's set-up");
-  for (let p = SCENE_SETUP + 8; ;) {
-    if (p === goal?.end) goal = undefined;
-    const op = word(main, p);
+
+  /** The instruction at `p` read into the objects; returns its length in bytes. */
+  const read = (op: number, p: number): number => {
     const operands = <const E extends readonly (number | null)[]>(expected: E, what: string) =>
       instruction(main, p, expected, what);
-    if (op === 0x2c7c) {
-      slot = operands([0x2c7c, 0x0006, 0x1800, 0x3039, 0x0000, null, 0xed40, 0xdcc0], 'a goal slot')[0]!;
-      made.clear();
-      p += 16;
-    } else if (op === 0x08d6 || op === 0x08ee) {
-      const [offset = 0] = operands(op === 0x08d6 ? [0x08d6, 0x0007] : [0x08ee, 0x0007, null], 'a goal object');
-      const object: Made = { id: -1, slot, offset, routine: 0, anchor: 0 };
-      if (goal !== undefined) object.goal = { number: goal.number, only: goal.only };
-      objects.push(object);
-      made.set(offset, object);
-      p += op === 0x08d6 ? 4 : 6;
-    } else if (op === 0x2d7c) {
-      const [high, low, displacement] = operands([0x2d7c, null, null, null], "a goal object's long");
-      if (displacement! % 64 === 2) at(displacement!).routine = high! * 0x10000 + low!;
-      else if (displacement! % 64 === 0x18) at(displacement!).shadow = high! * 0x10000 + low!;
-      else fail(displacement!);
-      p += 8;
-    } else if (op === 0x1d7c) {
-      const [value, displacement] = operands([0x1d7c, null, null], "a goal object's byte");
-      if (displacement! % 64 === 6) at(displacement!).id = value! & 0xff;
-      if (displacement! % 64 === 9) at(displacement!).anchor = value! & 0xff;
-      p += 6;
-    } else if (op === 0x426e || op === 0x422e) p += 4;
-    else if (op === 0x49f9) {
-      const [high, low] = operands([0x49f9, null, null], "a goal object's lists");
-      table = high! * 0x10000 + low!;
-      p += 6;
-    } else if (op === 0x2d74) {
-      const [displacement, next] = operands([0x2d74, 0x4000, null, 0x2d74, 0x4004, null], "a goal object's lists");
-      if (displacement! % 64 !== 0x1e || next !== displacement! + 4) fail(displacement!);
-      at(displacement!).lists = table;
-      p += 12;
-    } else if (op === 0x2b74) {
-      operands([0x2b74, 0x4000, 0x001e, 0x2b74, 0x4004, 0x0022], "the goal's scene's own lists");
-      p += 12;
-    } else if (op === 0x0c79) {
-      const [number, skip] = operands([0x0c79, null, 0x0006, 0x0be8, 0x6600, null], "a goal's test");
-      goal = { number: number!, only: true, end: p + 10 + ((skip! << 16) >> 16) };
-      p += 12;
-    } else if (op === 0x6000 && goal?.only === true) {
-      const [skip] = operands([0x6000, null], "a goal's test's end");
-      if (p + 4 !== goal.end) throw romDiffers(`The goal's test's branch at 0x${p.toString(16)} is not its end`);
-      goal = { number: goal.number, only: false, end: p + 2 + ((skip! << 16) >> 16) };
-      p += 4;
-    } else {
-      operands([0x2b7c, null, null, 0x0002], "the goal's scene's set-up");
-      for (const o of objects) if (o.id < 0 || o.routine === 0) fail(o.offset);
-      return objects;
+    switch (op) {
+      case 0x2c7c: {
+        slot = operands([0x2c7c, 0x0006, 0x1800, 0x3039, 0x0000, null, 0xed40, 0xdcc0], 'a goal slot')[0];
+        made.clear();
+        return 16;
+      }
+      case 0x08d6:
+      case 0x08ee: {
+        const [offset = 0] = operands(op === 0x08d6 ? [0x08d6, 0x0007] : [0x08ee, 0x0007, null], 'a goal object');
+        const object: Made = { id: -1, slot, offset, routine: 0, anchor: 0 };
+        if (goal !== undefined) object.goal = { number: goal.number, only: goal.only };
+        objects.push(object);
+        made.set(offset, object);
+        return op === 0x08d6 ? 4 : 6;
+      }
+      case 0x2d7c: {
+        const [high, low, displacement] = operands([0x2d7c, null, null, null], "a goal object's long");
+        const value = high * 0x10000 + low;
+        if (displacement % 64 === 2) at(displacement).routine = value;
+        else if (displacement % 64 === 0x18) at(displacement).shadow = value;
+        else fail(displacement);
+        return 8;
+      }
+      case 0x1d7c: {
+        const [value, displacement] = operands([0x1d7c, null, null], "a goal object's byte");
+        if (displacement % 64 === 6) at(displacement).id = value & 0xff;
+        if (displacement % 64 === 9) at(displacement).anchor = value & 0xff;
+        return 6;
+      }
+      case 0x426e:
+      case 0x422e:
+        return 4;
+      case 0x49f9: {
+        const [high, low] = operands([0x49f9, null, null], "a goal object's lists");
+        table = high * 0x10000 + low;
+        return 6;
+      }
+      case 0x2d74: {
+        const [displacement, next] = operands([0x2d74, 0x4000, null, 0x2d74, 0x4004, null], "a goal object's lists");
+        if (displacement % 64 !== 0x1e || next !== displacement + 4) fail(displacement);
+        at(displacement).lists = table;
+        return 12;
+      }
+      case 0x2b74:
+        operands([0x2b74, 0x4000, 0x001e, 0x2b74, 0x4004, 0x0022], "the goal's scene's own lists");
+        return 12;
+      case 0x0c79: {
+        const [number, skip] = operands([0x0c79, null, 0x0006, 0x0be8, 0x6600, null], "a goal's test");
+        goal = { number, only: true, end: p + 10 + ((skip << 16) >> 16) };
+        return 12;
+      }
+      case 0x6000: {
+        if (goal?.only !== true) break;
+        const [skip] = operands([0x6000, null], "a goal's test's end");
+        if (p + 4 !== goal.end) throw romDiffers(`The goal's test's branch at 0x${p.toString(16)} is not its end`);
+        goal = { number: goal.number, only: false, end: p + 2 + ((skip << 16) >> 16) };
+        return 4;
+      }
     }
+    throw romDiffers(`The program at 0x${p.toString(16)} is not the goal's scene's set-up`);
+  };
+
+  instruction(main, SCENE_SETUP, [0x3839, 0x0006, 0x0be8, 0xe744], "the goal's scene's set-up");
+  let p = SCENE_SETUP + 8;
+  // The set-up ends where it sets its own routine; every instruction before it sets up an object or a goal's test.
+  for (let op = word(main, p); op !== SCENE_END; op = word(main, p)) {
+    if (p === goal?.end) goal = undefined;
+    p += read(op, p);
   }
+  instruction(main, p, [SCENE_END, null, null, 0x0002], "the goal's scene's set-up");
+  for (const o of objects) if (o.id < 0 || o.routine === 0) fail(o.offset);
+  return objects;
 }
 const SCENE_SETUP = 0x588a;
+/** `move.l #routine, $2(a5)`: the scene sets its own routine. */
+const SCENE_END = 0x2b7c;
 
 /** A figure as the scene's last tick shows it. */
 export interface GoalFigure {
