@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { compileContent } from '../authoring/compile-content.js';
-import { createNodeContentStore } from './node-content-store.js';
-import { requireCompiled, reportError } from '../course/authoring-io.js';
-import { measureRacingVehicle, RACING_VEHICLE_IDS } from '../course/racing-vehicle-check.js';
+import { createNodeContentStore } from '../node/node-content-store.js';
+import { requireCompiled, reportError } from '../node/authoring-io.js';
+import { measureRacingVehicle, RACING_VEHICLE_IDS } from './racing-vehicle-check.js';
 
 try {
   const { definitions } = requireCompiled(await compileContent(createNodeContentStore(), { measured: false }));

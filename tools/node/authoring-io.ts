@@ -14,11 +14,11 @@ import {
 } from '../authoring/content-places.js';
 import { savedCourseDocument } from '../authoring/course-edits.js';
 import type { Json } from '../authoring/json-pointer.js';
-import { CONTENT_ROOT, createNodeContentStore } from '../build/node-content-store.js';
+import { CONTENT_ROOT, createNodeContentStore } from './node-content-store.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { fileURLToPath } from 'node:url';
-import { readCourseImages } from './read-course-images.js';
-import { courseFileId } from './course-file-id.js';
+import { readCourseImages } from '../authoring/read-course-images.js';
+import { courseFileId } from '../authoring/course-file-id.js';
 import { AuthoringError, requireInput, type AuthoringDiagnostic } from '../authoring/authoring-error.js';
 
 /** The options a command takes, by name: a flag, or an option taking a value. */

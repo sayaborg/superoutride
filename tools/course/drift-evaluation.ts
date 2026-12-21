@@ -1,9 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import { compileContent, type CompiledContent } from '../authoring/compile-content.js';
 import { requireInput } from '../authoring/authoring-error.js';
-import { createNodeContentStore, CONTENT_ROOT } from '../build/node-content-store.js';
-import { numberListOption, numberOption, options, reportError, requireCompiled, valueOptions } from './authoring-io.js';
-import { racingLinePath } from './line-time.js';
+import { createNodeContentStore, CONTENT_ROOT } from '../node/node-content-store.js';
+import {
+  numberListOption,
+  numberOption,
+  options,
+  reportError,
+  requireCompiled,
+  valueOptions,
+} from '../node/authoring-io.js';
+import { racingLinePath } from '../authoring/line-time.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { readRacingLines } from '../../src/content/racing-line.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';

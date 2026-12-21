@@ -905,7 +905,7 @@ dependency check enforces this one rule.
 
 The authoring core in `tools/authoring` is one function and one edit over a content store. A content store
 (`ContentStore`) reads, lists and writes the documents and files under `content/` by relative path; each platform
-supplies one, and the build and Node tools use the file-system store in `tools/build`. `compileContent(store)` admits
+supplies one, and the Node commands use the file-system store in `tools/node`. `compileContent(store)` admits
 and compiles every authored document in the build's dependency order, the saved measured products last, and returns
 every delivered file (kind, ID and bytes) with the compiled products tools consume, or the admission diagnostics and no
 product; `measured: false` stops before the measured products for tools that produce or do not use them. Each stage,
@@ -927,8 +927,8 @@ shell; the dependency check enforces this rule. The workbench (`tools/workbench`
 a browser content store, a layered store for its changes (`createLayeredStore`) and a worker that runs
 `compileContent`.
 
-There are no other dependency exceptions. Course commands and reference
-production belong to `tools/course`; the product retains shared course admission, live driving policy,
+There are no other dependency exceptions. Course commands belong to `tools/course` and reference production to the
+authoring core; the product retains shared course admission, live driving policy,
 and racing-line and time-budget readers. Sprite normalization, palette generation and the
 sprite operations belong to `tools/graphics`. Shared image formats, filters, codecs and product limits remain
 in `src/image`; authoring-only limits stay with the tools.

@@ -9,7 +9,7 @@ import { drawModelSet, generateModelSpriteSet } from '../../tools/graphics/vehic
 import { drawModelSpriteSet, modelTexelRoles } from '../../tools/graphics/vehicle-role-pictures.ts';
 import { drawSize } from '../../tools/graphics/vehicle-pictures.ts';
 import { paintTexelRoles } from '../../tools/graphics/vehicle-paint-pictures.ts';
-import { createNodeContentStore } from '../../tools/build/node-content-store.ts';
+import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
 import { readVehicleSpriteSetDocument } from '../../src/vehicle/vehicle-sprite-library.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { cameraDistance } from '../../src/view/camera.js';

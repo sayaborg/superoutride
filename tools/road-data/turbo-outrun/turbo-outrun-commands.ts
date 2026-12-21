@@ -3,7 +3,7 @@
  * result, or its diagnostics and exits 1.
  */
 import path from 'node:path';
-import { atomicWrite } from '../../course/authoring-io.js';
+import { atomicWrite } from '../../node/authoring-io.js';
 import { readClock } from './turbo-outrun-road.js';
 import { turboOutrunDump } from './turbo-outrun-dump.js';
 import { assembleTurboOutrunPrograms, TURBO_OUTRUN_ROMS } from './turbo-outrun-rom.js';

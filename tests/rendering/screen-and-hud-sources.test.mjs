@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PNG } from 'pngjs';
-import { createNodeContentStore } from '../../tools/build/node-content-store.ts';
+import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
 import { drawTilePictures } from '../../tools/graphics/screen-pictures.ts';
 import { drawHudPictures } from '../../tools/graphics/hud-pictures.ts';
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { racingLineVehicles } from '../../tools/course/measured-products.ts';
+import { racingLineVehicles } from '../../tools/authoring/measured-products.ts';
 
 /** A class of `series` on `course` with `vehicles`, as the measured products read it. */
 const runs = (course, racingLines, vehicles) => ({

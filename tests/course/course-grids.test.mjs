@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdir, readFile } from 'node:fs/promises';
 import { RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
-import { readDeliveredContent } from '../../tools/course/read-content.ts';
-import { readCourseImages } from '../../tools/course/read-course-images.ts';
-import { compileCourseImages } from '../../tools/course/compile-course-images.ts';
-import { courseFileSha256 } from '../../tools/course/course-file-id.ts';
+import { readDeliveredContent } from '../../tools/node/read-content.ts';
+import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
+import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
@@ -66,7 +66,7 @@ test('two slots of a grid at one point are refused, naming both', async () => {
 });
 
 test("every course's grid places are clear: each grid body on the road, nothing fixed in its column ahead", async () => {
-  const { readDeliveredContent } = await import('../../tools/course/read-content.ts');
+  const { readDeliveredContent } = await import('../../tools/node/read-content.ts');
   const { loadCourseIndex } = await import('../../src/content/course-index.js');
   const { loadDeliveredCourse } = await import('../../src/content/load-delivered-course.js');
   const { loadSurfaceMaterials } = await import('../../src/content/surface-material-catalog.js');

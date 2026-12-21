@@ -1,6 +1,6 @@
 import type { ContentStore } from '../authoring/content-store.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
-import { openPublishedStore } from './published-store.js';
+import { openPublishedStore } from '../authoring/published-store.js';
 
 /**
  * A worker's view of the workbench's store: the published build at `root` under `changes`. Bases are opened once; one

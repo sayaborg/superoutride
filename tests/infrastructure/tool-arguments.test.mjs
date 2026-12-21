@@ -14,7 +14,7 @@ import {
   options,
   outsideOriginals,
   valueOptions,
-} from '../../tools/course/authoring-io.ts';
+} from '../../tools/node/authoring-io.ts';
 
 const run = promisify(execFile);
 /** The diagnostic a tool's input error carries. */

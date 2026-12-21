@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { readDeliveredContent } from '../../tools/course/read-content.ts';
+import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';

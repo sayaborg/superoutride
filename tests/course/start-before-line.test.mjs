@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readDeliveredContent } from '../../tools/course/read-content.ts';
+import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { createCourseRoute, gridRouteS } from '../../src/course/course-route.js';
@@ -8,7 +8,7 @@ import { createCourseRouteReaders } from '../../src/course/course-route-readers.
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts';
-import { runCourseReference } from '../../tools/course/reference-run.ts';
+import { runCourseReference } from '../../tools/authoring/reference-run.ts';
 import { createRacingLines, RACING_LINE_SPACING, racingLineStations } from '../../src/content/racing-line.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';

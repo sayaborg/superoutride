@@ -1,7 +1,7 @@
 import { loadContentManifest } from '../../src/content/content-delivery.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
 import { compileContent } from '../authoring/compile-content.js';
-import { openPublishedStore } from '../browser-shared/published-store.js';
+import { openPublishedStore } from '../authoring/published-store.js';
 import { deliveryDifferences } from './delivery-differences.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';

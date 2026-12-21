@@ -2,8 +2,8 @@ import { compileContent } from '../authoring/compile-content.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { layoutDelivery } from '../authoring/delivery-layout.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
-import { createNodeContentStore } from './node-content-store.js';
-import { ORIGINALS_INDEX, originalsRequested, readOriginals } from './originals.js';
+import { createNodeContentStore } from '../node/node-content-store.js';
+import { ORIGINALS_INDEX, originalsRequested, readOriginals } from '../node/originals.js';
 
 /**
  * The content build: the authoring core compiles `content/` into every delivered file, the saved measured products'

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { readDeliveredContent } from '../../tools/course/read-content.ts';
+import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { admit } from '../../src/core/admission.js';
 import { COURSE_TEXTS_FORMAT, courseTextsOf, readCourseTexts } from '../../src/content/course-texts.js';
 import { COURSE_TEXT_LIMITS } from '../../src/course/course-limits.js';

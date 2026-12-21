@@ -11,7 +11,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { inputError, requireInput } from '../authoring/authoring-error.js';
 import { command, type RoadDataCommands, type RoadDataOptions } from './road-data-commands.js';
-import { numberOption } from '../course/authoring-io.js';
+import { numberOption } from '../node/authoring-io.js';
 import { readZip } from './shared/zip.js';
 import { decodeZ80, type Instruction } from './cpu/z80-instructions.js';
 import { decodeZ8000 } from './cpu/z8000-instructions.js';

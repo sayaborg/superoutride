@@ -10,7 +10,7 @@ import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } fr
 import { readFile } from 'node:fs/promises';
 import { requireInput } from '../authoring/authoring-error.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
-import { atomicWrite, namedOption, outsideOriginals } from '../course/authoring-io.js';
+import { atomicWrite, namedOption, outsideOriginals } from '../node/authoring-io.js';
 import { positionMetres, type ProgramClock } from './out-run-hardware/clock.js';
 import { assembleEnduroRacerPrograms, ENDURO_RACER_ROMS } from './enduro-racer/enduro-racer-rom.js';
 import { positionMetres as enduroRacerPositionMetres, readStages } from './enduro-racer/enduro-racer-road.js';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ATTRACT_SECONDS, attractSeries, createAttractDemo, createDemoRandom } from '../../src/shell/attract-demo.js';
-import { readDeliveredContent } from '../../tools/course/read-content.ts';
+import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadCourseIndex } from '../../src/content/course-index.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';

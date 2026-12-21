@@ -6,7 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PNG } from 'pngjs';
 import { command, readSource, zipOptions, type RoadDataCommands } from '../road-data-commands.js';
-import { numberOption } from '../../course/authoring-io.js';
+import { numberOption } from '../../node/authoring-io.js';
 import { ADDRESS_PENS, drawnPen } from '../konami/gx602-sprites.js';
 import { assembleWecLeMans24Main, assembleWecLeMans24Sprites, WEC_LE_MANS_24_ROMS } from './wec-le-mans-24-rom.js';
 import { COLOUR_CODES, colours, picture, PICTURES, sizePens, TIMES } from './wec-le-mans-24-sprites.js';

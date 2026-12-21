@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { namesIn } from '../../tools/authoring/content-store.ts';
-import { createNodeContentStore } from '../../tools/build/node-content-store.ts';
+import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
 import { deliveryDifferences } from '../../tools/build/delivery-differences.ts';
 import { contentDigest } from '../../src/core/content-digest.ts';
 

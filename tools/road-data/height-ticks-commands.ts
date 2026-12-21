@@ -11,7 +11,7 @@ import { assemblePrograms, OUTRUN_ROMS } from './outrun/outrun-rom.js';
 import { OUTRUN_HEIGHT_TABLES, readClock, readTopKmh, outrunCourseTables } from './outrun/outrun-road.js';
 import { readHeightTable, type HeightTable } from './out-run-hardware/road-tables.js';
 import { command, readSource, zipOptions, type RoadDataCommands } from './road-data-commands.js';
-import { namedOption, numberOption } from '../course/authoring-io.js';
+import { namedOption, numberOption } from '../node/authoring-io.js';
 import { assembleTurboOutrunPrograms, TURBO_OUTRUN_ROMS } from './turbo-outrun/turbo-outrun-rom.js';
 import {
   readConstants,

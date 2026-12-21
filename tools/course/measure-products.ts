@@ -1,7 +1,7 @@
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { compileContent, type CompiledContent } from '../authoring/compile-content.js';
-import { applyContentChanges, createNodeContentStore } from '../build/node-content-store.js';
+import { applyContentChanges, createNodeContentStore } from '../node/node-content-store.js';
 import { createRunVehicle, runVehicleSha256 } from '../../src/content/run-vehicle.js';
 import {
   atomicWrite,
@@ -11,13 +11,13 @@ import {
   reportError,
   requireCompiled,
   valueOptions,
-} from './authoring-io.js';
+} from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
-import { procedureSha256 } from './procedure.js';
-import { referenceProcedure, runCourseReference } from './reference-run.js';
-import { RACING_LINE_PROCEDURE } from './racing-line.js';
+import { procedureSha256 } from '../authoring/procedure.js';
+import { referenceProcedure, runCourseReference } from '../authoring/reference-run.js';
+import { RACING_LINE_PROCEDURE } from '../authoring/racing-line.js';
 import { readRacingLines } from '../../src/content/racing-line.js';
-import { measureRacingLines, racingLineVehicles } from './measured-products.js';
+import { measureRacingLines, racingLineVehicles } from '../authoring/measured-products.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { planMeasurement, type MeasureJob, type MeasureResult } from '../authoring/measure.js';
 

@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { compileContent } from '../authoring/compile-content.js';
-import { createNodeContentStore } from './node-content-store.js';
-import { requireCompiled, reportError } from '../course/authoring-io.js';
-import { measureRacingVehicle, measureVehicleBraking } from '../course/racing-vehicle-check.js';
+import { createNodeContentStore } from '../node/node-content-store.js';
+import { requireCompiled, reportError } from '../node/authoring-io.js';
+import { measureRacingVehicle, measureVehicleBraking } from './racing-vehicle-check.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { VEHICLE_SUBSTEPS } from '../../src/vehicle/physics/vehicle-model.js';
 

@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { readDeliveredContent } from '../../tools/course/read-content.ts';
-import { readCourseImages } from '../../tools/course/read-course-images.ts';
-import { compileCourseImages } from '../../tools/course/compile-course-images.ts';
-import { courseFileSha256 } from '../../tools/course/course-file-id.ts';
+import { readDeliveredContent } from '../../tools/node/read-content.ts';
+import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
+import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { courseBudgetLandmarks } from '../../src/content/course-time-budgets.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseImageNames, readCourseDocument } from '../../src/course/course-document.js';
-import { REFERENCE_TIMES_FORMAT, readSavedReferenceTimes } from '../../tools/course/measured-products.ts';
+import { REFERENCE_TIMES_FORMAT, readSavedReferenceTimes } from '../../tools/authoring/measured-products.ts';
 
 const content = new URL('../../content/originals/', import.meta.url);
 const admitted = readCourseDocument(

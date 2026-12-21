@@ -2,7 +2,7 @@
  * Stored (uncompressed) zip archives: the workbench's one archive form. Reading accepts only stored entries, which is
  * what the workbench writes.
  */
-import { crc32 } from '../authoring/crc32.js';
+import { crc32 } from './crc32.js';
 
 export interface ZipEntry {
   /** A slash-separated path. */

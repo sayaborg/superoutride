@@ -1608,7 +1608,8 @@ Recovery consumes simulation time and grants no crossing credit. Results are run
 
 ### Reference times and clock
 
-`tools/course` owns reference generation, its policy and report-to-budget admission. The product
+The authoring core owns reference generation, its policy and report-to-budget admission
+([`reference-run.ts`](../tools/authoring/reference-run.ts), [`procedure.ts`](../tools/authoring/procedure.ts)); `npm run measure` runs it. The product
 reads completed racing lines and time budgets and owns live run driving policy.
 The measurement tool's continuous reference runs are each a RACE of a class of its own, the vehicle alone without
 rivals, traffic or clock, from the last slot of the grid its vehicle starts from: product physics and finite routes/laps, with the
@@ -1633,7 +1634,7 @@ definition is not delivered and has no identity, so a run rebuilt by DEV tuning 
 budgets ([Browser](browser.md#dev-controls)). This digest is saved with each measured product and is independently
 recomputed by build and browser budget admission; both reject products carrying an old digest.
 Each procedure that produces a measured product has one record, its name, version and the values that decide its
-results, and one identity: the SHA-256 of the record's JSON ([procedure](../tools/course/procedure.ts)), as the course
+results, and one identity: the SHA-256 of the record's JSON ([procedure](../tools/authoring/procedure.ts)), as the course
 compiler's record is part of a course build identity. A code change that changes a procedure's results raises that
 procedure's version. The reference run (`REFERENCE_RUN`,
 `superoutride.reference-driving` version 13) records the race's fixed step, the run seed and the driver policy
@@ -1706,7 +1707,7 @@ implementation for its own build only, and never saves the result.
 
 ### Racing lines
 
-A course's racing lines are a lateral `l(s)` for each Section, over the whole Section ([`racing-line.ts`](../tools/course/racing-line.ts)). Every vehicle drives the same lines. They depend on the
+A course's racing lines are a lateral `l(s)` for each Section, over the whole Section ([`racing-line.ts`](../tools/authoring/racing-line.ts)). Every vehicle drives the same lines. They depend on the
 course and on the vehicles that time them, every vehicle a class of a series with its own lines (`racingLines: own`)
 runs on the course (`racingLineVehicles`). A series that borrows them times none (K, 2026-12-02): its vehicles'
 reference runs drive the lines the course's own series time. A course no class of such a series runs is timed by no
