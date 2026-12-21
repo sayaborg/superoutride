@@ -1,5 +1,5 @@
 import type { RunSetup, RunEntry } from './run-setup.js';
-import { createCheckpointClock, raceEventSeconds } from './checkpoint-clock.js';
+import { createCheckpointClock } from './checkpoint-clock.js';
 import { rankRaceProgress } from './race-ranking.js';
 import { createRankLimitJudge, createRunOutcome, type RunStatus } from './run-outcome.js';
 import { createRouteProgress, type RouteRaceEvent } from './route-progress.js';
@@ -50,7 +50,7 @@ import {
   writeCompetitorObservation,
   type CompetitorObservation,
 } from './competitor-observation.js';
-import { SIM_DT } from './fixed-step.js';
+import { SIM_DT, STEPS_PER_SECOND } from './fixed-step.js';
 import { countSafetyNet, createSafetyNet, placeSafetyNet } from './safety-net.js';
 import { createBarrierContacts } from './barrier-contacts.js';
 import { AFTERFIRE_SALT, vehicleWord } from './seed-mix.js';
@@ -67,7 +67,7 @@ export type RaceStatus = Exclude<StartStatus, 'GO'> | RunStatus;
 
 /**
  * One accepted crossing: its competitor, line and its kind (a checkpoint or the finish line, which a CIRCUIT's laps
- * cross), the race time (step start + u × SIM_DT), whether it finished the competitor's race, and the clock extension
+ * cross), the race time (`raceSeconds`), whether it finished the competitor's race, and the clock extension
  * it earned in ms (the player's checkpoints with a time limit; null otherwise).
  */
 export interface RaceEvent {
@@ -845,8 +845,10 @@ export function createCourseRace(options: {
   };
   const move = (body: PresentVehicle, input: DrivingInput, steering = steeringOf(body)) =>
     advancePresentVehicle(runtime.readers, body, input, steering);
-  // Seconds of every advanced fixed step, READY and after the ending included; it stops only when no step runs.
-  let simulationSeconds = 0;
+  // Every advanced fixed step, READY and after the ending included; it stops only when no step runs. Its seconds are
+  // made from the count, never summed.
+  let simulationSteps = 0;
+  const simulationSeconds = () => simulationSteps / STEPS_PER_SECOND;
   // The traffic field owns traffic appearance, holding and departure; the race supplies what it shares.
   const trafficField = createTrafficField({
     traffic: options.setup.traffic,
@@ -858,7 +860,7 @@ export function createCourseRace(options: {
     laneDriving,
     takeLine: (intent, s, l) => takeLine(intent, s, l),
     live: { center: () => player.actor.vehicle.course.s, meters: liveWindow },
-    simulationSeconds: () => simulationSeconds,
+    simulationSeconds,
     presentChanged: () => refreshBodies(),
   });
   // The traffic present, in order of appearance.
@@ -882,7 +884,7 @@ export function createCourseRace(options: {
         competitorObservations[i]!,
         body.vehicle,
         body.step.input,
-        simulationSeconds,
+        simulationSeconds(),
         body.actor.contactResponse,
         body.wallRub,
       );
@@ -892,7 +894,7 @@ export function createCourseRace(options: {
         vehicle.observation,
         vehicle.vehicle,
         vehicle.step.input,
-        simulationSeconds,
+        simulationSeconds(),
         vehicle.actor.contactResponse,
         vehicle.wallRub,
       );
@@ -1066,15 +1068,15 @@ export function createCourseRace(options: {
       stepObservation.recovered = player.body.recovered;
       return;
     }
-    const stepStart = clock.beginStep();
-    driveField(input, stepStart);
+    clock.beginStep();
+    driveField(input, clock.elapsedSeconds);
     // The step's crossing candidates of every competitor, in race-time order; a stable sort keeps competitor order
     // (player, then rivals) for equal times, and each competitor's own crossings stay in route order.
     candidates.length = 0;
     for (const c of active) {
       const { body } = c;
       for (const crossing of c.observer.crossings(body.previous, body.vehicle.course, body.recovered))
-        candidates.push({ c, crossing, timeSeconds: raceEventSeconds(stepStart, crossing.u) });
+        candidates.push({ c, crossing, timeSeconds: clock.secondsAt(crossing.u) });
     }
     candidates.sort((x, y) => x.timeSeconds - y.timeSeconds);
     // The facts are decided in time order up to the earliest ending, and none after it: the player's finish, a rank
@@ -1124,7 +1126,7 @@ export function createCourseRace(options: {
     if (ending === null && expiry !== null) ending = { seconds: expiry, end: { status: 'GAME_OVER', cause: 'TIME' } };
     events = stepEvents.length ? Object.freeze([...stepEvents]) : noEvents;
     // Race time stops at the ending: the clock's time is then the ending's, the one record of it.
-    clock.completeStep(ending?.seconds ?? clock.stepEndSeconds);
+    clock.completeStep(ending?.seconds ?? null);
     if (ending) {
       // Presence holds from the ending: the step's end, after it, makes no departure or appearance.
       outcome.end(ending.end);
@@ -1168,7 +1170,7 @@ export function createCourseRace(options: {
      * timed across the ending, such as a shift's.
      */
     get simulationSeconds() {
-      return simulationSeconds;
+      return simulationSeconds();
     },
     /**
      * The SLOW DOWN stage (0 when it does not show): while the player's own input drives it in a running run and it is
@@ -1293,7 +1295,7 @@ export function createCourseRace(options: {
       presence = noPresence;
       player.body.step.input = input ?? idle;
       step(input);
-      simulationSeconds += SIM_DT;
+      simulationSteps += 1;
       slowDown.update(
         playerActor.vehicle,
         input !== null && startPhase.status === 'GO' && outcome.status === 'RUNNING',

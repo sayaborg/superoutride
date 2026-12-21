@@ -30,7 +30,7 @@ const REVVING = Object.freeze({ steering: 0, throttle: true, brake: false });
  */
 export const REFERENCE_RUN = Object.freeze({
   name: 'superoutride.reference-driving',
-  version: 12,
+  version: 13,
   dt: SIM_DT,
   seed: 0,
   driver: PLANNED_DRIVER,
