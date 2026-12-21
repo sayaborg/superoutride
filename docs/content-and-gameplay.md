@@ -1077,7 +1077,9 @@ before its entry places none, so a lap's first stage begins at its FINISH line).
 its Section with a road not taken's picture beginning there (`courseForkAt`), in the stage its station lies in. An
 appearance's place (`appearancePlace`) lies on the first occurrence of its Section that begins in the entry's first
 stage, on its lane, where that lane first has room for the entry's vehicle (`roomy` for its footprint) `at` metres or
-more into the Section, short of that stage's next race line; on a circuit that occurrence may be a later lap's.
+more into the Section and before its end, short of that stage's next race line; on a circuit that occurrence may be a
+later lap's. `at` lies within its Section, from its start up to its end, which is the next Section's (as at a seam): one
+outside it, or any in a Section of no length, has no place and is refused.
 
 A rival drives its vehicle only inside the live window ([Traffic](#traffic)), as far from the player as around the lap
 on a circuit, as drivers see it (K, 2026-12-16). Outside it, at the start of a step, it runs as a point: in each step it

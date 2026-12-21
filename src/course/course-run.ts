@@ -55,8 +55,8 @@ export interface AppearanceProblem {
 /**
  * Where an entry appearing on the road appears in its first stage `stage` (K, 2026-12-07 and 2026-12-21), on the
  * Route as far as it is laid: on the first occurrence of its Section that begins in that stage, in its lane, where the
- * lane first has room for its vehicle, `width` wide, at or after `at` metres into the Section, short of the stage's
- * next race line. Otherwise why it has none.
+ * lane first has room for its vehicle, `width` wide, at or after `at` metres into the Section and before its end,
+ * short of the stage's next race line. Otherwise why it has none: an `at` outside the Section among the reasons.
  */
 export function appearancePlace(
   route: CourseRoute,
@@ -71,7 +71,11 @@ export function appearancePlace(
   const lanes = occurrence.section.lanes.elements.flatMap((e) => (e.kind === 'lane' ? [e.lane] : []));
   const lane = lanes.findIndex((l) => l.id === appearance.lane);
   if (lane < 0) return { field: 'lane', reason: `${section} has no lane ${appearance.lane}` };
-  const native = laneOpening(lanes[lane]!.width, at, occurrence.end - occurrence.start, width);
+  // A Section holds the stations from its start up to its end: its end is the next Section's start.
+  const length = occurrence.end - occurrence.start;
+  if (!(at >= 0 && at < length))
+    return { field: 'at', reason: `${at} m is not within ${section}, from 0 m up to its end at ${length} m` };
+  const native = laneOpening(lanes[lane]!.width, at, length, width);
   if (native === null)
     return {
       field: 'at',
