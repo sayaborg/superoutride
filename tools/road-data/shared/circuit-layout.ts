@@ -3,7 +3,7 @@
  * as an original raised from a curve table lays it: cut into Sections, its profile, two lanes either side of P, its road
  * across in bands striped along it, its start line's rows, its boards, sky and gates.
  */
-import type { CourseDocument, SectionDocument } from '../../../src/course/course-document.js';
+import type { CourseDocument, Lateral, SectionDocument } from '../../../src/course/course-document.js';
 import { chainLinks, courseDocument } from '../shared/course-writing.js';
 import { CoursePath, type PathPiece } from './course-path.js';
 import { laidProfile, type RoadHeights, type VerticalRadii } from './vertical-curves.js';
@@ -34,6 +34,7 @@ import {
   sectionSurface,
   type Band,
   type CrossSection,
+  type Material,
   type SurfaceStrip,
 } from './road-surface.js';
 import { straightThrough } from './piecewise-linear.js';
@@ -169,14 +170,15 @@ export function layCourse(options: {
    */
   readonly lines?: readonly { readonly id: string; readonly knots: readonly (readonly [number, number])[] }[];
   /**
-   * Invisible solid walls (FINAL LAP 2's underpass's): each along the line `line` of `lines` from and to stations of the
-   * lap, within one Section, its ends free and `free` metres thick.
+   * Where the course's limits close in on the road (FINAL LAP 2's underpass's opening): from and to stations of the
+   * lap, a Section of their own, each side's limit there, metres right of P (null: the program's). Its bands keep their
+   * colors; their material reaches the limits alone, so a car stops at them as at any limit.
    */
-  readonly walls?: readonly {
-    readonly line: string;
+  readonly narrowings?: readonly {
     readonly from: number;
     readonly to: number;
-    readonly free: number;
+    readonly left: number | null;
+    readonly right: number | null;
   }[];
   /**
    * Ceilings (CONTINENTAL CIRCUS MONACO's tunnel's): each a level surface `height` metres above the road from and to
@@ -247,16 +249,21 @@ export function layCourse(options: {
     throw contractUnmet(`${name}'s colors do not cover its lap in order, each set's bands lying as its road's`);
   if (checkpoints.some((c, k) => !(c.s > 0 && c.s < length) || (k > 0 && !(c.s > checkpoints[k - 1]!.s))))
     throw contractUnmet(`${name}'s checkpoints do not lie in order within its lap`);
-  const starts = cuts(
-    path,
-    length,
-    options.leastLaneRadius,
-    checkpoints.map((c) => c.s),
-  );
+  const narrowings = options.narrowings ?? [];
+  if (narrowings.some((n) => !(n.from > 0 && n.from < n.to && n.to < length)))
+    throw contractUnmet(`${name}'s narrowings do not each lie within its lap`);
+  const starts = [
+    ...new Set([
+      ...cuts(
+        path,
+        length,
+        options.leastLaneRadius,
+        checkpoints.map((c) => c.s),
+      ),
+      ...narrowings.flatMap((n) => [n.from, n.to]),
+    ]),
+  ].sort((a, b) => a - b);
   const ends = [...starts.slice(1), length];
-  const walls = options.walls ?? [];
-  if (walls.some((w) => !(w.from < w.to) || !starts.some((a, i) => w.from >= a && w.to <= ends[i]!)))
-    throw contractUnmet(`${name}'s walls do not each lie within a Section`);
   // The grids from the line, in the last Section.
   const grids: StartGrids = {
     origin: { s: length, lateral: 0 },
@@ -307,6 +314,34 @@ export function layCourse(options: {
       }));
       const endAt = { joint: stations.joint, offset: stations.size };
       const positionAt = (s: number) => (s === to ? endAt : at(s));
+      // Its limits: the program's, or where they close in, each side's there.
+      const narrowed = narrowings.find((n) => n.from <= from && to <= n.to);
+      const sideLimit = (side: -1 | 1, given: number | null | undefined) =>
+        given === null || given === undefined
+          ? side < 0
+            ? options.limits.left
+            : options.limits.right
+          : [[from, given] as const, [to, given] as const];
+      const limits: ProgramLimits = narrowed
+        ? { ...options.limits, left: sideLimit(-1, narrowed.left), right: sideLimit(1, narrowed.right) }
+        : options.limits;
+      // A lateral's metres from P at station `s`: a band's own, or by the left edge's lane line.
+      const metresAt = (lateral: Lateral, s: number) =>
+        typeof lateral === 'number' ? lateral : 'lane' in lateral ? leftAt(s) + lateral.offset : NaN;
+      // A band's material within the narrowed limits, its colors where they always lie.
+      const within = (left: Lateral, right: Lateral, material: Material | null) => {
+        if (!narrowed || material === null) return [];
+        const [l, r] = [from, to].map((s) => [
+          Math.max(metresAt(left, s), narrowed.left ?? -Infinity),
+          Math.min(metresAt(right, s), narrowed.right ?? Infinity),
+        ]);
+        if (l!.some(Number.isNaN) || l![0] !== r![0] || l![1] !== r![1])
+          throw contractUnmet(`${name}'s band moves across where its limits close in`);
+        const [a, b] = l!;
+        if (!(b! > a!)) return [];
+        const side = (x: number, given: Lateral) => (x === metresAt(given, from) ? given : micrometre(x));
+        return [stripElement(positionAt(from), positionAt(to), side(a!, left), side(b!, right), null, material)];
+      };
       // The edges along the Section: the left at its knots within it and its ends, the right where it stays.
       const knotStations = edges ? [from, ...edges.left.map(([s]) => s).filter((s) => s > from && s < to), to] : [];
       const along = (value: (s: number) => number) =>
@@ -329,7 +364,7 @@ export function layCourse(options: {
             )
           : micrometre(-LANE / 2),
         boundaries: [
-          ...limitLines.boundaries(from, to, positionAt),
+          ...programLimitLines(limits).boundaries(from, to, positionAt),
           ...(options.lines ?? []).flatMap(({ id: line, knots }) => {
             const [a, b] = [Math.max(from, knots[0]![0]), Math.min(to, knots.at(-1)![0])];
             if (!(b > a)) return [];
@@ -364,8 +399,11 @@ export function layCourse(options: {
                   ),
                 )),
           ...bandParts.flatMap(({ band, left, right }, k) => {
-            const material = bandMaterial(band, k, bandParts.length, groundAt(options.limits, k === 0 ? -1 : 1, from));
-            if (!colors) return bandStrips(band, left, right, from, stations, options.interval, material);
+            const ground = bandMaterial(band, k, bandParts.length, groundAt(options.limits, k === 0 ? -1 : 1, from));
+            const material = narrowed ? null : ground;
+            const inside = within(left, right, ground);
+            if (!colors)
+              return [...bandStrips(band, left, right, from, stations, options.interval, material), ...inside];
             // Its colors by stretch: the band's in each set, striped from the lap's line.
             const index = crossSection.bands.indexOf(band);
             return partedStrips(
@@ -378,9 +416,16 @@ export function layCourse(options: {
               to,
               material,
               (a, b, color, m) => stripElement(positionAt(a), positionAt(b), left, right, color, m),
-            );
+            ).concat(inside);
           }),
-          ...groundToLimits(bandParts, options.limits, from, to, positionAt),
+          // The ground to the limits, none on a side whose limit closes in within the road.
+          ...groundToLimits(bandParts, limits, from, to, positionAt).filter(
+            (strip) =>
+              !narrowed ||
+              (typeof strip.left === 'object' && strip.left !== null && 'boundary' in strip.left
+                ? metresAt(strip.right!, from) > (narrowed.left ?? -Infinity)
+                : metresAt(strip.left!, from) < (narrowed.right ?? Infinity)),
+          ),
           ...sectionSurface(options.surface ?? [], from, to, positionAt),
           ...options.startLine
             .filter((row) => row.from >= from && row.from < to)
@@ -397,15 +442,7 @@ export function layCourse(options: {
               ),
             ),
         ],
-        walls: walls
-          .filter((w) => w.from >= from && w.to <= to)
-          .map((w) => ({
-            boundary: w.line,
-            start: at(w.from),
-            end: positionAt(w.to),
-            solid: { freeStart: w.free, freeEnd: w.free },
-            strips: [],
-          })),
+        walls: [],
         ceilings: (options.ceilings ?? [])
           .filter((c) => c.from < to && c.to > from)
           .map((c) => ({
