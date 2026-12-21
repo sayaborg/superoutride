@@ -22,7 +22,14 @@ import { profileOf } from '../shared/road-profile.js';
 import { partedStrips, type Material } from '../shared/road-surface.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
-import { micrometre, simplified, spriteElement, stripElement } from '../shared/section-writing.js';
+import {
+  lateralLine,
+  micrometre,
+  simplified,
+  spriteElement,
+  stripElement,
+  widthLine,
+} from '../shared/section-writing.js';
 import {
   bandTurn,
   SkyBandsReport,
@@ -1099,7 +1106,7 @@ export function topSpeedCourses(set: RomSet) {
         const widthOf = (k: number, s: number) => laneWidthAt(k, s, s === span.to);
         // Where the Section writes its lanes: the heights' steps and the lanes' points.
         const laneStations = withLanePoints(withBends(steps(span.from, span.to)), lanes);
-        const widths = LANES.map((_, k) => simplified(laneStations.map((s) => [s, micrometre(widthOf(k, s))])));
+        const widths = LANES.map((_, k) => laneStations.map((s): [number, number] => [s, micrometre(widthOf(k, s))]));
         // Where a REJOINED Section's road lies across (`shift`): its P, a Boundary where it moves, a lateral `x`
         // metres from it; and its limits moved with it.
         const bends = withBends([span.from, span.to]);
@@ -1134,26 +1141,17 @@ export function topSpeedCourses(set: RomSet) {
               }
             : limits;
         const present = LANES.filter((_, k) => widths[k]!.some(([, w]) => w !== 0));
-        const laneDocs: LaneDocument[] = present.map((lane) => {
-          const knots = widths[LANES.indexOf(lane)]!;
-          return {
-            kind: 'lane',
-            id: lane,
-            width: knots.every(([, w]) => w === knots[0]![1])
-              ? knots[0]![1]
-              : knots.map(([s, w]) => ({ at: positionAt(s), width: w })),
-          };
-        });
+        const laneDocs: LaneDocument[] = present.map((lane) => ({
+          kind: 'lane',
+          id: lane,
+          width: widthLine(widths[LANES.indexOf(lane)]!, positionAt),
+        }));
         // P lies between lanes c and d: the centre lane d's centre half its width right of it, else c's half left.
         const centerLane = centreFrom(span.from);
-        const centre = simplified(
-          laneStations.map((s) => [
-            s,
-            micrometre(
-              ((LANES.indexOf(centerLane) < 3 ? -1 : 1) * widthOf(LANES.indexOf(centerLane), s)) / 2 + shift(s),
-            ),
-          ]),
-        );
+        const centre = laneStations.map((s): [number, number] => [
+          s,
+          micrometre(((LANES.indexOf(centerLane) < 3 ? -1 : 1) * widthOf(LANES.indexOf(centerLane), s)) / 2 + shift(s)),
+        ]);
         // Its bands, as the picture draws them (`topSpeedRoadPicture`): its body over its lanes, each edge's inner band
         // from within the lanes and its outer band beyond it, the ground beyond them, its lines about its lanes' sides
         // within; each striped by its place's four parts (`partedStrips`), a line where it is not its body's color.
@@ -1381,9 +1379,7 @@ export function topSpeedCourses(set: RomSet) {
         return {
           lanes: laneDocs,
           centerLane,
-          centerLateral: centre.every(([, v]) => v === centre[0]![1])
-            ? centre[0]![1]
-            : centre.map(([s, lateral]) => ({ at: positionAt(s), lateral })),
+          centerLateral: lateralLine(centre, positionAt),
           linkLane: centreFrom(span.to),
           strips: [
             ...bands,

@@ -4,7 +4,7 @@
  * (`jaleco/board-course`), its heights from its tables, its pictures, colors, materials, skies and objects as its programs give them.
  */
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
-import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
+import { round1, round3, spread, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { groundMaterial, isKerb } from '../shared/ground-material.js';
 import type { Material } from '../shared/road-surface.js';
@@ -401,12 +401,6 @@ function aheadOfCorner(
       return { boards: [], row: past.filter((o) => o.position >= p && o.position - p <= TOGETHER) };
   }
   return { boards: [], row: [] };
-}
-
-/** Values' least, median and most, to a tenth. */
-function spread(values: readonly number[]) {
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted.length ? [sorted[0]!, sorted[Math.floor(sorted.length / 2)]!, sorted.at(-1)!].map(round1) : [];
 }
 
 /** Heights' 10, 50 and 90 % points, metres, and how many lie above 1 m. */

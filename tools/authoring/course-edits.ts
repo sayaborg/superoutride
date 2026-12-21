@@ -282,6 +282,30 @@ function positionsFrom(value: Json | undefined, pointer: string, id: Json | unde
 }
 
 /**
+ * The document with each placement of its sections' sprites, inside repeats too, made over by `place` (given the
+ * placement and its pointer); null when the document has no sections.
+ */
+function withPlacements(document: Json, place: (value: { [key: string]: Json }, pointer: string) => Json): Json | null {
+  const element = (value: Json, pointer: string): Json => {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return value;
+    if (value.kind === 'repeat' && Array.isArray(value.elements))
+      return { ...value, elements: value.elements.map((item, i) => element(item, `${pointer}/elements/${i}`)) };
+    return place(value, pointer);
+  };
+  const sections = valueAt(document, '/sections');
+  if (!Array.isArray(sections)) return null;
+  return withValue(
+    document,
+    '/sections',
+    sections.map((section, i) => {
+      if (typeof section !== 'object' || section === null || Array.isArray(section) || !Array.isArray(section.sprites))
+        return section;
+      return { ...section, sprites: section.sprites.map((item, j) => element(item, `/sections/${i}/sprites/${j}`)) };
+    }),
+  );
+}
+
+/**
  * Pictures renamed at every sprite placement (`renames` maps an old image name to its new one): each placement's
  * picture, inside repeats too. Nothing else changes; an edit renaming nothing
  * is refused.
@@ -294,24 +318,10 @@ export function renameCoursePictures(document: Json, renames: ReadonlyMap<string
     changes.push({ pointer, before: value, after: name });
     return name;
   };
-  const element = (value: Json, pointer: string): Json => {
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) return value;
-    if (value.kind === 'repeat' && Array.isArray(value.elements))
-      return { ...value, elements: value.elements.map((item, i) => element(item, `${pointer}/elements/${i}`)) };
-    if (value.kind !== 'sprite') return value;
-    return { ...value, image: rename(value.image!, `${pointer}/image`) };
-  };
-  const sections = valueAt(document, '/sections');
-  if (!Array.isArray(sections)) return { ok: false, reason: 'The document has no sections' };
-  const renamed = withValue(
-    document,
-    '/sections',
-    sections.map((section, i) => {
-      if (typeof section !== 'object' || section === null || Array.isArray(section) || !Array.isArray(section.sprites))
-        return section;
-      return { ...section, sprites: section.sprites.map((item, j) => element(item, `/sections/${i}/sprites/${j}`)) };
-    }),
+  const renamed = withPlacements(document, (value, pointer) =>
+    value.kind === 'sprite' ? { ...value, image: rename(value.image!, `${pointer}/image`) } : value,
   );
+  if (renamed === null) return { ok: false, reason: 'The document has no sections' };
   // Finding no placement naming them changes nothing: it is no refusal.
   return { ok: true, document: changes.length ? renamed : document, changes };
 }
@@ -337,10 +347,7 @@ export function setCoursePictureWidths(
 ): CourseEditResult {
   const changes: CourseChange[] = [];
   let refused = false;
-  const element = (value: Json, pointer: string): Json => {
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) return value;
-    if (value.kind === 'repeat' && Array.isArray(value.elements))
-      return { ...value, elements: value.elements.map((item, i) => element(item, `${pointer}/elements/${i}`)) };
+  const set = withPlacements(document, (value, pointer) => {
     const part = onePart(value);
     if (value.kind !== 'sprite' || !images.includes(value.image as string) || !part) return value;
     const before = part.width;
@@ -349,18 +356,8 @@ export function setCoursePictureWidths(
     if (before === after) return value;
     changes.push({ pointer: `${pointer}/body/0/width`, before, after });
     return { ...value, body: [{ ...part, width: after }] };
-  };
-  const sections = valueAt(document, '/sections');
-  if (!Array.isArray(sections)) return { ok: false, reason: 'The document has no sections' };
-  const set = withValue(
-    document,
-    '/sections',
-    sections.map((section, i) => {
-      if (typeof section !== 'object' || section === null || Array.isArray(section) || !Array.isArray(section.sprites))
-        return section;
-      return { ...section, sprites: section.sprites.map((item, j) => element(item, `/sections/${i}/sprites/${j}`)) };
-    }),
-  );
+  });
+  if (set === null) return { ok: false, reason: 'The document has no sections' };
   if (refused) return { ok: false, reason: 'A collision width is more than 0' };
   return changes.length
     ? { ok: true, document: set, changes }

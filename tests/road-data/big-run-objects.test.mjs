@@ -13,12 +13,7 @@ import { assembleBigRunMain, BIG_RUN_ROMS } from '../../tools/road-data/big-run/
 import { readZip } from '../../tools/road-data/shared/zip.ts';
 import { RomSet } from '../../tools/road-data/shared/rom-set.ts';
 import { rgb555Of } from '../../tools/road-data/jaleco/palette.ts';
-
-const writer = (bytes) => {
-  const put = (at, words) =>
-    words.forEach((w, i) => ((bytes[at + 2 * i] = (w >> 8) & 0xff), (bytes[at + 2 * i + 1] = w & 0xff)));
-  return { put, long: (at, v) => put(at, [(v >>> 16) & 0xffff, v & 0xffff]) };
-};
+import { writer } from './program-writer.mjs';
 
 /**
  * A main program with the objects' routine's instructions at BIG RUN's addresses, its stage 1 list `records` ({

@@ -318,6 +318,24 @@ export function readVehiclePictureRecipe(value: unknown): VehiclePictureRecipe {
   };
 }
 
+/** Bank images, `count` of them (odd) evenly over ±`degrees`. */
+export interface PictureBanks {
+  readonly count: number;
+  readonly degrees: number;
+}
+
+/** A shape or model recipe's bank images; absent, null: one upright image. */
+export function readPictureBanks(document: Readonly<Record<string, unknown>>): PictureBanks | null {
+  if (!Object.hasOwn(document, 'banks')) return null;
+  const b = readRecord(document.banks, '/banks', ['count', 'degrees']);
+  const count = readNumber(b.count, '/banks/count', { min: 3, max: 15, integer: true });
+  requireAdmission(count % 2 === 1, 'invalid_value', '/banks/count', 'Expected an odd count, one upright');
+  return Object.freeze({
+    count,
+    degrees: readNumber(b.degrees, '/banks/degrees', { min: 0, max: 90, exclusiveMin: true, exclusiveMax: true }),
+  });
+}
+
 /**
  * A drawn set's colors, as a four-view or a shape recipe gives them: how its 14 slots are shared (at least `leastBody`
  * body colors), the body colors' keys, its palettes and its brake lamp's colors. Every palette shares the slots after

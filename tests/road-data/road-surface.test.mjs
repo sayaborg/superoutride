@@ -11,18 +11,19 @@ const stretches = [
   { from: 20, to: 40, colors: 1, before: null },
 ];
 const strip = (from, to, color, material) => ({ from, to, color, material });
+/** A Strip, or a repeat's every Strip. */
+const expanded = (x) =>
+  x.kind === 'repeat'
+    ? Array.from({ length: x.count }, (_, n) =>
+        x.elements.map((e) => ({ ...e, from: e.from + n * x.every, to: e.to + n * x.every })),
+      ).flat()
+    : [x];
 /** The Strips over `[a, b]` cut at `cuts`, repeats expanded. */
 const strips = (cuts, under = null) =>
   [0, ...cuts, 40]
     .slice(0, -1)
     .flatMap((a, k) =>
-      partedStrips(stretches, pick, under, 8, 0, a, [...cuts, 40][k], 'ASPHALT', strip).flatMap((x) =>
-        x.kind === 'repeat'
-          ? Array.from({ length: x.count }, (_, n) =>
-              x.elements.map((e) => ({ ...e, from: e.from + n * x.every, to: e.to + n * x.every })),
-            ).flat()
-          : [x],
-      ),
+      partedStrips(stretches, pick, under, 8, 0, a, [...cuts, 40][k], 'ASPHALT', strip).flatMap(expanded),
     );
 /** The color at `s`: the last Strip's over it, as a later Strip covers an earlier. */
 const colorAt = (list, s) => list.filter((x) => x.from <= s && s < x.to).at(-1)?.color;
@@ -51,13 +52,7 @@ test('a parted band whose base color is not the one beneath it covers no hidden 
   // A line white in two parts of four, the band beneath it in its two shades in the others: dashes, not a whole line.
   const line = (set) => [9, 1, 9, 2].map((c) => c + 10 * set);
   const beneath = (set) => [1, 1, 2, 2].map((c) => c + 10 * set);
-  const drawn = partedStrips(stretches.slice(0, 1), line, beneath, 8, 0, 0, 10, null, strip).flatMap((x) =>
-    x.kind === 'repeat'
-      ? Array.from({ length: x.count }, (_, n) =>
-          x.elements.map((e) => ({ ...e, from: e.from + n * x.every, to: e.to + n * x.every })),
-        ).flat()
-      : [x],
-  );
+  const drawn = partedStrips(stretches.slice(0, 1), line, beneath, 8, 0, 0, 10, null, strip).flatMap(expanded);
   for (const [s, color] of [
     [1, 9],
     [3, undefined],

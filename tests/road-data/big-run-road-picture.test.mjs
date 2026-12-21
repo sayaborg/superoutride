@@ -1,15 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { nearestLine, rowEntry, stagePalettes, stripes } from '../../tools/road-data/big-run/big-run-road-picture.ts';
-import { lineRuns, paintedRuns, roadPictureOf } from '../../tools/road-data/jaleco/road-lines.ts';
 import { rgb555Of } from '../../tools/road-data/jaleco/palette.ts';
-import { lanesOverTwoRoads } from '../../tools/road-data/shared/two-roads.ts';
-
-const writer = (bytes) => {
-  const put = (at, words) =>
-    words.forEach((w, i) => ((bytes[at + 2 * i] = (w >> 8) & 0xff), (bytes[at + 2 * i + 1] = w & 0xff)));
-  return { put, long: (at, v) => put(at, [(v >>> 16) & 0xffff, v & 0xffff]) };
-};
+import { writer } from './program-writer.mjs';
 
 /** The first road CPU's picking of a row's line at 0xCA8, as BIG RUN's, its line kinds' table at 0x1900. */
 function roadCpu() {
@@ -38,32 +31,6 @@ test("a row's picture is its line kind's nearest line, kind 4 one line by its va
   );
   assert.equal(nearestLine(cpu, 1, 4, 0, true), 0x50c);
   assert.deepEqual(stripes(cpu, 1).slice(253, 257), [1, 1, 5, 5]);
-});
-
-test("a line's runs are its pens' from its centre, its centre's pen its surface, its ends' the ground or clear", () => {
-  const rom = new Uint8Array(512 * 2);
-  // Line 1: clear to −20, edge pen 1 to −10, surface pen 5 with a line of pen 6 at 3 to 6, edge pen 7, ground pen 11.
-  const pens = (x) => {
-    const d = x - 512;
-    return d < -20 ? 15 : d < -10 ? 1 : d < 3 ? 5 : d < 6 ? 6 : d < 10 ? 5 : d < 20 ? 7 : 11;
-  };
-  for (let x = 0; x < 1024; x += 2) rom[512 + x / 2] = (pens(x) << 4) | pens(x + 1);
-  const runs = paintedRuns(lineRuns(rom, 1));
-  assert.deepEqual(
-    runs.map((r) => [r.from, r.to, r.pen, r.paint]),
-    [
-      [-512, -20, null, 'clear'],
-      [-20, -10, 1, 'edge'],
-      [-10, 3, 5, 'surface'],
-      [3, 6, 6, 'line'],
-      [6, 10, 5, 'surface'],
-      [10, 20, 7, 'edge'],
-      [20, 512, 11, 'outside'],
-    ],
-  );
-  // Its road picture: the lanes over two roads read their lane lines and edges from it.
-  const lanes = lanesOverTwoRoads(roadPictureOf(runs));
-  assert.deepEqual([lanes.half, lanes.inside, lanes.outer], [20, 10, 5.5]);
 });
 
 test("a row's entry is its kind's and variant's, by its stripe", () => {

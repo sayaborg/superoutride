@@ -11,17 +11,12 @@ import {
   stageGrid,
 } from '../../tools/road-data/big-run/big-run-road.ts';
 import { twoRoadPlan } from '../../tools/road-data/jaleco/road-plan.ts';
+import { writer } from './program-writer.mjs';
 
 const bigRunRoad = bigRunRoadTables;
 /** Radians a unit of BIG RUN's own headings and grades: 16,384 a turn. */
 const ANGLE_RADIANS = (2 * Math.PI) / 0x4000;
 const bigRunPlan = (road1, road2, end, metres, least) => twoRoadPlan(road1, road2, end, metres, least, PLAN_LIMITS);
-
-const writer = (bytes) => {
-  const put = (at, words) =>
-    words.forEach((w, i) => ((bytes[at + 2 * i] = (w >> 8) & 0xff), (bytes[at + 2 * i + 1] = w & 0xff)));
-  return { put, long: (at, v) => put(at, [(v >>> 16) & 0xffff, v & 0xffff]) };
-};
 
 /**
  * A road CPU's program holding stage 1's tables for road `road` at the address its road CPU reads them from: plan

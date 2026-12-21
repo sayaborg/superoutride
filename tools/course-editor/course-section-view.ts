@@ -1,5 +1,6 @@
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import type { CourseElement, ResolvedLine, SectionStructure } from '../authoring/course-structure.js';
+import { canvasPoint } from '../browser-shared/dom.js';
 import { stripColor } from './course-plan-view.js';
 
 const MARGIN = { left: 12, right: 12, top: 16, bottom: 40 };
@@ -122,8 +123,7 @@ export function createSectionView(canvas: HTMLCanvasElement, events: { pick(elem
   };
 
   canvas.addEventListener('click', (event) => {
-    const box = canvas.getBoundingClientRect();
-    const px = ((event.clientX - box.left) / box.width) * canvas.width;
+    const px = canvasPoint(canvas, event).x;
     const near = boundaryX.reduce<{ element: CourseElement; x: number } | null>(
       (best, b) => (Math.abs(b.x - px) < 6 && (!best || Math.abs(b.x - px) < Math.abs(best.x - px)) ? b : best),
       null,

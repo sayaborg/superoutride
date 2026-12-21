@@ -1,11 +1,4 @@
-import {
-  readDocument,
-  readEnum,
-  readNumber,
-  readRecord,
-  readString,
-  requireAdmission,
-} from '../../src/core/admission.js';
+import { readDocument, readEnum, readNumber, readRecord, readString } from '../../src/core/admission.js';
 import type { VehicleMechanicsDocument } from '../../src/vehicle/definition-document.js';
 import { createProceduralVehicleSolid } from './procedural-vehicle-solid.js';
 import {
@@ -17,7 +10,7 @@ import {
   type RacingBikeShape,
 } from './racing-vehicle-shapes.js';
 import { drawRoadBike, readRoadBikeShape, type RoadBikeShape } from './road-bike-shapes.js';
-import { readPictureColors } from './vehicle-picture-recipe.js';
+import { readPictureBanks, readPictureColors, type PictureBanks } from './vehicle-picture-recipe.js';
 import type { VehiclePictureStyle } from './vehicle-pictures.js';
 import type { VehicleSolid } from './vehicle-solid.js';
 
@@ -39,8 +32,7 @@ export interface VehicleShapeRecipe extends VehiclePictureStyle {
   readonly vehicle: string;
   /** The distance between neighbouring surface samples, metres. */
   readonly spacing: number;
-  /** Bank images, `count` of them (odd) evenly over ±`degrees`; absent, one upright image. */
-  readonly banks: { readonly count: number; readonly degrees: number } | null;
+  readonly banks: PictureBanks | null;
   readonly shape: VehicleShape;
 }
 
@@ -67,17 +59,7 @@ export function readVehicleShapeRecipe(value: unknown): VehicleShapeRecipe {
     VEHICLE_SHAPE_RECIPE_FORMAT,
     VEHICLE_SHAPE_RECIPE_VERSION,
   );
-  const banks = has('banks')
-    ? (() => {
-        const b = readRecord(document.banks, '/banks', ['count', 'degrees']);
-        const count = readNumber(b.count, '/banks/count', { min: 3, max: 15, integer: true });
-        requireAdmission(count % 2 === 1, 'invalid_value', '/banks/count', 'Expected an odd count, one upright');
-        return Object.freeze({
-          count,
-          degrees: readNumber(b.degrees, '/banks/degrees', { min: 0, max: 90, exclusiveMin: true, exclusiveMax: true }),
-        });
-      })()
-    : null;
+  const banks = readPictureBanks(document);
   const shapeValue = document.shape;
   const kind = readEnum(
     typeof shapeValue === 'object' && shapeValue !== null ? (shapeValue as { kind?: unknown }).kind : undefined,

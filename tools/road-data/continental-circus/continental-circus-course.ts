@@ -11,20 +11,28 @@ import { crossings } from '../shared/overpasses.js';
 import { VERTICAL_RULES, PASSAGE_STEP } from '../shared/shared-constants.js';
 import { curvePlan, lapRings, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
-import { curveReport, OriginalOutputs, ringsReport, round1, round3, type Conversion } from '../shared/conversion.js';
+import {
+  curveReport,
+  heightsReport,
+  OriginalOutputs,
+  ringsReport,
+  round1,
+  round3,
+  type Conversion,
+} from '../shared/conversion.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { isKerb, stageGround } from '../shared/ground-material.js';
 import { SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { riseProfile } from '../shared/rise-profile.js';
-import { bendOf, profileOf, type Bend, type Kink, type Profile } from '../shared/road-profile.js';
+import { bendOf, profileOf, type Bend, type Kink } from '../shared/road-profile.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import type { Band, Material, SurfacePart, SurfaceStrip } from '../shared/road-surface.js';
 import { arrangements, drawnIntervals, shownPieces, type FeatureEdge, type RoadPicture } from '../shared/two-roads.js';
 import { straightThrough } from '../shared/piecewise-linear.js';
 import { micrometre } from '../shared/section-writing.js';
 import type { Lateral } from '../../../src/course/course-document.js';
-import { lensRatio, steepestGrade } from '../shared/screen-pieces.js';
+import { lensRatio } from '../shared/screen-pieces.js';
 import {
   CONTINENTAL_CIRCUS_COURSES,
   continentalCircusFill,
@@ -263,17 +271,6 @@ function mostColor(runs: readonly { length: number; color: number }[]) {
   const total = new Map<number, number>();
   for (const r of runs) total.set(r.color, (total.get(r.color) ?? 0) + r.length);
   return [...total].reduce((best, c) => (c[1] > best[1] ? c : best))[0];
-}
-
-/** A lap's heights as the report gives them: its steepest grade, %, and its highest and lowest, metres from the line's. */
-function heightsReport(profile: Profile, length: number) {
-  const heights = Array.from({ length: Math.ceil(length) + 1 }, (_, k) => profile.height(Math.min(k, length)));
-  return {
-    steepest: round1(100 * steepestGrade(profile)),
-    highest: round1(Math.max(...heights)),
-    lowest: round1(Math.min(...heights)),
-    closes: round3(profile.height(length)),
-  };
 }
 
 /** The commands that place a thing (S 0xC112, 0xC27E, 0xC19E). */

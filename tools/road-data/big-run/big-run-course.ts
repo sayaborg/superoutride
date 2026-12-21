@@ -5,7 +5,7 @@
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
-import { round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
+import { round1, round3, spread, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { groundMaterial, isKerb } from '../shared/ground-material.js';
 import { accountRow, readAccount, tally, type AccountRow, type NotPlacedReason } from '../shared/read-account.js';
 import type { Profile } from '../shared/road-profile.js';
@@ -637,10 +637,6 @@ export function bigRunCourses(set: RomSet) {
       throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
     account.push(objectRow);
     const faces = objects.filter((o) => o.face);
-    const spread = (values: readonly number[]) => {
-      const sorted = [...values].sort((a, b) => a - b);
-      return sorted.length ? [sorted[0]!, sorted[Math.floor(sorted.length / 2)]!, sorted.at(-1)!].map(round1) : [];
-    };
     return {
       course: `courses/${id}.course.json`,
       name,

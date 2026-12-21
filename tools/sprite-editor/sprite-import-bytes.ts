@@ -1,5 +1,11 @@
 import { IndexedPattern } from '../../src/image/indexed-image.js';
-import type { CourseImage, CourseImageDocument, SpriteFrame, SpriteLevel } from '../../src/image/sprite.js';
+import {
+  readCourseImage,
+  type CourseImage,
+  type CourseImageDocument,
+  type SpriteFrame,
+  type SpriteLevel,
+} from '../../src/image/sprite.js';
 
 /** A frame's slots as bytes, one slot a byte in rows, with its extent and base point. */
 export interface FrameBytes {
@@ -70,5 +76,25 @@ export function assetOfBytes(bytes: AssetBytes): CourseImage {
         return Object.freeze({ ...rest, ...frame(level), shadow: shadow && frame(shadow) });
       }),
     ),
+  });
+}
+
+/** An original's file by the key of its revision, which a worker keeps a few of. */
+export interface OriginalFile {
+  readonly key: string;
+  readonly bytes: Uint8Array<ArrayBuffer>;
+}
+
+const read = new Map<string, CourseImage>();
+/** The originals of `files`, each read once for its key (the last few kept). */
+export function readOriginals(files: readonly OriginalFile[]): CourseImage[] {
+  return files.map(({ key, bytes }) => {
+    let asset = read.get(key);
+    if (!asset) {
+      asset = readCourseImage(JSON.parse(new TextDecoder().decode(bytes)));
+      read.set(key, asset);
+      for (const old of read.keys()) if (read.size > 8) read.delete(old);
+    }
+    return asset;
   });
 }

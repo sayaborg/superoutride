@@ -10,7 +10,7 @@ import {
 } from '../../src/core/admission.js';
 import { SHA256_TEXT } from '../../src/core/content-digest.js';
 import { MOST_VEHICLE_COLORS } from '../../src/vehicle/vehicle-sprite-library.js';
-import type { Rgb } from './vehicle-picture-recipe.js';
+import { readPictureBanks, type PictureBanks, type Rgb } from './vehicle-picture-recipe.js';
 import { TEXEL_PIXELS } from './vehicle-pictures.js';
 
 /**
@@ -162,8 +162,7 @@ export interface ModelWheel {
  * ramp's steps are measured from them.
  */
 export interface ModelPaintRecipe extends ModelRecipeBase {
-  /** Bank images, `count` of them (odd) evenly over ±`degrees`; absent, one upright image. */
-  readonly banks: { readonly count: number; readonly degrees: number } | null;
+  readonly banks: PictureBanks | null;
   /**
    * A sample whose base color lies within `within` of `colors[k]` in every channel is paint `k`; one within `within`
    * of `lamp` is the brake lamp; with a glossy finish, one its glass names is glass; any other is grey.
@@ -460,17 +459,7 @@ function readGlossyFinish(document: Readonly<Record<string, unknown>>): GlossyFi
 
 /** The fields of a recipe colored by paints. */
 function readPaints(document: Readonly<Record<string, unknown>>, base: ModelRecipeBase): ModelPaintRecipe {
-  const banks = Object.hasOwn(document, 'banks')
-    ? (() => {
-        const b = readRecord(document.banks, '/banks', ['count', 'degrees']);
-        const count = readNumber(b.count, '/banks/count', { min: 3, max: 15, integer: true });
-        requireAdmission(count % 2 === 1, 'invalid_value', '/banks/count', 'Expected an odd count, one upright');
-        return Object.freeze({
-          count,
-          degrees: readNumber(b.degrees, '/banks/degrees', { min: 0, max: 90, exclusiveMin: true, exclusiveMax: true }),
-        });
-      })()
-    : null;
+  const banks = readPictureBanks(document);
   const p = readRecord(document.paints, '/paints', ['colors', 'within', 'lamp']);
   const paints = Object.freeze({
     colors: readArray(p.colors, '/paints/colors', readRgb, { min: 1, max: 13 }),

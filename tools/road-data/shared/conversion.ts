@@ -13,6 +13,7 @@ import { profileOf, type Profile } from './road-profile.js';
 import { curved, laidProfile, type RoadHeights } from './vertical-curves.js';
 import type { RomSet } from './rom-set.js';
 import type { ReadAccount } from './read-account.js';
+import { steepestGrade } from './screen-pieces.js';
 import { VECTOR_RESOLUTION } from './shared-constants.js';
 import type { SkyGroundCourse } from './sky-ground.js';
 import { writtenGate } from './grid-rule.js';
@@ -120,6 +121,12 @@ export type Conversion = (set: RomSet) => {
 export const round1 = (value: number) => Math.round(value * 10) / 10;
 export const round3 = (value: number) => Math.round(value * 1000) / 1000;
 
+/** Values' least, median and most, to a tenth, as a report gives them; none for none. */
+export function spread(values: readonly number[]): number[] {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted.length ? [sorted[0]!, sorted[Math.floor(sorted.length / 2)]!, sorted.at(-1)!].map(round1) : [];
+}
+
 /**
  * A road's grades as the commands report them, sampled every metre to its end: its profile's heights' range and its
  * end's, its steepest grade by its screen's `pieces` alone and with all else (jumps, dips), the pieces' `overlaps`, and
@@ -139,6 +146,17 @@ export function gradeReport(
     steepest: { pieces: steepest(pieces), course: steepest(profile) },
     ...(overlaps ? { overlaps: { count: overlaps.count, metres: round1(overlaps.metres) } } : {}),
     ...curveReport(heights),
+  };
+}
+
+/** A lap's heights as the report gives them: its steepest grade, %, and its highest and lowest, metres from the line's. */
+export function heightsReport(profile: Profile, length: number) {
+  const heights = Array.from({ length: Math.ceil(length) + 1 }, (_, k) => profile.height(Math.min(k, length)));
+  return {
+    steepest: round1(100 * steepestGrade(profile)),
+    highest: round1(Math.max(...heights)),
+    lowest: round1(Math.min(...heights)),
+    closes: round3(profile.height(length)),
   };
 }
 

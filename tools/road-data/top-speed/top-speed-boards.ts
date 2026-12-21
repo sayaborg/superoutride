@@ -47,27 +47,12 @@ export function topSpeedBoards(
       const pieces = thing.pieces.filter((p) => p.type !== SCREEN_WIDE);
       if (!pieces.length) throw contractUnmet(`${name} has no piece but across the view`);
       const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
-      const pensOf = (p: TopSpeedPiece) => {
-        const pens = topSpeedBigSprite(gfx, map, p.sprite);
-        return Uint8Array.from({ length: pens.length }, (_, at) => {
-          const [x, y] = [at % BIG_SPRITE, Math.floor(at / BIG_SPRITE)];
-          return pens[(p.flipY ? BIG_SPRITE - 1 - y : y) * BIG_SPRITE + (p.flipX ? BIG_SPRITE - 1 - x : x)]!;
-        });
-      };
       const laid = croppedPieces(
-        layPieces(
-          pieces.map((p, k) => ({
-            unit: name,
-            s: 0,
-            pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: pensOf(p) },
-            pixel,
-            aspect: PIXEL_ASPECT,
-            left: p.x * pixel,
-            bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
-            floats: false,
-            joins: true,
-            order: pieces.length - 1 - k,
-          })),
+        laidPieces(
+          gfx,
+          name,
+          pieces.map((p) => ({ ...p, map })),
+          pixel,
         ),
       );
       const joined = joinedColors(
@@ -127,19 +112,11 @@ export function topSpeedFlatBoards(
       const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
       // A picture `name` of `pieces`, repeating outward (`extend`) or drawn once.
       const picture = (name: string, pieces: readonly TopSpeedPiece[], extend: boolean) => {
-        const laid = layPieces(
-          pieces.map((p, k) => ({
-            unit: name,
-            s: 0,
-            pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: piecePens(gfx, map, p) },
-            pixel,
-            aspect: PIXEL_ASPECT,
-            left: p.x * pixel,
-            bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
-            floats: false,
-            joins: true,
-            order: pieces.length - 1 - k,
-          })),
+        const laid = laidPieces(
+          gfx,
+          name,
+          pieces.map((p) => ({ ...p, map })),
+          pixel,
         );
         const y0 = Math.floor(laid.owner.findIndex((k) => k >= 0) / laid.width);
         if (y0 < 0) throw contractUnmet(`${name} draws no pixel`);
@@ -197,6 +174,28 @@ const piecePens = (gfx: Uint8Array, map: ReturnType<typeof topSpeedSpriteMap>, p
   });
 };
 
+/** `pieces`, each with the sprite map it is read by, laid as one picture `name`, the first over the rest. */
+const laidPieces = (
+  gfx: Uint8Array,
+  name: string,
+  pieces: readonly (TopSpeedPiece & { readonly map: ReturnType<typeof topSpeedSpriteMap> })[],
+  pixel: number,
+) =>
+  layPieces(
+    pieces.map((p, k) => ({
+      unit: name,
+      s: 0,
+      pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: piecePens(gfx, p.map, p) },
+      pixel,
+      aspect: PIXEL_ASPECT,
+      left: p.x * pixel,
+      bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
+      floats: false,
+      joins: true,
+      order: pieces.length - 1 - k,
+    })),
+  );
+
 /** A tunnel mouth's pair: its left and right descriptors as shown, and its right one's point `apart` pixels right of the left's. */
 export interface MouthPair {
   readonly left: number;
@@ -241,20 +240,7 @@ export function topSpeedMouthFaces(
       BIG_SPRITE,
       BIG_SPRITE,
     );
-    const laid = layPieces(
-      pieces.map((p, k) => ({
-        unit: name,
-        s: 0,
-        pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: piecePens(gfx, p.map, p) },
-        pixel,
-        aspect: PIXEL_ASPECT,
-        left: p.x * pixel,
-        bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
-        floats: false,
-        joins: true,
-        order: pieces.length - 1 - k,
-      })),
-    );
+    const laid = laidPieces(gfx, name, pieces, pixel);
     const colors = pieces.map((p) => [{ name: paletteName(p.palette), colors: palettes(p.palette) }]);
     const middle = -laid.left / pixel + pair.apart / 2;
     const face = faceImage(
@@ -298,13 +284,6 @@ export function topSpeedBands(
       const pieces = thing.pieces.filter(across);
       if (!pieces.length) throw contractUnmet(`${name} has no piece across the view`);
       const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
-      const pensOf = (p: TopSpeedPiece) => {
-        const pens = topSpeedBigSprite(gfx, map, p.sprite);
-        return Uint8Array.from({ length: pens.length }, (_, at) => {
-          const [x, y] = [at % BIG_SPRITE, Math.floor(at / BIG_SPRITE)];
-          return pens[(p.flipY ? BIG_SPRITE - 1 - y : y) * BIG_SPRITE + (p.flipX ? BIG_SPRITE - 1 - x : x)]!;
-        });
-      };
       // The pieces laid by their columns, and beyond the right edge its last column (every piece there, so every row),
       // their mirror left.
       const x0 = Math.min(...pieces.map((p) => p.x));
@@ -315,19 +294,11 @@ export function topSpeedBands(
       const lastColumn = last.map((p) => ({ ...p, x: width - BIG_SPRITE }));
       const mirrored = last.map((p) => ({ ...p, x: 0, flipX: !p.flipX }));
       const all = [...shifted, ...lastColumn, ...mirrored];
-      const laid = layPieces(
-        all.map((p, k) => ({
-          unit: name,
-          s: 0,
-          pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: pensOf(p) },
-          pixel,
-          aspect: PIXEL_ASPECT,
-          left: p.x * pixel,
-          bottom: -(p.y + BIG_SPRITE) * pixel * PIXEL_ASPECT,
-          floats: true,
-          joins: true,
-          order: all.length - 1 - k,
-        })),
+      const laid = laidPieces(
+        gfx,
+        name,
+        all.map((p) => ({ ...p, map })),
+        pixel,
       );
       const joined = joinedColors(
         laid,
