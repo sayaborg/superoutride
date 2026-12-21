@@ -7,17 +7,15 @@ import { requireLoaded } from '../content/content-load-error.js';
 import type { ClassRules } from '../content/series-catalog.js';
 import { createRunVehicle, runVehicleSha256, type RunVehicle } from '../content/run-vehicle.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
-import type { SurfaceMaterialCatalog } from '../course/surface-material.js';
 import type { CompiledDrivingDefinition } from '../vehicle/compiled-driving-definition.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { resolveRunSetup, runDemand, type EntryVehicle } from './run-setup.js';
 import { compileRunConfiguration, type RunConfiguration, type RunRulesRequest } from './run-configuration.js';
 
-/** The admitted catalogs every run is prepared from: vehicles, the game-wide driving and materials. */
+/** The admitted catalogs every run is prepared from: vehicles and the game-wide driving. */
 export interface RunCatalog {
   readonly vehicles: readonly CompiledVehicleDefinition[];
   readonly driving: CompiledDrivingDefinition;
-  readonly materials: SurfaceMaterialCatalog;
 }
 
 /**
@@ -39,7 +37,7 @@ export async function prepareRun(
   request: RunRulesRequest,
   initialSpeed = 0,
 ) {
-  const { vehicles, driving, materials } = catalog;
+  const { vehicles, driving } = catalog;
   // The course's crossing cars drive catalog vehicles in their colors, admitted as the build admits them.
   const document = content.manifest.files.find((file) => file.kind === 'course' && file.id === course.id)?.path;
   requireLoaded(admitCourseVehicles(course, vehicles, document ?? course.id));
@@ -52,7 +50,7 @@ export async function prepareRun(
       vehicles.find((v) => v.compiledVehicle.id === id)!,
       driving,
     );
-    const sha256 = await runVehicleSha256(vehicle, materials);
+    const sha256 = await runVehicleSha256(vehicle);
     return { vehicle, sha256 };
   };
   const { vehicleId } = configuration;

@@ -525,7 +525,6 @@ async function compile(measured: boolean, stage: Stage, only: readonly string[] 
       measuredFiles(
         from,
         definitions.value.definitions,
-        materials.value.catalog,
         audio.value.settings,
         series.value.seriesClasses,
         compiledCourses(),
@@ -590,7 +589,6 @@ function admitOfferedRuns(
 async function measuredFiles(
   store: ContentStore,
   definitions: VehicleDefinitions,
-  materials: SurfaceMaterialCatalog,
   audio: CompiledAudioSettings,
   seriesClasses: CompiledContent['seriesClasses'],
   compiledCourses: readonly CompiledCourse[],
@@ -603,10 +601,7 @@ async function measuredFiles(
   const referenceSha256 = await procedureSha256(referenceProcedure(RACING_LINE_PROCEDURE));
   const vehicleSha256 = new Map<string, string>();
   for (const entry of definitions.vehicles)
-    vehicleSha256.set(
-      entry.compiledVehicle.id,
-      await runVehicleSha256(createRunVehicle(entry, definitions.driving), materials),
-    );
+    vehicleSha256.set(entry.compiledVehicle.id, await runVehicleSha256(createRunVehicle(entry, definitions.driving)));
   // Reference times serve the classes with a clock.
   const courses = measuredCourses(
     seriesClasses.filter(({ settings }) => settings.timeMargin !== null),

@@ -1043,16 +1043,6 @@ export function courseImageNames(document: CourseDocument): readonly string[] {
   return [...names];
 }
 
-/** The images of a course's solid sprites, by name, sorted: their dimensions give its roadside objects' shapes. */
-export function courseSolidImageNames(document: CourseDocument): readonly string[] {
-  const names = new Set<string>();
-  for (const section of document.sections)
-    visitElements(section.sprites, (sprite) => {
-      if (sprite.body !== null) names.add(sprite.image);
-    });
-  return [...names].sort();
-}
-
 function visitElements<T>(elements: readonly RepeatElement<T>[], leaf: (element: T) => void): void {
   for (const element of elements)
     if ((element as { kind?: unknown }).kind === 'repeat')

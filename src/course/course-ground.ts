@@ -8,6 +8,9 @@ import type { CourseTread, CourseTreads } from './course-treads.js';
  * treads lying on it.
  */
 export interface CourseGround {
+  /** What it reads, kept as data: the material table and the treads. */
+  readonly material: StripMaterial;
+  readonly treads: CourseTreads;
   /**
    * The material at Section station `s` and chart lateral `l` (native lateral `l + lateralOrigin`): a tread's where one
    * lies, else the ground's, or null.
@@ -26,6 +29,8 @@ export function compileCourseGround(material: StripMaterial, treads: CourseTread
   const edges = materialOuterEdges(material, path);
   const limits = { left: 0, right: 0 };
   return Object.freeze({
+    material,
+    treads,
     sampleInChart(s: number, l: number, lateralOrigin: number) {
       const tread = treads.at(s, l + lateralOrigin);
       if (tread) return tread.material;

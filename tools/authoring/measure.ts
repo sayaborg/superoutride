@@ -132,7 +132,7 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
   const vehicles = new Map<string, { vehicle: RunVehicle; sha256: string }>();
   for (const entry of content.definitions.vehicles) {
     const vehicle = createRunVehicle(entry, content.definitions.driving);
-    vehicles.set(entry.compiledVehicle.id, { vehicle, sha256: await runVehicleSha256(vehicle, content.materials) });
+    vehicles.set(entry.compiledVehicle.id, { vehicle, sha256: await runVehicleSha256(vehicle) });
   }
   // Each course's lines with the vehicles that time them, and whether the saved document is current.
   const lines: {
