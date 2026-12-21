@@ -1,6 +1,6 @@
 import { SoftwareSurface } from './software-surface.js';
 import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
-import { extendedColumn, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteAsset } from '../image/sprite.js';
+import { extendedColumn, extendedRow, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteAsset } from '../image/sprite.js';
 import { selectVehiclePictureSize } from '../vehicle/vehicle-sprite-set.js';
 
 // Palette index 0 is transparent in every sprite image.
@@ -54,9 +54,9 @@ export function scaledSpriteBounds(
  * for its logical centre (`pixelCentre`) and the frame's left and top edges, the size's texel `s` logical pixels at
  * `pixelsPerMeter`, `sx = s × widthRatio` across and `sy = s × heightRatio` down, a texel's edge
  * belonging to the greater texel. Every display row from `rowStart` to the one before `rowEnd` is drawn, those below
- * the anchor too. An image continuing sideways (`extend`, a course image drawn at its one size) continues on each side
- * it names to the frame's edge, whether or not its own columns lie on the frame: a column beyond reads its outermost
- * columns there (`extendedColumn`).
+ * the anchor too. An image continuing (`extend`, a course image drawn at its one size) continues on each side it names
+ * to the frame's edge, whether or not its own columns or rows lie on the frame: a column beyond reads its outermost
+ * columns there (`extendedColumn`), a row above its top rows (`extendedRow`).
  */
 export function drawScaledSprite(
   target: SoftwareSurface,
@@ -80,7 +80,8 @@ export function drawScaledSprite(
   const left = xAnchor - scaleX * (level.anchorX + 0.5);
   const top = yAnchor - scale * (level.anchorY + 0.5);
   const extend = asset.extend;
-  const y0 = Math.max(0, rowStart, Math.floor(pixelAt(top, k) - 0.5) - 1);
+  const up = extend?.up ?? 0;
+  const y0 = Math.max(0, rowStart, up ? 0 : Math.floor(pixelAt(top, k) - 0.5) - 1);
   const y1 = Math.min(target.height - 1, rowEnd - 1, Math.ceil(pixelAt(top + scale * level.height, k)) + 1);
 
   let outputSamples = 0;
@@ -91,8 +92,8 @@ export function drawScaledSprite(
     width = level.width;
   for (let y = y0; y <= y1; y += 1) {
     const cy = pixelCentre(y, k);
-    const sy = Math.floor((cy - top) / scale);
-    if (sy < 0 || sy >= level.height) continue;
+    const sy = extendedRow(Math.floor((cy - top) / scale), level.height, up);
+    if (sy < 0) continue;
     const targetRow = y * target.width;
     const patternRow = sy * width;
     // The pixels whose centres the row may hold, one more each side; each pixel's point decides.

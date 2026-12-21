@@ -601,9 +601,11 @@ transparent ground shows it, as a cliff's face.
 A board whose image continues sideways (`extend`, [Image assets](image-assets.md#completed-sprite-images)) goes on
 within its plane, at its anchor's depth, on each side the image names to the frame's edge, whether or not its own
 columns lie on the frame: its outermost columns on that side, as many as it names, repeated outward at its full size,
-never shrunk, so it is the true form of one plane at one depth (`extendedColumn`). A flipped image is its mirror, its
-sides swapped with it ([Image assets](image-assets.md#picture-contract)). Each repetition is drawn as the picture is, row for row, and its lying rows and
-shadow repeat on the road alike.
+never shrunk, so it is the true form of one plane at one depth (`extendedColumn`). One continuing up goes on so above
+its top to the frame's top, its top rows repeated (`extendedRow`); it casts the shadow of its own rows alone. A flipped
+image is its mirror, its sides swapped with it and its top kept ([Image assets](image-assets.md#picture-contract)).
+Each repetition is drawn as the picture is, row for row, and its lying rows and shadow repeat on the road alike. A
+nearer board continuing up thus covers every farther one above its bottom edge within its columns.
 
 Every picture with a road heading is a board in the road's section at its base point's station: a course image,
 standing, lying or both, a window's picture ([Ground and background](#ground-and-background)) and a movable object's
@@ -835,8 +837,8 @@ Within the size drawn, nothing reduced beforehand, a texel `s` screen pixels at 
 across (`sx = s`, but a standing board's `sx = s cos θ`, [Sprites and Painter](#sprites-and-painter)), its frame's
 left and top edges lie at `left = xAnchor − sx(aX + 0.5)` and `top = yAnchor − sy(aY + 0.5)`, and
 the pixel `(x, y)` draws the texel holding `((x + 0.5 − left)/sx, (y + 0.5 − top)/sy)`, a texel's edge belonging to the
-greater texel (a flipped image is its mirror, [Image assets](image-assets.md#picture-contract)), and a board continuing sideways reads, beyond a side
-it continues, the column of its outermost ones there that its point falls in. A pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel
+greater texel (a flipped image is its mirror, [Image assets](image-assets.md#picture-contract)), and a board continuing sideways or up reads, beyond a side
+it continues, the column of its outermost ones there, or the row of its top ones, that its point falls in. A pixel whose point falls outside the frame or on a transparent texel draws nothing; a texel
 narrower than a pixel shows only where a pixel's centre meets it. This is the Strips' point rule ([Strip rendering](#strip-rendering)), departing
 alike from the period boards' scalers.
 
