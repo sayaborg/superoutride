@@ -11,7 +11,7 @@ import {
   type ResolvedLine,
   type SectionPlan,
 } from './course-structure.js';
-import { pointerWithin, valueAt, withValue, type Json } from './json-pointer.js';
+import { documentOrder, pointerWithin, valueAt, withValue, type Json } from './json-pointer.js';
 import type { ProfileReader } from '../../src/course/geometry/profile.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { SECTION_END_JOINT } from '../../src/course/course-document.js';
@@ -28,11 +28,19 @@ export interface CleaningCandidate {
   readonly pointer: string;
   readonly description: string;
   readonly changes: readonly CourseChange[];
+  /** The written values the change was made from, besides those it changes (a value a join copies). */
+  readonly reads?: readonly string[];
   readonly shift: number;
+  /**
+   * Whether `shift` is the greatest move itself (the plan stays, and lines and heights compare where their shapes
+   * change), or a measure at points of a changed plan, which a move between them can exceed: such a candidate is never
+   * taken as moving nothing, and is not chosen for K.
+   */
+  readonly exact: boolean;
 }
 
 /** A candidate before its shift is measured: what an operation proposes, from which its shift is measured. */
-export type CleaningProposal = Omit<CleaningCandidate, 'shift'>;
+export type CleaningProposal = Omit<CleaningCandidate, 'shift' | 'exact'>;
 
 /** Where a cleaning operation looks: a Section (its id), elements (their Pointers or what they hold), element kinds. */
 export interface CleaningScope {
@@ -41,12 +49,16 @@ export interface CleaningScope {
   readonly kinds?: readonly CourseElementKind[];
 }
 
-/** The course moved by applied candidates: the largest move, and each changed Section's centreline and length. */
+/**
+ * The course moved by applied candidates: the largest move (`exact` as a candidate's), and each changed Section's
+ * centreline and length.
+ */
 export interface CleaningResult {
   readonly ok: true;
   readonly document: Json;
   readonly changes: readonly CourseChange[];
   readonly shift: number;
+  readonly exact: boolean;
   readonly sections: readonly { readonly id: string; readonly centreline: number; readonly length: number }[];
 }
 
@@ -67,17 +79,21 @@ function scoped(document: Json, scope: CleaningScope, structure = readCourseStru
   );
 }
 
-/** Changes applied to a document: values set, then array items removed (an `after` absent), last first. */
+/**
+ * Changes applied to a document: values set, then array items removed (an `after` absent) in reverse document order,
+ * so no removal moves an item another one names.
+ */
 export function applyCourseChanges(document: Json, changes: readonly CourseChange[]): Json {
   let next = document;
   for (const change of changes) if (change.after !== undefined) next = withValue(next, change.pointer, change.after);
   const removed = changes
     .filter((change) => change.after === undefined)
-    .map((change) => {
-      const at = change.pointer.lastIndexOf('/');
-      return { parent: change.pointer.slice(0, at), index: Number(change.pointer.slice(at + 1)) };
-    })
-    .sort((a, b) => (a.parent === b.parent ? b.index - a.index : a.parent < b.parent ? 1 : -1));
+    .map((change) => change.pointer)
+    .sort((a, b) => documentOrder(b, a))
+    .map((pointer) => {
+      const at = pointer.lastIndexOf('/');
+      return { parent: pointer.slice(0, at), index: Number(pointer.slice(at + 1)) };
+    });
   for (const { parent, index } of removed) {
     const list = valueAt(next, parent);
     if (Array.isArray(list)) next = withValue(next, parent, [...list.slice(0, index), ...list.slice(index + 1)]);
@@ -95,24 +111,31 @@ function lineAt(line: ResolvedLine, s: number): number | null {
 }
 
 /**
- * Whether two plans are the same ruler on the same ground: the same length and joint stations, and the same centreline.
- * A radius or a turn changes the centreline while it keeps the lengths.
+ * Whether two plans are the same ruler on the same ground: the same length and joint stations, and the same pieces of
+ * centreline (each line or arc where it starts, its start, heading and curvature). A radius or a turn changes the
+ * centreline while it keeps the lengths.
  */
 function samePlan(a: SectionPlan | null, b: SectionPlan | null) {
   if (!a || !b) return a === b;
-  // One plan (a memo's reading again) is compared with itself once.
-  if (a === b) {
-    const known = selfSamePlan.get(a);
-    if (known !== undefined) return known;
-  }
-  const same =
+  if (a === b) return true;
+  return (
     a.length === b.length &&
+    a.stations.size === b.stations.size &&
     [...a.stations].every(([joint, s]) => b.stations.get(joint) === s) &&
-    centrelineShift(a, b) === 0;
-  if (a === b) selfSamePlan.set(a, same);
-  return same;
+    a.segments.length === b.segments.length &&
+    a.segments.every((p, i) => {
+      const q = b.segments[i]!;
+      return (
+        p.sStart === q.sStart &&
+        p.sEnd === q.sEnd &&
+        p.curvature === q.curvature &&
+        p.start.x === q.start.x &&
+        p.start.z === q.start.z &&
+        p.start.heading === q.start.heading
+      );
+    })
+  );
 }
-const selfSamePlan = new WeakMap<SectionPlan, boolean>();
 
 /**
  * The stations a change can move anything at, as `[from, to]`: a candidate that changes the plan or whose reach is not
@@ -120,16 +143,40 @@ const selfSamePlan = new WeakMap<SectionPlan, boolean>();
  */
 type Reach = readonly [number, number];
 
-/** The greatest height difference of two profiles, sampled every 2 m over both, or those samples within `reach`. */
+/**
+ * The greatest height difference of two profiles over the Section, or within `reach`. A profile is straight grades
+ * joined by parabolas (each PVI's vertical curve), so between two neighbouring stations where either profile's piece
+ * changes (a PVI, a vertical curve's ends) their difference is one quadratic: greatest at an end of the interval or
+ * where its slope is 0. Those stations alone are compared, so no difference, however short, is missed.
+ */
 function profileShift(a: ProfileReader | null, b: ProfileReader | null, length: number, reach: Reach | null = null) {
   if (!a || !b) return a === b ? 0 : Infinity;
-  // One profile (a memo's reading again) samples the same heights.
+  // One profile (a memo's reading again) has the same heights.
   if (a === b) return 0;
-  const [from, to] = reach ?? [0, length];
-  let shift = 0;
-  // The same 2 m samples, those within the reach.
-  for (let s = Math.max(0, Math.ceil(from / 2) * 2); s <= Math.min(length, to); s += 2)
-    shift = Math.max(shift, Math.abs(a.sample(s) - b.sample(s)));
+  const from = Math.max(0, reach?.[0] ?? 0),
+    to = Math.min(length, reach?.[1] ?? length);
+  if (!(from <= to)) return 0;
+  const stations = new Set([from, to]);
+  for (const knot of [...a.knots, ...b.knots])
+    for (const s of [knot.s - knot.curveLength / 2, knot.s, knot.s + knot.curveLength / 2])
+      if (s > from && s < to) stations.add(s);
+  const sorted = [...stations].sort((p, q) => p - q);
+  const height = (s: number) => Math.abs(a.sample(s) - b.sample(s));
+  const slope = (s: number) => a.sampleDifferential(s).dYdS - b.sampleDifferential(s).dYdS;
+  let shift = height(sorted[0]!);
+  for (let i = 1; i < sorted.length; i++) {
+    const p = sorted[i - 1]!,
+      q = sorted[i]!;
+    shift = Math.max(shift, height(q));
+    // The slope is linear inside the interval: from two inner stations, where it is 0.
+    const m = p + (q - p) / 3,
+      n = q - (q - p) / 3;
+    const gm = slope(m),
+      gn = slope(n);
+    if (gm === gn) continue;
+    const x = m - (gm * (n - m)) / (gn - gm);
+    if (x > p && x < q) shift = Math.max(shift, height(x));
+  }
   return shift;
 }
 
@@ -266,17 +313,34 @@ function readingShift(before: Reading, after: Reading, reach: Reach | null = nul
   return shift;
 }
 
-/** A Section's move between readings: paired by element, else (when elements were renumbered) in order. */
+/**
+ * A Section's move between readings: paired by element, else (when elements were renumbered) in order, with the road
+ * height. `exact` when the move is the greatest one itself: the plan is the same, so lines and heights compare where
+ * their shapes change; a changed plan is measured at points, which a move between them can exceed.
+ */
 function shiftBetween(before: Reading, after: Reading, reach: Reach | null = null) {
+  const exact = reach !== null || samePlan(before.plan, after.plan);
   const paired = readingShift(before, after, reach);
-  if (Number.isFinite(paired) || !samePlan(before.plan, after.plan)) return readShift(paired);
-  return readShift(sectionShift(before.structure, after.structure) ?? Infinity);
+  if (Number.isFinite(paired) || !exact) return { shift: readShift(paired), exact };
+  const ordered = sectionShift(before.structure, after.structure);
+  const height = profileShift(before.profile, after.profile, before.plan?.length ?? 0);
+  return { shift: readShift(ordered === null ? Infinity : Math.max(ordered, height)), exact };
 }
 
-/** The largest distance from the old centreline, sampled every 2 m, to the new one. */
+/**
+ * How far the centreline moves: 0 for the same plan; for another, the largest distance from the old centreline to the
+ * new one at the old plan's pieces' ends and every 2 m, a measure at points (`exact` false) that a move between them can
+ * exceed.
+ */
 function centrelineShift(before: SectionPlan | null, after: SectionPlan | null) {
   if (!before || !after) return before === after ? 0 : Infinity;
+  if (samePlan(before, after)) return 0;
   let shift = 0;
+  for (const segment of before.segments)
+    for (const s of [segment.sStart, segment.sEnd]) {
+      const p = before.toWorld(s, 0);
+      shift = Math.max(shift, Math.abs(after.nearest(p.x, p.z).l));
+    }
   for (let s = 0; s <= before.length; s += 2) {
     const p = before.toWorld(s, 0);
     shift = Math.max(shift, Math.abs(after.nearest(p.x, p.z).l));
@@ -307,30 +371,60 @@ export function withShifts(
   return proposals.map(({ reach, ...proposal }) => {
     const index = sectionIndexOf(proposal.pointer);
     const after = readCourseSection(applyCourseChanges(document, proposal.changes), index, memo);
-    return { ...proposal, shift: shiftBetween(before(index), after, reach ?? null) };
+    return { ...proposal, ...shiftBetween(before(index), after, reach ?? null) };
   });
 }
 
+/** Whether a change at Pointer `a` and one at `b` touch the same value: the same, or one inside the other. */
+const overlapping = (a: string, b: string) => pointerWithin(a, b) || pointerWithin(b, a);
+
 /**
  * Apply chosen candidates as one edit: the new document, every change, the largest move of anything the changed
- * Sections resolve, and each changed Section's centreline shift and length change.
+ * Sections resolve, and each changed Section's centreline shift and length change. Refused, with why, when one of them
+ * changes a value another changes or was made from (each was made and measured alone, so together they would mean
+ * something else, such as two near Positions each taking the other's), or when they were found within a tolerance
+ * (`within`) and together move the course beyond it, or move it by a changed plan, which is measured at points alone.
  */
-export function applyCleaning(document: Json, candidates: readonly CleaningCandidate[]): CleaningResult {
+export function applyCleaning(
+  document: Json,
+  candidates: readonly CleaningCandidate[],
+  within: number | null = null,
+): CleaningResult | { readonly ok: false; readonly reason: string } {
+  for (const [i, a] of candidates.entries())
+    for (const b of candidates.slice(i + 1))
+      for (const [changer, other] of [
+        [a, b],
+        [b, a],
+      ] as const)
+        for (const { pointer } of changer.changes) {
+          const met = [...other.changes.map((change) => change.pointer), ...(other.reads ?? [])].find((p) =>
+            overlapping(p, pointer),
+          );
+          if (met) return { ok: false, reason: `${changer.id} changes ${pointer}, which ${other.id} changes or takes` };
+        }
   const edits = candidates.flatMap((candidate) => candidate.changes);
   const { document: next, changes } = withNormalizedPositions(document, applyCourseChanges(document, edits), edits);
   const indexes = [...new Set(changes.map((change) => sectionIndexOf(change.pointer)))].filter((i) => i >= 0);
-  let shift = 0;
+  let shift = 0,
+    exact = true;
   const sections = indexes.map((index) => {
     const before = readCourseSection(document, index),
       after = readCourseSection(next, index);
-    shift = Math.max(shift, shiftBetween(before, after));
+    const moved = shiftBetween(before, after);
+    shift = Math.max(shift, moved.shift);
+    exact &&= moved.exact;
     return {
       id: before.structure.id,
       centreline: centrelineShift(before.plan, after.plan),
       length: (after.plan?.length ?? NaN) - (before.plan?.length ?? NaN),
     };
   });
-  return { ok: true, document: next, changes, shift, sections };
+  if (within !== null && (!exact || !(shift <= within)))
+    return {
+      ok: false,
+      reason: `Together they move the course ${exact ? '' : 'at least '}${shift.toFixed(6)} m, beyond the tolerance of ${within} m they were found within`,
+    };
+  return { ok: true, document: next, changes, shift, exact, sections };
 }
 
 /** The written numbers rounding can change, by name. */
@@ -445,7 +539,7 @@ export function unneededKnotCandidates(
       },
     ];
   });
-  return withShifts(document, proposals).filter((candidate) => candidate.shift <= options.tolerance);
+  return withShifts(document, proposals).filter((candidate) => candidate.exact && candidate.shift <= options.tolerance);
 }
 
 /**
@@ -479,7 +573,7 @@ export function joinCandidates(
   const tolerance = options.tolerance;
   const near = (d: number) => d !== 0 && Math.abs(d) <= tolerance;
   const elements = scoped(document, options.scope ?? {});
-  const proposals: Omit<CleaningCandidate, 'shift'>[] = [];
+  const proposals: CleaningProposal[] = [];
   const sections = readCourseStructure(document).sections;
   for (const [index, section] of sections.entries()) {
     const own = elements.filter((e) => e.index === index).map((e) => e.element);
@@ -512,6 +606,7 @@ export function joinCandidates(
             operation: best.d === 0 ? 'join-reference' : 'join-lateral',
             pointer: element.pointer,
             description: `${element.pointer}/${field}: ${lateral.value} → ${best.line.name} ${best.offset >= 0 ? '+' : ''}${best.offset} (${best.d.toFixed(3)} m away)`,
+            reads: [best.line.pointer],
             changes: [
               {
                 pointer: `${element.pointer}/${field}`,
@@ -545,6 +640,7 @@ export function joinCandidates(
             operation: 'join-position',
             pointer: from.element.pointer,
             description: `${from.pointer} takes ${to.pointer} (${Math.abs(b.s - a.s).toFixed(3)} m apart)`,
+            reads: [to.pointer],
             changes: [
               { pointer: from.pointer, before: valueAt(document, from.pointer), after: valueAt(document, to.pointer) },
             ],
@@ -573,7 +669,7 @@ export function joinCandidates(
     const strips = own.filter((e) => e.kind === 'strip' && !e.copies.some((c) => c.index > 0) && e.s !== null);
     for (const a of strips)
       for (const b of strips) {
-        if (a.pointer >= b.pointer || !a.lines.right || !b.lines.left) continue;
+        if (documentOrder(a.pointer, b.pointer) >= 0 || !a.lines.right || !b.lines.left) continue;
         const right = lineAt(a.lines.right, b.s!),
           left = lineAt(b.lines.left, b.s!);
         if (right === null || left === null || !near(left - right)) continue;
@@ -582,6 +678,7 @@ export function joinCandidates(
           operation: 'join-edge',
           pointer: b.pointer,
           description: `${b.pointer}/left takes ${a.pointer}/right (${Math.abs(left - right).toFixed(3)} m gap or overlap)`,
+          reads: [`${a.pointer}/right`],
           changes: [
             {
               pointer: `${b.pointer}/left`,
@@ -619,7 +716,7 @@ export function mergeCandidates(
   document: Json,
   options: { readonly colorTolerance: number; readonly scope?: CleaningScope },
 ): CleaningCandidate[] {
-  const proposals: Omit<CleaningCandidate, 'shift'>[] = [];
+  const proposals: CleaningProposal[] = [];
   const scope = options.scope ?? {};
   const elements = scoped(document, scope);
   // Each list's items in scope, by index: a run combines items in scope alone, never a sibling outside it.
