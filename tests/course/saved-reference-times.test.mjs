@@ -10,6 +10,7 @@ import { courseBudgetLandmarks } from '../../src/content/course-time-budgets.js'
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseImageNames, readCourseDocument } from '../../src/course/course-document.js';
 import { REFERENCE_TIMES_FORMAT, readSavedReferenceTimes } from '../../tools/authoring/measured-products.ts';
+import { racingLinesSha256 } from '../../src/content/racing-line.js';
 
 const content = new URL('../../content/originals/', import.meta.url);
 const admitted = readCourseDocument(
@@ -34,6 +35,11 @@ const course = compiled.value;
 
 const sha = (digit) => digit.repeat(64);
 const procedure = sha('a');
+// FUJI's saved racing lines, which its reference runs drive.
+const lines = JSON.parse(
+  await readFile(new URL('../../content/racing-lines/pole-position-ii-fuji.json', import.meta.url)),
+);
+const linesSha256 = await racingLinesSha256(lines);
 const candidates = [
   { vehicleId: 'A', vehicleSha256: sha('1') },
   { vehicleId: 'B', vehicleSha256: sha('2') },
@@ -50,10 +56,12 @@ const file = (vehicles, edit = (value) => value) =>
     ...REFERENCE_TIMES_FORMAT,
     courseBuildSha256: course.identity.buildSha256,
     procedureSha256: procedure,
+    racingLinesSha256: linesSha256,
     crossings,
     vehicles,
   });
-const read = (input) => readSavedReferenceTimes(course, procedure, crossings, candidates, input);
+const read = (input, driven = linesSha256) =>
+  readSavedReferenceTimes(course, procedure, driven, crossings, candidates, input);
 
 test('saved reference times: one reader says what is whole and which entries are current', () => {
   const [a, b] = candidates.map(entry);
@@ -85,6 +93,7 @@ test('saved reference times: one reader says what is whole and which entries are
   for (const edit of [
     (value) => ({ ...value, courseBuildSha256: sha('0') }),
     (value) => ({ ...value, procedureSha256: sha('0') }),
+    (value) => ({ ...value, racingLinesSha256: sha('0') }),
     (value) => ({ ...value, crossings: [{ vehicleId: 'C', vehicleSha256: sha('0') }] }),
     (value) => ({ ...value, crossings: [] }),
   ]) {
@@ -92,4 +101,23 @@ test('saved reference times: one reader says what is whole and which entries are
     assert.equal(result.whole.ok, false);
     assert.equal(result.current.size, 0);
   }
+});
+
+test("reference times hold the lines their runs drove: the lines' shape counts, their times do not", async () => {
+  const [a, b] = candidates.map(entry);
+  // Every lateral 0.2 m to the right: the times measured on the saved lines are stale for them.
+  const moved = {
+    ...lines,
+    lines: lines.lines.map((line) => ({
+      ...line,
+      laterals: line.laterals.map((l) => Math.round((l + 0.2) * 1000) / 1000),
+    })),
+  };
+  const stale = read(file([a, b]), await racingLinesSha256(moved));
+  assert.equal(stale.whole.ok, false);
+  assert.equal(stale.whole.diagnostics[0].path, '/racingLinesSha256');
+  assert.equal(stale.current.size, 0);
+  // The lines timed again, or chosen by another weight with the same laterals: the times stay current.
+  const timed = { ...lines, lengthWeight: 1, vehicles: lines.vehicles.map((v) => ({ ...v, seconds: v.seconds + 1 })) };
+  assert.ok(read(file([a, b]), await racingLinesSha256(timed)).whole.ok);
 });

@@ -14,7 +14,7 @@ import {
 } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { procedureSha256 } from '../authoring/procedure.js';
-import { referenceProcedure, runCourseReference } from '../authoring/reference-run.js';
+import { REFERENCE_RUN, runCourseReference } from '../authoring/reference-run.js';
 import { RACING_LINE_PROCEDURE } from '../authoring/racing-line.js';
 import { readRacingLines } from '../../src/content/racing-line.js';
 import { measureRacingLines, racingLineVehicles } from '../authoring/measured-products.js';
@@ -148,7 +148,7 @@ async function trace(args: readonly string[]) {
     format: 'superoutride.reference-run',
     version: 5,
     courseBuildSha256: course.identity.buildSha256,
-    procedureSha256: await procedureSha256(referenceProcedure(RACING_LINE_PROCEDURE)),
+    procedureSha256: await procedureSha256(REFERENCE_RUN),
     vehicle,
     ...runCourseReference(course, vehicle, { vehicles: content.definitions.vehicles }, lapCount, lines, true),
   };

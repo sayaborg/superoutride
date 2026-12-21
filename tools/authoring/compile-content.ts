@@ -66,9 +66,10 @@ import { courseFileSha256 } from './course-file-id.js';
 import { createRunVehicle, runVehicleSha256 } from '../../src/content/run-vehicle.js';
 import { readCourseTimeBudgets } from '../../src/content/course-time-budgets.js';
 import { procedureSha256 } from './procedure.js';
-import { referenceProcedure } from './reference-run.js';
+import { REFERENCE_RUN } from './reference-run.js';
 import { RACING_LINE_PROCEDURE } from './racing-line.js';
 import { courseReferenceTimesProduct } from './course-reference.js';
+import { racingLinesSha256 } from '../../src/content/racing-line.js';
 import {
   measuredCourses,
   racingLinePath,
@@ -623,8 +624,7 @@ async function measuredFiles(
   const add = (kind: ContentKind, id: string, bytes: Uint8Array<ArrayBuffer>) =>
     files.push(Object.freeze({ kind, id, bytes }));
   const json = async (path: string) => parseJson(await store.read(path), `content/${path}`);
-  // Reference runs drive the racing lines, so their procedure holds the lines' procedure.
-  const referenceSha256 = await procedureSha256(referenceProcedure(RACING_LINE_PROCEDURE));
+  const referenceSha256 = await procedureSha256(REFERENCE_RUN);
   const vehicleSha256 = new Map<string, string>();
   for (const entry of definitions.vehicles)
     vehicleSha256.set(entry.compiledVehicle.id, await runVehicleSha256(createRunVehicle(entry, definitions.driving)));
@@ -664,6 +664,8 @@ async function measuredFiles(
   add('engine-loudness', ENGINE_LOUDNESS_ID, encodeContentJson(loudness));
   const lineSha256 = await procedureSha256(RACING_LINE_PROCEDURE);
   const catalog = definitions.vehicles.map((entry) => entry.compiledVehicle.id);
+  // The identity of each course's racing lines, which its reference runs drove.
+  const linesSha256 = new Map<CompiledCourse, string>();
   for (const course of compiledCourses) {
     const path = racingLinePath(course.id);
     const timing = racingLineVehicles(course.id, seriesClasses, catalog).map((vehicleId) => ({
@@ -673,6 +675,7 @@ async function measuredFiles(
     const lines = requireLoaded(
       readSavedRacingLines(course, lineSha256, timing, await savedJson(path), `content/${path}`),
     );
+    linesSha256.set(course, await racingLinesSha256(lines));
     add('racing-line', course.id, encodeContentJson(lines));
   }
   const times = new Map<string, SavedReferenceTimes>();
@@ -683,6 +686,7 @@ async function measuredFiles(
     const saved = readSavedReferenceTimes(
       course,
       referenceSha256,
+      linesSha256.get(course)!,
       identities(crossingVehicleIds(course)),
       identities(vehicles),
       await savedJson(path),

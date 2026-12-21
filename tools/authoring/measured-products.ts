@@ -30,10 +30,11 @@ import type { runCourseReference } from './reference-run.js';
 /**
  * The measured products saved under `content/`: each course's racing lines and, for each course a class runs, the
  * reference times of every vehicle a class runs there, which the measurement tool writes and builds
- * admit. A reference run depends on the course, the vehicle and the procedure alone (it drives the course's `maxLaps`,
- * and a run reads the laps it runs), so classes sharing a course and vehicle share one measurement.
+ * admit. A reference run depends on the course, the racing lines it drives, the vehicle and the procedure alone (it
+ * drives the course's `maxLaps`, and a run reads the laps it runs), so classes sharing a course and vehicle share one
+ * measurement.
  */
-export const REFERENCE_TIMES_FORMAT = Object.freeze({ format: 'superoutride.reference-times', version: 4 } as const);
+export const REFERENCE_TIMES_FORMAT = Object.freeze({ format: 'superoutride.reference-times', version: 5 } as const);
 
 /** The saved reference times of a course a class runs, under `content/`. */
 export const referenceTimesPath = (courseId: string) => `reference-times/${courseId}.json`;
@@ -132,6 +133,8 @@ export interface SavedReferenceTimes {
   readonly version: typeof REFERENCE_TIMES_FORMAT.version;
   readonly courseBuildSha256: string;
   readonly procedureSha256: string;
+  /** The identity of the racing lines its runs drove (`racingLinesSha256`). */
+  readonly racingLinesSha256: string;
   /** The identities of the vehicles the course's crossings drive (`crossingVehicleIds`), which its runs met. */
   readonly crossings: readonly VehicleIdentity[];
   readonly vehicles: readonly SavedReferenceVehicle[];
@@ -212,8 +215,9 @@ export const crossingVehicleIds = (course: CompiledCourse): readonly string[] =>
 
 /**
  * A course's saved reference times as delivery and the measurement plan both read them, against the compiled course,
- * the reference run's identity, the identities of the vehicles the course's crossings drive (`crossings`) and the
- * vehicles the classes run there with their identities (`candidates`, in catalog order). `current` holds each entry
+ * the reference run's identity, the identity of the racing lines its runs drive (`racingLinesSha256`), the identities of
+ * the vehicles the course's crossings drive (`crossings`) and the vehicles the classes run there with their identities
+ * (`candidates`, in catalog order). `current` holds each entry
  * that admits on its own and is current: a candidate, once in the file, with its identity, a positive initial time and
  * a positive time for every budget landmark and lap; none when the file's own identities are not current. `whole`
  * admits the file as delivered: every candidate current, once each, in order, and nothing else.
@@ -221,6 +225,7 @@ export const crossingVehicleIds = (course: CompiledCourse): readonly string[] =>
 export function readSavedReferenceTimes(
   course: CompiledCourse,
   procedureSha256: string,
+  racingLinesSha256: string,
   crossings: readonly VehicleIdentity[],
   candidates: readonly VehicleIdentity[],
   input: unknown,
@@ -235,7 +240,7 @@ export function readSavedReferenceTimes(
   const file = admit(document, () => {
     const data = readDocument(
       input,
-      ['format', 'version', 'courseBuildSha256', 'procedureSha256', 'crossings', 'vehicles'],
+      ['format', 'version', 'courseBuildSha256', 'procedureSha256', 'racingLinesSha256', 'crossings', 'vehicles'],
       REFERENCE_TIMES_FORMAT.format,
       REFERENCE_TIMES_FORMAT.version,
     );
@@ -243,6 +248,8 @@ export function readSavedReferenceTimes(
       staleMeasurement('/courseBuildSha256', 'The course changed since its reference times were measured');
     if (readString(data.procedureSha256, '/procedureSha256', SHA256_TEXT) !== procedureSha256)
       staleMeasurement('/procedureSha256', 'The reference run changed since the reference times were measured');
+    if (readString(data.racingLinesSha256, '/racingLinesSha256', SHA256_TEXT) !== racingLinesSha256)
+      staleMeasurement('/racingLinesSha256', 'The racing lines changed since the reference times were measured');
     if (!sameIdentities(data.crossings, crossings))
       staleMeasurement('/crossings', "The crossing cars' vehicles changed since the reference times were measured");
     return readArray(data.vehicles, '/vehicles', (item) => item);
