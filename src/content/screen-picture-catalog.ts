@@ -20,6 +20,23 @@ export const SERIES_IMAGE = Object.freeze({ columns: 40, rows: 30 });
 /** The admitted screen pictures by name. */
 export type ScreenPictureCatalog = ReadonlyMap<string, TilePicture>;
 
+/**
+ * The series image `name` names, null for none: a screen picture of the catalog, opaque and `SERIES_IMAGE`'s size,
+ * admitted at `path`.
+ */
+export function seriesImage(name: string | null, pictures: ScreenPictureCatalog, path: string): TilePicture | null {
+  if (name === null) return null;
+  const image = pictures.get(name);
+  requireAdmission(image !== undefined, 'unresolved_reference', path, `Unknown screen picture ${name}`);
+  requireAdmission(
+    image.columns === SERIES_IMAGE.columns && image.rows === SERIES_IMAGE.rows && image.opaque,
+    'invalid_value',
+    path,
+    `A series image is an opaque screen picture of ${SERIES_IMAGE.columns}×${SERIES_IMAGE.rows} tiles`,
+  );
+  return image;
+}
+
 /** The main picture: 40×30 tiles, the whole 320×240 frame, clear where the attract demo shows through it. */
 export const MAIN_PICTURE = Object.freeze({ columns: 40, rows: 30 });
 /** Where the title logo stands in the main picture while it stands for it: tile column 2, row 2 (x 16, y 16). */
