@@ -157,8 +157,6 @@ keeps its one line here, what remains of it, and removes it when it ends. The la
 - AU-3, content is checked once where it is admitted, by the functions a run resolves it with: remaining, the course
   name's one owner (C11), after AU-1 names a course's measured identity by what the run reads, so that removing the
   course document's `name` does not stale every course's measurements.
-- AU-6, a vehicle's pictures from its recipe alone, by one process. Left: `vfr750r`'s set, generated from no recipe
-  the repository keeps, wants one or a redraw; D07's sweep of old terms and dated notes beyond the pictures' own.
 
 ## Stage WC — No walls, no ceilings: the ground and boards alone
 
