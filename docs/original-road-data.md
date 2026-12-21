@@ -1676,7 +1676,7 @@ longer or wider than its kind's stands on no grid: it runs in traffic and stands
    - bikes four a row, two in each lane a quarter of its width either side of its centre, left to right, each row 3 m
      behind the one before, behind the original's places 3 m behind the last of them.
 4. **Clear places** (2026-12-21). A vehicle stands only where its kind's grid body lies whole on the road (the centre
-   lane's road) and no fixed object stands across its column, from its rear to `GRID_CLEAR_AHEAD` (32 m) ahead of it:
+   lane's road) and no fixed object stands across its column, from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead of it:
    a driver's steering reach from rest, within which a vehicle starting there could not steer around the object
    (`gridPlaceClear`, which a test holds to every delivered course). An original's place that is not clear stands at
    the nearest lateral, by centimetres, that is clear and keeps a body's width from the places beside it (the left on a

@@ -496,7 +496,7 @@ A grid may hold more slots than a run's sixteen competitors (`startGridSlots`, 3
 sixteen slots, and its last slot is the sixteenth, or on a shorter grid the grid's last. FREE PLAY and TIME ATTACK
 fill the slots a run uses from the front: the rivals in order, then the player, in the first when it has no rivals; a
 RACE's grid entries take the slots their class gives them ([Run setup](#run-setup)). Each slot of either grid must be
-on supported material, at/after its Section's start and before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are clear, besides (a test holds it; `gridPlaceClear`, 2026-12-21): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object stands across its column from its rear to `GRID_CLEAR_AHEAD` (32 m, a driver's steering reach from rest) ahead of it. The originals' grids are laid so ([The grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero.
+on supported material, at/after its Section's start and before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](#recovery); a test holds it; `gridPlaceClear`, 2026-12-21): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m, a driver's steering reach from rest) ahead of it. The originals' grids are laid so ([The grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero.
 At a checkpoint or finish there is a road, and every lane wider than zero there is supported across its edges. Runtime crossing width is the coordinate domain at the line. A checkpoint at a continuation seam
 belongs to the preceding Section, while the runtime bounds use the successor's domain at that station.
 A circuit has exactly one finish; other circuit Sections have none. A `parting` gate is route information, neither shape nor picture: where the roads part and the
@@ -2311,8 +2311,11 @@ at one place in one step, the later waits. Recovery places no vehicle where the
 resident Route does not hold it whole either: its target lies at least the vehicle's reach after the resident Route's
 start, so a recovered vehicle's centre is always inside the coordinate domain (the auditor's addition, 2026-11-16). A
 vehicle behind that, which recoveries backing 8 m each can walk back to after the Route behind it has been let go, is
-placed there. Recovery backs its target along the Route behind each vehicle in the way, by `placementClearance`, until
-the place in its lane there is free. A recovery that reaches that first place without a free place, like an appearance
+placed there. A recovery's place keeps the one rule of a vehicle's place, a grid slot's
+([Section gates](#section-gates-and-run-settings), 2026-12-21): the vehicle's square footprint lies whole on the road,
+no fixed object stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead, and it overlaps no
+present vehicle or standing object. Recovery takes the nearest such lateral, by centimetres, to the centre of its
+recovery lane; where none is clear, the same a `backtrackDistance` behind, and so on. A recovery that reaches that first place without a free place, like an appearance
 whose place is occupied, waits: the vehicle does not recover that step, and the next step judges it again. A manual recovery without a free place does nothing. These choose where a vehicle is placed; they move no vehicle.
 
 ### Authored contact response
@@ -2405,8 +2408,7 @@ rules only, no live state or target resolution:
 | `holdSteps`          | 44       | Consecutive fixed steps a condition holds before recovery (44 × 1/60 s ≈ 0.733 s) |
 | `stuckSpeed`         | 0.15 m/s | Speed below which a vehicle whose wheels drive counts as not moving               |
 | `fallDepth`          | 3 m      | Depth of the CG below the ground at which a vehicle has fallen                    |
-| `backtrackDistance`  | 8 m      | Route distance recovery backs off; loading coverage reads it                      |
-| `placementClearance` | 1 m      | Gap left behind the competitor a recovered vehicle is placed behind               |
+| `backtrackDistance`  | 8 m      | Route distance recovery backs off, and a recovery's place steps back; loading coverage reads it |
 
 The policy values are author values, neither derived from a model nor DEV settings: the wait (`holdSteps`), the stuck
 speed and the fall depth among them (the fall depth K's, 2026-11-12). Recovery is not a run rule.
