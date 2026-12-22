@@ -1,40 +1,57 @@
 import { requireLoaded } from '../../src/content/content-load-error.js';
+import {
+  compileSeriesCatalog,
+  SERIES_DOCUMENT_FORMAT,
+  SERIES_DOCUMENT_VERSION,
+} from '../../src/content/series-catalog.js';
 import { planRun } from '../../src/race/run-plan.js';
 
-const SERIES = Object.freeze({ id: 'test', title: 'TEST', racingLines: 'own', classes: [] });
-
 /**
- * A class of one test's own, on `course` with the candidate `vehicleId` (`SeriesClass`): `rivals` rivals of the
- * player's own vehicle in the grid's first slots, their colors drawn by the run's seed, the player in the slot behind
- * them (`playerSlot` `last`), `laps` laps, `traffic` (none by default) and no clock; `entries` replaces the field.
+ * A class of one test's own on `course` with the candidate `vehicleId`, read from its series document as a delivered
+ * one is: `rivals` rivals of the player's own vehicle, in its default color, in the grid's first slots, the player in
+ * the slot behind them (`playerSlot` `last`), `laps` laps, no `traffic` (its document's groups), no clock and no
+ * `chase`; `slots` replaces the entries' grid slots.
  */
-export function fieldClass(course, vehicleId, options = {}) {
+export function fieldClass(course, vehicles, vehicleId, options = {}) {
   const { rivals = 0, laps = 1, traffic = null, timeMargin = null, playerSlot = 'last', chase = null } = options;
-  const entries = (
-    options.entries ??
-    Array.from({ length: rivals + 1 }, (_, slot) => ({ vehicle: vehicleId, color: null, stages: null, slot }))
-  ).map((entry, i) =>
-    Object.freeze({
-      appears: null,
-      course: null,
-      messages: null,
-      ...entry,
-      source: `/classes/0/courses/0/entries/${i}`,
-    }),
-  );
-  return Object.freeze({
-    series: SERIES,
+  const { slots = Array.from({ length: rivals + 1 }, (_, slot) => slot) } = options;
+  const color = vehicles.find((v) => v.compiledVehicle.id === vehicleId).listing.visuals.palette;
+  const value = {
+    format: SERIES_DOCUMENT_FORMAT,
+    version: SERIES_DOCUMENT_VERSION,
     id: 'test',
     title: 'TEST',
-    courses: [Object.freeze({ course: course.id, entries, traffic, timeMargin })],
-    laps,
-    vehicles: [vehicleId],
-    playerSlot,
-    chase,
-    rankLimits: {},
-    fixedColors: false,
-    source: '/classes/0',
-  });
+    description: 'A series of one test, not delivered.',
+    image: null,
+    music: { title: null },
+    dev: true,
+    racingLines: 'own',
+    classes: [
+      {
+        id: 'test',
+        title: 'TEST',
+        courses: [{ course: course.id }],
+        laps,
+        vehicles: [vehicleId],
+        entries: slots.map((slot) => ({
+          vehicle: vehicleId,
+          color,
+          stages: null,
+          slot,
+          appears: null,
+          messages: null,
+        })),
+        playerSlot,
+        chase,
+        rankLimits: {},
+        traffic,
+        timeMargin,
+        fixedColors: false,
+      },
+    ],
+  };
+  const source = { id: 'test', path: 'test.series.json', value, sha256: '' };
+  return requireLoaded(compileSeriesCatalog([source], [course.id], vehicles, {}, [])).seriesClass('test', 'test');
 }
 
 /** `runClass` with its offer on `courseId` changed by `change` (the offer's values to replace). */
@@ -62,4 +79,4 @@ export function plan(runClass, course, vehicles, vehicleId, { session = 'RACE', 
 
 /** The plan of a test's own class (`fieldClass`) on `course` in `vehicleId`, in RACE unless `session` says otherwise. */
 export const fieldPlan = (course, vehicles, vehicleId, options = {}) =>
-  plan(fieldClass(course, vehicleId, options), course, vehicles, vehicleId, options);
+  plan(fieldClass(course, vehicles, vehicleId, options), course, vehicles, vehicleId, options);

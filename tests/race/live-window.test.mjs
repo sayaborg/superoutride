@@ -45,7 +45,12 @@ const footprint = ({ vehicle, model }) => ({
  */
 async function run({ rivals = 0, kmh, driveSeconds, seconds, seed = 3, each = () => {} }) {
   const traffic = [
-    { density: 10, path: 'lane', vehicles: ['GOLF_GTI_16V'], weights: [1], speedKilometersPerHour: kmh },
+    {
+      density: 10,
+      path: 'lane',
+      vehicles: [{ vehicle: 'GOLF_GTI_16V', weight: 1 }],
+      speedKilometersPerHour: kmh,
+    },
   ];
   const plan = fieldPlan(course, catalog.vehicles, 'TESTAROSSA', { rivals, laps: 9, traffic });
   const setup = (await prepareRun(content, catalog, plan)).resolve(seed);
