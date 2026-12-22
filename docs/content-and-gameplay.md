@@ -2478,8 +2478,8 @@ Its plan follows the centreline of the circuit's own survey drawing, as straight
 Geospatial Information Authority of Japan (5.1 m from lowest to highest). Lane widths follow the drawing's stations. The
 road has no cant. Its three Sections are the circuit's timing sectors, whose ends are the checkpoints and the finish;
 the grid stands after the control line, since a circuit's finish is the seam returning to its entry. The car grid
-is 16 slots in two staggered columns 8 m apart, the pole in lane a (the left lane); the bike grid is 18 slots, three a
-row in lanes a, b and c from the left, each slot 3 m behind the one before (9 m a row, 51 m from the first to the
+is 16 slots in two staggered columns 8 m apart, the pole in lane a (the left lane); the bike grid is 16 slots, three a
+row in lanes a, b and c from the left, each slot 3 m behind the one before (9 m a row, 45 m from the first to the
 last), its first at the car grid's pole. Bike grid slots lie at lane centres, about 5.7 m apart across.
 
 Its scenery follows K's own onboard recordings, in the state of the front-camera recording: landmark sprites are cut
@@ -2487,50 +2487,10 @@ from their frames (sources and recipes under `content/sprite-sources/`), the sky
 recording's frames, lamp posts and masts are drawn for the course, and barriers, fences and signboard walls are rows of boards along the road: the
 course limits at the verges' outer edges keep vehicles in. CLUBMAN times it.
 
-OUTRUN's roads (six, `outrun-a` OUTRUN A to `outrun-e` OUTRUN E, from COCONUT BEACH, each one of the original's
-routes to a goal, named by its goal and, for C's two, the side it begins by, LEFT or RIGHT ([OUTRUN road
-data](outrun-road-data.md#outruns-roads)))
-are LINEAR courses written by the road data tool from the original's road data ([OUTRUN road
-data](outrun-road-data.md#outruns-roads)), which owns their plan, lanes, strips, hills, scenery, start, forks and goals. Each stage after a fork has its checkpoint where the original's
-checkpoint banner passes the car, and the finish is at the last stage's end. Their scenery is the ROMs' sprites,
-provisionally; where a road is chosen, the `parting` a Section begins at tells the HUD the side taken.
-
-SUPER HANG-ON's courses (`super-hang-on-africa` AFRICA, `super-hang-on-asia` ASIA, `super-hang-on-america` AMERICA,
-`super-hang-on-europe` EUROPE) are LINEAR courses, each one of the original's four from its start to its goal, written
-by the road data tool from the original's ROMs ([SUPER HANG-ON road
-data](super-hang-on-road-data.md#super-hang-ons-courses)), which owns their plan, lanes, strips, profile, scenery, gates
-and skies. Each stage has its checkpoint where its CHECK gate
-passes the bike, and the finish is at the GOAL gate. Their scenery shows the original's sprites, provisionally.
-
-TURBO OUTRUN's courses (`turbo-outrun-section-1` to `turbo-outrun-section-4`, TURBO OUTRUN SEC.1 to SEC.4) are LINEAR
-courses, one for each of the original's four legs of four stages in running order, written by the road data tool from
-the original's ROMs ([TURBO OUTRUN road data](turbo-outrun-road-data.md#turbo-outruns-courses)), which owns their plan,
-lanes, strips, profile, scenery, gates and skies. Each stage but
-a leg's last has its checkpoint where its CHECK POINT gate passes the car, and the finish is at the leg's last gate. Its scenery shows the original's sprites,
-provisionally, and its rows of boards are dips across its road.
-
-ENDURO RACER's course (`enduro-racer` ENDURO RACER) is a LINEAR course of the original's five stages in running order,
-written by the road data tool from the original's ROMs ([ENDURO RACER road
-data](enduro-racer-road-data.md#enduro-racers-course)), which owns its plan, lanes, strips, materials, profile, scenery,
-gates and skies. Each stage after the first has its checkpoint
-where its CHECK banner stands, and the finish is at the GOAL board. Its scenery shows the original's sprites,
-provisionally, and its jumps are mounds across its road.
-
-POLE POSITION II's courses (`pole-position-ii-fuji` FUJI, `pole-position-ii-test` TEST, `pole-position-ii-suzuka`
-SUZUKA, `pole-position-ii-seaside` SEASIDE) are CIRCUITs of four laps written by the road data tool from the original's
-ROMs ([POLE POSITION II road data](pole-position-ii-road-data.md#pole-position-iis-courses)), which owns their plan,
-lanes, strips, profile, gates and skies: each its curve table's lap turning each of its rings once round ([Plan from a curve table](original-road-data.md#plan-from-a-curve-table)). Each finish is at its start line; their boards show the original's sprites, provisionally.
-
-FINAL LAP 2's courses (`final-lap-2-japan` JAPAN, `final-lap-2-monaco` MONACO, `final-lap-2-italy` ITALY,
-`final-lap-2-usa` USA) are CIRCUITs of four laps written by the road data tool from the original's ROMs ([FINAL LAP 2
-road data](final-lap-2-road-data.md#final-lap-2s-courses)), which owns their plan, lanes, strips, profile, gates and
-skies: each its curve table's lap turning each of its rings once round ([Plan from a curve
-table](original-road-data.md#plan-from-a-curve-table)). Each finish is at its start line;
-they show no scenery yet.
-
-The originals' courses have no class now: a class is the game's design and names the courses it runs (K, 2026-10-31).
-FREE PLAY drives them untimed, the field from the grid's front at GO, and their measured products are their racing
-lines alone.
+The other courses are the originals', written by the road data tool from their ROMs ([the
+originals](original-road-data.md#the-originals)); each original's document owns their plan, lanes, Strips, profile,
+scenery, gates and skies. Their pictures are the ROMs', provisionally. A class times one where a series' class runs it
+([Series documents](#series-documents)); FREE PLAY drives any of them untimed.
 
 ### An original's product course
 

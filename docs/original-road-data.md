@@ -1,15 +1,46 @@
 # Original road data
 
-OUTRUN's, SUPER HANG-ON's, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's, FINAL LAP 2's, CHASE H.Q.'s, TOP
-SPEED's, CONTINENTAL CIRCUS's, BIG RUN's and CISCO HEAT's courses are raised from the road data in their program ROMs by the [rules
-of the originals](#rules-of-the-originals). This document owns those rules and the parts the originals share; each
-original's ROM set, programs, tables' format and addresses, dump and conversion into course documents are its own
-document's: [OUTRUN](outrun-road-data.md), [SUPER HANG-ON](super-hang-on-road-data.md), [TURBO
-OUTRUN](turbo-outrun-road-data.md), [ENDURO RACER](enduro-racer-road-data.md), [POLE POSITION
-II](pole-position-ii-road-data.md), [FINAL LAP 2](final-lap-2-road-data.md), [CHASE H.Q.](chase-hq-road-data.md), [TOP
-SPEED](top-speed-road-data.md), [CONTINENTAL CIRCUS](continental-circus-road-data.md), [BIG RUN](big-run-road-data.md)
-and [CISCO HEAT](cisco-heat-road-data.md). What the conversion does not yet cover is NEXT's
-([Courses of the originals](NEXT.md#courses-of-the-originals)).
+The courses of the arcade originals are raised from the road data in their program ROMs by the [rules of the
+originals](#rules-of-the-originals). This document owns those rules and the parts the originals share; each original's
+ROM set, programs, tables' format and addresses and conversion into course documents are its own document's. What the
+conversion does not yet cover is NEXT's ([Courses of the originals](NEXT.md#courses-of-the-originals)).
+
+## The originals
+
+Each original of the register (`originals-register`), in the order they are raised, with K's zips of its MAME sets and
+the courses it gives, under `content/originals/courses/`; a derived course is composed of an original's own stages.
+[A test](../tests/road-data/originals-list.test.mjs) holds this list to the register and the committed courses.
+
+- [OUTRUN](outrun-road-data.md) from `reference-media/outrun/rom/outrun.zip`: `outrun-a`, `outrun-b`, `outrun-c-left`,
+  `outrun-c-right`, `outrun-d`, `outrun-e`.
+- [SUPER HANG-ON](super-hang-on-road-data.md) from `reference-media/super-hang-on/rom/shangon.zip`:
+  `super-hang-on-africa`, `super-hang-on-america`, `super-hang-on-asia`, `super-hang-on-europe`.
+- [TURBO OUTRUN](turbo-outrun-road-data.md) from `reference-media/turbo-outrun/rom/toutrun.zip`:
+  `turbo-outrun-section-1`, `turbo-outrun-section-2`, `turbo-outrun-section-3`, `turbo-outrun-section-4`.
+- [ENDURO RACER](enduro-racer-road-data.md) from `reference-media/enduro-racer/rom/enduror.zip`,
+  `reference-media/enduro-racer/rom/endurobl.zip`: `enduro-racer`.
+- [POLE POSITION II](pole-position-ii-road-data.md) from `reference-media/pole-position-ii/rom/polepos2.zip`:
+  `pole-position-ii-fuji`, `pole-position-ii-seaside`, `pole-position-ii-suzuka`, `pole-position-ii-test`.
+- [FINAL LAP 2](final-lap-2-road-data.md) from `reference-media/final-lap-2/rom/finalap2.zip`: `final-lap-2-italy`,
+  `final-lap-2-japan`, `final-lap-2-monaco`, `final-lap-2-usa`.
+- [CHASE H.Q.](chase-hq-road-data.md) from `reference-media/chase-hq/rom/chasehq.zip`: `chase-hq-1`, `chase-hq-2`,
+  `chase-hq-3`, `chase-hq-4`, `chase-hq-5`.
+- [TOP SPEED](top-speed-road-data.md) from `reference-media/top-speed/rom/topspeed.zip`: `top-speed-a`, `top-speed-b`,
+  `top-speed-c`, `top-speed-d`; derived, their roads [joined again](top-speed-road-data.md#top-speed-rejoined):
+  `top-speed-a-rejoined`, `top-speed-b-rejoined`, `top-speed-c-rejoined`, `top-speed-d-rejoined`.
+- [CONTINENTAL CIRCUS](continental-circus-road-data.md) from `reference-media/continental-circus/rom/contcirc.zip`:
+  `continental-circus-america`, `continental-circus-brazil`, `continental-circus-france`,
+  `continental-circus-germany`, `continental-circus-japan`, `continental-circus-mexico`, `continental-circus-monaco`,
+  `continental-circus-spain`.
+- [BIG RUN](big-run-road-data.md) from `reference-media/big-run/rom/bigrun.zip`: `big-run-special-stage-1`,
+  `big-run-special-stage-2`, `big-run-special-stage-3`, `big-run-special-stage-4`, `big-run-starting-run`,
+  `big-run-victory-run`.
+- [CISCO HEAT](cisco-heat-road-data.md) from `reference-media/cisco-heat/rom/cischeat.zip`: `cisco-heat-stage-1`,
+  `cisco-heat-stage-2`, `cisco-heat-stage-3`, `cisco-heat-stage-4`, `cisco-heat-stage-5`.
+- [WEC LE MANS 24](wec-le-mans-24-road-data.md) from `reference-media/wec-le-mans-24/rom/weclemana.zip`:
+  `wec-le-mans-24-le-mans`.
+
+## The tool's layers
 
 The road data tool (`tools/road-data/`) lies in layers, each a directory, lowest first. A module imports only its own
 layer's and those below and no original imports another; the research on the ROMs lies apart, in the research tool
@@ -188,12 +219,9 @@ From K's zips to the originals the tool raises: the rules every original is rais
 Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-23):
 
 - **What stays out.** The ROMs and any raw data taken from them are not committed and appear in no PR: K's zips lie in
-  `reference-media/<original>/rom/` (`outrun`, `super-hang-on`, `turbo-outrun`, `enduro-racer`, `pole-position-ii`,
-  `final-lap-2`, `chase-hq`, `top-speed`, `continental-circus`, `big-run`, `cisco-heat`), the tool's dumps beside them in
-  `rom-data/`.
-- **The sets.** Each original is raised from its MAME parent set, which its chapter names (K, 2026-10-23): `outrun`,
-  `shangon`, `toutrun`, `enduror`, `polepos2`, `finalap2`, `chasehq`, `topspeed`, `contcirc`, `bigrun` and `cischeat`;
-  WEC LE MANS 24 from the set K names, `weclemana`, its version 2.00 (K, 2026-12-11). Where the
+  `reference-media/<original>/rom/`, the tool's dumps beside them in `rom-data/`.
+- **The sets.** Each original is raised from its MAME parent set, which its chapter names (K, 2026-10-23), but WEC LE
+  MANS 24 from the set K names, `weclemana`, its version 2.00 (K, 2026-12-11). Where the
   parent's program is encrypted for data too, its tables and its instructions' operands are read from a decrypted
   bootleg (below).
 - **No decryption.** No decrypting code and no key enter the repository or are used. A set whose main CPU's program is
@@ -1724,27 +1752,11 @@ The outputs every original's conversion writes, compared with the committed ones
 Every original's courses can be raised again from K's ROM zips and this repository alone: a conversion reads its ROM
 set and the repository's fixed tables (`tools/road-data/shared/`'s `ground-table.json`, `screen-pieces.json` and
 `sprite-table.json`, and the authored surface materials) and nothing of the originals' place, so that raised into an
-empty place it writes the committed files. The zips, MAME's parent sets
-(their ROMs and CRC-32s are each original's ROM set section's):
+empty place it writes the committed files. The zips are [the
+originals'](#the-originals), MAME's sets, whose ROMs and CRC-32s are each original's ROM set section's.
 
-| Original           | Zips                          | In                                        | ROM set                                                                                     |
-| ------------------ | ----------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| OUTRUN             | `outrun.zip`                  | `reference-media/outrun/rom/`             | [ROM set](outrun-road-data.md#rom-set)                                                      |
-| SUPER HANG-ON      | `shangon.zip`                 | `reference-media/super-hang-on/rom/`      | [SUPER HANG-ON's ROM set](super-hang-on-road-data.md#super-hang-ons-rom-set)                |
-| TURBO OUTRUN       | `toutrun.zip`                 | `reference-media/turbo-outrun/rom/`       | [TURBO OUTRUN's ROM set](turbo-outrun-road-data.md#turbo-outruns-rom-set)                   |
-| ENDURO RACER       | `enduror.zip`, `endurobl.zip` | `reference-media/enduro-racer/rom/`       | [ENDURO RACER's ROM set](enduro-racer-road-data.md#enduro-racers-rom-set)                   |
-| POLE POSITION II   | `polepos2.zip`                | `reference-media/pole-position-ii/rom/`   | [POLE POSITION II's ROM set](pole-position-ii-road-data.md#pole-position-iis-rom-set)       |
-| FINAL LAP 2        | `finalap2.zip`                | `reference-media/final-lap-2/rom/`        | [FINAL LAP 2's ROM set](final-lap-2-road-data.md#final-lap-2s-rom-set)                      |
-| CHASE H.Q.         | `chasehq.zip`                 | `reference-media/chase-hq/rom/`           | [CHASE H.Q.'s ROM set](chase-hq-road-data.md#chase-hqs-rom-set)                             |
-| TOP SPEED          | `topspeed.zip`                | `reference-media/top-speed/rom/`          | [TOP SPEED's ROM set](top-speed-road-data.md#top-speeds-rom-set)                            |
-| CONTINENTAL CIRCUS | `contcirc.zip`                | `reference-media/continental-circus/rom/` | [CONTINENTAL CIRCUS's ROM set](continental-circus-road-data.md#continental-circuss-rom-set) |
-| BIG RUN            | `bigrun.zip`                  | `reference-media/big-run/rom/`            | [BIG RUN's ROM set](big-run-road-data.md#its-rom-set)                                       |
-| CISCO HEAT         | `cischeat.zip`                | `reference-media/cisco-heat/rom/`         | [CISCO HEAT's ROM set](cisco-heat-road-data.md#its-rom-set)                                 |
-
-`npm run road-data -- originals` ([Development](development.md#road-data-commands)) runs, in this order,
-`outrun-course`, `super-hang-on-course`, `turbo-outrun-course`, `enduro-racer-course`, `pole-position-ii-course`,
-`final-lap-2-course`, `chase-hq-course`, `top-speed-course`, `continental-circus-course`, `big-run-course` and `cisco-heat-course`, each
-finding its zips in its ROM directory. A conversion takes its original's ROM set alone
+`npm run road-data -- originals` ([Development](development.md#road-data-commands)) runs every original's conversion in
+the register's order, each finding its zips in its ROM directory. A conversion takes its original's ROM set alone
 and gives its outputs and its report (`Conversion`); its command reads the zips, which its report names, and saves or
 compares the outputs. A conversion's outputs are the files it writes, whatever their names: its courses, the boards and
 pictures their objects show and its skies, each by its path in the originals' place, `content/originals/`
@@ -1820,7 +1832,7 @@ courses.
 
 Besides what its conversion writes, a raised original holds these in the repository (K, 2026-10-23):
 
-- its directory of modules, `tools/road-data/<original>/` ([the map](#original-road-data)): its ROM set's source
+- its directory of modules, `tools/road-data/<original>/` ([the map](#the-tools-layers)): its ROM set's source
   (`<original>-rom`, its `RomSource`), its readers and conversion, and its research commands, if any
   (`<original>-commands`);
 - its conversion command, `<original>-course`, with its `--check` ([Road data commands](development.md#road-data-commands)),
