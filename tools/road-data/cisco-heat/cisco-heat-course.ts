@@ -47,7 +47,7 @@ import {
 } from './cisco-heat-objects.js';
 import {
   colourSteps,
-  drawnEntry,
+  drawnEntries,
   LAST_SKY_SET,
   SHOWN_SKY_LAYER,
   shownSkyFade,
@@ -416,6 +416,7 @@ export function ciscoHeatCourses(set: RomSet) {
   const cpus = [assembleCiscoHeatRoadCpu(set, 0), assembleCiscoHeatRoadCpu(set, 1)] as const;
   const programOf = (road: RoadNumber) => cpus[road - 1]!;
   const rom = assembleCiscoHeatRoadLines(set);
+  const entryOf = [drawnEntries(programOf(1), 1), drawnEntries(programOf(2), 2)] as const;
   const tiles = [set.data(CISCO_HEAT_TILE_ROMS[0]!), set.data(CISCO_HEAT_TILE_ROMS[1]!)] as const;
   const sprites = assembleCiscoHeatSprites(set);
   // Its most common picture's lanes, which its two roads keep wherever they go.
@@ -615,10 +616,11 @@ export function ciscoHeatCourses(set: RomSet) {
         const palette = paletteAt(p)[road - 1]!;
         const runs = ciscoHeatPaints(rom, nearestLine(programOf(road), r.kind));
         const one = runs.filter((x) => x.pen !== null).length === 1;
+        const entries = Array.from({ length: STRIPE_PERIOD }, (_, phase) => entryOf[road - 1]!(r, phase));
         const colorsOf = (run: (typeof runs)[number], colours = palette) =>
-          Array.from({ length: STRIPE_PERIOD }, (_, phase) => {
+          entries.map((entry) => {
             if (run.pen === null) return null;
-            const color = colours[drawnEntry(programOf(road), road, r, phase)]![run.pen];
+            const color = colours[entry]![run.pen];
             if (color === undefined)
               throw contractUnmet(`${name}'s road ${road} takes a pen its palette lacks at ${p}`);
             return color;
@@ -778,16 +780,13 @@ export function ciscoHeatCourses(set: RomSet) {
             const other = streets.find((t) => t.corner.at === c.at && t.side === half);
             if (!other) continue;
             // Its own street and the one it meets, each drawn on the far side of the corner where its half is.
-            const [own, meets] = sign < 0 ? (['leaves', 'takes'] as const) : (['takes', 'leaves'] as const);
-            const line = (p: number, x: number) => street(c.at, own, p, x);
+            const [leaves, takes] = [street(c.at, 'leaves'), street(c.at, 'takes')];
+            const [own, meets] = sign < 0 ? [leaves, takes] : [takes, leaves];
             const crosses = (x: number, p: number) => {
-              try {
-                const [a, b] = [street(c.at, meets, p, -lanes.inside), street(c.at, meets, p, lanes.inside)];
-                const at = line(p, x);
-                return at >= Math.min(a, b) && at <= Math.max(a, b);
-              } catch {
-                return false;
-              }
+              if (!own.taken(p) || !meets.taken(p)) return false;
+              const [a, b] = [meets.lateral(p, -lanes.inside), meets.lateral(p, lanes.inside)];
+              const at = own.lateral(p, x);
+              return at >= Math.min(a, b) && at <= Math.max(a, b);
             };
             // Where its line `x` first meets the other street's carriageway, coming from the far end of its half.
             const [far, near] = sign < 0 ? [other.from, 2 * c.at - other.from] : [other.to, 2 * c.at - other.to];
@@ -814,7 +813,7 @@ export function ciscoHeatCourses(set: RomSet) {
               const edge = edgeOf(centreOf(o.road, o.position) + o.lateral + widthOf(o) / 2);
               if (edge === null) continue;
               const p = sign < 0 ? edge - (band.from - o.position) : edge + (o.position - band.to);
-              block.set(o, { p, line: sign * (p - c.at) < 0 ? line : bend });
+              block.set(o, { p, line: sign * (p - c.at) < 0 ? own.lateral : bend });
             }
           }
         });
