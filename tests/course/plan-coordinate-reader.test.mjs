@@ -34,3 +34,23 @@ test('arc projection is independent of accumulated heading winding', () => {
   assert.equal(projected.inDomain, true);
   assert.ok(Math.abs(point.heading) <= Math.PI);
 });
+
+test('an arc turns less than once round, and every station of one that does is found from its point', () => {
+  const plan = (length, turn) =>
+    compileCourseGeometry({ plan: [{ kind: 'arc', id: 'arc', length, radius: 20, turn }] }, '/sections/0');
+  for (const turn of ['left', 'right']) {
+    // 125 m round a radius of 20 m is 0.66 m short of a full turn.
+    const { segments, length } = plan(125, turn);
+    const reader = createPlanCoordinateReader(segments, length, (_s, out) =>
+      Object.assign(out, { left: -6, right: 6 }),
+    );
+    for (let s = 0; s <= length; s += 5) {
+      const point = reader.toWorld(s, 2, createPlanCoordinateSample());
+      const projected = reader.locateLocal(point, s, { s: 0, l: 0, inDomain: false }, createPlanProjectionWorkspace());
+      near(projected.s, s);
+      near(projected.l, 2);
+    }
+    for (const length of [126, 180, Number.MAX_VALUE])
+      assert.throws(() => plan(length, turn), { code: 'invalid_plan', path: '/sections/0/plan/0' });
+  }
+});
