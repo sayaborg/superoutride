@@ -10,6 +10,7 @@ import { cameraDistance } from '../../../src/view/camera.js';
 import { arcPlan, type ArcRecord } from '../shared/arc-plan.js';
 import { stretchColor, type ColorStretch } from '../shared/color-stretches.js';
 import { CoursePath } from '../shared/course-path.js';
+import { romDiffers } from '../shared/conversion-errors.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
 import type { Placement } from './wec-le-mans-24-boards.js';
 import { bandMaterial, groundAt, type ProgramLimits } from '../shared/program-limits.js';
@@ -107,17 +108,18 @@ export const raceCrossings = (checkpoints: readonly number[], laps: number) => [
 
 /**
  * Its finish, the line's crossing after its laps, and its end, the end of the straight its finish lies on (its records
- * straight on from the finish's), road positions.
+ * straight on from the finish's), road positions; its curve table is refused where a lap of it holds no arc.
  */
 export function raceEnds(curve: readonly RoadRecord[], laps: number) {
   const finish = LINE + laps * LAP;
   const lengths = recordLengths(curve);
   let end = finish;
   for (const { record, k, start } of raceRecords(curve, finish)) {
-    if (record.radius !== 0) break;
+    if (record.radius !== 0) return { finish, end };
+    if (start >= finish + LAP) break;
     end = start + lengths[k]!;
   }
-  return { finish, end };
+  throw romDiffers("The curve table has no arc to end its finish's straight");
 }
 
 /**

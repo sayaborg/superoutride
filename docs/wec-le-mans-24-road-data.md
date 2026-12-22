@@ -153,7 +153,8 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   by lap, is not read.
 - **Its types.** The long at 0x24008 names a table of 8 bytes a type, its step's and its start's routines; a type's
   start puts its pieces on the road, each a picture, a lateral, a height, a colour code and whether it is mirrored
-  (`objectPieces`). The 48 types its list names are written in nine forms, each form's words checked: one picture and
+  (`roadsideTypes`, each type's routine read once). The 48 types its list names are written in nine forms, each form's
+  words checked: one picture and
   its code, mirrored right of the road's centre or not; one picture with another at one time of day (type 8); a
   picture by its record's variant (type 5) or by its variant's high bits (type 0x4D), mirrored left of the centre;
   pieces from a table, each in a slot of its own, with their offsets or mirrored, behind a gate of the lap word (drawn
