@@ -2,8 +2,8 @@
  * CISCO HEAT's camera ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-camera)): the pinhole its road
  * CPUs' depths are drawn from.
  */
-import { instruction, word } from '../cpu/program-words.js';
-import { romDiffers } from '../shared/conversion-errors.js';
+import { instruction, word } from '../../road-data/cpu/program-words.js';
+import { romDiffers } from '../../road-data/shared/conversion-errors.js';
 
 /** Its screen's rows. */
 export const SCREEN_ROWS = 224;

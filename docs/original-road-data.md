@@ -56,9 +56,9 @@ holds and links the section here that states its rule; this is their one map.
     its jumps and a second road beside it), and the plan laid in the world (`course-path`: `CoursePath`);
   - _the profile_: the profile and a Section's profile knots (`road-profile`), a rise table's profile (`rise-profile`), a jump's or a dip's mound and its slopes' colors (`jump-mound`), where a road passes
     over itself (`overpasses`: its cells and where a plan crosses itself), and the
-    [grades' rule](#profile-from-the-originals-screen): a piece's frames
-    (`screen-frames`), its measure (`screen-measure`) and solve (`screen-solve`, by `box-minimiser`), and the
-    pieces K's researcher solved and their reader (`screen-pieces`, the file `screen-pieces.json`);
+    [grades' rule](#profile-from-the-originals-screen): a piece's frames and the camera reading them
+    (`screen-frames`), and the pieces the research solved and their reader (`screen-pieces`, the file
+    `screen-pieces.json`);
   - _across_: a function of the road position in straight pieces (`piecewise-linear`: a road width or an offset), a lateral
     changed straight between points, laid straight between them, [lanes by a mask](#lanes-by-a-mask) (`lane-mask`), [two
     roads](#two-roads) drawn together, each from its own
@@ -158,8 +158,7 @@ holds and links the section here that states its rule; this is their one map.
   (`big-run-objects`) and its conversion (`big-run-course`). CISCO HEAT's (`cisco-heat/`) are its programs' and tile, road and
   sprite ROMs (`cisco-heat-rom`), its course tables, tick, road position, goals and right angles (`cisco-heat-road`),
   its skies (`cisco-heat-backgrounds`), its road's pictures (`cisco-heat-road-picture`) and colours
-  (`cisco-heat-road-colours`), its camera (`cisco-heat-camera`), its screen's rows and stages' ends
-  (`cisco-heat-screen-frames`), its objects (`cisco-heat-objects`) and its conversion (`cisco-heat-course`). WEC LE MANS 24's (`wec-le-mans-24/`) are its programs' and sprite and road ROMs
+  (`cisco-heat-road-colours`), its objects and its stages' ends (`cisco-heat-objects`) and its conversion (`cisco-heat-course`). WEC LE MANS 24's (`wec-le-mans-24/`) are its programs' and sprite and road ROMs
   (`wec-le-mans-24-rom`), its pictures and colours (`wec-le-mans-24-sprites`), its curve and height tables
   (`wec-le-mans-24-road`), its road's picture and colours, scale across and car's limit
   (`wec-le-mans-24-road-picture`), its race laid end to end (`wec-le-mans-24-race`) and its
@@ -173,7 +172,9 @@ holds and links the section here that states its rule; this is their one map.
   tool does not: its entry (`research`), each original's dump and checks (in its directory, its `-dump`, `-ticks` and
   `-commands` modules), the ticks at one speed and the grades' frames on the Out Run hardware (`out-run-hardware/`:
   `ticks`, `screen-frames`), a Z80's and a Z8002's instructions read as Zilog's manuals encode them, for the research
-  listings (`cpu/`: `z80-instructions`, `z8000-instructions`), the grades' pieces solved (`screen-pieces-commands`),
+  listings (`cpu/`: `z80-instructions`, `z8000-instructions`), the grades' pieces solved (`screen-pieces-commands`) by
+  their measure and solve (`shared/`: `screen-measure`, `screen-solve`, `box-minimiser`), CISCO HEAT's camera and its
+  screen's rows (`cisco-heat/`: `cisco-heat-camera`, `cisco-heat-screen-frames`),
   the checks against the originals' ticks (`at-speed-commands`, `height-ticks-commands`, `goal-ticks-commands`,
   `row-ticks-commands`), and the research aids, which read a ROM set's bytes for a description (`research-commands`).
 

@@ -14,9 +14,16 @@ import {
   STAGE_3,
   type EnduroRacerScreen,
 } from './enduro-racer-screen.js';
-import { cellPositionsOf, cellsBefore, type PieceFrames } from '../shared/screen-frames.js';
 import { piecesDigest } from '../shared/screen-pieces.js';
-import { GAME_CAMERA, originalRowsARow, type ReadingCamera, type ScreenFrames } from '../shared/screen-measure.js';
+import {
+  cellPositionsOf,
+  cellsBefore,
+  GAME_CAMERA,
+  originalRowsARow,
+  type PieceFrames,
+  type ReadingCamera,
+  type ScreenFrames,
+} from '../shared/screen-frames.js';
 import { SCREEN_ROWS } from '../sega-16/display.js';
 
 /** What ENDURO RACER's pieces are solved from, as a SHA-256: its screen's tables and its metres a position. */
