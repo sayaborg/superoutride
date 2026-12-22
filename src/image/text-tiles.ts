@@ -65,7 +65,7 @@ const AUTHORED_PALETTE_NAMES = ['WHITE', 'YELLOW', 'RED', 'DARK', 'GREEN'] as co
  * ([tire gauge](./tire-gauge.ts)), slots 1 to 3 its outline, tires and lines, `TIRES_k` for each of its tire colors in
  * order and `TIRES_AIR` for tires without load.
  */
-export const HUD_DRAWN_PALETTE_NAMES = [
+export const HUD_DRAWN_PALETTE_NAMES = Object.freeze([
   'ORNATE_SMALL_SUNSET',
   'ORNATE_SMALL_WHITE',
   'ORNATE_SMALL_RED',
@@ -98,7 +98,7 @@ export const HUD_DRAWN_PALETTE_NAMES = [
   'ARROW',
   ...TIRE_GAUGE_COLORS.map((_, k) => `TIRES_${k}` as const),
   'TIRES_AIR',
-] as const;
+] as const);
 /**
  * The named palettes: the authored ones, then the drawn ones. The HUD pictures' palettes follow them; later palettes
  * are free.

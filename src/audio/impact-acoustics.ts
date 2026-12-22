@@ -1,6 +1,7 @@
+import { deepFreeze } from '../core/admission.js';
 import { DEFAULT_AUDIO_SETTINGS, type ImpactSettings } from './audio-settings.js';
 import type { ImpactRecording } from './recordings.js';
-import { resolveRangedSettings } from './setting-ranges.js';
+import { resolveRangedSettings, type SettingRange } from './setting-ranges.js';
 
 /**
  * Impacts: each contact that begins plays its counterpart's recording once at `W / (W + reference)` of full volume,
@@ -10,13 +11,12 @@ import { resolveRangedSettings } from './setting-ranges.js';
  */
 
 // About a quarter to four times each default.
-export const IMPACT_SETTING_RANGES: Readonly<Record<keyof ImpactSettings, { min: number; max: number; step: number }>> =
-  Object.freeze({
-    vehicleJoules: Object.freeze({ min: 12500, max: 200000, step: 500 }),
-    wallJoules: Object.freeze({ min: 25000, max: 400000, step: 1000 }),
-    objectJoules: Object.freeze({ min: 25000, max: 400000, step: 1000 }),
-    movableJoules: Object.freeze({ min: 1750, max: 28000, step: 50 }),
-  });
+export const IMPACT_SETTING_RANGES: Readonly<Record<keyof ImpactSettings, SettingRange>> = deepFreeze({
+  vehicleJoules: { min: 12500, max: 200000, step: 500 },
+  wallJoules: { min: 25000, max: 400000, step: 1000 },
+  objectJoules: { min: 25000, max: 400000, step: 1000 },
+  movableJoules: { min: 1750, max: 28000, step: 50 },
+});
 
 export function resolveImpactSettings(overrides: Partial<ImpactSettings> = {}): ImpactSettings {
   return resolveRangedSettings(IMPACT_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.impact, overrides);

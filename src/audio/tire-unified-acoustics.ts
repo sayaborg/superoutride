@@ -1,6 +1,6 @@
 import { DEFAULT_AUDIO_SETTINGS, type UnifiedSettings } from './audio-settings.js';
 import { resolveRangedSettings, type SettingRange } from './setting-ranges.js';
-import { DefinitionDomainError } from '../core/admission.js';
+import { deepFreeze, DefinitionDomainError } from '../core/admission.js';
 /**
  * UNIFIED is an authored acoustic surrogate, NOT a local rubber/contact solve. The friction mapping's form follows from
  * physics (`FrictionSynthesis`); every value is a listening setting (`UnifiedSettings`). Only the random seeds are
@@ -15,7 +15,7 @@ export const UNIFIED_SYNTHESIS = Object.freeze({
  * Listening settings on the DEV UNIFIED panel: authored audition bounds, NOT measured tire ranges. Defaults are in
  * `DEFAULT_AUDIO_SETTINGS`. Frequencies and rates describe the normalized sound model, never vehicle physics.
  */
-export const UNIFIED_SETTING_RANGES: Readonly<Record<keyof UnifiedSettings, SettingRange>> = Object.freeze({
+export const UNIFIED_SETTING_RANGES: Readonly<Record<keyof UnifiedSettings, SettingRange>> = deepFreeze({
   feedbackMaximumPerSecond: { min: 2000, max: 12000, step: 100 },
   // The forcing of the roughest friction input (roughness 1) at a friction power per load of 1 m/s.
   noiseForcePerSecond: { min: 0, max: 15000, step: 50 },
