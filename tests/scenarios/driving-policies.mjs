@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { courseRoadsAt } from '../../src/course/course-lanes.js';
 import { sectionPosition } from '../../src/course/course-route.js';
-import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
+import { placeVehicle, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
 import { fieldDrives } from './driving-observers.mjs';
-import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
 
 /*
  * How a scenario drives the player once READY lets it go: each policy's input (null hands the player to its run
@@ -45,17 +44,8 @@ function placeBroadside(scene, vehicle, model, s, reach) {
   const limit = closedLimitsAt(scene, s).left;
   assert.notEqual(limit, null, 'no closed left course limit at the broadside station');
   const l = limit + p.frontAxle - reach;
-  const surface = supportedTargetSurface(scene.world, s, l);
-  vehicle.x = surface.point.x + surface.normal.x * p.desiredCgHeight;
-  vehicle.y = surface.point.y + surface.normal.y * p.desiredCgHeight;
-  vehicle.z = surface.point.z + surface.normal.z * p.desiredCgHeight;
-  vehicle.yaw = Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z) - Math.PI / 2;
+  placeVehicle(scene.world, vehicle, model, { s, l, turn: -Math.PI / 2, speed: 0 });
   vehicle.pitch = 0;
-  vehicle.yawRate = vehicle.pitchRate = 0;
-  vehicle.velocityX = vehicle.velocityY = vehicle.velocityZ = 0;
-  vehicle.frontWheelOmega = vehicle.rearWheelOmega = 0;
-  vehicle.course = initializePlanCoordinateObservation(scene.world.coordinates, vehicle.x, vehicle.z, s);
-  publishVehicleRenderY(vehicle, model);
 }
 
 /**
@@ -63,21 +53,10 @@ function placeBroadside(scene, vehicle, model, s, reach) {
  * road and moving along it at `speed` with its wheels rolling.
  */
 function placeAirborne(scene, vehicle, model, s, height, speed) {
-  const p = model.compiledVehicle;
-  const surface = supportedTargetSurface(scene.world, s, vehicle.course.l);
-  const lift = p.desiredCgHeight + height;
-  vehicle.x = surface.point.x + surface.normal.x * lift;
-  vehicle.y = surface.point.y + surface.normal.y * lift;
-  vehicle.z = surface.point.z + surface.normal.z * lift;
-  vehicle.yaw = Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z);
-  vehicle.pitch = surface.gradeAngle;
-  vehicle.yawRate = vehicle.pitchRate = 0;
-  vehicle.velocityX = surface.tangent.x * speed;
-  vehicle.velocityY = surface.tangent.y * speed;
-  vehicle.velocityZ = surface.tangent.z * speed;
-  vehicle.frontWheelOmega = speed / p.frontStation.rollingRadius;
-  vehicle.rearWheelOmega = speed / p.rearStation.rollingRadius;
-  vehicle.course = initializePlanCoordinateObservation(scene.world.coordinates, vehicle.x, vehicle.z, s);
+  placeVehicle(scene.world, vehicle, model, { s, l: vehicle.course.l, turn: 0, speed });
+  // Along the road's grade, as it is pitched.
+  vehicle.velocityY = Math.tan(vehicle.pitch) * speed;
+  vehicle.y += height;
   publishVehicleRenderY(vehicle, model);
 }
 

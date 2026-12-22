@@ -2379,12 +2379,16 @@ Where none runs on, which should not happen, the nearest of them all is taken an
 its next step: a driver that keeps a lane (traffic) takes the line of the lane it was placed in, and a racing line
 driver (a rival, racing line traffic, the player's run driver or the takeover) takes the line from that lane's centre,
 as on the grid.
-Every spawn and recovery target, route-derived or explicit, passes one check (`supportedTargetSurface`): its l
+Every spawn and recovery target, route-derived or explicit, passes one check (`standSupported`): its l
 lies within the coordinate domain (`lateralAt`) and its surface has a material. Targets are race-made, so a
 violation is an internal invariant failure (`Error`).
 Known recovery coordinates use the shared route. Observers resynchronize once, suppress reset
 crossing credit and update the player
 camera before rendering. Unrelated internal faults propagate.
+
+A vehicle put at a place stands over it, on a slope as on the level: its centre of gravity over `(s, l)` of the plan, its
+ride height from the ground there along the ground's normal (`standAt`). What asked whether the place is free, where its
+step begins and how far it has come thus read the one place.
 
 ## Product courses
 
