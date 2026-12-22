@@ -67,7 +67,7 @@ export function mountRunDevControls(runVehicle: RunVehicle, actions: RunDevActio
   // The mechanics are the document the vehicle's listing names, which other vehicles may drive too.
   const mechanicsId = definition.listing.mechanics;
   const exportVehicle = mustGet<HTMLButtonElement>('export-vehicle-button');
-  exportVehicle.textContent = `vehicles/${mechanicsId}.json`;
+  exportVehicle.textContent = `vehicles/${mechanicsId}/mechanics.json`;
   mustGet<HTMLButtonElement>('export-driving-button').addEventListener(
     'click',
     () => downloadDefinition(`${DRIVING_DEFINITION_ID}.json`, driving.source),

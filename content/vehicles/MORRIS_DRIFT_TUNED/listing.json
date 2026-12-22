@@ -1,0 +1,33 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 19,
+  "visuals": {
+    "spriteSet": "morris-850-1960",
+    "palette": "cherry-red",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "cherry-red": "CHERRY RED",
+      "clipper-blue": "CLIPPER BLUE",
+      "old-english-white": "OLD ENGLISH WHITE"
+    }
+  },
+  "sound": "MORRIS_850_1960",
+  "metadata": {
+    "manufacturer": "Morris",
+    "model": "850 DRIFT SPEC",
+    "period": "1960",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "officialLabel": "850",
+    "selectedSpecification": [
+      "848 TURBO",
+      "4MT"
+    ],
+    "physicsAnchor": {
+      "modelYear": "1960",
+      "market": "USA"
+    }
+  }
+}

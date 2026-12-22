@@ -1,0 +1,34 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "bike",
+  "selectionOrder": 31,
+  "visuals": {
+    "spriteSet": "vmax1200-1985",
+    "palette": "stock",
+    "steeringPicture": "top-bridge",
+    "colorNames": {
+      "stock": "MAROON",
+      "red": "RED",
+      "blue": "BLUE",
+      "black": "BLACK"
+    }
+  },
+  "metadata": {
+    "manufacturer": "Yamaha",
+    "model": "VMAX1200",
+    "period": "1985",
+    "engine": "V4",
+    "engineKind": "4-stroke",
+    "officialLabel": "VMX12N / 1FK",
+    "selectedSpecification": [
+      "5-SPEED",
+      "SHAFT DRIVE",
+      "V-BOOST"
+    ],
+    "physicsAnchor": {
+      "modelYear": "1985",
+      "market": "US 49-state"
+    }
+  }
+}

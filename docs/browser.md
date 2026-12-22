@@ -980,7 +980,7 @@ downloads in the saved layout;
 its `audio/default.json` button (titled Export sound settings) saves the DEV sound panels' current values as the
 [audio document](audio.md#audio-document) (`default.json`), its `surface-sounds/default.json` button the SURFACES
 panel's records as that document, and its
-`engine-sounds/…json` button the ENGINE SOUNDS panel's chosen sound as its document (`<sound id>.json`, its `metadata`
+`vehicles/…/sound.json` button the ENGINE SOUNDS panel's chosen sound as its document (`<sound id>.json`, its `metadata`
 as written), and its `puffs/default.json` button the PUFFS group's records as the [puff document](puffs.md#puff-document), in the saved layout;
 [Calibration](calibration.md#vehicle-settings) describes adopting them as content. There is one camera; what its yaw
 follows is the player's setting, not a DEV selection.

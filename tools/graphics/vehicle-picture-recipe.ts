@@ -5,30 +5,25 @@ import {
   readEnum,
   readNumber,
   readRecord,
-  readString,
   requireAdmission,
 } from '../../src/core/admission.js';
+import { VEHICLE_VIEWS, type VehicleView } from '../authoring/vehicle-folders.js';
 import { MOST_VEHICLE_COLORS } from '../../src/vehicle/vehicle-sprite-library.js';
 
 /**
  * A vehicle picture recipe: how one vehicle's four views (front, side, rear and top pictures) are fitted to its
  * mechanics document's dimensions, which of their surfaces are paint, glass and brake lamp, and the set's palettes.
- * It is production-only data, saved beside its views under `content/vehicle-picture-sources/`.
+ * It is production-only data, saved in its vehicle's folder as `pictures.json`,
+ * beside its views.
  */
 export const VEHICLE_PICTURE_RECIPE_FORMAT = 'superoutride.vehicle-picture-recipe';
-export const VEHICLE_PICTURE_RECIPE_VERSION = 1;
-/** The directory of recipes and views: `<set>.json` and `<set>-front.png`, `-side`, `-rear` and `-top`. */
-export const VEHICLE_PICTURE_SOURCES_DIRECTORY = 'vehicle-picture-sources';
-export const VEHICLE_VIEWS = ['front', 'side', 'rear', 'top'] as const;
-export type VehicleView = (typeof VEHICLE_VIEWS)[number];
+export const VEHICLE_PICTURE_RECIPE_VERSION = 2;
 export const MARK_KINDS = ['glass', 'brakeLamp', 'trim', 'paint'] as const;
 
 /** An 8-bit color as written in a recipe. */
 export type Rgb = readonly [number, number, number];
 
 export interface VehiclePictureRecipe {
-  /** The vehicle whose mechanics (those its listing names) give the solid its dimensions. */
-  readonly vehicle: string;
   readonly yawVariants: number;
   /** How a view's background is told from the vehicle: near-white pixels joined to the border, or zero alpha. */
   readonly background: 'white' | 'alpha';
@@ -152,7 +147,6 @@ export function readVehiclePictureRecipe(value: unknown): VehiclePictureRecipe {
     [
       'format',
       'version',
-      'vehicle',
       'yawVariants',
       'background',
       'side',
@@ -244,7 +238,6 @@ export function readVehiclePictureRecipe(value: unknown): VehiclePictureRecipe {
   const between = (record: Record<string, unknown>, path: string, field: string) =>
     readNumber(record[field], `${path}/${field}`, METRES);
   return {
-    vehicle: readString(document.vehicle, '/vehicle', { pattern: /^[A-Z0-9_]+$/ }),
     yawVariants: readNumber(document.yawVariants, '/yawVariants', { min: 1, max: 1 << 10, integer: true }),
     background: readEnum(document.background, ['white', 'alpha'] as const, '/background'),
     side: {

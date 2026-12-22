@@ -215,19 +215,19 @@ VFR750R, and its CG is 0.414 m, the provisional bike rule of
 ## Reproducible provisional pictures and sound
 
 ```sh
-for set in yzr500-0w98 mclaren-mp4-4 ferrari-640 lotus-79-special; do npm run pictures -- $set replace; done
+for id in YZR500_0W98 MCLAREN_MP4_4 FERRARI_640 LOTUS_79_SPECIAL; do npm run pictures -- $id replace; done
 npm run contact-explosion
 npm run measure -- generate
 npm test
 ```
 
 The M23 ARCADE SPEC's set is not among them: it is baked from K's model, which is kept off main, by
-`npm run pictures -- mclaren-m23-pp-spec replace` ([Model solids](image-assets.md#model-solids)).
+`npm run pictures -- MCLAREN_M23_PP_SPEC replace` ([Model solids](image-assets.md#model-solids)).
 
 `npm run contact-explosion` makes the explosion's sound alone; its pictures are POLE POSITION II's, which the road data
 tool writes ([Authored contact response](content-and-gameplay.md#authored-contact-response)).
 
-Each set's recipe, `content/vehicle-picture-sources/<set>.json` of the `formula-car` or `racing-bike` kind
+Each set's recipe, its vehicle's `pictures.json` of the `formula-car` or `racing-bike` kind
 ([Shape solids](image-assets.md#shape-solids)), is the complete shape/color input; `tools/graphics/racing-vehicle-shapes.ts`
 draws it. Its shape fractions, tube radii, number glyphs and RGB palette channels are **game design / visual estimates**, not dimensioned historic drawings.
 The mechanics documents supply the vehicle envelope, axles, tracks and wheel radii; the product camera supplies the

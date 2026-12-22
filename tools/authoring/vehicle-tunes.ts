@@ -19,7 +19,7 @@ const TUNED = ['wheelSlip', 'tire', 'rearBrakeTorqueMax'] as const;
 const TUNED_POWERTRAIN = ['finalDriveRatio', 'torqueCurve'] as const;
 
 /**
- * The mechanics documents of `content/vehicles/` complete, in their order: a complete one as it is, and a tune, its
+ * The vehicles' mechanics documents complete, in their order: a complete one as it is, and a tune, its
  * base (a complete document among them) with the tune's values in place of the base's. The base's other values are the
  * tune's, so a change to the base is a change to the tune too. A tune is delivered complete under its own ID, its
  * values in the mechanics document's own order, and the game never reads a tune.

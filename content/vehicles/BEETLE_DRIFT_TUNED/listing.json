@@ -1,0 +1,37 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 13,
+  "visuals": {
+    "spriteSet": "volkswagen-beetle-1500-1968",
+    "palette": "savanna-beige",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "royal-red": "ROYAL RED",
+      "savanna-beige": "SAVANNA BEIGE",
+      "vw-blue": "VW BLUE",
+      "zenith-blue": "ZENITH BLUE",
+      "delta-green": "DELTA GREEN",
+      "lotus-white": "LOTUS WHITE",
+      "black": "BLACK"
+    }
+  },
+  "sound": "VOLKSWAGEN_BEETLE_1500_1968",
+  "metadata": {
+    "manufacturer": "Volkswagen",
+    "model": "Beetle 1500 DRIFT SPEC",
+    "period": "1968",
+    "engine": "F4",
+    "engineKind": "4-stroke",
+    "officialLabel": "Type 1",
+    "selectedSpecification": [
+      "1500 TURBO",
+      "4MT"
+    ],
+    "physicsAnchor": {
+      "modelYear": "1968",
+      "market": "USA"
+    }
+  }
+}

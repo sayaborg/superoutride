@@ -26,6 +26,7 @@ import { createProfileView } from './course-profile-view.js';
 import { createSectionView } from './course-section-view.js';
 import { createGameView } from './course-game-view.js';
 import { createFormPanel } from './course-form-panel.js';
+import { vehicleIdOfPath } from '../authoring/vehicle-folders.js';
 import { moveCourseSection } from '../authoring/course-forms.js';
 import { createCleaningPanel } from './course-cleaning-panel.js';
 import { createFindingsBar } from './course-findings-bar.js';
@@ -805,8 +806,8 @@ export const createCourseModule = (page: CoursePage): EditorModule => ({
         .filter((c) => c !== null);
       const vehicles = context
         .paths()
-        .filter((p) => /^vehicle-listings\/[^/]+\.json$/.test(p))
-        .map((p) => p.slice('vehicle-listings/'.length, -'.json'.length));
+        .map(vehicleIdOfPath)
+        .filter((v) => v !== null);
       if (vehicles.join() !== [...vehicle.options].map((o) => o.value).join()) {
         const chosen = vehicle.value;
         vehicle.replaceChildren(...vehicles.map((v) => make('option', v, { value: v })));

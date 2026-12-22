@@ -8,7 +8,7 @@ import { decodeSpritePng } from '../../tools/graphics/sprite-png.ts';
 
 test('a four-view recipe whose colors differ after the body colors is refused: no palette is the others’ reference', async () => {
   const value = JSON.parse(
-    await readFile(new URL('../../content/vehicle-picture-sources/golf-gti-16v.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../content/vehicles/GOLF_GTI_16V/pictures.json', import.meta.url), 'utf8'),
   );
   readVehiclePictureRecipe(value);
   const [name, colors] = Object.entries(value.palettes).at(-1);
@@ -29,14 +29,12 @@ test('a four-view recipe whose colors differ after the body colors is refused: n
 
 test('a four-view solid leaves its views as given, so one reading builds the same solid again', async () => {
   const value = JSON.parse(
-    await readFile(new URL('../../content/vehicle-picture-sources/golf-gti-16v.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../content/vehicles/GOLF_GTI_16V/pictures.json', import.meta.url), 'utf8'),
   );
   const recipe = readVehiclePictureRecipe(value);
   const views = {};
   for (const view of ['front', 'side', 'rear', 'top']) {
-    const bytes = await readFile(
-      new URL(`../../content/vehicle-picture-sources/golf-gti-16v-${view}.png`, import.meta.url),
-    );
+    const bytes = await readFile(new URL(`../../content/vehicles/GOLF_GTI_16V/pictures-${view}.png`, import.meta.url));
     const { width, height, pixels } = await decodeSpritePng(bytes, PNG);
     views[view] = readViewPicture(pixels, width, height, recipe.background);
   }

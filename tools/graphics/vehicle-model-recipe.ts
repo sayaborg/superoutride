@@ -21,10 +21,10 @@ import { TEXEL_PIXELS } from './vehicle-pictures.js';
  * the color it is drawn in and the share of its role's bright texels below which it is drawn in the shade color), and
  * the light and hollows that make that brightness. By paints: which base colors are the paints and the brake lamp,
  * how many bank images it has, and the shared baker's palette quantization of ramps and neutrals. It is
- * production-only data, saved under `content/vehicle-picture-sources/<set>.json`.
+ * production-only data, saved in its vehicle's folder as `pictures.json`.
  */
 export const VEHICLE_MODEL_RECIPE_FORMAT = 'superoutride.vehicle-model-recipe';
-export const VEHICLE_MODEL_RECIPE_VERSION = 2;
+export const VEHICLE_MODEL_RECIPE_VERSION = 3;
 
 /** What a role's test reads of a base color (each channel 0–1): its channels, value, saturation, luma and g/r. */
 export const COLOR_TERMS = ['r', 'g', 'b', 'value', 'saturation', 'luma', 'g/r'] as const;
@@ -61,8 +61,6 @@ export interface ModelSource {
 }
 
 export interface ModelRecipeBase {
-  /** The vehicle whose mechanics (those its listing names) place the model by their axles. */
-  readonly vehicle: string;
   readonly yawVariants: number;
   readonly model: {
     /** The SHA-256 of the one model this recipe is for, as lowercase hexadecimal. */
@@ -258,7 +256,7 @@ function readClause(value: unknown, path: string): ColorClause {
   return above ? { term, above: bound } : { term, below: bound };
 }
 
-const BASE_FIELDS = ['format', 'version', 'vehicle', 'yawVariants', 'model', 'spacing'] as const;
+const BASE_FIELDS = ['format', 'version', 'yawVariants', 'model', 'spacing'] as const;
 const ROLE_FIELDS = [
   'colors',
   'rest',
@@ -313,8 +311,8 @@ export function readVehicleModelRecipe(value: unknown): VehicleModelRecipe {
         patternMessage: 'Expected a full commit id',
       }),
       path: readString(s.path, '/model/source/path', {
-        pattern: /^content\/vehicle-picture-sources\/[a-z0-9-]+\.glb$/,
-        patternMessage: 'Expected content/vehicle-picture-sources/<name>.glb',
+        pattern: /^content\/(?:[A-Za-z0-9_-]+\/)+[a-z0-9-]+\.glb$/,
+        patternMessage: 'Expected the path of a .glb under content/ at that commit',
       }),
     }),
     right: readEnum(m.right, AXES, '/model/right'),
@@ -331,7 +329,6 @@ export function readVehicleModelRecipe(value: unknown): VehicleModelRecipe {
     'Expected right, up and forward on three different axes',
   );
   const base: ModelRecipeBase = {
-    vehicle: readString(document.vehicle, '/vehicle'),
     yawVariants: readNumber(document.yawVariants, '/yawVariants', { min: 1, max: 256, integer: true }),
     model: Object.freeze(model),
     spacing: readNumber(document.spacing, '/spacing', { min: 0.001, max: 0.05 }),

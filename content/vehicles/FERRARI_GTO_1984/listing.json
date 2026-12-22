@@ -1,0 +1,22 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 36,
+  "visuals": {
+    "spriteSet": "ferrari-gto-1984",
+    "palette": "rosso-corsa",
+    "steeringPicture": "montecarlo",
+    "colorNames": { "rosso-corsa": "ROSSO CORSA", "hq-blue": "H.Q. BLUE" }
+  },
+  "metadata": {
+    "manufacturer": "Ferrari",
+    "model": "GTO",
+    "period": "1984",
+    "engine": "V8",
+    "engineKind": "4-stroke",
+    "officialLabel": "Tipo F114",
+    "selectedSpecification": ["5MT"],
+    "physicsAnchor": { "modelYear": "1984", "market": "Europe" }
+  }
+}

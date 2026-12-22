@@ -1,4 +1,4 @@
-import { readDocument, readEnum, readNumber, readRecord, readString } from '../../src/core/admission.js';
+import { readDocument, readEnum, readNumber, readRecord } from '../../src/core/admission.js';
 import type { VehicleMechanicsDocument } from '../../src/vehicle/definition-document.js';
 import { createProceduralVehicleSolid } from './procedural-vehicle-solid.js';
 import {
@@ -18,18 +18,16 @@ import type { VehicleSolid } from './vehicle-solid.js';
  * A vehicle shape recipe ([Shape solids](../../docs/image-assets.md#shape-solids)): a set drawn from an authored shape
  * of boxes, ellipsoids, cylinders and wheels about the mechanics document's axles and dimensions, one shape of a kind
  * with every part that differs between vehicles given here, its bank images and the shared baker's colors. It is
- * production-only data, saved under `content/vehicle-picture-sources/<set>.json`.
+ * production-only data, saved in its vehicle's folder as `pictures.json`.
  */
 export const VEHICLE_SHAPE_RECIPE_FORMAT = 'superoutride.vehicle-shape-recipe';
-export const VEHICLE_SHAPE_RECIPE_VERSION = 1;
+export const VEHICLE_SHAPE_RECIPE_VERSION = 2;
 
 /** The kinds of shape, each its own maker of surfaces. */
 const SHAPE_KINDS = ['road-bike', 'formula-car', 'racing-bike'] as const;
 type VehicleShape = RoadBikeShape | FormulaCarShape | RacingBikeShape;
 
 export interface VehicleShapeRecipe extends VehiclePictureStyle {
-  /** The vehicle whose mechanics (those its listing names) place the shape by their axles, wheels and dimensions. */
-  readonly vehicle: string;
   /** The distance between neighbouring surface samples, metres. */
   readonly spacing: number;
   readonly banks: PictureBanks | null;
@@ -44,7 +42,6 @@ export function readVehicleShapeRecipe(value: unknown): VehicleShapeRecipe {
     [
       'format',
       'version',
-      'vehicle',
       'yawVariants',
       'spacing',
       ...(has('banks') ? ['banks'] : []),
@@ -75,7 +72,6 @@ export function readVehicleShapeRecipe(value: unknown): VehicleShapeRecipe {
   const paint = readRecord(document.paint, '/paint', ['exposure']);
   const glass = readRecord(document.glass, '/glass', ['glint']);
   return Object.freeze({
-    vehicle: readString(document.vehicle, '/vehicle'),
     yawVariants: readNumber(document.yawVariants, '/yawVariants', { min: 1, max: 256, integer: true }),
     spacing: readNumber(document.spacing, '/spacing', { min: 0.001, max: 0.05 }),
     banks,

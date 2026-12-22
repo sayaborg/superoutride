@@ -1,0 +1,30 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "bike",
+  "selectionOrder": 28,
+  "visuals": {
+    "spriteSet": "gsx1100sz",
+    "palette": "stock",
+    "steeringPicture": "top-bridge",
+    "colorNames": {
+      "stock": "SILVER",
+      "red": "RED",
+      "blue": "BLUE",
+      "black": "BLACK"
+    }
+  },
+  "metadata": {
+    "manufacturer": "Suzuki",
+    "model": "GSX1100S KATANA",
+    "period": "1982",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "officialLabel": "GSX1100SZ",
+    "selectedSpecification": ["AIR-COOLED / 5-SPEED"],
+    "physicsAnchor": {
+      "modelYear": "1982",
+      "market": "UK standard"
+    }
+  }
+}

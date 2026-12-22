@@ -6,22 +6,27 @@ import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { createNodeContentStore } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
-import { generateShapeSpriteSet, generateVehicleSpriteSet } from '../graphics/vehicle-picture-sources.js';
+import {
+  generateShapeSpriteSet,
+  generateVehicleSpriteSet,
+  readVehicleParts,
+} from '../graphics/vehicle-picture-sources.js';
 import { VEHICLE_SHAPE_RECIPE_FORMAT } from '../graphics/vehicle-shape-recipe.js';
-import { VEHICLE_PICTURE_SOURCES_DIRECTORY } from '../graphics/vehicle-picture-recipe.js';
+import { readIfPresent } from '../authoring/content-store.js';
+import { vehiclePath } from '../authoring/vehicle-folders.js';
 import { generateModelSpriteSet } from '../graphics/vehicle-model-sources.js';
 import { VEHICLE_MODEL_RECIPE_FORMAT, type ModelSource } from '../graphics/vehicle-model-recipe.js';
 
 /**
- * The pictures command: generate one vehicle sprite set from its recipe (`content/vehicle-picture-sources/<set>.json`)
- * and write it as `content/sprites/<set>.json`. A four-view recipe's views lie beside it; a shape recipe needs nothing
+ * The pictures command: generate a vehicle's sprite set from its recipe (`content/vehicles/<ID>/pictures.json`) and
+ * write it as `content/sprites/<set>.json`, the set its listing names. A four-view recipe's views lie beside it; a shape recipe needs nothing
  * more; a model recipe's model is kept off main, at the commit and path its recipe names, which the command fetches
  * from `origin`, or is given by `--model`; a model whose SHA-256 is not the recipe's is refused. What
  * it writes is as generated; a saved set may be a finished one, so the command replaces a saved set only when told to.
  * It also writes a check sheet of every full-size picture over its shadow, `dist/pictures/<set>.png`, which nothing
  * reads.
  */
-const USAGE = 'Usage: npm run pictures -- <set> [replace] [--model <file.glb>]';
+const USAGE = 'Usage: npm run pictures -- <vehicle ID> [replace] [--model <file.glb>]';
 const store = createNodeContentStore();
 
 /** The model kept where its recipe says: its commit fetched from `origin` (once), its file read there. */
@@ -34,39 +39,41 @@ async function keptModel({ commit, path }: ModelSource) {
   return new Uint8Array(await git('show', `${commit}:${path}`));
 }
 
-const [set, ...rest] = process.argv.slice(2);
+const [vehicle, ...rest] = process.argv.slice(2);
 try {
   const at = rest.indexOf('--model');
   const modelFile = at < 0 ? null : rest[at + 1];
   const args = at < 0 ? rest : rest.filter((_, i) => i !== at && i !== at + 1);
   requireInput(
-    set && modelFile !== undefined && (!args.length || (args.length === 1 && args[0] === 'replace')),
+    vehicle && modelFile !== undefined && (!args.length || (args.length === 1 && args[0] === 'replace')),
     '/arguments',
     USAGE,
   );
+  const recipePath = vehiclePath(vehicle!, 'pictures.json'),
+    recipeBytes = await readIfPresent(store, recipePath);
+  requireInput(recipeBytes, '/arguments', `${vehicle} has no recipe of its own: content/${recipePath}`);
+  const { set } = await readVehicleParts(store, vehicle!);
   requireInput(
     args.length || !(await store.list('sprites')).includes(`${set}.json`),
     '/arguments',
     `content/sprites/${set}.json is saved and may be a finished set: add "replace" to write the generated set over it`,
   );
-  const recipe = JSON.parse(
-    new TextDecoder().decode(await store.read(`${VEHICLE_PICTURE_SOURCES_DIRECTORY}/${set}.json`)),
-  ) as { format?: unknown };
+  const recipe = JSON.parse(new TextDecoder().decode(recipeBytes)) as { format?: unknown };
   const fromModel = recipe.format === VEHICLE_MODEL_RECIPE_FORMAT;
   requireInput(fromModel || modelFile === null, '/arguments', `${set} is not made from a model: no --model`);
   const progress = (done: number, of: number) => process.stderr.write(`\r${set}: ${done}/${of} directions`);
   const { document, path, bytes } = fromModel
     ? await generateModelSpriteSet(
         store,
-        set,
+        vehicle,
         recipe,
         modelFile === null ? keptModel : async () => new Uint8Array(await readFile(modelFile!)),
         PNG,
         progress,
       )
     : recipe.format === VEHICLE_SHAPE_RECIPE_FORMAT
-      ? await generateShapeSpriteSet(store, set, recipe, progress)
-      : await generateVehicleSpriteSet(store, set, PNG, progress);
+      ? await generateShapeSpriteSet(store, vehicle, recipe, progress)
+      : await generateVehicleSpriteSet(store, vehicle, recipe, PNG, progress);
   process.stderr.write('\n');
   await store.write(path, bytes);
 

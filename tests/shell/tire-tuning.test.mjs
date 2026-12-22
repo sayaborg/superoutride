@@ -8,8 +8,8 @@ import { compileDrivingDocument } from '../../src/vehicle/definition-document.js
 
 const json = async (path) => JSON.parse(await readFile(new URL(`../../content/${path}`, import.meta.url), 'utf8'));
 const driving = await json('driving/default.json');
-const own = await json('vehicles/MCLAREN_MP4_4.json');
-const plain = await json('vehicles/TESTAROSSA.json');
+const own = await json('vehicles/MCLAREN_MP4_4/mechanics.json');
+const plain = await json('vehicles/TESTAROSSA/mechanics.json');
 
 test('the tire gauge is green with no contact sliding, yellow with half of it and red with all of it', () => {
   const color = (sliding) => TIRE_GAUGE_COLORS[tireGaugeStep(sliding)];

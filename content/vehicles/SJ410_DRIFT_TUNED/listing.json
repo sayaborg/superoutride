@@ -1,0 +1,33 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 17,
+  "visuals": {
+    "spriteSet": "suzuki-sj-410-pick-up-1983",
+    "palette": "apple-red",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "apple-red": "APPLE RED",
+      "francois-white": "FRANCOIS WHITE",
+      "pastel-blue": "PASTEL BLUE"
+    }
+  },
+  "sound": "SUZUKI_SJ410_PICKUP_1983",
+  "metadata": {
+    "manufacturer": "Suzuki",
+    "model": "SJ 410 Pick-up DRIFT SPEC",
+    "period": "1983",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "officialLabel": "SJ410",
+    "selectedSpecification": [
+      "F10A TURBO",
+      "4MT"
+    ],
+    "physicsAnchor": {
+      "modelYear": "1983",
+      "market": "West Germany"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { unpackRgba } from '../../src/image/rgb555.js';
-import type { VehiclePictureRecipe, VehicleView } from './vehicle-picture-recipe.js';
+import type { VehicleView } from '../authoring/vehicle-folders.js';
+import type { VehiclePictureRecipe } from './vehicle-picture-recipe.js';
 
 /**
  * A vehicle's solid, built from its four views: the space every view's outline allows, in vehicle coordinates with the

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { readGlbModel } from '../../tools/graphics/glb-model.ts';
 import { buildModelVehicleSolid } from '../../tools/graphics/model-vehicle-solid.ts';
 import { readVehicleModelRecipe } from '../../tools/graphics/vehicle-model-recipe.ts';
+import { savedRecipe, savedRecipes } from './vehicle-recipes.mjs';
 import { drawModelSet, generateModelSpriteSet } from '../../tools/graphics/vehicle-model-sources.ts';
 import { drawModelSpriteSet, modelTexelRoles } from '../../tools/graphics/vehicle-role-pictures.ts';
 import { drawSize } from '../../tools/graphics/vehicle-pictures.ts';
@@ -14,10 +15,9 @@ import { readVehicleSpriteSetDocument } from '../../src/vehicle/vehicle-sprite-l
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { cameraDistance } from '../../src/view/camera.js';
 
-const SET = 'mclaren-m23-pp-spec';
-const recipeValue = JSON.parse(
-  await readFile(new URL(`../../content/vehicle-picture-sources/${SET}.json`, import.meta.url), 'utf8'),
-);
+const VEHICLE = 'MCLAREN_M23_PP_SPEC',
+  SET = 'mclaren-m23-pp-spec';
+const recipeValue = await savedRecipe(VEHICLE);
 const recipe = readVehicleModelRecipe(recipeValue);
 
 /**
@@ -286,15 +286,13 @@ test('a GLB whose vertex attributes are not 32-bit floats is refused by name, no
 });
 
 test('a model recipe admits only what the baker can draw: a main light with a half-way direction, whole hollow cells', async () => {
-  const read = async (name) =>
-    JSON.parse(await readFile(new URL(`../../content/vehicle-picture-sources/${name}.json`, import.meta.url), 'utf8'));
   const refused = (value, path) =>
     assert.throws(
       () => readVehicleModelRecipe(value),
       (error) => error.path === path,
     );
-  for (const name of [SET, 'nsr500-1984', 'testarossa']) {
-    const value = await read(name);
+  for (const vehicle of [VEHICLE, PAINTED, 'TESTAROSSA']) {
+    const value = await savedRecipe(vehicle);
     for (const main of [
       [0, 0, -1],
       [0, 0, -0.5],
@@ -335,7 +333,7 @@ test('the model recipe refuses a model whose SHA-256 is not its own', async () =
   await assert.rejects(
     generateModelSpriteSet(
       createNodeContentStore(),
-      SET,
+      VEHICLE,
       recipeValue,
       async () => glb({ quads: [quad(2, 0, 1, [0, 1], [0, 1])] }),
       PNG,
@@ -383,10 +381,8 @@ test('the M23 ARCADE SPEC’s saved set: 64 directions and six sizes in five col
   for (const level of [0, 1, 2, 3, 4]) assert.ok(helmet.has(level), `a helmet at size ${level}`);
 });
 
-const PAINTED = 'nsr500-1984';
-const paintedValue = JSON.parse(
-  await readFile(new URL(`../../content/vehicle-picture-sources/${PAINTED}.json`, import.meta.url), 'utf8'),
-);
+const PAINTED = 'NSR500_1984';
+const paintedValue = await savedRecipe(PAINTED);
 
 test('a model colored by paints stands on its front hub, spins its wheels and draws every bank', () => {
   // A plate facing the model's rear in four stripes, the two paints, the lamp's magenta and a grey; and a spoke: a thin
@@ -528,12 +524,9 @@ test('a glossy finish mirrors and glares by roughness, darkens by occlusion and 
 
 // Every set colored by paints, from its recipe: no list of sets beside the recipes.
 test('every set colored by paints is its recipe’s: its directions and banks, a palette a livery, each paint its own steps', async () => {
-  const directory = new URL('../../content/vehicle-picture-sources/', import.meta.url);
-  const names = (await readdir(directory)).filter((file) => file.endsWith('.json')).map((file) => file.slice(0, -5));
   const rgb555 = ([r, g, b]) => ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
   let sets = 0;
-  for (const name of names) {
-    const value = JSON.parse(await readFile(new URL(`${name}.json`, directory), 'utf8'));
+  for (const { set: name, value } of await savedRecipes()) {
     if (!Object.hasOwn(value, 'paints')) continue;
     const painted = readVehicleModelRecipe(value);
     const saved = JSON.parse(await readFile(new URL(`../../content/sprites/${name}.json`, import.meta.url), 'utf8'));

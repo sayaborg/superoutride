@@ -1,0 +1,30 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "bike",
+  "selectionOrder": 30,
+  "visuals": {
+    "spriteSet": "gsx-r750-1985",
+    "palette": "stock",
+    "steeringPicture": "top-bridge",
+    "colorNames": {
+      "stock": "WHITE/BLUE",
+      "red": "RED",
+      "blue": "BLUE",
+      "black": "BLACK"
+    }
+  },
+  "metadata": {
+    "manufacturer": "Suzuki",
+    "model": "GSX-R750",
+    "period": "1985",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "officialLabel": "GSX-R750F",
+    "selectedSpecification": [],
+    "physicsAnchor": {
+      "modelYear": "1985",
+      "market": "UK E02"
+    }
+  }
+}

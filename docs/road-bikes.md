@@ -103,13 +103,13 @@ or recordings of the actual machines.
 ## Reproduction
 
 ```sh
-for set in cb900f-1981 gsx1100sz gpz900r-a1 gsx-r750-1985 vmax1200-1985; do npm run pictures -- $set replace; done
+for id in CB900F_1981 GSX1100SZ GPZ900R_A1 GSX_R750_1985 VMAX1200_1985; do npm run pictures -- $id replace; done
 npm run vehicle-validation -- CB900F_1981 GSX1100SZ GPZ900R_A1 GSX_R750_1985 VMAX1200_1985
 npm run measure -- generate
 npm test
 ```
 
-Each set is baked from its shape recipe in `content/vehicle-picture-sources/` ([Shape solids](image-assets.md#shape-solids)) by the
+Each set is baked from its vehicle's shape recipe ([Shape solids](image-assets.md#shape-solids)) by the
 common baker and camera. [Vehicle validation](development.md#vehicle-validation)
 measures the five through the shared solver.
 
@@ -410,7 +410,7 @@ Two crank revolutions per cycle, four cylinders. The **manual's stroke diagram**
 
 ## Provisional pictures
 
-Each set's shape, banks and colors are its recipe, `content/vehicle-picture-sources/<set>.json` of the `road-bike` kind ([Shape solids](image-assets.md#shape-solids)); `npm run pictures -- <set> [replace]` bakes it with the authored mechanics document and the common procedural surface sampler, vehicle picture baker and camera. No game solver, runtime renderer, display control or vehicle-specific camera is introduced.
+Each set's shape, banks and colors are its recipe, its vehicle's `pictures.json` of the `road-bike` kind ([Shape solids](image-assets.md#shape-solids)); `npm run pictures -- <ID> [replace]` bakes it with the authored mechanics document and the common procedural surface sampler, vehicle picture baker and camera. No game solver, runtime renderer, display control or vehicle-specific camera is introduced.
 
 Each set has 64 yaw directions, seven evenly spaced banks from -45 to +45 degrees, six independently drawn perspective sizes, a shadow for every frame, and stock/red/blue/black palettes. Only the stock scheme is a historical selection. The other three are game colors, with a visibly different game red from the GPZ's stock red and a different game black from the CB's stock black. No claim of four factory colors is made. Anonymous road riders are upright on CB900F and VMAX and inclined forward on the three sports bikes. The rider's visual height can exceed the manufacturer's vehicle-only overall height. The image range is authored at ±45° so that tires remain the support surface under the shared ground fit; it does not establish a physical lean, cornering or ground-clearance limit. The recipe's banks own both geometry angles and sprite metadata. All 35 bank poses were checked: a tire is the support surface in every pose, both tires contact at neutral, and banked front-tire clearance ranges from 0 to 12.1 mm (less than half a native texel), reflecting the different tire widths under the shared ground fit. [ground-check.json](road-bikes/ground-check.json) records each pose.
 
