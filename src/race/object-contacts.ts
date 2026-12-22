@@ -84,6 +84,14 @@ interface Walk {
   steps: number;
 }
 
+/** A movable object pushed in a step, and the sum of its pushes, world x and z, N. */
+interface Hit {
+  readonly occurrence: RouteOccurrence;
+  readonly index: number;
+  readonly movable: NonNullable<CourseObject['movable']>;
+  readonly force: { x: number; z: number };
+}
+
 /**
  * A roadside object's identity: its Section and its index among the Section's objects. Every occurrence of a Section
  * holds the same objects, so a Section met again meets, and shows knocked, the same ones.
@@ -140,14 +148,14 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
  * The race's roadside objects for fixed steps of `step` seconds. A standing object meets a vehicle as another vehicle
  * would (`createContactFaces`), as a party of its footprint (`objectDepth` along the road, its width across), at rest. A fixed object never moves, so only the
  * vehicle receives the force, on its own mass. A movable object takes the reduced mass of the two; in the step it is
- * pushed it is knocked: it receives the opposite horizontal force and an upward force of that force times
+ * pushed it is knocked: it receives the opposite of every vehicle's push and an upward force of their sum times
  * `tan(launch)`, as the velocity change of one step, and contacts end. Knocked, it flies as its pieces, each from its
  * place in it, the object turning as one body hit `HIT_HEIGHT` over its foot and each piece moving with it, each a point the air never catches (`fly`, under gravity alone), on route coordinates, until its height reaches the road height at its station, where it
  * lands and stays. Lines and limits do not act on it. An object is identified by its Section and index (`objectKey`), so a
  * Section met again keeps its objects knocked. Each step a vehicle meets every standing object whose footprint its own
  * footprint could have reached over the step, from its station one step earlier to its station now, across occurrences
- * (`sight`); the contact faces hold which pairs are in contact. `log` receives each
- * contact that begins, with its damper term's work over the step: a fixed object's (`object`) as its face begins, a movable object's in the step it is knocked.
+ * (`sight`); the contact faces hold which pairs are in contact. `log` receives each contact that begins, with its damper
+ * term's work over the step: a fixed object's (`object`) or a movable one's (`movable`), which its first push knocks.
  */
 export function createRoadsideObjects(options: {
   readonly route: Pick<CourseRoute, 'at' | 'occurrences'>;
@@ -169,6 +177,8 @@ export function createRoadsideObjects(options: {
   // The road height at a station, within the Route's extent.
   const ground = (s: number) => height.sample(Math.min(extent.end, Math.max(extent.start, s)));
   const observations: KnockedObject[] = [];
+  // The movable objects pushed this step, by key.
+  const hits = new Map<string, Hit>();
   /** Whether the object at `index` of an occurrence still stands. */
   const standing = (occurrence: RouteOccurrence, index: number) =>
     !knocked.has(objectKey(occurrence.section, index)) && !started.has(startKey(occurrence, index));
@@ -250,10 +260,11 @@ export function createRoadsideObjects(options: {
       spin: 0,
     });
   };
-  const knock = (occurrence: RouteOccurrence, index: number, movable: NonNullable<CourseObject['movable']>) => {
+  const knock = ({ occurrence, index, movable, force }: Hit) => {
+    writeObjectParty(object, occurrence, index);
     const source = occurrence.section.objects[index]!;
     const { mass, launchRadians, pieces } = movable;
-    // The object's share of the step's push, as its velocity change: horizontal along the push, upward by the elevation.
+    // The object's share of the step's pushes, as its velocity change: horizontal along their sum, upward by the elevation.
     const push = Math.hypot(force.x, force.z);
     const { heading } = coordinates.toWorld(object.s, object.l, sample);
     const speedS = ((force.x * Math.sin(heading) + force.z * Math.cos(heading)) * step) / mass;
@@ -318,14 +329,14 @@ export function createRoadsideObjects(options: {
     if (!faces.push(vehicle, object, force)) return;
     body.contactForce.x -= force.x;
     body.contactForce.z -= force.z;
-    const source = occurrence.section.objects[index]!;
-    const movable = source.movable;
-    const pushed = force.x !== 0 || force.z !== 0;
-    if (!movable && force.began) log.start(body.id, 'object', force.dampingPower * step);
-    if (movable && pushed) {
-      log.start(body.id, 'movable', force.dampingPower * step);
-      knock(occurrence, index, movable);
-    }
+    const { movable } = occurrence.section.objects[index]!;
+    if (force.began) log.start(body.id, movable ? 'movable' : 'object', force.dampingPower * step);
+    if (!movable || (force.x === 0 && force.z === 0)) return;
+    const hit = hits.get(object.key);
+    if (hit) {
+      hit.force.x += force.x;
+      hit.force.z += force.z;
+    } else hits.set(object.key, { occurrence, index, movable, force: { x: force.x, z: force.z } });
   };
   return Object.freeze({
     /**
@@ -347,20 +358,25 @@ export function createRoadsideObjects(options: {
     knocked: observations as readonly KnockedObjectObservation[],
     /** Whether the object at `index` of an occurrence still stands (fixed objects always do). */
     standing,
-    /** The standing objects' contacts for one step, from the state at its start, added to each body's contact force. */
+    /**
+     * The standing objects' contacts for one step, from the state at its start, added to each body's contact force:
+     * every object any vehicle came near enough to starts, then every vehicle meets every object still standing, then
+     * each movable one pushed is knocked by the sum of its pushes.
+     */
     contacts(bodies: readonly ContactBody[]) {
       const reach = objectReach(),
         starts = startReach();
-      for (const body of bodies) {
-        writeVehicleParty(vehicle, body);
-        // Every object the vehicle came near enough to over the step starts by itself, before any contact.
-        const from = Math.min(vehicle.previousS, vehicle.s),
-          to = Math.max(vehicle.previousS, vehicle.s);
-        if (starts >= 0)
-          visitStanding(from, to + starts, (occurrence, index, s) => {
+      if (starts >= 0)
+        for (const body of bodies) {
+          writeVehicleParty(vehicle, body);
+          const to = Math.max(vehicle.previousS, vehicle.s);
+          visitStanding(Math.min(vehicle.previousS, vehicle.s), to + starts, (occurrence, index, s) => {
             const near = occurrence.section.objects[index]!.movable?.near;
             if (near && s - to <= near.meters) start(occurrence, index, near);
           });
+        }
+      for (const body of bodies) {
+        writeVehicleParty(vehicle, body);
         // Every object the footprint could have met over the step, including one it passed through within it.
         const near = vehicle.length / 2 + reach;
         visitStanding(
@@ -369,6 +385,8 @@ export function createRoadsideObjects(options: {
           (occurrence, index) => meet(body, occurrence, index),
         );
       }
+      for (const hit of hits.values()) knock(hit);
+      hits.clear();
     },
     /**
      * One step of every moving object: a level started one carried on at its speeds at its height over the road, every
