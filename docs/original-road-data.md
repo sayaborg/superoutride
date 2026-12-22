@@ -126,7 +126,9 @@ holds and links the section here that states its rule; this is their one map.
   they draw over its road layer's sky rows (`ms1-skies`), its road ROMs' lines and their paints (`road-lines`), its
   road CPUs' course tables and the stretches its main program holds the car on a road over (`road-tables`), its two
   roads' plan (`road-plan`) and their 3D road (`road-heights`), its zoomed sprites' tiles (`zoom-sprites`) and its
-  objects' pictures as boards (`zoom-boards`), and a course of its two roads (`board-course`).
+  objects' pictures as boards (`zoom-boards`), and a course of its two roads (`board-course`) from a stage
+  (`board-stage`), laid in its plan, lanes, streets, pictures, strips and edges (`board-plan` and on), a picture's runs
+  as strips by `picture-strips`.
 - **The KONAMI board** (`konami/`), how KONAMI's WEC LE MANS 24 board (GX602) is read: its sprite space from its
   sprite ROMs through its wiring, a picture's pens at a sprite address and the pens it draws (`gx602-sprites`), its
   road picture's lines from its road ROMs through its wiring and each pen's palette entries in its two colour sets
