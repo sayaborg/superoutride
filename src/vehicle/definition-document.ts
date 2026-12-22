@@ -445,8 +445,8 @@ export function retuneVehicleMechanics(
 
 /** A listing's gear names, lowest first; undefined where its gears are shown by their numbers. */
 export type GearNames = VehicleListingDocument['visuals']['gearNames'];
-/** The segment character that shows `gear` (from 1) of gears named `names`: its name, else its number's last digit. */
-export const gearName = (names: GearNames, gear: number): string => names?.[gear - 1] ?? String(gear % 10);
+/** The segment character that shows `gear` (from 1) of gears named `names`: its name, else its number, one digit. */
+export const gearName = (names: GearNames, gear: number): string => names?.[gear - 1] ?? String(gear);
 
 /** Each named field of a record, read as a number at its own pointer. */
 function readNumbers<K extends string>(record: Record<string, unknown>, keys: readonly K[], path: string) {

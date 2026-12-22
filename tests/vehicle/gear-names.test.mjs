@@ -78,3 +78,38 @@ test('a listing names each of its vehicle’s gears by a segment character, or n
   assert.equal(retuned.ok, false);
   assert.equal(retuned.diagnostics[0].path, '/powertrain/gearRatios');
 });
+
+test('a vehicle has 1 to 9 forward gears, each shown by its own digit', () => {
+  const powered = (gears) =>
+    compileVehicleDefinitions(
+      sprites,
+      sounds,
+      driving,
+      mechanics.map((file) =>
+        file.id === 'LOTUS_79_SPECIAL'
+          ? {
+              ...file,
+              value: {
+                ...file.value,
+                powertrain: {
+                  ...file.value.powertrain,
+                  gearRatios: Array.from({ length: gears }, (_, k) => 2.5 * 0.9 ** k),
+                },
+              },
+            }
+          : file,
+      ),
+      listings,
+    );
+  const nine = powered(9);
+  assert.ok(nine.ok, JSON.stringify(nine.diagnostics));
+  assert.deepEqual(
+    Array.from({ length: 9 }, (_, k) => gearName(undefined, k + 1)),
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+  );
+  for (const gears of [0, 10]) {
+    const refused = powered(gears);
+    assert.equal(refused.ok, false);
+    assert.equal(refused.diagnostics[0].path, '/powertrain/gearRatios');
+  }
+});
