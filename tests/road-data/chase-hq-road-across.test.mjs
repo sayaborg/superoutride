@@ -15,22 +15,10 @@ const record = (kind) => ({
   background: 0,
   parameter: 0,
 });
-/** The six lanes' sub program words a merge's mask reads (S 0x4BCE to 0x4BE0). */
-const subProgram = () => {
-  const sub = new Uint8Array(0x4c00);
-  [
-    [0x4bce, 0x0c02, 4],
-    [0x4bd4, 0x0210, 0x00f0],
-    [0x4bda, 0x0c02, 5],
-    [0x4be0, 0x0210, 0x000f],
-  ].forEach(([a, w0, w1]) => sub.set([w0 >> 8, w0 & 255, w1 >> 8, w1 & 255], a));
-  return sub;
-};
-
 test("a Section's road bands are cut where the road's material changes, its edges the outermost", () => {
   // Two records of six lanes of 3.6 m, the second dirt road: each band asphalt then dirt.
   const { pieces, outermost } = spanBands(
-    subProgram(),
+    ({ mask }) => mask,
     { lane: 3.6, lateral: 3.6 / 0x4a0 },
     [record(0), record(6)],
     { from: 0, to: 2 * RECORD_METRES },

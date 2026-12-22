@@ -120,7 +120,9 @@ holds and links the section here that states its rule; this is their one map.
   outward from their middle) and its tile layers (`tc0100scn`: a tile's pens from the tile ROM's words, and the layer
   the chip draws at the bottom by its control word 6, every pen its color, the other over it, its pen 0 transparent)
   and its sprites (`z-sprites`: a sprite's tiles from its four ROMs, 16 pixels across and its board's rows down, 16 on
-  CHASE H.Q.'s and 8 on CONTINENTAL CIRCUS's, laid by the spritemap, at its full size).
+  CHASE H.Q.'s and 8 on CONTINENTAL CIRCUS's, laid by the spritemap, at its full size); and what CHASE H.Q.'s and TOP
+  SPEED's courses share, a Section's centre lane beside P (`centre-lane`) and its skies' and tunnels' environments
+  (`section-environments`).
 - **The JALECO board** (`jaleco/`), how JALECO's driving board is read, BIG RUN's and CISCO HEAT's: its palette words as this
   repository's color (`palette`: RRRRGGGGBBBBRGBx), its Mega System 1 tile planes' tiles (`ms1-tiles`) and the skies
   they draw over its road layer's sky rows (`ms1-skies`), its road ROMs' lines and their paints (`road-lines`), its
@@ -141,6 +143,7 @@ holds and links the section here that states its rule; this is their one map.
   places and hits (`chase-hq-objects`) and pictures (`chase-hq-boards`), its course tables and road position
   (`chase-hq-road`), its heights (`chase-hq-heights`), its plan (`chase-hq-plan`), its road's picture at its nearest row
   (`chase-hq-road-picture`), its road across, its lanes, limits, bands and materials (`chase-hq-road-across`), its
+  road's and the road not taken's Strips (`chase-hq-road-strips`), its
   skies' bands and their changes (`chase-hq-backgrounds`), its conversion (`chase-hq-course`) and its top
   speed run on its code (`chase-hq-goals`). TOP
   SPEED's (`top-speed/`) are its programs' and tile ROMs (`top-speed-rom`), its course tables, paths, courses and road
