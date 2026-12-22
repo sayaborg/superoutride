@@ -1,6 +1,6 @@
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { numberOption, options, reportError, valueOptions } from '../node/authoring-io.js';
+import { namedOption, numberOption, options, reportError, valueOptions } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { readDeliveredContent } from '../node/read-content.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
@@ -47,7 +47,7 @@ try {
   const base = {
     vehicle: opts.get('--vehicle') ?? 'TESTAROSSA',
     rivals: whole('--rivals', 11, 0),
-    traffic: (opts.get('--traffic') ?? 'ON') !== 'OFF',
+    traffic: namedOption(opts, '--traffic', ['ON', 'OFF'], String)[0] === 'ON',
     seconds: whole('--seconds', 300, 1),
     seed: whole('--seed', 0, 0),
   };
