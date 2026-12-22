@@ -19,19 +19,18 @@ import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { faceHeight, layBoardCourse, PARTED, partedStretches, type BoardCourseRoads } from '../jaleco/board-course.js';
 import { zoomBoards, boardUses } from '../jaleco/zoom-boards.js';
 import {
-  bigRunDescriptor,
+  bigRunDescriptors,
   bigRunHits,
   bigRunStarts,
   bigRunObjects,
   drawnAhead,
   hitEffects,
   NOT_MET_ON_ROAD_2,
-  objectZoom,
+  objectZooms,
   NOT_MET_PRIORITY_ON_ROAD_2,
   objectDrawing,
   objectPriority,
-  ownCarPoint,
-  ownCarUnits,
+  ownCar,
   spritePalette,
   type BigRunObject,
   type ObjectPriority,
@@ -136,7 +135,7 @@ const NAMES = Object.freeze([
 const idOf = (name: string) => `big-run-${name.toLowerCase().replace(/ /g, '-')}`;
 
 /**
- * Its own car, a Peugeot 405 Turbo 16 Grand Raid: its straight picture (`ownCarUnits`) 1.76 m wide (Ultimatecarpage),
+ * Its own car, a Peugeot 405 Turbo 16 Grand Raid: its straight picture (`ownCar`) 1.76 m wide (Ultimatecarpage),
  * its vehicles' scale.
  */
 const CAR_METRES = 1.76;
@@ -186,7 +185,7 @@ function spritePixelUnits(main: Uint8Array) {
   return (nearestZoom(main) & 0xff) / 128;
 }
 
-/** The objects' zoom at the nearest distance, 0, the word the course's objects are drawn at (`objectZoom`). */
+/** The objects' zoom at the nearest distance, 0, the word the course's objects are drawn at (`objectZooms`). */
 function nearestZoom(main: Uint8Array) {
   const [high, low] = instruction(main, 0xab28, [0x43f9, null, null], "the objects' zoom (lea)");
   return word(main, high * 0x10000 + low);
@@ -195,8 +194,6 @@ function nearestZoom(main: Uint8Array) {
 const MIRRORED = 0x100;
 /** A screen pixel's height over its width: 256 × 224 shown at 4:3. */
 const SCREEN_PIXEL_HEIGHT = 6 / 7;
-
-/** An object's flags' bit 15: its lateral and height drawn by its own rule. */
 
 /** BIG RUN's courses from its ROM set. */
 export function bigRunCourses(set: RomSet) {
@@ -231,27 +228,30 @@ export function bigRunCourses(set: RomSet) {
   const skyBands = new SkyBandsReport(true);
   const account: AccountRow[] = [];
   const sprites = assembleBigRunSprites(set);
-  const carUnits = ownCarUnits(main, (tile, x, y) => spritePen(sprites, tile, x, y));
-  const carPoint = ownCarPoint(main, (tile, x, y) => spritePen(sprites, tile, x, y));
+  const car = ownCar(main, (tile, x, y) => spritePen(sprites, tile, x, y));
+  const descriptorOf = bigRunDescriptors(main);
+  const zoomsOf = objectZooms(main);
+  const pixel = spritePixelUnits(main);
+  const paletteOf = stages.map(({ stage }) => spritePalette(main, stage));
   const hitOf = bigRunHits(main);
   const effectOf = hitEffects(main);
   const priorityOf = objectPriority(main);
   // Its scale across, a public road's (K, 2026-12-16): its middle lane, between its lane lines' middles, a lane.
   const ACROSS = metresAcross(picture);
   // Its vehicles' scale: its own car's straight picture as wide as its car.
-  const VEHICLE_ACROSS = CAR_METRES / carUnits;
+  const VEHICLE_ACROSS = CAR_METRES / car.width;
   const acrossOf = (o: BigRunObject) => (VEHICLES.has(o.descriptor) ? VEHICLE_ACROSS : ACROSS);
   // A unit up, metres: a screen pixel's height over its width of a unit across, as the pictures are drawn.
   const UP = ACROSS * SCREEN_PIXEL_HEIGHT;
   const upOf = (o: BigRunObject) => acrossOf(o) * SCREEN_PIXEL_HEIGHT;
   // An object's scales across and down (1 a sprite's own size): its descriptor's (128 its own size) times the zooms its
-  // flags draw it at over the objects' zoom (`objectZoom`), both at the nearest distance; and those zooms where they
+  // flags draw it at over the objects' zoom (`objectZooms`), both at the nearest distance; and those zooms where they
   // are not the objects' own.
   const zoom = nearestZoom(main);
   const [zoomAcross, zoomDown] = [zoom >> 8, zoom & 0xff];
   const scalesOf = (o: BigRunObject) => {
-    const d = bigRunDescriptor(main, o.descriptor);
-    const drawn = objectZoom(main, o, zoom);
+    const d = descriptorOf(o.descriptor);
+    const drawn = zoomsOf(o, zoom);
     return {
       across: (d.xScale / 128) * (drawn.across / zoomAcross),
       down: (d.yScale / 128) * (drawn.down / zoomDown),
@@ -259,14 +259,12 @@ export function bigRunCourses(set: RomSet) {
     };
   };
   // An object's sprite's drawn height, units up: its rows of tiles at its scale down.
-  const drawnUnits = (o: BigRunObject) =>
-    bigRunDescriptor(main, o.descriptor).down * SPRITE_TILE * spritePixelUnits(main) * scalesOf(o).down;
+  const drawnUnits = (o: BigRunObject) => descriptorOf(o.descriptor).down * SPRITE_TILE * pixel * scalesOf(o).down;
   // A sprite's pixel at scale 128, metres: its zoom at a distance over the road's pixels a unit there (M 0x11DE00).
-  const unitMetres = spritePixelUnits(main) * ACROSS;
-  const unitOf = (o: BigRunObject) => spritePixelUnits(main) * acrossOf(o);
+  const unitMetres = pixel * ACROSS;
+  const unitOf = (o: BigRunObject) => pixel * acrossOf(o);
   // An object's sprite's width, units across.
-  const widthUnits = (o: BigRunObject) =>
-    bigRunDescriptor(main, o.descriptor).across * SPRITE_TILE * spritePixelUnits(main) * scalesOf(o).across;
+  const widthUnits = (o: BigRunObject) => descriptorOf(o.descriptor).across * SPRITE_TILE * pixel * scalesOf(o).across;
   // Each stage's objects its course lays (before its end, each the program draws where its record puts it: `notLaid`).
   // Why an object is not placed where it is not: moved by the program, or a picture drawn far off in place of the
   // pieces near at its place, which are placed (`objectDrawing`). A picture its kind's routine picks stands as its
@@ -294,7 +292,7 @@ export function bigRunCourses(set: RomSet) {
   const shading = shadingNames(laid.flat(), pictureOf, (o) => o.shadow);
   const unshaded = (o: BigRunObject) => (shading(pictureOf(o), o.shadow) === pictureOf(o) ? '' : '-unshaded');
   const boardOf = (o: BigRunObject) => {
-    const d = bigRunDescriptor(main, o.descriptor);
+    const d = descriptorOf(o.descriptor);
     return {
       name: pictureOf(o) + unshaded(o),
       tile: d.tile,
@@ -323,12 +321,12 @@ export function bigRunCourses(set: RomSet) {
     if (!hit.states.some((s) => s && effectOf(s) === 'stop') && !slows(o)) return { body: null, unmet: 'passable' };
     const [left, width] = hit.across;
     if (width === 0) return { body: null, unmet: 'no-width' };
-    const d = bigRunDescriptor(main, o.descriptor);
-    const down = spritePixelUnits(main) * scalesOf(o).down;
+    const d = descriptorOf(o.descriptor);
+    const down = pixel * scalesOf(o).down;
     const [top, height] = hit.down;
     const [boxTop, boxBottom] = [o.height + raised - top * down, o.height + raised - (top + height) * down];
     // A picture between the roads is drawn down from one road's row to the other's: its box reaches the car's point.
-    if (!o.face && !(boxBottom < carPoint.point && carPoint.point < boxTop + carPoint.reach))
+    if (!o.face && !(boxBottom < car.point && car.point < boxTop + car.reach))
       return { body: null, unmet: 'above-car' };
     if (takes === 2) {
       if (o.descriptor === NOT_MET_ON_ROAD_2) return { body: null, unmet: 'road-2' };
@@ -343,9 +341,9 @@ export function bigRunCourses(set: RomSet) {
       if (leaves(priorityOf(o, stage, o.position)).every((q) => q === NOT_MET_PRIORITY_ON_ROAD_2))
         return { body: null, unmet: 'road-2' };
     }
-    const pixel = unitOf(o) * scalesOf(o).across;
+    const texel = unitOf(o) * scalesOf(o).across;
     const from = (o.flags & MIRRORED) !== 0 ? d.across * SPRITE_TILE - left - width : left;
-    return { body: [{ across: (from + width / 2) * pixel, width: width * pixel }] };
+    return { body: [{ across: (from + width / 2) * texel, width: width * texel }] };
   };
   const uses = boardUses();
   const vehicles = boardUses();
@@ -373,7 +371,7 @@ export function bigRunCourses(set: RomSet) {
   };
   const breaks = (o: BigRunObject) => !o.face && drawing(o) === 'breaks';
   for (const { stage } of stages) {
-    const colors = spritePalette(main, stage);
+    const colors = paletteOf[stage]!;
     for (const o of laid[stage]!) {
       if (o.face) continue;
       const entry = colors[o.color];
@@ -385,7 +383,7 @@ export function bigRunCourses(set: RomSet) {
   const boards = new Map(
     [
       ...zoomBoards(sprites, uses.uses(), unitMetres, SCREEN_PIXEL_HEIGHT),
-      ...zoomBoards(sprites, vehicles.uses(), spritePixelUnits(main) * VEHICLE_ACROSS, SCREEN_PIXEL_HEIGHT),
+      ...zoomBoards(sprites, vehicles.uses(), pixel * VEHICLE_ACROSS, SCREEN_PIXEL_HEIGHT),
     ].map((b) => [b.name, b]),
   );
   for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
@@ -430,9 +428,6 @@ export function bigRunCourses(set: RomSet) {
       change: rampChanges ? { at: skyRecord, metres: (SKY_FADE_TICKS * TICK_SECONDS * FADE_KMH) / 3.6 } : null,
       aspect: PIXEL_ASPECT,
     });
-    // Its heights as laid, for its objects each at its own road's height.
-    let own: ReturnType<typeof courseHeights> | undefined;
-    let takes: ((p: number) => RoadNumber) | undefined;
     const unmet = new Map<string, number>();
     let atOwnHeight = 0,
       broken = 0,
@@ -455,10 +450,7 @@ export function bigRunCourses(set: RomSet) {
       grid,
       lanes,
       // Its heights, f times its roads' profiles, in metres.
-      heights: (on) => (
-        (takes = (p) => on.course(p)),
-        (own = courseHeights(on, held, end, ACROSS, f, [profiles[0].profile, profiles[1].profile]))
-      ),
+      heights: (on) => courseHeights(on, held, end, ACROSS, f, [profiles[0].profile, profiles[1].profile]),
       cuts: town0 ? [town0] : [],
       colorChanges: colourSteps.map((step) => step.at),
       rightAngles: [],
@@ -512,13 +504,13 @@ export function bigRunCourses(set: RomSet) {
       // over its road, its sprite drawn down from it (its foot its drawn height below, its colored foot not below its road), a unit up a screen pixel's
       // height over its width of a unit across, as its picture is drawn; at its own road's height, the course's where the
       // course takes it and the other road's where it lies apart from it (K, 2026-12-11), and none past the road not taken.
-      sprites: ({ station, shown1, leavesAt, notTakenEnd }) => {
+      sprites: ({ station, shown1, leavesAt, notTakenEnd, roads: on, heights }) => {
         // A picture between the roads at road 2's centre and its lateral, from the course's height to the other road's,
         // their difference rounded to `FACE_STEP` and at most `FACE_MOST` times its picture's own height: hanging from
         // it where the other road lies lower, standing on it where higher; none where it rounds to nothing.
         const faceAt = (o: BigRunObject) => {
           const p = o.position;
-          const apart = own!.rise(1, p) + own!.rise(2, p);
+          const apart = heights.rise(1, p) + heights.rise(2, p);
           const { height, capped: held } = faceHeight(apart, drawnUnits(o) * UP);
           if (height === 0) {
             unplaced.set(o, 'empty');
@@ -526,10 +518,9 @@ export function bigRunCourses(set: RomSet) {
           }
           if (held) capped.push(p);
           const sprite = faceOf(o, height);
-          const colors = spritePalette(main, stage);
-          faceUses.add(sprite, stage, o.color, colors[o.color]!);
+          faceUses.add(sprite, stage, o.color, paletteOf[stage]![o.color]!);
           (apart < 0 ? hanging : standing).push(height);
-          const { body, unmet: why } = bodyOf(o, stage, takes!(p));
+          const { body, unmet: why } = bodyOf(o, stage, on.course(p));
           if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
           return {
             s: station(p),
@@ -559,23 +550,18 @@ export function bigRunCourses(set: RomSet) {
           const drawnFoot = (o.height - drawnUnits(o)) * upOf(o);
           const lift = Math.max(drawnFoot, -board.clearBelow);
           const palette = usesOf(o).paletteOf(board.name, stage, o.color);
-          const rise = own!.rise(o.road, p);
+          const rise = heights.rise(o.road, p);
           if (Math.abs(rise) > PARTED) atOwnHeight++;
+          // Its picture's middle where its record puts it, a vehicle at its own scale about it.
+          const middle = (centre + o.lateral) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o));
+          const at = { s: station(p), image: board.name, palette, lateral: middle, groundOffset: lift + rise };
           if (breaks(o)) {
             // What breaks where the car meets it is a movable body on its lateral, as wide as its box across (its
             // picture's width where it has none), breaking into the pieces of its picture (Stage MO-5).
             const box = hitOf(o.descriptor)?.across[1] ?? 0;
-            const width = box > 0 ? box * unitOf(o) * scalesOf(o).across : widthUnits(o) * acrossOf(o);
             broken++;
-            return {
-              s: station(p),
-              image: board.name,
-              palette,
-              lateral: (centre + o.lateral) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
-              groundOffset: lift + rise,
-              body: width,
-              thrown: true as const,
-            };
+            const body = box > 0 ? box * unitOf(o) * scalesOf(o).across : widthUnits(o) * acrossOf(o);
+            return { ...at, body, thrown: true as const };
           }
           if (drawing(o) === 'moves') {
             // What the program moves sets off by itself as the car comes near: a movable body on its lateral, as wide
@@ -584,42 +570,20 @@ export function bigRunCourses(set: RomSet) {
             const start = starts(o);
             started++;
             return {
-              s: station(p),
-              image: board.name,
-              palette,
-              lateral: (centre + o.lateral + start.across) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
-              groundOffset: lift + rise,
+              ...at,
+              lateral: middle + start.across * ACROSS,
               body: Math.min(widthUnits(o) * acrossOf(o), board.width),
               thrown: true as const,
               near: { meters: start.from * ACROSS, along: 0, across: (-start.speed * ACROSS) / TICK_SECONDS, up: 0 },
             };
           }
-          const { body, unmet: why } = bodyOf(o, stage, takes!(p), (lift - drawnFoot) / upOf(o));
+          const { body, unmet: why } = bodyOf(o, stage, on.course(p), (lift - drawnFoot) / upOf(o));
           if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
-          if (body && slows(o)) {
-            // What slows the car to a stop breaks where the car meets it (K, 2026-12-19): as what the program breaks,
-            // a movable body on its lateral, as wide as its box across.
-            const [{ width }] = body as [{ across: number; width: number }];
-            slowing++;
-            return {
-              s: station(p),
-              image: board.name,
-              palette,
-              lateral: (centre + o.lateral) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
-              groundOffset: lift + rise,
-              body: width,
-              thrown: true as const,
-            };
-          }
-          return {
-            s: station(p),
-            image: board.name,
-            palette,
-            // A vehicle at its own scale about its picture's middle, laid at the scale across.
-            lateral: (centre + o.lateral) * ACROSS + (widthUnits(o) / 2) * (ACROSS - acrossOf(o)),
-            groundOffset: lift + rise,
-            body,
-          };
+          if (!body || !slows(o)) return { ...at, body };
+          // What slows the car to a stop breaks where the car meets it (K, 2026-12-19): as what the program breaks, a
+          // movable body on its lateral, as wide as its box across.
+          slowing++;
+          return { ...at, body: body[0]!.width, thrown: true as const };
         };
         return plain.flatMap((o) => {
           const at = placeOf(o);
@@ -691,7 +655,7 @@ export function bigRunCourses(set: RomSet) {
     outputs,
     report: {
       positionMetres: Number(positionMetres(main).toPrecision(6)),
-      carUnits: round1(carUnits),
+      carUnits: round1(car.width),
       acrossMetres: Number(ACROSS.toPrecision(6)),
       factor: round3(f),
       skies: skies.size,
