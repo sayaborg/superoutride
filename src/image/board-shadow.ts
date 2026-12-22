@@ -1,4 +1,5 @@
 import { IndexedPattern } from './indexed-image.js';
+import type { PictureArea } from './picture-area.js';
 import type { SpriteFrame } from './sprite.js';
 import { PICTURE_GROUND_DEPTH_PER_HEIGHT } from './picture-camera.js';
 
@@ -27,9 +28,10 @@ export const BOARD_SHADOW_SHIFT = Object.freeze({
  * The shadow `frame` casts as drawn: each opaque texel above its base point's ground line moved by
  * `BOARD_SHADOW_SHIFT` times its height there, every texel its moved area touches opaque, so no thin thing loses its
  * shadow. Rows at or below the ground line cast nothing. The shadow's left column is the picture's (the light comes from
- * the left), its base point the picture's across and its bottom edge the ground line; null when nothing casts.
+ * the left), its base point the picture's across and its bottom edge the ground line; null when nothing casts. A
+ * picture being admitted takes its shadow's texels from `area` first.
  */
-export function castBoardShadow(frame: SpriteFrame): SpriteFrame | null {
+export function castBoardShadow(frame: SpriteFrame, area?: PictureArea): SpriteFrame | null {
   const { across, up } = BOARD_SHADOW_SHIFT;
   const { width, pattern } = frame;
   const ground = frame.anchorY + 0.5;
@@ -51,6 +53,7 @@ export function castBoardShadow(frame: SpriteFrame): SpriteFrame | null {
   const tallest = ground - first;
   const height = Math.max(1, Math.ceil(up * tallest - 1e-9));
   const shadowWidth = width + Math.ceil(across * tallest);
+  area?.take(shadowWidth, height, '/height');
   const marks = new Uint8Array(shadowWidth * height);
   for (let y = first; y < rows; y++) {
     if (y > first && !read(y)) continue;

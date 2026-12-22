@@ -1,4 +1,5 @@
 import { readArray, readDocument, readNumber, readRecord, readString, requireAdmission } from '../core/admission.js';
+import { COURSE_PICTURE_AREA, PictureArea } from './picture-area.js';
 import { IndexedPattern, readIndexedPalette, readPatternSymbols } from './indexed-image.js';
 
 /** A tile's side in pixels, 2^`TILE_SHIFT`. */
@@ -34,8 +35,11 @@ export interface TilePictureTarget {
   readonly height: number;
 }
 
-/** Admit a saved tile picture and build its immutable raster reader. */
-export function compileTilePicture(value: unknown): TilePicture {
+/**
+ * Admit a saved tile picture and build its immutable raster reader, its patterns' texels taken from `area`, a course's or
+ * its own.
+ */
+export function compileTilePicture(value: unknown, area = new PictureArea(COURSE_PICTURE_AREA)): TilePicture {
   const document = readDocument(
     value,
     ['format', 'version', 'name', 'columns', 'patterns', 'palettes', 'tiles'],
@@ -52,12 +56,11 @@ export function compileTilePicture(value: unknown): TilePicture {
   const patterns = readArray(
     document.patterns,
     '/patterns',
-    (value, path) =>
-      new IndexedPattern(
-        TILE_PICTURE_TILE_SIZE,
-        TILE_PICTURE_TILE_SIZE,
-        readPatternSymbols(readRecord(value, path, ['indices']).indices, `${path}/indices`, size),
-      ),
+    (value, path) => {
+      const indices = readPatternSymbols(readRecord(value, path, ['indices']).indices, `${path}/indices`, size);
+      area.take(TILE_PICTURE_TILE_SIZE, TILE_PICTURE_TILE_SIZE, path);
+      return new IndexedPattern(TILE_PICTURE_TILE_SIZE, TILE_PICTURE_TILE_SIZE, indices);
+    },
     { min: 1 },
   );
   const palettes = readArray(document.palettes, '/palettes', readIndexedPalette, { min: 1 });
