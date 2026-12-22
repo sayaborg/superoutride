@@ -17,7 +17,7 @@ export interface RoadLeaving extends RoadNotTaken {
 }
 
 /** A road merging into the course's, which cars drive: a road beside it up to record `to`. */
-export interface RoadMerging extends Pick<RoadLeaving, 'beside' | 'lanes' | 'steps' | 'step' | 'offset' | 'driven'> {
+export interface RoadMerging extends Pick<RoadLeaving, 'beside' | 'lanes' | 'steps' | 'step' | 'offsets' | 'driven'> {
   readonly to: number;
   /** The road leaving, by its index, at whose fork the two parted; none where they part on no road of the course. */
   readonly fork: number | null;

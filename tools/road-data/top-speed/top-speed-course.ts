@@ -108,7 +108,7 @@ import {
 import { rejoinedRuns, rejoinedStages, TOP_SPEED_REJOINED_ROUTES } from './top-speed-rejoined.js';
 import { readRun, type RoadLeaving } from './top-speed-run.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 41;
+export const TOP_SPEED_CONVERSION_VERSION = 42;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
@@ -610,10 +610,10 @@ export function topSpeedCourses(set: RomSet) {
     // Its limits' stretches at the course's stations, the first from its start.
     const along = stretches.map((x, i) => ({ ...x, from: i === 0 ? 0 : x.from + back, to: x.to + back }));
     // Of a road beside, its P's lateral `d` metres along it, between its steps on a straight line.
-    const offsetOf = (n: { readonly step: number; readonly offset: (k: number) => number }, d: number) => {
-      const k = d / n.step,
-        k0 = Math.floor(k + 1e-9);
-      return n.offset(k0) + (n.offset(k0 + 1) - n.offset(k0)) * (k - k0);
+    const offsetOf = (n: { readonly step: number; readonly offsets: readonly number[] }, d: number) => {
+      const k = Math.min(Math.floor(d / n.step + 1e-9), n.offsets.length - 2);
+      const [a, b] = [n.offsets[k]!, n.offsets[k + 1]!];
+      return a + (b - a) * (d / n.step - k);
     };
     // Its forks whose roads merge again, and those merges, are Ys (K, 2026-12-21): of the lateral `c` at which the
     // original draws a road beside from the course's road, the course's own road lies -c/2 from its line and the road

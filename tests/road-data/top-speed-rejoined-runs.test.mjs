@@ -21,7 +21,7 @@ const run = (id, beside) => ({
     lanes: 3,
     steps: 2,
     step: 10,
-    offset: (k) => k,
+    offsets: [0, 1, 2],
     driven: false,
   })),
   merging: [],
@@ -50,7 +50,7 @@ test("TOP SPEED REJOINED's runs are composed of the runs' values alone, which th
   // Each road leaving comes in again as far from its stage's end, then stage 4's at the start, of no fork; whose road
   // it is, the run's that took the other side.
   assert.deepEqual(
-    composed.merging.map((m) => [m.to, m.fork, m.beside, m.offset(0), m.courses.join()]),
+    composed.merging.map((m) => [m.to, m.fork, m.beside, m.offsets[0], m.courses.join()]),
     [
       [2 * STAGE - 32, 0, 'right', 2, 'right'],
       [3 * STAGE - 32, 1, 'right', 2, 'right'],
