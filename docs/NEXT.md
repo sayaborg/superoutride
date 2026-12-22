@@ -38,6 +38,8 @@ To do, in order:
 K's fourth audit (2026-12-23), in nine parts by their principles, elegance and simplicity first; each part keeps one
 line here until it is finished, and the last removes this section.
 
+- AX-3, a course's run and its looks: a compiled course is what a run reads and what is drawn, its identity the first
+  alone; a value is made once and shared, never copied for each placement.
 - AX-7, the originals' conversions and the research: a table is read once and its reading passed on, a name or a limit is
   decided in one place, and an account counts what was placed.
 
