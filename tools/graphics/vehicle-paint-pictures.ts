@@ -4,7 +4,7 @@ import type { CameraDefinition } from '../../src/view/camera.js';
 import type { ModelVehicleSolid } from './model-vehicle-solid.js';
 import type { GlossyFinish, ModelPaintRecipe, ModelReflection } from './vehicle-model-recipe.js';
 import { drawSize, framePicture, type DrawnSize, type PointShader, type TexelRoles } from './vehicle-pictures.js';
-import type { Rgb } from './vehicle-picture-recipe.js';
+import { sameRgb, type Rgb } from './vehicle-picture-recipe.js';
 
 /** The brightness of a color by which its steps are told apart. */
 const LUMA = [0.3, 0.59, 0.11] as const;
@@ -270,8 +270,6 @@ export function measureSteps(luma: readonly number[], rgb: readonly number[], co
   });
   return { centres, colors };
 }
-
-const sameRgb = (a: Rgb, b: Rgb) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 
 /** The index of the centre nearest `value` (the first of equals); centres rise. */
 function nearest(centres: readonly number[], value: number) {

@@ -23,12 +23,12 @@ const recipe = readVehicleModelRecipe(recipeValue);
 
 /**
  * A small GLB made here: one mesh of `quads` (each four corners, counter-clockwise seen from the side it faces, with
- * an optional normal at every corner) under a node moved `lift` up, textured by `pixels` (RGB rows, u across, v down)
+ * an optional normal at every corner) under a node scaled by `scale` and moved `lift` up, textured by `pixels` (RGB rows, u across, v down)
  * over each quad whole; and a wheel node at the model's origin. With `surface` (rows of [roughness, occlusion], each
  * 0–1, as `pixels`), one more texture holds the occlusion in its red and the roughness in its green. `uvAccessor`
  * replaces fields of the texture coordinates' accessor.
  */
-function glb({ quads, pixels = [[[255, 255, 255]]], lift = 0, surface = null, uvAccessor = {} }) {
+function glb({ quads, pixels = [[[255, 255, 255]]], lift = 0, scale = [1, 1, 1], surface = null, uvAccessor = {} }) {
   const height = pixels.length,
     width = pixels[0].length;
   const png = new PNG({ width, height });
@@ -70,7 +70,7 @@ function glb({ quads, pixels = [[[255, 255, 255]]], lift = 0, surface = null, uv
     scenes: [{ nodes: [0] }],
     nodes: [
       { name: 'root', children: [1, 2] },
-      { name: 'body', mesh: 0, translation: [0, lift, 0] },
+      { name: 'body', mesh: 0, translation: [0, lift, 0], scale },
       { name: 'wheel_F', translation: [0, 0, 0] },
     ],
     meshes: [
@@ -199,6 +199,24 @@ test('a GLB with vertex normals gives its samples those normals interpolated, no
       ),
     );
   }
+});
+
+test('a mirrored part faces as it is drawn, with vertex normals or without', () => {
+  const { corners } = quad(2, 0, 1, [-0.5, 0.5], [0, 0.5]);
+  const forward = [0, 0, 1];
+  for (const scale of [
+    [-1, 1, 1],
+    [-1, -1, -1],
+  ])
+    for (const normals of [undefined, [forward, forward, forward, forward]]) {
+      const model = readGlbModel(glb({ quads: [{ corners, normals }], scale }), PNG);
+      const { normals: faces } = buildModelVehicleSolid(model, smallRecipe, 0);
+      for (let k = 0; k < faces.length; k += 3)
+        assert.deepEqual(
+          [...faces.subarray(k, k + 3)].map((v) => v + 0),
+          [0, 0, scale[2]],
+        );
+    }
 });
 
 test('the floor of a hollow is darker than the face around it that looks the same way', () => {
@@ -452,6 +470,17 @@ test('a model colored by paints stands on its front hub, spins its wheels and dr
     'a first ramp texel',
   );
   assert.deepEqual(draw().bytes, bytes);
+});
+
+test('a grey paint keeps its color in every livery', () => {
+  const grey = structuredClone(paintedValue);
+  const before = grey.paints.colors[0];
+  grey.paints.colors[0] = [128, 128, 128];
+  for (const livery of Object.values(grey.liveries)) livery[0] = [128, 128, 128];
+  readVehicleModelRecipe(grey);
+  const [name] = Object.keys(grey.liveries);
+  grey.liveries[name][0] = before;
+  assert.throws(() => readVehicleModelRecipe(grey), { path: `/liveries/${name}/0` });
 });
 
 test('a glossy finish mirrors and glares by roughness, darkens by occlusion and tells glass by color and roughness', () => {

@@ -10,7 +10,7 @@ import {
 } from '../../src/core/admission.js';
 import { SHA256_TEXT } from '../../src/core/content-digest.js';
 import { MOST_VEHICLE_COLORS } from '../../src/vehicle/vehicle-sprite-library.js';
-import { readPictureBanks, type PictureBanks, type Rgb } from './vehicle-picture-recipe.js';
+import { readPictureBanks, sameRgb, type PictureBanks, type Rgb } from './vehicle-picture-recipe.js';
 import { TEXEL_PIXELS } from './vehicle-pictures.js';
 
 /**
@@ -507,6 +507,18 @@ function readPaints(document: Readonly<Record<string, unknown>>, base: ModelReci
     readArray(livery, path, readRgb, { length: paints.colors.length }),
   );
   requireColors(liveries);
+  // A paint's steps are carried to a livery's color as so much of the paint and so much of white; a grey tells the two
+  // apart by nothing.
+  for (const [name, livery] of Object.entries(liveries))
+    livery.forEach((color, k) => {
+      const paint = paints.colors[k]!;
+      requireAdmission(
+        sameRgb(color, paint) || !(paint[0] === paint[1] && paint[1] === paint[2]),
+        'invalid_value',
+        `/liveries/${name}/${k}`,
+        'A grey paint keeps its color: its light and its color cannot be told apart',
+      );
+    });
   const lamp = readRecord(document.brakeLamp, '/brakeLamp', ['off', 'on']);
   return {
     ...base,

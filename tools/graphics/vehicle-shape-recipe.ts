@@ -1,4 +1,4 @@
-import { readDocument, readEnum, readNumber, readRecord } from '../../src/core/admission.js';
+import { readDocument, readEnum, readNumber, readRecord, requireAdmission } from '../../src/core/admission.js';
 import type { VehicleMechanicsDocument } from '../../src/vehicle/definition-document.js';
 import { createProceduralVehicleSolid } from './procedural-vehicle-solid.js';
 import {
@@ -69,6 +69,13 @@ export function readVehicleShapeRecipe(value: unknown): VehicleShapeRecipe {
       : kind === 'formula-car'
         ? readFormulaCarShape(document.shape, '/shape')
         : readRacingBikeShape(document.shape, '/shape');
+  const colors = readPictureColors(document);
+  requireAdmission(
+    shape.kind !== 'road-bike' || colors.slots.body > 0,
+    'invalid_value',
+    '/slots/body',
+    'A road bike is painted: expected at least one body color',
+  );
   const paint = readRecord(document.paint, '/paint', ['exposure']);
   const glass = readRecord(document.glass, '/glass', ['glint']);
   return Object.freeze({
@@ -76,7 +83,7 @@ export function readVehicleShapeRecipe(value: unknown): VehicleShapeRecipe {
     spacing: readNumber(document.spacing, '/spacing', { min: 0.001, max: 0.05 }),
     banks,
     shape,
-    ...readPictureColors(document),
+    ...colors,
     paint: Object.freeze({
       exposure: readNumber(paint.exposure, '/paint/exposure', { min: 0, max: 4, exclusiveMin: true }),
     }),
