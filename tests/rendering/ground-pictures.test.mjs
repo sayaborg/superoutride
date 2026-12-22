@@ -94,7 +94,7 @@ const picture = (marked, shadow, lies = false) => ({
 function laid(sprite, view) {
   const pictures = [],
     shadows = [];
-  layOnGround(sprite, pictures, shadows, [], 0, view, 1);
+  layOnGround(sprite, pictures, shadows, view, 1);
   const surface = new SoftwareSurface(320, 240);
   surface.clear(0);
   const painted = [],
@@ -202,7 +202,7 @@ test("at the picture camera's place, 6 m behind and 2 m above on a level straigh
   ground.clear(0);
   drawScaledSprite(board, asset, anchor.x, anchor.y, anchor.scale);
   const pictures = [];
-  layOnGround({ sRender: 100, l: 0, asset, shadow: null }, pictures, [], [], 0, view, 1);
+  layOnGround({ sRender: 100, l: 0, asset, shadow: null }, pictures, [], view, 1);
   for (const line of lines(view)) paintGroundPictures(ground, line, pictures, [], 1);
   // Every row below the anchor's, as the picture draws them and as they lie on the road: the picture camera's.
   let rows = 0;
@@ -244,7 +244,7 @@ test("a vehicle's shadow is its picture's size's own, drawn at its picture's sca
       const base = road.coordinates.toWorld(S0, L0, {});
       const sprite = { sRender: S0, x: base.x, y: raise, z: base.z, asset, shadow: { s: S0, l: L0, raise } };
       const shadows = [];
-      layOnGround(sprite, [], shadows, [], 0, view, 1);
+      layOnGround(sprite, [], shadows, view, 1);
       const darkened = new SoftwareSurface(320, 240);
       darkened.clear(0);
       for (const line of lines(view)) {
@@ -278,7 +278,7 @@ test('a flipped picture lies on the ground as its mirror drawn unflipped, each p
   // The frame painted with the shade over the left of every row, which the flipped picture's left run meets.
   const painted = (drawn) => {
     const pictures = [];
-    layOnGround({ x: 0, y: 0, z: 0, sRender: 108, l: 0, asset: drawn, shadow: null }, pictures, [], [], 0, view, 1);
+    layOnGround({ x: 0, y: 0, z: 0, sRender: 108, l: 0, asset: drawn, shadow: null }, pictures, [], view, 1);
     const surface = new SoftwareSurface(320, 240);
     surface.clear(0x1234);
     for (const line of lines(view)) paintGroundPictures(surface, line, pictures, [0, 150], 1);

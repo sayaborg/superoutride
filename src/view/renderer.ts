@@ -20,7 +20,13 @@ import {
 } from './course-sprite.js';
 
 import { deriveVehicleLeanRadians } from './vehicle-visuals.js';
-import { groundShadowSpans, layOnGround, paintGroundPictures, type GroundFrame } from './ground-pictures.js';
+import {
+  groundShadowSpans,
+  layOnGround,
+  paintGroundPictures,
+  type GroundShadow,
+  type LyingPicture,
+} from './ground-pictures.js';
 import { lyingOrder } from '../course/course-treads.js';
 import { spriteFolds, type SpriteAsset } from '../image/sprite.js';
 import type { BasePoint } from './base-point.js';
@@ -110,13 +116,12 @@ export function createRenderWorkspace() {
     shade: [] as number[],
     /**
      * The frame's frames lying on the road (`layOnGround`): pictures and shadows, each in order of the station where
-     * its lying rows begin, far to near; those on the current ground row, pictures in their lying order; and their pool.
+     * its lying rows begin, far to near; and those on the current ground row, pictures in their lying order.
      */
-    groundPictures: [] as GroundFrame[],
-    groundShadows: [] as GroundFrame[],
-    onPictures: [] as GroundFrame[],
-    onShadows: [] as GroundFrame[],
-    groundPool: [] as GroundFrame[],
+    groundPictures: [] as LyingPicture[],
+    groundShadows: [] as GroundShadow[],
+    onPictures: [] as LyingPicture[],
+    onShadows: [] as GroundShadow[],
     /** The frame's windows within the visible interval, far to near, and each one's depth. */
     windows: [] as CourseWindow[],
     windowD: [] as number[],
@@ -333,34 +338,21 @@ export function renderDriving(
   if (visible) {
     const near = camera.s + visible.dStart,
       far = camera.s + visible.dEnd;
-    let used = 0;
     for (const sprite of worldSprites) {
       const d = pseudoDepth(sprite.sRender, camera.s);
       const level = d > 0 ? spriteSizeAt(sprite.asset, camera.focalLength * (1 / d)) : 0;
-      used = layOnGround(
-        sprite,
-        groundPictures,
-        groundShadows,
-        workspace.groundPool,
-        used,
-        camera,
-        heightRatio,
-        level,
-        terrainParameters.reversed,
-      );
+      layOnGround(sprite, groundPictures, groundShadows, camera, heightRatio, level, terrainParameters.reversed);
     }
     if (player)
-      used = layOnGround(
+      layOnGround(
         { sRender: player.base.s, ...player.base, asset: selected!.asset, shadow: player.shadow },
         groundPictures,
         groundShadows,
-        workspace.groundPool,
-        used,
         camera,
         heightRatio,
         spriteSizeAt(selected!.asset, playerProjection!.scale),
       );
-    const within = (frames: GroundFrame[]) => {
+    const within = (frames: (LyingPicture | GroundShadow)[]) => {
       let kept = 0;
       for (const frame of frames) if (frame.sFar >= near && frame.sNear <= far) frames[kept++] = frame;
       frames.length = kept;
@@ -477,17 +469,12 @@ export function renderDriving(
   onPictures.length = onShadows.length = 0;
   // The ground frames reaching a ground row at station `s`: rows come far to near, so each frame joins once its lying
   // rows begin and leaves once they end. Pictures are kept in their lying order, the one a tire reads too.
-  const reach = (frames: readonly GroundFrame[], next: number, on: GroundFrame[], s: number) => {
+  const reach = <F extends LyingPicture | GroundShadow>(frames: readonly F[], next: number, on: F[], s: number) => {
     let kept = 0;
     for (const frame of on) if (frame.sNear <= s) on[kept++] = frame;
     on.length = kept;
-    let joined = false;
     for (; next < frames.length && frames[next]!.sFar >= s; next++)
-      if (frames[next]!.sNear <= s) {
-        on.push(frames[next]!);
-        joined = true;
-      }
-    if (joined && on === onPictures) on.sort(lyingOrder);
+      if (frames[next]!.sNear <= s) on.push(frames[next]!);
     return next;
   };
   mergeTerrainAndSprites(
@@ -499,10 +486,12 @@ export function renderDriving(
       // projected points.
       laterals.minus = line.xGroundL + line.xGroundR;
       laterals.over = line.xGroundR - line.xGroundL;
+      const before = nextPicture;
       nextPicture = reach(groundPictures, nextPicture, onPictures, line.s);
+      if (nextPicture > before) onPictures.sort(lyingOrder);
       nextShadow = reach(groundShadows, nextShadow, onShadows, line.s);
       const shade = groundShadowSpans(line, onShadows, target.width, workspace.shade, k);
-      const before = stripStats.outputPixels;
+      const drawn = stripStats.outputPixels;
       ground.sampleSpan(
         target.pixels,
         line.y * target.width,
@@ -514,7 +503,7 @@ export function renderDriving(
         // Shadows darken the row's own ground as it is written, before any sprite at its depth.
         shade,
       );
-      terrainOutputPixels += stripStats.outputPixels - before;
+      terrainOutputPixels += stripStats.outputPixels - drawn;
       // Then the pictures lying on this ground row, in their lying order, darkened as its shadows darken it.
       if (onPictures.length) spriteWrittenPixels += paintGroundPictures(target, line, onPictures, shade, k);
       // Then the picture rows lying on this ground row, far anchors to near.
