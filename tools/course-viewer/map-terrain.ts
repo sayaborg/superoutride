@@ -82,6 +82,11 @@ export interface TerrainProgress {
 
 /** The coarsest spacing the coarse-to-fine solution starts at, in metres. */
 const START_SPACING = 8;
+/**
+ * The least metres a grid spans along each axis: four nodes at the coarsest spacing it is solved at, as many as the
+ * energy's rows (`classRows`) reach from any of them.
+ */
+export const leastExtent = (spacing: number) => 3 * Math.max(spacing, START_SPACING);
 /** A grid no longer than this along both axes is solved directly. */
 const DIRECT_SIZE = 33;
 /** Finer spacings: how far from a finer side a coarser side may lie whose wall it takes. */
@@ -664,18 +669,17 @@ function conjugateGradients(
 }
 
 /**
- * Fields known at the `held` nodes carried smoothly over the rest of a grid: each the minimum of the same energy without
- * the ribbons' pull, with its held values fixed (to `TOLERANCE`). The fields are changed in place.
+ * What carries a field known at the `held` nodes smoothly over the rest of a grid, in place: to the minimum of the same
+ * energy without the ribbons' pull, with its held values fixed (to `TOLERANCE`).
  */
-export function extendFields(
+export function fieldExtension(
   grid: Pick<MapGrid, 'nx' | 'nz' | 'spacing'>,
   tension: number,
   held: Uint8Array,
-  fields: readonly Float64Array[],
-) {
+): (x: Float64Array) => void {
   const { nx, nz } = grid;
   const n = nx * nz;
-  if (!held.includes(1)) return;
+  if (!held.includes(1)) return () => {};
   const { rows, nonzero } = classRows(grid.spacing, tension);
   const level: ClassLevel = { kind: 'class', nx, nz, rows, nonzero, held };
   const hierarchy = buildHierarchy(level);
@@ -683,13 +687,13 @@ export function extendFields(
     z = new Float64Array(n),
     p = new Float64Array(n),
     q = new Float64Array(n);
-  for (const x of fields) {
+  return (x) => {
     for (let k = 0; k < n; k++) if (!held[k]) x[k] = 0;
     apply(level, x, r);
     for (let k = 0; k < n; k++) r[k] = held[k] ? 0 : -r[k]!;
     precondition(hierarchy, r, z, q);
     conjugateGradients(level, hierarchy, x, r, z, p, q, TOLERANCE);
-  }
+  };
 }
 
 /** A grid's ribbon sides at the next coarser spacing: each coarser edge that an odd number of its finer edges' sides cross. */
@@ -1298,7 +1302,8 @@ interface CoarserSolution {
 /**
  * The terrain's heights and walls, coarse to fine; `progress` hears each step. Every node's height is below or at its
  * ribbons'. At each spacing the heights (by the active set) and the walls (by `settleWalls`) are solved in turn until
- * the walls stay. A grid none of whose nodes lies on a ribbon is refused (`RangeError`).
+ * the walls stay. The grid spans `leastExtent` each way (`chooseMapGrid`); one none of whose nodes lies on a ribbon is
+ * refused (`RangeError`).
  */
 export function solveTerrain(
   problem: TerrainProblem,
@@ -1313,7 +1318,7 @@ export function solveTerrain(
   const grids: { nx: number; nz: number; spacing: number; stride: number; sides: RibbonSides }[] = [
     { nx: problem.nx, nz: problem.nz, spacing: problem.spacing, stride: 1, sides: problem.sides },
   ];
-  while (grids.at(-1)!.spacing * 2 <= START_SPACING && grids.at(-1)!.nx > DIRECT_SIZE) {
+  while (grids.at(-1)!.spacing * 2 <= START_SPACING && Math.max(grids.at(-1)!.nx, grids.at(-1)!.nz) > DIRECT_SIZE) {
     const last = grids.at(-1)!;
     const nx = coarser(last.nx);
     grids.push({

@@ -4,13 +4,12 @@ import type { MapGrid, TerrainParameters } from './map-terrain.js';
 import type { WallMesh } from './map-walls.js';
 
 /**
- * What the page asks the map worker: the ribbons and their stripe bands (`mapBands`) with how many pairs of colors they
- * name, the grid it wants and the terrain's parameters.
+ * What the page asks the map worker: the ribbons, the grid it wants, the terrain's parameters, and for its stripes the
+ * ribbons' bands (`mapBands`) with how many pairs of colors they name, or null to solve none.
  */
 export interface MapRequest {
   readonly ribbons: readonly MapRibbon[];
-  readonly bands: readonly Float64Array[];
-  readonly pairCount: number;
+  readonly stripes: { readonly bands: readonly Float64Array[]; readonly pairCount: number } | null;
   /** Metres between the grid's nodes asked for, and around the ribbons. */
   readonly spacing: number;
   readonly margin: number;
@@ -32,7 +31,7 @@ export type MapMessage =
       /** The terrain's height at each node, and its walls as the map draws them. */
       readonly heights: Float32Array;
       readonly walls: WallMesh;
-      /** The stripes, or none where no ribbon has a band. */
+      /** The stripes, or none where none were asked for or no ribbon has a band. */
       readonly stripes: Stripes | null;
       /** The spacings, metres, whose terrain solve a limit ended before it settled; none when all settled. */
       readonly unsettled: readonly number[];

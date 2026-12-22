@@ -1,6 +1,6 @@
 import { BAND_STRIDE } from './map-bands.js';
 import { rasterizeRibbon, type MapRibbon } from './map-grid.js';
-import { extendFields, type MapGrid } from './map-terrain.js';
+import { fieldExtension, type MapGrid } from './map-terrain.js';
 
 /**
  * The course map's stripes and colors: a phase θ at every node, bright where `cos θ > 0`, and at every node the pair of
@@ -326,8 +326,9 @@ export function solveStripes(
   const m = field.nx * field.nz;
   const covered = new Uint8Array(m),
     banded = new Uint8Array(m);
-  const doubled = [new Float64Array(m), new Float64Array(m)];
-  const shares = [new Float64Array(m), ...Array.from({ length: pairCount }, () => new Float64Array(m))];
+  const doubled = [new Float64Array(m), new Float64Array(m)],
+    period = new Float64Array(m),
+    pair = new Int16Array(m).fill(-1);
   for (let j = 0; j < field.nz; j++)
     for (let i = 0; i < field.nx; i++) {
       const c = j * field.nx + i,
@@ -339,14 +340,14 @@ export function solveStripes(
       doubled[1]![c] = Math.sin(angle);
       if (!fine.banded[f]) continue;
       banded[c] = 1;
-      shares[0]![c] = fine.period[f]!;
-      shares[1 + fine.pair[f]!]![c] = 1;
+      period[c] = fine.period[f]!;
+      pair[c] = fine.pair[f]!;
     }
-  extendFields(field, 1, covered, doubled);
-  extendFields(field, 1, banded, shares);
-  // Each node's direction, wave number and two largest pairs.
-  const omega = new Float32Array(2 * n),
-    pairs = new Float32Array(4 * n);
+  doubled.forEach(fieldExtension(field, 1, covered));
+  const extend = fieldExtension(field, 1, banded);
+  extend(period);
+  // Each node's direction and wave number.
+  const omega = new Float32Array(2 * n);
   for (let j = 0; j < nz; j++)
     for (let i = 0; i < nx; i++) {
       const k = j * nx + i;
@@ -363,31 +364,34 @@ export function solveStripes(
         x = Math.cos(angle);
         z = Math.sin(angle);
       }
-      const period = fine.banded[k] ? fine.period[k]! : sampleSubgrid(shares[0]!, field, fieldStride, i, j);
-      const wave = (2 * Math.PI) / Math.max(SHORTEST_PERIOD, period);
+      const along = fine.banded[k] ? fine.period[k]! : sampleSubgrid(period, field, fieldStride, i, j);
+      const wave = (2 * Math.PI) / Math.max(SHORTEST_PERIOD, along);
       omega[2 * k] = wave * x;
       omega[2 * k + 1] = wave * z;
-      if (fine.banded[k]) pairs.set([fine.pair[k]!, fine.pair[k]!, 1, 0], 4 * k);
-      else {
-        let first = 0,
-          second = 0,
-          most = -Infinity,
-          next = -Infinity;
-        for (let p = 0; p < pairCount; p++) {
-          const share = sampleSubgrid(shares[1 + p]!, field, fieldStride, i, j);
-          if (share > most) {
-            second = first;
-            next = most;
-            first = p;
-            most = share;
-          } else if (share > next) {
-            second = p;
-            next = share;
-          }
-        }
-        pairs.set([first, second, most, Math.max(0, next)], 4 * k);
-      }
     }
+  // Each node's two largest pairs, one pair's shares carried at a time; a band's node has its own alone.
+  const pairs = new Float32Array(4 * n);
+  for (let k = 0; k < n; k++) if (fine.banded[k]) pairs.set([fine.pair[k]!, fine.pair[k]!, 1, 0], 4 * k);
+  const share = new Float64Array(m);
+  for (let p = 0; p < pairCount; p++) {
+    for (let c = 0; c < m; c++) share[c] = pair[c] === p ? 1 : 0;
+    extend(share);
+    for (let j = 0; j < nz; j++)
+      for (let i = 0; i < nx; i++) {
+        const k = j * nx + i;
+        if (fine.banded[k]) continue;
+        const at = Math.max(0, sampleSubgrid(share, field, fieldStride, i, j));
+        if (at > pairs[4 * k + 2]!) {
+          pairs[4 * k + 1] = pairs[4 * k]!;
+          pairs[4 * k + 3] = pairs[4 * k + 2]!;
+          pairs[4 * k] = p;
+          pairs[4 * k + 2] = at;
+        } else if (at > pairs[4 * k + 3]!) {
+          pairs[4 * k + 1] = p;
+          pairs[4 * k + 3] = at;
+        }
+      }
+  }
   // ψ coarse to fine: each level every other node of the next finer, started from the coarser one carried over.
   const strides = [1];
   while (Math.max(subgrid(grid, strides.at(-1)!).nx, subgrid(grid, strides.at(-1)!).nz) > COARSEST_SIZE)

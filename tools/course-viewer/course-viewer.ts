@@ -35,7 +35,7 @@ import {
   type CourseLayout,
   type PlacedSection,
 } from './viewer-layout.js';
-import { buildGround, materialColor, rgb555Bytes } from './viewer-surfaces.js';
+import { buildGround, materialColor } from './viewer-surfaces.js';
 import {
   BOARD_FORMS,
   BOARD_LAYERS,
@@ -65,10 +65,7 @@ import {
 } from './viewer-overlays.js';
 import { pickBoard } from './viewer-pick.js';
 import { createDrive, type Car, type CarPose, type Drive } from './viewer-drive.js';
-import { mapRibbons } from './map-grid.js';
-import { mapBands, type MapBands } from './map-bands.js';
-import type { MapGrid } from './map-terrain.js';
-import type { MapMessage, MapRequest } from './map-protocol.js';
+import { solveCourseMap, type CourseMap } from './course-map.js';
 import { placeOf, placeParameters, stationOf, type CoursePlace } from './course-place.js';
 
 /**
@@ -203,7 +200,7 @@ const MAXIMUM_DISPLAY_WIDTH = 1000;
 const LOOK_HERE_METERS = 20;
 /** CSS pixels: the width the viewer's lines are drawn at. */
 const LINE_WIDTH = 2;
-/** The terrain's color where no ribbon has stripes to carry. */
+/** The terrain's color without stripes. */
 const TERRAIN_COLOR = [118, 128, 96];
 
 /**
@@ -238,7 +235,6 @@ function frameLight(): Light | null {
   };
 }
 let mapMode = false;
-let mapStatus = '';
 
 const canvas = mustGet<HTMLCanvasElement>('view');
 const labelCanvas = mustGet<HTMLCanvasElement>('labels');
@@ -284,8 +280,8 @@ interface Loaded {
   /** The sky maps on the GPU, slot 0 the one in force and slot 1 the one a change replaces. */
   /** Each slot's sky picture, or its one color. */
   sky: [object | number | null, object | number | null];
-  /** The course map's terrain on the GPU: the settings it was solved for, its grid, its time and its heights' range. */
-  terrain: { key: string; grid: MapGrid; seconds: number; low: number; high: number } | null;
+  /** Its map, solved or being solved for the page's settings; a solved one is kept while the page does not show it. */
+  map: CourseMap | null;
   /** The car the camera rides on, along the Route. */
   readonly drive: Drive;
   /** What the page last had to say of it, after its description: an export's result, an address it has no place for. */
@@ -412,7 +408,7 @@ function buildLightSettings() {
   }
 }
 
-/** The course map's settings, which solve its terrain again when changed (the height scale only redraws). */
+/** The course map's settings, which solve it again when changed (the height scale only redraws). */
 function buildMapSettings() {
   const heading = document.createElement('h2');
   heading.textContent = 'Course map';
@@ -453,7 +449,9 @@ function buildMapSettings() {
   box.checked = mapSettings.stripes;
   box.addEventListener('change', () => {
     mapSettings.stripes = box.checked;
-    requestDraw();
+    // A map solved with its stripes is drawn without them; one solved without has none to draw.
+    if (box.checked && !loaded?.map?.striped) solveMap();
+    else requestDraw();
   });
   row.append(box, 'Stripes');
   layersPanel.append(row);
@@ -604,86 +602,35 @@ function setMapMode(on: boolean) {
   mapButton.setAttribute('aria-pressed', String(on));
   buildLayers();
   rebuildGround();
-  solveMap();
+  // A solved map is kept for the next look; an unfinished one ends.
+  if (!loaded?.map?.solved) solveMap();
+  showStatus();
+}
+
+/** End a course's map: its worker and its terrain. The one way it ends, however the page is done with it. */
+function endMap(course: Loaded) {
+  course.map?.end();
+  course.map = null;
+  gpu.setTerrain(null, null);
+}
+
+/** The open course's map solved for the page's settings, if the page shows it. */
+function solveMap() {
+  if (!loaded) return;
+  endMap(loaded);
+  if (mapMode)
+    loaded.map = solveCourseMap(
+      loaded.layout,
+      mapSettings,
+      ({ grid, heights, walls, stripes, pairColors }) => {
+        gpu.setTerrain(grid, heights, walls, stripes, pairColors);
+        requestDraw();
+      },
+      showStatus,
+    );
   showStatus();
   requestDraw();
 }
-
-let mapWorker: Worker | null = null;
-
-/** Solve the shown course's terrain and stripes on a worker for the current settings, unless they are solved already. */
-function solveMap() {
-  if (!loaded || !mapMode) return;
-  const course = loaded;
-  const key = JSON.stringify([
-    mapSettings.spacing,
-    mapSettings.margin,
-    mapSettings.tension,
-    mapSettings.lambda,
-    mapSettings.wall,
-  ]);
-  if (course.terrain?.key === key) return;
-  mapWorker?.terminate();
-  gpu.setTerrain(null, null);
-  course.terrain = null;
-  const worker = new Worker(new URL('./map-worker.js', import.meta.url), { type: 'module' });
-  mapWorker = worker;
-  worker.addEventListener('message', ({ data }: MessageEvent<MapMessage>) => {
-    if (mapWorker !== worker || loaded !== course) return;
-    const size = (grid: MapGrid) => `${grid.spacing} m grid of ${grid.nx} × ${grid.nz}`;
-    if (data.type === 'progress')
-      mapStatus =
-        data.stage === 'terrain'
-          ? `terrain on a ${size(data.grid)}: at ${data.spacing} m, step ${data.step + 1}`
-          : `stripes on a ${size(data.grid)}: at ${data.spacing} m`;
-    else {
-      worker.terminate();
-      mapWorker = null;
-      if (data.type === 'error') mapStatus = `the terrain failed: ${data.message}`;
-      else {
-        let low = Infinity,
-          high = -Infinity;
-        for (const height of data.heights) {
-          low = Math.min(low, height);
-          high = Math.max(high, height);
-        }
-        gpu.setTerrain(data.grid, data.heights, data.walls, data.stripes, pairColors(bands.pairs));
-        course.terrain = { key, grid: data.grid, seconds: data.seconds.terrain + data.seconds.stripes, low, high };
-        mapStatus =
-          `terrain on a ${size(data.grid)} in ${data.seconds.terrain.toFixed(1)} s, ` +
-          `${low.toFixed(1)} to ${high.toFixed(1)} m; stripes in ${data.seconds.stripes.toFixed(1)} s` +
-          // A solve a limit ended is drawn as it stood, and said.
-          (data.unsettled.length ? `; not settled at ${data.unsettled.join(', ')} m (stopped at its limit)` : '');
-        requestDraw();
-      }
-    }
-    showStatus();
-  });
-  // A worker that fails (it cannot load, it stops, a message cannot be read) ends the solve, said as an error is.
-  const failed = (message: string) => {
-    if (mapWorker !== worker) return;
-    worker.terminate();
-    mapWorker = null;
-    mapStatus = `the terrain failed: ${message}`;
-    showStatus();
-  };
-  worker.addEventListener('error', (event) => failed(event.message || 'its worker could not run'));
-  worker.addEventListener('messageerror', () => failed("its worker's message could not be read"));
-  mapStatus = 'solving the terrain…';
-  showStatus();
-  const bands = mapBands(course.layout);
-  worker.postMessage({
-    ribbons: mapRibbons(course.layout),
-    bands: bands.bands,
-    pairCount: bands.pairs.length,
-    spacing: mapSettings.spacing,
-    margin: mapSettings.margin,
-    parameters: { tension: mapSettings.tension, lambda: mapSettings.lambda, wall: mapSettings.wall },
-  } satisfies MapRequest);
-}
-
-/** Each pair's brighter and darker colors as the game presents them, RGBA bytes. */
-const pairColors = (pairs: MapBands['pairs']) => Uint8Array.from(pairs.flatMap((pair) => pair.flatMap(rgb555Bytes)));
 
 /** Whether the GPU held the light's shadow maps when last asked. */
 let shadowsHeld = true;
@@ -692,7 +639,7 @@ function showStatus() {
   if (!loaded || opening) return;
   status.textContent =
     describe(loaded) +
-    (mapMode ? `; course map: ${mapStatus}` : '') +
+    (mapMode && loaded.map ? `; course map: ${loaded.map.status}` : '') +
     (shadowsHeld ? '' : '; no shadows: the GPU cannot hold their maps') +
     (loaded.notice && `; ${loaded.notice}`);
 }
@@ -752,7 +699,7 @@ function rebuildBoards() {
   requestDraw();
 }
 
-/** Free a course's meshes. */
+/** Free what a course holds: its map and its meshes. */
 function release(course: Loaded) {
   for (const mesh of [
     course.ground,
@@ -766,7 +713,7 @@ function release(course: Loaded) {
   for (const meshes of [course.boards, course.outlines])
     if (meshes) for (const mesh of Object.values(meshes)) gpu.remove(mesh);
   for (const layer of course.lines.values()) gpu.remove(layer.mesh);
-  gpu.setTerrain(null, null);
+  endMap(course);
 }
 
 // A course's display name is the course index's.
@@ -807,7 +754,7 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
       lines: new Map(),
       limits: null,
       sky: [null, null],
-      terrain: null,
+      map: null,
       drive: createDrive(course, layout.route),
       notice: '',
     };

@@ -1,6 +1,6 @@
 import { sectionStations, type CourseLayout } from './viewer-layout.js';
 import { stationFrame, type StationFrame } from './viewer-surfaces.js';
-import type { MapGrid, RibbonSides } from './map-terrain.js';
+import { leastExtent, type MapGrid, type RibbonSides } from './map-terrain.js';
 
 /**
  * The course map's grid and the ribbons on it: each placed Section's road and ground out to its course limits, at its
@@ -51,7 +51,8 @@ export const MAXIMUM_MAP_NODES = 4_000_000;
 
 /**
  * The grid over the ribbons' rectangle seen from above and `margin` metres around it, at `spacing` or, where that
- * would hold more than `MAXIMUM_MAP_NODES`, at the finest quarter metre that does not.
+ * would hold more than `MAXIMUM_MAP_NODES`, at the finest quarter metre that does not. A narrow map's margin is widened
+ * to the terrain's `leastExtent`.
  */
 export function chooseMapGrid(ribbons: readonly MapRibbon[], spacing: number, margin: number): MapGrid {
   let minX = Infinity,
@@ -68,14 +69,15 @@ export function chooseMapGrid(ribbons: readonly MapRibbon[], spacing: number, ma
       }
   const width = maxX - minX + 2 * margin,
     depth = maxZ - minZ + 2 * margin;
-  const nodes = (h: number) => (Math.ceil(width / h) + 1) * (Math.ceil(depth / h) + 1);
+  const along = (extent: number, h: number) => Math.ceil(Math.max(extent, leastExtent(h)) / h) + 1;
+  const nodes = (h: number) => along(width, h) * along(depth, h);
   let h = spacing;
   if (nodes(h) > MAXIMUM_MAP_NODES) {
     h = Math.ceil(spacing * Math.sqrt(nodes(spacing) / MAXIMUM_MAP_NODES) * 4) / 4;
     while (nodes(h) > MAXIMUM_MAP_NODES) h += 0.25;
   }
-  const nx = Math.ceil(width / h) + 1,
-    nz = Math.ceil(depth / h) + 1;
+  const nx = along(width, h),
+    nz = along(depth, h);
   return Object.freeze({
     x0: (minX + maxX) / 2 - ((nx - 1) * h) / 2,
     z0: (minZ + maxZ) / 2 - ((nz - 1) * h) / 2,

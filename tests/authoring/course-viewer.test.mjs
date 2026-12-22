@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { placeOf, placeParameters, stationOf } from '../../tools/course-viewer/course-place.ts';
+import { solveCourseMap } from '../../tools/course-viewer/course-map.ts';
 import { cameraBasis, moveCamera } from '../../tools/course-viewer/viewer-camera.ts';
 import { createDrive } from '../../tools/course-viewer/viewer-drive.ts';
 import { layOutCourse } from '../../tools/course-viewer/viewer-layout.ts';
@@ -92,4 +93,50 @@ test('moving the eye leaves it looking straight down, as Top does', () => {
   moveCamera(camera, { ahead: 10, aside: 5, rise: 0, yaw: 0, pitch: 0 });
   assert.equal(cameraBasis(camera).forward[1], -1);
   assert.ok(camera.position.every((value, i) => Math.abs(value - [5, 90, 0][i]) < 1e-9));
+});
+
+test("a course's map ends its worker once solved, failed or ended, and hears nothing after", () => {
+  const settings = { spacing: 2, margin: 10, tension: 0.3, lambda: 1, wall: 1, stripes: false };
+  const done = {
+    type: 'done',
+    grid: { spacing: 2, nx: 1, nz: 1 },
+    heights: Float32Array.of(0),
+    stripes: null,
+    unsettled: [],
+    seconds: { terrain: 0, stripes: 0 },
+  };
+  /** A map on a worker that says `messages`; `draw` its drawing. */
+  const run = (messages, draw = () => {}) => {
+    const worker = new EventTarget();
+    let [ended, drawn, asked] = [0, 0, null];
+    Object.assign(worker, { postMessage: (request) => (asked = request), terminate: () => ended++ });
+    const say = (data) => worker.dispatchEvent(Object.assign(new Event('message'), { data }));
+    const map = solveCourseMap(
+      layout,
+      settings,
+      () => {
+        drawn++;
+        draw();
+      },
+      () => {},
+      () => worker,
+    );
+    for (const message of messages)
+      if (message === 'end') map.end();
+      else say(message);
+    return { ended, drawn, asked, solved: map.solved, status: map.status };
+  };
+  assert.equal(run([]).ended, 0);
+  assert.equal(run([]).asked.stripes, null);
+  const solved = run([done, done]);
+  assert.deepEqual([solved.ended, solved.drawn, solved.solved], [1, 1, true]);
+  const ended = run(['end', done]);
+  assert.deepEqual([ended.ended, ended.drawn, ended.solved], [1, 0, false]);
+  const undrawable = () => {
+    throw new Error('too large');
+  };
+  for (const failed of [run([{ type: 'error', message: 'too large' }]), run([done], undrawable)]) {
+    assert.deepEqual([failed.ended, failed.solved], [1, false]);
+    assert.match(failed.status, /failed: too large/);
+  }
 });

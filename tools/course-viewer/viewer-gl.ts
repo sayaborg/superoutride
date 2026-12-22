@@ -282,8 +282,8 @@ void main() {
 }`;
 
 /**
- * The terrain's color: its pair's brighter color where `cos θ > 0` and the darker elsewhere (their mean with the
- * stripes off, and blending to it where a stripe is narrower than a pixel), a wall's always the darker. The pair is the
+ * The terrain's color: its pair's brighter color where `cos θ > 0` and the darker elsewhere (blending to their mean
+ * where a stripe is narrower than a pixel), a wall's always the darker; without stripes, one color. The pair is the
  * one whose share, linear across the triangle from its corners' (a pair a corner does not keep has none there), is
  * largest.
  */
@@ -293,7 +293,6 @@ ${DEPTH_GLSL}
 ${SHADE_GLSL}
 uniform vec4 uColor;
 uniform float uHasStripes;
-uniform float uStripesOn;
 uniform sampler2D uPairColors;
 in float vPhase;
 in vec3 vWeights;
@@ -322,7 +321,7 @@ void main() {
     vec4 bright = texelFetch(uPairColors, ivec2(0, int(pair + 0.5)), 0);
     vec4 dark = texelFetch(uPairColors, ivec2(1, int(pair + 0.5)), 0);
     vec4 mean = mix(bright, dark, 0.5);
-    float blur = uStripesOn > 0.5 ? clamp(fwidth(vPhase) / 3.14159 - 0.5, 0.0, 1.0) : 1.0;
+    float blur = clamp(fwidth(vPhase) / 3.14159 - 0.5, 0.0, 1.0);
     color = vWall > 0.5 ? dark : mix(cos(vPhase) > 0.0 ? bright : dark, mean, blur);
   }
   outColor = shaded(color);
@@ -1520,8 +1519,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       gl.depthMask(true);
     },
     /**
-     * The terrain, in its stripes' colors (`stripes`, or their means) or in `color` where it has none, lit by the frame's
-     * light, marking the ground's stencil (for the shadows) as the ground does.
+     * The terrain, in its stripes' colors or, without `stripes` or having none, in `color`, lit by the frame's light, marking the ground's stencil (for the shadows) as the ground does.
      */
     drawTerrain(view: ViewParameters, color: readonly number[], stripes: boolean) {
       if (!terrainGrid) return;
@@ -1532,8 +1530,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         setDepthUniforms(program, view, false);
         setLight(program, true);
         gl.uniform4f(program.uniforms.get('uColor')!, color[0]! / 255, color[1]! / 255, color[2]! / 255, 1);
-        gl.uniform1f(program.uniforms.get('uHasStripes')!, terrainGrid!.stripes ? 1 : 0);
-        gl.uniform1f(program.uniforms.get('uStripesOn')!, stripes ? 1 : 0);
+        gl.uniform1f(program.uniforms.get('uHasStripes')!, stripes && terrainGrid!.stripes ? 1 : 0);
       });
       gl.disable(gl.STENCIL_TEST);
     },

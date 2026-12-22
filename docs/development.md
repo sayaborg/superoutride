@@ -331,7 +331,8 @@ The **course map** (the Map button) draws the whole course on the land around it
 Each placed Section is a ribbon: its road and ground out to its course limits, at its profile's height Y(s), level
 across. The map's grid covers the ribbons' rectangle seen from above and a margin around it (100 m at first) with nodes
 a spacing apart (2 m at first); a grid of more than 4,000,000 nodes is coarsened to the finest quarter metre that holds
-no more. A node lies on each ribbon that covers it, edges included; a grid too coarse to have one draws no terrain and
+no more, and a margin too small for the terrain (24 m each way, or three nodes' spacings where those are more) is
+widened to it. A node lies on each ribbon that covers it, edges included; a grid too coarse to have one draws no terrain and
 says so.
 
 1. **Terrain.** The terrain's heights H at the nodes and its walls J minimise
@@ -362,7 +363,7 @@ says so.
    ground beyond a wall moves with it) and each wall's own share. Ground that standing walls cut off from every held
    node, which nothing in E holds, is first moved to where it costs least, its ribbons' pull against its walls' costs,
    and the wall or node there laid down or held. The page shows the progress, the time and the terrain's range of
-   heights; the same course and settings give the same terrain.
+   heights, or what failed, which touches nothing else the page shows; the same course and settings give the same terrain.
 2. **Stripes.** The terrain is striped by a phase θ: bright where `cos θ > 0`. On each side of a ribbon, the outermost
    ground color's switches along s bound its bands: a band lies between two switches of one pair of colors (the colors
    before and after it the same, its own the other). On a band θ runs linearly in s by π, from `−π/2` on the brighter
@@ -394,7 +395,9 @@ between them in the darker color of its ground's pair; the cut cells keep their 
 whole, the terrain is drawn at every second node (or fourth, …) so that no more than about a million cells are drawn
 (and the walls only at every node); where a stripe is narrower than a pixel its pair's colors blend to their mean. The
 course map's settings are the grid's spacing and margin, t, λ, μ, the height scale and the stripes (on at first; off,
-each pair's mean). The height scale (1 at first) stretches the heights of the ground, the ribbons and the terrain alone:
+the terrain is drawn in one color, and opened off its stripes are not solved). The map belongs to the open course: it is
+solved when the Map button first shows it and again when a setting it is solved for changes; closing it ends a solve
+under way and keeps a finished one, and opening another course ends it and its worker. The height scale (1 at first) stretches the heights of the ground, the ribbons and the terrain alone:
 what stands on the ground (a wall, a standing board, a curtain) keeps its height above it and a picture its size, what
 lies on it lies on the stretched ground, the lines are stretched whole, and the game's camera stands as high above the
 stretched road as above the road.
