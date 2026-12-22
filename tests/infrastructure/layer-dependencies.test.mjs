@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
+import { isBuiltin } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -110,6 +111,9 @@ function typeOnly(node) {
       clause.elements.every((element) => element.isTypeOnly))
   );
 }
+
+/** A Node module's name with its prefix, whether or not it is imported by it. */
+const nodeModule = (ref) => `node:${ref.replace(/^node:/, '')}`;
 
 /** A module's references; `runtime` leaves out those that bring types alone. */
 function moduleReferences(file, text, { runtime = false } = {}) {
@@ -231,6 +235,8 @@ test('module discovery includes type imports, re-exports, dynamic imports and wo
     './worker.ts',
     './processor.js',
   ]);
+  // A Node module is one with its prefix or without it.
+  assert.deepEqual(['fs', 'node:fs', 'fs/promises'].map(nodeModule), ['node:fs', 'node:fs', 'node:fs/promises']);
 });
 
 test('run-time references leave out what brings types alone and worker entries', () => {
@@ -350,7 +356,7 @@ test('engine and authoring dependencies follow their declared directions, includ
       );
       const targets = [];
       for (const ref of moduleReferences(file, text)) {
-        if (ref.startsWith('node:')) targets.push(ref);
+        if (isBuiltin(ref)) targets.push(nodeModule(ref));
         const to = dependencyTarget(file, ref, config.options);
         if (!to) continue;
         checkDirection(from, to);
@@ -359,18 +365,25 @@ test('engine and authoring dependencies follow their declared directions, includ
       graph.set(from, targets);
     }
   }
-  // The authoring core runs in Node and in the browser: nothing it reaches imports a Node module or the shell.
-  const reached = [...graph.keys()].filter((file) => file.startsWith('tools/authoring/'));
-  for (const file of reached)
-    for (const target of graph.get(file) ?? []) {
-      // Relative imports name the emitted `.js` file of a TypeScript source.
-      const to = graph.has(target) ? target : target.replace(/\.js$/, '.ts');
+  // What runs in the browser reaches no Node module: the game, the tools' shared parts, the course viewer, and the
+  // authoring core, which runs in Node too and so reaches no shell either.
+  const reach = (roots, refused) => {
+    const reached = [...graph.keys()].filter((file) => roots.some((root) => file.startsWith(root)));
+    for (const root of roots)
       assert.ok(
-        !to.startsWith('node:') && !to.startsWith('src/shell/'),
-        `authoring core reaches a platform module: ${file} -> ${to}`,
+        reached.some((file) => file.startsWith(root)),
+        `${root} holds no source`,
       );
-      if (!reached.includes(to)) reached.push(to);
-    }
+    for (const file of reached)
+      for (const target of graph.get(file) ?? []) {
+        // Relative imports name the emitted `.js` file of a TypeScript source.
+        const to = graph.has(target) ? target : target.replace(/\.js$/, '.ts');
+        assert.ok(!to.startsWith(refused), `${roots.join(', ')} reaches ${refused}: ${file} -> ${to}`);
+        if (!reached.includes(to)) reached.push(to);
+      }
+  };
+  reach(['src/', 'tools/authoring/', 'tools/browser-shared/', 'tools/course-viewer/'], 'node:');
+  reach(['tools/authoring/'], 'src/shell/');
   // The road data tool's ROM reading runs in the browser too (the sprite editor's ROM extract): the zips, the ROM set,
   // each original's `-rom` module and the sprite reading the sprite editor imports reach no Node module.
   const reading = [...graph.keys()].filter((file) =>
