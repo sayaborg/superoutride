@@ -9,6 +9,7 @@
  * one this CPU runs. A call may watch addresses, reading the registers and memory before the instruction at each runs.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
+import { encodedLength, movesPeripheral } from './instructions-68000.js';
 
 const BYTE = 1,
   WORD = 2,
@@ -495,6 +496,7 @@ export class Cpu68000 {
   private step() {
     const at = this.pc;
     const op = this.fetch();
+    if (encodedLength(op) === null) throw this.unknown();
     const mode = (op >> 3) & 7,
       reg = op & 7,
       high = (op >> 9) & 7;
@@ -504,7 +506,7 @@ export class Cpu68000 {
     };
     switch (op >> 12) {
       case 0x0: {
-        if ((op & 0x138) === 0x108) throw this.unknown(); // movep
+        if (movesPeripheral(op)) throw this.unknown();
         if (op & 0x100) return this.bit((op >> 6) & 3, this.d[high]!, mode, reg);
         if ((op & 0xff00) === 0x0800) return this.bit((op >> 6) & 3, this.fetch() & 0xff, mode, reg);
         return this.immediate(op, mode, reg);

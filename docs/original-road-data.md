@@ -90,8 +90,8 @@ holds and links the section here that states its rule; this is their one map.
     account](#the-read-account) among them (`read-account`);
   - _K's_: the [shared constants](#shared-constants) (`shared-constants`) and K's table of looks (`sprite-table.json`).
 - **The CPUs** (`cpu/`), how a CPU's program is read, whatever its board: a 16-bit program's words and the halves it is
-  interleaved from and a program from its pairs of ROMs (`program-words`), the instructions a 68000 routine can run, walked by their encodings
-  (`routine-paths`) and a 68000 for the research commands (`cpu-68000`).
+  interleaved from and a program from its pairs of ROMs (`program-words`), what a 68000 instruction is by its first word
+  (`instructions-68000`), the instructions a routine can run, walked from its entry (`routine-paths`), and a 68000 for the research commands (`cpu-68000`).
 - **Sega's 16-bit hardware** (`sega-16/`), how its hardware is read and nothing of the port: the images the ROMs make
   (`rom-images`: the tile ROMs' bit planes and a tile's pixels, the sprite ROMs'
   words, the road ROM's lines and an edge's pixels a line fitted across them), the sprite hardware's pixels (`sprite-pixels`), and the display the originals draw on (`display`: its screen's 224 rows, its pixels' 15/14 aspect, the shadow pen 10, the
