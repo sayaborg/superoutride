@@ -7,7 +7,7 @@ import { mix } from './seed-mix.js';
 /**
  * Game timing from contact, POLE POSITION II's explosion's: its frames a second (its screen's, 24.576 MHz / 4 / 384 /
  * 264), the frame its debris is cleared at, which ends the blast, and the frame the vehicle is back at, as its script
- * (`content/originals/explosions/polepos2-explosion.json`) gives them; unrelated to a vehicle's physical failure or
+ * (`content/explosions/polepos2-explosion.json`) gives them; unrelated to a vehicle's physical failure or
  * fuel.
  */
 const FRAMES_A_SECOND = 24_576_000 / 4 / 384 / 264;

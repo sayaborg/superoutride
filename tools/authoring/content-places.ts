@@ -33,7 +33,7 @@ export const contentWriter = (path: string): ContentWriter =>
 const ROOT_FILES: readonly string[] = [COURSE_TEXTS_PATH];
 const ROOT_DIRECTORIES: ReadonlySet<string> = new Set([
   // What an author writes: one kind of thing a directory.
-  ...['audio', 'course-sounds', 'courses', 'driving', 'effects', 'front-end', 'hud-design-sources'],
+  ...['audio', 'course-sounds', 'courses', 'driving', 'effects', 'explosions', 'front-end', 'hud-design-sources'],
   ...['hud-picture-sources', 'images', 'impacts', 'materials', 'music', 'puffs', 'screen-picture-sources'],
   ...['screen-pictures', 'series', 'sky-sources', 'sprite-sources', 'sprites', 'surface-sounds', 'text-tiles'],
   ...['vehicles'],
@@ -113,8 +113,8 @@ export function imageNameOfPath(path: string): string | null {
 export const imagePath = (places: ContentPlaces, name: string) =>
   places.images.get(name) ?? `images/${name}${IMAGE_EXTENSION}`;
 
-/** Where an original's explosion script lies under `content/` ([POLE POSITION II road data](../../docs/pole-position-ii-road-data.md#its-explosion)). */
-export const explosionPath = (name: string) => `${ORIGINALS_PLACE}/explosions/${name}.json`;
+/** Where an explosion's script lies under `content/` ([Authored contact response](../../docs/content-and-gameplay.md#authored-contact-response)). */
+export const explosionPath = (name: string) => `explosions/${name}.json`;
 /** The path of the course `id` under `content/`: its place's, or the hand-made place's where it lies in neither. */
 export const coursePath = (places: ContentPlaces, id: string) =>
   places.courses.get(id) ?? `courses/${id}${COURSE_EXTENSION}`;

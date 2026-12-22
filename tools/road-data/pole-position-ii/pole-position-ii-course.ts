@@ -55,7 +55,7 @@ import {
   readObjectReach,
   readObjects,
   readObjectScales,
-  readProjection,
+  sourceMetres,
   readPuddleAhead,
   readScenery,
   readSceneryReach,
@@ -81,8 +81,6 @@ import {
   type ObjectPart,
 } from './pole-position-ii-boards.js';
 import { paletteName } from '../shared/pixel-grid.js';
-import { EXPLOSION_SCRIPT, polePositionIIExplosion } from './pole-position-ii-explosion.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { courseModel } from '../shared/course-models.js';
 import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { polePositionIIAccount } from './pole-position-ii-account.js';
@@ -321,9 +319,7 @@ export function polePositionIICourses(set: RomSet) {
   const placedRecords = new Set<SceneryPlace | ObjectPlace>();
   const pictures = readBoardPictures(p);
   const reach = readSceneryReach(p);
-  const projection = readProjection(p);
-  const lateralMetres = (STEP_METRES * projection.lateral) / ROAD_STEP_PIXELS;
-  const pixelMetres = (STEP_METRES * projection.pixel) / ROAD_STEP_PIXELS;
+  const { lateral: lateralMetres, pixel: pixelMetres } = sourceMetres(p);
   // The player's car's limits, the program's ([POLE POSITION II's road
   // across](../../../docs/pole-position-ii-road-data.md#pole-position-iis-road-across)): its x's word's ends, metres.
   const carLimit = readCarLimit(p) * lateralMetres;
@@ -352,10 +348,6 @@ export function polePositionIICourses(set: RomSet) {
   const boardOf = new Map(boards.map((b) => [b.name, b]));
   const grid = readGrid(p);
   const { factor, metres } = intervalMetres(p, SPEED_ENTRY);
-  // The player's car's explosion: its script, its fireball's and debris' pictures, about the car's road line.
-  const explosion = polePositionIIExplosion(p, pixelMetres, scales.get(PUDDLE)!, metres);
-  for (const { image } of [...explosion.pictures, ...explosion.debrisPictures]) outputs.file(image.path, image.bytes);
-  outputs.file(EXPLOSION_SCRIPT, explosion.script);
   // Each course's lap, on its model where it has one, else its table's, turned once round.
   const onModels = new Map(polePositionIIModelLaps(p).map((lap) => [lap.course, lap]));
   const courses = COURSE_IDS.map((id, c) => {
@@ -554,33 +546,8 @@ export function polePositionIICourses(set: RomSet) {
       pixelMetres: Number(pixelMetres.toPrecision(5)),
       // A row's first and second cars' laterals, metres right of P, and the player's x in those places.
       grid: { right: [0, 1].map((k) => round3(-grid.lateral(k) * lateralMetres)), playerX: grid.x },
-      explosion: explosionReport(explosion),
       courses,
     },
-  };
-}
-
-/**
- * The explosion as the report gives it: the player's car's depth, road line and size, a screen pixel there, the
- * debris' units and picture's pixel, metres, and its pictures' sizes, metres; its frames' count to the car's return and
- * the frame command 6 sets $81FE.
- */
-function explosionReport(explosion: ReturnType<typeof polePositionIIExplosion>) {
-  const { car, scales } = explosion;
-  const four = (v: number) => Number(v.toPrecision(4));
-  return {
-    car: { depth: car.depth, line: car.line, size: car.size },
-    screenPixel: four(scales.screenPixel),
-    debris: { across: four(scales.debris.across), up: four(scales.debris.up), along: four(scales.debris.along) },
-    debrisPixel: four(scales.debrisPixel),
-    pictures: explosion.pictures.map((p) => ({
-      name: p.name,
-      width: round3(p.width),
-      height: round3(p.grid.height / SPRITE_SOURCE_TEXELS_PER_METER),
-    })),
-    debrisPictures: explosion.debrisPictures.map((p) => ({ name: p.name, width: round3(p.width) })),
-    recovers: explosion.document.recovers,
-    signal: explosion.signal,
   };
 }
 

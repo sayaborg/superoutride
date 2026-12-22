@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-/** The explosion's script as the conversion wrote it (CI holds no ROM). */
+/** The explosion's script as `npm run contact-explosion` wrote it (CI holds no ROM). */
 const script = JSON.parse(
-  readFileSync(new URL('../../content/originals/explosions/polepos2-explosion.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../content/explosions/polepos2-explosion.json', import.meta.url), 'utf8'),
 );
 
 /** The frames as the original's script draws them: [from, to, what], the fireball as `picture-size`. */

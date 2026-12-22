@@ -7,7 +7,7 @@ import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { PolePositionII } from './pole-position-ii-rom.js';
 import { COURSES } from './pole-position-ii-road.js';
-import { CAR_X_END } from './pole-position-ii-constants.js';
+import { CAR_X_END, ROAD_STEP_PIXELS, STEP_METRES } from './pole-position-ii-constants.js';
 
 /** A board's place: the road position's high word (256 an interval), its side's lateral, objects' units, and its kind. */
 export interface SceneryPlace {
@@ -166,6 +166,13 @@ export function readProjection(p: PolePositionII) {
   const [size] = instruction(p.second, 0x0b72, [0x0101, null, 0xb311, 0xffff, 0xab10], "a board's size at its row");
   if (four !== 4 || size !== 4) throw romDiffers("The boards' projection is not about road line −4");
   return { lateral: 2 ** shift! / 2 ** 16, pixel: 1 / 2 / 32 };
+}
+
+/** A road's lateral unit and a board's source pixel in metres (`readProjection`), by the road's steps. */
+export function sourceMetres(p: PolePositionII) {
+  const { lateral, pixel } = readProjection(p);
+  const metres = STEP_METRES / ROAD_STEP_PIXELS;
+  return { lateral: metres * lateral, pixel: metres * pixel };
 }
 
 /** The objects' kinds as the second program's 0x0A1E draws them (its table at 0x0A66) that the courses stand. */

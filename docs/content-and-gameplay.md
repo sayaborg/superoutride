@@ -2327,9 +2327,9 @@ alone) do not (K, 2026-11-08: the player's and the AI's vehicles move by the sam
 Fireball and debris cast no shadow and enter the scene's ordinary depth order; they touch nothing. During `recovering`
 neither the vehicle nor a blast is drawn; recovery makes the vehicle visible again. The player's sequence increment
 sounds one `explosion` recording and suppresses the ordinary impact recordings while stopped. Leaving or replacing the
-run stops the recording; other vehicles' explosions are visual only, like their ordinary contacts. The script and the
-pictures are POLE POSITION II's, which the road data tool writes (`content/originals/explosions/`,
-`content/originals/images/`). The sound is reproducible with `npm run contact-explosion` (Node 24 and FFmpeg): the 1.2 s
+run stops the recording; other vehicles' explosions are visual only, like their ordinary contacts. `npm run
+contact-explosion` makes it whole, with no course of an original's: the script (`content/explosions/`) and the pictures
+(`content/images/`) from POLE POSITION II's ROMs, which its `--check` compares alone, and the sound with FFmpeg: the 1.2 s
 synthesized AAC recording under `content/effects/`, an original provisional game sound, not a sampled recording from
 POLE POSITION.
 

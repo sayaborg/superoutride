@@ -347,7 +347,7 @@ async function puffStep(from: ContentStore, materialIds: readonly string[]) {
   return delivered('puffs', read);
 }
 
-/** The contact explosion: its script, an original's, and the pictures it names, each admitted as delivered. */
+/** The contact explosion: its script and the pictures it names, each admitted as delivered. */
 async function explosionStep(from: ContentStore, places: ContentPlaces) {
   const scriptPath = explosionPath(CONTACT_EXPLOSION_SCRIPT),
     scriptValue = parseJson(await from.read(scriptPath), `content/${scriptPath}`),

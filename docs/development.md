@@ -547,7 +547,8 @@ which nothing reads. The build admits the saved pictures and draws nothing.
 The road data tool raises the originals' courses from their program ROMs ([Original road data](original-road-data.md)).
 It runs as `npm run road-data -- <command>`: each conversion's command, `<original>-course`, made from the register of
 the originals (`originals-register`, each original's ROM source and conversion), `originals` and `account`
-(`originals-commands`), and OUTRUN's local originals (`outrun-sounds`); what its commands share is
+(`originals-commands`), OUTRUN's local originals (`outrun-sounds`) and the contact explosion (`contact-explosion`,
+as `npm run contact-explosion`); what its commands share is
 `road-data-commands`'. The research on the ROMs (dumps, tick runs, the grades' pieces solved, the research aids) is the
 [research tool](#research-tools)'s, which reads the ROMs the same way. Both tools run on the Node version `package.json`'s `engines` names alone and otherwise stops before anything else, naming
 both: another version may differ in a result's last digit and fail a check as if the ROMs differed. Each original's

@@ -8,16 +8,14 @@ import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { FRAMES_A_SECOND, PIXEL_ASPECT } from '../pole-position-hardware/display.js';
 import { colorPalette, composeSprites, objectImage, objectPart } from './pole-position-ii-boards.js';
-import { HIGH_UNITS } from './pole-position-ii-road.js';
+import { SPEED_ENTRY } from './pole-position-ii-constants.js';
+import { HIGH_UNITS, intervalMetres } from './pole-position-ii-road.js';
 import type { PolePositionII } from './pole-position-ii-rom.js';
-import { readView } from './pole-position-ii-scenery.js';
+import { PUDDLE, readObjectScales, readView, sourceMetres } from './pole-position-ii-scenery.js';
 
 /** A big sprite's pixels across, and a small one's. */
 const BIG = 32;
 const SMALL = 16;
-
-/** The explosion script's file, among the originals' outputs. */
-export const EXPLOSION_SCRIPT = 'explosions/polepos2-explosion.json';
 
 /** A fireball picture's name: its picture and its size register. */
 export const fireballName = (picture: number, size: number) => `polepos2-explosion-${picture}-${size}`;
@@ -423,23 +421,19 @@ function readFireball(p: PolePositionII) {
 }
 
 /**
- * The player's car's explosion: its script, its pictures (each its name, picture and image) and its scales, metres,
- * a board's source pixel `pixelMetres` across, the car's `carShare` of it (its 0x0B1C beside a board's 0x0B6C), and an
- * interval of the clock `intervalMetres` long.
+ * The player's car's explosion: its script, its pictures (each its name, picture and image) and its scales, metres:
+ * from a board's source pixel (`sourceMetres`), the car's share of it, a puddle's too (3/8 of its line, its 0x0B1C beside
+ * a board's 0x0B6C), and an interval of the clock.
  */
-export function polePositionIIExplosion(
-  p: PolePositionII,
-  pixelMetres: number,
-  carShare: number,
-  intervalMetres: number,
-) {
+export function polePositionIIExplosion(p: PolePositionII) {
+  const carShare = readObjectScales(p).get(PUDDLE)!;
   const car = readPlayerCar(p);
   const fire = readFireball(p);
   if (fire.from !== car.carPictures) throw romDiffers("The explosion's fireball and car pictures do not part alike");
   const script = readScript(p, car.carPictures);
   const debris = readDebris(p, script.debris);
   // The car's picture, 32 pixels of `carShare` a board's, is drawn its size + 1 rows on its road line: a screen pixel.
-  const screen = (pixelMetres * carShare * BIG) / (car.size + 1);
+  const screen = (sourceMetres(p).pixel * carShare * BIG) / (car.size + 1);
   const { depth, size, scale } = debris.projection;
   const debrisSize = Math.floor(size / depth);
   const scales = {
@@ -449,7 +443,7 @@ export function polePositionIIExplosion(
     debris: {
       across: (screen * scale) / depth,
       up: (screen * PIXEL_ASPECT * scale) / depth,
-      along: ((car.behind + car.depth) * intervalMetres) / HIGH_UNITS / depth,
+      along: ((car.behind + car.depth) * intervalMetres(p, SPEED_ENTRY).metres) / HIGH_UNITS / depth,
     },
     debrisPixel: (screen * (debrisSize + 1)) / SMALL,
   };
@@ -481,8 +475,8 @@ export function polePositionIIExplosion(
   });
   const document = {
     about:
-      "POLE POSITION II's explosion of the player's car, read from its second program by `npm run road-data -- " +
-      "pole-position-ii-course` (POLE POSITION II road data, Its explosion): each frame's drawing from the contact, " +
+      "POLE POSITION II's explosion of the player's car, read from its second program by `npm run " +
+      "contact-explosion` (POLE POSITION II road data, Its explosion): each frame's drawing from the contact, " +
       'the frames a second, when the car is back, and its debris: when each two are thrown, when they are cleared, ' +
       "each piece's picture, a unit's metres and the original's rule in its integers.",
     framesASecond: FRAMES_A_SECOND,
