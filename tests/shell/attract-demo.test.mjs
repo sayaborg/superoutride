@@ -134,6 +134,51 @@ test("the demo holds the shown and the next series' runs, and a series shown aga
   assert.deepEqual(held(runs), ['a', 'b']);
 });
 
+test('one series loads at a time, and only the one chosen last takes its load, be it a reel or a failure', async () => {
+  const loads = [];
+  const demo = createAttractDemo(
+    threeSeries,
+    vehicles,
+    courses,
+    () => 0,
+    (request) => new Promise((resolve, reject) => loads.push({ id: request.classId, resolve, reject })),
+    () => scene,
+  );
+  let released = 0;
+  const reel = () => ({
+    films: [{ subjects: ['FILM'], ended: false, step: () => false, draw() {} }],
+    dispose: () => released++,
+  });
+  demo.enter();
+  loads[0].resolve(reel());
+  await settle();
+  // The shown series is a and the next, b, loads; pressed again and again, nothing more loads until it is done.
+  for (let i = 0; i < 100; i++) demo.steer('DOWN');
+  assert.deepEqual(
+    loads.map((l) => l.id),
+    ['a', 'b'],
+  );
+  // The replaced series' failure is nobody's: the one chosen last loads, and b stays open.
+  loads[1].reject(new Error('replaced'));
+  await settle();
+  assert.deepEqual(
+    loads.map((l) => l.id),
+    ['a', 'b', 'b'],
+  );
+  // A replaced series' reel is released, and the shown turn goes on.
+  demo.steer('DOWN');
+  loads[2].resolve(reel());
+  await settle();
+  assert.equal(released, 1);
+  assert.equal(loads.at(-1).id, 'c');
+  loads.at(-1).resolve(reel());
+  await settle();
+  // The chosen one's own reel ends the shown turn.
+  assert.equal(released, 2);
+  demo.dispose();
+  assert.equal(released, 3);
+});
+
 test('a run that ends ends its turn early and is released', async () => {
   const { demo, runs } = demoOf(100);
   demo.enter();
