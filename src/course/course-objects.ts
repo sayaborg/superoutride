@@ -1,3 +1,5 @@
+import type { PieceBody } from '../image/broken-pieces.js';
+
 /**
  * A solid object on a Section: at station `s` and lateral `l`, a solid width across the road with no depth along it,
  * from `bottom` to `top` metres of height. A movable object has a mass (kg), the elevation a hit throws it at, the pieces it flies as (one: thrown whole) and its start by itself (`near`: a vehicle that comes `meters` or less
@@ -13,7 +15,7 @@ export interface CourseObject {
   readonly movable: {
     readonly mass: number;
     readonly launchRadians: number;
-    readonly pieces: readonly CoursePiece[];
+    readonly pieces: readonly PieceBody[];
     /** How high its picture's centre lies over its foot, metres: where it turns about. */
     readonly centreHeight: number;
     readonly near: {
@@ -25,18 +27,6 @@ export interface CourseObject {
       readonly between: readonly [from: number, to: number] | null;
     } | null;
   } | null;
-}
-
-/**
- * A piece a movable object flies as: its share of the object's mass, where its picture's base point lies from the
- * object's (`across` right and `up`, metres) and where its centre lies from the object's (`centreAcross`, `centreUp`).
- */
-export interface CoursePiece {
-  readonly share: number;
-  readonly across: number;
-  readonly up: number;
-  readonly centreAcross: number;
-  readonly centreUp: number;
 }
 
 /**
