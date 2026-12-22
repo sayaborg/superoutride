@@ -7,8 +7,9 @@ import type { DocumentSource } from './document-catalog.js';
 /** How delivery reads bytes: `fetch` in browsers, a file read in Node. */
 export type ContentTransport = (url: URL) => Promise<Uint8Array<ArrayBuffer>>;
 
-async function fetchContentBytes(url: URL): Promise<Uint8Array<ArrayBuffer>> {
-  const response = await fetch(url);
+/** Fetch the bytes at `url`, as `init` says. */
+export async function fetchContentBytes(url: URL, init?: RequestInit): Promise<Uint8Array<ArrayBuffer>> {
+  const response = await fetch(url, init);
   if (!response.ok) throw new Error(`Content request failed (${response.status}): ${url.pathname}`);
   return new Uint8Array(await response.arrayBuffer());
 }
@@ -77,7 +78,7 @@ function deliveryOf(
 /** The manifest is the bootstrap index; every indexed payload is verified before decoding. */
 export async function loadContentManifest(
   root: URL,
-  transport: ContentTransport = fetchContentBytes,
+  transport: ContentTransport = (url) => fetchContentBytes(url),
 ): Promise<ContentDelivery> {
   const manifest = requireLoaded(
     readContentManifest(decodeContentJson(await transport(new URL('manifest.json', root)))),
