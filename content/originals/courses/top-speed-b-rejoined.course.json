@@ -64374,7 +64374,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "color": 0 },
-          "window": { "image": "topspeed-127-126-360", "lateral": -13.3156641804101, "groundOffset": 0 },
+          "window": { "image": "topspeed-127-126-360", "lateral": -13.315664180410106, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -65176,7 +65176,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "top-speed-sky-0-2-5", "horizonY": 320, "yawOrigin": 38.396828 },
-          "window": { "image": "topspeed-090-091-360", "lateral": -13.3156641804101, "groundOffset": 0 },
+          "window": { "image": "topspeed-090-091-360", "lateral": -13.315664180410106, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -67161,7 +67161,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "color": 0 },
-          "window": { "image": "topspeed-055-054-470", "lateral": -11.5156641804101, "groundOffset": 0 },
+          "window": { "image": "topspeed-055-054-470", "lateral": -11.515664180410107, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -69296,7 +69296,7 @@
           "at": { "joint": "c0", "offset": 0 },
           "name": "STAGE 3",
           "background": { "image": "top-speed-sky-0-2-5", "horizonY": 320, "yawOrigin": 290.223817 },
-          "window": { "image": "topspeed-090-091-470", "lateral": -11.5156641804101, "groundOffset": 0 },
+          "window": { "image": "topspeed-090-091-470", "lateral": -11.515664180410107, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -124159,7 +124159,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "color": 0 },
-          "window": { "image": "topspeed-061-060-470", "lateral": -8.23579595852238, "groundOffset": 0 },
+          "window": { "image": "topspeed-061-060-470", "lateral": -8.235795958522376, "groundOffset": 0 },
           "transition": 0
         }
       ],
@@ -125000,7 +125000,7 @@
           "at": { "joint": "s0", "offset": 0 },
           "name": "STAGE 5",
           "background": { "image": "top-speed-sky-2-1-9", "horizonY": 320, "yawOrigin": 325.974953 },
-          "window": { "image": "topspeed-079-080-470", "lateral": -8.23579595852238, "groundOffset": 0 },
+          "window": { "image": "topspeed-079-080-470", "lateral": -8.235795958522376, "groundOffset": 0 },
           "transition": 0
         }
       ],
