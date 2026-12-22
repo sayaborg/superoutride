@@ -40,8 +40,11 @@ test('SUPER HANG-ON is a one-make of the NSR500 of 1984 in its eight liveries, t
   assert.equal(runClass.fixedColors, true);
   for (const road of runClass.courses) {
     assert.deepEqual(
-      road.entries.map((entry) => [entry.vehicle, entry.color, entry.slot]),
-      liveries.map((color, slot) => ['NSR500_1984', color, slot]),
+      road.entries.map(({ car, start }) => [car, start]),
+      liveries.map((color, slot) => [
+        { vehicle: 'NSR500_1984', color },
+        { from: 'grid', slot, stages: null },
+      ]),
     );
     // Its traffic is one group of the racing line, the NSR500 alone, drawn in any of the set's colors.
     assert.deepEqual(

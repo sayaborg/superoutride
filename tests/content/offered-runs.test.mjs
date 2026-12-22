@@ -31,7 +31,7 @@ test('a candidate without its own grid entry starts no run, in RACE or TIME ATTA
   // SUNDAY DRIVERS' family cars, its one grid entry, the player's whichever car, taken by the Nova.
   const named = series.seriesClass('sunday-drivers', 'family-cars');
   const alone = withOffer(named, 'outrun-a', ({ entries }) => ({
-    entries: entries.map((entry) => ({ ...entry, vehicle: 'CHEVROLET_NOVA_1975' })),
+    entries: entries.map((entry) => ({ ...entry, car: { vehicle: 'CHEVROLET_NOVA_1975', color: 'none' } })),
   }));
   for (const session of ['RACE', 'TIME_ATTACK'])
     assert.throws(

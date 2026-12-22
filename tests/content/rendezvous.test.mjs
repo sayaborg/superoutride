@@ -51,8 +51,11 @@ test("RENDEZVOUS: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage wh
   runClass.courses.forEach((road, k) => {
     const [player, ...others] = road.entries;
     assert.deepEqual(
-      [player.vehicle, player.color, player.stages, player.slot, player.appears],
-      ['TESTAROSSA', 'rosso-corsa', null, 0, null],
+      [player.car, player.start],
+      [
+        { vehicle: 'TESTAROSSA', color: 'rosso-corsa' },
+        { from: 'grid', slot: 0, stages: null },
+      ],
     );
     assert.equal(road.timeMargin, outrun.classes[0].courses[k].timeMargin);
     // Stage 1's rival, in its own color, appears on COCONUT BEACH's right road, on its centre lane e, 1180 m into the
@@ -72,21 +75,19 @@ test("RENDEZVOUS: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage wh
     // they drive to the goal.
     const queue = rivals.slice(0, 3).reverse();
     assert.deepEqual(
-      others.map((entry) => [entry.vehicle, entry.color, entry.stages, entry.slot, entry.appears]),
+      others.map(({ car, start }) => [car, start]),
       [
         ...rivals.map((vehicle, n) => [
-          vehicle,
-          own(vehicle),
-          { first: Math.max(1, n), last: n === 3 ? 5 : n + 1, fork: n === 3 ? null : 1 },
-          null,
-          { ...at(n), offset: 50 },
+          { vehicle, color: own(vehicle) },
+          {
+            from: 'road',
+            stages: { first: Math.max(1, n), last: n === 3 ? 5 : n + 1, fork: n === 3 ? null : 1 },
+            appears: { ...at(n), offset: 50 },
+          },
         ]),
         ...queue.map((vehicle, n) => [
-          vehicle,
-          own(vehicle),
-          { first: 4, last: 5, fork: null },
-          null,
-          { ...at(4), offset: 74 - 12 * n },
+          { vehicle, color: own(vehicle) },
+          { from: 'road', stages: { first: 4, last: 5, fork: null }, appears: { ...at(4), offset: 74 - 12 * n } },
         ]),
       ],
     );
@@ -158,7 +159,7 @@ test('every road shows the same messages: each stage 1 to 4 rival, by its name, 
     const rivals = road.entries.slice(1);
     const entries = rivals.map((entry, i) => ({
       id: `r${i}`,
-      messages: runMessages(entry.messages, vehicleOf(entry.vehicle)),
+      messages: runMessages(entry.messages, vehicleOf(entry.car.vehicle)),
     }));
     const ids = rivals.map((_, i) => `r${i}`);
     const fork = (competitorId, ahead, leaves) => ({ competitorId, kind: 'fork', ahead, leaves });
@@ -200,19 +201,22 @@ test('SPORTS CARS: the RX-7 on TOP SPEED REJOINED, no clock, three American riva
   for (const road of sports.courses) {
     const [player, ...rivals] = road.entries;
     assert.deepEqual(
-      [player.vehicle, player.color, player.slot, player.course],
-      ['RX_7_TURBO_II_1987', 'sunrise-red', 0, null],
+      [player.car, player.start],
+      [
+        { vehicle: 'RX_7_TURBO_II_1987', color: 'sunrise-red' },
+        { from: 'grid', slot: 0, stages: null },
+      ],
     );
     // Four cars drive A to D, one each (K, 2026-12-21): the rivals the other three courses in their order, the C3 the
     // first, the C4 the second and the Trans Am the third, each its own road and nothing else.
     const others = ['a', 'b', 'c', 'd'].map((c) => `top-speed-${c}-rejoined`).filter((c) => c !== road.course);
     assert.deepEqual(
-      rivals.map((e) => [e.vehicle, e.color, e.course, e.stages, e.slot, e.appears, e.messages.onward]),
+      rivals.map((e) => [e.car, e.start, e.messages.onward]),
       [
         ['CORVETTE_C3_1970', 'daytona-yellow'],
         ['CORVETTE_C4_1984', 'white'],
         ['PONTIAC_FIREBIRD_TRANS_AM_1979', 'starlight-black'],
-      ].map(([vehicle, color], k) => [vehicle, color, others[k], null, null, null, null]),
+      ].map(([vehicle, color], k) => [{ vehicle, color }, { from: 'course', course: others[k] }, null]),
     );
     // Its traffic is ARCADE TRIBUTE - TOP SPEED's lane group alone.
     assert.deepEqual(

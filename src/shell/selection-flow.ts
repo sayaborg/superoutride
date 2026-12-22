@@ -4,6 +4,7 @@ import {
   runsAnyCourse,
   classVehicles,
   type CompiledSeries,
+  type SeriesHead,
   type SeriesCatalog,
   type SeriesClass,
 } from '../content/series-catalog.js';
@@ -149,9 +150,9 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
   const row = (fields: Omit<CardRow, 'initial'> & { readonly initial?: number }): CardRow =>
     Object.freeze({ initial: 0, ...fields });
   // A series' title track and world, as SELECT SERIES shows it: none, and the main world, for FREE PLAY.
-  const shownOf = (s: CompiledSeries) => selectable.find((entry) => entry.series === s);
-  const trackOf = (s: CompiledSeries) => (shownOf(s) ? shownOf(s)!.titleTrack : s.music.title);
-  const worldOf = (s: CompiledSeries) => shownOf(s)?.picture ?? s.image;
+  const shownOf = (s: SeriesHead) => selectable.find((entry) => entry.series?.id === s.id);
+  const trackOf = (s: SeriesHead) => (shownOf(s) ? shownOf(s)!.titleTrack : s.music.title);
+  const worldOf = (s: SeriesHead) => shownOf(s)?.picture ?? s.image;
 
   const titleRow = (): CardRow =>
     row({
@@ -422,13 +423,13 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
     vehicleId = run.vehicleId;
     if (run.color !== null) colors.set(run.vehicleId, run.color);
     classChoice = catalog.series.seriesClass(run.seriesId, run.classId);
-    seriesChoice = classChoice?.series ?? null;
-    if (!classChoice || !selectable.some((s) => s.series === seriesChoice)) return false;
+    seriesChoice = selectable.find((s) => s.series?.id === run.seriesId)?.series ?? null;
+    if (!classChoice || !seriesChoice) return false;
     if (!coursesOf(classChoice).includes(run.courseId)) return false;
     courseId = run.courseId;
     // A series' world plays its title track from its start.
     music.fadeOut(0);
-    music.play(trackOf(seriesChoice!));
+    music.play(trackOf(seriesChoice));
     return true;
   };
   const title = () => {
