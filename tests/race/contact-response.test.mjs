@@ -18,6 +18,7 @@ import {
   advanceContactResponse,
   beginContactResponse,
   createContactResponse,
+  explosionSeed,
 } from '../../src/race/contact-response.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { fieldPlan } from './field-class.mjs';
@@ -258,4 +259,11 @@ test('a rival M23 ARCADE SPEC explodes on a wall as the player does', async () =
   race.advance(idle);
   assert.equal(rival.contactResponse.sequence, 1);
   assert.equal(rival.contactResponse.phase, 'exploding');
+});
+
+test("an explosion's word is its run's, its vehicle's and its sequence's own", () => {
+  assert.deepEqual(
+    [explosionSeed(0, 'PLAYER', 1), explosionSeed(7, 'RIVAL_01', 2), explosionSeed(0xffffffff, 'TRAFFIC_0001', 3)],
+    [3839988023, 789237859, 404867288],
+  );
 });
