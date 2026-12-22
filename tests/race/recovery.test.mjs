@@ -14,7 +14,7 @@ import { sectionPosition } from '../../src/course/course-route.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
-import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
+import { initializePlanCoordinateObservation, VEHICLE_GRAVITY } from '../../src/vehicle/physics/vehicle-state.js';
 import { RECOVERY_POLICY, createRecoveryState } from '../../src/race/recovery.js';
 import { createVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { createBodyContacts, createContactFaces } from '../../src/race/body-contacts.js';
@@ -548,7 +548,7 @@ const OBJECT_AT = 120;
 
 /**
  * A rival placed 20 m into Sector 2's straight at 25 m/s on its path, driving the racing line or keeping lane a: each
- * step until it comes within 10 m of `OBJECT_AT`, its speed and the lateral its path heads for there. Also that lateral
+ * step until it comes within 10 m of `OBJECT_AT`, its speed, the lateral its path heads for there and how far it has come. Also that lateral
  * before the first step, as a native lateral (`native`).
  */
 async function approach(on, keepsLane) {
@@ -566,7 +566,8 @@ async function approach(on, keepsLane) {
     () => rival.actor.vehicle.course.s >= at - 10,
     () => {
       race.advance(idle);
-      trace.push([rival.actor.vehicle.speed, drivenLateral(rival.body.driving, at)]);
+      const { speed, course } = rival.actor.vehicle;
+      trace.push([speed, drivenLateral(rival.body.driving, at), course.s - s]);
     },
     600,
     'the rival 10 m before the object',
@@ -593,6 +594,16 @@ test("a movable object hit turns as one body and flies as its picture's pieces, 
   place(scene, race.player.body, sector2(scene, OBJECT_AT - 10), lane('a'), { speed: 20 });
   const { knocked } = race.observe();
   for (let step = 0; step < 600 && !knocked.length; step++) race.advance(idle);
+  // The push that knocked it, which the vehicle took the opposite of: the momentum the object was given, along the road
+  // and across it, and upward by its launch's elevation.
+  const { x, z } = race.player.body.contactForce;
+  const { heading } = scene.world.coordinates.toWorld(knocked[0].s, 0, createPlanCoordinateSample());
+  const { mass, launchRadians } = scene.runtime.route.at(knocked[0].s).section.objects[0].movable;
+  const given = [
+    -(x * Math.sin(heading) + z * Math.cos(heading)),
+    -(x * Math.cos(heading) - z * Math.sin(heading)),
+    Math.hypot(x, z) * Math.tan(launchRadians),
+  ].map((force) => (force * SIM_DT) / mass);
   const before = knocked.map(({ s, l, y }) => [s, l, y]);
   race.advance(idle);
   const moved = knocked.map(({ s, l, y }, k) => [s - before[k][0], l - before[k][1], y - before[k][2]]);
@@ -610,6 +621,12 @@ test("a movable object hit turns as one body and flies as its picture's pieces, 
   const turn = knocked[0].turn;
   assert.ok(turn !== 0 && knocked.every((piece) => piece.turn === turn), `${knocked.map((piece) => piece.turn)}`);
   const mean = [0, 1, 2].map((axis) => pieces.reduce((total, piece, k) => total + piece.share * moved[k][axis], 0));
+  // Before and after it broke: one step on, the pieces' mean velocity is the one it was given, gravity's pull aside, which
+  // had it one step and half the next.
+  const fallen = VEHICLE_GRAVITY * SIM_DT * 1.5;
+  [given[0], given[1], given[2] - fallen].forEach((speed, axis) =>
+    assert.ok(Math.abs(mean[axis] / SIM_DT - speed) < 1e-9, `axis ${axis}: ${mean[axis] / SIM_DT} m/s, not ${speed}`),
+  );
   const high = pieces.reduce(
     (best, piece, k) => (Math.abs(piece.centreUp) > Math.abs(pieces[best].centreUp) ? k : best),
     0,
@@ -718,12 +735,21 @@ test('a crossing car stands until a vehicle comes near, crosses at its speed and
   assert.ok(Math.abs(after.course.l - from - near.across) < 0.1, `moved ${after.course.l - from} m across in 1 s`);
   // A vehicle standing in its way is pushed as by a vehicle.
   place(scene, body, after.course.s, lane('b'));
+  const stood = body.vehicle.course.l;
   let met = false;
   for (let step = 0; step < 120 && !met; step++) {
+    assert.deepEqual(body.contactForce, { x: 0, y: 0, z: 0 });
     race.advance(idle);
     met = race.playerContacts.starts.some((start) => start.counterpart === 'vehicle');
   }
   assert.ok(met, 'the player met it as a vehicle');
+  // The push is the way it crosses, to the road's right, and the vehicle goes that way.
+  const { heading } = scene.world.coordinates.toWorld(after.course.s, stood, createPlanCoordinateSample());
+  const across = body.contactForce.x * Math.cos(heading) - body.contactForce.z * Math.sin(heading);
+  assert.ok(across > 0, `pushed ${across} N to the right`);
+  const { velocityX, velocityZ } = body.vehicle;
+  const speed = velocityX * Math.cos(heading) - velocityZ * Math.sin(heading);
+  assert.ok(speed > 0, `goes ${speed} m/s to the right`);
   // Past its end it is gone.
   place(scene, body, sector2(scene, OBJECT_AT + 40), lane('a'));
   for (let step = 0; step < 300 && race.observe().crossings.length; step++) race.advance(idle);
@@ -767,10 +793,18 @@ async function lineRival(objects) {
 test("a racing line driver's path clears a fixed object on it once the object holds its plan, before it slows", async () => {
   const free = await approach(course, false);
   const fixed = await approach(await ringWith([{ offset: OBJECT_AT, l: free.native, movable: false }]), false);
-  const speeds = (trace) => trace.map(([v]) => v);
-  // Its way goes beside the object from the moment it sees it, so it never slows below its free run's speed; and it
-  // passes the object by half the widths and more.
-  assert.ok(Math.min(...speeds(fixed.trace)) >= Math.min(...speeds(free.trace)) - 1e-9);
+  // Its way goes beside the object from the moment it sees it, so it slows nowhere on the way there: wherever it is, it
+  // is as fast as its free run is there; and it passes the object by half the widths and more.
+  const freeSpeedAt = (way) => {
+    const k = Math.max(
+      1,
+      free.trace.findIndex(([, , at]) => at >= way),
+    );
+    const [[v0, , a], [v1, , b]] = [free.trace[k - 1], free.trace[k]];
+    return v0 + ((v1 - v0) * (way - a)) / (b - a);
+  };
+  const lost = fixed.trace.map(([speed, , way]) => freeSpeedAt(way) - speed);
+  assert.ok(Math.max(...lost) < 0.1, `${Math.max(...lost)} m/s slower than free`);
   const passed = fixed.trace.at(-1)[1] - free.trace.at(-1)[1];
   const half = (TESTAROSSA.compiledVehicle.footprint + 1.5) / 2;
   assert.ok(Math.abs(passed) > half, `passes ${passed} m beside it`);

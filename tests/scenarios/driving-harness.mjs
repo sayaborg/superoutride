@@ -14,7 +14,7 @@ import { DEFAULT_CAMERAS } from '../../src/shell/player-record.js';
 import { createLogicalFrame } from '../../src/view/display-scale.js';
 import { createRaceSprites } from '../../src/view/race-sprites.js';
 import { loadContactExplosion } from '../../src/content/contact-explosion-pictures.js';
-import { explosionShowsVehicle } from '../../src/view/contact-explosion-sprites.js';
+import { createContactExplosionSprites, explosionShowsVehicle } from '../../src/view/contact-explosion-sprites.js';
 import { createPuffs } from '../../src/view/puffs.js';
 import { loadPuffs } from '../../src/content/puff-catalog.js';
 import { STEPS_PER_SECOND } from '../../src/race/fixed-step.js';
@@ -184,17 +184,24 @@ function drive(run, policy, observers) {
     (id) => sets[id],
     (response) => explosionShowsVehicle(explosion.script, response),
   );
+  const explosionSprites = createContactExplosionSprites(explosion);
   let camera,
     frames = 0;
   // Display and camera read only the race's borrowed competitor observations, as the browser does.
   const render = () => {
     const observed = race.observe();
+    const others = [...observed.rivals, ...observed.traffic];
     scene.render(
       target,
-      { vehicle: observed.player, set: observed.player.brakeLampOn ? visual.on : visual.off },
+      explosionShowsVehicle(explosion.script, observed.player.contactResponse)
+        ? { vehicle: observed.player, set: observed.player.brakeLampOn ? visual.on : visual.off }
+        : null,
       camera,
-      sprites([...observed.rivals, ...observed.traffic], camera, scene.world),
-      puffs.sprites(scene.world.coordinates),
+      sprites([...others, ...observed.crossings], camera, scene.world),
+      [
+        ...puffs.sprites(scene.world.coordinates),
+        ...explosionSprites([observed.player, ...others], scene.world.coordinates),
+      ],
       observed.knocked,
     );
     frames++;
