@@ -172,6 +172,8 @@ export interface BoardHeights {
   readonly kinks: readonly { readonly at: number; readonly change: number }[];
   /** How far apart in height the two roads lie at position `p`, metres. */
   apart(p: number): number;
+  /** How far the original's road `road` lies above the road the course takes at position `p`, metres. */
+  rise(road: RoadNumber, p: number): number;
   /**
    * Where the original's two roads part in height, in order: there the road the course does not take beside it is not
    * pictured, its ground's color laid in its place (K, 2026-12-11).
@@ -300,6 +302,8 @@ export interface BoardCourseContext {
   /** Whether the course's road `road` (2 P, 1 the other) is drawn at position `p`. */
   drawn(road: RoadNumber, p: number): boolean;
   readonly roads: BoardCourseRoads;
+  /** Its heights, as its stage gave them. */
+  readonly heights: BoardHeights;
   /**
    * Its streets, and its limit on side `side` (-1 left, 1 right) at position `p`, units across P; where a line `x`
    * units right of its road's centre lies at `p`, units across P (`bend`: the same but where the course crosses
@@ -881,6 +885,7 @@ export function layBoardCourse(stage: BoardStage) {
     notTakenEnd,
     drawn,
     roads,
+    heights,
     streets,
     limit,
     bend,
@@ -1525,5 +1530,5 @@ export function layBoardCourse(stage: BoardStage) {
       else openEdges.push({ from, to, side });
     });
   }
-  return { laid, plan, path, station, placed, skyKnots, roads, leavesAt, heights, streets, openEdges };
+  return { laid, plan, path, station, placed, skyKnots, roads, leavesAt, notTakenEnd, heights, streets, openEdges };
 }

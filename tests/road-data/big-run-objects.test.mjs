@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
-  bigRunDescriptor,
+  bigRunDescriptors,
   bigRunObjects,
   faceZoom,
   objectPriority,
-  ownCarUnits,
+  ownCar,
   spritePalette,
 } from '../../tools/road-data/big-run/big-run-objects.ts';
 import { assembleBigRunMain, BIG_RUN_ROMS } from '../../tools/road-data/big-run/big-run-rom.ts';
@@ -119,7 +119,7 @@ test("a stage's objects are its records in order, each on road 1 where its flags
   );
   // A descriptor: its scales down (+0) and across (+2), size, tile and attribute.
   writer(main).put(0x127e00 + 1980, [0x7649, 0x5821, 0x42, 0xc0a, 0x14a, 0x1de0]);
-  assert.deepEqual(bigRunDescriptor(main, 1980), {
+  assert.deepEqual(bigRunDescriptors(main)(1980), {
     tile: 0xc0a,
     across: 3,
     down: 5,
@@ -254,5 +254,5 @@ test("the own car's width is its frame's colored columns at its zoom over the ro
     const column = ((tile - 0x4000) % 4) * 16 + x;
     return column >= 3 && column < 61 ? 1 : 15;
   };
-  assert.ok(Math.abs(ownCarUnits(main, pen) - (58 * 85) / 128 / 0.5) < 1e-9);
+  assert.ok(Math.abs(ownCar(main, pen).width - (58 * 85) / 128 / 0.5) < 1e-9);
 });

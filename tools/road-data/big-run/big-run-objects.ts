@@ -138,14 +138,9 @@ function checkObjectRules(main: Uint8Array) {
  * from the table at 0x111100 by it, 11 its across 0xF8, unshrunk; else it is the objects' zoom. A descriptor's scales
  * multiply them (M 0xB254 to 0xB280), and an object's box is met at them (M 0x4852, M 0x489C).
  */
-export function objectZoom(main: Uint8Array, o: BigRunObject, zoom: number): { across: number; down: number } {
-  // A piece seen near and a kind of +6 0x24 or more go on to these rules (M 0xAB54, M 0xAB66); a picture seen far takes
-  // the table at 0x965A's zoom (`objectDrawing`) and is not drawn by them.
-  if ((o.flags & (NEAR | KIND)) === KIND && o.kind < 0x24)
-    throw contractUnmet(`An object of flags 0x${o.flags.toString(16)} and +6 0x${o.kind.toString(16)} is seen far`);
+export function objectZooms(main: Uint8Array): (o: BigRunObject, zoom: number) => { across: number; down: number } {
   instruction(main, 0xab54, [0x6044], 'a piece seen near: these rules (bra.b $ab9a)');
   instruction(main, 0xab66, [0x6432], 'a kind of 0x24 or more: these rules (bcc.b $ab9a)');
-  const flags = o.flags;
   instruction(main, 0xab9a, [0x0243, 0x3000, 0x6630, 0x4e71, 0x4a46, 0x6a18], 'bits 12 and 13, bit 15 (tst.w d6)');
   instruction(main, 0xaba8, [0x362d, 0x0002, 0xe243, 0x0243, 0x7f7f, 0x0643, 0x8080], '00 and bit 15: half + 0x80');
   instruction(main, 0xabbe, [0x362d, 0x0002, 0xe243, 0x0243, 0x7f7f, 0x3b43, 0x0002], '00: half (andi.w #$7f7f)');
@@ -156,20 +151,27 @@ export function objectZoom(main: Uint8Array, o: BigRunObject, zoom: number): { a
   const [h2, l2] = instruction(main, 0xac00, [0x43f9, null, null, 0x362d, 0x0002, 0x3a03, 0x0245, 0xff00], '10 (lea)');
   instruction(main, 0xac16, [0xda71, 0x3000], "10: its across and the table's word");
   instruction(main, 0xac22, [0x3a2d, 0x0002, 0x0245, 0x00ff, 0x0645, 0xf800], '11: its across 0xF8');
-  const rule = flags & RULE_BITS;
-  const unshrunk = (flags & OWN_RULE) !== 0;
-  const down = zoom & 0xff;
-  const drawn =
-    rule === 0
-      ? ((zoom >> 1) & 0x7f7f) + (unshrunk ? 0x8080 : 0)
-      : !unshrunk
-        ? zoom
-        : rule === 0x1000
-          ? word(main, h1 * 0x10000 + l1 + 2 * down)
-          : rule === 0x2000
-            ? ((zoom & 0xff00) + word(main, h2 * 0x10000 + l2 + 2 * down)) & 0xffff
-            : (down + 0xf800) & 0xffff;
-  return { across: drawn >> 8, down: drawn & 0xff };
+  const [table1, table2] = [h1 * 0x10000 + l1, h2 * 0x10000 + l2];
+  return (o, zoom) => {
+    // A piece seen near and a kind of +6 0x24 or more go on to these rules (M 0xAB54, M 0xAB66); a picture seen far
+    // takes the table at 0x965A's zoom (`objectDrawing`) and is not drawn by them.
+    if ((o.flags & (NEAR | KIND)) === KIND && o.kind < 0x24)
+      throw contractUnmet(`An object of flags 0x${o.flags.toString(16)} and +6 0x${o.kind.toString(16)} is seen far`);
+    const rule = o.flags & RULE_BITS;
+    const unshrunk = (o.flags & OWN_RULE) !== 0;
+    const down = zoom & 0xff;
+    const drawn =
+      rule === 0
+        ? ((zoom >> 1) & 0x7f7f) + (unshrunk ? 0x8080 : 0)
+        : !unshrunk
+          ? zoom
+          : rule === 0x1000
+            ? word(main, table1 + 2 * down)
+            : rule === 0x2000
+              ? ((zoom & 0xff00) + word(main, table2 + 2 * down)) & 0xffff
+              : (down + 0xf800) & 0xffff;
+    return { across: drawn >> 8, down: drawn & 0xff };
+  };
 }
 
 const RECORD_BYTES = 16;
@@ -453,22 +455,25 @@ export interface BigRunDescriptor {
 }
 
 /**
- * The descriptor at `offset` bytes into the descriptors' table (M 0xB07A: lea), 12 bytes: its scales down and across
+ * The descriptor at each offset, bytes into the descriptors' table (M 0xB07A: lea), 12 bytes: its scales down and across
  * (the high bytes of +0 and +2: the program's zooms' word is the sprite's, down in its high byte (MAME's description),
  * its +0's product swapped into it, M 0xB254 to 0xB280), its size (+4: tiles across less 1 in bits 0 to 3, down in
  * bits 4 to 7), its first tile (+6) and its attribute (+0xA).
  */
-export function bigRunDescriptor(main: Uint8Array, offset: number): BigRunDescriptor {
+export function bigRunDescriptors(main: Uint8Array): (offset: number) => BigRunDescriptor {
   const [high, low] = instruction(main, 0xb07a, [0x43f9, null, null], "the descriptors' table (lea)");
-  const at = high * 0x10000 + low + offset;
-  const size = word(main, at + 4);
-  return {
-    tile: word(main, at + 6),
-    across: (size & 15) + 1,
-    down: ((size >> 4) & 15) + 1,
-    xScale: word(main, at + 2) >> 8,
-    yScale: word(main, at) >> 8,
-    attribute: word(main, at + 0xa),
+  const table = high * 0x10000 + low;
+  return (offset) => {
+    const at = table + offset;
+    const size = word(main, at + 4);
+    return {
+      tile: word(main, at + 6),
+      across: (size & 15) + 1,
+      down: ((size >> 4) & 15) + 1,
+      xScale: word(main, at + 2) >> 8,
+      yScale: word(main, at) >> 8,
+      attribute: word(main, at + 0xa),
+    };
   };
 }
 
@@ -503,33 +508,40 @@ export function spritePalette(main: Uint8Array, stage: number): readonly (readon
   return out;
 }
 
+/** Its eye's distance behind the plane a unit is a pixel at, positions, at which the zooms are taken. */
+const EYE = 600;
+
 /**
- * The own car's straight picture's width, units across (K, 2026-11-09: its scale across): its frame 0 (the frames' table
- * at M 0x122C4, a pointer a frame; a frame's size at +4 and first tile at +6) drawn at the zoom its distance gives (M
- * 0x12200: the table at 0x13B000, a word a position, its low byte the zoom), its colored columns' pixels at that zoom
- * over the road's pixels a unit at that distance, 600 ÷ (d + 600): the same at every distance.
+ * The own car's straight picture (its frame 0: the frames' table at M 0x122C4, a pointer a frame; a frame's size at +4
+ * and first tile at +6), as its colored rows and columns give it, at the zoom its distance gives (M 0x12200: the table at
+ * 0x13B000, a word a position, its low byte the zoom) over the road's pixels a unit at that distance,
+ * 600 ÷ (d + 600), the same at every distance:
+ * - `width`: its colored columns, units across (K, 2026-11-09: its scale across);
+ * - `point`: its point (`BigRunHit.down`) over the road, units up: its lowest colored row less 12 screen pixels;
+ * - `reach`: the reach above a box's top its point meets it within, units: 0x24 screen pixels.
  */
-export function ownCarUnits(main: Uint8Array, pen: (tile: number, x: number, y: number) => number) {
+export function ownCar(main: Uint8Array, pen: (tile: number, x: number, y: number) => number) {
   const [zh, zl] = instruction(main, 0x12200, [0x43f9, null, null], "the car's zoom (lea)");
   const [disp] = instruction(main, 0x122c4, [0x43fa, null], "the car's frames (lea pc)");
   const frame = long(main, 0x122c6 + ((disp << 16) >> 16));
   const size = word(main, frame + 4);
   const tile = word(main, frame + 6);
   const [across, down] = [(size & 15) + 1, ((size >> 4) & 15) + 1];
-  let [from, to] = [Infinity, -Infinity];
-  for (let ty = 0; ty < down; ty++)
-    for (let tx = 0; tx < across; tx++)
-      for (let y = 0; y < 16; y++)
-        for (let x = 0; x < 16; x++) {
-          const p = pen(tile + ty * across + tx, x, y);
-          if (p !== 15 && p !== 0) [from, to] = [Math.min(from, tx * 16 + x), Math.max(to, tx * 16 + x + 1)];
-        }
+  let [from, to, bottom] = [Infinity, -Infinity, 0];
+  for (let y = 0; y < down * 16; y++)
+    for (let x = 0; x < across * 16; x++) {
+      const p = pen(tile + (y >> 4) * across + (x >> 4), x & 15, y & 15);
+      if (p === 15 || p === 0) continue;
+      [from, to, bottom] = [Math.min(from, x), Math.max(to, x + 1), y + 1];
+    }
   const zoom = main[zh * 0x10000 + zl + 2 * EYE + 1]!;
-  return ((to - from) * zoom) / 128 / (EYE / (EYE + EYE));
+  const pixelsAUnit = EYE / (EYE + EYE);
+  return {
+    width: ((to - from) * zoom) / 128 / pixelsAUnit,
+    point: ((bottom * zoom) / 128 - 12) / pixelsAUnit,
+    reach: 0x24 / pixelsAUnit,
+  };
 }
-
-/** Its eye's distance behind the plane a unit is a pixel at, positions, at which the zooms are taken. */
-const EYE = 600;
 
 /** What a state the car is put in on meeting an object does to it: stops it, slows it, or shakes it at its speed. */
 export type HitEffect = 'stop' | 'slow' | 'shake';
@@ -537,8 +549,8 @@ export type HitEffect = 'stop' | 'slow' | 'shake';
 /**
  * What meeting an object of a descriptor does (M 0x420A to 0x42BE), and the box it is met in (M 0x4776 to 0x493C).
  * - `states`: its six states (`$f0416`), the words at 0x60000 + its word in the table at 0x109900 (its descriptor ÷ 6,
- *   bytes): met at speed 200 or more (`$f3056`), then below, each by the car's right part only, by another, by its left
- *   part only; a 0 state leaves the car as it is. None where its word is 0. The descriptor 0xFA8 (0x29C) is not met while
+ *   bytes): met at speed 200 or more (`$f3056`), then below, each by the car's left part only (+0), by another (+2), by
+ *   its right part only (+4); a 0 state leaves the car as it is. None where its word is 0. The descriptor 0xFA8 (0x29C) is not met while
  *   the car is on road 2 (`$f047e` 0).
  * - `across`: its box across, picture pixels at its own scale (each times its zoom across ÷ 128, M 0x48BA to 0x4910): its
  *   left edge's offset from its picture's (from its right edge's, mirrored) and its width; met where a part of the car's
@@ -641,31 +653,6 @@ export function hitEffects(main: Uint8Array): (state: number) => HitEffect | nul
     if (SHAKES.has(routine)) return 'shake';
     throw romDiffers(`state ${state}'s routine 0x${routine.toString(16)} is not read`);
   };
-}
-
-/**
- * The own car's point (`BigRunHit.down`) over the road, units up, and the reach above a box's top it meets it within:
- * its frame 0's lowest colored row less 12 screen pixels, and 0x24 screen pixels, a screen pixel at its zoom (as
- * `ownCarUnits`).
- */
-export function ownCarPoint(main: Uint8Array, pen: (tile: number, x: number, y: number) => number) {
-  const [zh, zl] = instruction(main, 0x12200, [0x43f9, null, null], "the car's zoom (lea)");
-  const [disp] = instruction(main, 0x122c4, [0x43fa, null], "the car's frames (lea pc)");
-  const frame = long(main, 0x122c6 + ((disp << 16) >> 16));
-  const size = word(main, frame + 4);
-  const tile = word(main, frame + 6);
-  const [across, down] = [(size & 15) + 1, ((size >> 4) & 15) + 1];
-  let bottom = 0;
-  for (let ty = 0; ty < down; ty++)
-    for (let tx = 0; tx < across; tx++)
-      for (let y = 0; y < 16; y++)
-        for (let x = 0; x < 16; x++) {
-          const p = pen(tile + ty * across + tx, x, y);
-          if (p !== 15 && p !== 0) bottom = Math.max(bottom, ty * 16 + y + 1);
-        }
-  const zoom = main[zh * 0x10000 + zl + 2 * EYE + 1]!;
-  const unit = 1 / (EYE / (EYE + EYE));
-  return { point: ((bottom * zoom) / 128 - 12) * unit, reach: 0x24 * unit };
 }
 
 /**
