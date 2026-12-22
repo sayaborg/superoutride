@@ -35,9 +35,8 @@ test('a screen shown before the page has brightened becomes current through blac
     setRoute() {},
     menuCommands: () => [],
     menuSound() {},
-    setBrightness: (b) => brightness.push(b),
+    beginFrame: (b) => brightness.push(b),
     holdFrame() {},
-    setThinning() {},
   };
   const host = createScreenHost(events(), events(), devices, screen('first', log));
   // The page starts from black; the next screen is asked for at once.
@@ -60,9 +59,11 @@ test('a screen that thins away gives way by line thinning, never through black',
     setRoute() {},
     menuCommands: () => [],
     menuSound() {},
-    setBrightness: (b) => brightness.push(b),
+    beginFrame(b, share) {
+      brightness.push(b);
+      shares.push(share);
+    },
     holdFrame: () => held++,
-    setThinning: (share) => shares.push(share),
   };
   const host = createScreenHost(events(), events(), devices, screen('blank', log));
   // LOADING stands at once, at full brightness, and leaves by thinning for the next screen.
@@ -92,9 +93,8 @@ test('once a command changes the screen or begins to, the rest of the step reach
       setRoute() {},
       menuCommands: () => commands.splice(0),
       menuSound: (response) => log.push(`sound ${response}`),
-      setBrightness() {},
+      beginFrame() {},
       holdFrame() {},
-      setThinning() {},
     };
     const host = createScreenHost(events(), events(), devices, screen('blank', log));
     const next = { ...screen('next', log), wallpaper: change === 'wallpaper' ? wallpaper : null };
