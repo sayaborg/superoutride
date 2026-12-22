@@ -43,7 +43,7 @@ const reversed = (value) =>
 
 /**
  * What TSUKUBA's measured products, saved as they are, would measure again with the delivered documents of each kind
- * edited by `edit` and the procedures `current`, each with its reason: the readers the measurement plan and delivery
+ * edited by `edit`, the course's among them, and the procedures `current`, each with its reason: the readers the measurement plan and delivery
  * read them by, each product's first stale field.
  */
 async function staleFor(edit = (kind, id, value) => value, current = procedures) {
@@ -54,6 +54,12 @@ async function staleFor(edit = (kind, id, value) => value, current = procedures)
         ...source,
         value: edit(kind, source.id, source.value),
       }));
+    },
+    async bytes(kind, id) {
+      const bytes = await content.bytes(kind, id);
+      if (kind !== 'course') return bytes;
+      const value = JSON.parse(new TextDecoder().decode(bytes));
+      return new TextEncoder().encode(JSON.stringify(edit(kind, id, value)));
     },
   };
   const { vehicles, driving } = await loadVehicleDefinitions(delivery, await loadEngineSounds(delivery));
@@ -89,7 +95,7 @@ async function staleFor(edit = (kind, id, value) => value, current = procedures)
   return reasons;
 }
 
-test('what is measured again, and why: a color, a value, a procedure and the same data written otherwise', async () => {
+test('what is measured again, and why: a color, a value, the course, a procedure and the same data written otherwise', async () => {
   const golf = (kind, edit) => (k, id, value) => (k === kind && id === 'GOLF_GTI_16V' ? edit(value) : value);
   // As saved: nothing.
   assert.deepEqual(await staleFor(), []);
@@ -131,6 +137,21 @@ test('what is measured again, and why: a color, a value, a procedure and the sam
       ],
     ],
   );
+  // The course's ground of another material: its racing lines and its reference times, no vehicle's loudness. Of another
+  // color: nothing.
+  const course = (edit) => (kind, id, value) => {
+    if (kind === 'course') for (const { strips } of value.sections) for (const strip of strips) edit(strip);
+    return value;
+  };
+  const sand = await staleFor(course((strip) => strip.material === 'GRASS' && (strip.material = 'SAND')));
+  assert.deepEqual(
+    sand.map(([product, path]) => [product, path]),
+    [
+      ['racing-lines', '/courseBuildSha256'],
+      ['reference-times', '/courseBuildSha256'],
+    ],
+  );
+  assert.deepEqual(await staleFor(course((strip) => 'color' in strip && (strip.color ^= 1))), []);
   // The racing line procedure changed: the lines are solved again; the reference times hold the lines they drove, not
   // the procedure that solved them, so lines of the same shape leave them current.
   assert.deepEqual(await staleFor(undefined, { ...procedures, lines: '0'.repeat(64) }), [
@@ -143,7 +164,7 @@ test('what is measured again, and why: a color, a value, a procedure and the sam
   // Every document of the vehicles, the course and the audio with its keys written in another order: nothing.
   assert.deepEqual(
     await staleFor((kind, id, value) =>
-      ['vehicle', 'driving', 'engine-sound', 'audio'].includes(kind) ? reversed(value) : value,
+      ['vehicle', 'driving', 'engine-sound', 'audio', 'course'].includes(kind) ? reversed(value) : value,
     ),
     [],
   );
