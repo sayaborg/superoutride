@@ -15,11 +15,7 @@ import {
   type PresentVehicle,
   type VehicleDriving,
 } from './present-vehicle.js';
-import {
-  createCompetitorObservation,
-  writeCompetitorObservation,
-  type CompetitorObservation,
-} from './competitor-observation.js';
+import { createCompetitorObservation, type CompetitorObservation } from './competitor-observation.js';
 import { createVehicle } from '../vehicle/physics/vehicle-physics.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
 import type { VehicleWorld } from '../course/vehicle-world.js';
@@ -144,7 +140,6 @@ export function createTrafficField(options: {
   readonly laneDriving: ReturnType<typeof createLaneDriving>;
   /** The live window: the player's Route station and how far it reaches either way. */
   readonly live: { readonly center: () => number; readonly meters: number };
-  readonly simulationSeconds: () => number;
   /** The vehicles on the road, which each traffic vehicle enters as it appears and leaves as it goes. */
   readonly present: ReturnType<typeof createPresentVehicles>;
 }) {
@@ -236,7 +231,6 @@ export function createTrafficField(options: {
     slot.motion = motion;
     vehicles.push(motion);
     present.enter(motion);
-    writeCompetitorObservation(motion.observation, vehicle, motion.step.input, options.simulationSeconds());
   };
   return Object.freeze({
     /** The traffic present, in order of appearance. */

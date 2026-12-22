@@ -3,29 +3,20 @@ import { createRouteCrossSections } from '../course/route-cross-sections.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import type { VehicleState } from '../vehicle/physics/vehicle-physics.js';
 import { driverSteering, type SteeringRule } from '../vehicle/steering-rule.js';
-import {
-  createCompetitorObservation,
-  writeCompetitorObservation,
-  type CompetitorObservation,
-} from './competitor-observation.js';
 import type { PlayerContacts } from './contact-log.js';
 import { createCourseLaneField } from './course-lane-field.js';
-import type { CrossingCarObservation } from './crossing-cars.js';
-import { STEPS_PER_SECOND } from './fixed-step.js';
 import { nextParting } from './next-parting.js';
-import type { KnockedObjectObservation } from './object-contacts.js';
 import { createPresentVehicles } from './present-vehicle.js';
 import { createRaceDriving } from './race-driving.js';
 import { createRaceField, type Competitor } from './race-field.js';
 import { createRaceJudgement, type RaceStatus, type RaceTally } from './race-judgement.js';
+import { createRaceObservation } from './race-observation.js';
 import type { RecoveryState } from './recovery.js';
 import type { createRouteRuntime } from './route-runtime.js';
 import type { RunSetup } from './run-setup.js';
 import { createSlowDown, type SlowDownUtilizations } from './slow-down.js';
 
 type RouteRuntime = ReturnType<typeof createRouteRuntime>;
-
-const IDLE: DrivingInput = Object.freeze({ steering: 0, throttle: false, brake: false });
 
 /**
  * Field composition over shared course readers, ordinary mechanics and ordered physical gates. The race
@@ -55,10 +46,6 @@ export function createCourseRace(options: {
     course.type === 'CIRCUIT'
       ? course.sections.reduce((sum, section) => sum + section.coordinates.domain.end, 0)
       : null;
-  // Every advanced fixed step, READY and after the ending included; it stops only when no step runs. Its seconds are
-  // made from the count, never summed.
-  let simulationSteps = 0;
-  const simulationSeconds = () => simulationSteps / STEPS_PER_SECOND;
   // The vehicles on the road: the field puts them on it and takes them off, and the driving moves them. A rival going on
   // along a road not taken, or running as a point, is in the run but not on it: out of contact and out of every driver's
   // sight.
@@ -88,7 +75,6 @@ export function createCourseRace(options: {
     placement,
     laneDriving,
     playerSteering,
-    simulationSeconds,
   });
   const { player, rivals, competitors, traffic } = field;
   const judgement = createRaceJudgement<Competitor>({
@@ -100,90 +86,19 @@ export function createCourseRace(options: {
     playerId: player.id,
     chaseSeconds: plan.chase?.seconds ?? null,
   });
-  // SLOW DOWN for the player, planned with its vehicle's mechanics.
-  const slowDown = createSlowDown(
-    runtime.readers,
-    runtime.route,
-    setup.mechanicsOf(playerVehicle),
-    options.slowDownUtilizations,
-  );
-  // Borrowed competitor observations: every advance overwrites them at the end of its fixed step.
-  const competitorObservations = entries.map(({ id, vehicle, color }) =>
-    createCompetitorObservation(
-      id,
-      vehicle.vehicleDefinition.compiledVehicle.id,
-      color,
-      vehicle.vehicleDefinition.listing.form,
-    ),
-  );
-  const playerObservation = competitorObservations[0]!,
-    rivalObservations = competitorObservations.slice(1);
-  const publish = () => {
-    for (let i = 0; i < competitors.length; i += 1) {
-      const { body } = competitors[i]!;
-      writeCompetitorObservation(
-        competitorObservations[i]!,
-        body.vehicle,
-        body.step.input,
-        simulationSeconds(),
-        body.actor.contactResponse,
-      );
-    }
-    for (const vehicle of traffic)
-      writeCompetitorObservation(
-        vehicle.observation,
-        vehicle.vehicle,
-        vehicle.step.input,
-        simulationSeconds(),
-        vehicle.actor.contactResponse,
-      );
-  };
-  // Only rivals and traffic in the resident window are observable; this is the single residency decision.
-  const visible: CompetitorObservation[] = [];
-  const visibleTraffic: CompetitorObservation[] = [];
-  const observations = () => {
-    visible.length = 0;
-    for (let i = 0; i < rivals.length; i += 1)
-      if (rivals[i]!.present && runtime.route.at(rivals[i]!.actor.vehicle.course.s))
-        visible.push(rivalObservations[i]!);
-    visibleTraffic.length = 0;
-    for (const vehicle of traffic)
-      if (runtime.route.at(vehicle.vehicle.course.s)) visibleTraffic.push(vehicle.observation);
-    driving.crossings();
-  };
-  const observed: {
-    readonly player: CompetitorObservation;
-    readonly rivals: readonly CompetitorObservation[];
-    /** Traffic observations, separate from the competitors'. */
-    readonly traffic: readonly CompetitorObservation[];
-    /** The movable objects knocked so far, flying or landed, in the order they were knocked. */
-    readonly knocked: readonly KnockedObjectObservation[];
-    /** The crossing cars standing or crossing in the resident window. */
-    readonly crossings: readonly CrossingCarObservation[];
-  } = {
-    player: playerObservation,
-    rivals: visible,
-    traffic: visibleTraffic,
+  const observation = createRaceObservation({
+    competitors,
+    traffic,
     knocked: driving.knocked,
-    crossings: driving.crossings(),
-  };
-  publish();
-  const step = (input: DrivingInput | null) => {
-    const { status } = judgement;
-    if (status === 'WAITING') return;
-    if (status === 'READY' && !plan.chase) driving.hold(competitors, input);
-    else {
-      if (status === 'READY' && field.approach()) judgement.release();
-      field.settle();
-      driving.step(competitors, traffic, input, status);
-      field.renewTraffic();
-    }
-    judgement.step(competitors);
-    if (status !== 'RUNNING') return;
-    if (judgement.status === 'GOAL') driving.takeOver(player);
-    // Presence holds from the ending: the step's end, after it, makes no departure or appearance.
-    if (judgement.status === 'RUNNING') field.renewRivals(judgement.stage);
-  };
+    crossings: driving.crossings,
+    route: runtime.route,
+    slowDown: createSlowDown(
+      runtime.readers,
+      runtime.route,
+      setup.mechanicsOf(playerVehicle),
+      options.slowDownUtilizations,
+    ),
+  });
 
   return Object.freeze({
     player,
@@ -197,20 +112,13 @@ export function createCourseRace(options: {
       readonly step: { readonly state: RecoveryState };
     }[],
     clock: judgement.clock,
-    /**
-     * Seconds of every fixed step advanced so far, READY and after the ending included: the time base of displays
-     * timed across the ending, such as a shift's.
-     */
+    /** The simulation time (`createRaceObservation`). */
     get simulationSeconds() {
-      return simulationSeconds();
+      return observation.simulationSeconds;
     },
-    /**
-     * The SLOW DOWN stage (0 when it does not show): while the player's own input drives it in a running run and it is
-     * not in flight, the highest stage whose plan along its lateral its speed exceeds half a second ahead, held for a
-     * blink period before it falls ([SLOW DOWN](../../docs/browser.md#slow-down)).
-     */
+    /** The SLOW DOWN stage (`createRaceObservation`). */
     get slowDown() {
-      return slowDown.stage;
+      return observation.slowDown;
     },
     /**
      * The side of the next parting ahead of the player before any checkpoint or finish (`nextParting`), until the run
@@ -313,16 +221,17 @@ export function createCourseRace(options: {
     /**
      * One fixed step of SIM_DT; the race takes no step length. `input` is the player's; null hands the player to its
      * Run driver for the step (the player's own input resumes when one is given).
+     * The order of its parts and what each reads: [the fixed step](../../docs/architecture.md#a-races-fixed-step).
      */
     advance(input: DrivingInput | null) {
-      driving.begin();
-      field.begin();
-      player.body.step.input = input ?? IDLE;
-      step(input);
-      simulationSteps += 1;
-      slowDown.update(player.actor.vehicle, input !== null && judgement.status === 'RUNNING');
-      driving.end();
-      publish();
+      if (judgement.status !== 'WAITING') {
+        if (field.approach()) judgement.release();
+        field.settle();
+        driving.step(competitors, traffic, input, judgement.status);
+        judgement.step(competitors);
+        field.renew(judgement.status, judgement.stage);
+      }
+      observation.step(input !== null && judgement.status === 'RUNNING');
       return driving.stepObservation;
     },
     /**
@@ -332,12 +241,10 @@ export function createCourseRace(options: {
     recoverPlayer() {
       if (!driving.recoverPlayer(player)) return;
       player.tally.observer.resync(player.actor.vehicle.course);
-      publish();
+      observation.write();
     },
-    observe() {
-      observations();
-      return observed;
-    },
+    /** What the last step left to see, lent until the next. */
+    observe: () => observation.observed,
     countdown: judgement.countdown,
     /** The read-only Route. */
     route: runtime.route,

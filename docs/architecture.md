@@ -967,6 +967,25 @@ frame to RGBA through one 32,768-entry table when presenting it. Compiled Strip 
 reader belong to course. View owns Strip row sampling.
 Environment timelines are course data.
 
+### A race's fixed step
+
+Four modules own a step's parts, and `createCourseRace` composes them and holds their order alone, one short function
+(`advance`), the same in READY, while the run goes on and after its ending. Each part reads what those before it left:
+
+1. The field (`race-field.ts`), who is in the run, settles who is on the road: a CHASE rival coming, and the rivals
+   crossing the live window's ends. Where a competitor stands is one value, which the field alone replaces, whole
+   (`CompetitorStanding`); the one list of the vehicles on the road changes only as a vehicle enters or leaves, so one
+   placed is seen by the next placement of the same step.
+2. The driving (`race-driving.ts`), which alone moves vehicles, takes the contact forces from the state at the step's
+   start, then moves each vehicle with its recovery, then the standing objects. The player's input drives its vehicle
+   while the run goes on and after GAME OVER; without it, and after GOAL or ENDED, its run driver does.
+3. The judgement (`race-judgement.ts`) counts READY, or takes the step's crossings in the order of their race time up to
+   the ending; one of the player's exactly at the deadline counts.
+4. The field renews who is in the run: from GO the traffic, then, while the run goes on, the rivals leaving, joining and
+   appearing. From the ending no rival does.
+5. The observation (`race-observation.ts`) copies the step for the view, the sounds and the displays, lent until the
+   next one.
+
 ## Course loading
 
 Compiling a course is cooperative work. `compileCourseDocument` takes work slices (`WorkSlices`,

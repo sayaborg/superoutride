@@ -21,7 +21,7 @@ import {
   type VehicleActor,
   type VehicleDriving,
 } from './present-vehicle.js';
-import { createRaceTally, type RaceTally } from './race-judgement.js';
+import { createRaceTally, type RaceStatus, type RaceTally } from './race-judgement.js';
 import { createRecoveryState } from './recovery.js';
 import { createRivalPace } from './rival-pace.js';
 import type { createRouteRuntime } from './route-runtime.js';
@@ -84,7 +84,6 @@ export function createRaceField(options: {
   readonly placement: ReturnType<typeof createVehiclePlacement>;
   readonly laneDriving: ReturnType<typeof createLaneDriving>;
   readonly playerSteering: DriverSteering;
-  readonly simulationSeconds: () => number;
 }) {
   const { setup, runtime, laneField, lines, lapLength, road, placement, laneDriving } = options;
   const { initialSpeed } = setup.plan;
@@ -195,7 +194,6 @@ export function createRaceField(options: {
     placement,
     laneDriving,
     live: { center: () => player.actor.vehicle.course.s, meters: liveWindow },
-    simulationSeconds: options.simulationSeconds,
     present: road,
   });
   // A CHASE rival (K, 2026-11-20) stands on no grid: it passes the player in the slot beside the player's at its top
@@ -215,7 +213,7 @@ export function createRaceField(options: {
   // The step's joins and forks, in order.
   const noPresence: readonly PresenceEvent[] = Object.freeze([]);
   let presence = noPresence;
-  const stepPresence: PresenceEvent[] = [];
+  const happened = (event: PresenceEvent) => (presence = Object.freeze([...presence, Object.freeze(event)]));
   // How a rival drives from the centre of its lane `own` at route station s: on the road drivers drive it takes the
   // racing line from there; on another road (a road coming in) it keeps its lane as traffic does until that lane is a
   // lane of the road drivers drive (`join`).
@@ -277,7 +275,7 @@ export function createRaceField(options: {
       c.tally = createRaceTally(lines, c.actor.vehicle.course, null);
       c.standing = drivingFrom(s, joins);
       road.enter(c.body);
-      stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'join' }));
+      happened({ competitorId: c.id, kind: 'join' });
     }
   };
   // A rival keeping its lane on a road coming in takes the racing line from where it is once its lane is a lane of the
@@ -307,19 +305,13 @@ export function createRaceField(options: {
     for (const c of rivals)
       if (c.present && c.entry.stages && stage > c.entry.stages.last && outOfView(c.actor.vehicle.course.s)) quit(c);
   };
-  // A rival with a last stage leaves at that stage's parting its stages name, the `fork`-th it reaches there,
-  // whichever of it and the player passes there first (K, 2026-12-07 and 2026-12-20); one naming none drives through
-  // its last stage. The player first, it leaves the run at once wherever it is (`forkAfter`). It first, it leaves by the
-  // road not taken (K, 2026-12-02): once it is in the
-  // Section that ends at the parting, with the parting within its driver's lookahead, it keeps the lane there where the
-  // road not taken begins, held to the parting; at the parting it leaves the run if it is still on the side of the
-  // road's middle taken, and otherwise leaves its physics and goes on along the road not taken's middle at the speed it
-  // had, heading along it, out of contact (`goOn`), until that road ends or it is out of view. The next Section's
-  // `parting` says which side its road takes and which of its Boundaries edge the road not taken.
-  // A rival with stages reaches each fork ahead of it while it takes part, the parting at its stages' ends,
-  // once, whichever of it and the player passes there first (K, 2026-12-08); the player
-  // first, at its last stage's, it leaves at once. Each one's next fork is the first beyond the station it drives from,
-  // or beyond the last fork it reached, on the Route as far as it is laid.
+  // A rival with stages reaches each fork, a parting ahead of it on the Route as far as it is laid, once, as it or the
+  // player first passes there (K, 2026-12-08), and leaves at the `fork`-th of its last stage (K, 2026-12-07 and
+  // 2026-12-20); one naming none drives through that stage. The player first, it leaves at once wherever it is. It
+  // first, it leaves by the road not taken (K, 2026-12-02): with the parting within its driver's lookahead it keeps the
+  // lane where that road begins, held to the parting. There it leaves if it is still on the side of the road's middle
+  // taken, and otherwise goes on along the road not taken (`onWay`) at the speed it had, out of contact, until that road
+  // ends or it is out of view.
   const partingAfter = (s: number) =>
     runtime.route.occurrences.find((o) => o.start > s && o.section.parting)?.start ?? null;
   // The parting at the end of the occurrence at route station `s`, within `lookahead`, with its road not taken.
@@ -371,7 +363,7 @@ export function createRaceField(options: {
       const leaves = last && standing.lastForks + 1 === stages.fork;
       if (fork !== null && stage <= stages.last && (s >= fork || playerS >= fork)) {
         const ahead = s >= fork && (playerS < fork || s >= playerS);
-        stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'fork', ahead, leaves }));
+        happened({ competitorId: c.id, kind: 'fork', ahead, leaves });
         if (!ahead && leaves) {
           quit(c);
           continue;
@@ -462,20 +454,17 @@ export function createRaceField(options: {
     get approachGap(): number | null {
       return chaser?.standing.kind === 'waiting' ? chaseS() - player.actor.vehicle.course.s : null;
     },
-    /** Opens a step: the last one's joins and forks are over. */
-    begin() {
-      presence = noPresence;
-    },
     /**
-     * One step of READY for a CHASE rival, if the run has one, which its rule places: from where it is once the Route
+     * One step of a CHASE rival's coming, if the run has one, which its rule places: from where it is once the Route
      * reaches so far back, on the racing line at the offset that takes it through the slot beside the player's. From
      * the step it draws level with the player it drives, from its top speed: true at that step.
      */
     approach(): boolean {
-      if (!chaser || !chase) return false;
+      if (!chaser || !chase || (chaser.standing.kind !== 'waiting' && chaser.standing.kind !== 'approaching'))
+        return false;
       const s = chaseS();
       chase.readySteps += 1;
-      if (chaser.standing.kind === 'driving' || s < runtime.route.start) return false;
+      if (s < runtime.route.start) return false;
       const { body, entry } = chaser;
       const { intent, offset } = body.driving!;
       if (chaser.standing.kind === 'waiting') {
@@ -511,19 +500,19 @@ export function createRaceField(options: {
         else road.enter(c.body);
       }
     },
-    /** Traffic outside the live window leaves, and the waiting places appear. */
-    renewTraffic: () => traffic.update(),
     /**
-     * Who joins and leaves at the end of a step of a running run in the player's STAGE `stage`: rivals leave, part and
-     * take the racing line, then new ones appear. After the ending the race asks for none.
+     * Who joins and leaves at a step's end, the run standing at `status` and the player in STAGE `stage`. From GO, traffic
+     * outside the live window leaves and the waiting places appear. While the run goes on, rivals leave, part and take
+     * the racing line, then new ones appear; from the ending none does.
      */
-    renewRivals(stage: number) {
-      stepPresence.length = 0;
+    renew(status: RaceStatus, stage: number) {
+      presence = noPresence;
+      if (status !== 'READY') traffic.update();
+      if (status !== 'RUNNING') return;
       depart(stage);
       leave();
       join();
       appear(stage);
-      if (stepPresence.length) presence = Object.freeze([...stepPresence]);
     },
   });
 }

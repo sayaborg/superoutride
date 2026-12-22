@@ -989,7 +989,8 @@ ending time is the race clock's, which stops at the ending: the race publishes i
 at GOAL is the player's finish crossing. RESULT and records read that one value.
 
 The state before GO has one owner, the start phase: WAITING until the run starts, then READY for the 3-second
-count (`READY_SECONDS`), GO on the step boundary nearest its end. READY holds every competitor in place: the player's
+count (`READY_SECONDS`), GO on the step boundary nearest its end. READY holds the grid, every
+competitor with a slot, in place: the player's
 vehicle takes the player's input, and every driver waits at full throttle, its clutch open and its engine running up
 to the fuel cut as the player's does, and leaves at full throttle on GO (K, 2026-11-12): the rivals, and the player's
 vehicle while its standard driver drives it (a step without the player's input), the reference runs included. A
@@ -1004,7 +1005,7 @@ would be. From the step it draws level its driver drives it from its top speed, 
 and nothing to keep it on the road at the first corner, and READY counts the class's `chase.seconds`, the lamps lit
 through their last `READY_SECONDS`. At GO the rival joins the race's progress from where it stands, as an entry
 appearing on the road does, its crossings before GO being outside race time, and every run starts at GO with the race
-clock. The run
+clock. Traffic runs from GO: none is on the road before it, in a standing start or a CHASE. The run
 outcome has one owner from GO: RUNNING, then GOAL or GAME_OVER with its cause, `TIME`
 (the deadline expired) or `RANK` (a rank limit failed the player), or ENDED. Moving the field and deciding what
 happened are separate: each running step first moves every vehicle, then takes every competitor's crossing candidates
@@ -1020,9 +1021,9 @@ run, RUNNING) and ends it between steps (`end`), ENDED at the race time of that 
 After the ending the race keeps moving the field: every present competitor advances each step with recovery and
 Route loading, while race time, progress, events, presence and judging hold. The player's rank is
 therefore fixed at the ending: competitors unfinished at that moment rank behind a finished player. Rivals keep
-their last utilization. After GOAL the player's input no longer reaches its vehicle: its vehicle's standard driver
+their last utilization. After GOAL or ENDED the player's input no longer reaches its vehicle: its vehicle's standard driver
 ([Driver roles](#driver-roles)) drives it on the racing line, taken with a path offset from where
-the vehicle is at the end of the step it finished in, and plans a stop at its
+the vehicle is at the end of the step the run ended in, unless it was driving already, and plans a stop at its
 station then plus that vehicle's runout distance (`speedCap² / (2*a)`), within any Route terminal. After GAME OVER the player's throttle is released: its steering and brake still
 apply and the vehicle coasts.
 
@@ -2210,7 +2211,7 @@ each, the draw then the candidate's index). The first group's seed is the run se
 
 The live window (Stage LW) is the Route within `RUN_RULE_LIMITS.liveWindow` (300 m) of the player's route station
 either way; it holds everything a view shows ([Course loading](architecture.md#course-loading)). Traffic exists as
-vehicles only inside it. When the run begins, each place appears at its station; then a traffic vehicle leaves once its
+vehicles only inside it. At GO each place appears at its station; then a traffic vehicle leaves once its
 own route station is outside the window, and its place waits to appear as a new position at the window's other end:
 at the front end once its vehicle was left behind, at the rear end once it went ahead. A waiting place tries every
 step, every group's in Route order, at its lane's centre and its driver's planned speed behind the vehicle ahead in

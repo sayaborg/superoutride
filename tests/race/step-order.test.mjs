@@ -129,3 +129,17 @@ test('contact forces come from where the vehicles stand as the step begins, what
   assert.ok(Math.hypot(forces[0].x, forces[0].z) > 0);
   assert.deepEqual(forces[0], forces[1]);
 });
+
+test('after ENDED the run driver stops the player, whatever input is given', () => {
+  const { race } = start(tsukuba, { ...circuit, plan: { ...circuit.plan, laps: null } });
+  const full = { steering: 0, throttle: true, brake: false };
+  const { player } = race;
+  for (let step = 0; step < 180; step++) race.advance(full);
+  assert.ok(player.actor.vehicle.longitudinalSpeed > 10);
+  assert.equal(player.body.driving, null);
+  race.end();
+  for (let step = 0; step < 3600 && player.actor.vehicle.longitudinalSpeed > 0.05; step++) race.advance(full);
+  assert.equal(race.outcome.status, 'ENDED');
+  assert.notEqual(player.body.driving, null);
+  assert.ok(player.actor.vehicle.longitudinalSpeed <= 0.05, 'the player drives on');
+});
