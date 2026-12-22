@@ -182,7 +182,7 @@ export function superHangOnCourses(set: RomSet) {
       const { width, pixels } = spritePixels(words, sizeList(main, list)[0]!);
       coloredWidths.set(list, coloredColumns(pixels, width) * scales.pixelUnits * unit);
     }
-    return { use, palette: paletteName(palette), colored: coloredWidths.get(list)! };
+    return { image: pictureName(main, use), palette: paletteName(palette), colored: coloredWidths.get(list)! };
   };
   const courses = readCourses(main).map((course, c) => {
     const sections = course.sections.map((n) => readSection(programs, n, positions.length));
@@ -284,12 +284,11 @@ export function superHangOnCourses(set: RomSet) {
   const pictures = superHangOnPictures(main, words, uses, scales.pixelUnits * unit);
   const joined = joining.pictures();
   const ground = micrometre(limit - lane);
-  const named = (use: PictureUse) => pictureName(main, use);
   const written = built.map((b) => ({
     ...b,
     road: {
       ...b.road,
-      document: b.road.write(ground, named),
+      document: b.road.write(ground),
     },
   }));
   const account = superHangOnAccount(

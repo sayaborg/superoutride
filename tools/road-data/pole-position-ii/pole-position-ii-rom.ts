@@ -2,7 +2,7 @@
  * POLE POSITION II's ROMs ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-rom-set)):
  * where they come from, which make the two Z8002s' programs, and the PROMs of its colors.
  */
-import { interleave } from '../cpu/program-words.js';
+import { programImage } from '../cpu/program-words.js';
 import type { RomSet, RomSource } from '../shared/rom-set.js';
 
 /** Where POLE POSITION II's ROMs come from: MAME's `polepos2` ([Development](../../../docs/development.md#road-data-commands)). */
@@ -41,7 +41,7 @@ export const POLE_POSITION_II_COLOR_PROMS = Object.freeze({
 
 /**
  * The sprites' ROMs: the small (16 × 16) sprites' and the big (32 × 32) sprites' images, each the first half its
- * planes 0 and 1 and the second its planes 2 and 3, in order; and the sprites' color PROM.
+ * planes 3 and 2 and the second its planes 1 and 0, in order (`spritePixels`); and the sprites' color PROM.
  */
 export const POLE_POSITION_II_SPRITE_ROMS = Object.freeze({
   small: [
@@ -73,17 +73,6 @@ export const POLE_POSITION_II_READ_ROMS = Object.freeze([
   POLE_POSITION_II_TILE_ROM,
 ]);
 
-/** A program from its pairs of ROMs, from address 0. */
-const program = (
-  set: RomSet,
-  pairs: readonly { readonly even: Parameters<RomSet['data']>[0]; readonly odd: Parameters<RomSet['data']>[0] }[],
-) => {
-  const halves = pairs.map((p) => interleave(set.data(p.even), set.data(p.odd)));
-  const out = new Uint8Array(halves.reduce((n, h) => n + h.length, 0));
-  halves.reduce((at, h) => (out.set(h, at), at + h.length), 0);
-  return out;
-};
-
 /** ROMs one after another. */
 const joined = (set: RomSet, roms: readonly Parameters<RomSet['data']>[0][]) => {
   const parts = roms.map((rom) => set.data(rom));
@@ -101,8 +90,8 @@ export function assemblePolePositionII(set: RomSet) {
     bigSprites: joined(set, sprites.big),
     spriteColors: set.data(sprites.colors),
     tiles: set.data(POLE_POSITION_II_TILE_ROM),
-    first: program(set, POLE_POSITION_II_PROGRAM_ROMS.first),
-    second: program(set, POLE_POSITION_II_PROGRAM_ROMS.second),
+    first: programImage(set, POLE_POSITION_II_PROGRAM_ROMS.first),
+    second: programImage(set, POLE_POSITION_II_PROGRAM_ROMS.second),
     colors: { red: set.data(proms.red), green: set.data(proms.green), blue: set.data(proms.blue) },
     background: set.data(proms.background),
     road: set.data(proms.road),
