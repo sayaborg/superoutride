@@ -114,7 +114,7 @@ import {
 import { rejoinedRuns, rejoinedStages, TOP_SPEED_REJOINED_ROUTES } from './top-speed-rejoined.js';
 import { readRun, type RoadLeaving } from './top-speed-run.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 41;
+export const TOP_SPEED_CONVERSION_VERSION = 42;
 
 /** Where the car stands at GO, positions into its first section (S 0x13EE0, 0x7CF2), and its lane. */
 const GO_POSITIONS = 0x260;
