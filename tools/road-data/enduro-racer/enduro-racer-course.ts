@@ -87,7 +87,11 @@ export function enduroRacerCourse(set: RomSet) {
   // Each stage's change of background: one that comes in column by column ends where both layers show only its
   // columns, followed from its stage's start over the stage with the scrolls as last drawn whole (`columnsComing`).
   const changes = readBackgroundChanges(programs, run.count, run.positions);
-  const cameraHeadings = headingWords(sub, { x: paths.flatMap((q) => q.x), y: paths.flatMap((q) => q.y) });
+  // The camera's heading sums a position's vector and the next three: the last stage's end takes them past the goal.
+  const cameraHeadings = headingWords(sub, {
+    x: [...paths.flatMap((q) => q.x), ...past.x.slice(0, 3)],
+    y: [...paths.flatMap((q) => q.y), ...past.y.slice(0, 3)],
+  });
   const word = (p: number) => cameraHeadings[p]!;
   const comings = changes.map((c) => {
     if (!c.byColumn) return null;
@@ -144,6 +148,7 @@ export function enduroRacerCourse(set: RomSet) {
     [...new Set(jumps.map((jump) => jump.kind))].map((k) => [k, jumpColor(main, words, readJumpKind(main, k))]),
   );
   const colored = new Map(pictures.map((p) => [p.name, p.colored]));
+  const screen = readEnduroRacerScreen(programs);
   const built = layCourse({
     headings,
     metres,
@@ -153,8 +158,8 @@ export function enduroRacerCourse(set: RomSet) {
     camera,
     go: bikeAhead(programs),
     stripes: readStripeBands(programs.sub),
-    reading: readEnduroRacerScreen(programs).behind,
-    screen: enduroRacerInputs(readEnduroRacerScreen(programs), metres),
+    reading: screen.behind,
+    screen: enduroRacerInputs(screen, metres),
     startGate: [...starts][0]!,
     hitWidth: hit,
     rivals: readGrid(programs).map((rival) => ({ position: rival.position, x: rival.x * unit })),

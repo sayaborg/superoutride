@@ -122,21 +122,24 @@ const onlyTests = (op: number) =>
 
 /**
  * The instruction routine `entry` runs last before the one at `at` that does more than test or branch, back along
- * every path to it: one and the same on each.
+ * every path to it: one and the same on each, none coming from the entry with nothing set.
  */
 export function routineSetsBefore(p: Uint8Array, entry: number, at: number): number {
   const before = routinePredecessors(p, entry);
   const found = new Set<number>();
   const seen = new Set<number>();
   const back = [at];
-  for (let a = back.pop(); a !== undefined; a = back.pop())
+  let unset = false;
+  for (let a = back.pop(); a !== undefined; a = back.pop()) {
+    unset ||= a === entry;
     for (const b of before.get(a) ?? [])
       if (!seen.has(b)) {
         seen.add(b);
         if (onlyTests(word(p, b))) back.push(b);
         else found.add(b);
       }
-  if (found.size !== 1)
+  }
+  if (unset || found.size !== 1)
     throw romDiffers(`The routine at 0x${entry.toString(16)} reaches 0x${at.toString(16)} from no one instruction`);
   return [...found][0]!;
 }

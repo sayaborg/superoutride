@@ -115,21 +115,18 @@ export function superHangOnJoining(
   // The plan over the original ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)):
   // each gate's parts, and every other placement, which joins nothing; a piece is its picture's name, mirrored or not.
   const gateKey = (parts: readonly ShownPart[]) => JSON.stringify(parts.map((p) => p.object));
-  const nothing = { width: 1, height: 1, pixels: new Uint8Array(1) };
   const plans = new Map(
-    joinPlan([
-      ...original.gates.map((parts) => parts.map((part) => ({ ...pieceOf(part, 0), id: nameOf(part) }))),
-      original.others.map((o) => ({ ...pieceOf(original.gates[0]![0]!, 0), pixels: nothing, ...o, joins: false })),
-    ])
-      .slice(0, original.gates.length)
-      .map((plan, k) => [gateKey(original.gates[k]!), plan]),
+    joinPlan(
+      original.gates.map((parts) => parts.map((part) => ({ ...pieceOf(part, 0), id: nameOf(part) }))),
+      original.others,
+    ).map((plan, k) => [gateKey(original.gates[k]!), plan]),
   );
 
   /**
    * A gate's parts at station `s` by the plan: its things baked whole and its bands, each its picture's name and
    * palette, its outer edges' middle (metres right of P), its height (metres: on the ground where a part stands, else its
    * lowest colored row's) and its place in the gate's drawing order (a band's between the parts the original draws under
-   * and over it, `bandOrder`); the parts left as they are, in its object's order.
+   * and over it, `bandOrder`, which there must be); the parts left as they are, in its object's order.
    */
   const joinGate = (parts: readonly ShownPart[], s: number) => {
     const pieces = parts.map((part) => pieceOf(part, s));
@@ -138,13 +135,15 @@ export function superHangOnJoining(
     const things = [...plan.baked, ...plan.bands];
     const joined = new Set(things.flat());
     const order = (k: number) => parts[k]!.object;
-    const kept = (thing: readonly number[]) => plan.kept.find((t) => t.pieces.includes(thing[0]!));
+    const thingOrder = (thing: readonly number[]) => {
+      if (!plan.bands.includes(thing)) return order(thing[0]!);
+      const kept = plan.kept.find((t) => t.pieces.includes(thing[0]!))!;
+      const between = bandOrder(thing, kept, order);
+      if (between === null) throw contractUnmet("A gate's band has no place among its parts' drawing order");
+      return between;
+    };
     return {
       rest: parts.flatMap((part, k) => (joined.has(k) ? [] : [{ ...part, order: order(k) }])),
-      unlayered: plan.bands
-        .filter((band) => bandOrder(band, kept(band)!, order) === null)
-        .map((band) => band.map((k) => nameOf(parts[k]!))),
-      kept: plan.kept.map((t) => ({ pieces: t.pieces.map((k) => nameOf(parts[k]!)), reused: t.reused })),
       things: things.map((thing) => {
         const members = thing.map((k) => parts[k]!);
         const laid = layPieces(thing.map((k) => pieces[k]!));
@@ -170,13 +169,12 @@ export function superHangOnJoining(
         arrangement.placed++;
         const crop = croppedPieces(laid);
         const stands = thing.some((k) => !pieces[k]!.floats);
-        const band = plan.bands.includes(thing);
         return {
           image: arrangement.name,
           palette: [...new Set(palettes.map(paletteName))].join('+'),
           lateral: crop.left + (crop.width * crop.fine) / 2,
           height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
-          order: (band ? bandOrder(thing, kept(thing)!, order) : null) ?? order(thing[0]!),
+          order: thingOrder(thing),
         };
       }),
     };
@@ -184,8 +182,8 @@ export function superHangOnJoining(
 
   /**
    * Each arrangement's picture: its parts laid at the original's own size and cropped, its colors their (part, pen)
-   * pairs in every combination it is drawn in (`joinedColors`), through the sprites' rules once, every part's pen 10
-   * clear, as every sprite's pen 10 is the hardware's shadow; with what the report says of it.
+   * pairs in every combination it is drawn in (`joinedColors`), through the sprites' rules once, every part's pen 10 a
+   * color, as its hardware shades no pen (`SHADOW_PALETTE`); with what the report says of it.
    */
   const pictures = () =>
     [...arrangements.values()].map((a) => {
@@ -200,7 +198,6 @@ export function superHangOnJoining(
           })),
         ),
       );
-      // Its pen 10 a color, as every part's: its hardware shades no pen (`SHADOW_PALETTE`).
       const texels = texelsAPixel(laid.fine, PIXEL_ASPECT);
       const grid = partsOnGrid(
         colors.picture,

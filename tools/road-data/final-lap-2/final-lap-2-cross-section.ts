@@ -8,7 +8,7 @@ import { romDiffers } from '../shared/conversion-errors.js';
 import type { Band, CrossSection, Material } from '../shared/road-surface.js';
 import { ROAD_TILE, roadTile, roadTilePixels } from '../namco-system-2/road.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
-import { LAP_UNITS, readRoadStep, ROW_UNITS } from './final-lap-2-road.js';
+import { LAP_UNITS, readRoadStep, ROW_UNITS, STEP_UNITS } from './final-lap-2-road.js';
 import { USA } from './final-lap-2-constants.js';
 import { LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
 
@@ -146,34 +146,6 @@ export function crossSection(
 }
 
 /**
- * Where course `c`'s road's left edge line lies along its lap, its middle's column, a tile row of its picture each
- * (`ROW_UNITS` of its position, from its table's start): where the row draws the line as the line's row does
- * (`across`'s), its leftmost place. Its right edge line stays where the line's row draws it in every row.
- */
-export function leftEdges(
-  p: FinalLap2,
-  c: number,
-  tiles: Uint8Array,
-  palette: readonly number[],
-  across: { readonly edges: readonly [EdgeLine, EdgeLine] },
-): Float64Array {
-  const [left, right] = across.edges;
-  const drawn = (colors: readonly number[], line: EdgeLine, x: number) =>
-    line.colors.every((v, k) => colors[x + k] === v);
-  const rows = LAP_UNITS / ROW_UNITS;
-  const edges = new Float64Array(rows);
-  for (let k = 0; k < rows; k++) {
-    const colors = rowColors(p, readRoadStep(p, c, k >> 2)[k & 3]!, 0, tiles, palette);
-    if (!drawn(colors, right, right.from)) throw romDiffers(`Course ${c}'s right edge line moves at its row ${k}`);
-    let x = 0;
-    while (x + left.colors.length <= colors.length && !drawn(colors, left, x)) x++;
-    if (x + left.colors.length > colors.length) throw romDiffers(`Course ${c}'s row ${k} draws no left edge line`);
-    edges[k] = left.column + x - left.from;
-  }
-  return edges;
-}
-
-/**
  * Course `c`'s road picture along its lap, a row each unit of its position from its table's start: each row's colors
  * over the columns the chip draws once (`rows`), and each unit's row among them (`ids`). A tile row's 16 pixel rows lie
  * at its 16 units, its first at the nearest.
@@ -183,8 +155,8 @@ export function pictureRows(p: FinalLap2, c: number, tiles: Uint8Array, palette:
   const known = new Map<string, number>();
   const tileRows = new Map<string, readonly number[]>();
   const ids = new Uint32Array(LAP_UNITS);
-  for (let k = 0; k < LAP_UNITS / ROW_UNITS; k++) {
-    const words = readRoadStep(p, c, k >> 2)[k & 3]!;
+  const tileWords = Array.from({ length: LAP_UNITS / STEP_UNITS }, (_, step) => readRoadStep(p, c, step)).flat();
+  tileWords.forEach((words, k) => {
     const key = words.join();
     let pixelRows = tileRows.get(key);
     if (!pixelRows) {
@@ -201,6 +173,35 @@ export function pictureRows(p: FinalLap2, c: number, tiles: Uint8Array, palette:
       tileRows.set(key, pixelRows);
     }
     pixelRows.forEach((id, y) => (ids[k * ROW_UNITS + y] = id));
-  }
+  });
   return { rows, ids };
+}
+
+/**
+ * Where course `c`'s road's left edge line lies along its lap, its middle's column, a tile row of its picture
+ * (`picture`, `pictureRows`) each, by its first pixel row: where the row draws the line as the line's row does
+ * (`across`'s), its leftmost place. Its right edge line stays where the line's row draws it in every row.
+ */
+export function leftEdges(
+  picture: ReturnType<typeof pictureRows>,
+  c: number,
+  across: { readonly edges: readonly [EdgeLine, EdgeLine] },
+): Float64Array {
+  const [left, right] = across.edges;
+  const drawn = (colors: readonly number[], line: EdgeLine, x: number) =>
+    line.colors.every((v, k) => colors[x + k] === v);
+  const edgeOf = new Map<number, number>();
+  return Float64Array.from({ length: LAP_UNITS / ROW_UNITS }, (_, k) => {
+    const id = picture.ids[k * ROW_UNITS]!;
+    const known = edgeOf.get(id);
+    if (known !== undefined) return known;
+    const colors = picture.rows[id]!;
+    if (!drawn(colors, right, right.from)) throw romDiffers(`Course ${c}'s right edge line moves at its row ${k}`);
+    let x = 0;
+    while (x + left.colors.length <= colors.length && !drawn(colors, left, x)) x++;
+    if (x + left.colors.length > colors.length) throw romDiffers(`Course ${c}'s row ${k} draws no left edge line`);
+    const edge = left.column + x - left.from;
+    edgeOf.set(id, edge);
+    return edge;
+  });
 }

@@ -366,7 +366,8 @@ export function finalLap2Courses(set: RomSet) {
     const station = lapStations(lap.intervals, line);
     const laidHeights = lapHeights(lapPiece(c), unit, station, length, line);
     const road = laidHeights;
-    const columns = leftEdges(p, c, tiles, palette, across);
+    const picture = pictureRows(p, c, tiles, palette);
+    const columns = leftEdges(picture, c, across);
     const left = columns.map((column) => (column - across.centre) * metres);
     const right = across.edges[1].middle;
     const edges = edgesAlong(left, station, length, right);
@@ -462,7 +463,7 @@ export function finalLap2Courses(set: RomSet) {
       lap: { pieces, length },
       crossSection: { ...across, bands: byMaterial(across.bands) },
       surface: finalLap2Surface({
-        ...pictureRows(p, c, tiles, palette),
+        ...picture,
         edges: Array.from({ length: LAP_UNITS / STEP_UNITS }, (_, s) => columns[(s * STEP_UNITS) / ROW_UNITS]!),
         centre: across.centre,
         metres,
