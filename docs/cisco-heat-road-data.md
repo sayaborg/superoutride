@@ -568,8 +568,8 @@ own size, 128: 32 positions a tick; the runners (kinds 0x1C and 0x1D, M 0x296F4)
 - **Its puddles.** Descriptors 0x55B0 and 0x55BC, puddles on the road of STAGES 1, 4 and 5, stand on their bottom
   edge and meet the car in the original; by K's table they lie on the ground where the original puts them, with no
   body, so that the car passes over them (K, 2026-12-11; [Pictures from the
-  extract](original-road-data.md#pictures-from-the-extract)). They are treads ([Treads](content-and-gameplay.md#treads),
-  Stage TR): STAGES 1's and 4's pale ones (p122) WATER, STAGE 5's dark olive ones (p103) OIL. The original meets both
+  extract](original-road-data.md#pictures-from-the-extract)). They are treads ([Treads](content-and-gameplay.md#treads)):
+  STAGES 1's and 4's pale ones (p122) WATER, STAGE 5's dark olive ones (p103) OIL. The original meets both
   alike (M 0x70C6, the table at 0x1305CC + 0x19C0, the car's state $28 = 0x20, M 0x18E48): the tire's squeal (0x300) and
   0x30E, the car drawn sliding, and a push of 32 units over 4 frames toward the road's middle, its speed unchanged. The
   push is a script, not copied; the slide comes of the oil's low grip.

@@ -83,11 +83,11 @@ const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 /** The conversion's version: its outputs' format. */
 export const CISCO_HEAT_CONVERSION_VERSION = 36;
 
-/** The descriptors of the puddles, which lie (K's table) and a tire treads (Stage TR). */
+/** The descriptors of the puddles, which lie (K's table) and a tire treads. */
 const PUDDLES: readonly number[] = [0x55b0, 0x55bc];
 
 /**
- * A puddle's material by its palette (Stage TR): STAGE 1's and 4's pale water (p122), STAGE 5's dark olive oil (p103).
+ * A puddle's material by its palette: STAGE 1's and 4's pale water (p122), STAGE 5's dark olive oil (p103).
  * The original treats both alike, a scripted push this game does not copy; the oil's slide is its low grip's.
  */
 const PUDDLE_MATERIALS: ReadonlyMap<string, string> = new Map([
@@ -918,7 +918,7 @@ export function ciscoHeatCourses(set: RomSet) {
                 : meets && meets.to > meets.from
                   ? [{ across: ((meets.from + meets.to) / 2) * scale, width: (meets.to - meets.from) * scale }]
                   : null,
-              // A puddle (0x55B0, 0x55BC) is water or oil a tire treads (Stage TR).
+              // A puddle (0x55B0, 0x55BC) is water or oil a tire treads.
               ...(PUDDLES.includes(o.descriptor) && { tread: PUDDLE_MATERIALS.get(paletteOf(o, stage))! }),
               ...(start && {
                 thrown: true as const,

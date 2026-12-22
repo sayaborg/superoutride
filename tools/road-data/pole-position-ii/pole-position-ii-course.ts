@@ -376,7 +376,7 @@ export function polePositionIICourses(set: RomSet) {
           body: part.bodies.length
             ? part.bodies.map((b) => ({ across: (b.column - part.column) * metres, width: b.width }))
             : null,
-          // A puddle is water a tire treads (Stage TR).
+          // A puddle is water a tire treads.
           ...(place.kind === PUDDLE && { tread: 'WATER' }),
         };
       }),
