@@ -5,13 +5,13 @@ rule; nothing here restates one. Everything made is under `content/`; what a com
 
 ## The way every change goes
 
-| Step                       | With                                                                                                 | What it tells                                                                         |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 1. Write the original      | [The workbench](development.md#workbench) and its editors, or a file                                 | A document's place by its JSON Pointer, as it is written                              |
-| 2. Check it                | The workbench's compile, or `npm run course -- compile <file>` for a course, `npm run build` for all | Each fault's document, JSON Pointer, code and message                                 |
-| 3. Make what is made of it | `npm run pictures -- <ID>` and `npm run sprite -- import <name>` for pictures                        | What was written, or the recipe's fault                                               |
-| 4. Measure                 | `npm run measure -- generate`                                                                        | Each racing line, reference time and loudness that was stale, why, and what it is now |
-| 5. Check the whole         | `npm test`                                                                                           | Everything the release needs, the driving scenarios included                          |
+| Step                       | With                                                                                                                | What it tells                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 1. Write the original      | [The workbench](development.md#workbench) and its editors, or a file                                                | A document's place by its JSON Pointer, as it is written                              |
+| 2. Check it                | The workbench's compile, or `npm run course -- compile <file>` for a course, `npm run build` for all                | Each fault's document, JSON Pointer, code and message                                 |
+| 3. Make what is made of it | `npm run pictures -- <ID>` (`replace` to write over a saved set) and `npm run sprite -- import <name>` for pictures | What was written, or the recipe's fault                                               |
+| 4. Measure                 | `npm run measure -- generate`                                                                                       | Each racing line, reference time and loudness that was stale, why, and what it is now |
+| 5. Check the whole         | `npm test`                                                                                                          | Everything the release needs, the driving scenarios included                          |
 
 Changes made in the browser reach the repository as an archive ([Applying changes](development.md#applying-changes)),
 before step 4. A fault names the original to mend, never a file made from it: an entry expanded over several joinings
@@ -53,12 +53,12 @@ A vehicle is one folder, `content/vehicles/<ID>/`
 `listing.json`, with a `selectionOrder` of its own; the rest only where it is the vehicle's own. What is another's the
 listing names by that vehicle's ID, and nothing is copied:
 
-| To make                                       | Its folder holds beside `listing.json`                                                                                          |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Another color of a vehicle                    | No folder: a livery (a palette, of shapes) in the vehicle's `pictures.json`, and the color's name in its listing's `colorNames` |
-| The same car in another role, as a police car | `pictures.json`, if it looks otherwise                                                                                          |
-| A tune, as a DRIFT SPEC                       | `mechanics.json`, a tune: its `base` and only the values it changes ([Calibration](calibration.md) owns their meanings)         |
-| A car or motorcycle of its own                | `mechanics.json`, `sound.json` and `pictures.json`                                                                              |
+| To make                                       | Its folder holds beside `listing.json`                                                                                                                                |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Another color of a vehicle                    | No folder: a livery (a palette, of shapes) in the vehicle's `pictures.json`, and the color's name in its listing's `colorNames`; the set is made again with `replace` |
+| The same car in another role, as a police car | `pictures.json`, if it looks otherwise                                                                                                                                |
+| A tune, as a DRIFT SPEC                       | `mechanics.json`, a tune: its `base` and only the values it changes, a group such as `tire` whole ([Calibration](calibration.md) owns their meanings)                 |
+| A car or motorcycle of its own                | `mechanics.json`, `sound.json` and `pictures.json`                                                                                                                    |
 
 - **`sound.json`**: its exhaust by the rules of [Exhaust topologies](calibration.md#exhaust-topologies).
 - **`pictures.json`**: the recipe from which `npm run pictures -- <ID>` writes the sprite set the listing names and a
