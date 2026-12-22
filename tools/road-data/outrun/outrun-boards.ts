@@ -4,6 +4,7 @@
  * the texel grid of the original's pixels at the road's scale, by the sprites' rules. The pictures are the ROMs',
  * provisional: the product draws its own.
  */
+import { drawnName } from '../../graphics/sprite-mirror.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
@@ -51,7 +52,7 @@ export function boardName(main: Uint8Array, use: Pick<SpriteUse, 'sprite' | 'rou
       : family === undefined
         ? String(use.sprite).padStart(3, '0')
         : `strip-${family.address.toString(16)}`;
-  return `outrun-${shown}${use.mirrored ? '-mirrored' : ''}`;
+  return drawnName(`outrun-${shown}`, use.mirrored);
 }
 
 /** The files of one board: its course image. */

@@ -3,6 +3,7 @@
  * courses, each its stage from its start to as far past its goal as its objects are drawn, laid as the board's
  * (`jaleco/board-course`), its heights from its tables, its pictures, colors, materials, skies and objects as its programs give them.
  */
+import { drawnName, reflectedOf } from '../../graphics/sprite-mirror.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { round1, round3, spread, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
@@ -446,7 +447,7 @@ export function ciscoHeatCourses(set: RomSet) {
   // Each taxi crosses the road as a car (Stage MO-3).
   const taxi = ciscoHeatTaxi(main);
   const pictureOf = (o: CiscoHeatObject) =>
-    `ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}${o.mirrored ? '-mirrored' : ''}`;
+    drawnName(`ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}`, o.mirrored);
   // Each stage's objects before its end, and those standing, which its boards draw.
   const objects = Array.from({ length: STAGES }, (_, stage) => {
     const end = stageEnd(main, stage);
@@ -505,8 +506,8 @@ export function ciscoHeatCourses(set: RomSet) {
   const faceOf = (o: CiscoHeatObject, height: number) => {
     const board = boardOf(o);
     const metres = (board.down * SPRITE_TILE * pixel * ACROSS) / PIXEL_ASPECT;
-    const mirrored = o.mirrored ? '-mirrored' : '';
-    const name = `${pictureOf(o).replace(/-mirrored$/, '')}-face-${Math.round(height * 100)}cm${mirrored}`;
+    const picture = pictureOf(o);
+    const name = drawnName(`${reflectedOf(picture) ?? picture}-face-${Math.round(height * 100)}cm`, o.mirrored);
     return { ...board, name, yScale: height / metres };
   };
   const courses = Array.from({ length: STAGES }, (_, stage) => {
