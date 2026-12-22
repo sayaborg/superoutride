@@ -49,10 +49,14 @@ test('a candidate without its own grid entry starts no run, in RACE or TIME ATTA
 test('a crossing car is refused where it is written unless it drives a catalog vehicle in one of its colors', () => {
   const vehicle = vehicles[0];
   const [color] = spriteSetColors(vehicle.spriteSet);
-  const course = (crossing) => ({
+  const course = ({ palette = color, ...crossing }) => ({
     sections: [
-      { id: 'one', crossings: [] },
-      { id: 'two', crossings: [{ vehicle: vehicle.compiledVehicle.id, palette: color, s: 12, ...crossing }] },
+      { id: 'one', crossings: [], appearance: { crossingPalettes: [] } },
+      {
+        id: 'two',
+        crossings: [{ vehicle: vehicle.compiledVehicle.id, s: 12, ...crossing }],
+        appearance: { crossingPalettes: [palette] },
+      },
     ],
   });
   assert.equal(admitCourseVehicles(course({}), vehicles, 'trial').ok, true);

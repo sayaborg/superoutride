@@ -127,7 +127,7 @@ export function createCrossingCars(options: {
           observation: {
             id: key,
             vehicleId: crossing.vehicle,
-            color: crossing.palette,
+            color: occurrence.section.appearance.crossingPalettes[index]!,
             course: { s, l },
             renderY: 0,
             x: 0,

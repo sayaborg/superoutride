@@ -6,12 +6,6 @@ import { compileTilePicture, TILE_PICTURE_FORMAT, type TilePicture } from '../..
 import { COURSE_PICTURE_AREA, PictureArea } from '../../image/picture-area.js';
 import { readCourseImage, type CourseImage } from '../../image/sprite.js';
 
-/** Offline source admission bounds, not resident image/device budgets or art-quality settings. */
-export const COURSE_IMAGE_SOURCE_RECIPE = Object.freeze({
-  id: 'superoutride.course-image-source',
-  version: 3,
-});
-
 /** A course image's saved bytes, by the name the course document uses for it. */
 export interface CourseImageBytes {
   readonly name: string;

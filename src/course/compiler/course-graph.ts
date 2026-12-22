@@ -1,8 +1,7 @@
 import type { SectionPlanCoordinateReader } from '../geometry/plan-coordinate.js';
 import type { ProfileReader } from '../geometry/profile.js';
-import type { PlanarPose, PlanarTransform } from '../../core/planar-transform.js';
 import type { CourseAppearance } from '../course-appearance.js';
-import type { CompiledPlanSegment } from '../course-geometry.js';
+import type { CompiledPlanSegment, PlanStretch } from '../geometry/plan-path.js';
 import type { CompiledBoundary } from '../course-boundaries.js';
 import type { CompiledLane, CompiledLanes } from '../course-lanes.js';
 import type { CompiledParting } from '../course-parting.js';
@@ -15,11 +14,15 @@ import type { CourseWeather } from '../course-weather.js';
 /** A course's kind: a circuit laps its Sections, a linear course ends with its last. */
 export type CourseType = 'CIRCUIT' | 'LINEAR';
 
-/** One Section of a course's sequence; a circuit's last Section's `exit` refers back to its first. */
-export interface CompiledSection {
+/**
+ * What runs read of a Section: with its exit, all of it that the course's
+ * [identity](../../../docs/content-and-gameplay.md#compiled-identity-and-project-publication) holds, every number as
+ * any engine computes it.
+ */
+export interface SectionRunValues {
   readonly id: string;
-  readonly segments: readonly CompiledPlanSegment[];
-  readonly coordinates: SectionPlanCoordinateReader;
+  /** Its plan's straights and arcs in order, which lay its road out. */
+  readonly plan: readonly PlanStretch[];
   readonly boundaries: readonly CompiledBoundary[];
   /** The cross-section's lanes and medians. */
   readonly lanes: CompiledLanes;
@@ -35,9 +38,20 @@ export interface CompiledSection {
   readonly objects: readonly CourseObject[];
   /** The cars that cross the road by themselves, in station order. */
   readonly crossings: readonly CourseCrossing[];
-  readonly appearance: CourseAppearance;
   /** The parting at its start, null where no roads part there. */
   readonly parting: CompiledParting | null;
+}
+
+/**
+ * One Section of a course's sequence: what runs read of it, that laid out in the plan, and its looks. A circuit's last
+ * Section's `exit` refers back to its first.
+ */
+export interface CompiledSection extends SectionRunValues {
+  /** Its plan laid from its origin: each element's stations and start pose, which engines round differently. */
+  readonly segments: readonly CompiledPlanSegment[];
+  readonly coordinates: SectionPlanCoordinateReader;
+  /** What it looks like, which no run's result depends on. */
+  readonly appearance: CourseAppearance;
   /** The Link to the next Section of the sequence; null at a linear course's last Section. */
   readonly exit: CompiledLink | null;
 }
@@ -49,7 +63,6 @@ export interface CompiledCut {
   readonly lane: CompiledLane;
   /** The cut lane's centre, the lateral of the cut's frame. */
   readonly lateralOrigin: number;
-  readonly pose: PlanarPose;
 }
 
 /**
@@ -65,14 +78,12 @@ export interface CompiledLimitStep {
   readonly keep: -1 | 1;
 }
 
-/** A seam's geometry: the cut it leaves by, the cut it enters by and the frame map between. */
+/** A seam: the cut it leaves by and the cut it enters by, which the road joins (`linkFrame`). */
 export interface CompiledLink {
   readonly from: CompiledCut;
   readonly to: CompiledCut;
-  /** Maps the `from` Section's frame to the `to` Section's frame, like `worldFromSection`. */
-  readonly toFromFrom: PlanarTransform;
   /**
-   * The height the Link carries, as `toFromFrom` carries the plan: the `from` Section's height at its end less the `to`
+   * The height the Link carries, as `linkFrame` carries the plan: the `from` Section's height at its end less the `to`
    * Section's at its start, so the `to` Section's heights plus it continue the `from` Section's. A difference within
    * the seam's height tolerance is roundoff and carries none.
    */

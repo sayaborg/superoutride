@@ -57,13 +57,9 @@ export function engineLoudnessInputs(
   control: Pick<ControlSettings, 'observationSeconds'>,
 ): Promise<string> {
   const { idleRpm, redlineRpm } = vehicle.compiledVehicle.powertrain;
-  return dataDigest(
-    { sound: vehicle.sound, idleRpm, redlineRpm, observationSeconds: control.observationSeconds },
-    { leave: (owner, key) => owner === vehicle.sound && SOUND_OUTSIDE.has(key) },
-  );
+  const { id: _id, metadata: _metadata, ...sound } = vehicle.sound;
+  return dataDigest({ sound, idleRpm, redlineRpm, observationSeconds: control.observationSeconds });
 }
-
-const SOUND_OUTSIDE = new Set(['id', 'metadata']);
 
 export async function engineLoudnessSources(
   vehicles: readonly CompiledVehicleDefinition[],

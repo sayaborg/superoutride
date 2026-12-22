@@ -1,27 +1,17 @@
 import { ReadonlyMapView } from './admission.js';
 import { contentDigest } from './content-digest.js';
 
-/** What a digest leaves out of a value and what it names instead of holding. */
-export interface DataDigestScope {
-  /** Leaves out a property of an object that its owner does not count. */
-  readonly leave?: (owner: object, key: string) => boolean;
-  /**
-   * Objects held elsewhere in the value and met here by reference, each by its name: wherever one is met it counts as
-   * its name, so a value whose objects refer to each other has one encoding without cycles.
-   */
-  readonly names?: ReadonlyMap<object, string>;
-}
-
 /**
  * The SHA-256 of a value's data, the identity of a product by what it holds, in its canonical form: its primitives,
  * arrays and typed arrays in order, maps (a Map or its read-only view alike) by their entries in the order of their
  * keys' encodings, and objects' own enumerable properties in the order of their names. An object met again counts as
  * its value again, so a value shared or copied has one identity, and neither the order its properties were written in
  * nor a map's insertion order counts. Functions are behaviour, not data, and are left out: a reader whose answers count
- * keeps what it reads as data beside its methods. A value that holds itself has no canonical form: it names the objects
- * it refers to (`names`).
+ * keeps what it reads as data beside its methods. All of a value counts: its owner hands over what its identity holds, no
+ * more. A value that holds itself has no canonical form: `names` holds the objects it refers to, each counting as its
+ * name wherever it is met.
  */
-export function dataDigest(value: unknown, { leave = () => false, names = new Map() }: DataDigestScope = {}) {
+export function dataDigest(value: unknown, names: ReadonlyMap<object, string> = new Map()) {
   // How often each object is met, so that an object met more than once is encoded once and its encoding repeated.
   const met = new Map<object, number>();
   const count = (item: unknown): void => {
@@ -35,7 +25,7 @@ export function dataDigest(value: unknown, { leave = () => false, names = new Ma
         count(key);
         count(element);
       }
-    else for (const [key, element] of properties(item)) if (!leave(item, key)) count(element);
+    else for (const [, element] of properties(item)) count(element);
   };
   count(value);
   // The encoding of each object met more than once, kept once its first encoding is done.
@@ -79,7 +69,6 @@ export function dataDigest(value: unknown, { leave = () => false, names = new Ma
     } else {
       parts.push('{');
       for (const [key, element] of properties(item).sort(([a], [b]) => order(a, b))) {
-        if (leave(item, key)) continue;
         parts.push(JSON.stringify(key), ':');
         visit(element);
         parts.push(',');

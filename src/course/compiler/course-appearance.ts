@@ -12,6 +12,7 @@ import { resolveCourseLateral } from './course-lateral.js';
 import { brokenPieces } from '../../image/broken-pieces.js';
 import { piecePlates } from '../../image/piece-plates.js';
 import type { CourseWeather } from '../course-weather.js';
+import { treadColor } from '../course-treads.js';
 import { faceOpening, openingPicture } from '../../image/opening.js';
 import type { CourseImage, SpriteAsset } from '../../image/sprite.js';
 
@@ -20,8 +21,6 @@ const openings = new WeakMap<CourseImage, SpriteAsset | null>();
 
 /** A course sky is a tile picture 80 tiles (640 px) high and opaque, so it writes every pixel it covers. */
 export const SKY_TILE_ROWS = 80;
-
-export const COURSE_APPEARANCE_RECIPE = Object.freeze({ id: 'superoutride.course-appearance', version: 18 });
 
 /** Share one immutable image/palette binding across every Section in a compilation. */
 export function createCourseSpriteResources() {
@@ -64,6 +63,7 @@ export function compileCourseAppearance(
   pairs: readonly StripColorPairExtent[],
   lines: CourseLines,
   weather: readonly CourseWeather[],
+  crossingPalettes: readonly string[],
   ground: Pick<CourseAppearance, 'color' | 'colorFrom' | 'under'>,
 ): CourseAppearance {
   const source = section.environments;
@@ -238,6 +238,10 @@ export function compileCourseAppearance(
     environments: Object.freeze(environments),
     sprites: Object.freeze(sprites),
     objectPictures,
+    treadColors: Object.freeze(
+      placements.flatMap(({ source, image }) => (source.tread ? [treadColor(image.image, source.palette)] : [])),
+    ),
+    crossingPalettes,
     weather: Object.freeze(particles),
   });
 }

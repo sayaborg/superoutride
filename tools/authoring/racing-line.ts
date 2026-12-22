@@ -3,6 +3,7 @@ import type { CompiledLink, CompiledSection } from '../../src/course/compiler/co
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { courseRoadsAt } from '../../src/course/course-lanes.js';
 import { racingLineStations, type RacingLineLaterals } from '../../src/content/racing-line.js';
+import { linkFrame } from '../../src/course/course-route.js';
 import { wrapAngle } from '../../src/core/math.js';
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../../src/course/geometry/plan-coordinate.js';
 import { invertPlanarTransform, type PlanarTransform } from '../../src/core/planar-transform.js';
@@ -420,7 +421,7 @@ function curvatureTerms(lines: readonly Line[]): CurvatureTerm[] {
     const n = ending.stations.length;
     if (!ending.link || n < 2) continue;
     // The ending Section's frame from its successor's, the inverse of the Link's.
-    const frame = invertPlanarTransform(ending.link.toFromFrom);
+    const frame = invertPlanarTransform(linkFrame(ending.link));
     for (const beginning of lines) {
       if (beginning.section !== ending.link.to.section || beginning.stations.length < 2) continue;
       add(
