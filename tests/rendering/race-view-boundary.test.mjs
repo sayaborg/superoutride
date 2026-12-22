@@ -188,10 +188,20 @@ test('the opponent is the competitor just above the player, or second when the p
   // A picture the frame does not draw is not found.
   const camera = updateCamera(rig, scene.world, race.observe().player, CAMERA_DEFINITION, 'FACING');
   assert.equal(scene.render(frame, null, camera, [], [], [], null, race.opponent.id), null);
-  // The marker stands within the frame wherever the picture is.
+  // The marker stands whole within the frame wherever the picture is: the pixels it draws lie as one drawn mid-frame's.
   const text = createTextLayer(await loadTextTiles(definitionContent));
-  for (const at of [shown, { x: -50, top: -100 }, { x: 400, top: 500 }])
-    assert.doesNotThrow(() => drawRivalMarker(frame, text, at, '12th'));
+  const { width, height } = frame;
+  const marks = (at) => {
+    const blank = createLogicalFrame();
+    drawRivalMarker(blank, text, at, '12th');
+    const drawn = [...blank.pixels.entries()].filter(([, pixel]) => pixel !== 0);
+    const left = Math.min(...drawn.map(([i]) => i % width)),
+      top = Math.min(...drawn.map(([i]) => Math.floor(i / width)));
+    return drawn.map(([i, pixel]) => [(i % width) - left, Math.floor(i / width) - top, pixel]);
+  };
+  const whole = marks({ x: width / 2, top: height / 2 });
+  assert.ok(whole.length > 0);
+  for (const at of [shown, { x: -50, top: -100 }, { x: 400, top: 500 }]) assert.deepEqual(marks(at), whole);
   // With two rivals ahead of it on the grid, the player's opponent is the second, the one just above it.
   const two = raceOf(2);
   two.start();

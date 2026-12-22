@@ -15,6 +15,7 @@ import { routeCamera } from '../../src/view/route-camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createSceneFrame } from '../../src/view/display-scale.js';
 import { halveRgb555 } from '../../src/image/rgb555.js';
+import { lapOccurrences } from '../race/run-steps.mjs';
 
 const content = new URL('../../content/originals/', import.meta.url);
 const delivered = await readDeliveredContent();
@@ -85,10 +86,9 @@ test('of two pictures lying over each other, the one placed later is drawn on to
   const [later, earlier] = await Promise.all([course(false), course(true)]);
   const occurrenceOf = ({ compiled, section }) => {
     const scene = createCourseScene(compiled.sections[0], compiled.gates, definitions.vehicles);
-    // The Route read on until it holds the Section.
-    const held = () => scene.runtime.route.occurrences.find((o) => o.section.id === section);
-    for (let s = 0; !held(); s += 100) scene.runtime.refresh(s, s + 100);
-    return { scene, occurrence: held() };
+    const occurrence = lapOccurrences(scene.runtime, compiled).find((o) => o.section.id === section);
+    assert.ok(occurrence, `a lap runs through ${section}`);
+    return { scene, occurrence };
   };
   const placed = [occurrenceOf(later), occurrenceOf(earlier)];
   // Where both puddles lie, the tire treads the one placed later: the two orders tread differently there alone.
