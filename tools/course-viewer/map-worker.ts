@@ -4,7 +4,7 @@ import { solveStripes } from './map-stripes.js';
 import { solveTerrain } from './map-terrain.js';
 import { buildWallMesh } from './map-walls.js';
 
-/** The course map, off the page's thread: the grid, the ribbons on it, the terrain over it and its stripes. */
+/** The course map, off the page's thread: the grid, the ribbons on it, the terrain over it and the stripes asked for. */
 const scope = globalThis as unknown as {
   addEventListener(type: 'message', listener: (event: MessageEvent<MapRequest>) => void): void;
   postMessage(message: MapMessage, transfer?: Transferable[]): void;
@@ -21,9 +21,11 @@ scope.addEventListener('message', ({ data }) => {
     );
     const mesh = buildWallMesh(grid, heights, sides, walls);
     const solved = performance.now();
-    const stripes = solveStripes(grid, data.ribbons, data.bands, data.pairCount, (spacing) =>
-      scope.postMessage({ type: 'progress', grid, stage: 'stripes', spacing, step: 0 }),
-    );
+    const stripes =
+      data.stripes &&
+      solveStripes(grid, data.ribbons, data.stripes.bands, data.stripes.pairCount, (spacing) =>
+        scope.postMessage({ type: 'progress', grid, stage: 'stripes', spacing, step: 0 }),
+      );
     const seconds = { terrain: (solved - started) / 1000, stripes: (performance.now() - solved) / 1000 };
     const transfer = [
       heights.buffer,
