@@ -2,12 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
-import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 
 const place = new URL('../../content/originals/', import.meta.url);
 const materials = await loadSurfaceMaterials(await readDeliveredContent());
@@ -15,13 +14,10 @@ const materials = await loadSurfaceMaterials(await readDeliveredContent());
 /** An original course read and its images compiled, ready to be compiled again with its document changed. */
 async function prepared(name) {
   const read = readCourseDocumentBytes(new Uint8Array(await readFile(new URL(`courses/${name}`, place))), name);
-  return compileCourseImages(
-    read.value,
-    await readCourseImages(
-      courseImageNames(read.value),
-      async (image) => new Uint8Array(await readFile(new URL(`images/${image}`, place))),
-    ),
+  const imagesOf = courseImageReader(
+    async (image) => new Uint8Array(await readFile(new URL(`images/${image}.json`, place))),
   );
+  return { document: read.value, images: (await imagesOf(read.value)).images };
 }
 
 /** The course compiled with its document changed, or its first diagnostic. */

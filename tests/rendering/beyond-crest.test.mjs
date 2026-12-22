@@ -2,15 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
-import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createCameraRig, updateCamera } from '../../src/view/camera.js';
@@ -50,12 +49,11 @@ const board = (s, at) => ({
 const base = structuredClone(read.value);
 const last = base.sections.at(-1);
 last.sprites = [...last.sprites, board(0, { joint: 'end', offset: -1 })];
-const images = await readCourseImages(courseImageNames(base), async (name) =>
-  name === `${LYING}.json`
+const { images } = await courseImageReader(async (name) =>
+  name === LYING
     ? new TextEncoder().encode(JSON.stringify(lyingImage))
-    : new Uint8Array(await readFile(new URL(`images/${name}`, content))),
-);
-const prepared = await compileCourseImages(base, images);
+    : new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
+)(base);
 
 /** Section 0's station `s` from its nearest joint: `s0`, then `c1` from its start. */
 const c1 = base.sections[0].plan[0].length;
@@ -88,7 +86,7 @@ const SHADOW_ALONE = { name: 'vehicle', levels: [{ ...plain(0), paletteRgb555: [
  * frame again with a vehicle's shadow alone beneath the road's middle at a station.
  */
 async function frame(knots, s) {
-  const document = structuredClone(prepared.document);
+  const document = structuredClone(base);
   const section = document.sections[0];
   if (knots) section.profile = profile(knots);
   if (s !== null) section.sprites = [...section.sprites, board(s, at(s))];
@@ -98,7 +96,7 @@ async function frame(knots, s) {
     admitted.value,
     'beyond-crest',
     await courseFileSha256(admitted.value),
-    prepared.images,
+    images,
     materials,
   );
   assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));

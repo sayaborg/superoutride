@@ -380,18 +380,17 @@ image as an 8-bit RGBA PNG with the pinned pngjs. K's redrawing work outside the
 
 ## Course image sources
 
-Each image a course names receives explicit `{name,bytes:Uint8Array}` input: valid UTF-8 JSON for the sprite or tile
-picture format. Admission works out each image's SHA-256 from its bytes and decodes each name once into an immutable
-reader, a `SpriteAsset` or a tile picture; Section membership resolves to those, and rendering borrows them without
-decoding. Delivery checks the bytes against the manifest digest before they reach admission.
+Each image a course names is its saved bytes: valid UTF-8 JSON for the sprite or tile picture format. Admission
+decodes it once into an immutable reader, a `SpriteAsset` or a tile picture (`compileCourseImageSource`), with what it
+takes of a course's limits; Section membership resolves to those, and rendering borrows them without decoding. The
+courses of one compile share their images: each is read, admitted and written for delivery once, whichever of them name
+it (`courseImageReader`), and each course is held to its limits by the images it names (`compileCourseImageSources`). Delivery checks the bytes against the manifest digest before they reach admission.
 
 Course image admission uses the single [document resource table](content-and-gameplay.md#numeric-and-resource-domains)
-for the image count, per-image bytes/texels and aggregate bytes/texels. Missing, duplicate, unused, corrupt or
-malformed inputs fail. Asset diagnostics contain `kind:"asset"`, code, the image's name and the supplied input
-index where applicable; an invalid image also carries the JSON
+for the image count, per-image bytes/texels and aggregate bytes/texels. Missing, corrupt or
+malformed images fail. Asset diagnostics contain `kind:"asset"`, code and the image's name; an invalid image also carries the JSON
 Pointer `path` of its failure inside that image; independent failures follow declaration order.
-Failure publishes no graph. The compiled course holds only the readers; build tools that read a saved image read the
-admitted, frozen saved document alongside its reader instead of admitting it again.
+Failure publishes no graph. The compiled course holds only the readers.
 
 ## Saved course appearance
 

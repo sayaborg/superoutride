@@ -2,12 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
-import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 
 const content = new URL('../../content/originals/', import.meta.url);
 const materials = await loadSurfaceMaterials(await readDeliveredContent());
@@ -16,20 +15,28 @@ const read = readCourseDocumentBytes(
   'pole-position-ii-fuji.course.json',
 );
 assert.ok(read.ok);
-const prepared = await compileCourseImages(
-  read.value,
-  await readCourseImages(
-    courseImageNames(read.value),
-    async (name) => new Uint8Array(await readFile(new URL(`images/${name}`, content))),
-  ),
-);
+const readImage = async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content)));
+const course = read.value;
+const { images } = await courseImageReader(readImage)(course);
+
+/** The course's images with the saved document of the one named `changed` changed by `picture`. */
+const pictured = async (changed, picture) => {
+  const read = async (name) => {
+    const bytes = await readImage(name);
+    if (name !== changed) return bytes;
+    const saved = JSON.parse(new TextDecoder().decode(bytes));
+    picture(saved);
+    return new TextEncoder().encode(JSON.stringify(saved));
+  };
+  return (await courseImageReader(read)(course)).images;
+};
 
 /**
  * The course compiled with its first solid placement's body made `body` (its old one handed to it) and its picture's
  * saved document changed by `picture`.
  */
 async function compiled(body, picture = null) {
-  const document = structuredClone(prepared.document);
+  const document = structuredClone(course);
   const [section, index] = document.sections
     .map((s, i) => [i, s.sprites.findIndex((e) => e.kind === 'sprite' && e.body?.length === 1)])
     .find(([, k]) => k >= 0);
@@ -41,12 +48,7 @@ async function compiled(body, picture = null) {
     admitted.value,
     'body-parts',
     await courseFileSha256(admitted.value),
-    prepared.images.map((image) => {
-      if (!picture || image.name !== placement.image) return image;
-      const saved = JSON.parse(new TextDecoder().decode(image.bytes));
-      picture(saved);
-      return { ...image, bytes: new TextEncoder().encode(JSON.stringify(saved)) };
-    }),
+    picture ? await pictured(placement.image, picture) : images,
     materials,
   );
   return { admitted, result, section: document.sections[section].id };

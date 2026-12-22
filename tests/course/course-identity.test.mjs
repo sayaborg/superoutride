@@ -2,12 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
-import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseImageNames, readCourseDocument } from '../../src/course/course-document.js';
+import { readCourseDocument } from '../../src/course/course-document.js';
 import { withOtherRoundings } from '../content/inexact-math.mjs';
 
 const content = new URL('../../content/originals/', import.meta.url);
@@ -20,19 +19,16 @@ async function identity(edit = () => {}, picture = () => {}) {
   edit(value);
   const admitted = readCourseDocument(value);
   assert.ok(admitted.ok);
-  const prepared = await compileCourseImages(
-    admitted.value,
-    await readCourseImages(courseImageNames(admitted.value), async (name) => {
-      const image = JSON.parse(await readFile(new URL(`images/${name}`, content), 'utf8'));
-      picture(image);
-      return new TextEncoder().encode(JSON.stringify(image));
-    }),
-  );
+  const { images } = await courseImageReader(async (name) => {
+    const image = JSON.parse(await readFile(new URL(`images/${name}.json`, content), 'utf8'));
+    picture(image);
+    return new TextEncoder().encode(JSON.stringify(image));
+  })(admitted.value);
   const result = await compileCourseDocument(
-    prepared.document,
+    admitted.value,
     'fuji',
-    await courseFileSha256(prepared.document),
-    prepared.images,
+    await courseFileSha256(admitted.value),
+    images,
     materials,
   );
   assert.ok(result.ok, JSON.stringify(result.diagnostics));

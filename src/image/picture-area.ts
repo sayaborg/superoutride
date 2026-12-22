@@ -21,6 +21,11 @@ export class PictureArea {
 
   constructor(readonly limits: PictureAreaLimits) {}
 
+  /** The texels taken so far. */
+  get texels(): number {
+    return this.#texels;
+  }
+
   /** Take a picture of `width` by `height` texels, or refuse it at `path`. */
   take(width: number, height: number, path: string): void {
     const texels = width * height;

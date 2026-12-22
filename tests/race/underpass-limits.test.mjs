@@ -2,15 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
-import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
 import { createVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
@@ -32,26 +31,22 @@ const read = await readCourseDocumentBytes(
   'final-lap-2-japan.course.json',
 );
 assert.ok(read.ok);
-const prepared = await compileCourseImages(
-  read.value,
-  await readCourseImages(
-    courseImageNames(read.value),
-    async (name) => new Uint8Array(await readFile(new URL(`images/${name}`, content))),
-  ),
-);
+const { images } = await courseImageReader(
+  async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
+)(read.value);
 const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
 const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
 const contact = compileBodyContact({ frequencyHertz: 8, dampingRatio: 1, barrierFriction: 0.5 });
 
 /** The course as delivered, and its scene. */
 async function course() {
-  const admitted = readCourseDocument(structuredClone(prepared.document));
+  const admitted = readCourseDocument(structuredClone(read.value));
   assert.ok(admitted.ok);
   const compiled = await compileCourseDocument(
     admitted.value,
     'wall-rub',
     await courseFileSha256(admitted.value),
-    prepared.images,
+    images,
     materials,
   );
   assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));

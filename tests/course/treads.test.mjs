@@ -2,12 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
-import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { pictureDepthAt } from '../../src/image/picture-camera.js';
 
 const content = new URL('../../content/originals/', import.meta.url);
@@ -17,17 +16,13 @@ const read = readCourseDocumentBytes(
   'pole-position-ii-fuji.course.json',
 );
 assert.ok(read.ok);
-const prepared = await compileCourseImages(
-  read.value,
-  await readCourseImages(
-    courseImageNames(read.value),
-    async (name) => new Uint8Array(await readFile(new URL(`images/${name}`, content))),
-  ),
-);
+const { images } = await courseImageReader(
+  async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
+)(read.value);
 
 /** The course compiled with `tread` given to the first placement of `image` (POLE POSITION II's puddle, lying). */
 async function compiled(image, tread) {
-  const document = structuredClone(prepared.document);
+  const document = structuredClone(read.value);
   const [section, index] = document.sections
     .map((s, i) => [i, s.sprites.findIndex((e) => e.kind === 'sprite' && e.image === image)])
     .find(([, k]) => k >= 0);
@@ -40,7 +35,7 @@ async function compiled(image, tread) {
     admitted.value,
     'treads',
     await courseFileSha256(admitted.value),
-    prepared.images,
+    images,
     materials,
   );
   return { result, section: document.sections[section].id, placement: document.sections[section].sprites[index] };
@@ -77,7 +72,7 @@ test("a tread is its picture's opaque lying texels, in its material, over the gr
 });
 
 test('a tread lies, and its material is known', async () => {
-  const standing = prepared.document.sections
+  const standing = read.value.sections
     .flatMap((s) => s.sprites)
     .find((e) => e.kind === 'sprite' && e.image !== 'polepos2-150a' && e.body === null);
   const { result } = await compiled(standing.image, { material: 'WATER' });

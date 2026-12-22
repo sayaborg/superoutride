@@ -2,12 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { createStripGroundSampler, createStripRenderMetrics } from '../../src/view/strip-ground-sampler.js';
 
 test('visual Strips can erase all ground without changing material slabs, support or material readings', async () => {
@@ -18,21 +17,19 @@ test('visual Strips can erase all ground without changing material slabs, suppor
   );
   assert.ok(read.ok);
   const document = read.value;
-  const images = await readCourseImages(
-    courseImageNames(document),
-    async (name) => new Uint8Array(await readFile(new URL(`images/${name}`, content))),
-  );
+  const { images } = await courseImageReader(
+    async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
+  )(document);
   const materials = await loadSurfaceMaterials(await readDeliveredContent());
-  const prepared = await compileCourseImages(document, images);
   const original = await compileCourseDocument(
-    prepared.document,
+    document,
     'super-hang-on-africa',
-    await courseFileSha256(prepared.document),
-    prepared.images,
+    await courseFileSha256(document),
+    images,
     materials,
   );
   assert.ok(original.ok);
-  const erased = structuredClone(prepared.document);
+  const erased = structuredClone(document);
   for (const section of erased.sections)
     section.strips = section.strips
       .filter((s) => s.kind === 'strip' && s.material !== null)
@@ -43,7 +40,7 @@ test('visual Strips can erase all ground without changing material slabs, suppor
     admitted.value,
     'super-hang-on-africa',
     await courseFileSha256(admitted.value),
-    prepared.images,
+    images,
     materials,
   );
   assert.ok(replacement.ok);
@@ -88,14 +85,12 @@ test('a ground row takes the far color its depth reaches, a nearer row the near 
     'super-hang-on-africa.course.json',
   );
   assert.ok(read.ok);
-  const images = await readCourseImages(
-    courseImageNames(read.value),
-    async (name) => new Uint8Array(await readFile(new URL(`images/${name}`, content))),
-  );
+  const { images } = await courseImageReader(
+    async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
+  )(read.value);
   const materials = await loadSurfaceMaterials(await readDeliveredContent());
-  const prepared = await compileCourseImages(read.value, images);
   const [near, middle, far, road] = [0x001f, 0x03e0, 0x7c00, 0x7fff];
-  const document = structuredClone(prepared.document);
+  const document = structuredClone(read.value);
   const joint = document.sections[0].plan[0].id;
   const strip = (left, right, color) => ({
     kind: 'strip',
@@ -123,7 +118,7 @@ test('a ground row takes the far color its depth reaches, a nearer row the near 
   const admitted = readCourseDocument(document);
   assert.ok(admitted.ok);
   const compile = async (value) =>
-    compileCourseDocument(value, 'super-hang-on-africa', await courseFileSha256(value), prepared.images, materials);
+    compileCourseDocument(value, 'super-hang-on-africa', await courseFileSha256(value), images, materials);
   const compiled = await compile(admitted.value);
   assert.ok(compiled.ok);
   const section = compiled.value.sections[0];

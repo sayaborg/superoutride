@@ -1,5 +1,4 @@
 import { AdmissionError } from '../../core/admission.js';
-import { contentDigest } from '../../core/content-digest.js';
 import { UNSLICED, type WorkSlices } from '../../core/work-slices.js';
 import { CourseAssetError, courseFailures, courseSuccess, type CourseResult } from '../course-diagnostics.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
@@ -20,96 +19,76 @@ export interface CourseImageBytes {
 }
 
 /**
- * An image as the course uses it: its name (`id`), the SHA-256 of its saved bytes, worked out from the bytes, and the
- * immutable reader decoded once at admission; consumers borrow it.
+ * An image as the courses naming it use it: its name (`id`), its immutable reader decoded once at admission, which
+ * consumers borrow, and what it takes of each such course's limits: its saved bytes, and its texels with its shadow's.
  */
-export type CompiledCourseImageSource = { readonly id: string; readonly sha256: string } & (
+export type CompiledCourseImageSource = {
+  readonly id: string;
+  readonly encodedBytes: number;
+  readonly texels: number;
+} & (
   | { readonly kind: 'sprite'; readonly image: CourseImage }
   | { readonly kind: 'background'; readonly image: TilePicture }
 );
 
-/** Compile the images a course names into their decoded readers, pausing between images when `slices` is due. */
-export function compileCourseImageSources(
-  names: readonly string[],
-  inputs: readonly CourseImageBytes[],
-  slices: WorkSlices = UNSLICED,
-): Promise<CourseResult<readonly CompiledCourseImageSource[]>> {
-  return admitCourseImageSources(names, inputs, (image) => image, slices);
+/** Admit one image's saved bytes: its decoded reader, and the saved document it was read from. */
+export function compileCourseImageSource({ name, bytes }: CourseImageBytes): {
+  readonly source: CompiledCourseImageSource;
+  readonly document: unknown;
+} {
+  const encodedBytes = bytes.byteLength;
+  if (encodedBytes > COURSE_DOCUMENT_LIMITS.imageEncodedBytes)
+    throw new CourseAssetError('resource_limit', name, 'The saved image exceeds the bytes one image may hold');
+  let document: unknown;
+  try {
+    document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch (cause) {
+    if (!(cause instanceof SyntaxError || cause instanceof TypeError)) throw cause;
+    throw new CourseAssetError('asset_parse_failure', name, 'Saved image must be UTF-8 JSON');
+  }
+  const format = (document as { readonly format?: unknown } | null)?.format;
+  const area = new PictureArea(COURSE_PICTURE_AREA);
+  try {
+    const decoded =
+      format === TILE_PICTURE_FORMAT
+        ? { kind: 'background' as const, image: compileTilePicture(document, area) }
+        : { kind: 'sprite' as const, image: readCourseImage(document, area) };
+    return { source: Object.freeze({ id: name, encodedBytes, texels: area.texels, ...decoded }), document };
+  } catch (cause) {
+    if (!(cause instanceof AdmissionError)) throw cause;
+    const code = cause.code === 'resource_limit' ? cause.code : 'asset_invalid_image';
+    throw new CourseAssetError(code, name, cause.message, cause.path);
+  }
 }
 
 /**
- * Admit the saved bytes of the images a course names, each name once, one after another: `keep` gives what is kept of
- * each image and its parsed document, and nothing else holds the document. The names have passed document admission; all
- * caller bytes are owned before the first await.
+ * The images a course names, one after another in its order: each as `image` gives it (null for one saved nowhere),
+ * admitted, and all within the course's limits together. It pauses between images when `slices` is due.
  */
-export async function admitCourseImageSources<T>(
+export async function compileCourseImageSources(
   names: readonly string[],
-  inputs: readonly CourseImageBytes[],
-  keep: (image: CompiledCourseImageSource, document: unknown) => T,
+  image: (name: string) => CompiledCourseImageSource | null | Promise<CompiledCourseImageSource | null>,
   slices: WorkSlices = UNSLICED,
-): Promise<CourseResult<readonly T[]>> {
-  if (!Array.isArray(inputs)) throw new TypeError('Image inputs must be an array');
-  const required = new Set(names);
-  const errors: CourseAssetError[] = [];
-  const error = (
-    code: ConstructorParameters<typeof CourseAssetError>[0],
-    name: string,
-    message: string,
-    inputIndex?: number,
-    path?: string,
-  ) => errors.push(new CourseAssetError(code, name, message, inputIndex, path));
-  const supplied = new Map<string, { inputIndex: number; bytes: Uint8Array<ArrayBuffer> }>();
-  let encodedBytes = 0;
-  // Do not copy or hash an over-budget input set. Wrong API types remain programming errors.
-  for (const [index, input] of inputs.entries()) {
-    if (!input || typeof input.name !== 'string' || !(input.bytes instanceof Uint8Array))
-      throw new TypeError('Each image input requires a name and Uint8Array bytes');
-    if (!(input.bytes.buffer instanceof ArrayBuffer)) throw new TypeError('Image input must not use shared memory');
-    encodedBytes += input.bytes.byteLength;
-    if (
-      index >= COURSE_DOCUMENT_LIMITS.images ||
-      input.bytes.byteLength > COURSE_DOCUMENT_LIMITS.imageEncodedBytes ||
-      encodedBytes > COURSE_DOCUMENT_LIMITS.imageTotalEncodedBytes
-    )
-      error('resource_limit', input.name, 'Encoded image input exceeds source admission limits', index);
-    if (index >= COURSE_DOCUMENT_LIMITS.images) break;
-    if (supplied.has(input.name)) error('asset_duplicate', input.name, 'Supply each image once', index);
-    else supplied.set(input.name, { inputIndex: index, bytes: input.bytes as Uint8Array<ArrayBuffer> });
-    if (!required.has(input.name)) error('asset_unreferenced', input.name, 'The course does not use this image', index);
-  }
-  for (const name of required) if (!supplied.has(name)) error('asset_missing', name, 'Saved image bytes are required');
-  if (errors.length) return courseFailures(errors);
-  // Iterate by document order, independent of input delivery order, including resource accounting.
-  const owned = [...required].map((name) => {
-    const input = supplied.get(name)!;
-    return { name, inputIndex: input.inputIndex, bytes: new Uint8Array(input.bytes) };
-  });
-  const kept: T[] = [];
-  const area = new PictureArea(COURSE_PICTURE_AREA);
-  for (const { name, inputIndex, bytes } of owned) {
+): Promise<CourseResult<readonly CompiledCourseImageSource[]>> {
+  const sources: CompiledCourseImageSource[] = [],
+    errors: CourseAssetError[] = [];
+  let encodedBytes = 0,
+    texels = 0;
+  for (const name of names) {
     if (slices.due()) await slices.pause();
-    const sha256 = await contentDigest(bytes);
-    let value: unknown;
     try {
-      value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-    } catch (cause) {
-      if (!(cause instanceof SyntaxError || cause instanceof TypeError)) throw cause;
-      error('asset_parse_failure', name, 'Saved image must be UTF-8 JSON', inputIndex);
-      continue;
+      const source = await image(name);
+      if (!source) throw new CourseAssetError('asset_missing', name, 'Saved image bytes are required');
+      sources.push(source);
+      encodedBytes += source.encodedBytes;
+      texels += source.texels;
+    } catch (error) {
+      if (!(error instanceof CourseAssetError)) throw error;
+      errors.push(error);
     }
-    const format = (value as { readonly format?: unknown } | null)?.format;
-    try {
-      const image: CompiledCourseImageSource =
-        format === TILE_PICTURE_FORMAT
-          ? { id: name, sha256, kind: 'background', image: compileTilePicture(value, area) }
-          : { id: name, sha256, kind: 'sprite', image: readCourseImage(value, area) };
-      kept.push(keep(Object.freeze(image), value));
-    } catch (cause) {
-      if (!(cause instanceof AdmissionError)) throw cause;
-      const code = cause.code === 'resource_limit' ? cause.code : 'asset_invalid_image';
-      error(code, name, cause.message, inputIndex, cause.path);
-    }
+    if (encodedBytes <= COURSE_DOCUMENT_LIMITS.imageTotalEncodedBytes && texels <= COURSE_PICTURE_AREA.total) continue;
+    errors.push(new CourseAssetError('resource_limit', name, "The course's images exceed what they may hold together"));
+    break;
   }
-  if (errors.length) return courseFailures(errors);
-  return courseSuccess(Object.freeze(kept));
+  return errors.length ? courseFailures(errors) : courseSuccess(Object.freeze(sources));
 }
