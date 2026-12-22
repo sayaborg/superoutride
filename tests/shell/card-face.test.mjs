@@ -17,7 +17,8 @@ import {
 import { CARD_STYLES } from '../../src/shell/card-styles.js';
 import { coursePage } from '../../src/shell/course-page.js';
 import { drawSmallPrint } from '../../src/shell/small-print.js';
-import { vehicleCard } from '../../src/shell/vehicle-card.js';
+import { gearSpeeds, vehicleCard } from '../../src/shell/vehicle-card.js';
+import { rollingDrivenWheelOmega } from '../../src/vehicle/physics/vehicle-definitions.js';
 import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { TEXT_FIELDS } from '../../src/image/text-fields.js';
 import { TEXT_CHARACTER_ORDER, TEXT_CHARACTERS } from '../../src/image/text-tiles.js';
@@ -285,6 +286,24 @@ test('a card holds the one face it shows: it is painted as it changes, and what 
   const show = (name) => faces.draw(frame, card, { name, line: '', dim: false }, CARD.x, CARD.y);
   for (const name of ['A', 'A', 'B', 'B', 'A']) show(name);
   assert.equal(painted, 3);
+});
+
+test('at the speeds the card gives, a vehicle rolling turns its engine at redline, whatever its drive split', () => {
+  const vehicle = vehicles.find((v) => v.compiledVehicle.id === 'PORSCHE_959_1987').compiledVehicle;
+  const { redlineRpm, gearRatios, finalDriveRatio } = vehicle.powertrain;
+  for (const frontDriveTorqueFraction of [0, 0.49, 0.5, 0.51, 1]) {
+    const compiledVehicle = {
+      ...vehicle,
+      frontDriveTorqueFraction,
+      frontStation: { ...vehicle.frontStation, rollingRadius: 0.3 },
+      rearStation: { ...vehicle.rearStation, rollingRadius: 0.4 },
+    };
+    gearSpeeds({ compiledVehicle }).forEach((speed, gear) => {
+      const omega = rollingDrivenWheelOmega(compiledVehicle, speed / 3.6, speed / 3.6);
+      const rpm = (omega * gearRatios[gear] * finalDriveRatio * 60) / (2 * Math.PI);
+      assert.ok(Math.abs(rpm - redlineRpm) < 1e-6, `${rpm} at a front share of ${frontDriveTorqueFraction}`);
+    });
+  }
 });
 
 test('a page with several faces turns them by line thinning, each row the face before or the face that comes', () => {
