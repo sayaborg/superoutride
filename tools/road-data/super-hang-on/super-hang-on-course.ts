@@ -169,13 +169,7 @@ export function superHangOnCourses(set: RomSet) {
   const ending = endingPlaces(main, rules, positions.finish);
   const uses: PictureUse[] = [];
   const coloredWidths = new Map<number, number>();
-  // A use its original draws as shadow alone (`SHADOW_PALETTE`) is not placed, and counted.
-  let shadowOnly = 0;
   const picture = (list: number, mirrored: boolean, palette: number) => {
-    if (palette === SHADOW_PALETTE) {
-      shadowOnly++;
-      return null;
-    }
     const use = { list, mirrored, palette };
     uses.push(use);
     if (!coloredWidths.has(list)) {
@@ -192,7 +186,11 @@ export function superHangOnCourses(set: RomSet) {
       positions.length,
     );
     const crowd = goal.scenery[c]!.flatMap((point) => readSceneryType(main, point.type).items);
-    return { course, sections, scenery, crowd };
+    // What its original draws as shadow alone (`SHADOW_PALETTE`) is not placed, and counted.
+    const spots = scenery.spots.filter((spot) => spot.item.palette !== SHADOW_PALETTE);
+    const figures = crowd.filter((item) => item.palette !== SHADOW_PALETTE);
+    const shadows = scenery.spots.length - spots.length + crowd.length - figures.length;
+    return { course, sections, scenery: { ...scenery, spots }, crowd: figures, shadows };
   });
   // A gate's things of several pieces, laid where the bike's row, the last, draws its parts 1:1, by the plan over every
   // gate and every other placement of the four courses.
@@ -296,7 +294,7 @@ export function superHangOnCourses(set: RomSet) {
     courses.map(({ sections, scenery }, c) => ({
       sections,
       runs: scenery.runs.flat(),
-      placed: built[c]!.road.runs,
+      placed: new Set(scenery.spots.map((spot) => spot.run)),
       goal: goal.scenery[c]!,
     })),
     gates,
@@ -307,7 +305,7 @@ export function superHangOnCourses(set: RomSet) {
   return {
     built: written,
     pictures,
-    shadowOnly,
+    shadowOnly: courses.reduce((n, { shadows }) => n + shadows, 0),
     joined,
     joinedPieces: joining.pieces(),
     planned: joining.planned(),

@@ -9,14 +9,15 @@ import type { Rom, RomSet } from '../shared/rom-set.js';
 /** No table runs longer than this without its end mark: past it, the address is not a table's. */
 const MOST_ENTRIES = 4096;
 
-function at(p: Uint8Array, a: number, n: number) {
+/** The `n` bytes from address `a`, refused where they run past the program. */
+export function bytes(p: Uint8Array, a: number, n: number) {
   if (!(a >= 0 && a + n <= p.length)) throw romDiffers(`Address 0x${a.toString(16)} lies outside the program`);
   return p.subarray(a, a + n);
 }
-export const u8 = (p: Uint8Array, a: number) => at(p, a, 1)[0]!;
+export const u8 = (p: Uint8Array, a: number) => bytes(p, a, 1)[0]!;
 export const s8 = (p: Uint8Array, a: number) => (u8(p, a) << 24) >> 24;
 export const word = (p: Uint8Array, a: number) => {
-  const [hi, lo] = at(p, a, 2);
+  const [hi, lo] = bytes(p, a, 2);
   return (hi! << 8) | lo!;
 };
 export const sword = (p: Uint8Array, a: number) => (word(p, a) << 16) >> 16;

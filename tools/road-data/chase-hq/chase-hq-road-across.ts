@@ -3,7 +3,7 @@
  * lanes by its records' masks as the sub program draws them, its limits as the main program holds the car, its
  * tunnels' among them, and its road's and ground's materials, each found by the instructions that read it.
  */
-import { instruction, shiftCount, sword } from '../cpu/program-words.js';
+import { bytes, instruction, shiftCount, sword } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { laneWidths, type MaskChange, type MaskLanes } from '../shared/lane-mask.js';
@@ -48,7 +48,7 @@ export function maskLanes(scale: ChaseHqScale, sub: Uint8Array): MaskLanes & { r
   instruction(sub, 0x3dc0, [0x0247, row - 1], "a change's entry (andi.w)");
   if (stretch !== row << step) throw romDiffers("The change table's row is not its stretch's steps");
   const { lanePixels } = nearestRow(sub);
-  const entries = Array.from(sub.subarray(table + last * row, table + (last + 1) * row));
+  const entries = Array.from(bytes(sub, table + last * row, row));
   if (entries.some((e, k) => e > lanePixels || (k > 0 && e < entries[k - 1]!)))
     throw romDiffers("The change table's nearest row does not move a lane's pixels outward");
   return {

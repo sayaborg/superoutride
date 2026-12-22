@@ -30,7 +30,7 @@ import { evenly, headingPlan, planFidelity, type PlanElement } from '../shared/h
 import { riseProfile } from '../shared/rise-profile.js';
 import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
 import type { ColorPair, SceneryItem, Section, StripeRate, stripeRates } from './super-hang-on-road.js';
-import type { PointRun, ScenerySpot } from './super-hang-on-scenery.js';
+import type { ScenerySpot } from './super-hang-on-scenery.js';
 import { type EndingFigure, ROAD_MATERIAL } from './super-hang-on-constants.js';
 import { isKerb, stageGround } from '../shared/ground-material.js';
 import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
@@ -100,8 +100,8 @@ export interface SuperHangOnCourseInputs {
   readonly gates: readonly GatePart[];
   /** How each gate comes out, and its signal lit (`readGateBringOuts`). */
   readonly bringOuts: ReturnType<typeof readGateBringOuts>;
-  /** A picture's names; none for a use its original draws as shadow alone, which is not placed. */
-  readonly picture: (list: number, mirrored: boolean, palette: number) => ColoredPicture | null;
+  /** A picture's names. */
+  readonly picture: (list: number, mirrored: boolean, palette: number) => ColoredPicture;
   /**
    * A gate's parts as they come out at station `s`, its things of several pieces joined ([Things of several
    * pieces](../../../docs/original-road-data.md#things-of-several-pieces)): each one picture, its middle's lateral and its
@@ -243,14 +243,10 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
 
   // The objects: the scenery, the gates' parts, the goal's crowd and the ending's figures.
   const placed: Placed[] = [];
-  // The scenery points' runs an object laid came from.
-  const runs = new Set<PointRun>();
   const across = (x: number) => x * unit;
   for (const spot of inputs.scenery) {
     const { item } = spot;
     const picture = inputs.picture(inputs.spriteList(item.sprite), item.mirrored, item.palette);
-    if (!picture) continue;
-    runs.add(spot.run);
     placed.push({
       s: stationOf(length * spot.section + spot.position),
       lateral: across(item.x),
@@ -269,15 +265,14 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
       shownParts.reduce((sum, { part }) => sum + across(part.x * inputs.scales.pixelUnits), 0) / shownParts.length;
     for (const { part, palette, lift, order } of rest) {
       const picture = inputs.picture(part.sprite, part.mirrored, palette);
-      if (picture)
-        placed.push({
-          s: stationOf(q),
-          lateral: across(part.x * inputs.scales.pixelUnits),
-          picture,
-          groundOffset: lift * unit * PIXEL_ASPECT,
-          body: null,
-          block: { lateral: middle, order },
-        });
+      placed.push({
+        s: stationOf(q),
+        lateral: across(part.x * inputs.scales.pixelUnits),
+        picture,
+        groundOffset: lift * unit * PIXEL_ASPECT,
+        body: null,
+        block: { lateral: middle, order },
+      });
     }
     for (const thing of things)
       placed.push({
@@ -294,25 +289,23 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
   gate(finish, bringOuts.goal);
   for (const item of inputs.crowd) {
     const picture = inputs.picture(inputs.spriteList(item.sprite), item.mirrored, item.palette);
-    if (picture)
-      placed.push({
-        s: stationOf(length * count + inputs.crowdAt),
-        lateral: across(item.x),
-        picture,
-        groundOffset: 0,
-        body: null,
-      });
+    placed.push({
+      s: stationOf(length * count + inputs.crowdAt),
+      lateral: across(item.x),
+      picture,
+      groundOffset: 0,
+      body: null,
+    });
   }
   for (const figure of inputs.ending) {
     const picture = inputs.picture(figure.list, false, figure.palette);
-    if (picture)
-      placed.push({
-        s: stationOf(length * count + inputs.endingAt),
-        lateral: across(figure.x),
-        picture,
-        groundOffset: figure.height * unit * PIXEL_ASPECT,
-        body: null,
-      });
+    placed.push({
+      s: stationOf(length * count + inputs.endingAt),
+      lateral: across(figure.x),
+      picture,
+      groundOffset: figure.height * unit * PIXEL_ASPECT,
+      body: null,
+    });
   }
   if (placed.some((o) => o.s >= end)) throw contractUnmet("An object stands past the course's end");
 
@@ -384,7 +377,6 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     profile: canon,
     hills: { runs: hills.runs, departure: hills.departure },
     objects: placed.length,
-    runs,
   };
 }
 

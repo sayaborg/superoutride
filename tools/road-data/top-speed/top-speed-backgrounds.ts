@@ -6,7 +6,7 @@
  * cloud band's pen 1; each table found by the instruction that reads it.
  */
 import type { ColorStretch } from '../shared/color-stretches.js';
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { SkyBand, SkyBands } from '../shared/sky-baking.js';
 import { rgb555Of } from '../taito/palette.js';
@@ -93,7 +93,7 @@ export function topSpeedInsideColor(main: Uint8Array) {
 
 /** A band's descriptor (16 bytes): its picture, its palette line and its rows. */
 const descriptor = (main: Uint8Array, at: number) => ({
-  source: word(main, at) * 0x10000 + word(main, at + 2),
+  source: long(main, at),
   line: word(main, at + 8) & 0x1ff,
   rows: word(main, at + 10),
 });

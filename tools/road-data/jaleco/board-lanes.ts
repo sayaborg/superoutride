@@ -6,7 +6,7 @@ import { PiecewiseLinear } from '../shared/piecewise-linear.js';
 import { micrometre } from '../shared/section-writing.js';
 import type { DrivenLanes } from '../shared/two-roads.js';
 import { INSIDE_SAMPLES, type BoardPlan } from './board-plan.js';
-import { LIMIT_UNITS, type BoardStage } from './board-stage.js';
+import { limitLateral, type BoardStage } from './board-stage.js';
 
 /** The lanes over both roads, left to right. */
 export const LANE_NAMES = ['a', 'b', 'c', 'm', 'd', 'e', 'f'] as const;
@@ -51,7 +51,6 @@ export function boardLanes(stage: BoardStage, road: BoardPlan) {
         along.widths.d.at(p) +
         along.widths.e.at(p) / 2);
   const leftEdge = (p: number) => (along.centreLane.at(p) - along.widths.a.at(p) - along.widths.b.at(p) / 2) * UNIT;
-  const rightEdge = (p: number) => leftEdge(p) + LANE_NAMES.reduce((sum, l) => sum + laneAt(l, p), 0);
   const stand = (s: number): StartGrids => {
     const lefts = LANE_NAMES.filter((l) => laneAt(l, grid[0]!.position) > 0);
     let x = leftEdge(grid[0]!.position);
@@ -76,8 +75,8 @@ export function boardLanes(stage: BoardStage, road: BoardPlan) {
         },
       },
       limits: [
-        ownLateral - leftEdge(grid[0]!.position) + LIMIT_UNITS * UNIT,
-        rightEdge(grid[0]!.position) - ownLateral + LIMIT_UNITS * UNIT,
+        ownLateral - limitLateral(-1, lateral1.at(grid[0]!.position)) * UNIT,
+        limitLateral(1, lateral1.at(grid[0]!.position)) * UNIT - ownLateral,
       ],
       lanes: [pair[0]!, pair[1]!],
       meet: boundary - ownLateral,

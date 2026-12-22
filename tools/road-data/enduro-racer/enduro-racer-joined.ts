@@ -14,7 +14,9 @@ import {
   joinedColors,
   joinPlan,
   layPieces,
+  shownPaletteName,
   type JoinPiece,
+  type Laid,
 } from '../shared/joined-pictures.js';
 import {
   boardColors,
@@ -33,14 +35,14 @@ import type { ObjectPiece, ObjectSpot } from './enduro-racer-scenery.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
 /**
- * One arrangement of pieces, named: its pieces (drawing order), each's place, and the palette combinations it is drawn
- * in.
+ * One arrangement of pieces, named: its pieces (drawing order), laid, each's rank among its places, and the palette
+ * combinations it is drawn in.
  */
 interface Arrangement {
   readonly name: string;
   readonly pieces: readonly ObjectPiece[];
-  readonly laid: readonly JoinPiece[];
-  readonly places: readonly string[];
+  readonly laid: Laid;
+  readonly ranks: readonly number[];
   readonly combinations: Map<string, readonly number[]>;
   placed: number;
 }
@@ -120,15 +122,15 @@ export function enduroRacerJoining(
       arrangement = {
         name,
         pieces: members,
-        laid: thing.map((k) => pieces[k]!),
-        places,
+        laid,
+        ranks: places.map((_, i) => sorted.indexOf(i)),
         combinations: new Map(),
         placed: 0,
       };
       arrangements.set(key, arrangement);
     }
-    // Its pieces' palettes in the arrangement's order, each piece found by its place.
-    const palettes = arrangement.places.map((place) => members[places.indexOf(place)]!.palette);
+    // Its pieces' palettes in the arrangement's order, each piece found by its place's rank.
+    const palettes = arrangement.ranks.map((rank) => members[sorted[rank]!]!.palette);
     arrangement.combinations.set(JSON.stringify(palettes), palettes);
     arrangement.placed++;
     const crop = croppedPieces(laid);
@@ -138,8 +140,7 @@ export function enduroRacerJoining(
       position: members[0]!.position,
       x: middle / scale.unit,
       image: arrangement.name,
-      // Its palette's name, as its picture names it: its pieces' palettes in its arrangement's drawing order.
-      palette: [...new Set(palettes.map(paletteName))].join('+'),
+      palette: shownPaletteName(arrangement.laid.owner, palettes.map(paletteName)),
       height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
       hit: false,
       parts: thing.flatMap((k) =>
@@ -159,7 +160,7 @@ export function enduroRacerJoining(
    */
   const pictures = () =>
     [...arrangements.values()].map((a) => {
-      const laid = croppedPieces(layPieces(a.laid));
+      const laid = croppedPieces(a.laid);
       const combinations = [...a.combinations.values()];
       const colors = joinedColors(
         laid,

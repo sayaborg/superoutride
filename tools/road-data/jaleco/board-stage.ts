@@ -15,6 +15,13 @@ import type { HeldStretch, RoadNumber, RoadPlanRecord, RoadTables } from './road
 
 /** How far the course reaches beyond the outermost road's centre on each side, units: a line's half. */
 export const LIMIT_UNITS = LINE_PIXELS / 2;
+
+/**
+ * The course's limit on `side`, units across P: `LIMIT_UNITS` beyond the outermost road's centre there, road 2's P's and
+ * road 1's `road1`, null where it bounds nothing.
+ */
+export const limitLateral = (side: -1 | 1, road1: number | null) =>
+  side * (Math.max(0, road1 === null ? 0 : side * road1) + LIMIT_UNITS);
 /** A run of a road's picture across: its painted run, its colors over a stripe's period, and its material. */
 export interface ColoredRun {
   readonly run: PaintedRun;

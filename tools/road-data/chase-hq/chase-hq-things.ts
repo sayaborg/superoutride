@@ -10,7 +10,7 @@
  * at zoom 0x7F a sprite is drawn at its full size. Each sprite is 128 × 128 pixels at its full size, its top at the
  * thing's point on the ground less 128 pixels and its height's value, its left at the point less its x offset's.
  */
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, long, s8, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 
 /** The zoom at which a sprite is drawn at its full size, and the pixels a sprite spans then. */
@@ -82,9 +82,7 @@ const COMPOSERS: readonly Composer[] = Object.freeze([
   { at: 0x46438, loop: 0x468f6, bytes: 14, first: false, control: 6, color: 12, flips: 10, down: 8 },
 ]);
 
-const long = (p: Uint8Array, a: number) => word(p, a) * 0x10000 + word(p, a + 2);
 const s16 = (v: number) => (v << 16) >> 16;
-const s8 = (v: number) => (v << 24) >> 24;
 
 /** The main program's tables for its things, each found by the instruction that reads it. */
 function tables(main: Uint8Array) {
@@ -124,7 +122,7 @@ function tables(main: Uint8Array) {
 export function chaseHqThings(main: Uint8Array) {
   const t = tables(main);
   const wordAt = (row: number) => s16(word(main, t.words + s16((row + 2 * FULL) & 0xffff)));
-  const byteAt = (row: number) => s8(main[t.bytes + ((row + FULL) & 0xffff)]!);
+  const byteAt = (row: number) => s8(main, t.bytes + ((row + FULL) & 0xffff));
   return (kind: number): readonly ChaseHqPiece[] => {
     const c = t.composerOf(kind);
     const at = long(main, t.kinds + 4 * kind) & 0xffffff;

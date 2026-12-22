@@ -14,6 +14,7 @@ import {
   joinPlan,
   layPieces,
   reflectedPieces,
+  shownPaletteName,
   type JoinPiece,
   type Laid,
 } from '../shared/joined-pictures.js';
@@ -44,10 +45,14 @@ interface PlacedPiece {
   readonly body: number | null;
 }
 
-/** One arrangement of pieces, named: its pieces (drawing order) and the palette combinations it is drawn in. */
+/**
+ * One arrangement of pieces, named: its pieces (drawing order), laid, and the palette combinations it is drawn in, each
+ * its pieces' palettes; a reflection's laid, and its combinations in the order, of the one it reflects.
+ */
 interface Arrangement {
   readonly name: string;
   readonly pieces: readonly PlacedPiece[];
+  readonly laid: Laid;
   readonly combinations: Map<string, readonly number[]>;
   /** How many placements it stands as, over every road. */
   placed: number;
@@ -139,7 +144,7 @@ export function joinedOutrun(
    * The arrangement `members` stand in, named as first met (`outrun-joined-<id>`, the exact reflection of one named
    * before its `-mirrored`, another arrangement of one name `-2` on), drawn in their palettes too.
    */
-  const arranged = (members: readonly PlacedPiece[], laid: Laid): Arrangement => {
+  const arranged = (members: readonly PlacedPiece[], laid: Laid) => {
     const key = keyOf(members, laid);
     let arrangement = arrangements.get(key);
     if (!arrangement) {
@@ -152,22 +157,25 @@ export function joinedOutrun(
       arrangement = {
         name,
         pieces: members,
+        laid: reflected?.laid ?? laid,
         combinations: new Map(),
         placed: 0,
         ...(reflected ? { mirrors: { of: reflected, pieces: reflectedPieces(reflected.pieces, members) } } : {}),
       };
       arrangements.set(key, arrangement);
     }
-    const palettes = members.map((m) => m.placement.use.palette);
+    const { mirrors } = arrangement;
+    const shown = members.map((m) => m.placement.use.palette);
+    const palettes = mirrors ? mirrors.of.pieces.map((_, i) => shown[mirrors.pieces.indexOf(i)]!) : shown;
     arrangement.combinations.set(JSON.stringify(palettes), palettes);
     arrangement.placed++;
-    return arrangement;
+    return { arrangement, palette: shownPaletteName(arrangement.laid.owner, palettes.map(paletteName)) };
   };
   const things = plans.map((plan, road) =>
     [...plan.baked, ...plan.bands].map((thing) => {
       const members = thing.map((k) => placed[road]![k]!);
       const laid = layPieces(members.map((m) => m.piece));
-      return { thing, members, laid, arrangement: arranged(members, laid) };
+      return { thing, members, laid, ...arranged(members, laid) };
     }),
   );
 
@@ -182,7 +190,7 @@ export function joinedOutrun(
     const [plan, placements] = [plans[road]!, roads[road]!];
     const joined = new Set(things[road]!.flatMap(({ thing }) => thing));
     const out: ObjectPlacement[] = placements.filter((_, k) => !joined.has(k));
-    for (const { thing, members, laid, arrangement } of things[road]!) {
+    for (const { thing, members, laid, arrangement, palette } of things[road]!) {
       const crop = croppedPieces(laid);
       const middle = crop.left + (crop.width * crop.fine) / 2;
       const stands = members.some((m) => !m.piece.floats);
@@ -205,7 +213,7 @@ export function joinedOutrun(
         x: middle / UNIT_METRES,
         y: height / (UNIT_METRES * PIXEL_ASPECT),
         image: arrangement.name,
-        palette: [...new Set(members.map((m) => paletteName(m.placement.use.palette)))].join('+'),
+        palette,
         hit: null,
         ...(parts.length ? { parts } : {}),
       });
@@ -221,7 +229,7 @@ export function joinedOutrun(
    */
   const picture = (a: Arrangement) => {
     const build = (a: Arrangement, combinations: readonly (readonly number[])[]) => {
-      const laid = croppedPieces(layPieces(a.pieces.map((p) => p.piece)));
+      const laid = croppedPieces(a.laid);
       const colors = joinedColors(
         laid,
         a.pieces.map((_, k) =>
@@ -250,10 +258,7 @@ export function joinedOutrun(
       return { grid, point, colors, laid };
     };
     const own = a.mirrors?.of ?? a;
-    const combinations = [...a.combinations.values()].map((palettes) =>
-      a.mirrors ? own.pieces.map((_, i) => palettes[a.mirrors!.pieces.indexOf(i)]!) : palettes,
-    );
-    const made = build(own, combinations);
+    const made = build(own, [...a.combinations.values()]);
     const mirrored = a.mirrors !== undefined;
     const indices = turned(made.grid.indices, made.grid.width, mirrored);
     const point = mirrored ? { ...made.point, x: made.grid.width - 1 - made.point.x } : made.point;
