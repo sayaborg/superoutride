@@ -1,42 +1,55 @@
 # Making courses, vehicles and series
 
-How a course, a vehicle or a series is added, derived, changed and removed. Each step names the document that owns its
-rule; nothing here restates one. Everything made is under `content/`; what a command writes there is named as such.
+How a course, a vehicle, a series or a shared picture is added, changed, tried, put back and removed. Each step names
+the document that owns its rule; nothing here restates one.
 
-## The way every change goes
+- [Every change](#every-change): the five steps they all take
+- [A new course](#a-new-course)
+- [A new vehicle, or one made from another](#a-new-vehicle-or-one-made-from-another)
+- [Changing a shared picture and putting it back](#changing-a-shared-picture-and-putting-it-back)
+- [A series](#a-series)
+- [Changing a name and removing](#changing-a-name-and-removing)
 
-| Step                       | With                                                                                                                | What it tells                                                 |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 1. Write the original      | A file, or [the course commands](development.md#course-commands)                                                    | A document's place by its JSON Pointer, as it is written      |
-| 2. Check it                | `npm run course -- compile <file>` for a course, `npm run build` for all                                            | Each fault's document, JSON Pointer, code and message         |
-| 3. Make what is made of it | `npm run pictures -- <ID>` (`replace` to write over a saved set) and `npm run sprite -- import <name>` for pictures | What was written, or the recipe's fault                       |
-| 4. Measure                 | `npm run measure -- generate`                                                                                       | Each saved product not current, why, and what is measured now |
-| 5. Check the whole         | `npm test`                                                                                                          | Everything the release needs, the driving scenarios included  |
+## Every change
 
-A fault names the original to mend, never a file made from it: an entry expanded over several joinings
-is reported where the series writes it.
+| Step                              | With                                                                                                                                     | What it tells                                                                                                               |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 1. Write the original             | A file under `content/` that is [an author's](development.md#writing-content), or a command that writes one                              | A document's place by its JSON Pointer, as a command writes it                                                              |
+| 2. Make what is made of it        | [`npm run sprite`](development.md#sprite-command), [`npm run pictures`](development.md#pictures-command)                                 | What was written, or the recipe's fault                                                                                     |
+| 3. Check it and see what it moves | [`npm run course -- compile <file>`](development.md#course-commands) for a course in seconds; `npm run build` for all                    | Each fault's document, JSON Pointer, code and message; once there is none, each measured product no longer current, and why |
+| 4. Measure                        | [`npm run measure -- generate`](development.md#measured-products), where the build names a measured product                              | What was measured and what was written                                                                                      |
+| 5. Try it, then check the whole   | `npm run build`, the game or the [course viewer](development.md#course-viewer) from a local server ([Run](../README.md#run)), `npm test` | How it looks and drives; everything the release needs                                                                       |
 
-## A course
+`git status` after a step shows every file it wrote: an original, what is made of it, and what is measured are all
+saved, and go in one change.
 
-A course made by hand is, as TSUKUBA is:
+**When a step is refused.** It has written nothing. A fault names the original to mend, never a file made from it: an
+entry expanded over several joinings is reported where the series writes it. Mend that and run the same step again. A
+command stopped part way is run again the same way ([Writing `content/`](development.md#writing-content)).
+
+## A new course
+
+A course made by hand, as TSUKUBA is. An original's course is never written by hand: its conversion
+[raises it again](original-road-data.md#raising-the-originals-again).
 
 1. **Its document**, `content/courses/<id>.course.json` ([CourseDocument](content-and-gameplay.md#coursedocument)): its
-   Sections in the order they are driven. [The course commands](development.md#course-commands) edit it and the [course viewer](development.md#course-viewer) shows it; `npm run course -- findings <file>` lists what to
-   clean.
-2. **Its images**, under `content/images/`, imported from their sources and recipes under `content/sprite-sources/`
-   ([Course image sources](image-assets.md#course-image-sources)).
-3. **Its name and description**, its entry in `content/course-texts.json`
-   ([Course texts](content-and-gameplay.md#course-texts)); a course without one fails the build.
-4. **Its sounds**, if it has its own, a [course-sound document](content-and-gameplay.md#course-sounds).
-5. **A class that runs it**, which lists it in `courses` ([A series](#a-series)). FREE PLAY drives any course a series
-   runs.
+   Sections in the order they are driven, begun from another course's document or by hand. [The course
+   commands](development.md#course-commands) edit it, check it alone, draw a frame of it (`render`) and list what to
+   clean (`findings`).
+2. **Its images**, by name: one that is there, shared, or one of its own from a source and recipe under
+   `content/sprite-sources/` ([Sprite operations](image-assets.md#sprite-operations)). A name ending `-mirrored` is the
+   reflection made with the image it reflects, never a source's.
+3. **Its name and description**, its entry in the [course texts](content-and-gameplay.md#course-texts).
+4. **Its music**, if it has its own, a [course-sound document](content-and-gameplay.md#course-sounds).
+5. **A class that runs it** in `courses` ([A series](#a-series)). FREE PLAY drives any course.
 
-Its racing lines and, where a class times it, its reference times are measured. Images and sounds are shared by name:
-a course names one that is there rather than keeping a copy.
+**Measured:** its racing lines, and its reference times where a class with a clock runs it. A later change measures
+them again only where [what a run reads](content-and-gameplay.md#compiled-identity-and-project-publication) changes: the
+road, a limit, a material or a solid object, and never a color or what is only drawn.
 
-An original's course is never written by hand: its conversion [raises it again](original-road-data.md#raising-the-originals-again).
+**Tried:** the course viewer shows its structure from any angle; the game, any class or FREE PLAY on it.
 
-## A vehicle
+## A new vehicle, or one made from another
 
 A vehicle is one folder, `content/vehicles/<ID>/`
 ([Material, vehicle and driving documents](vehicle-physics.md#material-vehicle-and-driving-documents)). It always holds
@@ -50,20 +63,46 @@ listing names by that vehicle's ID, and nothing is copied:
 | A tune, as a DRIFT SPEC                       | `mechanics.json`, a tune: its `base` and only the values it changes, a group such as `tire` whole ([Calibration](calibration.md) owns their meanings)                 |
 | A car or motorcycle of its own                | `mechanics.json`, `sound.json` and `pictures.json`                                                                                                                    |
 
-- **`sound.json`**: its exhaust by the rules of [Exhaust topologies](calibration.md#exhaust-topologies).
-- **`pictures.json`**: the recipe from which `npm run pictures -- <ID>` writes the sprite set the listing names and a
-  check sheet ([Pictures command](development.md#pictures-command)): of K's model, at a fixed commit of its own branch;
-  or of shapes
-  ([What each set is made from](image-assets.md#what-each-set-is-made-from)).
-- **Sources**: its section in the ledger of its kind ([Racing vehicles](racing-vehicles.md),
-  [Road motorcycles](road-bikes.md), [Arcade car selections](chase-turbo-vehicles.md)): the evidence read, the values
-  adopted and the estimates. The mechanics document alone holds the adopted values.
+1. **`mechanics.json`**, from its [sources](#sources-of-a-vehicle), its values by [Calibration](calibration.md).
+2. **`sound.json`**: its exhaust by the rules of [Exhaust topologies](calibration.md#exhaust-topologies).
+3. **`pictures.json`**: the recipe from which the [pictures command](development.md#pictures-command) writes the sprite
+   set the listing names, of K's model or of shapes
+   ([What each set is made from](image-assets.md#what-each-set-is-made-from)). Its check sheet shows the set.
+4. **A class that has it** among its `vehicles`, in its `entries` or in its `traffic` ([A series](#a-series)). A vehicle
+   no longer and no wider than its form's grid body can be driven ([Run setup](content-and-gameplay.md#run-setup)); a
+   larger one is traffic alone.
 
-A class offers it among its `vehicles`, drives it in its `entries`, or meets it in its `traffic`. Its engine loudness is
-measured, and the racing lines and reference times of the classes that time with it; a color or a name moves none of
-them.
+**Measured:** its engine loudness, and the racing lines and reference times of the classes that time with it. Its base's
+change measures a tune again too. A color, a name or a picture measures nothing.
 
-**Where it can be driven.** A vehicle no longer and no wider than its form's grid body can be a class's ([Run setup](content-and-gameplay.md#run-setup)); a larger one is traffic alone.
+**Tried:** FREE PLAY offers every vehicle that can be driven, on every course.
+
+### Sources of a vehicle
+
+Its section in the ledger of its kind ([Racing vehicles](racing-vehicles.md), [Road motorcycles](road-bikes.md),
+[Arcade car selections](chase-turbo-vehicles.md)) holds the evidence read, the values adopted and why, and the
+estimates; the mechanics document alone holds the values.
+
+## Changing a shared picture and putting it back
+
+Pictures are shared by name, so a change shows wherever the name is placed.
+
+| Picture             | Who shows it                                                     | What to change                                                                                                       | Made again by                                  |
+| ------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| A course image      | `grep -rlE '"<name>(-mirrored)?"' content/courses`               | Its source or recipe, `content/sprite-sources/<name>` ([Sprite operations](image-assets.md#sprite-operations))       | `npm run sprite -- import <name>`              |
+| A vehicle's set     | `grep -l '"spriteSet": "<set>"' content/vehicles/*/listing.json` | The recipe of the one vehicle that has it ([What each set is made from](image-assets.md#what-each-set-is-made-from)) | `npm run pictures -- <ID> replace`             |
+| A screen picture    | The series and front end documents that name it                  | Its source or recipe ([Screen pictures](image-assets.md#screen-pictures))                                            | `npm run screen-pictures`                      |
+| An original's image | `content/originals/`, its own courses alone                      | Nothing by hand: its conversion                                                                                      | [Road data](development.md#road-data-commands) |
+
+- **For one course or vehicle alone**, do not change the shared one: give the picture a name of its own and name that.
+- **To put it back**, take the source and its recipe back from Git and make it again: the same source and recipe make
+  the same file, so `git status` then shows nothing changed.
+- **What cannot be made again** is an original itself, however it is saved, and is not written over: a set
+  [without a recipe](image-assets.md#what-each-set-is-made-from), a set of a model without its branch, and a course
+  image without a source under `content/sprite-sources/`.
+
+**Measured:** nothing, unless [a run reads it](content-and-gameplay.md#compiled-identity-and-project-publication): a
+solid object's size, or a tread's texels lying on the road.
 
 ## A series
 
@@ -75,12 +114,16 @@ them.
 3. **Its picture and track**, by name: a [screen picture](image-assets.md#screen-pictures), or null to stand in the main
    world, and a delivered music track, or null for silence.
 
-Classes with a clock need their courses' reference times, which `npm run measure -- generate` measures.
+**Measured:** the reference times of its classes with a clock.
 
 ## Changing a name and removing
 
+The name shown is a line of its own: a vehicle's in its listing's `metadata`, a color's in its `colorNames`, a course's in
+the course texts, a series' and a class's in the series document. It is changed there alone, and nothing is measured.
+
 A file's name, and a vehicle's folder's, is its ID, so a new name is a new file and a changed reference wherever the old
-one is named. Remove the references first, then the file or folder; the build names each reference left without its document, at its place.
+one is named. Change or remove the references first, then the file or folder; the build names each reference left
+without its document, at its place.
 
 | Removing  | Its references                                                                                                | What it leaves to remove                                                         |
 | --------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -88,6 +131,5 @@ one is named. Remove the references first, then the file or folder; the build na
 | A vehicle | The classes' `vehicles`, `entries` and `traffic`, courses' crossing cars, the listings and tunes that name it | Its sprite set, unless another listing names it; its ledger's section            |
 | A series  | The front end selection                                                                                       | Its picture and its sources, and its track, where no other names them            |
 
-`npm run measure -- generate` then removes the measured products nothing owns. Before removing a sprite set, see
-[what it is made from](image-assets.md#what-each-set-is-made-from): one without a recipe cannot be made again, nor one
-made from a model without its branch. Nor can a course image without a source under `content/sprite-sources/`.
+`npm run measure -- generate` then removes the measured products nothing owns. A picture that
+[cannot be made again](#changing-a-shared-picture-and-putting-it-back) is kept, or removed only when K says so.

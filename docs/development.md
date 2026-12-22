@@ -238,8 +238,6 @@ reflections to remove (`removed`), which the result lists and an import writes a
 nothing and fails naming every change of that set: `npm run check:sprites`, which `check` and `npm test` run, holds
 [every course image with a source to its import](image-assets.md#sprite-operations).
 
-### Change sets
-
 ### Writing `content/`
 
 Only commands write `content/`, and every one of them the same way (`openContent`,
@@ -559,8 +557,7 @@ Every command finds each ROM of a set by its CRC-32 and size, whatever the zip n
 and refuses a set missing one ([Rules of the originals](original-road-data.md#rules-of-the-originals)). The ROM
 reading takes bytes and reads no file: a zip's files (`readZip`, inflated by the platform's `DecompressionStream`, checked
 by the one CRC-32), a set from its zips (`RomSet`), each original's programs and images (its `-rom` module) and
-ENDURO RACER's sprite sizes and palettes (`enduro-racer-sprites`); it reaches no Node module, so a browser page runs it
-too, as the dependency check holds. The commands alone read the zips' files (`readSource`). Each command
+ENDURO RACER's sprite sizes and palettes (`enduro-racer-sprites`). The commands alone read the zips' files (`readSource`). Each command
 declares the options it takes, flags and options taking a value, and refuses, naming it, an option it does not take, one
 given twice, an option's missing value and any other argument. As every tool's, its arguments are read
 [one way](#typescript-tools): a number only in its domain (`numberOption`), and an option naming what a command checks or writes
