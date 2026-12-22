@@ -10,24 +10,28 @@ Awaiting K's DEV check: [Stage WR](#stage-wr--everything-by-the-one-straightened
 [Stage HP](#stage-hp--drawing-by-runs), [Stage HR](#stage-hr--the-display-resolution-mode),
 [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups),
 [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course),
+[Stage BS](#stage-bs--board-shadows-by-one-light),
 [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows),
 [Stage JX-7](#stage-jx-7--the-jaleco-roads-past-the-goal-as-far-as-their-objects-are-drawn),
-[Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) and [Stage BX-4](#stage-bx-4--big-run-back-on-one-road).
+[Stage FX](#stage-fx--what-flies-from-a-vehicles-rear), [Stage MO](#stage-mo--what-moves-beside-the-road-points-or-vehicles),
+[Stage BX-4](#stage-bx-4--big-run-back-on-one-road), [Stage SR](#stage-sr--the-flattest-road-a-screen-shows) and
+[the vehicles](#vehicles-what-k-has-yet-to-see-or-decide).
 
-Awaiting K's decision: [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) on main, and
-[Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2.
+Awaiting K's decision: [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) on main,
+[passing in traffic](#stage-ap--passing-and-braking-in-traffic), [Stage GR](#stage-gr--ghost-riders),
+[Stage TF](#stage-tf--traffic-in-two-kinds), [Stage OS](#stage-os--the-games-own-series-named-by-their-way-of-playing),
+[the card UI](#card-ui) and the [pending product decisions](#pending-product-decisions).
 
 To do, in order:
 
-1. [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check.
-2. [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6j and OL-L, with
+1. [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6j and OL-L, with
    [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, then K's DEV check.
-3. [The treads](#treads-things-lying-on-the-ground-that-a-tire-treads) on the originals' courses, then K's DEV check.
-4. [Stage RV](#stage-rv--rendezvous)'s RV-5, measured again.
-5. [The brush tire](#stage-tr--the-brush-tire)'s motorcycles' tuning.
-6. [Stage CS](#stage-cs--cisco-heat-from-the-roms)'s raising.
-7. [RD-6e](#courses-of-the-originals), once K's recordings come.
-8. [Stage 16](#stage-16--produce-product-courses).
+2. [The treads](#treads-things-lying-on-the-ground-that-a-tire-treads) on the originals' courses, then K's DEV check.
+3. [Stage RV](#stage-rv--rendezvous)'s RV-5, measured again.
+4. [The brush tire](#stage-tr--the-brush-tire)'s motorcycles' tuning.
+5. [Stage CS](#stage-cs--cisco-heat-from-the-roms)'s close, once K has confirmed its defaults.
+6. [RD-6e](#courses-of-the-originals), once K's recordings come.
+7. [Stage 16](#stage-16--produce-product-courses).
 
 ## Stage AT — The third audit, by principles
 
@@ -80,24 +84,6 @@ For K to look at in DEV:
 
 - CONTINENTAL CIRCUS GERMANY about 2,600 m, OUTRUN A's COCONUT BEACH's end about 3,950 m, ENDURO RACER's slopes now within 60 %, BIG RUN SPECIAL STAGE 4's crest that was 74 m. (VR-3)
 
-## Stage LW — The live window
-
-K's decision of 2026-12-16: rivals and traffic drive as vehicles only within 300 m of the player either way
-(`RUN_RULE_LIMITS.liveWindow`), which holds all a view shows; traffic is a ring in the window, each vehicle that leaves at one
-end coming again at the other; rivals outside run as points by their plans and enter as traffic appears. The
-traffic limit 32 is gone ([Traffic](content-and-gameplay.md#traffic)).
-
-- LW-2, done (K, 2026-12-16: keep the look of before): each class's traffic group's density is the traffic it
-  showed within 200 m ahead of the player before the live window over 0.2 km (the run driver, 120 s, seeds 1 to 3),
-  as a flow shows density × 0.2 km there, to one decimal place, at most 40. At 40: GHOST RIDERS' sections 2 to 4
-  (their former look asks 43 to 54); the ceiling stays, for the step's weight (GHOST RIDERS' 16.2 ms an update on
-  average against 16.7 ms a frame).
-- LW-2 again for the ring (2026-12-21): a group's places are its density times the window, so each group's density is
-  taken again by LW-2's rule from what it showed within 200 m ahead of the player on the main before the ring (the run
-  driver, 120 s, seeds 1 to 3, no clock; FREE PLAY's on OUTRUN A), over 0.2 km, at most 40; a group that showed none
-  keeps its number. GHOST RIDERS falls from 40 to 6.5 to 20.9 a kilometre and keeps its look and its step's weight.
-  SUNDAY DRIVERS, which showed no traffic ahead before the ring, keeps its 11 to 12.6.
-
 ## Stage WX — Weather, a state of a stretch of the course
 
 K's decisions (2026-12-16): weather is a state of a stretch of the course, what falls (rain, snow, sand) and the wind
@@ -106,8 +92,7 @@ by physics, not by the original ([Weather](content-and-gameplay.md#weather)). K'
 how many particles, how near the car and how fast the wind drives them are TURBO OUTRUN's; only their fall is physics
 ([Calibration](calibration.md#weather)). A stretch of rain is wet (`isWet`); the
 grip, sound and puffs of a wet road are the surface materials' review (`WET_ASPHALT` left the materials in Stage MT-2).
-CONTINENTAL CIRCUS's rain, by time and chance, is not carried over. (TURBO OUTRUN conversion version 71; the course
-format's version 64.)
+CONTINENTAL CIRCUS's rain, by time and chance, is not carried over.
 
 For K to look at in DEV: WASHINGTON D.C.'s rain, PITTSBURGH's snow and blizzard, ATLANTA's sand and DENVER's snow
 ([TURBO OUTRUN's weather](turbo-outrun-road-data.md#weather)); the particles as many and as near as the original's
@@ -187,52 +172,19 @@ and 0x23B8 to 66,000; the crowds 0x0744 and 0x0750 at every stage's start and go
 
 ## Stage BS — Board shadows by one light
 
-K's decisions (2026-12-11 to 2026-12-16): every standing course picture casts a shadow the game makes from it by one
-light, fixed to the road from the upper left of a camera looking along it, 45° high (75° until BS-d, 60° until BS-i) and 45° across, parallel with no perspective, the ground's
-depth at a third ([Board shadows](architecture.md#board-shadows)). One rule for every original and product course, with
-no exception for night, tunnels or a board extending sideways; a picture's own painted shadow stays; a face between two
-roads and a window cast none; a vehicle's shadow stays straight down, and a moving object's stays beneath it until the
-stage of breaking things.
+K's decisions (2026-12-11 to 2026-12-19): every standing course picture casts a shadow the game makes from it by one
+light fixed to the road, and what lies below its base point lies on the road ([Board
+shadows](architecture.md#board-shadows), [Pictures on the road](architecture.md#pictures-on-the-road)).
 
-- BS-a, done: shadows cast from the pictures where they are admitted and drawn parallel: raised, sunk and repeating boards,
-  flipped pictures on the reversed ruler; BIG RUN's and CISCO HEAT's faces marked `terrain` (conversion versions 14 and
-  18). DEV: OUT RUN's START, CHECK and the GATEWAY arch; WEC LE MANS 24's, BIG RUN's and CISCO HEAT's standing, raised
-  and face scenes; a band of TOP SPEED or CHASE H.Q.; a camera looking back.
-- BS-b, done: the old casting removed, the stage's cleanup: the image document's `shadow`, the recipe's `shadow: "board"`,
-  the perspective baking (`tools/graphics/board-shadow.ts`) and the tools reading them.
-- BS-c, done: POLE POSITION II draws its ground (K, 2026-12-16): the picture's edge's color out from the road's picture as
-  far as the course reaches, color alone, as FINAL LAP 2's, so the boards beyond its limits stand on drawn ground and
-  their shadows fall on it; it looks as before; the shadows still darken only ground that is drawn. Conversion version 27.
-  DEV: FUJI's, SUZUKA's and SEASIDE's boards.
-- BS-d, done: the light 60° high, 45° across as before (K, 2026-12-16, from scenes at 60°, 65°, 70° and 75°; at 75° SUPER
-  HANG-ON's, CONTINENTAL CIRCUS's and POLE POSITION II's shadows hardly showed). One number changes, the rule stays. DEV:
-  OUT RUN's CHECK and GATEWAY arch, SUPER HANG-ON's trees, CONTINENTAL CIRCUS's boards, WEC LE MANS 24, BIG RUN and
-  CISCO HEAT.
-- BS-e, done: a board's lying parts sheared with the camera's yaw (K, 2026-12-17): its rows below its base point, an image that
-  all lies and its shadow take the ground's shear `(D_cam / H)·sin θ` per row ([Sprites and
-  Painter](architecture.md#sprites-and-painter)); standing rows, vehicles and their shadows do not; turned 0 nothing
-  changes. DEV: OUT RUN's GATEWAY arch and a course's bushes or crowd, turned 15° and 30° each way.
-- BS-f: the lean taken where each picture stands (K, 2026-12-17): the lying parts lie parallel to the camera's line
-  through the player's base point, its lean measured at the picture's station ([Sprites and
-  Painter](architecture.md#sprites-and-painter)), so they follow the road round bends and over hills; on a straight,
-  level road as BS-e. DEV: a curve lined with pictures in each original, turned 0° and 30°.
-- BS-g: a raised or sunk picture's shadow keeps its raise on the route (K, 2026-12-18): the route's readers moved the
-  shadow's ground by the occurrence's height and dropped its raise, so every raised shadow lay straight beneath its base
-  point and every sunk one drew whole. DEV: OUT RUN's desert CHECK, SUPER HANG-ON's START, TOP SPEED's beams.
-- BS-h: a picture's lying parts drawn as the road (K, 2026-12-18): its rows below its base point, an image that all lies
-  and its shadow lie on the road where they lie, a texel 1/40 m across and 3/40 m along it, whatever the camera's yaw,
-  lateral or distance ([Pictures on the road](architecture.md#pictures-on-the-road)); a camera looking back reads the
-  rule on its reversed ruler; vehicles and flying objects as before. BS-e's and BS-f's lean removed. DEV: OUT RUN's
-  COCONUT BEACH and desert, TURBO OUTRUN's water and roads, turned and beside the road.
-- BS-i: the light 45° high, 45° across as before (K, 2026-12-19): a point 1 m high casts 0.71 m right and 0.71 m along
-  the road (0.41 m each at 60°), so the shadows lying on the road read thicker. One number changes, the rule stays; a
-  raised picture's shadow moves along the road by `cos(a)·cot(e)`. DEV: OUT RUN's START and desert gate, TURBO
-  OUTRUN's Washington D.C. and Miami, SUPER HANG-ON's START.
-- BS-j: a shadow stays on its ground looking back (K, 2026-12-19): the attract demo's shots looking back showed every
-  shadow on the other side of its picture, the light kept at the screen's upper left. On the reversed ruler a picture's
-  shadow is its own frame turned half round, moved by the light read the other way, so it lies where it lies whichever
-  way the camera looks and the light comes from behind the camera's right ([Board shadows](architecture.md#board-shadows)).
-  Looking ahead nothing changes. DEV: the attract demo's FRONT, FRONT QUARTER and APPROACH shots on OUT RUN.
+For K to look at in DEV:
+
+- the shadows: OUT RUN's START, CHECK, GATEWAY arch and desert gate; SUPER HANG-ON's START and trees; TURBO OUTRUN's
+  Washington D.C. and Miami; CONTINENTAL CIRCUS's boards; POLE POSITION II's FUJI, SUZUKA and SEASIDE, on ground now
+  drawn; WEC LE MANS 24's, BIG RUN's and CISCO HEAT's standing, raised and face scenes; a band of TOP SPEED or
+  CHASE H.Q.;
+- raised and sunk pictures' shadows: OUT RUN's desert CHECK, SUPER HANG-ON's START, TOP SPEED's beams;
+- lying parts, turned and beside the road: OUT RUN's COCONUT BEACH and desert, TURBO OUTRUN's water and roads;
+- looking back: the attract demo's FRONT, FRONT QUARTER and APPROACH shots on OUT RUN.
 
 ## Stage JX-5 — The JALECO skies at their scenes' own rows
 
@@ -255,8 +207,6 @@ before the goal.
 K's decision of 2026-12-12: a shadow painted at a standing picture's feet is taken where the picture is raised, by one
 rule over every original, leaving one rather than taking too much ([Shadows at the
 feet](original-road-data.md#shadows-at-the-feet)). K's table may keep one or take one the rule leaves; it keeps SUPER HANG-ON 062's, the black at its pillar's sides its body (Stage FS-b).
-(CHASE H.Q. conversion version 25, CONTINENTAL CIRCUS's 17, SUPER HANG-ON's 53, TURBO OUTRUN's 70, TOP SPEED's 30.)
-WEC LE MANS 24's pictures, raised from its `weclemana` set, pass the same rule (it takes weclemana-146's).
 
 For K to look at in DEV: the pictures it takes standing on the ground, with no dark band at their feet; those it keeps.
 
@@ -276,14 +226,9 @@ COCONUT BEACH's end; the flames at the rev limit and throttle off; flames and sp
 
 ## Treads: things lying on the ground that a tire treads
 
-K's decisions (2026-12-18): a puddle, a drift of sand or snow, stones or mud is a thing, a lying picture, never baked
-into the ground; it has a material and a depth, and a tire pushing its layer aside meets `½ρv²wd` and throws `ρwdv` a
-second, more than the ground's own; no shaking, no physics untrue ([Treads](content-and-gameplay.md#treads)). Each tire
-reads its own ground (the audit, 2026-12-18).
-
-- Made: the mechanism: a sprite's optional `tread`, its shape and color, each tire's ground, the push and its puffs, the
-  materials' densities, `TREAD_DEPTH` and its DEV field. Every value is provisional ([Calibration](calibration.md#treads)).
-- Left: the treads on the originals' courses.
+A puddle, a drift of sand or snow, stones or mud is a thing with a material and a depth ([K's
+rule](content-and-gameplay.md#treads), 2026-12-18). Its mechanism is made; every value is provisional
+([Calibration](calibration.md#treads)). Left: the treads on the originals' courses.
 
 ## Stage MO — What moves beside the road: points or vehicles
 
@@ -402,187 +347,61 @@ it reads small and far away):
 
 ## Stage OS — The game's own series named by their way of playing
 
-K's decisions of 2026-12-19: the game's own series are one series a way of playing, a class is a set of rules, and its
-courses may be roads of several originals ([Product](product.md#the-games-own-series)). OS-1a renamed RENDEZVOUS,
-GHOST RIDERS, CLUBMAN and SIDEWAYS (IDs `rendezvous`, `ghost-riders`, `clubman`, `sideways`; their pictures
-renamed with them, unchanged). OS-1b put GHOST RIDERS on four originals' roads and SIDEWAYS on POLE POSITION II's, and
-OS-1c made SUNDAY DRIVERS, and OS-1d took GHOST RIDERS' clock away (K, 2026-12-20). OS-2 made CANNONBALL and offered
-CANNONBALL, SUNDAY DRIVERS and SIDEWAYS without DEV on provisional pictures (K, 2026-12-20). What remains is K's:
-
-- The new series' own pictures: CANNONBALL's and SIDEWAYS' are copies of TURBO OUTRUN's and CLUBMAN's (SUNDAY
-  DRIVERS' is K's own, 2026-12-21).
+The game's own series are one series a way of playing (K, 2026-12-19; [Product](product.md#the-games-own-series)). What
+remains is K's: CANNONBALL's and SIDEWAYS' own pictures, now copies of TURBO OUTRUN's and CLUBMAN's.
 
 ## Stage RV — RENDEZVOUS
 
-K's decisions of 2026-12-01, 2026-12-02 and 2026-12-07: RENDEZVOUS in OUTRUN (a provisional name; RENDEZVOUS IN
-OUTRUN as shown, in capitals) is an original series on OUTRUN's own roads, no ARCADE TRIBUTE, after the
-manner of a series with one rival a stage. Its series and its rivals, stages 1 to 4's, each turning into its fork's
-road not taken (RV-3, K, 2026-12-02: seen to go along the road not taken's picture, no road there to drive), and all
-four at stage 5, are made ([series](content-and-gameplay.md#series-documents)). What remains:
+RENDEZVOUS is made ([series](content-and-gameplay.md#series-documents)). What remains:
 
 - RV-5's report: with traffic the player's run driver ran out of time in COCONUT BEACH's fork piece on OUTRUN's roads
-  too (9 of 40 runs over seeds 1 to 10 on B to E, main of 2026-12-02, before AP-1 and Stage RS), more often with the
-  rivals. To be measured again on OUTRUN's roads with the rivals, now that AP-2 is in main.
+  too (9 of 40 runs over seeds 1 to 10 on B to E, main of 2026-12-02), more often with the rivals. To be measured again
+  on OUTRUN's roads with the rivals.
 - Provisional, and kept so (K, 2026-12-16): the name; stage 5's order; the motorcycles in its traffic and their share
   (PX 200 E, R 80 G/S and CB900F, weight 1 each against the cars' 3); the rivals' pace (their power to mass against the
   TESTAROSSA's: Esprit 0.68, 911 Turbo 0.88, Countach 1.21, GTO 1.24, the auditor's arithmetic, not timed runs), which K
   considers with the drivers' AI; its picture and music, OUTRUN's.
-- Not in this stage: a win or loss shown, and GHOST RIDERS in TURBO OUTRUN (sixteen motorcycles in dense traffic on
-  TURBO OUTRUN's roads).
+- Not made: a win or loss shown.
 
 ## Stage TF — Traffic in two kinds
 
-K's decisions of 2026-11-30 and 2026-12-01: a series' traffic is of two kinds, the ordinary traffic keeping its lanes
-(`path: lane`) and cars driven hard on the racing line, which the player laps and which never pass it (`path: line`),
-as SUPER HANG-ON's NSR500s already are; a class runs one group of each kind at most. Where the two kinds' places meet,
-a car that appeared before in the same update holds its place ([Traffic](content-and-gameplay.md#traffic)). The cars
-driven hard are OUTRUN's European sports car, TOP SPEED's Japanese and TURBO OUTRUN's US ones, ENDURO RACER's XR600Rs
-and SUPER HANG-ON's NSR500s; OUTRUN's traffic follows the original's more closely, TOP SPEED's lanes hold US vehicles
-alone, the Sedan deVille of 1980 joins TOP SPEED's and CHASE H.Q.'s lanes, and the four-wheeled series' densities are
-half again the former (K, 2026-12-01; [series](content-and-gameplay.md#series-documents)). Vehicles no series runs any
-longer go, but for the F1 cars and the motorcycles.
+A series' traffic is of two kinds, the ordinary in its lanes and cars driven hard on the racing line (K, 2026-11-30 and
+2026-12-01; [Traffic](content-and-gameplay.md#traffic), [series](content-and-gameplay.md#series-documents)). Left:
 
-- TF-1: the series document's version 22: a class's `traffic` is null or one or two traffic groups of different paths,
-  each the former traffic settings; every series is written again with its traffic one group, its vehicles unchanged.
-  Each group draws its own positions, vehicles, colors and lanes, the first from the run seed as before, the second
-  from a mix of it (`trafficGroupSeed`), and names its vehicles apart (`TRAFFIC_0001`, …; `TRAFFIC_2_0001`, …); the 16
-  present at once count both groups. SHEET writes one TRAFFIC row per group, a group of the line `ON THE LINE`.
-- In every class of one group, run 60 s from GO with seeds 7 and 3141592653, the traffic appears as before TF-1: the
-  same vehicles, colors, lanes, places and speeds, and the same state at every step (38 classes, 233 and 242
-  appearances).
-- TF-2: the six series' traffic in its final form, the auditor's assignment to the lanes and the line and order:
-
-  | Series (classes)  | In the lanes (`lane`)                                                                                                                      | On the line (`line`)                                  |
-  | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-  | OUTRUN (6)        | 6/km, 90 km/h: Beetle 1500 1968, Corvette Stingray 1970, Cargo CF6000 1986, 325i Convertible 1987, SJ 410 1983, 240D 1977, Morris 850 1960 | 1.5/km, 150 km/h: 911 Turbo 3.3 1986                  |
-  | TOP SPEED (7)     | 6/km, 90 km/h: Nova 1975, F-150 1975, Wrangler 1987, LTD Country Squire 1979, Econoline E-150 1983, F-700 1980, Sedan deVille 1980         | 1.5/km, 150 km/h: 300ZX Turbo, Supra Turbo            |
-  | TURBO OUTRUN (4)  | 6/km, 90 km/h: Nova 1975, Morris 850 1960, Wrangler 1987, 911 Turbo 3.3 1986, Cargo CF6000 1986, F-150 1975, Beetle 1500 1968              | 1.5/km, 150 km/h: C4 Corvette, Firebird Trans Am 1979 |
-  | CHASE H.Q. (5)    | 6/km, 90 km/h: F-150 1975, Nova 1975, LTD Country Squire 1979, Econoline E-150 1983, F-700 1980, Sedan deVille 1980                        | none                                                  |
-  | ENDURO RACER (1)  | 0.5/km, 100 km/h: Wrangler 1987                                                                                                            | 1.5/km, 100 km/h: XR600R                              |
-  | SUPER HANG-ON (4) | none                                                                                                                                       | 2/km, 150 km/h: NSR500 (as before)                    |
-
-  Every weight is 1. The lanes' 6 a kilometre is the former 4 half again, at the former 90 km/h; the line's 1.5 a
-  kilometre and 150 km/h, SUPER HANG-ON's speed, are for now, K to set them by driving (K, 2026-12-01). ENDURO RACER's
-  former 2 a kilometre, XR600Rs and Wranglers weighing 3 and 1, is split into its two groups in the same shares.
-
-- K's decisions of 2026-12-01 not made in this stage:
-  - TURBO OUTRUN: the police Nova of 1975 (`CHEVROLET_NOVA_POLICE_1975`) chases the player. No vehicle chases the player
-    in main, and the rules of a chasing car are not designed.
-  - CISCO HEAT, whose series is not made: the player drives `NISSAN_300ZX_TURBO_POLICE_1984` or
-    `CADILLAC_SEDAN_DEVILLE_POLICE_1980`; its rivals are police cars of the same two, and so is its traffic on the line;
-    no traffic drives its lanes. Parked cars stand on its streets: `PONTIAC_FIREBIRD_TRANS_AM_1979`,
-    `FORD_LTD_COUNTRY_SQUIRE_1979`, `FORD_ECONOLINE_E_150_1983`, `FORD_F_700_1980`, `MERCEDES_BENZ_240D_1977` and
-    `CADILLAC_SEDAN_DEVILLE_1980`. Nothing places a parked car yet, and its rules are not designed.
-- TF-3a: S13 DRIFT SPEC's engine sound, the DELTA HF INTEGRALE's, which it named, is renamed `S13_DRIFT_TUNED`,
-  unchanged, so that it stays when the DELTA HF INTEGRALE goes; both listings name it until then.
-- TF-3b: the 928 S of 1984 and the DELTA HF INTEGRALE removed, as the Toyota pickup of 1980 in ZT-4 (their
-  definitions, the 928 S's sound, listings, sets and loudness entries, the 928 S's place in the ledger's validation,
-  scenario and procedural shapes, and the DELTA HF INTEGRALE's rows in [Calibration](calibration.md) and its colors'
-  names), the ledger's generated documents made again by their tools; the ledger's selections are ten, its one
-  remaining procedural set, the C4 of 1984's, rebakes byte-identical, and its picture review has no CHASE H.Q. sheet
-  any more. The test series' traffic takes the Morris 850 of 1960 in the DELTA HF INTEGRALE's place.
+- For K to set by driving: how dense and how fast the traffic on the line is, 150 km/h for now.
+- TURBO OUTRUN: the police Nova of 1975 (`CHEVROLET_NOVA_POLICE_1975`) chases the player. No vehicle chases the player,
+  and the rules of a chasing car are not designed.
+- CISCO HEAT, whose series is not made: the player drives `NISSAN_300ZX_TURBO_POLICE_1984` or
+  `CADILLAC_SEDAN_DEVILLE_POLICE_1980`; its rivals are police cars of the same two, and so is its traffic on the line;
+  no traffic drives its lanes. Parked cars stand on its streets: `PONTIAC_FIREBIRD_TRANS_AM_1979`,
+  `FORD_LTD_COUNTRY_SQUIRE_1979`, `FORD_ECONOLINE_E_150_1983`, `FORD_F_700_1980`, `MERCEDES_BENZ_240D_1977` and
+  `CADILLAC_SEDAN_DEVILLE_1980`. Nothing places a parked car yet, and its rules are not designed.
 
 ## Stage AP — Passing and braking in traffic
 
-K's observation of 2026-12-02: with traffic, rivals stay behind a slow vehicle and seldom pass it, cars and bikes
-alike (GHOST RIDERS, RENDEZVOUS), and traffic keeps its speed by braking in short, frequent
-touches (its brake lights flicker).
+How a driver passes and avoids is [Path offsets](content-and-gameplay.md#path-offsets)' and
+[Drivers](content-and-gameplay.md#drivers)'. Seen and left for K:
 
-- AP (measurement only, never main; branch `codex/ap-overtaking-brake-measure`): GHOST RIDERS `section-1` (16 bikes,
-  traffic 20 a kilometre) and RENDEZVOUS `a` (traffic 6 a kilometre), seed 7, no clock, 300 s from GO, with a read-only
-  recorder. Rivals were held below 90 % of their free plan 12.6 % of the time on `section-1` and the player's run
-  driver 25.6 %. By the reason each held plan took, the most time went to a pass in progress whose path another vehicle
-  blocks (the pass holds its side while the vehicle it passes is ahead), to a standing object on the line with no
-  clearing side open, and to neither side of the vehicle ahead allowing more speed, mostly because that same vehicle
-  stays ahead on either side's path. Traffic braked about three times a second, each onset 5 m (one plan cell) after
-  the last, while no vehicle ahead held its plan: the plan's speed now was the one point of the plan the driver's speed
-  cap did not bound. AP's trial held it within its cell's cornering speed instead, which took that to 0.04–0.3 a
-  second but asked for a step of braking at every cell where a curve tightens; AP-1 holds it within the speed cap.
-- AP-1 (K, 2026-12-02): a driver's rules are two, the driving rule (how a vehicle drives by itself; `PLANNED_DRIVER`,
-  alone in measured identity) and the rules among vehicles (following, passing and path offsets, yielding, giving room,
-  merging; their values `CONDUCT`, without a version and in no measured identity), which read a driver only through
-  its terms and hand it the vehicle ahead as an end of its plan ([Calibration](calibration.md#vehicle-settings),
-  [Drivers](content-and-gameplay.md#drivers)). The plan's speed now keeps within the driver's speed cap, as every node
-  does; a cell's cornering speed bounds the node at its end (K, 2026-12-02). `PLANNED_DRIVER.version` 10; the measured
-  products made again once: every racing line and every reference time is that of main, only their procedure identity
-  new, and the engine loudness is unchanged. Against AP's runs (seed 7, no clock, 300 s): traffic brakes 0–0.21
-  times a second where no vehicle ahead holds its plan (from 0.3–3.6), with 1–9 % of the time on the brake (from
-  2–15 %); on `section-1` rivals were held 8.9 % of the time (from 12.6 %) and the player's run driver 21.3 % (from
-  25.6 %); on RENDEZVOUS `a` rivals 31 s (from 30 s) and the run driver 30 s (from 27 s). Before it, the measurement
-  tool keeps only what it measures (each worker compiles its own courses; the plan's writes read plain values), since a
-  full measurement exceeded about 13.7 GB; regenerating everything now peaks at 11.7 GB in 18 minutes, the allocator
-  keeping what the compiled content freed.
-- The driving rule is the vehicle's (K, 2026-12-02): a DRIFT SPEC vehicle is driven only by the drift driver, every
-  other vehicle only by the planned driver; the player may choose either. A DRIFT SPEC vehicle runs in its drift
-  series and also as one of the traffic of a racing-line series. DRIFT SPEC vehicles are kept out of every AI-driven
-  measurement (racing line timing, reference runs), so `PLANNED_DRIVER` stays the one driving rule in measured identity.
-  The vehicles' mark and the drift driver come in a later stage; the rules among vehicles apply to it unchanged.
-- Left for K after AP-1:
-  - In a curve that traffic takes slower than its speed cap, short brake touches may remain. In AP-1's two runs
-    traffic spent a few seconds in such curves and began 5 of its 259 brake onsets there (where no vehicle ahead held its
-    plan); where the other onsets (up to 0.21 a second) begin is not looked into.
-  - Rivals' and the player's run driver's brake onsets still come 5 m apart (RENDEZVOUS `a`, the run driver 0.86 a
-    second, median 5.1 m). The cause is not looked into; the estimate is the plan's cells (the pedals reading the node
-    half a cell ahead, and the racing line's curvature taken cell by cell from chord differences). K looks in DEV and
-    decides.
-  - Runs of one vehicle alone on SUPER HANG-ON's and TURBO OUTRUN's courses recover many times, on main too (SUPER
-    HANG-ON EUROPE with the NSR500 of 1984: 33 recoveries): the grades, which the stage that mends them takes on (K).
-- AP-2 (K, 2026-12-02/03): passing and clearing standing objects are one avoiding rule, and the pass memory is gone
-  ([Path offsets](content-and-gameplay.md#path-offsets)). Yielding and giving room come first and give the original
-  path, else the line. While nothing blocks the original path the driver takes it; else it weighs the original path,
-  the current one and each side of whatever blocks a path it weighs, in turn, and takes, of those within
-  `passingMargin` of the fastest, the one nearest its target. Three mends after the first runs: it goes back to the
-  original path only once its move is over (or when its target is the original path), since a move lowers its free
-  plan and made it go to and fro; it moves beside a vehicle over its usual blend length, beside a standing object
-  ending half the two lengths before it; and a side a standing object blocks is no choice, since there it would only
-  stop. `PLANNED_DRIVER` and every measured product are unchanged. Against AP-1's runs (seed 7, no clock, 300 s from
-  GO; records `ap1b/`, `ap2/`, `ap2b/`, `ap2c/` on the measurement branch): on GHOST RIDERS `section-1` rivals were
-  held 283 s (from 399 s; the first form 349 s, the second 356 s) and the player's run driver 41 s (from 64 s); 10
-  rivals reached GOAL within 300 s (from 6) and the run driver went 10,010 m (from 8,260 m); on RENDEZVOUS `a` rivals
-  were held 16 s (from 31 s) and the run driver 27 s (from 30 s). Targets going back to the one before within 2 s
-  stayed as before (rivals 4.4 a minute on `section-1`, from 4.6; the first form 31.5); an update took 14 % and 22 %
-  less on average, the avoiding rule 1.3 ms and 0.19 ms of it. RV-3's road not taken test now places the player behind
-  the rival rather than relying on a 240 s race to bring them together.
-- Left for K after AP-2:
-  - The largest hold: a standing object off the road blocking a racing line driver. On `section-1` rivals were held so
-    77 s while outside the road's edge margin and 19 s within it (`ap2c/`). The auditor's estimate: where the racing
-    line runs close beside objects off the road. K decides it in the next step.
-  - On RENDEZVOUS B's GATEWAY 2 (about 8,710 m) a racing line driver slides off the line into the wall (on main a rival
-    recovers there twice), perhaps from the grades (estimate). It is looked at again after GG-4.
-  - RENDEZVOUS' running out of time (RV-5) is looked at again, now that AP-2 is in main (since 2026-12-02; K,
-    2026-12-16). GHOST RIDERS has no clock (K, 2026-12-20).
+- A standing object off the road blocks a racing line driver: on GHOST RIDERS' first section rivals were held so 77 s of
+  300 s outside the road's edge margin and 19 s within it (the auditor's estimate: where the line runs close beside
+  objects off the road).
+- In a curve that traffic takes slower than its speed cap, short brake touches may remain. Rivals' and the player's run
+  driver's brake onsets come 5 m apart (RENDEZVOUS `a`, the run driver 0.86 a second); the cause is not looked into, the
+  estimate the plan's cells. K looks in DEV.
+- Vehicles alone on SUPER HANG-ON's and TURBO OUTRUN's courses recovered many times (EUROPE with the NSR500 of 1984: 33
+  times, before the vertical radii of Stage VR), and on RENDEZVOUS B's GATEWAY 2 (about 8,710 m) a racing line driver
+  slid off the line into the wall, perhaps from the grades. To be looked at again on the roads as they are now.
 
-## Stage GR — GHOST RIDERS in TURBO OUTRUN
+## Stage GR — GHOST RIDERS
 
-K's decision of 2026-12-01: an original series, not an ARCADE TRIBUTE, GHOST RIDERS in TURBO OUTRUN (provisional; its
-ID `ghost-riders`): sixteen road motorcycles race through very dense lane traffic on TURBO OUTRUN's four
-sections, as riders filter through the cars of an open road. Its name is an original title in the original it is set in.
-TURBO OUTRUN's roads and series are not touched.
+GHOST RIDERS is made ([series](content-and-gameplay.md#series-documents)); its name, its bikes and their numbers, its
+traffic's density and its classes' titles are for now. Left for K:
 
-- GR-1: `RUN_RULE_LIMITS.traffic` 32, from 16, so that 20 a kilometre is not cut short. Sixteen bikes behind the
-  player's run driver on the four sections, three seeds each and no limit, held up to 24 traffic vehicles at once (12
-  to 24 a run): the appearance line moves with the player, so traffic in view is denser than its positions while the
-  player gains on it slowly ([Traffic](content-and-gameplay.md#traffic)). No other class reaches 16: every class with
-  traffic, run to its end or 600 s from GO with seeds 7 and 3141592653, held at most 12, and its traffic is the same at
-  every step with either limit. The value is for now.
-- GR-3: K's decision of 2026-12-02: a course's racing lines are timed by the vehicles of its own series alone; a series
-  set on another's courses borrows their lines and never moves their lines, reference times or clocks. The series
-  document's version 23 says so in `racingLines` (`own` or `borrowed`; [Series
-  documents](content-and-gameplay.md#series-documents), [Racing lines](content-and-gameplay.md#racing-lines)). Every
-  series delivered is `own` but FREE PLAY, whose classes of any course timed nothing before either; no racing line,
-  reference time or clock changes.
-- GR-2: the series `ghost-riders`, as [the product](product.md#the-games-own-series) and [its series
-  paragraph](content-and-gameplay.md#series-documents) describe it (K, 2026-12-02: four bikes, four of each, the
-  VMAX1200 of 1985 left out), on TURBO OUTRUN's borrowed lines, with its picture, TURBO OUTRUN's drawn again under its
-  name. TURBO OUTRUN's roads, series, racing lines and F40's reference times are those of main.
-- Left for K after Stage GR (the values are for now: the name, the bikes and their numbers, 39.5 to 40 a kilometre and the
-  classes' titles; Stage LW removed the traffic limit 32):
-  - Load: sixteen bikes and 20 a kilometre take 11 to 13 ms an update on average and 21 to 23 ms at worst on the
-    implementer's machine, against 16.7 ms a frame; not seen on a device. K sets the density or the limit by a device.
-  - The VMAX1200 of 1985 stops on TURBO OUTRUN's roads even without traffic (SECTION 2 at 6,190 m, SECTION 1 at
-    4,966 m, SECTION 4 at 8,180 m); the cause is not looked into. It stays in no series.
-  - Bikes push traffic out of its lanes: up to 35 vehicles a run more than 1 m from their lane's centre, at most
-    10.1 m (51 and 8.1 m in GR-2's runs).
+- Load on a device: sixteen bikes in traffic of 20 a kilometre took 11 to 13 ms an update on average and 21 to 23 ms at
+  worst on the implementer's machine, against 16.7 ms a frame.
+- The VMAX1200 of 1985 stops on TURBO OUTRUN's roads even without traffic (SECTION 2 at 6,190 m, SECTION 1 at 4,966 m,
+  SECTION 4 at 8,180 m); the cause is not looked into. It stays in no series.
+- Bikes push traffic out of its lanes: up to 35 vehicles a run more than 1 m from their lane's centre, at most 10.1 m.
 
 ## Stage PS — Product pictures and courses
 
@@ -677,290 +496,63 @@ and is removed then or decided again.
 
 ## Stage TR — The brush tire
 
-K's decisions (2026-11-16): the tire law is a brush, the same along the wheel and across it, with no knee; a tire's
-values are its grip (2.5) and its stiffness (40), its peak slip their result, and its sliding ratio (1); the load
-sensitivity (0.15) is the game's, not a tire's; a vehicle's grip balance gives its front tires `grip*(1-b)` and its
-rear `grip*(1+b)`, 0 by default; the HUD's tire gauge shows the part of the contact that slides. G, C, SR, LS and BAL
-are DEV's ([Tire law](vehicle-physics.md#tire-law)).
-
-- TR-1, the law and its values, and TR-2, the grip balance, are on main (K's word, 2026-11-16), every vehicle at
-  grip balance 0.
-- TR-3, the steering input asks the front tire for a force at its static load (K, 2026-11-16), is on main (K's word,
-  2026-11-17). The default stiffness, 40, is K's (2026-12-16).
-- TR-4, a planned driver reads the steering rule's definition backwards, the loads no part of it (K, 2026-11-17), is
-  on main. The limits model's front lateral bound is unchanged (the auditor withdrew that change).
-
-Not decided, for K in DEV after the stage:
+The tire law and its default values are [K's](vehicle-physics.md#tire-law); G, C, SR, LS and BAL are DEV's. Not decided,
+for K in DEV:
 
 - The motorcycles' tuning (K, 2026-12-16).
+- The DRIFT SPEC vehicles' tires (G, C, SR) and grip balance ([Calibration](calibration.md#vehicle-values)).
 - The tires of the four F1 cars and the two GP motorcycles, each vehicle's own values (for now the F1 cars share one
   tire and the GP motorcycles run on the default, K, 2026-11-29, [Racing vehicles](racing-vehicles.md)), their grip
   balance and how downforce is treated.
-- Each production vehicle's grip balance; BAL stays in DEV until the motorcycles' tuning ends, when K decides it.
-- At grip balance 0, since TR-3, the rear steps out about as far as before Stage TR when the throttle is lifted at full
-  steering input (TESTAROSSA at 160 km/h: the body slip angle reaches 8.4°, against 7.9° before Stage TR and 13.0°
-  before TR-3) and settles without weaving; at 0.10 it reaches 4.8°. Whether BAL is still needed is K's to judge; the
-  default stays 0 (K, 2026-11-16).
+- Each production vehicle's grip balance; BAL stays in DEV until the motorcycles' tuning ends, when K decides it. At
+  balance 0 the rear steps out when the throttle is lifted at full steering input (TESTAROSSA at 160 km/h: a body slip
+  angle of 8.4°) and settles without weaving; at 0.10 it reaches 4.8°.
 - A vehicle whose drive reaches its tires' limit is held by TCS at the peak slip, so its engine turns faster than its
   road speed by that slip; a tire whose peak slip passes 5 % reaches the fuel cut (1.05) before the shift.
 
 ## Stage CS — CISCO HEAT from the ROMs
 
-Stage CS raises JALECO's CISCO HEAT (1990) from its ROMs ([Raising an original from its
-ROMs](research/raising-an-original.md)).
+CISCO HEAT's courses are raised, their rules [its chapter](cisco-heat-road-data.md)'s. MAME calls its pictures imperfect,
+so how it looks is compared with K's videos or a cabinet's records.
 
-Its board, tables and tick are [its chapter](cisco-heat-road-data.md)'s, the JALECO board's layer (`jaleco/`) reading
-them, its headings 65,536 a turn. MAME calls CISCO HEAT's pictures imperfect, so how it looks is compared with K's
-videos or a cabinet's records.
+Defaults for K to confirm before the stage closes, each as its chapter gives it:
 
-K's decisions (2026-11-09):
+- its lanes, its most common picture's wherever its roads go, and its scale across, the lane beside its centre line 3.6 m
+  ([its road across](cisco-heat-road-data.md#its-road-across), [its
+  conversion](cisco-heat-road-data.md#its-conversion));
+- its colors as a stage loads them at its start, the changes its records make along it not read ([its
+  colours](cisco-heat-road-data.md#its-colours));
+- its skies, each plane at its own scale and at the row offset its scene is loaded at ([its
+  skies](cisco-heat-road-data.md#its-skies));
+- its objects' places, those marked as moved by the program or between the roads read as the others, and how a hit meets
+  them ([its objects](cisco-heat-road-data.md#its-objects));
+- what its clear pictures (kinds 6, 8 and 24) show, and STAGE 5's bridge at 9.0 to 9.3 km, where the original's other
+  road covers the road overhead (K, 2026-12-04).
 
-- **Its courses** are its five stages, one a course, as the [course texts](#course-names-and-descriptions) name them
-  (`cisco-heat-stage-1` to `cisco-heat-stage-5`); its two roads are [its chapter](cisco-heat-road-data.md#its-plan)'s,
-  the one that leaves at STAGE 5's end the road not taken. In STAGE 5 they change their order across eight times, its
-  first road on one side of its second where they run side by side and on the other where they part widest, as its
-  other stages' never do; [the lanes over two roads](original-road-data.md#two-roads) take either order.
-- **Its heading's jumps** between straights (4° to 20°) are laid as turns by [the plan from a table's
-  arcs](original-road-data.md#plan-from-a-tables-arcs), and where its first road jumps back onto its second at the end
-  of their parting, a Section is cut.
-- **Its heights** are no 3D road times f: its grades pass −90° and its stages fall by up to a fifth of their length,
-  which its camera, tilting with the road, never shows. They are read back from its screen as [Profile from the
-  original's screen](original-road-data.md#profile-from-the-originals-screen) reads a screen alone, the rule extended to
-  a camera that tilts with the road. Its 59 places steeper than −40°, in STAGES 1, 2, 3 and 5, show as crests the road
-  falls away beyond and as climbs ahead, never as walls, as the study saw its road CPU draw them.
-- **Its scale along** is its program's: its car gains a position a tick for each whole unit of its speed, which its
-  speedometer shows times 1.75 km/h, so a position is 16.2 mm (1.75 / 108 m). Its program scales the gain on an arc
-  by the car's lateral and pushes on a car that falls behind; both are its handling, not its course, and change no
-  length.
-- **Its scale across** is its own car's: the sedan, one of the two cars a player chooses from, as wide as the Ford LTD
-  Crown Victoria of 1990, 1.969 m, its chapter citing Edmunds. Its straight picture, 79 pixels wide, is
-  drawn at its own size where its road shows 0.81 to 0.82 pixels a unit, so it is 97 units wide, as wide as the same car
-  drawn as a rival near the camera, and a unit across is 20.3 mm, 1.25 times a unit along; K adjusts it at the end, as
-  every original's scale across. The other car, of the Nissan 300ZX's kind, is 77 units wide.
+For K to look at in DEV: STAGE 1's three crossings (167,384, 218,983 and 299,928) and STAGE 3's at 379,173, where of the
+1,479 buildings within 160 m of its 29 crossings 121 stand on a street's carriageway, 26 of them arrow boards and 55 the
+sign gantry; STAGE 1's toll booths at about 680 m.
 
-K decided (2026-11-12):
+Not every goal is reached (K, 2026-12-16: its course itself is at fault): the run driver, alone, stalls where the racing
+line takes gaps either side of a body at one sample and the next (STAGE 4's PORSCHE at 2,300 m and SQUIRE at 4,870 to
+5,040 m, on the ground between the parted roads; STAGE 5's PORSCHE at 971 m, by road 1's vans), and SQUIRE rolls back up
+grades of 44 % (STAGE 1 from 186 m), 60 % (STAGE 2 at 1,688 to 1,706 m; STAGE 5 from 195 to 600 m) and 54 % (STAGE 4
+from 7,914 m).
 
-- **Its two roads' heights** ([its conversion](cisco-heat-road-data.md#its-conversion), K, 2026-11-11): the course
-  takes the heights of the road the original holds the car on, and where the two lie apart both are drawn at the
-  course's heights. Both roads' heights are read back from its screen by one rule, so that where one lies more than
-  1 m below the other is taken between two readings alike.
-- **Its skies** turn with the road at one rate, as every course's do: its program shifts its planes only through a
-  curve, by its speed and up to a limit, and back on a straight, so its sky is baked as one turning a fixed number of
-  pixels a degree, the rate at which its planes shift through its curves at its default speed, its chapter giving how.
-- **One road layer.** The board takes no second road layer: its courses are raised on one road layer and one height,
-  the road not driven not drawn where its two roads part in height ([as CISCO
-  HEAT's](cisco-heat-road-data.md#its-conversion)).
-- **STAGE 5's end.** Its course follows road 1 there, as its main program puts the car on it from 507,330 past its
-  goal; road 2 is the road not taken from there.
-- **Its right-angle turns.** The main program's first plan list marks them: a record whose last word has bit 14 set is a
-  turn of 90° about that record's start, left with bit 11 and right with bit 10, 29 over its five stages, which its road
-  tables run straight through. Each is laid as two straight streets crossing at 45° at that start (K, 2026-11-27,
-  having driven them at 45°, 60° and 90°: a wider angle does not read on this screen), each running on through, made
-  for the eye as OUTRUN's forks are and not read from its road's pictures there: the course comes on one and leaves on
-  the other, their centre lines, edges and limits straight and their corners sharp, while the Section's centreline
-  rounds the corner at 100 m, or at the widest radius its neighbours leave it, the road lying off it by its
-  `centerLateral`. The two streets are drawn alike, neither as the one the course takes (K, 2026-11-28): each runs
-  straight through in its own picture at its true width, and where their carriageways cross, over one surface, each
-  one's paint within its edges, its lane lines and its rails, runs on across the other's, so that seen from above the
-  two cross, while each one's edge lines, kerbs and pavements stop at the other's carriageway and stand as the four
-  blocks' corners. The halves the course does not take have no material and run on 1 km, in their pictures as far as a
-  road not taken is drawn and plain beyond (CHF-13), and its tables' rows of a street across and of a patterned surface are not drawn there. What the original stands
-  across the street ahead stands beyond the course's limit: its arrow board on the street ahead where it first clears
-  that limit, and where a row of objects crosses it instead (STAGE 1's wharf, STAGE 4's hedge) the corner is a T, no
-  street drawn ahead, the row along the far side of the street taken. Its tables' own jumps, STAGE 1's two of 10° among
-  them, stay as the tables give them (K, 2026-11-15).
-
-The stage starts by reading how its screen draws its two roads where their order changes, which one's paint shows over
-the other's, and its courses' PR measures its own car's width again.
-
-Defaults for K to confirm before the stage closes, each its PR's:
-
-- **The rule's words** (CS-1). [Profile from the original's
-  screen](original-road-data.md#profile-from-the-originals-screen)'s cameras are one reading camera, its focal length,
-  pinhole and behind, level or tilting with the grade under the player as the original's is, each original's camera one
-  of it; CISCO HEAT's tilts, at this game's focal length where its pinhole lies. No other original's reading changes.
-- **Its camera's pitch** (CS-1). Its road CPUs pitch the camera by the held road's angle under the car, and its main
-  program adds a pitch where a record of its first road's list gives one, gone within 16 frames
-  ([research](research/cisco-heat.md#its-camera)); its screen is read at the road's angle alone.
-- **Its skies' scale** (CS-2, CS-3f, replaced by SB). Each of its planes' pictures is laid at its own scale, the
-  whole number of copies a turn nearest its size ([Sky baking](original-road-data.md#sky-baking)); the radius its
-  planes once turned through is gone.
-- **A jump beside an arc** (CS-3g). [The plan from a table's arcs](original-road-data.md#plan-from-a-tables-arcs)
-  lays a heading's jump as a turn added to the records either side, straight or arc, over the fewest whole positions
-  alike either side at which the curvature they add up to keeps the lanes' least radius; a jump between straights is
-  the case of it the rule laid before. It lays STAGE 5's 20° jump of both roads at 351,908, after an arc of 65,000
-  positions; no other original's reading changes.
-- **Its lanes** (CS-3k). Its two roads keep the lanes of its most common picture, kind 2's, wherever they go: four
-  lanes of 116, 142, 142 and 116 units, its lines' surface the pen they cover most, as the run at their centre is a
-  lane line ([its road across](cisco-heat-road-data.md#its-road-across)).
-- **Its colours** (CS-3m). A row's entry its word's bits 0 to 5, its bit 6 (the striped deck's variants) not read; each
-  layer's palette as its stage loads it at its start, the changes its records make on along it not read; its sky's
-  entries their first set, then their last from where its fade begins ([its
-  colours](cisco-heat-road-data.md#its-colours)).
-- **Its courses** (CS-3). Its own car alone at its start on road 2, at the centre of the lane right of the road's
-  middle; the ground where its pictures give none the city's `ASPHALT`; a picture's neighbouring runs of one paint one
-  run, its widest run's colors and material, for the course format's 64 strips at a station; its Sections cut at its
-  pictures' changes only as often as keeps their strips within the format's 2,048; no turn of its plan tighter than it
-  reaches on its inside there (21 m, or its limit beyond road 1's centre where road 1 lies on that side), the least
-  radius it gives the plan from a table's arcs (its rule's `leastLaneRadius`); its scale
-  across its own car's rear frame's 97.3 units where it is drawn at its own size, the study's 97 measured again ([its
-  conversion](cisco-heat-road-data.md#its-conversion)).
-- **Its objects around a crossing** (CHF-11b). Each keeps the original's distance along from its 90° crossing street's
-  band (kind 22) and its distance across, from the 45° street's carriageway on the same block (conversion version
-  23), so the 45° blocks open and the 135° ones close up. Of the 1,479 buildings within 160 m of its 29 crossings,
-  those on a crossing street's carriageway: 188 before CHF-10, 67 after it, 121 now: 26 arrow boards across the street
-  ahead, 55 of the sign gantry over the course's road (its beam and arrow signs), 11 standing within the band in the
-  original, and 29 others, mostly a picture whose middle clears the 45° edge but whose end, within half its width of
-  the band in the original, crosses it. For K to look at in DEV: STAGE 1's three crossings (167,384, 218,983,
-  299,928) and STAGE 3's 379,173.
-- **Its objects' places** (CS-4a). An object's lateral is its picture's left edge from its road's centre and its height
-  its picture's bottom edge over its road, as its sprites are drawn up from their y; its scale its flags' bits 12 to 14;
-  those of its flags' bits 11 (between the two roads) and 15 (moved by the program) read as the others; a hit where its
-  program meets the car with it, between its descriptor's columns +0 and +2 within its picture's, the program's own
-  meeting not read; none of the road not taken where it lies apart in height (CHF-8).
-- **Its lanes where its roads part** (CHF-9). Each Link leaves by the course's road's lane, b or e, BIG RUN's alike
-  (conversion versions 21 and 20). Not driven to every goal (K, 2026-12-16: its course itself is at fault): the run
-  driver, no rivals or traffic, stalls where the racing line takes, at one sample and the next, gaps either side of a
-  body, each sample's widest (STAGE 4's PORSCHE at 2,300 m and SQUIRE at 4,870 to 5,040 m, where the ground between
-  the parted roads, which the original lets the car drive, splits them; STAGE 5's PORSCHE at 971 m, road 1's vans
-  0x56DC and 0x56E8 on the course's road where road 1 lies 4.7 m off); and SQUIRE rolls back up grades of 44 % (STAGE
-  1 from 186 m), 60 % (STAGE 2 at 1,688 to 1,706 m; STAGE 5 from 195 to 600 m, 251 m up) and 54 % (STAGE 4 from
-  7,914 m).
-- **Its objects** (CS-4, CHF-12). A board a descriptor, scale and mirroring, in its stage's sprites'
-  palette; at the course's height as their road is drawn, none past the road not taken; one its kind's routine moves
-  over the ground (the balloons and the crossing taxis, 39 records) placed by Stage MO (points and crossing cars), every other at its first frame (69
-  more from conversion version 24: the toll booths, the jogging people, crowds and others) ([its
-  objects](cisco-heat-road-data.md#its-objects), Their kinds). For K to look at in DEV: STAGE 1's toll booths at
-  about 680 m.
-- **Each way's slide** (CS-2). A plane slides by its slide's whole pixels, a pixel more one way than the other (the
-  front 15 and 16, the back 7 and 8): their mean.
-- **The steps along a scene** (CS-2). Not laid: a sky lays its scene's own row offset.
-
-The PRs, in order:
-
-- **CS-5** The stage closes, its scale across left for K to adjust at the end: this section goes, what is left goes to
-  [Courses of the originals](#courses-of-the-originals), and CISCO HEAT's class goes into [the
-  product](product.md#arcade-tribute).
+- **CS-5** closes the stage: this section goes, what is left goes to [Courses of the
+  originals](#courses-of-the-originals), and CISCO HEAT's class goes into [the product](product.md#arcade-tribute).
 
 ## Stage SR — The flattest road a screen shows
 
-Stage SR reads the originals' screens by one rule (K, 2026-12-03): of the roads this game allows, the flattest within
-its width of the road that looks nearest the original, the original's row step (K, 2026-12-04 and 2026-12-05),
-OUTRUN's and TURBO OUTRUN's read from the screen their window smoothed shows ([Profile from the original's
+The originals' screens are read by one rule ([Profile from the original's
 screen](original-road-data.md#profile-from-the-originals-screen)).
 
 - **K in DEV** drives the places whose heights moved most (SR-6's, SR-8's, SR-9's and SR-7's PRs list them).
-- **One measure for L\* and the bound** (SR-3, K 2026-12-04: kept as it is). Tried locally: L\* as the least look of the
-  roads allowed, by the hill frames' look (A) or every frame's (B). A stops short of the least on OUTRUN's table 134
-  (5.825 rows from every start, its cost's best road 5.800); B solved every piece, but whether it reaches the least
-  from that road is not checked.
-- **Tests outside the type check** (not now): the `.mjs` tests are not type checked, so a changed export's shape is
-  found only when they run (SR-1's `VERTICAL_RULES` table).
-
-Not decided (K, 2026-12-04), OUTRUN's:
-
-- **The car's picture.** Its nose up, level or down picture follows the window's rise from its 16th to its 24th line
-  before the car (M 0x9E4E: word 488 less word 496; under 0x12 down, 0x12 level, 0x13 or more up, M 0x9EC6), so
-  under kind 4's raised base (0x1B) the nose-up picture would show the whole way between 131 and 125. The smoothing
-  (S 0x13B8) moves those words too: run on every table the courses name at the top speed, it changes the picture on 514
-  of 6,892 ticks. Not read: the other way (M 0x9DD8–0x9E4A) taken where $60B18 is not 0.
-
-## Stage CR — CISCO HEAT's road read again
-
-Stage CR reads CISCO HEAT's road across and its colours again against its road CPUs' own code (K, 2026-12-02): its
-lane lines, crossings, rails and two roads do not look as the original's.
-
-K's decisions (2026-12-02):
-
-- **Before a fix** the original's road, drawn from its code, and this game's at the same place are shown to K side by
-  side, and K decides what is fixed.
-- **Its yellow lines** are the lines of its outer lanes.
-- **Its scale across** is a public road's (Stage RW, K, 2026-12-08): its lane nearest its middle, beside its centre
-  line, is 3.6 m; its outer lanes 2.94 m.
-
-K's decisions (2026-12-03), from CR-1's list of what differs:
-
-- **Fixed (CR-2)** as CR-1 proposed: its rails (kind 12) laid as its picture's runs are, no thin rail merged away; a
-  record whose variant is 0x3F or more (its rails' 0x3F, its crossings' 0x42 and 0x43, kind 14) takes its variant's
-  entry alone, its stripes not read (R1 0x243A, 0x26D2); where its two roads overlap, the second road's picture alone,
-  the first road's only where the second's is clear (pen 15).
-- **Kept:** its dashed lane lines (the original's), its corners at 45° (CS-12) and its horizon's row (its camera's).
-- **K's to look at:** what its clear pictures (kinds 6, 8 and 24) show, in DEV and the videos.
-- **Read (CR-2a):** its far rows leave `rowsAt`'s where the car's profile record is marked level (+0x16's top bit),
-  under which its road CPUs do not tilt their camera; and where a profile record starts its program takes the table's
-  height, where `arcRoad` lays its arcs on ([its chapter](cisco-heat-road-data.md#its-rows-run-on-its-code)).
-
-K's decisions (2026-12-03), from CR-2a's reading: every difference is fixed, its heights still read from its screen;
-its heights made from its tables by a formula (CR-2b's three trials) are not taken. CR-9 (K, 2026-12-06 to
-2026-12-09) replaces the last: its heights are made from its tables ([its chapter](cisco-heat-road-data.md#its-heights)).
-
-Its work:
-
-- **CR-2** fixes its rails, its fixed entries and its overlapping roads (in its PR).
-- **STAGE 5's bridge** (K, 2026-12-04, passed on by Stage RU): at 9.0 to 9.3 km on STAGE 5 the original's upper
-  deck, its other road, covers the road overhead; this is how its two roads' heights are drawn, not a tunnel, and is
-  read with them.
-
-CISCO HEAT's courses are laid on the fix of its cut (Stage GG's GG-1).
-
-## Stage DT — DRIFT SPEC vehicles and the drifting AI
-
-Resumed (K, 2026-12-18) to make the drifting AI. Its vehicles come first: S13's and AE86's DRIFT SPEC are removed
-(DT-9a), with the FC3S DRIFT SPEC's plan (DT-3), and two are derived from vehicles in the catalog, the 300ZX Turbo of
-1984 (Z31) and the Supra Turbo of 1987 (A70) (DT-9b). What every vehicle has stays: each vehicle's tire and wheel slip
-protection, TCS and MSR apart from ABS, the shifts' rule and the tires' sliding ratio. DT-7, the drifting AI as a
-planned driver's driving style, was closed unmerged; its branch `claude/busy-ritchie-lvtbpo` is brought up to main
-when the AI is made, and DT-8 (where the drift style is used) follows it.
-
-DT-9b's vehicles ([Calibration](calibration.md#vehicle-values) owns their values): `Z31_DRIFT_TUNED` and
-`A70_DRIFT_TUNED`, in the selection's places 6 and 7 that S13 and AE86 had, are their bases with the drift tire, TCS
-and MSR off and ABS on, and about twice the power and torque (K, 2026-12-18), both 460 hp (K, 2026-12-19). K tries them in FREE PLAY and tunes G, C, SR
-and the grip balance in DEV. The drift tire is the same on both axles (grip balance 0): power slides the rear, not a lesser rear tire (K, 2026-12-19).
-DT-9d adds `FC3S_DRIFT_TUNED` (K, 2026-12-19), in the selection's place 5, from the RX-7 Turbo II of 1987: the same
-drift tire and wheel slip protection, and 400 hp from a T04E turbocharger kit on the 13B-T.
-
-A series, scoring and series rules for the camera or steering are not made in this stage (the Steering row of [Pending
-product decisions](#pending-product-decisions)).
-
-K's decisions for the stage:
-
-- A vehicle may give its own tire and `wheelSlip` (wheel slip protection); a vehicle that does not uses the driving
-  definition's game-wide defaults, which stay there while the game-wide tuning is unfinished. Neither is a difficulty
-  or player choice ([Vehicle identity](product.md#vehicle-identity)).
-- A DRIFT SPEC vehicle is a vehicle of its own (another specification of the same model): its pictures are the real
-  car's, its tires and engine need not be. DRIFT SPEC vehicles have TCS and MSR off and ABS on (DT-6b).
-- Wheel slip protection has two sides, each its own switch: the drive side, TCS and MSR (both bound the engine's
-  effective opening), and the brake side, ABS (it bounds the pedal brake). A drift series too keeps ABS and drops TCS
-  (DT-6b, in place of one switch for all three).
-- Drifting needs a tire of its own, its force falling past the peak (a sliding ratio below 1), which K tunes in DEV.
-- Planned drivers always drive with wheel slip protection on both sides (TCS, MSR and ABS act on the engine's
-  effective opening and the pedal brake alone, so they are an input-side aid like the steering rule); a vehicle's
-  `wheelSlip` holds while the player's input reaches it (DT-2b). Physics is the same for the player and the AI.
-- A drifting driver will need to hold its gear, so that the gearbox does not shift up on its own (K, 2026-12-18); it
-  is designed with the drifting AI.
-- The handbrake is the rear brake's full torque on the rear wheels alone, which ABS does not limit; it opens the
-  clutch while pulled. DT-11 makes it in the driving input and the physics, for planned drivers first: at OUT RUN's
-  speeds in third gear a 460 hp drift car's drive alone does not spin the rear wheels loose (the load it moves onto the
-  rear raises their grip), and a pull of the handbrake starts the drift (2026-12-19). A handbrake that stopped the rear
-  wheels at once spun the drift driver more. DT-11b gives it to the player: Space and the gamepad's X, the CONTROLS
-  text, and the HUD's gear red while it opens the clutch; touch has none.
-- DT-12 brings DT-7's drift style up to main: a planned driver's style, evaluated alone with DRIFT EVALUATION. It drifts
-  in every gear, holding it (DT-10), and opens each drift with the handbrake (DT-11). DT-8, where the style drives, is
-  next: DRIFT SPEC vehicles now and then among the traffic, or a series that only drift drivers run, such as on OUT RUN
-  (K, 2026-12-19); its use is play, a wink, with no score and no reference time (K, 2026-12-19).
-- DT-8a, for evaluating the drift style (K, 2026-12-19): a driver's style is its vehicle's, so every DRIFT SPEC
-  vehicle a planned driver drives (a rival, traffic, the standard driver) drifts. SIDEWAYS, a DEV series, puts
-  eight DRIFT SPEC cars (FC3S, Z31 and A70) on TSUKUBA's grid for three laps without a clock; it borrows TSUKUBA's
-  racing line. It is a test bench, not the series DT-8 decides.
-- Shifts are one rule for every vehicle: they decide by the vehicle's speed, the driven wheels' speed rolling without
-  slip, so wheels that spin, in a jump too, move no shift and the engine follows them to the fuel cut (DT-4).
-- A tire has a sliding ratio, its force sliding far past the peak over the peak's force, held by the driving
-  definition's tire and by every vehicle's own tire: 1 (the force holds the peak, as today) on all but the DRIFT SPEC
-  tires. The wheel solve takes the force's fall past the peak at the substep's starting wheel speed, so it keeps one
-  root at any sliding ratio (K's choice of the DT-5 report's options; DT-5).
-- Planned drivers sometimes spin the DRIFT SPEC cars despite wheel slip protection, which K accepts until the drifting
-  AI, designed to catch a slide past a falling tire's peak: a planned driver catches none, and with the drift tire
-  braking at the limit in a corner takes a wheel past it (K's choice of the DT-6 report's options; DT-6).
+- **Not decided** (K, 2026-12-04): OUTRUN's car's picture. Its nose up, level or down picture follows the window's rise
+  from its 16th to its 24th line before the car (M 0x9E4E: word 488 less word 496; under 0x12 down, 0x12 level, 0x13 or
+  more up, M 0x9EC6), so under kind 4's raised base (0x1B) the nose-up picture would show the whole way between 131 and 125. The smoothing (S 0x13B8) moves those words too: run on every table the courses name at the top speed, it changes
+  the picture on 514 of 6,892 ticks. Not read: the other way (M 0x9DD8–0x9E4A) taken where $60B18 is not 0.
+- **Not now:** the `.mjs` tests are not type checked, so a changed export's shape is found only when they run.
 
 ## Card UI
 
@@ -1205,10 +797,6 @@ When the product's pictures are drawn again, a picture's shadow is cast from its
 cast from its own (K, 2026-10-28): an original's pen 10 and the shadow pictures it draws apart serve only a course
 raised from its original, and the light's direction and the shadow's density are decided then.
 
-As read, the cars flew at most crests at the top speed (EX-G2: TURBO OUTRUN's 130 flights, the longest 180 m). Every
-original's road is now laid within the [vertical curves](original-road-data.md#vertical-curves)' least radii, its
-group's (K, 2026-12-07), after the pieces and before the mounds.
-
 How the vehicles land from ENDURO RACER's jumps K decides later; until then no scenario drives ENDURO RACER.
 
 ### Distant views
@@ -1243,7 +831,7 @@ with descriptive provenance and reproducible builds; an embedded image-generatio
 ### Calibration and time margins
 
 Tune physical parameters, tire sound and driver difficulty, including vehicle-specific tire settings: a vehicle's
-mechanics document may give its own tire and `wheelSlip` (Stage DT); introduce per-axle tire parameters only when
+mechanics document may give its own tire and `wheelSlip`; introduce per-axle tire parameters only when
 this tuning needs them. Add asymmetric
 (rebound-only) suspension damping only if landings bounce.
 Use continuous tool reference runs that complete reproducibly and use different vehicles' capabilities
@@ -1273,17 +861,13 @@ and switching is a cut.
     16V) and 52.82 s (VFR750R), and the reference driver drives it in 54.45 s, 58.33 s and 53.10 s: within 0.03–0.28 s,
     the most on VFR750R.
 
-- Choices made in Stage OT and kept after OUTRUN TEST went (each recorded in its PR):
-  - Tests (OT-1, OT-2): the TSUKUBA scenarios' player is 911 TURBO 3.3 against GOLF GTI 16V rivals at pace 1; the
-    scenarios are split in two files, neither over about 30 s.
-  - The wet state (K, 2026-12-16: wetness is a state of a stretch, not a material; Stage WX answers whether a place is
-    wet; `isWet`). Not yet implemented: what it changes to grip, sound and puffs. The earlier `WET_ASPHALT` (OT-4) is its
-    starting point: grip × 0.7, the wet-road friction ratio from the typical peak adhesion of asphalt dry (0.8–0.9) and
-    wet (0.5–0.7) (J. Y. Wong, _Theory of Ground Vehicles_, 4th ed., 2008, Table 1.1), the ratio of the ranges'
-    midpoints (0.6 / 0.85 ≈ 0.71) rounded, rolling resistance unchanged; its sound the high band doubled (a water film
-    adds spray and drainage noise above about 1 kHz, Sandberg and Ejsmont, _Tyre/Road Noise Reference Book_, 2002, taken
-    as 6 dB) and the friction susceptibility × 0.7, the texture unchanged; its puffs spray every 3 m rolling. Until then
-    a wet stretch drives as a dry one.
+- The wet state (K, 2026-12-16: wetness is a state of a stretch, not a material; `isWet`). Not decided: what it changes
+  to grip, sound and puffs; until then a wet stretch drives as a dry one. A starting point: grip × 0.7, the wet-road
+  friction ratio from the typical peak adhesion of asphalt dry (0.8–0.9) and wet (0.5–0.7) (J. Y. Wong, _Theory of
+  Ground Vehicles_, 4th ed., 2008, Table 1.1), the ratio of the ranges' midpoints (0.6 / 0.85 ≈ 0.71) rounded, rolling
+  resistance unchanged; its sound the high band doubled (a water film adds spray and drainage noise above about 1 kHz,
+  Sandberg and Ejsmont, _Tyre/Road Noise Reference Book_, 2002, taken as 6 dB) and the friction susceptibility × 0.7,
+  the texture unchanged; its puffs spray every 3 m rolling.
 
 - The McLaren M23 ARCADE SPEC (Stage M23, K, 2026-11-16): its tires, with the other F1 cars'
   ([Stage TR](#stage-tr--the-brush-tire)); it is every car of ARCADE TRIBUTE - POLE POSITION II (K, 2026-11-16);
@@ -1293,49 +877,49 @@ and switching is a cut.
   two-wheeler bank count (VFR750R's provisional set has 7) is still to decide before producing final bike art. The sprite set format
   declares both as data.
 
-| Area             | Decision or future capability                                                                                                                                                                                                                                                                                                                                                            |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| References       | Exact editions/layout evidence, tolerances and remaster departures                                                                                                                                                                                                                                                                                                                       |
-| Series values    | Rank limits, ahead distances, pace ratios, laps, grid spacing, colors and margins per class (Stage 16 playtests)                                                                                                                                                                                                                                                                         |
-| Series values    | CLUBMAN's pace ratios (1.02 at the pole to 0.88), margin 1.35 and 5 laps on real devices; a rival reaches its 95% ceiling at about 1.02, so the pole has no room above it                                                                                                                                                                                                                |
-| Rivals           | Whether one-make rivals' pace ratios are shuffled each run (today each slot keeps its own)                                                                                                                                                                                                                                                                                               |
-| Series content   | ARCADE TRIBUTE: each series' vehicles, field, traffic and clock, decided when it is produced, in the order K decides                                                                                                                                                                                                                                                                     |
-| Own series       | One series a way of playing (K, 2026-12-19; [Stage OS](#stage-os--the-games-own-series-named-by-their-way-of-playing)). Candidates K has not taken: CROSS COUNTRY (joined roads alone, against rivals; K, 2026-10-31) and RALLY STAGE, an original game and not a tribute                                                                                                                |
-| Authoring        | Joining two product courses into one, for CROSS COUNTRY: a course across two originals (ENDURO RACER and SUPER HANG-ON's AFRICA, say) or TURBO OUTRUN's four sections                                                                                                                                                                                                                    |
-| Vehicles         | Exact specifications of adopted vehicles (year, market, grade); BROUGHAM TUNED values                                                                                                                                                                                                                                                                                                    |
-| Real courses     | Series or FREE PLAY placement of the selected real courses below, and which of them run bike classes, car classes or both; the third circuit, C02 or C07; M04 and M05 as the whole stage, its last part or an invented course                                                                                                                                                            |
-| Rivals           | Whether rivals follow closer than traffic (in dense traffic they keep the 1.5 s following time and queue)                                                                                                                                                                                                                                                                                |
-| Rivals           | Whether an ahead entry's lane is checked where it appears rather than against the course's fewest lanes (Stage 16)                                                                                                                                                                                                                                                                       |
-| Drivers          | Whether steering lookahead and response change: a lane change at about 47 m/s overshoots by about 1.7 m (with the rival racing line)                                                                                                                                                                                                                                                     |
-| Traffic          | Whether traffic speeds vary or density changes: one speed lets it fill both lanes of a two-lane road; lane drivers never pass                                                                                                                                                                                                                                                            |
-| Interaction      | Whether a slight front-face overlap with a solid object deflects the vehicle instead of stopping it (real devices)                                                                                                                                                                                                                                                                       |
-| Interaction      | How far a vehicle rebounds from a solid object (about 7 m/s back from 40 m/s today; real devices)                                                                                                                                                                                                                                                                                        |
-| Interaction      | Whether a vehicle stopped against a course limit recovers as one held by a fixed object does: a spun DRIFT SPEC car (S13's, since removed) came to rest nose-in against TSUKUBA's course limit, its rear wheels spinning on the grass, and no input moved it (no reverse gear; manual recovery is DEV's)                                                                                 |
-| Grade separation | Occurrence/neighborhood/height selection of surfaces, landmarks and contacts at nearby overpasses                                                                                                                                                                                                                                                                                        |
-| Front end        | Stage FE "Decisions for K" ([below](#stage-fe-decisions-for-k))                                                                                                                                                                                                                                                                                                                          |
-| HUD              | Whether the steering picture's ratio to the front wheel's angle is per vehicle (one per form today)                                                                                                                                                                                                                                                                                      |
-| HUD              | Whether the top bridge picture follows each bike's own, and a steering wheel picture for formula cars                                                                                                                                                                                                                                                                                    |
-| HUD              | Whether the upper rows (TIME, POS, LAP) take the lower row's look                                                                                                                                                                                                                                                                                                                        |
-| HUD              | Whether HUD text has a backing (none today)                                                                                                                                                                                                                                                                                                                                              |
-| Steering         | Whether the default steering rule keeps a 7 m lane change at 240 km/h from overshooting: the cone-row scenario approaching from 120 m knocks 7 of its 10 objects, so it approaches from 160 m (real devices)                                                                                                                                                                             |
-| Steering         | Which one front tire use at full steering the product keeps (real devices); SETTINGS then drops the choice. Until then the three choices move a player's cornering speed by about ±2.6% against the AI                                                                                                                                                                                   |
-| Steering         | Whether the steering lever takes other lengths (such as the wheelbase, a rear-wheel reference) or is fixed at one design value                                                                                                                                                                                                                                                           |
-| Steering         | Future, not built now: if a DRIFT series is made, series-level rules for scoring, steering and camera open then, by which the series guarantees its experience; until then SETTINGS alone owns them. A drifting AI is designed with the series' scoring as one stage: a driver whose target sideslip angle and throttle follow from steady-drift equilibrium, steering by the FRONT rule |
-| Camera           | The horizon row (DEV 60–120 rows; 120 today)                                                                                                                                                                                                                                                                                                                                             |
-| Bank             | How the displayed vehicle bank follows lean (real-device evaluation)                                                                                                                                                                                                                                                                                                                     |
-| Art              | Production assets, new physical materials and tunnel/background content                                                                                                                                                                                                                                                                                                                  |
-| Vehicle art      | Whether cones and barricades are also generated from solids                                                                                                                                                                                                                                                                                                                              |
-| Vehicle art      | Pictures of a stopped vehicle's wheels (generated pictures always show them turning)                                                                                                                                                                                                                                                                                                     |
-| Vehicle art      | Whether mirroring halves the direction pictures a set stores                                                                                                                                                                                                                                                                                                                             |
-| Vehicle art      | VFR750R's four colors on real devices: the real tricolour and three provisional fictional schemes                                                                                                                                                                                                                                                                                        |
-| Weather          | Whether a wet road (`isWet`, a stretch of rain) changes the grip, the tire sound and the puffs: the surface materials' review ([Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course))                                                                                                                                                                                        |
-| Audio            | Whether a decoded track (about 63 MB for three minutes of stereo at 44.1 kHz) fits the devices' memory budget                                                                                                                                                                                                                                                                            |
-| Audio            | Whether the music, passing the master compressor with the engines, pumps with them (real devices)                                                                                                                                                                                                                                                                                        |
-| Audio            | The mix after the engines' chain (effects, music, the final bound): an engine's sound now reaches 2 (K decides separately, 2026-11-21)                                                                                                                                                                                                                                                   |
-| Audio            | The afterfire's provisional condition and rate (K, 2026-11-21)                                                                                                                                                                                                                                                                                                                           |
-| Audio            | The engine kernel's cost on devices: MID is about three times main's before Stage ES (K's estimate); no WASM or other optimisation yet                                                                                                                                                                                                                                                   |
-| Audio            | Whether impacts need finer recordings than one per counterpart (by kind of wall, by object or by strength)                                                                                                                                                                                                                                                                               |
-| Audio            | Whether other vehicles' contacts sound, and how many other vehicles have voices (after measuring the 32-vehicle scene on devices)                                                                                                                                                                                                                                                        |
+| Area             | Decision or future capability                                                                                                                                                                                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| References       | Exact editions/layout evidence, tolerances and remaster departures                                                                                                                                                                                                                                       |
+| Series values    | Rank limits, ahead distances, pace ratios, laps, grid spacing, colors and margins per class (Stage 16 playtests)                                                                                                                                                                                         |
+| Series values    | CLUBMAN's pace ratios (1.02 at the pole to 0.88), margin 1.35 and 5 laps on real devices; a rival reaches its 95% ceiling at about 1.02, so the pole has no room above it                                                                                                                                |
+| Rivals           | Whether one-make rivals' pace ratios are shuffled each run (today each slot keeps its own)                                                                                                                                                                                                               |
+| Series content   | ARCADE TRIBUTE: each series' vehicles, field, traffic and clock, decided when it is produced, in the order K decides                                                                                                                                                                                     |
+| Own series       | One series a way of playing (K, 2026-12-19; [Stage OS](#stage-os--the-games-own-series-named-by-their-way-of-playing)). Candidates K has not taken: CROSS COUNTRY (joined roads alone, against rivals; K, 2026-10-31) and RALLY STAGE, an original game and not a tribute                                |
+| Authoring        | Joining two product courses into one, for CROSS COUNTRY: a course across two originals (ENDURO RACER and SUPER HANG-ON's AFRICA, say) or TURBO OUTRUN's four sections                                                                                                                                    |
+| Vehicles         | Exact specifications of adopted vehicles (year, market, grade); BROUGHAM TUNED values                                                                                                                                                                                                                    |
+| Real courses     | Series or FREE PLAY placement of the selected real courses below, and which of them run bike classes, car classes or both; the third circuit, C02 or C07; M04 and M05 as the whole stage, its last part or an invented course                                                                            |
+| Rivals           | Whether rivals follow closer than traffic (in dense traffic they keep the 1.5 s following time and queue)                                                                                                                                                                                                |
+| Rivals           | Whether an ahead entry's lane is checked where it appears rather than against the course's fewest lanes (Stage 16)                                                                                                                                                                                       |
+| Drivers          | Whether steering lookahead and response change: a lane change at about 47 m/s overshoots by about 1.7 m (with the rival racing line)                                                                                                                                                                     |
+| Traffic          | Whether traffic speeds vary or density changes: one speed lets it fill both lanes of a two-lane road; lane drivers never pass                                                                                                                                                                            |
+| Interaction      | Whether a slight front-face overlap with a solid object deflects the vehicle instead of stopping it (real devices)                                                                                                                                                                                       |
+| Interaction      | How far a vehicle rebounds from a solid object (about 7 m/s back from 40 m/s today; real devices)                                                                                                                                                                                                        |
+| Interaction      | Whether a vehicle stopped against a course limit recovers as one held by a fixed object does: a spun DRIFT SPEC car (S13's, since removed) came to rest nose-in against TSUKUBA's course limit, its rear wheels spinning on the grass, and no input moved it (no reverse gear; manual recovery is DEV's) |
+| Grade separation | Occurrence/neighborhood/height selection of surfaces, landmarks and contacts at nearby overpasses                                                                                                                                                                                                        |
+| Front end        | Stage FE "Decisions for K" ([below](#stage-fe-decisions-for-k))                                                                                                                                                                                                                                          |
+| HUD              | Whether the steering picture's ratio to the front wheel's angle is per vehicle (one per form today)                                                                                                                                                                                                      |
+| HUD              | Whether the top bridge picture follows each bike's own, and a steering wheel picture for formula cars                                                                                                                                                                                                    |
+| HUD              | Whether the upper rows (TIME, POS, LAP) take the lower row's look                                                                                                                                                                                                                                        |
+| HUD              | Whether HUD text has a backing (none today)                                                                                                                                                                                                                                                              |
+| Steering         | Whether the default steering rule keeps a 7 m lane change at 240 km/h from overshooting: the cone-row scenario approaching from 120 m knocks 7 of its 10 objects, so it approaches from 160 m (real devices)                                                                                             |
+| Steering         | Which one front tire use at full steering the product keeps (real devices); SETTINGS then drops the choice. Until then the three choices move a player's cornering speed by about ±2.6% against the AI                                                                                                   |
+| Steering         | Whether the steering lever takes other lengths (such as the wheelbase, a rear-wheel reference) or is fixed at one design value                                                                                                                                                                           |
+| Steering         | Future, not built now: series-level rules for scoring, steering and camera, if a drift series is ever scored; SIDEWAYS is not (K, 2026-12-19), and SETTINGS alone owns them                                                                                                                              |
+| Camera           | The horizon row (DEV 60–120 rows; 120 today)                                                                                                                                                                                                                                                             |
+| Bank             | How the displayed vehicle bank follows lean (real-device evaluation)                                                                                                                                                                                                                                     |
+| Art              | Production assets, new physical materials and tunnel/background content                                                                                                                                                                                                                                  |
+| Vehicle art      | Whether cones and barricades are also generated from solids                                                                                                                                                                                                                                              |
+| Vehicle art      | Pictures of a stopped vehicle's wheels (generated pictures always show them turning)                                                                                                                                                                                                                     |
+| Vehicle art      | Whether mirroring halves the direction pictures a set stores                                                                                                                                                                                                                                             |
+| Vehicle art      | VFR750R's four colors on real devices: the real tricolour and three provisional fictional schemes                                                                                                                                                                                                        |
+| Weather          | Whether a wet road (`isWet`, a stretch of rain) changes the grip, the tire sound and the puffs: the surface materials' review ([Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course))                                                                                                        |
+| Audio            | Whether a decoded track (about 63 MB for three minutes of stereo at 44.1 kHz) fits the devices' memory budget                                                                                                                                                                                            |
+| Audio            | Whether the music, passing the master compressor with the engines, pumps with them (real devices)                                                                                                                                                                                                        |
+| Audio            | The mix after the engines' chain (effects, music, the final bound): an engine's sound now reaches 2 (K decides separately, 2026-11-21)                                                                                                                                                                   |
+| Audio            | The afterfire's provisional condition and rate (K, 2026-11-21)                                                                                                                                                                                                                                           |
+| Audio            | The engine kernel's cost on devices: MID is about three times main's before Stage ES (K's estimate); no WASM or other optimisation yet                                                                                                                                                                   |
+| Audio            | Whether impacts need finer recordings than one per counterpart (by kind of wall, by object or by strength)                                                                                                                                                                                               |
+| Audio            | Whether other vehicles' contacts sound, and how many other vehicles have voices (after measuring the 32-vehicle scene on devices)                                                                                                                                                                        |
 
 ### Stage FE decisions for K
 
@@ -1359,8 +943,6 @@ Choices made where Stage FE left them open, each recorded in its PR:
 - Attract demo (FE-8b; filmed since 2026-11-12, [browser](browser.md#card-rows)): the classes of one course share one
   compiled course; the demo holds only the shown and the next class's runs. To confirm on a device: the shots'
   distances, heights and speeds, the 15 s turns, the ticker's speed and row, and a turn's 300 s.
-- FE-10 (decided in Stage OT): a wallpaper change asked for while a black transition runs still finishes through black;
-  only a steady screen cuts.
 
 ### Selected real courses
 
