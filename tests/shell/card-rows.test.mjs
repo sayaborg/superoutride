@@ -8,7 +8,7 @@ import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content
 import { createPageSpriteSets } from '../../src/shell/page-sprite-sets.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSeriesCatalog, standsOnGrid } from '../../src/content/series-catalog.js';
-import { loadScreenPictures, mainPicture } from '../../src/content/screen-picture-catalog.js';
+import { CONTROLS_PICTURE, loadScreenPictures, mainPicture } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadFrontEndSelection } from '../../src/content/front-end-selection.js';
 import { compileTilePicture } from '../../src/image/tile-picture.js';
@@ -45,6 +45,7 @@ const freePlay = series.series.find((s) => s.id === 'free-play');
 // without a document beside the delivered one; `spriteSets` are every set read, unless given.
 function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } = {}) {
   const log = { music: [], runs: [], shown: 0, engines: [], steered: [] };
+  const frame = createLogicalFrame();
   const flow = createSelectionFlow(
     {
       courses,
@@ -57,10 +58,11 @@ function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } =
       player: openPlayerRecord(null),
       dev,
       mainPicture: mainPicture(pictures),
+      controlsPicture: pictures.get(CONTROLS_PICTURE.id),
       cardStyle: { current: () => CARD_STYLES[0], step: () => {} },
     },
     {
-      frame: createLogicalFrame(),
+      frame,
       text: createTextLayer(tiles),
       faces: createCardFaces(tiles, () => CARD_STYLES[0]),
       present: () => {},
@@ -100,11 +102,11 @@ function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } =
   // The list card's entries.
   const items = () => screen.row.cards[screen.index].items.map((item) => item.name);
   flow.title();
-  return { flow, screen, log, send, settle, names, items };
+  return { flow, screen, frame, log, send, settle, names, items };
 }
 
 test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK returns row by row', () => {
-  const { screen, log, send, names, items } = selection();
+  const { screen, frame, log, send, names, items } = selection();
   assert.equal(screen.row.kind, 'title');
   assert.equal(send('BACK'), null);
   assert.equal(send('CONFIRM'), 'start');
@@ -179,8 +181,8 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   assert.equal(log.runs.at(-1).request.track, tsukuba.raceTracks[0] ?? null);
   for (const name of ['SELECT COURSE', 'SELECT CLASS', 'SELECT SERIES']) assert.equal(send('BACK'), 'back', name);
   assert.equal(screen.index, seriesNames.length - 1);
-  // SETTINGS: one list card, which PAUSE opens, standing on what SELECT SERIES stands on; CONTROLS and CLEAR RECORDS
-  // open their own rows.
+  // SETTINGS: one list card, which PAUSE opens, standing on what SELECT SERIES stands on; CONTROLS shows its picture
+  // alone and CLEAR RECORDS opens its own row.
   assert.equal(send('PAUSE'), 'confirm');
   assert.deepEqual(names(), ['SETTINGS']);
   assert.equal(screen.row.world, DEMO);
@@ -190,7 +192,11 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   assert.equal(send('CONFIRM'), null);
   for (let i = 0; i < 13; i++) assert.equal(send('DOWN'), 'move');
   send('CONFIRM');
-  assert.deepEqual(names(), ['CONTROLS']);
+  assert.deepEqual([names(), screen.row.world], [[], pictures.get(CONTROLS_PICTURE.id)]);
+  screen.render();
+  const controls = createLogicalFrame();
+  pictures.get(CONTROLS_PICTURE.id).draw(controls, 0, 0);
+  assert.deepEqual(frame.pixels, controls.pixels);
   send('BACK');
   assert.equal(items()[screen.item], 'CONTROLS');
   send('DOWN');
@@ -239,7 +245,7 @@ test('PAUSE opens SETTINGS from any row, on what that row stands on, and BACK or
   assert.equal(screen.row.world, clubPicture);
   for (let i = 0; i < 13; i++) send('DOWN');
   send('CONFIRM');
-  assert.deepEqual([screen.row.cards[0].name, screen.row.world], ['CONTROLS', clubPicture]);
+  assert.equal(screen.row.world, pictures.get(CONTROLS_PICTURE.id));
   assert.equal(send('PAUSE'), 'back');
   assert.deepEqual([screen.row.world, screen.index], [clubPicture, at]);
   send('PAUSE');
@@ -282,7 +288,7 @@ test('LEFT and RIGHT wrap a row of three or more and shake one of one or two; UP
   while (!screen.resting) held.push(screen.tick());
   assert.deepEqual(held.filter(Boolean), ['move']);
   assert.equal(screen.index, 0);
-  // The one-card CONTROLS row shakes either way.
+  // CONTROLS has no card to choose.
   send('BACK');
   send('UP');
   send('CONFIRM');

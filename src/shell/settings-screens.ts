@@ -22,28 +22,6 @@ const STEERING_USE_LABELS: Readonly<Record<VehicleForm, string>> = {
   car: 'CAR STEERING USE',
   bike: 'BIKE STEERING USE',
 };
-/** The controls' text, which the CONTROLS card is to show once its contents are designed. */
-export const CONTROLS_TEXT = Object.freeze([
-  'KEYBOARD',
-  'LEFT/RIGHT STEER  UP OR Z ACCELERATE',
-  'DOWN OR X BRAKE  SPACE HANDBRAKE',
-  'ESC PAUSE',
-  '',
-  'TOUCH',
-  'LEFT HALF: SLIDE TO STEER',
-  'RIGHT HALF: SLIDE UP GAS, DOWN BRAKE',
-  'II PAUSE',
-  '',
-  'MENUS',
-  'LEFT/RIGHT CHOOSE  UP/DOWN CHANGE',
-  'Z OR ENTER CONFIRM  X OR ESC BACK',
-  '',
-  'GAMEPAD',
-  'STICK OR D-PAD STEER  RT OR A GAS',
-  'LT OR B BRAKE  X HANDBRAKE',
-  'START PAUSE',
-]);
-
 /** The choice `by` steps from `value` among `choices`, wrapping at either end. */
 function stepChoice<T>(choices: readonly T[], value: T, by: -1 | 1): T {
   return choices[(choices.indexOf(value) + by + choices.length) % choices.length]!;
@@ -57,26 +35,26 @@ function stepVolume(value: number, by: -1 | 1): number {
 }
 
 /**
- * SETTINGS' cards, one a setting, each showing its value, which UP (the next, or more) and DOWN change and the player
- * record keeps: MASTER, MUSIC and EFFECTS volumes in steps of five, stopping at 0 and 100 and applied at once through
+ * SETTINGS' cards, one a setting, each showing its value, which RIGHT (the next, or more) and LEFT change and the
+ * player record keeps: MASTER, MUSIC and EFFECTS volumes in steps of five, stopping at 0 and 100 and applied at once through
  * `setVolume`; CAR CAMERA and BIKE CAMERA (FACING or MOVING); CAR STEERING and BIKE STEERING (FRONT or CENTER); CAR
  * STEERING USE and BIKE STEERING USE (100%, 95% or 90%); SLOW DOWN (ON or OFF); COURSE PICTURES (BOARD or NORMAL);
  * RESOLUTION (320x240, 640x480, 960x720, 1280x960 or MAX), the choices wrapping; CARD DESIGN, the
  * cards' style while their design is tried (K, 2026-11-12), which lasts for the page and no record keeps; then CONTROLS
  * and CLEAR RECORDS, whose CONFIRM opens their own rows. CONFIRM on a value does nothing. While the MUSIC card is in focus,
- * `audition` plays a track.
+ * `audition` plays.
  */
 export function settingCards(
   player: PlayerRecord,
   devices: {
     setVolume(name: VolumeName, percent: number): void;
-    /** Play a track as an audition; the returned function stops it. */
+    /** Play what MUSIC's volume is set by; the returned function stops it. */
     audition(): () => void;
   },
   open: { controls(): void; clearRecords(): void },
   cardStyle: { current(): CardStyle; step(by: -1 | 1): void },
 ): readonly Card[] {
-  // A value card: its name, its value read as drawn, and what UP and DOWN set; whether the value changed.
+  // A value card: its name, its value read as drawn, and what LEFT and RIGHT set; whether the value changed.
   const value = (name: string, shown: () => string, set: (by: -1 | 1) => void, extra: Partial<Card> = {}): Card => ({
     name,
     line: shown,
