@@ -132,7 +132,12 @@ function boardMasters(
       throw contractUnmet(`Board ${name} is shown by different anchors or scales`);
     const largest = objectSize(objects, first!);
     const size = { ...largest, pixels: spritePixels(words, largest, OUTRUN_SPRITES) };
-    const colored = coloredColumns(size.pixels, size.width, SHADOW_PEN) * pixelUnits * UNIT_METRES;
+    // The sprites' rules: shadows allowed as its drawing allows them, each of its uses alike.
+    const shadows = first!.shadows;
+    if (group.some((u) => u.shadows !== shadows))
+      throw contractUnmet(`Board ${name} is drawn with and without shadows`);
+    const body = pictureBody(size, shadows ? SHADOW_PEN : undefined);
+    const colored = coloredColumns(body, size.width) * pixelUnits * UNIT_METRES;
     const texels = texelsAPixel(pixelUnits * UNIT_METRES, PIXEL_ASPECT);
     const palettes = [...new Set(group.map((u) => u.palette))].sort((a, b) => a - b);
     const colors = (p: number) => boardColors(spritePalette(main, p).slice(1), TRANSPARENT_PENS.sega);
@@ -158,23 +163,13 @@ function boardMasters(
         pixel,
         texels,
         use: first!,
-        shadows: first!.shadows,
+        shadows,
         entry: table.get(id),
       };
       boards.push({ name, master: stripBoard(name, sizes, shown, palettes, colors), colored, extent });
       continue;
     }
-    // The sprites' rules: shadows allowed as its drawing allows them, each of its uses alike.
-    const shadows = first!.shadows;
-    if (group.some((u) => u.shadows !== shadows))
-      throw contractUnmet(`Board ${name} is drawn with and without shadows`);
-    const grid = partsOnGrid(
-      size,
-      pictureBody(size, shadows ? SHADOW_PEN : undefined),
-      texels.across,
-      texels.down,
-      size.height - 1,
-    );
+    const grid = partsOnGrid(size, body, texels.across, texels.down, size.height - 1);
     const aside = byEdge || lies ? 0 : (objectAside(objects, first!) / pixelUnits) * (grid.width / size.width);
     const point = anchorPoint(byEdge ? first!.anchor : first!.anchor & 12, grid.width, grid.gridHeight, OUTRUN_SPRITES);
     const indices = turned(grid.indices, grid.width, first!.mirrored);

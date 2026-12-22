@@ -128,7 +128,8 @@ export function turboOutrunBoards(
       const palettes = [...new Set(group.map((u) => u.palette))].sort((a, b) => a - b);
       const colors = (p: number) => boardColors(readSpritePalette(main, p).rgb555, TRANSPARENT_PENS.sega);
       // A body is at most as wide as the picture's colored columns (`coloredColumns`), metres.
-      const colored = coloredColumns(size.pixels, size.width, SHADOW_PEN) * first.units * UNIT_METRES;
+      const body = pictureBody(size, first.shades ? SHADOW_PEN : undefined);
+      const colored = coloredColumns(body, size.width) * first.units * UNIT_METRES;
       const entry = (master: CourseImageDocument, extent?: readonly [number, number]): TurboOutrunBoard => {
         const width = master.width / SPRITE_SOURCE_TEXELS_PER_METER;
         return { name, width, colored, extent: extent ?? [-width / 2, width / 2], image: courseImageFile(master) };
@@ -157,7 +158,6 @@ export function turboOutrunBoards(
         };
         return [entry(stripBoard(name, sizes, shown, palettes, colors), extent)];
       }
-      const body = pictureBody(size, first.shades ? SHADOW_PEN : undefined);
       const grid = partsOnGrid(size, body, texels.across, texels.down, size.height - 1);
       const point = anchorPoint(first.anchor, grid.width, grid.gridHeight, OUTRUN_SPRITES);
       const aside = (first.aside / first.units) * (grid.width / size.width);
