@@ -194,7 +194,7 @@ export function createCourseScene(
         for (const occurrence of runtime.route.occurrences) {
           if (occurrence.section !== k.at!.section) continue;
           const { s, l } = routePosition(occurrence, k.at!.s, k.at!.l);
-          if (runtime.route.at(s) === occurrence) show(s, l, false);
+          show(s, l, false);
         }
       }
       for (const sprite of pictures) worldSprites.push(sprite);
