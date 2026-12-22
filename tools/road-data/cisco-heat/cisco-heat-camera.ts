@@ -1,11 +1,9 @@
 /**
- * CISCO HEAT's reading camera ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-camera)): the pinhole
- * its road CPUs' depths are drawn from, at this game's focal length and tilting with the road
- * ([Profile from the original's screen](../../../docs/original-road-data.md#profile-from-the-originals-screen)).
+ * CISCO HEAT's camera ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-camera)): the pinhole its road
+ * CPUs' depths are drawn from.
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
-import { GAME_CAMERA, originalRowsARow, type ReadingCamera } from '../shared/screen-measure.js';
 
 /** Its screen's rows. */
 export const SCREEN_ROWS = 224;
@@ -51,20 +49,4 @@ export function depthPinhole(road1: Uint8Array): DepthPinhole {
   const { rows, behind, miss } = fit((lo + hi) / 2);
   if (!(miss <= DEPTH_ROUNDING)) throw romDiffers(`The rows' depths lie up to ${miss} positions from a pinhole's`);
   return { rows, behind };
-}
-
-/**
- * Its reading camera, `metres` a position: at this game's focal length, its eye as far above the road as its pinhole's
- * at that focal length (its rows × behind, rows of 224 by positions) and as far behind the car as the pinhole's, tilting
- * with the road as its road CPUs pitch theirs ([research](../../../docs/research/cisco-heat.md#its-camera)).
- */
-export function ciscoHeatCamera(road1: Uint8Array, metres: number): ReadingCamera {
-  const { rows, behind } = depthPinhole(road1);
-  const focal = GAME_CAMERA.focal;
-  return Object.freeze({
-    focal,
-    eye: (rows * behind * metres) / (focal * originalRowsARow(SCREEN_ROWS)),
-    behind: behind * metres,
-    tilts: true,
-  });
 }
