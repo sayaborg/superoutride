@@ -6,6 +6,7 @@ import {
   readEnum,
   readNumber,
   readRecord,
+  readString,
 } from '../../src/core/admission.js';
 import type { PNG as PngDecoder } from 'pngjs';
 import { admit, requireAdmission } from '../../src/core/admission.js';
@@ -14,22 +15,17 @@ import { formatSavedJson } from '../../src/content/saved-json.js';
 import { readRgb555, rgba } from '../../src/image/rgb555.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { decodeSpritePng } from './sprite-png.js';
-import { readCourseImage, type CourseImageDocument } from '../../src/image/sprite.js';
+import { groundLineY, readCourseImage, type CourseImageDocument } from '../../src/image/sprite.js';
 import { optimizeSpritePalette, quantizeSpriteSamples, SPRITE_DITHERS, type SpriteDither } from './sprite-colors.js';
 import { mirrorSprite, reflectedOf, reflectionName } from './sprite-mirror.js';
-import {
-  normalizeSpriteSource,
-  sampleSpriteCrop,
-  type SourceImage,
-  type SpriteCrop,
-} from './sprite-source-compiler.js';
+import { sampleSpriteCrop, type SourceImage, type SpriteCrop } from './sprite-source-compiler.js';
 
 /**
  * Sprite import: an authored source image (PNG) and its recipe make one normalized course image master. The recipe is
  * production-only data, saved beside its PNG under `content/sprite-sources/`, which the build does not deliver.
  */
 export const SPRITE_RECIPE_FORMAT = 'superoutride.sprite-recipe';
-export const SPRITE_RECIPE_VERSION = 6;
+export const SPRITE_RECIPE_VERSION = 7;
 /** The directory of sources and recipes: `<name>.png` and `<name>.json`, the master's name being `<name>`. */
 export const SPRITE_SOURCES_DIRECTORY = 'sprite-sources';
 
@@ -45,6 +41,11 @@ export function spriteSourceNameFault(name: string): string | null {
   return null;
 }
 
+export interface SpriteRecipePalettes {
+  readonly default: string;
+  readonly colors: Readonly<Record<string, readonly number[]>>;
+}
+
 export interface SpriteRecipe {
   readonly format: typeof SPRITE_RECIPE_FORMAT;
   readonly version: typeof SPRITE_RECIPE_VERSION;
@@ -58,10 +59,11 @@ export interface SpriteRecipe {
   /** Rectangles hidden (made transparent) or shown again, applied in order. */
   readonly mask: readonly (SpriteCrop & { readonly hidden: boolean })[];
   /**
-   * The named palettes, each 16 slot colors from slot 0, the first the default the source is normalized with and the
-   * others the same slots in other colors; null chooses one, `original`, by the color rule at each import.
+   * The named palettes (`colors`), each 16 slot colors from slot 0: the one `default` names, which the source is
+   * normalized with, and the others, the same slots in other colors. Null chooses one, `original`, by the color rule at
+   * each import.
    */
-  readonly palettes: Readonly<Record<string, readonly number[]>> | null;
+  readonly palettes: SpriteRecipePalettes | null;
   /** Absent, `none`. */
   readonly dither?: SpriteDither;
   /** Import also writes `<name>-mirrored`, the picture reflected (`reflectionName`). */
@@ -80,6 +82,21 @@ function readRectangle(value: unknown, path: string, extra: readonly string[] = 
   const at = (field: string, min: number) =>
     readNumber(record[field], `${path}/${field}`, { min, max: 1 << 20, integer: true });
   return { record, rectangle: { x: at('x', 0), y: at('y', 0), width: at('width', 1), height: at('height', 1) } };
+}
+
+function readRecipePalettes(value: unknown, path: string): SpriteRecipePalettes {
+  const record = readRecord(value, path, ['default', 'colors']);
+  const colors = readDictionary(record.colors, `${path}/colors`, (slots, at) =>
+    readArray(slots, at, readRgb555, { length: 16 }),
+  );
+  const named = readString(record.default, `${path}/default`);
+  requireAdmission(
+    Object.hasOwn(colors, named),
+    'unresolved_reference',
+    `${path}/default`,
+    'The default names one of the palettes',
+  );
+  return { default: named, colors };
 }
 
 /** Admit a recipe document. */
@@ -106,18 +123,7 @@ export function readSpriteRecipe(value: unknown): SpriteRecipe {
     const { record, rectangle } = readRectangle(item, path, ['hidden']);
     return { ...rectangle, hidden: readBoolean(record.hidden, `${path}/hidden`) };
   });
-  const palettes =
-    document.palettes === null
-      ? null
-      : readDictionary(document.palettes, '/palettes', (colors, path) =>
-          readArray(colors, path, readRgb555, { length: 16 }),
-        );
-  requireAdmission(
-    palettes === null || Object.keys(palettes).length > 0,
-    'invalid_value',
-    '/palettes',
-    'Expected at least one palette',
-  );
+  const palettes = document.palettes === null ? null : readRecipePalettes(document.palettes, '/palettes');
   if (document.mirror !== undefined)
     requireAdmission(document.mirror === true, 'invalid_value', '/mirror', 'mirror must be true when present');
   return {
@@ -150,45 +156,34 @@ export function maskedSource(image: SourceImage, mask: SpriteRecipe['mask']): So
   return { ...image, pixels };
 }
 
-function palettesOf(recipe: SpriteRecipe, sample: () => ReturnType<typeof sampleSpriteCrop>) {
-  if (recipe.palettes) return recipe.palettes;
-  const { width, height, samples } = sample();
-  return { original: optimizeSpritePalette(samples, width, height).palette };
-}
-
 /**
- * Import one master named `name`: the masked source normalized by the current normalization with the recipe's first
- * palette, its default, its colors chosen by the recipe's dither, carrying every named palette; the game casts its
- * shadow. The crop is sampled once for the color rule,
- * the normalization and the dither.
+ * Import one master named `name`: the masked source's crop is sampled once, its slots are chosen from the recipe's
+ * default palette by its dither, and the master carries every named palette; the game casts its shadow.
  */
 export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): CourseImageDocument {
   const fault = spriteSourceNameFault(name);
   if (fault) throw new RangeError(fault);
-  const source = maskedSource(image, recipe.mask);
-  const sampled = sampleSpriteCrop(source, recipe.crop, recipe.widthMeters);
-  const palettes = Object.entries(palettesOf(recipe, () => sampled));
-  const master = normalizeSpriteSource(
-    source,
-    {
-      format: 'superoutride.sprite-source',
-      version: 4,
-      name,
-      crop: recipe.crop,
-      widthMeters: recipe.widthMeters,
-      anchor: recipe.anchor,
-      paletteRgb555: palettes[0]![1],
-    },
-    sampled,
+  const { crop, anchor } = recipe;
+  const { width, height, samples, toMaster } = sampleSpriteCrop(
+    maskedSource(image, recipe.mask),
+    crop,
+    recipe.widthMeters,
   );
-  const dither = recipe.dither ?? 'none';
-  const indices =
-    dither === 'none' ? master.indices : quantizeSpriteSamples(sampled.samples, master.width, palettes[0]![1], dither);
+  const palettes = recipe.palettes ?? {
+    default: 'original',
+    colors: { original: optimizeSpritePalette(samples, width, height).palette },
+  };
   return {
-    ...master,
-    indices,
-    defaultPalette: palettes[0]![0],
-    palettes: Object.fromEntries(palettes.map(([palette, colors]) => [palette, { colors }])),
+    format: 'superoutride.course-image',
+    version: 10,
+    name,
+    width,
+    height,
+    anchorX: toMaster(anchor.x, crop.x),
+    ...(anchor.y === undefined ? {} : { anchorY: groundLineY(toMaster(anchor.y, crop.y)) }),
+    defaultPalette: palettes.default,
+    palettes: Object.fromEntries(Object.entries(palettes.colors).map(([palette, colors]) => [palette, { colors }])),
+    indices: quantizeSpriteSamples(samples, width, palettes.colors[palettes.default]!, recipe.dither ?? 'none'),
   };
 }
 

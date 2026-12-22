@@ -1,9 +1,7 @@
 import { COURSE_DOCUMENT_LIMITS } from '../../src/course/course-limits.js';
-import { readDocument, readNumber, readRecord, readString, requireAdmission } from '../../src/core/admission.js';
-import { readIndexedPalette } from '../../src/image/indexed-image.js';
+import { requireAdmission } from '../../src/core/admission.js';
 import { integrateImageBox } from '../../src/image/image-filter.js';
-import { createSpriteSlotChooser } from './sprite-area-filter.js';
-import { groundLineY, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../src/image/sprite.js';
+import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../src/image/sprite.js';
 
 /** Shared decoded-image admission, also checked by file adapters before allocation. */
 export const SPRITE_SOURCE_PIXEL_LIMIT = 16 * 1024 * 1024;
@@ -21,77 +19,6 @@ export interface SpriteCrop {
   readonly height: number;
 }
 
-/**
- * Crop and normalize decoded straight-alpha sRGB pixels into one editable indexed master; `sampled`, when the caller
- * has sampled the same crop at the same width already (`sampleSpriteCrop`), is used in place of sampling it again.
- */
-export function normalizeSpriteSource(
-  image: SourceImage,
-  recipe: unknown,
-  sampled?: ReturnType<typeof sampleSpriteCrop>,
-): CourseImageDocument {
-  if (
-    !Number.isSafeInteger(image.width) ||
-    !Number.isSafeInteger(image.height) ||
-    image.width < 1 ||
-    image.height < 1 ||
-    image.width * image.height > SPRITE_SOURCE_PIXEL_LIMIT ||
-    !(image.pixels instanceof Uint32Array) ||
-    image.pixels.length !== image.width * image.height
-  )
-    throw new RangeError('source image requires positive dimensions and matching RGBA pixels');
-  const settings = readDocument(
-    recipe,
-    ['format', 'version', 'name', 'crop', 'widthMeters', 'anchor', 'paletteRgb555'],
-    'superoutride.sprite-source',
-    4,
-  );
-  const name = readString(settings.name, '/name');
-  const crop = readRecord(settings.crop, '/crop', ['x', 'y', 'width', 'height']);
-  const x = readNumber(crop.x, '/crop/x', { min: 0, max: image.width - 1, integer: true }),
-    y = readNumber(crop.y, '/crop/y', { min: 0, max: image.height - 1, integer: true }),
-    cropWidth = readNumber(crop.width, '/crop/width', { min: 1, max: image.width - x, integer: true }),
-    cropHeight = readNumber(crop.height, '/crop/height', { min: 1, max: image.height - y, integer: true });
-  const widthMeters = readNumber(settings.widthMeters, '/widthMeters', { min: 0, exclusiveMin: true });
-  const cropBox = { x, y, width: cropWidth, height: cropHeight };
-  const { width, height, samples } = sampled ?? sampleSpriteCrop(image, cropBox, widthMeters);
-  const anchor = readRecord(settings.anchor, '/anchor', [
-    'x',
-    ...(isObject(settings.anchor) && Object.hasOwn(settings.anchor, 'y') ? ['y'] : []),
-  ]);
-  // A source pixel-centre coordinate as the master's texel-centre one, by pixel edges, so the point of the picture is
-  // kept; its height is then the ground line nearest it.
-  const scale = width / cropWidth;
-  const toMaster = (at: number, origin: number) => (at + 0.5 - origin) * scale - 0.5;
-  const anchorX = toMaster(readNumber(anchor.x, '/anchor/x'), x);
-  const anchorY = anchor.y === undefined ? null : groundLineY(toMaster(readNumber(anchor.y, '/anchor/y'), y));
-  requireAdmission(
-    Number.isFinite(anchorX) && (anchorY === null || Number.isFinite(anchorY)),
-    'invalid_numeric_domain',
-    '/anchor',
-    'Mapped anchor must be finite',
-  );
-  const paletteRgb555 = readSpritePaletteRgb555(settings.paletteRgb555, '/paletteRgb555');
-  const choose = createSpriteSlotChooser(paletteRgb555);
-  const indices = samples.map(choose);
-  return {
-    format: 'superoutride.course-image',
-    version: 10,
-    name,
-    width,
-    height,
-    anchorX,
-    ...(anchorY === null ? {} : { anchorY }),
-    defaultPalette: 'original',
-    palettes: { original: { colors: paletteRgb555 } },
-    indices,
-  };
-}
-
-function isObject(value: unknown): value is object {
-  return typeof value === 'object' && value !== null;
-}
-
 /** The width in texels of a master `widthMeters` wide. */
 function spriteMasterWidth(widthMeters: number): number {
   return Math.round(widthMeters * SPRITE_SOURCE_TEXELS_PER_METER);
@@ -105,7 +32,9 @@ function spriteMasterHeight(crop: { readonly width: number; readonly height: num
 /**
  * The master a crop of `image` normalizes to at `widthMeters`: its extent (40 texels per metre across, the aspect kept,
  * a fractional last row padded with transparency rather than stretched) and each texel's linear-light area sample of
- * the crop, row by row. Normalization chooses its slots from these, and the color rule and dithers read the same.
+ * the crop, row by row, which the color rule and the choice of slots read; and `toMaster`, a source pixel-centre
+ * coordinate as the master's texel-centre one from the crop's edge `origin`, by pixel edges, so that a point of the
+ * picture is kept.
  */
 export function sampleSpriteCrop(image: SourceImage, crop: SpriteCrop, widthMeters: number) {
   const width = spriteMasterWidth(widthMeters);
@@ -119,7 +48,11 @@ export function sampleSpriteCrop(image: SourceImage, crop: SpriteCrop, widthMete
     '/widthMeters',
     `Normalized master must contain 1 to ${COURSE_DOCUMENT_LIMITS.imageMasterTexels} texels`,
   );
-  return sampleCropAt(image, crop, width);
+  const scale = width / crop.width;
+  return {
+    ...sampleCropAt(image, crop, width),
+    toMaster: (at: number, origin: number) => (at + 0.5 - origin) * scale - 0.5,
+  };
 }
 
 /** The crop's linear-light area samples at `width` texels across, as `sampleSpriteCrop` takes them. */
@@ -149,8 +82,4 @@ function sampleCropAt(image: SourceImage, crop: SpriteCrop, width: number) {
       samples.push(integrateImageBox(image.pixels, image.width, x0, y0, x1, y1, cropWidth * cropWidth, width));
     }
   return { width, height, samples };
-}
-
-export function readSpritePaletteRgb555(value: unknown, path = ''): number[] {
-  return [...readIndexedPalette(value, path)];
 }

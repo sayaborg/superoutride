@@ -293,17 +293,8 @@ pixels.
 
 ## External source normalization
 
-Decoded inputs are straight-alpha 8-bit sRGB pixels and this normalization recipe, which the
-[import](#sprite-operations) makes from a saved sprite recipe:
-
-```text
-{
-  format: "superoutride.sprite-source", version: 4, name,
-  crop: {x,y,width,height}, widthMeters,
-  anchor: {x, y?}, paletteRgb555
-}
-```
-
+The [import](#sprite-operations) normalizes decoded straight-alpha 8-bit sRGB pixels by its saved recipe's `crop`,
+`widthMeters` and `anchor` (`sampleSpriteCrop`, which gives the master's extent, its samples and the map of the anchor).
 The crop is an integer rectangle inside the source. `widthMeters` calibrates the entire crop,
 including transparency. Master width is `round(widthMeters*40)`, positive ties upward, at least one;
 actual width is that integer divided by 40. The uniform scale is master width/crop width. Master
@@ -313,10 +304,10 @@ The source anchor is an original-image texel-center coordinate across and, with 
 to `(sourceAnchor+0.5-cropOrigin)*scale-0.5`: `x` to the master's `anchorX` and `y` to the ground line nearest it, its `anchorY`.
 Without `y` the master stands on its bottom edge. Fractional/outside anchors are valid.
 Exact overlap-area integration applies to reduction and enlargement. Straight alpha weights opaque color before the
-common binary coverage threshold. The supplied palette has 16 slots, including unused slot zero. Output is the
-image's full size.
+common binary coverage threshold. A palette has 16 slots, including unused slot zero. Each texel's slot is chosen once,
+the color nearest in linear light, ties going to the lower RGB555 code, so the slots' order decides nothing. Output is
+the image's full size.
 
-Wrong/missing fields, invalid palettes, crops, anchors or metric values fail before output.
 Source limits are 16777216 decoded pixels and `imageMasterTexels` master texels ([Numeric and resource domains](content-and-gameplay.md#numeric-and-resource-domains)). PNG input is at most 32 MiB
 with 8-bit channels. The shared PNG adapter checks signature, dimensions, chunk bounds and CRC and
 rejects animation. The input color space is sRGB; embedded metadata does not request color conversion.
@@ -349,11 +340,11 @@ their own generator ([Vehicle sprite sets](#vehicle-sprite-sets)).
 
 **Sources and recipes.** A source image and its recipe are production-only data: `content/sprite-sources/<name>.png`
 (the PNG's own bytes) and `content/sprite-sources/<name>.json`. The build delivers neither. The master's name is `<name>`. The recipe is
-`superoutride.sprite-recipe` version 6:
+`superoutride.sprite-recipe` version 7:
 
 ```text
 {format, version, crop: {x,y,width,height}, widthMeters, anchor: {x, y?},
- mask: [{x,y,width,height,hidden}, ...], palettes: {name: [rgb555, ...], ...} | null,
+ mask: [{x,y,width,height,hidden}, ...], palettes: {default: name, colors: {name: [rgb555, ...], ...}} | null,
  dither?: "none" | "ordered" | "diffusion", mirror?: true}
 ```
 
@@ -362,15 +353,15 @@ texel-centre coordinates; `dither` chooses the nearest colors (`none`), an order
 `mirror: true` also writes `<name>-mirrored`, the picture reflected.
 
 Without `anchor.y` the picture stands on its crop's bottom edge. `mask` rectangles are applied in order: a hidden pixel keeps its color and
-takes alpha zero, and a shown one gets its source alpha back. `palettes` names one or more palettes of 16 slots: the
-first is the default, which the source is normalized with, and the others color the same slots otherwise. Null
+takes alpha zero, and a shown one gets its source alpha back. `palettes.colors` names one or more palettes of 16 slots:
+`palettes.default` names the one the source is normalized with, and the others color the same slots otherwise; their order means nothing. Null
 chooses one, `original`, of 15 colors by the color rule ([Candidate palettes](#candidate-palettes)) on each import.
 
 **Import.** The masked source is normalized as [External source normalization](#external-source-normalization)
 describes, with the recipe's default palette, and carries every named palette of the recipe. Its anchor maps by pixel
-edges, `anchor.y` to the master's `anchorY`. With `dither` `ordered` or `diffusion`, the master's slots are chosen
-from the same samples by `quantizeSpriteSamples` (a 4×4 Bayer offset in linear light, or Floyd–Steinberg error
-diffusion between opaque texels) in place of the nearest slot. The game casts its shadow
+edges, `anchor.y` to the master's `anchorY`. The master's slots are chosen from the crop's
+samples by `quantizeSpriteSamples`: the nearest, or with `dither` `ordered` or `diffusion` the nearest to the dithered sample (a 4×4 Bayer offset in linear light, or Floyd–Steinberg error
+diffusion between opaque texels). The game casts its shadow
 ([Board shadows](architecture.md#board-shadows)). It is written as its named
 file, `content/images/<name>.json` with the master in the saved layout, `<name>`
 being the source's name, and with `mirror` also as `<name>-mirrored` (`mirrorSprite`: the picture

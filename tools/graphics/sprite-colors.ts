@@ -26,16 +26,17 @@ const color = (code: number): Color => [
   rgb555LinearChannel(code & 31),
 ];
 const distance = (a: Color, b: Color) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
-const nearest = (value: Color, colors: readonly Color[]) => {
-  let best = 0,
+/** The slot (1 to 15) of the color nearest `value`; ties go to the lower RGB555 code, whatever the palette's order. */
+const nearest = (value: Color, palette: readonly number[], colors: readonly Color[]) => {
+  let best = 1,
     error = Infinity;
-  colors.forEach((c, i) => {
-    const e = distance(value, c);
-    if (e < error) {
-      best = i;
+  for (let slot = 1; slot < colors.length; slot++) {
+    const e = distance(value, colors[slot]!);
+    if (e < error || (e === error && palette[slot]! < palette[best]!)) {
+      best = slot;
       error = e;
     }
-  });
+  }
   return best;
 };
 const sampleColor = (s: LinearSample): Color => [s.red, s.green, s.blue];
@@ -301,14 +302,14 @@ export function optimizeSpritePalette(samples: readonly LinearSample[], width: n
   return { palette: [0, ...best.sort((a, b) => a - b)], baselineError, error, opaquePixels: opaque.length };
 }
 
-/** All three comparisons share the optimized palette; only assignment/dither differs. */
+/** Each texel's slot of `palette`, transparent below opaque coverage: the one choice every import makes, by its dither. */
 export function quantizeSpriteSamples(
   samples: readonly LinearSample[],
   width: number,
   palette: readonly number[],
   mode: SpriteDither,
 ) {
-  const colors = palette.slice(1).map(color),
+  const colors = palette.map(color),
     indices = Array<number>(samples.length).fill(0);
   const errors = new Float64Array(samples.length * 3);
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -324,8 +325,8 @@ export function quantizeSpriteSamples(
       number,
       number,
     ];
-    const slot = nearest(value, colors);
-    indices[i] = slot + 1;
+    const slot = nearest(value, palette, colors);
+    indices[i] = slot;
     if (mode === 'diffusion')
       for (const [dx, dy, weight] of [
         [1, 0, 7 / 16],

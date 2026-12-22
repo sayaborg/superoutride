@@ -3,7 +3,7 @@ import test from 'node:test';
 import { compileCourseTreads } from '../../src/course/course-treads.js';
 import { readCourseImage } from '../../src/image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureTexelAcross } from '../../src/image/picture-camera.js';
-import { normalizeSpriteSource } from '../../tools/graphics/sprite-source-compiler.js';
+import { importSprite, readSpriteRecipe } from '../../tools/graphics/sprite-import.js';
 import { namedBoardMaster } from '../../tools/road-data/shared/pixel-grid.js';
 
 const D = PICTURE_CAMERA.distance;
@@ -74,16 +74,16 @@ test('every writer of a master puts its base point on the nearest ground line, w
       const image = { width: 5, height: rows, pixels: new Uint32Array(5 * rows).fill(0xffffffff) };
       const scale = width / 5;
       for (const y of [-0.5, rows * scale - 0.5, 1]) {
-        const recipe = {
-          format: 'superoutride.sprite-source',
-          version: 4,
-          name: 'puddle',
+        const recipe = readSpriteRecipe({
+          format: 'superoutride.sprite-recipe',
+          version: 7,
           crop: { x: 0, y: 0, width: 5, height: rows },
           widthMeters: width / 40,
           anchor: { x: 2, y: (y + 0.5) / scale - 0.5 },
-          paletteRgb555: colors,
-        };
-        const master = normalizeSpriteSource(image, recipe);
+          mask: [],
+          palettes: { default: 'original', colors: { original: colors } },
+        });
+        const master = importSprite(image, recipe, 'puddle');
         assert.equal(master.width, width);
         check(master, y, `${rows} rows at ${width} across, base point ${y}`);
       }
