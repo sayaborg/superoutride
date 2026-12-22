@@ -11,10 +11,10 @@ import {
   type EntryMessage,
   type EntryMessages,
   type ForkMessages,
-  type RoadAppearance,
   type SeriesClass,
   type SeriesEntry,
   type StageInterval,
+  type EntryStart,
 } from '../content/series-catalog.js';
 import type { VehicleId } from '../vehicle/physics/vehicle-definitions.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
@@ -127,47 +127,51 @@ export interface RunPlan {
 }
 
 /**
- * The RACE class entry the player takes: the rearmost grid entry of its vehicle; an entry without a vehicle is the
- * player's own vehicle (a class of any vehicle). Undefined where the field has none.
+ * The RACE class entry the player takes: the rearmost grid entry of its vehicle. Undefined where the field has none.
  */
-export const ownEntry = <E extends Pick<SeriesEntry, 'vehicle' | 'slot'>>(
+export const ownEntry = <E extends Pick<SeriesEntry, 'car' | 'start'>>(
   entries: readonly E[],
   vehicleId: string | null,
-) => entries.filter((entry) => entry.slot !== null && (entry.vehicle ?? vehicleId) === vehicleId).at(-1);
+) =>
+  entries.filter(({ car, start }) => start.from === 'grid' && (car === 'player' || car.vehicle === vehicleId)).at(-1);
+
+/** The grid slot an entry stands in; null for one that joins the run otherwise. */
+const gridSlot = ({ start }: Pick<SeriesEntry, 'start'>) => (start.from === 'grid' ? start.slot : null);
 
 /**
  * Where a class's RACE starts its field, by grid slot index, the player in `playerVehicleId`: the player's slot, and
- * each other entry, in entry order, with its slot, null for one appearing on the road. The player takes the rearmost
+ * each other entry, in entry order, with its slot, null for one not from the grid. The player takes the rearmost
  * grid entry of its vehicle (`ownEntry`; a field with none for it starts no run of it, a `RangeError`); `own` keeps
  * every grid entry's slot, `last` gives the player the rearmost of the grid entries' slots and the other grid entries,
  * in order, the slots in front of it, and `first` the frontmost, and them the slots behind it. The class's card shows
  * the same start before a vehicle is chosen (`playerVehicleId` null in a class of any vehicle).
  */
-export function classGridSlots<E extends Pick<SeriesEntry, 'vehicle' | 'slot'>>(
+export function classGridSlots<E extends Pick<SeriesEntry, 'car' | 'start'>>(
   entries: readonly E[],
   playerSlot: SeriesClass['playerSlot'],
   playerVehicleId: string | null,
 ) {
   const own = ownEntry(entries, playerVehicleId);
   if (!own) throw new RangeError(`The field has no grid entry of ${playerVehicleId} for the player`);
-  const slots = entries.filter((entry) => entry.slot !== null).map((entry) => entry.slot!);
+  const slots = entries.map(gridSlot).filter((slot) => slot !== null);
   const otherGridSlots = playerSlot === 'own' ? null : playerSlot === 'last' ? slots.slice(0, -1) : slots.slice(1);
   let gridIndex = 0;
   return Object.freeze({
     own,
-    player: playerSlot === 'own' ? own.slot! : playerSlot === 'last' ? slots.at(-1)! : slots[0]!,
+    player: playerSlot === 'own' ? gridSlot(own)! : playerSlot === 'last' ? slots.at(-1)! : slots[0]!,
     others: Object.freeze(
       entries
         .filter((entry) => entry !== own)
-        .map((entry) =>
-          Object.freeze({
-            entry,
-            slot: entry.slot === null ? null : otherGridSlots ? otherGridSlots[gridIndex++]! : entry.slot,
-          }),
-        ),
+        .map((entry) => {
+          const slot = gridSlot(entry);
+          return Object.freeze({ entry, slot: slot !== null && otherGridSlots ? otherGridSlots[gridIndex++]! : slot });
+        }),
     ),
   });
 }
+
+/** An entry's authored color; null for the player's own vehicle's, which takes none. */
+const carColor = ({ car }: Pick<SeriesEntry, 'car'>) => (car === 'player' ? null : car.color);
 
 /**
  * The player's color: in a class whose colors are fixed (RACE and TIME ATTACK alike), its own entry's; else the
@@ -175,14 +179,14 @@ export function classGridSlots<E extends Pick<SeriesEntry, 'vehicle' | 'slot'>>(
  */
 export function runPlayerColor(
   runClass: {
-    readonly entries: readonly Pick<SeriesEntry, 'vehicle' | 'slot' | 'color'>[];
+    readonly entries: readonly Pick<SeriesEntry, 'car' | 'start'>[];
     readonly fixedColors: boolean;
   },
   vehicle: CompiledVehicleDefinition,
   chosen: string | null,
 ): string {
   const own = runClass.fixedColors ? ownEntry(runClass.entries, vehicle.compiledVehicle.id) : undefined;
-  return own?.color ?? chosen ?? vehicle.listing.visuals.palette;
+  return (own && carColor(own)) ?? chosen ?? vehicle.listing.visuals.palette;
 }
 
 /**
@@ -222,22 +226,16 @@ export function runMessages(messages: EntryMessages | null, vehicle: CompiledVeh
   return Object.freeze({ join: named(messages.join), fork: both(messages.fork), onward: both(messages.onward) });
 }
 
-/**
- * A field entry before its run ID and grid slot: its authored values and where its series writes it; its vehicle null
- * for the player's until the choice resolves it.
- */
-interface FieldEntry<V extends VehicleId | null = VehicleId> {
-  readonly vehicle: V;
-  readonly color: string | null;
-  readonly stages: StageInterval | null;
-  readonly slot: number | null;
-  readonly appears: RoadAppearance | null;
-  readonly messages: EntryMessages | null;
+/** An entry of a field on its course, before its run ID and grid slot, and where its series writes it. */
+interface FieldEntry extends Pick<SeriesEntry, 'car' | 'messages'> {
+  readonly start: Exclude<EntryStart, { readonly from: 'course' }>;
   readonly source: { readonly path: string; readonly joining: number | null };
 }
 
 /** A field entry with its appearance and its leaving placed on the run (`placeOnRun`). */
-type PlacedEntry = Omit<FieldEntry, 'stages' | 'appears'> & Pick<EntryPart, 'stages' | 'appears' | 'leavesAt'>;
+interface PlacedEntry extends FieldEntry {
+  readonly place: Pick<EntryPart, 'stages' | 'appears' | 'leavesAt'>;
+}
 
 /** The sessions a class offers: RACE and, on a class of its own courses, TIME ATTACK. */
 export const classSessions = (runClass: SeriesClass): readonly Session[] =>
@@ -293,21 +291,20 @@ export function planRun(
       `${classAt}/laps`,
       `Series laps exceed the lap maximum of ${course.id}`,
     );
-    const authored = ownRoadEntries(offer.entries, course, run).map((entry): FieldEntry =>
-      Object.freeze({ ...entry, vehicle: entry.vehicle ?? vehicleId }),
-    );
-    const bikesOnly = authored.every((entry) => bike(entry.vehicle));
+    const authored = ownRoadEntries(offer.entries, course, run);
+    const vehicleOf = ({ car }: FieldEntry) => (car === 'player' ? vehicleId : car.vehicle);
+    const bikesOnly = authored.every((entry) => bike(vehicleOf(entry)));
     const grid = courseStartGrid(course.gates, bikesOnly);
     // A class of any course runs the entries its grid holds on each course; a class of its own fits its grid.
     const entries = runsAnyCourse(runClass)
-      ? authored.filter((entry) => entry.slot === null || entry.slot < grid.length)
+      ? authored.filter((entry) => (gridSlot(entry) ?? 0) < grid.length)
       : authored;
     for (const entry of entries)
       requireAdmission(
-        entry.slot === null || entry.slot < grid.length,
+        (gridSlot(entry) ?? 0) < grid.length,
         'invalid_value',
         `${entry.source.path}/slot`,
-        `The grid of ${course.id} has no slot ${entry.slot}`,
+        `The grid of ${course.id} has no slot ${gridSlot(entry)}`,
       );
     // A CHASE rival passes the player in the grid slot beside the player's.
     requireAdmission(
@@ -326,7 +323,7 @@ export function planRun(
       ),
     );
     const field = entries.map((entry) =>
-      placeOnRun(entry, course, run, definitionOf(entry.vehicle)!.compiledVehicle.footprint),
+      placeOnRun(entry, course, run, definitionOf(vehicleOf(entry))!.compiledVehicle.footprint),
     );
     const gates = new Set(
       course.gates.intervals
@@ -375,15 +372,14 @@ export function planRun(
         ...slots.others.map(({ entry, slot }, index) =>
           Object.freeze({
             id: rivalId(index),
-            vehicleId: entry.vehicle,
-            color: entry.color,
+            vehicleId: vehicleOf(entry),
+            color: carColor(entry),
             slot: slot === null ? null : grid[slot]!,
-            appears: entry.appears,
-            beside:
-              slot === null && entry.appears === null ? (grid[slots.player + 1] ?? grid[slots.player - 1]!) : null,
-            stages: entry.stages,
-            leavesAt: entry.leavesAt,
-            messages: runMessages(entry.messages, definitionOf(entry.vehicle)!),
+            appears: entry.place.appears,
+            beside: entry.start.from === 'chase' ? (grid[slots.player + 1] ?? grid[slots.player - 1]!) : null,
+            stages: entry.place.stages,
+            leavesAt: entry.place.leavesAt,
+            messages: runMessages(entry.messages, definitionOf(vehicleOf(entry))!),
             source: entry.source,
           }),
         ),
@@ -483,24 +479,22 @@ function ownRoadEntries(
   entries: readonly SeriesEntry[],
   course: CompiledCourse,
   run: () => ReturnType<typeof layCourseRun>,
-): readonly FieldEntry<VehicleId | null>[] {
-  return entries.flatMap((entry): FieldEntry<VehicleId | null>[] => {
-    if (entry.course === null) {
-      const { vehicle, color, stages, slot, appears, messages } = entry;
-      return [{ vehicle, color, stages, slot, appears, messages, source: { path: entry.source, joining: null } }];
-    }
+): readonly FieldEntry[] {
+  return entries.flatMap(({ car, start, messages, source }): FieldEntry[] => {
+    if (start.from !== 'course') return [{ car, start, messages, source: { path: source, joining: null } }];
+    const ownCourse = start.course;
     const { route, lines } = run();
     const intervalOf = (o: (typeof route.occurrences)[number]) =>
       course.gates.intervals.find((i) => i.section === o.section)!;
     const joinings = route.occurrences.flatMap((o) =>
       intervalOf(o).joinings.map((j) => ({ o, j, s: routePosition(o, j.at.s, 0).s })),
     );
-    const own = joinings.filter(({ j }) => j.courses.includes(entry.course!));
+    const own = joinings.filter(({ j }) => j.courses.includes(ownCourse));
     requireAdmission(
       own.length > 0 && own[0]!.j.parting === null,
       'invalid_value',
-      `${entry.source}/course`,
-      `${course.id} has no joining first bringing in ${entry.course}'s road`,
+      `${source}/course`,
+      `${course.id} has no joining first bringing in ${ownCourse}'s road`,
     );
     return own.map((coming, k) => {
       const next = own[k + 1];
@@ -508,34 +502,35 @@ function ownRoadEntries(
       requireAdmission(
         !next || parting !== undefined,
         'invalid_value',
-        `${entry.source}/course`,
-        `Joining ${k + 1} of ${entry.course}'s road on ${course.id}: it parts at no fork before it comes in again`,
+        `${source}/course`,
+        `Joining ${k + 1} of ${ownCourse}'s road on ${course.id}: it parts at no fork before it comes in again`,
       );
       const last = parting ? lines.stageAt(parting.start) : lines.count;
       return {
-        vehicle: entry.vehicle,
-        color: entry.color,
-        stages: Object.freeze({
-          first: lines.stageAt(coming.s),
-          last,
-          fork: parting
-            ? route.occurrences.filter(
-                (o) => o.start <= parting.start && lines.stageAt(o.start) === last && o.section.parting,
-              ).length
-            : null,
-        }),
-        slot: null,
-        appears: Object.freeze({
-          section: coming.o.section.id,
-          at: coming.j.at.s,
-          lane: coming.j.lane,
-          offset: OWN_ROAD_OFFSET,
+        car,
+        start: Object.freeze({
+          from: 'road' as const,
+          stages: Object.freeze({
+            first: lines.stageAt(coming.s),
+            last,
+            fork: parting
+              ? route.occurrences.filter(
+                  (o) => o.start <= parting.start && lines.stageAt(o.start) === last && o.section.parting,
+                ).length
+              : null,
+          }),
+          appears: Object.freeze({
+            section: coming.o.section.id,
+            at: coming.j.at.s,
+            lane: coming.j.lane,
+            offset: OWN_ROAD_OFFSET,
+          }),
         }),
         messages:
-          entry.messages && (entry.messages.join || (parting && entry.messages.fork))
-            ? Object.freeze({ join: entry.messages.join, fork: parting ? entry.messages.fork : null, onward: null })
+          messages && (messages.join || (parting && messages.fork))
+            ? Object.freeze({ join: messages.join, fork: parting ? messages.fork : null, onward: null })
             : null,
-        source: { path: entry.source, joining: k },
+        source: { path: source, joining: k },
       };
     });
   });
@@ -554,9 +549,12 @@ function placeOnRun(
   run: () => ReturnType<typeof layCourseRun>,
   width: number,
 ): PlacedEntry {
-  const { stages, appears, source } = entry;
-  // Only an entry of some stages appears on the road or leaves the run at a fork.
-  if (stages === null) return Object.freeze({ ...entry, stages, appears: null, leavesAt: null });
+  const { start, source } = entry;
+  // A CHASE rival, and one from the grid without stages, takes part throughout.
+  if (start.from === 'chase' || start.stages === null)
+    return Object.freeze({ ...entry, place: { stages: null, appears: null, leavesAt: null } });
+  const { stages } = start,
+    appears = start.from === 'road' ? start.appears : null;
   // An entry coming in at a joining has its stages from the course: the joining is what is wrong.
   const at = (value: string) => (source.joining === null ? `${source.path}/${value}` : `${source.path}/course`);
   const joining = source.joining === null ? '' : `joining ${source.joining + 1}: `;
@@ -598,5 +596,5 @@ function placeOnRun(
       `${joining}Fork ${fork} of STAGE ${last} of ${course.id} lies before the place the entry appears at`,
     );
   }
-  return Object.freeze({ ...entry, stages: Object.freeze({ first, last }), appears: placed, leavesAt });
+  return Object.freeze({ ...entry, place: { stages: Object.freeze({ first, last }), appears: placed, leavesAt } });
 }

@@ -27,8 +27,8 @@ const ordinal = (n: number) =>
 
 /** The catalog's vehicle of an ID. */
 type Vehicles = (id: string) => CompiledVehicleDefinition;
-/** A rival's entry: its vehicle and color, each null where the player's own vehicle decides it. */
-type Rival = Pick<SeriesEntry, 'vehicle' | 'color'>;
+/** What a rival drives. */
+type Rival = SeriesEntry['car'];
 
 /**
  * One vehicle on the grid: its slot index in the course's grid, its vehicle and color (null in a class of any vehicle,
@@ -84,9 +84,11 @@ function classFacts(runClass: SeriesClass, courses: readonly CardCourse[], vehic
       position = [...cars].sort((a, b) => a.slot - b.slot).findIndex((car) => car.player) + 1;
     // Each vehicle once, in the order of its first entry, with its entries' colors, each once with how many share it.
     const groups = new Map<string | null, string[]>();
-    for (const { vehicle, color } of rivals) {
+    for (const rival of rivals) {
+      const vehicle = rival === 'player' ? null : rival.vehicle;
       const colors = groups.get(vehicle) ?? [];
-      if (color !== null) colors.push(vehicles(vehicle!).listing.visuals.colorNames[color] ?? color);
+      if (rival !== 'player')
+        colors.push(vehicles(rival.vehicle).listing.visuals.colorNames[rival.color] ?? rival.color);
       groups.set(vehicle, colors);
     }
     const counted = (names: readonly string[]) =>
@@ -213,14 +215,14 @@ function gridCourse(
         : [
             {
               slot,
-              vehicle: entry.vehicle === null ? null : vehicles(entry.vehicle),
-              color: entry.color,
+              vehicle: entry.car === 'player' ? null : vehicles(entry.car.vehicle),
+              color: entry.car === 'player' ? null : entry.car.color,
               player: false,
             },
           ],
     ),
   ];
-  return { road, course, cars, rivals: slots.others.map(({ entry }) => entry) };
+  return { road, course, cars, rivals: slots.others.map(({ entry }) => entry.car) };
 }
 
 /** The sprite sets a class's card draws: those of the cars on its first course's grid. */

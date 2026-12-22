@@ -99,13 +99,14 @@ test('an entry appearing on the road names a Section its first stage reaches, a 
       'test',
     );
   assert.ok(admitted(rival).ok);
+  const { start } = rival;
   for (const [appears, stages, path] of [
-    [{ ...rival.appears, section: 'nowhere' }, rival.stages, 'section'],
-    [rival.appears, { first: 2, last: 2, fork: null }, 'section'],
-    [{ ...rival.appears, lane: 'k' }, rival.stages, 'lane'],
-    [{ ...rival.appears, at: 100000 }, rival.stages, 'at'],
+    [{ ...start.appears, section: 'nowhere' }, start.stages, 'section'],
+    [start.appears, { first: 2, last: 2, fork: null }, 'section'],
+    [{ ...start.appears, lane: 'k' }, start.stages, 'lane'],
+    [{ ...start.appears, at: 100000 }, start.stages, 'at'],
   ]) {
-    const result = admitted({ ...rival, appears, stages });
+    const result = admitted({ ...rival, start: { ...start, appears, stages } });
     assert.equal(result.ok, false, JSON.stringify(appears));
     assert.match(result.diagnostics[0].path, new RegExp(`/entries/2/appears/${path}$`));
   }
@@ -178,10 +179,17 @@ test('the plan settles the parting an entry leaves at: the same wherever it appe
             entries[0],
             {
               ...entries[1],
-              course: null,
               messages: null,
-              stages: { first: stage, last: stage, fork },
-              appears: { section: occurrence.section.id, at: 0, lane: occurrence.section.lanes.center.id, offset: 50 },
+              start: {
+                from: 'road',
+                stages: { first: stage, last: stage, fork },
+                appears: {
+                  section: occurrence.section.id,
+                  at: 0,
+                  lane: occurrence.section.lanes.center.id,
+                  offset: 50,
+                },
+              },
             },
           ],
         })),
@@ -226,7 +234,7 @@ test("stage 1's rival appears at its point once the player is its offset behind:
   const run = await raceOf('a');
   const { race, route, entries } = run;
   const [esprit, ...later] = race.rivals;
-  const { appears } = entries[0];
+  const { appears } = entries[0].start;
   assert.deepEqual([appears.section, appears.lane], ['coconut-beach', 'e']);
   for (let tick = 0; tick < 120 / SIM_DT && !esprit.present; tick++) {
     race.advance(null);
@@ -304,7 +312,7 @@ test('no rival joins the run from its ending on', async () => {
   const near = async (limitMs) => {
     const run = await raceOf('a', limitMs);
     const { race, course, entries, scene } = run;
-    const { section, at, offset } = entries[0].appears;
+    const { section, at, offset } = entries[0].start.appears;
     throughReady(race);
     const there = lapOccurrences(scene.runtime, course).find((o) => o.section.id === section);
     const s = there.start + at - offset - 10;
@@ -369,19 +377,19 @@ for (const road of ROADS)
           waiting.delete(rival);
           const place = rival.actor.vehicle.course.s;
           const occurrence = route.at(place);
-          assert.equal(occurrence.section.id, entry.appears.section);
-          const closes = closing(occurrence, entry.appears.lane);
+          assert.equal(occurrence.section.id, entry.start.appears.section);
+          const closes = closing(occurrence, entry.start.appears.lane);
           const ahead = place - race.player.actor.vehicle.course.s;
           seen.push({ entry, rival, at: place - occurrence.start, ahead, left: closes - place });
           // Ahead of the player, its offset from it, as its place there first holds it.
-          assert.ok(ahead > 0 && ahead <= entry.appears.offset + 0.01, `${ahead.toFixed(2)} m ahead`);
+          assert.ok(ahead > 0 && ahead <= entry.start.appears.offset + 0.01, `${ahead.toFixed(2)} m ahead`);
           // On the road coming in: its lane is not on the road the player drives.
           assert.ok(place < closes, `${rival.actor.model.compiledVehicle.id} at ${speed} m/s appears after it closes`);
           // Stage 5's queue: once the last has appeared, from the front COUNTACH, 911 Turbo, Turbo Esprit; with the
           // GTO of stage 4 driving on, the player and four rivals.
-          if (entry.stages.first === 4 && entry.appears.offset === 50) {
+          if (entry.start.stages.first === 4 && entry.start.appears.offset === 50) {
             const queue = [...race.rivals]
-              .filter((r, i) => r.present && entries[i].stages.first === 4)
+              .filter((r, i) => r.present && entries[i].start.stages.first === 4)
               .sort((p, q) => q.actor.vehicle.course.s - p.actor.vehicle.course.s)
               .map((r) => r.actor.model.compiledVehicle.id);
             assert.deepEqual(queue, ['COUNTACH_5000_QV_1985', '911_TURBO_3_3_1986', 'TURBO_ESPRIT_1984']);
@@ -395,7 +403,7 @@ for (const road of ROADS)
       assert.equal(waiting.size, 0, `${[...waiting.keys()].map((r) => r.id)} never appeared at ${speed} m/s`);
       for (const { entry, rival, at, ahead, left } of seen)
         t.diagnostic(
-          `${speed} m/s ${entry.appears.section} ${rival.actor.model.compiledVehicle.id} ` +
+          `${speed} m/s ${entry.start.appears.section} ${rival.actor.model.compiledVehicle.id} ` +
             `appeared ${at.toFixed(1)} m into the Section, ${ahead.toFixed(1)} m ahead of the player, ` +
             `${left.toFixed(1)} m before it closes`,
         );
@@ -406,8 +414,8 @@ test("stage 4's GTO does not part at stage 4's fork: it drives on through stage 
   // RENDEZVOUS A, the player at 60 m/s to the goal.
   const run = await raceOf('a');
   const { race, entries } = run;
-  const index = entries.findIndex((e) => e.vehicle === 'FERRARI_GTO_1984');
-  assert.deepEqual(entries[index].stages, { first: 3, last: 5, fork: null });
+  const index = entries.findIndex((e) => e.car.vehicle === 'FERRARI_GTO_1984');
+  assert.deepEqual(entries[index].start.stages, { first: 3, last: 5, fork: null });
   const gto = race.rivals[index];
   const presence = [];
   // Every event after the GTO's fork.
@@ -455,7 +463,7 @@ for (const road of ROADS)
       const { race, entries } = run;
       const rivals = race.rivals.slice(0, 4);
       assert.deepEqual(
-        rivals.map((r, i) => [r.actor.model.compiledVehicle.id, entries[i].stages.first <= 3]),
+        rivals.map((r, i) => [r.actor.model.compiledVehicle.id, entries[i].start.stages.first <= 3]),
         ['TURBO_ESPRIT_1984', '911_TURBO_3_3_1986', 'COUNTACH_5000_QV_1985', 'FERRARI_GTO_1984'].map((id) => [
           id,
           true,

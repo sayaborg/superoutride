@@ -34,7 +34,10 @@ const appearing = (stages, appears) =>
       runClass: withOffer(settings, 'tsukuba', ({ entries }) => ({
         entries: entries.map((entry, i) =>
           i === 0
-            ? { ...entry, slot: null, stages, appears: { section: 'sector-1', lane: 'a', offset: 100, ...appears } }
+            ? {
+                ...entry,
+                start: { from: 'road', stages, appears: { section: 'sector-1', lane: 'a', offset: 100, ...appears } },
+              }
             : entry,
         ),
       })),
