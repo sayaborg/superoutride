@@ -117474,7 +117474,7 @@
         {
           "kind": "strip",
           "start": { "joint": "c0", "offset": 92.123701 },
-          "end": { "joint": "c4", "offset": -49.972375 },
+          "end": { "joint": "end", "offset": 0 },
           "left": { "lane": "f", "side": "right", "offset": -11.712676 },
           "right": { "lane": "f", "side": "right", "offset": -11.15493 },
           "color": null,

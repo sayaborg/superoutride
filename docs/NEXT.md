@@ -29,11 +29,6 @@ To do, in order:
 7. [RD-6e](#courses-of-the-originals), once K's recordings come.
 8. [Stage 16](#stage-16--produce-product-courses).
 
-## Stage AT — The third audit, by principles
-
-- AT-9, the ROM conversions of SEGA's, NAMCO's and KONAMI's originals: what the ROMs hold is read and checked once and
-  handed on as values, and what is placed is counted from the outputs.
-
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,
