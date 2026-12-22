@@ -1,8 +1,10 @@
-import { admit, requireAdmission } from '../../src/core/admission.js';
-import { requireLoaded } from '../../src/content/content-load-error.js';
+import { admit, readString, requireAdmission } from '../../src/core/admission.js';
+import { ContentLoadError, requireLoaded } from '../../src/content/content-load-error.js';
 import { authoredDocumentSource, type DocumentSource } from '../../src/content/document-catalog.js';
-import type { ContentStore } from './content-store.js';
-import { completeVehicleMechanics } from './vehicle-tunes.js';
+import { compileVehicleMechanicsDocument } from '../../src/vehicle/definition-document.js';
+import { readIfPresent, type ContentStore } from './content-store.js';
+import { parseJson } from './parse-json.js';
+import { completeMechanics, completeVehicleMechanics } from './vehicle-tunes.js';
 
 /**
  * A vehicle is one folder, `content/vehicles/<ID>/`, its name the vehicle's ID and every file's name fixed: its
@@ -50,27 +52,104 @@ async function vehiclesWith(store: ContentStore, document: VehicleDocument): Pro
   return paths.filter((path) => path.endsWith(`/${document}.json`)).map((path) => path.split('/')[1]!);
 }
 
-/** Each vehicle's own `document`, under its ID, as it is written; `parse` reads a file's JSON. */
+/** Each vehicle's own `document`, under its ID, as it is written. */
 export async function readVehicleDocuments(
   store: ContentStore,
   document: VehicleDocument,
-  parse: (bytes: Uint8Array, path: string) => unknown,
 ): Promise<readonly DocumentSource[]> {
   const sources: DocumentSource[] = [];
-  for (const id of await vehiclesWith(store, document)) {
-    const path = vehiclePath(id, `${document}.json`);
-    sources.push(await authoredDocumentSource(id, `content/${path}`, parse(await store.read(path), `content/${path}`)));
-  }
+  for (const id of await vehiclesWith(store, document)) sources.push((await readVehicleDocument(store, id, document))!);
   return sources;
 }
 
-/** Every vehicle's listing and every mechanics document, each complete, as the catalog admits them and a build delivers them. */
-export async function readVehicleCatalog(store: ContentStore, parse: (bytes: Uint8Array, path: string) => unknown) {
+/** Vehicle `id`'s own `document` as it is written, or null where its folder has none; no other vehicle's is read. */
+export async function readVehicleDocument(
+  store: ContentStore,
+  id: string,
+  document: VehicleDocument,
+): Promise<DocumentSource | null> {
+  const path = vehiclePath(id, `${document}.json`),
+    bytes = await readIfPresent(store, path);
+  return bytes && authoredDocumentSource(id, `content/${path}`, parseJson(bytes, `content/${path}`));
+}
+
+/**
+ * Every vehicle's listing and every mechanics document, each complete, as the catalog admits them and a build delivers
+ * them. One vehicle alone has the recipe of a sprite set, however many name the set.
+ */
+export async function readVehicleCatalog(store: ContentStore) {
+  const listings = await Promise.all((await readVehicleDocuments(store, 'listing')).map(completeVehicleListing));
+  const makers = new Map<unknown, string>();
+  for (const id of await vehiclesWith(store, 'pictures')) {
+    const set = spriteSetOf(listings.find((listing) => listing.id === id)!.value),
+      other = makers.get(set);
+    // A listing that names no set is its own admission's to refuse.
+    if (set === undefined) continue;
+    requireLoaded(
+      admit(`content/${vehiclePath(id, 'pictures.json')}`, () =>
+        requireAdmission(other === undefined, 'duplicate_id', '', `${other} already makes ${id}'s sprite set, ${set}`),
+      ),
+    );
+    makers.set(set, id);
+  }
   return {
-    listings: await Promise.all((await readVehicleDocuments(store, 'listing', parse)).map(completeVehicleListing)),
-    mechanics: requireLoaded(await completeVehicleMechanics(await readVehicleDocuments(store, 'mechanics', parse))),
+    listings,
+    mechanics: requireLoaded(await completeVehicleMechanics(await readVehicleDocuments(store, 'mechanics'))),
   };
 }
+
+/** The sprite set a listing names, as it is written. */
+const spriteSetOf = (listing: unknown) =>
+  (listing as { visuals?: { spriteSet?: unknown } | null } | null)?.visuals?.spriteSet;
+
+/**
+ * What vehicle `id`'s pictures are made from, each file read because the one before names it: its listing, the
+ * mechanics that names (its own, or another vehicle's), a tune's base, and its recipe. Of the listing only the set and
+ * the mechanics' name are admitted, its other facts being the catalog's to admit; no other vehicle is read, so another
+ * left half made stops nothing. A shared file that is refused says by which files it was reached.
+ */
+export async function readPictureParts(store: ContentStore, id: string) {
+  const written = await readVehicleDocument(store, id, 'listing');
+  if (!written) throw new RangeError(`${id} is not a vehicle: content/${vehiclePath(id, 'listing.json')} is absent`);
+  const listing = await completeVehicleListing(written);
+  const recipe = await readVehicleDocument(store, id, 'pictures');
+  if (!recipe) throw new RangeError(`${id} has no recipe of its own: content/${vehiclePath(id, 'pictures.json')}`);
+  const { set, driven } = requireLoaded(
+    admit(listing.path, () => ({
+      set: readString(spriteSetOf(listing.value), '/visuals/spriteSet'),
+      driven: readString((listing.value as { mechanics?: unknown }).mechanics, '/mechanics'),
+    })),
+  );
+  const route = [listing.path];
+  try {
+    const source = await readVehicleDocument(store, driven, 'mechanics');
+    if (!source) requireLoaded(admit(listing.path, () => unknownMechanics(driven)));
+    route.push(source!.path);
+    const mechanics = requireLoaded(
+      await completeMechanics(source!, (base) => {
+        route.push(`content/${vehiclePath(base, 'mechanics.json')}`);
+        return readVehicleDocument(store, base, 'mechanics');
+      }),
+    );
+    return {
+      set,
+      recipe,
+      mechanics: requireLoaded(compileVehicleMechanicsDocument(mechanics.value, id, mechanics.path, mechanics.sha256))
+        .source,
+    };
+  } catch (error) {
+    if (!(error instanceof ContentLoadError)) throw error;
+    throw new ContentLoadError(
+      error.diagnostics.map((diagnostic) => ({
+        ...diagnostic,
+        message: `${diagnostic.message} (${route.join(' > ')})`,
+      })),
+    );
+  }
+}
+
+const unknownMechanics = (id: string) =>
+  requireAdmission(false, 'unresolved_reference', '/mechanics', `Unknown vehicle mechanics: ${id}`);
 
 /**
  * A listing complete: it names a vehicle's mechanics or sound, by that vehicle's ID, only where they are another's;

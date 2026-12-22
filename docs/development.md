@@ -1084,9 +1084,10 @@ exiting 1):
 npm run pictures -- GSX_R750_1985
 ```
 
-It reads `content/vehicles/<ID>/pictures.json`, the vehicle's
-mechanics document and the product camera definition, and writes the set its listing names, `content/sprites/<set>.json`; a shape
-recipe ([Shape solids](image-assets.md#shape-solids)) needs nothing more. A set made from a model
+It reads what the vehicle names and no other vehicle's files: its listing, its recipe `content/vehicles/<ID>/pictures.json`,
+the mechanics document the listing names (a tune's base too) and the product camera definition, and writes the set its
+listing names, `content/sprites/<set>.json`. A file it shares with another vehicle that is refused is named with the
+files it was reached by. A shape recipe ([Shape solids](image-assets.md#shape-solids)) needs nothing more. A set made from a model
 ([Model solids](image-assets.md#model-solids)) takes its model from where its recipe says it is kept, a file at a fixed
 commit of K's branch, which the command fetches from `origin` (git, network); `--model` gives a model file instead:
 

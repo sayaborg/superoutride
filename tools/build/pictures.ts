@@ -6,14 +6,14 @@ import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { openContent } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
-import { generateShapeSpriteSet, readVehicleParts } from '../graphics/vehicle-picture-sources.js';
-import { readIfPresent } from '../authoring/content-store.js';
-import { vehiclePath } from '../authoring/vehicle-folders.js';
+import { generateShapeSpriteSet } from '../graphics/vehicle-picture-sources.js';
+import { readPictureParts } from '../authoring/vehicle-folders.js';
 import { generateModelSpriteSet } from '../graphics/vehicle-model-sources.js';
 import { VEHICLE_MODEL_RECIPE_FORMAT, type ModelSource } from '../graphics/vehicle-model-recipe.js';
 
 /**
- * The pictures command: generate a vehicle's sprite set from its recipe (`content/vehicles/<ID>/pictures.json`) and
+ * The pictures command: generate a vehicle's sprite set from its recipe (`content/vehicles/<ID>/pictures.json`), its
+ * listing and the mechanics that names, reading no other vehicle's (`readPictureParts`), and
  * write it as `content/sprites/<set>.json`, the set its listing names. A shape recipe needs nothing more; a
  * model recipe's model is kept off main, at the commit and path its recipe names, which the command fetches
  * from `origin`, or is given by `--model`; a model whose SHA-256 is not the recipe's is refused. What
@@ -45,29 +45,24 @@ try {
   );
   using content = await openContent('npm run pictures', 'author');
   const { store } = content;
-  const recipePath = vehiclePath(vehicle!, 'pictures.json'),
-    recipeBytes = await readIfPresent(store, recipePath);
-  requireInput(recipeBytes, '/arguments', `${vehicle} has no recipe of its own: content/${recipePath}`);
-  const { set } = await readVehicleParts(store, vehicle!);
+  const parts = await readPictureParts(store, vehicle!),
+    { set } = parts;
   requireInput(
     args.length || !(await store.list('sprites')).includes(`${set}.json`),
     '/arguments',
     `content/sprites/${set}.json is saved and may be a finished set: add "replace" to write the generated set over it`,
   );
-  const recipe = JSON.parse(new TextDecoder().decode(recipeBytes)) as { format?: unknown };
-  const fromModel = recipe.format === VEHICLE_MODEL_RECIPE_FORMAT;
+  const fromModel = (parts.recipe.value as { format?: unknown } | null)?.format === VEHICLE_MODEL_RECIPE_FORMAT;
   requireInput(fromModel || modelFile === null, '/arguments', `${set} is not made from a model: no --model`);
   const progress = (done: number, of: number) => process.stderr.write(`\r${set}: ${done}/${of} directions`);
   const { document, path, bytes } = fromModel
     ? await generateModelSpriteSet(
-        store,
-        vehicle,
-        recipe,
+        parts,
         modelFile === null ? keptModel : async () => new Uint8Array(await readFile(modelFile!)),
         PNG,
         progress,
       )
-    : await generateShapeSpriteSet(store, vehicle, recipe, progress);
+    : generateShapeSpriteSet(parts, progress);
   process.stderr.write('\n');
   await content.apply([{ path, bytes }]);
 

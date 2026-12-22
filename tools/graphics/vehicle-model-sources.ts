@@ -3,11 +3,9 @@ import { admit } from '../../src/core/admission.js';
 import { contentDigest } from '../../src/core/content-digest.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
-import type { ContentStore } from '../authoring/content-store.js';
 import { readGlbModel, type GlbModel } from './glb-model.js';
 import { buildModelVehicleSolid } from './model-vehicle-solid.js';
-import { vehiclePath } from '../authoring/vehicle-folders.js';
-import { readVehicleParts, savedSet } from './vehicle-picture-sources.js';
+import { savedSet, type PictureParts } from './vehicle-picture-sources.js';
 import {
   readVehicleModelRecipe,
   type ModelPaintRecipe,
@@ -18,26 +16,21 @@ import { drawPaintedSpriteSet } from './vehicle-paint-pictures.js';
 import { drawModelSpriteSet } from './vehicle-role-pictures.js';
 
 /**
- * Generate `vehicle`'s sprite set from its model recipe (`recipeValue`, its `pictures.json`) and the GLB the recipe
+ * Generate a sprite set from its model recipe, its vehicle's mechanics and the GLB the recipe
  * names by its SHA-256, which `modelOf` gives from the place the recipe says it is kept (or from elsewhere); a model of
  * another SHA-256 is refused before anything is drawn. Returns the set as its saved file, `sprites/<set>.json`.
  */
 export async function generateModelSpriteSet(
-  store: ContentStore,
-  vehicle: string,
-  recipeValue: unknown,
+  { set, recipe: { path, value }, mechanics }: PictureParts,
   modelOf: (source: ModelSource) => Promise<Uint8Array<ArrayBuffer>>,
   PNG: typeof PngDecoder,
   progress: (done: number, of: number) => void = () => {},
 ) {
-  const recipe = requireLoaded(
-    admit(`content/${vehiclePath(vehicle, 'pictures.json')}`, () => readVehicleModelRecipe(recipeValue)),
-  );
+  const recipe = requireLoaded(admit(path, () => readVehicleModelRecipe(value)));
   const model = await modelOf(recipe.model.source);
   const digest = await contentDigest(model);
   if (digest !== recipe.model.sha256)
     throw new RangeError(`The model's SHA-256 is ${digest}; the recipe is for ${recipe.model.sha256}`);
-  const { set, mechanics } = await readVehicleParts(store, vehicle);
   return drawModelSet(recipe, model, mechanics.frontAxle, PNG, set, progress);
 }
 

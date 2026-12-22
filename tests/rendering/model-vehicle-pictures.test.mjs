@@ -6,6 +6,7 @@ import { readGlbModel } from '../../tools/graphics/glb-model.ts';
 import { buildModelVehicleSolid } from '../../tools/graphics/model-vehicle-solid.ts';
 import { readVehicleModelRecipe } from '../../tools/graphics/vehicle-model-recipe.ts';
 import { savedRecipe, savedRecipes } from './vehicle-recipes.mjs';
+import { readPictureParts } from '../../tools/authoring/vehicle-folders.ts';
 import { drawModelSet, generateModelSpriteSet } from '../../tools/graphics/vehicle-model-sources.ts';
 import { drawModelSpriteSet, modelTexelRoles } from '../../tools/graphics/vehicle-role-pictures.ts';
 import { drawSize } from '../../tools/graphics/vehicle-pictures.ts';
@@ -335,9 +336,7 @@ test('a model recipe traces its model to where it is kept: a branch, a fixed com
 test('the model recipe refuses a model whose SHA-256 is not its own', async () => {
   await assert.rejects(
     generateModelSpriteSet(
-      createNodeContentStore(),
-      VEHICLE,
-      recipeValue,
+      await readPictureParts(createNodeContentStore(), VEHICLE),
       async () => glb({ quads: [quad(2, 0, 1, [0, 1], [0, 1])] }),
       PNG,
     ),
