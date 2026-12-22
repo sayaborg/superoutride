@@ -24,7 +24,7 @@ of even and odd bytes), the sub 68000's two, the TC0100SCN's tile ROM b52-29.27 
   0x8A76, 0x8AB8): a position is 3.0 mm (`POSITION_METRES`), a record of 0x2000 positions 24.57 m, a step of 0x100 0.768
   m, one value the conversion takes.
 - **Across and up.** Its road is a public road whose middle lies on a line ([4. Length and
-  time](original-road-data.md#4-length-and-time)): at the sub program's nearest row its body line's centre line's middle
+  time](original-road-data.md#length-and-time)): at the sub program's nearest row its body line's centre line's middle
   and the next line's lie 139.5 pixels apart, a lane, 3.6 m (`LANE_METRES`; K, 2026-12-08), a pixel 2.58 cm. Its
   program's lane, the mask's slot of 0x4A0 laterals (M 0x8148), is that row's widths' step, 137 pixels, 3.535 m, a
   lateral 2.99 mm. Up is across, a height unit 2.165 laterals, 6.46 mm, as the eye reads it back ([research

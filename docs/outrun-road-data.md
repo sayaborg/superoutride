@@ -557,7 +557,7 @@ procedure, which its conversion runs from its ROMs as OUTRUN's does, without a d
 the committed document. CI holds no ROM, so the documents are committed; edit the conversion, not the documents.
 
 The conversion (its version `CONVERSION_VERSION`) fits nothing to footage. Its road is a public road whose middle lies
-within a lane ([4. Length and time](original-road-data.md#4-length-and-time); K, 2026-12-08), that lane a lane, 3.6 m,
+within a lane ([Length and time](original-road-data.md#length-and-time); K, 2026-12-08), that lane a lane, 3.6 m,
 and the [profile](original-road-data.md#profile) is the original's hills read back from its screen by the [grades'
 rule](original-road-data.md#profile-from-the-originals-screen):
 

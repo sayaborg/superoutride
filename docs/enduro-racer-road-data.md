@@ -226,7 +226,7 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
 
 - **Scale.** A position is 1.185185 m. Its road is a racing road whose track, its surface from edge band to edge band,
   is two and a half lanes, 9.0 m (`TRACK_LANES`; K, 2026-12-08; [Length and
-  time](original-road-data.md#4-length-and-time)), and a lane half of it, 4.5 m; its edge bands are its
+  time](original-road-data.md#length-and-time)), and a lane half of it, 4.5 m; its edge bands are its
   track's `PACKED_DIRT`, not kerbs (a dirt road's edges are not). Its road is drawn at 256 × X / (Y + 8.125) pixels and its objects by the depth tables, two different
   eyes.
 - **Cross-section.** The road ROM's line L is the road's left half, its right end the road's centre: 0 the surface, 1, 2
@@ -373,7 +373,7 @@ modules](original-road-data.md#an-originals-modules)): there is no speed to chec
 The course's objects stand at their road positions' stations, as the original's objects stand at their world
 positions; `enduro-racer-course` reports how many stand, how many have bodies and the pictures whose bodies the
 original's hit narrows. Every object stands, one over another passage's road in the plan too
-([6. Objects](original-road-data.md#6-objects)):
+([Places and patterns](original-road-data.md#places-and-patterns)):
 
 - **Scenery.** Each of the scenery table's 1529 items stands at its position, x × 8 lateral units right of P (a scaled
   item of types 0x48–0x4E at the scaled types' x), lifted its height × 128/125 × 15/14 units, showing its type's size

@@ -10,7 +10,7 @@ owns its rule; nothing here restates one.
 ### A course
 
 - **An original's course** is raised from its ROMs, never written by hand: follow
-  [Raising an original from its ROMs](original-road-data.md#raising-an-original-from-its-roms) for a new original, and
+  [Raising an original from its ROMs](research/raising-an-original.md) for a new original, and
   [Raising the originals again](original-road-data.md#raising-the-originals-again) for one already read. Its conversion
   writes its courses, boards, pictures and skies under `content/originals/`; `npm run road-data -- originals --check`
   shows that every original's outputs are the committed ones ([Road data commands](#road-data-commands)).
@@ -1257,7 +1257,7 @@ Z80's and the Z8002's are `research-disassemble`'s, read as Zilog's manuals enco
 TypeScript is the 68000's disassembler, `tools/research/dis68.py` (K, 2026-10-29), which any disassembler may replace:
 it needs Python 3.11 or later and capstone 5 (`python3 -m pip install -r tools/research/requirements.txt`) and runs as
 `python3 -I tools/research/dis68.py <image> <start> <end>`, so that it imports nothing from the current directory. The
-procedure they serve is [Raising an original from its ROMs](original-road-data.md#raising-an-original-from-its-roms).
+procedure they serve is [Raising an original from its ROMs](research/raising-an-original.md).
 
 | Command or script         | Use                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -93,7 +93,7 @@ open. Not a specification: the decisions are [Stage CS](../NEXT.md#stage-cs--cis
   positions taken as units across (R1 0x184C to 0x188C, [its two roads' gap on its
   screen](../cisco-heat-road-data.md#its-conversion)); the conversion laid them as its plan does, a position 0.639 of
   a unit across, so 608 positions apart were 391 units, until a position became a unit across (K, 2026-12-17; [one
-  scale along and across](../original-road-data.md#4-length-and-time)).
+  scale along and across](../original-road-data.md#length-and-time)).
 - **The car's limits across** (M 0x6818 to 0x6A62). Its place across `$30(a6)` (`$f0208` negated, road 2's centre at the
   car's row 0x180 plus it) is held within 384 units (0x180) of its road's centre each side, widened by the two roads'
   centres' difference at the car's row where road 1 lies on that side, so that the ground between them is driven; from

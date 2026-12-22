@@ -135,7 +135,7 @@ the ground's as far as the limits reach (above): each course's back layer's last
 material, not color. Where the ground is drawn it hides the sky's gradient below the horizon (the back layer's ground),
 as K accepts; beyond the farthest ground drawn the sky still shows.
 
-Its scale across is a racing road's ([Length and time](original-road-data.md#4-length-and-time); K, 2026-12-08): its
+Its scale across is a racing road's ([Length and time](original-road-data.md#length-and-time); K, 2026-12-08): its
 track where its road is widest, USA's on its picture's first row, is 4.5 lanes, 16.2 m (`TRACK_LANES`, `scaleAcross`).
 That track is 623 road pixels, from its left shoulder's outer edge, where the ground ends (column 32), to its right edge
 line's outer edge (column 655): the right edge line has no shoulder, a pixel of a lighter asphalt and a dark band (to

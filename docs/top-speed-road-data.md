@@ -23,14 +23,14 @@ a pair of even and odd bytes (`top-speed-rom`); and the sixteen OBJ ROMs of its 
   opaque, then its layer 0 and the first chip's layer 1, the road, each line colored by its raster word, then the first
   chip's layer 0, the text, then the sprites. A row of the road's layers is one depth of its road, moved by the row's
   scroll and colored by the row's color word, so its road layer draws its road surface a line at a time and TOP SPEED is
-  inside the tool's boundary ([Rules](original-road-data.md#0-rules)); that the cross-section's pictures sit in tiles is
+  inside the tool's boundary ([Rules](research/raising-an-original.md#0-rules)); that the cross-section's pictures sit in tiles is
   how they are held (K, 2026-11-05).
 - **Its colors.** A palette word is xBGR555, as the Z system's (`rgb555Of`).
 - **Its tick and a position.** The sub program's race step runs once a frame (S 0x151DE, its frame interrupt), so a tick
   is a frame, 1/60.0532 s, as MAME's description has it (`FRAMES_A_SECOND`, `top-speed-road`); that no program overruns
   a frame is assumed. A unit of the speed shows 0xA6 / 256 km/h (S 0x5F66) and gains a position a tick straight ahead
   (S 0x638E): a position is 2.9994 mm (`POSITION_METRES`), a record of 0x2000 positions 24.57 m, a section 786.3 m.
-- **Across.** Its road is a public road ([4. Length and time](original-road-data.md#4-length-and-time); K,
+- **Across.** Its road is a public road ([Length and time](original-road-data.md#length-and-time); K,
   2026-12-08): its middle lies on its middle line, P, and the lane beside it, from P to its next line's middle, 148
   pixels at its nearest line ([Its road picture](#its-road-picture)), is a lane, 3.6 m (`LANE_METRES`), its lines a
   lane apart, as its program's lane step is; a lane is the mask's slot of 0x4A0 laterals (S 0x5988), P at 0x8000
