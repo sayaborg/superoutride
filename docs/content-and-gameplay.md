@@ -1682,8 +1682,7 @@ and needs no measurement. Tools that produce the measured products, or need none
 them (`compileContent`), and a measurement job only what a run of its courses reads (`compileRunInputs`).
 
 Measurement is reproducible within one JavaScript engine. `Math.sin` and `Math.cos` differ between engines in their
-last bits, so the saved products are written by the Node tool alone; the workbench measures with the same
-implementation for its own build only, and never saves the result.
+last bits, so the Node tool alone measures; an editing page measures nothing.
 
 ### Racing lines
 

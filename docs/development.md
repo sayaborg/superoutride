@@ -201,8 +201,8 @@ one reference run of a course a class runs (route index and laps optional; laps 
 it) to a disposable file. Vehicles are measured in parallel on up to four workers, each vehicle's reference runs and
 engine loudness on one. The measurement itself
 (which products are stale, the jobs, the saved files) is one implementation in
-[`tools/authoring/measure.ts`](../tools/authoring/measure.ts), free of Node and the browser; the tool and the
-workbench differ only in how they start workers and write files.
+[`tools/authoring/measure.ts`](../tools/authoring/measure.ts), free of Node; the tool starts the
+workers and writes the files.
 
 ### Browser tools
 
@@ -234,7 +234,7 @@ root). Like the game, it opens the workbench of the build the site serves ([Brow
 `build/<commit>/tools/workbench/workbench.html`, or locally `dist/tools/workbench/workbench.html`.
 The game's DEV panel links to it. The page is the editing frame (`tools/browser-shared/editor-frame.ts`: the header,
 the archives, undo and redo, the compile and the diagnostics) started with the workbench's modules; the frame finds its
-compile worker, and the Measure module its workers, from the build's root. The page works on the build it belongs to: its store is that build's published
+compile worker from the build's root. The page works on the build it belongs to: its store is that build's published
 authored files ([Build outputs](#build-outputs)) under the build's working state, and the authoring core compiles it in a
 worker, so the page never waits on a compile, and each compile reuses the unchanged stages of the one before
 ([Architecture](architecture.md#layer-boundaries)); an older compile's result never replaces a newer one's. The
@@ -362,15 +362,9 @@ their JSON Pointer, or at the nearest existing parent with the pointer named; ch
 its document there. Containers open on demand, a long one 200 entries at a time, so large image documents open
 without expanding.
 
-When only measured products are stale, the header says so and the workbench also compiles the content without them,
-so editing and previews go on. The Measure module lists the stale course entries, racing lines and engine loudness and measures them with
-the measurement tool's implementation, on up to four workers off the page's thread, showing which vehicle and phase it
-is on; it can be cancelled, and a worker that fails ends it, saying why. What it lists as stale is the plan of one
-compile: the one a measurement runs, while it runs, else the current compile's, asked once for each compile that only
-measurements fail, so a plan of an older compile arriving late is never shown. The results are preview measurements for this build only: they are not changes, not a
-history step and not in the archive, and they are used only while their vehicle, course and procedure identities match
-the current documents, then discarded. The header and the Measure module always show whether the build uses the saved
-measurements, preview measurements (not saved) or stale ones.
+An editing page measures nothing: its build either has its measured products or, while they are stale, is tried without
+them. When only measured products are stale, the header says so, the diagnostics name them with the command that measures
+them (`npm run measure -- generate`), and the page also compiles the content without them, so editing and frames go on.
 
 The Run module runs a chosen course with the one run panel of the editing pages (`createRunPanel`, the course editor's
 Run too). It opens the game in a new tab on the current compile: one of the runs the compile planned on the course
@@ -381,7 +375,7 @@ compile's products in the build's delivery layout. When the tab opens, the compi
 delivery for it (a compile finished meanwhile holds nothing, and the game says to run again); the game asks for each
 file it needs, and the worker answers with a copy of that file alone. Games of one compile share its delivery, later
 edits do not reach an open game, and the hold ends within a second of its tab closing.
-With saved or preview measurements every run is offered, RACE with its time limit. While measurements are stale each
+With its measurements every run is offered, RACE with its time limit. While they are stale each
 class is offered once, as a trial (`trialPlan`, `trial=1`): the player alone on the centre lane, without a time limit. A
 failed compile cannot run.
 

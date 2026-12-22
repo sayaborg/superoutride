@@ -1,8 +1,5 @@
 import { deliverContent, type CompileOptions } from '../authoring/compile-content.js';
-import { createLayeredStore } from '../authoring/layered-store.js';
-import { planMeasurement } from '../authoring/measure.js';
-import { MEASUREMENT_STALE, racingLinePath, referenceTimesPath } from '../authoring/measured-products.js';
-import { ENGINE_LOUDNESS_PATH } from '../authoring/engine-loudness.js';
+import { MEASUREMENT_STALE } from '../authoring/measured-products.js';
 import { workerStore } from './worker-store.js';
 import { courseReport, courseSection, createCourseFrameRenderer } from '../authoring/course-views.js';
 import type { CompiledContent } from '../authoring/compile-content.js';
@@ -21,10 +18,8 @@ import type {
 } from './compile-protocol.js';
 
 /**
- * The workbench's compiler, off the page's thread: one authoring-core compile per request. Saved measured products are
- * used while current. When they are stale, the preview measurements that are current take their place; when those do
- * not cover every stale product, the content compiled short of its measured products is what editing, previews and
- * running without them use. Each compile reuses the stages of the one before whose reads are unchanged. Queries about
+ * The workbench's compiler, off the page's thread: one authoring-core compile per request. While only the measured
+ * products are stale, the content compiled short of them is what editing, frames and a trial use. Each compile reuses the stages of the one before whose reads are unchanged. Queries about
  * a compiled course are answered from the latest content that compiled, with or without measured products.
  */
 const scope = globalThis as unknown as {
@@ -137,55 +132,18 @@ scope.addEventListener('message', async ({ data }) => {
         ok: true,
         runs: offeredRuns(saved.value.content),
         products: await productRows(saved.value.files),
-        measurements: 'saved',
-        preview: [],
       };
-    } else if (!saved.content || !onlyStale(saved.diagnostics))
+    } else {
+      // Only the measured products stale: the content without them is what a trial runs.
+      const unmeasured = onlyStale(saved.diagnostics) ? saved.content : undefined;
+      if (unmeasured) delivered = { generation: data.generation, files: unmeasured.files };
       response = {
         ...base,
         seconds: seconds(),
         ok: false,
         diagnostics: saved.diagnostics,
-        unmeasured: null,
-        preview: [],
+        unmeasured: unmeasured ? offeredRuns(unmeasured) : null,
       };
-    else {
-      const unmeasured = saved.content;
-      // The preview files still current: those the plan over them finds nothing stale in.
-      let current: string[] = [];
-      if (data.preview.length) {
-        const previewStore = createLayeredStore(store, new Map(data.preview));
-        const plan = await planMeasurement(previewStore, unmeasured, false);
-        const stale = new Set([
-          ...plan.jobs.flatMap((job) => job.courses.map(referenceTimesPath)),
-          ...plan.racingLines.map(racingLinePath),
-          ...(plan.jobs.some((job) => job.loudness) ? [ENGINE_LOUDNESS_PATH] : []),
-        ]);
-        current = data.preview.map(([path]) => path).filter((path) => !stale.has(path));
-      }
-      const withPreview = current.length
-        ? await compile(createLayeredStore(store, new Map(data.preview.filter(([path]) => current.includes(path)))))
-        : null;
-      const files = withPreview?.ok ? withPreview.value.files : unmeasured.files;
-      delivered = { generation: data.generation, files };
-      response = withPreview?.ok
-        ? {
-            ...base,
-            seconds: seconds(),
-            ok: true,
-            runs: offeredRuns(withPreview.value.content),
-            products: await productRows(withPreview.value.files),
-            measurements: 'preview',
-            preview: current,
-          }
-        : {
-            ...base,
-            seconds: seconds(),
-            ok: false,
-            diagnostics: withPreview && !withPreview.ok ? withPreview.diagnostics : saved.diagnostics,
-            unmeasured: offeredRuns(unmeasured),
-            preview: current,
-          };
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -195,7 +153,6 @@ scope.addEventListener('message', async ({ data }) => {
       ok: false,
       diagnostics: [{ kind: 'internal', code: 'internal_error', document: '', path: '', message }],
       unmeasured: null,
-      preview: [],
     };
   }
   scope.postMessage(response);
