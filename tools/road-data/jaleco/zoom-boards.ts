@@ -125,9 +125,10 @@ export function zoomBoards(
     if (from === Infinity) return [];
     const across = grid.width / width / SPRITE_SOURCE_TEXELS_PER_METER;
     // Its clear rows below its lowest colored one.
-    const row = (y: number) => grid.indices.slice(y * grid.width, (y + 1) * grid.width);
-    let clearRows = 0;
-    while (row(grid.height - 1 - clearRows).every((v) => v === 0)) clearRows++;
+    let lowest = grid.indices.length - 1;
+    while (lowest >= 0 && grid.indices[lowest] === 0) lowest--;
+    if (lowest < 0) throw contractUnmet(`${name} keeps none of its colored pixels at its scale`);
+    const clearRows = grid.height - 1 - Math.floor(lowest / grid.width);
     return [
       {
         name,

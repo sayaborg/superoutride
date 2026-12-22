@@ -16,11 +16,22 @@ const PHASE_AT: Readonly<Record<RoadNumber, number>> = Object.freeze({ 1: 0x161e
 /** A row word's bits that pick its entry of its layer's palette, of its 64. */
 const ENTRY_BITS = 0x3f;
 
+/** The variant from which a row past the nearest takes its variant's entry alone (R1 0x243A, R2 0x243E: cmpi.w #$3F). */
+const FIXED_VARIANT = 0x3f;
+/** Where each road CPU reads it, beside its stripe's word (R1 0x2432, R2 0x2436), and between two rows' depths. */
+const FIXED_AT: Readonly<Record<RoadNumber, number>> = Object.freeze({ 1: 0x2432, 2: 0x2436 });
+
 /**
- * Where road `road`'s CPU's program `program` reads its rows' stripes (R1 and R2 0x19AC to 0x19DE, alike but for their
- * tables: R1's 0x1018E, R2's 0x10192), the phase its position's modulo `STRIPE_PERIOD`.
+ * A row's entry of its layer's palette by its plan record and its position, as road `road`'s CPU's program `program`
+ * reads it (R1 and R2 0x19AC to 0x19DE, alike but for their tables: R1's 0x1018E, R2's 0x10192): the word of its stripes'
+ * table at its record's stripes' word (+0x1A) plus the position's phase, its modulo `STRIPE_PERIOD`, to an even byte,
+ * plus its variant's low byte (+0x18), the word's bits 0 to 5. Its bit 6, set only by variants 0x42 and 0x43, is not
+ * read.
  */
-export function stripesTable(program: Uint8Array, road: RoadNumber): number {
+export function rowEntries(
+  program: Uint8Array,
+  road: RoadNumber,
+): (record: RoadPlanRecord, position: number) => number {
   instruction(
     program,
     PHASE_AT[road],
@@ -34,41 +45,35 @@ export function stripesTable(program: Uint8Array, road: RoadNumber): number {
     "the stripes' table (lea.l, its record's +0x1A and the phase)",
   );
   instruction(program, 0x19c6, [0x302a, 0x0018, 0x0240, 0x00ff, 0xd041], "the record's variant (+0x18, andi.w #$ff)");
-  return high * 0x10000 + low;
+  const table = high * 0x10000 + low;
+  return (record, position) => {
+    const phase = ((position % STRIPE_PERIOD) + STRIPE_PERIOD) % STRIPE_PERIOD;
+    const stripe = word(program, table + ((record.stripes + phase) & 0xffff & 0xfffe));
+    return ((record.variant & 0xff) + stripe) & ENTRY_BITS;
+  };
 }
 
 /**
- * A row's entry of its layer's palette at position `position` in plan record `record` of road `road`, its CPU's program
- * `program`: the word of its stripes' table at its record's stripes' word (+0x1A) plus the position's phase, to an even
- * byte, plus its variant's low byte (+0x18), the word's bits 0 to 5. Its bit 6, set only by variants 0x42 and 0x43, is
- * not read.
+ * A row's entry by its plan record and its position as road `road`'s CPU's program `program` draws its
+ * rows past the nearest (R1 0x2412 to 0x244A, a row alone; R1 0x26CE to 0x26E4, the rows between two depths):
+ * `rowEntries`'s, but where its record's variant's low byte is 0x3F or more, that byte's bits 0 to 5 alone, its stripes
+ * not read (kind 12's 0x3F, kind 14's 0x42 and 0x43). Its nearest row alone takes `rowEntries`'s whatever its variant.
  */
-export function rowEntry(program: Uint8Array, road: RoadNumber, record: RoadPlanRecord, position: number): number {
-  const phase = ((position % STRIPE_PERIOD) + STRIPE_PERIOD) % STRIPE_PERIOD;
-  const stripe = word(program, stripesTable(program, road) + ((record.stripes + phase) & 0xffff & 0xfffe));
-  return ((record.variant & 0xff) + stripe) & ENTRY_BITS;
-}
-
-/** The variant from which a row past the nearest takes its variant's entry alone (R1 0x243A, R2 0x243E: cmpi.w #$3F). */
-const FIXED_VARIANT = 0x3f;
-/** Where each road CPU reads it, beside its stripe's word (R1 0x2432, R2 0x2436), and between two rows' depths. */
-const FIXED_AT: Readonly<Record<RoadNumber, number>> = Object.freeze({ 1: 0x2432, 2: 0x2436 });
-
-/**
- * A row's entry as road `road`'s CPU's program `program` draws its rows past the nearest (R1 0x2412 to 0x244A, a row
- * alone; R1 0x26CE to 0x26E4, the rows between two depths): `rowEntry`'s, but where its record's variant's low byte is
- * 0x3F or more, that byte's bits 0 to 5 alone, its stripes not read (kind 12's 0x3F, kind 14's 0x42 and 0x43). Its
- * nearest row alone takes `rowEntry`'s whatever its variant.
- */
-export function drawnEntry(program: Uint8Array, road: RoadNumber, record: RoadPlanRecord, position: number): number {
+export function drawnEntries(
+  program: Uint8Array,
+  road: RoadNumber,
+): (record: RoadPlanRecord, position: number) => number {
   instruction(
     program,
     FIXED_AT[road],
     [0x322a, 0x0018, 0x0241, 0x00ff, 0x0c41, FIXED_VARIANT, 0x6500, 0x0008, 0x0241, ENTRY_BITS, 0x4240],
     "a row's fixed entry (cmpi.w #$3F, andi.w #$3F, clr.w d0)",
   );
-  const variant = record.variant & 0xff;
-  return variant >= FIXED_VARIANT ? variant & ENTRY_BITS : rowEntry(program, road, record, position);
+  const entryAt = rowEntries(program, road);
+  return (record, position) => {
+    const variant = record.variant & 0xff;
+    return variant >= FIXED_VARIANT ? variant & ENTRY_BITS : entryAt(record, position);
+  };
 }
 
 /** A road layer's palette: 64 entries of 16 pens, RGB555. */

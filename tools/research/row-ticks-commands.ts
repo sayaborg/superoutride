@@ -4,8 +4,8 @@
  * data](../../docs/cisco-heat-road-data.md#its-road-across)): `row-ticks` runs each road CPU's frame (its two routines
  * its main loop calls) on `cpu-68000` tick by tick, the car at the original's top speed from a stage's start, and
  * compares what its program writes with what this tool reads of it: the layers' palettes its main program loads with
- * `stagePalettes`, its nearest row's line and entry with `nearestLine` and `rowEntry`, the second road's rows with
- * `rowsAt` and every other row's entry with `drawnEntry`; with `--draw` it draws the road layers at the places named as the
+ * `stagePalettes`, its nearest row's line and entry with `nearestLine` and `rowEntries`, the second road's rows with
+ * `rowsAt` and every other row's entry with `drawnEntries`; with `--draw` it draws the road layers at the places named as the
  * board shows them. It writes nothing but those pictures, under `reference-media/cisco-heat/research/`.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -26,8 +26,8 @@ import { levelMarks, readCiscoHeatScreen, rowsAt } from './cisco-heat/cisco-heat
 import { depthPinhole, SCREEN_ROWS } from './cisco-heat/cisco-heat-camera.js';
 import { nearestLine } from '../road-data/cisco-heat/cisco-heat-road-picture.js';
 import {
-  drawnEntry,
-  rowEntry,
+  drawnEntries,
+  rowEntries,
   stagePalettes,
   type LayerPalette,
 } from '../road-data/cisco-heat/cisco-heat-road-colours.js';
@@ -281,6 +281,8 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
       const main = assembleCiscoHeatMain(set);
       const images = [assembleCiscoHeatRoadCpu(set, 0), assembleCiscoHeatRoadCpu(set, 1)] as const;
       const cpus = [images[0].subarray(0, HALF), images[1].subarray(0, HALF)] as const;
+      const rowEntryOf = [rowEntries(cpus[0], 1), rowEntries(cpus[1], 2)];
+      const drawnEntryOf = [drawnEntries(cpus[0], 1), drawnEntries(cpus[1], 2)];
       const lines = assembleCiscoHeatRoadLines(set);
       const screen = readCiscoHeatScreen(cpus[0]);
       const sight = Math.max(...screen.depths);
@@ -362,7 +364,7 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
                 const line = nearestLine(cpus[k]!, record.kind);
                 if (f.nearest.line !== line)
                   unlike.add('nearestLine', { ...where, kind: record.kind, code: f.nearest.line, read: line });
-                const entry = rowEntry(cpus[k]!, road, record, p);
+                const entry = rowEntryOf[k]!(record, p);
                 if ((f.nearest.entry & ENTRY_BITS) !== entry && f.nearest.entry !== 0x500)
                   unlike.add('nearestEntry', {
                     ...where,
@@ -374,7 +376,7 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
               for (const e of f.entries) {
                 compared.entries++;
                 const at = p + e.depth;
-                const entry = drawnEntry(cpus[k]!, road, recordAt(road, at), at);
+                const entry = drawnEntryOf[k]!(recordAt(road, at), at);
                 if (e.fixed) unread.fixedRows++;
                 if (e.depth >= DEPTH_WRAP) unread.farRows++;
                 if (e.entry !== entry)

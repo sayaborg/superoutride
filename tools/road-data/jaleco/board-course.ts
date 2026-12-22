@@ -313,11 +313,10 @@ export interface BoardCourseContext {
   limit(p: number, side: -1 | 1): number;
   bend(p: number, x: number): number;
   /**
-   * Where a line `x` units right of the centre of the street the right angle at `at` leaves (`leaves`) or takes
-   * (`takes`) lies at `p`, units across P, along the whole straight street, drawn there or not; it throws where the
-   * street is not taken across P.
+   * The street the right angle at `at` leaves (`leaves`) or takes (`takes`), whole and straight, drawn there or not:
+   * whether it is taken across P at `p`, and where a line `x` units right of its centre lies there, units across P.
    */
-  street(at: number, street: 'leaves' | 'takes', p: number, x: number): number;
+  street(at: number, street: 'leaves' | 'takes'): { taken(p: number): boolean; lateral(p: number, x: number): number };
 }
 
 /** A stage of an original on the board, as its course is laid from it. */
@@ -513,13 +512,7 @@ export function layBoardCourse(stage: BoardStage) {
   // 60° of P, where its lateral is taken across P; its lanes none of the course's.
   const notTaken: number[] = [];
   if (leavesAt < end)
-    for (let p = leavesAt; p <= end; p += SAMPLE) {
-      try {
-        notTaken.push(p, plan.beside.lateralAt(p));
-      } catch {
-        break;
-      }
-    }
+    for (let p = leavesAt; p <= end && plan.beside.takenAt(p); p += SAMPLE) notTaken.push(p, plan.beside.lateralAt(p));
   const notTakenEnd = notTaken.length ? notTaken[notTaken.length - 2]! : leavesAt;
   const shown1 = straightThrough([
     ...knots.filter((p) => p < leavesAt).map((p) => [p, lateral1.at(p)] as const),
@@ -695,14 +688,7 @@ export function layBoardCourse(stage: BoardStage) {
             ? Math.min(end, c.at + farthest, ...marks.filter((m) => m > c.at).map((m) => (c.at + m) / 2))
             : Math.max(0, c.at - farthest, ...marks.filter((m) => m < c.at).map((m) => (c.at + m) / 2));
         // Whether it is drawn abreast of `p`: within the course's tables, taken across P there, within its reach.
-        const taken = (p: number) => {
-          if (p <= 0 || p >= end) return false;
-          try {
-            return line.reach(p) <= streetReach;
-          } catch {
-            return false;
-          }
-        };
+        const taken = (p: number) => p > 0 && p < end && line.taken(p) && line.reach(p) <= streetReach;
         let reached = c.at;
         let refused: number | null = null;
         for (let p = c.at; ; p = way > 0 ? Math.min(bound, p + SAMPLE) : Math.max(bound, p - SAMPLE)) {
@@ -889,9 +875,10 @@ export function layBoardCourse(stage: BoardStage) {
     streets,
     limit,
     bend,
-    street: (at, street, p, x) => {
-      const line = crossings.find((c) => c.corner.at === at)!.lines[street];
-      return line.lateral(p, x);
+    street: (at, street) => {
+      const crossing = crossings.find((c) => c.corner.at === at);
+      if (!crossing) throw new Error(`${name} crosses no streets at ${at}`);
+      return crossing.lines[street];
     },
   };
   const placed = stage.sprites(context);

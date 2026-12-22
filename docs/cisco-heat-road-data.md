@@ -191,11 +191,11 @@ CPU's, road 2's the second's, alike but for their sky's fade.
 
 - **A row's entry.** The word of its road CPU's stripes' table (R1 0x1018E, R2 0x10192; R1 and R2 0x19AC to 0x19DE) at
   its plan record's stripes' word (+0x1A) plus its position's phase, the position modulo 510 (R1 0x161E, R2 0x160E), to
-  an even byte, plus its record's variant's low byte (+0x18): its bits 0 to 5 (`rowEntry`). Its records' stripes' words
+  an even byte, plus its record's variant's low byte (+0x18): its bits 0 to 5 (`rowEntries`). Its records' stripes' words
   are 0, 20,000, 40,000 and 60,000, each a table of a stripe's 255 words; road 1's rows take entries 1 to 28, road 2's 1
   to 15 and 29 to 42, and the patterned road (kind 12) 43 to 55 and 63. Its rows past its nearest take the same, but a
   record whose variant's low byte is 0x3F or more takes that byte's bits 0 to 5 alone, its stripes not read (R1 0x243A,
-  R2 0x243E; `drawnEntry`): kind 12's variant 0x3F entry 63, kind 14's 0x42 and 0x43 entries 2 and 3.
+  R2 0x243E; `drawnEntries`): kind 12's variant 0x3F entry 63, kind 14's 0x42 and 0x43 entries 2 and 3.
 - **Its palettes.** Each layer's 64 entries of 16 pens (0xBB800, 0xBC800) are the main program's palette (M 0x2730: from
   M 0x1A27C to both) with its stage's colors at its start (M 0xEDCE, `stagePalettes`): the first address of its list (M
   0xDC7E, a long a stage), 14 entries of 14 pens, made into entries 1 to 14 as they are, 15 to 28 with pens 9 to 13
@@ -245,7 +245,7 @@ lateral, stage and its road shown: no yaw, pitch, horizon or right angle's turn 
   0x2848) plus the word of the table at R1 0x23A0E at its depth (a word each two positions), 294 at the nearest row and
   26 at its farthest, within 2.2 of 294 × its pinhole's scale there. So each picture is its nearest line drawn smaller
   line by line, and its nearest line is its road across.
-- **Its entries.** The nearest row's (R1 0x19AC to 0x19DE) is `rowEntry`'s. Every other row's takes its stripes'
+- **Its entries.** The nearest row's (R1 0x19AC to 0x19DE) is `rowEntries`'s. Every other row's takes its stripes'
   table at its record's stripes' word plus the car's phase plus its depth modulo 1,024 (R1 0x317A, a word a row; R1
   0x2688 between two rows' depths), so that past 1,024 positions its stripes lie 4 positions behind each 1,024; and a
   record whose variant is 0x3F or more takes its variant's bits 0 to 5 alone, its stripes not read (R1 0x243A, 0x26D2):
@@ -256,7 +256,7 @@ lateral, stage and its road shown: no yaw, pitch, horizon or right angle's turn 
   5 far and above its road (the sky's rows, and a picture of kind 24, line 2,043 with priority 5): so the second road
   covers the first wherever its pens are not 15, and the first road's far rows lie under the tile planes.
 - **What it confirms.** The layers' palettes as the main program loads them (M 0x2730 to 0x2752, M 0xED4A to 0xEDCC)
-  are `stagePalettes`'s, and each nearest row's line and entry are `nearestLine`'s and `rowEntry`'s, in every stage.
+  are `stagePalettes`'s, and each nearest row's line and entry are `nearestLine`'s and `rowEntries`'s, in every stage.
   The second road's rows it shows lie within a row of `rowsAt`'s, its camera level where the car's profile record is
   marked level, in 91 to 97 % of them, a stage, the main's pitch, yaw and horizon 0, and 4 rows or more from them in
   0.3 % at most (`row-ticks` names where), the rest chiefly where its records' heights step (below).
@@ -413,7 +413,7 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   laid as they are, its rails among them; a picture of more runs than half the format's active strips (kind 12's rails, 49) takes each run's most common color along its stripe alone. Along a crossing's line, and beside a street's half
   drawn by a corner, a picture's neighbouring runs of one paint are one, its colors and material its widest run's, so
   that the lines it is read from and the strips at a station keep within the format's. Each run's
-  colors are its rows' past the nearest over 510 positions (`drawnEntry`) in its layer's palette as its stage loads it
+  colors are its rows' past the nearest over 510 positions (`drawnEntries`) in its layer's palette as its stage loads it
   ([its colours](#its-colours)). Its Sections are cut where its roads part and meet and its car changes road, and where its pictures
   change only as often as keeps each Section's strips within the format's, its pictures changing within a Section.
 - **Its two heights.** One road is driven and one height laid (K, 2026-12-11, BIG RUN's rule). Where its two roads lie
