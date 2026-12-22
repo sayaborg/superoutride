@@ -18,23 +18,52 @@ const HIDDEN = 2;
 /** A course's panorama's columns: the scroll's column, a byte. */
 export const PANORAMA_COLUMNS = 256;
 
+/** A shape of the panorama: its tiles' words at their places in the map, and whether one lies on a row the screen shows. */
+export interface PanoramaShape {
+  readonly tiles: readonly { readonly place: number; readonly word: number }[];
+  readonly shows: boolean;
+}
+
+/**
+ * The shapes the second program's 0x02EE lays over every course's panorama, 0x589C's to a 0: each from a column's top,
+ * a tile word's high byte once, then a tile each byte with its bit 7 set, a byte without it moving on as many rows (on
+ * into the next column), 0 ending it.
+ */
+export function readPanoramaShapes({ second: s }: Pick<PolePositionII, 'second'>): PanoramaShape[] {
+  const [from] = instruction(s, 0x02ee, [0x210b, null], "the panorama's shapes");
+  instruction(s, 0x0330, [0x20b0, 0xa9b0, 0x20b8, 0xa9b0, 0xa687, 0xe603, 0x2f50, 0xa951], "a shape's tiles");
+  instruction(s, 0x034a, [0x060e, 0x1f1f, 0x8166, 0x8165], "a shape's skips");
+  let at = from!;
+  const next = () => {
+    if (at >= s.length) throw romDiffers("The panorama's shapes do not end");
+    return s[at++]!;
+  };
+  const shapes: PanoramaShape[] = [];
+  for (let column = next(); column !== 0; column = next()) {
+    let place = column * ROWS;
+    const high = next() << 8;
+    const tiles: { place: number; word: number }[] = [];
+    for (let b = next(); b !== 0; b = next())
+      if (b & 0x80) tiles.push({ place: place++ % (PANORAMA_COLUMNS * ROWS), word: high | b });
+      else place += b & 0x1f;
+    shapes.push({ tiles, shows: tiles.some((tile) => tile.place % ROWS >= HIDDEN) });
+  }
+  return shapes;
+}
+
 /**
  * Course c's panorama, a tile word each of its columns' 16 rows (column by column, top down), as the second program
  * streams it into the background's map: its 0x023A writes column k's run of tiles from the bottom up, their count and
- * first from 0x5400 by 0x5000 + 256c + k's entry, the rest of the column to row 1 from 0x587C, a row each; then its
- * 0x02EE lays 0x589C's shapes over them, each from a column's top, a tile word's high byte once, then a tile each byte
- * with its bit 7 set, a byte without it moving on as many rows (on into the next column), 0 ending it.
+ * first from 0x5400 by 0x5000 + 256c + k's entry, the rest of the column to row 1 from 0x587C, a row each; then the
+ * `shapes` over them.
  */
-export function readPanorama(p: PolePositionII, course: number): Uint16Array {
+function readPanorama(p: PolePositionII, course: number, shapes: readonly PanoramaShape[]): Uint16Array {
   const s = p.second;
   const [columns] = instruction(s, 0x0248, [0x601a, null, 0x8c28], "the panorama's columns");
   const [first, last] = instruction(s, 0x024e, [0x602b, null, 0x8c38, 0x602c, null], "a column's run");
   const [runs] = instruction(s, 0x025a, [0x8132, 0x8122, 0x0102, null], "the columns' tiles");
   instruction(s, 0x026c, [0xb351, 0x0005, 0x0105, 0xa01e], 'a column written from its bottom');
   const [sky] = instruction(s, 0x0286, [0x0102, null], 'the columns above their runs');
-  const [shapes] = instruction(s, 0x02ee, [0x210b, null], "the panorama's shapes");
-  instruction(s, 0x0330, [0x20b0, 0xa9b0, 0x20b8, 0xa9b0, 0xa687, 0xe603, 0x2f50, 0xa951], "a shape's tiles");
-  instruction(s, 0x034a, [0x060e, 0x1f1f, 0x8166, 0x8165], "a shape's skips");
   if (last !== first! + 1) throw romDiffers("A column's run is not read as its first and last");
   const word = (at: number) => (s[at]! << 8) | s[at + 1]!;
   const map = new Uint16Array(PANORAMA_COLUMNS * ROWS);
@@ -46,38 +75,8 @@ export function readPanorama(p: PolePositionII, course: number): Uint16Array {
     for (let j = 0; j < count; j++) map[k * ROWS + ROWS - 1 - j] = word(runs! + 2 * (entry + from) + 2 * j);
     for (let row = ROWS - 1 - count; row >= 0; row--) map[k * ROWS + row] = word(sky! + 2 * row);
   }
-  for (let at = shapes!; s[at] !== 0;) {
-    let place = s[at]! * ROWS;
-    const high = s[at + 1]! << 8;
-    at += 2;
-    for (let b = s[at++]!; b !== 0; b = s[at++]!) {
-      if (b & 0x80) map[place++ % map.length] = high | b;
-      else place += b & 0x1f;
-    }
-  }
+  for (const { tiles } of shapes) for (const { place, word } of tiles) map[place] = word;
   return map;
-}
-
-/**
- * The panorama's shapes as the second program's 0x02EE lays them (`readPanorama`'s walk of 0x589C to its 0): for each,
- * whether it lays a tile on a row the screen shows (from `HIDDEN`), the rows above being the map's the screen never
- * shows.
- */
-export function panoramaShapes(p: PolePositionII): boolean[] {
-  const s = p.second;
-  const [shapes] = instruction(s, 0x02ee, [0x210b, null], "the panorama's shapes");
-  const shown: boolean[] = [];
-  for (let at = shapes!; s[at] !== 0;) {
-    let place = s[at]! * ROWS;
-    at += 2;
-    let shows = false;
-    for (let b = s[at++]!; b !== 0; b = s[at++]!) {
-      if (b & 0x80) shows ||= place++ % ROWS >= HIDDEN;
-      else place += b & 0x1f;
-    }
-    shown.push(shows);
-  }
-  return shown;
 }
 
 /**
@@ -103,11 +102,11 @@ function tilePixels(p: PolePositionII, word: number): number[] {
 }
 
 /**
- * Course `course`'s sky bands: its panorama the one band (its 2048 pixels), its rows the screen shows, its bottom
+ * Course `course`'s sky bands: its panorama, the `shapes` over it, the one band (its 2048 pixels), its rows the screen shows, its bottom
  * `BACKGROUND_BOTTOM` rows below the horizon; over its top row's one color, the ramp.
  */
-export function polePositionIISky(p: PolePositionII, course: number): SkyBands {
-  const map = readPanorama(p, course);
+export function polePositionIISky(p: PolePositionII, course: number, shapes: readonly PanoramaShape[]): SkyBands {
+  const map = readPanorama(p, course, shapes);
   const width = PANORAMA_COLUMNS * TILE;
   const height = (ROWS - HIDDEN) * TILE;
   const pixels = new Int32Array(width * height);

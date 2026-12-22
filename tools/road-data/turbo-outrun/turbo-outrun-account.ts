@@ -3,7 +3,7 @@
  * for each table its display routines read, its records over the legs raised, those the outputs show and why the rest
  * are not shown.
  */
-import { accountRow, readAccount, tally, type NotPlacedReason } from '../shared/read-account.js';
+import { accountRow, readAccount, tally, wholeTable, type NotPlacedReason } from '../shared/read-account.js';
 import { readStartFigures, readAllStartObjects } from './turbo-outrun-start.js';
 import type { TurboOutrunStage } from './turbo-outrun-road.js';
 import type { ItemRead, StandingObject } from './turbo-outrun-scenery.js';
@@ -60,7 +60,7 @@ export function turboOutrunAccount(
         name === 'centreLine' ? 'empty' : k < 2 || w === s.colors[name].words[k % 2] ? 'placed' : 'unread',
       ),
     );
-  const perStage = (table: string, read: string) => accountRow({ table, read, ...tally(stages, () => 'placed') });
+  const perStage = (table: string, read: string) => wholeTable(table, read, stages.length);
   return readAccount([
     accountRow({ table: "scenery types' items", read: 'M 0x5E6A', ...tally(scenery, across) }),
     accountRow({ table: 'start objects', read: 'M 0xFE78', ...tally(starts, across) }),

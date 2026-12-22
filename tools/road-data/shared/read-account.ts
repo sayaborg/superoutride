@@ -36,6 +36,8 @@ export interface AccountRow {
   readonly records: number;
   readonly placed: number;
   readonly notPlaced: NotPlaced;
+  /** The table is taken whole, as one value (`wholeTable`); a row without it counts what the outputs hold. */
+  readonly whole?: true;
 }
 
 /** An original's account, a row a table. */
@@ -55,8 +57,9 @@ export function accountRow(row: {
   readonly records: number;
   readonly placed: number;
   readonly notPlaced?: NotPlaced;
+  readonly whole?: true;
 }): AccountRow {
-  const { table, read, records, placed, notPlaced = {} } = row;
+  const { table, read, records, placed, notPlaced = {}, whole } = row;
   if (!table || !read) throw new Error(`An account row needs its table's name and where it is read (${table})`);
   for (const reason of Object.keys(notPlaced))
     if (!REASONS.has(reason)) throw new Error(`${table}: ${reason} is not a reason a record is not placed`);
@@ -69,8 +72,35 @@ export function accountRow(row: {
   const sum = placed + counts.reduce((total, [, n]) => total + n, 0);
   if (sum !== records)
     throw new Error(`${table}: ${records} records, but ${placed} placed and ${sum - placed} not placed`);
-  return Object.freeze({ table, read, records, placed, notPlaced: Object.freeze(Object.fromEntries(counts)) });
+  return Object.freeze({
+    table,
+    read,
+    records,
+    placed,
+    notPlaced: Object.freeze(Object.fromEntries(counts)),
+    ...(whole && { whole }),
+  });
 }
+
+/**
+ * A table whose records are placed one by one: `placed` are those the outputs' things came from, each the very record
+ * read, so that one no output holds shows, and one in several outputs, or joined with others, counts once. The rest are
+ * not placed for the reason `rest` gives. `placed` may hold other tables' records too.
+ */
+export function recordsRow<T extends object>(row: {
+  readonly table: string;
+  readonly read: string;
+  readonly records: readonly T[];
+  readonly placed: ReadonlySet<object>;
+  readonly rest?: (record: T) => NotPlacedReason;
+}): AccountRow {
+  const { table, read, records, placed, rest = () => 'unread' } = row;
+  return accountRow({ table, read, ...tally(records, (record) => (placed.has(record) ? 'placed' : rest(record))) });
+}
+
+/** A table the conversion takes whole, as one value, so that no record of it can be left out alone. */
+export const wholeTable = (table: string, read: string, records: number) =>
+  accountRow({ table, read, records, placed: records, whole: true });
 
 /** A table the conversion does not read at all: every one of its records `unread`. */
 export const unreadTable = (table: string, read: string, records: number) =>
