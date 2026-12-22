@@ -41,8 +41,6 @@ export interface SurfaceMaterialDocument {
 
 export interface SurfaceMaterialCatalog {
   readonly source: SurfaceMaterialDocument;
-  /** SHA-256 of the delivered document, supplied by its catalog. */
-  readonly sha256: string;
   get(id: string): SurfaceMaterial | undefined;
 }
 
@@ -60,7 +58,6 @@ function readTreadLayer(value: unknown, path: string): TreadLayer {
 export function compileSurfaceMaterialDocument(
   value: unknown,
   document: string,
-  sha256: string,
 ): AdmissionResult<SurfaceMaterialCatalog> {
   return admit(document, () => {
     const root = readDocument(value, ['format', 'version', 'materials'], 'superoutride.surface-materials', 5);
@@ -92,7 +89,6 @@ export function compileSurfaceMaterialDocument(
     const table = new Map(source.materials.map((material) => [material.id, material]));
     return Object.freeze({
       source,
-      sha256,
       get(materialId: string) {
         return table.get(materialId);
       },
