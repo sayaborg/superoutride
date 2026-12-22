@@ -11,6 +11,7 @@ import { RECOVERY_POLICY } from '../../src/race/recovery.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { fieldPlan } from './field-class.mjs';
+import { stepUntil, throughReady } from './run-steps.mjs';
 
 // The order of one fixed step, observed from outside the race: what each part of the step reads is what the parts
 // before it left, and nothing of the parts after it.
@@ -28,7 +29,7 @@ function start(course, setup, initialMs = null) {
   const budgets = initialMs === null ? null : { initialMs, after: () => 0 };
   const race = createCourseRace({ setup: { ...setup, budgets }, runtime: scene.runtime });
   race.start();
-  while (race.outcome.status === 'READY') race.advance(idle);
+  throughReady(race, idle);
   return { race, scene };
 }
 const circuit = (
@@ -50,13 +51,19 @@ function atFinish(before, initialMs = null, playerDrop = 0) {
   const run = start(tsukuba, circuit, initialMs);
   const { runtime } = run.scene;
   const [player, rival] = [run.race.player, run.race.rivals[0]];
-  let line;
-  for (line = player.progress.next; !line.finish; line = player.progress.next) {
-    runtime.refresh(line.s - 50, line.s + 50);
-    place(run, player.body, line.s - 0.5, -2);
-    place(run, rival.body, line.s - 0.5, 2);
-    run.race.advance(null);
-  }
+  let line = player.progress.next;
+  stepUntil(
+    () => line.finish,
+    () => {
+      runtime.refresh(line.s - 50, line.s + 50);
+      place(run, player.body, line.s - 0.5, -2);
+      place(run, rival.body, line.s - 0.5, 2);
+      run.race.advance(null);
+      line = player.progress.next;
+    },
+    tsukuba.sections.length,
+    'the finish awaited',
+  );
   runtime.refresh(line.s - 50, line.s + 50);
   place(run, player.body, line.s - before.player, -2, { drop: playerDrop });
   place(run, rival.body, line.s - before.rival, 2);
