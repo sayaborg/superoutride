@@ -3,7 +3,7 @@
  * section's sky's front, a turn of its list's columns about those its section shows, and where along the lap as laid
  * each section's sky comes in and over how far.
  */
-import type { PlannedInterval } from '../shared/curve-plan.js';
+import type { CurveLap } from '../shared/curve-plan.js';
 import { tally } from '../shared/read-account.js';
 import { screenTurn, turnedBy } from '../shared/sky-turn.js';
 import { SCREEN_COLUMNS } from '../namco-system-2/display.js';
@@ -38,17 +38,17 @@ export interface SectionFront {
 }
 
 /**
- * Course `front`'s sections' fronts on its lap as laid (its `intervals` in its table's order, left positive, each
- * turning its scale radians a value a metre): the index along the lap as the master moves it, from `motion.line` where section 0
- * begins, the curve table's values by `motion.columnsAValue`; the front's columns a turn, round, the lap's index over
+ * Course `front`'s sections' fronts on its lap as laid (its intervals in its table's order, left positive, turning
+ * its scale radians a value a metre): the index along the lap as the master moves it, from `motion.line` where section
+ * 0 begins, the curve table's values by `motion.columnsAValue`; the front's columns a turn, round, the lap's index over
  * its turn a radian (a lap that turns none, crossing itself, its values' turns over its values each taken whole); each
  * section's turn of its list's columns about the middle of those its list's sections show, the middle's index at the
  * line's heading; and each
  * section's change, from where its section begins (its position on the lap) until the heading has turned as far as the
  * screen's columns of the front, or the next change begins.
  */
-export function sectionFronts(front: FinalLap2Front, motion: FrontMotion, intervals: readonly PlannedInterval[]) {
-  const turns = intervals.map(({ value, length, scale }) => value * scale * length);
+export function sectionFronts(front: FinalLap2Front, motion: FrontMotion, { intervals, scale }: CurveLap) {
+  const turns = intervals.map(({ value, length }) => value * scale * length);
   // The lap's index (right growing) and heading (left growing) at position u, from position 0.
   const prefix = (values: readonly number[]) => {
     const sums = [0];

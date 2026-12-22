@@ -46,10 +46,13 @@ export const COURSE_IDS = [
   'pole-position-ii-seaside',
 ];
 /**
- * Each course's rings, by the programs' course numbers: a lap of each turns once round each ring, SUZUKA's two, a
- * figure eight's, the rest's one (K, 2026-12-16). Its table cannot tell a figure eight.
+ * The courses' models (K, 2026-11-08), by the programs' course numbers: FUJI on Fuji Speedway from 1975 to 1983, SUZUKA
+ * on Suzuka from 1983 to 1984 and SEASIDE on the 1982 United States Grand Prix West at Long Beach; TEST, an oval, has
+ * none.
  */
-export const RINGS: readonly (1 | 2)[] = [1, 1, 2, 1];
+export const MODELS: readonly (string | null)[] = ['fuji_1975_1983', null, 'suzuka_1983_1984', 'long_beach_1982'];
+/** The road's width a lap on its model keeps off itself by: its two lanes. */
+export const ROAD_WIDTH = 2 * LANE;
 /**
  * The background's last row's place below the horizon: the screen's row 127, the road vanishing at its line −3.85
  * (row 124.15), so three rows below the first below the horizon (Sky baking's count, 0 that first).

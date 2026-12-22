@@ -117,24 +117,57 @@ second 2.32 m left, the whole 3 m back from the line, half a car's grid body; TE
 to a car's grid body, 6 m, so the sixteenth stands 67.2 m (FUJI), 45 m (TEST), 64.5 m (SUZUKA) and 45 m (SEASIDE)
 before the line; the bike grid the general form from 1.2 m before it. Its sky is [its background](#pole-position-iis-sky). Its boards are [its objects](#pole-position-iis-objects).
 
-Each lap is its curve table's by the [plan from a curve table](original-road-data.md#plan-from-a-curve-table), a
-circuit's lap: each interval the clock's, 11.73 m, none stretched, each of its rings turned once round, so that its
-heading closes and its place need not; its places are its table's intervals. SUZUKA is a figure eight, two rings, the
-rest one (`RINGS`, K, 2026-12-16). Each is 3,003.7 m round:
+TEST's plan is its curve table's, [once round](original-road-data.md#plan-from-a-curve-table): an oval of four left
+corners. Its two long straights, 62 and 70 intervals, are each laid at their mean length, as 66 (`evenedStraights`; K,
+2026-11-04, 2026-12-23), each interval of them by one factor, so that the oval closes and what its table places on them
+keeps its share of them. It is 3,003.7 m round, of 73 pieces, its tightest arc 104.6 m, in 2 Sections.
 
-| Course  | Rings, turn scale (rad a value a metre)                         | Its lap's end from its line | Tightest arc | Pieces; Sections | Crossings within a lap |
-| ------- | --------------------------------------------------------------- | --------------------------- | ------------ | ---------------- | ---------------------- |
-| FUJI    | one, 0.0002978                                                  | 992.6 m                     | 42.0 m       | 93; 3            | 1, at one height       |
-| TEST    | one, 0.0002656                                                  | 93.9 m                      | 104.6 m      | 73; 2            | none                   |
-| SUZUKA  | left 1,384.5 to 2,499.2 m, 0.0006796; right the rest, 0.0006285 | 564.2 m                     | 13.1 m       | 145; 4           | 4, at one height       |
-| SEASIDE | one, 0.0005302                                                  | 530.9 m                     | 16.8 m       | 154; 3           | 2, at one height       |
+FUJI, SUZUKA and SEASIDE are each [a lap on its model](original-road-data.md#a-lap-on-its-model), its road width two
+lanes, 12.8 m, and its lanes' least radius 10.41 m. POLE POSITION II never says its SUZUKA is the Suzuka Circuit: it may
+differ from the circuit and from FINAL LAP 2's JAPAN (K, 2026-11-04). The laps as solved (`model-laps.json`), the turn
+scale 1 being where the table's turns' magnitudes sum to its model's:
 
-A ring's metres are from its table's start. TEST is its table as it is, its long straights 62 and 70 intervals (K's
-2026-11-04 evening of them to 66 each revised, Stage OL-6). POLE POSITION II never says its SUZUKA is the Suzuka Circuit:
-it may differ from the circuit and from FINAL LAP 2's JAPAN (K, 2026-11-04). Where a lap crosses itself, the passage
-crossed is not drawn from the other, the route drawing its own Sections in turn, and vehicles on the two passages do
-not touch, for vehicles meet by their stations along the route ([Body
+| Course  | Turn scale (a value's curvature at 1) | Start    | Terms (distances' mean; changes' sum) | From its model (root mean square, most) | Crossings; least apart  | Corners' lengths (median, least to most) | Straights' lengths (median, least to most) | Tightest arc | Pieces; Sections | Its starts' sums                                         | Solved in |
+| ------- | ------------------------------------- | -------- | ------------------------------------- | --------------------------------------- | ----------------------- | ---------------------------------------- | ------------------------------------------ | ------------ | ---------------- | -------------------------------------------------------- | --------- |
+| FUJI    | 0.832 (0.0002092 rad/m)               | −25.0 m  | 0.848; 0.556                          | 55.2 m, 122.2 m                         | 0; 91.9 m               | +13.3 % (−21.9 % to +39.6 %)             | −1.4 % (−2.9 % to +10.4 %)                 | 59.8 m       | 93; 2            | 1.403, 1.403, 1.403                                      | 29 s      |
+| SUZUKA  | 0.777 (0.0003636 rad/m)               | +50.9 m  | 0.999; 1.729                          | 60.0 m, 153.6 m                         | 1 (its model's); 12.8 m | +3.8 % (−29.3 % to +53.2 %)              | +0.7 % (−25.8 % to +17.0 %)                | 24.6 m       | 145; 3           | 2.729; not closed; not solved (8.201 at its 200th round) | 632 s     |
+| SEASIDE | 0.729 (0.0005485 rad/m)               | −104.9 m | 0.711; 1.296                          | 50.6 m, 139.0 m                         | 0; 12.8 m               | +0.7 % (−32.4 % to +49.1 %)              | 0.0 % (−15.0 % to +10.9 %)                 | 16.3 m       | 154; 3           | 2.008, 2.008, 2.008                                      | 84 s      |
+
+Distances are of the lap's points from its model's as far along, the lap laid where their mean is least; a length's
+change is its run's against its table's at the mean interval. Each lap is the least of the valleys its procedure's
+three starts reach that meets the rule, its starts' sums in order of their departures; SUZUKA's two other starts, whose
+turn scales fell far below its lap's, reach no lap that meets it: one does not close, and the other runs out its
+rounds, which leaves it unsolved. SUZUKA crosses itself at one height where its model
+does (at 2,441 m and 4,824 m from its line, about 98° apart): the
+passage crossed is not drawn from the other, the route drawing its own Sections in turn, and vehicles on the two
+passages do not touch, for vehicles meet by their stations along the route ([Body
 contact](content-and-gameplay.md#body-contact)).
+
+### Its models
+
+Each model is a layout of K's course sources: the circuit over the years POLE POSITION II took it, at real size from
+its start line (K's estimate), with its circuit's elevation, which POLE POSITION II, level, does not use ([A lap on its
+model](original-road-data.md#a-lap-on-its-model)). Its file names every source; those copied or changed are:
+
+- **FUJI**, `fuji_1975_1983`: Fuji Speedway from 1975 to 1983, before its permanent chicanes; 4,254.78 m. Its start
+  line is K's earlier estimate on the home straight. Its centreline was read from the Geospatial Information Authority
+  of Japan's 1983 aerial photograph.
+  出典：国土地理院ウェブサイト（https://maps.gsi.go.jp/development/ichiran.html）。地理院タイル（「1979年～1983年」、空中写真 CCB-83-1 C1 9）を加工して作成。
+- **SUZUKA**, `suzuka_1983_1984`: Suzuka from the chicane of March 1983 to the Spoon's move of March 1984; 6,065.29 m.
+  Its start line lies 380 m before turns 1 and 2, by later published distances from the grid to the first corner. Its
+  centreline was read from the Geospatial Information Authority of Japan's tiles.
+  出典：国土地理院ウェブサイト（https://maps.gsi.go.jp/development/ichiran.html）。地理院タイルを加工して作成。 A photograph published by Car Watch
+  (https://car.watch.impress.co.jp/img/car/docs/1254/928/html/072_o.jpg.html) was compared for the early chicane.
+- **SEASIDE**, `long_beach_1982`: the 1982 United States Grand Prix West at Long Beach; 3,473.40 m. Its start line is on
+  Shoreline Drive (from 1978), at the break nearest K's earlier estimate. Its centreline was measured on the University
+  of California, Santa Barbara's aerial photographs: TG-7600 2-8 (1976-03-22); AMI-LA-81 10933; AMI-LA-82 11388.
+  Courtesy of UCSB Library Geospatial Collection. And from Marcel Overdijk and F1DB contributors, circuit artwork by
+  Jules Roy (https://github.com/f1db/f1db/tree/main/src/assets/circuits; CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/), sampled, scaled and approximated by K with tangent lines and circular
+  arcs. Its other references: the USDA and USGS National Map's orthoimagery, the Grand Prix Association of Long Beach's
+  media guide and Motor Sport's report (May 1982).
+
+A course's inexact geometry carries no copyright (K, 2026-11-04).
 
 ## POLE POSITION II's objects
 
@@ -163,7 +196,7 @@ Each course has 24 boards beside its road (`pole-position-ii-scenery`, `pole-pos
   7.25 m. Its body's inner edge lies 8.28 m or 8.76 m from P, within the limits, and a car's body meets it there (the
   original's car's middle meets it 3.63 m from the board's middle, 7.72 m or 8.76 m from P).
 
-How near each course's boards come to each other, their bases' least distance: FUJI 29.0 m, TEST 53.1 m, SUZUKA 55.9 m
+How near each course's boards come to each other, their bases' least distance: FUJI 29.0 m, TEST 70.3 m, SUZUKA 55.9 m
 and SEASIDE 30.1 m.
 
 ### Its other objects
@@ -366,7 +399,8 @@ changes, its background one panorama a course, and no passages.
 | `CENTRE_STEP`       | 32             | the road's centre, between steps 31 and 32                                                                                           |
 | `SPEED_ENTRY`       | 0              | the factory settings' shown speed (Average, km/h), 0x1F38's first factor                                                             |
 | `LAPS`              | 4              | the factory settings' Goal (MAME's default): a race of four laps                                                                     |
-| `RINGS`             | 1, 1, 2, 1     | each course's rings, by course number: SUZUKA a figure eight, two (K, 2026-12-16); a table cannot tell one                           |
+| `MODELS`            | 0, 2, 3        | FUJI's, SUZUKA's and SEASIDE's models, TEST none (K, 2026-11-04)                                                                     |
+| `ROAD_WIDTH`        | 12.8 m         | the road width a lap on its model keeps off itself by: its two lanes                                                                 |
 | `ROAD_STEP_PIXELS`  | 332 / 107 / 48 | the road ROM's steps 8 to 55 span 74 pixels at road line 20 and 406 at 127: a step's pixels a line                                   |
 | `BACKGROUND_BOTTOM` | 3              | the background's last row, the screen's 127, three rows below the first below the horizon (the road vanishing at row 124.15)         |
 | `CRAFT_HEIGHT`      | 30 m           | the airship's and plane's lowest pixel's height at their 1:1 distance (K, 2026-11-05, provisional; K decides it in DEV)              |
