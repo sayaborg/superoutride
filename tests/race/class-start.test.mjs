@@ -25,23 +25,17 @@ const vehicle = createRunVehicle(
   definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA'),
   definitions.driving,
 );
-const color = vehicle.vehicleDefinition.listing.visuals.palette;
 
 /**
  * A class of TESTAROSSAs in slots 0 to `count` − 1 with `playerSlot`, `timeMargin` and `chase`; a CHASE's rival, its
  * second entry, in none.
  */
 const runClass = (playerSlot, timeMargin, chase = null, count = 3) =>
-  fieldClass(course, 'TESTAROSSA', {
+  fieldClass(course, definitions.vehicles, 'TESTAROSSA', {
     playerSlot,
     timeMargin,
     chase,
-    entries: Array.from({ length: count }, (_, slot) => ({
-      vehicle: 'TESTAROSSA',
-      color,
-      stages: null,
-      slot: chase && slot === 1 ? null : slot,
-    })),
+    slots: Array.from({ length: count }, (_, slot) => (chase && slot === 1 ? null : slot)),
   });
 
 const race = (settings, session = 'RACE') => {
