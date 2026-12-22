@@ -10,6 +10,7 @@ import {
   applyCourseChanges,
   joinCandidates,
   mergeCandidates,
+  roundCandidates,
   unneededKnotCandidates,
 } from '../../tools/authoring/course-cleaning.ts';
 import { courseFindings } from '../../tools/authoring/course-findings.ts';
@@ -35,6 +36,31 @@ test('a knot whose removal changes the road height, however short the change, is
   const [found] = unneededKnotCandidates(document, { tolerance: 0.05, scope });
   assert.ok(found?.exact);
   assert.ok(Math.abs(found.shift - 0.02) < 0.001, `${found.shift}`);
+});
+
+test('a stretch is measured at its end as at its start, found and applied alike, though it ends up empty (T11)', () => {
+  for (const [end, rounded] of [
+    [20.4, 20],
+    [10.4, 10],
+  ]) {
+    const document = structuredClone(tsukuba);
+    document.sections[0].weather = [
+      {
+        start: { joint: 'home-a', offset: 10 },
+        end: { joint: 'home-a', offset: end },
+        falling: 'rain',
+        wind: 'none',
+      },
+    ];
+    const scope = { pointers: ['/sections/0/weather'] };
+    const found = roundCandidates(document, { step: 1, values: ['offset'], scope });
+    assert.deepEqual(
+      found.map((c) => c.changes[0].after),
+      [rounded],
+    );
+    const applied = applyCleaning(document, found);
+    for (const { shift, exact } of [found[0], applied]) assert.ok(exact && Math.abs(shift - 0.4) < 1e-9, `${shift}`);
+  }
 });
 
 test('candidates that change what another changes or takes are not applied together', () => {

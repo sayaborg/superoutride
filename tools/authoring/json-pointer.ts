@@ -1,6 +1,9 @@
 /** RFC 6901 JSON Pointers over plain JSON values. */
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
+/** Whether `text` is a JSON Pointer: empty (the whole document), or tokens each after a `/`, `~` only in `~0` and `~1`. */
+export const isPointer = (text: string) => /^(?:\/(?:[^~/]|~[01])*)*$/.test(text);
+
 /** The reference tokens of a pointer. */
 export function pointerTokens(pointer: string): string[] {
   if (pointer === '') return [];

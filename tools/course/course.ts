@@ -34,7 +34,7 @@ import {
   setCourseNumbers,
   type CourseEditResult,
 } from '../authoring/course-edits.js';
-import type { Json } from '../authoring/json-pointer.js';
+import { isPointer, type Json } from '../authoring/json-pointer.js';
 import {
   applyCleaning,
   joinCandidates,
@@ -120,6 +120,15 @@ try {
 }
 
 /**
+ * The Pointer `text` an option of this command gives, or refused: one misspelt (its first `/` left out) would name
+ * another place, or none.
+ */
+function pointerText(text: string, flag: string): string {
+  requireInput(isPointer(text), `/arguments/${flag}`, `Expected a JSON Pointer such as /sections/0, not ${text}`);
+  return text;
+}
+
+/**
  * The edits that keep the document's form, read from the document as saved: the changed values are printed, and with
  * `--out` the edited document is written in the saved layout.
  */
@@ -141,6 +150,7 @@ async function editVerb(file: string) {
   using output = await openCourseOutput(opts.get('--out'));
   const document = (await jsonFile(file)).value as Json;
   const number = (flag: string) => numberOption(opts, flag);
+  const pointer = (flag: string) => pointerText(opts.get(flag) ?? '', flag);
   let result: CourseEditResult;
   if (verb === 'set') {
     requireInput(opts.has('--values'), '/values', 'Name the values: /pointer=number,...');
@@ -152,15 +162,17 @@ async function editVerb(file: string) {
         .map((pair) => {
           const at = pair.lastIndexOf('=');
           requireInput(at > 0, '/values', `Expected /pointer=number: ${pair}`);
-          return { pointer: pair.slice(0, at), value: numberText(pair.slice(at + 1), '/arguments/--values') };
+          return {
+            pointer: pointerText(pair.slice(0, at), '--values'),
+            value: numberText(pair.slice(at + 1), '/arguments/--values'),
+          };
         }),
     );
   } else if (verb === 'move') {
-    const pointer = opts.get('--element');
+    const named = pointer('--element');
     const elements = readCourseStructure(document).sections.flatMap((section) => section.elements);
     const element =
-      elements.find((e) => e.pointer === pointer && e.point === 'authored') ??
-      elements.find((e) => e.pointer === pointer);
+      elements.find((e) => e.pointer === named && e.point === 'authored') ?? elements.find((e) => e.pointer === named);
     requireInput(element, '/element', 'Name an element by its Pointer');
     result = moveCourseElement(document, element, {
       ds: opts.has('--ds') ? number('--ds') : 0,
@@ -175,33 +187,27 @@ async function editVerb(file: string) {
     requireInput(kind === 'straight' || turn === 'left' || turn === 'right', '/turn', 'An arc turns left or right');
     result = addCoursePlanElement(
       document,
-      opts.get('--section') ?? '',
+      pointer('--section'),
       number('--index'),
       kind === 'straight'
         ? { kind, length: number('--length') }
         : { kind, length: number('--length'), radius: number('--radius'), turn: turn as 'left' | 'right' },
     );
-  } else if (verb === 'remove-plan') result = removeCoursePlanElement(document, opts.get('--element') ?? '');
+  } else if (verb === 'remove-plan') result = removeCoursePlanElement(document, pointer('--element'));
   else if (verb === 'add-lane') {
     const kind = opts.get('--kind') ?? 'lane';
     requireInput(kind === 'lane' || kind === 'median', '/kind', 'The kind is lane or median');
-    result = addCourseLane(document, opts.get('--section') ?? '', number('--index'), kind, number('--width'));
-  } else if (verb === 'remove-lane') result = removeCourseLane(document, opts.get('--element') ?? '');
+    result = addCourseLane(document, pointer('--section'), number('--index'), kind, number('--width'));
+  } else if (verb === 'remove-lane') result = removeCourseLane(document, pointer('--element'));
   else if (verb === 'move-lane') {
     const step = number('--step');
     requireInput(step === -1 || step === 1, '/step', 'The step is -1 or 1');
-    result = moveCourseLane(document, opts.get('--element') ?? '', step);
+    result = moveCourseLane(document, pointer('--element'), step);
   } else if (verb === 'center-lane')
-    result = setCourseCenterLane(document, opts.get('--section') ?? '', opts.get('--lane') ?? '');
+    result = setCourseCenterLane(document, pointer('--section'), opts.get('--lane') ?? '');
   else if (verb === 'taper')
-    result = taperCourseWidth(
-      document,
-      opts.get('--element') ?? '',
-      number('--start'),
-      number('--end'),
-      number('--width'),
-    );
-  else if (verb === 'remove-width') result = removeCourseWidthKnot(document, opts.get('--element') ?? '');
+    result = taperCourseWidth(document, pointer('--element'), number('--start'), number('--end'), number('--width'));
+  else if (verb === 'remove-width') result = removeCourseWidthKnot(document, pointer('--element'));
   else result = { ok: true, ...normalizeCoursePositions(document) };
   requireInput(result.ok, '/edit', result.ok ? '' : result.reason);
   await output?.write(result.document);
@@ -222,15 +228,16 @@ async function formVerb(file: string) {
   const opts = options(args, valueOptions([...flags, '--out']));
   using output = await openCourseOutput(opts.get('--out'));
   const document = (await jsonFile(file)).value as Json;
-  const lateral = opts.get('--lateral') ?? '';
+  const pointer = (flag: string) => pointerText(opts.get(flag) ?? '', flag);
+  const lateral = pointer('--lateral');
   const [element, field] = [lateral.slice(0, lateral.lastIndexOf('/')), lateral.slice(lateral.lastIndexOf('/') + 1)];
   const result: CourseFormResult =
     verb === 'explode'
-      ? explodeCourseRepeat(document, opts.get('--repeat') ?? '')
+      ? explodeCourseRepeat(document, pointer('--repeat'))
       : verb === 'combine'
         ? combineCourseElements(
             document,
-            (opts.get('--elements') ?? '').split(','),
+            (opts.get('--elements') ?? '').split(',').map((text) => pointerText(text, '--elements')),
             numberOption(opts, '--tolerance', { min: 0 }, 0),
           )
         : verb === 'bind'
@@ -266,7 +273,7 @@ async function cleaningVerb(file: string) {
     ? readCourseStructure(document).sections.find((s) => s.id === opts.get('--section'))
     : null;
   requireInput(section !== undefined, '/section', 'Unknown Section');
-  const pointers = section ? [section.pointer] : list('--elements');
+  const pointers = section ? [section.pointer] : list('--elements')?.map((text) => pointerText(text, '--elements'));
   const scope: CleaningScope = {
     ...(pointers ? { pointers } : {}),
     ...(opts.has('--kinds') ? { kinds: list('--kinds')! as CourseElementKind[] } : {}),

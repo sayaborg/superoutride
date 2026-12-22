@@ -715,7 +715,8 @@ Lane edits ([`course-lane-edits.ts`](../tools/authoring/course-lane-edits.ts)) c
 lane's or median's width is set by number where a number is written, and each value of a width written at Positions
 moves and is set like any element; `taperCourseWidth` writes a width's values at two stations, from what it is at the
 first to a chosen width at the second, removing those between and keeping those after (one number when they all
-agree), and `removeCourseWidthKnot` removes a value between the first and the last. `addCourseLane` inserts a lane, with
+agree), and `removeCourseWidthKnot` removes a value between the first and the last; neither leaves a width zero all
+along, which the format does not write. `addCourseLane` inserts a lane, with
 a new id, or a median; `removeCourseLane` is refused while anything names the lane (a reference, a grid slot, an exit or
 `centerLane`); `moveCourseLane` moves a lane or median one place along the order. `setCourseCenterLane` chooses the
 centre lane; every absolute lateral keeps its number, so the lanes move across the centreline by the new centre lane's
@@ -765,7 +766,8 @@ leaves, so a Section reads again only the items (and the plan, profile, Boundary
 context changed, an unchanged element is the same element, and an element compared with itself is measured as against
 an equal copy; the shifts are the same as without the memo. Comparing
 lines laterally along an unchanged ruler (and vertex by vertex in the plan when the ruler or the
-centreline changes), other elements by plan point, and the road height. Pairing written elements by their number and
+centreline changes), other elements by plan point and by every Position they are written at (a weather stretch's end as
+its start), and the road height. Pairing written elements by their number and
 measuring the resolved form are separate: points written in sequences (knots, vertices, PVIs) are measured through what
 they resolve to, the lines and the profile, never against a renumbered neighbour; and a plan is the same only when its
 pieces of centreline are (each line or arc where it starts, its start, heading and curvature; a radius or a turn changes

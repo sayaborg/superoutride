@@ -139,10 +139,10 @@ npm run course -- compile content/courses/tsukuba.course.json
 npm run course -- render content/courses/tsukuba.course.json --s 100 --l 0 --vehicle TESTAROSSA --out /tmp/course.png
 npm run course -- report content/courses/tsukuba.course.json --step 25 --out /tmp/course-report
 npm run course -- structure content/courses/tsukuba.course.json --section sector-1
-npm run course -- move content/courses/tsukuba.course.json --element /sections/0/sprites/0/elements/0 --ds 5 --step 0.5
-npm run course -- set content/courses/tsukuba.course.json --values /sections/0/pis/1/radius=420 --out content/courses/tsukuba.course.json
+npm run course -- move content/courses/tsukuba.course.json --element /sections/0/sprites/0 --ds 5 --step 0.5
+npm run course -- set content/courses/tsukuba.course.json --values /sections/0/plan/1/radius=420 --out /tmp/tsukuba.course.json
 npm run course -- unbind content/courses/tsukuba.course.json --lateral /sections/0/boundaries/1/knots/0/lateral
-npm run course -- remove-knots content/courses/tsukuba.course.json --tolerance 0 --apply all --out content/courses/tsukuba.course.json
+npm run course -- remove-knots content/courses/tsukuba.course.json --section sector-1 --tolerance 0 --apply all --out /tmp/tsukuba.course.json
 ```
 
 `compile` reports the compiled course: its identity, type, entry Section, Sections and ground metrics.
@@ -155,7 +155,9 @@ the content, so a document that does not compile still shows; `--section` keeps 
 `--kind` straight or arc, `--length` and an arc's `--radius` and `--turn`), and the lane edits `add-lane` (`--section`,
 `--index`, `--kind` lane or median, `--width`), `remove-lane` and `remove-width` (`--element`), `move-lane`
 (`--element`, `--step` −1 or 1), `center-lane` (`--section`, `--lane`) and `taper` (`--element`, `--start`, `--end`,
-`--width`) print the changed values, and with `--out` write the edited document in the saved layout.
+`--width`) print the changed values, and with `--out` write the edited document in the saved layout: to a file to look
+at, as above, or to the course itself. A Pointer that is not one (its first `/` left out) is refused before anything is
+read into it.
 `explode` (`--repeat`), `combine` (`--elements` as comma-separated Pointers, `--tolerance`), `bind`
 (`--lateral` as the lateral's Pointer, `--boundary`, or `--lane` and `--side` for a lane's line), and `unbind` (`--lateral`) make
 the [operations that change form](content-and-gameplay.md#course-authoring-operations), printing the shift with the

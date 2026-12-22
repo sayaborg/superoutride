@@ -10,6 +10,7 @@ import {
   type LateralTarget,
   type ResolvedLine,
   type SectionStructure,
+  type CourseElement,
 } from './course-structure.js';
 import { valueAt, withValue, type Json } from './json-pointer.js';
 import { computedValue, withNormalizedPositions } from './course-joints.js';
@@ -128,8 +129,26 @@ function lineShift(a: ResolvedLine, b: ResolvedLine): number {
 export const readShift = (shift: number) => (shift <= FORMAT_STEP_METERS ? 0 : shift);
 
 /**
+ * How far one element's written Positions move along the road between two readings, every one of them (a weather
+ * stretch's end as its start), by `distance` between two stations: along the one ruler, unless told otherwise.
+ */
+export function stationShift(
+  a: CourseElement,
+  b: CourseElement,
+  distance = (s: number, other: number) => Math.abs(s - other),
+): number {
+  let shift = 0;
+  for (const [field, { s }] of Object.entries(a.positions)) {
+    const other = b.positions[field]?.s ?? null;
+    if (s !== null && other !== null) shift = Math.max(shift, distance(s, other));
+    else if (s !== other) return Infinity;
+  }
+  return shift;
+}
+
+/**
  * How far a Section's resolved elements move from one reading to another, pair by pair in their order (repeats as
- * expanded): plan points, stations where there is no plan point, heights of the profile and resolved lines. Null when
+ * expanded): plan points, stations, heights of the profile and resolved lines. Null when
  * the readings do not pair up (an element is added or removed).
  */
 export function sectionShift(before: SectionStructure, after: SectionStructure): number | null {
@@ -141,7 +160,7 @@ export function sectionShift(before: SectionStructure, after: SectionStructure):
   a.forEach((e, i) => {
     const f = b[i]!;
     if (e.x !== null && f.x !== null) shift = Math.max(shift, Math.hypot(e.x - f.x, e.z! - f.z!));
-    else if (e.s !== null && f.s !== null) shift = Math.max(shift, Math.abs(e.s - f.s));
+    shift = Math.max(shift, stationShift(e, f));
     if (e.y !== null && f.y !== null) shift = Math.max(shift, Math.abs(e.y - f.y));
     for (const [key, line] of Object.entries(e.lines)) {
       const other = f.lines[key];
