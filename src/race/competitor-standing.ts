@@ -31,18 +31,17 @@ export interface PartingAhead {
 /**
  * Where a competitor stands in the run: one value, replaced whole at every change and never written into.
  *
- * - `waiting`: not yet in the run; `place` is where it is to appear once its stage has come (its lane, carried along with
- *   the player, and the station the place opens at).
+ * - `waiting`: not yet in the run; `lane` is the lane it is to appear in, carried along with the player, once its place
+ *   has opened.
  * - `approaching`: a CHASE rival coming along the road until it draws level with the player.
  * - `driving`: its driver, or the player, drives it: as a point outside the live window (`point`), else as a vehicle.
  *   `joins` is its driving on the racing line, held while it keeps its lane on a road coming in; `parting` the parting it
- *   leaves at, once ahead of it. `forkAfter` is the station its next fork lies beyond, `lastForks` how many it has reached
- *   in its last stage.
+ *   leaves at, once ahead of it. `forkAfter` is the station its next fork lies beyond.
  * - `onWay`: gone on along a road not taken.
  * - `left`: gone from the run, for good.
  */
 export type CompetitorStanding =
-  | { readonly kind: 'waiting'; readonly place: { readonly lane: LaneIntent; readonly opening: number } | null }
+  | { readonly kind: 'waiting'; readonly lane: LaneIntent | null }
   | { readonly kind: 'approaching' }
   | DrivingStanding
   | { readonly kind: 'onWay'; readonly way: WayOff }
@@ -54,7 +53,6 @@ export interface DrivingStanding {
   readonly joins: VehicleDriving | null;
   readonly parting: PartingAhead | null;
   readonly forkAfter: number;
-  readonly lastForks: number;
 }
 
 /** The standing of one that drives from Route station `s`. */
@@ -64,7 +62,6 @@ export const drivingFrom = (s: number, joins: VehicleDriving | null = null): Dri
   joins,
   parting: null,
   forkAfter: s,
-  lastForks: 0,
 });
 
 /** Whether one standing so is in the run: else it is never moved, ranked, judged, drawn or voiced. */

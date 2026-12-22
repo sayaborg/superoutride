@@ -11,6 +11,8 @@ import { courseOffer, compileSeriesCatalog, loadSeriesCatalog } from '../../src/
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { planRun } from '../../src/race/run-plan.js';
 import { plan, withOffer } from './field-class.mjs';
+import { layCourseRun } from '../../src/course/course-run.js';
+import { RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { APPEARANCE_CLOSING } from '../../src/race/race-field.js';
 import { createCourseLaneField } from '../../src/race/course-lane-field.js';
@@ -109,7 +111,7 @@ test('an entry appearing on the road names a Section its first stage reaches, a 
   }
 });
 
-test('an appearance stands off the player, ahead or behind: an offset of 0 is refused', async () => {
+test('an appearance stands off the player within the live window, ahead or behind', async () => {
   const document = JSON.parse(
     readFileSync(new URL('../../content/series/rendezvous.series.json', import.meta.url), 'utf8'),
   );
@@ -149,11 +151,74 @@ test('an appearance stands off the player, ahead or behind: an offset of 0 is re
       pictures,
       music,
     );
-  assert.ok(compiled(50).ok);
-  assert.ok(compiled(-10).ok);
-  const result = compiled(0);
-  assert.equal(result.ok, false);
-  assert.match(result.diagnostics[0].path, /\/classes\/0\/courses\/0\/entries\/2\/appears\/offset$/);
+  const { liveWindow } = RUN_RULE_LIMITS;
+  for (const offset of [50, -10, liveWindow, -liveWindow]) assert.ok(compiled(offset).ok, `${offset}`);
+  for (const offset of [0, liveWindow + 1, -liveWindow - 1]) {
+    const result = compiled(offset);
+    assert.equal(result.ok, false, `${offset}`);
+    assert.match(result.diagnostics[0].path, /\/classes\/0\/courses\/0\/entries\/2\/appears\/offset$/);
+  }
+});
+
+test('the plan settles the parting an entry leaves at: the same wherever it appears, and beyond its place', async () => {
+  // TOP SPEED A REJOINED: a stage of several forks, an entry appearing before its first and after it.
+  const course = await courseOf('top-speed-a-rejoined');
+  const { route, lines } = layCourseRun(course, 1);
+  const partings = route.occurrences.filter((o) => o.section.parting);
+  const stage = Array.from({ length: lines.count }, (_, i) => i + 1).find(
+    (k) => partings.filter((o) => lines.stageAt(o.start) === k).length > 1,
+  );
+  const forks = partings.filter((o) => lines.stageAt(o.start) === stage);
+  const sports = series.seriesClass('rendezvous', 'top-speed');
+  const planned = (occurrence, fork) =>
+    planRun(
+      {
+        runClass: withOffer(sports, course.id, ({ entries }) => ({
+          entries: [
+            entries[0],
+            {
+              ...entries[1],
+              course: null,
+              messages: null,
+              stages: { first: stage, last: stage, fork },
+              appears: { section: occurrence.section.id, at: 0, lane: occurrence.section.lanes.center.id, offset: 50 },
+            },
+          ],
+        })),
+        session: 'RACE',
+        vehicleId: 'RX_7_TURBO_II_1987',
+        color: null,
+      },
+      course,
+      definitions.vehicles,
+      'test',
+    );
+  for (const occurrence of forks.slice(0, 2))
+    for (const [i, parting] of forks.entries()) {
+      const result = planned(occurrence, i + 1);
+      const beyond = parting.start > occurrence.start;
+      assert.equal(result.ok, beyond, JSON.stringify(result.diagnostics));
+      if (beyond) assert.equal(result.value.entries[1].leavesAt, parting.start);
+      else assert.match(result.diagnostics[0].path, /\/entries\/1\/stages\/fork$/);
+    }
+});
+
+test('an entry still waiting as the parting it leaves at comes never joins', async () => {
+  // RENDEZVOUS A: the player set down where its first rival would appear just past the parting it leaves at.
+  const run = await raceOf('a');
+  const { race, scene } = run;
+  const [rival] = race.rivals;
+  const { appears, leavesAt } = rival.entry;
+  while (race.outcome.status === 'READY') race.advance(null);
+  const s = leavesAt - appears.offset + 1;
+  scene.runtime.refresh(s, s);
+  placePlayer(run, s, 30);
+  for (let step = 0; step < 5 * STEPS_PER_SECOND; step++) {
+    race.advance(null);
+    assert.equal(rival.present, false);
+    assert.ok(!race.presenceEvents.some((event) => event.competitorId === rival.id));
+  }
+  assert.equal(rival.standing.kind, 'left');
 });
 
 test("stage 1's rival appears at its point once the player is its offset behind: on its lane, faster by the closing", async () => {
