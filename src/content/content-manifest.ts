@@ -10,7 +10,7 @@ import {
   requireAdmission,
   type AdmissionResult,
 } from '../core/admission.js';
-import type { ContentKind } from './content-load-error.js';
+import { CONTENT_KINDS, type ContentKind } from './content-load-error.js';
 
 /**
  * The content manifest's saved format: its entries, its admission and the delivered JSON encoding. It knows no
@@ -30,31 +30,6 @@ export interface ContentManifest {
   readonly files: readonly ContentEntry[];
 }
 
-const CONTENT_KINDS: readonly ContentKind[] = [
-  'course',
-  'course-index',
-  'series',
-  'image',
-  'explosion',
-  'explosion-picture',
-  'screen-picture',
-  'reference-times',
-  'racing-line',
-  'engine-loudness',
-  'vehicle',
-  'vehicle-listing',
-  'vehicle-sprite-set',
-  'vehicle-sprite-index',
-  'driving',
-  'material',
-  'engine-sound',
-  'surface-sound',
-  'audio',
-  'front-end',
-  'puffs',
-  'recording',
-  'music',
-];
 const RELATIVE_PATH = {
   pattern: /^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(?:\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$/,
   patternMessage: 'Expected a relative path of safe segments',

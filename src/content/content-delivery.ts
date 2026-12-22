@@ -103,7 +103,8 @@ export interface CountedReading {
 }
 
 /**
- * A counted reading of `files`, entries of `content`'s manifest decided before reading starts. Loaders run through
+ * A counted reading of `files`, entries of `content`'s manifest decided before reading starts, each once however often
+ * it is named. Loaders run through
  * `read` one at a time, and after each `progress` hears how many bytes of the files are read, of all the files' bytes
  * (their manifest sizes): a file counts once its loader has read it whole. A loader fetches the files it
  * takes, until `fetchAll` fetches every one left at once and loaders take their bytes from there. A loader that takes a file outside the plan, a loader run while
@@ -116,7 +117,7 @@ export function createCountedReading(
   progress: (readBytes: number, totalBytes: number) => void,
 ): CountedReading {
   const planned = new Set(files);
-  const totalBytes = files.reduce((sum, entry) => sum + entry.size, 0);
+  const totalBytes = [...planned].reduce((sum, entry) => sum + entry.size, 0);
   let readBytes = 0;
   // The verified bytes `fetchAll` fetched, until a loader takes them; a failure is met when its loader takes the file.
   const fetched = new Map<ContentEntry, Promise<Uint8Array<ArrayBuffer>>>();

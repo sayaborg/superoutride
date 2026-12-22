@@ -2,30 +2,32 @@ import type { AdmissionDiagnostic } from '../core/admission.js';
 import type { CourseDiagnostic } from '../course/course-diagnostics.js';
 
 /** The kinds of delivered content; the manifest indexes them and missing content names one. */
-export type ContentKind =
-  | 'course'
-  | 'course-index'
-  | 'series'
-  | 'image'
-  | 'explosion'
-  | 'explosion-picture'
-  | 'screen-picture'
-  | 'reference-times'
-  | 'racing-line'
-  | 'engine-loudness'
-  | 'vehicle'
-  | 'vehicle-listing'
-  | 'vehicle-sprite-set'
-  | 'vehicle-sprite-index'
-  | 'driving'
-  | 'material'
-  | 'engine-sound'
-  | 'surface-sound'
-  | 'audio'
-  | 'front-end'
-  | 'puffs'
-  | 'recording'
-  | 'music';
+export const CONTENT_KINDS = Object.freeze([
+  'course',
+  'course-index',
+  'series',
+  'image',
+  'explosion',
+  'explosion-picture',
+  'screen-picture',
+  'reference-times',
+  'racing-line',
+  'engine-loudness',
+  'vehicle',
+  'vehicle-listing',
+  'vehicle-sprite-set',
+  'vehicle-sprite-index',
+  'driving',
+  'material',
+  'engine-sound',
+  'surface-sound',
+  'audio',
+  'front-end',
+  'puffs',
+  'recording',
+  'music',
+] as const);
+export type ContentKind = (typeof CONTENT_KINDS)[number];
 
 /** A required delivered or built file is absent from the content manifest. */
 export interface MissingContentDiagnostic {
