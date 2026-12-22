@@ -30,6 +30,7 @@ import {
   type EngineLoudnessSources,
   type EngineLoudnessDocument,
 } from '../../src/content/engine-loudness.js';
+import { MEASURED_PLACE } from './content-places.js';
 import { ENGINE_LOUDNESS_PATH, engineLoudnessProcedureSha256, measureEngineLoudness } from './engine-loudness.js';
 
 /**
@@ -136,11 +137,7 @@ async function assessMeasurement(store: ContentStore, content: CompiledContent, 
       reason: !savedNames.has(path) ? 'It is absent' : (diagnostic?.message ?? 'Its racing lines are absent'),
     });
   };
-  const savedNames = new Set([
-    ...(await store.list('reference-times')).map((name) => `reference-times/${name}`),
-    ...(await store.list('racing-lines')).map((name) => `racing-lines/${name}`),
-    ...(await store.list('engine-loudness')).map((name) => `engine-loudness/${name}`),
-  ]);
+  const savedNames = new Set(await store.paths(MEASURED_PLACE));
   // The saved JSON at a path, or null when it is absent or not JSON.
   const savedJson = async (path: string): Promise<unknown> => {
     if (!savedNames.has(path)) return null;

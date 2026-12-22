@@ -180,8 +180,8 @@ images are disposable outputs.
 
 ### Measured products
 
-The measurement tool writes the [measured products](content-and-gameplay.md#measured-products) under `content/` from
-the content compiled by the authoring core; it never reads `dist/`:
+The measurement tool writes the [measured products](content-and-gameplay.md#measured-products) under `content/measured/`
+from the content compiled by the authoring core; it never reads `dist/`:
 
 ```sh
 npm run measure -- generate
@@ -422,7 +422,8 @@ npm run apply-changes -- changes.zip
 
 Everything is checked before anything is written, on the checkout seen through the archive; any failure writes
 nothing, so the same archive can be applied again once it is mended. It stops when a changed file's digest in the
-checkout is not the one the archive names (an added file must not exist), when the archive changes a file in the
+checkout is not the one the archive names (an added file must not exist), when a file would lie where nothing under `content/` reads
+(`requireKnownPlaces`, as a file an archive from before a place moved would add), when the archive changes a file in the
 originals' place, when a sprite source the archive adds or changes would write a picture of a name the originals'
 place holds, when such a source does not import, or when the content would not compile. Every such source is imported
 again with Node, and its course images are the import's, never the archive's (the browser and Node may differ in a

@@ -12,6 +12,8 @@ export interface ContentStore {
    * directory is absent.
    */
   list(directory: string): Promise<readonly string[]>;
+  /** The paths of every file under `directory` (`''` the root), at any depth, sorted; none when it is absent. */
+  paths(directory: string): Promise<readonly string[]>;
   /** Save `bytes` at `path`, replacing any file there. */
   write(path: string, bytes: Uint8Array<ArrayBuffer>): Promise<void>;
 }
@@ -43,6 +45,10 @@ export function namesIn(paths: Iterable<string>, directory: string): string[] {
   }
   return names.sort();
 }
+
+/** The paths of `paths` under `directory` (empty at the root), at any depth, sorted. */
+export const pathsUnder = (paths: Iterable<string>, directory: string): string[] =>
+  [...paths].filter((path) => !directory || path.startsWith(`${directory}/`)).sort();
 
 /**
  * The one edit: replace the document at `path` with an admitted value, saved in the repository's JSON layout. The

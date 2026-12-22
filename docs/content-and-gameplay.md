@@ -1638,9 +1638,9 @@ run; a valid checkpoint or FINISH wins an exact expiry tie ([race time and event
 ### Measured products
 
 The measurement tool (`npm run measure`, [Development](development.md#course-commands)) saves the measured products
-under `content/` in the saved JSON layout; nothing else writes them, and they hold no run traces. Each course a class with a clock
-runs has `content/reference-times/<course>.json`, and every course has its [racing lines](#racing-lines), `content/racing-lines/<course>.json`.
-The catalog's engine loudness, `content/engine-loudness/default.json`, is the one measured product of no course; its
+under `content/measured/` in the saved JSON layout; nothing else writes them, and they hold no run traces. Each course a class with a clock
+runs has `content/measured/reference-times/<course>.json`, and every course has its [racing lines](#racing-lines), `content/measured/racing-lines/<course>.json`.
+The catalog's engine loudness, `content/measured/engine-loudness/default.json`, is the one measured product of no course; its
 procedure, format and identities are [Audio](audio.md#engine-loudness)'s.
 
 A reference run depends on the course, the vehicle and the procedure alone: it drives the course's `maxLaps` and a

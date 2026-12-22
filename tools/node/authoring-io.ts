@@ -4,7 +4,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { courseImageNames, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { compileContent, type Compilation } from '../authoring/compile-content.js';
-import { splitContentPath, type ContentStore } from '../authoring/content-store.js';
+import { pathsUnder, splitContentPath, type ContentStore } from '../authoring/content-store.js';
 import {
   coursePath,
   imageNameOfPath,
@@ -180,6 +180,10 @@ async function courseFileStore(file: string, imagesDirectory: string): Promise<C
     list: async (listed: string) => {
       const names = await content.list(listed);
       return listed === directory && !names.includes(name) ? [...names, name].sort() : names;
+    },
+    paths: async (listed: string) => {
+      const paths = await content.paths(listed);
+      return pathsUnder(paths.includes(target) ? paths : [...paths, target], listed);
     },
     write: () => Promise.reject(new Error('The course file store reads only')),
   });

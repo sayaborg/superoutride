@@ -83,7 +83,14 @@ import {
   type SavedReferenceTimes,
 } from './measured-products.js';
 import type { ContentStore } from './content-store.js';
-import { explosionPath, imagePath, readContentPlaces, type ContentPlaces } from './content-places.js';
+import {
+  explosionPath,
+  imagePath,
+  MEASURED_PLACE,
+  readContentPlaces,
+  requireKnownPlaces,
+  type ContentPlaces,
+} from './content-places.js';
 import { createStageRunner, type CompileStage, type CompileStages } from './compile-stages.js';
 
 /** One delivered file: its manifest kind and ID and its exact bytes, which callers read and never modify. */
@@ -626,6 +633,7 @@ async function selectionSteps(
  * the stages of the run's inputs and the selection, which the measured products read.
  */
 async function contentSteps(stage: Stage) {
+  await stage('known-places', requireKnownPlaces);
   const run = await runSteps(stage, null);
   const shown = await presentationSteps(stage, run.places, run.materials);
   const offered = await selectionSteps(stage, run, shown);
@@ -707,9 +715,7 @@ async function measuredFiles(
     ...compiledCourses.map((course) => racingLinePath(course.id)),
     ENGINE_LOUDNESS_PATH,
   ]);
-  const saved = new Set<string>();
-  for (const directory of ['reference-times', 'racing-lines', 'engine-loudness'])
-    for (const name of await store.list(directory)) saved.add(`${directory}/${name}`);
+  const saved = new Set(await store.paths(MEASURED_PLACE));
   for (const path of saved)
     if (!owned.has(path))
       requireLoaded(admit(`content/${path}`, () => staleMeasurement('', 'Nothing measured owns it')));

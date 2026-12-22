@@ -1,6 +1,6 @@
 import { contentDigest } from '../../src/core/content-digest.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
-import { namesIn, type ContentStore } from './content-store.js';
+import { namesIn, pathsUnder, type ContentStore } from './content-store.js';
 import { readAuthoredIndex, type AuthoredIndex } from './authored-index.js';
 
 /**
@@ -42,6 +42,7 @@ export async function openPublishedStore(root: URL): Promise<{ index: AuthoredIn
   const store: ContentStore = Object.freeze({
     read,
     list: async (directory: string) => namesIn(digests.keys(), directory),
+    paths: async (directory: string) => pathsUnder(digests.keys(), directory),
     write: () => Promise.reject(new Error('A published build reads only')),
   });
   return { index, store };

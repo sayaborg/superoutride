@@ -1,4 +1,4 @@
-import { splitContentPath, type ContentStore } from './content-store.js';
+import { pathsUnder, splitContentPath, type ContentStore } from './content-store.js';
 
 /**
  * A content store seen through changes: a changed path reads its new bytes, a deleted one reads as absent, every other
@@ -23,6 +23,13 @@ export function createLayeredStore(
         else names.add(name);
       }
       return [...names].sort();
+    },
+    async paths(directory: string) {
+      const paths = new Set(await base.paths(directory));
+      for (const [path, bytes] of changes)
+        if (bytes === null) paths.delete(path);
+        else paths.add(path);
+      return pathsUnder(paths, directory);
     },
     async write(path: string, bytes: Uint8Array<ArrayBuffer>) {
       changes.set(path, bytes);

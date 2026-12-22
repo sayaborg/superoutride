@@ -24,8 +24,6 @@ async function slice(changes = []) {
     'originals/courses': [`${COURSE}.course.json`],
     series: [`${SERIES}.series.json`],
     'course-sounds': [`${COURSE}.json`],
-    'racing-lines': [`${COURSE}.json`],
-    'reference-times': [`${COURSE}.json`],
   };
   return {
     ...layered,
@@ -33,6 +31,11 @@ async function slice(changes = []) {
       const names = await layered.list(directory);
       return directory in kept ? names.filter((name) => kept[directory].includes(name)) : names;
     },
+    // Each course's measured products are named for it.
+    paths: async (directory) =>
+      (await layered.paths(directory)).filter(
+        (path) => !path.startsWith('measured/') || [`${COURSE}.json`, 'default.json'].includes(path.split('/').at(-1)),
+      ),
   };
 }
 
@@ -75,7 +78,7 @@ test('the content is the delivery short of its measured products; a stale one en
   );
   assert.ok(files.length > content.files.length);
   // Racing lines of another procedure are stale: the delivery ends, its content does not.
-  const path = `racing-lines/${COURSE}.json`;
+  const path = `measured/racing-lines/${COURSE}.json`;
   const stale = await slice([[path, bytes({ ...(await readJson(path)), procedureSha256: '0'.repeat(64) })]]);
   const ended = await deliverContent(stale, { previous: whole });
   assert.deepEqual([ended.ok, ended.diagnostics.map(({ code }) => code)], [false, ['measurement_stale']]);

@@ -20,9 +20,9 @@ import { engineLoudnessProcedureSha256 } from '../../tools/authoring/engine-loud
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
 const saved = async (path) => JSON.parse(await readFile(new URL(`../../content/${path}`, import.meta.url), 'utf8'));
-const lines = await saved('racing-lines/tsukuba.json');
-const times = await saved('reference-times/tsukuba.json');
-const loudness = await saved('engine-loudness/default.json');
+const lines = await saved('measured/racing-lines/tsukuba.json');
+const times = await saved('measured/reference-times/tsukuba.json');
+const loudness = await saved('measured/engine-loudness/default.json');
 const procedures = {
   lines: await procedureSha256(RACING_LINE_PROCEDURE),
   reference: await procedureSha256(REFERENCE_RUN),

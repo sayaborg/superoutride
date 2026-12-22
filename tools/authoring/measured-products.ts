@@ -10,6 +10,7 @@ import {
 } from '../../src/content/racing-line.js';
 import type { RunVehicle } from '../../src/content/run-vehicle.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
+import { MEASURED_PLACE } from './content-places.js';
 import { solveRacingLines, type RacingLineProcedure } from './racing-line.js';
 import { plannedLineSeconds } from './line-time.js';
 import {
@@ -37,9 +38,9 @@ import type { runCourseReference } from './reference-run.js';
 export const REFERENCE_TIMES_FORMAT = Object.freeze({ format: 'superoutride.reference-times', version: 5 } as const);
 
 /** The saved reference times of a course a class runs, under `content/`. */
-export const referenceTimesPath = (courseId: string) => `reference-times/${courseId}.json`;
+export const referenceTimesPath = (courseId: string) => `${MEASURED_PLACE}/reference-times/${courseId}.json`;
 /** The saved racing lines of a course, under `content/`. */
-export const racingLinePath = (courseId: string) => `racing-lines/${courseId}.json`;
+export const racingLinePath = (courseId: string) => `${MEASURED_PLACE}/racing-lines/${courseId}.json`;
 
 type ReferenceRun = ReturnType<typeof runCourseReference>;
 

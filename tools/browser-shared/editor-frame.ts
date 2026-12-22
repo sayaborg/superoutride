@@ -179,6 +179,7 @@ async function start(
   const store: ContentStore = Object.freeze({
     read: (path: string) => view().read(path),
     list: (directory: string) => view().list(directory),
+    paths: (directory: string) => view().paths(directory),
     write: () => Promise.reject(new Error('Edit through the page')),
   });
 
