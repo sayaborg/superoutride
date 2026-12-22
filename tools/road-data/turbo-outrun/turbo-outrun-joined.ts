@@ -107,7 +107,10 @@ export function joinedTurboOutrun(
       placement: o,
       id: use.sizes.toString(16).padStart(5, '0'),
       // As wide as its hit extents, at most its picture's colored columns.
-      body: o.body === null ? null : Math.min(o.body, coloredColumns(pixels, size.width, SHADOW_PEN) * pixel),
+      body:
+        o.body === null
+          ? null
+          : Math.min(o.body, coloredColumns(pixels, size.width, use.shades ? SHADOW_PEN : undefined) * pixel),
     };
   };
 

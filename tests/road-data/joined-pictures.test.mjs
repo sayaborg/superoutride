@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { joinedColors, joinPlan, touchingThings } from '../../tools/road-data/shared/joined-pictures.ts';
+import { coloredColumns } from '../../tools/road-data/shared/pixel-grid.ts';
+import { pictureBody } from '../../tools/road-data/shared/sprite-rules.ts';
 
 /** Pieces laid on one row: each pixel its piece and pen, −1 and 0 where none. */
 const laid = (pixels) => ({
@@ -123,4 +125,15 @@ test('a floating piece the original stands alone keeps its thing pieces; one flo
   assert.deepEqual(floatingAlone.baked, [[0, 1]]);
   // A heap's top placed in no thing but its heaps is baked with each.
   assert.deepEqual(joinPlan([board('a')])[0].baked, [[0, 1]]);
+});
+
+test("a picture's colored columns are its body's: the shadow pen is a color where no shadow is drawn", () => {
+  const picture = { width: 3, height: 1, pixels: Uint8Array.of(10, 1, 10) };
+  for (const [shadowPen, columns] of [
+    [10, 1],
+    [undefined, 3],
+  ]) {
+    assert.equal(coloredColumns(picture.pixels, 3, shadowPen), columns);
+    assert.equal(coloredColumns(pictureBody(picture, shadowPen), 3), columns);
+  }
 });
