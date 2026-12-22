@@ -230,6 +230,8 @@ export function layCourse(options: {
   const path = new CoursePath(lap.pieces);
   const length = path.length;
   const checkpoints = options.checkpoints ?? [];
+  if (options.objects.some((o) => !(o.s >= 0 && o.s <= length)))
+    throw contractUnmet(`${name}'s objects do not all stand on its lap`);
   const colors = options.colors;
   if (colors && !colorsFit(colors, crossSection, options.beyond, length))
     throw contractUnmet(`${name}'s colors do not cover its lap in order, each set's bands lying as its road's`);

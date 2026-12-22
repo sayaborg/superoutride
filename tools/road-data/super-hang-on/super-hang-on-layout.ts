@@ -30,7 +30,7 @@ import { evenly, headingPlan, planFidelity, type PlanElement } from '../shared/h
 import { riseProfile } from '../shared/rise-profile.js';
 import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
 import type { ColorPair, SceneryItem, Section, StripeRate, stripeRates } from './super-hang-on-road.js';
-import type { ScenerySpot } from './super-hang-on-scenery.js';
+import type { PointRun, ScenerySpot } from './super-hang-on-scenery.js';
 import { type EndingFigure, ROAD_MATERIAL } from './super-hang-on-constants.js';
 import { isKerb, stageGround } from '../shared/ground-material.js';
 import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
@@ -243,11 +243,14 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
 
   // The objects: the scenery, the gates' parts, the goal's crowd and the ending's figures.
   const placed: Placed[] = [];
+  // The scenery points' runs an object laid came from.
+  const runs = new Set<PointRun>();
   const across = (x: number) => x * unit;
   for (const spot of inputs.scenery) {
     const { item } = spot;
     const picture = inputs.picture(inputs.spriteList(item.sprite), item.mirrored, item.palette);
     if (!picture) continue;
+    runs.add(spot.run);
     placed.push({
       s: stationOf(length * spot.section + spot.position),
       lateral: across(item.x),
@@ -381,6 +384,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     profile: canon,
     hills: { runs: hills.runs, departure: hills.departure },
     objects: placed.length,
+    runs,
   };
 }
 

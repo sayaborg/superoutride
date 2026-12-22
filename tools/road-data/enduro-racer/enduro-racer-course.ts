@@ -119,11 +119,12 @@ export function enduroRacerCourse(set: RomSet) {
   });
   const words = assembleEnduroRacerSprites(set);
   // The start's gate, where the start's templates stand; the original's hit across, lateral units.
-  const starts = new Set(readStartTemplates(main).map((t) => t.position));
+  const templates = readStartTemplates(main);
+  const starts = new Set(templates.map((t) => t.position));
   if (starts.size !== 1) throw romDiffers("The start's templates do not stand at one position");
   const hit = hitWidth(programs);
   // The objects, their things of several pieces one picture each, the others' pictures named by the uses left.
-  const objects = enduroRacerObjects(programs, unit);
+  const objects = enduroRacerObjects(programs, scenery, templates, unit);
   const joining = enduroRacerJoining(main, words, objects, {
     unit,
     pixelUnits: zoom.pixelUnits,
@@ -183,10 +184,12 @@ export function enduroRacerCourse(set: RomSet) {
     skyBands.lay(skyName(s), () => stageSky(programs, planes, s), PIXEL_ASPECT);
     return skyName(s);
   });
-  const account = enduroRacerAccount(programs, run.count, {
-    slopes: built.slopes,
-    water: built.water.laid,
-  });
+  const account = enduroRacerAccount(
+    programs,
+    run.count,
+    { scenery, templates },
+    { objects: new Set(built.placed.flatMap((o) => o.records)), slopes: built.slopes, water: built.water.laid },
+  );
   return {
     ...built,
     cross,

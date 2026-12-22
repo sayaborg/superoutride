@@ -293,7 +293,12 @@ export function superHangOnCourses(set: RomSet) {
   }));
   const account = superHangOnAccount(
     main,
-    courses.map(({ sections, scenery }, c) => ({ sections, scenery, goal: goal.scenery[c]! })),
+    courses.map(({ sections, scenery }, c) => ({
+      sections,
+      runs: scenery.runs.flat(),
+      placed: built[c]!.road.runs,
+      goal: goal.scenery[c]!,
+    })),
     gates,
     bringOuts,
   );

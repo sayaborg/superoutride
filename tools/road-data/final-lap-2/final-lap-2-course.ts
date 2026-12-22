@@ -51,6 +51,7 @@ import {
   underpassOpening,
   underpassReach,
   UNDERPASS_CLASS,
+  type Scenery,
 } from './final-lap-2-scenery.js';
 import { finalLap2Boards, underpassBoards } from './final-lap-2-boards.js';
 import { limitsReader, type StepLimits } from './final-lap-2-limits.js';
@@ -352,6 +353,7 @@ export function finalLap2Courses(set: RomSet) {
   const scenery = read.map((objects) => objects.filter((o) => boardOf.has(o.kind)));
   const motion = frontMotion(p);
   const fronts: AccountCourses['fronts'][number][] = [];
+  const placedRecords = new Set<Scenery>();
   const courses = COURSE_IDS.map((id, c) => {
     const name = names[c]!;
     const across = courseAcross(p, c, name, tiles, palette, metres);
@@ -415,11 +417,17 @@ export function finalLap2Courses(set: RomSet) {
           image: board.name,
           palette: paletteName(0),
           body: half === null ? null : Math.min(2 * half * lateral, board.colored),
+          record: o,
         };
       }),
-      ...placed.flatMap(({ o, s }) => [
-        { s, lateral: o.x * lateral, image: underpassBoard!.name, palette: paletteName(0), body: null },
-      ]),
+      ...placed.map(({ o, s }) => ({
+        s,
+        lateral: o.x * lateral,
+        image: underpassBoard!.name,
+        palette: paletteName(0),
+        body: null,
+        record: o,
+      })),
     ];
     // Its skies, a section's each, those of one front one sky, and where along the lap each comes in.
     const front = finalLap2Front(p, c);
@@ -489,6 +497,7 @@ export function finalLap2Courses(set: RomSet) {
       ...(edges && { edges }),
     });
     outputs.course(id, laid.document);
+    for (const { record } of objects) placedRecords.add(record);
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     return {
@@ -557,6 +566,7 @@ export function finalLap2Courses(set: RomSet) {
   // The read account: a class 3 object is placed where its kind's picture shows.
   const account = finalLap2Account(p, {
     scenery: read,
+    placed: placedRecords,
     shows: (kind) => boardOf.has(kind),
     underpasses,
     underpassPlaced: underpassBoard !== undefined,
