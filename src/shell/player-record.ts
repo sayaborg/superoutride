@@ -9,7 +9,7 @@ import { createSteeringRule, STEERING_REFERENCES, type SteeringRule } from '../v
  */
 const SETTINGS_ENTRY = { key: 'super-outride-settings', version: 1 };
 const RECORDS_ENTRY = { key: 'super-outride-records', version: 2 };
-export const VOLUME_NAMES = ['master', 'music', 'effects'] as const;
+export const VOLUME_NAMES = Object.freeze(['master', 'music', 'effects'] as const);
 export type VolumeName = (typeof VOLUME_NAMES)[number];
 const CAMERA_YAW_SOURCES: readonly CameraYawSource[] = ['FACING', 'MOVING'];
 const VEHICLE_FORMS: readonly VehicleForm[] = ['car', 'bike'];
@@ -26,7 +26,7 @@ export const RESOLUTIONS = Object.freeze({
 });
 export type Resolution = keyof typeof RESOLUTIONS;
 /** The RESOLUTION steps in the order SETTINGS offers them. */
-export const RESOLUTION_STEPS = Object.keys(RESOLUTIONS) as readonly Resolution[];
+export const RESOLUTION_STEPS = Object.freeze(Object.keys(RESOLUTIONS) as Resolution[]);
 
 /** What the camera follows by vehicle form until the player chooses: a car's heading, a bike's direction of travel. */
 export const DEFAULT_CAMERAS: Readonly<Record<VehicleForm, CameraYawSource>> = Object.freeze({

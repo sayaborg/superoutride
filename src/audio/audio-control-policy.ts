@@ -1,16 +1,17 @@
+import { deepFreeze } from '../core/admission.js';
 import { DEFAULT_AUDIO_SETTINGS, type ControlSettings } from './audio-settings.js';
 import { resolveRangedSettings, type SettingRange } from './setting-ranges.js';
 
 // About a quarter to four times each default.
-export const CONTROL_SETTING_RANGES: Readonly<Record<keyof ControlSettings, SettingRange>> = Object.freeze({
-  observationSeconds: Object.freeze({ min: 0.006, max: 0.1, step: 0.001 }),
-  gainSeconds: Object.freeze({ min: 0.006, max: 0.1, step: 0.001 }),
-  mixSeconds: Object.freeze({ min: 0.004, max: 0.06, step: 0.001 }),
-  panSeconds: Object.freeze({ min: 0.015, max: 0.24, step: 0.001 }),
-  fadeSeconds: Object.freeze({ min: 0.003, max: 0.04, step: 0.001 }),
-  componentSeconds: Object.freeze({ min: 0.001, max: 0.02, step: 0.001 }),
-  transitionSeconds: Object.freeze({ min: 0.023, max: 0.36, step: 0.001 }),
-  musicFadeSeconds: Object.freeze({ min: 0.5, max: 8, step: 0.1 }),
+export const CONTROL_SETTING_RANGES: Readonly<Record<keyof ControlSettings, SettingRange>> = deepFreeze({
+  observationSeconds: { min: 0.006, max: 0.1, step: 0.001 },
+  gainSeconds: { min: 0.006, max: 0.1, step: 0.001 },
+  mixSeconds: { min: 0.004, max: 0.06, step: 0.001 },
+  panSeconds: { min: 0.015, max: 0.24, step: 0.001 },
+  fadeSeconds: { min: 0.003, max: 0.04, step: 0.001 },
+  componentSeconds: { min: 0.001, max: 0.02, step: 0.001 },
+  transitionSeconds: { min: 0.023, max: 0.36, step: 0.001 },
+  musicFadeSeconds: { min: 0.5, max: 8, step: 0.1 },
 });
 
 export function resolveControlSettings(overrides: Partial<ControlSettings> = {}): ControlSettings {

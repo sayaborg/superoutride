@@ -1,34 +1,34 @@
+import { deepFreeze } from '../core/admission.js';
 import { clamp } from '../core/math.js';
 import { DEFAULT_AUDIO_SETTINGS, type ControlSettings, type MixSettings } from './audio-settings.js';
 import { fadeToSilence, follow } from './audio-parameter.js';
-import { resolveRangedSettings } from './setting-ranges.js';
+import { resolveRangedSettings, type SettingRange } from './setting-ranges.js';
 
 /**
  * The buses and what each declares: `live` buses sound only while a vehicle is driven (a run, or SELECT VEHICLE's
  * ENGINE page). A new sound kind adds one bus
  * here and connects its voices to that bus's input.
  */
-const BUS_DECLARATIONS = Object.freeze({
-  engine: Object.freeze({ live: true }),
-  tire: Object.freeze({ live: true }),
-  music: Object.freeze({ live: false }),
-  effects: Object.freeze({ live: false }),
-  contact: Object.freeze({ live: true }),
+const BUS_DECLARATIONS = deepFreeze({
+  engine: { live: true },
+  tire: { live: true },
+  music: { live: false },
+  effects: { live: false },
+  contact: { live: true },
 });
 export type SoundBus = keyof typeof BUS_DECLARATIONS;
 export const SOUND_BUSES = Object.freeze(Object.keys(BUS_DECLARATIONS) as SoundBus[]);
 /** Whether `bus` sounds only while a vehicle is driven. */
 export const isLiveBus = (bus: SoundBus): boolean => BUS_DECLARATIONS[bus].live;
 
-export const MIX_SETTING_RANGES: Readonly<Record<keyof MixSettings, { min: number; max: number; step: number }>> =
-  Object.freeze({
-    thresholdDb: Object.freeze({ min: -40, max: 0, step: 1 }),
-    kneeDb: Object.freeze({ min: 0, max: 40, step: 1 }),
-    ratio: Object.freeze({ min: 1, max: 20, step: 0.5 }),
-    attackSeconds: Object.freeze({ min: 0.001, max: 0.1, step: 0.001 }),
-    releaseSeconds: Object.freeze({ min: 0.02, max: 1, step: 0.01 }),
-    engineDriveLufs: Object.freeze({ min: -40, max: 0, step: 0.1 }),
-  });
+export const MIX_SETTING_RANGES: Readonly<Record<keyof MixSettings, SettingRange>> = deepFreeze({
+  thresholdDb: { min: -40, max: 0, step: 1 },
+  kneeDb: { min: 0, max: 40, step: 1 },
+  ratio: { min: 1, max: 20, step: 0.5 },
+  attackSeconds: { min: 0.001, max: 0.1, step: 0.001 },
+  releaseSeconds: { min: 0.02, max: 1, step: 0.01 },
+  engineDriveLufs: { min: -40, max: 0, step: 0.1 },
+});
 
 export function resolveMixSettings(overrides: Partial<MixSettings> = {}): MixSettings {
   return resolveRangedSettings(MIX_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.mix, overrides);
