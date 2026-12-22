@@ -2441,7 +2441,8 @@ places are read, and its racing lines are measured as any course's. The original
 K's decisions (2026-10-31 and 2026-11-11): a course's music goes with the course. Its sounds are a document under
 `content/course-sounds/` (`superoutride.course-sounds` version 1, `{format, version, courses, race}`), outside the
 course document, so that changing them changes no course identity, record or measured product. `courses` names the
-courses it serves, at least one, unique (an original's courses may share one; a product course takes its original's);
+courses it serves, at least one, unique (an original's courses may share one; a product course takes its original's, so naming one is `invalid_value`, as
+in the [course texts](#course-texts));
 `race` names its race tracks, delivered music tracks by ID, 1 to 16, unique, in order. A course is in at most one
 document; a document may name a course not yet raised. The build admits them and the [course index](#course-index)
 carries each course's race tracks, none for a course no document names. A run requested from the selection screens
