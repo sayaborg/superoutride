@@ -26,7 +26,7 @@ export interface ObjectPiece {
   readonly hit: { readonly centre: number; readonly half: number } | null;
 }
 
-/** What a type is drawn at: the race's lap (its lap word, 1 to 3) and time of day (its colours' word, 0 to 7). */
+/** What a type is drawn at: the race's lap (its lap word, 0 to 3) and time of day (its colours' word, 0 to 7). */
 export interface ObjectConditions {
   readonly lap: number;
   readonly time: number;
@@ -90,7 +90,7 @@ export const putOut = (record: RoadsideRecord) => record.position < LAP;
  * A type's scale (M 0x82B4): the word at the long at 0x24004 plus twice its type, by which the program multiplies an
  * object's zoom over 256; a picture's pixel is that over 256 lateral units.
  */
-export function typeScale(main: Uint8Array, type: number): number {
+function typeScale(main: Uint8Array, type: number): number {
   must(
     match(main, 0x82b4, [0x2479, 0x0002, 0x4004, 0x1215, 0xd241, 0xc27c, 0x00fe, 0x3232, 0x1000, 0xccc1]),
     "a type's scale read (M 0x82B4)",
@@ -142,18 +142,35 @@ function freed(main: Uint8Array, at: number): boolean {
 /** A piece of a type read from its routine: its extents raw (tested or not by the type). */
 type Raw = Omit<ObjectPiece, 'hit'> & { readonly extents: { readonly centre: number; readonly half: number } };
 
+/** What a type's routine puts on the road, read once: its pieces for a record's lateral and variant in the conditions. */
+type Form = (lateral: number, variant: number, conditions: ObjectConditions) => readonly Raw[];
+
+/** One of the forms the routines are written in: `start`'s routine read as it, or null where it is not. */
+type FormReader = (main: Uint8Array, start: number, extents: Raw['extents']) => Form | null;
+
+/** One picture at the record's lateral, on the ground. */
+const one = (
+  extents: Raw['extents'],
+  lateral: number,
+  { picture, code, mirrored = false }: { readonly picture: number; readonly code: number; readonly mirrored?: boolean },
+): Raw[] => [{ picture, lateral, height: 0, code: code & 0xff, mirrored, extents }];
+
 /**
  * The lap gate a routine may open with: `cmp.w #n` of the lap word, then `bcc.w`, `bcs.w` or `bne.w` to its end, the
- * type drawn on laps below n, from n, or on n alone. Its length in words and whether `lap` passes it.
+ * type drawn on laps below n, from n, or on n alone. Its length in words and which laps pass it.
  */
-function lapGate(main: Uint8Array, at: number, lap: number): { words: number; drawn: boolean } {
+function lapGate(main: Uint8Array, at: number): { words: number; drawn: (lap: number) => boolean } {
   const gate = match(main, at, [0x302e, 0x0408, 0xb07c, null, null, null]);
-  if (!gate) return { words: 0, drawn: true };
+  if (!gate) return { words: 0, drawn: () => true };
   const [n, op, d] = gate as [number, number, number];
   if (!freed(main, branch16(at + 10, d)))
     throw romDiffers(`The lap gate at 0x${at.toString(16)} does not end its routine`);
-  const drawn = { 0x6400: lap < n, 0x6500: lap >= n, 0x6600: lap === n }[op];
-  if (drawn === undefined) throw romDiffers(`The lap gate at 0x${at.toString(16)} is no branch this reading knows`);
+  const drawn = {
+    0x6400: (lap: number) => lap < n,
+    0x6500: (lap: number) => lap >= n,
+    0x6600: (lap: number) => lap === n,
+  }[op];
+  if (!drawn) throw romDiffers(`The lap gate at 0x${at.toString(16)} is no branch this reading knows`);
   return { words: 6, drawn };
 }
 
@@ -177,13 +194,17 @@ const PIECE_LOOPS = [
   },
 ] as const;
 
-type Field = (typeof PIECE_LOOPS)[number]['fields'][number] | 'offset' | 'code';
+/** A record of a pieces' table: its mirroring's word only where its loop reads one. */
+interface PieceRow extends Record<Exclude<PieceField, 'mirror'>, number> {
+  readonly mirror?: number;
+}
+type PieceField = (typeof PIECE_LOOPS)[number]['fields'][number];
 
 /** `count` records of `fields` from `table`, each word a field. */
-const records = (main: Uint8Array, table: number, count: number, fields: readonly Field[]) =>
+const records = <F extends string>(main: Uint8Array, table: number, count: number, fields: readonly F[]) =>
   Array.from({ length: count }, (_, k) =>
     Object.fromEntries(fields.map((f, i) => [f, sword(main, table + 2 * (k * fields.length + i))])),
-  ) as Record<Field, number>[];
+  ) as Record<F, number>[];
 
 /** The count a `moveq #n,d7` sets, checked. */
 const loopCount = (op: number) => {
@@ -191,48 +212,22 @@ const loopCount = (op: number) => {
   return (op & 0xff) + 1;
 };
 
-/**
- * The pieces a record of type word `type`, at lateral `lateral`, puts on the road in `conditions`, its type's
- * routine read as one of the forms below; none where its type is not drawn in them. A form unknown stops the reading.
- */
-export function objectPieces(
-  main: Uint8Array,
-  record: Pick<RoadsideRecord, 'lateral' | 'type'>,
-  conditions: ObjectConditions,
-): ObjectPiece[] {
-  const [type, variant] = [record.type & 0x7f, record.type >> 8];
-  if ((record.type & 0xff) !== type) throw romDiffers(`Roadside type 0x${record.type.toString(16)} sets bit 7`);
-  const start = startOf(main, type);
-  const { tested, extents } = hitOf(main, type);
-  const pieces = read(main, start, record.lateral, variant, conditions, extents);
-  return pieces.map(({ extents: e, ...piece }) =>
-    Object.freeze({ ...piece, hit: tested && e.half > 0 ? Object.freeze({ ...e }) : null }),
-  );
-}
+/** One picture: its code and picture, then its end, an animation's counter cleared, or mirrored right of the centre. */
+const single: FormReader = (main, start, extents) => {
+  const read = match(main, start, [0x1b7c, null, 0x000a, 0x3b7c, null, 0x0008]);
+  if (!read) return null;
+  const [code, picture] = read as [number, number];
+  const tail = start + 12;
+  if (match(main, tail, [0x4e75]) || match(main, tail, [0x2b7c, 0x0000, 0x0000, 0x0018, 0x4e75]))
+    return (lateral) => one(extents, lateral, { picture, code });
+  if (match(main, tail, [0x302d, 0x0002, 0x6b06, 0x1b7c, 0x0001, 0x000b, 0x4e75]))
+    return (lateral) => one(extents, lateral, { picture, code, mirrored: lateral >= 0 });
+  return null;
+};
 
-function read(
-  main: Uint8Array,
-  start: number,
-  lateral: number,
-  variant: number,
-  conditions: ObjectConditions,
-  extents: Raw['extents'],
-): Raw[] {
-  const one = (picture: number, code: number, mirrored = false): Raw[] => [
-    { picture, lateral, height: 0, code: code & 0xff, mirrored, extents },
-  ];
-  // One picture: its code and picture, then its end, an animation's counter cleared, or mirrored right of the centre.
-  const single = match(main, start, [0x1b7c, null, 0x000a, 0x3b7c, null, 0x0008]);
-  if (single) {
-    const [code, picture] = single as [number, number];
-    const tail = start + 12;
-    if (match(main, tail, [0x4e75]) || match(main, tail, [0x2b7c, 0x0000, 0x0000, 0x0018, 0x4e75]))
-      return one(picture, code);
-    if (match(main, tail, [0x302d, 0x0002, 0x6b06, 0x1b7c, 0x0001, 0x000b, 0x4e75]))
-      return one(picture, code, lateral >= 0);
-  }
-  // One picture mirrored right of the centre, another at one time of day.
-  const timed = match(main, start, [
+/** One picture mirrored right of the centre, another at one time of day. */
+const timed: FormReader = (main, start, extents) => {
+  const read = match(main, start, [
     0x302d,
     0x0002,
     0x6b06,
@@ -255,12 +250,15 @@ function read(
     0x000a,
     0x4e75,
   ]);
-  if (timed) {
-    const [picture, time, other, code] = timed as [number, number, number, number];
-    return one(conditions.time * 2 === time ? other : picture, code, lateral >= 0);
-  }
-  // A picture and code by the variant's bits, past the last its fallback; one entry mirrored left of the centre.
-  const byVariant = match(main, start, [
+  if (!read) return null;
+  const [picture, time, other, code] = read as [number, number, number, number];
+  return (lateral, _, conditions) =>
+    one(extents, lateral, { picture: conditions.time * 2 === time ? other : picture, code, mirrored: lateral >= 0 });
+};
+
+/** A picture and code by the variant's bits, past the last its fallback; one entry mirrored left of the centre. */
+const byVariant: FormReader = (main, start, extents) => {
+  const read = match(main, start, [
     0x7000,
     0x102d,
     0x0001,
@@ -290,15 +288,20 @@ function read(
     0x000a,
     0x4e75,
   ]);
-  if (byVariant) {
-    const [mask, last, fallback, mirroredAt, d] = byVariant as [number, number, number, number, number];
-    if (d >> 8) throw romDiffers(`The variants' table at 0x${start.toString(16)} is indexed by another register`);
+  if (!read) return null;
+  const [mask, last, fallback, mirroredAt, d] = read as [number, number, number, number, number];
+  if (d >> 8) throw romDiffers(`The variants' table at 0x${start.toString(16)} is indexed by another register`);
+  return (lateral, variant) => {
     const index = (variant & mask) > (last & 0xff) ? fallback & 0xff : variant & mask;
     const entry = start + 42 + ((d << 24) >> 24) + 2 * index;
-    return one(word(main, entry), word(main, entry + 2), index === (mirroredAt & 0xff) && lateral < 0);
-  }
-  // A picture by the variant's high bits less a word of the program, the next one left of the centre.
-  const family = match(main, start, [
+    const mirrored = index === (mirroredAt & 0xff) && lateral < 0;
+    return one(extents, lateral, { picture: word(main, entry), code: word(main, entry + 2), mirrored });
+  };
+};
+
+/** A picture by the variant's high bits less a word of the program, the next one left of the centre. */
+const family: FormReader = (main, start, extents) => {
+  const read = match(main, start, [
     0x1b7c,
     null,
     0x000a,
@@ -325,39 +328,47 @@ function read(
     0x0008,
     0x4e75,
   ]);
-  if (family) {
-    const [code, high, low, , tableHigh, tableLow] = family as [number, number, number, number, number, number];
-    const step = (variant & 0xf0) - word(main, (high << 16) | low);
+  if (!read) return null;
+  const [code, high, low, , tableHigh, tableLow] = read as [number, number, number, number, number, number];
+  const less = word(main, (high << 16) | low);
+  return (lateral, variant) => {
+    const step = (variant & 0xf0) - less;
     if (!(step > 0)) throw romDiffers(`Variant 0x${variant.toString(16)} draws no picture of its family`);
     const index = (((step & 0xff) >> 2) | ((step << 6) & 0xc0)) + (lateral < 0 ? 2 : 0);
-    return one(word(main, ((tableHigh << 16) | tableLow) + index), code);
-  }
-  // Pieces from a table, each in a slot of its own, behind a lap gate or none; the parent freed.
-  const gate = lapGate(main, start, conditions.lap);
+    return one(extents, lateral, { picture: word(main, ((tableHigh << 16) | tableLow) + index), code });
+  };
+};
+
+/** Pieces from a table, each in a slot of its own, behind a lap gate or none; the parent freed. */
+const table: FormReader = (main, start) => {
+  const gate = lapGate(main, start);
   const at = start + 2 * gate.words;
   const head = match(main, at, [0x1b7c, null, 0x000a, 0x41ed, 0x0040, 0x43fa, null, null]);
-  if (head) {
+  const loop = head && PIECE_LOOPS.find((l) => match(main, at + 16, l.words));
+  if (loop) {
     const [code, d, count] = head as [number, number, number];
-    const loop = PIECE_LOOPS.find((l) => match(main, at + 16, l.words));
-    if (loop) {
-      if (!gate.drawn) return [];
-      return records(main, branch16(at + 12, d), loopCount(count), loop.fields).map((r) => ({
-        picture: r.picture,
-        lateral: r.lateral,
-        height: r.height,
-        code: code & 0xff,
-        mirrored: 'mirror' in r && (r.mirror! & 1) === 1,
-        extents: { centre: r.centre, half: r.half },
-      }));
-    }
+    const rows: readonly PieceRow[] = records(main, branch16(at + 12, d), loopCount(count), loop.fields);
+    const pieces = rows.map((r) => ({
+      picture: r.picture,
+      lateral: r.lateral,
+      height: r.height,
+      code: code & 0xff,
+      mirrored: ((r.mirror ?? 0) & 1) === 1,
+      extents: { centre: r.centre, half: r.half },
+    }));
+    return (_, __, { lap }) => (gate.drawn(lap) ? pieces : []);
   }
-  if (gate.words) {
-    // A type drawn on one lap alone, the finish's, past the race's laps: its gate is all that is read.
-    if (match(main, start + 8, [0x6600]) && !gate.drawn) return [];
+  if (!gate.words) return null;
+  // A type drawn on one lap alone, the finish's, past the race's laps: its gate is all that is read.
+  return (_, __, { lap }) => {
+    if (match(main, start + 8, [0x6600]) && !gate.drawn(lap)) return [];
     throw romDiffers(`The routine at 0x${start.toString(16)} is no form this reading knows`);
-  }
-  // Two pieces about the parent's lateral, from one table or, the variant's bit 6 set, another; their code the parent's.
-  const pair = match(main, start, [
+  };
+};
+
+/** Two pieces about the parent's lateral, from one table or, the variant's bit 6 set, another; their code the parent's. */
+const pair: FormReader = (main, start) => {
+  const read = match(main, start, [
     0x41ed,
     0x0040,
     0xb1fc,
@@ -411,11 +422,14 @@ function read(
     0x4295,
     0x4e75,
   ]);
-  if (pair) {
-    const [, d, count, otherHigh, otherLow, code] = pair as [number, number, number, number, number, number];
-    const table = variant & 0x40 ? (otherHigh << 16) | otherLow : branch16(start + 18, d);
-    const fields = ['offset', 'height', 'picture', 'mirror', 'centre', 'half'] as const;
-    return records(main, table, loopCount(count), fields).map((r) => ({
+  if (!read) return null;
+  const [, d, count, otherHigh, otherLow, code] = read as [number, number, number, number, number, number];
+  const fields = ['offset', 'height', 'picture', 'mirror', 'centre', 'half'] as const;
+  const [plain, other] = [branch16(start + 18, d), (otherHigh << 16) | otherLow].map((at) =>
+    records(main, at, loopCount(count), fields),
+  );
+  return (lateral, variant) =>
+    (variant & 0x40 ? other! : plain!).map((r) => ({
       picture: r.picture,
       lateral: lateral + r.offset,
       height: r.height,
@@ -423,9 +437,11 @@ function read(
       mirrored: (r.mirror & 1) === 1,
       extents: { centre: r.centre, half: r.half },
     }));
-  }
-  // Pieces at the parent's lateral, each its height, picture and code.
-  const stack = match(main, start, [
+};
+
+/** Pieces at the parent's lateral, each its height, picture and code. */
+const stack: FormReader = (main, start) => {
+  const read = match(main, start, [
     0x41ed,
     0x0040,
     0x43fa,
@@ -458,10 +474,12 @@ function read(
     0x4295,
     0x4e75,
   ]);
-  if (stack) {
-    const [d, count] = stack as [number, number];
-    const fields = ['height', 'picture', 'code', 'centre', 'half'] as const;
-    return records(main, branch16(start + 6, d), loopCount(count), fields).map((r) => ({
+  if (!read) return null;
+  const [d, count] = read as [number, number];
+  const fields = ['height', 'picture', 'code', 'centre', 'half'] as const;
+  const pieces = records(main, branch16(start + 6, d), loopCount(count), fields);
+  return (lateral) =>
+    pieces.map((r) => ({
       picture: r.picture,
       lateral,
       height: r.height,
@@ -469,9 +487,11 @@ function read(
       mirrored: false,
       extents: { centre: r.centre, half: r.half },
     }));
-  }
-  // A pole at the parent's lateral and a flag beside it, mirrored on odd laps; the flag's first frame (its step waves it).
-  const flag = match(main, start, [
+};
+
+/** A pole at the parent's lateral and a flag beside it, mirrored on odd laps; the flag's first frame (its step waves it). */
+const flag: FormReader = (main, start, extents) => {
+  const read = match(main, start, [
     0x3b7c,
     null,
     0x0008,
@@ -543,20 +563,60 @@ function read(
     0x000a,
     0x4e75,
   ]);
-  if (flag) {
-    const [pole, poleCode, , high, low, , code] = flag as [number, number, number, number, number, number, number];
-    const table = (high << 16) | low;
-    return [
-      ...one(pole, poleCode),
-      {
-        picture: word(main, table),
-        lateral: lateral + sword(main, table + 2),
-        height: sword(main, table + 4),
-        code: code & 0xff,
-        mirrored: (conditions.lap & 1) === 1,
-        extents: { centre: 0, half: 0 },
-      },
-    ];
+  if (!read) return null;
+  const [pole, poleCode, , high, low, , code] = read as [number, number, number, number, number, number, number];
+  const at = (high << 16) | low;
+  const [picture, aside, height] = [word(main, at), sword(main, at + 2), sword(main, at + 4)];
+  return (lateral, _, { lap }) => [
+    ...one(extents, lateral, { picture: pole, code: poleCode }),
+    {
+      picture,
+      lateral: lateral + aside,
+      height,
+      code: code & 0xff,
+      mirrored: (lap & 1) === 1,
+      extents: { centre: 0, half: 0 },
+    },
+  ];
+};
+
+const FORMS: readonly FormReader[] = [single, timed, byVariant, family, table, pair, stack, flag];
+
+/** A roadside type: its scale (`typeScale`) and what a record of it puts on the road in the conditions. */
+export interface RoadsideType {
+  readonly scale: number;
+  readonly pieces: (
+    record: Pick<RoadsideRecord, 'lateral' | 'type'>,
+    conditions: ObjectConditions,
+  ) => readonly ObjectPiece[];
+}
+
+/**
+ * The roadside type of type word `type`: its routine read as the one of `FORMS` it is written in, its table and extents
+ * with it, once for every record of it. A form unknown stops the reading.
+ */
+function roadsideType(main: Uint8Array, type: number): RoadsideType {
+  const start = startOf(main, type);
+  const { tested, extents } = hitOf(main, type);
+  let form: Form | null = null;
+  for (const reader of FORMS) if ((form ??= reader(main, start, extents))) break;
+  if (!form) throw romDiffers(`The routine at 0x${start.toString(16)} is no form this reading knows`);
+  const drawn = form;
+  return {
+    scale: typeScale(main, type),
+    pieces: (record, conditions) =>
+      drawn(record.lateral, record.type >> 8, conditions).map(({ extents: e, ...piece }) =>
+        Object.freeze({ ...piece, hit: tested && e.half > 0 ? Object.freeze({ ...e }) : null }),
+      ),
+  };
+}
+
+/** The types of `records`, by type (a type word's low byte, the high one a record's variant). */
+export function roadsideTypes(main: Uint8Array, records: readonly RoadsideRecord[]): (type: number) => RoadsideType {
+  const types = new Map<number, RoadsideType>();
+  for (const { type } of records) {
+    if (type & 0x80) throw romDiffers(`Roadside type 0x${type.toString(16)} sets bit 7`);
+    if (!types.has(type & 0x7f)) types.set(type & 0x7f, roadsideType(main, type & 0x7f));
   }
-  throw romDiffers(`The routine at 0x${start.toString(16)} is no form this reading knows`);
+  return (type) => types.get(type & 0x7f)!;
 }

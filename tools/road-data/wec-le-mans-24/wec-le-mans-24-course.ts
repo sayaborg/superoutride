@@ -8,7 +8,7 @@ import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
 import { curveReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
-import { accountRow, readAccount } from '../shared/read-account.js';
+import { readAccount, recordsRow, wholeTable } from '../shared/read-account.js';
 import type { ColorStretch } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { VERTICAL_RULES, LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
@@ -17,7 +17,7 @@ import { cloudBand, cloudBankBand, timeSteps, type TimeOfDay } from './wec-le-ma
 import { laidProfile } from '../shared/vertical-curves.js';
 import { PIXEL_ASPECT } from '../konami/gx602-display.js';
 import { wecLeMans24Boards, type LaidPiece } from './wec-le-mans-24-boards.js';
-import { objectPieces, putOut, roadside, typeScale } from './wec-le-mans-24-objects.js';
+import { putOut, roadside, roadsideTypes, type RoadsideRecord } from './wec-le-mans-24-objects.js';
 import {
   assembleWecLeMans24Main,
   assembleWecLeMans24Road,
@@ -125,6 +125,7 @@ function gateStretches<T extends { readonly time: TimeOfDay }>(
  */
 function wecLeMans24RaceObjects(
   main: Uint8Array,
+  records: readonly RoadsideRecord[],
   go: number,
   end: number,
   station: (p: number) => number,
@@ -137,8 +138,9 @@ function wecLeMans24RaceObjects(
     'the place ahead objects are put out at (add.l #)',
   );
   const ahead = high * 0x10000 + low;
-  const kept = roadside(main).filter(putOut);
-  const placed: { position: number; lap: number; record: (typeof kept)[number] }[] = [];
+  const kept = records.filter(putOut);
+  const typeOf = roadsideTypes(main, kept);
+  const placed: { position: number; lap: number; record: RoadsideRecord }[] = [];
   for (let lap = 0; lap * LAP < end; lap++)
     for (const record of kept) {
       const position = lap * LAP + record.position;
@@ -149,11 +151,12 @@ function wecLeMans24RaceObjects(
   const laid: LaidPiece[] = placed.flatMap(({ position, lap, record: r }, k) => {
     const s = round3(station(position));
     const time = timeAt(s);
-    return objectPieces(main, r, { lap, time }).map((piece, order) => ({
+    const { scale, pieces } = typeOf(r.type);
+    return pieces(r, { lap, time }).map((piece, order) => ({
       course: RACE_ID,
       record: k,
       s,
-      scale: typeScale(main, r.type),
+      scale,
       piece,
       order,
       time,
@@ -161,7 +164,7 @@ function wecLeMans24RaceObjects(
   });
   const byLapWord: Record<number, number> = {};
   for (const { lap } of placed) byLapWord[lap] = (byLapWord[lap] ?? 0) + 1;
-  return { laid, records: placed.length, byLapWord };
+  return { laid, records: placed.map(({ record }) => record), byLapWord };
 }
 
 /**
@@ -193,11 +196,22 @@ function wecLeMans24Course(set: RomSet) {
   const tiles = assembleWecLeMans24Tiles(set);
   const curve = roadTable(sub, 'curve');
   const height = roadTable(sub, 'height');
-  const picture = wecLeMans24RoadPicture(main, sub, road, DAY);
+  // Its times of day (K, 2026-12-13, 2026-12-14): from its start's step, each crossing of a gate steps from one entry of
+  // its table to the next.
+  const crossingPlaces = raceCrossings(checkpointPositions(main), clock.laps);
+  const first = startStep(main, changeTicks(main));
+  const steps = timeSteps(main, first + crossingPlaces.length + 1).slice(first);
+  const picture = wecLeMans24RoadPicture(
+    main,
+    sub,
+    road,
+    steps.map((step) => step.time),
+  );
+  const day = picture.colours(DAY);
   const half = (TRACK_LANES['wec-le-mans-24'] * LANE_METRES) / 2;
-  const ground = picture.ground[0]!;
+  const ground = day.ground[0]!;
   // Its ground's material by its day's two colours (`groundMaterial`), whatever the time.
-  const groundIs = groundMaterial(picture.ground);
+  const groundIs = groundMaterial(day.ground);
   // Each time's sky: its back layer, its clouds or at an overcast time its bank of cloud, its one band, facing it; its
   // front layer's scenery, a strip along the road rather than a turn, is not laid (K, 2026-12-12).
   const skyBands = new SkyBandsReport();
@@ -214,19 +228,15 @@ function wecLeMans24Course(set: RomSet) {
   };
   // Its road's and ground's colours at a time of day.
   const colourSet = (time: TimeOfDay) => {
-    const { crossSection, ground } = wecLeMans24RoadPicture(main, sub, road, time.time);
+    const { crossSection, ground } = picture.colours(time.time);
     return { time, crossSection, beyond: ground[0]! };
   };
   const period = stripePeriod(sub);
   const raceInputs = { go: clock.grid, metres: clock.metres, limit: picture.limit, lane: half };
   const raceStation = raceStations(raceInputs).station;
-  const raceEnd = raceStation(raceEnds(curve, clock.laps).end);
-  // Its times of day (K, 2026-12-13, 2026-12-14): from its start's step, each crossing of a gate steps from one entry of
-  // its table to the next, its colours changing from gate to gate.
-  const first = startStep(main, changeTicks(main));
-  const crossings = raceCrossings(checkpointPositions(main), clock.laps).map(raceStation);
-  const steps = timeSteps(main, first + crossings.length + 1).slice(first);
-  const raceColors = gateStretches(crossings, raceEnd, steps.map(colourSet));
+  const { end } = raceEnds(curve, clock.laps);
+  // Its colours change from gate to gate.
+  const raceColors = gateStretches(crossingPlaces.map(raceStation), raceStation(end), steps.map(colourSet));
   // Its skies: its first time's, then the next time's at each change, over its stretch.
   const raceSkies = [
     { s: 0, ...skyOf(steps[0]!), transition: 0 },
@@ -234,10 +244,12 @@ function wecLeMans24Course(set: RomSet) {
       .filter((t) => t.before !== null)
       .map((t) => ({ s: t.from, ...skyOf(t.colors.time), transition: t.to - t.from })),
   ];
+  const records = roadside(main);
   const raceObjects = wecLeMans24RaceObjects(
     main,
+    records,
     clock.grid,
-    raceEnds(curve, clock.laps).end,
+    end,
     raceStation,
     // Each object at the time of its place's mix nearer it (K, 2026-12-13).
     (s) => {
@@ -268,19 +280,20 @@ function wecLeMans24Course(set: RomSet) {
   skyBands.write(outputs);
   for (const { image } of boards.images) outputs.file(image.path, image.bytes);
   for (const piece of boards.pieces) outputs.piece(piece);
-  const records = roadside(main);
-  const kept = records.filter(putOut).length;
-  // Its curve table's records make its road's plan, its height table's its heights; its roadside list's records past its
-  // lap's end are never put out.
+  // Its curve table's records make its road's plan, its height table's its heights. A roadside record past its lap's end
+  // is never put out, and one of a type no lap of its race draws (its gate a lap word past them) stands past its end.
+  const recordsOf = (things: readonly { readonly records: readonly number[] }[]) =>
+    new Set(things.flatMap((thing) => thing.records.map((k) => raceObjects.records[k]!)));
+  const drawn = new Set(raceObjects.laid.map((piece) => raceObjects.records[piece.record]!));
   const account = readAccount([
-    accountRow({ table: 'curve table', read: 'S 0x493A', records: curve.length, placed: curve.length }),
-    accountRow({ table: 'height table', read: 'S 0x493A', records: height.length, placed: height.length }),
-    accountRow({
+    wholeTable('curve table', 'S 0x493A', curve.length),
+    wholeTable('height table', 'S 0x493A', height.length),
+    recordsRow({
       table: 'roadside list',
       read: 'M 0x879C',
-      records: records.length,
-      placed: kept,
-      notPlaced: { 'off-course': records.length - kept },
+      records,
+      placed: recordsOf(boards.placements),
+      rest: (record) => (drawn.has(record) ? 'unread' : 'off-course'),
     }),
   ]);
   const raceProfile = laidProfile(race.heights);
@@ -317,7 +330,7 @@ function wecLeMans24Course(set: RomSet) {
         },
         // Its objects: records put out, by the lap word they are put out at, and pieces.
         objects: {
-          records: raceObjects.records,
+          records: raceObjects.records.length,
           pieces: raceObjects.laid.length,
           byLapWord: raceObjects.byLapWord,
         },
@@ -339,7 +352,7 @@ function wecLeMans24Course(set: RomSet) {
       pixelMetres: Number(picture.pixel.toPrecision(5)),
       limit: round3(picture.limit),
       stripes: { positions: period, metres: round3(period * clock.metres) },
-      bands: picture.crossSection.bands.map((b) => ({
+      bands: day.crossSection.bands.map((b) => ({
         left: round3(b.left),
         right: round3(b.right),
         colors: b.colors,
