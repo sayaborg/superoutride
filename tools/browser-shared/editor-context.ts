@@ -5,12 +5,7 @@ import type { CourseQuery, EditorDiagnostic, OfferedRun, ProductRow, QueryRespon
 /** The latest compile the workbench knows: its products, or its diagnostics with the last products that compiled. */
 export type CompileState =
   | { readonly status: 'running'; readonly last: CompiledState | null }
-  | {
-      readonly status: 'ok';
-      readonly last: CompiledState;
-      /** Whether the measured products are the saved ones or the workbench's unsaved preview measurements. */
-      readonly measurements: 'saved' | 'preview';
-    }
+  | { readonly status: 'ok'; readonly last: CompiledState }
   | {
       readonly status: 'failed';
       readonly diagnostics: readonly EditorDiagnostic[];
@@ -109,11 +104,6 @@ export interface EditorContext {
    */
   setFiles(files: readonly (readonly [string, EditedBytes, number])[], label: string): Promise<number | null>;
   /**
-   * The preview measurements: saved-product files measured here, or null for one the measurement removes, used while
-   * current, never saved or undone.
-   */
-  preview(): ReadonlyMap<string, Uint8Array<ArrayBuffer> | null>;
-  /**
    * Ask about a compiled course: answered from the latest compile that succeeded, whose generation (the history step it
    * compiled) the answer carries.
    */
@@ -124,8 +114,6 @@ export interface EditorContext {
    * requests then fail with a message to run again.
    */
   holdDelivery(step: number): DeliveryHold;
-  /** Add preview measurements and compile again. */
-  addPreview(files: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[]): void;
   /** The published build's `authored/` directory, which workers open. */
   readonly root: string;
   /** Called after every change of state: an edit, an undo or a compile. */

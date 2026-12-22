@@ -190,8 +190,6 @@ async function start(
   // the next request (Try again, a query) starts a new worker, which compiles the latest state.
   let worker: Worker | null = null;
   let state: CompileState = { status: 'running', last: null };
-  // Preview measurements live beside the compile, never in the changes: no step, no archive, no change list.
-  let preview = new Map<string, Uint8Array<ArrayBuffer> | null>();
   let running = false,
     compiled = -1;
   // Queries about the compiled courses, answered in the order asked.
@@ -232,13 +230,7 @@ async function start(
     running = true;
     state = { status: 'running', last: state.last };
     notify();
-    ask({
-      type: 'compile',
-      generation,
-      root: authoredRoot.href,
-      changes: [...changes()],
-      preview: [...preview].map(([path, bytes]) => [path, bytes && bytes.slice()] as const),
-    });
+    ask({ type: 'compile', generation, root: authoredRoot.href, changes: [...changes()] });
   };
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
@@ -254,13 +246,10 @@ async function start(
     running = false;
     if (data.generation !== generation) return compile();
     compiled = data.generation;
-    // Preview measurements no longer current are discarded.
-    preview = new Map([...preview].filter(([path]) => data.preview.includes(path)));
     state = data.ok
       ? {
           status: 'ok',
           last: { step: data.generation, seconds: data.seconds, runs: data.runs, products: data.products },
-          measurements: data.measurements,
         }
       : {
           status: 'failed',
@@ -507,7 +496,6 @@ async function start(
       label = `${bytes ? 'Set' : 'Delete'} ${path}`,
     ) => void edit([[path, bytes, readAt]], label).catch(() => {}),
     setFiles: (files: readonly (readonly [string, EditedBytes, number])[], label: string) => edit(files, label),
-    preview: () => preview,
     query: (query: CourseQuery) =>
       new Promise<QueryResponse>((resolve) => {
         const id = ++queryId;
@@ -521,11 +509,6 @@ async function start(
         serve: (port: MessagePort) => ask({ type: 'serve', game, port }, [port]),
         release: () => worker?.postMessage({ type: 'release', game } satisfies DeliveryRequest),
       };
-    },
-    addPreview(files: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[]) {
-      preview = new Map([...preview, ...files]);
-      compiled = -1;
-      moved();
     },
     revert: (path: string, readAt: number) => void edit([[path, 'build', readAt]], `Revert ${path}`).catch(() => {}),
     subscribe(listener: () => void) {
@@ -794,18 +777,13 @@ async function start(
       state.status === 'running'
         ? 'compiling…'
         : state.status === 'ok'
-          ? `compiled in ${state.last.seconds.toFixed(1)} s · ${state.measurements === 'saved' ? 'saved measurements' : 'preview measurements (not saved)'}`
+          ? `compiled in ${state.last.seconds.toFixed(1)} s`
           : state.unmeasured
-            ? 'measurements are stale (Measure to preview)'
+            ? 'measurements are stale'
             : `failed (${state.diagnostics.length})${state.last ? ' · products are stale' : ''}`;
     const marked = count && unsaved(current) ? ' (unsaved)' : '';
     status.textContent = `build ${commit.slice(0, 7)} · ${count} change${count === 1 ? '' : 's'}${marked} · ${compileText}`;
-    status.dataset.state =
-      state.status === 'failed' && state.unmeasured
-        ? 'stale'
-        : state.status === 'ok' && state.measurements === 'preview'
-          ? 'preview'
-          : state.status;
+    status.dataset.state = state.status === 'failed' && state.unmeasured ? 'stale' : state.status;
     note.textContent = closed
       ? 'A newer page of this build changed how the working state is kept: reload this page to edit again.'
       : broken

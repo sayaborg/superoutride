@@ -31,6 +31,8 @@ To do, in order:
 
 ## Stage AT — The third audit, by principles
 
+- AT-1, writes and measurements are one plan: opening `content/` to write, who writes each place, and the measurement
+  plan.
 - AT-3: a picture and the content read what they name alone, and what is taken in can be worked out.
 - AT-5, a run's step: its result comes from the state at its start alone, not from the vehicles' order, an earlier
   calculation or the step's length, and a plan that cannot run is refused before it runs.
@@ -721,7 +723,7 @@ the PNG codec carries its license.
 | Course editor | in the course screen | `tools/course-editor/` | the workbench's Course module and course-\* screens; a Run of its course |
 | Sprite editor | `sprite-editor.html` | `tools/sprite-editor/` | product pictures and everything the Sprites module does                  |
 | Course viewer | `course-viewer.html` | `tools/course-viewer/` | the course screen: the current build, the editor's compile once editing  |
-| Workbench     | `workbench.html`     | `tools/workbench/`     | Documents, Changes, Measure, Run and Music                               |
+| Workbench     | `workbench.html`     | `tools/workbench/`     | Documents, Changes, Run and Music                                        |
 
 **Shared parts.** What two or more pages use is in `tools/browser-shared/` once; each page holds only its screens:
 `published-store.ts`; the editing pages' frame (the part of `workbench.ts` that does not depend on a screen: the

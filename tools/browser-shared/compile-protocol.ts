@@ -9,15 +9,7 @@ export interface CompileRequest {
   /** The build's `authored/` directory. */
   readonly root: string;
   readonly changes: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[];
-  /**
-   * Preview measurements: saved-product files the workbench measured, or null for one it removes, used only while
-   * current and never saved.
-   */
-  readonly preview: readonly (readonly [string, Uint8Array<ArrayBuffer> | null])[];
 }
-
-/** Which measured products a compile used: the saved ones, the preview's, or none because they are stale. */
-export type MeasurementSource = 'saved' | 'preview' | 'stale';
 
 /** An unexpected failure, shown with the admission diagnostics. */
 export interface InternalDiagnostic {
@@ -59,9 +51,6 @@ export type CompileResponse = { readonly type: 'compiled' } & (
       readonly ok: true;
       readonly runs: readonly OfferedRun[];
       readonly products: readonly ProductRow[];
-      readonly measurements: Exclude<MeasurementSource, 'stale'>;
-      /** The preview files still current; the others are discarded. */
-      readonly preview: readonly string[];
     }
   | {
       readonly generation: number;
@@ -70,7 +59,6 @@ export type CompileResponse = { readonly type: 'compiled' } & (
       readonly diagnostics: readonly EditorDiagnostic[];
       /** When only measured products are stale: the runs of the content compiled without them. */
       readonly unmeasured: readonly OfferedRun[] | null;
-      readonly preview: readonly string[];
     }
 );
 
