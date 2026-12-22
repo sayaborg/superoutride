@@ -662,8 +662,10 @@ to 0..1, keeping the stick's sign. Gamepad owners publish only on change, since 
 wins: a button sets when pressed and releases when released; an analog control sets when it leaves rest,
 sets again only when its rescaled value differs from its last publication, and releases at rest. After a
 manager reset or a new connection, each control publishes nothing until it has been seen at rest, as a held
-key is ignored until pressed again. A disconnected gamepad, or one no longer returned by polling, releases
-all its owners. Without the Gamepad API, polling does nothing; one the browser refuses (a permissions policy's
+key is ignored until pressed again. The one gamepad reading ([`gamepads.ts`](../src/input/gamepads.ts)) says where a
+connection ends, for driving and menus alike: at the browser's `gamepaddisconnected`, even when the same gamepad is back
+before the next reading, and when a reading lacks it or finds another in its place. A connection ended releases all its
+owners. Without the Gamepad API, polling does nothing; one the browser refuses (a permissions policy's
 `SecurityError`) reads no gamepad for the page's life, and the steps and every other input go on.
 
 ## Menu input
