@@ -1,3 +1,4 @@
+import { GpuHoldings, GpuPart } from './gpu-holdings.js';
 import type { Stripes } from './map-stripes.js';
 import type { MapGrid } from './map-terrain.js';
 import type { WallMesh } from './map-walls.js';
@@ -147,11 +148,10 @@ const MESH_FRAGMENT = `#version 300 es
 precision highp float;
 ${DEPTH_GLSL}
 ${SHADE_GLSL}
-uniform vec4 uMultiply;
 in vec4 vColor;
 out vec4 outColor;
 void main() {
-  outColor = shaded(vColor) * uMultiply;
+  outColor = shaded(vColor);
   gl_FragDepth = viewDepth();
 }`;
 
@@ -328,10 +328,9 @@ void main() {
   gl_FragDepth = viewDepth();
 }`;
 
-/** The walls' cut cells' pieces on the GPU: their vertex array, buffers and vertex count. */
+/** The walls' cut cells' pieces on the GPU: their vertex array and vertex count. */
 interface TerrainPieces {
   readonly vao: WebGLVertexArrayObject;
-  readonly buffers: WebGLBuffer[];
   readonly count: number;
 }
 
@@ -704,9 +703,37 @@ const BOARD_STRIDE = 18;
 export interface GpuMesh {
   readonly vao: WebGLVertexArrayObject;
   readonly count: number;
-  readonly buffers: readonly WebGLBuffer[];
   /** Its vertex ranges and their boxes, or one range of everything. */
   readonly chunks: readonly Chunk[] | null;
+}
+
+/** The boards' pictures: their atlas pages (palette indices), frame table and palette rows. */
+export interface GpuAtlas {
+  readonly pages: WebGLTexture;
+  readonly frames: WebGLTexture;
+  readonly palettes: WebGLTexture;
+}
+
+/** Boards, with the atlas their vertices name. */
+export interface GpuBoards extends GpuMesh {
+  readonly atlas: GpuAtlas;
+}
+
+/** A sky's picture. */
+export interface GpuSky {
+  readonly texture: WebGLTexture;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A course map's terrain: its grid, the textures of its nodes' values, its blocks of rows and its walls' pieces. */
+export interface GpuTerrain {
+  readonly grid: MapGrid;
+  readonly textures: readonly WebGLTexture[];
+  readonly striped: boolean;
+  /** Blocks of rows of cells, each with the box of its heights. */
+  readonly blocks: readonly { readonly rows: number; readonly box: Chunk }[];
+  readonly pieces: TerrainPieces | null;
 }
 
 /** The view's six clip planes, from its projection and view: a box wholly outside one is not drawn. */
@@ -930,6 +957,16 @@ export interface SkyImage {
   readonly rgba: Uint8Array;
 }
 
+/**
+ * The most pixels a picture drawn off the screen has, 8192 by 8192: multisampled four times with its depth, some 36
+ * bytes each on the GPU and 8 more read back.
+ */
+const LARGEST_PICTURE = 2 ** 26;
+
+/**
+ * The viewer's drawing on `canvas`. It holds its programs and the light's shadow maps; everything drawn is made into a
+ * part its own owner holds (`GpuHoldings`) and handed back to be drawn.
+ */
 export function createViewerGl(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: true, stencil: true, depth: true, alpha: false });
   if (!gl) throw new Error('This browser has no WebGL 2');
@@ -950,28 +987,17 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     gl.useProgram(p.program);
     gl.uniform1i(p.uniforms.get('uShadowMap')!, SHADOW_UNIT);
   }
-  let terrainGrid: {
-    grid: MapGrid;
-    textures: WebGLTexture[];
-    stripes: boolean;
-    blocks: { rows: number; box: Chunk }[];
-    pieces: TerrainPieces | null;
-  } | null = null;
-  const emptyVao = gl.createVertexArray();
-  const skyTextures: (WebGLTexture | null)[] = [null, null],
-    skySizes = [
-      [1, 1],
-      [1, 1],
-    ];
-  let atlas: WebGLTexture | null = null,
-    palettes: WebGLTexture | null = null,
-    frameTable: WebGLTexture | null = null;
+  const own = new GpuHoldings(gl);
+  const emptyVao = own.renew('empty').vertexArray();
 
-  const buffer = (data: ArrayBufferView) => {
-    const b = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  const buffer = (part: GpuPart, data: ArrayBufferView) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, part.buffer());
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    return b;
+  };
+  const vertexArray = (part: GpuPart) => {
+    const vao = part.vertexArray();
+    gl.bindVertexArray(vao);
+    return vao;
   };
   const attribute = (
     program: Program,
@@ -987,10 +1013,18 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     gl.enableVertexAttribArray(at);
     gl.vertexAttribPointer(at, size, type, normalized, stride, offset);
   };
-  const bindFrames = (p: Program) => {
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, frameTable);
-    gl.uniform1i(p.uniforms.get('uFrameTable')!, 2);
+  /** The pictures boards are drawn from, their palettes where the program reads colors. */
+  const bindAtlas = (p: Program, atlas: GpuAtlas) => {
+    const bind = (unit: number, target: number, texture: WebGLTexture, name: string) => {
+      const at = p.uniforms.get(name);
+      if (!at) return;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(target, texture);
+      gl.uniform1i(at, unit);
+    };
+    bind(0, gl.TEXTURE_2D_ARRAY, atlas.pages, 'uAtlas');
+    bind(1, gl.TEXTURE_2D, atlas.palettes, 'uPalettes');
+    bind(2, gl.TEXTURE_2D, atlas.frames, 'uFrameTable');
   };
   /** Draw a mesh's chunks that meet the view. */
   const drawChunks = (m: GpuMesh, view: ViewParameters) => {
@@ -1000,12 +1034,6 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     for (const chunk of m.chunks)
       if (boxVisible(planes, chunk, view.heightScale)) gl.drawArrays(gl.TRIANGLES, chunk.first, chunk.count);
   };
-  const remove = (m: GpuMesh | null) => {
-    if (!m) return;
-    gl.deleteVertexArray(m.vao);
-    for (const b of m.buffers) gl.deleteBuffer(b);
-  };
-
   // The frame's light, or none: each lit drawing reads it, and its shadow maps where it casts shadows.
   let light: Light | null = null;
   let shadows: ShadowMaps | null = null;
@@ -1034,13 +1062,10 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
   const shadowMaps = (size: number): ShadowMaps | null => {
     if (shadowsAsked === size) return shadows;
     shadowsAsked = size;
-    if (shadows) {
-      gl.deleteTexture(shadows.texture);
-      for (const framebuffer of shadows.framebuffers) gl.deleteFramebuffer(framebuffer);
-      shadows = null;
-    }
+    shadows = null;
     for (let side = size; ; side /= 2) {
-      const texture = gl.createTexture();
+      const part = own.renew('shadows');
+      const texture = part.texture();
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
       gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT32F, side, side, CASCADES);
       const held = gl.getError() !== gl.OUT_OF_MEMORY;
@@ -1051,7 +1076,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
       gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
       const framebuffers = Array.from({ length: CASCADES }, (_, layer) => {
-        const framebuffer = gl.createFramebuffer();
+        const framebuffer = part.framebuffer();
         gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
         gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, texture, 0, layer);
         return framebuffer;
@@ -1059,8 +1084,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       // Every layer is the same texture: the last one bound speaks for all.
       if (held && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE)
         return (shadows = { size: side, texture, framebuffers });
-      gl.deleteTexture(texture);
-      for (const framebuffer of framebuffers) gl.deleteFramebuffer(framebuffer);
+      own.end('shadows');
       if (side <= 512) return null;
     }
   };
@@ -1069,13 +1093,13 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
    * `programs` (the grid's and the pieces'), each set up by `setUp` after the grid's own uniforms.
    */
   const drawTerrainIn = (
+    { grid, textures, blocks, pieces: cut }: GpuTerrain,
     within: ViewParameters,
     view: ViewParameters,
     stride: number,
     programs: readonly [Program, Program],
     setUp: (program: Program) => void,
   ) => {
-    const { grid, textures, blocks } = terrainGrid!;
     const uniforms = (program: Program) => {
       gl.useProgram(program.program);
       gl.uniform1f(program.uniforms.get('uBehind')!, TERRAIN_BEHIND);
@@ -1103,21 +1127,18 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       gl.drawArrays(gl.TRIANGLES, first * cells * 6, (last - first) * cells * 6);
     }
     // At full detail, the cut cells' pieces and the walls.
-    if (stride === 1 && terrainGrid!.pieces) {
+    if (stride === 1 && cut) {
       uniforms(programs[1]);
-      gl.bindVertexArray(terrainGrid!.pieces.vao);
-      gl.drawArrays(gl.TRIANGLES, 0, terrainGrid!.pieces.count);
+      gl.bindVertexArray(cut.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, cut.count);
     }
   };
   /** The terrain's detail for a view: one stride for the whole of it, so neighbouring blocks meet without a crack. */
-  const terrainStride = (view: ViewParameters) => {
+  const terrainStride = ({ grid, blocks }: GpuTerrain, view: ViewParameters) => {
     const planes = frustumPlanes(view);
     const shown =
-      terrainGrid!.blocks.reduce(
-        (sum, block) => sum + (boxVisible(planes, block.box, view.heightScale, 0) ? block.rows : 0),
-        0,
-      ) *
-      (terrainGrid!.grid.nx - 1);
+      blocks.reduce((sum, block) => sum + (boxVisible(planes, block.box, view.heightScale, 0) ? block.rows : 0), 0) *
+      (grid.nx - 1);
     let stride = 1;
     const budget = Math.max(TERRAIN_CELLS, (view.width * view.height) / 2);
     while (shown / (stride * stride) > budget && stride < TERRAIN_BLOCK_ROWS) stride *= 2;
@@ -1133,29 +1154,41 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     gl.uniform1f(p.uniforms.get('uHeightScale')!, view.heightScale);
   };
 
+  /** A 2D texture of `data`, read by nearest texel. */
+  const texture = (
+    part: GpuPart,
+    format: number,
+    layout: number,
+    type: number,
+    width: number,
+    height: number,
+    data: ArrayBufferView,
+  ) => {
+    const made = part.texture();
+    gl.bindTexture(gl.TEXTURE_2D, made);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, format, width, height, 0, layout, type, data);
+    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+    return made;
+  };
+
   return {
-    gl,
-    remove,
-    meshFrom(builder: MeshBuilder): GpuMesh {
-      const vao = gl.createVertexArray();
-      gl.bindVertexArray(vao);
-      const positions = buffer(builder.positions.data);
+    /** Holdings for an owner of what is drawn here. */
+    holdings: () => new GpuHoldings(gl),
+    meshFrom(part: GpuPart, builder: MeshBuilder): GpuMesh {
+      const vao = vertexArray(part);
+      buffer(part, builder.positions.data);
       attribute(mesh, 'aPosition', 3, gl.FLOAT, false);
-      const colors = buffer(builder.colors.data);
+      buffer(part, builder.colors.data);
       attribute(mesh, 'aColor', 4, gl.UNSIGNED_BYTE, true);
-      const beyond = buffer(builder.beyond.data);
+      buffer(part, builder.beyond.data);
       attribute(mesh, 'aBeyond', 1, gl.FLOAT, false);
-      const grounds = buffer(builder.grounds.data);
+      buffer(part, builder.grounds.data);
       attribute(mesh, 'aGround', 1, gl.FLOAT, false);
       gl.bindVertexArray(null);
-      return {
-        vao,
-        count: builder.vertexCount,
-        buffers: [positions, colors, beyond, grounds],
-        chunks: builder.chunks.list,
-      };
+      return { vao, count: builder.vertexCount, chunks: builder.chunks.list };
     },
-    linesFrom(builder: LineBuilder): GpuMesh {
+    linesFrom(part: GpuPart, builder: LineBuilder): GpuMesh {
       // Each segment a quad of two triangles: its own end, the other end and the side.
       const n = builder.points.length / 8;
       const positions = new Float32Array(n * 6 * 4),
@@ -1183,23 +1216,21 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
           sides[v] = end === 0 ? side : -side;
           for (let c = 0; c < 4; c++) colors[4 * v + c] = builder.colors[8 * i + (end === 0 ? 0 : 4) + c]!;
         });
-      const vao = gl.createVertexArray();
-      gl.bindVertexArray(vao);
-      const b = [buffer(positions)];
+      const vao = vertexArray(part);
+      buffer(part, positions);
       attribute(line, 'aPosition', 4, gl.FLOAT, false);
-      b.push(buffer(others));
+      buffer(part, others);
       attribute(line, 'aOther', 4, gl.FLOAT, false);
-      b.push(buffer(sides));
+      buffer(part, sides);
       attribute(line, 'aSide', 1, gl.FLOAT, false);
-      b.push(buffer(colors));
+      buffer(part, colors);
       attribute(line, 'aColor', 4, gl.UNSIGNED_BYTE, true);
       gl.bindVertexArray(null);
-      return { vao, count: n * 6, buffers: b, chunks: null };
+      return { vao, count: n * 6, chunks: null };
     },
-    boardsFrom(builder: BoardBuilder): GpuMesh {
-      const vao = gl.createVertexArray();
-      gl.bindVertexArray(vao);
-      const data = buffer(builder.values.data);
+    boardsFrom(part: GpuPart, builder: BoardBuilder, atlas: GpuAtlas): GpuBoards {
+      const vao = vertexArray(part);
+      buffer(part, builder.values.data);
       const stride = BOARD_STRIDE * 4;
       attribute(board, 'aPosition', 3, gl.FLOAT, false, stride, 0);
       attribute(board, 'aGround', 1, gl.FLOAT, false, stride, 12);
@@ -1209,40 +1240,28 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       attribute(board, 'aTint', 4, gl.FLOAT, false, stride, 44);
       attribute(board, 'aLie', 3, gl.FLOAT, false, stride, 60);
       gl.bindVertexArray(null);
-      return { vao, count: builder.vertexCount, buffers: [data], chunks: builder.chunks.list };
+      return { vao, count: builder.vertexCount, chunks: builder.chunks.list, atlas };
     },
-    /** The sky's map in `slot`: 0 the one in force, 1 the one a change replaces. */
-    setSky(slot: 0 | 1, image: SkyImage | null) {
-      if (skyTextures[slot]) gl.deleteTexture(skyTextures[slot]!);
-      skyTextures[slot] = null;
-      if (!image) return;
-      const texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, image.width, image.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, image.rgba);
-      for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
-      skyTextures[slot] = texture;
-      skySizes[slot] = [image.width, image.height];
+    skyFrom(part: GpuPart, { width, height, rgba }: SkyImage): GpuSky {
+      return { texture: texture(part, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, width, height, rgba), width, height };
     },
     /**
      * The boards' atlas pages (palette indices), frame table (`tableWidth` RGBA16UI texels a row) and palette rows (16
      * RGBA colors each).
      */
-    setAtlas(
+    atlasFrom(
+      part: GpuPart,
       size: number,
       pages: readonly Uint8Array[],
       table: Uint16Array,
       tableWidth: number,
       paletteRows: Uint8Array,
-    ) {
+    ): GpuAtlas {
       const layers = gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) as number;
       if (pages.length > layers)
         throw new RangeError(`The boards need ${pages.length} atlas pages; this GPU holds ${layers}`);
-      for (const texture of [atlas, palettes, frameTable]) if (texture) gl.deleteTexture(texture);
-      const nearest = (target: number) => {
-        for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(target, p, gl.NEAREST);
-      };
-      atlas = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, atlas);
+      const array = part.texture();
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, array);
       gl.texImage3D(
         gl.TEXTURE_2D_ARRAY,
         0,
@@ -1258,73 +1277,43 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       pages.forEach((page, i) =>
         gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, size, size, 1, gl.RED_INTEGER, gl.UNSIGNED_BYTE, page),
       );
-      nearest(gl.TEXTURE_2D_ARRAY);
-      frameTable = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, frameTable);
-      const rows = Math.max(1, table.length / (4 * tableWidth));
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA16UI,
-        tableWidth,
-        rows,
-        0,
-        gl.RGBA_INTEGER,
-        gl.UNSIGNED_SHORT,
-        table.length ? table : new Uint16Array(4 * tableWidth),
-      );
-      nearest(gl.TEXTURE_2D);
-      palettes = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, palettes);
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA8,
-        16,
-        Math.max(1, paletteRows.length / 64),
-        0,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        paletteRows.length ? paletteRows : new Uint8Array(64),
-      );
-      nearest(gl.TEXTURE_2D);
+      for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.NEAREST);
+      return {
+        pages: array,
+        frames: texture(
+          part,
+          gl.RGBA16UI,
+          gl.RGBA_INTEGER,
+          gl.UNSIGNED_SHORT,
+          tableWidth,
+          Math.max(1, table.length / (4 * tableWidth)),
+          table.length ? table : new Uint16Array(4 * tableWidth),
+        ),
+        palettes: texture(
+          part,
+          gl.RGBA8,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          16,
+          Math.max(1, paletteRows.length / 64),
+          paletteRows.length ? paletteRows : new Uint8Array(64),
+        ),
+      };
     },
     /**
      * The course map's terrain: `heights` at `grid`'s nodes (`x0`, `z0` relative to the layout's origin), its walls'
      * cut cells and their pieces, and its stripes with each pair's brighter and darker RGBA colors, or none.
      */
-    setTerrain(
-      grid: MapGrid | null,
-      heights: Float32Array | null,
-      walls: WallMesh | null = null,
-      stripes: Stripes | null = null,
-      pairColors?: Uint8Array,
-    ) {
-      if (terrainGrid) {
-        for (const texture of terrainGrid.textures) gl.deleteTexture(texture);
-        if (terrainGrid.pieces) {
-          gl.deleteVertexArray(terrainGrid.pieces.vao);
-          for (const made of terrainGrid.pieces.buffers) gl.deleteBuffer(made);
-        }
-      }
-      terrainGrid = null;
-      if (!grid || !heights) return;
+    terrainFrom(
+      part: GpuPart,
+      grid: MapGrid,
+      heights: Float32Array,
+      walls: WallMesh,
+      stripes: Stripes | null,
+      pairColors: Uint8Array,
+    ): GpuTerrain {
       const rows = Math.ceil(heights.length / HEIGHTS_WIDTH);
-      const texture = (
-        format: number,
-        layout: number,
-        type: number,
-        width: number,
-        height: number,
-        data: ArrayBufferView,
-      ) => {
-        const made = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, made);
-        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-        gl.texImage2D(gl.TEXTURE_2D, 0, format, width, height, 0, layout, type, data);
-        for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
-        return made;
-      };
       /** A value (or `width` values) for each node, row after row, padded to whole rows of the texture. */
       const nodes = <T extends Float32Array | Uint8Array>(values: T, width: number, make: (n: number) => T) => {
         const data = make(rows * HEIGHTS_WIDTH * width);
@@ -1333,6 +1322,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       };
       const textures = [
         texture(
+          part,
           gl.R32F,
           gl.RED,
           gl.FLOAT,
@@ -1341,7 +1331,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
           nodes(heights, 1, (n) => new Float32Array(n)),
         ),
       ];
-      if (stripes && pairColors) {
+      if (stripes) {
         // ψ and ω side by side at each node.
         const values = new Float32Array(4 * heights.length);
         for (let k = 0; k < heights.length; k++) {
@@ -1352,6 +1342,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         }
         textures.push(
           texture(
+            part,
             gl.RGBA32F,
             gl.RGBA,
             gl.FLOAT,
@@ -1360,6 +1351,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
             nodes(values, 4, (n) => new Float32Array(n)),
           ),
           texture(
+            part,
             gl.RGBA32F,
             gl.RGBA,
             gl.FLOAT,
@@ -1367,44 +1359,42 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
             rows,
             nodes(stripes.pairs, 4, (n) => new Float32Array(n)),
           ),
-          texture(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, 2, pairColors.length / 8, pairColors),
+          texture(part, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, 2, pairColors.length / 8, pairColors),
         );
       } else
         // Without stripes, a texel of each kind the shaders' samplers take.
         textures.push(
-          texture(gl.RGBA32F, gl.RGBA, gl.FLOAT, 1, 1, new Float32Array(4)),
-          texture(gl.RGBA32F, gl.RGBA, gl.FLOAT, 1, 1, new Float32Array(4)),
-          texture(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, 1, 1, new Uint8Array(4)),
+          texture(part, gl.RGBA32F, gl.RGBA, gl.FLOAT, 1, 1, new Float32Array(4)),
+          texture(part, gl.RGBA32F, gl.RGBA, gl.FLOAT, 1, 1, new Float32Array(4)),
+          texture(part, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, 1, 1, new Uint8Array(4)),
         );
       textures.push(
         texture(
+          part,
           gl.R8UI,
           gl.RED_INTEGER,
           gl.UNSIGNED_BYTE,
           HEIGHTS_WIDTH,
           rows,
-          nodes(walls?.cut ?? new Uint8Array(0), 1, (n) => new Uint8Array(n)),
+          nodes(walls.cut, 1, (n) => new Uint8Array(n)),
         ),
       );
       let cut: TerrainPieces | null = null;
-      if (walls && walls.heights.length) {
-        const vao = gl.createVertexArray();
-        gl.bindVertexArray(vao);
-        const buffers = [walls.triangles, walls.weights, walls.heights, Float32Array.from(walls.walls)].map(buffer);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]!);
+      if (walls.heights.length) {
+        const vao = vertexArray(part);
+        buffer(part, walls.triangles);
         const at = gl.getAttribLocation(pieces.program, 'aTriangle');
         gl.enableVertexAttribArray(at);
         gl.vertexAttribIPointer(at, 1, gl.INT, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffers[1]!);
+        buffer(part, walls.weights);
         attribute(pieces, 'aWeights', 3, gl.FLOAT, false);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffers[2]!);
+        buffer(part, walls.heights);
         attribute(pieces, 'aHeight', 1, gl.FLOAT, false);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffers[3]!);
+        buffer(part, Float32Array.from(walls.walls));
         attribute(pieces, 'aWall', 1, gl.FLOAT, false);
         gl.bindVertexArray(null);
-        cut = { vao, buffers: buffers as WebGLBuffer[], count: walls.heights.length };
+        cut = { vao, count: walls.heights.length };
       }
-      const striped = !!stripes;
       // Blocks of rows of cells, each with the box of its heights.
       const blocks: { rows: number; box: Chunk }[] = [];
       const cells = grid.nx - 1;
@@ -1426,7 +1416,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
           },
         });
       }
-      terrainGrid = { grid, textures, stripes: striped, blocks, pieces: cut };
+      return { grid, textures, striped: !!stripes, blocks, pieces: cut };
     },
     /**
      * Clear to `background` (RGB, or RGBA where it is to be see-through) and set the state every drawing starts from,
@@ -1449,17 +1439,16 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     },
     /**
      * The sky at infinity: `rayFromScreen` maps (x, y, 1) in clip units to a world ray; `road` the road's yaw continued
-     * along the Route; each map's `yawX` and `horizonY`, and how many of the 240 lines show slot 0 (all outside a
+     * along the Route; each map's picture, `yawX` and `horizonY`, and how many of the 240 lines show the first (all outside a
      * change).
      */
     drawSky(
       rayFromScreen: Float32Array,
       focal: number,
       road: number,
-      maps: readonly { readonly yawX: number; readonly horizonY: number }[],
+      maps: readonly { readonly picture: GpuSky; readonly yawX: number; readonly horizonY: number }[],
       newLines: number,
     ) {
-      if (!skyTextures[0]) return;
       gl.useProgram(sky.program);
       gl.depthMask(false);
       gl.disable(gl.DEPTH_TEST);
@@ -1467,10 +1456,9 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       for (const slot of [0, 1] as const) {
         const map = maps[slot] ?? maps[0]!;
         gl.activeTexture(slot === 0 ? gl.TEXTURE0 : gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, skyTextures[maps[slot] ? slot : 0]!);
+        gl.bindTexture(gl.TEXTURE_2D, map.picture.texture);
         gl.uniform1i(sky.uniforms.get(`uSky${slot}`)!, slot);
-        const size = skySizes[maps[slot] ? slot : 0]!;
-        gl.uniform2f(sky.uniforms.get(`uSkySize${slot}`)!, size[0]!, size[1]!);
+        gl.uniform2f(sky.uniforms.get(`uSkySize${slot}`)!, map.picture.width, map.picture.height);
         gl.uniform1f(sky.uniforms.get(`uYawX${slot}`)!, map.yawX);
         gl.uniform1f(sky.uniforms.get(`uHorizonY${slot}`)!, map.horizonY);
       }
@@ -1483,32 +1471,20 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       gl.depthMask(true);
     },
     /**
-     * Opaque or translucent triangles. `ground` marks the stencil where they show (for the shadows); `lying` biases them
-     * onto the ground; `translucent` blends them without writing depth; `shade` lights them by the frame's light.
+     * Opaque or translucent triangles. `ground` marks the stencil where they show (for the shadows) and lights them by
+     * the frame's light; `translucent` blends them onto the ground without writing depth.
      */
-    drawMesh(
-      m: GpuMesh | null,
-      view: ViewParameters,
-      options: {
-        ground?: boolean;
-        lying?: boolean;
-        translucent?: boolean;
-        multiply?: readonly number[];
-        shade?: boolean;
-      } = {},
-    ) {
+    drawMesh(m: GpuMesh | null, view: ViewParameters, kind: 'ground' | 'translucent') {
       if (!m || !m.count) return;
       gl.useProgram(mesh.program);
-      setDepthUniforms(mesh, view, !!options.lying || !!options.translucent);
-      setLight(mesh, !!options.shade);
-      const multiply = options.multiply ?? [1, 1, 1, 1];
-      gl.uniform4f(mesh.uniforms.get('uMultiply')!, multiply[0]!, multiply[1]!, multiply[2]!, multiply[3]!);
-      if (options.ground) {
+      setDepthUniforms(mesh, view, kind === 'translucent');
+      setLight(mesh, kind === 'ground');
+      if (kind === 'ground') {
         gl.enable(gl.STENCIL_TEST);
         gl.stencilFunc(gl.ALWAYS, 1, 0xff);
         gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
       }
-      if (options.translucent) {
+      if (kind === 'translucent') {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
@@ -1521,16 +1497,15 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     /**
      * The terrain, in its stripes' colors or, without `stripes` or having none, in `color`, lit by the frame's light, marking the ground's stencil (for the shadows) as the ground does.
      */
-    drawTerrain(view: ViewParameters, color: readonly number[], stripes: boolean) {
-      if (!terrainGrid) return;
+    drawTerrain(terrainShown: GpuTerrain, view: ViewParameters, color: readonly number[], stripes: boolean) {
       gl.enable(gl.STENCIL_TEST);
       gl.stencilFunc(gl.ALWAYS, 1, 0xff);
       gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
-      drawTerrainIn(view, view, terrainStride(view), [terrain, pieces], (program) => {
+      drawTerrainIn(terrainShown, view, view, terrainStride(terrainShown, view), [terrain, pieces], (program) => {
         setDepthUniforms(program, view, false);
         setLight(program, true);
         gl.uniform4f(program.uniforms.get('uColor')!, color[0]! / 255, color[1]! / 255, color[2]! / 255, 1);
-        gl.uniform1f(program.uniforms.get('uHasStripes')!, stripes && terrainGrid!.stripes ? 1 : 0);
+        gl.uniform1f(program.uniforms.get('uHasStripes')!, stripes && terrainShown.striped ? 1 : 0);
       });
       gl.disable(gl.STENCIL_TEST);
     },
@@ -1542,21 +1517,21 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     drawShadowMaps(
       view: ViewParameters,
       meshes: readonly (GpuMesh | null)[],
-      withTerrain: boolean,
-      boards: readonly (GpuMesh | null)[],
+      ground: GpuTerrain | null,
+      boards: readonly GpuBoards[],
       size: number,
     ): boolean {
       shadowsDrawn = null;
       if (!light) return true;
       const casters = [...meshes, ...boards].flatMap((m) => (m?.count ? (m.chunks ?? []) : []));
-      if (withTerrain && terrainGrid) casters.push(...terrainGrid.blocks.map((block) => block.box));
+      if (ground) casters.push(...ground.blocks.map((block) => block.box));
       const bound = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
       const maps = shadowMaps(size);
       gl.bindFramebuffer(gl.FRAMEBUFFER, bound);
       if (!maps) return false;
       const found = lightCascades(view, light, casters, casters, maps.size);
       if (!found) return true;
-      const stride = withTerrain && terrainGrid ? terrainStride(view) : 1;
+      const stride = ground ? terrainStride(ground, view) : 1;
       gl.viewport(0, 0, maps.size, maps.size);
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LESS);
@@ -1572,23 +1547,20 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         gl.uniformMatrix4fv(meshDepth.uniforms.get('uProjection')!, false, cascade.projection);
         gl.uniform1f(meshDepth.uniforms.get('uHeightScale')!, view.heightScale);
         for (const m of meshes) if (m?.count) drawChunks(m, lightView);
-        if (withTerrain && terrainGrid)
-          drawTerrainIn(lightView, view, stride, [terrainDepth, piecesDepth], (program) => {
+        if (ground)
+          drawTerrainIn(ground, lightView, view, stride, [terrainDepth, piecesDepth], (program) => {
             gl.uniformMatrix4fv(program.uniforms.get('uView')!, false, cascade.view);
             gl.uniformMatrix4fv(program.uniforms.get('uProjection')!, false, cascade.projection);
             gl.uniform1f(program.uniforms.get('uHeightScale')!, view.heightScale);
             gl.uniform1f(program.uniforms.get('uHasStripes')!, 0);
           });
-        if (boards.some((m) => m?.count) && atlas) {
-          gl.useProgram(boardDepth.program);
-          gl.uniformMatrix4fv(boardDepth.uniforms.get('uView')!, false, cascade.view);
-          gl.uniformMatrix4fv(boardDepth.uniforms.get('uProjection')!, false, cascade.projection);
-          gl.uniform1f(boardDepth.uniforms.get('uHeightScale')!, view.heightScale);
-          gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D_ARRAY, atlas);
-          gl.uniform1i(boardDepth.uniforms.get('uAtlas')!, 0);
-          bindFrames(boardDepth);
-          for (const m of boards) if (m?.count) drawChunks(m, lightView);
+        gl.useProgram(boardDepth.program);
+        gl.uniformMatrix4fv(boardDepth.uniforms.get('uView')!, false, cascade.view);
+        gl.uniformMatrix4fv(boardDepth.uniforms.get('uProjection')!, false, cascade.projection);
+        gl.uniform1f(boardDepth.uniforms.get('uHeightScale')!, view.heightScale);
+        for (const m of boards) {
+          bindAtlas(boardDepth, m.atlas);
+          drawChunks(m, lightView);
         }
       });
       gl.bindFramebuffer(gl.FRAMEBUFFER, bound);
@@ -1608,53 +1580,56 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     },
     /**
      * `draw` into a `width` by `height` picture of its own, multisampled as the screen is, and its RGBA pixels, top row
-     * first.
+     * first. One larger than the GPU draws along either side, or than `LARGEST_PICTURE`, is refused before anything is
+     * made for it (`RangeError`); however it ends, drawing goes to the screen again.
      */
     renderOffscreen(width: number, height: number, draw: () => void): Uint8ClampedArray<ArrayBuffer> {
+      const side = this.largestOffscreen;
+      if (!(width >= 1 && height >= 1 && width <= side && height <= side && width * height <= LARGEST_PICTURE))
+        throw new RangeError(
+          `A picture of ${width} × ${height} is too large: at most ${side} a side and ${LARGEST_PICTURE} pixels`,
+        );
       const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
-      const storage = (format: number, multisampled: boolean) => {
-        const buffer = gl.createRenderbuffer();
-        gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
-        if (multisampled) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, width, height);
-        else gl.renderbufferStorage(gl.RENDERBUFFER, format, width, height);
-        return buffer;
+      const part = new GpuPart(gl);
+      const attach = (attachment: number, format: number, samples: number) => {
+        const storage = part.renderbuffer();
+        gl.bindRenderbuffer(gl.RENDERBUFFER, storage);
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, width, height);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, attachment, gl.RENDERBUFFER, storage);
       };
-      const buffers = [storage(gl.RGBA8, true), storage(gl.DEPTH24_STENCIL8, true), storage(gl.RGBA8, false)];
-      const drawn = gl.createFramebuffer(),
-        resolved = gl.createFramebuffer();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, drawn);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, buffers[0]!);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, buffers[1]!);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, resolved);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, buffers[2]!);
-      const pixels = new Uint8ClampedArray(width * height * 4);
+      // An error of the screen's own drawing is not this picture's.
+      gl.getError();
       try {
+        const resolved = part.framebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, resolved);
+        attach(gl.COLOR_ATTACHMENT0, gl.RGBA8, 0);
+        const drawn = part.framebuffer();
         gl.bindFramebuffer(gl.FRAMEBUFFER, drawn);
-        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
-          throw new Error(`The GPU cannot draw a picture of ${width} by ${height}`);
-        draw();
+        attach(gl.COLOR_ATTACHMENT0, gl.RGBA8, samples);
+        attach(gl.DEPTH_STENCIL_ATTACHMENT, gl.DEPTH24_STENCIL8, samples);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) draw();
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, drawn);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, resolved);
         gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, resolved);
         const rows = new Uint8Array(width * height * 4);
         gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, rows);
+        // What the GPU could not hold or draw is told here, once for all of it.
+        if (gl.getError() !== gl.NO_ERROR) throw new Error(`The GPU cannot draw a picture of ${width} × ${height}`);
         // The GPU's first row is the bottom one.
+        const pixels = new Uint8ClampedArray(width * height * 4);
         for (let y = 0; y < height; y++)
           pixels.set(rows.subarray((height - 1 - y) * width * 4, (height - y) * width * 4), y * width * 4);
+        return pixels;
       } finally {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.deleteFramebuffer(drawn);
-        gl.deleteFramebuffer(resolved);
-        for (const buffer of buffers) gl.deleteRenderbuffer(buffer);
+        part.end();
       }
-      return pixels;
     },
     drawLines(m: GpuMesh | null, view: ViewParameters, width: number, onGround: boolean) {
       if (!m || !m.count) return;
       gl.useProgram(line.program);
       setDepthUniforms(line, view, onGround);
-      gl.uniform4f(line.uniforms.get('uMultiply')!, 1, 1, 1, 1);
       gl.uniform2f(line.uniforms.get('uViewport')!, view.width / 2, view.height / 2);
       gl.uniform1f(line.uniforms.get('uWidth')!, (width * view.pixelRatio) / 2);
       gl.bindVertexArray(m.vao);
@@ -1664,32 +1639,23 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
      * Boards, lit as their lying planes by the frame's light; `eye` decides which side shows (in a parallel view, a point
      * far back along the view).
      */
-    drawBoards(m: GpuMesh | null, view: ViewParameters, eye: readonly number[], lying: boolean, tint: number) {
-      if (!m || !m.count || !atlas || !palettes) return;
+    drawBoards(m: GpuBoards, view: ViewParameters, eye: readonly number[], lying: boolean, tint: number) {
+      if (!m.count) return;
       gl.useProgram(board.program);
       setDepthUniforms(board, view, lying);
       setLight(board, true);
       gl.uniform3f(board.uniforms.get('uEye')!, eye[0]!, eye[1]!, eye[2]!);
       gl.uniform1f(board.uniforms.get('uTint')!, tint);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, atlas);
-      gl.uniform1i(board.uniforms.get('uAtlas')!, 0);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, palettes);
-      gl.uniform1i(board.uniforms.get('uPalettes')!, 1);
-      bindFrames(board);
+      bindAtlas(board, m.atlas);
       drawChunks(m, view);
     },
     /** Shadows halve the ground beneath them once: only where the ground's stencil is 1, which they then raise. */
-    drawShadows(m: GpuMesh | null, view: ViewParameters, eye: readonly number[]) {
-      if (!m || !m.count || !atlas) return;
+    drawShadows(m: GpuBoards, view: ViewParameters, eye: readonly number[]) {
+      if (!m.count) return;
       gl.useProgram(shadow.program);
       setDepthUniforms(shadow, view, true);
       gl.uniform3f(shadow.uniforms.get('uEye')!, eye[0]!, eye[1]!, eye[2]!);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, atlas);
-      gl.uniform1i(shadow.uniforms.get('uAtlas')!, 0);
-      bindFrames(shadow);
+      bindAtlas(shadow, m.atlas);
       gl.enable(gl.STENCIL_TEST);
       gl.stencilFunc(gl.EQUAL, 1, 0xff);
       gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);

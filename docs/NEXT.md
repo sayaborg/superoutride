@@ -49,9 +49,6 @@ To do, in order:
 K's fourth audit (2026-12-23), in nine parts by their principles, elegance and simplicity first; each part keeps one
 line here until it is finished, and the last removes this section.
 
-- AX-6, the course viewer: it holds only what the one open course owns, and reads its place, its choices and its camera
-  by the game's coordinates.
-
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,
