@@ -1021,7 +1021,8 @@ count laps and it runs until the player ends it. The race publishes whether the 
 run, RUNNING) and ends it between steps (`end`), ENDED at the race time of that moment.
 
 After the ending the race keeps moving the field: every present competitor advances each step with recovery and
-Route loading, while race time, progress, events, presence and judging hold. The player's rank is
+Route loading, while race time, progress, events and judging hold, and no rival joins or parts; one that has finished
+still leaves outside the live window. The player's rank is
 therefore fixed at the ending: competitors unfinished at that moment rank behind a finished player. Rivals keep
 their last utilization. After GOAL or ENDED the player's input no longer reaches its vehicle: its vehicle's standard driver
 ([Driver roles](#driver-roles)) drives it on the racing line, its way starting where
@@ -1129,7 +1130,8 @@ or once the player, or the place it would appear at, is past the parting it leav
 Ranking is one race-layer function (`rankRaceProgress`). Finished actors rank first by finish time. Unfinished
 actors rank by descending route s, which includes lap separation. Equal finish times or equal unfinished stations
 share a rank. Rival positions and audio observations already use the same route coordinates as the player. Rankings count the
-competitors present.
+competitors present and those who left the run finished: a rival that has finished drives on while it is inside the live
+window, and outside it leaves the run, its result alone kept, so the road held about the field ends with its race.
 
 ## Series documents
 
@@ -1893,7 +1895,8 @@ The speed plan is bounded by `sqrt(2*a*d)`, with d reduced by the driver's respo
 driver holds the brake when its target speed is within the speed deadzone of zero (a stopped vehicle ahead keeps a
 residual speed), using ordinary vehicle physics. It does not inspect finish status or introduce a finished-driving
 state. Thus a finished LINEAR rival decelerates and stops on the runout while the run
-continues; a finished CIRCUIT rival keeps driving. The player's takeover after GOAL is the same driver with a stop
+continues; a finished CIRCUIT rival drives on until it leaves the live window, and the run
+with it. The player's takeover after GOAL is the same driver with a stop
 station as its terminal.
 
 A driver's rules are two ([Calibration](calibration.md#vehicle-settings)): the driving rule, how its vehicle drives by

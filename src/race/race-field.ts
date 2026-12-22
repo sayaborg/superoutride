@@ -416,7 +416,8 @@ export function createRaceField(options: {
      * footprint, one on its way holds its plan back or a driver behind could not keep behind it (`mayEnter`), then
      * drives its vehicle. Until it can enter it goes on as a point and tries again at every step. Either way it is set
      * out anew (`setOut`) from its place and speed, a point on its line: no explosion, protection, gear or driver's
-     * memory goes with it over the window's end.
+     * memory goes with it over the window's end. A finished rival outside the window leaves the run, its place in the
+     * ranking kept.
      */
     settle() {
       for (const c of rivals) {
@@ -425,6 +426,11 @@ export function createRaceField(options: {
         const { course, speed } = c.actor.vehicle;
         const { line } = c.body.driving!;
         const outside = !live(course.s);
+        // One that has finished is its result alone once out of the window.
+        if (outside && c.tally.finishSeconds !== null) {
+          quit(c);
+          continue;
+        }
         if (outside === standing.point || (standing.point && !mayEnter(c))) continue;
         setOut(c, line, course.s, outside ? line.at(course.s) : course.l, speed);
         c.standing = { ...standing, point: outside };
