@@ -1,6 +1,6 @@
 /** OUTRUN's conversion ([OUTRUN road data](../../../docs/outrun-road-data.md)). */
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
-import { boardName, boardNames, boardShapes, sceneryBoards, type BoardUse } from './outrun-boards.js';
+import { boardName, boardNames, pictureKey, sceneryBoards, type BoardUse } from './outrun-boards.js';
 import { joinedOutrun } from './outrun-joined.js';
 import { positionMetres } from '../out-run-hardware/clock.js';
 import { sceneryRoutine, startObjects } from './outrun-sprites.js';
@@ -85,16 +85,11 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   const scenery = readScenery(programs.main, sceneryTypes(programs, inputs), starts, figures);
   const goalStop = readGoalStop(programs.main);
   const { objects } = scenery;
-  // Each board's width and reach across, by the name its use among them all has.
+  // Each picture shown, with its colored width and reach across.
   const uses = sceneryUses(scenery, figures);
   const words = assembleSprites(set);
-  const { colored, extents } = boardShapes(objects, words, uses);
-  const boardImage = boardNames(objects, uses);
-  const shapeOf =
-    <T>(shapes: ReadonlyMap<string, T>) =>
-    (o: ObjectPlacement) =>
-      shapes.get(boardImage(o.image, o.shades))!;
-  const [coloredOf, extentOf] = [shapeOf(colored), shapeOf(extents)];
+  const boards = sceneryBoards(objects, words, uses);
+  const coloredOf = (o: ObjectPlacement) => boards.board(o.image, o.shades).colored;
   // What every road's run read, for the read account.
   const [entries, startReads, goalsRaised] = [[] as EntryRead[], [] as ReadOutcome[][], new Set<number>()];
   // Every road, each named among them.
@@ -129,18 +124,17 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   const all = prepared.map((road) => road.objects.placements);
   const joined = joinedOutrun(objects, words, positionMetres(clock), coloredOf, all);
   // The uses that remain boards: all but those drawn only as pieces of a joined thing, named by themselves alone.
-  const useKey = (name: string, shaded: boolean) => `${name} ${shaded}`;
-  const placed = new Set(all.flat().map((o) => useKey(o.image, o.shades)));
+  const placed = new Set(all.flat().map((o) => pictureKey(o.image, o.shades)));
   const standing = new Set(
-    joined.roads.flat().flatMap((o) => (joined.pictures.has(o.image) ? [] : [useKey(o.image, o.shades)])),
+    joined.roads.flat().flatMap((o) => (joined.pictures.has(o.image) ? [] : [pictureKey(o.image, o.shades)])),
   );
   const remaining = uses.filter((u) => {
-    const key = useKey(boardName(objects, u), u.shadows);
+    const key = pictureKey(boardName(objects, u), u.shadows);
     return !placed.has(key) || standing.has(key);
   });
   const nameOf = boardNames(objects, remaining);
   const pictures: RoadPictures = {
-    extent: (o) => joined.pictures.get(o.image)?.extent ?? extentOf(o),
+    extent: (o) => joined.pictures.get(o.image)?.extent ?? boards.board(o.image, o.shades).extent,
     colored: coloredOf,
     name: (o) => (joined.pictures.has(o.image) ? o.image : nameOf(o.image, o.shades)),
   };
@@ -175,8 +169,8 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
   }
   // The boards, in the ROMs' pixels, a strip that does not loop to the scenery's reach across every road.
   const reach = Math.max(...roads.map((road) => road.reach));
-  const boards = sceneryBoards(objects, words, remaining, reach);
-  for (const board of boards) outputs.file(board.image.path, board.image.bytes);
+  const images = boards.images(remaining, reach);
+  for (const { image } of images) outputs.file(image.path, image.bytes);
   // The things of several pieces, each one picture from the ROMs' pixels.
   for (const { image } of joined.pictures.values()) outputs.file(image.path, image.bytes);
   for (const piece of joined.pieces) outputs.piece(piece);
@@ -192,7 +186,7 @@ export const OUTRUN_CONVERSION: Conversion = (set) => {
       ground,
       reach,
       courses,
-      boards: boards.map((b) => b.name),
+      boards: images.map((b) => b.name),
       joined: [...joined.pictures.values()].map((thing) => thing.report),
       plan: routes.map((route, k) => ({ route: route.id, ...joined.plan[k]! })),
       unlayered: joined.unlayered,

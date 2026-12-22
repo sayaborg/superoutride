@@ -6,9 +6,8 @@
  */
 import { drawnName } from '../../graphics/sprite-mirror.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
-import { courseImageFile } from '../../graphics/sprite-import.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
-import { stripBoard, stripExtent } from '../out-run-hardware/strips.js';
+import type { CourseImageDocument } from '../../../src/image/sprite.js';
+import { stripBoard, stripExtent, widthExtent } from '../out-run-hardware/strips.js';
 import {
   boardColors,
   TRANSPARENT_PENS,
@@ -34,15 +33,14 @@ export interface StripFamily {
 }
 
 /**
- * A picture's board: its width, metres, its colored columns' (a body's most) and where it reaches across from its base
- * point on the ground (`extent`), and its course image, but a strip's that does not loop without the scenery's reach.
+ * A picture's board: its colored columns' width, metres (a body's most), where it reaches across from its base point on
+ * the ground (`extent`), and its course image, a strip's that does not loop to the scenery's `reach`.
  */
 export interface TurboOutrunBoard {
   readonly name: string;
-  readonly width?: number;
   readonly colored: number;
   readonly extent: readonly [number, number];
-  readonly image?: { readonly path: string; readonly bytes: Uint8Array };
+  readonly master: (reach: number) => CourseImageDocument;
 }
 
 /**
@@ -97,17 +95,16 @@ export function pictureNames(uses: readonly PictureUse[]) {
 /**
  * The boards `uses` need: one a name (`pictureNames`), carrying every palette it is shown in (the lowest its default),
  * its largest size's pixels (a strip's nearest) by chosen lines (a mirrored picture the unmirrored one's mirrored) onto
- * the texel grid of its pixels at 40 texels/m, in the palettes' own colors, with its width in metres, by the sprites'
+ * the texel grid of its pixels at 40 texels/m, in the palettes' own colors, by the sprites'
  * rules (`pictureBody`), drawn with shadows allowed where its kind shades; its base point its anchor's, `aside` across.
  * What its routine puts on the road lies about its anchor (its top edge). A strip is `stripBoard`'s:
  * a looping one its nearest size's colored columns repeated, any other one wide picture of its sizes to the scenery's
- * `reach` (without it, its board is not made).
+ * reach.
  */
 export function turboOutrunBoards(
   main: Uint8Array,
   words: Uint32Array,
   uses: readonly PictureUse[],
-  reach: number | undefined,
 ): TurboOutrunBoard[] {
   const nameOf = pictureNames(uses);
   const groups = new Map<string, PictureUse[]>();
@@ -118,7 +115,7 @@ export function turboOutrunBoards(
   const table = spriteTable();
   return [...groups]
     .sort(([a], [b]) => (a < b ? -1 : 1))
-    .flatMap(([name, group]) => {
+    .map(([name, group]): TurboOutrunBoard => {
       const [first] = group as [PictureUse];
       if (group.some((u) => u.anchor !== first.anchor || u.aside !== first.aside || u.units !== first.units))
         throw contractUnmet(`Board ${name} is shown with different base points or scales`);
@@ -130,42 +127,33 @@ export function turboOutrunBoards(
       // A body is at most as wide as the picture's colored columns (`coloredColumns`), metres.
       const body = pictureBody(size, first.shades ? SHADOW_PEN : undefined);
       const colored = coloredColumns(body, size.width) * first.units * UNIT_METRES;
-      const entry = (master: CourseImageDocument, extent?: readonly [number, number]): TurboOutrunBoard => {
-        const width = master.width / SPRITE_SOURCE_TEXELS_PER_METER;
-        return { name, width, colored, extent: extent ?? [-width / 2, width / 2], image: courseImageFile(master) };
-      };
+      const entry = table.get(tableKey(name));
       if (first.strip) {
-        // A strip, from its family's sizes; one that does not loop only with the scenery's reach.
+        // A strip, from its family's sizes.
         const { strip } = first;
         const pixel = first.units * UNIT_METRES;
-        const extent = stripExtent(size, pixel, first);
-        if (!strip.loops && reach === undefined) return [{ name, colored, extent }];
         const sizes = strip.loops
           ? [{ picture: size, fraction: 1 }]
           : readSizeList(main, first.sizes, strip.sizes).map((s, k) => ({
               picture: { width: s.width, height: s.height, pixels: spritePixels(words, s, OUTRUN_SPRITES) },
               fraction: strip.fractions![k]!,
             }));
-        const id = tableKey(name);
-        const shown = {
-          loops: strip.loops === true,
-          reach: reach ?? 0,
-          pixel,
-          texels,
-          use: first,
-          shadows: first.shades,
-          entry: table.get(id),
+        const shown = { loops: strip.loops === true, pixel, texels, use: first, shadows: first.shades, entry };
+        return {
+          name,
+          colored,
+          extent: stripExtent(size, pixel, first),
+          master: (reach) => stripBoard(name, sizes, { ...shown, reach }, palettes, colors),
         };
-        return [entry(stripBoard(name, sizes, shown, palettes, colors), extent)];
       }
       const grid = partsOnGrid(size, body, texels.across, texels.down, size.height - 1);
       const point = anchorPoint(first.anchor, grid.width, grid.gridHeight, OUTRUN_SPRITES);
       const aside = (first.aside / first.units) * (grid.width / size.width);
       const indices = turned(grid.indices, grid.width, first.mirrored);
-      const lies = first.lies === true || table.get(tableKey(name))?.lies === true;
+      const lies = first.lies === true || entry?.lies === true;
       const board = boardMaster(name, grid, indices, { x: point.x + aside, y: point.y }, palettes, colors, {
         ...(lies ? { lies: true as const } : {}),
       });
-      return [entry(board)];
+      return { name, colored, extent: widthExtent(board.width), master: () => board };
     });
 }

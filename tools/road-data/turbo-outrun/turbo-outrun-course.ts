@@ -64,6 +64,7 @@ import { stageBands } from './turbo-outrun-backgrounds.js';
 import { BACKGROUND_SCROLL } from '../out-run-hardware/backgrounds.js';
 import { joinedTurboOutrun } from './turbo-outrun-joined.js';
 import { pictureNames, turboOutrunBoards, type PictureUse } from './turbo-outrun-boards.js';
+import { courseImageFile } from '../../graphics/sprite-import.js';
 import { sceneryReach } from '../out-run-hardware/strips.js';
 import {
   CHANGE_COLOR_FRAMES,
@@ -279,10 +280,10 @@ export function turboOutrunCourses(set: RomSet) {
     ...weather.flatMap((w) => w.uses),
   ]);
   const nameOf = pictureNames(uses);
-  // Every board but a strip's that does not loop, which reaches to the scenery's reach across every leg: how far the
-  // pictures on the ground reach beyond the outermost lanes, a strip by its nearest picture.
-  const shapes = turboOutrunBoards(programs.main, words, uses, undefined);
-  const extents = new Map(shapes.map((b) => [b.name, b.extent]));
+  // The scenery's reach across every leg: how far the pictures on the ground reach beyond the outermost lanes, a strip by
+  // its nearest picture.
+  const boards = turboOutrunBoards(programs.main, words, uses);
+  const extents = new Map(boards.map((b) => [b.name, b.extent]));
   const reach = sceneryReach(
     laid.flatMap(({ layout, placed }) =>
       placed
@@ -294,9 +295,7 @@ export function turboOutrunCourses(set: RomSet) {
         })),
     ),
   );
-  const wide = uses.filter((u) => u.strip && !u.strip.loops);
-  const boards = [...shapes.filter((b) => b.image), ...turboOutrunBoards(programs.main, words, wide, reach)];
-  const pictures = boards.map(({ name, width, image }) => ({ name, width: width!, image: image! }));
+  const pictures = boards.map(({ name, master }) => ({ name, image: courseImageFile(master(reach)) }));
   const colored = new Map(boards.map((b) => [b.name, b.colored]));
 
   const courses = laid.map(({ leg, layout, placing, placed, weather, stretches, skies, checkpoints, finish }) => {

@@ -267,9 +267,8 @@ export function bigRunCourses(set: RomSet) {
   const unitOf = (o: BigRunObject) => pixel * acrossOf(o);
   // An object's sprite's width, units across.
   const widthUnits = (o: BigRunObject) => descriptorOf(o.descriptor).across * SPRITE_TILE * pixel * scalesOf(o).across;
-  // Each stage's objects its course lays (before its end, each the program draws where its record puts it: `notLaid`).
-  // Why an object is not placed where it is not: moved by the program, or a picture drawn far off in place of the
-  // pieces near at its place, which are placed (`objectDrawing`). A picture its kind's routine picks stands as its
+  // Why an object is not laid where it is not: a picture drawn far off in place of the pieces near at its place, which
+  // are laid (`objectDrawing`). A picture its kind's routine picks stands as its
   // first, one that breaks where the car meets it as it stands. One of its own height or lateral rule (bit 15) is placed
   // as any other, its height and lateral all shrunk with the road's, as the program draws them where the car meets it.
   const drawing = objectDrawing(main);
@@ -278,9 +277,11 @@ export function bigRunCourses(set: RomSet) {
     const d = drawing(o);
     return d === 'far' ? 'effect' : null;
   };
-  const laid = stages.map(({ stage, end }) =>
-    bigRunObjects(main, stage).filter((o) => !notLaid(o) && o.position < end),
-  );
+  // Each stage's objects, read once: its records up to its end, and those of them its course lays.
+  const objectsOf = stages.map(({ stage, end }) => {
+    const records = bigRunObjects(main, stage).filter((o) => o.position < end);
+    return { records, laid: records.filter((o) => !notLaid(o)) };
+  });
   // Its objects' boards: one a descriptor, zoom and mirroring over every stage, one at a zoom not the objects' own named
   // by it (`-zoom<across>`, `-zoom<across>x<down>` where they differ), its pen 0 a shadow or a color as its record
   // asks (M 0xB52A), a palette each set of its colors a stage's sprites' palette gives the entry its objects take; a
@@ -291,7 +292,11 @@ export function bigRunCourses(set: RomSet) {
   };
   const pictureOf = (o: BigRunObject) =>
     drawnName(`bigrun-${o.descriptor.toString(16).padStart(4, '0')}${zoomName(o)}`, (o.flags & MIRRORED) !== 0);
-  const shading = shadingNames(laid.flat(), pictureOf, (o) => o.shadow);
+  const shading = shadingNames(
+    objectsOf.flatMap(({ laid }) => laid),
+    pictureOf,
+    (o) => o.shadow,
+  );
   const unshaded = (o: BigRunObject) => (shading(pictureOf(o), o.shadow) === pictureOf(o) ? '' : '-unshaded');
   const boardOf = (o: BigRunObject) => {
     const d = descriptorOf(o.descriptor);
@@ -373,7 +378,7 @@ export function bigRunCourses(set: RomSet) {
   const breaks = (o: BigRunObject) => !o.face && drawing(o) === 'breaks';
   for (const { stage } of stages) {
     const colors = paletteOf[stage]!;
-    for (const o of laid[stage]!) {
+    for (const o of objectsOf[stage]!.laid) {
       if (o.face) continue;
       const entry = colors[o.color];
       if (!entry)
@@ -402,10 +407,7 @@ export function bigRunCourses(set: RomSet) {
     // Its road colors as its colour changes lay them along it, a step each round of its entries, at FADE_KMH.
     const colourSteps = roadColourSteps(main, stage, (FADE_KMH / 3.6) * (TICK_SECONDS / ACROSS), end);
     const paletteAt = (p: number) => colourSteps.filter((step) => step.at <= p).at(-1)?.palettes ?? palettes[0];
-    // Its objects up to its end: those the program draws where their records put them; the others (`notLaid`) are not
-    // placed (counted).
-    const objects = bigRunObjects(main, stage).filter((o) => o.position < end);
-    const plain = objects.filter((o) => !notLaid(o));
+    const objects = objectsOf[stage]!;
     const unplaced = new Map<BigRunObject, NotPlacedReason>();
     const stripeOf = [stripes(programOf(1), 1), stripes(programOf(2), 2)] as const;
     // Its skies: the board's (`boardSkies`), its ramp's last set from where its change begins, where it changes its
@@ -586,7 +588,7 @@ export function bigRunCourses(set: RomSet) {
           slowing++;
           return { ...at, body: body[0]!.width, thrown: true as const };
         };
-        return plain.flatMap((o) => {
+        return objects.laid.flatMap((o) => {
           const at = placeOf(o);
           return at ? [at] : [];
         });
@@ -596,12 +598,12 @@ export function bigRunCourses(set: RomSet) {
     const objectRow = accountRow({
       table: `objects, ${name}`,
       read: 'M 0xAAF8',
-      ...tally(objects, (o) => notLaid(o) ?? unplaced.get(o) ?? 'placed'),
+      ...tally(objects.records, (o) => notLaid(o) ?? unplaced.get(o) ?? 'placed'),
     });
     if (objectRow.placed !== placed.length)
       throw new Error(`${name}: ${placed.length} objects placed, ${objectRow.placed} counted`);
     account.push(objectRow);
-    const faces = objects.filter((o) => o.face);
+    const faces = objects.records.filter((o) => o.face);
     return {
       course: `courses/${id}.course.json`,
       name,
