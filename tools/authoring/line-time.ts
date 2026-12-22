@@ -34,7 +34,7 @@ export function plannedCrossings(
   const grid = courseStartGrid(course.gates, vehicle.vehicleDefinition.listing.form === 'bike');
   const { runtime } = createCourseScene(course.sections[0], course.gates, catalog);
   const race = createRouteCrossSections(course, course.type === 'CIRCUIT' ? 2 : 1);
-  const lane = racingLinePath(runtime.route, lines);
+  const lane = racingLineLane(runtime.route, lines);
   const workspace = createPlannedDriverWorkspace();
   const node = { s: 0, distance: 0, speed: 0 };
   const crossings: PlannedCrossing[] = [];
@@ -72,7 +72,7 @@ export function plannedLineSeconds(...args: Parameters<typeof plannedCrossings>)
  * A planned path along the course's racing line. It changes no other lines, so reference runs keep their path whatever
  * traffic the course sees.
  */
-export function racingLinePath(route: CourseRoute, lines: RacingLines): (s: number) => number {
+export function racingLineLane(route: CourseRoute, lines: RacingLines): (s: number) => number {
   return (s) => {
     const occurrence = route.at(s)!;
     const section = occurrence.section,

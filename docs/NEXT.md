@@ -19,23 +19,15 @@ Awaiting K's decision: [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) o
 
 To do, in order:
 
-1. [Stage AS](#stage-as--the-second-audit-by-principles).
-2. [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check.
-3. [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6j and OL-L, with
+1. [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check.
+2. [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6j and OL-L, with
    [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, then K's DEV check.
-4. [The treads](#treads-things-lying-on-the-ground-that-a-tire-treads) on the originals' courses, then K's DEV check.
-5. [Stage RV](#stage-rv--rendezvous)'s RV-5, measured again.
-6. [The brush tire](#stage-tr--the-brush-tire)'s motorcycles' tuning.
-7. [Stage CS](#stage-cs--cisco-heat-from-the-roms)'s raising.
-8. [RD-6e](#courses-of-the-originals), once K's recordings come.
-9. [Stage 16](#stage-16--produce-product-courses).
-
-## Stage AS — The second audit, by principles
-
-K's second audit (2026-12-22) is mended part by part, each by one principle; each part keeps its one line here.
-
-- AS-11, where things lie and what is written of them: left, a vehicle's originals in one folder and the measured
-  products in one place, then the whole checked together.
+3. [The treads](#treads-things-lying-on-the-ground-that-a-tire-treads) on the originals' courses, then K's DEV check.
+4. [Stage RV](#stage-rv--rendezvous)'s RV-5, measured again.
+5. [The brush tire](#stage-tr--the-brush-tire)'s motorcycles' tuning.
+6. [Stage CS](#stage-cs--cisco-heat-from-the-roms)'s raising.
+7. [RD-6e](#courses-of-the-originals), once K's recordings come.
+8. [Stage 16](#stage-16--produce-product-courses).
 
 ## Stage WR — Everything by the one straightened world
 

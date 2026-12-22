@@ -10,8 +10,8 @@ import {
   requireCompiled,
   valueOptions,
 } from '../node/authoring-io.js';
-import { MEASURED_PLACE } from '../authoring/content-places.js';
-import { racingLinePath } from '../authoring/line-time.js';
+import { racingLineLane } from '../authoring/line-time.js';
+import { racingLinePath } from '../authoring/measured-products.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { readRacingLines } from '../../src/content/racing-line.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
@@ -101,9 +101,7 @@ async function drive(
   const lines = requireLoaded(
     readRacingLines(
       course,
-      JSON.parse(
-        await readFile(new URL(`${MEASURED_PLACE}/racing-lines/${course.id}.json`, CONTENT_ROOT), 'utf8'),
-      ) as unknown,
+      JSON.parse(await readFile(new URL(racingLinePath(course.id), CONTENT_ROOT), 'utf8')) as unknown,
     ),
   );
   const vehicleConfiguration = createRunVehicle(entry, content.definitions.driving);
@@ -126,7 +124,7 @@ async function drive(
   const race = createCourseRace({ setup, runtime: scene.runtime, playerSteering: rule });
   const { actor } = race.player;
   const { vehicle } = actor;
-  const lane = racingLinePath(scene.runtime.route, lines);
+  const lane = racingLineLane(scene.runtime.route, lines);
   const workspace = createPlannedDriverWorkspace();
   const net = createSafetyNet();
   let spins = 0,
