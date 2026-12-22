@@ -598,8 +598,7 @@ picture at the same place and size. Every vehicle, and every cone or barricade, 
 below it, grounded or in the air, so the height and landing point of a jump read at a glance: a second picture paired
 with each picture, drawn at the same size with its base on the road beneath, turning with the vehicle and halving the
 road's brightness; it falls on the road alone, never on vehicles or objects. Vehicle pictures and their shadows
-are generated, every size of each its own picture, from a solid built from four views of the vehicle (front, side, rear
-and top), by the [picture contract](image-assets.md#picture-contract). Every vehicle in view throws puffs from its rear: a rear tire sliding on
+are generated, every size of each its own picture, from a solid of the vehicle, by the [picture contract](image-assets.md#picture-contract). Every vehicle in view throws puffs from its rear: a rear tire sliding on
 hard ground throws smoke (more the more it slides), and the body sparks where it bottoms; on soft
 ground the ground itself flies, dust or spray in the ground's own color, while the tire only rolls there too; the
 exhaust throws a flame at each afterfire and as the fuel is cut. A puff is a cluster of dots that comes apart as it

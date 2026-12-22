@@ -7,20 +7,17 @@ import { completeVehicleMechanics } from './vehicle-tunes.js';
 /**
  * A vehicle is one folder, `content/vehicles/<ID>/`, its name the vehicle's ID and every file's name fixed: its
  * `listing.json`, and what is its own of its `mechanics.json` (complete, or a tune), its engine sound `sound.json`,
- * and the recipe of its sprite set `pictures.json` with the four views `pictures-<view>.png` a recipe may draw from.
+ * and the recipe of its sprite set `pictures.json`.
  */
 export const VEHICLES_DIRECTORY = 'vehicles';
-export const VEHICLE_VIEWS = ['front', 'side', 'rear', 'top'] as const;
-export type VehicleView = (typeof VEHICLE_VIEWS)[number];
 export type VehicleDocument = 'listing' | 'mechanics' | 'sound' | 'pictures';
-export type VehicleFile = `${VehicleDocument}.json` | `pictures-${VehicleView}.png`;
+export type VehicleFile = `${VehicleDocument}.json`;
 
 const VEHICLE_FILES: ReadonlySet<string> = new Set<VehicleFile>([
   'listing.json',
   'mechanics.json',
   'sound.json',
   'pictures.json',
-  ...VEHICLE_VIEWS.map((view) => `pictures-${view}.png` as const),
 ]);
 
 /** The path of a vehicle's file under `content/`. */

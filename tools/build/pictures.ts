@@ -6,12 +6,7 @@ import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { openContent } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
-import {
-  generateShapeSpriteSet,
-  generateVehicleSpriteSet,
-  readVehicleParts,
-} from '../graphics/vehicle-picture-sources.js';
-import { VEHICLE_SHAPE_RECIPE_FORMAT } from '../graphics/vehicle-shape-recipe.js';
+import { generateShapeSpriteSet, readVehicleParts } from '../graphics/vehicle-picture-sources.js';
 import { readIfPresent } from '../authoring/content-store.js';
 import { vehiclePath } from '../authoring/vehicle-folders.js';
 import { generateModelSpriteSet } from '../graphics/vehicle-model-sources.js';
@@ -19,8 +14,8 @@ import { VEHICLE_MODEL_RECIPE_FORMAT, type ModelSource } from '../graphics/vehic
 
 /**
  * The pictures command: generate a vehicle's sprite set from its recipe (`content/vehicles/<ID>/pictures.json`) and
- * write it as `content/sprites/<set>.json`, the set its listing names. A four-view recipe's views lie beside it; a shape recipe needs nothing
- * more; a model recipe's model is kept off main, at the commit and path its recipe names, which the command fetches
+ * write it as `content/sprites/<set>.json`, the set its listing names. A shape recipe needs nothing more; a
+ * model recipe's model is kept off main, at the commit and path its recipe names, which the command fetches
  * from `origin`, or is given by `--model`; a model whose SHA-256 is not the recipe's is refused. What
  * it writes is as generated; a saved set may be a finished one, so the command replaces a saved set only when told to.
  * It also writes a check sheet of every full-size picture over its shadow, `dist/pictures/<set>.png`, which nothing
@@ -72,9 +67,7 @@ try {
         PNG,
         progress,
       )
-    : recipe.format === VEHICLE_SHAPE_RECIPE_FORMAT
-      ? await generateShapeSpriteSet(store, vehicle, recipe, progress)
-      : await generateVehicleSpriteSet(store, vehicle, recipe, PNG, progress);
+    : await generateShapeSpriteSet(store, vehicle, recipe, progress);
   process.stderr.write('\n');
   await content.apply([{ path, bytes }]);
 

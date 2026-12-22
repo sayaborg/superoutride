@@ -17,7 +17,7 @@ export interface ModelVehicleSolid extends VehicleSolid {
 const RING_OCCLUSION_FROM = 0.3;
 
 /**
- * A vehicle's solid from its model, the third source beside four views and procedural shapes: the model's triangles
+ * A vehicle's solid from its model, the second source beside procedural shapes: the model's triangles
  * sampled evenly by area at the recipe's spacing, each sample carrying its texture's base color, roughness and
  * occlusion and its normal (the model's vertex normals interpolated across the triangle, else the face's), in vehicle
  * coordinates. The recipe's axes

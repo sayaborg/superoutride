@@ -76,7 +76,7 @@ export function readVehicleShapeRecipe(value: unknown): VehicleShapeRecipe {
     spacing: readNumber(document.spacing, '/spacing', { min: 0.001, max: 0.05 }),
     banks,
     shape,
-    ...readPictureColors(document, 0),
+    ...readPictureColors(document),
     paint: Object.freeze({
       exposure: readNumber(paint.exposure, '/paint/exposure', { min: 0, max: 4, exclusiveMin: true }),
     }),

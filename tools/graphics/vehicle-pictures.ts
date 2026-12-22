@@ -2,17 +2,23 @@ import { rgba, rgbaToRgb555 } from '../../src/image/rgb555.js';
 import { VEHICLE_PICTURE_SIZES, type VehicleSpriteSetDocument } from '../../src/vehicle/vehicle-sprite-library.js';
 import { cameraDistance, type CameraDefinition } from '../../src/view/camera.js';
 import { PLAYER_DEPTH_PIXELS_PER_METER } from '../../src/view/display-scale.js';
-import { sameAfter, type Rgb, type VehiclePictureRecipe } from './vehicle-picture-recipe.js';
+import { sameAfter, type Rgb } from './vehicle-picture-recipe.js';
 import type { VehicleSolid } from './vehicle-solid.js';
 import type { ModelRoleRecipe } from './vehicle-model-recipe.js';
 
-/** The drawing style shared by four-view solids and authored procedural solids. */
-export interface VehiclePictureStyle extends Pick<
-  VehiclePictureRecipe,
-  'yawVariants' | 'slots' | 'bodyKeys' | 'palettes' | 'brakeLamp'
-> {
-  readonly paint: Pick<VehiclePictureRecipe['paint'], 'exposure'>;
-  readonly glass: Pick<VehiclePictureRecipe['glass'], 'glint'>;
+/** The style a solid of paint, glass and lamps is drawn in. */
+export interface VehiclePictureStyle {
+  readonly yawVariants: number;
+  /** How the palette's 14 slots are shared, in slot order: body ramp, neutrals, glass (dark then light), accents. */
+  readonly slots: { readonly body: number; readonly neutral: number; readonly glass: 2; readonly accent: number };
+  /** The brightness at which paint takes each body slot, from the highlight down; between two it takes the nearer. */
+  readonly bodyKeys: readonly number[];
+  readonly palettes: Readonly<Record<string, readonly Rgb[]>>;
+  readonly brakeLamp: { readonly off: Rgb; readonly on: Rgb };
+  /** Paint's lit color is multiplied by this before it saturates at white: a light paint is exposed down. */
+  readonly paint: { readonly exposure: number };
+  /** Lit glass brighter than this (its mean channel) is drawn as a glare. */
+  readonly glass: { readonly glint: number };
 }
 
 /**
