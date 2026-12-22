@@ -3,6 +3,7 @@ import { loadCourseIndex } from '../../src/content/course-index.js';
 import { deliverContent } from '../authoring/compile-content.js';
 import { openPublishedStore } from '../authoring/published-store.js';
 import { deliveryDifferences } from './delivery-differences.js';
+import { verifyPublishedFiles } from './published-files.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import type { Readable, Writable } from 'node:stream';
@@ -121,8 +122,12 @@ for (let attempt = 1; attempt <= 10; attempt++) {
     });
     assert.equal(response.status, 200, 'Public version is unavailable');
     assert.equal((await response.text()).trim(), sha, 'Public version has not propagated');
+    // Everything the staging put on the site is served: each page, script, worker, delivered and authored file.
+    const ask = (url: URL) => fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(30000) });
+    const list = await ask(new URL(`build/${sha}/files.sha256`, root));
+    assert.equal(list.status, 200, "The site's file list is unavailable");
+    const verifiedFiles = await verifyPublishedFiles(root, await list.text(), `verify=${sha}`, ask);
     const content = await loadContentManifest(new URL(`build/${sha}/delivery/`, root));
-    for (const entry of content.manifest.files) await content.bytes(entry.kind, entry.id);
     userDataDirectory = await mkdtemp(path.join(tmpdir(), 'superoutride-startup-'));
     // A URL that names a course starts its run directly; the first indexed course is the default. DEV adds the
     // performance HUD, which only rendered frames fill.
@@ -133,38 +138,8 @@ for (let attempt = 1; attempt <= 10; attempt++) {
     // The performance HUD is filled by rendered frames of the shared scene, not static HTML.
     const status = await startedStatus(page, userDataDirectory);
     assert.ok(status, 'Published game did not reach its first rendered run frame');
-    // Each browser tool's one address leads to this build's page, the course screen's too (the course editor's page is
-    // the frame it holds). An editing page's store is
-    // the build's published authored files: the authoring core compiles them over HTTP, as the pages do, into exactly
-    // the published delivery, checked both ways (checked once).
-    const workbenchPage: URL = new URL(`build/${sha}/tools/workbench/workbench.html`, root);
-    const spriteEditorPage: URL = new URL(`build/${sha}/tools/sprite-editor/sprite-editor.html`, root);
-    const courseEditorPage: URL = new URL(`build/${sha}/tools/course-editor/course-editor.html`, root);
-    const courseViewerPage: URL = new URL(`build/${sha}/tools/course-viewer/course-viewer.html`, root);
-    for (const url of [
-      new URL('build-entry.js', root),
-      new URL('workbench.html', root),
-      workbenchPage,
-      new URL('workbench.js', workbenchPage),
-      new URL('sprite-editor.html', root),
-      spriteEditorPage,
-      new URL('sprite-editor.js', spriteEditorPage),
-      new URL('sprite-editor.css', spriteEditorPage),
-      new URL('sprite-import-worker.js', spriteEditorPage),
-      new URL('sprite-look-worker.js', spriteEditorPage),
-      new URL('sprite-rom-worker.js', spriteEditorPage),
-      courseEditorPage,
-      new URL('course-editor.js', courseEditorPage),
-      new URL('course-editor.css', courseEditorPage),
-      new URL('findings-worker.js', courseEditorPage),
-      new URL('course-viewer.html', root),
-      courseViewerPage,
-      new URL('course-viewer.js', courseViewerPage),
-      // The editing frame's worker and stylesheet are found from the build's root, not beside the page.
-      new URL('../browser-shared/compile-worker.js', workbenchPage),
-      new URL('../browser-shared/editor-frame.css', workbenchPage),
-    ] as URL[])
-      assert.equal((await fetch(url, { cache: 'no-store' })).status, 200, `Browser tool file unavailable: ${url}`);
+    // The build's published authored files compile over HTTP, as the pages that read them do, into exactly the published
+    // delivery, checked both ways.
     const published = await openPublishedStore(new URL(`build/${sha}/authored/`, root));
     assert.equal(published.index.commit, sha, 'Published authored files belong to another commit');
     const compiled = await deliverContent(published.store);
@@ -178,7 +153,7 @@ for (let attempt = 1; attempt <= 10; attempt++) {
       JSON.stringify({
         publishedCommit: sha,
         started: true,
-        verifiedFiles: content.manifest.files.length,
+        verifiedFiles,
         status,
         workbenchFiles: published.index.files.length,
       }),

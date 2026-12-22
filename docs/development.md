@@ -1385,22 +1385,19 @@ its manifest are unchanged by them.
 
 Dependencies, caches, dist, previews and Pages staging are generated rather than committed source.
 Pages serves one complete commit-versioned ESM build, including its relative module URLs.
-After `npm ci`, `node --import tsx tools/build/verify-published-site.ts <Pages URL> <commit>` checks the public
-version, verifies every indexed payload through the manifest and starts the served game in headless Chrome with a URL
-naming the course index's first course, so its run starts directly, and `dev=1`, whose performance HUD only rendered
-frames fill: the check passes once it has text, read over the DevTools protocol within 60 s of real time. It waits in
-real time, not on a virtual-time budget: Chrome advances virtual time to the next timer whenever the page waits on real
-I/O, so a budget's reach depends on the machine. The 60 s deadline ends every wait of the attempt: a protocol call
-Chrome does not answer fails it, and Chrome, asked to exit, is killed if it has not exited by then. It then checks the
-browser tools: each tool's address at the site root (`workbench.html`, `sprite-editor.html`, `course-viewer.html`),
-that build's page and script (the course editor's page too, which the course screen holds), the stylesheets and the sprite editor's import, look and ROM
-workers,
-and the editing frame's compile worker and stylesheet found from the build's root, each served. It compiles the
-build's published authored files over HTTP with the authoring core and the editing pages' own store once: the compile
-must succeed and its products must be the published delivery both ways (`deliveryDifferences`): nothing compiled is
-missing from the manifest, nothing in the manifest was not compiled, no kind and ID is named twice by either, and every
-file's digest is its entry's (this part runs the core in Node). `CHROME_BIN`
-selects a local Chromium executable.
+After `npm ci`, `node --import tsx tools/build/verify-published-site.ts <Pages URL> <commit>` checks the public version,
+reads every file the staging listed (`build/<commit>/files.sha256`: each page, script, worker, stylesheet, delivered and
+authored file with its SHA-256) and refuses one that is absent or other than staged, and starts the served game in
+headless Chrome with a URL naming the course index's first course, so its run starts directly, and `dev=1`, whose
+performance HUD only rendered frames fill: the check passes once it has text, read over the DevTools protocol within 60
+s of real time. It waits in real time, not on a virtual-time budget: Chrome advances virtual time to the next timer
+whenever the page waits on real I/O, so a budget's reach depends on the machine. The 60 s deadline ends every wait of
+the attempt: a protocol call Chrome does not answer fails it, and Chrome, asked to exit, is killed if it has not exited
+by then. It then compiles the build's published authored files over HTTP with the authoring core and the editing pages'
+own store once: the compile must succeed and its products must be the published delivery both ways
+(`deliveryDifferences`): nothing compiled is missing from the manifest, nothing in the manifest was not compiled, no
+kind and ID is named twice by either, and every file's digest is its entry's (this part runs the core in Node).
+`CHROME_BIN` selects a local Chromium executable.
 The Pages workflow runs it twice: every build, a pull request's included, stages the site under its exact source
 commit and checks it served locally (`http://127.0.0.1:8000/`) before anything is deployed, so a build whose site
 cannot start never reaches main; a push to main checks the deployed site again.
