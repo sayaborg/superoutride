@@ -110,7 +110,7 @@ test('in every style the plain cards and every face of the longest course the in
       road: {
         widthMeters: { least: widthMeters, most: widthMeters },
         lanes: { least: lanes, most: lanes },
-        surfaces: ['PACKED_DIRT', 'KERB', 'ASPHALT'].map((material) => ({ material, share: 1 / 3 })),
+        surfaces: ['PACKED_DIRT', 'KERB', 'ASPHALT'].map((material) => ({ material, readings: 1 })),
       },
     }),
   });

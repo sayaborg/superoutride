@@ -43,7 +43,7 @@ function drawProfile(canvas: PageCanvas, course: CourseIndexEntry, box: PixelBox
   }
 }
 
-/** A surface's share the sheet names it from, and a material ID as the sheet writes it. */
+/** The share of the road's readings the sheet names a surface from, and a material ID as the sheet writes it. */
 const SURFACE_SHARE = 0.05;
 const material = (id: string) => id.replaceAll('_', ' ');
 /** A least and a most, one of them where they are the same. */
@@ -61,7 +61,10 @@ function courseSheet(course: CourseIndexEntry, tag: string): PageSheet {
     kilometres = map.lengthMeters / 1000,
     circuit = course.type === 'CIRCUIT',
     corners = figures.corners.left + figures.corners.right;
-  const surfaces = road.surfaces.filter((surface, i) => i === 0 || surface.share >= SURFACE_SHARE);
+  const readings = road.surfaces.reduce((sum, surface) => sum + surface.readings, 0),
+    surfaces = road.surfaces
+      .map((surface) => ({ material: surface.material, share: surface.readings / readings }))
+      .filter(({ share }, i) => i === 0 || share >= SURFACE_SHARE);
   const average = ((figures.ascentMeters + figures.descentMeters) / map.lengthMeters) * 100;
   return Object.freeze({
     line: [],

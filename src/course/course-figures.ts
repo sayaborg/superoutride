@@ -38,12 +38,12 @@ export interface CourseFigures {
   readonly partings: number;
   /**
    * The road the route runs, the one holding its Sections' centre lanes: its least and most width in metres and lanes,
-   * and the materials under its lanes' centres, each with its share of the readings, most first.
+   * and the materials under its lanes' centres, each with how many of the readings find it, most first.
    */
   readonly road: {
     readonly widthMeters: { readonly least: number; readonly most: number };
     readonly lanes: { readonly least: number; readonly most: number };
-    readonly surfaces: readonly { readonly material: string; readonly share: number }[];
+    readonly surfaces: readonly { readonly material: string; readonly readings: number }[];
   };
 }
 
@@ -81,8 +81,7 @@ export function createCourseFigures(course: CompiledCourse): CourseFigures {
   const widths = { least: Infinity, most: 0 },
     lanes = { least: Infinity, most: 0 },
     surfaces = new Map<string, number>();
-  let readings = 0,
-    before = base;
+  let before = base;
   const count = Math.max(1, Math.ceil(length / COURSE_FIGURES.sampleMeters));
   for (let k = 0; k <= count; k++) {
     const station = (length * k) / count;
@@ -103,7 +102,6 @@ export function createCourseFigures(course: CompiledCourse): CourseFigures {
       const material = section.material.sample(s, courseBoundaryAt(lane.center, s));
       if (!material) throw new Error('A lane lies on supported material');
       surfaces.set(material.id, (surfaces.get(material.id) ?? 0) + 1);
-      readings++;
     }
   }
 
@@ -145,7 +143,7 @@ export function createCourseFigures(course: CompiledCourse): CourseFigures {
       surfaces: Object.freeze(
         [...surfaces]
           .sort(([a, n], [b, m]) => m - n || (a < b ? -1 : 1))
-          .map(([material, n]) => Object.freeze({ material, share: n / readings })),
+          .map(([material, readings]) => Object.freeze({ material, readings })),
       ),
     }),
   });
