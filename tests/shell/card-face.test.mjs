@@ -5,17 +5,15 @@ import { loadTextTiles } from '../../src/content/text-tiles-catalog.js';
 import { COURSE_INDEX_FIGURES, COURSE_INDEX_MAP, loadCourseIndex } from '../../src/content/course-index.js';
 import { COURSE_FIGURES } from '../../src/course/course-figures.js';
 import { COURSE_TEXT_LIMITS } from '../../src/course/course-limits.js';
-import {
-  CARD,
-  createCardFaces,
-  FACE_TURN,
-  WORDS_SCROLL,
-  wordsScroll,
-  wrappedLines,
-} from '../../src/shell/card-face.js';
+import { CARD, createCardFaces, FACE_TURN } from '../../src/shell/card-face.js';
 import { coursePage } from '../../src/shell/course-page.js';
 import { drawSmallPrint } from '../../src/shell/small-print.js';
-import { vehicleCard } from '../../src/shell/vehicle-card.js';
+import { createVehicleCard } from '../../src/shell/vehicle-card.js';
+import { createPageText } from '../../src/shell/page-sheet.js';
+import { classPage } from '../../src/shell/class-page.js';
+import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
+import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
+import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { TEXT_FIELDS } from '../../src/image/text-fields.js';
 import { TEXT_CHARACTER_ORDER, TEXT_CHARACTERS } from '../../src/image/text-tiles.js';
@@ -28,24 +26,13 @@ const tiles = await loadTextTiles(content);
 const courses = await loadCourseIndex(content);
 const { vehicles, driving } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
 const sets = await loadVehicleSpriteSets(content);
+const series = await loadSeriesCatalog(
+  content,
+  vehicles,
+  await loadScreenPictures(content),
+  await loadMusic(content, 40),
+);
 const BEHIND = 0x1234;
-
-test('words break at spaces into lines of their columns, a longer word where its line ends', () => {
-  assert.deepEqual(wrappedLines('A BB CCC', 4), ['A BB', 'CCC']);
-  assert.deepEqual(wrappedLines('ABCDEFGHIJ K', 4), ['ABCD', 'EFGH', 'IJ K']);
-  assert.deepEqual(wrappedLines('', 4), []);
-});
-
-test('words taller than their box rise: held at the top, a pixel at a time, held at the end, then at the top', () => {
-  const { hold, pixel, end } = WORDS_SCROLL,
-    overflow = 8;
-  assert.equal(wordsScroll(0, hold + 100 * pixel), 0);
-  assert.equal(wordsScroll(overflow, hold - 1), 0);
-  assert.equal(wordsScroll(overflow, hold + pixel), 1);
-  assert.equal(wordsScroll(overflow, hold + overflow * pixel), overflow);
-  assert.equal(wordsScroll(overflow, hold + overflow * pixel + end - 1), overflow);
-  assert.equal(wordsScroll(overflow, hold + overflow * pixel + end), 0);
-});
 
 // A card's face drawn at rest after `steps` over a frame of one color, which it must not leave.
 function draw(faces, face, steps) {
@@ -133,7 +120,7 @@ test("every delivered vehicle's card fits in each of its colors, changeable or n
   for (const vehicle of vehicles)
     for (const changes of [true, false]) {
       const [first, second] = spriteSetColors(vehicle.spriteSet).map((color) =>
-        draw(faces, faceOf(vehicleCard(vehicle, sets[vehicle.spriteSet.id], { color, changes }, driving)), 0),
+        draw(faces, faceOf(createVehicleCard(vehicle, driving)(sets[vehicle.spriteSet.id], { color, changes })), 0),
       );
       // A set of one color has no second to tell apart.
       const names = Object.values(vehicle.listing.visuals.colorNames);
@@ -184,7 +171,7 @@ const longestCourse = (course, i) => {
 
 /**
  * Face `face` of `page` painted on a canvas that keeps where each text stands and draws none: every text stands within
- * the card and over no other, and nothing the page draws or its words' box covers one. The texts, joined.
+ * the card and over no other, and nothing the page draws covers one. The texts.
  */
 function textsOf(name, page, face) {
   const texts = [],
@@ -200,7 +187,7 @@ function textsOf(name, page, face) {
   const apart = (a, b) =>
     a.x >= b.x + b.width || b.x >= a.x + a.width || a.y >= b.y + b.height || b.y >= a.y + a.height;
   const normal = place(8, 8);
-  const words = page.paint(
+  page.paint(
     {
       surface,
       mainColor: (palette) => tiles.mainColor(palette),
@@ -215,7 +202,6 @@ function textsOf(name, page, face) {
     face,
   );
   for (const text of texts) {
-    if (words) assert.ok(apart(words.box, text), `${name}: its words over ${text.line}`);
     for (let y = text.y; y < text.y + text.height; y++)
       for (let x = text.x; x < text.x + text.width; x++)
         assert.equal(surface.pixels[y * surface.width + x], BEHIND, `${name}: a picture over ${text.line}`);
@@ -223,25 +209,143 @@ function textsOf(name, page, face) {
   return texts.map(({ line }) => line);
 }
 
+// Lines broken at spaces and small letters aside.
+const plain = (text) => text.replaceAll(' ', '').toUpperCase();
+/** Every face of `page` holds its texts clear of one another, and each of `said` is whole on one of them. */
+function saysAll(name, page, said) {
+  const faces = Array.from({ length: page.faces }, (_, face) => plain(textsOf(name, page, face).join('')));
+  for (const text of said)
+    assert.ok(
+      faces.some((written) => written.includes(plain(text))),
+      `${name}: ${text}`,
+    );
+}
+
 test('a card of the longest texts writes each of them whole: no text over another, under a picture or cut', () => {
-  courses.forEach((course, i) => textsOf(course.id, coursePage(longestCourse(course, i)), 0));
-  // Lines broken at spaces and small letters aside, each text is there to its last character.
-  const plain = (text) => text.replaceAll(' ', '').toUpperCase();
+  courses.forEach((course, i) => {
+    const longest = longestCourse(course, i);
+    saysAll(course.id, coursePage(longest), [longest.name, longest.description]);
+  });
   vehicles.forEach((delivered, i) => {
     const vehicle = longestVehicle(delivered, i),
       color = spriteSetColors(vehicle.spriteSet)[0],
-      { metadata, visuals } = vehicle.listing,
-      { id } = vehicle.compiledVehicle;
-    const page = vehicleCard(vehicle, sets[vehicle.spriteSet.id], { color, changes: true }, driving);
-    const written = plain(textsOf(id, page, 0).join(''));
-    for (const text of [
-      metadata.physicsAnchor.modelYear,
-      metadata.officialLabel,
-      metadata.engine,
-      visuals.colorNames[color],
-    ])
-      assert.ok(written.includes(plain(text)), `${id}: ${text}`);
+      { metadata, visuals } = vehicle.listing;
+    saysAll(
+      vehicle.compiledVehicle.id,
+      createVehicleCard(vehicle, driving)(sets[vehicle.spriteSet.id], { color, changes: true }),
+      [metadata.physicsAnchor.modelYear, metadata.officialLabel, metadata.engine, visuals.colorNames[color]],
+    );
   });
+});
+
+test('every delivered card says all it has to say, on as many faces as that takes', () => {
+  // What each subject's own data holds, said here without the pages' own lists.
+  for (const course of courses) {
+    const { figures } = course;
+    saysAll(course.id, coursePage(course), [
+      course.name,
+      course.description,
+      `LENGTH${(course.map.lengthMeters / 1000).toFixed(3)}`,
+      ...[
+        'TYPE',
+        'GRID',
+        'WIDTH',
+        'LANES',
+        'SURFACE',
+        'FORKS',
+        'CORNERS',
+        'TURNING',
+        'RADIUS',
+        'GRADE',
+        'CLIMB',
+        'UP/DOWN',
+      ],
+      `STRAIGHT${Math.round(figures.longestStraightMeters)}`,
+    ]);
+  }
+  for (const vehicle of vehicles) {
+    const { mechanics } = vehicle,
+      color = spriteSetColors(vehicle.spriteSet)[0];
+    const figure = (value) => String(Number(value.toPrecision(4)));
+    saysAll(
+      vehicle.compiledVehicle.id,
+      createVehicleCard(vehicle, driving)(sets[vehicle.spriteSet.id], { color, changes: true }),
+      [
+        `MASS${figure(mechanics.mass)}`,
+        `DRAG${figure(mechanics.quadraticDrag)}`,
+        `YAW I${figure(mechanics.yawInertia)}`,
+        ...mechanics.powertrain.gearRatios.map(figure),
+        ...['DISP', 'COMP', 'IDLE', 'REDLINE', 'POWER', 'TORQUE', 'DRIVE', 'L/W/H', 'BRAKE', 'FINAL', 'CG HT'],
+      ],
+    );
+  }
+  const vehicleOf = (id) => vehicles.find((v) => v.compiledVehicle.id === id);
+  for (const { id, classes } of series.series)
+    for (const runClass of classes) {
+      const offered = runClass.courses.map((road) => courses.find((course) => course.id === road.course));
+      saysAll(
+        `${id}/${runClass.id}`,
+        classPage(runClass, offered[0] ? offered : null, vehicleOf, (set) => sets[set]),
+        [
+          runClass.title,
+          ...offered.flatMap((course) => (course ? [course.name] : [])),
+          ...['COURSE', 'VEHICLE', 'START', 'RIVALS', 'TRAFFIC', 'CLOCK'],
+          ...Object.entries(runClass.rankLimits).map(([gate, rank]) => `TOP ${rank} AT ${gate}`),
+          ...runClass.courses.flatMap((road) =>
+            runClass.courses.length > 1
+              ? []
+              : (road.traffic ?? []).flatMap((group) =>
+                  group.vehicles.flatMap((v) => (v === null ? [] : [vehicleOf(v).listing.metadata.model])),
+                ),
+          ),
+        ],
+      );
+    }
+});
+
+test('rows a column has no room for go on on the next face, a broken fact with its label, a shorter column staying', () => {
+  const fact = (label, value) => ({ label, value });
+  const column = (facts, x) => ({ facts, x, y: 16, width: 60, label: 20, rows: 2 });
+  const text = createPageText({
+    title: 'T',
+    line: [],
+    columns: [
+      column([fact('A', '1'), fact('B', 'AAAAAAAAAA BBBBBBBBBB'), fact('C', '3')], 0),
+      column([fact('D', '4')], 100),
+    ],
+  });
+  const page = { faces: text.faces, paint: (canvas, face) => text.paint(canvas, face) };
+  assert.equal(page.faces, 2);
+  assert.deepEqual(textsOf('page', page, 0), ['T', 'A', '1', 'B', 'AAAAAAAAAA', 'D', '4']);
+  assert.deepEqual(textsOf('page', page, 1), ['T', 'B', 'BBBBBBBBBB', 'C', '3', 'D', '4']);
+});
+
+test('the drive a card names is the wheels the physics drives, however small their share', () => {
+  const [vehicle] = vehicles;
+  const drive = (frontDriveTorqueFraction) =>
+    textsOf(
+      'drive',
+      createVehicleCard({ ...vehicle, mechanics: { ...vehicle.mechanics, frontDriveTorqueFraction } }, driving)(null, {
+        color: 'none',
+        changes: false,
+      }),
+      0,
+    ).find((text) => /^[RFA]WD$/.test(text));
+  assert.deepEqual([0, 0.004, 0.996, 1].map(drive), ['RWD', 'AWD', 'AWD', 'FWD']);
+});
+
+test("a vehicle's free revving is computed once for all its colors", () => {
+  const vehicle = vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
+  let reads = 0;
+  const counted = new Proxy(driving, { get: (target, key) => (reads++, target[key]) });
+  const card = createVehicleCard(vehicle, counted);
+  const [first, second] = spriteSetColors(vehicle.spriteSet).map((color) => card(null, { color, changes: true }));
+  const before = reads;
+  const rpm = first.sound(200).powertrain.engineRpm;
+  assert.ok(reads > before);
+  const after = reads;
+  assert.equal(second.sound(200).powertrain.engineRpm, rpm);
+  assert.equal(reads, after);
 });
 
 test('a card holds the one face it shows: it is painted as it changes, and what it showed before is not kept', () => {
@@ -265,7 +369,7 @@ test('a page with several faces turns them by line thinning, each row the face b
   const page = {
     title: 'TURNING',
     faces: 2,
-    paint: (canvas, face) => (canvas.fill({ x: 0, y: 40, width: 224, height: 80 }, face + 1), null),
+    paint: (canvas, face) => canvas.fill({ x: 0, y: 40, width: 224, height: 80 }, face + 1),
   };
   const before = draw(faces, faceOf(page), FACE_TURN.steps - 1),
     after = draw(faces, faceOf(page), at(1, FACE_TURN.thin));
@@ -287,12 +391,10 @@ test('a page with several faces turns them by line thinning, each row the face b
 test("a vehicle's card at rest in focus turns its picture and revs its engine", () => {
   const faces = createCardFaces(tiles);
   const vehicle = vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
-  const page = vehicleCard(
-    vehicle,
-    sets[vehicle.spriteSet.id],
-    { color: spriteSetColors(vehicle.spriteSet)[0], changes: true },
-    driving,
-  );
+  const page = createVehicleCard(vehicle, driving)(sets[vehicle.spriteSet.id], {
+    color: spriteSetColors(vehicle.spriteSet)[0],
+    changes: true,
+  });
   assert.equal(page.faces, 1);
   const still = draw(faces, faceOf(page), 0);
   const moved = (steps) => {

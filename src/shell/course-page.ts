@@ -3,7 +3,7 @@ import type { CourseMap } from '../course/course-map.js';
 import { TEXT_PALETTES } from '../image/text-tiles.js';
 import { courseMapColors, drawCourseMap } from '../view/course-map.js';
 import { CARD_GROUND, type CardPage, type PageCanvas, type PixelBox } from './card-face.js';
-import { PAGE_DIM, paintPage, type PageParts } from './card-styles.js';
+import { createPageText, SHEET, type PageFact } from './page-sheet.js';
 
 /** A course's length as the cards write it: its map's, in kilometres to the metre. */
 export const courseLength = (map: CourseMap) => `${(map.lengthMeters / 1000).toFixed(3)}KM`;
@@ -13,8 +13,12 @@ const meters = (value: number) => (value >= 99.95 ? Math.round(value).toString()
 
 /** The profile draws a climb of this many metres or more as tall as its strip, and a smaller one in proportion. */
 const PROFILE_FULL_METERS = 40;
-/** The map and the profile stand this many pixels clear of their boxes' edges. */
+const { margin, row, width } = SHEET;
+/** The map stands this many pixels clear of its box's edges. */
 const CLEAR = 4;
+/** Where the card's parts stand: the map at the left with facts beside it, and the profile across the card under them. */
+const MAP: PixelBox = Object.freeze({ x: margin, y: row, width: 96, height: 11 * row });
+const PROFILE: PixelBox = Object.freeze({ x: margin, y: 12 * row, width, height: 3 * row - 2 });
 
 /** The profile's name stands in the strip's top rows, which the road's line leaves clear. */
 const PROFILE_NAME_ROWS = 7;
@@ -56,7 +60,7 @@ const span = (least: string, most: string) => (least === most ? least : `${least
  * kilometre and longest straight; under its profile its tightest radius, steepest and average grade, climb with its
  * highest and lowest points from its start, and gains and losses in all.
  */
-function courseParts(course: CourseIndexEntry): PageParts {
+function courseFacts(course: CourseIndexEntry): { beside: readonly PageFact[]; under: readonly PageFact[] } {
   const { figures, map } = course,
     { road } = figures,
     kilometres = map.lengthMeters / 1000,
@@ -68,8 +72,6 @@ function courseParts(course: CourseIndexEntry): PageParts {
       .filter(({ share }, i) => i === 0 || share >= SURFACE_SHARE);
   const average = ((figures.ascentMeters + figures.descentMeters) / map.lengthMeters) * 100;
   return Object.freeze({
-    title: course.name,
-    line: [],
     beside: [
       { label: 'TYPE', value: circuit ? 'CIRCUIT' : 'POINT TO POINT' },
       { label: 'LENGTH', value: kilometres.toFixed(3), unit: 'KM', main: true },
@@ -95,8 +97,7 @@ function courseParts(course: CourseIndexEntry): PageParts {
       },
       { label: 'STRAIGHT', value: String(figures.longestStraightMeters), unit: 'M', note: 'LONGEST' },
     ],
-    table: null,
-    rest: [
+    under: [
       figures.tightestRadiusMeters === null
         ? { label: 'RADIUS', value: '-' }
         : { label: 'RADIUS', value: String(figures.tightestRadiusMeters), unit: 'M', note: 'MIN' },
@@ -114,37 +115,46 @@ function courseParts(course: CourseIndexEntry): PageParts {
       },
       { label: 'UP/DOWN', value: `${meters(figures.ascentMeters)}/${meters(figures.descentMeters)}`, unit: 'M' },
     ],
-    choice: null,
-    chart: 'strip',
-    description: course.description,
   });
 }
 
 /**
- * A course's card (SELECT CLASS and SELECT COURSE alike): its name and facts (`courseParts`); its map, its arrowhead
+ * A course's card (SELECT CLASS and SELECT COURSE alike): its name and facts (`courseFacts`); its map, its arrowhead
  * outlined; its profile; and its description.
  */
 export function coursePage(course: CourseIndexEntry): CardPage {
-  const parts = courseParts(course);
+  const { beside, under } = courseFacts(course),
+    half = width / 2;
+  const text = createPageText({
+    title: course.name,
+    line: [],
+    columns: [
+      { facts: beside, x: 104, y: row, width: margin + width - 104, label: 36, rows: 11 },
+      ...[0, 1].map((side) => ({
+        facts: under.filter((_, i) => i % 2 === side),
+        x: margin + side * half,
+        y: 15 * row,
+        width: half - (side === 0 ? 4 : 0),
+        label: 32,
+        rows: 2,
+      })),
+      // The description, a fact without a label.
+      { facts: [{ label: '', value: course.description }], x: margin, y: 17 * row, width, label: 0, rows: 4 },
+    ],
+  });
   return Object.freeze({
-    title: parts.title,
-    faces: 1,
-    paint(canvas: PageCanvas) {
-      const { picture, chart, words } = paintPage(canvas, parts);
+    title: course.name,
+    faces: text.faces,
+    paint(canvas: PageCanvas, face: number) {
+      text.paint(canvas, face);
       drawCourseMap(
         canvas.surface,
         course.map,
-        {
-          x: picture.x + CLEAR,
-          y: picture.y + CLEAR,
-          width: picture.width - 2 * CLEAR,
-          height: picture.height - 2 * CLEAR,
-        },
+        { x: MAP.x + CLEAR, y: MAP.y + CLEAR, width: MAP.width - 2 * CLEAR, height: MAP.height - 2 * CLEAR },
         courseMapColors(canvas, CARD_GROUND),
       );
-      drawProfile(canvas, course, chart!, PAGE_DIM, canvas.mainColor(TEXT_PALETTES.WHITE));
-      canvas.small(chart!.x + 2, chart!.y + 1, 'PROFILE', PAGE_DIM);
-      return words;
+      drawProfile(canvas, course, PROFILE, SHEET.dim, canvas.mainColor(TEXT_PALETTES.WHITE));
+      canvas.small(PROFILE.x + 2, PROFILE.y + 1, 'PROFILE', SHEET.dim);
     },
   });
 }
