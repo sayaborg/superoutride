@@ -66,16 +66,25 @@ function absBrakeTorque(
   return Math.max(0, Math.min(brake, direction * (driveTorque - boundary)));
 }
 
-/** A station's brake against a drive torque: its pedal brake, ABS-limited where ABS acts (`abs`), plus its handbrake,
- * which ABS does not limit. The one composition of the two brakes, for the bounds and for the wheel solve. */
-function stationBrake(
+/** A station's pedal brake against a drive torque: ABS-limited where ABS acts (`abs`). */
+function pedalBrake(
   input: WheelSolveInput,
   driveTorque: number,
   abs: boolean,
   scratch: ReturnType<typeof createTireForceScratch>,
   residual: Float64Array,
 ): number {
-  return (abs ? absBrakeTorque(input, driveTorque, scratch, residual) : input.brakeTorque) + input.handbrakeTorque;
+  return abs ? absBrakeTorque(input, driveTorque, scratch, residual) : input.brakeTorque;
+}
+
+/** The brake a station takes at zero drive: its pedal brake there and its handbrake, which ABS does not limit. */
+function undrivenBrake(
+  input: WheelSolveInput,
+  abs: boolean,
+  scratch: ReturnType<typeof createTireForceScratch>,
+  residual: Float64Array,
+): number {
+  return pedalBrake(input, 0, abs, scratch, residual) + input.handbrakeTorque;
 }
 
 /** TCS: the largest drive torque keeping a forward-moving station at or below its maximum rolling
@@ -91,7 +100,7 @@ function tcsDriveTorqueBound(
   const referenceSpeed = Math.hypot(vx, TIRE_LOW_SPEED_REGULARIZATION);
   const upper = (vx + boundarySlip(input) * referenceSpeed) / input.rollingRadius;
   const torqueUpper = wheelRequiredNetTorque(input, upper, scratch, residual);
-  return Math.max(0, torqueUpper + stationBrake(input, 0, abs, scratch, residual));
+  return Math.max(0, torqueUpper + undrivenBrake(input, abs, scratch, residual));
 }
 
 /** MSR: the most negative drive torque keeping a forward-moving station at or above its minimum
@@ -109,7 +118,7 @@ function msrDriveTorqueBound(
   const minimumRolling = (vx - boundarySlip(input) * referenceSpeed) / input.rollingRadius;
   if (!(minimumRolling > 0)) return -Infinity;
   const boundary = wheelRequiredNetTorque(input, minimumRolling, scratch, residual);
-  return Math.min(0, boundary + stationBrake(input, 0, abs, scratch, residual));
+  return Math.min(0, boundary + undrivenBrake(input, abs, scratch, residual));
 }
 
 /** Total drive-wheel torque bounds; each only limits the effective opening. */
@@ -226,7 +235,7 @@ export function createProtectedWheelPairWorkspace(front: WheelSolveInput, rear: 
   };
 }
 type PairCandidate = ReturnType<typeof createProtectedWheelPairWorkspace>['first'];
-/** Copies a request with the given drive torque and scaled pedal brake, its brake the station's brake against that drive. */
+/** Copies a request with the given drive torque and scaled pedal brake, ABS-limited against that drive. */
 function prepareWheel(
   input: WheelSolveInput,
   driveTorque: number,
@@ -249,7 +258,7 @@ function prepareWheel(
   out.brakeTorque = input.brakeTorque * brakeScale;
   out.dt = input.dt;
   out.handbrakeTorque = input.handbrakeTorque;
-  out.brakeTorque = stationBrake(out, driveTorque, policy.wheelSlip.brake, scratch, residual);
+  out.brakeTorque = pedalBrake(out, driveTorque, policy.wheelSlip.brake, scratch, residual);
   return out;
 }
 function evaluatePair(
