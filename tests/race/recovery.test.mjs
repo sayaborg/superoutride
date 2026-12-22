@@ -158,14 +158,14 @@ function prepare(course, entry, options) {
   return prepareRun(content, catalog, fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id, options));
 }
 
-/** A run on the ring (or `on`) in a class of its own (`fieldPlan`) with `rivals` rivals, through READY to GO. */
-async function run({ rivals = 0, entry = TESTAROSSA, ready = idle, on = course, progressSeconds } = {}) {
+/** A run on the ring (or `on`) in a class of its own (`fieldPlan`) with `rivals` rivals, through READY to GO unless `held`. */
+async function run({ held = false, rivals = 0, entry = TESTAROSSA, ready = idle, on = course, progressSeconds } = {}) {
   const course = on;
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const prepared = await prepare(course, entry, { rivals });
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime, progressSeconds });
   race.start();
-  throughReady(race, ready);
+  if (!held) throughReady(race, ready);
   return { race, scene, actor: race.player.actor };
 }
 
@@ -726,6 +726,32 @@ test('a crossing car stands until a vehicle comes near, crosses at its speed and
   place(scene, body, sector2(scene, OBJECT_AT + 40), lane('a'));
   for (let step = 0; step < 300 && race.observe().crossings.length; step++) race.advance(idle);
   assert.equal(race.observe().crossings.length, 0);
+});
+
+test('before GO nothing touches and nothing moves; from GO what overlaps is met', async () => {
+  const crossing = {
+    offset: OBJECT_AT + 20,
+    lateral: -RUNOFF,
+    to: RUNOFF,
+    near: { meters: 30, along: 0, across: 4, up: 0 },
+  };
+  const on = await ringWith([{ offset: OBJECT_AT, l: lane('b'), movable: true }], undefined, [crossing]);
+  const { race, scene } = await run({ held: true, rivals: 1, on });
+  const { body } = race.player;
+  // The player stands in the object, within reach of the crossing car, and the rival over the player.
+  place(scene, body, sector2(scene, OBJECT_AT), lane('b'));
+  place(scene, race.rivals[0].body, sector2(scene, OBJECT_AT) - 0.5, lane('b'));
+  const { knocked, crossings } = race.observe();
+  const stands = crossings[0].course.l;
+  while (race.countdown.remainingSeconds > 0) {
+    race.advance(idle);
+    assert.deepEqual(race.playerContacts.starts, []);
+    assert.deepEqual(body.contactForce, { x: 0, y: 0, z: 0 });
+    assert.deepEqual([knocked.length, race.observe().crossings[0].course.l], [0, stands]);
+  }
+  race.advance(idle);
+  assert.ok(race.playerContacts.starts.length > 0 && knocked.length > 0, 'met at GO');
+  assert.notEqual(race.observe().crossings[0].course.l, stands);
 });
 
 /** A run on the ring with `objects` and a racing line rival: the rival, and route laterals from native ones there. */

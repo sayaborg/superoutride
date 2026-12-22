@@ -262,7 +262,7 @@ test("a grid stands where its slots lie in their Section, the start's lanes asid
       const plan = fieldPlan(course, catalog.vehicles, vehicleId, options);
       const setup = resolveRunSetup(plan, 0, runVehicle, null, { vehicleOf: () => ({ vehicle: runVehicle }) });
       const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
-      return { scene, race: createCourseRace({ setup, runtime: scene.runtime }) };
+      return { plan, scene, race: createCourseRace({ setup, runtime: scene.runtime }) };
     };
     // A vehicle at a slot stands at the slot's own point of its Section.
     const standsIn = ({ route }, actor, slot) => {
@@ -274,7 +274,7 @@ test("a grid stands where its slots lie in their Section, the start's lanes asid
     };
     const field = raceOf({ rivals: 3 });
     [...field.race.rivals, field.race.player].forEach((c, i) => standsIn(field.scene.runtime, c.actor, grid[i]));
-    // A CHASE rival draws level with the player on the lateral of the slot beside the player's.
+    // A CHASE rival draws level with the player on the lateral its plan passes at, in the start's Section.
     const chase = raceOf({ playerSlot: 'first', chase: { seconds: 5 }, slots: [0, null] });
     const { player, rivals } = chase.race;
     chase.race.start();
@@ -283,7 +283,8 @@ test("a grid stands where its slots lie in their Section, the start's lanes asid
       chase.race.advance(null);
     }
     const { beginning } = chase.scene.runtime.route;
-    const beside = routePosition(beginning, grid[1].at.s, grid[1].l).l;
+    const { passes } = chase.plan.entries[1];
+    const beside = routePosition(beginning, grid[0].at.s, passes).l;
     assert.ok(Math.abs(rivals[0].actor.vehicle.course.l - beside) < 0.05, `${start}: ${beside}`);
   }
 });

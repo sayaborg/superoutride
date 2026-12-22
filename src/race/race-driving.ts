@@ -200,6 +200,22 @@ export function createRaceDriving(options: {
     const stations = competitors.filter((c) => c.present).map((c) => c.actor.vehicle.course.s);
     runtime.refresh(Math.min(...stations), Math.max(...stations));
   };
+  // What touches in the step: the contact forces, from the state at its start, which hold through it.
+  const meet = () => {
+    contactFaces.beginStep();
+    bodyContacts(road.vehicles);
+    barrierContacts(road.vehicles, (body) => {
+      if (!pushedIds.includes(body.id)) pushedIds.push(body.id);
+    });
+    roadsideObjects.contacts(road.vehicles);
+    crossingCars.contacts(road.vehicles);
+    for (const body of road.vehicles)
+      if (contactStarts.has(body.id))
+        beginContactResponse(body.actor.contactResponse, body.vehicle, (sequence) =>
+          explosionSeed(setup.seed, body.id, sequence),
+        );
+    contactStarts.clear();
+  };
   const frontFirst = (a: PresentVehicle, b: PresentVehicle) => b.vehicle.course.s - a.vehicle.course.s;
   return Object.freeze({
     placement,
@@ -232,20 +248,8 @@ export function createRaceDriving(options: {
       // Drivers see the present vehicles as they stand at the step's start.
       laneDriving.observe();
       holdRoad(competitors);
-      // Contact forces come from the state at the step's start and hold through it.
-      contactFaces.beginStep();
-      bodyContacts(road.vehicles);
-      barrierContacts(road.vehicles, (body) => {
-        if (!pushedIds.includes(body.id)) pushedIds.push(body.id);
-      });
-      roadsideObjects.contacts(road.vehicles);
-      crossingCars.contacts(road.vehicles);
-      for (const body of road.vehicles)
-        if (contactStarts.has(body.id))
-          beginContactResponse(body.actor.contactResponse, body.vehicle, (sequence) =>
-            explosionSeed(setup.seed, body.id, sequence),
-          );
-      contactStarts.clear();
+      // Before GO nothing touches and no object moves; from GO they meet as they stand.
+      if (status !== 'READY') meet();
       // The vehicles their drivers drive this step.
       const driven: PresentVehicle[] = own || status === 'READY' ? [] : [player.body];
       for (const c of rivals) {
@@ -274,8 +278,10 @@ export function createRaceDriving(options: {
       for (const body of driven) move(body, body === player.body ? given(body.step.input) : body.step.input);
       // Only a running step counts: READY holds the field, and after the run ends nothing counts.
       for (const body of road.vehicles) safetyNet(body, status === 'RUNNING');
-      roadsideObjects.advance();
-      crossingCars.advance();
+      if (status !== 'READY') {
+        roadsideObjects.advance();
+        crossingCars.advance();
+      }
       holdRoad(competitors);
       stepObservation.recovered = player.body.recovered;
       playerContacts = contactLog.publish();

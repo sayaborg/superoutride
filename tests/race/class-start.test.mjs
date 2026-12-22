@@ -6,6 +6,7 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
+import { courseRoadsAt } from '../../src/course/course-lanes.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
 import { referencePlan } from '../../src/race/run-plan.js';
 import { fieldClass, plan } from './field-class.mjs';
@@ -85,10 +86,16 @@ test('CHASE: the rival passes the held player at its top speed READY_SECONDS int
   const seconds = 5;
   const { planned, setup } = race(runClass('first', null, { seconds }, 2));
   assert.deepEqual(planned.chase, { seconds });
-  // The rival stands on no grid: it passes in the slot beside the player's.
+  // The rival stands on no grid: it passes on the road free beside the player's slot, clear of both its edges and it.
   const [, chaser] = setup.entries;
   assert.equal(chaser.slot, null);
-  assert.equal(chaser.beside, courseStartGrid(course.gates, false)[1]);
+  const [slot] = courseStartGrid(course.gates, false);
+  const width = vehicle.vehicleDefinition.compiledVehicle.footprint;
+  const road = courseRoadsAt(course.gates.start.lanes, slot.at.s).find(
+    ({ left, right }) => left < slot.l && slot.l < right,
+  );
+  assert.ok(Math.abs(chaser.passes - slot.l) >= width);
+  assert.ok(chaser.passes - width / 2 >= road.left && chaser.passes + width / 2 <= road.right);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const run = createCourseRace({ setup, runtime: scene.runtime });
   const at = (c) => c.actor.vehicle.course.s;
@@ -140,6 +147,19 @@ test('CHASE: the rival passes the held player at its top speed READY_SECONDS int
   }
   assert.ok(crossed, 'the rival crosses its next gate after GO');
   assert.ok(at(run.player) > from + 1, 'the player leaves');
+});
+
+test('CHASE: a run whose road has no room for the rival beside the player is refused before it starts', () => {
+  const [slot] = courseStartGrid(course.gates, false);
+  // The same start with one lane, 1.5 m either side of the slot.
+  const edge = (offset) => ({ vertices: [0, 1e4].map((s) => ({ at: { s }, l: slot.l + offset })) });
+  const lane = { id: 'a', left: edge(-1.5), center: edge(0), right: edge(1.5), width: edge(3 - slot.l) };
+  const lanes = { center: lane, elements: [{ kind: 'lane', lane }] };
+  const narrow = { ...course, gates: { ...course.gates, start: { ...course.gates.start, lanes } } };
+  assert.throws(
+    () => plan(runClass('first', null, { seconds: 5 }, 2), narrow, catalog.vehicles, 'TESTAROSSA'),
+    /no room beside the player's slot/,
+  );
 });
 
 test('a traffic draw falls on each candidate as many times as its weight, in order', () => {
