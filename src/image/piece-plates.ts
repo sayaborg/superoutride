@@ -4,8 +4,8 @@ import type { CourseImage } from './sprite.js';
 
 /**
  * A broken piece as a plate ([Roadside objects](../../docs/content-and-gameplay.md#roadside-objects), Stage MO-5, K
- * 2026-12-19): its picture its face, a texel thick, its edge in the darkest of the colors it uses, its back its face
- * upside down. It is seen at `PLATE_STEPS` angles from its face to its back, step k at `k / (PLATE_STEPS − 1)` of a half
+ * 2026-12-19): its picture its face, a texel thick, its edge in the darkest of the colors it uses in its palette, its
+ * back its face upside down. It is seen at `PLATE_STEPS` angles from its face to its back, step k at `k / (PLATE_STEPS − 1)` of a half
  * turn: its face drawn `|cos θ|` as high (each row the nearest of its own, no colors mixed) over its edge, a texel high
  * where `|sin θ|` is a half or more, and its back where `cos θ` is below 0. Each stands on its bottom edge at the middle
  * of its columns and casts its shadow as a board does.
@@ -14,12 +14,14 @@ import type { CourseImage } from './sprite.js';
 /** The angles a plate is seen at, from its face to its back. */
 export const PLATE_STEPS = 8;
 
-const plates = new WeakMap<CourseImage, readonly CourseImage[]>();
+const plates = new WeakMap<CourseImage, Map<string, readonly CourseImage[]>>();
 
-/** The pictures of `picture` as a plate, by step, baked once for each picture. */
-export function piecePlates(picture: CourseImage): readonly CourseImage[] {
-  let steps = plates.get(picture);
-  if (!steps) plates.set(picture, (steps = bakePlates(picture)));
+/** The pictures of `picture` in its palette `palette` as a plate, by step, baked once for each picture and palette. */
+export function piecePlates(picture: CourseImage, palette: string): readonly CourseImage[] {
+  let byPalette = plates.get(picture);
+  if (!byPalette) plates.set(picture, (byPalette = new Map()));
+  let steps = byPalette.get(palette);
+  if (!steps) byPalette.set(palette, (steps = bakePlates(picture, picture.palettes[palette]!.colors)));
   return steps;
 }
 
@@ -32,7 +34,7 @@ export function plateStep(angle: number): number {
 /** RGB555 colour's brightness: its channels' sum. */
 const brightness = (color: number) => (color & 31) + ((color >> 5) & 31) + ((color >> 10) & 31);
 
-function bakePlates(picture: CourseImage): readonly CourseImage[] {
+function bakePlates(picture: CourseImage, colors: readonly number[]): readonly CourseImage[] {
   const face = picture.levels[0]!;
   const { width, height, pattern, paletteRgb555 } = face;
   // The edge's slot: the darkest the piece uses, the first of equals; and the columns it covers.
@@ -42,7 +44,7 @@ function bakePlates(picture: CourseImage): readonly CourseImage[] {
     const slot = pattern.indexAt(i);
     if (!slot) continue;
     covered[i % width] = 1;
-    if (!edge || brightness(paletteRgb555[slot]!) < brightness(paletteRgb555[edge]!)) edge = slot;
+    if (!edge || brightness(colors[slot]!) < brightness(colors[edge]!)) edge = slot;
   }
   return Object.freeze(
     Array.from({ length: PLATE_STEPS }, (_, k) => {
