@@ -20,7 +20,7 @@ function rows(profile, s, back, k) {
     seen = back ? reverseRoad(road) : road;
   const camera = {
     ...{ x: 0, y: EYE, z: s, yaw: back ? Math.PI : 0, pitch: 0, s: back ? -s : s },
-    ...{ focalLength: 240, centerX: 160, centerY: 120 },
+    ...{ focalLength: 240, centerX: 160, centerY: 120, ...(back && { reversed: true }) },
   };
   return generateTerrainLines(
     // The reversed plan's end of view is not what is tested here.
@@ -32,7 +32,6 @@ function rows(profile, s, back, k) {
       dMin: 2.5,
       dMax: 200,
       height: seen.height,
-      reversed: back,
     },
     k,
   ).lines.map((line) => ({ y: line.y, d: line.d }));

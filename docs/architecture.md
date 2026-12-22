@@ -454,10 +454,10 @@ the one choice of ruler by the camera and reads everything the renderer draws th
 extent and ground follow the road, the sky stands where it stands and turns with the camera's yaw, and every picture
 stands at its reversed station ([Image assets](image-assets.md#picture-contract) for what a picture shows from
 behind). The renderer, ground and pictures have no direction of their own. The road ends where it turns from the
-camera's yaw by the plan's one scan, walked the other way. Every rule is read on the reversed ruler: a picture's parts
-on the road lie at their places on it ([Pictures on the road](#pictures-on-the-road)), its image mirrored and its
-shadow turned half round, the same ground ([Board shadows](#board-shadows)). A reversed camera draws no player of its
-own: every vehicle is drawn as any other. Its scene's loading window keeps the drawing depth behind the field
+camera's yaw by the plan's one scan, walked the other way. What stands is read on the reversed ruler; what lies on the
+road, its surface, pictures and shadows, is read in the road's own coordinates whichever way the camera looks, so it
+lies on the same ground ([Pictures on the road](#pictures-on-the-road)): the projection alone turns it. A reversed
+camera draws no player of its own: every vehicle is drawn as any other. Its scene's loading window keeps the drawing depth behind the field
 (`behind`), so once the road behind exists a camera looking back sees all it draws; it stands only while the resident
 route holds that.
 
@@ -561,8 +561,8 @@ departs from the period board, whose scalers chose their points by adding a step
 A row's pixel centre maps to l by the row's affine map, l = −1 and 1 at its two projected points:
 `l = (2(x + 0.5) − xL − xR) / (xR − xL)`. The point is read in the source owning its station, at that source's lateral
 origin, in the slab owning the station; there, the span containing l is the last whose left edge is at most l. A camera
-looking back reads the same points in the road's own coordinates: its stations and laterals are the road's, negated
-exactly, so a boundary belongs to the road's greater side there too.
+looking back reads the same points in the road's own coordinates: a row holds its route station and the points of its
+route laterals −1 and 1, xL then to the right of xR, so a boundary belongs to the road's greater side there too.
 A Section with far colors is two layers: its ground beneath (`CompiledSection.appearance.under`), compiled from 0 and from each
 distance where a far color begins, and its other Strips (`color`). A row reads the ground of the last distance its depth
 (metres ahead of the camera along the route) reaches, then the other Strips over it; each layer is read alike, and the
@@ -652,8 +652,8 @@ width), linearly, its frame's ground line (u_g, v_g) at the base point raised by
     (s₀ + raise·B + 3 (v_g − v) / 40, l₀ + raise·A + (u − u_g) / 40),    A = sin(a)·cot(e),  B = cos(a)·cot(e)
 
 the frame's depth, cast a third, at its true length again. Each part lies where it lies on the road whatever the camera's
-yaw, lateral or distance; a camera looking back reads the same rule on its reversed ruler, its shadow the frame turned
-half round at `−A` and `−B`, so the shadow lies on the same ground.
+yaw, lateral or distance, and whichever way it looks: a camera looking back meets the same frames at the same `(s, l)`,
+their greater laterals to its left.
 
 The ground rows draw the road's pictures as they write the ground (`layOnGround`, `paintGroundPictures`): each display
 pixel of a ground row takes the texel its centre's road point meets, that row's station and its lateral on the row's
@@ -752,15 +752,16 @@ repeats its shadow with it: the part of its shadow cast from the outermost colum
 first columns there and as many more as the shadow is wider than its picture, on the right its columns from the
 picture's last ones there on) repeats as they do, each repetition's reaching over its neighbour's. A picture drawn flipped on its own ruler (a walking point moving
 right) casts its shadow as it is drawn, so the light comes from the left. A shadow lies on the same ground whichever way
-the camera looks (K, 2026-12-19): read on the reversed ruler it is the same frame turned half round, moved by the light
-read the other way, so a camera looking back sees the light from its upper right, behind it. A picture's own painted
+the camera looks (K, 2026-12-19), so a camera looking back sees the light from its upper right, behind it. A picture's own painted
 shadow is its colors and stays. A moving or knocked object is a board too: its shadow lies on the road's grid moved by
 the light as far as it is raised, near its foot once it lands. A vehicle's shadow is drawn with its picture
 ([Shadows](#shadows)).
 
 Course sprites enter the render as one array of world sprites (`RenderScene.worldSprites`), with the
 [puffs](puffs.md#drawing)' pictures, which are boards that cast no shadow, and the other vehicles' pictures, which
-the scene adds to the same array, things with depth along the road. Each frame the renderer
+the scene adds to the same array, things with depth along the road. What they lay on the road is read from that array;
+how they stand is read from `RenderScene.standingSprites`, the same pictures on the camera's ruler, which for a camera
+looking ahead is the same array. Each frame the renderer
 keeps those whose pseudo depth lies in the visible depth interval, projects each through the frame's camera and draws
 them far to near.
 

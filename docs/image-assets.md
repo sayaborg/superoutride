@@ -566,15 +566,16 @@ shadows are cast by the game ([Board shadows](architecture.md#board-shadows)).
 A picture may be drawn flipped left to right about its anchor, as a late-1980s board's sprite hardware flips one: a
 flipped picture is its mirror (`mirroredFrame`), its texels and its anchor mirrored and its sides continuing swapped,
 made once, and every drawing of it, its shadow cast from it and what it lays on the ground, reads the mirror as it reads
-any picture. A camera looking back along the road ([Architecture](architecture.md#a-camera-looking-back))
-reads the road on a reversed ruler, and two separate properties follow. First, as that ruler's consequence and no
-rule of a board's, every picture without its own image for each direction, standing or lying (a course image, a tire
-puff, an explosion, a strip lying on the road), is read flipped and so continuing sideways the other way (`mirrored`); a
+any picture. What a picture lays on the ground lies at its place on the road whichever way the camera looks
+([Architecture](architecture.md#pictures-on-the-road)). A camera looking back along the road
+([Architecture](architecture.md#a-camera-looking-back)) reads what stands on a reversed ruler, and two separate
+properties follow. First, as that ruler's consequence and no
+rule of a board's, every standing picture without its own image for each direction (a course image, a tire
+puff, an explosion) is read flipped and so continuing sideways the other way (`mirrored`); a
 picture with an image for each direction, a vehicle's, is chosen by the direction rule above, its depth on the reversed
 ruler, so that a vehicle off to one side of a camera looking back shows that side's flank as it truly would, and the
 front of a vehicle is its own picture; a bike's bank is its yaw image's own, and so is a vehicle's shadow. Second, a standing board seen from behind shows its back at half brightness, its palettes
-halved once by the one half-brightness operation of RGB555 (`halfBright`); a picture lying on the ground keeps its
-brightness.
+halved once by the one half-brightness operation of RGB555 (`halfBright`); what lies on the ground, a standing board's part before its foot included, keeps its brightness.
 
 ## Vehicle sprite sets
 

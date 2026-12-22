@@ -9,7 +9,7 @@ import { createSpritePalette, type SpriteAsset } from '../image/sprite.js';
 import { SIM_DT } from '../race/fixed-step.js';
 import { cameraDistance, type CameraState } from './camera.js';
 import type { CourseSprite } from './course-sprite.js';
-import { cameraRulerStation } from './reversed-view.js';
+import { cameraRulerStation } from './projection.js';
 
 /**
  * How a weather's particles move and how many there are ([Calibration](../../docs/calibration.md#weather)): the speed

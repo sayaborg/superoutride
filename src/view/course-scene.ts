@@ -2,6 +2,7 @@ import { vehicleSpriteYaw } from './dynamic-vehicle-sprite.js';
 import { routePosition } from '../course/course-route.js';
 import { createCourseRouteVisualReaders } from './course-route-visual-readers.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
+import { cameraRulerStation, pseudoDepth } from './projection.js';
 import { LOGICAL_HEIGHT } from './display-scale.js';
 import { RENDER_NEAR_DEPTH_METERS, RENDER_FAR_DEPTH_METERS } from './camera.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
@@ -72,7 +73,7 @@ export function createCourseScene(
     forward: Viewed,
     reversed: Viewed | null = null,
     reversedStatic: CourseSprite[] | null = null;
-  const viewed = (view: CourseView, reversed: boolean): Viewed => ({
+  const viewed = (view: CourseView): Viewed => ({
     view,
     terrain: {
       screenHeight: LOGICAL_HEIGHT,
@@ -80,7 +81,6 @@ export function createCourseScene(
       dMax: RENDER_FAR_DEPTH_METERS,
       height: view.height,
       extent: view.extent,
-      reversed,
     },
   });
   // The one choice of ruler: a camera reads the course forward, or the other way when it is reversed.
@@ -88,23 +88,19 @@ export function createCourseScene(
     const renderData = rendering.read();
     if (viewsOf !== renderData) {
       const { coordinates, height } = runtime.readers;
-      forward = viewed(
-        {
-          coordinates,
-          height,
-          extent: runtime.route,
-          ground: renderData.ground,
-          windows: renderData.windows,
-          skyAt: renderData.skyAt,
-          skyYawAt: renderData.skyYawAt,
-          station: (s) => s,
-          picture: (sprite) => sprite,
-        },
-        false,
-      );
+      forward = viewed({
+        coordinates,
+        height,
+        extent: runtime.route,
+        ground: renderData.ground,
+        windows: renderData.windows,
+        skyAt: renderData.skyAt,
+        skyYawAt: renderData.skyYawAt,
+        picture: (sprite) => sprite,
+      });
       [viewsOf, reversed] = [renderData, null];
     }
-    return camera.reversed ? (reversed ??= viewed(reverseCourseView(forward.view), true)) : forward;
+    return camera.reversed ? (reversed ??= viewed(reverseCourseView(forward.view))) : forward;
   };
   // One ground point's read: its pixel (an RGB555 color cannot be NO_GROUND), its lateral and its measurements.
   const groundPixel = new Uint16Array(1),
@@ -119,7 +115,7 @@ export function createCourseScene(
     },
     /** A route station's depth from `camera`, on the ruler it reads the course by. */
     depth(camera: CameraState, s: number) {
-      return viewFor(camera).view.station(s) - camera.s;
+      return pseudoDepth(cameraRulerStation(camera, s), camera.s);
     },
     /**
      * The ground's color at route station `s` and lateral `l` (RGB555), read as the ground is drawn at the camera's
@@ -210,16 +206,16 @@ export function createCourseScene(
         playerShadow.raise = player.vehicle.renderY - readers.height.sample(playerShadow.s);
       }
       const { view, terrain } = viewFor(camera);
-      // A reversed camera reads every picture on its ruler, the vehicles' with their own pictures for each direction.
+      // Every picture stands on a reversed camera's ruler, the vehicles' with their own pictures for each direction.
       if (player && camera.reversed) throw new Error('A reversed camera draws the player as any other vehicle');
-      let shown: readonly CourseSprite[] = worldSprites;
+      let standing: readonly CourseSprite[] = worldSprites;
       if (camera.reversed) {
         reversedStatic ??= worldSprites.slice(0, staticSpriteCount).map((sprite) => view.picture(sprite, false));
         seen.length = 0;
         for (const sprite of reversedStatic) seen.push(sprite);
         for (let i = staticSpriteCount; i < worldSprites.length; i++)
           seen.push(view.picture(worldSprites[i]!, i >= oriented));
-        shown = seen;
+        standing = seen;
       }
       // A window is seen through from before its knot: the point the camera follows, which selects the sky.
       ahead.length = 0;
@@ -241,7 +237,8 @@ export function createCourseScene(
             set: player.set,
           },
           terrainParameters: terrain,
-          worldSprites: shown,
+          worldSprites,
+          standingSprites: standing,
           coursePictures,
         },
         { ground: view.ground, workspace: renderWorkspace },

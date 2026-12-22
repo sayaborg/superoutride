@@ -22,7 +22,6 @@ const { lines } = generateTerrainLines(plan, camera, {
   dMin: 2.5,
   dMax: 200,
   height,
-  reversed: false,
 });
 const F = camera.focalLength * Math.cos(camera.pitch);
 const horizon = camera.centerY - camera.focalLength * Math.sin(camera.pitch);

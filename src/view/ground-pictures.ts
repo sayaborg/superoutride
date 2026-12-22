@@ -19,19 +19,22 @@ import {
 import type { SoftwareSurface } from './software-surface.js';
 import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
 import type { SpriteShadowPlace } from './course-sprite.js';
-import { pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
+import { cameraRulerStation, pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
 import { levelScale } from './sprite.js';
 
 export { GROUND_ROW_METERS_PER_TEXEL } from '../image/sprite.js';
 
-/** What every frame lying on the road of a ruler (Pictures on the road) has, whatever its coordinates. */
+/**
+ * What every frame lying on the road (Pictures on the road) has, whatever its coordinates. Its stations and laterals are
+ * the route's own, whichever way the camera looks: what a camera looking back sees turned is the projection's doing.
+ */
 interface LyingFrame {
   readonly frame: SpriteFrame;
   /** How it continues sideways, as its picture does. */
   readonly extend: SpriteExtend | null;
-  /** The stations it lies on, `[sNear, sFar]`. */
-  readonly sNear: number;
-  readonly sFar: number;
+  /** The depths from the camera it lies at, `[dNear, dFar]`. */
+  readonly dNear: number;
+  readonly dFar: number;
 }
 
 /**
@@ -55,7 +58,7 @@ export interface LyingPicture extends LyingFrame {
 
 /**
  * A shadow the game cast (`SpriteFrame.cast`), on the road's own grid: its texel row `v` at station `sTop − v × along`,
- * a texel `1 / texelsPerMeter` across from its left edge `lLeft`; its rows `[rowFrom, rowTo)` lie.
+ * a texel `1 / texelsPerMeter` across from its left edge `lLeft`; its rows before `rowTo` lie.
  */
 interface CastShadow extends LyingFrame {
   readonly kind: 'cast';
@@ -64,7 +67,6 @@ interface CastShadow extends LyingFrame {
   readonly along: number;
   readonly sTop: number;
   readonly lLeft: number;
-  readonly rowFrom: number;
   readonly rowTo: number;
 }
 
@@ -101,20 +103,32 @@ interface GroundPlaced {
   readonly shadow: SpriteShadowPlace | null;
 }
 
+/** The depths from `camera` of the road between route stations `from` and `to`, the lesser first. */
+function depths(camera: PseudoCamera, from: number, to: number) {
+  const a = pseudoDepth(cameraRulerStation(camera, from), camera.s),
+    b = pseudoDepth(cameraRulerStation(camera, to), camera.s);
+  return { dNear: Math.min(a, b), dFar: Math.max(a, b) };
+}
+
 /** The rows the picture `asset` lays on the road at station `s` and lateral `l`; null where none of them can lie. */
-function lyingPicture(asset: SpriteAsset, s: number, l: number, placement: number): LyingPicture | null {
+function lyingPicture(
+  asset: SpriteAsset,
+  s: number,
+  l: number,
+  placement: number,
+  camera: PseudoCamera,
+): LyingPicture | null {
   const frame = asset.levels[0]!,
     rowFrom = spriteLyingFrom(asset),
     v = frame.anchorY + 0.5,
     { distance } = PICTURE_CAMERA;
-  const sNear = s + pictureDepthAt(frame.height - v, distance) - distance;
-  if (!(rowFrom < frame.height && sNear < Infinity)) return null;
+  const from = s + pictureDepthAt(frame.height - v, distance) - distance;
+  if (!(rowFrom < frame.height && from < Infinity)) return null;
   return {
     kind: 'picture',
     frame,
     extend: asset.extend ?? null,
-    sNear,
-    sFar: s + pictureDepthAt(rowFrom - v, distance) - distance,
+    ...depths(camera, from, s + pictureDepthAt(rowFrom - v, distance) - distance),
     palette: frame.paletteRgb555,
     placement,
     s,
@@ -128,42 +142,35 @@ function lyingPicture(asset: SpriteAsset, s: number, l: number, placement: numbe
 /**
  * The shadow `frame` the game cast from size `level` of `asset` at `place`, moved by the road's light, its base point at
  * `s₀ + raise·B` and `l₀ + raise·A`, `A` and `B` the light's shift across and along the road (`BOARD_SHADOW_SHIFT`); a
- * sunk picture's only its rows cast from above the ground, null where it has none. On a `reversed` ruler the shift is
- * `−A` and `−B`, the road's light read the other way, and a course picture's shadow is its own turned half round
- * (`turned`).
+ * sunk picture's only its rows cast from above the ground, null where it has none.
  */
 function castShadow(
   asset: SpriteAsset,
   frame: SpriteFrame,
   level: number,
   place: SpriteShadowPlace,
-  reversed: boolean,
+  camera: PseudoCamera,
 ): CastShadow | null {
   // The road's grid, coarser by 2^k at size k.
   const along = GROUND_ROW_METERS_PER_TEXEL * 2 ** level,
     texelsPerMeter = SPRITE_SOURCE_TEXELS_PER_METER / 2 ** level;
   const { raise } = place,
-    light = reversed ? -raise : raise,
-    shift = light * BOARD_SHADOW_SHIFT.along;
+    shift = raise * BOARD_SHADOW_SHIFT.along;
   // A sunk picture's frame rows over the last `|shift|` metres of road toward its base point are cast from below the
-  // ground: none is drawn. They are the frame's bottom rows, or its top rows once turned on the reversed ruler.
-  const kept = raise < 0 ? Math.max(0, Math.ceil(frame.height - Math.abs(shift) / along - 1e-9)) : frame.height;
-  if (kept === 0) return null;
-  const rowFrom = reversed ? frame.height - kept : 0,
-    rowTo = reversed ? frame.height : kept,
-    sTop = place.s + shift + (frame.anchorY + 0.5) * along;
+  // ground: none is drawn. They are the frame's bottom rows.
+  const rowTo = raise < 0 ? Math.max(0, Math.ceil(frame.height - Math.abs(shift) / along - 1e-9)) : frame.height;
+  if (rowTo === 0) return null;
+  const sTop = place.s + shift + (frame.anchorY + 0.5) * along;
   return {
     kind: 'cast',
     frame,
     extend: asset.extend ?? null,
     pictureWidth: asset.levels[level]!.width,
-    sNear: sTop - rowTo * along,
-    sFar: sTop - rowFrom * along,
+    ...depths(camera, sTop - rowTo * along, sTop),
     texelsPerMeter,
     along,
     sTop,
-    lLeft: place.l + light * BOARD_SHADOW_SHIFT.across - (frame.anchorX + 0.5) / texelsPerMeter,
-    rowFrom,
+    lLeft: place.l + raise * BOARD_SHADOW_SHIFT.across - (frame.anchorX + 0.5) / texelsPerMeter,
     rowTo,
   };
 }
@@ -182,11 +189,13 @@ function drawnShadow(
   camera: PseudoCamera,
   heightRatio: number,
 ): DrawnShadow | null {
-  if (!(pseudoDepth(place.s, camera.s) > 0)) return null;
+  const s = cameraRulerStation(camera, place.s),
+    d = pseudoDepth(s, camera.s);
+  if (!(d > 0)) return null;
   const { asset } = sprite,
     u = frame.anchorX + 0.5,
     v = frame.anchorY + 0.5;
-  const at = pseudoProject({ x: sprite.x, y: sprite.y - place.raise, z: sprite.z, s: place.s }, camera);
+  const at = pseudoProject({ x: sprite.x, y: sprite.y - place.raise, z: sprite.z, s }, camera);
   const scaleX = levelScale(at.scale, level),
     scaleY = scaleX * heightRatio;
   const distance = pictureCameraDistance(level),
@@ -199,8 +208,8 @@ function drawnShadow(
     frame,
     extend: asset.extend ?? null,
     pictureWidth: asset.levels[level]!.width,
-    sNear: place.s - reach,
-    sFar: place.s + reach,
+    dNear: d - reach,
+    dFar: d + reach,
     left: at.x - u * scaleX,
     top: at.y - v * scaleY,
     scaleX,
@@ -212,8 +221,8 @@ function drawnShadow(
  * Lay what `sprite` lays on the road into `pictures` and `shadows`. A picture on the road lays its rows below its base
  * point, every row of an image that all lies, at its full size. Every picture that casts a shadow lays its size
  * `shadowLevel`'s at its shadow place (`SpriteShadowPlace`), the way its shadow was made
- * ([Shadows](../../docs/architecture.md#shadows)): cast by the game on the road's grid, read on a `reversed` ruler or its
- * own, or drawn with its picture, as that stands seen by `camera`, its height drawn at `heightRatio`.
+ * ([Shadows](../../docs/architecture.md#shadows)): cast by the game on the road's grid, or drawn with its picture, as that
+ * stands seen by `camera`, its height drawn at `heightRatio`. `sprite` is placed on the route's own ruler.
  */
 export function layOnGround(
   sprite: GroundPlaced,
@@ -222,20 +231,19 @@ export function layOnGround(
   camera: PseudoCamera,
   heightRatio: number,
   shadowLevel = 0,
-  reversed = false,
 ): void {
   const { asset, sRender, l, shadow: place } = sprite;
-  const picture = l === undefined ? null : lyingPicture(asset, sRender, l, sprite.placement ?? 0);
+  const picture = l === undefined ? null : lyingPicture(asset, sRender, l, sprite.placement ?? 0, camera);
   if (picture) pictures.push(picture);
   const frame = asset.levels[shadowLevel]!.shadow;
   if (!place || !frame) return;
   const shadow = frame.cast
-    ? castShadow(asset, frame, shadowLevel, place, reversed)
+    ? castShadow(asset, frame, shadowLevel, place, camera)
     : drawnShadow(sprite, frame, shadowLevel, place, camera, heightRatio);
   if (shadow) shadows.push(shadow);
 }
 
-/** A ground row: its route station, display row and its ground's two points one metre each side of its centre line. */
+/** A ground row: its route station, display row and where its route laterals −1 and 1 are drawn. */
 interface GroundLine {
   readonly s: number;
   readonly y: number;
@@ -243,28 +251,35 @@ interface GroundLine {
   readonly xGroundR: number;
 }
 
-/** One ground frame's texel row on one ground row: where its texel grid starts on screen and its pixels per texel. */
-const across = { row: 0, left: 0, scaleX: 0 };
+/**
+ * One ground frame's texel row on one ground row: its left edge on screen, its pixels per texel, and whether it is seen
+ * `turned`, its greater columns to the left, as a camera looking back sees what lies on the road.
+ */
+const across = { row: 0, left: 0, scaleX: 0, turned: false };
+
+/** Set `across` to texel row `row` of a frame `width` wide whose texel edge `u` is drawn at `edge + u × scale`. */
+function setAcross(row: number, edge: number, scale: number, width: number) {
+  across.row = row;
+  across.turned = scale < 0;
+  across.left = across.turned ? edge + width * scale : edge;
+  across.scaleX = Math.abs(scale);
+}
 
 /** Where `ground`'s texels meet `line`'s pixels at fineness `k`, in `across`; false where none of its rows is there. */
 function meet(ground: LyingPicture | GroundShadow, line: GroundLine, k: number): boolean {
   if (ground.kind === 'drawn') {
     const v = (pixelCentre(line.y, k) - ground.top) / ground.scaleY;
     if (!(v >= 0 && v < ground.frame.height)) return false;
-    across.row = Math.floor(v);
-    across.left = ground.left;
-    across.scaleX = ground.scaleX;
+    setAcross(Math.floor(v), ground.left, ground.scaleX, ground.frame.width);
     return true;
   }
-  // The row's laterals run linearly from -1 at `xGroundL` to 1 at `xGroundR`.
+  // The row's laterals run linearly from -1 at `xGroundL` to 1 at `xGroundR`, leftward on a camera looking back.
   const half = (line.xGroundR - line.xGroundL) / 2,
     centre = (line.xGroundL + line.xGroundR) / 2;
   if (ground.kind === 'cast') {
     const v = (ground.sTop - line.s) / ground.along;
-    if (!(v >= ground.rowFrom && v < ground.rowTo)) return false;
-    across.row = Math.floor(v);
-    across.left = centre + ground.lLeft * half;
-    across.scaleX = half / ground.texelsPerMeter;
+    if (!(v >= 0 && v < ground.rowTo)) return false;
+    setAcross(Math.floor(v), centre + ground.lLeft * half, half / ground.texelsPerMeter, ground.frame.width);
     return true;
   }
   // The row's depth from the picture camera, and the frame's row that camera saw there.
@@ -274,9 +289,7 @@ function meet(ground: LyingPicture | GroundShadow, line: GroundLine, k: number):
   const v = ground.v + pictureRowsAt(z, distance);
   if (!(v >= ground.rowFrom && v < ground.frame.height)) return false;
   const metres = pictureTexelAcross(z);
-  across.row = Math.floor(v);
-  across.left = centre + (ground.l - ground.u * metres) * half;
-  across.scaleX = half * metres;
+  setAcross(Math.floor(v), centre + (ground.l - ground.u * metres) * half, half * metres, ground.frame.width);
   return true;
 }
 
@@ -296,19 +309,26 @@ export function groundShadowSpans(
   for (let i = 0; i < shadows.length; i++) {
     const shadow = shadows[i]!;
     if (!meet(shadow, line, k)) continue;
-    frameRowSpans(
-      shadow.frame,
-      across.row,
-      across.left,
-      across.scaleX,
-      shadow.extend,
-      shadow.pictureWidth,
-      width,
-      out,
-      k,
-    );
+    frameRowSpans(shadow, width, out, k);
   }
   return mergeSpans(out);
+}
+
+/** The first and last pixels of a row `width` wide that `across`'s row of `frame`, continuing by `extend`, may meet. */
+function pixelReach(frame: SpriteFrame, extend: SpriteExtend | null, width: number, k: number): [number, number] {
+  const { left, scaleX, turned } = across;
+  const toLeft = turned ? extend?.right : extend?.left,
+    toRight = turned ? extend?.left : extend?.right;
+  return [
+    toLeft ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1),
+    toRight ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(left + scaleX * frame.width, k)) + 1),
+  ];
+}
+
+/** The column of `across`'s row, of a frame `columns` wide, that pixel `x`'s logical centre meets; any whole number. */
+function columnAt(x: number, columns: number, k: number): number {
+  const column = Math.floor((pixelCentre(x, k) - across.left) / across.scaleX);
+  return across.turned ? columns - 1 - column : column;
 }
 
 /** Sort `[start, end)` pairs by start and join the ones that overlap or touch, in place. */
@@ -337,33 +357,24 @@ function mergeSpans(spans: number[]): number[] {
 }
 
 /**
- * The pixels of one texel row `row` of `frame`, its grid starting at logical `left` at `scaleX` pixels a texel, that meet
- * an opaque texel, appended to `out` as `[start, end)` pairs within `[0, width)`. A frame continuing sideways as its
- * picture, `pictureWidth` texels wide and its left column the frame's, does (`extend`, its sides as drawn) reaches the
- * frame's edge: its picture's outermost columns on a side repeat outward, and a pixel meets an opaque texel when the
- * frame's own does or any repetition's of those columns' part of it (on the left the frame's first `left` columns and
- * as many more as it is wider than its picture, on the right its columns from the picture's last `right` on), so a wider
- * frame (a shadow) reaches its neighbour's.
+ * The pixels of `shadow`'s texel row `across` that meet an opaque texel, appended to `out` as `[start, end)` pairs within
+ * `[0, width)`. A frame continuing sideways as its picture, `pictureWidth` texels wide and its first column the frame's,
+ * does (`extend`) reaches the frame's edge: its picture's outermost columns on a side repeat outward, and a pixel meets an
+ * opaque texel when the frame's own does or any repetition's of those columns' part of it (on the left the frame's first
+ * `left` columns and as many more as it is wider than its picture, on the right its columns from the picture's last
+ * `right` on), so a wider frame (a shadow) reaches its neighbour's.
  */
-export function frameRowSpans(
-  frame: SpriteFrame,
-  row: number,
-  left: number,
-  scaleX: number,
-  extend: SpriteExtend | null,
-  pictureWidth: number,
-  width: number,
-  out: number[],
-  k: number,
-): void {
-  const x0 = extend?.left ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1),
-    x1 = extend?.right ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(left + scaleX * frame.width, k)) + 1);
+function frameRowSpans({ frame, extend, pictureWidth }: GroundShadow, width: number, out: number[], k: number): void {
+  const { row, left, scaleX, turned } = across;
+  const [x0, x1] = pixelReach(frame, extend, width, k);
   if (x0 > x1) return;
   if (extend === null) {
-    const pattern = frame.pattern;
+    const { pattern } = frame;
     for (let r = pattern.firstRun(row), last = pattern.firstRun(row + 1); r < last; r++) {
-      const from = pixelFrom(pattern.runStart(r), left, scaleX, k, x0, x1 + 1),
-        to = pixelFrom(pattern.runEnd(r), left, scaleX, k, from, x1 + 1);
+      const start = turned ? frame.width - pattern.runEnd(r) : pattern.runStart(r),
+        end = turned ? frame.width - pattern.runStart(r) : pattern.runEnd(r);
+      const from = pixelFrom(start, left, scaleX, k, x0, x1 + 1),
+        to = pixelFrom(end, left, scaleX, k, from, x1 + 1);
       if (from < to) out.push(from, to);
     }
     return;
@@ -377,7 +388,7 @@ export function frameRowSpans(
     read = NaN,
     opaque = false;
   for (let x = x0; x <= x1; x++) {
-    const texel = Math.floor((pixelCentre(x, k) - left) / scaleX);
+    const texel = columnAt(x, frame.width, k);
     if (texel !== read) {
       read = texel;
       opaque = opaqueAt(texel);
@@ -427,7 +438,7 @@ export function paintGroundPictures(
     if (!meet(picture, line, k)) continue;
     const { frame, extend } = picture;
     const palette = picture.palette,
-      { row, left, scaleX } = across,
+      { row, left, scaleX, turned } = across,
       pattern = frame.pattern,
       base = row * frame.width;
     let band = 0;
@@ -437,24 +448,25 @@ export function paintGroundPictures(
       pixels[offset + x] = band < shade.length && shade[band]! <= x ? halveRgb555(color) : color;
       written++;
     };
-    const x0 = extend?.left ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1),
-      x1 = extend?.right ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(left + scaleX * frame.width, k)) + 1);
+    const [x0, x1] = pixelReach(frame, extend, width, k);
     if (extend) {
       for (let x = x0; x <= x1; x++) {
-        const column = extendedColumn(Math.floor((pixelCentre(x, k) - left) / scaleX), frame.width, extend);
+        const column = extendedColumn(columnAt(x, frame.width, k), frame.width, extend);
         if (column < 0) continue;
         const index = pattern.indexAt(base + column);
         if (index !== 0) put(x, palette[index]!);
       }
       continue;
     }
-    for (let r = pattern.firstRun(row), last = pattern.firstRun(row + 1); r < last; r++) {
-      const from = pixelFrom(pattern.runStart(r), left, scaleX, k, x0, x1 + 1),
-        to = pixelFrom(pattern.runEnd(r), left, scaleX, k, from, x1 + 1);
-      for (let x = from; x < to; x++) {
-        const column = Math.floor((pixelCentre(x, k) - left) / scaleX);
-        put(x, palette[pattern.indexAt(base + column)]!);
-      }
+    const first = pattern.firstRun(row),
+      last = pattern.firstRun(row + 1) - 1;
+    for (let n = 0; n <= last - first; n++) {
+      const r = turned ? last - n : first + n;
+      const start = turned ? frame.width - pattern.runEnd(r) : pattern.runStart(r),
+        end = turned ? frame.width - pattern.runStart(r) : pattern.runEnd(r);
+      const from = pixelFrom(start, left, scaleX, k, x0, x1 + 1),
+        to = pixelFrom(end, left, scaleX, k, from, x1 + 1);
+      for (let x = from; x < to; x++) put(x, palette[pattern.indexAt(base + columnAt(x, frame.width, k))]!);
     }
   }
   return written;
