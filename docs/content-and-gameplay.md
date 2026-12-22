@@ -395,13 +395,16 @@ A tread is a thing lying on the ground that a tire treads: a puddle, a drift of 
 absent, the placement is no tread. A tread's picture lies: one with no lying row (neither `lies` nor folding) is
 `invalid_placement` at `/tread`, as is one whose lying rows are all transparent. Its shape is its picture's opaque lying
 texels as they lie on the ground, where the picture camera saw them, as the picture is drawn ([Pictures on the
-road](architecture.md#pictures-on-the-road)). Compilation reads that shape once for each picture and publishes each Section's treads, kept as data (each tread's
-place, material and its picture's shape, which the course's [identity](#compiled-identity-and-project-publication) holds), with its
-ground: the ground reads a tread's material where one lies, else its own, so a tire's grip and rolling resistance on a
-tread are its material's (where treads overlap, the one drawn on top, [Pictures on the
-road](architecture.md#pictures-on-the-road): each tread keeps its place among its Section's treads as placed, so a picture
-without a tread changes no tread's order), and, with the Section's appearance, each tread's color, the linear-light mean of its lying texels in its placement's
-palette, which is what it throws ([Puffs](puffs.md#color)).
+road](architecture.md#pictures-on-the-road)). Compilation reads that shape once for each picture and publishes each
+Section's treads, kept as data (each tread's place, material and its picture's shape, which the course's
+[identity](#compiled-identity-and-project-publication) holds), with its ground. The held road's treads are one list, on
+the Route's ruler (`createTreadReader`), so one lying across a seam is trodden on both sides of it, as it is drawn, each
+with the Section it is written in. A point of the road is asked once what it stands on (`Footing`): the tread lying
+there with its material, else the ground's material, and neither outside the coordinate domain. So a tire's grip and
+rolling resistance on a tread are its material's (where treads overlap, the one drawn on top, [Pictures on the
+road](architecture.md#pictures-on-the-road): each tread keeps its place among its Section's treads as placed, so a
+picture without a tread changes no tread's order), and, with the Section's appearance, each tread's color, the
+linear-light mean of its lying texels in its placement's palette, which is what it throws ([Puffs](puffs.md#color)).
 
 A tread lies in its material's layer (`tread` in the [material document](vehicle-physics.md#material-vehicle-and-driving-documents)),
 of depth `d` and density `ρ` (kg/m³), each depth provisional ([Calibration values](calibration.md#treads)); a tread of a

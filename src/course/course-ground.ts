@@ -1,23 +1,17 @@
 import type { MaterialOuterEdges } from './course-coordinate-domain.js';
 import type { StripMaterial } from './strip-material.js';
 import type { SurfaceMaterial } from './surface-material.js';
-import type { CourseTread, CourseTreads } from './course-treads.js';
+import type { CourseTreads } from './course-treads.js';
 
 /**
- * A Section's physical ground: the material vehicles stand on, as support, tire contact and recovery read it, and the
- * treads lying on it.
+ * A Section's physical ground: the material vehicles stand on, and the treads lying on it (`createTreadReader`).
  */
 export interface CourseGround {
   /** What it reads, kept as data: the material table and the treads. */
   readonly material: StripMaterial;
   readonly treads: CourseTreads;
-  /**
-   * The material at Section station `s` and chart lateral `l` (native lateral `l + lateralOrigin`): a tread's where one
-   * lies, else the ground's, or null.
-   */
+  /** The ground's material at Section station `s` and chart lateral `l` (native lateral `l + lateralOrigin`), or null. */
   sampleInChart(s: number, l: number, lateralOrigin: number): SurfaceMaterial | null;
-  /** The tread lying at Section station `s` and chart lateral `l`, or null. */
-  treadInChart(s: number, l: number, lateralOrigin: number): CourseTread | null;
 }
 
 /**
@@ -35,13 +29,10 @@ export function compileCourseGround(
     material,
     treads,
     sampleInChart(s: number, l: number, lateralOrigin: number) {
-      const tread = treads.at(s, l + lateralOrigin);
-      if (tread) return tread.material;
       edges.at(s, limits);
       if (limits.left - lateralOrigin > l) return edges.materialAt(s, 'left');
       if (limits.right - lateralOrigin <= l) return edges.materialAt(s, 'right');
       return material.sampleInChart(s, l, lateralOrigin);
     },
-    treadInChart: (s: number, l: number, lateralOrigin: number) => treads.at(s, l + lateralOrigin),
   });
 }

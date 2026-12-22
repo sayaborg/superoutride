@@ -1,9 +1,9 @@
 import type { PlanCoordinateReader } from '../../course/geometry/plan-coordinate.js';
 import { type Writable } from '../../core/writable.js';
 import type { ProfileReader } from '../../course/geometry/profile.js';
-import type { SurfaceMapReader } from '../../course/vehicle-world.js';
+import type { Footing, SurfaceMapReader } from '../../course/vehicle-world.js';
 import type { SurfaceMaterial } from '../../course/surface-material.js';
-import type { CourseTread } from '../../course/course-treads.js';
+import type { LyingTread } from '../../course/course-treads.js';
 import {
   add3,
   cross3,
@@ -59,11 +59,9 @@ export interface ContactObservation {
   readonly rollingResistance: number;
 }
 
-/** One tire of a contact: `lateral` metres along the body's right from the contact, its material and its tread. */
-export interface TireGround {
+/** One tire of a contact: `lateral` metres along the body's right from the contact, and what it stands on. */
+export interface TireGround extends Footing {
   readonly lateral: number;
-  readonly material: SurfaceMaterial | null;
-  readonly tread: CourseTread | null;
 }
 
 export function createContactWorkspace(station: CompiledContactStation) {
@@ -98,7 +96,7 @@ export function createContactWorkspace(station: CompiledContactStation) {
       tires: (station.track > 0 ? [-station.track / 2, station.track / 2] : [0]).map((lateral) => ({
         lateral,
         material: null as SurfaceMaterial | null,
-        tread: null as CourseTread | null,
+        tread: null as LyingTread | null,
       })),
       gripFactor: 0,
       rollingResistance: 0,
@@ -195,12 +193,9 @@ function readTireGround(
   for (const tire of out.tires) {
     const s = coordinate.s + tire.lateral * alongS,
       l = coordinate.l + tire.lateral * alongL;
-    const tread = surfaces.tread(s, l);
-    const material = tread ? tread.material : surfaces.sample(s, l);
-    tire.tread = tread;
-    tire.material = material;
-    grip += material?.gripFactor ?? 0;
-    rolling += material?.rollingResistance ?? 0;
+    surfaces.read(s, l, tire);
+    grip += tire.material?.gripFactor ?? 0;
+    rolling += tire.material?.rollingResistance ?? 0;
   }
   out.gripFactor = grip / out.tires.length;
   out.rollingResistance = rolling / out.tires.length;

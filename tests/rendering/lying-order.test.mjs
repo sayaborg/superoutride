@@ -92,12 +92,15 @@ test('of two pictures lying over each other, the one placed later is drawn on to
   };
   const placed = [occurrenceOf(later), occurrenceOf(earlier)];
   // Where both puddles lie, the tire treads the one placed later: the two orders tread differently there alone.
-  const [laterGround, earlierGround] = placed.map(({ occurrence }) => occurrence.section.ground);
+  const [laterGround, earlierGround] = placed.map(({ scene, occurrence }) => (s, l) => {
+    const at = routePosition(occurrence, s, l);
+    return scene.world.surfaces.sample(at.s, at.l)?.id;
+  });
   let both = null;
   for (let s = 0; s < placed[0].occurrence.section.coordinates.domain.end && !both; s += 0.05)
     for (let l = -4; l <= 4 && !both; l += 0.05) {
-      const a = laterGround.treadInChart(s, l, 0)?.material.id,
-        b = earlierGround.treadInChart(s, l, 0)?.material.id;
+      const a = laterGround(s, l),
+        b = earlierGround(s, l);
       if (a !== b) both = { s, a, b };
     }
   assert.deepEqual({ a: both?.a, b: both?.b }, { a: 'SAND', b: 'WATER' });
