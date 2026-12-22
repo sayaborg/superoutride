@@ -3,37 +3,38 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { concludeOriginals, originalsContent } from '../../tools/road-data/original-outputs.ts';
 
 // An isolated originals' place: a course whose new bytes differ from the committed ones, a picture as committed, and a
-// file no conversion writes.
-async function place() {
-  const root = await mkdtemp(path.join(tmpdir(), 'originals-'));
-  const at = (file) => path.join(root, 'content/originals', file);
+// file no conversion writes. It goes with its test `t`.
+async function place(t) {
+  const directory = await mkdtemp(path.join(tmpdir(), 'originals-'));
+  t.after(() => rm(directory, { recursive: true }));
+  const originals = path.join(directory, 'originals');
+  const at = (file) => path.join(originals, file);
   await mkdir(path.dirname(at('courses/a.course.json')), { recursive: true });
   await mkdir(path.dirname(at('images/x.json')), { recursive: true });
   await writeFile(at('courses/a.course.json'), 'old');
   await writeFile(at('images/x.json'), 'x');
   await writeFile(at('images/gone.json'), 'gone');
-  process.chdir(root);
   const files = async () =>
     Object.fromEntries(
       await Promise.all(
-        (await readdir(path.join(root, 'content/originals'), { recursive: true, withFileTypes: true }))
+        (await readdir(originals, { recursive: true, withFileTypes: true }))
           .filter((entry) => entry.isFile())
           .map(async (entry) => {
             const file = path.join(entry.parentPath, entry.name);
-            return [path.relative(at(''), file), await readFile(file, 'utf8')];
+            return [path.relative(originals, file), await readFile(file, 'utf8')];
           }),
       ),
     );
-  return { root, files };
-}
-
-/** A raise concluded as its command does: for a check read alone, else opened to write. */
-async function conclude(given, check, judged) {
-  using content = await originalsContent('originals', check);
-  return await concludeOriginals(given, content, judged);
+  /** A raise concluded there as its command does: for a check read alone, else opened to write. */
+  const conclude = async (given, check, judged) => {
+    using content = await originalsContent('originals', check, pathToFileURL(`${directory}/`));
+    return await concludeOriginals(given, content, judged);
+  };
+  return { originals, files, conclude };
 }
 
 const raised = (overrides = {}) => ({
@@ -49,8 +50,8 @@ const raised = (overrides = {}) => ({
 
 const committed = { 'courses/a.course.json': 'old', 'images/x.json': 'x', 'images/gone.json': 'gone' };
 
-test('a raise a check would fail on, but for what writing mends, writes nothing', async () => {
-  const { files } = await place();
+test('a raise a check would fail on, but for what writing mends, writes nothing', async (t) => {
+  const { files, conclude } = await place(t);
   // K's table judging a picture none draws, two conversions writing one file, a conversion failing: each a fault.
   for (const [fault, given, judged] of [
     ['a stale judgement', raised(), ['x', 'y']],
@@ -65,8 +66,8 @@ test('a raise a check would fail on, but for what writing mends, writes nothing'
     }
 });
 
-test('a sound raise is written whole, or with a check named where the place differs', async () => {
-  const { files } = await place();
+test('a sound raise is written whole, or with a check named where the place differs', async (t) => {
+  const { files, conclude } = await place(t);
   const checked = await conclude(raised(), true, ['x']);
   assert.deepEqual([checked.ok, checked.written, checked.extra], [false, false, ['images/gone.json']]);
   assert.deepEqual(await files(), committed);
@@ -77,9 +78,9 @@ test('a sound raise is written whole, or with a check named where the place diff
   assert.deepEqual([again.ok, again.written], [true, false]);
 });
 
-test('a sound raise makes a place that is not there', async () => {
-  const { root, files } = await place();
-  await rm(path.join(root, 'content/originals'), { recursive: true });
+test('a sound raise makes a place that is not there', async (t) => {
+  const { originals, files, conclude } = await place(t);
+  await rm(originals, { recursive: true });
   const checked = await conclude(raised(), true, ['x']);
   assert.deepEqual([checked.ok, checked.written, checked.extra], [false, false, []]);
   const written = await conclude(raised(), false, ['x']);
