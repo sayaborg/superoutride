@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createContactFaces, createContactPush } from '../../src/race/body-contacts.js';
+import { createBarrierContacts } from '../../src/race/barrier-contacts.js';
 import { createCrossingCars } from '../../src/race/crossing-cars.js';
 import { createRoadsideObjects } from '../../src/race/object-contacts.js';
 
@@ -8,7 +9,10 @@ import { createRoadsideObjects } from '../../src/race/object-contacts.js';
 // they push moves alike; and a contact begins where it pushes, not where two bodies part.
 const STEP = 1 / 60;
 const RESPONSE = { angularFrequency: 30, dampingRatio: 0.5, barrierFriction: 0 };
-const coordinates = { toWorld: (s, l) => ({ x: l, z: s, heading: 0 }) };
+const coordinates = {
+  toWorld: (s, l) => ({ x: l, z: s, heading: 0 }),
+  metricsAt: () => ({ curvature: 0, offsetMetric: 1 }),
+};
 const quiet = { start() {} };
 
 /** A 1 m, 1000 kg vehicle standing at (`s`, `l`), `from` where it was a step earlier. */
@@ -129,9 +133,9 @@ test('a contact begins with its first push', () => {
   const starts = (steps, speed) => {
     const faces = createContactFaces(coordinates, RESPONSE);
     const push = createContactPush();
-    const party = (key, s, previousS, bottom, velocityZ) => {
-      const across = { l: 0, previousL: 0, length: 1, width: 1, mass: 1000, velocityX: 0 };
-      return { key, s, previousS, bottom, top: bottom + 1, velocityZ, ...across };
+    const party = (key, s, previousS, bottom, speedS) => {
+      const across = { l: 0, previousL: 0, length: 1, width: 1, mass: 1000, speedL: 0 };
+      return { key, s, previousS, bottom, top: bottom + 1, speedS, ...across };
     };
     let before = steps[0][0];
     return steps.map(([gap, height]) => {
@@ -149,4 +153,122 @@ test('a contact begins with its first push', () => {
   assert.deepEqual(starts([[1.5, 0], [-1.5, 0]], -180), [false, true]); // prettier-ignore
   // Overlapping while parting too fast to be pushed: not met yet.
   assert.deepEqual(starts([[1.5, 0], [0.9, 0]], 10), [false, false]); // prettier-ignore
+});
+
+test('two that part in the air have parted: one landing beyond the other is not pushed back over it', () => {
+  // The second comes from 1.5 m behind the first, touches it, jumps, and lands 10 m past it; then it comes down on it.
+  const met = (steps) => {
+    const faces = createContactFaces(coordinates, RESPONSE);
+    const push = createContactPush();
+    const party = (key, s, previousS, bottom) => {
+      const across = { l: 0, previousL: 0, speedS: 0, speedL: 0, length: 1, width: 1, mass: 1000 };
+      return { key, s, previousS, bottom, top: bottom + 1, ...across };
+    };
+    let before = steps[0][0];
+    return steps.map(([gap, height]) => {
+      faces.beginStep();
+      const touching = faces.push(party('a', 0, 0, 0), party('b', gap, before, height), push);
+      before = gap;
+      return touching ? Math.sign(push.z) : 0;
+    });
+  };
+  assert.deepEqual(met([[-1.5, 0], [-0.9, 0], [-0.9, 2], [10, 2], [10, 0]]), [0, -1, 0, 0, 0]); // prettier-ignore
+  // Coming down past its middle instead, it is pushed on to the side it is on.
+  assert.deepEqual(met([[-1.5, 0], [-0.9, 0], [0.8, 2], [0.8, 0]]), [0, -1, 0, 1]); // prettier-ignore
+});
+
+test('a crossing car meets what stands on the way to its end in its last step, and nothing beyond it', () => {
+  // It crosses 6 m of the road in one step, from 3 m left of its middle to `to`, past a vehicle standing at `l`.
+  const crossed = (l, to) => {
+    const crossing = { vehicle: 'car', palette: '', s: 10, l: -3, to, meters: 1, speedS: 0, speedL: 6 / STEP };
+    const cars = createCrossingCars({
+      ...road({ crossings: [crossing] }),
+      vehicleOf: () => ({ mass: 1000, footprint: 1, overallHeight: 1 }),
+    });
+    const stands = body('standing', 10, l);
+    let pushed = false;
+    for (let step = 0; step < 3; step++) {
+      stands.contactForce.x = 0;
+      cars.contacts([stands]);
+      pushed ||= stands.contactForce.x !== 0;
+      cars.advance();
+    }
+    assert.equal(cars.observe().length, 0, 'it is gone past its end');
+    return pushed;
+  };
+  assert.ok(crossed(0, 3), 'passed within the last step');
+  assert.ok(crossed(1.5, 1), 'met at its end');
+  assert.ok(!crossed(2.5, 1), 'beyond its end');
+});
+
+/** The contacts begun as one vehicle stands as each of `vehicles` in turn: each one's counterpart and damper's work. */
+function limitWork(on, occurrence, vehicles) {
+  const works = [];
+  const faces = createContactFaces(on, RESPONSE);
+  const barriers = createBarrierContacts(
+    { at: occurrence, beginning: { start: -1e6 }, terminal: null },
+    RESPONSE,
+    faces,
+    STEP,
+    { start: (_, counterpart, work) => works.push([counterpart, work]) },
+  );
+  for (const vehicle of vehicles) {
+    faces.beginStep();
+    barriers([vehicle], () => {});
+  }
+  return works;
+}
+
+test("a limit's damper acts on how fast the overlap grows, on a bend as on a straight", () => {
+  // A road turning right on a 50 m radius: the place of a station and lateral, and the ones of a place.
+  const radius = 50;
+  const bend = {
+    toWorld: (s, l) => {
+      const heading = s / radius;
+      return { x: radius - (radius - l) * Math.cos(heading), z: (radius - l) * Math.sin(heading), heading };
+    },
+    metricsAt: (_, l) => ({ curvature: 1 / radius, offsetMetric: 1 - l / radius }),
+  };
+  const placeOf = (x, z) => ({ s: radius * Math.atan2(z, radius - x), l: radius - Math.hypot(radius - x, z) });
+  // The left limit 0.4 m from the vehicle's centre, coming right by 0.1 m a metre.
+  const slope = 0.1;
+  for (const [l, across] of [
+    [5, 1.9],
+    [-5, 1],
+  ]) {
+    const [s, speed] = [10, 18];
+    const lateralAt = (at) => l - 0.4 + slope * (at - s);
+    const vehicle = body('a', s, l);
+    const { x, z, heading } = bend.toWorld(s, l);
+    vehicle.vehicle.velocityX = speed * Math.sin(heading) + across * Math.cos(heading);
+    vehicle.vehicle.velocityZ = speed * Math.cos(heading) - across * Math.sin(heading);
+    const occurrence = {
+      start: 0,
+      lateralOrigin: 0,
+      incoming: null,
+      section: { exit: null, barriers: [{ keep: 1, lateralAt, slopeAt: () => slope }] },
+    };
+    const works = limitWork(bend, () => occurrence, [vehicle]);
+    // The overlap a moment later, measured.
+    const dt = 1e-6;
+    const later = placeOf(x + vehicle.vehicle.velocityX * dt, z + vehicle.vehicle.velocityZ * dt);
+    const growth = (lateralAt(later.s) - later.l + 0.4) / dt;
+    const work = 1000 * 2 * RESPONSE.dampingRatio * RESPONSE.angularFrequency * growth ** 2 * STEP;
+    assert.equal(works.length, 1);
+    assert.ok(Math.abs(works[0][1] - work) < 1e-3 * work, `${works[0][1]} J, the overlap growing makes ${work} J`);
+  }
+});
+
+test('a side limit is one line over every seam: a vehicle rubbing along it meets it once, and once more after parting', () => {
+  const limit = { keep: 1, lateralAt: () => -0.4, slopeAt: () => 0 };
+  const sections = [0, 1].map((k) => ({
+    start: 10 * k,
+    lateralOrigin: 0,
+    incoming: null,
+    section: { id: `section-${k}`, exit: null, barriers: [limit] },
+  }));
+  const at = (s) => sections[s < 10 ? 0 : 1];
+  const along = (l) => [8, 9, 10, 11].map((s) => body('a', s, l));
+  assert.equal(limitWork(coordinates, at, along(0)).length, 1);
+  assert.equal(limitWork(coordinates, at, [...along(0), body('a', 12, 2), body('a', 13, 0)]).length, 2);
 });

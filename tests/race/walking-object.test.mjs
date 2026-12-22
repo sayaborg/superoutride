@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createContactFaces } from '../../src/race/body-contacts.js';
 import { createRoadsideObjects } from '../../src/race/object-contacts.js';
 import { FORMAT_STEP_METERS } from '../../src/course/course-coordinate-domain.js';
 import { readCourseDocument } from '../../src/course/course-document.js';
@@ -17,12 +18,17 @@ function walk(across, between, steps) {
     objects: [{ s: 50, l: 0, width: 1, bottom: 0, top: 1, movable }],
   };
   const occurrence = { section, ordinal: 0, start: 0, end: 100, lateralOrigin: 0, heightOrigin: 0 };
+  const coordinates = {
+    toWorld: () => ({ x: 0, z: 0, heading: 0 }),
+    metricsAt: () => ({ curvature: 0, offsetMetric: 1 }),
+  };
   const objects = createRoadsideObjects({
     route: { at: () => occurrence, occurrences: [occurrence] },
-    coordinates: { toWorld: () => ({ x: 0, z: 0, heading: 0 }) },
+    coordinates,
     height: { sample: () => 0 },
     extent: { start: 0, end: 100 },
-    faces: { push: () => false },
+    // Nothing touches: the vehicle only comes near.
+    faces: createContactFaces(coordinates, null),
     step: STEP,
     log: { start() {} },
   });

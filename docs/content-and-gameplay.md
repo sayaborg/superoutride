@@ -430,7 +430,8 @@ catalog with the course (`admitCourseVehicles`, [Compiled identity and project p
 
 The race keeps a car for each crossing of each resident occurrence, by that occurrence: it stands at its place, then
 in the step a vehicle comes within `meters` before it along the Route (from where the vehicle was to `meters` past
-where it is) it sets off at its speeds along and across, and in the step its lateral passes `to` it is gone. It faces
+where it is) it sets off at its speeds along and across, as far as `to`, where it is gone once it has met what it met
+in the step it came there in. It faces
 the way its start drives it, against the road's heading where it is. It has no driver and meets no limit, object or
 line; it meets every present vehicle as vehicles meet each other ([Body contact](#body-contact)): a body of its
 vehicle's footprint (a square), mass and overall height standing on the road, moving at its speeds, the vehicle taking
@@ -2185,15 +2186,17 @@ of that axis's relative position Δ⁻. A contact is first held with both axes a
 overlapped while their heights did not — a vehicle in the air above another vehicle or a standing object — and their
 heights come to overlap; recovery and appearance never place a vehicle on another's footprint or a standing object's,
 so no other is first held overlapped. Such a contact's axis is the one with the smaller overlap in that step, and its
-side the current relative position. The race keeps each pair's face, keyed by the two vehicles' ids, until their
-footprints separate: until the overlap along the face, `(F₁ + F₂)/2 − side × Δs` (or the lateral form), or the other
-axis's overlap is no longer positive. The overlap along the face grows on even if a vehicle passes the other's centre.
-Pairs no longer in contact, and those of vehicles gone from the run, are forgotten. The height overlap decides only
-whether the vehicles touch: while it is not positive there is no force, and no contact is first held. A contact begins
+side the current relative position. The race keeps each pair's face, keyed by the two vehicles' ids, until the two
+separate: until the overlap along the face, `(F₁ + F₂)/2 − side × Δs` (or the lateral form), the other axis's overlap or
+the height overlap is no longer positive. The overlap along the face grows on even if a vehicle passes the other's
+centre. Pairs no longer in contact, and those of vehicles gone from the run, are forgotten: of two that touched, one
+that jumps the other and lands beyond it has left it behind. A contact begins
 with its first push: two vehicles already parting faster than their overlap pushes, or whose heights come to overlap
 as their footprints part, have not met. The force acts along the horizontal world direction of the face's axis, the
 road's tangent or its right, read at the pair's midpoint, with equal magnitude and opposite sign on the two vehicles,
-on the overlap along the face; its approach speed is their relative world velocity along that direction. The
+on the overlap along the face; its approach speed is how fast that overlap grows, from the rates of the two route
+positions. A vehicle's lateral moves at its speed to the road's right, and its station at its speed along the road over
+the offset metric there, `1 − κl`: on the inside of a bend the stations lie closer together. The
 spring-damper is the run's one `bodyContact`, read at run resolution from the run's driving definition (the player's),
 for every contact, course limit and object in the run.
 
@@ -2214,7 +2217,7 @@ it. Its overlap is half the vehicle's footprint (its overall width) less the cen
 measured toward its material side, which it keeps vehicles on. While the overlap is positive the line pushes along the
 road's horizontal right, away from the line, with the same spring-damper on the vehicle's own mass (the line does not
 move), `F = max(0, m(ω²x + 2ζωv))`; `v` is how fast the overlap grows: the vehicle's lateral speed toward the line plus
-the line's slope times the vehicle's speed along the road, since a slanted line closes on a vehicle driving along it.
+the line's slope times the rate of its route station, since a slanted line closes on a vehicle driving along it.
 Friction along the road's horizontal tangent opposes the vehicle's speed along the road with magnitude
 `min(barrierFriction × F, m × |v_along| / step)`, never reversing that speed within the step. No vertical force or moment
 arises and height is not compared. A course limit, the Route's ends and a seam's steps are lines of the course's
@@ -2243,7 +2246,9 @@ side limit, holds no vehicle against a corner (the implementer's choice: a Route
 side limit lines joined across it).
 
 The contact faces record every line a vehicle touches (overlap positive), course limits included, so a line's contact
-begins as a pair's does: with its first push since the vehicle last did not touch it.
+begins as a pair's does: with its first push since the vehicle last did not touch it. The left limit is one line all the
+road's length, and the right one another, whichever Sections write them: a vehicle rubbing along one over a seam goes on
+in the same contact. A seam's step is a line of its own.
 
 ### Player contact observations
 
