@@ -20,6 +20,7 @@ import {
 import { type CourseDocument, type CourseRules, type SectionDocument } from '../course-document.js';
 import { compileCourseGeometry, resolveCoursePosition } from '../course-geometry.js';
 import { compileMaterialCoordinateDomain, materialOuterEdges } from '../course-coordinate-domain.js';
+import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import type { CompiledSection, CourseType } from './course-graph.js';
 import { COURSE_PHYSICAL_RECIPE, compileCoursePhysicalContent } from './course-physical-content.js';
 import { COURSE_LINK_RECIPE, compileCourseCut, entryCut, compileCourseLink, requireClosedLap } from './course-links.js';
@@ -243,6 +244,13 @@ export async function compileCourseDocument(
       type === 'LINEAR' || sections.length >= 2,
       '/sections',
       'A circuit has two Sections at least',
+      'invalid_topology',
+    );
+    requireCourse(
+      type === 'LINEAR' ||
+        sections.reduce((lap, section) => lap + section.coordinates.domain.end, 0) >= COURSE_DOCUMENT_LIMITS.lapMeters,
+      '/sections',
+      `A circuit's lap is ${COURSE_DOCUMENT_LIMITS.lapMeters} m at least`,
       'invalid_topology',
     );
     requireCourse(

@@ -34,7 +34,10 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   lengthMeters: 42000,
   lateralMeters: 1000,
   heightMeters: 10000,
-  objectNearMeters: 1000,
+  /** Held ahead of every vehicle that may set one off (`resolveLoadingCoverage`). */
+  objectNearMeters: 512,
+  /** A circuit's shortest lap: the live window about a vehicle holds each place of the lap once. */
+  lapMeters: 2 * RUN_RULE_LIMITS.liveWindow,
   objectSpeedMps: 400,
   bodyParts: 16,
   imageEncodedBytes: 16 * 1024 * 1024,
