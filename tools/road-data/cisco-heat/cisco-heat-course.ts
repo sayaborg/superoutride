@@ -15,16 +15,16 @@ import { cellPositionsOf } from '../shared/screen-frames.js';
 import { SkyBandsReport } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
 import { VERTICAL_RULES } from '../shared/shared-constants.js';
+import { layBoardCourse } from '../jaleco/board-course.js';
 import {
   faceHeight,
-  layBoardCourse,
   LIMIT_UNITS,
   PARTED,
   partedStretches,
   PARTED_STEP,
   type BoardCourseRoads,
   type BoardSprite,
-} from '../jaleco/board-course.js';
+} from '../jaleco/board-stage.js';
 import { boardScenes, boardSkies, skyRamp } from '../jaleco/ms1-skies.js';
 import { boardUses, zoomBoards } from '../jaleco/zoom-boards.js';
 import { shadingNames, spriteTable, tableKey } from '../shared/sprite-rules.js';
