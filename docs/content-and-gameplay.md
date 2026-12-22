@@ -2476,8 +2476,8 @@ course after its original (K, 2026-11-11: FREE PLAY lists the courses in it), as
 (`CIRCUIT` or `LINEAR`), the document's `rules.maxLaps` and the number of grid slots of its start gate
 that every run can use: the fewer of its grids' slots in use, 1 to 16 (`courseGridCapacity`), the compiled
 course's build identity, against which records are kept, its map and its figures. Every other value comes from
-the course document and its compilation. The map ([course map](../src/course/course-map.ts)) is the route's centreline
-from the entry, one lap on a circuit, north up by the course's bearing, sampled every
+the course document and its compilation. The map ([course map](../src/course/course-map.ts)) is the route's centreline,
+its centre lane's centre, from the entry, one lap on a circuit, north up by the course's bearing, sampled every
 4 m: `{centreline, start: {point, direction}, checkpoints, lengthMeters}`, points as `[east, north]` in metres from the
 entry Section's origin, the start line's point and the road's unit direction there, the checkpoint gates on the route
 and the route's length. The index cuts the centreline to the fewest of its samples that keep it within a thousandth of

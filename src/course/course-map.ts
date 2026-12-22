@@ -1,6 +1,7 @@
 import { transformPlanarPoint } from '../core/planar-transform.js';
 import type { Vec2 } from '../core/math.js';
 import type { CompiledCourse } from './compiler/compiled-course.js';
+import { courseBoundaryAt } from './course-boundaries.js';
 import { courseMapRoute, type RouteOccurrence } from './course-route.js';
 import { createPlanCoordinateSample } from './geometry/plan-coordinate.js';
 
@@ -16,7 +17,7 @@ export interface MapPoint {
 /** A course's map: its route's centreline, start line and checkpoint gates, north up, and the route's length. */
 export interface CourseMap {
   readonly centreline: readonly MapPoint[];
-  /** The entry Section's origin and the road's direction there, a unit vector east and north. */
+  /** The centreline's first point and the road's direction there, a unit vector east and north. */
   readonly start: { readonly point: MapPoint; readonly direction: MapPoint };
   readonly checkpoints: readonly MapPoint[];
   /** A circuit's lap, or a course's route from its entry to its end, in metres. */
@@ -24,8 +25,8 @@ export interface CourseMap {
 }
 
 /**
- * The map of a compiled course, north up by its bearing: the centreline of its route from the entry, one lap on a
- * circuit, with its checkpoint gates. A world point (x, z) whose road faces the entry's
+ * The map of a compiled course, north up by its bearing: the centreline of its route from the entry, the centre
+ * lane's centre, one lap on a circuit, with its checkpoint gates on it. A world point (x, z) whose road faces the entry's
  * heading 0 lies `bearing` clockwise from north, so it maps to east `x cos b + z sin b`, north `z cos b − x sin b`.
  */
 export function createCourseMap(course: CompiledCourse): CourseMap {
@@ -38,9 +39,10 @@ export function createCourseMap(course: CompiledCourse): CourseMap {
   });
   const occurrences = courseMapRoute(course);
   const sample = createPlanCoordinateSample();
-  const at = (occurrence: RouteOccurrence, s: number) => {
-    occurrence.section.coordinates.toWorld(s, 0, sample);
-    return project(transformPlanarPoint(occurrence.worldFromSection, { x: sample.x, z: sample.z }));
+  // The centreline at station `s` of a Section: its centre lane's centre, wherever its lateral 0 lies.
+  const at = ({ section, worldFromSection }: RouteOccurrence, s: number) => {
+    section.coordinates.toWorld(s, courseBoundaryAt(section.lanes.center.center, s), sample);
+    return project(transformPlanarPoint(worldFromSection, { x: sample.x, z: sample.z }));
   };
   const centreline: MapPoint[] = [];
   let lengthMeters = 0;
@@ -57,7 +59,7 @@ export function createCourseMap(course: CompiledCourse): CourseMap {
   );
   return Object.freeze({
     centreline: Object.freeze(centreline),
-    start: Object.freeze({ point: at(occurrences[0]!, 0), direction: Object.freeze({ east: sin, north: cos }) }),
+    start: Object.freeze({ point: centreline[0]!, direction: Object.freeze({ east: sin, north: cos }) }),
     checkpoints: Object.freeze(checkpoints),
     lengthMeters,
   });
