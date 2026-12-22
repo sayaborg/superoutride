@@ -742,7 +742,7 @@ them otherwise (normalized integers among them) is refused, naming what it gives
 texture, and every material for any other recipe, has roughness 1 and occlusion 1. Its triangles are sampled evenly by
 area at the recipe's spacing, the samples following the triangles' order, so the same model and recipe always make the
 same solid; each sample takes its texture's base color, roughness and occlusion (the nearest texel) and its normal: the
-vertex normals interpolated across its triangle, else its face's by its winding. The recipe's axes turn the model to the vehicle's right, up and forward;
+vertex normals interpolated across its triangle, else its face's by its winding, which a mirroring node does not turn over. The recipe's axes turn the model to the vehicle's right, up and forward;
 it then stands with its front axle the mechanics document's `frontAxle` ahead of the base point and its lowest sample on
 the road. Its front axle is its front wheels' mean node origin (`frontWheels`), or for a model without wheel nodes a
 point the recipe gives in the model's coordinates (`frontHub`). Its wheels are drawn as they stand, unless a recipe
@@ -810,7 +810,8 @@ Slots 1 onward are each paint's steps, then the glass's and then the greys', eac
 A livery gives a color for each paint; the glass, the greys and the lamp are every livery's. A livery's color that is
 its paint's own key color takes the measured steps as they are, whichever livery it is in; any other color keeps each
 measured step's relation to its paint: the step as `a` times the paint plus `b` of white, fitted by least squares over
-the three channels, applied to the livery's color. So every livery that gives a paint the same color draws it alike.
+the three channels, applied to the livery's color; a grey key color, whose paint and
+white cannot be told apart, takes no other color. So every livery that gives a paint the same color draws it alike.
 
 With `wheels`, each wheel is spun: the samples inside its rim, within half its width of its centre along the axle (the
 vehicle's right axis), are taken out and given back as rings round the axle, a `spacing` apart in every direction,

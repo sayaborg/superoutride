@@ -4,6 +4,8 @@ import { MOST_VEHICLE_COLORS } from '../../src/vehicle/vehicle-sprite-library.js
 /** An 8-bit color as written in a recipe. */
 export type Rgb = readonly [number, number, number];
 
+export const sameRgb = (a: Rgb, b: Rgb) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+
 function readRgb(value: unknown, path: string): Rgb {
   const [r, g, b] = readArray(value, path, (v, at) => readNumber(v, at, { min: 0, max: 255, integer: true }), {
     length: 3,

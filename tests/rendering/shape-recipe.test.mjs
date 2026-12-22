@@ -33,6 +33,19 @@ test('a shape recipe admits only the kinds, fields and banks its drawing knows: 
   );
 });
 
+test('a painted shape has a color to paint with', async () => {
+  const { value } = (await recipes()).find((recipe) => recipe.value.shape.kind === 'road-bike');
+  const { body, neutral } = value.slots;
+  const [[name, palette]] = Object.entries(value.palettes);
+  const unpainted = {
+    ...value,
+    slots: { ...value.slots, body: 0, neutral: neutral + body },
+    bodyKeys: [],
+    palettes: { [name]: palette },
+  };
+  assert.throws(() => readVehicleShapeRecipe(unpainted), refusedAt('/slots/body'));
+});
+
 test('every shape set is its recipe’s: its directions, banks and colors', async () => {
   for (const { set: name, value } of await recipes()) {
     const recipe = readVehicleShapeRecipe(value);

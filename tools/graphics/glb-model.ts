@@ -125,10 +125,11 @@ function nodeMatrix(node: Json): Matrix {
 }
 
 /**
- * The matrix that turns normals as `matrix` turns points: the inverse transpose of its linear part, row by row
- * (`out[r * 3 + c]`).
+ * What `matrix` does to a surface: the matrix that turns its normals as `matrix` turns points, the inverse transpose of
+ * its linear part, row by row (`normals[r * 3 + c]`), and whether it mirrors, so that a triangle's corners go the other
+ * way round.
  */
-function normalMatrix(matrix: Matrix): Float64Array {
+function surfaceTransform(matrix: Matrix): { readonly normals: Float64Array; readonly mirrors: boolean } {
   // The linear part a[r][c] = matrix[c * 4 + r]; its inverse's transpose is its cofactors over its determinant.
   const a = (r: number, c: number) => matrix[c * 4 + r]!;
   const cofactor = (r: number, c: number) => {
@@ -140,7 +141,10 @@ function normalMatrix(matrix: Matrix): Float64Array {
   };
   const determinant = a(0, 0) * cofactor(0, 0) + a(0, 1) * cofactor(0, 1) + a(0, 2) * cofactor(0, 2);
   if (!(Math.abs(determinant) > 0)) throw new RangeError('A node scales a mesh to nothing');
-  return Float64Array.from({ length: 9 }, (_, k) => cofactor(Math.floor(k / 3), k % 3) / determinant);
+  return {
+    normals: Float64Array.from({ length: 9 }, (_, k) => cofactor(Math.floor(k / 3), k % 3) / determinant),
+    mirrors: determinant < 0,
+  };
 }
 
 /**
@@ -313,14 +317,16 @@ export function readGlbModel(bytes: Uint8Array, PNG: typeof PngDecoder, surface 
             positions[v * 3 + r] = matrix[r]! * x + matrix[4 + r]! * y + matrix[8 + r]! * z + matrix[12 + r]!;
         }
         // Normals turn by the inverse transpose of the node's linear part, then are made unit again.
-        const inverse = normal && normalMatrix(matrix);
+        const turn = surfaceTransform(matrix);
         const normals = normal && new Float64Array(position.count * 3);
-        if (normal && inverse && normals)
+        if (normal && normals)
           for (let v = 0; v < position.count; v++) {
             const x = normal.values[v * 3]!,
               y = normal.values[v * 3 + 1]!,
               z = normal.values[v * 3 + 2]!;
-            const n = [0, 1, 2].map((r) => inverse[r * 3]! * x + inverse[r * 3 + 1]! * y + inverse[r * 3 + 2]! * z);
+            const n = [0, 1, 2].map(
+              (r) => turn.normals[r * 3]! * x + turn.normals[r * 3 + 1]! * y + turn.normals[r * 3 + 2]! * z,
+            );
             const length = Math.hypot(n[0]!, n[1]!, n[2]!) || 1;
             for (let r = 0; r < 3; r++) normals[v * 3 + r] = n[r]! / length;
           }
@@ -330,6 +336,10 @@ export function readGlbModel(bytes: Uint8Array, PNG: typeof PngDecoder, surface 
             : Uint32Array.from(read(Number(primitive.indices), 'corners', 'SCALAR', 'corners').values);
         if (corners.length % 3) throw new RangeError('Expected whole triangles');
         for (const corner of corners) index(corner, position.count, 'a vertex');
+        // A mirroring node turns its triangles' corners the other way round; they are put back to face as they did.
+        if (turn.mirrors)
+          for (let k = 0; k < corners.length; k += 3)
+            [corners[k + 1], corners[k + 2]] = [corners[k + 2]!, corners[k + 1]!];
         primitives.push(
           Object.freeze({
             node: String(node.name ?? `node ${i}`),
