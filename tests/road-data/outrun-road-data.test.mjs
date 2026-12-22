@@ -18,13 +18,7 @@ import {
   readHeightTable,
   roadWidths,
 } from '../../tools/road-data/out-run-hardware/road-tables.ts';
-import {
-  anchorPoint,
-  outline,
-  OUTRUN_SPRITES,
-  spritePixels,
-  spriteWords,
-} from '../../tools/road-data/sega-16/sprite-pixels.ts';
+import { anchorPoint, OUTRUN_SPRITES, spritePixels, spriteWords } from '../../tools/road-data/sega-16/sprite-pixels.ts';
 import { centreLaneAt, drivenLanes, UNIT_METRES } from '../../tools/road-data/outrun/outrun-cross-section.ts';
 import { composite } from '../../tools/road-data/shared/two-roads.ts';
 import { stageSpan } from '../../tools/road-data/outrun/outrun-pieces.ts';
@@ -580,7 +574,7 @@ test('a last stage and its goal become a course: lanes, plan as its path, finish
       for (const knot of lane.width.filter((k) => k.at.offset <= 180)) assert.equal(knot.width, lane.width[0].width);
 });
 
-test("a sprite's pixels, its filled outline and its anchor", () => {
+test("a sprite's pixels and its anchor", () => {
   // A set's four ROMs give a word's bytes from the least significant: .9's byte is its low byte, .12's its high one.
   const roms = [[0x78], [0x56], [0x34], [0x12]].map((bytes) => Uint8Array.from(bytes));
   assert.deepEqual([...spriteWords(roms)], [0x12345678]);
@@ -592,10 +586,6 @@ test("a sprite's pixels, its filled outline and its anchor", () => {
   words[7] = 0x55555555;
   const pixels = spritePixels(words, { width: 24, height: 1, stride: 3, bank: 0, offset: 5 }, OUTRUN_SPRITES);
   assert.deepEqual([...pixels], [1, 2, 0, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, ...Array(8).fill(0)]);
-  assert.deepEqual([...outline(pixels, 24)].slice(0, 9), [1, 1, 0, 1, 0, 0, 0, 0, 1]);
-  // A hole no transparent path joins to the edge is filled.
-  const ring = Uint8Array.from([1, 1, 1, 1, 0, 1, 1, 1, 1]);
-  assert.deepEqual([...outline(ring, 3)], [1, 1, 1, 1, 1, 1, 1, 1, 1]);
   // Bottom middle, and the right edge at the object's x.
   assert.deepEqual(anchorPoint(8, 10, 20, OUTRUN_SPRITES), { x: 4.5, y: 19.5 });
   assert.deepEqual(anchorPoint(10, 10, 20, OUTRUN_SPRITES), { x: 9.5, y: 19.5 });

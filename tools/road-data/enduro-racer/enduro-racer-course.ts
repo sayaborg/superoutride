@@ -144,7 +144,6 @@ export function enduroRacerCourse(set: RomSet) {
     [...new Set(jumps.map((jump) => jump.kind))].map((k) => [k, jumpColor(main, words, readJumpKind(main, k))]),
   );
   const colored = new Map(pictures.map((p) => [p.name, p.colored]));
-  const width = new Map(pictures.map((p) => [p.name, p.width]));
   const built = layCourse({
     headings,
     metres,
@@ -171,7 +170,6 @@ export function enduroRacerCourse(set: RomSet) {
     yawOrigin,
     spots,
     colored: (image) => colored.get(image)!,
-    width: (image) => width.get(image)!,
   });
   // Each stage's sky, baked from its background over the course.
   const planes = assembleEnduroRacerTiles(set);

@@ -13,6 +13,7 @@ import { roadPalette } from '../pole-position-hardware/colors.js';
 import { PIXEL_ASPECT, SCREEN_COLUMNS } from '../pole-position-hardware/display.js';
 import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
+import { cameraDistance } from '../../../src/view/camera.js';
 import { PANORAMA_COLUMNS, polePositionIISky } from './pole-position-ii-backgrounds.js';
 import { assemblePolePositionII, type PolePositionII } from './pole-position-ii-rom.js';
 import {
@@ -140,15 +141,12 @@ const courseLap = (tables: readonly (readonly number[])[], c: number, metres: nu
 const nearest = (points: readonly { x: number; y: number }[]) =>
   Math.min(...points.flatMap((a, i) => points.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y))));
 
-/** An object's part as a course stands it: its image, palette, place in the object and how it stands. */
+/** An object's part as a course stands it, on the ground: its image and palette, its place across and its bodies. */
 interface StoodPart {
   readonly image: ReturnType<typeof objectImage>;
   readonly palette: string;
-  readonly part: ObjectPart;
   /** Its column: its base point's pixels right of the object's column. */
   readonly column: number;
-  /** Whether it floats at its bottom's height. */
-  readonly floats: boolean;
   /** Its body's parts: each its middle's column, pixels right of the object's column, and its width, metres. */
   readonly bodies: readonly { readonly column: number; readonly width: number }[];
 }
@@ -161,8 +159,7 @@ interface StoodPart {
  * parts, a side where its columns' middles lie `beyond` lateral units or more from its middle, its lamps not; a puddle
  * lying about its middle row at its column; the flagman standing at its column.
  */
-function objectParts(p: PolePositionII, pixel: number, beyond: number) {
-  const scales = readObjectScales(p);
+function objectParts(p: PolePositionII, scales: ReturnType<typeof readObjectScales>, pixel: number, beyond: number) {
   const parts = new Map<number, StoodPart[]>();
   const joinedReport: JoinedReport[] = [];
   const stood = (
@@ -177,7 +174,7 @@ function objectParts(p: PolePositionII, pixel: number, beyond: number) {
     const image = objectImage(name, part, palettes, metres, how);
     const column = how.anchor === undefined ? part.left + part.picture.width / 2 : 0;
     const list = parts.get(kind) ?? [];
-    list.push({ image, palette: palettes[0]!.name, part, column, floats: false, bodies: how.bodies ?? [] });
+    list.push({ image, palette: palettes[0]!.name, column, bodies: how.bodies ?? [] });
     parts.set(kind, list);
   };
   const joined = (kind: number, routine: number, laid: readonly LaidSprite[], lamps: number) => {
@@ -223,7 +220,7 @@ function objectParts(p: PolePositionII, pixel: number, beyond: number) {
   const flagman = flagmanSprites(p, 0);
   const flag = objectPart(composeSprites(p, flagman), () => true);
   stood(FLAGMAN, 'polepos2-180e', flag, [colorPalette(p, flagman[0]!.color)], { anchor: flag ? -flag.left : 0 });
-  return { parts, scales, joined: joinedReport };
+  return { parts, joined: joinedReport };
 }
 
 /** What a joined picture's report says: its name, pieces, size in texels, colors, share replaced and bodies' parts. */
@@ -273,8 +270,7 @@ function craftReport(
   at: number,
   lowest: number,
 ) {
-  const behind = CAMERA_DEFINITION.focalLength / 40;
-  const camera = path.aside((slot.s - behind + path.length) % path.length, slot.lateral);
+  const camera = path.aside((slot.s - cameraDistance(CAMERA_DEFINITION) + path.length) % path.length, slot.lateral);
   const craft = path.aside(at, 0);
   // A camera on the lap before the line's sees the craft from as far behind the line as the lap's end lies from it,
   // the lap not closing in place.
@@ -315,7 +311,8 @@ export function polePositionIICourses(set: RomSet) {
   for (const { image } of boards) outputs.file(image.path, image.bytes);
   // The objects beside the boards: their parts, each kind's pixel its share of a board's.
   const reached = readObjectReach(p);
-  const { parts, scales, joined } = objectParts(p, pixelMetres, (reached.beyond * lateralMetres) / pixelMetres);
+  const scales = readObjectScales(p);
+  const { parts, joined } = objectParts(p, scales, pixelMetres, (reached.beyond * lateralMetres) / pixelMetres);
   const ahead = readPuddleAhead(p);
   // The airship or plane: at a third of the original's screen's size, distance and height above its eye about the
   // original's camera (CRAFT_SCALE); a source pixel a board's at the line it is drawn 1:1 on, as far as boards are drawn.
@@ -332,7 +329,7 @@ export function polePositionIICourses(set: RomSet) {
   const grid = readGrid(p);
   const { factor, metres } = intervalMetres(p, SPEED_ENTRY);
   // The player's car's explosion: its script, its fireball's and debris' pictures, about the car's road line.
-  const explosion = polePositionIIExplosion(p, pixelMetres, readObjectScales(p).get(PUDDLE)!, metres);
+  const explosion = polePositionIIExplosion(p, pixelMetres, scales.get(PUDDLE)!, metres);
   for (const { image } of [...explosion.pictures, ...explosion.debrisPictures]) outputs.file(image.path, image.bytes);
   outputs.file(EXPLOSION_SCRIPT, explosion.script);
   const courses = COURSE_IDS.map((id, c) => {
@@ -401,8 +398,9 @@ export function polePositionIICourses(set: RomSet) {
     const palette = (k: number) => roadPalette(p.road, p.colors, k);
     if (palettes[c]!.length * BAND_UNITS !== HIGH_UNITS)
       throw romDiffers("A course's palettes do not fill an interval");
-    const kerbs = kerbsAreKerbs(palettes[c]!.map(palette));
-    const across = crossSection(palettes[c]!.map(palette), kerbs);
+    const bands = palettes[c]!.map(palette);
+    const kerbs = kerbsAreKerbs(bands);
+    const across = crossSection(bands, kerbs);
     const interval = length / INTERVALS;
     // The start line's rows at their curve table positions.
     const rows = Array.from({ length: startLine.width / startLine.row }, (_, r) => {
@@ -418,7 +416,7 @@ export function polePositionIICourses(set: RomSet) {
     const sky = `${id}-sky`;
     skyBands.lay(sky, () => polePositionIISky(p, c), PIXEL_ASPECT);
     // The ground beyond the road's Strips: its picture's edge, step 0, in the course's first palette.
-    const ground = palette(palettes[c]![0]!)[0]!;
+    const ground = bands[0]![0]!;
     const limits = {
       left: [
         [0, -carLimit],
@@ -479,7 +477,7 @@ export function polePositionIICourses(set: RomSet) {
         body: o.body === null ? null : o.body.map((b) => ({ across: round3(b.across), width: round3(b.width) })),
       })),
       gridFromLine: [laid.grid[0]!, laid.grid.at(-1)!].map((slot) => round3(length - slot.s)),
-      craft: craftReport(new CoursePath(pieces), laid.grid[0] as { s: number; lateral: number }, craftAt, lowest),
+      craft: craftReport(path, laid.grid[0] as { s: number; lateral: number }, craftAt, lowest),
       limits: {
         left: round3(-carLimit),
         right: round3(carLimit),
