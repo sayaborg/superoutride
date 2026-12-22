@@ -130,32 +130,6 @@ export function pathTurn(path: Path, from: number, to: number): number {
   return turn;
 }
 
-/**
- * The positions by which a stage's path runs ahead of its curves: of shifts within `reach`, the one under which the
- * path's heading rate (each step's turn) best matches the rate the curves give, ±1/R a position on a curve (left
- * positive), 0 on a straight, over the positions both cover. 0 for every stage but 0x38, whose path runs 48 ahead.
- */
-export function pathOffset(curves: readonly CurvePoint[], path: Path, length: number, reach = 120): number {
-  const rate = new Float64Array(length);
-  curves.forEach((c, i) => {
-    const end = Math.min(curves[i + 1]?.position ?? length, length);
-    for (let p = c.position; p < end; p++) rate[p] = c.kind === 1 ? 0 : (c.kind === 3 ? 1 : -1) / c.radius;
-  });
-  const turn = (i: number) => {
-    const a = Math.atan2(path.y[i]!, path.x[i]!),
-      b = Math.atan2(path.y[i + 1]!, path.x[i + 1]!);
-    return Math.atan2(Math.sin(b - a), Math.cos(b - a));
-  };
-  let best = 0,
-    least = Infinity;
-  for (let ahead = -reach; ahead <= reach; ahead++) {
-    let squares = 0;
-    for (let p = reach; p < length - reach; p++) squares += (rate[p]! - turn(p - ahead)) ** 2;
-    if (squares < least) [best, least] = [ahead, squares];
-  }
-  return best;
-}
-
 /** A kind 3 height table's entries. */
 const KIND_3_VALUES = 13;
 

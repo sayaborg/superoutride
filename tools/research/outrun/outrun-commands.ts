@@ -5,10 +5,9 @@
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { atomicWrite, namedOption, numberOption } from '../../node/authoring-io.js';
-import { hillsAlong } from '../../road-data/out-run-hardware/hills.js';
 import { assemblePrograms, OUTRUN_ROMS } from '../../road-data/outrun/outrun-rom.js';
 import { readClock, readTopKmh, type Stage } from '../../road-data/outrun/outrun-road.js';
-import { pathOffset, pathTurn, takenAt, type HeightTable } from '../../road-data/out-run-hardware/road-tables.js';
+import { pathTurn, takenAt, type HeightTable } from '../../road-data/out-run-hardware/road-tables.js';
 import {
   readSource,
   zipOptions,
@@ -18,6 +17,7 @@ import {
   dumpOutput,
 } from '../../road-data/road-data-commands.js';
 import { round1 } from '../../road-data/shared/conversion.js';
+import { hillsAlong, pathOffset } from '../out-run-hardware/stage-readings.js';
 import { outrunDump } from './outrun-dump.js';
 
 /** Positions left out at each end of a curve where its rate is measured. */
