@@ -98,7 +98,9 @@ holds it (`terminal`).
 
 A seam station belongs to the successor when that is held. Until then the last occurrence held
 answers for its end station as an endpoint. When the successor is held, ownership of the seam station
-passes to it; stations and poses do not change with the stretch.
+passes to it; stations and poses do not change with the stretch. A station so belongs to one occurrence; a thing placed
+on the road belongs to the one it is written in, wherever it lies, at its end included, and no reader looks its owner up
+by its station.
 A position on the road is its station and lateral together, converted together: `routePosition` turns a Section's into
 the Route's and `sectionPosition` turns it back, and nothing converts one of the two alone. Readers select an occurrence
 by binary search, read the Section there and map X/Z and heading into route world space.
