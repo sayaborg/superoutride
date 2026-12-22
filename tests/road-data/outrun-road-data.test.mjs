@@ -33,6 +33,7 @@ import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts
 import { readCourseDocument } from '../../src/course/course-document.ts';
 import { OUTRUN_ROUTES } from '../../tools/road-data/outrun/outrun-constants.ts';
 import { OUTRUN_ROAD } from '../../tools/road-data/outrun/outrun-constants.ts';
+import { writer } from './program-writer.mjs';
 
 // Road data readers on hand-made bytes: CI holds no ROM.
 
@@ -138,20 +139,6 @@ test('a palette word is RGB555: four bits a channel over its shared low bit', ()
   assert.equal(paletteRgb555(0x1003), (7 << 10) | 0);
 });
 
-/** Big-endian writers into a program. */
-const writer = (p) => ({
-  word: (a, v) => {
-    p[a] = (v >> 8) & 0xff;
-    p[a + 1] = v & 0xff;
-  },
-  long: (a, v) => {
-    p[a] = (v >>> 24) & 0xff;
-    p[a + 1] = (v >> 16) & 0xff;
-    p[a + 2] = (v >> 8) & 0xff;
-    p[a + 3] = v & 0xff;
-  },
-});
-
 /** Hand-made programs holding one stage, 0x3C, its path and height table 211. */
 function programs() {
   const main = new Uint8Array(0x40000),
@@ -163,8 +150,8 @@ function programs() {
   // Colors: sky, centre line, lane lines, edges, surface, ground.
   const colorTables = [0x30100, 0x30110, 0x30120, 0x30130, 0x30140, 0x30150];
   colorTables.forEach((address, k) => m.long(block + 4 * k, address));
-  [0x7999, 0x0999, 0x7999, 0x0999].forEach((w, i) => m.word(0x30140 + 2 * i, w));
-  [0x7999, 0x0fff, 0x7999, 0x0fff].forEach((w, i) => m.word(0x30120 + 2 * i, w));
+  m.put(0x30140, [0x7999, 0x0999, 0x7999, 0x0999]);
+  m.put(0x30120, [0x7999, 0x0fff, 0x7999, 0x0fff]);
   m.long(block + 24, 0x30200);
   m.long(block + 28, 0x30300);
   m.long(block + 32, 0x30400);
@@ -173,45 +160,37 @@ function programs() {
     [0, 0, 1],
     [100, 60, 3],
     [300, 0, 1],
-  ].forEach(([position, radius, kind], i) => {
-    m.word(0x30200 + 6 * i, position);
-    m.word(0x30200 + 6 * i + 2, radius);
-    m.word(0x30200 + 6 * i + 4, kind);
-  });
-  m.word(0x30200 + 18, 0xffff);
+  ].forEach((record, i) => m.put(0x30200 + 6 * i, record));
+  m.put(0x30200 + 18, [0xffff]);
   // A width toward 300 at speed −8, a height of table 211, then the end mark.
   [
     [50, 1, 300, -8],
     [120, 0, 211, 0],
-  ].forEach((point, i) => point.forEach((v, k) => m.word(0x30300 + 8 * i + 2 * k, v & 0xffff)));
-  m.word(0x30300 + 16, 0x7fff);
+  ].forEach((point, i) => m.put(0x30300 + 8 * i, point));
+  m.put(0x30300 + 16, [0x7fff]);
   // Scenery: three objects of type 5 from position 10.
-  m.word(0x30400, 10);
+  m.put(0x30400, [10]);
   main[0x30402] = 3;
   main[0x30403] = 5;
-  m.word(0x30404, 0x7fff);
+  m.put(0x30404, [0x7fff]);
   // The path, its bytes in the word before it: straight ahead to 100, then turning left by 1/60 rad a position.
   s.long(0x1224 + 0x3c * 4, 0x10000);
-  s.word(0x10000 - 2, 4 * 0x904);
+  s.put(0x10000 - 2, [4 * 0x904]);
   for (let i = 0; i < 0x904; i++) {
     const angle = i <= 100 ? 0 : Math.min(i - 100, 200) / 60;
-    s.word(0x10000 + 4 * i, Math.round(4096 * Math.cos(angle)) & 0xffff);
-    s.word(0x10000 + 4 * i + 2, Math.round(4096 * Math.sin(angle)) & 0xffff);
+    s.put(0x10000 + 4 * i, [Math.round(4096 * Math.cos(angle)), Math.round(4096 * Math.sin(angle))]);
   }
   // Height table 211: kind 0, step 3, factors 2 and 1, entries [0 ×6, 576, 576, −576 ×3, 0 ×6], then −1.
   s.long(OUTRUN_HEIGHT_TABLES + 211 * 4, 0x20000);
   sub.set([0, 3, 2, 1], 0x20000);
-  [0, 0, 0, 0, 0, 0, 576, 576, -576, -576, -576, 0, 0, 0, 0, 0, 0, -1].forEach((v, i) =>
-    s.word(0x20004 + 2 * i, v & 0xffff),
-  );
+  s.put(0x20004, [0, 0, 0, 0, 0, 0, 576, 576, -576, -576, -576, 0, 0, 0, 0, 0, 0, -1]);
   // Scenery type 5: frequency 0b1010…, two entries.
   m.long(0x1a43c + 5 * 4, 0x30500);
-  m.word(0x30500, 0xaaaa);
-  m.word(0x30502, 8);
+  m.put(0x30500, [0xaaaa, 8]);
   main.set([0x03, 0xf0, 0x01, 0x00, 7, 42, 9, 3], 0x30504);
   main.set([0x10, 0x20, 0xff, 0x80, 0, 43, 0, 4], 0x3050c);
   // Every stage's length, the program's comparison of the road position: 1948.
-  [0x0c79, 0x079c, 0x0026, 0x0006].forEach((v, i) => m.word(0x870a + 2 * i, v));
+  m.put(0x870a, [0x0c79, 0x079c, 0x0026, 0x0006]);
   return { main, sub };
 }
 
@@ -265,7 +244,7 @@ test("a scenery type's entries are read up to its last entry's offset", () => {
 
 test('a scenery type that brings out nothing is refused', () => {
   const { main } = programs();
-  writer(main).word(readSceneryType(main, 5).address, 0);
+  writer(main).put(readSceneryType(main, 5).address, [0]);
   assert.throws(() => readSceneryType(main, 5), /brings out nothing/);
 });
 
@@ -276,9 +255,9 @@ test('an object at a line the approach table never advances is refused, not wait
 test("a stage's length is read from the program's comparison of the road position, which is checked", () => {
   const main = new Uint8Array(0x10000);
   const w = writer(main);
-  [0x0c79, 0x079c, 0x0026, 0x0006].forEach((v, i) => w.word(0x870a + 2 * i, v));
+  w.put(0x870a, [0x0c79, 0x079c, 0x0026, 0x0006]);
   assert.equal(stageLength(main), 1948);
-  w.word(0x870a, 0x4e71);
+  w.put(0x870a, [0x4e71]);
   assert.throws(() => stageLength(main), /does not compare/);
 });
 
@@ -599,26 +578,24 @@ function approaching() {
   const main = new Uint8Array(0x40000);
   const m = writer(main);
   // The roads apart past the word at 0xE308 (280), the scenery's slots the word at 0xF204 (79), as their instructions read them.
-  [0xb079, 0x0000, 0xe308].forEach((v, i) => m.word(0x3d7a + 2 * i, v));
-  [0x3239, 0x0000, 0xf204].forEach((v, i) => m.word(0x3cc2 + 2 * i, v));
-  m.word(0xe308, 280);
-  m.word(0xf204, 79);
+  m.put(0x3d7a, [0xb079, 0x0000, 0xe308]);
+  m.put(0x3cc2, [0x3239, 0x0000, 0xf204]);
+  m.put(0xe308, [280]);
+  m.put(0xf204, [79]);
   // An object's first lines, its passing line and the start's width, as their instructions hold them.
-  [0x2e3c, 0x0001, 0x0400].forEach((v, i) => m.word(0x3c76 + 2 * i, v));
-  [0x2e3c, 0x0001, 0x0000].forEach((v, i) => m.word(0x3ca2 + 2 * i, v));
-  [0x0c40, 0x0200, 0x6c00, 0x4648 - 0x40ce].forEach((v, i) => m.word(0x40c8 + 2 * i, v));
-  for (const at of [0x8402, 0xb4e4]) [0x33fc, 0x01c2, 0x0026, 0x0314].forEach((v, i) => m.word(at + 2 * i, v));
+  m.put(0x3c76, [0x2e3c, 0x0001, 0x0400]);
+  m.put(0x3ca2, [0x2e3c, 0x0001, 0x0000]);
+  m.put(0x40c8, [0x0c40, 0x0200, 0x6c00, 0x4648 - 0x40ce]);
+  for (const at of [0x8402, 0xb4e4]) m.put(at, [0x33fc, 0x01c2, 0x0026, 0x0314]);
   // The drawings' handlers, drawings 0 to 6 after their table, each setting its routine, byte 7 and anchor: drawing
   // 2's routine (the clouds') approaches by half its step, the others' (the left banner's) by their step.
-  [0x45f9, 0x0000, 0x3da2, 0x4ef2, 0x0000].forEach((v, i) => m.word(0x3d98 + 2 * i, v));
+  m.put(0x3d98, [0x45f9, 0x0000, 0x3da2, 0x4ef2, 0x0000]);
   for (let drawing = 0; drawing < 7; drawing++) {
     const entry = 0x3da2 + 4 * drawing,
       handler = 0x3da2 + 4 * 7 + 0x14 * drawing,
       routine = drawing === 2 ? 0x4144 : 0x4774;
-    [0x6000, handler - entry - 2].forEach((v, i) => m.word(entry + 2 * i, v));
-    [0x217c, 0x0000, routine, 0x0002, 0x117c, 0x0003, 0x0007, 0x0028, 0x0008, 0x0009].forEach((v, i) =>
-      m.word(handler + 2 * i, v),
-    );
+    m.put(entry, [0x6000, handler - entry - 2]);
+    m.put(handler, [0x217c, 0x0000, routine, 0x0002, 0x117c, 0x0003, 0x0007, 0x0028, 0x0008, 0x0009]);
   }
   // Each ends; the left banner's grants the time as it passes the car (`move.w #$FFFF, $60B62.l`) and draws at half
   // its line's scale (`asr.w #1, d0`, `move.b d0, $8(a5)`); the clouds choose their size of those at 0x4246 by the
@@ -631,10 +608,10 @@ function approaching() {
     [0x4144, clouds],
     [0x4774, [0x2030, 0x0000, 0xd1ad, 0x0024, 0x33fc, 0xffff, 0x0006, 0x0b62, 0xe240, 0x1b40, 0x0008, 0x4e75]],
   ])
-    words.forEach((v, i) => m.word(routine + 2 * i, v));
+    m.put(routine, words);
   for (let col = 0; col < 16; col++)
     for (let line = 0; line < 512; line++) m.long(0x28000 + (col << 11) + 4 * line, col * line * 0x400);
-  m.word(0x2b6e, 0);
+  m.put(0x2b6e, [0]);
   [
     [1, 0x8000, 0x60],
     [2, 0x4000, 0x60],
@@ -644,8 +621,7 @@ function approaching() {
   ].forEach(([type, frequency, flags], k) => {
     const address = 0x30000 + 16 * k;
     m.long(0x1a43c + 4 * type, address);
-    m.word(address, frequency);
-    m.word(address + 2, 0);
+    m.put(address, [frequency, 0]);
     main[address + 4] = flags;
   });
   return main;

@@ -7,12 +7,12 @@ import {
   stageCheckpoint,
   stageGoal,
 } from '../../tools/road-data/cisco-heat/cisco-heat-road.ts';
+import { writer } from './program-writer.mjs';
 
 /** A main program with its lists of the roads at the addresses CISCO HEAT's has: stage 1's road 1 list given. */
 function program(records) {
   const main = new Uint8Array(0x10000);
-  const put = (at, words) => words.forEach((w, i) => ((main[at + 2 * i] = w >> 8), (main[at + 2 * i + 1] = w & 0xff)));
-  const long = (at, v) => put(at, [v >>> 16, v & 0xffff]);
+  const { put, long } = writer(main);
   put(0x220e, [0x41fa, 0x900 - 0x2210]); // lea $900(pc), a0
   put(0x221e, [0xe940]); // asl.w #4, d0
   put(0x5d92, [0x2d58, 0x0058, 0x2d50, 0x005c]); // move.l (a0)+, $58(a6); move.l (a0), $5c(a6)
@@ -44,8 +44,7 @@ test('a road list record with flag bit 1 holds the car from the record before to
 /** A main program with its speedometer, its stages' goals and checkpoints, at the addresses CISCO HEAT's has. */
 function stagesProgram({ top = 0xa00000, shown = [2, 8, 0], goals, checkpoints }) {
   const main = new Uint8Array(0x20000);
-  const put = (at, words) => words.forEach((w, i) => ((main[at + 2 * i] = w >> 8), (main[at + 2 * i + 1] = w & 0xff)));
-  const long = (at, v) => put(at, [v >>> 16, v & 0xffff]);
+  const { put, long } = writer(main);
   put(0x15cca, [0x0c80, top >>> 16, top & 0xffff]); // cmpi.l #top, d0
   put(0x15cda, [0xd080, 0xd080, 0x4840]); // add.l d0, d0; add.l d0, d0; swap d0
   put(0x15d0c, [0x49f9, 0, 0x3b00]); // lea.l $3b00, a4
