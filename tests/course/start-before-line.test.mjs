@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { createCourseRoute, routePosition } from '../../src/course/course-route.js';
+import { createCourseRoute, layCourseLap, routePosition } from '../../src/course/course-route.js';
 import { createCourseRouteReaders } from '../../src/course/course-route-readers.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
@@ -32,21 +32,24 @@ const definitions = await loadVehicleDefinitions(content, await loadEngineSounds
 const catalog = { vehicles: definitions.vehicles };
 
 /**
- * The ring compiled as delivered content, its start gate in Section `start`. The third Section climbs `climb` metres on
- * its straight, and its Link to the entry carries it; its arc turns `lastTurn` degrees, a lap not closing unless 120.
- * Unless `closed`, the third Section ends the road: a LINEAR course of one lap, its finish where the arc begins so the
- * road runs on past it. The third Section's lanes lie `aside` metres right of its plan line, further than the others'.
+ * The ring compiled as delivered content, its start gate in Section `start`. The third Section's own heights lie
+ * `raised` metres up; it climbs `climb` metres on its straight and its arc turns `lastTurn` degrees, a lap closing at 0
+ * and 120 alone. Unless `closed`, the third Section ends the road: a LINEAR course of one lap, its finish where the arc
+ * begins so the road runs on past it. The third Section's lanes lie `aside` metres right of its plan line, further than
+ * the others'.
  */
-async function startIn(start, climb = 0, lastTurn = 120, closed = true, aside = 0) {
+async function startIn(start, { raised = 0, climb = 0, lastTurn = 120, closed = true, aside = 0 } = {}) {
   const ring = ringDocument((document) => {
     const { sections } = document;
     const last = sections[2];
-    last.centerLateral += aside;
     placeStart(
       document,
       sections.findIndex((section) => section.id === start),
     );
-    last.plan[1].length = (80 * Math.PI * lastTurn) / 180;
+    // Its lanes aside of its plan line, on an arc as much wider, so that they lie where they did.
+    const radius = 80 + aside;
+    last.centerLateral += aside;
+    Object.assign(last.plan[1], { radius, length: (radius * Math.PI * lastTurn) / 180 });
     if (climb !== 0)
       last.profile.splice(
         1,
@@ -55,6 +58,7 @@ async function startIn(start, climb = 0, lastTurn = 120, closed = true, aside = 
         { at: { joint: 's2', offset: 140 }, y: climb, curveLength: 40 },
         { at: { joint: 'end', offset: 0 }, y: climb, curveLength: 0 },
       );
+    for (const knot of last.profile) knot.y += raised;
     if (!closed) {
       Object.assign(document, { kind: 'LINEAR', maxLaps: 1 });
       last.gates.at(-1).at = { joint: 'c2', offset: 0 };
@@ -96,44 +100,52 @@ test("a circuit's Route begins before its line, in the Section returning to its 
   assert.ok(Math.hypot(there.x - first.x, there.z - first.z) < 1e-6);
 });
 
-test('a Link carries the height its Sections differ by at the seam, and each lap rises by it', async () => {
-  const course = await startIn('sector-1', 4);
+test('a Link carries the height its Sections differ by at the seam, the same on every lap', async () => {
+  const course = await startIn('sector-1', { raised: 4 });
   const last = course.sections.find((s) => s.id === 'sector-3');
   assert.deepEqual(
     course.sections.map((s) => s.exit.rise),
-    [0, 0, 4],
+    [0, -4, 4],
   );
   const builder = createCourseRoute(course.sections[0]);
   const length = course.sections.reduce((sum, s) => sum + s.coordinates.domain.end, 0);
   builder.hold(0, 2 * length + 1);
   const readers = createCourseRouteReaders(builder.route);
-  // The road continues across each lap's line: lap 2 begins where lap 1 ends, 4 m up, and lap 3 8 m.
-  for (const lap of [1, 2]) {
-    const line = lap * length;
-    assert.ok(Math.abs(readers.height.sample(line - 1e-6) - 4 * lap) < 1e-6);
-    assert.ok(Math.abs(readers.height.sample(line) - 4 * lap) < 1e-12);
+  // The road is level across every seam, and each lap begins at the height the first did.
+  for (const { start } of builder.route.occurrences) {
+    assert.ok(Math.abs(readers.height.sample(Math.max(0, start - 1e-6))) < 1e-9);
+    assert.ok(Math.abs(readers.height.sample(start)) < 1e-9);
   }
   assert.deepEqual(
     builder.route.occurrences.filter((o) => o.section === last).map((o) => o.heightOrigin),
-    [0, 4],
+    [-4, -4],
   );
 });
 
-test('a ring that does not close is a circuit: each lap goes on from where the one before ends', async () => {
-  const course = await startIn('sector-1', 4, 100);
-  assert.equal(course.type, 'CIRCUIT');
-  const builder = createCourseRoute(course.sections[0]);
-  const length = course.sections.reduce((sum, s) => sum + s.coordinates.domain.end, 0);
-  builder.hold(0, length + 1);
-  const last = builder.route.occurrences.find((o) => o.section.id === 'sector-3');
-  const again = builder.route.occurrences.find((o) => o.ordinal > 0 && o.section === course.sections[0]);
-  // The second lap's entry lies where the first lap's last Section ends, 20° short of a turn, 4 m up.
-  const end = pose(last.section, last.section.coordinates.domain.end, last.worldFromSection),
-    start = pose(course.sections[0], 0, again.worldFromSection);
-  assert.ok(Math.hypot(end.x - start.x, end.z - start.z) < 1e-9);
-  assert.ok(Math.hypot(start.x, start.z) > 10);
-  assert.ok(Math.abs(again.heading - course.sections[0].segments[0].start.heading - (340 * Math.PI) / 180) < 1e-9);
-  assert.equal(again.heightOrigin, 4);
+test('every lap of a circuit lies where the first does, its stations and its heading alone going on', async () => {
+  const course = await startIn('sector-1');
+  const lap = layCourseLap(course.sections[0]);
+  for (const index of [0, 1, 2]) {
+    const first = lap.occurrence(index),
+      later = lap.occurrence(index + 7 * 3);
+    assert.deepEqual(later, {
+      ...first,
+      ordinal: index + 7 * 3,
+      start: later.start,
+      end: later.end,
+      heading: later.heading,
+    });
+    assert.ok(Math.abs(later.start - first.start - 7 * lap.length) < 1e-9);
+    assert.ok(Math.abs(later.heading - first.heading - 14 * Math.PI) < 1e-9);
+  }
+});
+
+test('a circuit whose lap does not end where it began is refused', async () => {
+  // Its heading and place 20° short of a turn, and its height 4 m up.
+  await assert.rejects(startIn('sector-1', { lastTurn: 100 }), /A circuit's lap ends where it began/);
+  await assert.rejects(startIn('sector-1', { climb: 4 }), /4 m up/);
+  // The same road, no circuit, is a course.
+  assert.equal((await startIn('sector-1', { lastTurn: 100, closed: false })).type, 'LINEAR');
 });
 
 test("a start in any Section but the first, or a circuit's last, is refused", async () => {
@@ -170,7 +182,7 @@ test("a racing line's timing reads the race's own FINISH lines and times the run
     // From a start before the line, from the entry, and on a LINEAR course.
     [await startIn('sector-3'), 2],
     [await startIn('sector-1'), 2],
-    [await startIn('sector-1', 0, 120, false), 1],
+    [await startIn('sector-1', { closed: false }), 1],
   ];
   for (const [course, laps] of shapes) {
     const lines = createRacingLines(
@@ -244,7 +256,7 @@ test("a grid stands where its slots lie in their Section, the start's lanes asid
   const vehicleId = entry.compiledVehicle.id;
   const runVehicle = createRunVehicle(entry, definitions.driving);
   for (const start of ['sector-1', 'sector-3']) {
-    const course = await startIn(start, 0, 120, true, 10);
+    const course = await startIn(start, { aside: 10 });
     const grid = courseStartGrid(course.gates, false);
     const raceOf = (options) => {
       const plan = fieldPlan(course, catalog.vehicles, vehicleId, options);

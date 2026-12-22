@@ -87,10 +87,10 @@ negative stations (`createCourseRoute`'s `start`).
 A course's road is one lap (`layCourseLap`): its Sections in order, each beginning at the previous one's end, its
 lateral origin the sum of the cut offsets, its height origin that of the Links' rises and its world transform the
 composition of the Links'. Sections are numbered along the road, laps counted through; Section `ordinal` is the lap's
-Section at that number modulo their count, its values the lap's own moved on by the laps before it: stations, lateral
-and height origins and headings by a lap's change times the lap, the world transform by a lap's transform repeated so
-many times. Any occurrence is so found from its number alone, with no lap between. A Section's end is the next one's
-start, one number.
+Section at that number modulo their count. A circuit's lap closes ([Cut lines, Links and
+order](content-and-gameplay.md#cut-lines-links-and-order)), so its place, lateral and height are the lap's own on every
+lap; its station alone goes on by the lap's length, and the road's heading by the lap's turn, whole turns. Any
+occurrence is so found from its number alone, with no lap between. A Section's end is the next one's start, one number.
 
 Only the Route's owner says which stretch is held (`hold`). Consumers receive the read-only Route: where the road begins
 (`beginning`), the stretch held (`occurrences`, `start`, `end`, `at`, `numbered`) and the road's end where the stretch
@@ -215,9 +215,9 @@ A course is its Sections in order, so its topology is read, not searched: each S
 circuit's last Section's to the first, and a linear course's last Section has none. No reachability or cycle search
 runs, and none can fail.
 
-A cycle's composed Link transforms and rises are not compared with identity: each lap lies on from the one before by
-them ([Course frames](#course-frames)), so a circuit whose lap does not close continues from where each lap ends, and one
-that closes repeats its place within the Links' roundoff. `COURSE_LINK_RECIPE`'s tolerances bound each seam alone.
+The compiler composes a circuit's Links and rises once round and holds the sum to the identity, within
+`COURSE_LINK_RECIPE`'s tolerances, those of each seam (`requireClosedLap`); every lap is then laid at the first one's
+place ([Course frames](#course-frames)), so its roundoff does not grow with the laps.
 
 ## Route cross sections
 

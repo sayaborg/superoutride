@@ -51,7 +51,10 @@ test('every delivered course has figures: a level road has no climb, and a road 
   assert.equal(of('enduro-racer').road.surfaces[0].material, 'PACKED_DIRT');
 });
 
-/** A ring of two 4998 m straights, one 5 m lane on asphalt but for four 4 m bands, each of a material of its own. */
+/**
+ * A ring of two 4998 m Sections, each a straight and a half turn, one 5 m lane on asphalt but for four 4 m bands, each
+ * of a material of its own.
+ */
 function bandedRing() {
   const strip = (k, from, to, material) => ({
     kind: 'strip',
@@ -74,7 +77,10 @@ function bandedRing() {
     bearing: 0,
     sections: [0, 1].map((k) => ({
       id: `sector-${k + 1}`,
-      plan: [{ kind: 'straight', id: `s${k}`, length: 4998 }],
+      plan: [
+        { kind: 'straight', id: `s${k}`, length: 4998 - 100 * Math.PI },
+        { kind: 'arc', id: `c${k}`, length: 100 * Math.PI, radius: 100, turn: 'right' },
+      ],
       profile: flat(k),
       lanes: [{ kind: 'lane', id: 'a', width: 5 }],
       centerLane: 'a',

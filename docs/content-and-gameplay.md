@@ -677,9 +677,11 @@ origin, 43,000 m, heights within `heightMeters`, and composed translations over 
 a visual or driving allowance.
 Other boundaries, materials, Strips and appearance may change at the cut.
 
-A circuit need not close (K, 2026-12-14): its Links carry each lap on from where the last one ends, in place, heading
-and height, and a closed circuit is the one whose lap carries it nowhere. A lap is one round of the Sections, whatever its
-Links' composition; nothing compares a lap's end with its start.
+A circuit closes (K, 2026-12-23): its Links, one after another from the first Section, lead back to the place, heading,
+height and lateral that Section began at, each within a seam's own tolerance above (1e-7 m, 1e-10 rad, 1e-8 m and
+1e-7 m), so that every lap lies where the first does. One that does not is refused (`open_circuit`, at `/sections`,
+with what it misses by). A race whose laps do not lie on one another is a LINEAR course, its laps laid end to end ([WEC
+LE MANS 24's](wec-le-mans-24-road-data.md)).
 
 ## Course authoring operations
 
