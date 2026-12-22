@@ -8,7 +8,7 @@ import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseImageNames, readCourseDocument } from '../../src/course/course-document.js';
-import { withOtherRounding } from '../content/inexact-math.mjs';
+import { withOtherRoundings } from '../content/inexact-math.mjs';
 
 const content = new URL('../../content/originals/', import.meta.url);
 const materials = await loadSurfaceMaterials(await readDeliveredContent());
@@ -102,6 +102,7 @@ test('a picture only drawn moves no identity wherever it is placed; the order of
   assert.notEqual(under, over);
 });
 
-test("a course's identity holds no number an engine rounds: another engine's rounding gives the same", async () => {
-  assert.equal(await withOtherRounding(identity), await identity());
+test("a course's identity holds no number an engine rounds: every one an ulp off either way gives the same", async () => {
+  const base = await identity();
+  assert.deepEqual(await withOtherRoundings(identity), [base, base]);
 });
