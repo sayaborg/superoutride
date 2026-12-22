@@ -1585,7 +1585,7 @@ reads completed racing lines and time budgets and owns live run driving policy.
 The measurement tool's continuous reference runs are each a RACE of a class of its own, the vehicle alone without
 rivals, traffic or clock, from the last slot of the grid its vehicle starts from: product physics and finite routes/laps, with the
 standard driver alone, waiting at full throttle through READY, and no clock. It drives by its own plan along the
-racing line (`racingLinePath`), without the race's sightings of other vehicles and standing objects, so that a run's
+racing line (`racingLineLane`), without the race's sightings of other vehicles and standing objects, so that a run's
 path is the racing line's whatever stands on it. Each successful run records the
 race's event stream for the player ([race time and events](#race-time-and-events)): ordered crossings with their race
 times, including within-step fractions. Reading a report derives the order and laps a run must record from the race's

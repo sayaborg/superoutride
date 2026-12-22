@@ -7,7 +7,7 @@ import {
   PLANNED_DRIVER,
   samplePlannedDrivingInput,
 } from '../../src/race/planned-driver.js';
-import { racingLinePath } from './line-time.js';
+import { racingLineLane } from './line-time.js';
 import type { RacingLines } from '../../src/content/racing-line.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createCourseRace } from '../../src/race/course-race.js';
@@ -66,7 +66,7 @@ export function runCourseReference(
     maximumSpeed = 0,
     maximumUtilization = 0;
   // Its path: the racing line.
-  const lane = racingLinePath(scene.runtime.route, lines);
+  const lane = racingLineLane(scene.runtime.route, lines);
   const workspace = createPlannedDriverWorkspace();
   // The standard driver: the standard role's utilization at the vehicle's speed cap.
   const driver = setup.driverOf(vehicleConfiguration);

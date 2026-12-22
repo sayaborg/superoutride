@@ -20,7 +20,7 @@ import type { CompiledVehicleDefinition } from '../vehicle/definition-document.j
 import { spriteSetHasColor } from '../vehicle/vehicle-sprite-set.js';
 
 /**
- * A run's plan: what one choice drives, settled once (Stage AS-3). A choice — a class offered on a course, a session,
+ * A run's plan: what one choice drives, settled once. A choice — a class offered on a course, a session,
  * the player's vehicle and color — becomes a `RunPlan` by one pure resolution, `planRun`, which the build, the browser,
  * the workbench's Run and the headless runs share; the run's seed then draws what is left to chance
  * (`resolveRunSetup`) and the race runs it. Nothing downstream resolves the choice again.
@@ -233,7 +233,7 @@ export const classSessions = (runClass: SeriesClass): readonly Session[] =>
   runsAnyCourse(runClass) ? ['RACE'] : ['RACE', 'TIME_ATTACK'];
 
 /**
- * Plan the run of `choice` on `course` (Stage AS-3): the one resolution of a choice, which the build makes for every
+ * Plan the run of `choice` on `course`: the one resolution of a choice, which the build makes for every
  * choice the selection offers and a run makes for its own. A choice the class does not offer is a `RangeError`: a
  * course it does not run, TIME ATTACK of a class of any course, a vehicle that is not its candidate (in a class of any
  * vehicle, one that stands on no grid, `standsOnGrid`) or a color its sprite set lacks. What the series writes wrong for
