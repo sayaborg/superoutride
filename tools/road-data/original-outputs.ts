@@ -3,8 +3,6 @@
  * the files it raises from the ROMs, each by its path in the originals' place, saved or compared together.
  */
 import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { openContent, openContentToRead, type OpenContent } from '../node/node-content-store.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { ORIGINALS_PLACE } from '../authoring/content-places.js';
@@ -19,9 +17,6 @@ import { readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { spriteTable } from './shared/sprite-rules.js';
 
-/** The content of the working directory. */
-const contentRoot = () => pathToFileURL(`${path.resolve('content')}/`);
-
 /** The content a raise compares its outputs with, and, opened by a command that writes them (`openContent`), writes. */
 export interface OriginalsContent extends Disposable {
   readonly store: ContentStore;
@@ -29,12 +24,13 @@ export interface OriginalsContent extends Disposable {
   readonly apply: OpenContent['apply'] | null;
 }
 
-/** The content for a raise by `command`: read alone for a check, else opened to write before anything is compared. */
-export async function originalsContent(command: string, check: boolean): Promise<OriginalsContent> {
+/**
+ * The content under `root`, the repository's where none is given, for a raise by `command`: read alone for a check, else
+ * opened to write before anything is compared.
+ */
+export async function originalsContent(command: string, check: boolean, root?: URL): Promise<OriginalsContent> {
   const named = `npm run road-data -- ${command}`;
-  return check
-    ? { ...openContentToRead(named, contentRoot()), apply: null }
-    : openContent(named, 'road data', contentRoot());
+  return check ? { ...openContentToRead(named, root), apply: null } : openContent(named, 'road data', root);
 }
 
 /** The authored surface materials, which the courses' grids are read on (`clearGrids`). */

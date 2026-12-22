@@ -301,6 +301,8 @@ test('root and layer direction rejects inverse dependencies without broad exempt
   assert.doesNotThrow(() => checkDirection(road('enduro-racer/a'), road('sega-16/b')));
 });
 
+// The research is neither delivered nor an input of a conversion: what it found is kept as files the conversions read, and
+// their own checks hold those.
 test('the research is run by its own command alone: no test imports it, no other script names it', async () => {
   for (const file of await collectFiles(path.join(repositoryRoot, 'tests')))
     for (const ref of moduleReferences(file, await readFile(file, 'utf8')))
