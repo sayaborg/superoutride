@@ -225,5 +225,5 @@ export function createWeather() {
 }
 
 function createParticle(): CourseSprite {
-  return { name: 'particle', x: 0, y: 0, z: 0, sRender: 0, asset: null!, shadow: null };
+  return { x: 0, y: 0, z: 0, sRender: 0, asset: null!, shadow: null };
 }

@@ -87,7 +87,7 @@ test('the view assembles fifteen rival sprites from race observations', async ()
   )(observed.rivals, camera, scene.world);
   assert.equal(sprites.length, observed.rivals.length);
   assert.deepEqual(
-    sprites.map((s) => s.name),
+    sprites.map((s) => s.vehicle),
     observed.rivals.map((a) => a.id),
   );
   assert.ok(sprites.every((s) => s.asset && Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(s.z)));
@@ -143,7 +143,7 @@ test('the opponent is the competitor just above the player, or second when the p
     const observed = race.observe();
     const camera = updateCamera(rig, scene.world, observed.player, CAMERA_DEFINITION, 'FACING');
     const others = pictures(observed.rivals, camera, scene.world);
-    const watched = others.find((picture) => picture.name === race.opponent.id);
+    const watched = others.find((picture) => picture.vehicle === race.opponent.id);
     const render = (drawn, id) => [
       scene.render(frame, null, camera, drawn, [], [], null, id),
       new Uint16Array(frame.pixels),
@@ -170,11 +170,20 @@ test('the opponent is the competitor just above the player, or second when the p
     };
     const cover = {
       ...watched,
-      name: 'cover',
+      vehicle: undefined,
       sRender: watched.sRender - 1,
       asset: { name: 'cover', levels: [level] },
     };
     assert.equal(render([...others, cover], race.opponent.id)[0], null);
+    // An image named as the opponent is no vehicle: far or near of it, or alone, the mark is the vehicle's own.
+    const namesake = (d) => ({
+      ...watched,
+      vehicle: undefined,
+      sRender: watched.sRender + d,
+      asset: { ...watched.asset, name: race.opponent.id },
+    });
+    assert.deepEqual(render([namesake(5), ...others], race.opponent.id)[0], open);
+    assert.equal(render([namesake(0)], race.opponent.id)[0], null);
   }
   // A picture the frame does not draw is not found.
   const camera = updateCamera(rig, scene.world, race.observe().player, CAMERA_DEFINITION, 'FACING');

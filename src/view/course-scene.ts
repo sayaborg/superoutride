@@ -148,7 +148,7 @@ export function createCourseScene(
       knocked: readonly KnockedObjectObservation[],
       /** DEV and tools only: receives the frame's measurements. */
       measurements: RenderMeasurements | null = null,
-      /** A vehicle's picture, by its name, whose place in the finished frame is returned (`ShownPicture`). */
+      /** The ID of a vehicle whose picture's place in the finished frame is returned (`ShownPicture`). */
       watched: string | null = null,
     ): ShownPicture | null {
       const readers = runtime.readers;
@@ -181,7 +181,6 @@ export function createCourseScene(
           const picture = k.turn === null ? steps[0]! : steps[plateStep(k.turn - elevation)]!;
           const asset = flip ? mirrored(picture) : picture;
           worldSprites.push({
-            name: asset.name,
             x: position.x,
             y: k.y,
             z: position.z,

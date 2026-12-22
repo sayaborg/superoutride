@@ -49,7 +49,6 @@ export function createContactExplosionSprites({ script, pictures }: ContactExplo
       const drawing = script.frames[frame] ?? null;
       if (drawing !== null && drawing !== 'vehicle')
         sprites.push({
-          name: `explosion-${actor.id}`,
           x: base.x,
           y: base.y,
           z: base.z,
@@ -67,7 +66,6 @@ export function createContactExplosionSprites({ script, pictures }: ContactExplo
         const { piece, across, along, up } = pieces[k]!;
         const [right, forward] = [across * metres.across, along * metres.along];
         sprites.push({
-          name: `debris-${actor.id}-${piece}`,
           x: base.x + forward * forwardX + right * forwardZ,
           y: base.y + up * metres.up,
           z: base.z + forward * forwardZ - right * forwardX,

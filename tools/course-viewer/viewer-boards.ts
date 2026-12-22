@@ -255,7 +255,6 @@ export function buildBoards(
         l = sprite.l;
       // The base point: the game's own placement of a course picture, carried to the world by the occurrence.
       const native = compileCourseSprite(section, section.height, {
-        name: image.name,
         s,
         l,
         groundOffset: sprite.groundOffset,

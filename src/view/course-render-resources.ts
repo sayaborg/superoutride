@@ -32,7 +32,6 @@ export function createCourseRenderResources() {
             environment.window &&
             Object.freeze(
               compileCourseSprite(geometry, height, {
-                name: environment.window.opening.name,
                 s: environment.at.s,
                 l: environment.window.l,
                 groundOffset: environment.window.groundOffset,
@@ -54,7 +53,6 @@ export function createCourseRenderResources() {
               ),
             sprite: Object.freeze(
               compileCourseSprite(geometry, height, {
-                name: placement.instance.asset.image.name,
                 s: placement.at.s,
                 l: placement.l,
                 groundOffset: placement.groundOffset,
