@@ -5,9 +5,9 @@
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long, word } from '../cpu/program-words.js';
-import { boardName, type SpriteUse } from './outrun-boards.js';
+import { boardName, type BoardUse } from './outrun-boards.js';
 import type { ObjectPlacement } from './outrun-scenery.js';
-import { frameShown, objectSize } from './outrun-sprites.js';
+import { frameShown, objectSize, type ObjectReads } from './outrun-sprites.js';
 import { paletteName } from '../shared/pixel-grid.js';
 
 /**
@@ -206,44 +206,43 @@ const SCENE_SETUP = 0x588a;
 const SCENE_END = 0x2b7c;
 
 /** A figure as the scene's last tick shows it. */
-export interface GoalFigure {
-  /** Its frame: the address of its size, 10 bytes as a size list's. */
-  readonly frame: number;
-  readonly palette: number;
-  readonly mirrored: boolean;
+interface GoalFigure {
+  /**
+   * How it shows its frame: as the sprite whose size list it starts, or as a frame of its own, by its object's routine
+   * and anchor. Drawn with shadows allowed by its object's byte 7's bit 2, which the scene's set-up leaves clear and a
+   * second half's goal test sets (7, 0x5DEC and 0x5E4C at goals 2 to 4).
+   */
+  readonly use: BoardUse;
   /** Road units right of the camera, and up. */
   readonly x: number;
   readonly y: number;
   /** Its line, 2 × its block's depth: drawn a pixel a road unit at a quarter of its scale. */
   readonly line: number;
-  /** Its object's routine and anchor. */
-  readonly routine: number;
-  readonly anchor: number;
-  /**
-   * Whether it is drawn with shadows allowed: its object's byte 7's bit 2, which the scene's set-up leaves clear and a
-   * second half's goal test sets (7, 0x5DEC and 0x5E4C at goals 2 to 4).
-   */
-  readonly shadows: boolean;
+}
+
+/** A goal's scene: its figures at its last tick, and how each object it sets up ends there (`sceneReads`). */
+export interface GoalScene {
+  readonly figures: readonly GoalFigure[];
+  readonly reads: readonly ('moving' | 'placed' | 'effect' | 'empty')[];
+}
+
+/** The scenes of goals 0 to `goals` − 1, their clock, second halves and set-up read once, each run to its last tick. */
+export function readGoalScenes(main: Uint8Array, goals: number): GoalScene[] {
+  const program = { clock: readSceneClock(main), halves: readSecondHalves(main), objects: readSceneObjects(main) };
+  return Array.from({ length: goals }, (_, g) => {
+    const scene = goalScene(main, program, g);
+    return { figures: scene.figures, reads: sceneReads(main, scene) };
+  });
 }
 
 /**
- * Goal `g`'s figures at its scene's last tick. Each object runs from its first tick to its last: at its first it takes
- * its list's first block; each tick it shows its block, counting down the block's ticks, and then takes the next block,
- * or the next list's first after its list's last. At its last tick objects 8 and 10 become 11 and 12, taking their own
- * lists from their own first ticks and, at the goals that set it, their byte 7. An 8-byte block is {u8 palette, u8 bit 7 x negative and bits 0–3 the frame's high
- * bits, word the frame's low bits, u8 x, s8 y, u8 depth, u8 bit 7 the list's last, bit 6 mirrored, bits 0–5 ticks}.
- */
-export const goalFigures = (main: Uint8Array, g: number): GoalFigure[] => goalScene(main, g).figures;
-
-/**
- * How each object goal `g`'s scene sets up ends at its last tick ([the read
+ * How each object a goal's scene sets up ends at its last tick ([the read
  * account](../../../docs/original-road-data.md#the-read-account)): the car's door and inside (its first slot's) and the
  * car's shadow (the one its routine tests as the car's) are the car's (`moving`); a figure shown stands (`placed`); one
  * that ran in it, the dust and smoke and the shadows, the figures' among them, which no picture casts (K, 2026-12-11),
  * is the scene's `effect`; one that never runs in the scene, its ticks leaving it, draws nothing there (`empty`).
  */
-export function goalSceneReads(main: Uint8Array, g: number): ('moving' | 'placed' | 'effect' | 'empty')[] {
-  const { setUp, shown, ran } = goalScene(main, g);
+function sceneReads(main: Uint8Array, { setUp, shown, ran }: ReturnType<typeof goalScene>): GoalScene['reads'] {
   return setUp.map((o) =>
     o.slot === setUp[0]!.slot || (o.shadow !== undefined && isCarShadow(main, o))
       ? 'moving'
@@ -263,13 +262,27 @@ function isCarShadow(main: Uint8Array, shadow: SceneObject) {
 
 /**
  * Goal `g`'s scene run to its last tick: its figures then, its objects set up, those shown then and those that ran in it
- * (a shadow where its ticks lie within the scene).
+ * (a shadow where its ticks lie within the scene). Each object runs from its first tick to its last: at its first it takes
+ * its list's first block; each tick it shows its block, counting down the block's ticks, and then takes the next block,
+ * or the next list's first after its list's last. At its last tick objects 8 and 10 become 11 and 12, taking their own
+ * lists from their own first ticks and, at the goals that set it, their byte 7. An 8-byte block is {u8 palette, u8 bit 7 x negative and bits 0–3 the frame's high
+ * bits, word the frame's low bits, u8 x, s8 y, u8 depth, u8 bit 7 the list's last, bit 6 mirrored, bits 0–5 ticks}.
  */
-function goalScene(main: Uint8Array, g: number) {
-  const clock = readSceneClock(main);
-  const halves = readSecondHalves(main);
+function goalScene(
+  main: Uint8Array,
+  {
+    clock,
+    halves,
+    objects: every,
+  }: {
+    readonly clock: ReturnType<typeof readSceneClock>;
+    readonly halves: ReadonlyMap<number, SecondHalf>;
+    readonly objects: readonly SceneObject[];
+  },
+  g: number,
+) {
   const length = word(main, clock.lengths + 2 * g);
-  const setUp = readSceneObjects(main).filter(({ goal }) => goal === undefined || (goal.number === g) === goal.only);
+  const setUp = every.filter(({ goal }) => goal === undefined || (goal.number === g) === goal.only);
   const lists = (table: number) => ({ list: long(main, table + 8 * g), next: long(main, table + 8 * g + 4) });
   const times = (id: number) =>
     [word(main, clock.times + 20 * id + 4 * g), word(main, clock.times + 20 * id + 4 * g + 2)] as const;
@@ -297,15 +310,17 @@ function goalScene(main: Uint8Array, g: number) {
       if (tick === length - 1) {
         shown.add(o.setUp);
         figures.push({
-          frame: ((main[b + 1]! & 15) << 16) | word(main, b + 2),
-          palette: main[b]!,
-          mirrored: (main[b + 7]! & 0x40) !== 0,
+          use: {
+            ...frameShown(main, ((main[b + 1]! & 15) << 16) | word(main, b + 2)),
+            mirrored: (main[b + 7]! & 0x40) !== 0,
+            anchor: o.anchor,
+            routine: o.routine,
+            palette: main[b]!,
+            shadows: (o.byte7 & 4) !== 0,
+          },
           x: (main[b + 1]! & 0x80 ? -1 : 1) * main[b + 4]!,
           y: (main[b + 5]! << 24) >> 24,
           line: 2 * main[b + 6]!,
-          routine: o.routine,
-          anchor: o.anchor,
-          shadows: (o.byte7 & 4) !== 0,
         });
       }
       if (--o.left > 0) continue;
@@ -316,24 +331,15 @@ function goalScene(main: Uint8Array, g: number) {
   return { figures, setUp, shown, ran };
 }
 
-/** How a figure shows its frame: as the sprite whose size list it starts, or as a frame of its own. */
-export function figureUse(main: Uint8Array, figure: GoalFigure): SpriteUse {
-  return {
-    ...frameShown(main, figure.frame),
-    mirrored: figure.mirrored,
-    anchor: figure.anchor,
-    routine: figure.routine,
-    palette: figure.palette,
-  };
-}
-
 /**
  * The figures standing on a road after its goals, each goal `number`'s scene where its stretch begins at road position
- * `position`: where the car stops (`readGoalStop`), as far on as the original projects it at its line (`ahead`), across from the left road's centre there (the goal's driver keeps to the road
+ * `position`: where the car stops (`stop`, `readGoalStop`), as far on as the original projects it at its line (`ahead`), across from the left road's centre there (the goal's driver keeps to the road
  * taken's centre on the straight) by its x and up by its y, with no body, each put out alone.
  */
 export function goalFigurePlacements(
-  main: Uint8Array,
+  objects: ObjectReads,
+  scenes: readonly GoalScene[],
+  stop: number,
   goals: readonly { readonly position: number; readonly number: number }[],
   road: {
     readonly go: number;
@@ -341,28 +347,24 @@ export function goalFigurePlacements(
     readonly ahead: (line: number) => number;
   },
 ): ObjectPlacement[] {
-  const stop = readGoalStop(main);
   return goals.flatMap(({ position, number }) => {
     const camera = position + stop - road.go;
     const centre = -road.width(camera);
-    return goalFigures(main, number).map((figure, k) => {
-      const use = figureUse(main, figure);
-      return {
-        position: camera + road.go + road.ahead(figure.line),
-        x: centre + figure.x,
-        y: figure.y,
-        image: boardName(main, use),
-        palette: paletteName(figure.palette),
-        hit: null,
-        width: objectSize(main, use).width,
-        shades: figure.shadows,
-        // A goal's figures move in the original, each apart: none joins another.
-        use: { ...use, shadows: figure.shadows },
-        unit: `figure ${number} ${k}`,
-        // The goal's scene's objects, after the scenery's slots.
-        order: k,
-        slot: 1000 + k,
-      };
-    });
+    return scenes[number]!.figures.map(({ use, line, x, y }, k) => ({
+      position: camera + road.go + road.ahead(line),
+      x: centre + x,
+      y,
+      image: boardName(objects, use),
+      palette: paletteName(use.palette),
+      hit: null,
+      width: objectSize(objects, use).width,
+      shades: use.shadows,
+      // A goal's figures move in the original, each apart: none joins another.
+      use,
+      unit: `figure ${number} ${k}`,
+      // The goal's scene's objects, after the scenery's slots.
+      order: k,
+      slot: 1000 + k,
+    }));
   });
 }

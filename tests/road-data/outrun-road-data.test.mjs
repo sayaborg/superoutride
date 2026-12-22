@@ -24,7 +24,8 @@ import { centreLaneAt, drivenLanes, UNIT_METRES } from '../../tools/road-data/ou
 import { composite } from '../../tools/road-data/shared/two-roads.ts';
 import { stageSpan } from '../../tools/road-data/outrun/outrun-pieces.ts';
 import { outrunRoad, routeName, stationOf } from '../../tools/road-data/outrun/outrun-layout.ts';
-import { roadObjects } from '../../tools/road-data/outrun/outrun-scenery.ts';
+import { readScenery, roadObjects } from '../../tools/road-data/outrun/outrun-scenery.ts';
+import { standsFrom } from '../../tools/road-data/turbo-outrun/turbo-outrun-scenery.ts';
 import { phaseUnit, positionMetres } from '../../tools/road-data/out-run-hardware/clock.ts';
 import { writtenCourse } from '../../tools/road-data/shared/conversion.ts';
 import { VECTOR_RESOLUTION } from '../../tools/road-data/shared/shared-constants.ts';
@@ -260,6 +261,16 @@ test("a scenery type's entries are read up to its last entry's offset", () => {
     { flags: 0x03, x: -16, y: 0x0100, unknown: [7, 9], sprite: 42, palette: 3 },
     { flags: 0x10, x: 32, y: -128, unknown: [0, 0], sprite: 43, palette: 4 },
   ]);
+});
+
+test('a scenery type that brings out nothing is refused', () => {
+  const { main } = programs();
+  writer(main).word(readSceneryType(main, 5).address, 0);
+  assert.throws(() => readSceneryType(main, 5), /brings out nothing/);
+});
+
+test('an object at a line the approach table never advances is refused, not waited for', () => {
+  assert.throws(() => standsFrom(new Uint8Array(0x100000), 1, CLOCK), /never reaches the car/);
 });
 
 test("a stage's length is read from the program's comparison of the road position, which is checked", () => {
@@ -523,7 +534,7 @@ test('a last stage and its goal become a course: lanes, plan as its path, finish
     sky: () => ({ image: 'coast-sky', horizonY: 320 }),
     stageName: () => 'TEST',
   });
-  const road = prepared.place(prepared.objects.placements);
+  const road = prepared.place(prepared.objects.placements, {});
   // P turns as the path does: its arcs at the stage's 60 and the goal's 80 positions' radius, the plan within the
   // table's resolution held over the road.
   // The ground as OUTRUN's courses have it: the car's limit, 500 units from its road's centre, 288 beyond its lanes.
@@ -642,7 +653,7 @@ function approaching() {
 
 /** The objects `points` bring out over a kilometre from GO, the road one width all the way. */
 const objectsOf = (main, points, resets = []) =>
-  roadObjects(main, points, {
+  roadObjects(readScenery(main, [1, 2, 3, 4, 5], []), points, {
     go: 0,
     end: 1000,
     resets,
@@ -650,7 +661,6 @@ const objectsOf = (main, points, resets = []) =>
     originalWidth: () => 212,
     startRoad: -450,
     startDepth: () => Infinity,
-    starts: [],
     clock: CLOCK,
   });
 

@@ -62,7 +62,7 @@ import {
 } from '../shared/color-stretches.js';
 import { stageBands } from './turbo-outrun-backgrounds.js';
 import { BACKGROUND_SCROLL } from '../out-run-hardware/backgrounds.js';
-import { turboOutrunJoining } from './turbo-outrun-joined.js';
+import { joinedTurboOutrun } from './turbo-outrun-joined.js';
 import { pictureNames, turboOutrunBoards, type PictureUse } from './turbo-outrun-boards.js';
 import { sceneryReach } from '../out-run-hardware/strips.js';
 import {
@@ -83,7 +83,6 @@ import {
   stripeStart,
   readClock,
   readConstants,
-  readLegOrder,
   readTurboOutrunStages,
   TURBO_OUTRUN_HEIGHT_TABLES,
   type TurboOutrunStage,
@@ -160,7 +159,7 @@ export function turboOutrunCourses(set: RomSet) {
   checkTurboOutrunRoadRom(set);
   const programs = assembleTurboOutrunPrograms(set);
   const planes = assembleTurboOutrunTiles(set);
-  const { stages } = readTurboOutrunStages(programs);
+  const { stages, legs: order } = readTurboOutrunStages(programs);
   const constants = readConstants(programs.main);
   const kmh = constants.topSpeed;
   const clock = readClock(programs);
@@ -170,7 +169,8 @@ export function turboOutrunCourses(set: RomSet) {
   const changeMetres = (((changeFrames / clock.frames) * kmh * clock.step) / 65536) * positionMetres(clock);
   const distances = lineDistances(programs, clock);
   // The far ground's colors, each a stage's ground's word by its index.
-  const far = farColors(programs, clock).map(({ index, beyond }) => ({
+  const farWords = farColors(programs, clock);
+  const far = farWords.map(({ index, beyond }) => ({
     beyond,
     pick: (stage: TurboOutrunStage) => stage.ground.words.rgb555[index]!,
   }));
@@ -199,7 +199,7 @@ export function turboOutrunCourses(set: RomSet) {
 
   // Each leg a course: its stages from its first's GO, as the original starts a leg (the car, the 959 and the leg's
   // start objects as at the game's start), to its last's gate, its finish.
-  const legs = readLegOrder(programs.main).map((numbers, leg) => {
+  const legs = order.map((numbers, leg) => {
     const inLeg = (stage: number) => numbers.includes(stage);
     const layout = layTurboOutrun({
       stages: numbers.map((n) => stages[n]!),
@@ -259,13 +259,16 @@ export function turboOutrunCourses(set: RomSet) {
     return { leg, layout, placing, weather, stretches, skies, checkpoints, finish };
   });
 
-  // Each leg's things of several pieces, planned over every leg, then joined leg by leg, their pictures built once
-  // every leg is laid; none may cross a Section.
+  // The things of several pieces, joined over every leg; none may cross a Section.
   const words = assembleTurboOutrunSprites(set);
-  const joining = turboOutrunJoining(programs.main, words, positionMetres(clock));
-  const plan = joining.plan(legs.map((leg) => leg.placing.placed));
+  const joined = joinedTurboOutrun(
+    programs.main,
+    words,
+    positionMetres(clock),
+    legs.map((leg) => leg.placing.placed),
+  );
   const laid = legs.map((leg, k) => {
-    const { placed, spans } = joining.joinLeg(k, leg.placing.placed);
+    const { placed, spans } = joined.legs[k]!;
     for (const [from, to] of spans)
       if (leg.layout.pieces.some((piece) => from < piece.to && to >= piece.to && piece !== leg.layout.pieces.at(-1)))
         throw contractUnmet(`A thing of several pieces at ${from} crosses a Section of leg ${leg.leg + 1}`);
@@ -286,7 +289,7 @@ export function turboOutrunCourses(set: RomSet) {
         .filter((o) => o.height === 0)
         .map((o) => ({
           lateral: o.x,
-          extent: o.joined ? joining.extents.get(o.joined.image)! : extents.get(nameOf(o.use))!,
+          extent: o.joined ? joined.pictures.get(o.joined.image)!.extent : extents.get(nameOf(o.use))!,
           edges: [layout.laneReach(o.g, 'left'), layout.laneReach(o.g, 'right')] as const,
         })),
     ),
@@ -356,10 +359,7 @@ export function turboOutrunCourses(set: RomSet) {
     runs,
     kmh,
     pictures,
-    joined: joining.pictures(),
-    joinedPieces: joining.pieces(),
-    plan,
-    unlayered: joining.unlayered(),
+    joined,
     // Each stage's sky, baked from its background.
     skies: stages.map((stage, n) => {
       const name = skyName(stage.name);
@@ -372,8 +372,8 @@ export function turboOutrunCourses(set: RomSet) {
     // What the legs' runs read, placed or not, and each stage's tables.
     account: turboOutrunAccount(programs.main, {
       stages,
-      far: new Set(farColors(programs, clock).map((c) => c.index)),
-      legs: readLegOrder(programs.main),
+      far: new Set(farWords.map((c) => c.index)),
+      legs: order,
       reads,
       belowGround: new Set(legs.flatMap((leg) => leg.placing.belowGround)),
     }),
@@ -832,8 +832,8 @@ export const TURBO_OUTRUN_CONVERSION: Conversion = (set) => {
   }
   for (const { image } of built.pictures) outputs.file(image.path, image.bytes);
   // The things of several pieces, one picture each from the ROMs' pixels.
-  for (const { image } of built.joined) outputs.file(image.path, image.bytes);
-  for (const piece of built.joinedPieces) outputs.piece(piece);
+  for (const { image } of built.joined.pictures.values()) outputs.file(image.path, image.bytes);
+  for (const piece of built.joined.pieces) outputs.piece(piece);
   // Each stage's sky, baked from its background over the courses.
   const { skies } = built;
   built.skyBands.write(outputs);
@@ -881,9 +881,9 @@ export const TURBO_OUTRUN_CONVERSION: Conversion = (set) => {
       ground: built.beyond,
       reach: built.reach,
       pictures: built.pictures.length,
-      joined: built.joined.map((thing) => thing.report),
-      plan: built.plan.map((leg, k) => ({ course: courseId(k), ...leg })),
-      unlayered: built.unlayered,
+      joined: [...built.joined.pictures.values()].map((thing) => thing.report),
+      plan: built.joined.plan.map((leg, k) => ({ course: courseId(k), ...leg })),
+      unlayered: built.joined.unlayered,
       skies: skies.length,
       skyBands: built.skyBands.bands,
       skyBelow: built.skyBands.below,

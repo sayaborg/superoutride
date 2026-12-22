@@ -132,19 +132,19 @@ export interface TurboOutrunStage {
 }
 
 /**
- * Stage `number`'s block, the long at 0x1E042 + 4 × number, nine longs as OUTRUN's: the sky word, the centre line's,
+ * Stage `number`, named `name`: its block, the long at 0x1E042 + 4 × number, nine longs as OUTRUN's: the sky word, the centre line's,
  * lane lines', edges' and surface's four palette words each, the ground word, then its curves, widths and heights, and
  * scenery. The sky word numbers its ramp (the long at 0x232E0 + 4 × it), the ground word its 16 words (the long at
  * 0x230A0 + 4 × it). Its road path is the long at 0x1224 + 4 × number on the sub CPU, 1496 positions.
  */
-export function readTurboOutrunStage({ main, sub }: TurboOutrunPrograms, number: number): TurboOutrunStage {
+function readTurboOutrunStage({ main, sub }: TurboOutrunPrograms, number: number, name: string): TurboOutrunStage {
   const block = long(main, STAGE_BLOCKS + 4 * number);
   const pointer = (k: number) => long(main, block + 4 * k);
   const sky = word(main, pointer(0)),
     ground = word(main, pointer(5));
   return {
     number,
-    name: readNameRecords(main)[number]!.text.trim(),
+    name,
     block,
     colors: {
       centreLine: readColors(main, pointer(1), 4),
@@ -178,7 +178,9 @@ export function readTurboOutrunStages(programs: TurboOutrunPrograms) {
   const legs = readLegOrder(main);
   if (!legs.flat().every((n, i) => n === i)) throw romDiffers("The legs' order is not the stages 0 to 15 in turn");
   const names = readNameRecords(main);
-  const stages = Array.from({ length: STAGE_COUNT }, (_, n) => readTurboOutrunStage(programs, n));
+  const stages = Array.from({ length: STAGE_COUNT }, (_, n) =>
+    readTurboOutrunStage(programs, n, names[n]!.text.trim()),
+  );
   for (const stage of stages) {
     const { path, number } = stage;
     const at = (i: number) => [path.x[i], path.y[i]];
