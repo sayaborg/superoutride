@@ -108,7 +108,7 @@ export interface CompiledPuffs {
  * The range of each number of the document, both ends admitted: author's values about what a puff can be, within which
  * its flight, what a contact carries and what its pictures take stay finite and small.
  */
-export const PUFF_RANGES = Object.freeze({
+export const PUFF_RANGES = deepFreeze({
   groundTowardWhite: [0, 1],
   releaseDegrees: [0, 89],
   responseSeconds: [0.001, 60],

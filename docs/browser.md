@@ -957,8 +957,9 @@ delivered document's first soft surface's mass, and with no soft surface deliver
 per puff and its mass per puff, and the depth its treads lie
 at (its material's layer's, [Treads](content-and-gameplay.md#treads), which the export does not save: a depth of 0
 or more, none for a material without a layer, kept until the reset or a reload); a chosen touching side's (tire or body) kind
-(one with a color of its own) and work per puff; and the exhaust's kind. A changed kind's pictures are baked anew from it. Each value is the
-document's one value check's (`checkPuffTowardWhite`, `checkPuffMotion`, `checkPuffLook`, `checkPuffWork`, `checkPuffMass`); a value it refuses leaves the previous one. A change applies to the puffs thrown
+(one with a color of its own) and work per puff; and the exhaust's kind. A kind's changed shape bakes its pictures
+anew. Each value is under the document's one check (`checkPuffNumber`, `checkPuffKind`); a value it refuses leaves the
+previous one. A change applies to the puffs thrown
 after it, in the run and in new runs; its reset returns to the delivered document's records and a page reload restores
 them.
 
