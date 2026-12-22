@@ -6,7 +6,7 @@
  */
 import { romDiffers } from './conversion-errors.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
-import { RENDER_FAR_DEPTH_METERS } from '../../../src/view/camera.js';
+import { cameraDistance, RENDER_FAR_DEPTH_METERS } from '../../../src/view/camera.js';
 import { DISTANCE_STEP_ROWS, HILL_ROWS, ROW_STEPS, ROW_STEP_SLACK } from './shared-constants.js';
 
 /** This game's screen rows: twice its horizon's row. */
@@ -57,7 +57,7 @@ export interface ReadingCamera {
 export const GAME_CAMERA: ReadingCamera = Object.freeze({
   focal: CAMERA_DEFINITION.focalLength,
   eye: CAMERA_DEFINITION.height,
-  behind: CAMERA_DEFINITION.focalLength / 40,
+  behind: cameraDistance(CAMERA_DEFINITION),
   tilts: true,
 });
 

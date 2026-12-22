@@ -7,7 +7,6 @@
 import { meanColor } from '../../../src/image/image-filter.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import {
   boardColors,
   TRANSPARENT_PENS,
@@ -65,7 +64,6 @@ export function enduroRacerBoards(
       return {
         name,
         colored: coloredColumns(source.pixels, source.width, SHADOW_PEN) * pixelUnits * unit,
-        width: grid.width / SPRITE_SOURCE_TEXELS_PER_METER,
         image: courseImageFile(master),
       };
     });

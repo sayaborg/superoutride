@@ -137,10 +137,9 @@ interface CourseInputs {
   readonly stagePositions: number;
   /** The yaw origin of a Section whose start faces the course's start, degrees. */
   readonly yawOrigin: number;
-  /** The objects, and each picture's colored width and width, metres. */
+  /** The objects, and each picture's colored width, metres. */
   readonly spots: readonly ObjectSpot[];
   readonly colored: (image: string) => number;
-  readonly width: (image: string) => number;
 }
 
 /** An object placed: its station, lateral, picture, height and body (one part across its lateral, or its parts). */
