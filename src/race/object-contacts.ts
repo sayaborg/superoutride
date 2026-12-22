@@ -64,16 +64,24 @@ interface KnockedObject {
   speedL: number;
   speedY: number;
   at: { section: CompiledSection; s: number; l: number } | null;
-  /** A point started level: its height over the road, which it keeps; null for one in flight. */
-  carried: number | null;
-  /** A walking point's turning laterals on the Route; null for any other. */
-  between: readonly [from: number, to: number] | null;
+  /** A point started level, which goes on at its speeds; null for one in flight. */
+  walk: Walk | null;
   mirrored: boolean;
   turn: number | null;
   /** Its turn's rate, radians per second, while it flies. */
   spin: number;
   /** A started object's key, by its occurrence: it stands again in the next one; null for one knocked. */
   started: string | null;
+}
+
+/** Where a point started level set off, the laterals from there it turns back at, if any, and its steps since. */
+interface Walk {
+  readonly s: number;
+  readonly l: number;
+  /** Its height over the road, which it keeps. */
+  readonly height: number;
+  readonly between: readonly [from: number, to: number] | null;
+  steps: number;
 }
 
 /**
@@ -232,9 +240,11 @@ export function createRoadsideObjects(options: {
       speedL: near.speedL,
       speedY: near.speedY,
       at: null,
-      carried: near.speedY > 0 ? null : y - ground(object.s),
+      walk:
+        near.speedY > 0
+          ? null
+          : { s: object.s, l: object.l, height: y - ground(object.s), between: near.between, steps: 0 },
       started: key,
-      between: near.between && [object.l + near.between[0], object.l + near.between[1]],
       mirrored: false,
       turn: null,
       spin: 0,
@@ -274,14 +284,34 @@ export function createRoadsideObjects(options: {
         speedL: speedL + spin * alongL * piece.centreUp,
         speedY: speedY - spin * alongL * piece.centreAcross,
         at: null,
-        carried: null,
+        walk: null,
         started: null,
-        between: null,
         mirrored: false,
         turn: plate ? 0 : null,
         spin: plate ? spin : 0,
       });
     });
+  };
+  /*
+   * A started level point's place and facing, from the time since it set off alone. One that turns back goes round its
+   * walk and back, a lap of twice the walk's width: the first half to the right, the second back to the left.
+   */
+  const carry = (record: KnockedObject, walk: Walk) => {
+    const time = ++walk.steps * step,
+      across = record.speedL * time;
+    record.s = walk.s + record.speedS * time;
+    record.y = ground(record.s) + walk.height;
+    if (!walk.between) {
+      record.l = walk.l + across;
+      return;
+    }
+    const [from, to] = walk.between,
+      width = to - from,
+      gone = across - from,
+      round = gone - 2 * width * Math.floor(gone / (2 * width));
+    // It set off in the first half, whichever way: rightward it leaves by the first's end, leftward by its beginning.
+    record.mirrored = round > width;
+    record.l = walk.l + from + (record.mirrored ? 2 * width - round : round);
   };
   const meet = (body: ContactBody, occurrence: RouteOccurrence, index: number) => {
     writeObjectParty(object, occurrence, index);
@@ -358,17 +388,8 @@ export function createRoadsideObjects(options: {
       observations.length = kept;
       for (const record of observations) {
         if (record.state !== 'airborne') continue;
-        if (record.carried !== null) {
-          record.s += record.speedS * step;
-          record.l += record.speedL * step;
-          // A walking point turns back where it passes an end, at its speed, mirrored while it walks back.
-          const ends = record.between;
-          if (ends && (record.l > ends[1] || record.l < ends[0])) {
-            record.l = 2 * (record.l > ends[1] ? ends[1] : ends[0]) - record.l;
-            record.speedL = -record.speedL;
-            record.mirrored = !record.mirrored;
-          }
-          record.y = ground(record.s) + record.carried;
+        if (record.walk) {
+          carry(record, record.walk);
           continue;
         }
         if (record.turn !== null) record.turn += record.spin * step;
