@@ -27,7 +27,6 @@ scenarioTests({
       height: 2,
       speed: 12,
       seconds: 2,
-      bounded: true,
     },
     // A TIME ATTACK on a circuit has no finish: the player laps alone from the first slot until ending the run, here
     // after one lap of TSUKUBA, the quickest lap to drive.
