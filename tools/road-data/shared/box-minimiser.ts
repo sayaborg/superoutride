@@ -33,8 +33,6 @@ export interface BoxOptions {
   readonly gradientTolerance: number;
   /** The corrections remembered. */
   readonly memory: number;
-  /** Told the point and its cost every `every` iterations, to watch a long solve. */
-  readonly progress?: { readonly every: number; readonly call: (x: Float64Array, cost: number) => void };
 }
 
 /** Armijo's sufficient decrease, and the halvings of a step before the direction is given up for the gradient's. */
@@ -149,7 +147,6 @@ export function minimiseInBox(cost: CostWithGradient, x0: Float64Array, options:
       }
     }
     [x, at] = [next, nextAt];
-    if (options.progress && (iteration + 1) % options.progress.every === 0) options.progress.call(x, at.cost);
     if (fell <= options.costTolerance * Math.max(Math.abs(at.cost), 1)) return { x, limited: false };
   }
   return { x, limited: true };

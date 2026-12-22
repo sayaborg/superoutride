@@ -906,22 +906,19 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
 - **Two starts.** With `--starts` each piece chosen is solved from two starts, level and the best look's road; where the
   two roads differ by more than two roads' tolerance (0.1 % in grade, 5 cm in height along the stretch) the solve stops,
   naming the piece and both roads' ∫ g² (`SAME_GRADE`, `SAME_HEIGHT`).
-- **A long solve** (`--trace`) leaves its rounds' lines and each stage's state at its last round's end: each round's
-  inner solve starts afresh from the round's point, so a solve continued from a state gives the piece it would have.
 - **The pieces kept.** The pieces lie in the repository (`tools/road-data/shared/screen-pieces.json`), and the courses
   read them: solving them all with `--starts` takes about 45 minutes for their 79 pieces.
   `npm run research -- screen-pieces` solves them from the ROM zips and writes the file: every piece the courses run
   (the tables OUTRUN's spans and TURBO OUTRUN's stages name, every kind, a held one at its original's top speed, ENDURO
-  RACER's cycle and hills and FINAL LAP 2's laps), again as each piece is solved, those not yet
-  solved as kept, so that a solve stopped keeps the pieces it has solved, and it prints each piece as it is solved, its
+  RACER's cycle and hills and FINAL LAP 2's laps), once, when the last is solved: the file is always one whole solve's,
+  by one camera and one solver, and a solve stopped leaves it as it was. It prints each piece as it is solved, its
   cells and its seconds; with `--check` it solves them again and fails, naming each piece that differs and its largest
   height difference along its stretch; with `--sensitivity` it solves each piece again from the original's rows moved by
   ±10⁻⁹ row and names those whose heights move by more than 1 mm (`SHIFT`, `MOVES`): a shift below the row steps, it
   moves none of the measure's choices by construction (Row steps, above) and so tries the solve's continuous part alone,
-  the cost the rows enter as differences and its limits. A part (an option naming pieces) is solved or checked only
-  where the file's settings, all but its pieces' solutions (its texts, the camera, each original's scales, its pieces
-  and their order), are those the ROMs give; otherwise it is refused and every piece is solved, and a check of the whole
-  fails where they differ. The same ROMs give the same pieces,
+  the cost the rows enter as differences and its limits. A part (an option naming pieces) is only checked, never
+  written; a check fails too where the file's settings, all but its pieces' solutions (its texts, the camera, each
+  original's scales, its pieces and their order), are not those the ROMs give. The same ROMs give the same pieces,
   the file to the byte: one thread, every sum in a fixed order, the solves' limits and the looks' rounding fixed
   (above). The file holds one shape for every original: each original's metres a position and its pieces, each by its
   name (a table's `table <n>`, held `table <n> at <kmh> km/h`; ENDURO RACER's `cycle` and `hill <k>`, with their whole
