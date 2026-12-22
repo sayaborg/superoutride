@@ -99,7 +99,7 @@ export interface PlainCardStyle {
 }
 
 /**
- * What a card shows: its name and one line, and whether it is dimmed; a list card's name and its entries, each a label
+ * What a card shows: its name and one line, and whether it is dimmed; a list card's entries besides, each a label
  * and a value, one of them selected (K, 2026-11-11); or a page.
  */
 export interface CardFace {
@@ -112,10 +112,11 @@ export interface CardFace {
 }
 
 /**
- * A list card's layout: the name centred on its top rows, then an entry a row from `first`, the label from
- * `label`, the value centred between the marks at `marks`, which stand either side of the selected entry's value.
+ * A list card's layout: the name centred on its top rows, its line YELLOW under it when it has one, then an entry a row
+ * from `first`, the label from `label`, the value centred between the marks at `marks`, which stand either side of the
+ * selected entry's value.
  */
-export const LIST = Object.freeze({ nameRow: 1, first: 5, label: 1, marks: [18, 26] as const });
+export const LIST = Object.freeze({ nameRow: 1, lineRow: 3, first: 5, label: 1, marks: [18, 26] as const });
 
 /**
  * `name` in lines of at most `NAME_COLUMNS` characters: one, else two broken at the last space that leaves both short
@@ -279,6 +280,7 @@ export function createCardFaces(tiles: TextTiles, style: () => PlainCardStyle) {
       );
     if (face.items) {
       name(face.name, LIST.nameRow);
+      if (face.line) canvas.write(centred(face.line), LIST.lineRow, face.line, TEXT_PALETTES.YELLOW);
       const [left, right] = LIST.marks;
       face.items.forEach((item, i) => {
         const row = LIST.first + i,

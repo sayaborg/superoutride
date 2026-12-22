@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { openPlayerRecord, timeAttackRecordKey } from '../../src/shell/player-record.js';
+import { settingCards } from '../../src/shell/settings-screens.js';
 import { createRunRecords } from '../../src/shell/run-records.js';
 
 const SETTINGS = 'super-outride-settings',
@@ -11,6 +12,8 @@ function sharedStorage(items = {}) {
   return { items: map, getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, value) };
 }
 const DEFAULT_SETTINGS = openPlayerRecord(null).settings;
+// A change that sets `values` and passes on the rest.
+const setting = (values) => (latest) => ({ ...latest, ...values });
 
 // A TIME ATTACK class on a LINEAR course, and a run of it that finishes in `seconds`.
 const SELECTION = Object.freeze({
@@ -44,7 +47,7 @@ const storedMs = (storage) => openPlayerRecord(storage).records.timeAttack[KEY]?
 test('settings and records are read back as they were saved, each from its own entry', () => {
   const storage = sharedStorage();
   const player = openPlayerRecord(storage);
-  player.updateSettings({ slowDown: !DEFAULT_SETTINGS.slowDown, resolution: '640x480' });
+  player.updateSettings(setting({ slowDown: !DEFAULT_SETTINGS.slowDown, resolution: '640x480' }));
   finish(createRunRecords(player, SELECTION), 60);
   const read = openPlayerRecord(storage);
   assert.equal(read.settings.slowDown, !DEFAULT_SETTINGS.slowDown);
@@ -71,12 +74,12 @@ test('records are judged against the latest stored, and saving settings never wr
   a.clearRecords();
   assert.equal(storedMs(storage), null);
   // B's settings, read before the clear, bring no record back.
-  b.updateSettings({ slowDown: !b.settings.slowDown });
+  b.updateSettings(setting({ slowDown: !b.settings.slowDown }));
   assert.equal(storedMs(storage), null);
   const e = openPlayerRecord(storage);
   finish(createRunRecords(a, SELECTION), 55);
   assert.equal(storedMs(storage), 55_000);
-  e.updateSettings({ coursePictures: 'NORMAL' });
+  e.updateSettings(setting({ coursePictures: 'NORMAL' }));
   assert.equal(storedMs(storage), 55_000);
   // A change of one setting keeps the others another page saved.
   assert.equal(openPlayerRecord(storage).settings.slowDown, !DEFAULT_SETTINGS.slowDown);
@@ -135,7 +138,7 @@ test("a CIRCUIT's laps are each compared with the record, then with the run's ow
     [false, 1_000],
     [true, -2_000],
   ]);
-  assert.deepEqual(run.outcome(), { previous: { timeMs: 38_000, vehicleId: 'vehicle' }, newRecord: true });
+  assert.deepEqual(run.outcome(), { previous: { timeMs: 38_000, vehicleId: 'vehicle' }, newRecord: true, saved: true });
   assert.equal(storedMs(storage), 36_000);
 });
 
@@ -160,7 +163,7 @@ test('any other version or any malformed value reads as the defaults, and the ne
     const storage = sharedStorage({ [SETTINGS]: text });
     const player = openPlayerRecord(storage);
     assert.equal(player.settings.slowDown, DEFAULT_SETTINGS.slowDown, text);
-    player.updateSettings({});
+    player.updateSettings(setting({}));
     assert.equal(JSON.parse(storage.items.get(SETTINGS)).version, 1, text);
   }
   for (const records of [
@@ -186,11 +189,68 @@ test('storage that refuses reading or writing leaves the record in memory', () =
   for (const storage of [refusing, null]) {
     const player = openPlayerRecord(storage);
     assert.equal(player.settings.resolution, DEFAULT_SETTINGS.resolution);
-    player.updateSettings({ resolution: 'MAX' });
+    player.updateSettings(setting({ resolution: 'MAX' }));
     assert.equal(player.settings.resolution, 'MAX');
     finish(createRunRecords(player, SELECTION), 60);
     assert.equal(player.records.timeAttack[KEY].timeMs, 60_000);
     player.clearRecords();
     assert.deepEqual(player.records.timeAttack, {});
   }
+});
+
+test('pages open at once change different keys of one setting and keep every change', () => {
+  const storage = sharedStorage();
+  const pages = [openPlayerRecord(storage), openPlayerRecord(storage)];
+  // Each page changes, through its own SETTINGS cards, every setting with a key of its own.
+  const cards = pages.map((player) =>
+    settingCards(
+      player,
+      {
+        setVolume: (name, percent) =>
+          player.updateSettings((latest) => ({ ...latest, volumes: { ...latest.volumes, [name]: percent } })),
+        audition: () => () => {},
+      },
+      { controls() {}, clearRecords() {} },
+      { current: () => ({ name: '' }), step() {} },
+    ),
+  );
+  const change = (page, name) => assert.ok(cards[page].find((card) => card.name === name).change(-1), name);
+  const { volumes, cameras, steering } = DEFAULT_SETTINGS;
+  change(0, 'MUSIC');
+  change(1, 'EFFECTS');
+  change(0, 'CAR CAMERA');
+  change(1, 'BIKE CAMERA');
+  change(0, 'CAR STEERING');
+  change(1, 'CAR STEERING USE');
+  const read = openPlayerRecord(storage).settings;
+  assert.deepEqual(read.volumes, { ...volumes, music: volumes.music - 5, effects: volumes.effects - 5 });
+  assert.notEqual(read.cameras.car, cameras.car);
+  assert.notEqual(read.cameras.bike, cameras.bike);
+  assert.notEqual(read.steering.car.reference, steering.car.reference);
+  assert.notEqual(read.steering.car.utilization, steering.car.utilization);
+});
+
+test('a page whose saving was refused once keeps its own record and never writes to the shared one again', () => {
+  const storage = sharedStorage();
+  const write = storage.setItem;
+  const a = openPlayerRecord(storage),
+    b = openPlayerRecord(storage);
+  const before = createRunRecords(a, SELECTION);
+  assert.ok(a.saved);
+  storage.setItem = () => {
+    throw new DOMException('full', 'QuotaExceededError');
+  };
+  finish(before, 60);
+  storage.setItem = write;
+  assert.ok(!a.saved && b.saved);
+  assert.ok(!before.outcome().saved);
+  // Another page clears the records and changes a setting; the storage takes writes again.
+  b.clearRecords();
+  b.updateSettings(setting({ resolution: 'MAX' }));
+  const texts = [...storage.items];
+  finish(createRunRecords(a, SELECTION), 55);
+  a.updateSettings(setting({ slowDown: false }));
+  assert.equal(a.records.timeAttack[KEY].timeMs, 55_000);
+  assert.deepEqual([...storage.items], texts);
+  assert.equal(openPlayerRecord(storage).records.generation, 1);
 });
