@@ -615,7 +615,7 @@ sprite reader.
 
 Whether a set can be made again is whether a vehicle that names it has its recipe,
 `content/vehicles/<ID>/pictures.json`. Any number of vehicles may name one set, made again or not; one of them alone has
-the recipe.
+the recipe, which the build checks.
 
 - **A set with a recipe** is made by one command, `npm run pictures -- <ID>` ([Development](development.md#pictures-command)),
   from the source its recipe names: a model, by its branch, commit and SHA-256 ([Model solids](#model-solids)), whose

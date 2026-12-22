@@ -29,22 +29,38 @@ export async function completeVehicleMechanics(
 ): Promise<AdmissionResult<readonly DocumentSource[]>> {
   const complete: DocumentSource[] = [];
   for (const source of sources) {
-    if (!isTune(source.value)) {
-      complete.push(source);
-      continue;
-    }
-    const base = admit(source.path, () => tuneBase(source.value, sources));
-    if (!base.ok) return base;
-    const admittedBase = compileVehicleMechanicsDocument(base.value.value, base.value.id, base.value.path, null);
-    if (!admittedBase.ok) return admittedBase;
-    // The merged document's pointers are the tune's own, where its values stand.
-    const tuned = admit(source.path, () => tunedMechanics(source.value, admittedBase.value.source));
-    if (!tuned.ok) return tuned;
-    const admitted = compileVehicleMechanicsDocument(tuned.value, source.id, source.path, null);
-    if (!admitted.ok) return admitted;
-    complete.push(await authoredDocumentSource(source.id, source.path, admitted.value.source));
+    const completed = await completeMechanics(source, (id) => sources.find((candidate) => candidate.id === id) ?? null);
+    if (!completed.ok) return completed;
+    complete.push(completed.value);
   }
   return Object.freeze({ ok: true as const, value: Object.freeze(complete) });
+}
+
+/** One vehicle's mechanics document complete (`completeVehicleMechanics`), a tune's base found by `find`, null for none. */
+export async function completeMechanics(
+  source: DocumentSource,
+  find: (id: string) => DocumentSource | null | Promise<DocumentSource | null>,
+): Promise<AdmissionResult<DocumentSource>> {
+  if (!isTune(source.value)) return Object.freeze({ ok: true as const, value: source });
+  const tune = admit(source.path, () => readTune(source.value));
+  if (!tune.ok) return tune;
+  const found = await find(tune.value.base);
+  const base = admit(source.path, () => tuneBase(tune.value.base, found));
+  if (!base.ok) return base;
+  const admittedBase = compileVehicleMechanicsDocument(base.value.value, base.value.id, base.value.path, null);
+  if (!admittedBase.ok) return admittedBase;
+  // The merged document's pointers are the tune's own, where its values stand.
+  const admitted = compileVehicleMechanicsDocument(
+    tunedMechanics(tune.value, admittedBase.value.source),
+    source.id,
+    source.path,
+    null,
+  );
+  if (!admitted.ok) return admitted;
+  return Object.freeze({
+    ok: true as const,
+    value: await authoredDocumentSource(source.id, source.path, admitted.value.source),
+  });
 }
 
 const isTune = (value: unknown) =>
@@ -67,9 +83,7 @@ function readTune(value: unknown) {
 }
 
 /** The complete mechanics document a tune names as its base: one step, so no tune is another tune's or its own. */
-function tuneBase(value: unknown, sources: readonly DocumentSource[]): DocumentSource {
-  const { base } = readTune(value);
-  const source = sources.find((candidate) => candidate.id === base);
+function tuneBase(base: string, source: DocumentSource | null): DocumentSource {
   requireAdmission(!!source, 'unresolved_reference', '/base', `Unknown vehicle mechanics: ${base}`);
   requireAdmission(
     !isTune(source!.value),
@@ -81,7 +95,9 @@ function tuneBase(value: unknown, sources: readonly DocumentSource[]): DocumentS
 }
 
 /** The admitted base's values with the tune's in their place, before the mechanics' own admission. */
-function tunedMechanics(value: unknown, base: VehicleMechanicsDocument): Record<string, unknown> {
-  const { mechanics, powertrain } = readTune(value);
+function tunedMechanics(
+  { mechanics, powertrain }: ReturnType<typeof readTune>,
+  base: VehicleMechanicsDocument,
+): Record<string, unknown> {
   return { ...base, ...mechanics, powertrain: { ...base.powertrain, ...powertrain } };
 }

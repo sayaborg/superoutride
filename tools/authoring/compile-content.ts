@@ -67,6 +67,7 @@ import { courseReferenceTimesProduct } from './course-reference.js';
 import { MEASUREMENT_STALE, referenceTimes } from './measured-products.js';
 import { planMeasurement, type MeasuredContent } from './measurement-plan.js';
 import type { ContentStore } from './content-store.js';
+import { parseJson } from './parse-json.js';
 import {
   explosionPath,
   imagePath,
@@ -222,18 +223,6 @@ async function compiling<T>(
   }
 }
 
-/** The JSON value of a saved document's bytes; bytes that are not UTF-8 JSON are an input error of that document. */
-function parseJson(bytes: Uint8Array, document: string): unknown {
-  try {
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  } catch (error) {
-    if (!(error instanceof SyntaxError || error instanceof TypeError)) throw error;
-    throw new ContentLoadError([
-      Object.freeze({ kind: 'input' as const, code: 'parse_failure', document, path: '', message: error.message }),
-    ]);
-  }
-}
-
 const deliveredFile = (kind: ContentKind, id: string, bytes: Uint8Array<ArrayBuffer>): DeliveredFile =>
   Object.freeze({ kind, id, bytes });
 
@@ -349,13 +338,13 @@ async function runSteps(stage: Stage, only: readonly string[] | null) {
   });
 
   const sounds = await stage('engine-sounds', async (from) => {
-    const read = await readVehicleDocuments(from, 'sound', parseJson);
+    const read = await readVehicleDocuments(from, 'sound');
     return { catalog: requireLoaded(compileEngineSounds(read)), files: delivered('engine-sound', read) };
   });
 
   const definitions = await stage('definitions', async (from) => {
     // A tune, and what a listing leaves its own, is made complete here: the catalog and delivery see complete mechanics alone.
-    const { listings, mechanics } = await readVehicleCatalog(from, parseJson),
+    const { listings, mechanics } = await readVehicleCatalog(from),
       driving = await documents(from, 'driving');
     const value = requireLoaded(
       compileVehicleDefinitions(

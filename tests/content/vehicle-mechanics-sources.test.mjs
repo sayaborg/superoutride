@@ -58,8 +58,7 @@ test('a mechanics document no listing names is rejected', () => {
 
 // A tune is its base with the values a tune may give of its own: the base's other values are the tune's.
 const store = createNodeContentStore();
-const parse = (bytes) => JSON.parse(new TextDecoder().decode(bytes));
-const authored = await readVehicleDocuments(store, 'mechanics', parse);
+const authored = await readVehicleDocuments(store, 'mechanics');
 const tune = authored.find((source) => source.value.format === 'superoutride.vehicle-tune');
 const base = authored.find((source) => source.id === tune.value.base);
 /** The sources with `id`'s value replaced by `change` of it. */
