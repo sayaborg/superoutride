@@ -78,10 +78,10 @@ export interface PuffEventRecord {
 }
 
 /** The sides that touch the ground: a tire and the body. */
-export const PUFF_SIDES = ['tire', 'body'] as const;
+export const PUFF_SIDES = Object.freeze(['tire', 'body'] as const);
 export type PuffSide = (typeof PUFF_SIDES)[number];
 /** The events that throw one puff each: the exhaust's. */
-export const PUFF_EVENTS = ['exhaust'] as const;
+export const PUFF_EVENTS = Object.freeze(['exhaust'] as const);
 export type PuffEvent = (typeof PUFF_EVENTS)[number];
 
 /**

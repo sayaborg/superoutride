@@ -54,7 +54,7 @@ export const VEHICLE_SPRITE_SET_FORMAT = 'superoutride.vehicle-sprite-set';
 export const VEHICLE_SPRITE_SET_VERSION = 3;
 
 /** The fields of a set, at its document's root after the format and version. */
-export const VEHICLE_SPRITE_SET_FIELDS = [
+export const VEHICLE_SPRITE_SET_FIELDS = Object.freeze([
   'yawVariants',
   'bankVariants',
   'bankDegrees',
@@ -62,7 +62,7 @@ export const VEHICLE_SPRITE_SET_FIELDS = [
   'brakeLamp',
   'assets',
   'pictures',
-] as const;
+] as const);
 
 const EXTENT = { min: 1, max: 1 << 16, integer: true };
 
