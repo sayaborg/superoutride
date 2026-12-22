@@ -3,7 +3,7 @@
  * its straights and arcs one after another from the course's entry, a station a distance along it.
  */
 
-/** A pose: metres, heading in radians counterclockwise from +x. */
+/** A pose in a plane: its position (metres, or a table's positions) and heading, radians counterclockwise from +x. */
 export interface Pose {
   readonly x: number;
   readonly y: number;
@@ -44,7 +44,7 @@ export class CoursePath {
     });
     this.length = start;
     const poses: Pose[] = [{ x: 0, y: 0, heading: Math.PI / 2 }];
-    for (const e of this.elements) poses.push(advance(poses.at(-1)!, e, e.length));
+    for (const e of this.elements) poses.push(advanced(poses.at(-1)!, e.turn, e.length));
     this.poses = poses;
   }
 
@@ -62,7 +62,7 @@ export class CoursePath {
   /** P's pose `u` metres along it. */
   pose(u: number): Pose {
     const { e, k } = this.at(u);
-    return advance(this.poses[k]!, e, u - e.start);
+    return advanced(this.poses[k]!, (e.turn * (u - e.start)) / e.length, u - e.start);
   }
 
   /** The point `lateral` metres right of P `u` metres along it. */
@@ -72,14 +72,12 @@ export class CoursePath {
   }
 }
 
-/** The pose `d` metres along `e` from `pose`. */
-function advance(pose: Pose, e: PathElement, d: number): Pose {
-  if (e.turn === 0)
-    return { x: pose.x + d * Math.cos(pose.heading), y: pose.y + d * Math.sin(pose.heading), heading: pose.heading };
-  const k = e.turn / e.length;
+/** Pose `p` taken `d` on, turning `turn` radians evenly over them: by its chord, whose length holds at any curvature. */
+export function advanced(p: Pose, turn: number, d: number): Pose {
+  const chord = turn === 0 ? d : (2 * Math.sin(turn / 2) * d) / turn;
   return {
-    x: pose.x + (Math.sin(pose.heading + k * d) - Math.sin(pose.heading)) / k,
-    y: pose.y + (Math.cos(pose.heading) - Math.cos(pose.heading + k * d)) / k,
-    heading: pose.heading + k * d,
+    x: p.x + chord * Math.cos(p.heading + turn / 2),
+    y: p.y + chord * Math.sin(p.heading + turn / 2),
+    heading: p.heading + turn,
   };
 }

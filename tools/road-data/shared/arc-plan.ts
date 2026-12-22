@@ -5,6 +5,7 @@
  * table's turn is between straights, keeping the lanes' least radius.
  */
 import { contractUnmet, romDiffers } from './conversion-errors.js';
+import { advanced, type Pose } from './course-path.js';
 import type { PlanElement } from './heading-plan.js';
 
 /**
@@ -44,25 +45,8 @@ export interface ArcTurn {
 /** The angle `a` brought within half a turn either side of 0. */
 const wrapped = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
-/** A pose in a table's plane: its position (positions) and heading (radians, left positive, the direction (cos, sin)). */
-export interface ArcPose {
-  readonly x: number;
-  readonly y: number;
-  readonly heading: number;
-}
-
-/** Pose `p` taken `d` positions on, turning `turn` radians evenly over them: by its chord. */
-function advanced(p: ArcPose, turn: number, d: number): ArcPose {
-  const chord = turn === 0 ? d : (2 * Math.sin(turn / 2) * d) / turn;
-  return {
-    x: p.x + chord * Math.cos(p.heading + turn / 2),
-    y: p.y + chord * Math.sin(p.heading + turn / 2),
-    heading: p.heading + turn,
-  };
-}
-
 /** A record's pose where it starts, as its table holds it. */
-const poseOf = (r: ArcRecord): ArcPose => ({ x: r.x!, y: r.y!, heading: r.heading! });
+const poseOf = (r: ArcRecord): Pose => ({ x: r.x!, y: r.y!, heading: r.heading! });
 
 /**
  * The plan of `records` up to `end`, a position `metres` long, no element turning tighter than `least(from, to, side)`
@@ -245,11 +229,11 @@ export function arcPlan(
 
 /** A plan's poses: laid by `elements` from `start`, the pose at station `from` within or before them. */
 class PlanWalk {
-  private readonly at: { readonly s: number; readonly pose: ArcPose; readonly e: number }[] = [];
+  private readonly at: { readonly s: number; readonly pose: Pose; readonly e: number }[] = [];
   constructor(
     private readonly elements: readonly PlanElement[],
     from: number,
-    start: ArcPose,
+    start: Pose,
   ) {
     let [s, pose] = [from, start];
     elements.forEach((e, i) => {
@@ -261,7 +245,7 @@ class PlanWalk {
     this.at.push({ s, pose, e: -1 });
   }
   /** The pose at station `s`, within the walk's stations. */
-  pose(s: number): ArcPose {
+  pose(s: number): Pose {
     let i = this.at.length - 1;
     while (i > 0 && this.at[i]!.s > s) i--;
     const { s: from, pose, e } = this.at[i]!;
@@ -331,7 +315,7 @@ const ACROSS = 0.5;
  * pose at its own station `t` is `pose(t)`, found from `t = s` (positions right of P, across P), and that station; null
  * where the road heads more than 60° from P, where none is taken.
  */
-function abreast(s: number, at: ArcPose, pose: (t: number) => ArcPose): { t: number; lateral: number } | null {
+function abreast(s: number, at: Pose, pose: (t: number) => Pose): { t: number; lateral: number } | null {
   const [ux, uy] = [Math.cos(at.heading), Math.sin(at.heading)];
   let t = s;
   for (let n = 0; n < 8; n++) {
@@ -394,7 +378,7 @@ export function secondRoad(
   }
   const partingAt = (s: number) => partings.find((g) => g.from <= s && s < g.to);
   /** The second's pose at its own station `s`: P's where the two are one; its own, its miss spread, where they part. */
-  const pose = (s: number): ArcPose => {
+  const pose = (s: number): Pose => {
     const g = partingAt(s);
     if (!g) return P.pose(s);
     const own = g.walk.pose(s);
@@ -430,7 +414,7 @@ export function crossingStreets(p: readonly ArcRecord[], pPlan: ReturnType<typeo
   /** A street along `heading`, `offset` right of the line through where they meet, its station `middle` abreast. */
   const street = (heading: number, offset: number) => {
     const [ux, uy] = [Math.cos(heading), Math.sin(heading)];
-    return (t: number): ArcPose => ({
+    return (t: number): Pose => ({
       x: mx + offset * uy + ux * (t - middle),
       y: my - offset * ux + uy * (t - middle),
       heading,
