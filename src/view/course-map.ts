@@ -1,6 +1,7 @@
 import type { CourseMap, MapPoint } from '../course/course-map.js';
 import { TEXT_PALETTES } from '../image/text-tiles.js';
 import type { SoftwareSurface } from './software-surface.js';
+import { extentOf } from '../core/math.js';
 
 /** The colors a map is drawn in, RGB555. */
 export interface CourseMapColors {
@@ -51,11 +52,8 @@ export function drawCourseMap(
   box: { readonly x: number; readonly y: number; readonly width: number; readonly height: number },
   colors: CourseMapColors,
 ) {
-  let [west, eastmost, south, northmost] = [Infinity, -Infinity, Infinity, -Infinity];
-  for (const { east, north } of map.centreline) {
-    [west, eastmost] = [Math.min(west, east), Math.max(eastmost, east)];
-    [south, northmost] = [Math.min(south, north), Math.max(northmost, north)];
-  }
+  const [west, eastmost] = extentOf(map.centreline.map((p) => p.east)),
+    [south, northmost] = extentOf(map.centreline.map((p) => p.north));
   // The line and the start bar reach beyond the path; the path fits inside that margin.
   const margin = START_REACH;
   const scale = Math.min(
