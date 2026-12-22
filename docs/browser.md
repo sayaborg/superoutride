@@ -193,9 +193,10 @@ the changes outside them. The rows ([selection flow](../src/shell/selection-flow
   apart from any series (K, 2026-11-11), and its SELECT VEHICLE every catalog vehicle that stands on a
   [grid](original-road-data.md#the-grid) (K, 2026-12-02).
 - **SETTINGS:** out of the path (K, 2026-11-19): PAUSE opens it from any row, TITLE included, standing in that row's
-  world, and BACK or PAUSE on it, or PAUSE on its CONTROLS or CLEAR RECORDS? row, returns to that row with its card
-  and entry in focus as they were. It is one list card of the settings (below); CONTROLS opens a row of its one card,
-  and CLEAR RECORDS a row of NO and YES, each of which BACK leaves for SETTINGS.
+  world, and BACK or PAUSE on it, or PAUSE on CONTROLS or its CLEAR RECORDS? row, returns to that row with its card
+  and entry in focus as they were. It is one list card of the settings (below); CONTROLS shows the
+  picture of the controls alone, the one LOADING stands on, and CLEAR RECORDS opens a row of NO and YES; BACK leaves
+  each for SETTINGS.
 
 A row is shown even with one card. BACK returns to the row before, CONFIRM on SELECT VEHICLE requests the run
 (`menu-entry`), which shows the PRE-RACE card and then starts. Each row starts from the current choice, else the player
@@ -215,7 +216,6 @@ ornate large font, in two lines when it is longer than 26 characters, and one li
 | Row            | Name                  | Line                                                              |
 | -------------- | --------------------- | ----------------------------------------------------------------- |
 | SETTINGS       | SETTINGS, a list card | each setting with its value (none for CONTROLS and CLEAR RECORDS) |
-| CONTROLS       | CONTROLS              | none                                                              |
 | CLEAR RECORDS? | NO, YES               | `CLEAR RECORDS?`                                                  |
 
 A list card (K, 2026-11-11: settings are completed within one card) writes its name centred on rows 1–2 and an entry
@@ -502,12 +502,12 @@ rule](vehicle-physics.md#actuators-and-steering)), SLOW DOWN (ON or OFF; [SLOW D
 [Sprites and Painter](architecture.md#sprites-and-painter)), RESOLUTION (320x240, 640x480, 960x720, 1280x960 or MAX; [Display and
 scheduling](#display-and-scheduling)) and CARD DESIGN ([card styles](#card-styles)), the choices
 wrapping, then CONTROLS and CLEAR RECORDS. RIGHT is the next choice or more, LEFT the one before or less; CONFIRM on a
-value does nothing. CONTROLS' card is to show the keyboard, touch and gamepad controls once its contents are designed.
+value does nothing. CONTROLS shows the picture of the keyboard, touch and gamepad controls.
 CLEAR RECORDS? offers NO (first) and YES: YES empties the records (`clearRecords`), the settings untouched,
 and returns to SETTINGS, as NO and BACK do. The player record is the one owner of every volume. Each change, from
 SETTINGS or the DEV MASTER stepper, goes through the audio lifetime's one path (`setVolume`): the record keeps it, the
 stepper shows MASTER, and every volume applies at once; LEFT and RIGHT on EFFECTS sound `menu-move` at the new volume,
-which is its audition. While the MUSIC entry rests chosen, the player record's latest track (else the first track) plays
+which is its audition. While the MUSIC entry rests chosen, the first track plays
 as an audition, so its volume is set by ear.
 
 SELECT VEHICLE's color is chosen in its card: UP and DOWN step through the vehicle's colors, wrapping, from the color
@@ -892,7 +892,7 @@ only its own entry: saving a setting never writes a record, and a record never w
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `vehicleColors`    | Selected color by vehicle ID, the player's run color; default `{}`                                                                                                                              |
 | `volumes`          | `master`, `music` and `effects` as integer percentages 0–100; default 35, 100 and 100                                                                                                           |
-| `latestSelections` | Latest choice by row key (`series`, `class`, `course`, `vehicle`; `music` for the SETTINGS audition); default `{}`                                                                              |
+| `latestSelections` | Latest choice by row key (`series`, `class`, `course`, `vehicle`); default `{}`                                                                                                                 |
 | `cameras`          | `car` and `bike`, each `FACING` or `MOVING`: what the camera yaw follows for that form; default `FACING` and `MOVING` (`DEFAULT_CAMERAS`)                                                       |
 | `steering`         | `car` and `bike`, each `{ "reference": "front" or "center", "utilization": 1, 0.95 or 0.9 }`: the player's steering rule for that form; default `center` and 0.95 for both (`DEFAULT_STEERING`) |
 | `slowDown`         | Whether the HUD shows SLOW DOWN; default `true` (ON)                                                                                                                                            |
