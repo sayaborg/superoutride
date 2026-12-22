@@ -325,12 +325,12 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     write({ race }, text) {
       const { player, clock, lap, lapCount } = race;
       write(text, 'lapLabel', lapCount === null ? `LAP ${lap}` : `LAP ${lap}/${lapCount}`, small('SUNSET'));
-      const lapStart = player.lapStartSeconds ?? 0;
-      const held = player.lastLapSeconds !== null && clock.elapsedSeconds - lapStart < HUD_DURATIONS.lapHold;
+      const lapStart = player.tally.lapStartSeconds ?? 0;
+      const held = player.tally.lastLapSeconds !== null && clock.elapsedSeconds - lapStart < HUD_DURATIONS.lapHold;
       write(
         text,
         'lapTime',
-        formatRaceTime(held ? player.lastLapSeconds! : clock.elapsedSeconds - lapStart),
+        formatRaceTime(held ? player.tally.lastLapSeconds! : clock.elapsedSeconds - lapStart),
         small('SUNSET'),
       );
     },
@@ -339,7 +339,7 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     when: ({ race }) => race.courseType === 'CIRCUIT',
     write({ race }, text) {
       write(text, 'bestLabel', 'BEST', small('WHITE'));
-      const best = race.player.bestLapSeconds;
+      const best = race.player.tally.bestLapSeconds;
       write(text, 'bestTime', best === null ? `-'--"---` : formatRaceTime(best), small('WHITE'));
     },
   },

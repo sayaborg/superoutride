@@ -13,18 +13,14 @@ export interface RouteRaceEvent {
   readonly finish: boolean;
 }
 /**
- * Linear and circuit races consume the same ordered route lines. A competitor joining at route station `fromS`
- * (one appearing on the road) awaits only the lines after it. Each step proposes the lines its motion crossed, in route
+ * Linear and circuit races consume the same ordered route lines. A competitor awaits only the
+ * lines after the place it begins at (`initial`), its grid slot or where it appears on the road. Each step proposes the lines its motion crossed, in route
  * order, and accepts none: its owner accepts them one at a time, in that order, for as long as the race runs.
  */
-export function createRouteProgress(
-  lines: ReturnType<typeof createRouteCrossSections>,
-  initial: RoutePosition,
-  fromS = -Infinity,
-) {
+export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSections>, initial: RoutePosition) {
   const state = {
     /** The line it must cross next, wherever it is: one missed stays required. */
-    next: lines.after(fromS),
+    next: lines.after(initial.s),
     s: initial.s,
     status: 'RUNNING' as 'RUNNING' | 'FINISHED',
     acceptedFinishCount: 0,

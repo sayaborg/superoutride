@@ -1,5 +1,5 @@
 import type { MusicTrack } from '../audio/music-document.js';
-import type { RaceStatus } from '../race/course-race.js';
+import type { RaceStatus } from '../race/race-judgement.js';
 import type { RecordingHandle } from './recording-player.js';
 import type { BrowserDrivingShell } from './driving-shell.js';
 

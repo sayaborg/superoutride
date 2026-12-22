@@ -1,8 +1,5 @@
 import type { RunSetup, RunEntry } from './run-setup.js';
-import { createCheckpointClock } from './checkpoint-clock.js';
-import { rankRaceProgress } from './race-ranking.js';
-import { createRankLimitJudge, createRunOutcome, type RunStatus } from './run-outcome.js';
-import { createRouteProgress, type RouteRaceEvent } from './route-progress.js';
+import { createRaceJudgement, createRaceTally, type RaceStatus, type RaceTally } from './race-judgement.js';
 import { createRouteCrossSections } from '../course/route-cross-sections.js';
 import { createCourseLaneField, LINE } from './course-lane-field.js';
 import { createRecoveryState, recoverVehicle, type RecoveryState } from './recovery.js';
@@ -43,7 +40,6 @@ import { drivingFrom, inRun, wayEnd, wayLateral, type CompetitorStanding, type W
 import { appearancePlace } from '../course/course-run.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import { createVehicle, placeVehicle, updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-physics.js';
-import { createStartPhase, type StartStatus } from './start-phase.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
 import { driverSteering, type SteeringRule } from '../vehicle/steering-rule.js';
@@ -63,24 +59,6 @@ import { gridRouteS, routeSectionS } from '../course/course-route.js';
 import { nextParting } from './next-parting.js';
 
 type RouteRuntime = ReturnType<typeof createRouteRuntime>;
-
-/** The one run status: the start phase's WAITING or READY before GO, then the run outcome's. */
-export type RaceStatus = Exclude<StartStatus, 'GO'> | RunStatus;
-
-/**
- * One accepted crossing: its competitor, line and its kind (a checkpoint or the finish line, which a CIRCUIT's laps
- * cross), the race time (`raceSeconds`), whether it finished the competitor's race, and the clock extension
- * it earned in ms (the player's checkpoints with a time limit; null otherwise).
- */
-export interface RaceEvent {
-  readonly competitorId: string;
-  readonly landmark: RouteRaceEvent['landmark'];
-  readonly kind: RouteRaceEvent['kind'];
-  readonly lap: number;
-  readonly finish: boolean;
-  readonly timeSeconds: number;
-  readonly extensionMs: number | null;
-}
 
 /**
  * A rival's joining the run or reaching a fork (K, 2026-12-08): `join` as an entry appearing on the road appears,
@@ -143,9 +121,6 @@ export function createCourseRace(options: {
     const variable = createVariablePlannedDriver(model, limits, pace.utilization, speedCap, true);
     return { driver: variable.driver, pace, set: variable.set };
   };
-  const clock = createCheckpointClock(budgets);
-  const outcome = createRunOutcome();
-  const startPhase = createStartPhase();
   const lines = createRouteCrossSections(course, plan.laps);
   // The lanes and the racing line every driver and recovery reads.
   const laneField = createCourseLaneField(runtime.route, options.setup.racingLines);
@@ -208,21 +183,11 @@ export function createCourseRace(options: {
       get present(): boolean {
         return inRun(this.standing);
       },
-      observer: createRouteProgress(lines, body.vehicle.course),
+      /** What the race lines have made of it; begun anew where it appears on the road. */
+      tally: createRaceTally(lines, body.vehicle.course, appearsOnRoad ? null : 0),
       get progress() {
-        return this.observer.state;
+        return this.tally.observer.state;
       },
-      /**
-       * Race time its current lap began: GO for a competitor on the grid, else its latest FINISH line crossing; null for
-       * one that appeared ahead until it first crosses the FINISH line.
-       */
-      lapStartSeconds: (appearsOnRoad ? null : 0) as number | null,
-      /** On a CIRCUIT, its fastest complete lap in seconds; null until it completes one, and on other course types. */
-      bestLapSeconds: null as number | null,
-      /** On a CIRCUIT, its latest complete lap in seconds; null until it completes one, and on other course types. */
-      lastLapSeconds: null as number | null,
-      /** Race time of its finish; null until it finishes. */
-      finishSeconds: null as number | null,
     };
   };
   // Every competitor drives the model of its entry's vehicle, spawned at its grid slot with the run's start speed,
@@ -264,8 +229,15 @@ export function createCourseRace(options: {
     if ((offset > 0 ? forwardMeters : rearMeters) - maximumStepMeters < Math.abs(offset))
       throw new RangeError(`${entry.id}: an appearance on the road beyond the loaded Route`);
   }
-  // RACE rank limits judge the player against every other competitor's crossings.
-  const judge = createRankLimitJudge(rankLimits, player.id);
+  const judgement = createRaceJudgement<typeof player>({
+    lines,
+    circuit: course.type === 'CIRCUIT',
+    laps: plan.laps,
+    budgets,
+    rankLimits,
+    playerId: player.id,
+    chaseSeconds: plan.chase?.seconds ?? null,
+  });
   const rivalDriving = rivalEntries.map(drivingOf);
   const rivals = rivalEntries.map((entry, rivalIndex) => {
     // Until a rival takes the racing line, a grid rival here from its slot and any other where it appears, nothing
@@ -293,7 +265,7 @@ export function createCourseRace(options: {
       entry.appears !== null,
     );
   });
-  const resync = (c: typeof player) => c.observer.resync(c.actor.vehicle.course);
+  const resync = (c: typeof player) => c.tally.observer.resync(c.actor.vehicle.course);
   // A CHASE rival (K, 2026-11-20) stands on no grid: it passes the player in the slot beside the player's at its top
   // speed READY_SECONDS after READY begins, coming along the road at that speed from where it puts it then, or from the
   // Route's start as late as the road behind the player needs. Until it appears it is absent.
@@ -366,8 +338,6 @@ export function createCourseRace(options: {
     takeLine,
     sightAhead: PLANNED_DRIVER.lookahead,
   });
-  // The race gates the player has crossed since GO, across laps: the player is in STAGE playerGates + 1.
-  let playerGates = 0;
   const { view } = runtime.coverage;
   // The live window (Stage LW): the Route within `liveWindow` metres of the player either way, holding all the view
   // shows (`resolveLoadingCoverage`). A rival or traffic vehicle drives as a vehicle only inside it. On a circuit a rival
@@ -421,7 +391,7 @@ export function createCourseRace(options: {
       if (c.standing.kind !== 'waiting' || !appears) continue;
       let { place } = c.standing;
       if (!place) {
-        if (playerGates + 1 !== entry.stages!.first) continue;
+        if (judgement.stage !== entry.stages!.first) continue;
         // Its vehicle's width, as content compilation admits its place for it.
         const width = modelOf(entry.vehicle).compiledVehicle.footprint;
         const found = appearancePlace(runtime.route, lines, appears, entry.stages!.first, width);
@@ -447,7 +417,7 @@ export function createCourseRace(options: {
       c.body.actor = spawn(entry, { s, l, initialSpeed });
       // It starts where it appears: it moved from nowhere, so its contacts sweep nothing before it.
       Object.assign(c.body.previous, { s, l });
-      c.observer = createRouteProgress(lines, c.actor.vehicle.course, s);
+      c.tally = createRaceTally(lines, c.actor.vehicle.course, null);
       c.standing = drivingFrom(s, joins);
       road.enter(c.body);
       stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'join' }));
@@ -477,7 +447,7 @@ export function createCourseRace(options: {
   };
   const depart = () => {
     for (const c of rivals)
-      if (c.present && c.stages !== null && playerGates >= c.stages.last && outOfView(c.actor.vehicle.course.s))
+      if (c.present && c.stages !== null && judgement.stage > c.stages.last && outOfView(c.actor.vehicle.course.s))
         quit(c);
   };
   // A rival with a last stage leaves at that stage's parting its stages name, the `fork`-th it reaches there,
@@ -702,13 +672,11 @@ export function createCourseRace(options: {
   const holdReady = (input: DrivingInput | null) => {
     hold(player.body, input ?? revving, playerOwnSteering);
     for (const { body, present } of rivals) if (present) hold(body, revving, steeringOf(body));
-    startPhase.advance();
   };
   // A CHASE start (K, 2026-11-20): READY holds the player alone. The rival comes along the road at its top speed, as
   // the rule places it at each step: from where it is once the Route reaches so far back, on the racing line at the
   // offset that takes it through the slot beside the player's. From the step it draws level with the player it drives,
-  // its driver driving it from its top speed, and READY counts the class's seconds. It joins the race's progress at GO
-  // from where it stands, as an entry appearing on the road does: its crossings before GO are outside race time.
+  // its driver driving it from its top speed, and READY counts the class's seconds.
   const chaseReady = (input: DrivingInput | null) => {
     const c = chaser!,
       s = chaseS();
@@ -725,13 +693,11 @@ export function createCourseRace(options: {
       Object.assign(c.body.previous, { s, l });
       if (s >= player.actor.vehicle.course.s) {
         c.standing = drivingFrom(s);
-        startPhase.release();
+        judgement.release();
       }
     }
-    driveField(input, null, true);
+    driveField(input, false, true);
     chase!.readySteps += 1;
-    if (!startPhase.advance()) return;
-    c.observer = createRouteProgress(lines, c.actor.vehicle.course, c.actor.vehicle.course.s);
   };
   // The AI's safety net (`countSafetyNet`): a driver asks for the player's manual recovery; with no free place behind
   // its vehicle, it asks again the next step.
@@ -840,12 +806,6 @@ export function createCourseRace(options: {
   // limit pushed, each once; the camera owner consumes it before the next advance.
   const pushedIds: string[] = [];
   const stepObservation = { recovered: false, barriers: pushedIds as readonly string[] };
-  // One ordered stream per step: every competitor's accepted crossings at their race time.
-  const noEvents: readonly RaceEvent[] = Object.freeze([]);
-  let events = noEvents;
-  const stepEvents: RaceEvent[] = [];
-  const candidates: { c: typeof player; crossing: RouteRaceEvent; timeSeconds: number }[] = [];
-
   // The player's driving after its finish: its vehicle's run driver on the racing line, taken from where the vehicle is
   // at the end of the step it finished in, planning a stop its runout distance past that station, within any Route
   // terminal.
@@ -874,7 +834,7 @@ export function createCourseRace(options: {
   const playerIntent = laneIntent(playerWidth, LINE, 0);
   const playerWorkspace = createPlannedDriverWorkspace();
   const handOver = (driven: boolean) => {
-    if (outcome.status === 'GOAL') return;
+    if (judgement.status === 'GOAL') return;
     if (!driven) {
       player.body.driving = null;
       return;
@@ -896,22 +856,22 @@ export function createCourseRace(options: {
   // The player's steering rule this step: its own while its own input reaches the vehicle (running, or after GAME OVER),
   // else its driver's rule.
   const playerSteeringOf = (input: DrivingInput | null, running: boolean) =>
-    input !== null && (running || outcome.status === 'GAME_OVER') ? playerOwnSteering : takeoverDriver.steering;
+    input !== null && (running || judgement.status === 'GAME_OVER') ? playerOwnSteering : takeoverDriver.steering;
   const playerInputOf = (input: DrivingInput | null, running: boolean): DrivingInput => {
     if (running) return input ?? laneDriving.drive(player.body);
-    if (outcome.status === 'GAME_OVER') return { ...(input ?? laneDriving.drive(player.body)), throttle: false };
+    if (judgement.status === 'GAME_OVER') return { ...(input ?? laneDriving.drive(player.body)), throttle: false };
     return laneDriving.drive(player.body, drivingDomainBefore(runtime.route, stopS, takeoverDomain));
   };
   /**
    * Moves the present field one step: the player by `input` (held as in READY when `held`), each rival by its driver,
-   * then Route loading. A running step (`stepStart` set) also paces the rivals by their lead over the player, the
+   * then Route loading. A `running` step also paces the rivals by their lead over the player, the
    * progress the standing ranks by; after the run ends they hold their pace.
    */
-  const driveField = (input: DrivingInput | null, stepStart: number | null, held = false) => {
+  const driveField = (input: DrivingInput | null, running: boolean, held = false) => {
     settlePoints();
     // Drivers see the present vehicles as they stand at the step's start.
     laneDriving.observe();
-    const playerInput = held ? null : playerInputOf(input, stepStart !== null);
+    const playerInput = held ? null : playerInputOf(input, running);
     let minS = Infinity,
       maxS = -Infinity;
     for (const { body, present } of competitors) {
@@ -935,11 +895,11 @@ export function createCourseRace(options: {
         );
     contactStarts.clear();
     if (playerInput === null) hold(player.body, input ?? revving, playerOwnSteering);
-    else move(player.body, playerInput, playerSteeringOf(input, stepStart !== null));
+    else move(player.body, playerInput, playerSteeringOf(input, running));
     for (const c of rivals) {
       if (!c.present) continue;
       const { body, pacing } = c;
-      if (pacing && stepStart !== null) {
+      if (pacing && running) {
         pacing.pace.update(c.progress.s - player.progress.s);
         pacing.set(pacing.pace.utilization);
       }
@@ -952,7 +912,7 @@ export function createCourseRace(options: {
     // Traffic drives as rivals do.
     trafficField.advance();
     // Only a running step counts: READY holds the field, and after the run ends nothing counts.
-    for (const body of road.vehicles) safetyNet(body, stepStart !== null);
+    for (const body of road.vehicles) safetyNet(body, running);
     roadsideObjects.advance();
     crossingCars.advance();
     for (const { body, present } of competitors) {
@@ -965,106 +925,27 @@ export function createCourseRace(options: {
   };
 
   const step = (input: DrivingInput | null) => {
-    if (startPhase.status === 'WAITING') return;
-    if (startPhase.status === 'READY') {
-      if (chaser) chaseReady(input);
-      else holdReady(input);
-      return;
-    }
-    handOver(input === null);
-    if (outcome.status !== 'RUNNING') {
-      driveField(input, null);
+    const { status } = judgement;
+    const running = status === 'RUNNING';
+    if (status === 'WAITING') return;
+    if (status !== 'READY') {
+      handOver(input === null);
+      driveField(input, running);
       stepObservation.recovered = player.body.recovered;
-      return;
-    }
-    clock.beginStep();
-    driveField(input, clock.elapsedSeconds);
-    // The step's crossing candidates of every competitor, in race-time order; a stable sort keeps competitor order
-    // (player, then rivals) for equal times, and each competitor's own crossings stay in route order.
-    candidates.length = 0;
-    for (const c of competitors) {
-      if (!c.present) continue;
-      const { body } = c;
-      for (const crossing of c.observer.crossings(body.previous, body.vehicle.course, body.recovered))
-        candidates.push({ c, crossing, timeSeconds: clock.secondsAt(crossing.u) });
-    }
-    candidates.sort((x, y) => x.timeSeconds - y.timeSeconds);
-    // The facts are decided in time order up to the earliest ending, and none after it: the player's finish, a rank
-    // failure, or expiry. The clock decides the player's candidates against its deadline (one exactly at it is
-    // accepted, and a checkpoint's award extends it at once); any other crossing at or after the deadline follows the
-    // expiry, so expiry wins an exact tie with a rank failure. The player's own crossing is ordered first among equal
-    // times, so it wins an exact tie with either failure.
-    stepEvents.length = 0;
-    let ending: { seconds: number; end: Parameters<typeof outcome.end>[0] } | null = null;
-    for (const { c, crossing, timeSeconds } of candidates) {
-      const deadline = clock.deadlineSeconds;
-      if (c === player ? !clock.admit(crossing) : deadline !== null && deadline <= timeSeconds) {
-        ending = { seconds: deadline!, end: { status: 'GAME_OVER', cause: 'TIME' } };
-        break;
-      }
-      const finished = c.observer.accept();
-      const event: RaceEvent = Object.freeze({
-        competitorId: c.id,
-        landmark: crossing.landmark,
-        kind: crossing.kind,
-        lap: crossing.lap,
-        finish: crossing.finish,
-        timeSeconds,
-        extensionMs: c === player ? clock.extensionAt(timeSeconds) : null,
-      });
-      stepEvents.push(event);
-      if (course.type === 'CIRCUIT' && crossing.kind === 'finish') {
-        if (c.lapStartSeconds !== null) {
-          c.lastLapSeconds = timeSeconds - c.lapStartSeconds;
-          c.bestLapSeconds = Math.min(c.bestLapSeconds ?? Infinity, c.lastLapSeconds);
-        }
-        c.lapStartSeconds = timeSeconds;
-      }
-      if (c === player) playerGates += 1;
-      if (finished) {
-        c.finishSeconds = timeSeconds;
-      }
-      if (judge.observe([event]) !== null) {
-        ending = { seconds: timeSeconds, end: { status: 'GAME_OVER', cause: 'RANK' } };
-        break;
-      }
-      if (finished && c === player) {
-        ending = { seconds: timeSeconds, end: { status: 'GOAL' } };
-        break;
-      }
-    }
-    const expiry = clock.expirySeconds;
-    if (ending === null && expiry !== null) ending = { seconds: expiry, end: { status: 'GAME_OVER', cause: 'TIME' } };
-    events = stepEvents.length ? Object.freeze([...stepEvents]) : noEvents;
-    // Race time stops at the ending: the clock's time is then the ending's, the one record of it.
-    clock.completeStep(ending?.seconds ?? null);
-    if (ending) {
-      // Presence holds from the ending: the step's end, after it, makes no departure or appearance.
-      outcome.end(ending.end);
-      if (ending.end.status === 'GOAL') takeOver();
-    } else {
-      stepPresence.length = 0;
-      depart();
-      leave();
-      join();
-      appear();
-      if (stepPresence.length) presence = Object.freeze([...stepPresence]);
-    }
-    stepObservation.recovered = player.body.recovered;
+    } else if (chaser) chaseReady(input);
+    else holdReady(input);
+    judgement.step(competitors);
+    if (!running) return;
+    if (judgement.status === 'GOAL') takeOver();
+    // Presence holds from the ending: the step's end, after it, makes no departure or appearance.
+    if (judgement.status !== 'RUNNING') return;
+    stepPresence.length = 0;
+    depart();
+    leave();
+    join();
+    appear();
+    if (stepPresence.length) presence = Object.freeze([...stepPresence]);
   };
-
-  // The competitors present, ranked (`rankRaceProgress`), the player first among equals: the one ranking POS and the
-  // opponent read.
-  const ranking = () =>
-    rankRaceProgress(
-      competitors
-        .filter((c) => c.present)
-        .map((c) => ({
-          competitorId: c.id,
-          s: c.progress.s,
-          finishSeconds: c.finishSeconds,
-        })),
-    );
 
   return Object.freeze({
     player,
@@ -1077,7 +958,7 @@ export function createCourseRace(options: {
       readonly vehicle: VehicleState;
       readonly step: { readonly state: RecoveryState };
     }[],
-    clock,
+    clock: judgement.clock,
     /**
      * Seconds of every fixed step advanced so far, READY and after the ending included: the time base of displays
      * timed across the ending, such as a shift's.
@@ -1098,15 +979,15 @@ export function createCourseRace(options: {
      * ends; null otherwise.
      */
     get nextParting(): 'left' | 'right' | null {
-      if (outcome.status === 'GOAL' || outcome.status === 'GAME_OVER') return null;
+      if (judgement.status === 'GOAL' || judgement.status === 'GAME_OVER') return null;
       const occurrence = runtime.route.at(player.progress.s);
       return occurrence
         ? nextParting(course.gates, occurrence.section, routeSectionS(occurrence, player.progress.s))
         : null;
     },
-    /** The player's STAGE: one more than the race gates the player has crossed since GO, across laps. */
+    /** The player's STAGE (`createRaceJudgement`). */
     get stage() {
-      return playerGates + 1;
+      return judgement.stage;
     },
     /** The player's LAP on a CIRCUIT: one more than its accepted finishes, at most the run's lap count if any. */
     get lap() {
@@ -1117,7 +998,7 @@ export function createCourseRace(options: {
      * standing every display reads.
      */
     get standing(): { readonly rank: number; readonly count: number } {
-      const standings = ranking();
+      const standings = judgement.ranking(competitors);
       return { rank: standings.find((s) => s.competitorId === player.id)!.rank, count: standings.length };
     },
     /**
@@ -1126,7 +1007,7 @@ export function createCourseRace(options: {
      * player's in metres, positive while it is ahead and negative behind. Null when the player is alone.
      */
     get opponent(): { readonly id: string; readonly rank: number; readonly gap: number } | null {
-      const standings = ranking();
+      const standings = judgement.ranking(competitors);
       const at = standings.findIndex((s) => s.competitorId === player.id);
       const other = standings[at === 0 ? 1 : at - 1];
       if (!other) return null;
@@ -1146,7 +1027,7 @@ export function createCourseRace(options: {
      * so far back (K, 2026-11-20); null otherwise.
      */
     get approachGap(): number | null {
-      return chaser?.standing.kind === 'waiting' && startPhase.status === 'READY'
+      return chaser?.standing.kind === 'waiting' && judgement.status === 'READY'
         ? chaseS() - player.actor.vehicle.course.s
         : null;
     },
@@ -1155,22 +1036,25 @@ export function createCourseRace(options: {
      */
     outcome: Object.freeze({
       get status(): RaceStatus {
-        return startPhase.status === 'GO' ? outcome.status : startPhase.status;
+        return judgement.status;
       },
       get cause() {
-        return outcome.cause;
+        return judgement.cause;
       },
       /**
        * The race time of the GOAL, GAME OVER or ENDED, where the race clock stopped; null before. At GOAL it is the
        * player's finish crossing. The field keeps driving after it.
        */
       get endSeconds(): number | null {
-        return startPhase.status !== 'GO' || outcome.status === 'RUNNING' ? null : clock.elapsedSeconds;
+        const { status } = judgement;
+        return status === 'WAITING' || status === 'READY' || status === 'RUNNING'
+          ? null
+          : judgement.clock.elapsedSeconds;
       },
     }),
     /** The last step's accepted crossings of every competitor, in race-time order. */
     get events() {
-      return events;
+      return judgement.events;
     },
     /** The last step's rivals joining the run and reaching forks, in order. */
     get presenceEvents() {
@@ -1183,19 +1067,12 @@ export function createCourseRace(options: {
     get playerContacts(): PlayerContacts {
       return playerContacts;
     },
-    start: () => startPhase.begin(plan.chase?.seconds ?? null),
-    /**
-     * Whether the player can end the run now: a running run without a finish (its run has no lap count), which
-     * ends only so.
-     */
+    start: judgement.start,
+    /** Whether the player can end the run now. */
     get endable(): boolean {
-      return plan.laps === null && startPhase.status === 'GO' && outcome.status === 'RUNNING';
+      return judgement.endable;
     },
-    /** The player ends a run without a finish, between steps: ENDED, its race time the clock's now. */
-    end() {
-      if (!this.endable) throw new Error('Only a running run without a finish is ended by the player');
-      outcome.end({ status: 'ENDED' });
-    },
+    end: () => judgement.end(),
     laneField,
     /**
      * One fixed step of SIM_DT; the race takes no step length. `input` is the player's; null hands the player to its
@@ -1204,15 +1081,11 @@ export function createCourseRace(options: {
     advance(input: DrivingInput | null) {
       stepObservation.recovered = false;
       pushedIds.length = 0;
-      events = noEvents;
       presence = noPresence;
       player.body.step.input = input ?? idle;
       step(input);
       simulationSteps += 1;
-      slowDown.update(
-        playerActor.vehicle,
-        input !== null && startPhase.status === 'GO' && outcome.status === 'RUNNING',
-      );
+      slowDown.update(playerActor.vehicle, input !== null && judgement.status === 'RUNNING');
       playerContacts = contactLog.publish();
       publish();
       return stepObservation;
@@ -1238,22 +1111,14 @@ export function createCourseRace(options: {
       observations();
       return observed;
     },
-    /** The countdown to GO: the seconds until GO and the signal lamps lit, both 0 from GO. */
-    countdown: Object.freeze({
-      get remainingSeconds() {
-        return startPhase.remainingSeconds;
-      },
-      get signalLamps() {
-        return startPhase.signalLamps;
-      },
-    }),
+    countdown: judgement.countdown,
     /** The read-only Route. */
     route: runtime.route,
     courseType: course.type,
     /** The laps to the finish; null for a run without a finish. */
     lapCount: plan.laps,
     /** A competitor's clock: its finish time, else race time. */
-    competitorSeconds: (c: typeof player) => c.finishSeconds ?? clock.elapsedSeconds,
+    competitorSeconds: (c: typeof player) => c.tally.finishSeconds ?? judgement.clock.elapsedSeconds,
   });
 }
 
@@ -1284,8 +1149,6 @@ export type RaceFacts = Pick<
   readonly countdown: Pick<CourseRace['countdown'], 'signalLamps'>;
   readonly player: {
     readonly id: string;
-    readonly lapStartSeconds: number | null;
-    readonly lastLapSeconds: number | null;
-    readonly bestLapSeconds: number | null;
+    readonly tally: Pick<RaceTally, 'lapStartSeconds' | 'lastLapSeconds' | 'bestLapSeconds'>;
   };
 };
