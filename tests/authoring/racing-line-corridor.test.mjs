@@ -3,9 +3,11 @@ import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { RACING_LINE_PROCEDURE, racingLineCorridor, solveRacingLines } from '../../tools/authoring/racing-line.ts';
+import { RACING_LINE_PROCEDURE, racingLineCorridor } from '../../tools/authoring/racing-line.ts';
+import { measureRacingLines, readSavedRacingLines } from '../../tools/authoring/measured-products.ts';
 import { ringDocument, withCourses } from '../course/ring-course.mjs';
 
+const SHA256 = '0'.repeat(64);
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
 
@@ -57,22 +59,29 @@ test("a racing line's corridor tells a gap short of its clearance from one short
   assert.equal(relaxations.length, short.length + closed.length);
 });
 
-test('racing lines that would pass through a body between two samples are refused, and one side past them is taken', async () => {
-  const solve = async (bodies) =>
-    solveRacingLines(await ringCourse(bodies), { ...RACING_LINE_PROCEDURE, lengthWeights: [0] }, () => []);
+test('racing lines through a body between two samples are refused, solved or saved, and one side past them is taken', async () => {
+  const solve = (course) =>
+    measureRacingLines(course, { ...RACING_LINE_PROCEDURE, lengthWeights: [0] }, SHA256, [], []);
   // The bodies leave the right open at 60 m and the left at 65 m, and one between them stands in the middle.
-  await assert.rejects(
-    solve([
-      [60, -5, -1],
-      [62.5, -1, 1],
-      [65, 1, 5],
-    ]),
-    { code: 'line_through_body' },
-  );
-  const { relaxations } = await solve([
+  const blocked = await ringCourse([
     [60, -5, -1],
-    [62.5, -5, 1],
-    [65, -5, -1],
+    [62.5, -1, 1],
+    [65, 1, 5],
   ]);
-  assert.deepEqual(relaxations, []);
+  assert.throws(() => solve(blocked), { code: 'line_through_body' });
+  // The same lines saved: solved with the middle one away, under the blocked course's identity.
+  const open = await ringCourse([
+    [60, -5, -1],
+    [65, 1, 5],
+  ]);
+  const saved = { ...solve(open), courseBuildSha256: blocked.identity.buildSha256 };
+  const read = readSavedRacingLines(blocked, SHA256, [], saved);
+  assert.deepEqual([read.ok, read.diagnostics[0].code], [false, 'line_through_body']);
+  solve(
+    await ringCourse([
+      [60, -5, -1],
+      [62.5, -5, 1],
+      [65, -5, -1],
+    ]),
+  );
 });

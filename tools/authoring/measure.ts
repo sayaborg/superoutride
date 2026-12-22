@@ -8,7 +8,8 @@ import { formatSavedJson } from '../../src/content/saved-json.js';
 import type { RunInputs } from './compile-content.js';
 import type { ContentStore } from './content-store.js';
 import { measureEngineLoudness } from './engine-loudness.js';
-import { measureRacingLines, savedReferenceVehicle, type SavedReferenceVehicle } from './measured-products.js';
+import { referenceTimesOf } from './course-reference.js';
+import { measureRacingLines, type SavedReferenceVehicle } from './measured-products.js';
 import { planMeasurement, type MeasuredContent, type PlannedProduct } from './measurement-plan.js';
 import { procedureSha256 } from './procedure.js';
 import { RACING_LINE_PROCEDURE } from './racing-line.js';
@@ -26,9 +27,8 @@ import { runCourseReference } from './reference-run.js';
  */
 export interface MeasureJob {
   readonly vehicleId: string;
-  /** The vehicle's identity and the reference run procedure's, which its saved entries carry. */
+  /** The vehicle's identity, which its saved entries carry. */
   readonly vehicleSha256: string;
-  readonly procedureSha256: string;
   readonly courses: readonly string[];
   readonly racingLines: Readonly<Record<string, RacingLineDocument>>;
   readonly loudness: boolean;
@@ -77,7 +77,7 @@ export function runMeasureJob(content: RunInputs, job: MeasureJob): MeasureResul
     const run = runCourseReference(course, vehicle, catalog, course.rules.maxLaps, lines);
     return {
       course: id,
-      entry: savedReferenceVehicle(course, job.vehicleId, job.vehicleSha256, job.procedureSha256, run),
+      entry: { vehicleId: job.vehicleId, vehicleSha256: job.vehicleSha256, ...referenceTimesOf(course, run) },
       recoveries: run.metrics.recoveries,
     };
   });
@@ -88,8 +88,8 @@ export function runMeasureJob(content: RunInputs, job: MeasureJob): MeasureResul
 }
 
 /**
- * Prepare the measurement of what the products saved in `store` lack for `content`, or of `everything`. Racing lines
- * are solved here, since the reference runs drive them.
+ * Prepare the measurement of what the products saved in `store` lack for `content`, or of `everything`: plan it, solve
+ * the racing lines the plan measures, and plan again with them, since the reference runs drive them.
  */
 export async function prepareMeasurement(
   store: ContentStore,
@@ -97,11 +97,17 @@ export async function prepareMeasurement(
   everything: boolean,
 ): Promise<Measurement> {
   const lineSha256 = await procedureSha256(RACING_LINE_PROCEDURE);
-  const plan = await planMeasurement(store, content, {
-    everything,
-    solve: (course, timing) =>
-      measureRacingLines(course, RACING_LINE_PROCEDURE, lineSha256, timing, content.definitions.vehicles),
-  });
+  const { lines } = await planMeasurement(store, content, { everything });
+  const solved = new Map<string, RacingLineDocument>();
+  for (const course of content.courses) {
+    const line = lines.get(course.id);
+    if (line?.product.decision === 'measure')
+      solved.set(
+        course.id,
+        measureRacingLines(course, RACING_LINE_PROCEDURE, lineSha256, line.timing, content.definitions.vehicles),
+      );
+  }
+  const plan = await planMeasurement(store, content, { everything, solved });
   const jobs = [...plan.vehicles.values()].flatMap(({ vehicleId, vehicleSha256 }): MeasureJob[] => {
     const courses = [...plan.times].filter(([, { product }]) => product.vehicles.includes(vehicleId)).map(([id]) => id);
     const loudness = plan.loudness.product.vehicles.includes(vehicleId);
@@ -110,7 +116,6 @@ export async function prepareMeasurement(
       {
         vehicleId,
         vehicleSha256,
-        procedureSha256: plan.referenceSha256,
         courses,
         racingLines: Object.fromEntries(courses.map((id) => [id, plan.lines.get(id)!.document!])),
         loudness,

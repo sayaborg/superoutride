@@ -1637,8 +1637,8 @@ reference run starts from its class's player's slot ([Series values](NEXT.md#ser
 `racingLinesSha256` (the identity of the racing lines its runs drove: the `dataDigest` of the saved lines' `spacing`
 and `lines`, each Section's laterals, and not of their timing vehicles' seconds or chosen weight, so lines of another
 shape make the times stale and the lines timed again do not; `racingLinesSha256`), `crossings` and `vehicles`: one entry per vehicle some class runs on the course, each once, in catalog order. An entry
-has `vehicleId`, `vehicleSha256`, `initialSeconds` (the longest interval from START to the first gate), `after` (for
-each budget landmark in the course's order, `[gate, seconds]` with one longest next interval per lap, as a time
+has `vehicleId`, `vehicleSha256`, `initialSeconds` (from START to the first gate), `after` (for
+each budget landmark in the course's order, `[gate, seconds]` with the interval to the next gate on each lap, as a time
 reference times' `after`). The
 times are seconds before any class margin, as the reference runs measured them, and are delivered so; only a
 Run's budget rounds, once, after its margin is applied.
@@ -1663,9 +1663,10 @@ The reference times and the engine loudness are read alike: the file's own ident
 alone, so what is wrong with one entry measures that vehicle and no other, and a vehicle with two entries has none. A
 saved time or loudness is compared with the one measured only when its entry reads as one. Which vehicles time each course's lines and which run its reference times is one table of all courses
 (`measuringVehicles`). Reference times are judged by the lines their runs will drive, so where lines are to be solved
-again their times are to be measured until the lines are solved.
+again their times are to be measured until the lines are solved. The plan itself solves and writes nothing: the
+measurement tool solves the lines a plan measures and plans again with them.
 
-Builds take only what the plan keeps ([`deliverContent`](../tools/authoring/compile-content.ts)) and derive the
+Builds take only what the plan keeps (`deliverableProducts`, [`deliverContent`](../tools/authoring/compile-content.ts)) and derive the
 delivered racing lines, reference times and schedules from it, each once; every other saved product fails the build
 with a `measurement_stale` diagnostic of the plan's field and reason, naming `npm run measure -- generate`. Changing a class's `timeMargin` changes only the series document
 and needs no measurement. Tools that produce the measured products, or need none, compile the content short of
@@ -1742,8 +1743,10 @@ procedure's identity, whose record holds the vehicle width and clearances, the l
 and `lines`: for each Section in course order, its `section` and `laterals`, one at each of the Section's schedule
 stations (every 5 m from its start, then its end), rounded to the millimetre. It is delivered as saved
 (`racing-line`, by course ID). Admission (`readRacingLines`) checks the course identity, the spacing and one line of
-the right length for every Section, and the shape of `lengthWeight` and `vehicles`; the measurement plan also checks the
-procedure identity and that `vehicles` are the timing vehicles with their current identities. Reference runs drive the lines, so the measurement tool measures a
+the right length for every Section, and the shape of `lengthWeight` and `vehicles`. The measurement tool's lines just
+solved and the lines saved are admitted by one more rule alike: they pass through no fixed body of the course (their
+centre; the clearances are the solve's). The measurement plan also checks the procedure identity and that `vehicles` are
+the timing vehicles with their current identities, and a build delivers only what it keeps. Reference runs drive the lines, so the measurement tool measures a
 course's reference times again whenever it solves its lines again. The admitted lines read a Section's lateral at a
 native station, interpolated linearly between stations. A run admits its course's lines with its other measured
 products; rivals, reference runs and the player's run driver drive them ([Drivers](#drivers)).
