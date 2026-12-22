@@ -25869,7 +25869,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 12.285403 },
-              "lateral": 4.863578
+              "lateral": 4.863577
             },
             {
               "at": { "joint": "c0", "offset": 13.053241 },
@@ -25957,7 +25957,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 29.177833 },
-              "lateral": 16.715002
+              "lateral": 16.715001
             },
             {
               "at": { "joint": "c0", "offset": 29.94567 },
@@ -26038,7 +26038,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 12.285403 },
-              "lateral": 15.663578
+              "lateral": 15.663577
             },
             {
               "at": { "joint": "c0", "offset": 13.053241 },
@@ -26126,7 +26126,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 29.177833 },
-              "lateral": 27.515002
+              "lateral": 27.515001
             },
             {
               "at": { "joint": "c0", "offset": 29.94567 },
@@ -45816,7 +45816,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 11.517566 },
-              "lateral": 4.707354
+              "lateral": 4.707353
             },
             {
               "at": { "joint": "c0", "offset": 12.285403 },
@@ -45860,7 +45860,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 19.96378 },
-              "lateral": 10.282186
+              "lateral": 10.282185
             },
             {
               "at": { "joint": "c0", "offset": 20.731618 },
@@ -45868,7 +45868,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 21.499456 },
-              "lateral": 11.464345
+              "lateral": 11.464344
             },
             {
               "at": { "joint": "c0", "offset": 22.267293 },
@@ -45880,7 +45880,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 23.802969 },
-              "lateral": 13.323417
+              "lateral": 13.323416
             },
             {
               "at": { "joint": "c0", "offset": 24.570806 },
@@ -45916,7 +45916,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 30.713508 },
-              "lateral": 19.431329
+              "lateral": 19.431328
             }
           ]
         },
@@ -45985,7 +45985,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 11.517566 },
-              "lateral": 11.907354
+              "lateral": 11.907353
             },
             {
               "at": { "joint": "c0", "offset": 12.285403 },
@@ -46029,7 +46029,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 19.96378 },
-              "lateral": 17.482186
+              "lateral": 17.482185
             },
             {
               "at": { "joint": "c0", "offset": 20.731618 },
@@ -46037,7 +46037,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 21.499456 },
-              "lateral": 18.664345
+              "lateral": 18.664344
             },
             {
               "at": { "joint": "c0", "offset": 22.267293 },
@@ -46049,7 +46049,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 23.802969 },
-              "lateral": 20.523417
+              "lateral": 20.523416
             },
             {
               "at": { "joint": "c0", "offset": 24.570806 },
@@ -46085,7 +46085,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 30.713508 },
-              "lateral": 26.631329
+              "lateral": 26.631328
             }
           ]
         }
@@ -64065,7 +64065,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 18.428105 },
-              "lateral": 9.514795
+              "lateral": 9.514794
             },
             {
               "at": { "joint": "c0", "offset": 19.195943 },
@@ -64073,7 +64073,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 19.96378 },
-              "lateral": 10.700292
+              "lateral": 10.700291
             },
             {
               "at": { "joint": "c0", "offset": 20.731618 },
@@ -64089,11 +64089,11 @@
             },
             {
               "at": { "joint": "c0", "offset": 23.035131 },
-              "lateral": 13.215194
+              "lateral": 13.215193
             },
             {
               "at": { "joint": "c0", "offset": 23.802969 },
-              "lateral": 13.871459
+              "lateral": 13.871458
             },
             {
               "at": { "joint": "c0", "offset": 24.570806 },
@@ -64105,7 +64105,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 26.106482 },
-              "lateral": 15.899156
+              "lateral": 15.899155
             },
             {
               "at": { "joint": "c0", "offset": 26.87432 },
@@ -64113,7 +64113,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 27.642157 },
-              "lateral": 17.295248
+              "lateral": 17.295247
             },
             {
               "at": { "joint": "c0", "offset": 28.409995 },
@@ -64234,7 +64234,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 18.428105 },
-              "lateral": 20.314795
+              "lateral": 20.314794
             },
             {
               "at": { "joint": "c0", "offset": 19.195943 },
@@ -64242,7 +64242,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 19.96378 },
-              "lateral": 21.500292
+              "lateral": 21.500291
             },
             {
               "at": { "joint": "c0", "offset": 20.731618 },
@@ -64258,11 +64258,11 @@
             },
             {
               "at": { "joint": "c0", "offset": 23.035131 },
-              "lateral": 24.015194
+              "lateral": 24.015193
             },
             {
               "at": { "joint": "c0", "offset": 23.802969 },
-              "lateral": 24.671459
+              "lateral": 24.671458
             },
             {
               "at": { "joint": "c0", "offset": 24.570806 },
@@ -64274,7 +64274,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 26.106482 },
-              "lateral": 26.699156
+              "lateral": 26.699155
             },
             {
               "at": { "joint": "c0", "offset": 26.87432 },
@@ -64282,7 +64282,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 27.642157 },
-              "lateral": 28.095248
+              "lateral": 28.095247
             },
             {
               "at": { "joint": "c0", "offset": 28.409995 },
@@ -69432,7 +69432,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 20.731618 },
-              "lateral": -10.819486
+              "lateral": -10.819485
             },
             {
               "at": { "joint": "c0", "offset": 21.499456 },
@@ -69464,7 +69464,7 @@
             },
             {
               "at": { "joint": "c1", "offset": -22.267293 },
-              "lateral": -15.874362
+              "lateral": -15.874361
             },
             {
               "at": { "joint": "c1", "offset": -21.499456 },
@@ -69484,7 +69484,7 @@
             },
             {
               "at": { "joint": "c1", "offset": -18.428105 },
-              "lateral": -19.340912
+              "lateral": -19.340911
             }
           ]
         },
@@ -69601,7 +69601,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 20.731618 },
-              "lateral": -18.019486
+              "lateral": -18.019485
             },
             {
               "at": { "joint": "c0", "offset": 21.499456 },
@@ -69633,7 +69633,7 @@
             },
             {
               "at": { "joint": "c1", "offset": -22.267293 },
-              "lateral": -23.074362
+              "lateral": -23.074361
             },
             {
               "at": { "joint": "c1", "offset": -21.499456 },
@@ -69653,7 +69653,7 @@
             },
             {
               "at": { "joint": "c1", "offset": -18.428105 },
-              "lateral": -26.540912
+              "lateral": -26.540911
             }
           ]
         }
@@ -70951,7 +70951,7 @@
           "image": "topspeed-155-left-water",
           "palette": "p090",
           "at": { "joint": "c0", "offset": 8.446215 },
-          "lateral": -24.609875,
+          "lateral": -24.609874,
           "groundOffset": 0,
           "body": null
         },
@@ -70969,7 +70969,7 @@
           "image": "topspeed-155-left-shore",
           "palette": "p090",
           "at": { "joint": "c0", "offset": 16.124592 },
-          "lateral": -26.004442,
+          "lateral": -26.004441,
           "groundOffset": 0,
           "body": null
         },
@@ -70987,7 +70987,7 @@
           "image": "topspeed-155-left-shore",
           "palette": "p090",
           "at": { "joint": "c0", "offset": 24.570806 },
-          "lateral": -32.390841,
+          "lateral": -32.39084,
           "groundOffset": 0,
           "body": null
         },
@@ -76356,7 +76356,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 11.517566 },
-              "lateral": -4.793302
+              "lateral": -4.793301
             },
             {
               "at": { "joint": "c0", "offset": 12.285403 },
@@ -76364,7 +76364,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 13.053241 },
-              "lateral": -5.704593
+              "lateral": -5.704592
             },
             {
               "at": { "joint": "c0", "offset": 13.821079 },
@@ -76420,15 +76420,15 @@
             },
             {
               "at": { "joint": "c0", "offset": 23.802969 },
-              "lateral": -13.620436
+              "lateral": -13.620435
             },
             {
               "at": { "joint": "c0", "offset": 24.570806 },
-              "lateral": -14.274926
+              "lateral": -14.274925
             },
             {
               "at": { "joint": "c0", "offset": 25.338644 },
-              "lateral": -14.939269
+              "lateral": -14.939268
             },
             {
               "at": { "joint": "c0", "offset": 26.106482 },
@@ -76436,11 +76436,11 @@
             },
             {
               "at": { "joint": "c0", "offset": 26.87432 },
-              "lateral": -16.295795
+              "lateral": -16.295794
             },
             {
               "at": { "joint": "c0", "offset": 27.642157 },
-              "lateral": -16.987093
+              "lateral": -16.987092
             },
             {
               "at": { "joint": "c0", "offset": 28.409995 },
@@ -76525,7 +76525,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 11.517566 },
-              "lateral": -15.593302
+              "lateral": -15.593301
             },
             {
               "at": { "joint": "c0", "offset": 12.285403 },
@@ -76533,7 +76533,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 13.053241 },
-              "lateral": -16.504593
+              "lateral": -16.504592
             },
             {
               "at": { "joint": "c0", "offset": 13.821079 },
@@ -76589,15 +76589,15 @@
             },
             {
               "at": { "joint": "c0", "offset": 23.802969 },
-              "lateral": -24.420436
+              "lateral": -24.420435
             },
             {
               "at": { "joint": "c0", "offset": 24.570806 },
-              "lateral": -25.074926
+              "lateral": -25.074925
             },
             {
               "at": { "joint": "c0", "offset": 25.338644 },
-              "lateral": -25.739269
+              "lateral": -25.739268
             },
             {
               "at": { "joint": "c0", "offset": 26.106482 },
@@ -76605,11 +76605,11 @@
             },
             {
               "at": { "joint": "c0", "offset": 26.87432 },
-              "lateral": -27.095795
+              "lateral": -27.095794
             },
             {
               "at": { "joint": "c0", "offset": 27.642157 },
-              "lateral": -27.787093
+              "lateral": -27.787092
             },
             {
               "at": { "joint": "c0", "offset": 28.409995 },
@@ -89160,15 +89160,15 @@
             },
             {
               "at": { "joint": "c0", "offset": 28.409995 },
-              "lateral": 17.907581
+              "lateral": 17.90758
             },
             {
               "at": { "joint": "c0", "offset": 29.177833 },
-              "lateral": 18.622209
+              "lateral": 18.622208
             },
             {
               "at": { "joint": "c0", "offset": 29.94567 },
-              "lateral": 19.343719
+              "lateral": 19.343718
             },
             {
               "at": { "joint": "c0", "offset": 30.713508 },
@@ -89329,15 +89329,15 @@
             },
             {
               "at": { "joint": "c0", "offset": 28.409995 },
-              "lateral": 28.707581
+              "lateral": 28.70758
             },
             {
               "at": { "joint": "c0", "offset": 29.177833 },
-              "lateral": 29.422209
+              "lateral": 29.422208
             },
             {
               "at": { "joint": "c0", "offset": 29.94567 },
-              "lateral": 30.143719
+              "lateral": 30.143718
             },
             {
               "at": { "joint": "c0", "offset": 30.713508 },
@@ -98994,7 +98994,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 16.124592 },
-              "lateral": -7.808969
+              "lateral": -7.808968
             },
             {
               "at": { "joint": "c0", "offset": 16.892429 },
@@ -99022,7 +99022,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 21.499456 },
-              "lateral": -11.896716
+              "lateral": -11.896715
             },
             {
               "at": { "joint": "c0", "offset": 22.267293 },
@@ -99058,7 +99058,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 28.409995 },
-              "lateral": -17.962967
+              "lateral": -17.962966
             },
             {
               "at": { "joint": "c0", "offset": 29.177833 },
@@ -99163,7 +99163,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 16.124592 },
-              "lateral": -15.008969
+              "lateral": -15.008968
             },
             {
               "at": { "joint": "c0", "offset": 16.892429 },
@@ -99191,7 +99191,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 21.499456 },
-              "lateral": -19.096716
+              "lateral": -19.096715
             },
             {
               "at": { "joint": "c0", "offset": 22.267293 },
@@ -99227,7 +99227,7 @@
             },
             {
               "at": { "joint": "c0", "offset": 28.409995 },
-              "lateral": -25.162967
+              "lateral": -25.162966
             },
             {
               "at": { "joint": "c0", "offset": 29.177833 },

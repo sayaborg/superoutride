@@ -6,6 +6,7 @@
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
+import { CoursePath } from '../shared/course-path.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import type { MaskChange, MaskLanes, MirroredStretch, CopiedStretch } from '../shared/lane-mask.js';
 import type { GroundAlong, ProgramLimits } from '../shared/program-limits.js';
@@ -238,26 +239,6 @@ export function groundAlong(main: Uint8Array, records: readonly CourseRecord[]):
   return { left: runs, right: runs };
 }
 
-/** A line's point `d` metres along pieces `pieces`, its heading turned as they turn, left positive. */
-const lineOf =
-  (pieces: readonly { readonly length: number; readonly turn: number }[]) =>
-  (d: number): { x: number; y: number; h: number } => {
-    let [x, y, h, u] = [0, 0, 0, 0];
-    for (const p of pieces)
-      for (let t = 0; t < p.length && u < d; t = Math.min(p.length, t + 0.05)) {
-        const dt = Math.min(0.05, p.length - t, d - u);
-        h += (p.turn / p.length) * (dt / 2);
-        [x, y] = [x + Math.cos(h) * dt, y + Math.sin(h) * dt];
-        h += (p.turn / p.length) * (dt / 2);
-        u += dt;
-      }
-    return { x, y, h };
-  };
-
-/** How far point `q` lies right of a line at its point `p`: against its left normal. */
-const rightOf = (p: ReturnType<ReturnType<typeof lineOf>>, q: ReturnType<ReturnType<typeof lineOf>>) =>
-  -((q.x - p.x) * -Math.sin(p.h) + (q.y - p.y) * Math.cos(p.h));
-
 /** A road not taken: from a fork's branch's start, record `from`, the other branch's half beside the course's. */
 export interface RoadNotTaken {
   readonly from: number;
@@ -268,10 +249,10 @@ export interface RoadNotTaken {
   /** The side of the course's P it lies on, and its lanes there, out from its own P. */
   readonly beside: 'left' | 'right';
   readonly lanes: number;
-  /** Its steps, each `step` metres, and its P's lateral, metres right of the course's, `k` steps from its start. */
+  /** Its steps, each `step` metres, and its P's lateral, metres right of the course's, at its start and after each. */
   readonly steps: number;
   readonly step: number;
-  readonly offset: (k: number) => number;
+  readonly offsets: readonly number[];
 }
 
 /**
@@ -312,9 +293,14 @@ export function roadsNotTaken(
     const otherRecords = stages[s.stage]!.sections[other]!.records;
     const mask = otherRecords[0]!.mask;
     const lanes = (beside === 'right' ? (mask >> 1) & 7 : (mask >> 4) & 7).toString(2).replace(/0/g, '').length;
-    const [course, them] = [lineOf(coursePieces(main, next.records)), lineOf(coursePieces(main, otherRecords))];
+    // How far the other's line lies right of the course's at each step, across the course's, plus the slide.
+    const [course, them] = [next.records, otherRecords].map((r) => new CoursePath(coursePieces(main, r)));
     const sign = beside === 'right' ? 1 : -1;
-    const slide = (j: number) => ((sign * (Math.min(j, steps) * stepPositions)) / 32) * pixelMetres;
+    const offsets = Array.from({ length: steps + 1 }, (_, j) => {
+      const [p, q] = [course!.pose(j * step), them!.pose(j * step)];
+      const right = (q.x - p.x) * Math.sin(p.heading) - (q.y - p.y) * Math.cos(p.heading);
+      return right + ((sign * j * stepPositions) / 32) * pixelMetres;
+    });
     out.push({
       from: record,
       stage: s.stage,
@@ -324,7 +310,7 @@ export function roadsNotTaken(
       lanes,
       steps,
       step,
-      offset: (j) => rightOf(course(Math.min(j, steps) * step), them(Math.min(j, steps) * step)) + slide(j),
+      offsets,
     });
   });
   return out;

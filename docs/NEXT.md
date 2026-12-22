@@ -41,8 +41,6 @@ To do, in order:
   calculation or the step's length, and a plan that cannot run is refused before it runs.
 - AT-9, the ROM conversions of SEGA's, NAMCO's and KONAMI's originals: what the ROMs hold is read and checked once and
   handed on as values, and what is placed is counted from the outputs.
-- AT-10, the ROM conversions of TAITO's and JALECO's originals and the research: what is read is checked once and handed
-  on as values, a long solve's file is one whole generation, and no conversion reads the research.
 
 ## Stage AX — The fourth audit, by principles
 

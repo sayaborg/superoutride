@@ -35,9 +35,9 @@ export interface RoadBeside {
 
 /** Road beside `n`'s P's lateral `d` metres along it, metres right of the course's, between its steps on a straight line. */
 export function besideOffset(n: RoadBeside['n'], d: number) {
-  const k = d / n.step,
-    k0 = Math.floor(k + 1e-9);
-  return n.offset(k0) + (n.offset(k0 + 1) - n.offset(k0)) * (k - k0);
+  const k = Math.min(Math.floor(d / n.step + 1e-9), n.offsets.length - 2);
+  const [a, b] = [n.offsets[k]!, n.offsets[k + 1]!];
+  return a + (b - a) * (d / n.step - k);
 }
 
 /** The own car alone at GO in lane d, the general form on it and lane c beside it, its lateral at station `s`. */
