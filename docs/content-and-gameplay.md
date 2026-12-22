@@ -597,8 +597,9 @@ JSON size does not include the separately supplied image bytes.
 
 A Section's plan is its centreline from its origin facing +Z: straights and arcs in order, each `length` metres along
 the centreline, an arc turning `length / radius` radians to its `turn` side. The Section's length is the sum of the
-lengths. A plan has at least one element, no straight follows a straight, and no arc follows an arc of the same
-radius and turn (`invalid_plan`). Its joints are each element's start and the Section's end, `"end"`. A Position
+lengths. A plan has at least one element, no straight follows a straight, no arc follows an arc of the same
+radius and turn, and an arc turns less than once round, `length / radius` below 2π, so that a point about its centre has
+one place on it (`invalid_plan`). Its joints are each element's start and the Section's end, `"end"`. A Position
 resolves its joint's station plus signed offset, and is measured from the joint nearest that station; of two as near,
 the earlier (`invalid_position` otherwise). So a Position is written one way, and a thing near a curve moves with it
 when the road before it is edited. Stations must lie in the finite Section and intervals must be
