@@ -156,6 +156,11 @@ export function createCrossingCars(options: {
     car.velocityZ = held.speedS * Math.cos(heading) - held.speedL * Math.sin(heading);
     return car;
   };
+  /** Whether `body` came within a standing car's `meters` before it over the previous step. */
+  const startedBy = (held: CrossingCar, body: ContactBody) => {
+    const { s, previousS } = writeVehicleParty(vehicle, body);
+    return held.s >= Math.min(previousS, s) && held.s - Math.max(previousS, s) <= held.crossing.meters;
+  };
   return Object.freeze({
     /** The cars standing or crossing, drawn as vehicles are: one borrowed list, written by each call. */
     observe(): readonly CrossingCarObservation[] {
@@ -177,34 +182,34 @@ export function createCrossingCars(options: {
       return shown;
     },
     /**
-     * The cars' contacts for one step, from the state at its start: each car a vehicle comes near enough to starts,
-     * then every car meets every vehicle, the force added to the vehicle's contact force and, over the step, to the
-     * car's speeds.
+     * The cars' contacts for one step, from the state at its start: each car any vehicle comes near enough to starts,
+     * then every car meets every vehicle as it stands or sets off, each force added to the vehicle's contact force, and
+     * their sum, over the step, to the car's speeds.
      */
     contacts(bodies: readonly ContactBody[]) {
       settle();
-      for (const body of bodies) {
-        writeVehicleParty(vehicle, body);
-        const reach = Math.max(vehicle.previousS, vehicle.s);
-        for (const held of cars.values()) {
-          if (held.gone) continue;
-          if (
-            !held.started &&
-            held.s >= Math.min(vehicle.previousS, vehicle.s) &&
-            held.s - reach <= held.crossing.meters
-          ) {
-            held.started = true;
-            held.speedS = held.crossing.speedS;
-            held.speedL = held.crossing.speedL;
-          }
-          if (!faces.push(vehicle, writeCarParty(held), force)) continue;
+      for (const held of cars.values()) {
+        if (held.gone) continue;
+        if (!held.started && bodies.some((body) => startedBy(held, body))) {
+          held.started = true;
+          held.speedS = held.crossing.speedS;
+          held.speedL = held.crossing.speedL;
+        }
+        writeCarParty(held);
+        let x = 0,
+          z = 0;
+        for (const body of bodies) {
+          if (!faces.push(writeVehicleParty(vehicle, body), car, force)) continue;
           if (force.began) log.start(body.id, 'vehicle', force.dampingPower * step);
           body.contactForce.x -= force.x;
           body.contactForce.z -= force.z;
-          const { heading } = coordinates.toWorld(held.s, held.l, sample);
-          held.speedS += ((force.x * Math.sin(heading) + force.z * Math.cos(heading)) * step) / held.vehicle.mass;
-          held.speedL += ((force.x * Math.cos(heading) - force.z * Math.sin(heading)) * step) / held.vehicle.mass;
+          x += force.x;
+          z += force.z;
         }
+        if (x === 0 && z === 0) continue;
+        const { heading } = coordinates.toWorld(held.s, held.l, sample);
+        held.speedS += ((x * Math.sin(heading) + z * Math.cos(heading)) * step) / held.vehicle.mass;
+        held.speedL += ((x * Math.cos(heading) - z * Math.sin(heading)) * step) / held.vehicle.mass;
       }
     },
     /** One step of every car: it moves on at its speeds; one whose lateral passes its end is gone. */

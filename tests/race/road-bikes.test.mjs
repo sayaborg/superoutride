@@ -148,14 +148,12 @@ for (const [id, gears] of identities) {
     race.advance({ ...idle, brake: true });
     assert.equal(race.observe().player.brakeLampOn, true);
 
-    // Put the player at a real rival's location, then let the shared contact system handle the overlap.
+    // Stand the player and a real rival at its location, then let the shared contact system handle the overlap.
     const actor = race.player.actor,
       other = race.rivals[0].actor;
-    recoverVehicleToPlanCoordinate(scene.world, actor.vehicle, actor.model, {
-      state: actor.recovery,
-      target: { s: other.vehicle.course.s, l: other.vehicle.course.l },
-      reason: 'stuck',
-    });
+    const target = { s: other.vehicle.course.s, l: other.vehicle.course.l };
+    for (const { vehicle, model, recovery } of [other, actor])
+      recoverVehicleToPlanCoordinate(scene.world, vehicle, model, { state: recovery, target, reason: 'stuck' });
     race.advance(idle);
     assert.ok(race.playerContacts.starts.some((contact) => contact.counterpart === 'vehicle'));
     assert.equal(actor.contactResponse.sequence, 0);
