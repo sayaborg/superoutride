@@ -186,6 +186,12 @@ function clearanceFeet(path: PlanPath, bound: number): number[] {
   return feet.sort((a, b) => a - b);
 }
 
+/**
+ * A lateral as the format writes it, to the micrometre (`FORMAT_STEP_METERS`): its whole micrometres over their count
+ * a metre, the nearest double to the written decimal.
+ */
+const written = (lateral: number) => Math.round(lateral / FORMAT_STEP_METERS) / (1 / FORMAT_STEP_METERS);
+
 /** One sample of the clearance on a side: its station, the clearance asked for there and the clearance up to it. */
 export interface ClearanceSample {
   readonly s: number;
@@ -196,9 +202,11 @@ export interface ClearanceSample {
 /**
  * The plan's clearance on side `side`, up to `asked(s)` at each station, sampled as a polyline that keeps within it:
  * at the `base` stations (sorted, the Section's ends among them), at cells no longer than the extent asked for nor
- * turning more than five degrees, and split wherever the clearance lies more than `CLEARANCE_TOLERANCE_METERS` below
- * the line between its samples: a cell is taken only once the clearance's least over each part of it (`clearanceFeet`)
- * shows that it does so nowhere. Where `asked` is 0 nothing is asked and the sample's clearance is 0.
+ * turning more than five degrees, and halved while the clearance lies more than `CLEARANCE_TOLERANCE_METERS` below the
+ * line between its samples: a cell is taken only once the clearance's least over each part of it (`clearanceFeet`) shows
+ * that it does so nowhere. Where `asked` is 0 nothing is asked and the sample's clearance is 0. The samples enter a
+ * course's identity, and engines round the plan's own values differently: so those only decide whether a cell is halved,
+ * no sample lies at one, and a clearance short of what is asked is written to the micrometre.
  */
 export function sampleClearance(
   path: PlanPath,
@@ -209,15 +217,15 @@ export function sampleClearance(
 ): ClearanceSample[] {
   const sample = (s: number): ClearanceSample => {
     const bound = asked(s);
-    return { s, bound, c: bound > 0 ? clearance(s, side, bound) : 0 };
+    const c = bound > 0 ? written(clearance(s, side, bound)) : 0;
+    return { s, bound, c: c < written(bound) ? c : bound };
   };
   const samples: ClearanceSample[] = [];
   const feet = clearanceFeet(path, Math.max(...base.map(asked)));
-  // A station between samples `a` and `b` where the clearance lies more than the tolerance below their line; null when
-  // it lies so nowhere between them.
-  const below = (a: ClearanceSample, b: ClearanceSample): number | null => {
+  // Whether the clearance lies more than the tolerance below the line of samples `a` and `b` anywhere between them.
+  const below = (a: ClearanceSample, b: ClearanceSample): boolean => {
     const top = Math.max(a.c, b.c);
-    if (!(top > 0)) return null;
+    if (!(top > 0)) return false;
     const between = feet.filter((s) => s > a.s && s < b.s);
     // The clearance up to the line's higher end, and the least the line allows there.
     const point = (s: number) => ({
@@ -225,22 +233,21 @@ export function sampleClearance(
       c: clearance(s, side, top),
       least: a.c + ((b.c - a.c) * (s - a.s)) / (b.s - a.s) - CLEARANCE_TOLERANCE_METERS,
     });
-    const search = (from: ReturnType<typeof point>, to: ReturnType<typeof point>): number | null => {
+    const search = (from: ReturnType<typeof point>, to: ReturnType<typeof point>): boolean => {
       const foot = between.find((s) => s > from.s && s < to.s);
       // Between feet the clearance is nowhere less than at both ends.
-      if (foot === undefined && Math.min(from.c, to.c) >= Math.max(from.least, to.least)) return null;
-      if (to.s - from.s <= FORMAT_STEP_METERS) return null;
+      if (foot === undefined && Math.min(from.c, to.c) >= Math.max(from.least, to.least)) return false;
+      if (to.s - from.s <= FORMAT_STEP_METERS) return false;
       const middle = point((from.s + to.s) / 2);
-      if (middle.c < middle.least) return middle.s;
+      if (middle.c < middle.least) return true;
       const at = foot === undefined ? middle : point(foot);
-      return at.c < at.least ? at.s : (search(from, at) ?? search(at, to));
+      return at.c < at.least || search(from, at) || search(at, to);
     };
     return search(point(a.s), point(b.s));
   };
   const refine = (a: ClearanceSample, b: ClearanceSample) => {
-    const s = below(a, b);
-    if (s === null) return;
-    const m = sample(s);
+    if (b.s - a.s <= FORMAT_STEP_METERS || !below(a, b)) return;
+    const m = sample((a.s + b.s) / 2);
     refine(a, m);
     samples.push(m);
     refine(m, b);
@@ -263,12 +270,6 @@ export function sampleClearance(
   }
   return samples;
 }
-
-/**
- * A lateral as the format writes it, to the micrometre (`FORMAT_STEP_METERS`): its whole micrometres over their count
- * a metre, the nearest double to the written decimal.
- */
-const written = (lateral: number) => Math.round(lateral / FORMAT_STEP_METERS) / (1 / FORMAT_STEP_METERS);
 
 /**
  * The material table's clips ([Architecture](../../docs/architecture.md#plan-authority)): on each side, where the
