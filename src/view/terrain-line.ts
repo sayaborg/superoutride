@@ -78,7 +78,7 @@ export interface TerrainRenderParameters {
  */
 export type GroundHeight = Pick<ProfileReader, 'knots' | 'sampleDifferential'>;
 
-interface TerrainLine extends TerrainLineGeometry {
+export interface TerrainLine extends TerrainLineGeometry {
   /**
    * Whether the row's ground faces away from the camera: the road's tangent there, carried to the camera, passes above
    * the eye, so it is seen from below and always hidden by nearer ground.
