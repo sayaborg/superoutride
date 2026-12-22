@@ -3,6 +3,7 @@ import type { ProfileReader } from '../../src/course/geometry/profile.js';
 import type { PlanStyle } from './course-plan-view.js';
 import { canvasPoint } from '../browser-shared/dom.js';
 import { pointerPress } from '../browser-shared/pending-edit.js';
+import { extentOf } from '../../src/core/math.js';
 
 /** Metres between profile samples. */
 const SAMPLE_METERS = 2;
@@ -80,8 +81,9 @@ export function createProfileView(
         .map(heightOf),
     ];
     if (!frozen) {
-      low = Math.min(...heights) - 2;
-      high = Math.max(...heights) + 2;
+      const [lowest, highest] = extentOf(heights);
+      low = lowest - 2;
+      high = highest + 2;
     }
     c.font = '11px system-ui, sans-serif';
     // Axes: heights at the left, stations along the bottom.
