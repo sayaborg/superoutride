@@ -7,12 +7,18 @@
  * piece is; each coloured by its pieces' colour codes at their times of day, pens 0 and 15 clear.
  */
 import { drawnName } from '../../graphics/sprite-mirror.js';
-import { createHash } from 'node:crypto';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { PIXEL_ASPECT } from '../konami/gx602-display.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
-import { croppedPieces, joinedColors, joinPlan, layPieces, type JoinPiece } from '../shared/joined-pictures.js';
+import {
+  croppedPieces,
+  joinedColors,
+  joinPlan,
+  layPieces,
+  shownPaletteName,
+  type JoinPiece,
+} from '../shared/joined-pictures.js';
 import {
   boardColors,
   coloredColumns,
@@ -53,6 +59,8 @@ const colouringName = ({ code, time }: Colouring) => `${paletteName(code)}-${tim
 /** A placement for the course: its station, lateral and height, image, palette and body's parts. */
 export interface Placement {
   readonly course: string;
+  /** Its pieces' records (`LaidPiece`). */
+  readonly records: readonly number[];
   readonly s: number;
   readonly lateral: number;
   readonly height: number;
@@ -144,17 +152,13 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
   const placements: Placement[] = [];
   for (const thing of things) {
     const lay = layPieces(thing.map((k) => joins[k]!));
-    const places = thing.map((k, i) =>
-      JSON.stringify([
-        pictureName(laid[k]!.piece.picture, laid[k]!.piece.mirrored),
-        lay.places[i]!.x,
-        lay.places[i]!.y,
-      ]),
+    // An arrangement is its pieces at their places in their drawing order, which its colourings follow.
+    const key = JSON.stringify(
+      thing.map((k, i) => {
+        const { picture, mirrored } = laid[k]!.piece;
+        return [pictureName(picture, mirrored), laid[k]!.scale, lay.places[i]!.x, lay.places[i]!.y];
+      }),
     );
-    const sorted = places.map((_, i) => i).sort((a, b) => (places[a]! < places[b]! ? -1 : 1));
-    const owner = Int16Array.from(lay.owner, (o) => (o < 0 ? o : sorted.indexOf(o)));
-    const drawn = createHash('sha256').update(lay.pens).update(new Uint8Array(owner.buffer)).digest('hex');
-    const key = JSON.stringify([sorted.map((i) => places[i]), drawn]);
     let arrangement = arrangements.get(key);
     if (!arrangement) {
       const stem = `weclemana-joined-${laid[thing[0]!]!.piece.picture.toString(16).padStart(3, '0')}`;
@@ -172,11 +176,12 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
     const parts = thing.flatMap((k) => partOf(k, middle));
     placements.push({
       course: laid[thing[0]!]!.course,
+      records: thing.map((k) => laid[k]!.record),
       s: laid[thing[0]!]!.s,
       lateral: middle,
       height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
       image: arrangement.name,
-      palette: [...new Set(colourings.map(colouringName))].join('+'),
+      palette: shownPaletteName(lay.owner, colourings.map(colouringName)),
       body: parts.length ? parts : null,
     });
   }
@@ -209,7 +214,7 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
 
   // Pieces alone: one picture each picture and mirroring, a palette each colouring it is drawn in.
   const alone = new Map<string, { k: number; colourings: Map<string, Colouring> }>();
-  laid.forEach(({ course, piece, s }, k) => {
+  laid.forEach(({ course, record, piece, s }, k) => {
     if (joined.has(k)) return;
     const name = pictureName(piece.picture, piece.mirrored);
     if (!alone.has(name)) alone.set(name, { k, colourings: new Map() });
@@ -219,6 +224,7 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
     const parts = partOf(k, lateral);
     placements.push({
       course,
+      records: [record],
       s,
       lateral,
       height: piece.height * unit * PIXEL_ASPECT,

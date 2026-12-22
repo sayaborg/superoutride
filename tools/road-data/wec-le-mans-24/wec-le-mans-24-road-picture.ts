@@ -7,7 +7,7 @@
 import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
-import type { Band, CrossSection } from '../shared/road-surface.js';
+import type { Band, CrossSection, Material } from '../shared/road-surface.js';
 import { isKerb } from '../shared/ground-material.js';
 import { rgb555Of } from '../konami/gx602-palette.js';
 import { LINE_PIXELS, lineRuns, ROAD_LINES, ROAD_PEN_ENTRIES } from '../konami/gx602-road.js';
@@ -27,6 +27,8 @@ const SKY_ENTRIES = { first: 0x7f0, count: 16 };
 const KERB_PENS: ReadonlySet<number> = new Set([3, 4, 6]);
 /** The track's surface's pen, the widest across its nearest line. */
 const SURFACE_PEN = 0;
+/** The ground's pen. */
+const GROUND_PEN = 7;
 /** The time of day its kerbs are read at, of its main program's five: day, as its course reads its ground. */
 export const DAY = 0;
 
@@ -105,9 +107,38 @@ export function skyRows(sub: Uint8Array): number[] {
     .flatMap(({ entry, rows }, k) => (k === steps.length - 1 ? [entry] : Array(rows).fill(entry)));
 }
 
-/** The road across, its scale, and the player's lateral limit, metres, from the main and sub programs and its road. */
-export function wecLeMans24RoadPicture(main: Uint8Array, sub: Uint8Array, road: Uint8Array, time: number) {
-  const colour = raceColours(main, time);
+/**
+ * The nearest line's `runs` as bands, one shape at every one of the `times`: neighbours of one material and one color at
+ * all of them are one band, each otherwise its own, whatever two share at one time. A band's edges are `at`'s; the bands
+ * at a time are that shape in its colors.
+ */
+export function timedBands(
+  runs: readonly { readonly from: number; readonly to: number; readonly pen: number }[],
+  times: readonly number[],
+  colorsOf: (pen: number, time: number) => readonly number[],
+  materialOf: (pen: number) => Material,
+  at: (x: number) => number,
+): (time: number) => Band[] {
+  const alike = (a: number, b: number) =>
+    materialOf(a) === materialOf(b) &&
+    times.every((time) => colorsOf(a, time).every((c, k) => c === colorsOf(b, time)[k]));
+  const shape: { pen: number; left: number; right: number }[] = [];
+  for (const run of runs) {
+    const last = shape.at(-1);
+    if (last && alike(last.pen, run.pen)) last.right = at(run.to + 1);
+    else shape.push({ pen: run.pen, left: at(run.from), right: at(run.to + 1) });
+  }
+  return (time) =>
+    shape.map(({ pen, left, right }) => ({ left, right, colors: colorsOf(pen, time), material: materialOf(pen) }));
+}
+
+/**
+ * The road across in its colours at each of the `times` it is drawn at (`colours`: its bands and its ground's beyond
+ * them), its scale, and the player's lateral limit, metres, from the main and sub programs and its road.
+ */
+export function wecLeMans24RoadPicture(main: Uint8Array, sub: Uint8Array, road: Uint8Array, times: readonly number[]) {
+  const words = new Map([DAY, ...times].map((time) => [time, raceColours(main, time)]));
+  const colorsOf = (pen: number, time: number) => ROAD_PEN_ENTRIES[pen]!.map(words.get(time)!);
   const nearest = ROAD_LINES - 1;
   const runs = lineRuns(road, nearest);
   const kerbs = runs.filter((r) => KERB_PENS.has(r.pen));
@@ -116,24 +147,24 @@ export function wecLeMans24RoadPicture(main: Uint8Array, sub: Uint8Array, road: 
   if (!left || !right) throw romDiffers('The road has no kerb either side at its nearest line');
   const pixel = (TRACK_LANES['wec-le-mans-24'] * LANE_METRES) / (right.from - left.to - 1);
   const middle = LINE_PIXELS / 2;
-  // Each run its pen's colours in the two sets, a run of the same colours as the last one band with it; a kerb's pen
-  // `KERB` where its day's two colours are a kerb's (`isKerb`), whatever the time, so that its material holds.
-  const day = (pen: number) => ROAD_PEN_ENTRIES[pen]!.map(raceColours(main, DAY)) as [number, number];
-  const bands: Band[] = [];
-  for (const run of runs) {
-    const colors = ROAD_PEN_ENTRIES[run.pen]!.map(colour);
-    const material = KERB_PENS.has(run.pen) && isKerb(day(run.pen), day(SURFACE_PEN)) ? 'KERB' : 'ASPHALT';
-    const last = bands.at(-1);
-    const at = (x: number) => (x - middle) * pixel;
-    if (last && last.material === material && last.colors.every((c, k) => c === colors[k]))
-      bands[bands.length - 1] = { ...last, right: at(run.to + 1) };
-    else bands.push({ left: at(run.from), right: at(run.to + 1), colors, material });
-  }
-  const crossSection: CrossSection = { bands, edge: middle * pixel };
+  // Each run its pen's colours in the two sets; a kerb's pen `KERB` where its day's two colours are a kerb's
+  // (`isKerb`), whatever the time, so that its material holds.
+  const day = (pen: number) => colorsOf(pen, DAY) as [number, number];
+  const bands = timedBands(
+    runs,
+    times,
+    colorsOf,
+    (pen) => (KERB_PENS.has(pen) && isKerb(day(pen), day(SURFACE_PEN)) ? 'KERB' : 'ASPHALT'),
+    (x) => (x - middle) * pixel,
+  );
+  const colours = (time: number): { crossSection: CrossSection; ground: readonly number[] } => ({
+    crossSection: { bands: bands(time), edge: middle * pixel },
+    ground: colorsOf(GROUND_PEN, time),
+  });
   const held = lateralLimit(main, sub);
   const limit = held.pixels * pixel;
   // A lateral unit of the car's, which its objects share (M 0x9AB4 compares the two), metres.
-  return { crossSection, pixel, limit, unit: limit / held.units, ground: ROAD_PEN_ENTRIES[7]!.map(colour) };
+  return { colours, pixel, limit, unit: limit / held.units };
 }
 
 /**
