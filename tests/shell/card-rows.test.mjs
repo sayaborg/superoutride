@@ -285,7 +285,8 @@ test('LEFT and RIGHT wrap a row of three or more and shake one of one or two; UP
   assert.equal(screen.command('RIGHT'), null);
   assert.equal(screen.command('LEFT'), null);
   const held = [];
-  while (!screen.resting) held.push(screen.tick());
+  for (let tick = 0; tick < 60 && !screen.resting; tick++) held.push(screen.tick());
+  assert.ok(screen.resting, 'the shake ends');
   assert.deepEqual(held.filter(Boolean), ['move']);
   assert.equal(screen.index, 0);
   // CONTROLS has no card to choose.

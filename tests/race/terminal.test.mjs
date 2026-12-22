@@ -21,6 +21,7 @@ import { createCourseScene } from '../../src/view/course-scene.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
 import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
 import { holdToBound } from './tuning-allowances.mjs';
+import { throughReady } from './run-steps.mjs';
 
 const definitionContent = await readDeliveredContent();
 const definitions = await loadVehicleDefinitions(definitionContent, await loadEngineSounds(definitionContent));
@@ -107,7 +108,7 @@ test('the fastest vehicle over the end of the road at its top speed recovers at 
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
   const idle = { steering: 0, throttle: false, brake: false };
   race.start();
-  while (race.outcome.status === 'READY') race.advance(idle);
+  throughReady(race, idle);
   // The road's end loaded; the vehicle 60 m before it on P at its speed cap, full throttle.
   scene.runtime.refresh(0, Infinity);
   const end = scene.runtime.route.end;

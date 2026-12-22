@@ -24,6 +24,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
 import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
 import { fieldPlan } from '../race/field-class.mjs';
+import { throughReady } from '../race/run-steps.mjs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -284,7 +285,7 @@ test('the Route start holds a vehicle rolling back past it, and the camera has r
   const race = createCourseRace({ setup, runtime: scene.runtime });
   const idle = { steering: 0, throttle: false, brake: false };
   race.start();
-  while (race.outcome.status === 'READY') race.advance(idle);
+  throughReady(race, idle);
   // 30 m after the Route's start, rolling backwards at 15 m/s out past it.
   const { vehicle, model } = race.player.actor;
   const s = route.start + 30;

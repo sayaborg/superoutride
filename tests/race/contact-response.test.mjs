@@ -21,6 +21,7 @@ import {
 } from '../../src/race/contact-response.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { fieldPlan } from './field-class.mjs';
+import { throughReady } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
@@ -50,7 +51,7 @@ async function run(enabled = true, rivals = 0, source = original, catalog = defi
   );
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
   race.start();
-  while (race.outcome.status === 'READY') race.advance(idle);
+  throughReady(race, idle);
   return { race, scene, actor: race.player.actor };
 }
 
