@@ -13,7 +13,7 @@ import type { Material } from '../shared/road-surface.js';
 import { RECORD_UNITS } from '../taito/course-records.js';
 import { rgb555Of } from '../taito/palette.js';
 import { LANE_METRES } from '../shared/shared-constants.js';
-import { colorSet } from './top-speed-backgrounds.js';
+import { colorSets } from './top-speed-backgrounds.js';
 import { coursePieces, RECORD_METRES } from './top-speed-plan.js';
 import { POSITION_METRES, SECTIONS, type TopSpeedRecord, type TopSpeedStage } from './top-speed-road.js';
 
@@ -227,9 +227,10 @@ export function alternate(main: Uint8Array): (rgb555: number) => number {
 export function groundAlong(main: Uint8Array, records: readonly CourseRecord[]): GroundAlong {
   const color = groundColor(main);
   const shade = alternate(main);
+  const setOf = colorSets(main);
   const runs: [number, Material][] = [];
   records.forEach((r, i) => {
-    const c = color(colorSet(main, r.stage, r.section), r.record.scene);
+    const c = color(setOf(r.stage, r.section), r.record.scene);
     const a = groundMaterial([c, shade(c)].map(rgb555Of));
     if (a === 'WATER') throw romDiffers(`TOP SPEED's ground color 0x${c.toString(16)} reads as water`);
     if (runs.at(-1)?.[1] !== a) runs.push([i * RECORD_METRES, a]);
