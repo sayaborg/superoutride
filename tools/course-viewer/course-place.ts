@@ -13,10 +13,10 @@ export function placeOf(search: string): CoursePlace | null {
   return course ? { course, section: parameters.get('section'), s: Number.isFinite(s) && s > 0 ? s : 0 } : null;
 }
 
-/** The address's parameters for a place. */
+/** The address's parameters for a place, its station to the decimetre before it, so never past its Section's end. */
 export function placeParameters(place: CoursePlace): Record<string, string> {
   return {
     course: place.course,
-    ...(place.section ? { section: place.section, s: String(Math.round(place.s * 10) / 10) } : {}),
+    ...(place.section ? { section: place.section, s: String(Math.floor(place.s * 10) / 10) } : {}),
   };
 }

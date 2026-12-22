@@ -39,3 +39,15 @@ test('the terrain settles at every spacing and lies at or below its ribbons, und
         if (count[k]) assert.ok(terrain.heights[k] <= low[k] + 1e-5, `${label}: node ${k} above its ribbon`);
     }
 });
+
+test('a grid with no node on the road gives no terrain, and a finer one the road its height', () => {
+  const ribbons = [Float64Array.of(-5, 0, 5, 0, 8, 0, -5, 500, 5, 500, 8, 500)];
+  const solve = (spacing) => {
+    const grid = chooseMapGrid(ribbons, spacing, 100);
+    const { low, count } = rasterizeRibbons(grid, ribbons);
+    const parameters = { tension: 0.3, lambda: 1, wall: 1 };
+    return solveTerrain({ ...grid, low, count, sides: ribbonSides(grid, ribbons) }, parameters);
+  };
+  assert.throws(() => solve(50), RangeError);
+  assert.ok(solve(4).heights.every((height) => Math.abs(height - 8) < 0.01));
+});

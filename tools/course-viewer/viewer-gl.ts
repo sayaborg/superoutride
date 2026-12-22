@@ -353,8 +353,8 @@ uniform mat4 uProjection;
 uniform vec2 uViewport;
 uniform float uWidth;
 uniform float uHeightScale;
-in vec3 aPosition;
-in vec3 aOther;
+in vec4 aPosition;
+in vec4 aOther;
 in float aSide;
 in vec4 aColor;
 out vec4 vColor;
@@ -363,10 +363,10 @@ out float vBeyond;
 out vec3 vWorld;
 void main() {
   vBeyond = 0.0;
-  vec3 scale = vec3(1.0, uHeightScale, 1.0);
-  vWorld = aPosition * scale;
-  vec4 eye = uView * vec4(aPosition * scale, 1.0);
-  vec4 otherEye = uView * vec4(aOther * scale, 1.0);
+  // Each end's ground is stretched, and its own height above it kept.
+  vWorld = aPosition.xyz + vec3(0.0, (uHeightScale - 1.0) * aPosition.w, 0.0);
+  vec4 eye = uView * vec4(vWorld, 1.0);
+  vec4 otherEye = uView * vec4(aOther.xyz + vec3(0.0, (uHeightScale - 1.0) * aOther.w, 0.0), 1.0);
   // Clip the segment at the near plane so its screen direction stays defined.
   float near = 0.02;
   if (eye.z > -near && otherEye.z < -near) eye = mix(otherEye, eye, (otherEye.z + near) / (otherEye.z - eye.z));
@@ -651,15 +651,24 @@ export class MeshBuilder {
 
 /** Segments, each two points with a color. */
 export class LineBuilder {
+  /** Each point's place and the ground's height under it (4 values), two points a segment. */
   points: number[] = [];
   colors: number[] = [];
-  segment(a: readonly number[], b: readonly number[], color: readonly number[]) {
-    this.points.push(a[0]!, a[1]!, a[2]!, b[0]!, b[1]!, b[2]!);
+  /** A segment, each end over ground of its own height: at first its own, a line on the ground. */
+  segment(
+    a: readonly number[],
+    b: readonly number[],
+    color: readonly number[],
+    groundA: number = a[1]!,
+    groundB: number = b[1]!,
+  ) {
+    this.points.push(a[0]!, a[1]!, a[2]!, groundA, b[0]!, b[1]!, b[2]!, groundB);
     this.colors.push(...color, ...color);
   }
-  /** A polyline through `p` (3 values a point). */
-  polyline(p: readonly number[], color: readonly number[]) {
-    for (let i = 0; i + 5 < p.length; i += 3) this.segment(p.slice(i, i + 3), p.slice(i + 3, i + 6), color);
+  /** A polyline through `p` (3 values a point), on the ground or over ground of one height. */
+  polyline(p: readonly number[], color: readonly number[], ground?: number) {
+    for (let i = 0; i + 5 < p.length; i += 3)
+      this.segment(p.slice(i, i + 3), p.slice(i + 3, i + 6), color, ground, ground);
   }
 }
 
@@ -1149,9 +1158,9 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     },
     linesFrom(builder: LineBuilder): GpuMesh {
       // Each segment a quad of two triangles: its own end, the other end and the side.
-      const n = builder.points.length / 6;
-      const positions = new Float32Array(n * 6 * 3),
-        others = new Float32Array(n * 6 * 3),
+      const n = builder.points.length / 8;
+      const positions = new Float32Array(n * 6 * 4),
+        others = new Float32Array(n * 6 * 4),
         sides = new Float32Array(n * 6),
         colors = new Uint8Array(n * 6 * 4);
       const corners = [
@@ -1165,11 +1174,11 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       for (let i = 0; i < n; i++)
         corners.forEach(([end, side], k) => {
           const v = i * 6 + k,
-            own = end === 0 ? 0 : 3,
-            other = end === 0 ? 3 : 0;
-          for (let c = 0; c < 3; c++) {
-            positions[3 * v + c] = builder.points[6 * i + own + c]!;
-            others[3 * v + c] = builder.points[6 * i + other + c]!;
+            own = end === 0 ? 0 : 4,
+            other = end === 0 ? 4 : 0;
+          for (let c = 0; c < 4; c++) {
+            positions[4 * v + c] = builder.points[8 * i + own + c]!;
+            others[4 * v + c] = builder.points[8 * i + other + c]!;
           }
           // The far end's side is mirrored so both ends widen to the same side of the segment.
           sides[v] = end === 0 ? side : -side;
@@ -1178,9 +1187,9 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       const b = [buffer(positions)];
-      attribute(line, 'aPosition', 3, gl.FLOAT, false);
+      attribute(line, 'aPosition', 4, gl.FLOAT, false);
       b.push(buffer(others));
-      attribute(line, 'aOther', 3, gl.FLOAT, false);
+      attribute(line, 'aOther', 4, gl.FLOAT, false);
       b.push(buffer(sides));
       attribute(line, 'aSide', 1, gl.FLOAT, false);
       b.push(buffer(colors));
