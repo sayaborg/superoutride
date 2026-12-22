@@ -162,13 +162,8 @@ export interface Family {
   readonly fractions?: readonly number[];
 }
 
-/**
- * What an object's routine does with it beyond its instructions: its pixels' road units (`routinePixelUnits`), the
- * sizes it chooses by depth (`routineFamily`), its palette (`routinePalette`), where it stands by the middle
- * (`middleEdge`), whether it hits the car, what it keeps by the left road and whether it grants the time are read from
- * its instructions (`routineHits`, `keepsLeftWhenApart`, `grantsTime`).
- */
-export interface ObjectRoutine {
+/** What an object's routine does with it beyond its instructions, which `ObjectRoutine` holds. */
+interface JudgedRoutine {
   /**
    * Whether the sizes it chooses by depth (`routineFamily`), a strip's or cloud's, loop, by what they show (K,
    * 2026-10-24): its nearest size's colored columns repeat away from the road ([Strips](../../../docs/original-road-data.md#strips)).
@@ -185,19 +180,18 @@ export interface ObjectRoutine {
  * Whether routine `routine` keeps a right-side object by the left road where the roads were apart as it appeared: it
  * tests the flag the spawn sets (`btst.b #2, (a5)`).
  */
-export const keepsLeftWhenApart = (main: Uint8Array, routine: number) => routineRuns(main, routine, [0x0815, 0x0002]);
+const keepsLeftWhenApart = (main: Uint8Array, routine: number) => routineRuns(main, routine, [0x0815, 0x0002]);
 /**
  * Whether routine `routine` hits the car: tested against its sprite's hit extents, it sets the crash (`move.w $E318.l,
  * $60C24.l`).
  */
-export const routineHits = (main: Uint8Array, routine: number) =>
+const routineHits = (main: Uint8Array, routine: number) =>
   routineRuns(main, routine, [0x33f9, null, null, 0x0006, 0x0c24]);
 /** Whether routine `routine`, passing the car, grants the checkpoint's time: it sets the word at 0x60B62 to −1. */
-export const grantsTime = (main: Uint8Array, routine: number) =>
-  routineRuns(main, routine, [0x33fc, 0xffff, 0x0006, 0x0b62]);
+const grantsTime = (main: Uint8Array, routine: number) => routineRuns(main, routine, [0x33fc, 0xffff, 0x0006, 0x0b62]);
 
 /** The routines read so far, by address: the others are not converted. */
-export const OBJECT_ROUTINES: ReadonlyMap<number, ObjectRoutine> = new Map<number, ObjectRoutine>([
+const OBJECT_ROUTINES: ReadonlyMap<number, JudgedRoutine> = new Map<number, JudgedRoutine>([
   [0x4042, {}],
   [0x4048, {}],
   [0x4658, {}],
@@ -229,7 +223,7 @@ export const OBJECT_ROUTINES: ReadonlyMap<number, ObjectRoutine> = new Map<numbe
   ],
 ]);
 /** Whether routine `routine` approaches at half the rate: its step shifted (`asr.l #1, d0`) before it adds it. */
-export const halvesApproach = (main: Uint8Array, routine: number) =>
+const halvesApproach = (main: Uint8Array, routine: number) =>
   routineRuns(main, routine, [0x2030, 0x0000, 0xe280, 0xd1ad, 0x0024]);
 
 /**
@@ -240,7 +234,7 @@ export const halvesApproach = (main: Uint8Array, routine: number) =>
  * units, twice that for one approaching at half the rate (`halvesApproach`), which looks as one twice as far and twice
  * as large.
  */
-export function routinePixelUnits(main: Uint8Array, routine: number): number {
+function routinePixelUnits(main: Uint8Array, routine: number): number {
   const entry = word(main, routine);
   const all = [...routineInstructions(main, routine)];
   // The shifts a copy (`move.w dm, dn`, the last before `at`) of a value the routine shifts left for its line takes
@@ -303,8 +297,7 @@ function routinePalette(main: Uint8Array, routine: number): number | undefined {
  * sizes); its nearest the long it takes nearer (`move.l $n(an), $18(a5)`, `move.l address.l, $18(a5)` or
  * `move.l #sprite, $18(a5)`). One that does not loop shrinks its nearest by `stripFractions`.
  */
-export function routineFamily(main: Uint8Array, routine: number): Family | undefined {
-  const { loops } = OBJECT_ROUTINES.get(routine)!;
+function routineFamily(main: Uint8Array, routine: number, { loops }: JudgedRoutine): Family | undefined {
   const all = [...routineInstructions(main, routine)].sort((a, b) => a - b);
   const before = (a: number) => all.filter((b) => b < a).at(-1)!;
   const loaded = (an: number, by: number) =>
@@ -349,11 +342,11 @@ export function routineFamily(main: Uint8Array, routine: number): Family | undef
 
 /** The largest size an object shows: its frame's, its family's nearest, or its sprite's first. */
 export function objectSize(
-  main: Uint8Array,
+  { main, routine }: ObjectReads,
   use: { readonly sprite: number; readonly routine: number; readonly frame?: number },
 ): SpriteSize {
   if (use.frame !== undefined) return frameSize(main, use.frame);
-  const family = routineFamily(main, use.routine);
+  const { family } = routine(use.routine);
   return family === undefined ? spriteSizes(main, use.sprite)[0]! : familySizes(main, family)[family.nearest]!;
 }
 
@@ -362,15 +355,13 @@ export function objectSize(
  * frame's (which has none) at 0.
  */
 export const objectAside = (
-  main: Uint8Array,
+  { main, routine }: ObjectReads,
   use: { readonly sprite: number; readonly routine: number; readonly mirrored: boolean; readonly frame?: number },
 ) =>
-  use.frame === undefined && routineFamily(main, use.routine) === undefined
-    ? hitMiddle(main, use.sprite, use.mirrored)
-    : 0;
+  use.frame === undefined && routine(use.routine).family === undefined ? hitMiddle(main, use.sprite, use.mirrored) : 0;
 
 /** A drawing's handler, as the spawn's jump table names it: the routines it sets, its anchors and its shadows. */
-export interface Drawing {
+interface Drawing {
   /** Its handler's address. */
   readonly handler: number;
   /** Its routine on the ground (y 0) and raised: one and the same but where the handler tests y. */
@@ -404,7 +395,7 @@ const setAnchor = (main: Uint8Array, at: number) =>
  * its byte 7 (`move.b #byte, $7(a0)`) and its anchor (`ori.b #anchor, $9(a0)`; mirrored first where it tests flags bit
  * 0, `btst #0, (a0)`), and returns.
  */
-export function readDrawings(main: Uint8Array): Drawing[] {
+function readDrawings(main: Uint8Array): Drawing[] {
   const [high, low] = instruction(main, 0x3d98, [0x45f9, null, null, 0x4ef2, 0x0000], "the drawings' handlers");
   const table = high! * 0x10000 + low!;
   const first = branch(main, table, 0x6000, "the first drawing's handler");
@@ -444,14 +435,14 @@ function handler(main: Uint8Array, at: number): Drawing {
  * where y is not 0, and the palette its routine draws it in whatever its entry's; null where no drawing is its.
  */
 export function sceneryRoutine(
-  main: Uint8Array,
+  { drawings, routine: read }: ObjectReads,
   flags: number,
   y: number,
 ): { routine: number; anchor: number; shadows: boolean; palette?: number } | null {
-  const drawing = readDrawings(main)[flags >> 4];
+  const drawing = drawings[flags >> 4];
   if (drawing === undefined) return null;
   const routine = y ? drawing.raised : drawing.ground;
-  const palette = routinePalette(main, routine);
+  const { palette } = read(routine);
   return {
     routine,
     anchor: flags & 1 ? drawing.mirroredAnchor : drawing.anchor,
@@ -465,10 +456,10 @@ export function sceneryRoutine(
  * entry's x (`add.w $1e(a5), d0`): the word its drawing's handler sets (`moveq #edge, dn` and `move.w dn, $1e(a0)`,
  * negated where mirrored); none for one placed by its entry's x.
  */
-export function middleEdge(main: Uint8Array, routine: number): number | undefined {
+function middleEdge(main: Uint8Array, drawings: readonly Drawing[], routine: number): number | undefined {
   if (!routineRuns(main, routine, [0xd06d, 0x001e])) return undefined;
   const edges = new Set(
-    readDrawings(main)
+    drawings
       .filter((d) => d.ground === routine || d.raised === routine)
       .map(({ handler }) => {
         const all = [...routineInstructions(main, handler)];
@@ -482,6 +473,66 @@ export function middleEdge(main: Uint8Array, routine: number): number | undefine
   if (edges.size !== 1 || Number.isNaN(edge))
     throw romDiffers(`The routine at 0x${routine.toString(16)} stands by the middle unread`);
   return edge;
+}
+
+/** What an object's routine does with it, read from its instructions, and what it shows (`OBJECT_ROUTINES`). */
+export interface ObjectRoutine {
+  /** The road units a pixel of its largest size spans (`routinePixelUnits`). */
+  readonly pixelUnits: number;
+  /** The sizes it chooses by depth (`routineFamily`), if it does. */
+  readonly family: Family | undefined;
+  /** The palette a drawing's draws in whatever its entry's (`routinePalette`), if it does. */
+  readonly palette: number | undefined;
+  /** The pixels it stands its object from the screen's middle (`middleEdge`), if it does. */
+  readonly edge: number | undefined;
+  /** Whether it hits the car, keeps by the left road, grants the time, and approaches at half the rate. */
+  readonly hits: boolean;
+  readonly keepsLeft: boolean;
+  readonly grantsTime: boolean;
+  readonly halves: boolean;
+  /** Whether what it draws lies on the road. */
+  readonly lies: boolean;
+}
+
+/** How OUTRUN's program draws its objects, read once: its drawings, and each routine it runs them by. */
+export interface ObjectReads {
+  readonly main: Uint8Array;
+  readonly drawings: readonly Drawing[];
+  /** The routine at an address; one not read is refused. */
+  readonly routine: (address: number) => ObjectRoutine;
+}
+
+/** The drawings, and their routines and those at `more` (the start's objects', the goal figures'), read. */
+export function readObjects(main: Uint8Array, more: readonly number[]): ObjectReads {
+  const drawings = readDrawings(main);
+  const drawn = new Set(drawings.flatMap((d) => [d.ground, d.raised]));
+  const routines = new Map(
+    [...new Set([...drawn, ...more])].map((address) => {
+      const judged = OBJECT_ROUTINES.get(address);
+      if (!judged) throw romDiffers(`The routine at 0x${address.toString(16)} is not read`);
+      const read: ObjectRoutine = {
+        pixelUnits: routinePixelUnits(main, address),
+        family: routineFamily(main, address, judged),
+        palette: drawn.has(address) ? routinePalette(main, address) : undefined,
+        edge: middleEdge(main, drawings, address),
+        hits: routineHits(main, address),
+        keepsLeft: keepsLeftWhenApart(main, address),
+        grantsTime: grantsTime(main, address),
+        halves: halvesApproach(main, address),
+        lies: judged.lies === true,
+      };
+      return [address, read];
+    }),
+  );
+  return {
+    main,
+    drawings,
+    routine: (address) => {
+      const read = routines.get(address);
+      if (!read) throw new Error(`The routine at 0x${address.toString(16)} is no drawing's, start's or figure's`);
+      return read;
+    },
+  };
 }
 
 /** An object's approach: the main CPU's table at 0x28000, a long a road line for each advance of 0 to 15 a tick. */

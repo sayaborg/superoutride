@@ -4,7 +4,7 @@
  * (`object-approach`): the start objects, the scenery its points bring out into the 108 objects, each standing at the
  * road position of the tick its depth first reaches the car's line, and the gates that end the stages.
  */
-import { contractUnmet } from '../shared/conversion-errors.js';
+import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { approached } from '../out-run-hardware/object-approach.js';
 import { phaseUnit, type ProgramClock } from '../out-run-hardware/clock.js';
 import { readTurboOutrunSceneryType, LEG_STAGES, type TurboOutrunItem } from './turbo-outrun-road.js';
@@ -349,12 +349,15 @@ export function runLegs(
 
 /**
  * Where an object standing still at line `line` from GO stands, as the leg's start objects do: where its depth first
- * reaches the car's line, approaching by a unit of advance once a `phaseUnit` from GO, by `clock`.
+ * reaches the car's line, approaching by a unit of advance once a `phaseUnit` from GO, by `clock`; a line the table
+ * advances no nearer (0) never comes, and is refused.
  */
 export function standsFrom(main: Uint8Array, line: number, clock: ProgramClock): number {
   let depth = line << 16;
   for (let units = 1; ; units++) {
-    depth = approached(main, APPROACH, depth, 1);
+    const nearer = approached(main, APPROACH, depth, 1);
+    if (nearer <= depth) throw romDiffers(`An object at line ${line} never reaches the car`);
+    depth = nearer;
     if (depth >>> 16 >= CAR_LINE) return units * phaseUnit(clock);
   }
 }

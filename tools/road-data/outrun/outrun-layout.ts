@@ -206,18 +206,19 @@ const aside = (pose: Pose, lateral: number): Pose => ({
   heading: pose.heading,
 });
 
+/** The pictures a road's objects show, told once every road's objects are counted. */
+export interface RoadPictures {
+  /** Where an object's picture reaches across from its base point on the ground, metres. */
+  readonly extent: (object: ObjectPlacement) => readonly [number, number];
+  /** Its picture's colored columns' width (`coloredColumns`), metres: a body's most. */
+  readonly colored: (object: ObjectPlacement) => number;
+  /** Its image's name as written. */
+  readonly name: (object: ObjectPlacement) => string;
+}
+
 /** What a road's course takes beside its spans. */
 export interface RoadOptions {
   readonly id: string;
-  /** Where each picture reaches across from its base point on the ground, metres, by image name. */
-  readonly extents: Pick<ReadonlyMap<string, readonly [number, number]>, 'get'>;
-  /** Each picture's colored columns' width (`coloredColumns`), metres, by image name: a body's most. */
-  readonly colored: Pick<ReadonlyMap<string, number>, 'get'>;
-  /**
-   * An object's image name as written, which may be told only once every road is laid (a board's `-unshaded`); its own
-   * where absent.
-   */
-  readonly pictureName?: (object: ObjectPlacement) => string;
   readonly name: string;
   readonly tables: ReadonlyMap<number, HeightTable>;
   /** The original's line distances (`lineDistances`), which the tables' pieces are solved with. */
@@ -541,9 +542,9 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
   );
   /**
    * The road with `placements` its objects (`objects`' placements as the original's things of several pieces leave
-   * them, once every road's are counted): placed, and its document written.
+   * them, once every road's are counted) showing `pictures`: placed, and its document written.
    */
-  const place = (placements: readonly ObjectPlacement[]) => {
+  const place = (placements: readonly ObjectPlacement[], pictures: RoadPictures) => {
     const placed = placements.flatMap((o) => {
       const { k, p } = spanAt(o.position);
       const l = laid[k]!;
@@ -562,7 +563,7 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
           const span = laid[k]!.road.span;
           const q = Math.min(p, span.length - 1e-9);
           const edges = [laneReach(span, q, 'left'), laneReach(span, q, 'right')] as const;
-          return { lateral, extent: options.extents.get(o.image)!, edges };
+          return { lateral, extent: pictures.extent(o), edges };
         }),
     );
     // The Sections, SAND reaching `ground` beyond the outermost lanes.
@@ -603,6 +604,7 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
               go: along(go),
               ground,
               options,
+              pictures,
             }),
           );
           if (!last) exits.push(starts[i + 1] !== undefined ? l.road.span.centreLane : l.road.leaves);
@@ -680,6 +682,7 @@ interface SectionInput {
   /** How far SAND reaches beyond the outermost lanes, metres. */
   readonly ground: number;
   readonly options: RoadOptions;
+  readonly pictures: RoadPictures;
 }
 
 /** Lane lines by lane: each lane's or median's left and right edge, units right of the centreline. */
@@ -1222,14 +1225,14 @@ function sectionSprites(frame: SectionFrame) {
   const { section, at } = frame;
   return repeated([
     ...section.objects.map(({ p, lateral, object: o }) => {
-      const image = section.options.pictureName?.(o) ?? o.image;
+      const image = section.pictures.name(o);
       return spriteElement({
         image,
         palette: o.palette,
         at: at(p),
         lateral,
         groundOffset: o.y * UNIT_METRES * PIXEL_ASPECT,
-        body: o.parts ?? (o.hit === null ? null : Math.min(o.hit * UNIT_METRES, section.options.colored.get(o.image)!)),
+        body: o.parts ?? (o.hit === null ? null : Math.min(o.hit * UNIT_METRES, section.pictures.colored(o))),
         tread: TREADS.get(reflectedOf(image) ?? image),
       });
     }),

@@ -2,7 +2,7 @@
  * OUTRUN's things of several pieces ([Things of several
  * pieces](../../../docs/original-road-data.md#things-of-several-pieces), [OUTRUN road
  * data](../../../docs/outrun-road-data.md#things-of-several-pieces)): its placements' pieces joined into one picture
- * each, named as met across its roads, and the pictures built from the ROMs' pixels once every road is laid.
+ * each, named as met across its roads, the pictures built from the ROMs' pixels.
  */
 import { drawnName, reflectionName } from '../../graphics/sprite-mirror.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
@@ -16,7 +16,6 @@ import {
   reflectedPieces,
   type JoinPiece,
   type Laid,
-  type RoadPlan,
 } from '../shared/joined-pictures.js';
 import {
   boardColors,
@@ -29,21 +28,15 @@ import {
 import { floats, partsOnGrid, pictureBody, tableKey } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT, SHADOW_PEN } from '../sega-16/display.js';
 import { anchorPoint, OUTRUN_SPRITES, spritePixels } from '../sega-16/sprite-pixels.js';
+import { widthExtent } from '../out-run-hardware/strips.js';
 import { boardName, standsByEdge } from './outrun-boards.js';
 import type { ObjectPlacement } from './outrun-scenery.js';
-import {
-  OBJECT_ROUTINES,
-  objectAside,
-  objectSize,
-  routineFamily,
-  routinePixelUnits,
-  spritePalette,
-} from './outrun-sprites.js';
+import { objectAside, objectSize, spritePalette, type ObjectReads } from './outrun-sprites.js';
 import { UNIT_METRES } from './outrun-cross-section.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
 /** A placement as a piece: the piece, its original's id, and its base point's lateral and body (metres). */
-interface Placed {
+interface PlacedPiece {
   readonly piece: JoinPiece;
   readonly placement: ObjectPlacement;
   readonly id: string;
@@ -51,17 +44,10 @@ interface Placed {
   readonly body: number | null;
 }
 
-/** A piece of a joined arrangement: its use, its id, and its laid place's key. */
-interface ArrangedPiece {
-  readonly piece: JoinPiece;
-  readonly placement: ObjectPlacement;
-  readonly id: string;
-}
-
 /** One arrangement of pieces, named: its pieces (drawing order) and the palette combinations it is drawn in. */
 interface Arrangement {
   readonly name: string;
-  readonly pieces: readonly ArrangedPiece[];
+  readonly pieces: readonly PlacedPiece[];
   readonly combinations: Map<string, readonly number[]>;
   /** How many placements it stands as, over every road. */
   placed: number;
@@ -69,44 +55,55 @@ interface Arrangement {
   readonly mirrors?: { readonly of: Arrangement; readonly pieces: readonly number[] };
 }
 
-/** OUTRUN's joining across its roads (`joinRoad`), then its pictures (`pictures`). */
-export function outrunJoining(
-  main: Uint8Array,
+/**
+ * OUTRUN's things of several pieces, planned over every road ([Things of several
+ * pieces](../../../docs/original-road-data.md#things-of-several-pieces)): each road's placements with its things baked
+ * whole and its bands each one placement, and those things' pictures.
+ */
+export function joinedOutrun(
+  objects: ObjectReads,
   words: Uint32Array,
   metresAPosition: number,
   colored: (placement: ObjectPlacement) => number,
+  roads: readonly (readonly ObjectPlacement[])[],
 ) {
+  const { main } = objects;
   const arrangements = new Map<string, Arrangement>();
   const named = new Set<string>();
-  const extents = new Map<string, readonly [number, number]>();
-  const pieceNames = new Set<string>();
 
+  // Each picture's pixels as shown, turned once however often it stands.
+  const shownPixels = new Map<string, Uint8Array>();
   /** A placement's piece, as `layPieces` and `touchingThings` read it. */
-  const placedPiece = (o: ObjectPlacement): Placed => {
+  const placedPiece = (o: ObjectPlacement): PlacedPiece => {
     const { use } = o;
-    const pixelUnits = routinePixelUnits(main, use.routine);
-    const size = objectSize(main, use);
-    const pens = turned([...spritePixels(words, size, OUTRUN_SPRITES)], size.width, use.mirrored);
-    const byEdge = standsByEdge(main, use);
+    const { pixelUnits, family, lies } = objects.routine(use.routine);
+    const size = objectSize(objects, use);
+    const name = boardName(objects, use);
+    let pixels = shownPixels.get(name);
+    if (!pixels) {
+      pixels = Uint8Array.from(turned(spritePixels(words, size, OUTRUN_SPRITES), size.width, use.mirrored));
+      shownPixels.set(name, pixels);
+    }
+    const byEdge = standsByEdge(objects, use);
     // The board's base point, sprite pixels from its left edge, as the board stands it.
     const pointX = byEdge
       ? anchorPoint(use.anchor, size.width, 0, OUTRUN_SPRITES).x
-      : anchorPoint(use.anchor & 12, size.width, 0, OUTRUN_SPRITES).x + objectAside(main, use) / pixelUnits;
+      : anchorPoint(use.anchor & 12, size.width, 0, OUTRUN_SPRITES).x + objectAside(objects, use) / pixelUnits;
     // Its bottom edge below its anchor's height by the anchor's byte (top, bottom or middle).
     const anchorY = anchorPoint(use.anchor & 12, size.width, size.height, OUTRUN_SPRITES).y;
     const bottom = o.y / pixelUnits - (size.height - (anchorY + 0.5));
-    const id = tableKey(boardName(main, { ...use, mirrored: false })).replace(/^outrun-/, '');
+    const id = tableKey(name).replace(/^outrun-/, '');
     return {
       piece: {
         unit: o.unit,
         s: o.position * metresAPosition,
-        pixels: { width: size.width, height: size.height, pixels: Uint8Array.from(pens) },
+        pixels: { width: size.width, height: size.height, pixels },
         pixel: pixelUnits * UNIT_METRES,
         aspect: PIXEL_ASPECT,
         left: (o.x - (pointX + 0.5) * pixelUnits) * UNIT_METRES,
         bottom: bottom * pixelUnits * UNIT_METRES * PIXEL_ASPECT,
         floats: floats(o.y, pixelUnits),
-        joins: routineFamily(main, use.routine) === undefined && OBJECT_ROUTINES.get(use.routine)?.lies === undefined,
+        joins: family === undefined && !lies,
         order: o.order,
       },
       placement: o,
@@ -117,7 +114,7 @@ export function outrunJoining(
   };
 
   /** An arrangement's key: its pieces (id, mirroring, shading) at their laid places. */
-  const keyOf = (pieces: readonly ArrangedPiece[], laid: Laid, mirrored = false) =>
+  const keyOf = (pieces: readonly PlacedPiece[], laid: Laid, mirrored = false) =>
     JSON.stringify(
       pieces.map((p, k) => {
         const { x, y, times } = laid.places[k]!;
@@ -133,80 +130,63 @@ export function outrunJoining(
       }),
     );
 
-  /**
-   * One road's placements with its things of several pieces joined: each thing one placement at its nearest piece's
-   * station and its outer edges' middle, standing where a piece stands, else at its lowest colored row's height, its
-   * pieces' bodies its parts, its picture named as first met (`<original>-joined-<id>`, a reflection `-mirrored`,
-   * another arrangement of one name `-2` on).
-   */
-  // The plan over every road ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)),
-  // a piece its sprite, mirrored or not.
-  let plans: RoadPlan[] = [];
-  const plan = (roads: readonly (readonly ObjectPlacement[])[]) => {
-    plans = joinPlan(
-      roads.map((placements) =>
-        placements.map((o) => {
-          const { piece, id } = placedPiece(o);
-          return { ...piece, id: drawnName(id, o.use.mirrored) };
-        }),
-      ),
-    );
-    const named = (placements: readonly ObjectPlacement[], thing: readonly number[]) =>
-      thing.map((k) => drawnName(placedPiece(placements[k]!).id, placements[k]!.use.mirrored));
-    return plans.map((p, r) => ({
-      baked: p.baked.map((t) => named(roads[r]!, t)),
-      bands: p.bands.map((t) => named(roads[r]!, t)),
-      kept: p.kept.map((t) => ({ pieces: named(roads[r]!, t.pieces), reused: t.reused })),
-    }));
-  };
+  // A piece in the plan: its sprite, mirrored or not.
+  const planId = (p: PlacedPiece) => drawnName(p.id, p.placement.use.mirrored);
+  const placed = roads.map((placements) => placements.map(placedPiece));
+  const plans = joinPlan(placed.map((road) => road.map((p) => ({ ...p.piece, id: planId(p) }))));
 
   /**
-   * Road `road`'s placements by the plan: its things baked whole and its bands each one placement (`thing`), the pieces
-   * of its kept things as they are, a band written among them at its slot between the pieces the original draws under
-   * and over it (`bandOrder`).
+   * The arrangement `members` stand in, named as first met (`outrun-joined-<id>`, the exact reflection of one named
+   * before its `-mirrored`, another arrangement of one name `-2` on), drawn in their palettes too.
    */
-  const unlayered: string[] = [];
-  const joinRoad = (road: number, placements: readonly ObjectPlacement[]): ObjectPlacement[] => {
-    const plan = plans[road]!;
-    const placed = placements.map(placedPiece);
-    const things = [...plan.baked, ...plan.bands];
-    const joined = new Set(things.flat());
-    const out: ObjectPlacement[] = placements.filter((_, k) => !joined.has(k));
-    for (const thing of things) {
-      const members = thing.map((k) => placed[k]!);
-      const pieces = members.map(({ piece, placement, id }) => ({ piece, placement, id }));
+  const arranged = (members: readonly PlacedPiece[], laid: Laid): Arrangement => {
+    const key = keyOf(members, laid);
+    let arrangement = arrangements.get(key);
+    if (!arrangement) {
+      const twin = arrangements.get(keyOf(members, laid, true));
+      const reflected = twin?.mirrors ? undefined : twin;
+      const stem = `outrun-joined-${members[0]!.id}`;
+      let name = reflected ? reflectionName(reflected.name) : stem;
+      for (let n = 2; !reflected && named.has(name); n++) name = `${stem}-${n}`;
+      named.add(name);
+      arrangement = {
+        name,
+        pieces: members,
+        combinations: new Map(),
+        placed: 0,
+        ...(reflected ? { mirrors: { of: reflected, pieces: reflectedPieces(reflected.pieces, members) } } : {}),
+      };
+      arrangements.set(key, arrangement);
+    }
+    const palettes = members.map((m) => m.placement.use.palette);
+    arrangement.combinations.set(JSON.stringify(palettes), palettes);
+    arrangement.placed++;
+    return arrangement;
+  };
+  const things = plans.map((plan, road) =>
+    [...plan.baked, ...plan.bands].map((thing) => {
+      const members = thing.map((k) => placed[road]![k]!);
       const laid = layPieces(members.map((m) => m.piece));
-      const key = keyOf(pieces, laid);
-      let arrangement = arrangements.get(key);
-      if (!arrangement) {
-        // Named as first met: the exact reflection of one named before is its `-mirrored`.
-        const reflected = [...arrangements.values()].find(
-          (a) => !a.mirrors && keyOf(pieces, laid, true) === mirrorKey(a),
-        );
-        const stem = `outrun-joined-${pieces[0]!.id}`;
-        let name = reflected ? reflectionName(reflected.name) : stem;
-        for (let n = 2; !reflected && named.has(name); n++) name = `${stem}-${n}`;
-        named.add(name);
-        arrangement = {
-          name,
-          pieces,
-          combinations: new Map(),
-          placed: 0,
-          ...(reflected ? { mirrors: { of: reflected, pieces: reflectedPieces(reflected.pieces, pieces) } } : {}),
-        };
-        arrangements.set(key, arrangement);
-        for (const p of pieces) pieceNames.add(boardName(main, p.placement.use));
-      }
-      const palettes = members.map((m) => m.placement.use.palette);
-      arrangement.combinations.set(JSON.stringify(palettes), palettes);
-      arrangement.placed++;
-      // Its place: its outer edges' middle; standing where a piece stands, else its lowest colored row's height.
+      return { thing, members, laid, arrangement: arranged(members, laid) };
+    }),
+  );
+
+  /**
+   * Road `road`'s placements by the plan: each thing one placement at its nearest piece's station and its outer edges'
+   * middle, standing where a piece stands, else at its lowest colored row's height, its pieces' bodies its parts; the
+   * pieces of its kept things as they are, a band written among them at its slot between the pieces the original draws
+   * under and over it (`bandOrder`).
+   */
+  const unlayered = new Set<string>();
+  const joinRoad = (road: number): ObjectPlacement[] => {
+    const [plan, placements] = [plans[road]!, roads[road]!];
+    const joined = new Set(things[road]!.flatMap(({ thing }) => thing));
+    const out: ObjectPlacement[] = placements.filter((_, k) => !joined.has(k));
+    for (const { thing, members, laid, arrangement } of things[road]!) {
       const crop = croppedPieces(laid);
       const middle = crop.left + (crop.width * crop.fine) / 2;
       const stands = members.some((m) => !m.piece.floats);
       const height = stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect;
-      const columns = Math.max(1, Math.round(crop.width * texelsAPixel(crop.fine, PIXEL_ASPECT).across));
-      extents.set(arrangement.name, [-columns / 80, columns / 80]);
       // Written where its first piece in the document is: the nearest, of pieces as near the lowest slot.
       const nearest = members.reduce((a, b) =>
         b.placement.position < a.placement.position ||
@@ -218,7 +198,7 @@ export function outrunJoining(
       // A band among its kept thing's pieces: at a slot between those drawn under it and those over it.
       const kept = plan.bands.includes(thing) ? plan.kept.find((t) => t.pieces.includes(thing[0]!)) : undefined;
       const slot = kept ? bandOrder(thing, kept, (k) => placements[k]!.slot) : null;
-      if (kept && slot === null) unlayered.push(pieces.map((p) => p.id).join('+'));
+      if (kept && slot === null) unlayered.add(members.map((p) => p.id).join('+'));
       out.push({
         ...nearest.placement,
         ...(slot === null ? {} : { slot }),
@@ -233,16 +213,13 @@ export function outrunJoining(
     return out.sort((a, b) => a.position - b.position || a.slot - b.slot);
   };
 
-  /** An arrangement's reflection's key. */
-  const mirrorKey = (a: Arrangement) => keyOf(a.pieces, layPieces(a.pieces.map((p) => p.piece)));
-
   /**
-   * Each arrangement's picture: its pieces laid at the original's own size and cropped, its colors their (piece, pen)
+   * An arrangement's picture: its pieces laid at the original's own size and cropped, its colors their (piece, pen)
    * pairs in every combination it is drawn in (`joinedColors`), through the sprites' rules once, each piece's pen 10
    * clear where it is drawn with shadows allowed; a reflection its arrangement's picture mirrored. With what the report
    * says of it.
    */
-  const pictures = () => {
+  const picture = (a: Arrangement) => {
     const build = (a: Arrangement, combinations: readonly (readonly number[])[]) => {
       const laid = croppedPieces(layPieces(a.pieces.map((p) => p.piece)));
       const colors = joinedColors(
@@ -272,44 +249,51 @@ export function outrunJoining(
       const point = { x: grid.width / 2 - 0.5, y: grid.anchorY };
       return { grid, point, colors, laid };
     };
-    return [...arrangements.values()].map((a) => {
-      const own = a.mirrors?.of ?? a;
-      const combinations = [...a.combinations.values()].map((palettes) =>
-        a.mirrors ? own.pieces.map((_, i) => palettes[a.mirrors!.pieces.indexOf(i)]!) : palettes,
-      );
-      const made = build(own, combinations);
-      const mirrored = a.mirrors !== undefined;
-      const indices = turned(made.grid.indices, made.grid.width, mirrored);
-      const point = mirrored ? { ...made.point, x: made.grid.width - 1 - made.point.x } : made.point;
-      const master = namedBoardMaster(a.name, made.grid, indices, point, made.colors.palettes);
-      return {
+    const own = a.mirrors?.of ?? a;
+    const combinations = [...a.combinations.values()].map((palettes) =>
+      a.mirrors ? own.pieces.map((_, i) => palettes[a.mirrors!.pieces.indexOf(i)]!) : palettes,
+    );
+    const made = build(own, combinations);
+    const mirrored = a.mirrors !== undefined;
+    const indices = turned(made.grid.indices, made.grid.width, mirrored);
+    const point = mirrored ? { ...made.point, x: made.grid.width - 1 - made.point.x } : made.point;
+    const master = namedBoardMaster(a.name, made.grid, indices, point, made.colors.palettes);
+    return {
+      name: a.name,
+      image: courseImageFile(master),
+      extent: widthExtent(made.grid.width),
+      report: {
         name: a.name,
-        image: courseImageFile(master),
-        report: {
-          name: a.name,
-          pieces: a.pieces.map((p) => p.id),
-          placements: a.placed,
-          texels: [made.grid.width, made.grid.height],
-          colors: made.colors.distinct,
-          replaced: Math.round(made.colors.replaced * 1000) / 1000,
-          parts: a.pieces.filter((p) => p.placement.hit !== null).length,
-          rounded: made.laid.places.flatMap((place, k) =>
-            place.off[0] || place.off[1] ? [{ piece: a.pieces[k]!.id, off: place.off }] : [],
-          ),
-        },
-      };
-    });
+        pieces: a.pieces.map((p) => p.id),
+        placements: a.placed,
+        texels: [made.grid.width, made.grid.height],
+        colors: made.colors.distinct,
+        replaced: Math.round(made.colors.replaced * 1000) / 1000,
+        parts: a.pieces.filter((p) => p.placement.hit !== null).length,
+        rounded: made.laid.places.flatMap((place, k) =>
+          place.off[0] || place.off[1] ? [{ piece: a.pieces[k]!.id, off: place.off }] : [],
+        ),
+      },
+    };
   };
 
   return {
-    plan,
-    joinRoad,
-    pictures,
-    /** The bands whose layering among their kept things' pieces the original's cannot be kept. */
-    unlayered: () => [...new Set(unlayered)],
-    /** The joined pictures' extents across, metres, by name. */
-    extents,
+    /** Each road's placements, its things joined. */
+    roads: roads.map((_, road) => joinRoad(road)),
+    /** The joined pictures, by name, each with its extent across, metres. */
+    pictures: new Map([...arrangements.values()].map((a) => [a.name, picture(a)])),
     /** The pieces' pictures' names a joined picture draws. */
-    pieces: () => [...pieceNames],
+    pieces: new Set([...arrangements.values()].flatMap((a) => a.pieces.map((p) => p.placement.image))),
+    /** What the plan makes of each road's things, by their pieces. */
+    plan: plans.map((plan, road) => {
+      const pieces = (thing: readonly number[]) => thing.map((k) => planId(placed[road]![k]!));
+      return {
+        baked: plan.baked.map(pieces),
+        bands: plan.bands.map(pieces),
+        kept: plan.kept.map((t) => ({ pieces: pieces(t.pieces), reused: t.reused })),
+      };
+    }),
+    /** The bands whose layering among their kept things' pieces the original's cannot be kept. */
+    unlayered: [...unlayered],
   };
 }

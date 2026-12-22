@@ -278,6 +278,8 @@ export function readSceneryType(main: Uint8Array, type: number) {
   const frequency = word(main, address),
     last = word(main, address + 2);
   if (last % 8) throw romDiffers(`Scenery type ${type}'s last entry's offset ${last} is not a multiple of 8`);
+  // Its pattern of turns brings out an entry for each 1 it carries out: with none it brings out nothing for ever.
+  if (!frequency) throw romDiffers(`Scenery type ${type} brings out nothing`);
   const list: SceneryEntry[] = [];
   for (let offset = 0; offset <= last; offset += 8) {
     const a = address + 4 + offset;

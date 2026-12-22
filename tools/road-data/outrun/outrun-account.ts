@@ -6,7 +6,7 @@ import { accountRow, readAccount, tally, wholeTable, type NotPlacedReason } from
 import { instruction } from '../cpu/program-words.js';
 import type { Colors } from '../out-run-hardware/road-tables.js';
 import { OUTRUN_ROUTES } from './outrun-constants.js';
-import { goalSceneReads } from './outrun-goal-figures.js';
+import type { GoalScene } from './outrun-goal-figures.js';
 import type { Stage } from './outrun-road.js';
 import type { EntryRead, ReadOutcome } from './outrun-scenery.js';
 
@@ -33,8 +33,8 @@ function across(outcomes: Iterable<ReadOutcome>): NotPlacedReason | 'placed' {
 
 /**
  * OUTRUN's account over the roads raised: the scenery types' entries their runs brought out (`entries`, every road's),
- * how the start's records and the flag waver ended on each road (`startReads`, each road's in `starts`' order, the
- * flag waver last), the goals' scenes whose roads were raised, and each stage's background, colors and ground.
+ * how the start's records and the flag waver ended on each road (`startReads`, each road's in their order, the
+ * flag waver last), the scenes of the goals whose roads were raised (`goals`), and each stage's background, colors and ground.
  */
 export function outrunAccount(
   main: Uint8Array,
@@ -45,7 +45,7 @@ export function outrunAccount(
     readonly rows: readonly (readonly number[])[];
     readonly entries: readonly EntryRead[];
     readonly startReads: readonly (readonly ReadOutcome[])[];
-    readonly goals: ReadonlySet<number>;
+    readonly goals: readonly GoalScene[];
   },
 ) {
   const { stages } = inputs;
@@ -78,7 +78,6 @@ export function outrunAccount(
       const shown = name === 'centreLine' ? s.colors.surface : colors;
       return colors.words.map((w, k) => (name !== 'centreLine' && k < 2) || w === shown.words[k % 2]);
     });
-  const goals = [...inputs.goals].flatMap((g) => goalSceneReads(main, g));
   const perStage = (table: string, read: string) => wholeTable(table, read, stages.length);
   return readAccount([
     accountRow({ table: "scenery types' entries", read: 'M 0x3CB2', ...tally(entries.values(), across) }),
@@ -91,7 +90,14 @@ export function outrunAccount(
       ),
     }),
     accountRow({ table: 'the flag waver', read: 'M 0x5E94', ...tally([startOutcomes(starts - 1)], across) }),
-    accountRow({ table: 'the figures after the goals', read: 'M 0x588A', ...tally(goals, (reason) => reason) }),
+    accountRow({
+      table: 'the figures after the goals',
+      read: 'M 0x588A',
+      ...tally(
+        inputs.goals.flatMap((scene) => scene.reads),
+        (reason) => reason,
+      ),
+    }),
     perStage("backgrounds' layers", 'M 0xD9C6'),
     perStage('sky ramps', 'M 0x8D06'),
     perStage('tile palettes', 'M 0xDD94'),
