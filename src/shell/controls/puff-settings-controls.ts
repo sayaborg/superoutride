@@ -12,7 +12,6 @@ import {
   type PuffThrowRecord,
 } from '../../content/puff-catalog.js';
 import { rgb555ToRgba, rgba, rgbaToRgb555, unpackRgba } from '../../image/rgb555.js';
-import { setTreadLayers, type SurfaceMaterialCatalog, type TreadLayer } from '../../course/surface-material.js';
 
 const KIND_FIELDS: readonly (readonly [label: string, key: keyof PuffMotion | keyof PuffLook, unit: string])[] = [
   ['Release', 'releaseDegrees', '°'],
@@ -25,8 +24,8 @@ const KIND_FIELDS: readonly (readonly [label: string, key: keyof PuffMotion | ke
   ['Dot', 'dotTexels', 'texels'],
 ];
 
-/** The choice of a hard surface: nothing of it flies. */
-const HARD = 'hard';
+/** The choice of a hard surface, nothing of which flies: its value is empty, as no kind's name is. */
+const HARD = { value: '', text: 'hard' };
 
 /** An RGB555 color as `#rrggbb`, and back to its nearest RGB555 color. */
 const hexOf = (rgb555: number) => {
@@ -40,17 +39,15 @@ const rgb555Of = (hex: string) => {
 
 /**
  * DEV's PUFFS group, the puff document's values as number fields, choices and a color: how far flying ground's color
- * goes toward white; a chosen kind's six motion
- * values, its particles and dot size and its own color (a kind without one takes the ground's); a chosen surface, hard
- * or the kind its soft ground throws, its work per puff and its mass per puff, and the depth its treads lie at (its
- * material's layer's, which a tire pushes aside; none for a material without a layer); a chosen touching side's kind and
- * work per puff; and the exhaust's kind. A kind's changed shape bakes its pictures anew. `checkPuffNumber` and
- * `checkPuffKind` are the values' one check; the ground throws only kinds without a color of their
- * own and the sides and the exhaust only kinds with one; a value refused keeps the previous one. The group starts from,
- * and its reset returns to, the delivered document; `read` returns the same object until a value changes. A change
- * applies to the puffs thrown after it.
+ * goes toward white; a chosen kind's six motion values, its particles and dot size and its own color (a kind without
+ * one takes the ground's); a chosen surface, hard or the kind its soft ground throws, its work per puff and its mass per
+ * puff; a chosen touching side's kind and work per puff; and the exhaust's kind. A kind's changed shape bakes its
+ * pictures anew. `checkPuffNumber` and `checkPuffKind` are the values' one check; the ground throws only kinds without a
+ * color of their own and the sides and the exhaust only kinds with one; a value refused keeps the previous one. The
+ * group starts from, and its reset returns to, the delivered document; `read` returns the same object until a value
+ * changes. A change applies to the puffs thrown after it.
  */
-export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, materials: SurfaceMaterialCatalog) {
+export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   const initial = puffs.source;
   let current: PuffDocument = initial;
   const kindNames = Object.keys(initial.kinds);
@@ -70,10 +67,11 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
     listeners.push({ element, type, listener });
   };
   const inputs: HTMLElement[] = [];
-  const select = (label: string, options: readonly string[]) => {
+  const select = (label: string, names: readonly string[], none: typeof HARD | null = null) => {
     const element = document.createElement('select');
     element.setAttribute('aria-label', label);
-    for (const option of options) element.append(new Option(option, option));
+    if (none) element.append(new Option(none.text, none.value));
+    for (const name of names) element.append(new Option(name, name));
     element.addEventListener('keydown', key);
     inputs.push(element);
     return element;
@@ -124,14 +122,14 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
     if (kind.color !== undefined) color.value = hexOf(kind.color);
   };
 
-  // What wears and throws: a kind and its work per puff, the choice's `kinds`.
-  const thrower = (label: string, kinds: readonly string[]) => {
-    const kind = select(`${label} kind`, kinds);
+  // What wears and throws: a kind and its work per puff, the choice's `kinds`, or `none`.
+  const thrower = (label: string, kinds: readonly string[], none: typeof HARD | null = null) => {
+    const kind = select(`${label} kind`, kinds, none);
     const work = input(`${label} work`, 'number');
     return { kind, work, rows: [labelled('Kind', kind, ''), labelled('Work', work, 'J per puff')] };
   };
   const showThrower = (record: PuffThrowRecord | null, fields: ReturnType<typeof thrower>) => {
-    fields.kind.value = record?.kind ?? HARD;
+    fields.kind.value = record?.kind ?? HARD.value;
     fields.work.disabled = record === null;
     fields.work.value = record === null ? '' : String(record.joulesPerPuff);
   };
@@ -149,12 +147,8 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
   // The delivered document's first soft surface, which a surface turned soft takes its mass from; without one, every
   // surface stays hard.
   const soft = Object.values(initial.surfaces).find((entry) => entry !== null);
-  const surface = thrower('Surface', soft ? [HARD, ...grounds] : [HARD]);
+  const surface = thrower('Surface', soft ? grounds : [], HARD);
   const mass = input('Surface mass', 'number');
-  const depth = input('Tread depth', 'number');
-  // The layers changed here, by material; a tread of another lies in its material's own.
-  const layers = new Map<string, TreadLayer>();
-  const layerOf = (id: string) => layers.get(id) ?? materials.get(id)!.tread;
   const setSurface = (record: PuffGroundRecord | null) => {
     current = { ...current, surfaces: { ...current.surfaces, [surfaceChoice.value]: record } };
   };
@@ -163,15 +157,12 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
     showThrower(record, surface);
     mass.disabled = record === null;
     mass.value = record === null ? '' : String(record.kilogramsPerPuff);
-    const layer = layerOf(surfaceChoice.value);
-    depth.disabled = !layer;
-    depth.value = layer ? String(layer.depth) : '';
   };
   // A hard surface turned soft starts from the tire's touching work and the delivered first soft surface's mass.
   listen(surface.kind, 'change', () => {
     const record = current.surfaces[surfaceChoice.value]!;
     setSurface(
-      surface.kind.value === HARD
+      surface.kind.value === HARD.value
         ? null
         : {
             kind: surface.kind.value,
@@ -193,15 +184,6 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
       setSurface(record);
     } catch {
       // The mass check refused it: keep the previous record.
-    }
-    showSurface();
-  });
-  // A depth is 0 or more metres; a refused one keeps the previous depth.
-  listen(depth, 'change', () => {
-    const value = Number(depth.value);
-    if (value >= 0 && Number.isFinite(value)) {
-      layers.set(surfaceChoice.value, { ...layerOf(surfaceChoice.value)!, depth: value });
-      setTreadLayers(layers);
     }
     showSurface();
   });
@@ -257,7 +239,6 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
   };
   listen(reset, 'click', () => {
     current = initial;
-    layers.clear();
     showAll();
   });
   listen(kindChoice, 'change', showKind);
@@ -274,7 +255,6 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
     surfaceChoice,
     ...surface.rows,
     labelled('Mass', mass, 'kg per puff'),
-    labelled('Tread depth', depth, 'm'),
     sideChoice,
     ...side.rows,
     labelled('Exhaust', exhaust, ''),
@@ -287,7 +267,6 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
     dispose(): void {
       for (const { element, type, listener } of listeners) element.removeEventListener(type, listener);
       for (const element of inputs) element.removeEventListener('keydown', key);
-      layers.clear();
       host.replaceChildren();
     },
   };

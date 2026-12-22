@@ -1,4 +1,4 @@
-import { TREAD_TIRE_WIDTH, treadLayer } from '../../course/surface-material.js';
+import { TREAD_TIRE_WIDTH } from '../../course/surface-material.js';
 import { add3, cross3, dot3, scale3, sub3 } from '../../core/vector3.js';
 import type { ContactObservation } from './vehicle-contact.js';
 import type { BodyKinematics } from './vehicle-state.js';
@@ -25,9 +25,7 @@ export function addTreadPush(
   const { force, moment, arm, point, velocity, a } = workspace;
   const normal = contact.surface.normal;
   for (const tire of contact.tires) {
-    const tread = tire.tread;
-    if (!tread) continue;
-    const layer = treadLayer(tread.material);
+    const layer = tire.tread?.material.tread;
     if (!layer) continue;
     // The tire's place, beside the contact along the body's right, and its velocity there; the part along the ground.
     add3(contact.contactPoint, scale3(body.right, tire.lateral, a), point);
