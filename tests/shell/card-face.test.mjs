@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { setFlagsFromString } from 'node:v8';
-import { runInNewContext } from 'node:vm';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadTextTiles } from '../../src/content/text-tiles-catalog.js';
 import { COURSE_INDEX_FIGURES, COURSE_INDEX_MAP, loadCourseIndex } from '../../src/content/course-index.js';
@@ -198,21 +196,15 @@ test('in every style the card of the longest vehicle the listing admits stays wi
   }
 });
 
-test('the pictures held are those of the cards held, one a card, however many faces they have shown', () => {
-  setFlagsFromString('--expose_gc');
-  const gc = runInNewContext('gc');
-  const used = () => (gc(), process.memoryUsage().arrayBuffers);
-  const faces = createCardFaces(tiles, () => CARD_STYLES[0]),
+test('a card holds the one face it shows: it is painted as it changes, and what it showed before is not kept', () => {
+  let painted = 0;
+  const plain = (...args) => (painted++, CARD_STYLES[0].plain(...args)),
+    faces = createCardFaces(tiles, () => ({ ...CARD_STYLES[0], plain })),
     frame = new SoftwareSurface(320, 240),
     card = {};
-  const show = (held, i) => faces.draw(frame, held, { name: `NAME ${i}`, line: '', dim: false }, CARD.x, CARD.y);
-  show(card, 0);
-  const one = used(),
-    picture = CARD.columns * 8 * CARD.rows * 8 * 2;
-  // One card showing face after face, and row after row of cards let go.
-  for (let i = 0; i < 100; i++) show(card, i);
-  for (let i = 0; i < 100; i++) show({}, i);
-  assert.ok(used() - one < 10 * picture);
+  const show = (name) => faces.draw(frame, card, { name, line: '', dim: false }, CARD.x, CARD.y);
+  for (const name of ['A', 'A', 'B', 'B', 'A']) show(name);
+  assert.equal(painted, 3);
 });
 
 test('a page with several faces turns them by line thinning, each row the face before or the face that comes', () => {
