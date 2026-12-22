@@ -8,6 +8,7 @@ import { createVehicle, updateVehicle, type VehicleState } from '../../src/vehic
 import { createVehicleModel, type VehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
 import { sampleEngineTorque } from '../../src/vehicle/physics/automatic-powertrain.js';
 import { createSteeringRule, driverSteering } from '../../src/vehicle/steering-rule.js';
+import { rollingDrivenWheelOmega } from '../../src/vehicle/physics/vehicle-definitions.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 
 /** Flat 60 km, dry unit-grip asphalt, no wind, no other actors; ordinary product physics and controls. */
@@ -120,7 +121,8 @@ export function measureRacingVehicle(
   const steering = driverSteering(driving.compiledDriving.defaultSteering, model);
   const vehicle = createVehicle(model, world, { s: 100, l: 0, initialSpeed: 0 });
   const p = model.compiledVehicle.powertrain,
-    radius = model.compiledVehicle.rearStation.rollingRadius;
+    // The driven wheels' turn a metre of road (rad/m) without slip, whichever wheels the engine drives.
+    drivenPerMetre = rollingDrivenWheelOmega(model.compiledVehicle, 1, 1);
   const targets: Record<string, { time: number; distance: number }> = {};
   const shifts: { time: number; kph: number; from: number; to: number; fromRpm: number; toRpm: number }[] = [];
   const samples = [];
@@ -156,10 +158,7 @@ export function measureRacingVehicle(
       const wheelKW = shaftKW * model.powertrain.drivelineEfficiency;
       const dragKW = (entry.mechanics.quadraticDrag * speed ** 3) / 1000;
       const rollingKW = (0.014 * entry.mechanics.mass * 9.80665 * speed) / 1000;
-      const rollingRpm = ((speed / radius) * p.gearRatios[gear - 1]! * p.finalDriveRatio * 30) / Math.PI;
-      const rear = vehicle.tires.rear;
-      const slipSpeed = rear.wheelSpeed - rear.longitudinalVelocity;
-      const rearPatchForce = Math.abs(slipSpeed) > 1e-8 ? rear.longitudinalPower / slipSpeed : 0;
+      const rollingRpm = (speed * drivenPerMetre * p.gearRatios[gear - 1]! * p.finalDriveRatio * 30) / Math.PI;
       samples.push({
         time,
         kph,
@@ -173,13 +172,11 @@ export function measureRacingVehicle(
         rollingKW,
         coupledSlip: rpm / rollingRpm - 1,
         availableDriveForce:
-          (sampleEngineTorque(p, rpm) *
-            p.gearRatios[gear - 1]! *
-            p.finalDriveRatio *
-            model.powertrain.drivelineEfficiency) /
-          radius,
-        rearPatchForce,
-        deliveredWheelKW: (rearPatchForce * rear.wheelSpeed) / 1000,
+          sampleEngineTorque(p, rpm) *
+          p.gearRatios[gear - 1]! *
+          p.finalDriveRatio *
+          model.powertrain.drivelineEfficiency *
+          drivenPerMetre,
         tireSlipKW: (vehicle.tires.front.longitudinalPower + vehicle.tires.rear.longitudinalPower) / 1000,
         clutchLocked: vehicle.powertrain.clutchLocked,
         roadForce: speed > 0 ? ((dragKW + rollingKW) * 1000) / speed : 0,
@@ -217,9 +214,8 @@ export function measureRacingVehicle(
     id: entry.compiledVehicle.id,
     seconds,
     massKg: entry.mechanics.mass,
-    rollingRadius: radius,
     redlineKph: p.gearRatios.map(
-      (ratio) => (p.redlineRpm * 2 * Math.PI * radius * 60) / (ratio * p.finalDriveRatio * 1000),
+      (ratio) => (p.redlineRpm * 2 * Math.PI * 60) / (ratio * p.finalDriveRatio * drivenPerMetre * 1000),
     ),
     targets,
     shifts,

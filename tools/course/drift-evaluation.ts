@@ -38,7 +38,7 @@ import { createCourseScene } from '../../src/view/course-scene.js';
  * style at a utilization, under that style's steering rule and the vehicle's own wheel slip protection (a DRIFT SPEC
  * vehicle's is the drift style's: ABS without TCS and MSR). It prints the drive's measures as a Markdown row: time,
  * recoveries, spins, the sideslip's most, the distance driven sliding past `DRIFT_ANGLE` and its longest run, and the
- * most the vehicle strayed from its path once on it.
+ * most the vehicle strayed from its path once on it (`never on it` where it never came onto it).
  */
 
 const USAGE =
@@ -133,15 +133,15 @@ async function drive(
     drifted = 0,
     run = 0,
     longest = 0,
-    mostAway = 0,
     entries = 0,
     givenUp = 0,
     side = 0,
     given = 0,
     plannedCorners = 0,
     planned = false,
-    onPath = false,
     driftedHeld = 0;
+  /** The most the vehicle strayed from the path once on it; null until it comes onto it. */
+  let mostAway: number | null = null;
   const gears = new Map<number, number>();
   race.start();
   const maxTicks = Math.ceil((READY_SECONDS + LAP_SECONDS * laps) / SIM_DT);
@@ -172,7 +172,7 @@ async function drive(
     const speed = Math.hypot(vehicle.longitudinalSpeed, vehicle.lateralSpeed);
     const sideslip =
       speed > SIDESLIP_SPEED ? Math.abs(Math.atan2(vehicle.lateralSpeed, vehicle.longitudinalSpeed)) / DEGREE : 0;
-    mostSideslip = Math.max(mostSideslip, Math.min(sideslip, SPIN_ANGLE));
+    mostSideslip = Math.max(mostSideslip, sideslip);
     if (sideslip > SPIN_ANGLE && !spinning) spins++;
     spinning = sideslip > SPIN_ANGLE;
     if (sideslip > DRIFT_ANGLE && !spinning) {
@@ -193,8 +193,7 @@ async function drive(
       gears.set(vehicle.powertrain.gear, (gears.get(vehicle.powertrain.gear) ?? 0) + speed * SIM_DT);
     // The path is measured from once the vehicle has come onto it from its grid slot.
     const away = Math.abs(vehicle.course.l - lane(vehicle.course.s));
-    if (away < ON_PATH) onPath = true;
-    if (onPath) mostAway = Math.max(mostAway, away);
+    if (mostAway !== null || away < ON_PATH) mostAway = Math.max(mostAway ?? 0, away);
   }
   const row = [
     course.id,
@@ -208,7 +207,7 @@ async function drive(
     `${drifted.toFixed(0)} m`,
     `${longest.toFixed(0)} m`,
     `${driftedHeld.toFixed(0)} m`,
-    `${mostAway.toFixed(1)} m`,
+    mostAway === null ? 'never on it' : `${mostAway.toFixed(1)} m`,
     `${plannedCorners} / ${entries} / ${givenUp}`,
     [...gears]
       .sort(([a], [b]) => a - b)
