@@ -1,7 +1,6 @@
 import type {
   CompiledPuffs,
   PuffDocument,
-  PuffEvent,
   PuffGroundRecord,
   PuffKindRecord,
   PuffThrowRecord,
@@ -65,7 +64,7 @@ interface PuffScene {
  * The puffs vehicles throw ([Puffs](../../docs/puffs.md)), owned by the observer like its vehicle sprites.
  * Each fixed step `advance` flies every puff, then each vehicle within the drawing depth throws, from its rear alone:
  * from the work its rubbing contacts lost (its rear tire on the ground, its body bottoming on the ground), one puff per
- * whole work per puff carried, and one puff per event (`event`). On hard ground the touching side wears and throws its kind in its own color; soft ground throws its own kind in its drawn color. It reads the records of
+ * whole work per puff carried, and one puff per flame of its exhaust. On hard ground the touching side wears and throws its kind in its own color; soft ground throws its own kind in its drawn color. It reads the records of
  * `records` at that step; `sprites` gives every puff's picture for the frame, the size nearest its diameter in its color,
  * of the pictures baked from its kind's record.
  * It draws no randomness.
@@ -170,16 +169,18 @@ export function createPuffs(
     return { material, tread, soft: soft !== null, record: (soft ?? document.sides[side]) as PuffThrowRecord };
   };
 
-  /** One vehicle's rubbing and exhaust over a step, at its rear. */
-  const throwFrom = (actor: CompetitorObservation, scene: PuffScene, state: VehicleState) => {
+  /** One vehicle's rubbing and its exhaust's `flames` over a step, at its rear. */
+  const throwFrom = (actor: CompetitorObservation, scene: PuffScene, state: VehicleState, flames: number) => {
     const vehicle = compiled.get(actor.vehicleId)!;
     const sinYaw = Math.sin(actor.yaw),
       cosYaw = Math.cos(actor.yaw);
     // A point `forward` along the body and `lateral` to its right.
     const atX = (forward: number, lateral: number) => actor.x + sinYaw * forward + cosYaw * lateral;
     const atZ = (forward: number, lateral: number) => actor.z + cosYaw * forward - sinYaw * lateral;
-    // The body's rear end, its overhangs taken as equal: half its length behind the middle of its axles.
+    // The middle of the body's rear end, its overhangs taken as equal: half its length behind the middle of its axles.
     const rearEnd = (vehicle.frontAxle - vehicle.rearAxle) / 2 - vehicle.overallLength / 2;
+    const rearX = atX(rearEnd, 0),
+      rearZ = atZ(rearEnd, 0);
 
     // The rear tires, each at its place across the rear track, one alone for a single track: each its share of the
     // rear's sliding work, and on soft ground of its rolling resistance's, and on a tread the layer it pushes aside, the
@@ -230,25 +231,17 @@ export function createPuffs(
     }
     // The body: bottoming at its rear end's middle on the ground, thrown from the road's height with the body's velocity
     // over the ground, turned `releaseDegrees` up, as the tread's is. What flies is the ground's.
-    const speed = Math.hypot(actor.longitudinalSpeed, actor.lateralSpeed);
-    const body = (
-      carried: 'bottom',
-      work: number,
-      lateral: number,
-      rubbed: (x: number, z: number) => { readonly soft: boolean; readonly record: PuffThrowRecord } | null,
-    ) => {
-      const x = atX(rearEnd, lateral),
-        z = atZ(rearEnd, lateral);
-      const face = rubbed(x, z);
-      if (!face) return;
-      state[carried] += work / face.record.joulesPerPuff;
+    const face = wearing(actor, scene, rearX, rearZ, 'body');
+    if (face) {
+      state.bottom += actor.rubs.bottom / face.record.joulesPerPuff;
       const kind = document.kinds[face.record.kind]!;
       const color = face.soft ? null : (kind.color ?? null);
       const release = (kind.releaseDegrees * Math.PI) / 180;
-      const along = actor.longitudinalSpeed * Math.cos(release),
+      const speed = Math.hypot(actor.longitudinalSpeed, actor.lateralSpeed),
+        along = actor.longitudinalSpeed * Math.cos(release),
         across = actor.lateralSpeed * Math.cos(release);
-      const thrown = throws(state[carried]);
-      state[carried] %= 1;
+      const thrown = throws(state.bottom);
+      state.bottom %= 1;
       for (let k = thrown; k > 0; k--)
         throwAt(
           actor,
@@ -256,37 +249,30 @@ export function createPuffs(
           face.record.kind,
           color,
           face.soft,
-          x,
-          z,
+          rearX,
+          rearZ,
           0,
           sinYaw * along + cosYaw * across,
           speed * Math.sin(release),
           cosYaw * along - sinYaw * across,
         );
-    };
-    body('bottom', actor.rubs.bottom, 0, (x, z) => wearing(actor, scene, x, z, 'body'));
-  };
-
-  /** One puff of `event`'s kind from `actor`: at its rear end's middle, its rear wheel's radius up, with its velocity. */
-  const event = (actor: CompetitorObservation, scene: PuffScene, name: PuffEvent) => {
-    const vehicle = compiled.get(actor.vehicleId)!;
-    const kind = document.events[name].kind;
-    const sinYaw = Math.sin(actor.yaw),
-      cosYaw = Math.cos(actor.yaw);
-    const rearEnd = (vehicle.frontAxle - vehicle.rearAxle) / 2 - vehicle.overallLength / 2;
-    throwAt(
-      actor,
-      scene,
-      kind,
-      document.kinds[kind]!.color!,
-      false,
-      actor.x + sinYaw * rearEnd,
-      actor.z + cosYaw * rearEnd,
-      vehicle.rearStation.rollingRadius,
-      sinYaw * actor.longitudinalSpeed + cosYaw * actor.lateralSpeed,
-      0,
-      cosYaw * actor.longitudinalSpeed - sinYaw * actor.lateralSpeed,
-    );
+    }
+    // The exhaust: one puff per flame at the same point, its rear wheel's radius up, with the body's velocity.
+    const { kind } = document.events.exhaust;
+    for (let k = throws(flames); k > 0; k--)
+      throwAt(
+        actor,
+        scene,
+        kind,
+        document.kinds[kind]!.color!,
+        false,
+        rearX,
+        rearZ,
+        radius,
+        sinYaw * actor.longitudinalSpeed + cosYaw * actor.lateralSpeed,
+        0,
+        cosYaw * actor.longitudinalSpeed - sinYaw * actor.lateralSpeed,
+      );
   };
 
   return Object.freeze({
@@ -318,13 +304,12 @@ export function createPuffs(
         const { afterfire, fuelCut } = actor.powertrain;
         const state = states.get(actor.id) ?? { tires: [0, 0], bottom: 0, afterfire, fuelCut };
         seen.set(actor.id, state);
-        const fires = afterfire - state.afterfire + (fuelCut && !state.fuelCut ? 1 : 0);
+        const flames = afterfire - state.afterfire + (fuelCut && !state.fuelCut ? 1 : 0);
         state.afterfire = afterfire;
         state.fuelCut = fuelCut;
         const depth = scene.depth(camera, actor.course.s);
         if (depth < RENDER_NEAR_DEPTH_METERS || depth > RENDER_FAR_DEPTH_METERS) continue;
-        throwFrom(actor, scene, state);
-        for (let k = throws(fires); k > 0; k--) event(actor, scene, 'exhaust');
+        throwFrom(actor, scene, state, flames);
       }
     },
     /** Every puff's picture this frame, standing at its base point and casting no shadow; reused frame to frame. */
