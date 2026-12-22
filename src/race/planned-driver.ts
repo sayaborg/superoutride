@@ -1048,7 +1048,8 @@ export function plannedSteering(
   // The steering rule's own definition read backwards: the input is the yaw rate asked over the full input's; the
   // loads are no part of it (K, 2026-11-17).
   const full = fullSteeringYawRate(model, steering, grip, car.longitudinalSpeed, car.lateralSpeed);
-  return clamp(lateral / speed / full, -1, 1);
+  // Where the front has no turn to give (no grip, or the rack at its stop) any input asks the same: the path's side.
+  return full > 0 ? clamp(lateral / speed / full, -1, 1) : Math.sign(lateral);
 }
 
 /** The index of the plan's segment holding the station `ahead` metres along the path from the vehicle. */

@@ -49,3 +49,10 @@ test('the input is the yaw rate the path asks over the yaw rate full input asks'
   // A path tighter than full input turns asks full input.
   assert.equal(plannedSteering(model, steering, read, 1, 1 / 20, 0, 0), 1);
 });
+
+test('where full input turns nothing the input is the side the path asks, and none on it', () => {
+  const read = { ...car(1), lateralSpeed: 0 };
+  assert.equal(plannedSteering(model, steering, read, 0, 0, 0, 0), 0);
+  assert.equal(plannedSteering(model, steering, read, 0, 1 / 400, 0, 0), 1);
+  assert.equal(plannedSteering(model, steering, read, 0, -1 / 400, 0, 0), -1);
+});
