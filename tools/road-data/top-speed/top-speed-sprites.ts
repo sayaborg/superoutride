@@ -6,9 +6,10 @@
  * in its half of the tiles: a tile is 64 bytes, a row 8, its four bit planes 16 bits apart in the row, the first the
  * pen's highest bit, a pixel's bits the highest first. At its full size a big sprite is 128 × 128 pixels.
  */
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { RomSet } from '../shared/rom-set.js';
+import { zTilePen } from '../taito/z-sprites.js';
 
 /** The OBJ ROMs, by the byte of every 8 each fills in the tiles' first half and in their second (MAME's `topspeed`). */
 export const TOP_SPEED_OBJ_ROMS = Object.freeze([
@@ -58,18 +59,6 @@ export function assembleTopSpeedSprites(set: RomSet): Uint8Array {
   return out;
 }
 
-/** The pen of tile `code`'s pixel at `x` (0 to 15), `y` (0 to 7), in the sprites' tiles `gfx`. */
-export function topSpeedTilePen(gfx: Uint8Array, code: number, x: number, y: number): number {
-  const row = code * TILE_BYTES + y * ROW_BYTES;
-  if (row + ROW_BYTES > gfx.length) throw romDiffers(`Sprite tile 0x${code.toString(16)} lies past its ROMs`);
-  let pen = 0;
-  for (let plane = 0; plane < 4; plane++) {
-    const bit = plane * 16 + x;
-    pen |= ((gfx[row + (bit >> 3)]! >> (7 - (bit & 7))) & 1) << (3 - plane);
-  }
-  return pen;
-}
-
 /**
  * Words decoded by the program's run-length code from `at` in `main` into `out` from `to`: a word with bit 15 clear is a
  * word; any other is its low 15 bits repeated by the next word, n, ((n − 1) & 7) + 1 times, twice where n equals it
@@ -95,12 +84,12 @@ function decodeRuns(main: Uint8Array, at: number, out: Uint16Array, to: number, 
 }
 
 /**
- * The sprite map as the main program fills it at its start (M 0x13AC: the runs at the table its `lea` names into the
- * map's RAM, 0xE00000), then with each of the load records `loads` (their addresses in the sub program, a descriptor's
- * long at 0xA, S 0x6CB0): its pairs (byte 3, S 0x6CD0) from 4, each a source in the main program's space and a big
+ * The sprite map as each load record leaves it, 0 none: as the main program fills it at its start (M 0x13AC: the runs at the table its `lea` names into the
+ * map's RAM, 0xE00000), then with the load record `load` (its address in the sub program, a descriptor's long at
+ * 0xA, S 0x6CB0): its pairs (byte 3, S 0x6CD0) from 4, each a source in the main program's space and a big
  * sprite's place in the map's RAM, whose 128 words the main program decodes (M 0x91F4, M 0x1370).
  */
-export function topSpeedSpriteMap(main: Uint8Array, sub: Uint8Array, loads: readonly number[] = []): Uint16Array {
+export function topSpeedSpriteMaps(main: Uint8Array, sub: Uint8Array): (load: number) => Uint16Array {
   const [high, low] = instruction(
     main,
     0x13ac,
@@ -110,18 +99,20 @@ export function topSpeedSpriteMap(main: Uint8Array, sub: Uint8Array, loads: read
   instruction(main, 0x1370, [0x363c, MAP_WORDS], "a big sprite's words (move.w #$80)");
   instruction(sub, 0x6cb0, [0x246a, 0x000a], "a descriptor's load record (movea.l $a(a2))");
   instruction(sub, 0x6cd0, [0x1a2a, 0x0003], 'its pairs (move.b $3(a2))');
-  const map = new Uint16Array(MAP_SIZE);
-  decodeRuns(main, high * 0x10000 + low, map, 0);
-  for (const record of loads)
-    for (let k = 0; k < sub[record + 3]!; k++) {
-      const pair = record + 4 + 8 * k;
-      const src = word(sub, pair) * 0x10000 + word(sub, pair + 2);
-      const dst = word(sub, pair + 4) * 0x10000 + word(sub, pair + 6) - 0xe00000;
+  const start = new Uint16Array(MAP_SIZE);
+  decodeRuns(main, high * 0x10000 + low, start, 0);
+  return (load) => {
+    if (load === 0) return start;
+    const map = start.slice();
+    for (let k = 0; k < sub[load + 3]!; k++) {
+      const pair = load + 4 + 8 * k;
+      const [src, dst] = [long(sub, pair), long(sub, pair + 4) - 0xe00000];
       if (dst < 0 || dst % (2 * MAP_WORDS) || dst >= 2 * MAP_SIZE)
         throw romDiffers('A load record names no big sprite');
       decodeRuns(main, src, map, dst / 2, MAP_WORDS);
     }
-  return map;
+    return map;
+  };
 }
 
 /** Big sprite `sprite`'s picture at its full size, 128 × 128 pens row by row, from tiles `gfx` and sprite map `map`. */
@@ -133,7 +124,7 @@ export function topSpeedBigSprite(gfx: Uint8Array, map: Uint16Array, sprite: num
       const code = map[sprite * MAP_WORDS + j * (BIG_SPRITE / TILE_WIDTH) + k]! % tiles;
       for (let y = 0; y < TILE_HEIGHT; y++)
         for (let x = 0; x < TILE_WIDTH; x++)
-          pens[(j * TILE_HEIGHT + y) * BIG_SPRITE + k * TILE_WIDTH + x] = topSpeedTilePen(gfx, code, x, y);
+          pens[(j * TILE_HEIGHT + y) * BIG_SPRITE + k * TILE_WIDTH + x] = zTilePen(gfx, code, x, y, TILE_HEIGHT);
     }
   return pens;
 }
