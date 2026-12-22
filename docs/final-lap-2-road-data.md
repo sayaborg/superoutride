@@ -73,7 +73,7 @@ Each table is found by the instructions that read it, checked word by word (`fin
   by turns, from their last row up, each word's middle nibbles exchanged (`readRoadTiles`). Its 0x1400 streams the
   picture as the car goes, a step of four tile rows each 0x40 units: the step's group of 32 takes a block from the
   course's table (the slave's table at 0x31C4), the block and the step a row of the data's 0x220000, the row eight pairs
-  of 0x222000's, each a 4 × 4 block of 0x230000's (`readRoadStep`).
+  of 0x222000's, each a 4 × 4 block of 0x230000's (`readRoadPictures`).
 - **The road's palette.** The master's palette loads, its list at 0x386C (by 0x37D4), each 256 entries from a data
   address, a word a channel, its high byte the channel, red, green and blue in turn (its 0x374A); entries 0xF00 on,
   the road's, from the data's 0x265A00 (`readRoadPalette`).
