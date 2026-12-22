@@ -5,6 +5,7 @@ import { ProcessingMeter } from './processing-meter.js';
 import { WorkletRest } from './worklet-rest.js';
 import type { ControlSettings } from './audio-settings.js';
 declare const sampleRate: number;
+declare const currentTime: number;
 declare const AudioWorkletProcessor: { new (): { readonly port: MessagePort } };
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void;
 
@@ -17,6 +18,8 @@ export interface ExhaustConfiguration {
 
 class ExhaustProcessor extends AudioWorkletProcessor {
   private engine: { readonly kernel: Exhaust; readonly chain: EngineChain } | null = null;
+  /** The context time from which the source is silent, its kernel dropped; null while it sounds. */
+  private endAt: number | null = null;
   private running = true;
   private readonly meter = new ProcessingMeter(this.port, sampleRate);
   private readonly rest = new WorkletRest();
@@ -34,22 +37,21 @@ class ExhaustProcessor extends AudioWorkletProcessor {
       { name: 'blip', defaultValue: 0, minValue: 0, maxValue: 1, automationRate: 'k-rate' },
     ];
   }
-  constructor(options?: { processorOptions?: ExhaustConfiguration }) {
+  constructor() {
     super();
-    const initial = options?.processorOptions;
-    if (initial) this.configure(initial);
     this.port.onmessage = ({ data }) => {
       if (this.meter.receive(data) || this.rest.receive(data)) return;
       if (data === 'afterfire') this.engine?.kernel.afterfire();
       else if (data === 'stop') {
         this.running = false;
         this.engine = null;
-      } else if (data === null) this.engine = null;
+      } else if ('endAt' in data) this.endAt = data.endAt;
       else this.configure(data);
     };
   }
   /** The voice sends an admitted configuration, used as given; the kernel and the chain start from silence. */
   private configure({ sound, control, gain }: ExhaustConfiguration): void {
+    this.endAt = null;
     this.engine = {
       kernel: new Exhaust(sound, sampleRate, control.observationSeconds),
       chain: new EngineChain(sampleRate, gain),
@@ -59,6 +61,7 @@ class ExhaustProcessor extends AudioWorkletProcessor {
     if (!this.running) return false;
     const output = outputs[0]?.[0];
     if (!output) return true;
+    if (this.endAt !== null && currentTime >= this.endAt) this.engine = null;
     if (!this.engine) {
       output.fill(0);
       return true;

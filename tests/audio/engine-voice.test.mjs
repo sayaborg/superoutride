@@ -76,7 +76,7 @@ test('a voice given to another vehicle sounds nothing left of the one before, wh
     }
     // It starts one kernel of its own, and is heard.
     assert.deepEqual(
-      posted.map((message) => message.sound === next),
+      posted.filter((message) => 'sound' in message).map((message) => message.sound === next),
       [true],
     );
     assert.ok(output.gain.value > 0.5);

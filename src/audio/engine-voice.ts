@@ -17,7 +17,8 @@ export const DOWNSHIFT_BLIP = Object.freeze({ opening: 1, decaySeconds: 0.25 });
 /**
  * One reusable exhaust worklet, sounding one source at a time: a competitor's engine sound at its gain and kernel
  * control. Whatever ends a source (`silence()`, or a change of its sound, gain or control) ends it whole: it fades to
- * silence, what was scheduled of it is dropped, and the next one starts a new kernel once it is silent. Settings are
+ * silence, what was scheduled of it is dropped, its kernel goes as soon as it is silent, and the next one starts a new
+ * kernel then. Settings are
  * admitted ones, used as given, and `gain` is the engine's (`engineGain`).
  */
 export function createEngineVoice(
@@ -47,6 +48,7 @@ export function createEngineVoice(
     const now = context.currentTime,
       blip = parameter('blip');
     silentAt = fadeToSilence(output.gain, now, control.fadeSeconds);
+    exhaust.port.postMessage({ endAt: silentAt });
     blip.cancelScheduledValues(now);
     blip.setValueAtTime(0, now);
   };
