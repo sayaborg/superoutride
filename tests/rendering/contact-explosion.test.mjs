@@ -116,13 +116,14 @@ test("a stopped vehicle's explosion draws by its script: vehicle, fireball and d
     (id) => sets[id],
     (r) => explosionShowsVehicle(script, r),
   );
+  const debris = new Set(script.debris.pictures.map((name) => explosion.pictures.get(name)));
   const drawn = (frame) => {
     at(frame);
     const sprites = explosions([actor], scene.world.coordinates);
     return {
       vehicle: vehicles([actor], camera, scene.world).length,
-      fireball: sprites.filter((s) => s.name.startsWith('explosion-')),
-      debris: sprites.filter((s) => s.name.startsWith('debris-')),
+      fireball: sprites.filter((s) => !debris.has(s.asset)),
+      debris: sprites.filter((s) => debris.has(s.asset)),
     };
   };
   // Frames 0 to 19 the vehicle stands, its first debris thrown at 8 and 13.

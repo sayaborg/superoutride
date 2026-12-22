@@ -14,8 +14,8 @@ test("a placed picture's shadow lies at its base point's place on the route, its
   const sprites = createCourseRouteVisualReaders(builder.route)
     .read()
     .worldSprites.filter((sprite) => sprite.shadow);
-  for (const { name, sRender, l, shadow } of sprites)
-    assert.ok(Math.abs(shadow.s - sRender) < 1e-9 && Math.abs(shadow.l - l) < 1e-9, name);
+  for (const { asset, sRender, l, shadow } of sprites)
+    assert.ok(Math.abs(shadow.s - sRender) < 1e-9 && Math.abs(shadow.l - l) < 1e-9, asset.name);
   // Raised and sunk pictures both, each moved by the light as far as it stands off the ground.
   assert.ok(sprites.some((sprite) => sprite.shadow.raise > 0));
   assert.ok(sprites.some((sprite) => sprite.shadow.raise < 0));

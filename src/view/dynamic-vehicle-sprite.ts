@@ -41,12 +41,12 @@ export function vehicleSpriteYaw(
 }
 
 /**
- * Rendering adapter only: the picture stands at `base`, its base point (`basePoint`) on the route's own ruler, and its
+ * Rendering adapter only: the picture of the vehicle `id` stands at `base`, its base point (`basePoint`) on the route's own ruler, and its
  * shadow lies at `shadow`; physical x/y/z remains the CG authority. Its image is the one `vehicleSpriteYaw` chooses,
  * holding `heldYawIndex`, its previous frame's yaw image, near that image's sector.
  */
 export function createDynamicVehicleCourseSprite(
-  name: string,
+  id: string,
   coordinates: Pick<PlanCoordinateReader, 'toWorld' | 'metricsAt'>,
   vehicle: VehicleWorldPoseRead & VehicleTurnObservation,
   base: Readonly<BasePoint>,
@@ -58,7 +58,7 @@ export function createDynamicVehicleCourseSprite(
   const relativeYaw = vehicleSpriteYaw(coordinates, vehicle, base, camera);
   const selected = selectVehicleSprite(spriteSet, relativeYaw, deriveVehicleLeanRadians(vehicle), heldYawIndex);
   return {
-    sprite: { name, x: base.x, y: base.y, z: base.z, sRender: base.s, asset: selected.asset, shadow },
+    sprite: { vehicle: id, x: base.x, y: base.y, z: base.z, sRender: base.s, asset: selected.asset, shadow },
     yawIndex: selected.yawIndex,
   };
 }

@@ -5,7 +5,6 @@ import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.j
 import type { SpriteAsset } from '../image/sprite.js';
 
 interface CourseSpriteAuthoring {
-  name: string;
   s: number;
   l: number;
   groundOffset?: number;
@@ -26,7 +25,8 @@ export interface SpriteShadowPlace {
 }
 
 interface CourseSpritePlace {
-  name: string;
+  /** The ID of the vehicle it is the picture of; none on any other picture. */
+  vehicle?: string;
   x: number;
   y: number;
   z: number;
@@ -89,7 +89,6 @@ export function compileCourseSprite(
   const y = ground + (source.groundOffset ?? 0);
   // A fixed object lays its shadow on the road at its base point, moved by the light as far as its base point is raised.
   const place = {
-    name: source.name,
     x: position.x,
     y,
     z: position.z,

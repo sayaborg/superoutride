@@ -248,8 +248,8 @@ function paintOutsideWindow(
 
 /**
  * Render the driving frame into `target`, a scene frame of any fineness (`sceneFineness`): every coordinate logical,
- * each display pixel measured at its logical centre (`pixelCentre`); with `watched`, the name of a picture among the world's, where that picture
- * shows (`ShownPicture`) under the ground and pictures drawn after it, but not the player's picture or those
+ * each display pixel measured at its logical centre (`pixelCentre`); with `watched`, the ID of a vehicle among the world's pictures, where its
+ * picture shows (`ShownPicture`) under the ground and pictures drawn after it, but not the player's picture or those
  * nearer than it, else null.
  */
 export function renderDriving(
@@ -395,7 +395,7 @@ export function renderDriving(
   laidSprite.length = laidRow.length = laidNext.length = 0;
 
   // The watched picture among the world's, drawn marked (`WATCH_MARK`): where it shows is where its marks survive.
-  const watchedIndex = watched === null ? -1 : sprites.findIndex((sprite) => sprite.name === watched);
+  const watchedIndex = watched === null ? -1 : sprites.findIndex((sprite) => sprite.vehicle === watched);
   const watchedSprite = watchedIndex >= 0 ? sprites[watchedIndex]! : null;
   // A picture's rows from `rowStart` to the one before `rowEnd`.
   const drawRows = (sprite: VisibleCourseSprite, rowStart: number, rowEnd: number) => {
