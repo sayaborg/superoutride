@@ -1,5 +1,5 @@
 import { wrapAngle } from '../core/math.js';
-import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
+import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileKnot, ProfileReader } from '../course/geometry/profile.js';
 import { halveRgb555 } from '../image/rgb555.js';
 import { mirroredExtend, mirroredFrame, type SpriteAsset, type SpriteFrame } from '../image/sprite.js';
@@ -28,10 +28,6 @@ export interface CourseView extends RoadReaders {
   picture(sprite: CourseSprite, oriented: boolean): CourseSprite;
 }
 
-/** The step, metres, at which the reversed plan looks for its first station turned from a yaw; bisection refines it. */
-const FACING_STEP_METERS = 1;
-const FACING_BISECTIONS = 20;
-
 const roads = new WeakMap<RoadReaders, RoadReaders>();
 
 /**
@@ -49,11 +45,8 @@ export function cameraRulerStation(camera: { readonly reversed?: true }, s: numb
 export function reverseRoad(road: RoadReaders): RoadReaders {
   let reversed = roads.get(road);
   if (reversed) return reversed;
-  const point = createPlanCoordinateSample();
   let knotSource: readonly ProfileKnot[] | null = null,
     knots: readonly ProfileKnot[] = [];
-  const faces = (s: number, yaw: number) =>
-    Math.abs(wrapAngle(road.coordinates.toWorld(-s, 0, point).heading + Math.PI - yaw)) < Math.PI / 2;
   reversed = Object.freeze({
     coordinates: Object.freeze({
       toWorld(s, l, out) {
@@ -63,24 +56,7 @@ export function reverseRoad(road: RoadReaders): RoadReaders {
         out.heading = wrapAngle(out.heading + Math.PI);
         return out;
       },
-      // The plan's own scan runs forward alone: here the turned heading is stepped, and the step that turns it bisected.
-      forwardEnd(start, end, yaw) {
-        if (!faces(start, yaw)) return start;
-        for (let a = start; a < end;) {
-          let b = Math.min(end, a + FACING_STEP_METERS);
-          if (faces(b, yaw)) {
-            a = b;
-            continue;
-          }
-          for (let i = 0; i < FACING_BISECTIONS; i++) {
-            const middle = (a + b) / 2;
-            if (faces(middle, yaw)) a = middle;
-            else b = middle;
-          }
-          return b;
-        }
-        return end;
-      },
+      forwardEnd: (start, end, yaw) => -road.coordinates.forwardEnd(-start, -end, yaw),
     } satisfies RoadReaders['coordinates']),
     height: Object.freeze({
       get knots() {

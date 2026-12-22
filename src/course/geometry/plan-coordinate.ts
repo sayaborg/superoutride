@@ -41,7 +41,10 @@ export interface PlanProjectionCandidateSample {
 /** One finite planar query interface in either a Section or an occurrence frame. */
 export interface PlanCoordinateReader {
   readonly domain: PlanCoordinateDomain;
-  /** First station whose tangent ceases to face yaw, or end if all face forward. */
+  /**
+   * Walked from `start` to `end`, either way along the ruler, the first station whose tangent that way ceases to face `yaw`,
+   * turned 90° from it; `end` if all face it.
+   */
   forwardEnd(start: number, end: number, yaw: number): number;
   toWorld(s: number, l: number, out: PlanCoordinateSample): PlanCoordinateSample;
   metricsAt(s: number, l: number, out: Writable<PlanCoordinateMetrics>): PlanCoordinateMetrics;

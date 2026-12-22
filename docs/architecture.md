@@ -200,7 +200,8 @@ segment intervals; each candidate projects a bounded subinterval and reports whe
 was inside that subinterval before endpoint clamping. Geometry construction and its geometric
 proofs inspect compiled segments.
 Terrain reads the same `PlanCoordinateReader` as physics; the Route owns the extent.
-`forwardEnd(start,end,yaw)` returns the first non-forward-facing tangent station, or the interval end.
+`forwardEnd(start,end,yaw)` walks from `start` to `end`, either way along the ruler, and returns the first station whose
+tangent that way no longer faces `yaw`, solved on the plan's straights and arcs, or `end`.
 
 Vec2/Vec3 are readonly values. Sampling APIs with caller-owned outputs return borrowed observations
 valid until those outputs are reused. Compiled sources are immutable; actors and consumers own live state.
@@ -446,20 +447,19 @@ sprung height at the base point, at rest relative to it; route seams need no res
 ### A camera looking back
 
 A camera standing on the route by itself ([route camera](../src/view/route-camera.ts)) may look back along it (K,
-2026-11-14). It is a forward camera on the same road read the other way ([reversed view](../src/view/reversed-view.ts)):
-station s reversed, lateral l mirrored and the heading turned half round, world points the road's own; its `s` and
-`follows` are on that reversed ruler and it says so (`reversed`). The scene makes the one choice of ruler by the camera
-and reads everything the renderer draws through it: the plan, drawn height, extent and ground follow the road,
-the sky stands where it stands and turns with the camera's yaw, and every picture stands at its reversed station ([Image
-assets](image-assets.md#picture-contract) for what a picture shows from behind). The renderer, ground and
-pictures have no direction of their own.
-The reversed plan finds where the road turns from the camera's yaw by stepping the turned heading a metre at a time and
-bisecting the step that turns it, the plan's own scan running forward alone. Every rule is read on the reversed ruler:
-a picture's parts on the road lie at their places on it ([Pictures on the road](#pictures-on-the-road)), its image
-mirrored and its shadow turned half round, the same ground ([Board shadows](#board-shadows)). A
-reversed camera draws no player of its own: every vehicle is drawn as any other. Its scene's loading window keeps the
-drawing depth behind the field (`behind`), so once the road behind exists a camera looking back sees all it draws; it
-stands only while the resident route holds that.
+2026-11-14). It is a forward camera on the same road read the other way ([reversed
+view](../src/view/reversed-view.ts)): station s reversed, lateral l mirrored and the heading turned half round, world
+points the road's own; its `s` and `follows` are on that reversed ruler and it says so (`reversed`). The scene makes
+the one choice of ruler by the camera and reads everything the renderer draws through it: the plan, drawn height,
+extent and ground follow the road, the sky stands where it stands and turns with the camera's yaw, and every picture
+stands at its reversed station ([Image assets](image-assets.md#picture-contract) for what a picture shows from
+behind). The renderer, ground and pictures have no direction of their own. The road ends where it turns from the
+camera's yaw by the plan's one scan, walked the other way. Every rule is read on the reversed ruler: a picture's parts
+on the road lie at their places on it ([Pictures on the road](#pictures-on-the-road)), its image mirrored and its
+shadow turned half round, the same ground ([Board shadows](#board-shadows)). A reversed camera draws no player of its
+own: every vehicle is drawn as any other. Its scene's loading window keeps the drawing depth behind the field
+(`behind`), so once the road behind exists a camera looking back sees all it draws; it stands only while the resident
+route holds that.
 
 ### Scene fineness
 

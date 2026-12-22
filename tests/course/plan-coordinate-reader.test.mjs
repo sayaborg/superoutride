@@ -54,3 +54,44 @@ test('an arc turns less than once round, and every station of one that does is f
       assert.throws(() => plan(length, turn), { code: 'invalid_plan', path: '/sections/0/plan/0' });
   }
 });
+
+test('the end of view is where the road first turns 90° from it, walked either way, however short the stretch turned away', () => {
+  // A right bend of 20 m radius that passes 90° from its start's heading by `over` radians and a left one back, between
+  // straights: the road turns away over 40 × `over` metres alone.
+  const planOf = (over) => {
+    const arc = 20 * (Math.PI / 2 + over);
+    return compileCourseGeometry(
+      {
+        plan: [
+          { kind: 'straight', id: 'in', length: 30 },
+          { kind: 'arc', id: 'away', length: arc, radius: 20, turn: 'right' },
+          { kind: 'arc', id: 'back', length: arc, radius: 20, turn: 'left' },
+          { kind: 'straight', id: 'out', length: 30 },
+        ],
+      },
+      '/section',
+    );
+  };
+  const readerOf = (plan) =>
+    createPlanCoordinateReader(plan.segments, plan.length, (_s, out) => Object.assign(out, { left: -10, right: 10 }));
+  for (const over of [0.005, 0.01, 0.3, 0]) {
+    const plan = planOf(over),
+      reader = readerOf(plan);
+    const { heading } = plan.segments[0].start,
+      away = plan.segments[1];
+    const ahead = 30 + 20 * (Math.PI / 2);
+    near(reader.forwardEnd(0, plan.length, heading), ahead, 1e-6);
+    // Read back from its other end, looking back along it, the same stretch is met from its other side.
+    near(reader.forwardEnd(plan.length, 0, heading + Math.PI), plan.length - ahead, 1e-6);
+    // Reached from within the bend, and a stretch that ends before the road turns away, whole.
+    near(reader.forwardEnd(away.sStart + 5, plan.length, heading), ahead, 1e-6);
+    assert.equal(reader.forwardEnd(0, ahead - 1, heading), ahead - 1);
+    assert.equal(reader.forwardEnd(plan.length, plan.length - ahead + 1, heading + Math.PI), plan.length - ahead + 1);
+  }
+  // A bend short of 90° never ends the view.
+  const plan = planOf(-0.01),
+    reader = readerOf(plan),
+    { heading } = plan.segments[0].start;
+  assert.equal(reader.forwardEnd(0, plan.length, heading), plan.length);
+  assert.equal(reader.forwardEnd(plan.length, 0, heading + Math.PI), 0);
+});
