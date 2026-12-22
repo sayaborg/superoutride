@@ -20,7 +20,7 @@ import { HUD_LAYOUT, writeHud } from '../../src/shell/run-hud.js';
 import { HUD_TILES } from '../../src/image/text-tiles.js';
 import { saveTestPicture } from '../saved-pictures.mjs';
 import { fieldPlan } from './field-class.mjs';
-import { holdToBound } from './tuning-allowances.mjs';
+import { TERMINAL_SPEED_ALLOWANCES, tuningCheck } from './tuning-allowances.mjs';
 import { throughReady } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
@@ -39,6 +39,8 @@ const identities = [
   ['MCLAREN_M23_PP_SPEC', 2, 8, 2, 465 * 0.745699872],
   ['NSR500_1984', 6, 4, 1, 145.4 * 0.73549875],
 ];
+// The Lotus's terminal speed, 345 to 355 km/h, or its tuning allowance.
+const holdTerminalSpeed = tuningCheck([345, 355], TERMINAL_SPEED_ALLOWANCES, ['LOTUS_79_SPECIAL']);
 const idle = { steering: 0, throttle: false, brake: false };
 
 for (const [id, gears, cylinders, cycle, powerKW] of identities) {
@@ -69,11 +71,8 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
     assert.ok(result.restartKph > 100);
     assert.ok(result.maximumLateralAcceleration > 1);
     if (id === 'LOTUS_79_SPECIAL') {
-      // Its terminal speed, 345 to 355 km/h, or its tuning allowance.
-      holdToBound(
-        'terminal speed',
+      holdTerminalSpeed(
         id,
-        [345, 355],
         ([low, high]) => result.terminalRangeKph[0] >= low && result.terminalRangeKph[1] <= high,
         `${id} reaches ${result.terminalRangeKph.map((v) => v.toFixed(1)).join(' to ')} km/h`,
       );
