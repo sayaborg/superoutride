@@ -3,7 +3,7 @@ import { readDocument, readNumber, readRecord, readString, requireAdmission } fr
 import { readIndexedPalette } from '../../src/image/indexed-image.js';
 import { integrateImageBox } from '../../src/image/image-filter.js';
 import { createSpriteSlotChooser } from './sprite-area-filter.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../src/image/sprite.js';
+import { groundLineY, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../src/image/sprite.js';
 
 /** Shared decoded-image admission, also checked by file adapters before allocation. */
 export const SPRITE_SOURCE_PIXEL_LIMIT = 16 * 1024 * 1024;
@@ -63,7 +63,7 @@ export function normalizeSpriteSource(
     readNumber(anchor.x, '/anchor/x'),
     anchor.y === undefined ? 0 : readNumber(anchor.y, '/anchor/y'),
   );
-  const anchorY = anchor.y === undefined ? null : mappedY;
+  const anchorY = anchor.y === undefined ? null : groundLineY(mappedY);
   requireAdmission(
     Number.isFinite(anchorX) && (anchorY === null || Number.isFinite(anchorY)),
     'invalid_numeric_domain',
@@ -138,7 +138,8 @@ export function masterMapping(recipe: MasterPlacing, masterWidth = spriteMasterW
 
 /**
  * The base point in master texel-centre coordinates (`masterMapping`); without `anchor.y`, the master's last row,
- * where the picture stands on its crop's bottom edge.
+ * where the picture stands on its crop's bottom edge. The master itself stands at the ground line nearest it
+ * (`groundLineY`).
  */
 export function masterAnchor(
   recipe: MasterPlacing & { readonly anchor: { readonly x: number; readonly y?: number } },
