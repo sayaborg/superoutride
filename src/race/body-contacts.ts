@@ -42,7 +42,7 @@ export interface ContactBody {
 }
 
 /**
- * What one meeting of a pair wrote: the force on `b` (world x and z, N), whether the contact began this step, and the
+ * What one meeting of a pair wrote: the force on `b` (world x and z, N), whether it is the contact's first push, and the
  * power its damper term dissipates (W; zero while the heights do not overlap).
  */
 export interface ContactPush {
@@ -59,6 +59,12 @@ export const createContactPush = (): ContactPush => ({ x: 0, z: 0, began: false,
 interface ContactFace {
   readonly alongS: boolean;
   readonly sign: 1 | -1;
+}
+
+/** A contact held from step to step: its face, none against a line, which has one side, and whether it has pushed yet. */
+interface Contact {
+  readonly face: ContactFace | null;
+  pushed: boolean;
 }
 
 /**
@@ -92,11 +98,12 @@ function overlapStart(before: number, now: number, half: number): number {
 
 /**
  * Whether the relative position, moving linearly from (`ps`, `pl`) to (`ds`, `dl`) through the step, entered the open
- * overlap box `|s| < hs`, `|l| < hl` at some time within it: the pair met during the step even if it is apart at both
- * ends, as two thin footprints passing through each other in one step are.
+ * overlap box `|s| < hs`, `|l| < hl` from outside it at some time within it: the pair met during the step even if it is
+ * apart at both ends, as two thin footprints passing through each other in one step are. A pair in the box as the step
+ * began did not meet in it.
  */
 function sweptOverlap(ps: number, pl: number, ds: number, dl: number, hs: number, hl: number): boolean {
-  let enter = 0,
+  let enter = -Infinity,
     leave = 1;
   for (const [from, to, half] of [
     [ps, ds, hs],
@@ -112,7 +119,7 @@ function sweptOverlap(ps: number, pl: number, ds: number, dl: number, hs: number
     enter = Math.max(enter, Math.min(a, b));
     leave = Math.min(leave, Math.max(a, b));
   }
-  return enter < leave;
+  return enter >= 0 && enter < leave;
 }
 
 /**
@@ -138,48 +145,47 @@ function entryFace(ps: number, pl: number, ds: number, dl: number, hs: number, h
 
 /**
  * The race's contact faces, one rule for every pair that pushes apart: two vehicles, a vehicle and an object. A contact
- * begins when the two footprints and height ranges overlap, or when the height ranges overlap and the footprints passed
- * through each other within the step (`sweptOverlap`), as thin footprints at a high closing speed do. Its face, the axis and the side each is pushed to, is decided
- * once as it begins (`entryFace`) and kept until the footprints separate: until the overlap along the face, the half sum
+ * is held from when the two footprints and height ranges overlap, or when the height ranges overlap and the footprints
+ * passed through each other within the step (`sweptOverlap`), as thin footprints at a high closing speed do. Its face,
+ * the axis and the side each is pushed to, is decided once then (`entryFace`) and kept until the footprints separate: until the overlap along the face, the half sum
  * less the signed relative position, or the other axis's overlap is no longer positive. While the height ranges overlap
  * it pushes along that axis, the road's horizontal tangent or right read at the pair's midpoint, with the spring-damper on
  * the pair's reduced mass (a party that does not move contributes the other's mass). A pair is keyed by its two keys in
- * order, so neither key nor face depends on which party is `a`; a pair not met in a step is forgotten.
+ * order, so neither key nor face depends on which party is `a`; a pair not met in a step is forgotten. A contact begins, for
+ * whoever records it, with its first push: a pair already parting where it is first held has none until it closes again.
  */
-export function createContactFaces(coordinates: PlanCoordinateReader, contact: CompiledBodyContact) {
+export function createContactFaces(coordinates: PlanCoordinateReader, response: CompiledBodyContact) {
   const sample = createPlanCoordinateSample();
-  // Faces by the pair's lesser key, then its greater one: a lookup allocates nothing.
-  type Faces = Map<string, Map<string, ContactFace>>;
-  let faces: Faces = new Map(),
-    next: Faces = new Map();
-  const faceOf = (low: string, high: string) => faces.get(low)?.get(high);
-  const record = (low: string, high: string, face: ContactFace) => {
+  // Contacts by the pair's lesser key, then its greater one: a lookup allocates nothing.
+  type Contacts = Map<string, Map<string, Contact>>;
+  let contacts: Contacts = new Map(),
+    next: Contacts = new Map();
+  const held = (low: string, high: string) => contacts.get(low)?.get(high);
+  /** Hold a contact through this step; true when this is its first push. */
+  const hold = (low: string, high: string, contact: Contact, pushing: boolean): boolean => {
     let met = next.get(low);
     if (!met) next.set(low, (met = new Map()));
-    met.set(high, face);
-  };
-  // Side faces of a vehicle against a line, by side.
-  const lineFaces = {
-    [-1]: Object.freeze({ alongS: false, sign: -1 }),
-    [1]: Object.freeze({ alongS: false, sign: 1 }),
+    met.set(high, contact);
+    const began = pushing && !contact.pushed;
+    contact.pushed ||= pushing;
+    return began;
   };
   return Object.freeze({
-    /** Start a step: only the pairs met in the previous step keep their faces. */
+    /** Start a step: only the pairs met in the previous step keep their contacts. */
     beginStep() {
-      [faces, next] = [next, faces];
+      [contacts, next] = [next, contacts];
       next.clear();
     },
     /**
-     * Record that the body keyed `body` touches the line keyed `line` this step, kept on `side`; true when the contact
-     * begins (they did not touch in the previous step).
+     * Record that the body keyed `body` touches the line keyed `line` this step, which pushes it or not; true when the
+     * contact begins, with its first push.
      */
-    touchLine(body: string, line: string, side: 1 | -1): boolean {
-      record(body, line, lineFaces[side]);
-      return faceOf(body, line) === undefined;
+    touchLine(body: string, line: string, pushing: boolean): boolean {
+      return hold(body, line, held(body, line) ?? { face: null, pushed: false }, pushing);
     },
     /**
      * Meet `a` and `b` this step: true while they are in contact, with the force on `b` (world x and z, N; zero while
-     * their heights do not overlap), whether the contact began and its damping power written to `out`; `a` receives the
+     * their heights do not overlap), whether it is the contact's first push and its damping power written to `out`; `a` receives the
      * opposite force.
      */
     push(a: ContactParty, b: ContactParty, out: ContactPush): boolean {
@@ -191,8 +197,8 @@ export function createContactFaces(coordinates: PlanCoordinateReader, contact: C
       const low = ordered ? a.key : b.key,
         high = ordered ? b.key : a.key;
       const flip = ordered ? 1 : -1;
-      let face = faceOf(low, high);
-      const begun = face !== undefined;
+      const before = held(low, high);
+      let face = before?.face;
       if (face) {
         const along = face.sign * flip * (face.alongS ? ds : dl);
         if (hs - (face.alongS ? along : Math.abs(ds)) <= 0 || hl - (face.alongS ? Math.abs(dl) : along) <= 0)
@@ -206,14 +212,17 @@ export function createContactFaces(coordinates: PlanCoordinateReader, contact: C
         face = entryFace(ps, pl, flip * ds, flip * dl, hs, hl);
       }
       const touching = Math.min(a.top, b.top) - Math.max(a.bottom, b.bottom) > 0;
-      // A contact begins only where the parties touch; once begun, its face holds while their footprints overlap.
-      if (!touching && !begun) return false;
-      record(low, high, face);
+      // A contact is first held only where the parties touch; from then its face holds while their footprints overlap.
+      if (!touching && !before) return false;
+      const contact = before ?? { face, pushed: false };
       out.x = 0;
       out.z = 0;
-      out.began = !begun;
+      out.began = false;
       out.dampingPower = 0;
-      if (!touching) return true;
+      if (!touching) {
+        hold(low, high, contact, false);
+        return true;
+      }
       const { heading } = coordinates.toWorld((a.s + b.s) / 2, (a.l + b.l) / 2, sample);
       // The unit axis from a towards b, and the overlap along it.
       const sign = face.sign * flip;
@@ -226,10 +235,11 @@ export function createContactFaces(coordinates: PlanCoordinateReader, contact: C
         : !Number.isFinite(a.mass)
           ? b.mass
           : (a.mass * b.mass) / (a.mass + b.mass);
-      const force = bodyContactForce(contact, reduced, overlap, approach);
+      const force = bodyContactForce(response, reduced, overlap, approach);
       out.x = force * nx;
       out.z = force * nz;
-      if (force > 0) out.dampingPower = bodyContactDampingPower(contact, reduced, approach);
+      out.began = hold(low, high, contact, force > 0);
+      if (force > 0) out.dampingPower = bodyContactDampingPower(response, reduced, approach);
       return true;
     },
   });
@@ -277,7 +287,7 @@ export function createContactParty(): ContactParty {
  * The race's body contacts between the present vehicles for fixed steps of `step` seconds, from the state at the step's
  * start (a vehicle's height range runs from its bottom, its centre-of-mass height less `desiredCgHeight`, up
  * `overallHeight`). It resets every body's contact force, then adds each pair's equal and opposite push
- * (`createContactFaces`), summed over its pairs in body order. A contact that begins is reported to `log` for both
+ * (`createContactFaces`), summed over its pairs. A contact that begins is reported to `log` for both
  * vehicles, with its damper term's work over the step.
  */
 export function createBodyContacts(faces: ReturnType<typeof createContactFaces>, step: number, log: ContactLog) {
