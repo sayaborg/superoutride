@@ -10,9 +10,21 @@ export const COURSE_PHYSICAL_RECIPE = Object.freeze({
   version: 10,
 });
 
-/** Static compilation resolves authored physics once, the heights and the weather; no default height or implicit height. */
+/** Static compilation resolves authored physics once, the heights and the weather. */
 export function compileCoursePhysicalContent(
   source: SectionDocument,
+  length: number,
+  resolve: (at: CoursePosition, path: string) => CompiledCoursePosition,
+  path: string,
+) {
+  const height = compileCourseHeight(source, length, resolve, path);
+  const weather = compileCourseWeather(source, length, resolve, path);
+  return Object.freeze({ height, weather });
+}
+
+/** A Section's road height from its profile alone; no default height or implicit height. */
+export function compileCourseHeight(
+  source: Pick<SectionDocument, 'profile'>,
   length: number,
   resolve: (at: CoursePosition, path: string) => CompiledCoursePosition,
   path: string,
@@ -56,7 +68,5 @@ export function compileCoursePhysicalContent(
         'invalid_height',
       );
   }
-  const height = Object.freeze(new Profile(length, nodes));
-  const weather = compileCourseWeather(source, length, resolve, path);
-  return Object.freeze({ height, weather });
+  return Object.freeze(new Profile(length, nodes));
 }

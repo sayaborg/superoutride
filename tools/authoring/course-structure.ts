@@ -24,7 +24,7 @@ import { createPlanCoordinateReader } from '../../src/course/geometry/plan-coord
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { valueAt, type Json } from './json-pointer.js';
 import type { ProfileReader } from '../../src/course/geometry/profile.js';
-import { compileCoursePhysicalContent } from '../../src/course/compiler/course-physical-content.js';
+import { compileCourseHeight } from '../../src/course/compiler/course-physical-content.js';
 import { compileCourseLanes } from '../../src/course/compiler/course-lanes.js';
 import {
   courseRoadsAt,
@@ -397,7 +397,7 @@ export function createSectionProfile(section: SectionDocument, pointer: string, 
   if (!plan) return { profile: null, problem: null };
   try {
     const resolve = (at: CoursePosition, path: string) => resolveCoursePosition(at, plan.joints, path);
-    return { profile: compileCoursePhysicalContent(section, plan.length, resolve, pointer).height, problem: null };
+    return { profile: compileCourseHeight(section, plan.length, resolve, pointer), problem: null };
   } catch (error) {
     return { profile: null, problem: problemOf(error, `${pointer}/profile`) };
   }

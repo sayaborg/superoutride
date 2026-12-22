@@ -149,6 +149,12 @@ const widthAt = (knots: readonly { s: number; width: number }[], s: number) => {
   return s <= a.s ? a.width : s >= b.s ? b.width : a.width + ((b.width - a.width) * (s - a.s)) / (b.s - a.s);
 };
 
+/** The format writes no width that is zero all along, so no edit leaves one. */
+const ALWAYS_ZERO: CourseEditResult = Object.freeze({
+  ok: false,
+  reason: 'The width would be zero all along; remove the lane or median instead',
+});
+
 /** A width written from values at stations: one number when they are all the same. */
 function writtenWidth(knots: readonly { s: number; width: number }[], joints: CourseJoints): Json {
   if (knots.every((knot) => knot.width === knots[0]!.width)) return knots[0]!.width;
@@ -197,6 +203,7 @@ export function taperCourseWidth(
   if (tapered[0]!.s > 0) tapered.unshift({ s: 0, width: tapered[0]!.width });
   if (tapered.at(-1)!.s < joints.length) tapered.push({ s: joints.length, width: tapered.at(-1)!.width });
   const after = writtenWidth(tapered, joints);
+  if (after === 0) return ALWAYS_ZERO;
   const changes: CourseChange[] = [{ pointer: `${pointer}/width`, before, after }];
   return { ok: true, document: withValue(document, `${pointer}/width`, after), changes };
 }
@@ -208,11 +215,14 @@ export function removeCourseWidthKnot(document: Json, pointer: string): CourseEd
   const width = match ? valueAt(document, `${match[1]}/width`) : undefined;
   if (!match || !owner || !Array.isArray(width)) return { ok: false, reason: `${pointer} is not a width value` };
   const index = Number(match[2]);
+  if (index >= width.length)
+    return { ok: false, reason: `${pointer} names none of the width's ${width.length} values` };
   if (index === 0 || index === width.length - 1)
     return { ok: false, reason: "A width's first and last values hold its ends" };
   const rest = width.filter((_, i) => i !== index);
   const values = rest.map((knot) => (isRecord(knot) ? knot.width : null));
   const after: Json = values.every((value) => value === values[0]) ? values[0]! : rest;
+  if (after === 0) return ALWAYS_ZERO;
   return {
     ok: true,
     document: withValue(document, `${match[1]}/width`, after),

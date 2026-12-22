@@ -1,5 +1,5 @@
 import { snapCourseValue, type CourseChange } from './course-edits.js';
-import { combineCourseElements, readShift, sectionShift } from './course-forms.js';
+import { combineCourseElements, readShift, sectionShift, stationShift } from './course-forms.js';
 import {
   createSectionReadingMemo,
   readCourseSection,
@@ -232,13 +232,19 @@ function elementKey(e: CourseElement) {
 
 /**
  * How far a Section moves between two readings: lines paired by their element (laterally when the ruler is the same,
- * else vertex by vertex in the plan), single elements paired by Pointer in the plan, and the road height. Infinity
+ * else vertex by vertex in the plan), single elements paired by Pointer in the plan and by every written Position, and the road height. Infinity
  * when a reading fails or the elements no longer pair.
  */
 function readingShift(before: Reading, after: Reading, reach: Reach | null = null): number {
   if (!before.plan || !after.plan) return before.plan === after.plan ? 0 : Infinity;
   // A change with a reach leaves the plan as it is.
   const same = reach !== null || samePlan(before.plan, after.plan);
+  /** Between two rulers a Position moves as its point of the centreline does. */
+  const placeShift = (s: number, other: number) => {
+    const a = before.plan!.toWorld(s, 0),
+      b = after.plan!.toWorld(other, 0);
+    return Math.hypot(a.x - b.x, a.z - b.z);
+  };
   const key = elementKey;
   const later = new Map<string, CourseElement[]>();
   for (const e of after.structure.elements) later.set(key(e), [...(later.get(key(e)) ?? []), e]);
@@ -262,8 +268,10 @@ function readingShift(before: Reading, after: Reading, reach: Reach | null = nul
     }
     // Points written in sequences (knots, vertices, PVIs) pair by number, not by what they resolve to; their lines and
     // the profile measure them.
-    if (!/knot|vertex|pvi|curve-end/.test(e.kind) && e.x !== null && f.x !== null)
-      shift = Math.max(shift, Math.hypot(e.x - f.x, e.z! - f.z!));
+    if (!/knot|vertex|pvi|curve-end/.test(e.kind)) {
+      if (e.x !== null && f.x !== null) shift = Math.max(shift, Math.hypot(e.x - f.x, e.z! - f.z!));
+      shift = Math.max(shift, stationShift(e, f, same ? undefined : placeShift));
+    }
     for (const [name, line] of Object.entries(e.lines)) {
       const other = f.lines[name];
       if (!other) return Infinity;
