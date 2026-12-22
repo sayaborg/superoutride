@@ -1,4 +1,5 @@
 import { createPlanCoordinateSample } from '../geometry/plan-coordinate.js';
+import { laySections } from '../course-route.js';
 import { compilePlanarTransform } from '../../core/planar-transform.js';
 import { courseBoundaryAt } from '../course-boundaries.js';
 import { courseRoadOf, courseRoadsAt, type CompiledLane } from '../course-lanes.js';
@@ -102,6 +103,28 @@ export function compileCourseLink(from: CompiledCut, to: CompiledCut, path: stri
     'seam_grade_mismatch',
   );
   return Object.freeze({ from, to, toFromFrom, rise, limitSteps: limitSteps(from, to) });
+}
+
+/**
+ * A circuit's lap closes (K, 2026-12-23): its Links, one after another from its first Section `entry`, lead back to the
+ * place, heading, height and lateral it began at, within a seam's own tolerances. Every lap so lies where the first
+ * does.
+ */
+export function requireClosedLap(entry: CompiledSection, path: string): void {
+  const { worldFromSection, heightOrigin, lateralOrigin } = laySections(entry).end;
+  const { translation, sine, cosine } = worldFromSection;
+  const place = Math.hypot(translation.x, translation.z);
+  const heading = Math.abs(Math.atan2(sine, cosine));
+  requireCourse(
+    place <= COURSE_LINK_RECIPE.edgeToleranceMeters &&
+      heading <= COURSE_LINK_RECIPE.headingToleranceRadians &&
+      Math.abs(heightOrigin) <= COURSE_LINK_RECIPE.heightToleranceMeters &&
+      Math.abs(lateralOrigin) <= COURSE_LINK_RECIPE.edgeToleranceMeters,
+    path,
+    `A circuit's lap ends where it began: this one ends ${place} m away, turned ${heading} rad, ` +
+      `${heightOrigin} m up and ${lateralOrigin} m across`,
+    'open_circuit',
+  );
 }
 
 /**

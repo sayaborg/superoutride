@@ -3,7 +3,6 @@ import {
   composePlanarTransforms,
   IDENTITY_TRANSFORM,
   invertPlanarTransform,
-  repeatPlanarTransform,
   type PlanarTransform,
 } from '../core/planar-transform.js';
 import type { CompiledLink, CompiledSection } from './compiler/course-graph.js';
@@ -18,7 +17,7 @@ export interface RouteOccurrence {
   readonly start: number;
   readonly end: number;
   readonly lateralOrigin: number;
-  /** Added to the Section's heights to give the Route's: the rises of the Links the Route has crossed to it. */
+  /** Added to the Section's heights to give the Route's: the rises of the Links from the entry to it on its lap. */
   readonly heightOrigin: number;
   readonly rotation: number;
   /** The road's heading at the occurrence's start, continued along the Route from its entry (radians, not wrapped). */
@@ -82,82 +81,91 @@ function occurrenceAt(occurrences: readonly RouteOccurrence[], s: number): Route
   return occurrences[lo - 1]!;
 }
 
-/** Where a Section begins on the entry's own lap. */
-type LapPlace = Pick<RouteOccurrence, 'start' | 'lateralOrigin' | 'heightOrigin' | 'heading' | 'worldFromSection'>;
+/** Where a Section lies on the lap from the entry: on every lap, its place and height the same. */
+type LapPlace = Pick<
+  RouteOccurrence,
+  | 'section'
+  | 'start'
+  | 'lateralOrigin'
+  | 'heightOrigin'
+  | 'rotation'
+  | 'lapHeading'
+  | 'worldFromSection'
+  | 'sectionFromWorld'
+>;
+
+/**
+ * Lay Sections end to end from `entry` to where the road ends or comes round to `entry` again: each one's place, and
+ * where the last leads on, a circuit's again to the entry, which its compiler holds to the entry's own place
+ * (`requireClosedLap`).
+ */
+export function laySections(entry: CompiledSection) {
+  const places: LapPlace[] = [];
+  let section: CompiledSection | undefined = entry;
+  let [start, lateralOrigin, heightOrigin, lapHeading] = [0, 0, 0, entry.segments[0]!.start.heading];
+  let worldFromSection = IDENTITY_TRANSFORM;
+  do {
+    places.push(
+      Object.freeze({
+        section,
+        start,
+        lateralOrigin,
+        heightOrigin,
+        rotation: Math.atan2(worldFromSection.sine, worldFromSection.cosine),
+        lapHeading,
+        worldFromSection,
+        sectionFromWorld: invertPlanarTransform(worldFromSection),
+      }),
+    );
+    const length = section.coordinates.domain.end;
+    const { exit }: CompiledSection = section;
+    start += length;
+    lapHeading += sectionTurn(section, length);
+    if (exit) {
+      lateralOrigin += exit.to.lateralOrigin - exit.from.lateralOrigin;
+      heightOrigin += exit.rise;
+      worldFromSection = composePlanarTransforms(worldFromSection, invertPlanarTransform(exit.toFromFrom));
+    }
+    section = exit?.to.section;
+  } while (section && section !== entry);
+  return { places, end: { start, lateralOrigin, heightOrigin, lapHeading, worldFromSection } };
+}
 
 /**
  * One lap of a course from its first Section `entry`, each Section followed by the next through its exit: all the road
- * there is, however long a run. A circuit's lap carries the entry's place to the next lap's, and every lap is the
- * entry's moved on by it so many times; a linear course is one lap. The Section numbered `ordinal` is found from the lap
+ * there is, however long a run. A circuit's lap closes, so every lap lies where the entry's does, its stations alone
+ * and the road's heading going on; a linear course is one lap. The Section numbered `ordinal` is found from the lap
  * alone, by no Section between.
  */
 export function layCourseLap(entry: CompiledSection) {
-  const sections = [entry];
-  for (let section = entry.exit?.to.section; section && section !== entry; section = section.exit?.to.section)
-    sections.push(section);
-  // Where each Section begins; after them, where the last ends: on a circuit, the entry's place on the next lap.
-  let next: LapPlace = {
-    start: 0,
-    lateralOrigin: 0,
-    heightOrigin: 0,
-    heading: entry.segments[0]!.start.heading,
-    worldFromSection: IDENTITY_TRANSFORM,
-  };
-  const places = sections.map((section) => {
-    const place = next;
-    const { exit } = section;
-    const length = section.coordinates.domain.end;
-    next = {
-      start: place.start + length,
-      lateralOrigin: place.lateralOrigin + (exit ? exit.to.lateralOrigin - exit.from.lateralOrigin : 0),
-      heightOrigin: place.heightOrigin + (exit ? exit.rise : 0),
-      heading: place.heading + sectionTurn(section, length),
-      worldFromSection: exit
-        ? composePlanarTransforms(place.worldFromSection, invertPlanarTransform(exit.toFromFrom))
-        : place.worldFromSection,
-    };
-    return place;
-  });
-  const circuit = sections.at(-1)!.exit !== null;
-  const count = sections.length;
+  const { places, end } = laySections(entry);
+  const circuit = places.at(-1)!.section.exit !== null;
+  const count = places.length;
+  const turn = end.lapHeading - places[0]!.lapHeading;
   const lapOf = (ordinal: number) => Math.floor(ordinal / count);
-  // The entry's own lap's value `of` a Section's place, moved on by the laps before it.
-  const at = (ordinal: number, of: 'start' | 'lateralOrigin' | 'heightOrigin') => {
-    const lap = lapOf(ordinal);
-    return lap * next[of] + places[ordinal - lap * count]![of];
-  };
+  const indexOf = (ordinal: number) => ordinal - lapOf(ordinal) * count;
+  const placeOf = (ordinal: number) => places[indexOf(ordinal)]!;
+  const startOf = (ordinal: number) => lapOf(ordinal) * end.start + placeOf(ordinal).start;
   return Object.freeze({
-    sections: Object.freeze(sections) as readonly CompiledSection[],
+    sections: Object.freeze(places.map(({ section }) => section)) as readonly CompiledSection[],
     circuit,
     /** Metres of road in the lap. */
-    length: next.start,
+    length: end.start,
     /** Whether the road has a Section numbered `ordinal`: on a circuit always, before the entry too. */
     has: (ordinal: number) => circuit || (ordinal >= 0 && ordinal < count),
     /** The route station Section `ordinal` begins at, where the one before it ends. */
-    startOf: (ordinal: number) => at(ordinal, 'start'),
-    lateralOriginOf: (ordinal: number) => at(ordinal, 'lateralOrigin'),
+    startOf,
+    lateralOriginOf: (ordinal: number) => placeOf(ordinal).lateralOrigin,
     /** Section `ordinal` on the Route. */
     occurrence(ordinal: number): RouteOccurrence {
-      const lap = lapOf(ordinal);
-      const index = ordinal - lap * count;
-      const place = places[index]!;
-      const worldFromSection = composePlanarTransforms(
-        repeatPlanarTransform(next.worldFromSection, lap),
-        place.worldFromSection,
-      );
+      const place = placeOf(ordinal);
       return Object.freeze({
+        ...place,
         ordinal,
-        section: sections[index]!,
-        incoming: sections.at(index - 1)!.exit,
-        start: at(ordinal, 'start'),
-        end: at(ordinal + 1, 'start'),
-        lateralOrigin: at(ordinal, 'lateralOrigin'),
-        heightOrigin: at(ordinal, 'heightOrigin'),
-        rotation: Math.atan2(worldFromSection.sine, worldFromSection.cosine),
-        heading: lap * (next.heading - places[0]!.heading) + place.heading,
-        lapHeading: place.heading,
-        worldFromSection,
-        sectionFromWorld: invertPlanarTransform(worldFromSection),
+        incoming: places.at(indexOf(ordinal) - 1)!.section.exit,
+        start: startOf(ordinal),
+        end: startOf(ordinal + 1),
+        heading: lapOf(ordinal) * turn + place.lapHeading,
       });
     },
   });

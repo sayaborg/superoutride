@@ -62,15 +62,3 @@ export function composePlanarTransforms(
     throw new RangeError('Composed planar transform must be representable');
   return Object.freeze({ cosine, sine, translation: Object.freeze(translation) });
 }
-
-/** `transform` applied `count` times, a whole number: its inverse as many times where negative, the identity at 0. */
-export function repeatPlanarTransform(transform: PlanarTransform, count: number): PlanarTransform {
-  let result = IDENTITY_TRANSFORM;
-  let square = count < 0 ? invertPlanarTransform(transform) : transform;
-  // By squaring: the powers of two that sum to the count.
-  for (let left = Math.abs(count); left > 0; left = Math.floor(left / 2)) {
-    if (left % 2 === 1) result = composePlanarTransforms(square, result);
-    if (left > 1) square = composePlanarTransforms(square, square);
-  }
-  return result;
-}

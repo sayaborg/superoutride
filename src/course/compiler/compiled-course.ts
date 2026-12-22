@@ -22,7 +22,7 @@ import { compileCourseGeometry, resolveCoursePosition } from '../course-geometry
 import { compileMaterialCoordinateDomain, materialOuterEdges } from '../course-coordinate-domain.js';
 import type { CompiledSection, CourseType } from './course-graph.js';
 import { COURSE_PHYSICAL_RECIPE, compileCoursePhysicalContent } from './course-physical-content.js';
-import { COURSE_LINK_RECIPE, compileCourseCut, entryCut, compileCourseLink } from './course-links.js';
+import { COURSE_LINK_RECIPE, compileCourseCut, entryCut, compileCourseLink, requireClosedLap } from './course-links.js';
 import {
   COURSE_IMAGE_SOURCE_RECIPE,
   compileCourseImageSources,
@@ -276,6 +276,7 @@ export async function compileCourseDocument(
         path,
       );
     });
+    if (type === 'CIRCUIT') requireClosedLap(sections[0], '/sections');
     const gates = compileCourseGates(
       document,
       type,
