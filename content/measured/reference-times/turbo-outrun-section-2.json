@@ -1,8 +1,8 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "f569feab965dfd0a8b28cb7aecf9b5f2eb6ec1f673ca9893f4afe78e1f2fc19f",
-  "procedureSha256": "320dc87cff96945b1f6b3521be955923645b79040051e7a1c2a05233ad33b8f5",
+  "courseBuildSha256": "52550d99a4f6b4676efa57773fc5e80d90c55b4fb24d6cc3ddd44eb06c4162ae",
+  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
   "racingLinesSha256": "793513a11382f3515a3cc59d7dfd074ae3db832c65e29477f425ce4957dddaad",
   "crossings": [],
   "vehicles": [
@@ -11,9 +11,9 @@
       "vehicleSha256": "3febe5dcf087c554f1acdcb734400bcc93428c8b3bcfee8a31bf074bf5a254dc",
       "initialSeconds": 80.42936659946773,
       "after": [
-        ["chicago-CP", [56.07699865508454]],
-        ["st-louis-CP", [70.39851572737084]],
-        ["memphis-CP", [65.16208684339409]]
+        ["chicago-CP", [56.07699865508073]],
+        ["st-louis-CP", [70.39851572738328]],
+        ["memphis-CP", [65.16208684339375]]
       ]
     }
   ]

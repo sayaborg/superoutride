@@ -1,29 +1,29 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "43428cd6ee472aade2479de45058a2287e8c678ecb896f15ffa63c727d8ef318",
-  "procedureSha256": "320dc87cff96945b1f6b3521be955923645b79040051e7a1c2a05233ad33b8f5",
+  "courseBuildSha256": "145b7cbe9c13f45146532ae7d5eac19e3c55a01fdb046c94904d833a357b2a7c",
+  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
   "racingLinesSha256": "a1ffbc83e538fbd41dec3586e448974e76991423ebc20c038d63e8d4fe8ea46b",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "NSR500_1984",
       "vehicleSha256": "df1d3b7be434354e1a43d307bf813c2ba6201dfea7caaf87dc67a86e734148fb",
-      "initialSeconds": 87.13735849825213,
+      "initialSeconds": 87.13735849911023,
       "after": [
-        ["america-CP1", [91.9058793827815]],
-        ["america-CP2", [69.29256185158326]],
-        ["america-CP3", [58.321109330500775]],
-        ["america-CP4", [52.42387763436267]],
-        ["america-CP5", [58.611970559198085]],
-        ["america-CP6", [63.505429042111984]],
-        ["america-CP7", [63.573887320496794]],
-        ["america-CP8", [105.55713323640589]],
-        ["america-CP9", [94.11855588400942]],
-        ["america-CP10", [50.370094354002845]],
-        ["america-CP11", [76.85477746119011]],
-        ["america-CP12", [79.06807701895275]],
-        ["america-CP13", [82.28479550808072]]
+        ["america-CP1", [90.66152065084265]],
+        ["america-CP2", [70.72585655503207]],
+        ["america-CP3", [64.5228654032839]],
+        ["america-CP4", [50.97656833012121]],
+        ["america-CP5", [58.017726051437194]],
+        ["america-CP6", [63.56998088590842]],
+        ["america-CP7", [69.03229137768477]],
+        ["america-CP8", [80.1946066769475]],
+        ["america-CP9", [103.05832875525891]],
+        ["america-CP10", [47.97628671928999]],
+        ["america-CP11", [57.218386400041254]],
+        ["america-CP12", [76.70859543883546]],
+        ["america-CP13", [52.1980390312757]]
       ]
     }
   ]

@@ -1,25 +1,25 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "01a07f60c82e2ac9f9a23cfb9d6400f10f23a530727f8ed37e05498185b65cbf",
-  "procedureSha256": "320dc87cff96945b1f6b3521be955923645b79040051e7a1c2a05233ad33b8f5",
+  "courseBuildSha256": "643d7737cb7443291ce32abc95ff58125dc036afabd5f115e0ad83b6a0630e9b",
+  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
   "racingLinesSha256": "e8ef6cd00730368214e8760902fdb49fe5b0b2c47b36fd1162ce296949ca4646",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "NSR500_1984",
       "vehicleSha256": "df1d3b7be434354e1a43d307bf813c2ba6201dfea7caaf87dc67a86e734148fb",
-      "initialSeconds": 74.51118876167182,
+      "initialSeconds": 74.5195594983557,
       "after": [
-        ["asia-CP1", [42.15037681061297]],
-        ["asia-CP2", [46.34932165727892]],
-        ["asia-CP3", [70.12915899017491]],
-        ["asia-CP4", [66.52593618211517]],
-        ["asia-CP5", [58.671002658403665]],
-        ["asia-CP6", [94.52767011294719]],
-        ["asia-CP7", [57.68376475168793]],
-        ["asia-CP8", [44.379616137139976]],
-        ["asia-CP9", [79.29219893399477]]
+        ["asia-CP1", [42.311186854955125]],
+        ["asia-CP2", [64.75694446612555]],
+        ["asia-CP3", [48.045726752884434]],
+        ["asia-CP4", [69.36028935446927]],
+        ["asia-CP5", [57.95845270078604]],
+        ["asia-CP6", [93.76249634339467]],
+        ["asia-CP7", [57.68375570199555]],
+        ["asia-CP8", [44.52381909804984]],
+        ["asia-CP9", [73.81385856426652]]
       ]
     }
   ]
