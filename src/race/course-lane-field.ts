@@ -1,4 +1,3 @@
-import type { Writable } from '../core/writable.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import { routePosition, sectionPosition, type RouteOccurrence } from '../course/course-route.js';
 import { courseBoundaryAt, type CompiledBoundary } from '../course/course-boundaries.js';
@@ -7,23 +6,40 @@ import type { CourseRoute } from '../course/course-route.js';
 import type { RacingLines } from '../content/racing-line.js';
 
 /**
- * The lane index of the racing line: an intent in it drives the course's racing line, a lane of every road it lies on
- * that neither ends nor is carried across seams.
+ * The line a driver drives along: the racing line, or the centre of a lane it keeps ([Content and
+ * gameplay](../../docs/content-and-gameplay.md#lanes-and-the-racing-line)). A function of the Route alone, so a driver
+ * keeps one line until it takes another.
  */
-export const LINE = -1;
+export interface DrivingLine {
+  /** Its route lateral at route station `s`. */
+  readonly at: (s: number) => number;
+  /**
+   * The lane it keeps at route station `s`, an index of the Section's lanes there left to right (medians not counted);
+   * null for the racing line.
+   */
+  readonly lane: ((s: number) => number) | null;
+}
+
+/** A move from a lane that ends takes at least this many seconds of the driver's speed, and at least so many metres. */
+export const LANE_MOVE = Object.freeze({ seconds: 1.5, least: 30 });
 
 /**
- * A driver's intent: its lane, the index of a lane in its Section's lanes left to right (medians not counted) at route
- * station `at`, or `LINE`. Elsewhere on the Route the lane is the one it continues as across each seam: a Link's named
- * lane continues as the next Section's centre lane, and the lanes beside it in order; `LINE` stays the racing line.
+ * The length (m) over which one at `speed` (m/s) moves `size` metres to another lane: its cosine's lateral acceleration
+ * at its middle, `speed² × size × π² / (2 × length²)`, is at most `lateral` (m/s²).
  */
-export interface DriverIntent {
-  readonly lane: number;
-  readonly at: number;
-  /** On the racing line, the driver's offset from it at a route station (route lateral); null on the line itself. */
-  readonly offset: ((s: number) => number) | null;
-  /** Its vehicle's width, metres: a lane narrower is not there for the driver (`roomy`). */
-  readonly width: number;
+export const laneMoveLength = (speed: number, size: number, lateral = Infinity): number =>
+  Math.max(LANE_MOVE.least, speed * LANE_MOVE.seconds, Math.PI * speed * Math.sqrt(size / (2 * lateral)));
+
+/**
+ * A stretch of a lane line: a lane from the occurrence numbered `from`, which begins at route station `start`, its
+ * index in each occurrence it runs through, and where it ends, if it does as far as the Route is laid: at route station
+ * `s`, the line having moved onto the next stretch over the `length` metres before.
+ */
+interface LaneStretch {
+  readonly from: number;
+  readonly start: number;
+  readonly lanes: number[];
+  end: { readonly s: number; readonly length: number; readonly next: LaneStretch } | null;
 }
 
 /**
@@ -141,50 +157,119 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
     if (!racingLines) return courseBoundaryAt(section.lanes.center.center, at) - occurrence.lateralOrigin;
     return racingLines.lateral(section, at) - occurrence.lateralOrigin;
   });
-  // The intent's lane at route station `s`: carried across each seam between.
-  const laneIn = (intent: DriverIntent, s: number) => {
-    if (intent.lane === LINE) return LINE;
-    let lane = intent.lane;
-    const from = place(intent.at).occurrence,
-      to = place(s).occurrence;
-    if (to.ordinal > from.ordinal)
-      for (let k = from.ordinal + 1; k <= to.ordinal; k++)
-        lane = carryAcross(route.numbered(k)!, lane, true, intent.width);
-    else
-      for (let k = from.ordinal; k > to.ordinal; k--) lane = carryAcross(route.numbered(k)!, lane, false, intent.width);
-    return lane;
-  };
-  // The lanes of the road `lane` lies in, toward which a lane that ends merges: the road continuing beyond its end.
-  const toward = (lane: number, road: CourseRoad | undefined, lanes: readonly CompiledLane[]) => {
-    if (!road) return null;
-    const first = lanes.indexOf(road.lanes[0]!),
-      last = lanes.indexOf(road.lanes.at(-1)!);
-    return lane < first ? lane + 1 : lane > last ? lane - 1 : null;
+  /*
+   * Where lane `lane` of `occurrence` leaves a vehicle `vehicle` wide no room after native station `from`, and the lane
+   * that has room there and beyond nearest it, of its road's or, where its road has none, of any. Null where it keeps
+   * its room, or none has any.
+   */
+  const narrows = (occurrence: RouteOccurrence, lane: number, from: number, vehicle: number) => {
+    const { section } = occurrence,
+      lanes = lanesOf(section),
+      { width, center } = lanes[lane]!,
+      to = section.coordinates.domain.end;
+    if (!roomy(courseBoundaryAt(width, from), vehicle)) return null;
+    const at = narrowing(width, from, to, vehicle);
+    if (at === null) return null;
+    const runOn = lanes.flatMap((other, i) =>
+      roomy(courseBoundaryAt(other.width, at), vehicle) && narrowing(other.width, at, to, vehicle) !== at ? [i] : [],
+    );
+    const road = roadOf(section, lanes[lane]!, at)?.lanes ?? [];
+    const beside = runOn.filter((i) => road.includes(lanes[i]!));
+    if (runOn.length === 0) return null;
+    const l = courseBoundaryAt(center, at) - occurrence.lateralOrigin;
+    return { at, lane: nearestLane(occurrence, at, l, beside.length ? beside : runOn) };
   };
   /*
-   * Where lane `lane` of `occurrence` ends after native station `from` through `to`, for a vehicle `vehicle` wide:
-   * where it leaves the vehicle no room (`narrowing`), or at the seam into the next occurrence when it does not
-   * continue. With the lane to merge toward: the neighbour beside it there for the vehicle. Null when it runs on.
+   * The line of a lane: lane `lane` at route station `at` for a vehicle `vehicle` wide, moving onto the lane that runs
+   * on where it ends (where it leaves the vehicle no room, or a seam it does not continue across), over the length
+   * `moveLength` gives the size of the move. A lane's end beyond route station `until` is not its concern (K,
+   * 2026-12-02: a rival keeping the lane where the road not taken begins, which ends beyond the parting it leaves at):
+   * there it goes on in the lane nearest. It reads the Route on as that is laid.
    */
-  const endIn = (occurrence: RouteOccurrence, lane: number, from: number, to: number, vehicle: number) => {
-    const section = occurrence.section,
-      lanes = lanesOf(section),
-      own = lanes[lane]!;
-    let end: { at: number; merge: number | null } | null = null;
-    const narrows = roomy(courseBoundaryAt(own.width, from), vehicle) ? narrowing(own.width, from, to, vehicle) : null;
-    if (narrows !== null) {
-      const merge = [lane - 1, lane + 1].find(
-        (i) => lanes[i] && roomy(courseBoundaryAt(lanes[i]!.width, narrows), vehicle),
-      );
-      end = { at: narrows, merge: merge ?? null };
-    }
-    const next = route.numbered(occurrence.ordinal + 1);
-    const seam = occurrence.end - occurrence.start;
-    if (end === null && next && seam > from && seam <= to && across(next, lane, true) === null) {
-      const link = next.incoming!;
-      end = { at: seam, merge: toward(lane, roadOf(section, link.from.lane, seam), lanes) };
-    }
-    return end;
+  const laneLine = (
+    lane: number,
+    at: number,
+    vehicle: number,
+    moveLength: (size: number) => number,
+    until = Infinity,
+  ): DrivingLine => {
+    const begin = place(at);
+    const stretch = (from: number, lanes: number[]): LaneStretch => ({
+      from,
+      start: route.numbered(from)!.start,
+      lanes,
+      end: null,
+    });
+    const first = stretch(begin.occurrence.ordinal, [lane]);
+    let last = first,
+      read = begin.occurrence;
+    // The last stretch ends at native station `end` of the occurrence read, the line moving onto lane `next` there.
+    const endAt = (end: number, next: number) => {
+      const lanes = lanesOf(read.section),
+        size = Math.abs(
+          courseBoundaryAt(lanes[last.lanes.at(-1)!]!.center, end) - courseBoundaryAt(lanes[next]!.center, end),
+        ),
+        s = routePosition(read, end, 0).s,
+        length = moveLength(size);
+      // The next lane as far back as the move onto it begins.
+      let from = read.ordinal;
+      const back = [next];
+      for (let o = read; o.start > s - length && route.numbered(from - 1); o = route.numbered(from)!) {
+        back.unshift(carryAcross(o, back[0]!, false, vehicle));
+        from--;
+      }
+      last.end = { s, length, next: stretch(from, back) };
+      last = last.end.next;
+    };
+    const readNarrowing = (from: number) => {
+      for (;;) {
+        const end = narrows(read, last.lanes.at(-1)!, from, vehicle);
+        if (!end || routePosition(read, end.at, 0).s > until) return;
+        endAt(end.at, end.lane);
+        from = end.at;
+      }
+    };
+    readNarrowing(begin.at);
+    const readOn = () => {
+      for (let next = route.numbered(read.ordinal + 1); next; next = route.numbered(read.ordinal + 1)) {
+        const here = last.lanes.at(-1)!;
+        if (across(next, here, true) === null && read.end <= until) {
+          const lanes = lanesOf(read.section),
+            seam = read.end - read.start;
+          const runOn = lanes.flatMap((_, i) => (across(next!, i, true) === null ? [] : [i]));
+          const fitting = runOn.filter((i) => roomy(courseBoundaryAt(lanes[i]!.width, seam), vehicle));
+          const l = courseBoundaryAt(lanes[here]!.center, seam) - read.lateralOrigin;
+          endAt(seam, nearestLane(read, seam, l, fitting.length ? fitting : runOn));
+        }
+        last.lanes.push(carryAcross(next, last.lanes.at(-1)!, true, vehicle));
+        read = next;
+        readNarrowing(0);
+      }
+    };
+    const centre = ({ from, start, lanes }: LaneStretch, s: number) => {
+      const { occurrence, at } = place(Math.max(s, start));
+      const own = lanesOf(occurrence.section)[lanes[occurrence.ordinal - from]!]!;
+      return courseBoundaryAt(own.center, at) - occurrence.lateralOrigin;
+    };
+    const along = (own: LaneStretch, s: number): number => {
+      const { end } = own;
+      if (!end || s <= end.s - end.length) return centre(own, s);
+      const next = along(end.next, s);
+      if (s >= end.s) return next;
+      return next + ((centre(own, s) - next) * (1 - Math.cos((Math.PI * (s - end.s)) / end.length))) / 2;
+    };
+    return Object.freeze({
+      at(s: number) {
+        readOn();
+        return along(first, s);
+      },
+      lane(s: number) {
+        readOn();
+        let own = first;
+        while (own.end && s >= own.end.s) own = own.end.next;
+        return own.lanes[place(Math.max(s, own.start)).occurrence.ordinal - own.from]!;
+      },
+    });
   };
   // The road at route station s: the centre lane's.
   const roadAt = (s: number) => {
@@ -199,89 +284,19 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
   });
   let notRunningOn = 0;
   const laneField = Object.freeze({
-    /** The racing line's route lateral at route station `s`. */
-    lineL,
-    /** The target l for an intent: the centre of its lane there, or the racing line (route lateral). */
-    targetL(s: number, intent: DriverIntent) {
-      if (intent.lane === LINE) return lineL(s) + (intent.offset?.(s) ?? 0);
+    /** The racing line. */
+    racingLine: Object.freeze({ at: lineL, lane: null }) as DrivingLine,
+    laneLine,
+    /** Whether lane `lane` at route station `s` is there for a vehicle `vehicle` wide (`roomy`). */
+    roomy(s: number, lane: number, vehicle: number) {
       const { occurrence, at } = place(s);
-      return courseBoundaryAt(lanesOf(occurrence.section)[laneIn(intent, s)]!.center, at) - occurrence.lateralOrigin;
-    },
-    /**
-     * Whether the intent's lane at route station `s` is there for its vehicle (`roomy` for its width); the racing line
-     * always is.
-     */
-    roomy(s: number, intent: DriverIntent) {
-      if (intent.lane === LINE) return true;
-      const { occurrence, at } = place(s);
-      return roomy(courseBoundaryAt(lanesOf(occurrence.section)[laneIn(intent, s)]!.width, at), intent.width);
-    },
-    /** Rewrite an intent's lane as its lane at route station `s`. */
-    carry(intent: Writable<DriverIntent>, s: number) {
-      intent.lane = laneIn(intent, s);
-      intent.at = s;
-    },
-    /**
-     * Where the intent's lane ends ahead, after route station `s` through `end` (where it leaves its vehicle no room,
-     * or a seam it does not continue across), and, when that is the first end ahead, the lane beside it to merge
-     * toward; null when the lane runs on through `end`. The lane to merge toward is a lane index at `s`, as the intent's
-     * lane there is: the lane beside the intent's at `s` on the side its merge lies where the lane ends (lane order is
-     * kept across seams), null where `s` has no lane on that side.
-     */
-    laneEnd(
-      s: number,
-      end: number,
-      intent: DriverIntent,
-    ): { readonly s: number; readonly merge: number | null } | null {
-      if (intent.lane === LINE) return null;
-      const here = laneIn(intent, s);
-      let lane = here;
-      const from = place(s).occurrence.ordinal;
-      for (let k = from; ; k++) {
-        const occurrence = route.numbered(k);
-        if (!occurrence || occurrence.start > end) break;
-        if (k > from) lane = carryAcross(occurrence, lane, true, intent.width);
-        const found = endIn(
-          occurrence,
-          lane,
-          Math.max(0, sectionPosition(occurrence, s, 0).s),
-          Math.min(occurrence.end - occurrence.start, sectionPosition(occurrence, end, 0).s),
-          intent.width,
-        );
-        if (!found) continue;
-        // The merge lane is the ending occurrence's index; the side it lies on is the same at s.
-        const beside = found.merge === null ? null : here + Math.sign(found.merge - lane);
-        const merge = beside !== null && lanesOf(place(s).occurrence.section)[beside] ? beside : null;
-        return { s: routePosition(occurrence, found.at, 0).s, merge };
-      }
-      return null;
-    },
-    /**
-     * The lanes beside `lane` (the intent's lane index at route station `s`) in the same road there, there for a
-     * vehicle `vehicle` wide (`roomy`); beside the racing line, the nearest such lane on each side of it in the centre
-     * lane's road.
-     */
-    adjacentLanes(s: number, lane: number, vehicle: number): number[] {
-      const { occurrence, at } = place(s);
-      const lanes = lanesOf(occurrence.section);
-      if (lane === LINE) {
-        const l = lineL(s) + occurrence.lateralOrigin;
-        const road = laneField.roadLanes(s, vehicle);
-        const centre = (i: number) => courseBoundaryAt(lanes[i]!.center, at);
-        const left = road.filter((i) => centre(i) <= l).at(-1);
-        const right = road.find((i) => centre(i) > l);
-        return [left, right].filter((i) => i !== undefined);
-      }
-      const road = roadOf(occurrence.section, lanes[lane]!, at);
-      return [lane - 1, lane + 1].filter(
-        (i) => lanes[i] && road?.lanes.includes(lanes[i]!) && roomy(courseBoundaryAt(lanes[i]!.width, at), vehicle),
-      );
+      return roomy(courseBoundaryAt(lanesOf(occurrence.section)[lane]!.width, at), vehicle);
     },
     /** The edges of the road drivers drive at route station `s` (route laterals). */
     roadEdges,
     /**
-     * The ground a racing line driver's path may take at route station `s` to clear a fixed object (route laterals):
-     * between the course limits.
+     * The ground a driver's way may take at route station `s` to clear a fixed object (route laterals): between the
+     * course limits.
      */
     groundEdges(s: number): { readonly left: number; readonly right: number } {
       const { occurrence, at } = place(s);

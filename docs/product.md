@@ -117,20 +117,18 @@ drive alike ([Rival utilization](content-and-gameplay.md#rival-utilization)). No
 difference is visible driving, not a hidden correction.
 
 **Traffic** vehicles are not competitors: they take no rank and have no part in records.
-Traffic appears only on roads of two or more lanes.
-They are ordinary vehicles with ordinary drivers, travelling the player's way. Where each one appears along the
-road, its vehicle, color and lane follow from the run's seed. Traffic is there as vehicles within 300 m of the
-player either way, a window holding all the player sees, so rivals behind the player meet it as those ahead do, and
-the window always holds its density's number of vehicles, whatever the player drives (K, 2026-12-20). A traffic
-vehicle keeps its lane at the traffic speed, slowing for corners as any driver does, and leaves once it is outside the
-window; another then appears at the window's other end, ahead of the player for one left behind, behind it for one
-gone ahead. A traffic vehicle never changes lanes
-to pass: behind a slower vehicle it matches that vehicle's speed. Where its lane ends, it merges into the lane beside it
-once that lane is free. Rivals beyond the window run by their plans alone, without their vehicles' physics.
-A class's traffic is of one or two groups, each with its own density, vehicle candidates and speed (K, 2026-11-30 and
-2026-12-01): the ordinary traffic, keeping its lanes, and cars driven hard on the racing line, which the player laps:
-they drive the line as rivals do but never pass, following a slower vehicle ahead on it. No two traffic vehicles
-appear in one place.
+Traffic appears only on roads of two or more lanes. They are ordinary vehicles with ordinary drivers, travelling the
+player's way. Where each one appears along the road, its vehicle, color and lane follow from the run's seed. Traffic is
+there as vehicles within 300 m of the player either way, a window holding all the player sees, so rivals behind the
+player meet it as those ahead do, and the window always holds its density's number of vehicles, whatever the player
+drives (K, 2026-12-20). A traffic vehicle keeps its lane at the traffic speed, slowing for corners as any driver does,
+and leaves once it is outside the window; another then appears at the window's other end, ahead of the player for one
+left behind, behind it for one gone ahead. A traffic vehicle never changes lanes to pass: behind a slower vehicle it
+matches that vehicle's speed. Where its lane ends, it goes into the lane beside it that runs on, behind whoever is there
+first, and it goes round what stands in its lane. Rivals beyond the window run by their plans alone, without their
+vehicles' physics. A class's traffic is of one or two groups, each with its own density, vehicle candidates and speed
+(K, 2026-11-30 and 2026-12-01): the ordinary traffic, keeping its lanes, and cars driven hard on the racing line, which
+the player laps: they drive the line as rivals do. No two traffic vehicles appear in one place.
 
 ## 4. Sessions and FREE PLAY
 

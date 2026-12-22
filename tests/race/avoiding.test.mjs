@@ -12,9 +12,7 @@ const vehicle = (s, l, speed, own = {}) => ({
   width: 2,
   speed,
   heading: 0,
-  target: l,
   path: () => l,
-  driver: null,
   way: null,
   standing: false,
   ...own,
@@ -22,13 +20,13 @@ const vehicle = (s, l, speed, own = {}) => ({
 const object = (s, l) => vehicle(s, l, 0, { length: 1, width: 1, standing: true });
 
 /**
- * The way the driver `self` finds among `others` between road `edges`: `at(s)`, its offset at station s, its timetable
- * `way`, and the end of its plan `behind` whom it waits for.
+ * The way the driver `self` finds among `others` between road `edges`, along the racing line or keeping a lane
+ * (`keeps`): `at(s)`, its offset at station s, its timetable `way`, and the end of its plan `behind` whom it waits for.
  */
 function find(others, own = {}) {
-  const { self = vehicle(0, 0, FREE), edges = 7, ground = 15, lapLength = null, speed = FREE, until = Infinity } = own;
+  const { self = vehicle(0, 0, FREE), edges = 7, ground = 15, lapLength = null, speed = FREE } = own;
+  const { until = Infinity, keeps = false } = own;
   const finder = createWayFinder({
-    line: () => 0,
     roadEdges: () => ({ left: -edges, right: edges }),
     groundEdges: () => ({ left: -ground, right: ground }),
     lapLength,
@@ -37,7 +35,16 @@ function find(others, own = {}) {
   // The speed a driver braking at 8 m/s² may have now before an end.
   const allows = ({ s, clearance, gap, speed: kept }) =>
     Math.sqrt(kept ** 2 + 16 * Math.max(0, s - clearance - gap - self.s));
-  const end = finder.find(way, self, [self, ...others], () => speed, until, 0, allows);
+  const end = finder.find(
+    way,
+    self,
+    { at: () => 0, lane: keeps ? () => 0 : null },
+    [self, ...others],
+    () => speed,
+    until,
+    0,
+    allows,
+  );
   return { way, at: (s) => wayOffset(way, s), behind: end && { ...end } };
 }
 // Beside a 2 m wide vehicle a 2 m wide driver keeps half the two widths plus `clearance`.
@@ -190,4 +197,68 @@ test('a driver waits, however long, where another way leads into something that 
   assert.equal(way.count, 1);
   assert.ok(Math.abs(way.offsets[1]) >= 1, `${way.offsets[1]} beside it`);
   assert.ok(way.times[1] > 12, `${way.times[1]} s`);
+});
+
+test('a driver that keeps its lane waits behind a slower vehicle, however slow, and goes beside one that stays', () => {
+  for (const speed of [20, 2, 0.6]) {
+    const { way, behind } = find([vehicle(60, 0, speed)], { keeps: true });
+    assert.ok(way.offsets.every((offset) => offset === 0));
+    assert.deepEqual([behind.s, behind.speed], [60, speed]);
+  }
+  for (const one of [vehicle(100, 0, 0), object(100, 0)]) {
+    const { at, behind } = find([one], { keeps: true });
+    assert.equal(behind, null);
+    assert.ok(Math.abs(at(100)) >= (one.width + 2) / 2, `${at(100)}`);
+    // No sooner than it must, and back at once.
+    assert.equal(at(20), 0);
+    assert.equal(at(190), 0);
+  }
+});
+
+test('a driver that keeps its lane goes back to it from beside it no faster than a way goes across', () => {
+  const { way } = find([], { keeps: true, self: vehicle(0, 6, FREE) });
+  for (let i = 1; i <= way.count; i++) {
+    const across = Math.abs(way.offsets[i] - way.offsets[i - 1]);
+    // To the nearest column.
+    assert.ok(across <= WAY.across * (way.times[i] - way.times[i - 1]) + WAY.column / 2 + 1e-9, `${across} m`);
+  }
+  assert.equal(way.offsets.at(-1), 0);
+});
+
+test('a driver enters no place a vehicle alongside is in, whichever way that moves and whoever drives it', () => {
+  // Its lane's line leads into the lane of one alongside, 4 m to the right; from beside it, it goes on behind it, or
+  // where that one is going back, once it has left.
+  const line = { at: (s) => 2 * (1 - Math.cos(Math.PI * Math.min(1, s / 30))), lane: () => 0 };
+  const finder = createWayFinder({
+    roadEdges: () => ({ left: -2, right: 6 }),
+    groundEdges: () => ({ left: -2, right: 6 }),
+    lapLength: null,
+  });
+  const way = createWay(),
+    held = createWay();
+  held.count = 1;
+  held.stations.set([1, 61]);
+  held.times.set([0, 60]);
+  for (const speed of [-3, -0.6, 0, 0.6, 3, 10])
+    for (const its of [null, held]) {
+      const self = vehicle(0, 0, 10),
+        other = vehicle(1, 4, speed, { way: its });
+      finder.find(
+        way,
+        self,
+        line,
+        [self, other],
+        () => 10,
+        Infinity,
+        0,
+        () => 0,
+      );
+      for (let i = 1; i <= way.count; i++) {
+        const s = way.stations[i],
+          t = way.times[i],
+          beside = Math.abs(line.at(s) + way.offsets[i] - other.l) >= 2,
+          at = its && speed > 0 ? 1 + t : 1 + speed * t;
+        assert.ok(beside || Math.abs(s - at) >= 4 - 1e-9, `at ${speed} m/s: ${s} m at ${t} s, it at ${at} m`);
+      }
+    }
 });

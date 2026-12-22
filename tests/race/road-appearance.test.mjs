@@ -75,7 +75,7 @@ async function raceOf(road, limitMs = null) {
  */
 function placePlayer({ race, scene, lanes }, s, speed) {
   const { body } = race.player;
-  const l = lanes.lineL(s);
+  const l = lanes.racingLine.at(s);
   placeVehicle(scene.runtime.readers, body.vehicle, body.model, { s, l, turn: 0, speed });
   body.previous.s = s;
   body.previous.l = body.vehicle.course.l;

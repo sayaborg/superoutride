@@ -12,6 +12,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { resolveLoadingCoverage } from '../../src/race/loading-coverage.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+import { drivenLateral } from '../../src/race/vehicle-driving.js';
 import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
@@ -70,8 +71,9 @@ async function run({ rivals = 0, kmh, driveSeconds, seconds, seed = 3, each = ()
 }
 
 /**
- * Each traffic vehicle's station off the player's when it appeared and when it was last present, but those present
- * when the run's steps from GO begin, which stand where the run placed them.
+ * Each traffic vehicle's station off the player's when it appeared and when it was last present, and whether it has
+ * left since (`left`: present at one step and not at the next), but those present when the run's steps from GO begin,
+ * which stand where the run placed them.
  */
 function trafficTrail() {
   const trail = new Map();
@@ -79,10 +81,12 @@ function trafficTrail() {
   const each = (race) => {
     const p = race.player.actor.vehicle.course.s;
     placed ??= new Set(race.traffic.map((t) => t.id));
+    const present = new Set(race.traffic.map((t) => t.id));
+    for (const [id, was] of trail) was.left ||= !present.has(id);
     for (const t of race.traffic) {
       if (placed.has(t.id)) continue;
       const off = t.vehicle.course.s - p;
-      if (!trail.has(t.id)) trail.set(t.id, { first: off, last: off });
+      if (!trail.has(t.id)) trail.set(t.id, { first: off, last: off, left: false });
       else trail.get(t.id).last = off;
     }
   };
@@ -108,8 +112,13 @@ test('traffic slower than the player appears at the front end of the window and 
     [...trail.values()].some(({ first }) => first > 0),
     'no traffic appeared at the front end',
   );
-  const left = [...trail.values()].filter(({ last }) => last < -WINDOW + 3);
-  assert.ok(left.length > 0, 'no traffic left at the rear end');
+  const left = [...trail.values()].filter(({ left }) => left);
+  assert.ok(
+    left.some(({ last }) => last < 0),
+    'no traffic left at the rear end',
+  );
+  // None leaves before it is at an end.
+  for (const { last } of left) assert.ok(Math.abs(Math.abs(last) - WINDOW) < 3, `one left at ${last}`);
   // The same seed drives the same run.
   assert.equal(await run({ kmh: 60, driveSeconds: 60, seconds: 60 }), digest);
 });
@@ -122,7 +131,7 @@ test('traffic faster than the stopped player appears at the rear end, passes it 
   assert.ok(behind.length > 0, 'no traffic appeared behind');
   for (const [id, { first }] of behind) assert.ok(Math.abs(first + WINDOW) < 3, `${id} at ${first}`);
   assert.ok(
-    behind.some(([, { last }]) => last > WINDOW - 3),
+    behind.some(([, { last, left }]) => left && last > 0),
     'no traffic from behind passed the player and left at the front end',
   );
 });
@@ -186,7 +195,7 @@ test('a rival coming from behind the stopped player keeps clear of the traffic t
         const s = p - 280;
         placeVehicle(scene.runtime.readers, body.vehicle, body.model, {
           s,
-          l: body.driving.target(s),
+          l: drivenLateral(body.driving, s),
           turn: 0,
           speed: 30,
         });

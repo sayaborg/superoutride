@@ -454,21 +454,26 @@ for author-confirmed time limits. Array order supplies checkpoint order within e
 | `finish`     | `id`, `at`                         | One, in the last Section; on a circuit, at its end                                                                |
 | `joining`    | `at`, `lane`, `parting`, `courses` | Increasing Section positions from zero through its end                                                            |
 
-A start gate has two grids, each a list of slots `{at, lateral}`: `grid` serves every run, and `bikeGrid`, when it
-is not null, serves a run whose competitors all ride bikes, in place of `grid`; a run with a car starts from
-`grid`. Which one a run starts from thus depends only on its field's vehicles, in every mode (`courseStartGrid`).
-Slots are listed in grid order, from the front of the grid to its back: their route s never increases along the list,
-and each slot holds its grid's body (`GRID_BODIES`: a car's in `grid`, which holds a bike's too, a bike's in `bikeGrid`)
-clear of every other's: two slots nearer than the body's length along the road and its width across, both, by more
-than the format's step, are refused (`invalid_gate` at the later, naming both; `gridBodiesOverlap`, the one test the
-originals' grid rule lays its places by too).
-A grid holds at most a run's sixteen competitors (`RUN_RULE_LIMITS.competitors`), one limit with the run's: a run
-may use every slot. FREE PLAY and TIME ATTACK fill the slots a run uses from the front: the rivals in order, then the player, in the first when it has no rivals; a
-RACE's grid entries take the slots their class gives them ([Run setup](#run-setup)). Each slot of either grid must be
-on supported material, at/after its Section's start and before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](#recovery); a test holds it, `gridPlaceClear`): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m, a driver's steering reach from rest) ahead of it. The originals' grids are laid so ([The grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero.
-At a checkpoint or finish there is a road, and every lane wider than zero there is supported across its edges. Runtime crossing width is the coordinate domain at the line. A checkpoint at a continuation seam
-belongs to the preceding Section, while the runtime bounds use the successor's domain at that station.
-A circuit has exactly one finish; other circuit Sections have none.
+A start gate has two grids, each a list of slots `{at, lateral}`: `grid` serves every run, and `bikeGrid`, when it is
+not null, serves a run whose competitors all ride bikes, in place of `grid`; a run with a car starts from `grid`. Which
+one a run starts from thus depends only on its field's vehicles, in every mode (`courseStartGrid`). Slots are listed in
+grid order, from the front of the grid to its back: their route s never increases along the list, and each slot holds
+its grid's body (`GRID_BODIES`: a car's in `grid`, which holds a bike's too, a bike's in `bikeGrid`) clear of every
+other's: two slots nearer than the body's length along the road and its width across, both, by more than the format's
+step, are refused (`invalid_gate` at the later, naming both; `gridBodiesOverlap`, the one test the originals' grid rule
+lays its places by too). A grid holds at most a run's sixteen competitors (`RUN_RULE_LIMITS.competitors`), one limit
+with the run's: a run may use every slot. FREE PLAY and TIME ATTACK fill the slots a run uses from the front: the rivals
+in order, then the player, in the first when it has no rivals; a RACE's grid entries take the slots their class gives
+them ([Run setup](#run-setup)). Each slot of either grid must be on supported material, at/after its Section's start and
+before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are
+clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](#recovery); a test holds it,
+`gridPlaceClear`): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object
+stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead of it. The originals' grids are laid so ([The
+grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero. At
+a checkpoint or finish there is a road, and every lane wider than zero there is supported across its edges. Runtime
+crossing width is the coordinate domain at the line. A checkpoint at a continuation seam belongs to the preceding
+Section, while the runtime bounds use the successor's domain at that station. A circuit has exactly one finish; other
+circuit Sections have none.
 
 Where roads part, a Section begins: its `parting` is null, or `{side, roadNotTaken}`, the side, `left` or `right`, its
 own road takes, and the IDs of two or more of its Boundaries, each running from its start, that edge the road not
@@ -913,18 +918,28 @@ accepted cross sections and laps and suppresses crossing credit for that step.
 
 Courses do not branch (K, 2026-11-12): each Section leaves by its exit for the next, and the Route extends through it.
 
-A driver's intent is its lane, a lane of the Section's lanes (its index left to right, medians not counted) at a route
-station. Across a seam a lane continues as the lanes do: the Link's named lane as the next Section's centre lane, and
-the lanes beside it in order. A lane is there for a driver where it is no narrower than the driver's vehicle (one of
-zero width for none), and ends for it where it narrows below
-that; and a lane ends at a seam it does not continue across. Its driver merges toward the lane beside it that
-continues (below), crossing a median only then. The race carries each driver's lane to its station every step. The
-lane field's target (`targetL`) is the centre of the intent's lane, carried to the station. The racing line is one
-more lane of every road it lies on (`LINE`): its target is the course's racing line; it never ends and is not carried
-across seams, and the lanes beside it are the nearest lane on each side of it in the centre lane's road. A grid rival
-takes the racing line from its slot, its way starting at its slot's offset from the line ([The way](#the-way)); the player's run driver (the attract demo
-and the takeover) takes the racing line from where the player is. The recovery lane (`recoveryL`) keeps its own rule
-([Recovery](#recovery)). Reference runs change no lanes: their target is the racing line (the reference line).
+A driver drives along its **line** (`DrivingLine`): the racing line, or a lane line, the centre of a lane it keeps. A
+line is a function of the Route alone, so a driver keeps one until it takes another (`takeLine`), its way starting at
+its lateral's offset from it ([The way](#the-way)).
+
+The racing line is the course's; it never ends. A grid rival takes it from its slot, and the player's run driver (the
+attract demo and the takeover) from where the player is.
+
+A lane line (`laneLine`) begins in a lane, an index of the Section's lanes left to right (medians not counted). Across a
+seam a lane continues as the lanes do: the Link's named lane as the next Section's centre lane, and the lanes beside it
+in order. A lane is there for a vehicle where it is no narrower than that (one of zero width for none), and ends for it
+where it narrows below that, or at a seam it does not continue across. There the line moves onto the nearest of the
+lanes that run on there for the vehicle: at a narrowing those of its road, and only where its road has none those beyond
+a median. A lane of zero width there is none, so it changes nothing. The line arrives where the lane ends, by a cosine
+blend of the two lanes' centres over the length one at the driver's speed cap moves so far in (`laneMoveLength`): at
+least 30 m and 1.5 s, and as long as keeps its lateral acceleration within the driver's lateral limit at its
+utilization. No driver decides a merge: the way along the line does the rest, going behind whoever has the place first.
+Traffic of `path: lane` drives along a lane line; a rival does on a road coming in, until that lane is a lane of the
+road drivers drive, and before the parting it leaves at, toward the lane where the road not taken begins, held to the
+parting (its end beyond is not the line's concern).
+
+The recovery lane (`recoveryL`) keeps its own rule
+([Recovery](#recovery)). Reference runs drive along the racing line (the reference line).
 Scenarios drive the player by its run driver.
 
 ## Route cross sections and progress
@@ -1086,30 +1101,28 @@ moves along the Route at the speed its driver's plan asks for where it is (its p
 acceleration limit), on its own path's lateral, placed as one going on along a road not taken's picture is
 (`placeVehicle`), out of contact and of every driver's sight, with no recovery or safety net. Its progress, crossings,
 rank, pace, forks and leaving read its route station as ever. Inside the window it enters as it goes, at the point's
-place, lateral, heading and speed, its controls let go, unless that overlaps another vehicle's footprint, a vehicle ahead holds its plan back
-or a driven vehicle behind in its lane could not stop for it; then it drives its vehicle, its contacts
-sweeping nothing before it. Until it can enter it goes on as a point and tries again at every step; it never leaves for
-it. One going on along a picture, and a CHASE rival until it draws level with the player, keep their own placing.
-A competitor that is not present is not
-moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
-competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes
-in; K, 2026-12-21: where the road's lane first holds it) appears, in the entry's first stage, at its place
-(`appearancePlace`, above): in the first step it can once the player is its `offset` behind that place, at the player's route station plus its `offset`, ahead or behind it, on that lane
-(carried across seams as a driver's lane is), moving at the player's speed then and `APPEARANCE_CLOSING` (8 m/s, the same for every
-appearance) more, and awaits only the race gates after that station. An
-appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the drivers' rules
-([Drivers](#drivers)): the appearing vehicle, at its lane's centre, in line with the road and at that speed, is a
-vehicle ahead to those behind it. A rival appearing on the road drivers drive takes the racing line from its lane's
-centre ([The way](#the-way)); one appearing on another road, a road coming in, keeps its lane as traffic
-does until that lane is a lane of the road drivers drive, and then takes the racing line from where it is (the racing
-line's edge margin is that road's, which a road coming in lies beyond). It waits for a later step while its lane there leaves its vehicle no room (narrower
-than its footprint: a road coming in widens its lanes from nothing), while its place overlaps another vehicle's
-footprint or while a driven vehicle behind in its lane could not stop for it (one moving backward can): for that vehicle's route speed `v_b` and its driver's braking `a_b`,
-the gap Δs and the appearing speed `v`,
-`v_b²` above the `target²` of the constraint the drivers plan with (below), the appearing vehicle the one ahead at `v`
-with the gap `stopGap + v × followSeconds`, and `a_b` the braking. The player avoids it, so it holds no appearance
-back, however close. One still waiting never comes once its stages are over, or once the player, or the place it would
-appear at, is past the parting it leaves at.
+place, lateral, heading and speed, its controls let go, unless that overlaps another vehicle's footprint, one on its way
+holds its plan back or a driver behind could not keep behind it; then it drives its vehicle, its contacts sweeping
+nothing before it. Until it can enter it goes on as a point and tries again at every step; it never leaves for it. One
+going on along a picture, and a CHASE rival until it draws level with the player, keep their own placing. A competitor
+that is not present is not moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
+competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes in;
+K, 2026-12-21: where the road's lane first holds it) appears, in the entry's first stage, at its place
+(`appearancePlace`, above): in the first step it can once the player is its `offset` behind that place, at the player's
+route station plus its `offset`, ahead or behind it, on that lane (along its lane line), moving at the player's speed
+then and `APPEARANCE_CLOSING` (8 m/s, the same for every appearance) more, and awaits only the race gates after that
+station. An appearance reads the drivers' sightings, refreshed as the vehicles stand when it is decided, and the
+drivers' rules ([Drivers](#drivers)): the appearing vehicle, at its lane's centre, in line with the road and at that
+speed, is one ahead to those behind it. A rival appearing on the road drivers drive takes the racing line from its
+lane's centre ([The way](#the-way)); one appearing on another road, a road coming in, keeps its lane as traffic does
+until that lane is a lane of the road drivers drive, and then takes the racing line from where it is (the racing line's
+edge margin is that road's, which a road coming in lies beyond). It waits for a later step while its lane there leaves
+its vehicle no room (narrower than its footprint: a road coming in widens its lanes from nothing), while its place is
+not clear (as traffic's, [Traffic](#traffic)) or overlaps another vehicle's footprint, or while a driver behind whose
+way comes to where it is could not keep behind it (one moving backward can): its speed now is above the one its plan may
+have now before the end the appearing vehicle makes of it, as any it met on its way would ([Drivers](#drivers)). The
+player avoids it, so it holds no appearance back, however close. One still waiting never comes once its stages are over,
+or once the player, or the place it would appear at, is past the parting it leaves at.
 
 Ranking is one race-layer function (`rankRaceProgress`). Finished actors rank first by finish time. Unfinished
 actors rank by descending route s, which includes lap separation. Equal finish times or equal unfinished stations
@@ -1789,53 +1802,53 @@ vehicle's speed cap) and each traffic candidate's driver once.
 
 ### Drivers
 
-Every driver — rivals, traffic, reference runs, the attract demo and the player's run driver — is the planned
-driver (`src/race/planned-driver.ts`): it plans its speed with its vehicle's limits
-([Vehicle limits and planned control](#vehicle-limits-and-planned-control)) and drives by the planned control. A driver
-is its vehicle's model and limits, a utilization, a speed cap and its driving style, grip or drift;
-the utilization may change from one step to the next. Its style is its vehicle's (`vehicleDrivingStyle`): the drift
-style ([Drift style](#drift-style)) on a DRIFT SPEC vehicle, the one whose tire's force falls past its peak (a sliding
-ratio below 1), and the grip style on every other, so a drift driver drives only DRIFT SPEC vehicles and a grip driver
-none (K, 2026-12-02). DRIFT EVALUATION ([Development](development.md#commands)) may drive either style on any vehicle. A grip driver steers by one rule,
+Every driver — rivals, traffic, reference runs, the attract demo and the player's run driver — is the planned driver
+(`src/race/planned-driver.ts`): it plans its speed with its vehicle's limits ([Vehicle limits and planned
+control](#vehicle-limits-and-planned-control)) and drives by the planned control. A driver is its vehicle's model and
+limits, a utilization, a speed cap and its driving style, grip or drift; the utilization may change from one step to the
+next. Its style is its vehicle's (`vehicleDrivingStyle`): the drift style ([Drift style](#drift-style)) on a DRIFT SPEC
+vehicle, the one whose tire's force falls past its peak (a sliding ratio below 1), and the grip style on every other, so
+a drift driver drives only DRIFT SPEC vehicles and a grip driver none (K, 2026-12-02). DRIFT EVALUATION
+([Development](development.md#commands)) may drive either style on any vehicle. A grip driver steers by one rule,
 `PLANNED_DRIVER.steering`: the centre reference with full input reaching the front tire's whole lateral force bound
 (CENTER, 100 %). It also drives with wheel slip protection on both sides (TCS and MSR, and ABS), whatever its vehicle's
-`wheelSlip`, which holds only while the player's input reaches the vehicle. A steering rule and wheel slip protection are
-a driver's aids, not physics; the player and the planned drivers share the physics, and the utilization plans speed
-alone. A grip driver catches no slide past the tire's peak: on a tire whose force falls there (a sliding ratio below 1), braking at the limit
-in a corner, which protection bounds at the peak slip along the wheel alone, can take a wheel past it and spin the
-vehicle. Its path is its lane's
-centre: rivals and the player's run driver (the attract demo and the takeover after GOAL) drive the racing line,
-the `LINE` lane, and traffic its lane (traffic of `path: line` the racing line). A driver of the line goes its way
-among the others along it ([The way](#the-way)), which starts at its lateral's offset from the line where it takes the
-line (its grid slot, the lane an entry appearing on the road appears in, or where the player's run driver takes over).
-[Calibration](calibration.md) lists utilization values and states the utilization's meaning.
+`wheelSlip`, which holds only while the player's input reaches the vehicle. A steering rule and wheel slip protection
+are a driver's aids, not physics; the player and the planned drivers share the physics, and the utilization plans speed
+alone. A grip driver catches no slide past the tire's peak: on a tire whose force falls there (a sliding ratio below 1),
+braking at the limit in a corner, which protection bounds at the peak slip along the wheel alone, can take a wheel past
+it and spin the vehicle. Its path is its line ([Lanes and the racing line](#lanes-and-the-racing-line)): rivals and the
+player's run driver (the attract demo and the takeover after GOAL) drive along the racing line, and traffic along its
+lane's (traffic of `path: line` along the racing line). A driver goes its way among the others along it ([The
+way](#the-way)), which starts at its lateral's offset from the line where it takes the line (its grid slot, the lane an
+entry appearing on the road appears in, or where the player's run driver takes over). [Calibration](calibration.md)
+lists utilization values and states the utilization's meaning.
 
 The speed plan reads a contiguous 5 m lattice ahead along the path, within the planning domain, up to the lookahead
 (`lookahead`, 480 m). It reaches as far as its answers need, with the same answers as a plan over the whole lookahead:
 first its stopping distance at its planning braking plus `reachMargin` (50 m), then twice as far, up to the lookahead,
-until its speeds through the node the driver's input reads settle. They settle when, braked back from standstill at
-the last node (the strongest constraint anything beyond could set), some node from that one on keeps its forward
-speed: nothing beyond then reaches back past it, since the backward pass rises with the speed it brakes back from.
-SLOW DOWN's plans read the whole lookahead. Each cell
-reads the path's signed curvature: on the racing line, a smooth path, its own (its chord's heading change from the cell
-before over their mean length); on a lane, the road's heading change along the cell over the path's chord, so a path at
-a steady lateral turns with the road and a change of lane adds none. Each also reads the profile's grade angle `θ` and vertical curvature
-`kv` (positive in a sag) over the cell, and the grip factor and rolling resistance of the material under the path at
-the cell's start (no material: no grip). While the vehicle is more than `offPathMetres` (1 m) off its path, the cells
-within `offPathSeconds` (3 s) of its speed, at least `offPathLeast` (30 m), are planned on the lesser grip of that
-surface and the surface at the path plus its offset, where it actually drives. Its cornering speed is the fastest speed
-whose lateral demand lies within the lateral limit at the planned utilization (the driver's utilization, read in steps
-of `utilizationResolution`, 0.01, at least one) and below the speed cap; the drive and braking limits keep each axle's lateral the
-cell asks for. A driver's utilization is the fraction of its tires' limits it plans to use, with no other factor: at 1
-the plan corners at the limit itself (K, 2026-11-12). The steering rule's full input reaches the front tire's whole
-bound (100 %), so the utilization's remaining share of the limit is left for closing the path-following error. The load factor `n(v) = cos θ + v²·kv/g` enters every limit. The workspace caches a cell's geometry
-by road, path and interval (a path whose content changes is a new path: a change of lane), and a plan's
+until its speeds through the node the driver's input reads settle. They settle when, braked back from standstill at the
+last node (the strongest constraint anything beyond could set), some node from that one on keeps its forward speed:
+nothing beyond then reaches back past it, since the backward pass rises with the speed it brakes back from. SLOW DOWN's
+plans read the whole lookahead. Each cell reads the path's signed curvature: on a line, a smooth path, its own (its
+chord's heading change from the cell before over their mean length); on a constant lateral or a scripted path (SLOW
+DOWN's and the scenarios'), the road's heading change along the cell over the path's chord. Each also reads the
+profile's grade angle `θ` and vertical curvature `kv` (positive in a sag) over the cell, and the grip factor and rolling
+resistance of the material under the path at the cell's start (no material: no grip). While the vehicle is more than
+`offPathMetres` (1 m) off its path, the cells within `offPathSeconds` (3 s) of its speed, at least `offPathLeast` (30
+m), are planned on the lesser grip of that surface and the surface at the path plus its offset, where it actually
+drives. Its cornering speed is the fastest speed whose lateral demand lies within the lateral limit at the planned
+utilization (the driver's utilization, read in steps of `utilizationResolution`, 0.01, at least one) and below the speed
+cap; the drive and braking limits keep each axle's lateral the cell asks for. A driver's utilization is the fraction of
+its tires' limits it plans to use, with no other factor: at 1 the plan corners at the limit itself (K, 2026-11-12). The
+steering rule's full input reaches the front tire's whole bound (100 %), so the utilization's remaining share of the
+limit is left for closing the path-following error. The load factor `n(v) = cos θ + v²·kv/g` enters every limit. The
+workspace caches a cell's geometry by road, path and interval (a path whose content changes is a new path), and a plan's
 cornering speeds cache a cell's cornering speed by everything it is computed from: the driver's limits, planned
 utilization, speed cap and drift values, and the cell's corner inputs (curvature, grade, vertical curvature, planned
 grip and rolling resistance), written by one function for the key and the computation alike, so a plan's speed at a
-place never depends on what its workspace read before, and plans of several utilizations over one workspace's cells
-keep their own ([SLOW DOWN](browser.md#slow-down)). Each plan
-runs two passes over the cells' end nodes from the vehicle's station:
+place never depends on what its workspace read before, and plans of several utilizations over one workspace's cells keep
+their own ([SLOW DOWN](browser.md#slow-down)). Each plan runs two passes over the cells' end nodes from the vehicle's
+station:
 
 - Forward, from the vehicle's speed: each node the previous node's speed driven over the segment at the drive limit
   less drag, grade, rolling resistance and cornering drag, within the cell's cornering speed. Where the load factor at
@@ -1845,8 +1858,8 @@ runs two passes over the cells' end nodes from the vehicle's station:
   braking limit plus drag, grade, rolling and cornering drag, within the forward speeds; flight segments carry speed
   back, so a take-off is no faster than the landing and what follows allow; a segment over which even braking speeds
   the vehicle up allows no more than standstill at its start. The terminal is a stop
-  `terminalClearance` plus the response distance (`responseSeconds` times the speed) before it; the vehicle ahead is an
-  end of the plan, which the rules among vehicles hand it (below): a station, the half lengths and the gap to keep
+  `terminalClearance` plus the response distance (`responseSeconds` times the speed) before it; whom the driver's way
+  waits for is an end of the plan, which the way hands it (below): a station, the half lengths and the gap to keep
   short of it, and a speed, with the response distance before that. A terminal is such an end at standstill. An end
   inside a segment brakes from its own station, by the same rule: where even braking speeds the vehicle up, it allows
   no more than standstill at the segment's start.
@@ -1865,15 +1878,14 @@ asks over the yaw rate full input asks (`fullSteeringYawRate`), within ±1: the 
 backwards, the loads no part of it (K, 2026-11-17).
 
 A driver plans once in `replanSteps` (3) of its steps (K, 2026-11-13: the largest of 2, 3 and 4 steps at which every
-reference run then finished on the pavement): its speed plan and its decisions about other vehicles (the vehicle ahead, its
-way, merging), at its phase, the step in each three at which it plans. Phases go in a fixed order, so a run repeats:
-the player's run driver and the takeover at 0, each rival at its place on the entry list (the first at 1), each traffic
-vehicle at its Route position's index k, and a reference run's driver at 0, each its remainder modulo 3 in 0 to 2,
-a negative index's too. Between its plans it drives
-its held plan every step: the pedals and the steering read the plan from where the vehicle is along it then, its target
-speed the held plan's (behind the vehicle ahead as it stood) interpolated in speed² along the path, and the steering
-closes its path error every step. It plans again early when the held plan no longer serves: none yet, another path (a
-merge, a recovery's rejoin, the takeover), or the vehicle outside its nodes.
+reference run then finished on the pavement): its speed plan and its way among the others, at its phase, the step in
+each three at which it plans. Phases go in a fixed order, so a run repeats: the player's run driver and the takeover at
+0, each rival at its place on the entry list (the first at 1), each traffic vehicle at its Route position's index k, and
+a reference run's driver at 0, each its remainder modulo 3 in 0 to 2, a negative index's too. Between its plans it
+drives its held plan every step: the pedals and the steering read the plan from where the vehicle is along it then, its
+target speed the held plan's (behind the vehicle ahead as it stood) interpolated in speed² along the path, and the
+steering closes its path error every step. It plans again early when the held plan no longer serves: none yet, another
+path (a line taken), or the vehicle outside its nodes.
 
 No driver lowers its own utilization; a driver past the limit spins, as the player does (K, 2026-11-12).
 
@@ -1889,64 +1901,33 @@ continues; a finished CIRCUIT rival keeps driving. The player's takeover after G
 station as its terminal.
 
 A driver's rules are two ([Calibration](calibration.md#vehicle-settings)): the driving rule, how its vehicle drives by
-itself (the planned driver above: plan, pedals, steering, stopping, safety net, replanning; `PLANNED_DRIVER`), and the
-rules among vehicles, how it drives with the others. A driver of the racing line has one, its way
-([The way](#the-way), `WAY`); one that keeps lanes follows the vehicle ahead in its lane and merges where that lane ends
-(below, `CONDUCT`). The rules among vehicles read a driver only through its terms
-(`DriverTerms`): how far ahead it plans (`lookahead`), the speed its plan allows now before an end (`endSpeedSquared`,
-the constraint below), and the steering path it takes toward another lateral and how far that reaches
-(`traceSteering`, `steeringReach`). They give the driver back an end of its plan. They read another vehicle's size only
-from its sighting's footprint. A driver of another driving rule that offers the same terms and plans to an end so is
-driven among vehicles by the same rules, unchanged.
+itself (the planned driver above: plan, pedals, steering, stopping, safety net, replanning; `PLANNED_DRIVER`), and its
+way, how it drives with the others ([The way](#the-way), `WAY`), the same for every driver. The way gives the driver an
+end of its plan, and reads of the driver only the speed its plan allows now before one (`endSpeedSquared`, below).
 
 Drivers keep clear of other vehicles. Each step the race gives every driver (rivals and the player's takeover after
-GOAL) a read-only list of the vehicles present in the run as they stand at the step's start: route position,
-route speed (its velocity along the road's tangent at its station, negative while it moves backward), travel
-direction relative to the road, dimensions, the lateral each is heading for at its station (its driver's
-target lateral; its own lateral while the player drives it) and the driver driving it, the player's vehicle included;
-drivers write no vehicle state. The list also holds the fixed standing
-roadside objects ([Roadside objects](#roadside-objects)) from the nearest station at which one could
-touch the rearmost present vehicle's footprint to the foremost one's station plus the driver lookahead
-(`PLANNED_DRIVER.lookahead`), and none behind every driver, each read
-from its Section's station-ordered list: an object is a stopped vehicle of zero length and its width, heading for its
-own lateral, at rest in line with the road. A driver sees a roadside object only where it is fixed: a movable object
-it drives through, and the physics does the rest (K, 2026-11-13); it is no vehicle ahead, ends no lane and lies in no
-way. A driver of the racing line goes beside a fixed object, over the whole ground inside the course limits; its plan is
-held for one only while no side is open (K, 2026-11-13, 2026-12-02); a driver
-held so long that its vehicle stands 2 s asks for the manual recovery ([Recovery](#recovery)). Knocked objects and
-barrier lines are not in it. The sighting of a driver of the racing line also holds its way, its timetable.
+GOAL) a read-only list of the vehicles present in the run as they stand at the step's start: route position, route speed
+(its velocity along the road's tangent at its station, negative while it moves backward), travel direction relative to
+the road, dimensions, the path it heads along (its driver's way along its line; its own lateral while the player drives
+it) and its driver's way, its timetable, the player's vehicle included; drivers write no vehicle state. The list also
+holds the fixed standing roadside objects ([Roadside objects](#roadside-objects)) from the nearest station at which one
+could touch the rearmost present vehicle's footprint to the foremost one's station plus the driver lookahead
+(`PLANNED_DRIVER.lookahead`), and none behind every driver, each read from its Section's station-ordered list: an object
+is at rest in line with the road, its depth long and its width across. A driver sees a roadside object only where it is
+fixed: a movable object it drives through, and the physics does the rest (K, 2026-11-13); it lies in no way. A driver
+goes beside a fixed object, over the whole ground inside the course limits; its plan is held for one only while no side
+is open (K, 2026-11-13, 2026-12-02); a driver held so long that its vehicle stands 2 s asks for the manual recovery
+([Recovery](#recovery)). Knocked objects and barrier lines are not in it.
 
-The rest of this section is how the drivers that keep lanes drive among the others. An object standing in such a
-driver's lane is a stopped
-vehicle ahead to it, and one outside every lane occupies none. A vehicle occupies both the
-lanes it overlaps where it is and the lane it is heading for: it is in a lane for a driver when either its lateral or
-the lateral it is heading for lies nearer that lane's centre at its station than half the two vehicles' widths. Three
-judgements, each with one implementation, decide every such driver's decision (merging, following) and every appearance: whether a vehicle occupies a lane (this test), which vehicle is ahead in a
-lane, and whether the driven vehicles behind in a lane can stop for one ahead (the plan constraint below with that one
-as their vehicle ahead).
-
-A driver's steering path into a lane is where its pursuit steering takes it: traced kinematically in the road's frame,
-as on a straight road, from its lateral and travel direction, steering for the lane's centre its steering lookahead
-ahead (its response distance at its speed, at least `minimumLookahead`, 8 m; within the resident Route), over four
-lookaheads; the lane's centre beyond. The vehicle ahead in a lane is the nearest vehicle ahead that occupies that lane
-or that the driver's steering path into it meets: comes nearer to it side to side than half the two widths anywhere over
-the stations where their footprints overlap lengthwise. A driver judges another vehicle where that vehicle will be: in
-the frame moving with it, at the two vehicles' speeds now. The steering path, traced in the road's frame at the driver's
-speed `v`, comes level with the other's footprint where the distance it has gone, times `1 − v_a / v` (`v_a` the other's
-route speed, at least 0), reaches the footprint gap now (beyond the traced distance, the lane's centre where they are
-level), and stays level until it has passed the other; where the driver is no faster than the other, it is level only
-while it already is, until it has fallen back past the other. A standing vehicle or object is judged as now. A vehicle a
-driver is moving away from thus stays ahead of it until its path clears that vehicle, and one it can steer clear of,
-standing or moving, no longer holds it back.
 Drivers decide in turn before anyone moves, from the front of the road to the back by their route stations (two at one
-station in the order of the vehicles present); a driver that
-moves to another lane heads for it in the list at once, so drivers deciding later in the same step see the move, while
-positions and speeds stay as at the step's start.
-It is a constraint of the driver's plan, braked back like a curve speed: with the gap Δs to it, its route speed `v_a`
-(0 while it moves backward: it is planned for as stopped), the driver's speed `v` and planning braking `a`,
+station in the order of the vehicles present), so drivers deciding later in the same step see the ways chosen before
+theirs, while positions and speeds stay as at the step's start.
+
+An end of a plan is a station `s`, the half lengths `(F₁ + F₂)/2` and the gap `gap` to keep short of it, and a speed
+`v_a` (0 for one that moves backward), braked back like a curve speed: with the distance Δs to it, the driver's speed
+`v` and planning braking `a`,
 
 ```text
-gap    = max(stopGap + v_a × followSeconds, escape)
 has    = max(0, Δs − (F₁ + F₂)/2 − v × responseSeconds)
 behind = v_a × has / gap   while has < gap, else v_a
 margin = max(0, has − gap)
@@ -1954,26 +1935,12 @@ target² ≤ behind² + 2 × a × margin
 ```
 
 Nearer than its gap, a driver plans below the leader's speed in proportion to the gap it has (`behind`), so it falls
-back to its gap rather than holding a closer one at the leader's speed (a margin cut at 0 alone would leave such a driver
-following too close).
-
-The rules among vehicles hand it to the plan as an end (its station, `(F₁ + F₂)/2`, `gap` and `v_a`); the gap is
-theirs, the response distance and the braking the driver's.
-
-so a driver following at the leader's speed keeps the footprint gap `gap + v × responseSeconds`. `escape` applies
-behind a standing object (which ends its lane, below); behind a vehicle it is 0. It is
-the least footprint gap from which the driver's steering path from rest (at its lateral, in line with the road) into an
-adjacent lane of its road passes clear of the vehicle ahead side to side and stays clear, or 0 when
-no adjacent lane does. Such a driver stops that far behind it, at least `stopGap` (2 m), and when the adjacent lane is
-free it starts and steers into it past the object; behind a stopped vehicle it stops `stopGap` behind it. No driver that
-keeps lanes changes lanes to pass. A
-lane is free when no vehicle in it lies between the driver's following distance ahead, `(F₁ + F₂)/2 + v × followSeconds`,
-and, behind, half the two footprints plus that vehicle's speed times `followSeconds`. Drivers read each vehicle's
-footprint `F` and each standing object's footprint (its depth along the road, its width across) as contacts do. A
-driver follows on the constrained plan; its inputs stay throttle, brake and steering. Every driver's `a` is its planning braking:
-its braking limit at its utilization on level ground of unit grip, over its inertia; the player's, for others' checks,
-is the run driver's. The reference line plans
-without a vehicle ahead and meets no other vehicle.
+back to its gap rather than holding a closer one at the leader's speed (a margin cut at 0 alone would leave such a
+driver following too close). The gap is the way's, the response distance and the braking the driver's, so a driver
+following at the leader's speed keeps the footprint gap `gap + v × responseSeconds`. Drivers read each vehicle's
+footprint `F` and each standing object's footprint (its depth along the road, its width across) as contacts do. Every
+driver's `a` is its planning braking: its braking limit at its utilization on level ground of unit grip, over its
+inertia. The reference line plans without the others and meets none.
 
 #### Drift style
 
@@ -2057,10 +2024,11 @@ third gear, the load it moves onto the rear raising their grip, and OUTRUN TRIAL
 
 #### The way
 
-A driver of the racing line, except a reference run, chooses its way among the others: where to be side to side, and
-when, over the next 7 seconds (`src/race/way.ts`, its values `WAY`). It is the way that comes soonest to where the
-driver looks, of those the choice below keeps. Following, passing on either side, going round a standing object, making room, letting a faster vehicle by
-and starting past a stopped one are all that one choice; no other rule says when to do them (Stage AW, K, 2026-12-23).
+A driver, except a reference run, chooses its way among the others along its line: where to be side to side, and when,
+over the next 7 seconds (`src/race/way.ts`, its values `WAY`). It is the way that comes soonest to where the driver
+looks, of those the choice below keeps. Following, passing on either side, going round a standing object, making room,
+letting a faster vehicle by, going into a lane where its own ends and starting past a stopped one are all that one
+choice; no other rule says when to do them (Stage AW, K, 2026-12-23).
 
 **One speed plan.** The driver plans its speed along the line itself, never along a way: first without the others, then,
 where its way waits for someone, with that one as the plan's end. A way takes the first plan's speeds wherever it lies. Its stations lie a `stage` (1/3 s) apart at those speeds, at least `stageLeast` (5 m), `stages`
@@ -2071,8 +2039,8 @@ up to `reach` (40) of them either side.
 
 **The others.** Whoever is in the way covers a place for a time. A vehicle covers the offsets between its lateral at a
 stage's start and at its end, widened by half the two widths plus `clearance` (0.4 m), from when its front comes to
-the stage until `headway` (0.5 s) after its rear has left. Where it goes along is its path: a lane driver's lane, a
-racing line driver's own way, its lateral now for one no driver steers. When it is there is read from its own way as far
+the stage until `headway` (0.5 s) after its rear has left. Where it goes along is its path: its
+driver's way along its line, its lateral now for one no driver steers. When it is there is read from its own way as far
 as that goes, else from its speed now: a driver's way is its **timetable**, kept in its sighting. Drivers decide from the
 front of the road to the back, so a driver reads the way one ahead has just chosen, and that of one behind from the step
 before. A standing object, or a vehicle at rest without
@@ -2082,17 +2050,20 @@ in the way only when it is faster and not already behind in the driver's own way
 before it comes. On a circuit the others lie by their stations around the lap, whatever lap they are on.
 
 **The choice.** From station to station a way goes across by at most `across` (1.5 m/s) and `slope` (0.3 m a metre),
-at least one column; over its first stage the vehicle stops going across as it does now. It comes to a place its stage's time after
-it left the last one, `offLine` longer (0.5 % for each metre off the line) and half as long again off the road
-(`offRoad`); a place covered then it comes to once it is left, so waiting behind a vehicle is part of a way's time. It pays besides,
-in seconds, for going across (`crossing`, 0.02 a metre) and for ending off the line (`ending`, 0.004 a metre). A place
-someone stays in it may run into. It keeps `edgeClearance`
-(0.3 m) inside the road's edges, or takes the ground inside the course limits as off the road; a driver farther out than
-that comes back from where it is. Of two ways the better runs into fewer of those that
-stay, station by station, and of as many costs less, so a way that runs into none is always taken before one that does.
-Dynamic programming over the stations and offsets keeps the best way to each place, in one pass: since waiting depends on
-when a way comes to a place and only one way is kept to each, the way found is a good one, not provably the soonest. The
-times others read hold what it takes, not what it pays.
+at least one column; over its first stage the vehicle stops going across as it does now. It comes to a place its stage's
+time after it left the last one, `offLine` longer (0.5 % for each metre off the line) and half as long again off the
+road (`offRoad`); a place covered then it comes to once it is left, so waiting behind a vehicle is part of a way's time.
+It pays besides, in seconds, for going across (`crossing`, 0.02 a metre) and for ending off the line (`ending`, 0.004 a
+metre). A place someone stays in it may run into. It keeps `edgeClearance` (0.3 m) inside the road's edges, or takes the
+ground inside the course limits as off the road; a driver farther out than that comes back from where it is. Of two ways
+the better runs into fewer of those that stay, station by station, and of as many costs less, so a way that runs into
+none is always taken before one that does. A driver that keeps a lane compares, between the two, how far each goes from
+its line (metres off it, over the metres it is): it leaves its lane only for one that stays, no sooner, no farther and
+no longer than it must, and behind any that moves, however slowly, it waits (K: traffic keeps its lane and need not
+pass). That order is the whole difference between the two kinds of driver. Dynamic programming over the stations and
+offsets keeps the best way to each place, in one pass: since waiting depends on when a way comes to a place and only one
+way is kept to each, the way found is a good one, not provably the soonest. The times others read hold what it takes,
+not what it pays.
 
 **Driving it.** Each of those that hold the way somewhere (whom it runs into, and who is there while it waits) makes an
 end of the driver's plan (`PlanEnd`). Behind one ahead the driver comes no nearer than `stopGap` (2 m) and `headway` of
@@ -2101,25 +2072,6 @@ that station no sooner than the way does. The plan keeps the strictest: the end 
 now, of equals the one whose rear is nearest. So nothing farther loosens what a nearer one asks. The driver steers for its way's offset `aimSeconds` (0.8 s, at least `aimLeast`, 4 m) of its
 speed ahead, by the arc there from where it is and heads, on top of the line's own curvature. A new way each plan is no
 new path to the driver: its plan's path stays the line.
-
-#### Merging
-
-Where the lane of a driver that keeps lanes ends, it merges. A lane ends at the first end within the
-driver's lookahead by the rule above (its width falling below its vehicle's, or a seam it does
-not continue across), or at a standing object in it (one that occupies the lane) nearer than that, whichever comes
-first. At such an end the lane to merge toward is the lane beside it that continues: the one there for its vehicle
-where a width ends, the one toward the followed road at a seam; at a standing object it is the adjacent lane of
-its road there for its vehicle that does not end within the lookahead, the left one when both qualify, and none when neither does. The driver moves toward it
-one lane at a time, the next lane being its lane's neighbour where it is, on the side that lane lies where its lane ends
-(lane order holds across seams): an end in a later Section names its lane in that Section's lanes, the driver moves in
-its own Section's, and where its own has no lane on that side it does not move yet. Each
-step that its lane ends ahead, the driver moves to the next lane toward it when that lane is free (the free-lane test
-above) and every driven vehicle behind in it can follow the driver, the plan constraint above with the driver as the
-vehicle ahead at its speed; vehicles in the lanes that continue do not yield. While its lane still ends there, that end
-is a terminal of its plan, so it slows to stop `terminalClearance` short of it until it can merge; an appearance in
-a lane that ends there plans to stop the same way. A standing object is the vehicle ahead in the lane it ends, and every
-driver keeps its escape gap behind it, so it can still merge from rest. Lanes
-begin and end only inside a Section: across a seam every lane continues with its width.
 
 #### Vehicle limits and planned control
 
@@ -2176,42 +2128,41 @@ integer-millisecond budgets. [Development](development.md#build-outputs) owns ge
 ## Traffic
 
 Traffic vehicles are not competitors: they have no rank, rank limit, progress, events, record or pace, and the HUD does
-not count them. Each is an ordinary vehicle (its own
-mechanics, recovery and the same driver as rivals, except that it keeps its lane: behind a slower
-vehicle it follows at that vehicle's speed; where its lane ends it merges) whose role in the run is traffic; no vehicle document marks it.
-Traffic of `path: line` (K, 2026-11-10: SUPER HANG-ON's riders) instead takes the racing line from its lane's centre
-where it appears, as an appearing rival does, and goes its way along it ([The way](#the-way)) as every driver of the line
-does, passing slower vehicles included. Each traffic group has its own places and draws, and appears, drives and leaves by the same rules. A group
-is a ring in the live window (K, 2026-12-20: the same density of traffic around the player whatever it drives): when
-the run begins its places stand `1000/density` metres apart from `offset` past the window's rear end to its front end,
-the offset in [0, spacing) drawn from the group's seed (`trafficOffset`), and the group keeps that many places for the
-whole run. Each appearance is a new position k = 0, 1, … of the group, in the order its places appear or wait; its
-vehicle, color and lane (a lane there for its vehicle of the road it drives at that station: the centre lane's) derive
-from the group's seed and k through 32-bit integer avalanche steps (`mix`: `Math.imul`, shifts and xor, so every
-runtime computes the same draws): the vehicle's draw falls in [0, the sum of the weights), each candidate taking as
-many values as its weight in order, so a vehicle comes in proportion to its weight (FREE PLAY's candidates weigh 1
-each, the draw then the candidate's index). The first group's seed is the run seed, the second's a mix of it
-(`trafficGroupSeed`), so the two groups' offsets differ; the first group's vehicles are `TRAFFIC_0001`,
-`TRAFFIC_0002`, … by k = 0, 1, …, the second's `TRAFFIC_2_0001`, ….
+not count them. Each is an ordinary vehicle (its own mechanics, recovery and the same driver as rivals, except that it
+keeps its lane: behind a slower vehicle it follows at that vehicle's speed) whose role in the run is traffic; no vehicle
+document marks it. Traffic of `path: line` (K, 2026-11-10: SUPER HANG-ON's riders) instead takes the racing line from
+its lane's centre where it appears, as an appearing rival does, and passes slower vehicles as every driver of the line
+does ([The way](#the-way)). Each traffic group has its own places and draws, and appears, drives and leaves by the same
+rules. A group is a ring in the live window (K, 2026-12-20: the same density of traffic around the player whatever it
+drives): when the run begins its places stand `1000/density` metres apart from `offset` past the window's rear end to
+its front end, the offset in [0, spacing) drawn from the group's seed (`trafficOffset`), and the group keeps that many
+places for the whole run. Each appearance is a new position k = 0, 1, … of the group, in the order its places appear or
+wait; its vehicle, color and lane (a lane there for its vehicle of the road it drives at that station: the centre
+lane's) derive from the group's seed and k through 32-bit integer avalanche steps (`mix`: `Math.imul`, shifts and xor,
+so every runtime computes the same draws): the vehicle's draw falls in [0, the sum of the weights), each candidate
+taking as many values as its weight in order, so a vehicle comes in proportion to its weight (FREE PLAY's candidates
+weigh 1 each, the draw then the candidate's index). The first group's seed is the run seed, the second's a mix of it
+(`trafficGroupSeed`), so the two groups' offsets differ; the first group's vehicles are `TRAFFIC_0001`, `TRAFFIC_0002`,
+… by k = 0, 1, …, the second's `TRAFFIC_2_0001`, ….
 
-The live window is the Route within `RUN_RULE_LIMITS.liveWindow` (300 m) of the player's route station
-either way; it holds everything a view shows ([Course loading](architecture.md#course-loading)). Traffic exists as
-vehicles only inside it. At GO each place appears at its station; then a traffic vehicle leaves once its
-own route station is outside the window, and its place waits to appear as a new position at the window's other end:
-at the front end once its vehicle was left behind, at the rear end once it went ahead. A waiting place tries every
-step, every group's in Route order, at its lane's centre and its driver's planned speed behind the vehicle ahead in
-that lane, the same appearance as a later stage's entry; one the run began with that could not appear at its station
-waits at the front end. A place waits on when the resident Route does not reach its station, when its road there has
-one lane there for it (traffic appears only on roads of two or more lanes there for it), when its place overlaps
-another vehicle's footprint ([Body contact](#body-contact)), a vehicle present, one that appeared before it in the
-same step included, or when a driven vehicle behind in its lane could not stop for it (the appearance rule above). Traffic slower than the player so comes again and again
-from the front end and leaves at the rear end; faster traffic, or any traffic passing a stopped player, comes from
-the rear end and leaves at the front end, and rivals behind the player meet it as those ahead do. A group's places are
-its density times the window's length (GHOST RIDERS' 20.9 a kilometre on OUTRUN B, 13), however fast the player drives, and no other
-count bounds the traffic present.
-A series' densities keep the look its traffic had before the live window (K, 2026-12-16): the traffic each group showed
-within 200 m ahead of the player then, driven for 120 s by the run driver on seeds 1 to 3, over 0.2 km.
-The race publishes traffic observations in their own list. Records do not depend on traffic settings.
+The live window is the Route within `RUN_RULE_LIMITS.liveWindow` (300 m) of the player's route station either way; it
+holds everything a view shows ([Course loading](architecture.md#course-loading)). Traffic exists as vehicles only inside
+it. At GO each place appears at its station; then a traffic vehicle leaves once its own route station is outside the
+window, and its place waits to appear as a new position at the window's other end: at the front end once its vehicle was
+left behind, at the rear end once it went ahead. A waiting place tries every step, every group's in Route order, at its
+lane's centre and its driver's planned speed on its way there, the same appearance as a later stage's entry; one the run
+began with that could not appear at its station waits at the front end. A place waits on when the resident Route does
+not reach its station, when its road there has one lane there for it (traffic appears only on roads of two or more lanes
+there for it), when its place is not clear by the one rule of a vehicle's place ([Recovery](#recovery): a fixed object
+stands in its column within 32 m ahead) or overlaps another vehicle's footprint ([Body contact](#body-contact)), a
+vehicle present, one that appeared before it in the same step included, or when a driver behind could not keep behind it
+(the appearance rule above). Traffic slower than the player so comes again and again from the front end and leaves at
+the rear end; faster traffic, or any traffic passing a stopped player, comes from the rear end and leaves at the front
+end, and rivals behind the player meet it as those ahead do. A group's places are its density times the window's length
+(GHOST RIDERS' 20.9 a kilometre on OUTRUN B, 13), however fast the player drives, and no other count bounds the traffic
+present. A series' densities keep the look its traffic had before the live window (K, 2026-12-16): the traffic each
+group showed within 200 m ahead of the player then, driven for 120 s by the run driver on seeds 1 to 3, over 0.2 km. The
+race publishes traffic observations in their own list. Records do not depend on traffic settings.
 
 ## Body contact
 
@@ -2407,7 +2358,7 @@ one recovery method); with no free place it asks again the next step.
 
 Only running steps count: not READY, not after the run ends, not a step that recovered the vehicle, and not while it
 explodes until its explosion's recovery (its no-progress count holds). Neither counts while it stands at its plan's
-terminal (within `terminalClearance` and a cell of it: the road's end, a lane's end it waits to merge at, the
+terminal (within `terminalClearance` and a cell of it: the road's end, the
 takeover's stop), where it waits by design. The player's own input is no driver's and asks for nothing. DEV sets the
 no-progress count for the next runs (SAFETY NET); a reload restores `PLANNED_DRIVER`'s.
 
@@ -2438,7 +2389,7 @@ vehicle (every lane wider than zero where none is) that runs on across the next 
 hands across it (`carryAcross`'s reading) returns a lane beyond. At the Route's end every such lane is a candidate.
 Where none runs on, which should not happen, the nearest of them all is taken and the lane field counts it
 (`recoveriesNotRunningOn`, a development record). A driver whose vehicle a recovery placed drives on from there in
-its next step: a lane driver (traffic keeping its lanes) takes the lane it was placed in as its own, and a racing line
+its next step: a driver that keeps a lane (traffic) takes the line of the lane it was placed in, and a racing line
 driver (a rival, racing line traffic, the player's run driver or the takeover) takes the line from that lane's centre,
 as on the grid.
 Every spawn and recovery target, route-derived or explicit, passes one check (`supportedTargetSurface`): its l

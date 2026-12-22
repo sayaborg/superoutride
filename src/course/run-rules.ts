@@ -44,14 +44,14 @@ export const gridBodiesOverlap = (body: GridBody, along: number, across: number,
 
 /**
  * How far ahead of a vehicle's place, a grid's slot or a recovery's, its column is kept clear of fixed objects, metres
- * (2026-12-21): a driver's steering reach from rest, four of its least lookaheads. Within it a vehicle starting from
- * the place could not steer around one; beyond it, steering around is its driver's.
+ * (2026-12-21): within it a driver's way from the place goes more than two lanes across (`WAY.slope`), around whatever
+ * stands beyond.
  */
 export const PLACE_CLEAR_AHEAD = 32;
 
 /**
  * The paths traffic drives (K, 2026-11-30): `lane`, the ordinary traffic keeping its lanes; `line`, the racing line, as
- * rivals do, never passing (the cars and riders the player laps).
+ * rivals do (the cars and riders the player laps).
  */
 export const TRAFFIC_PATHS = Object.freeze(['lane', 'line'] as const);
 
@@ -63,7 +63,7 @@ export const TRAFFIC_PATHS = Object.freeze(['lane', 'line'] as const);
  */
 export interface TrafficSettings {
   readonly density: number;
-  /** `lane`: each drives a lane's centre; `line`: the racing line, as rivals do, never passing. */
+  /** `lane`: each drives a lane's centre; `line`: the racing line, as rivals do. */
   readonly path: (typeof TRAFFIC_PATHS)[number];
   readonly vehicles: readonly string[];
   readonly weights: readonly number[];

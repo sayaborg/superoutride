@@ -100,8 +100,8 @@ test("every course's grid places are clear: each grid body on the road, nothing 
   assert.deepEqual(blocked, []);
 });
 
-test('a grid keeps clear as far as a driver steers from rest', async () => {
+test('a grid keeps clear as far as a way from rest goes two lanes across', async () => {
   const { PLACE_CLEAR_AHEAD } = await import('../../src/course/run-rules.js');
-  const { steeringPathReach } = await import('../../src/race/planned-driver.js');
-  assert.equal(PLACE_CLEAR_AHEAD, steeringPathReach(0));
+  const { WAY } = await import('../../src/race/way.js');
+  assert.ok(PLACE_CLEAR_AHEAD * WAY.slope >= 7);
 });

@@ -56,6 +56,16 @@ export function createVehiclePlacement(options: {
     });
     return object;
   };
+  // The fixed objects that could stand across a place's column at route station `s` for a vehicle `length` metres long.
+  const fixedAhead = (s: number, length: number): readonly PlaceObject[] => {
+    const fixed: PlaceObject[] = [];
+    roadsideObjects.sight(s - length / 2, s + PLACE_CLEAR_AHEAD, (os, ol, width, _depth, isFixed) => {
+      if (isFixed) fixed.push({ s: os, l: ol, width });
+    });
+    return fixed;
+  };
+  // A place in a lane that has room for the vehicle lies whole on its road.
+  const laneRoad = { left: -Infinity, right: Infinity };
   // The first route station at which the resident Route holds a vehicle of `model` whole: the resident start plus its
   // reach, so its centre and body lie in the coordinate domain however it stands there.
   const firstPlace = (model: VehicleModel) => route.start + model.compiledVehicle.reach;
@@ -65,6 +75,14 @@ export function createVehiclePlacement(options: {
      * vehicles are those placed so far, the same step's included.
      */
     occupied: (model: VehicleModel, s: number, l: number) => occupant(model, s, l) !== null,
+    /**
+     * Whether a vehicle of `model` may appear at (s, l), in a lane with room for it: a clear place (`placeClear`)
+     * nothing occupies.
+     */
+    open: (model: VehicleModel, s: number, l: number) => {
+      const size = model.compiledVehicle.footprint;
+      return placeClear(laneRoad, fixedAhead(s, size), s, l, { length: size, width: size }) && !occupant(model, s, l);
+    },
     /**
      * Where a recovery from route station `s` places `self`, every vehicle alike, by the one rule of a vehicle's place
      * (`placeClear`, as a grid's slot): the clear place nearest the centre of its recovery lane (`recoveryL`) that
@@ -78,10 +96,7 @@ export function createVehiclePlacement(options: {
       for (let at = Math.max(first, s); ; at = Math.max(first, at - RECOVERY_POLICY.backtrackDistance)) {
         const want = laneField.recoveryL(at, self.vehicle.course.l, size);
         const road = laneField.roadEdges(at);
-        const fixed: PlaceObject[] = [];
-        roadsideObjects.sight(at - size / 2, at + PLACE_CLEAR_AHEAD, (os, ol, width, _depth, isFixed) => {
-          if (isFixed) fixed.push({ s: os, l: ol, width });
-        });
+        const fixed = fixedAhead(at, size);
         const d = nearestClear(
           road.right - road.left,
           (d) => placeClear(road, fixed, at, want + d, body) && !occupant(self.model, at, want + d, self.vehicle),

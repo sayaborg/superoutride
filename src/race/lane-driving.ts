@@ -3,9 +3,10 @@ import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.j
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
 import { SIM_DT } from './fixed-step.js';
-import type { createCourseLaneField } from './course-lane-field.js';
+import type { createCourseLaneField, DrivingLine } from './course-lane-field.js';
 import {
-  drivingDomainBefore,
+  createPlannedDriverWorkspace,
+  endSpeedSquared,
   heldDrivingInput,
   planDriving,
   plannedDrivingInput,
@@ -17,19 +18,18 @@ import {
   travelYaw,
   type DriverRoad,
   type DrivingDomain,
+  type PlanEnd,
   type PlannedDriver,
 } from './planned-driver.js';
-import { createLaneFollowing, type LaneIntent, type VehicleSighting } from './lane-following.js';
 import type { createRoadsideObjects } from './object-contacts.js';
-import { takeLine } from './taking-line.js';
-import { createWayFinder, wayAim, type Way } from './way.js';
-import { presentTarget, type PresentVehicle, type VehicleDriving } from './present-vehicle.js';
+import type { PresentVehicle } from './present-vehicle.js';
+import { laneLineOf, takeLine, type VehicleDriving } from './vehicle-driving.js';
+import { createWay, createWayFinder, holdWay, wayAim, type VehicleSighting } from './way.js';
 
 /**
- * The drivers' decisions over the sightings: a racing line driver's way, or which lane a driver drives, merging where its
- * lane ends and following the vehicle ahead; the input that follows; and how fast an appearing vehicle enters. `observe` writes how
- * drivers see the vehicles on the road (`bodies`) and the standing objects ahead; `drive`
- * decides one driver's input from them and `appearanceSpeed` one appearance.
+ * The drivers' decisions over the sightings: each driver's way along its line, the input that follows, and how fast an
+ * appearing vehicle enters. `observe` writes how drivers see the vehicles on the road (`bodies`) and the standing
+ * objects ahead; `drive` decides one driver's input from them and `appearanceSpeed` one appearance.
  */
 export function createLaneDriving(options: {
   readonly road: DriverRoad;
@@ -43,19 +43,16 @@ export function createLaneDriving(options: {
   readonly sightAhead: number;
 }) {
   const { road, route, laneField, roadsideObjects, bodies, lapLength, sightAhead } = options;
-  // Drivers follow and change lanes over the race's sightings of the present vehicles.
-  const following = createLaneFollowing(laneField, route);
   const sightings: VehicleSighting[] = [];
   // Reused records for the standing objects drivers see, the fixed ones: the object's footprint, at rest in line with
-  // the road, heading for its own lateral. A driver does not see a movable object: it drives through it, and the
-  // physics knocks it away (K, 2026-11-13).
+  // the road. A driver does not see a movable object: it drives through it, and the physics knocks it away (K,
+  // 2026-11-13).
   const objectSightings: VehicleSighting[] = [];
   const roadSample = createPlanCoordinateSample();
   // The road's heading at a vehicle's route position (kept in `roadSample`).
   const roadHeading = (vehicle: PresentVehicle['vehicle']) =>
     road.coordinates.toWorld(vehicle.course.s, vehicle.course.l, roadSample).heading;
   const byStation = (a: VehicleSighting, b: VehicleSighting) => a.s - b.s;
-  const laneDomain = { start: 0, end: 0, terminal: null as number | null };
   // A vehicle as drivers see it now.
   const see = (body: PresentVehicle) => {
     const { vehicle, model } = body;
@@ -66,8 +63,6 @@ export function createLaneDriving(options: {
       width: model.compiledVehicle.footprint,
       speed: routeSpeed(vehicle, roadHeading(vehicle)),
       heading: wrapAngle(travelYaw(vehicle) - roadSample.heading),
-      target: presentTarget(body),
-      driver: body.driving?.driver ?? null,
       way: body.driving?.way ?? null,
     });
   };
@@ -94,9 +89,7 @@ export function createLaneDriving(options: {
           width: 0,
           speed: 0,
           heading: 0,
-          target: 0,
           path: () => 0,
-          driver: null,
           way: null,
           standing: true,
         });
@@ -105,11 +98,10 @@ export function createLaneDriving(options: {
         l: number;
         length: number;
         width: number;
-        target: number;
         path: (s: number) => number;
       };
       sighting.s = s;
-      sighting.l = sighting.target = l;
+      sighting.l = l;
       sighting.path = () => l;
       sighting.length = depth;
       sighting.width = width;
@@ -118,7 +110,7 @@ export function createLaneDriving(options: {
     // Drivers judge the vehicles in station order (a stable sort keeps a row's order).
     sightings.sort(byStation);
   };
-  // The appearing vehicle as drivers would see it.
+  // The appearing vehicle as drivers would see it, its way and its plan's workspace.
   const appearing = {
     s: 0,
     l: 0,
@@ -126,15 +118,13 @@ export function createLaneDriving(options: {
     width: 0,
     speed: 0,
     heading: 0,
-    target: 0,
-    path: (() => 0) as (s: number) => number,
-    driver: null as PlannedDriver | null,
+    path: () => 0,
     way: null,
     standing: false,
   };
-  const appearanceDomain = { start: 0, end: 0, terminal: null as number | null };
+  const appearingWay = createWay(),
+    appearingPlan = createPlannedDriverWorkspace();
   const wayFinder = createWayFinder({
-    line: laneField.lineL,
     roadEdges: laneField.roadEdges,
     groundEdges: laneField.groundEdges,
     lapLength,
@@ -142,55 +132,41 @@ export function createLaneDriving(options: {
   // Seconds of the run, by which the timetables of the drivers' ways agree.
   let now = 0;
   const node = { node: 0 };
-  const speedAt = (workspace: VehicleDriving['workspace']) => (s: number) => plannedFreeSpeed(workspace, s, node);
+  const speedAt = (workspace: VehicleDriving['workspace']) => {
+    node.node = 0;
+    return (s: number) => plannedFreeSpeed(workspace, s, node);
+  };
   /*
-   * A racing line driver's input: the speeds it plans along the line time its way among the others; whom that way waits
-   * for is the end it then plans to; and it steers along the way.
+   * A driver's plan: the speeds it plans along its line time its way among the others, and whom that way waits for is
+   * the end it then plans to.
    */
-  const planWay = (driven: PresentVehicle, way: Way, domain: DrivingDomain): void => {
-    const { driver, workspace } = driven.driving!;
-    const { vehicle, sighting } = driven;
+  const planWay = ({ driving, vehicle, sighting }: PresentVehicle, domain: DrivingDomain): void => {
+    const { driver, line, way, workspace } = driving!;
     // A way reads the plan as far as it goes, so the plan reads the whole lookahead. A drift driver's drives otherwise by
     // how far it reads: until AW-3 replaces it, it reads as it does alone, and the speeds hold beyond.
     const whole = driver.drift === null;
-    planDriving(road, vehicle, driver, laneField.lineL, workspace, domain, null, true, whole);
-    node.node = 0;
+    planDriving(road, vehicle, driver, line.at, workspace, domain, null, true, whole);
     const speed = Math.hypot(vehicle.longitudinalSpeed, vehicle.lateralSpeed);
     const end = wayFinder.find(
       way,
       sighting,
+      line,
       sightings,
       speedAt(workspace),
       whole ? workspace.stations[workspace.count]! : route.end,
       now,
-      (behind) => driver.terms.endSpeedSquared(driver, sighting.s, speed, behind),
+      (end) => endSpeedSquared(driver, sighting.s, speed, end),
     );
-    if (end) planDriving(road, vehicle, driver, laneField.lineL, workspace, domain, end, true, whole);
+    if (end) planDriving(road, vehicle, driver, line.at, workspace, domain, end, true, whole);
   };
-  const aimOf = ({ vehicle }: PresentVehicle, way: Way) => wayAim(way, vehicle.course.s, vehicle.speed);
-  const driveWay = (driven: PresentVehicle, way: Way, domain: DrivingDomain): DrivingInput => {
-    const { driver, workspace, target } = driven.driving!;
-    planWay(driven, way, domain);
-    driven.sighting.target = target(driven.sighting.s);
-    return plannedDrivingInput(road, driven.vehicle, driver, laneField.lineL, workspace, aimOf(driven, way));
-  };
-  /*
-   * A driver whose vehicle the previous step's recovery placed (or a recovery since) drives on from the lane it was
-   * placed in: a lane driver takes that lane as its own, a racing line driver takes the line from there, as on the
-   * grid.
-   */
-  const rejoin = (driven: PresentVehicle) => {
-    const driving = driven.driving!;
-    const { intent } = driving;
-    const { s, l } = driven.vehicle.course;
-    if (driving.way) takeLine(laneField, intent, s, l, driving.way);
-    else {
-      intent.lane = laneField.recoveryLane(s, l, intent.width);
-      intent.at = s;
-    }
-    driving.target = (station: number) => laneField.targetL(station, intent);
-    driven.sighting.target = driving.target(driven.sighting.s);
-  };
+  // Whether every driver behind `ahead` whose way comes to where it is can keep to the end it makes of its plan at its
+  // speed now; one moving backward can.
+  const allCanKeepBehind = (ahead: VehicleSighting) =>
+    bodies.every(({ driving, sighting }) => {
+      if (!driving || sighting === ahead || sighting.speed <= 0) return true;
+      const end = wayFinder.behind(sighting, ahead, now);
+      return end === null || sighting.speed ** 2 <= endSpeedSquared(driving.driver, sighting.s, sighting.speed, end);
+    });
   return Object.freeze({
     /** Drivers see the present vehicles and the fixed standing objects ahead as they stand at the step's start. */
     observe() {
@@ -198,131 +174,72 @@ export function createLaneDriving(options: {
       observe();
     },
     /**
-     * A driver's input this step, for the present vehicle `driven` that its driver drives. A driver whose vehicle a
-     * recovery placed first drives on from there (`rejoin`). Its intent is then carried to the occurrence it is in, a
-     * racing line driver's too, whose adjacent lanes are read there. Between its plans (`replanDue`) it drives its held
-     * plan and decides nothing more. Where its lane ends
-     * within its lookahead — at a seam, or at a standing object in it — it first merges one lane toward the lane that
-     * continues there (beside an object, an adjacent lane that does not end) when that lane is free; while its lane
-     * still ends at a seam, the seam is its plan's terminal, so it slows to stop there short of `terminalClearance`
-     * until it can merge, and an object is its vehicle ahead. Then its plan, which the vehicle ahead in its lane
-     * constrains, and that plan's input. A merge (a new lane function, since the driver caches by lane) rewrites the
-     * lateral the driver's sighting is heading for at once, so drivers deciding later in the same step see it; position
-     * and speed keep their values from the step's start. A driver of the racing line instead goes its way along it.
+     * A driver's input this step, for the present vehicle `driven` that its driver drives. Between its plans
+     * (`replanDue`) it drives its held plan and decides nothing more. A driver whose vehicle the previous step's
+     * recovery placed (or a recovery since) first drives on afresh from there: the racing line as on the grid, or the
+     * lane it was placed in, whose line it takes.
      */
     drive(driven: PresentVehicle, domain: DrivingDomain = route): DrivingInput {
-      const driving = driven.driving!;
-      const { intent, driver } = driving;
-      const s = driven.vehicle.course.s;
+      const { vehicle } = driven,
+        driving = driven.driving!,
+        { driver, workspace } = driving,
+        { s, l } = vehicle.course;
       if (driven.recovered) {
-        rejoin(driven);
-        // A vehicle the previous step recovered to another place is driven on from there afresh.
-        resetPlannedDriving(driving.workspace);
+        const lane = laneField.recoveryLane(s, l, driven.model.compiledVehicle.footprint);
+        takeLine(driving, driving.line.lane === null ? driving.line : laneLineOf(laneField, driver, lane, s), s, l);
+        resetPlannedDriving(workspace);
       }
-      laneField.carry(intent, s);
-      // Between its plans a driver drives its held plan, deciding nothing about other vehicles.
-      const path = driving.way ? laneField.lineL : driving.target;
-      if (!replanDue(driving.workspace, path, s))
-        return heldDrivingInput(
-          road,
-          driven.vehicle,
-          driver,
-          path,
-          driving.workspace,
-          driving.way && aimOf(driven, driving.way),
-        );
-      if (driving.way) return driveWay(driven, driving.way, domain);
-      // Within the lookahead, or to the station its lane is held to.
-      const ahead = Math.min(s + driver.terms.lookahead, intent.until);
-      // Where `lane` ends within the lookahead: at a seam across which it does not continue, or at a standing object in
-      // it, whichever comes first.
-      const seamEnd = (lane: number) => laneField.laneEnd(s, ahead, { ...intent, lane });
-      const objectEnd = (lane: number, seam: { readonly s: number } | null) =>
-        following.standingEnd(intent, lane, driven.sighting, sightings, seam?.s ?? ahead);
-      const ends = (lane: number) => {
-        const seam = seamEnd(lane);
-        return seam !== null || objectEnd(lane, seam) !== null;
-      };
-      const endOf = (lane: number) => {
-        const seam = seamEnd(lane);
-        const object = objectEnd(lane, seam);
-        if (object === null) return seam && { s: seam.s, merge: seam.merge, seam: true };
-        // A lane a standing object ends is left toward an adjacent lane of its road that does not end, the left one first.
-        let merge: number | null = null;
-        for (const candidate of laneField.adjacentLanes(s, lane, intent.width))
-          if (merge === null && !ends(candidate)) merge = candidate;
-        return { s: object, merge, seam: false };
-      };
-      let end = endOf(intent.lane);
-      if (end !== null && end.merge !== null && following.merge(intent, driven.sighting, sightings, end.merge)) {
-        driving.target = (station: number) => laneField.targetL(station, intent);
-        driven.sighting.target = driving.target(driven.sighting.s);
-        end = endOf(intent.lane);
-      }
-      // A seam where the lane ends is a terminal of the plan; a standing object is the vehicle ahead in the lane.
-      const planned = end?.seam ? drivingDomainBefore(domain, end.s, laneDomain) : domain;
-      planDriving(
-        road,
-        driven.vehicle,
-        driver,
-        driving.target,
-        driving.workspace,
-        planned,
-        following.leader(intent, driven.sighting, sightings),
-        false,
-      );
-      return plannedDrivingInput(road, driven.vehicle, driver, driving.target, driving.workspace);
+      const path = driving.line.at;
+      const due = replanDue(workspace, path, s);
+      if (due) planWay(driven, domain);
+      const input = due ? plannedDrivingInput : heldDrivingInput;
+      return input(road, vehicle, driver, path, workspace, wayAim(driving.way, s, vehicle.speed));
     },
     /**
-     * How fast a vehicle of `model` appears at (s, its intent's lane centre) under `driver`, seeing the present vehicles
-     * and standing objects as they stand now: its planned speed there behind the vehicle ahead in that lane, and short of
-     * that lane's end when it ends within the lookahead, or the speed `given` (an entry appearing on the road takes the
-     * player's and `APPEARANCE_CLOSING` more). Null when a driven vehicle behind in that lane could not stop for it at
-     * that speed, so the appearance waits; the player avoids it.
+     * How fast a vehicle of `model` appears at route station `s` and lateral `l` under `driver` along `line`, seeing
+     * the present vehicles and standing objects as they stand now: its planned speed there on its way among them, or
+     * the speed `given` (an entry appearing on the road takes the player's and `APPEARANCE_CLOSING` more). Null when a
+     * driver behind could not keep behind it at that speed, so the appearance waits; the player avoids it.
      */
     appearanceSpeed(
       model: VehicleModel,
       s: number,
-      intent: LaneIntent,
+      l: number,
+      line: DrivingLine,
       driver: PlannedDriver,
       given?: number,
     ): number | null {
       observe(s);
-      const lane = (station: number) => laneField.targetL(station, intent);
-      const laneEnd = laneField.laneEnd(s, s + driver.terms.lookahead, intent)?.s ?? null;
-      const domain = laneEnd === null ? route : drivingDomainBefore(route, laneEnd, appearanceDomain);
-      Object.assign(appearing, {
-        s,
-        l: lane(s),
-        length: model.compiledVehicle.footprint,
-        width: model.compiledVehicle.footprint,
-        speed: 0,
-        target: lane(s),
-        path: lane,
-        driver,
-      });
-      appearing.speed =
-        given ?? plannedSpeed(road, s, driver, lane, domain, following.leader(intent, appearing, sightings));
-      return following.followersCanStop(appearing, intent, intent.lane, sightings) ? appearing.speed : null;
+      const { footprint } = model.compiledVehicle;
+      const planned = (end: PlanEnd | null) => plannedSpeed(road, s, driver, line.at, route, end, true, appearingPlan);
+      const speed = given ?? planned(null);
+      Object.assign(appearing, { s, l, length: footprint, width: footprint, speed, path: () => l });
+      if (given === undefined) {
+        holdWay(appearingWay, l - line.at(s));
+        const end = wayFinder.find(
+          appearingWay,
+          appearing,
+          line,
+          sightings,
+          speedAt(appearingPlan),
+          route.end,
+          now,
+          (end) => endSpeedSquared(driver, s, speed, end),
+        );
+        if (end) appearing.speed = planned(end);
+      }
+      return allCanKeepBehind(appearing) ? appearing.speed : null;
     },
     /**
-     * Whether the vehicle of `driven`, going on as a point, may enter the road as it goes: no vehicle ahead holds its
-     * plan back, and every driver behind can stop for it.
+     * Whether the vehicle of `driven`, going on as a point, may enter the road as it goes: no one on its way holds its
+     * plan back, and every driver behind can keep behind it.
      */
     mayEnter(driven: PresentVehicle): boolean {
-      const { driving, vehicle } = driven;
-      const { intent, driver, way, workspace, target } = driving!;
-      observe(vehicle.course.s);
+      observe(driven.vehicle.course.s);
       see(driven);
-      if (way) planWay(driven, way, route);
-      else {
-        const end = following.leader(intent, driven.sighting, sightings);
-        planDriving(road, vehicle, driver, target, workspace, route, end);
-      }
-      return (
-        workspace.plan.target >= workspace.plan.free &&
-        following.followersCanStop(driven.sighting, intent, intent.lane, sightings)
-      );
+      planWay(driven, route);
+      const { plan } = driven.driving!.workspace;
+      return plan.target >= plan.free && allCanKeepBehind(driven.sighting);
     },
   });
 }
