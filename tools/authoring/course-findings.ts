@@ -7,7 +7,7 @@ import {
   type CleaningCandidate,
   type CleaningProposal,
 } from './course-cleaning.js';
-import { childPointer, type Json } from './json-pointer.js';
+import type { Json } from './json-pointer.js';
 
 /** The kinds of finding, each with the cleaning operation that answers it (none for unused declarations). */
 export const FINDING_KINDS = {
@@ -43,16 +43,16 @@ export interface FindingOptions {
   readonly colorTolerance: number;
 }
 
-/** Every string written in a value, with its Pointer. */
-function stringsOf(value: Json | undefined, pointer = '', found: { pointer: string; text: string }[] = []) {
-  if (typeof value === 'string') found.push({ pointer, text: value });
-  else if (Array.isArray(value)) value.forEach((item, i) => stringsOf(item, childPointer(pointer, i), found));
-  else if (value !== null && typeof value === 'object')
-    for (const [key, item] of Object.entries(value)) stringsOf(item, childPointer(pointer, key), found);
+/** Every Boundary the references written in a value name (a lateral's `boundary`, the format's one such field). */
+function boundariesNamed(value: Json | undefined, found = new Set<string>()) {
+  if (value !== null && typeof value === 'object')
+    for (const [key, item] of Object.entries(value))
+      if (key === 'boundary' && typeof item === 'string') found.add(item);
+      else boundariesNamed(item, found);
   return found;
 }
 
-/** Declarations nothing names: Boundaries no other value of their Section names. */
+/** Declarations nothing uses: Boundaries no lateral of their Section is written from, and medians of no width. */
 function unusedDeclarations(document: Json): CourseFinding[] {
   const record = (value: Json | undefined) =>
     value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -60,11 +60,11 @@ function unusedDeclarations(document: Json): CourseFinding[] {
   const sections = record(document).sections;
   (Array.isArray(sections) ? sections : []).forEach((section, i) => {
     const boundaries = record(section).boundaries;
-    const names = stringsOf(section, `/sections/${i}`);
+    const named = boundariesNamed(section);
     (Array.isArray(boundaries) ? boundaries : []).forEach((boundary, b) => {
       const pointer = `/sections/${i}/boundaries/${b}`;
       const id = record(boundary).id;
-      if (typeof id === 'string' && !names.some((n) => n.text === id && n.pointer !== `${pointer}/id`))
+      if (typeof id === 'string' && !named.has(id))
         findings.push({
           kind: 'unused',
           pointer,

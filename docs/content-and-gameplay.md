@@ -755,8 +755,8 @@ resolved values are written to 1e-9 m, which drops floating-point noise.
 **Cleaning operations** ([`course-cleaning.ts`](../tools/authoring/course-cleaning.ts)) work in two phases over a scope
 (the course, a Section, chosen elements and what they hold, or element kinds), and every operation resolves that scope
 the same way and changes nothing outside it: a run combines only list items in scope, never a sibling outside it, and
-colours merge only among those written in the scope (a Section's: every colour written in it; elements' or kinds':
-those written in those elements). The first proposes candidates, each with
+colours merge only among those written in the scope. A Section or an element is its Pointer, and holds every value at
+or inside it (`pointerWithin`); kinds hold what is written in their elements. The first proposes candidates, each with
 the element it concerns, its changes and its own shift: the change applied alone and the Section read again (whole: a
 Section compiles as one unit, its plan, joints, Positions measured from joints and Strip slabs together). The candidates
 of one search share a reading memo (`createSectionReadingMemo`), which keeps the original document's reading of each
@@ -804,7 +804,7 @@ when the shift is not 0.
 - `mergeCandidates` proposes each width written at Positions whose values all agree as that one number (`merge-width`),
   and, for each list, its runs of three or more elements that combine exactly into repeats,
   and each colour within a tolerance (in 5-bit steps) of a more used colour, which then takes its place everywhere.
-  `sameValueGroups` shows, without changing anything, the colours with their uses, the references to a Boundary at
+  `sameValueGroups` shows, without changing anything, the colours with their uses, the references to a line (a Boundary or a lane's) at
   one offset and the absolute laterals of one value, each with its count.
 
 **Findings** ([`course-findings.ts`](../tools/authoring/course-findings.ts)) list what in a course is worth tidying,
@@ -815,8 +815,8 @@ answers it and the candidate of that operation it was found as, the one that ope
 with the same amounts finds: values off the step (`digits`, round), knots nothing needs at tolerance 0
 (`unneeded-knot`, remove knots), near things (`near`, join), absolute laterals exactly on a Boundary's or lane's line
 (`referable`, join), runs that combine into repeats (`repeatable`, merge), widths whose values all agree
-(`equal-width`, merge), near colours (`near-color`, merge), Boundaries no other value of their Section names or images
-no value of the course names (`unused`, no operation), and medians zero wide throughout (`zero-median`, no operation).
+(`equal-width`, merge), near colours (`near-color`, merge), Boundaries no lateral of their Section is written
+from (`unused`, no operation), and medians zero wide throughout (`zero-median`, no operation).
 Findings without an operation hold no candidate. A value off the step holds round's proposal without its shift: the
 shift is measured by reading the value's Section again, and a course has thousands of such values, each measured after
 every change.

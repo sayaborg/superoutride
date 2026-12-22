@@ -42,9 +42,8 @@ export interface CleaningCandidate {
 /** A candidate before its shift is measured: what an operation proposes, from which its shift is measured. */
 export type CleaningProposal = Omit<CleaningCandidate, 'shift' | 'exact'>;
 
-/** Where a cleaning operation looks: a Section (its id), elements (their Pointers or what they hold), element kinds. */
+/** Where a cleaning operation looks: the Pointers' values and what they hold (a Section, elements), element kinds. */
 export interface CleaningScope {
-  readonly section?: string;
   readonly pointers?: readonly string[];
   readonly kinds?: readonly CourseElementKind[];
 }
@@ -62,20 +61,22 @@ export interface CleaningResult {
   readonly sections: readonly { readonly id: string; readonly centreline: number; readonly length: number }[];
 }
 
+/** Whether a Pointer names a value a scope's Pointers cover. */
+const inScope = (pointer: string, scope: CleaningScope) =>
+  !scope.pointers || scope.pointers.some((p) => pointerWithin(pointer, p));
+
 /** The elements a scope covers: authored, each record once. */
 function scoped(document: Json, scope: CleaningScope, structure = readCourseStructure(document)) {
   const seen = new Set<string>();
   return structure.sections.flatMap((section, index) =>
-    scope.section !== undefined && section.id !== scope.section
-      ? []
-      : section.elements.flatMap((element) => {
-          const key = `${element.kind} ${element.pointer}`;
-          if (element.point !== 'authored' || seen.has(key)) return [];
-          if (scope.kinds && !scope.kinds.includes(element.kind)) return [];
-          if (scope.pointers && !scope.pointers.some((p) => pointerWithin(element.pointer, p))) return [];
-          seen.add(key);
-          return [{ element, index }];
-        }),
+    section.elements.flatMap((element) => {
+      const key = `${element.kind} ${element.pointer}`;
+      if (element.point !== 'authored' || seen.has(key)) return [];
+      if (scope.kinds && !scope.kinds.includes(element.kind)) return [];
+      if (!inScope(element.pointer, scope)) return [];
+      seen.add(key);
+      return [{ element, index }];
+    }),
   );
 }
 
@@ -707,7 +708,7 @@ export function mergeCandidates(
         changes: [{ pointer: `${element.pointer}/width`, before: width, after: values[0] }],
       });
   }
-  for (const [parent, inScope] of lists) {
+  for (const [parent, own] of lists) {
     const list = valueAt(document, parent);
     if (!Array.isArray(list)) continue;
     let next: Json = document;
@@ -718,7 +719,7 @@ export function mergeCandidates(
       // The run from `from` to `end` combined, when every item in it is in scope.
       const combined = (from: number) => {
         const items = Array.from({ length: end - from }, (_, k) => from + k);
-        return items.every((index) => inScope.has(index))
+        return items.every((index) => own.has(index))
           ? combineCourseElements(
               next,
               items.map((index) => `${parent}/${index}`),
@@ -746,13 +747,11 @@ export function mergeCandidates(
         changes: [{ pointer: parent, before: list, after: valueAt(next, parent) }],
       });
   }
-  // Colours in scope: each near a more used one takes it. A Section's scope holds every colour written in it; elements or
-  // kinds hold the colours written in those elements.
-  const section = scope.section === undefined ? '' : sectionPointer(document, scope.section);
+  // Colours in scope: each near a more used one takes it. A scope of kinds holds the colours written in their elements.
   const colors = colorsOf(document).filter(
     (c) =>
-      pointerWithin(c.pointer, section) &&
-      ((!scope.pointers && !scope.kinds) || elements.some(({ element }) => pointerWithin(c.pointer, element.pointer))),
+      inScope(c.pointer, scope) &&
+      (!scope.kinds || elements.some(({ element }) => pointerWithin(c.pointer, element.pointer))),
   );
   const counts = new Map<number, number>();
   for (const { color } of colors) counts.set(color, (counts.get(color) ?? 0) + 1);
@@ -779,16 +778,9 @@ export function mergeCandidates(
   return withShifts(document, proposals);
 }
 
-/** A Section's Pointer by its id, or a Pointer nothing starts with. */
-function sectionPointer(document: Json, id: string) {
-  const sections = valueAt(document, '/sections');
-  const index = Array.isArray(sections) ? sections.findIndex((s) => (s as { id?: Json })?.id === id) : -1;
-  return index >= 0 ? `/sections/${index}/` : '\u0000';
-}
-
 /**
- * What is written alike, shown and not changed: the colours with their uses, references to a Boundary at the same
- * offset, and absolute laterals of the same value, each with its count.
+ * What is written alike, shown and not changed: the colours with their uses, references to a line (a Boundary or a
+ * lane's) at the same offset, and absolute laterals of the same value, each with its count.
  */
 export function sameValueGroups(document: Json) {
   const colors = new Map<number, number>();
@@ -797,16 +789,16 @@ export function sameValueGroups(document: Json) {
     absolutes = new Map<number, number>();
   for (const { element } of scoped(document, {}))
     for (const lateral of Object.values(element.laterals))
-      if (lateral.form === 'reference') {
-        const key = `${lateral.boundary} ${lateral.offset}`;
+      if (lateral.form !== 'absolute') {
+        const key = `${lateralLineName(lateral)} ${lateral.offset}`;
         references.set(key, (references.get(key) ?? 0) + 1);
-      } else if (lateral.form === 'absolute') absolutes.set(lateral.value, (absolutes.get(lateral.value) ?? 0) + 1);
+      } else absolutes.set(lateral.value, (absolutes.get(lateral.value) ?? 0) + 1);
   const sorted = <K>(map: Map<K, number>) => [...map].sort((a, b) => b[1] - a[1]);
   return {
     colors: sorted(colors).map(([color, count]) => ({ color, count })),
     references: sorted(references).map(([key, count]) => {
       const at = key.lastIndexOf(' ');
-      return { boundary: key.slice(0, at), offset: Number(key.slice(at + 1)), count };
+      return { line: key.slice(0, at), offset: Number(key.slice(at + 1)), count };
     }),
     absolutes: sorted(absolutes).map(([value, count]) => ({ value, count })),
   };
