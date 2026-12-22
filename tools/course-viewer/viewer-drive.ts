@@ -5,28 +5,27 @@ import type { CompiledLane } from '../../src/course/course-lanes.js';
 import { createCourseRoute, sectionPosition, type RouteOccurrence } from '../../src/course/course-route.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
-import { createCourseLaneField } from '../../src/race/course-lane-field.js';
+import { createCourseLaneField, laneMoveLength, type DrivingLine } from '../../src/race/course-lane-field.js';
 import { roomy } from '../../src/course/course-lanes.js';
-import { CONDUCT, laneIntent, moveOffset, type LaneIntent, type LaneMove } from '../../src/race/lane-following.js';
 
 /**
- * The viewer's drive: one car going along a lane of the Route, the camera riding on it. The car keeps to its lane's
- * centre as the race carries a driver's lane along the Route (`createCourseLaneField`'s `carry` and `targetL`: across
- * each seam the lane continues); where its lane ends ahead
- * (narrower than the car, or a seam it does not continue across) it moves to the lane beside it that continues, as a
- * driver that keeps lanes does, over `max(CONDUCT.moveLeast, speed · CONDUCT.moveSeconds)`.
+ * The viewer's drive: one car going along a lane of the Route, the camera riding on it. The car keeps to the line of
+ * its lane that a driver that keeps lanes drives along (`createCourseLaneField`'s `laneLine`): across each seam the
+ * lane continues, and where it ends ahead (narrower than the car, or a seam it does not continue across) the line moves
+ * onto the lane that runs on.
  */
 
 /** Metres: the car's width; a lane narrower than it ends for it. */
 export const CAR_WIDTH = 1.8;
 /** Metres along the road over which the car's heading is read from its lateral's change. */
 const HEADING_STEP = 0.5;
+/** Metres of the Route held ahead of the car, over which its line moves onto the next lane. */
+const LINE_AHEAD = 200;
 
-/** A car's place: its route station, its lane's intent and, while it moves to another lane, that move. */
+/** A car's place: its route station and its line. */
 export interface Car {
   s: number;
-  readonly intent: LaneIntent;
-  move: LaneMove | null;
+  readonly line: DrivingLine;
 }
 
 /**
@@ -73,8 +72,6 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
       at: Math.min(occurrence.end - occurrence.start, Math.max(0, sectionPosition(occurrence, s, 0).s)),
     };
   };
-  // The car's route lateral at route station s.
-  const lateral = (car: Car, s: number) => laneField.targetL(s, car.intent) + (car.move ? moveOffset(car.move, s) : 0);
 
   return Object.freeze({
     /** The lanes at route station s: each its index, its centre's native lateral and its width. */
@@ -93,42 +90,28 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
       const candidates = fitting.length ? fitting : lanes;
       return candidates.reduce((best, lane) => (Math.abs(lane.l) < Math.abs(best.l) ? lane : best)).index;
     },
-    /** A car at route station s in lane `lane` (an index of `lanesAt(s)`). */
-    car(s: number, lane: number): Car {
-      return { s, intent: laneIntent(CAR_WIDTH, lane, s), move: null };
+    /** A car at route station s in lane `lane` (an index of `lanesAt(s)`), moving between lanes as at `speed` (m/s). */
+    car(s: number, lane: number, speed: number): Car {
+      hold(s, s);
+      return { s, line: laneField.laneLine(lane, s, CAR_WIDTH, (size) => laneMoveLength(speed, size)) };
     },
-    /**
-     * The car moved `distance` metres on, carrying its lane, at `speed` metres a second (for its moves); false where
-     * the Route has ended.
-     */
-    advance(car: Car, distance: number, speed: number): boolean {
-      const length = Math.max(CONDUCT.moveLeast, speed * CONDUCT.moveSeconds);
-      const next = car.s + distance;
-      hold(car.s, next + length);
-      const terminal = route.terminal;
-      car.s = terminal === null ? next : Math.min(next, terminal);
-      laneField.carry(car.intent, car.s);
-      if (car.move && car.s >= car.move.at + car.move.length) car.move = null;
-      // Its lane ending within a move's length ahead: move to the lane beside it that continues.
-      const end = car.move ? null : laneField.laneEnd(car.s, car.s + length, car.intent);
-      if (end && end.merge !== null) {
-        const from = lateral(car, car.s);
-        car.intent.lane = end.merge;
-        car.intent.at = car.s;
-        car.move = { from: from - laneField.targetL(car.s, car.intent), at: car.s, length };
-      }
+    /** The car moved `distance` metres on; false where the Route has ended. */
+    advance(car: Car, distance: number): boolean {
+      hold(car.s, car.s + distance);
+      const { terminal } = route;
+      car.s = Math.min(car.s + distance, terminal ?? Infinity);
       return terminal === null || car.s < terminal;
     },
     /** Where the car stands now. */
     pose(car: Car): CarPose {
-      const { occurrence: driven, at } = place(car.s, car.s + HEADING_STEP);
+      const { occurrence: driven, at } = place(car.s, car.s + LINE_AHEAD);
       const section = driven.section;
       const occurrence = drawn.find((o) => o.section === section) ?? driven;
-      const l = sectionPosition(driven, car.s, lateral(car, car.s)).l;
+      const l = sectionPosition(driven, car.s, car.line.at(car.s)).l;
       const world = transformPlanarPoint(occurrence.worldFromSection, section.coordinates.toWorld(at, l, sample));
       const native = section.coordinates.toWorld(at, 0, sample).heading;
       // A metre of s takes it `offsetMetric` metres along the road at its lateral, and `drift` metres across.
-      const drift = (lateral(car, car.s + HEADING_STEP) - lateral(car, car.s)) / HEADING_STEP;
+      const drift = (car.line.at(car.s + HEADING_STEP) - car.line.at(car.s)) / HEADING_STEP;
       const { offsetMetric } = section.coordinates.metricsAt(at, l, metrics);
       return {
         occurrence,

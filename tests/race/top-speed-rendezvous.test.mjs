@@ -70,7 +70,7 @@ async function runOf(word, seed) {
       const { body } = race.player;
       placeVehicle(scene.runtime.readers, body.vehicle, body.model, {
         s,
-        l: lanes.lineL(s),
+        l: lanes.racingLine.at(s),
         turn: 0,
         speed: 60,
       });

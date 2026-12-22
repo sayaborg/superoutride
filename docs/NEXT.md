@@ -380,7 +380,7 @@ from the choice of the way.
   ([The way](content-and-gameplay.md#the-way)).
   - Left: on TURBO OUTRUN SECTION 1 (about 1,630–1,780 m) rivals land off the road from a jump and touch what stands
     there. The speed plan must hold the speed a landing allows.
-- AW-2: traffic that keeps lanes goes its way by the same computation; `CONDUCT` and the lane rules it alone reads go.
+- AW-2: every driver, traffic that keeps its lanes included, goes its way along its line by the same computation.
 - AW-3: the drift driver; it drives as now until the new one is better than it in the same scenes.
 
 ## Stage GR — GHOST RIDERS
@@ -876,7 +876,6 @@ and switching is a cut.
 | Authoring        | Joining two product courses into one, for CROSS COUNTRY: a course across two originals (ENDURO RACER and SUPER HANG-ON's AFRICA, say) or TURBO OUTRUN's four sections                                                                                                                                    |
 | Vehicles         | Exact specifications of adopted vehicles (year, market, grade); BROUGHAM TUNED values                                                                                                                                                                                                                    |
 | Real courses     | Series or FREE PLAY placement of the selected real courses below, and which of them run bike classes, car classes or both; the third circuit, C02 or C07; M04 and M05 as the whole stage, its last part or an invented course                                                                            |
-| Rivals           | Whether rivals follow closer than traffic (in dense traffic they keep the 1.5 s following time and queue)                                                                                                                                                                                                |
 | Rivals           | Whether an ahead entry's lane is checked where it appears rather than against the course's fewest lanes (Stage 16)                                                                                                                                                                                       |
 | Drivers          | Whether steering lookahead and response change: a lane change at about 47 m/s overshoots by about 1.7 m (with the rival racing line)                                                                                                                                                                     |
 | Traffic          | Whether traffic speeds vary or density changes: one speed lets it fill both lanes of a two-lane road; lane drivers never pass                                                                                                                                                                            |

@@ -1,20 +1,12 @@
 import { AFTERFIRE_SALT, mix, vehicleWord } from './seed-mix.js';
 import type { ResolvedTraffic, TrafficCandidate } from './run-setup.js';
 import type { createCourseLaneField } from './course-lane-field.js';
-import { laneIntent } from './lane-following.js';
 import type { createLaneDriving } from './lane-driving.js';
-import { takeLine } from './taking-line.js';
 import type { createVehiclePlacement } from './vehicle-placement.js';
-import { createPlannedDriverWorkspace } from './planned-driver.js';
 import { createRecoveryState } from './recovery.js';
-import { createSafetyNet } from './safety-net.js';
 import { createContactResponse } from './contact-response.js';
-import {
-  createPresentVehicle,
-  type createPresentVehicles,
-  type PresentVehicle,
-  type VehicleDriving,
-} from './present-vehicle.js';
+import { createPresentVehicle, type createPresentVehicles, type PresentVehicle } from './present-vehicle.js';
+import { createVehicleDriving, laneLineOf, type VehicleDriving } from './vehicle-driving.js';
 import { createCompetitorObservation, type CompetitorObservation } from './competitor-observation.js';
 import { createVehicle } from '../vehicle/physics/vehicle-physics.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
@@ -163,8 +155,7 @@ export function createTrafficField(options: {
   // The waiting places an update visits.
   const visits: TrafficVisit[] = [];
   // A place waits on when the Route does not reach its station, its road has one lane, its place is occupied, by a
-  // present vehicle (one appearing before it in the same update included), or a vehicle behind whose driver does not
-  // pass could not stop for it.
+  // present vehicle (one appearing before it in the same update included), or a driver behind could not keep behind it.
   const appear = ({ slot, s }: TrafficVisit) => {
     if (!runtime.route.at(s)) return;
     const { group, position } = slot;
@@ -175,15 +166,14 @@ export function createTrafficField(options: {
     const road = laneField.roadLanes(s, width);
     // Traffic appears only on roads of two or more lanes there for it.
     if (road.length < 2) return;
-    const intent = laneIntent(width, road[trafficDraw(seed, 'lane', position, road.length)]!, s);
-    let lane = (station: number) => laneField.targetL(station, intent);
-    const l = lane(s);
-    if (placement.occupied(model, s, l)) return;
-    const speed = laneDriving.appearanceSpeed(model, s, intent, candidate.driver);
-    if (speed === null) return;
+    const { driver } = candidate;
+    const lane = laneLineOf(laneField, driver, road[trafficDraw(seed, 'lane', position, road.length)]!, s);
+    const l = lane.at(s);
+    if (!placement.open(model, s, l)) return;
     // Traffic of the racing line takes it from its lane's centre where it appears, as an appearing rival does.
-    const way = traffic.path === 'line' ? takeLine(laneField, intent, s, l) : null;
-    if (way) lane = (station: number) => laneField.targetL(station, intent);
+    const line = traffic.path === 'line' ? laneField.racingLine : lane;
+    const speed = laneDriving.appearanceSpeed(model, s, l, line, driver);
+    if (speed === null) return;
     // The first group's IDs are TRAFFIC_0001, … for positions 0, 1, …; the second's TRAFFIC_2_0001, ….
     const number = String(position + 1).padStart(4, '0');
     const id = `TRAFFIC_${group.index === 0 ? '' : `${group.index + 1}_`}${number}`;
@@ -194,15 +184,8 @@ export function createTrafficField(options: {
       seed: vehicleWord(options.seed, AFTERFIRE_SALT, id),
     });
     const color = candidate.colors[trafficDraw(seed, 'color', position, candidate.colors.length)]!;
-    const driving = {
-      driver: candidate.driver,
-      intent,
-      way,
-      // Traffic plans in turn by its position on the Route.
-      workspace: createPlannedDriverWorkspace(position),
-      target: lane,
-      net: createSafetyNet(),
-    };
+    // Traffic plans in turn by its position on the Route.
+    const driving = createVehicleDriving(driver, line, s, l, position);
     const motion: TrafficVehicle = Object.assign(
       createPresentVehicle(
         id,
@@ -213,7 +196,7 @@ export function createTrafficField(options: {
           contactResponse: createContactResponse(candidate.vehicle.vehicleDefinition.listing.contactResponse),
         },
         driving,
-        candidate.driver.steering,
+        driver.steering,
         placement.recoveryPlace,
       ),
       {

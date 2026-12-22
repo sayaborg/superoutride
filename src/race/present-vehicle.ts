@@ -4,10 +4,8 @@ import type { DrivingInput } from '../vehicle/driving-input.js';
 import { updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-physics.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
-import type { createPlannedDriverWorkspace, PlannedDriver } from './planned-driver.js';
-import type { LaneIntent, VehicleSighting } from './lane-following.js';
-import type { Way } from './way.js';
-import type { SafetyNet } from './safety-net.js';
+import { drivenLateral, type VehicleDriving } from './vehicle-driving.js';
+import type { VehicleSighting } from './way.js';
 import type { VehicleWorld } from '../course/vehicle-world.js';
 import { advanceVehicleWithRecovery, recoverVehicle, type RecoveryState, type RecoveryTarget } from './recovery.js';
 import { advanceContactResponse, contactResponseStopped, type ContactResponseState } from './contact-response.js';
@@ -18,22 +16,6 @@ export interface VehicleActor {
   readonly model: VehicleModel;
   readonly recovery: RecoveryState;
   readonly contactResponse: ContactResponseState;
-}
-
-/**
- * A driver driving a present vehicle: its planned driver, the lane intent it changes, its way when it
- * drives the racing line, its plan workspace and its target lateral along the Route (`target`), a new function
- * whenever its lane changes, since the driver caches by path.
- */
-export interface VehicleDriving {
-  readonly driver: PlannedDriver;
-  readonly intent: LaneIntent;
-  /** Its way among the others along the racing line (its intent's lane is `LINE`); null while it keeps lanes. */
-  readonly way: Way | null;
-  readonly workspace: ReturnType<typeof createPlannedDriverWorkspace>;
-  target: (s: number) => number;
-  /** Its safety net's counts (`countSafetyNet`). */
-  readonly net: SafetyNet;
 }
 
 /**
@@ -99,9 +81,7 @@ export function createPresentVehicle(
       width: 0,
       speed: 0,
       heading: 0,
-      target: 0,
-      path: (s: number) => (present.driving ? present.driving.target(s) : present.sighting.l),
-      driver: null,
+      path: (s: number) => (present.driving ? drivenLateral(present.driving, s) : present.sighting.l),
       way: null,
       standing: false,
     },
@@ -141,15 +121,6 @@ export function createPresentVehicles(competitorIds: readonly string[]) {
       if (at >= 0) vehicles.splice(at, 1);
     },
   });
-}
-
-/**
- * The lateral a present vehicle is heading for at its station: its driver's target lateral, or its own lateral while
- * no driver drives it.
- */
-export function presentTarget(present: PresentVehicle): number {
-  const { s, l } = present.vehicle.course;
-  return present.driving ? present.driving.target(s) : l;
 }
 
 /**

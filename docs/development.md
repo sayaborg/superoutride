@@ -31,7 +31,7 @@ TSUKUBA; `driving-harness.mjs` assembles the same scene, race,
 vehicle physics, route readers, camera and rival sprite rendering as the browser, and prepares each run from a request
 through the browser's path (`prepareRun`: the run admission, the products it needs from delivery, and resolution).
 The player is driven by the product's driver: an advance without input hands the player to its run driver, the standard
-driver ([Driver roles](content-and-gameplay.md#driver-roles)), which plans, follows, passes and merges by the drivers'
+driver ([Driver roles](content-and-gameplay.md#driver-roles)), which plans and goes its way by the drivers'
 rules. Policies that need other inputs script them: the course limit and broadside policies hold pedals and steering.
 The harness drives a run alone; what a run shows is its observers' (`driving-observers.mjs`, and a policy's own in
 `driving-policies.mjs`), each reading every step and judging the run at its end, so a new check is one more observer.
@@ -471,21 +471,18 @@ fixed to the body as in the game); and the projection is perspective or parallel
 
 **Drive** sends one car along a lane of the Route with the camera on it, where the camera stood relative to the car
 when it set out (the game's camera's place, D_cam behind and h above its base point, when it starts from the game's
-camera); the car keeps to its lane's centre, facing the way it goes (along it, or across to another) and pitched to the road's
-grade that way, with no spring, and the camera
-keeps its height above the road and its direction against the road. Its lane is one of those at the slider's station,
-numbered from the left (the one nearest the centreline that has room for a car 1.8 m wide at first), carried along the
-Route by the race's rule for a driver's lane (`createCourseLaneField`'s `carry` and `targetL`: across each seam the
-lane continues); where its lane ends ahead (narrower than the
-car, or at a seam it does not continue across) it moves to the lane beside it that continues, as a driver's path
-offset moves, by a cosine blend over `max(30 m, speed × 1.5 s)` (`PATH_OFFSET`). Its speed is set in km/h (120 at
-first, 0 to 400). A circuit's car laps on, any other stops at the Route's end; the slider and its station follow the
-car. Looking round and moving by hand while it goes change the camera's place on the car, which it then keeps; choosing a
-view or a place (the slider, Top, Side, the game's camera, "Look here") ends it. In the
-course map and under a height scale it rides the stretched road. A tap on a board shows its data (kind,
-position, height, image and palette, its placement and repeat, its Section), and "Look here" puts it at the middle of
-the view, the camera looking as it does, 20 m before it. The view is fitted to the game's 320 by 240 frame at its
-focal length; touch selects no text and opens no menu.
+camera); the car keeps to its lane's centre, facing the way it goes (along it, or across to another) and pitched to the
+road's grade that way, with no spring, and the camera keeps its height above the road and its direction against the
+road. Its lane is one of those at the slider's station, numbered from the left (the one nearest the centreline that has
+room for a car 1.8 m wide at first), along the line a driver that keeps that lane drives along
+(`createCourseLaneField`'s `laneLine`: across each seam the lane continues, and where it ends for the car the line moves
+onto the lane that runs on, over `max(30 m, speed × 1.5 s)`). Its speed is set in km/h (120 at first, 0 to 400). A
+circuit's car laps on, any other stops at the Route's end; the slider and its station follow the car. Looking round and
+moving by hand while it goes change the camera's place on the car, which it then keeps; choosing a view or a place (the
+slider, Top, Side, the game's camera, "Look here") ends it. In the course map and under a height scale it rides the
+stretched road. A tap on a board shows its data (kind, position, height, image and palette, its placement and repeat,
+its Section), and "Look here" puts it at the middle of the view, the camera looking as it does, 20 m before it. The view
+is fitted to the game's 320 by 240 frame at its focal length; touch selects no text and opens no menu.
 
 ### Pictures command
 

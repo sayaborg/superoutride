@@ -941,7 +941,7 @@ function viewSide() {
  */
 function viewGame() {
   if (!loaded || !focus) return;
-  const pose = loaded.drive.pose(loaded.drive.car(focus.routeS, chosenLane()));
+  const pose = loaded.drive.pose(loaded.drive.car(focus.routeS, chosenLane(), driveSettings.speed / 3.6));
   const { occurrence } = pose;
   const coordinates = occurrence.section.coordinates;
   const vehicle = {
@@ -1069,7 +1069,7 @@ function setDriving(on: boolean) {
     driving = null;
     return;
   }
-  const car = loaded.drive.car(focus.routeS, chosenLane());
+  const car = loaded.drive.car(focus.routeS, chosenLane(), driveSettings.speed / 3.6);
   driving = { car, rig: rigOf(loaded.drive.pose(car)), time: performance.now() };
   requestAnimationFrame(driveFrame);
 }
@@ -1079,8 +1079,7 @@ function driveFrame(time: number) {
   if (!driving || !loaded) return;
   const seconds = Math.min(0.1, (time - driving.time) / 1000);
   driving.time = time;
-  const speed = driveSettings.speed / 3.6;
-  const going = loaded.drive.advance(driving.car, speed * seconds, speed);
+  const going = loaded.drive.advance(driving.car, (driveSettings.speed / 3.6) * seconds);
   // The car's occurrence drawn where the layout lays its Section, on any lap.
   const pose = loaded.drive.pose(driving.car);
   ride(pose, driving.rig);

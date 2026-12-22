@@ -19,7 +19,7 @@ test('traffic of every group leaves the view: one group leaving does not stand f
   const vehicle = (id, s) => ({
     id,
     observation: { vehicleId: 'GOLF_GTI_16V' },
-    driving: { offset: {}, intent: {} },
+    driving: { line: { lane: null } },
     vehicle: { course: { s, l: 0 } },
     model: { compiledVehicle: { footprint: 2 } },
   });

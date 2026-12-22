@@ -1,6 +1,5 @@
 import { roadNotTakenMiddle, type RoadNotTaken } from '../course/course-parting.js';
-import type { LaneIntent } from './lane-following.js';
-import type { VehicleDriving } from './present-vehicle.js';
+import type { DrivingLine } from './course-lane-field.js';
 
 /** A road not taken on the Route: where its Section begins and its lateral origin there. */
 export interface RoadBeside {
@@ -31,17 +30,16 @@ export interface PartingAhead {
 /**
  * Where a competitor stands in the run: one value, replaced whole at every change and never written into.
  *
- * - `waiting`: not yet in the run; `lane` is the lane it is to appear in, carried along with the player, once its place
- *   has opened.
+ * - `waiting`: not yet in the run; `lane` is the line of the lane it is to appear in, once its place has opened.
  * - `approaching`: a CHASE rival coming along the road until it draws level with the player.
  * - `driving`: its driver, or the player, drives it: as a point outside the live window (`point`), else as a vehicle.
- *   `joins` is its driving on the racing line, held while it keeps its lane on a road coming in; `parting` the parting it
+ *   `joins` while it keeps its lane on a road coming in, to take the racing line where that joins; `parting` the parting it
  *   leaves at, once ahead of it. `forkAfter` is the station its next fork lies beyond.
  * - `onWay`: gone on along a road not taken.
  * - `left`: gone from the run, for good.
  */
 export type CompetitorStanding =
-  | { readonly kind: 'waiting'; readonly lane: LaneIntent | null }
+  | { readonly kind: 'waiting'; readonly lane: DrivingLine | null }
   | { readonly kind: 'approaching' }
   | DrivingStanding
   | { readonly kind: 'onWay'; readonly way: WayOff }
@@ -50,13 +48,13 @@ export type CompetitorStanding =
 export interface DrivingStanding {
   readonly kind: 'driving';
   readonly point: boolean;
-  readonly joins: VehicleDriving | null;
+  readonly joins: boolean;
   readonly parting: PartingAhead | null;
   readonly forkAfter: number;
 }
 
 /** The standing of one that drives from Route station `s`. */
-export const drivingFrom = (s: number, joins: VehicleDriving | null = null): DrivingStanding => ({
+export const drivingFrom = (s: number, joins = false): DrivingStanding => ({
   kind: 'driving',
   point: false,
   joins,

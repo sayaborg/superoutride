@@ -139,22 +139,12 @@ The roles' utilizations are the driving definition's `roles` ([Driver roles](con
 a rival's follows the player within the five DEV values above, the standard driver's is 0.90 (`roles.standard`) and
 traffic's 0.75 (`roles.traffic`).
 
-| Setting            | Value | Meaning                                                               |
-| ------------------ | ----- | --------------------------------------------------------------------- |
-| Following time     | 1.5 s | Drivers' following time (`CONDUCT.followSeconds`)                     |
-| Stop gap           | 2 m   | Left behind the vehicle ahead when both stand (`CONDUCT.stopGap`)     |
-| Terminal clearance | 2 m   | Left before a terminal at a stop (`PLANNED_DRIVER.terminalClearance`) |
+A driver stops 2 m before a terminal (`PLANNED_DRIVER.terminalClearance`).
 
-The rules among vehicles read the following time and the stop gap
-([Content and gameplay](content-and-gameplay.md#drivers)).
-
-A driver's rules are two. The driving rule is how a vehicle drives by itself: planning, pedals, steering, stopping,
-the safety net and replanning. `PLANNED_DRIVER` holds its values and nothing else. The rules among vehicles are how it
-drives with the others: a driver of the racing line by its way, one that keeps lanes by the gap to the vehicle ahead and
-merging. They
-read a driver only through its terms (`DriverTerms`: its lookahead, the speed its plan allows before an end, and its
-steering path and reach), hand it the vehicle ahead as an end of its plan, and keep their values in two records,
-[`WAY`](../src/race/way.ts) and [`CONDUCT`](../src/race/lane-following.ts).
+A driver's rules are two. The driving rule is how a vehicle drives by itself: planning, pedals, steering, stopping, the
+safety net and replanning. `PLANNED_DRIVER` holds its values and nothing else. Its way is how it drives with the others
+([The way](content-and-gameplay.md#the-way)), whose values are [`WAY`](../src/race/way.ts); it hands the driver an end
+of its plan.
 
 `DRIFT_DRIVER.version` identifies the drift style ([Drift style](content-and-gameplay.md#drift-style)): its values
 ([`DRIFT_DRIVER`](../src/race/drift-driving.ts)) and the drift law that reads them, apart from the planned driver's,
@@ -175,16 +165,16 @@ correction; every node of the plan, the speed now included, keeps within the dri
 point for 10 s (`progressSeconds`, K's, 2026-11-15) asks for the player's manual recovery; and a driver plans once in
 three of its steps, driving its held plan between.
 
-The rules among vehicles have no version and are no part of any measured product's identity: no measurement reads
-them, since measurements drive one vehicle alone (K, 2026-12-02). Changing `CONDUCT` changes drivers' inputs in a
+The way has no version and is no part of any measured product's identity: no measurement reads
+it, since measurements drive one vehicle alone (K, 2026-12-02). Changing `WAY` changes drivers' inputs in a
 field, never a racing line or a reference time.
 
 The driving rule is the vehicle's: a vehicle is driven by one driving rule only. Vehicles that a later driving rule
 drives (DRIFT SPEC, for its drift driver) are kept out of every AI-driven measurement, so `PLANNED_DRIVER` remains the
 one driving rule in measured identity (K, 2026-12-02).
 
-The driving rule's other values ([`PLANNED_DRIVER`](../src/race/planned-driver.ts)) and the rules among vehicles'
-([`CONDUCT`](../src/race/lane-following.ts)) are author values: chosen by the implementer, neither derived from a
+The driving rule's other values ([`PLANNED_DRIVER`](../src/race/planned-driver.ts)) and the way's
+([`WAY`](../src/race/way.ts)) are author values: chosen by the implementer, neither derived from a
 model nor DEV settings; each one's meaning is written beside it. Among them are the path-following error's natural
 frequency, 1.2 rad/s, and damping ratio, 0.8; the pedals' speed-closing time, 0.5 s, and the stopping response time,
 0.45 s; the step the plan reads utilization in, 0.01; and the steps from one plan to the next, 3 (K, 2026-11-13); and

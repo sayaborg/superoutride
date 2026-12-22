@@ -4,6 +4,7 @@ import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { createCourseRoute } from '../../src/course/course-route.js';
+import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { createCourseLaneField } from '../../src/race/course-lane-field.js';
 
 // A recovery's lane runs on across the next seam (K, 2026-11-17). CHASE H.Q. 2 narrows from six lanes to three at
@@ -17,6 +18,14 @@ const builder = createCourseRoute(course.sections[0]);
 builder.hold(0, Infinity);
 const { route } = builder;
 const field = createCourseLaneField(route);
+
+/** Whether lane `lane` of `occurrence` ends after route station `s` within it: its line has left it at its end. */
+const ends = (occurrence, s, lane) => {
+  const { center } = occurrence.section.lanes.elements.filter((element) => element.kind === 'lane')[lane].lane;
+  const at = occurrence.end - 1e-3;
+  const l = courseBoundaryAt(center, at - occurrence.start) - occurrence.lateralOrigin;
+  return Math.abs(field.laneLine(lane, s, WIDTH, () => 0.1).at(at) - l) > 0.1;
+};
 
 test('before the narrowing seam a recovery takes the nearest lane that runs on', () => {
   // At 1,749.5 m lanes 3 (l 1.77 m) and 4 (l 5.30 m) are there but end before the seam; lane 2 (l -1.77 m) runs on, its
@@ -47,9 +56,8 @@ test('a recovery lane changes only where the nearest lane there ends before the 
           continue;
         }
         moved++;
-        const seam = { at: s, width: WIDTH };
-        assert.notEqual(field.laneEnd(s, occurrence.end, { ...seam, lane: old }), null, `${s} m, l ${l} m`);
-        assert.equal(field.laneEnd(s, occurrence.end, { ...seam, lane }), null, `${s} m, l ${l} m`);
+        assert.ok(ends(occurrence, s, old), `${s} m, l ${l} m`);
+        assert.ok(!ends(occurrence, s, lane), `${s} m, l ${l} m`);
       }
   }
   assert.ok(same > 0 && moved > 0, `${same} kept, ${moved} moved`);

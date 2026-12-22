@@ -10,7 +10,6 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { RECOVERY_POLICY } from '../../src/race/recovery.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
-import { wayOffset } from '../../src/race/way.js';
 import { fieldPlan } from './field-class.mjs';
 import { stepUntil, throughReady } from './run-steps.mjs';
 
@@ -148,8 +147,7 @@ test('drivers decide from the front of the road to the back, whatever their orde
     const { race, scene } = run;
     const line = race.player.progress.next.s;
     scene.runtime.refresh(line - 150, line + 150);
-    const { target, way: held } = race.rivals[0].body.driving;
-    const onLine = (s) => target(s) - wayOffset(held, s);
+    const { at: onLine } = race.laneField.racingLine;
     place(run, race.player.body, line + 60, onLine(line + 60), { speed: 0 });
     for (const [index, s] of [
       [front, line + 15],

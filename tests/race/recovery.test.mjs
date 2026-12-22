@@ -24,6 +24,7 @@ import { advancePresentVehicle, createPresentVehicle } from '../../src/race/pres
 import { driverSteering } from '../../src/vehicle/steering-rule.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
+import { drivenLateral, laneLineOf, takeLine } from '../../src/race/vehicle-driving.js';
 import { fieldPlan } from './field-class.mjs';
 import { RING_LANE as LANE, RING_RUNOFF as RUNOFF, ringDocument, withCourses } from '../course/ring-course.mjs';
 import { brokenPieces } from '../../src/image/broken-pieces.js';
@@ -206,6 +207,12 @@ function place(scene, body, s, l, { yawOffset = 0, pitch = 0, drop = 0, speed = 
   // Placed, it swept nothing to get there.
   body.previous.s = vehicle.course.s;
   body.previous.l = vehicle.course.l;
+}
+
+/** `rival` keeps lane a from route station `s` on, in its centre there. */
+function keepLaneA(race, { body: { driving } }, s) {
+  const line = laneLineOf(race.laneField, driving.driver, 0, s);
+  takeLine(driving, line, s, line.at(s));
 }
 
 const speedOf = (vehicle) => Math.hypot(vehicle.longitudinalSpeed, vehicle.lateralSpeed);
@@ -438,14 +445,9 @@ test('a recovered driver drives on from the lane nearest where it was', async ()
   for (const keepsLane of [false, true]) {
     const { race, scene } = await run({ rivals: 1 });
     const rival = race.rivals[0];
-    const driving = rival.body.driving;
-    if (keepsLane) {
-      driving.intent.lane = 0;
-      driving.intent.at = rival.actor.vehicle.course.s;
-      driving.intent.offset = null;
-      rival.body.driving = { ...driving, way: null, target: (s) => race.laneField.targetL(s, driving.intent) };
-    }
+    const { driving } = rival.body;
     const s = sector2(scene, 150);
+    if (keepsLane) keepLaneA(race, rival, s);
     const fromL = lane('b') + 1;
     // The player stands 60 m behind, so the rival is in the live window and drives its vehicle.
     place(scene, race.player.body, s - 60, lane('a'));
@@ -456,24 +458,22 @@ test('a recovered driver drives on from the lane nearest where it was', async ()
     const recovered = rival.actor.vehicle.course;
     // Its driver drives on in the next step from where it was placed.
     race.advance(idle);
-    const target = rival.body.driving.target(recovered.s);
+    const target = drivenLateral(driving, recovered.s);
     assert.ok(Math.abs(target - recovered.l) < 1e-6, `heads for ${target}, not the lane centre ${recovered.l}`);
-    if (keepsLane) assert.equal(rival.body.driving.intent.lane, 1);
-    else assert.ok(rival.body.driving.way !== null);
+    assert.equal(driving.line.lane?.(recovered.s) ?? null, keepsLane ? 1 : null);
   }
 });
 
 test('a driver whose vehicle stands 2 s asks for the player’s manual recovery', async () => {
-  const { race, scene, actor } = await run({ rivals: 1 });
+  // Fixed objects across the road and the ground beside it leave the rival, keeping lane a, no way on: it waits before
+  // them.
+  const across = Array.from({ length: 19 }, (_, k) => ({ offset: 150, l: 1.45 * (k - 9), movable: false }));
+  const { race, scene, actor } = await run({ rivals: 1, on: await ringWith(across) });
   const rival = race.rivals[0];
-  // The rival keeps lane a, so it does not pass: it waits behind the player, braked at rest in that lane, as a driver
-  // waits behind a standing object.
   const s = sector2(scene, 150);
-  place(scene, race.player.body, s, lane('a'));
+  place(scene, race.player.body, s - 80, lane('b'));
   place(scene, rival.body, s - 20, lane('a'));
-  const driving = rival.body.driving;
-  Object.assign(driving.intent, { lane: 0, at: s - 20, offset: null });
-  rival.body.driving = { ...driving, way: null, target: (at) => race.laneField.targetL(at, driving.intent) };
+  keepLaneA(race, rival, s - 20);
   const counts = [];
   for (let step = 0; step < 900 && !rival.actor.recovery.recoveries; step++) {
     race.advance(braked);
@@ -554,21 +554,17 @@ const OBJECT_AT = 120;
 async function approach(on, keepsLane) {
   const { race, scene } = await run({ rivals: 1, on });
   const rival = race.rivals[0];
-  if (keepsLane) {
-    const driving = rival.body.driving;
-    Object.assign(driving.intent, { lane: 0, at: sector2(scene, 20), offset: null });
-    rival.body.driving = { ...driving, way: null, target: (at) => race.laneField.targetL(at, driving.intent) };
-  }
   const s = sector2(scene, 20),
     at = sector2(scene, OBJECT_AT);
-  const native = rival.body.driving.target(at) + scene.runtime.route.at(at).lateralOrigin;
-  place(scene, rival.body, s, rival.body.driving.target(s), { speed: 25 });
+  if (keepsLane) keepLaneA(race, rival, s);
+  const native = drivenLateral(rival.body.driving, at) + scene.runtime.route.at(at).lateralOrigin;
+  place(scene, rival.body, s, drivenLateral(rival.body.driving, s), { speed: 25 });
   const trace = [];
   stepUntil(
     () => rival.actor.vehicle.course.s >= at - 10,
     () => {
       race.advance(idle);
-      trace.push([rival.actor.vehicle.speed, rival.body.driving.target(at)]);
+      trace.push([rival.actor.vehicle.speed, drivenLateral(rival.body.driving, at)]);
     },
     600,
     'the rival 10 m before the object',

@@ -70,9 +70,9 @@ export const PLANNED_DRIVER = Object.freeze({
   terminalClearance: 2,
   /** m/s: a planned speed within this of standstill is a stop. */
   speedDeadzone: 0.15,
-  /** Metres: the steering path's least distance ahead, which holds at low speed. */
+  /** Metres: no rule reads these two (Stage AW-2). The record is part of every measurement's identity, so they go with
+   * the next change of `version`. */
   minimumLookahead: 8,
-  /** Metres: the least distance to a steering path's target. */
   minimumTargetDistance: 1,
   /** Metres: the least chord a cell's curvature divides its heading change by. */
   minimumCurvatureChord: 0.01,
@@ -103,7 +103,7 @@ export const PLANNED_DRIVER = Object.freeze({
 const WHEEL_SLIP_PROTECTED = Object.freeze({ drive: true, brake: true });
 
 /**
- * An end of a driver's plan, which the rules among vehicles hand it for the vehicle ahead: at most `speed` (m/s, not
+ * An end of a driver's plan, which its way among the others hands it: at most `speed` (m/s, not
  * negative) once the vehicle is `clearance` (half the two lengths) and `gap` (the footprint gap it keeps) short of route
  * station `s`, and its response distance before that. A terminal is an end at standstill.
  */
@@ -112,32 +112,6 @@ export interface PlanEnd {
   readonly clearance: number;
   readonly gap: number;
   readonly speed: number;
-}
-
-/**
- * What the rules among vehicles ([lane following](./lane-following.ts)) read of a driver's own driving rule, and all
- * they read of it: how far ahead it plans, the speed its plan allows now before an end, and the steering path it takes
- * to another lateral. A driver of another driving rule offers the same terms.
- */
-export interface DriverTerms {
-  /** Metres: how far ahead the driver plans; the rules judge the road and vehicles within it. */
-  readonly lookahead: number;
-  /** The square of the speed `driver` at route station `s` moving at `speed` may plan now before `end`. */
-  endSpeedSquared(driver: PlannedDriver, s: number, speed: number, end: PlanEnd): number;
-  /**
-   * The steering path from route station `s` and lateral `l`, travelling at `heading` (rad) to the road at `speed`,
-   * toward the lateral `target` gives, written to `path`.
-   */
-  traceSteering(
-    path: SteeringPath,
-    s: number,
-    l: number,
-    heading: number,
-    speed: number,
-    target: (s: number) => number,
-  ): SteeringPath;
-  /** Metres: the farthest distance along the road a steering path traced at `speed` reaches. */
-  steeringReach(speed: number): number;
 }
 
 /**
@@ -158,9 +132,8 @@ export const vehicleDrivingStyle = (model: VehicleModel): DrivingStyle =>
 
 /**
  * A planned driver: its vehicle's model and limits, its utilization, speed cap, planning braking (the braking limit at
- * its planned utilization on level ground of unit grip, which other drivers' judgements read through its terms), its
- * driving style and its style's steering rule on its vehicle, and the terms the rules among vehicles read of it. Its
- * builder decides the rest.
+ * its planned utilization on level ground of unit grip), its driving style and its style's steering rule on its
+ * vehicle. Its builder decides the rest.
  */
 export interface PlannedDriver {
   readonly model: VehicleModel;
@@ -171,7 +144,6 @@ export interface PlannedDriver {
   /** A drift driver's values from its vehicle; null for a grip driver. */
   readonly drift: DriftDriving | null;
   readonly steering: Readonly<DriverSteering>;
-  readonly terms: DriverTerms;
 }
 
 /** The utilization a driver of `utilization` plans at: in steps of `utilizationResolution`, at least one. */
@@ -203,7 +175,6 @@ export function compilePlannedDriver(
       style === 'grip'
         ? driverSteering(PLANNED_DRIVER.steering, model, WHEEL_SLIP_PROTECTED)
         : driverSteering(DRIFT_DRIVER.steering, model, DRIFT_DRIVER.wheelSlip),
-    terms: PLANNED_TERMS,
   });
 }
 
@@ -948,7 +919,7 @@ export function plannedSpeed(
  * The square of the speed `driver` at station `s` moving at `speed` may plan now before `end`: reached at its speed
  * there, its response distance short of the end, as from planning braking over the rest.
  */
-function endSpeedSquared(driver: PlannedDriver, s: number, speed: number, end: PlanEnd): number {
+export function endSpeedSquared(driver: PlannedDriver, s: number, speed: number, end: PlanEnd): number {
   const response = speed * PLANNED_DRIVER.responseSeconds;
   const margin = Math.max(0, end.s - s - end.clearance - end.gap - response);
   return behindSpeed(end, s, response) ** 2 + 2 * driver.braking * margin;
@@ -1239,89 +1210,3 @@ export function samplePlannedDrivingInput(
   planDriving(road, car, driver, lane, ws, domain, null, smooth);
   return plannedDrivingInput(road, car, driver, lane, ws);
 }
-
-/** Steps of a traced steering path per steering lookahead, and the lookaheads it is traced over. */
-const STEERING_PATH_STEPS = 16;
-const STEERING_PATH_LOOKAHEADS = 4;
-
-/** A traced steering path: forward distances along the road and the laterals reached there. */
-export function createSteeringPath() {
-  const samples = STEERING_PATH_STEPS * STEERING_PATH_LOOKAHEADS + 1;
-  return { count: 0, distances: new Float64Array(samples), laterals: new Float64Array(samples) };
-}
-export type SteeringPath = ReturnType<typeof createSteeringPath>;
-
-/**
- * The path a driver's steering takes into a lane from route station `s` and lateral `l`, travelling at `heading` (rad)
- * to the road, toward the lateral `target` gives its steering `lookahead` ahead: traced kinematically in the road's
- * frame as a pursuit, as on a straight road, over four lookaheads, in which the steering settles. Written to `path`.
- */
-export function traceSteeringPath(
-  path: ReturnType<typeof createSteeringPath>,
-  s: number,
-  l: number,
-  heading: number,
-  lookahead: number,
-  target: (s: number) => number,
-): ReturnType<typeof createSteeringPath> {
-  const step = lookahead / STEERING_PATH_STEPS;
-  let x = 0;
-  path.distances[0] = 0;
-  path.laterals[0] = l;
-  for (let i = 1; i < path.distances.length; i++) {
-    const toward = target(s + x + lookahead) - l;
-    const curvature =
-      (2 * Math.sin(Math.atan2(toward, lookahead) - heading)) /
-      Math.max(PLANNED_DRIVER.minimumTargetDistance, Math.hypot(lookahead, toward));
-    x += step * Math.cos(heading);
-    l += step * Math.sin(heading);
-    heading += curvature * step;
-    path.distances[i] = x;
-    path.laterals[i] = l;
-  }
-  path.count = path.distances.length;
-  return path;
-}
-
-/** The lateral a traced steering path reaches `x` metres ahead, or null beyond the traced distance. */
-export function steeringPathLateral(path: ReturnType<typeof createSteeringPath>, x: number): number | null {
-  if (x <= 0) return path.laterals[0]!;
-  for (let i = 1; i < path.count; i++)
-    if (path.distances[i]! >= x) {
-      const a = path.distances[i - 1]!;
-      return path.laterals[i - 1]! + ((path.laterals[i]! - path.laterals[i - 1]!) * (x - a)) / (path.distances[i]! - a);
-    }
-  return null;
-}
-
-/** The farthest distance (m) along the road a steering path traced at `speed` (m/s) reaches: four lookaheads. */
-export function steeringPathReach(speed: number): number {
-  return STEERING_PATH_LOOKAHEADS * steeringLookahead(speed);
-}
-
-/**
- * How far ahead (m) a driver moving at `speed` (m/s) traces its steering path for: the pursuit lookahead that closes a
- * lateral error at the driver's own path-following frequency, √2·v/ω (a pursuit of lookahead L closes at ω = √2·v/L),
- * so the path its rules judge by is the path it drives; at least `minimumLookahead` and at most the plan's lookahead.
- */
-export function steeringLookahead(speed: number): number {
-  return Math.min(
-    PLANNED_DRIVER.lookahead,
-    Math.max(PLANNED_DRIVER.minimumLookahead, (Math.SQRT2 * speed) / PLANNED_DRIVER.pathFrequency),
-  );
-}
-
-/** The planned drivers' terms, which the rules among vehicles read (`DriverTerms`). */
-const PLANNED_TERMS: DriverTerms = Object.freeze({
-  lookahead: PLANNED_DRIVER.lookahead,
-  endSpeedSquared,
-  traceSteering: (
-    path: SteeringPath,
-    s: number,
-    l: number,
-    heading: number,
-    speed: number,
-    target: (s: number) => number,
-  ) => traceSteeringPath(path, s, l, heading, steeringLookahead(speed), target),
-  steeringReach: steeringPathReach,
-});

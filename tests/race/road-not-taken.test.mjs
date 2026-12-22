@@ -13,6 +13,7 @@ import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
+import { drivenLateral } from '../../src/race/vehicle-driving.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { createVehicle, placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
@@ -74,7 +75,7 @@ test("a rival at its last stage's parting goes on along the road not taken's pic
       const s = rival.actor.vehicle.course.s - behind;
       placeVehicle(scene.runtime.readers, body.vehicle, body.model, {
         s,
-        l: body.driving.target(s),
+        l: drivenLateral(body.driving, s),
         turn: 0,
         speed: rival.actor.vehicle.speed,
       });

@@ -222,7 +222,7 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
         traffic.appeared.push({
           id: t.id,
           vehicle: t.observation.vehicleId,
-          line: t.driving.way !== null,
+          line: t.driving.line.lane === null,
           tick,
           s: t.vehicle.course.s,
           playerS: vehicle.course.s,
@@ -232,11 +232,11 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
             other.vehicle === t.vehicle || !footprintsOverlap(routeFootprint(t), routeFootprint(other)),
             `${t.id} appeared on ${other.vehicle === vehicle ? race.player.id : other.id}'s footprint`,
           );
-        // Traffic of the racing line has taken the line from its lane as it appeared, its intent the line's.
-        const { lane, at } = t.driving.intent;
-        if (t.driving.way === null)
+        // Traffic of the racing line has taken the line from its lane as it appeared.
+        const { s } = t.vehicle.course;
+        if (t.driving.line.lane)
           assert.ok(
-            laneWidth(at, lane) >= t.model.compiledVehicle.footprint,
+            laneWidth(s, t.driving.line.lane(s)) >= t.model.compiledVehicle.footprint,
             `${t.id} appeared in a lane narrower than its vehicle`,
           );
       }

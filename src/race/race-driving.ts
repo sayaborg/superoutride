@@ -7,31 +7,19 @@ import { createBodyContacts, createContactFaces } from './body-contacts.js';
 import { wayEnd, wayLateral, type WayOff } from './competitor-standing.js';
 import { createContactLog, type PlayerContacts } from './contact-log.js';
 import { beginContactResponse, contactResponseStopped, explosionSeed } from './contact-response.js';
-import { LINE, type createCourseLaneField } from './course-lane-field.js';
+import type { createCourseLaneField } from './course-lane-field.js';
 import { createCrossingCars } from './crossing-cars.js';
 import { createLaneDriving } from './lane-driving.js';
-import { laneIntent } from './lane-following.js';
 import { createRoadsideObjects } from './object-contacts.js';
-import {
-  createPlannedDriverWorkspace,
-  drivingDomainBefore,
-  PLANNED_DRIVER,
-  plannedSpeed,
-  type DrivingDomain,
-} from './planned-driver.js';
-import {
-  advancePresentVehicle,
-  type createPresentVehicles,
-  type PresentVehicle,
-  type VehicleDriving,
-} from './present-vehicle.js';
+import { drivingDomainBefore, PLANNED_DRIVER, plannedSpeed, type DrivingDomain } from './planned-driver.js';
+import { advancePresentVehicle, type createPresentVehicles, type PresentVehicle } from './present-vehicle.js';
 import type { Competitor } from './race-field.js';
 import type { RaceStatus } from './race-judgement.js';
 import { recoverVehicle } from './recovery.js';
 import type { createRouteRuntime } from './route-runtime.js';
 import type { RunSetup } from './run-setup.js';
-import { countSafetyNet, createSafetyNet, placeSafetyNet } from './safety-net.js';
-import { takeLine } from './taking-line.js';
+import { countSafetyNet, placeSafetyNet } from './safety-net.js';
+import { createVehicleDriving, drivenLateral } from './vehicle-driving.js';
 import { createVehiclePlacement } from './vehicle-placement.js';
 
 /**
@@ -136,23 +124,22 @@ export function createRaceDriving(options: {
     const driving = body.driving!;
     const { s } = body.vehicle.course;
     beginStep(body);
-    laneField.carry(driving.intent, s);
     const speed = plannedSpeed(
       runtime.readers,
       s,
       driving.driver,
-      driving.way ? laneField.lineL : driving.target,
+      driving.line.at,
       runtime.route,
       null,
-      driving.way !== null,
+      true,
       driving.workspace,
     );
     const next = s + speed * SIM_DT;
-    const l = driving.target(next);
+    const l = drivenLateral(driving, next);
     placeVehicle(runtime.readers, body.vehicle, body.model, {
       s: next,
       l,
-      turn: Math.atan2(driving.target(next + 1) - l, 1),
+      turn: Math.atan2(drivenLateral(driving, next + 1) - l, 1),
       speed,
     });
   };
@@ -195,23 +182,12 @@ export function createRaceDriving(options: {
   // composition asks (an advance without input) and after GOAL or ENDED, when the player's input no longer reaches the
   // vehicle. It then plans a stop its runout distance past where the run ended, within any Route terminal.
   const runDriver = setup.driverOf(playerEntry.vehicle);
-  const runDriving = ({ vehicle, model }: PresentVehicle): VehicleDriving => {
-    const { s, l } = vehicle.course;
-    const intent = laneIntent(model.compiledVehicle.footprint, LINE, 0);
-    return {
-      driver: runDriver,
-      intent,
-      way: takeLine(laneField, intent, s, l),
-      workspace: createPlannedDriverWorkspace(),
-      target: (station: number) => laneField.targetL(station, intent),
-      net: createSafetyNet(),
-    };
-  };
   const stopDomain = { start: 0, end: 0, terminal: null as number | null };
   let stopS: number | null = null;
   const handOver = (body: PresentVehicle, own: DrivingInput | null) => {
+    const { s, l } = body.vehicle.course;
     if (own) body.driving = null;
-    else body.driving ??= runDriving(body);
+    else body.driving ??= createVehicleDriving(runDriver, laneField.racingLine, s, l);
   };
   // The Route up to the stop, once the run has ended by its finish or by the player.
   const playerDomain = ({ vehicle }: PresentVehicle, over: boolean): DrivingDomain => {
@@ -238,8 +214,9 @@ export function createRaceDriving(options: {
     },
     /**
      * Moves everyone one step: the player by `input`, each rival and the `traffic` by its driver, all of whom decide
-     * first, from the front of the road to the back, and the loaded road with them. A running step also paces the rivals by their lead over the player, the progress the
-     * standing ranks by; after the run ends they hold their pace.
+     * first, from the front of the road to the back, and the loaded road with them. A running step also paces the
+     * rivals by their lead over the player, the progress the standing ranks by; after the run ends they hold their
+     * pace.
      */
     step(
       competitors: readonly Competitor[],
