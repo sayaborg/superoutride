@@ -10,8 +10,7 @@ import {
 import { SMALL_PRINT } from './small-print.js';
 
 /**
- * One thing a page says of its subject: a label, its value with its unit, and a note after it. A page's own words
- * (labels, units, notes) are of the small print's characters.
+ * One thing a page says of its subject: a label, its value with its unit, and a note after it.
  */
 export interface PageFact {
   readonly label: string;
@@ -123,11 +122,15 @@ function inlineFact(
   const value = `${fact.value}${fact.unit ?? ''}`,
     note = fact.note ?? '',
     room = width - label;
-  // The value in the normal font where it and its note fit, else all of it in the small print.
+  // The value in the normal font where it and its note fit, else all of it in the small print; a note the small print
+  // has no room for either is left out.
   if (normalWidth(value) + (note ? 2 + smallWidth(note) : 0) <= room) {
     canvas.ink(x + label, y, value, inks.value);
     if (note) canvas.small(x + label + normalWidth(value) + 2, y, note, inks.note);
-  } else canvas.small(x + label, y, `${value.toUpperCase()}${note ? ` ${note}` : ''}`, inks.value);
+    return;
+  }
+  const noted = `${value} ${note}`;
+  canvas.small(x + label, y, note && smallWidth(noted) <= room ? noted : value, inks.value);
 }
 
 /** Facts in two columns of `width` pixels from (`x`, `y`), a row every `pitch`, filled a row at a time. */
@@ -301,7 +304,8 @@ const DATA: CardStyle = (() => {
     label = rgb(30, 20, 4),
     note = rgb(13, 16, 22),
     dim = rgb(9, 11, 15);
-  const CELL = Object.freeze({ width: 56, height: 16, columns: 4, top: 136 });
+  // A cell holds a vehicle's longest official label in the small print, from a pixel in.
+  const CELL = Object.freeze({ width: 56, height: 16, columns: 4, top: 136, inset: 1 });
   const cells = (canvas: PageCanvas, facts: readonly PageFact[]) => {
     for (let i = 0; i < 2 * CELL.columns; i++) {
       const [column, row] = [i % CELL.columns, Math.floor(i / CELL.columns)],
@@ -311,17 +315,17 @@ const DATA: CardStyle = (() => {
       const fact = facts[i];
       if (!fact) continue;
       canvas.small(
-        x + 2,
+        x + CELL.inset,
         y + 1,
-        `${fact.label}${fact.unit ? ` ${fact.unit.toUpperCase()}` : ''}`,
+        `${fact.label}${fact.unit ? ` ${fact.unit}` : ''}`,
         fact.ink === undefined ? label : canvas.mainColor(fact.ink),
       );
-      const room = CELL.width - 4;
-      if (normalWidth(fact.value) > room) canvas.small(x + 2, y + 9, fact.value.toUpperCase(), WHITE);
+      const room = CELL.width - 2 * CELL.inset;
+      if (normalWidth(fact.value) > room) canvas.small(x + CELL.inset, y + 9, fact.value, WHITE);
       else {
-        canvas.ink(x + 2, y + 8, fact.value, WHITE);
+        canvas.ink(x + CELL.inset, y + 8, fact.value, WHITE);
         if (fact.note && normalWidth(fact.value) + 2 + smallWidth(fact.note) <= room)
-          canvas.small(x + 2 + normalWidth(fact.value) + 2, y + 9, fact.note, note);
+          canvas.small(x + CELL.inset + normalWidth(fact.value) + 2, y + 9, fact.note, note);
       }
     }
   };
@@ -464,7 +468,7 @@ const SHEET: CardStyle = (() => {
       return 1;
     }
     const runs = [
-      { text: `${item.value}${unit}`.toUpperCase(), color: WHITE },
+      { text: `${item.value}${unit}`, color: WHITE },
       ...(item.note ? [{ text: item.note, color: dim }] : []),
     ];
     const taken = setRuns(null, runs, x + label, y, room, rows);
@@ -494,7 +498,7 @@ const SHEET: CardStyle = (() => {
   const line = (canvas: PageCanvas, facts: readonly PageFact[], y: number) => {
     let x = MARGIN;
     for (const item of facts) {
-      const value = `${item.value}${unitOf(item.unit)}`.toUpperCase(),
+      const value = `${item.value}${unitOf(item.unit)}`,
         width = smallWidth(`${item.label} ${value}`);
       if (x + width > MARGIN + INNER) return;
       canvas.small(x, y, item.label, dim);

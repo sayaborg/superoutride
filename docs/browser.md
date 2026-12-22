@@ -337,15 +337,15 @@ stays, and the others, the setting and the key go.
 | DATA      | A dark ground over a row of cells in two shades | The picture as large as the card allows; the facts on a board of 4×2 cells in two shades, a label and its unit in the small print over each value; faces that turn, named on tabs ranged right of the tag: the facts, the more facts, and `ABOUT` with the words over a course's chart.                   |
 
 A fact stands on one line, its label in the small print and its value and unit in the normal font with its note in
-the small print, or in a cell; a value too long for its room is written in the small print instead. In SHEET a fact's
+the small print, or in a cell, a note without room left out; a value too long for its room is written in the small print instead. In SHEET a fact's
 value is in the small print but for the page's main values, and one too long for its room goes on in the rows under
 it, broken at spaces; a part's facts that its rows cannot hold are left out from its last, and a title too long for
 the small ornate font is written in the small print in its color. SHEET writes a vehicle's sheet in four parts: along
 the title's foot; beside the picture, which stands over the chart at the right; the table; and the rest at the right of
 the table, over the choice's line. A course's map stands at the left with the facts beside it, the profile across the
 card under them, and its words in the small print at the foot; a class's grid stands across the card over its facts. The small print
-([small print](../src/shell/small-print.ts)) is 3×5 glyphs in a 4×8 cell, two to a tile's width: capitals, digits and
-`. , - / : ' % + ( ) & ! ?` (K, 2026-11-12: a 4×8 font, drawn here). It is painted as pixels for now and becomes a
+([small print](../src/shell/small-print.ts)) is 3×5 glyphs in a 4×8 cell, two to a tile's width: every
+character the text tiles draw, a small letter as its capital (K, 2026-11-12: a 4×8 font, drawn here). It is painted as pixels for now and becomes a
 text-tile font with the chosen design.
 
 Every row but TITLE shows its path on the frame's last row (K, 2026-11-11), as a folder's: from SUPER OUTRIDE, the
