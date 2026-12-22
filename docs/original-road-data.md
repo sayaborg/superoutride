@@ -148,7 +148,9 @@ holds and links the section here that states its rule; this is their one map.
   lanes, limits and ground (`top-speed-road-across`), its road's picture at its nearest line (`top-speed-road-picture`),
   its skies' bands, color sets and changes (`top-speed-backgrounds`), its sprites' tiles and map (`top-speed-sprites`),
   its things' descriptors (`top-speed-things`), places and hits (`top-speed-objects`) and pictures (`top-speed-boards`),
-  and its conversion (`top-speed-course`). CONTINENTAL
+  and its conversion (`top-speed-course`) in stages: what its records put out (`top-speed-spawned`), their pictures
+  (`top-speed-pictures`), its road laid along (`top-speed-road-laid`), its things' places (`top-speed-placed`), its
+  colors and skies (`top-speed-looks`) and its Sections (`top-speed-sections`). CONTINENTAL
   CIRCUS's (`continental-circus/`) are its programs' and tile ROM (`continental-circus-rom`), its skies' bands
   (`continental-circus-backgrounds`), its courses' laps and clock (`continental-circus-road`), its road's picture and
   scale across and its car's limits (`continental-circus-road-picture`), its road's colors

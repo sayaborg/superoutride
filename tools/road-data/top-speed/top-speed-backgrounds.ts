@@ -34,19 +34,21 @@ const CLOUDS = Object.freeze({ whole: [13], split: [6, 4, 3] });
 const HORIZON_BOTTOM = 1;
 
 /**
- * The color set of stage `stage` (0 to 4) in its section `section`, which colors its sky and its road (M 0x4898): twice
- * the stage plus 1, one more from the camera's section 7 on (its last sections and its goal section).
+ * The color set of a stage (0 to 4) in a section, which colors its sky and its road (M 0x4898): twice the stage plus 1,
+ * one more from the camera's section 7 on (its last sections and its goal section).
  */
-export function colorSet(main: Uint8Array, stage: number, section: number): number {
+export function colorSets(main: Uint8Array): (stage: number, section: number) => number {
   instruction(main, 0x4898, [0x1039, 0x0040, 0x2825], 'the stage (move.b)');
   const sets = [0x48c2, 0x48c8, 0x48ce, 0x48d4, 0x48da].map(
     (at) => instruction(main, at, [0x343c, null], "a stage's color set (move.w)")[0],
   );
   const [last] = instruction(main, 0x48de, [0x0c39, null, 0x0040, 0x104c], "the section's set changes from (cmpi.b)");
   instruction(main, 0x48e6, [0x6502, 0x5242], 'one more from it (bcs.b, addq.w #1)');
-  const set = sets[stage];
-  if (set === undefined) throw new RangeError(`TOP SPEED has no stage ${stage}`);
-  return set + (section >= last ? 1 : 0);
+  return (stage, section) => {
+    const set = sets[stage];
+    if (set === undefined) throw new RangeError(`TOP SPEED has no stage ${stage}`);
+    return set + (section >= last ? 1 : 0);
+  };
 }
 
 /** The main program's tables for its skies, each found by the instruction that reads it. */
@@ -191,7 +193,7 @@ export const wipeTicks = (main: Uint8Array) =>
 
 /**
  * Where a course's sky changes, from its start: the pictures a run starts with (M 0x744: the city and the white clouds,
- * which each stage's start takes, M 0x2F20), the color set by its stage and section (`colorSet`), and each record
+ * which each stage's start takes, M 0x2F20), the color set by its stage and section (`colorSets`), and each record
  * whose word at 2 masked by 0x1C00 is 0x1000 or 0x1800 (M 0x890C to 0x891E), which changes the horizon picture to
  * twice the word's bit 11 and the next record's byte 2's bit 4, and the cloud picture to that byte's bits 3 and 2 (the
  * table at M 0x8A2A, M 0x8920 to 0x8936), the cloud picture only in a tunnel (M 0x8938 to 0x8944), a tunnel's record
@@ -214,6 +216,7 @@ export function skyChanges(main: Uint8Array, records: readonly SkyRecord[]): Sky
   if (field !== 0x1c00 || high !== 0x800) throw romDiffers("TOP SPEED's sky changes are not its records' field's");
   const changing = [first, second].map((w) => w >> 10);
   const table = 0x8928 + displacement;
+  const setOf = colorSets(main);
   const out: SkyChange[] = [];
   let [a, b] = [start, startB];
   records.forEach(({ record, stage, section }, i) => {
@@ -223,7 +226,7 @@ export function skyChanges(main: Uint8Array, records: readonly SkyRecord[]): Sky
       a = word(main, entry);
       if (record.event === TUNNEL) b = word(main, entry + 2);
     }
-    const set = colorSet(main, stage, section);
+    const set = setOf(stage, section);
     const last = out.at(-1);
     if (!last || last.a !== a || last.b !== b || last.set !== set) out.push({ record: i, a: a!, b: b!, set });
   });
