@@ -1173,8 +1173,10 @@ recordings. They are for K's own runs only: they never reach Git, a PR or Pages.
   `content/`, of the published file it replaces. A file with no published counterpart is left out.
 - **Identity.** An original keeps the published file's name; only its sound differs, so nothing the course identity
   reads changes and the measured products saved for the published content stay valid.
-- **Conversion.** The conversion is deterministic: `npm run road-data -- outrun-sounds` writes the originals of the recordings
-  the original plays from its PCM ROMs, with ffmpeg ([Voices and effects](outrun-road-data.md#voices-and-effects)).
+- **Conversion.** `npm run road-data -- outrun-sounds` writes the originals of the recordings the original plays from its
+  PCM ROMs, with ffmpeg, all of them once all are made, or none
+  ([Voices and effects](outrun-road-data.md#voices-and-effects)). Their PCM is the ROMs' alone, the same everywhere; the
+  files are the same for the same ffmpeg, whose version the command tells.
 - **Build.** `npm run build:originals` runs `npm run build` with the originals in place of the published files of their
   paths. It writes `dist/originals.json` listing them, and DEV's toggle reads `LOCAL ORIGINALS`. The workbench's
   authored files carry the originals too. A build with `CI` set refuses it, so CI and Pages never use them.

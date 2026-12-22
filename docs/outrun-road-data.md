@@ -504,7 +504,7 @@ Each course's backgrounds keep their image, horizon row (320, the sky picture's)
 
 `npm run road-data -- outrun-sounds` writes the original's PCM voices and effects as the
 [local originals](development.md#local-originals) of this game's recordings (AAC-LC, 44.1 kHz, mono, by ffmpeg,
-bit-exact):
+bit-exact for one version of it):
 
 - **Commands.** The main program sends sound commands through 0x56D4. A command from 0x81 starts the sequence its
   handler names, the word at 0xBC7 + 2 × (command − 0x81) (`ld a, track; ld hl, sequence`). A sequence's byte 8 counts
