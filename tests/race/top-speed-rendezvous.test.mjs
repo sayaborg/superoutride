@@ -53,7 +53,7 @@ async function runOf(word, seed) {
   const { race, scene, lanes, course, road, entries } = await raceOf(word, seed);
   const events = race.rivals.map(() => []);
   const comings = new Map();
-  const last = race.rivals.filter((_, i) => entries[i].stages.fork === null);
+  const last = race.rivals.filter((_, i) => entries[i].leavesAt === null);
   const [finish] = road.flatMap((o) => {
     const interval = course.gates.intervals.find((x) => x.section === o.section);
     return interval.finish ? [o.start + interval.finish.at.s] : [];
@@ -111,26 +111,25 @@ for (const word of ['a', 'b', 'c', 'd'])
           .find((x) => x.section === o.section)
           .joinings.map((g) => ({ g, section: o.section.id, s: o.start + g.at.s })),
       );
-      // Each stretch comes in at a joining that names its course and leaves at the parting the next one mirrors: the
-      // `fork`-th of its last stage beyond where it comes in.
-      const joinedAt = (e) => joinings.find((j) => j.section === e.appears.section).s;
-      const leavesAt = (e) =>
-        e.stages.fork === null
-          ? null
-          : partings.filter((p) => p.s > joinedAt(e) && stageAt(p.s) === e.stages.last)[e.stages.fork - 1].s;
-      const left = entries.map(leavesAt).filter((at) => at !== null);
+      // Each stretch comes in at a joining that names its course and leaves at the parting the next one mirrors.
+      const joined = (e) => joinings.findLast((j) => j.s <= e.appears.opening);
+      // An entry's lane, by the Section its place lies in.
+      const laneId = ({ appears }) =>
+        road.find((o) => o.start === appears.from).section.lanes.elements.filter((e) => e.kind === 'lane')[appears.lane]
+          .lane.id;
+      const left = entries.map((e) => e.leavesAt).filter((at) => at !== null);
       for (const p of partings) assert.ok(left.includes(p.s), `No one parts at ${p.section}`);
       for (const j of joinings) {
-        const coming = entries.filter((e) => e.appears.section === j.section);
+        const coming = entries.filter((e) => joined(e) === j);
         assert.ok(coming.length > 0, `No one comes in at ${j.section}`);
         // Each on the joining's lane, 50 m ahead as an appearing rival is, once the lane has room.
-        assert.ok(coming.every((e) => e.appears.offset === 50 && e.appears.lane === j.g.lane));
+        assert.ok(coming.every((e) => e.appears.offset === 50 && laneId(e) === j.g.lane));
       }
       // Each stretch is one of the three, in its own color, on its own course; joining's words.
       for (const e of entries) {
         const rival = RIVALS.indexOf(e.vehicleId);
         assert.ok(rival >= 0, e.vehicleId);
-        const j = joinings.find((x) => x.section === e.appears.section).g;
+        const j = joined(e).g;
         assert.ok(j.courses.includes(words[rival]), `${e.vehicleId} comes in on ${j.courses}, not ${words[rival]}`);
       }
       // At run time each comes in once, in its first stage, and passes each parting beyond its joining up to its last
@@ -138,9 +137,10 @@ for (const word of ['a', 'b', 'c', 'd'])
       // before the events are read.
       race.rivals.forEach((r, i) => {
         const e = entries[i],
-          end = leavesAt(e);
+          end = e.leavesAt;
+        if (end !== null) assert.equal(stageAt(end), e.stages.last);
         const passed = partings.filter(
-          (p) => p.s > joinedAt(e) && stageAt(p.s) <= e.stages.last && (end === null || p.s <= end),
+          (p) => p.s > joined(e).s && stageAt(p.s) <= e.stages.last && (end === null || p.s <= end),
         );
         const expected = [['join', e.stages.first], ...passed.map((p) => ['fork', p.s === end])];
         assert.deepEqual(events[i], expected, `${r.id} events ${JSON.stringify(events[i])}`);
@@ -151,14 +151,12 @@ for (const word of ['a', 'b', 'c', 'd'])
       // Each comes in on its lane of the road, where that lane first holds it, its offset ahead of the player.
       for (const [i, at] of comings) {
         const o = road.findLast((x) => x.start <= at.s);
-        const lane = o.section.lanes.elements.find(
-          (e) => e.kind === 'lane' && e.lane.id === entries[i].appears.lane,
-        ).lane;
+        const { lane } = o.section.lanes.elements.find((e) => e.kind === 'lane' && e.lane.id === laneId(entries[i]));
         const [l, r] = [lane.left, lane.right].map((b) => courseBoundaryAt(b, at.s - o.start) - o.lateralOrigin);
         assert.ok(at.l > l && at.l < r, `${entries[i].vehicleId} came in at ${at.l.toFixed(1)}, not in its lane`);
         assert.ok(
           Math.abs(at.s - at.player - entries[i].appears.offset) < 0.05,
-          `${entries[i].vehicleId} came in ${(at.s - at.player).toFixed(2)} ahead at ${at.s.toFixed(1)} on ${entries[i].appears.lane}`,
+          `${entries[i].vehicleId} came in ${(at.s - at.player).toFixed(2)} ahead at ${at.s.toFixed(1)} on ${laneId(entries[i])}`,
         );
       }
     });

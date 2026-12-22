@@ -1062,7 +1062,7 @@ the (k−1)-th gate to the k-th; STAGE 1 runs from GO to the first gate. A compe
 is present in the run until the player has crossed its last stage's closing gate and the competitor is out of view:
 behind the camera, or farther from it than the farthest rendered depth, both read from the camera window in the Route
 runtime's loading coverage, or until it leaves by a road not taken. Leaving is final. A competitor whose stages name a
-fork to leave at, the `fork`-th parting that it reaches in its last stage (K,
+fork to leave at, the `fork`-th parting of its last stage (K,
 2026-12-20), leaves there, whichever of it and the player passes there first (K, 2026-12-07); one naming none drives
 through its last stage. When the player passes first, the competitor, behind it, leaves the run in that step wherever
 it is. When it comes first (K, 2026-12-02): once it is in the Section that ends at the parting, with the parting
@@ -1086,7 +1086,9 @@ publishes each step's joins and forks, in order (`presenceEvents`).
 A run's places are resolved one way, for content compilation and the race alike (`course-run.ts`). A run's Route starts in the start's Section (the entry, or a circuit's Section returning to it). Route
 station s lies in STAGE 1 + the number of the run's race lines at or before it (`stageAt`; a circuit's Section run
 before its entry places none, so a lap's first stage begins at its FINISH line). A fork is a Section that begins at a
-`parting`, in the stage its start lies in. An
+`parting`, in the stage its start lies in. The plan
+settles these places as route stations (`placeOnRun`), and the race reads them alone: where a competitor appears and
+the parting it leaves at (`leavesAt`) never depend on how the run went. An
 appearance's place (`appearancePlace`) lies on the first occurrence of its Section that begins in the entry's first
 stage, on its lane, where that lane first has room for the entry's vehicle (`roomy` for its footprint) `at` metres or
 more into the Section and before its end, short of that stage's next race line; on a circuit that occurrence may be a
@@ -1123,8 +1125,8 @@ the gap Δs and the appearing speed `v`,
 `v_b²` above the `target²` of the constraint the drivers plan with (below), the appearing vehicle the one ahead at `v`
 with the gap `stopGap + v × followSeconds`, and `a_b` the braking. A vehicle behind whose driver passes (a rival, or the player's
 takeover after GOAL) moves aside or matches the new vehicle's speed, and the player avoids it, so neither holds an
-appearance back, however close. Run assembly rejects an `offset` beyond the Route kept loaded about the
-player (ahead, the loading coverage's forward distance less one step; behind, its rear distance less one step).
+appearance back, however close. One still waiting never comes once its stages are over, or once the player, or the place it would
+appear at, is past the parting it leaves at.
 
 Ranking is one race-layer function (`rankRaceProgress`). Finished actors rank first by finish time. Unfinished
 actors rank by descending route s, which includes lap separation. Equal finish times or equal unfinished stations
@@ -1217,13 +1219,15 @@ reference times, and `fixedColors`, whether the player drives in its entry's col
 `entries` lists the whole field, 1 through 16 entries, each a catalog vehicle, a color its sprite set declares,
 `stages` (null for the whole run, or `{first, last, fork}` with `last` at least `first` and no later than the stage
 count of a run of each course it is the field of: the run's race lines; `fork`
-the fork of its last stage it leaves at, counting from 1, no more than the forks that stage holds on that run, or
+the fork of its last stage it leaves at, counting from 1, no more than the forks that stage holds on that run and
+beyond the place it appears at, or
 null where it drives through that stage, K 2026-12-20) and one appearance. A grid entry, taking part from
 STAGE 1, has a grid `slot` index (0 through 15) and `appears: null`; grid entries are in grid order with strictly
 increasing slots. An entry appearing on the road has `stages`, `slot: null` and `appears: {section, at, lane, offset}`
 (K, 2026-12-07; every entry coming in on a lane, K 2026-12-21): the ID of the Section, the point in it, `at` metres (0 or more) into
 it, from which the entry's place is where that lane first holds it, the ID of a lane of that Section, and its
-distance from the player in metres along the road, ahead positive and behind negative, never 0. The Section begins in
+distance from the player in metres along the road, ahead positive and behind negative, never 0 and within the live
+window (`RUN_RULE_LIMITS.liveWindow`), which every run keeps loaded. The Section begins in
 that stage on a run of the course, and its point falls short of the stage's next race gate. An entry running its own
 course's road (K, 2026-12-21: at a fork it always says goodbye, at a merge always hello) has, in place of `stages`,
 `slot` and `appears`, `course`, the ID of a course: on the course a run takes it comes in at each

@@ -172,7 +172,10 @@ export interface RoadAppearance {
   readonly at: number;
   /** The ID of a lane of the Section. */
   readonly lane: string;
-  /** Metres from the player along the road, ahead positive and behind negative; never 0. */
+  /**
+   * Metres from the player along the road, ahead positive and behind negative; never 0, and within the live window
+   * (`RUN_RULE_LIMITS.liveWindow`).
+   */
   readonly offset: number;
 }
 
@@ -695,7 +698,9 @@ function readEntries(
         'An entry appearing on the road names its stages',
       );
       const appears = readRecord(record.appears, `${at}/appears`, ['section', 'at', 'lane', 'offset']);
-      const offset = readNumber(appears.offset, `${at}/appears/offset`);
+      // Within the live window, which every run keeps loaded about the player.
+      const { liveWindow } = RUN_RULE_LIMITS;
+      const offset = readNumber(appears.offset, `${at}/appears/offset`, { min: -liveWindow, max: liveWindow });
       requireAdmission(offset !== 0, 'invalid_value', `${at}/appears/offset`, 'An appearance stands off the player');
       return Object.freeze({
         vehicle: id,
