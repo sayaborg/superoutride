@@ -143,21 +143,26 @@ export interface Raised {
   readonly writers: ReadonlyMap<string, readonly string[]>;
   readonly writes: ReadonlyMap<string, Uint8Array>;
   readonly drawn: ReadonlySet<string>;
+  /** The courses, by id, whose document or images it changes. */
+  readonly changed: readonly string[];
 }
+
+const COURSE = /^courses\/(.+)\.course\.json$/;
 
 /**
  * The originals raised, judged once ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)):
  * a raise is sound when every conversion ran, no two write one file and K's table (`judged`, its pictures' ids) judges
  * only pictures some original draws. What is not sound is a fault and nothing is written. A sound raise is written,
  * the place made exactly its outputs, a file no conversion writes removed; for a check, nothing is written and it is
- * ok only where the place already is so, each file that differs, is missing or is extra named.
+ * ok only where the place already is so, each file that differs, is missing or is extra named. A course changed or
+ * removed is named, and a raise written that did either asks for the measuring again.
  */
 export async function concludeOriginals(
   raised: Raised,
   { store, apply }: Pick<OriginalsContent, 'store' | 'apply'>,
   judged: Iterable<string> = spriteTable().keys(),
 ) {
-  const { failed, writers, writes, drawn } = raised,
+  const { failed, writers, writes, drawn, changed } = raised,
     check = apply === null;
   const ran = failed.length === 0;
   const diagnostic = (path: string, message: string) => ({ kind: 'tool', code: 'invalid_input', path, message });
@@ -181,12 +186,15 @@ export async function concludeOriginals(
   const written = sound && !check;
   if (written) await writeOriginals(apply, writes, extra!);
   const diagnostics = [...faults, ...differences];
+  const changedCourses = [...changed, ...(extra ?? []).flatMap((place) => COURSE.exec(place)?.[1] ?? [])].sort();
   return {
     ok: sound && (!check || (writes.size === 0 && differences.length === 0)),
     checked: check,
     written,
     failed,
     extra,
+    changedCourses,
+    measure: written && changedCourses.length ? 'npm run measure -- generate' : null,
     ...(diagnostics.length ? { diagnostics } : {}),
   };
 }

@@ -208,8 +208,8 @@ section 12, which none of them holds.
   fork's picture, the gap between the halves over its last four records and the course's half's band at P, is drawn
   mirrored too. The last stage's last four records keep their own masks: its END as the original has it (0x3C to 0x1C),
   leading on to the road past the goal. Curves, heights and things are the course's own; things placed beside the mask's
-  outermost lanes stand beside the mirrored lanes, and one each on C and D stands on a merging road (the report's
-  `merging`).
+  outermost lanes stand beside the mirrored lanes, and one each on C and D, which would stand on
+  a merging road, is not placed (the report's `merging`).
 - **A Y, not a ト** (K, 2026-12-21): in the original the course's own road goes straight on at a fork and the road not
   taken slides out, so that whichever way a car goes its own road is the straight one, a world for one car alone.
   REJOINED's four roads are one map: at a fork both roads leave, each half the slide's 7.8 m over its 30.7 m, and at a

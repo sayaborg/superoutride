@@ -68,7 +68,7 @@ export interface StageRun {
   /** Items its points brought out, and of them those no free object took. */
   readonly brought: number;
   readonly dropped: number;
-  /** Items the points it took had still to bring out when a later point replaced them, or its stage ended. */
+  /** Items the points it took had still to bring out when a later point replaced them, or the leg ended. */
   readonly ended: number;
 }
 
@@ -226,8 +226,13 @@ export function runLegs(
       index: number;
       number: number;
       type: ReturnType<typeof readTurboOutrunSceneryType>;
+      /** The counts of the stage that took it. */
+      taken: ReturnType<typeof tally>;
     };
     let running = null as Running | null;
+    const leave = () => {
+      if (running) running.taken.ended += Math.max(0, running.remaining);
+    };
     const last = first + LEG_STAGES - 1;
     const legRuns: Omit<StageRun, 'brought' | 'dropped' | 'ended'>[] = [];
     const control = (road: number) => {
@@ -236,7 +241,7 @@ export function runLegs(
       const points = stages[stage]!.scenery;
       if (next < points.length && road >= points[next]!.position) {
         const point = points[next++]!;
-        if (running) tally().ended += Math.max(0, running.remaining);
+        leave();
         const type = readTurboOutrunSceneryType(main, point.type);
         running = {
           cursor: point.position,
@@ -245,6 +250,7 @@ export function runLegs(
           index: 0,
           number: point.type,
           type,
+          taken: tally(),
         };
         acted = true;
       }
@@ -342,6 +348,7 @@ export function runLegs(
       }),
       settled: () => slots.every((o) => !o || o.stood || o.depth === 0),
     });
+    leave();
     for (const run of legRuns) runs.push({ ...run, brought: 0, dropped: 0, ended: 0, ...tallies.get(run.stage) });
   }
   return { objects, runs, reads };

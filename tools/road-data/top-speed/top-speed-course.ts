@@ -11,7 +11,7 @@
 import { curveReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { CoursePath } from '../shared/course-path.js';
 import { crossings } from '../shared/overpasses.js';
-import { accountRow, readAccount, tally } from '../shared/read-account.js';
+import { accountRow, readAccount, tally, wholeTable } from '../shared/read-account.js';
 import { layRoad } from '../shared/road-layout.js';
 import { profileOf } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
@@ -188,8 +188,6 @@ function accountOf(courses: readonly LaidCourse[], inside: ReturnType<typeof top
     const records = new Set<string | number>(looks.flatMap((l): readonly (string | number)[] => l.read[what]));
     return accountRow({ table, read, ...tally(records, (v) => (shown.has(v) ? 'placed' : 'unread')) });
   };
-  const wholeRow = (table: string, read: string, records: number) =>
-    accountRow({ table, read, records, placed: records });
   const [overpasses, dark] = [total((l) => l.read.overpasses), total((l) => l.shown.overpasses)];
   return readAccount([
     thingsRow('roadside things', 'S 0x6812', 'roadside'),
@@ -197,13 +195,13 @@ function accountOf(courses: readonly LaidCourse[], inside: ReturnType<typeof top
     thingsRow('cloud banks', 'S 0x6BB0', 'banks'),
     shownRow("bands' pictures", 'M 0x8E62', 'pictures'),
     shownRow("bands' colors", 'M 0x86F4', 'sets'),
-    wholeRow(
+    wholeTable(
       'sky changes',
       'M 0x890C',
       total((l) => l.read.changes),
     ),
     shownRow("road's and ground's colors", 'M 0x47D6', 'colors'),
-    wholeRow(
+    wholeTable(
       'tunnels',
       'S 0x6A60',
       total((l) => l.tunnels.length),

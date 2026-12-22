@@ -84,13 +84,8 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
         yield { ok: false, command: name, diagnostics: diagnosticsOf(namingSources(error, [source])) };
       }
     }
-    const concluded = await concludeOriginals({ failed, writers, writes, drawn }, content);
-    yield {
-      ...concluded,
-      changedCourses: changed.sort(),
-      changedPictures: pictures.length,
-      measure: concluded.written && changed.length ? 'npm run measure -- generate' : null,
-    };
+    const concluded = await concludeOriginals({ failed, writers, writes, drawn, changed }, content);
+    yield { ...concluded, changedPictures: pictures.length };
   }),
   account: command({}, async function* () {
     // Every original's read account, a line a table ([The read account](../../docs/original-road-data.md#the-read-account)):
