@@ -78,7 +78,6 @@ function pushes(scene, s, l, backward = false) {
     contactForce: { x: 0, y: 0, z: 0 },
   };
   const barriers = createBarrierContacts(
-    runtime.readers.coordinates,
     runtime.route,
     contact,
     createContactFaces(runtime.readers.coordinates, contact),

@@ -1,4 +1,3 @@
-import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import { sectionPosition, type CourseRoute } from '../course/course-route.js';
 import type { CompiledLink } from '../course/compiler/course-graph.js';
 import {
@@ -11,23 +10,22 @@ import type { ContactBody, createContactFaces } from './body-contacts.js';
 
 /**
  * The race's course-limit contacts for one fixed step of `step` seconds, from the state at the step's start, added to
- * each body's contact force. A course limit acts on a vehicle whose centre's Section station lies on it: the overlap is
- * half the vehicle's overall width less its centre's lateral distance from the line, measured toward the side the line
- * keeps it on. Overlapping, it pushes along the road's horizontal right,
- * away from the line, with the body contact spring-damper on the vehicle's own mass (the line does not move) and the
- * approach speed: how fast the overlap grows, the vehicle's lateral speed toward the line plus the line's slope times its
- * speed along the road (a slanted line closes on a vehicle driving along it). Friction along the road's tangent opposes
- * the vehicle's speed along the road, at
- * `barrierFriction` times the push, never enough to reverse that speed within the step. Height is not compared. Each
- * body a line pushes is passed to `pushed`. Every line touch is recorded in the contact faces, so a line's contact begins
- * as a pair's does, with its first push; `log` receives each begun contact (a `wall`, with its damper term's work over the step). A course
- * limit, a Route end or a seam's step is a line of the course's rules, which nothing rubs (K, 2026-12-16).
+ * each body's contact force. A course limit is a line that keeps vehicles on one side of it: the overlap is half the
+ * vehicle's footprint less its centre's distance from the line, measured toward the side kept. Overlapping, the line
+ * pushes away from itself, along the road's horizontal right for a side limit and along its tangent for a line across
+ * the road, with the body contact spring-damper on the vehicle's own mass (the line does not move) and how fast the
+ * overlap grows. Friction along the line opposes the vehicle's speed along it, at `barrierFriction` times the push,
+ * never enough to reverse that speed within the step. Height is not compared. Each body a line pushes is passed to
+ * `pushed`. Every line touch is recorded in the contact faces, so a line's contact begins as a pair's does, with its
+ * first push; `log` receives each begun contact (a `wall`, with its damper term's work over the step). A course limit,
+ * a Route end or a seam's step is a line of the course's rules, which nothing rubs (K, 2026-12-16).
+ *
+ * The side limits are two lines, the road's left and right ones all its length, whichever Sections write them; a slanted
+ * one closes on a vehicle by its slope times the rate of the vehicle's route station.
  *
  * The Route's ends are course limits across the road (K, 2026-11-12): its start (`origin`) keeps vehicles after it
- * and its terminal (`terminal`, the end of a Section no Link leaves; none on a circuit) before it. Each acts as a
- * side limit does, turned across the road: the overlap is half the footprint less the centre's route distance from the
- * end, the push is along the road's tangent with the same spring-damper and friction opposes the speed across the road;
- * contact records, sound and an exploding vehicle's explosion follow as for any limit.
+ * and its terminal (`terminal`, the end of a Section no Link leaves; none on a circuit) before it. Contact records,
+ * sound and an exploding vehicle's explosion follow as for any limit.
  *
  * A seam's limit steps are course limits across the road too (K, 2026-11-16): where the seam's two Sections hold a side's
  * limit at different laterals, a vehicle whose centre lies between the two laterals (beyond the narrower Section's limit,
@@ -36,37 +34,46 @@ import type { ContactBody, createContactFaces } from './body-contacts.js';
  * exit's), each in its own route laterals.
  */
 export function createBarrierContacts(
-  coordinates: PlanCoordinateReader,
   route: Pick<CourseRoute, 'at' | 'beginning' | 'terminal'>,
   contact: CompiledBodyContact,
   faces: ReturnType<typeof createContactFaces>,
   step: number,
   log: ContactLog,
 ) {
-  const sample = createPlanCoordinateSample();
-  // The Route end at `station` keeping `body` on its `keep` side (1: after it, -1: before it), as the limit `key`.
-  const end = (body: ContactBody, station: number, keep: 1 | -1, key: string, pushed: (body: ContactBody) => void) => {
-    const { vehicle } = body;
+  /*
+   * `body` against the line `key`, its centre `distance` from it on the side `keep` kept: a line `across` the road, or a
+   * side limit, whose lateral changes by `slope` for each metre of station.
+   */
+  const meet = (
+    body: ContactBody,
+    key: string,
+    across: boolean,
+    keep: 1 | -1,
+    distance: number,
+    slope: number,
+    pushed: (body: ContactBody) => void,
+  ) => {
     const { footprint, mass } = body.model.compiledVehicle;
-    const overlap = footprint / 2 - keep * (vehicle.course.s - station);
+    const overlap = footprint / 2 - distance;
     if (overlap <= 0) return;
-    const heading = coordinates.toWorld(vehicle.course.s, vehicle.course.l, sample).heading;
-    // The unit axis away from the end (the road's tangent, signed by the kept side) and the road's right.
-    const nx = keep * Math.sin(heading),
-      nz = keep * Math.cos(heading);
-    const rx = Math.cos(heading),
-      rz = -Math.sin(heading);
-    const approach = -(vehicle.velocityX * nx + vehicle.velocityZ * nz);
-    const across = vehicle.velocityX * rx + vehicle.velocityZ * rz;
+    const motion = faces.motionOf(body.vehicle);
+    const approach = keep * (across ? -motion.speedS : slope * motion.speedS - motion.across);
     const push = bodyContactForce(contact, mass, overlap, approach);
     if (faces.touchLine(body.id, key, push > 0))
       log.start(body.id, 'wall', bodyContactDampingPower(contact, mass, approach) * step);
     if (push === 0) return;
-    const friction = Math.sign(across) * Math.min(contact.barrierFriction * push, (mass * Math.abs(across)) / step);
-    body.contactForce.x += push * nx - friction * rx;
-    body.contactForce.z += push * nz - friction * rz;
+    const slide = across ? motion.across : motion.along;
+    const friction = Math.sign(slide) * Math.min(contact.barrierFriction * push, (mass * Math.abs(slide)) / step);
+    // The road's tangent and its right carry the push and the friction, one each.
+    const [tangent, right] = across ? [keep * push, -friction] : [-friction, keep * push];
+    const [sine, cosine] = [Math.sin(motion.heading), Math.cos(motion.heading)];
+    body.contactForce.x += tangent * sine + right * cosine;
+    body.contactForce.z += tangent * cosine - right * sine;
     pushed(body);
   };
+  // A line across the road at `station`, a Route end or a seam's step.
+  const end = (body: ContactBody, station: number, keep: 1 | -1, key: string, pushed: (body: ContactBody) => void) =>
+    meet(body, key, true, keep, keep * (body.vehicle.course.s - station), 0, pushed);
   // The limit steps of `link`, the seam at route station `station` whose `to` Section's laterals lie `origin` from the
   // route's: those between whose two laterals `body`'s centre lies act as Route ends do.
   const steps = (
@@ -103,32 +110,11 @@ export function createBarrierContacts(
           pushed,
         );
       const { s, l } = sectionPosition(occurrence, vehicle.course.s, vehicle.course.l);
-      const { footprint, mass } = body.model.compiledVehicle;
-      let heading = NaN;
-      occurrence.section.barriers.forEach((line, index) => {
-        if (s < line.start || s > line.end) return;
-        const offset = l - line.lateralAt(s);
-        const key = `line ${occurrence.section.id} ${index}`;
-        const side = line.keep;
-        const overlap = footprint / 2 - side * offset;
-        if (overlap <= 0) return;
-        if (Number.isNaN(heading)) heading = coordinates.toWorld(vehicle.course.s, vehicle.course.l, sample).heading;
-        // The unit axis away from the line (the road's right, signed by the kept side) and the road's tangent.
-        const nx = side * Math.cos(heading),
-          nz = -side * Math.sin(heading);
-        const tx = Math.sin(heading),
-          tz = Math.cos(heading);
-        const along = vehicle.velocityX * tx + vehicle.velocityZ * tz;
-        const approach = side * line.slopeAt(s) * along - (vehicle.velocityX * nx + vehicle.velocityZ * nz);
-        const push = bodyContactForce(contact, mass, overlap, approach);
-        if (faces.touchLine(body.id, key, push > 0))
-          log.start(body.id, 'wall', bodyContactDampingPower(contact, mass, approach) * step);
-        if (push === 0) return;
-        const friction = Math.sign(along) * Math.min(contact.barrierFriction * push, (mass * Math.abs(along)) / step);
-        body.contactForce.x += push * nx - friction * tx;
-        body.contactForce.z += push * nz - friction * tz;
-        pushed(body);
-      });
+      for (const line of occurrence.section.barriers) {
+        const { keep } = line;
+        const key = keep > 0 ? 'left limit' : 'right limit';
+        meet(body, key, false, keep, keep * (l - line.lateralAt(s)), line.slopeAt(s), pushed);
+      }
     }
   };
 }

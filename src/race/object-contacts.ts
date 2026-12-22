@@ -7,7 +7,6 @@ import { fly } from '../core/flight.js';
 import { VEHICLE_GRAVITY } from '../vehicle/physics/vehicle-state.js';
 import {
   createContactParty,
-  writeVehicleParty,
   createContactPush,
   type ContactBody,
   type ContactParty,
@@ -135,7 +134,7 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
   party.bottom = object.bottom + occurrence.heightOrigin;
   party.top = object.top + occurrence.heightOrigin;
   party.mass = object.movable?.mass ?? Infinity;
-  party.velocityX = party.velocityZ = 0;
+  party.speedS = party.speedL = 0;
   return party;
 }
 
@@ -347,7 +346,7 @@ export function createRoadsideObjects(options: {
         starts = startReach();
       if (starts >= 0)
         for (const body of bodies) {
-          writeVehicleParty(vehicle, body);
+          faces.writeVehicle(vehicle, body);
           const to = Math.max(vehicle.previousS, vehicle.s);
           visitStanding(Math.min(vehicle.previousS, vehicle.s), to + starts, (occurrence, index, s) => {
             const near = occurrence.section.objects[index]!.movable?.near;
@@ -355,7 +354,7 @@ export function createRoadsideObjects(options: {
           });
         }
       for (const body of bodies) {
-        writeVehicleParty(vehicle, body);
+        faces.writeVehicle(vehicle, body);
         // Every object the footprint could have met over the step, including one it passed through within it.
         const near = vehicle.length / 2 + reach;
         visitStanding(
