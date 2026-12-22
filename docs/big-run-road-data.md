@@ -327,7 +327,7 @@ notes](research/big-run.md#its-objects)).
   1.992 units at every distance (255 ÷ 128 at 0, where the table's whole numbers round least), the road's pixels a unit
   there 600 ÷ (d + 600); its lateral (+8) and height (+A) are scaled as the road's units (M 0xB0F2 to 0xB1A4, the table
   at 0x122E00).
-- **Their zoom by their flags** (M 0xAB9A to 0xAC2E, `objectZoom`). Before the descriptor's scales, a record's flags
+- **Their zoom by their flags** (M 0xAB9A to 0xAC2E, `objectZooms`). Before the descriptor's scales, a record's flags
   (+C) change the objects' zoom word, its across in its high byte and its down in its low: bits 12 and 13 00 halve both
   bytes (`asr.w #1`, `andi.w #$7f7f`), and with bit 15 add 0x80 to each half; with bit 15, 01 takes the word from the
   table at 0x110F00 by its down byte, 10 its down from the table at 0x111100, and 11 its across 0xF8; without bit 15,

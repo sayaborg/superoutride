@@ -568,7 +568,6 @@ export function ciscoHeatCourses(set: RomSet) {
     // Its heights as laid, and its pictures between the roads: the heights of those hanging and standing, those at
     // their own size where the roads lie at one height, and where one is held at its most; its objects at their own
     // road's height apart from the course's.
-    let own: ReturnType<typeof courseHeights> | undefined;
     const [hanging, standing, ownSize, capped]: [number[], number[], number[], number[]] = [[], [], [], []];
     let atOwnHeight = 0;
     // Its objects on the road the course does not take, at that road's centre and height: how many, and those standing
@@ -576,8 +575,6 @@ export function ciscoHeatCourses(set: RomSet) {
     let otherRoad = 0,
       started = 0;
     const onCourse: (string | number)[][] = [];
-    // Where the road not taken is drawn to, as its sprites are given it.
-    let drawnTo = Infinity;
     const {
       laid,
       plan,
@@ -587,6 +584,7 @@ export function ciscoHeatCourses(set: RomSet) {
       skyKnots,
       roads: taken,
       leavesAt,
+      notTakenEnd,
       heights,
       streets,
       openEdges,
@@ -606,7 +604,7 @@ export function ciscoHeatCourses(set: RomSet) {
       held,
       grid,
       lanes,
-      heights: (on) => (own = courseHeights(on, held, end, ACROSS, read)),
+      heights: (on) => courseHeights(on, held, end, ACROSS, read),
       cuts: [],
       colorChanges: colours.steps.map((step) => step.at),
       stripePeriod: STRIPE_PERIOD,
@@ -708,8 +706,7 @@ export function ciscoHeatCourses(set: RomSet) {
           };
         });
       },
-      sprites: ({ station, shown1, leavesAt, notTakenEnd, roads: on, streets, limit, bend, street }) => {
-        drawnTo = Math.max(leavesAt, notTakenEnd);
+      sprites: ({ station, shown1, leavesAt, notTakenEnd, roads: on, heights, streets, limit, bend, street }) => {
         const centreOf = (road: RoadNumber, p: number) => (on.original(2, p) === road ? 0 : shown1.at(p));
         const moved = new Map<CiscoHeatObject, { p: number; lateral: number } | null>();
         const clear = (p: number, left: number, right: number) => left > limit(p, 1) || right < limit(p, -1);
@@ -829,7 +826,7 @@ export function ciscoHeatCourses(set: RomSet) {
         const faceAt = (o: CiscoHeatObject) => {
           const p = o.position;
           const road: RoadNumber = on.original(2, p) === o.road ? 2 : 1;
-          const apart = own!.rise(1, p) + own!.rise(2, p);
+          const apart = heights.rise(1, p) + heights.rise(2, p);
           const place = ciscoHeatPlace(main, o, pixel);
           const size = place.drawnHeight * upOf(o);
           const face = faceHeight(apart, size);
@@ -867,7 +864,7 @@ export function ciscoHeatCourses(set: RomSet) {
           const place = ciscoHeatPlace(main, o, pixel);
           // At its own road's height: the course's where the course takes it, the other road's where it lies apart
           // from it (K, 2026-12-11).
-          const rise = own!.rise(o.road, p);
+          const rise = heights.rise(o.road, p);
           if (Math.abs(rise) > PARTED) atOwnHeight++;
           const lift = place.bottom * upOf(o) + rise;
           const scale = acrossOf(o);
@@ -1028,8 +1025,8 @@ export function ciscoHeatCourses(set: RomSet) {
       parted: heights.parted.map((g) => {
         const [over, across]: [number[], number[]] = [[], []];
         for (let p = g.from; p < g.to; p += PARTED_STEP) {
-          over.push(own!.rise(1, p) + own!.rise(2, p));
-          if (p < drawnTo) across.push(Math.abs(plan.beside.lateralAt(p)) * ACROSS);
+          over.push(heights.rise(1, p) + heights.rise(2, p));
+          if (p < Math.max(leavesAt, notTakenEnd)) across.push(Math.abs(plan.beside.lateralAt(p)) * ACROSS);
         }
         const span = (v: number[]) => (v.length ? [round1(Math.min(...v)), round1(Math.max(...v))] : [null, null]);
         return [g.from, g.to, taken.course(g.from), ...span(over), ...span(across)];
