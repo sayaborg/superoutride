@@ -521,7 +521,7 @@ At RESULT the run finishes: the race stops and the RESULT menu
 is drawn over the stopped frame at half brightness and takes the menu commands. Its title is the outcome in the ornate large font, GOAL in
 SUNSET or GAME OVER in RED; its lines are RANK n/m (ornate large, SUNSET) when two or more competitors are ranked (the POS rule), TIME (race time), RECORD (the record before the run) when
 a TIME ATTACK run was judged and one existed, NEW RECORD in yellow when the run (on a circuit, one of its laps) beat it
-or set the first, and, on a circuit, BEST LAP.
+or set the first (with `NOT SAVED` when the page's [player record](#player-record) is its own), and, on a circuit, BEST LAP.
 A run without a finish, which QUIT ended, has RESULT (SUNSET) as its title and `LAPS <n>`, its completed laps, instead of
 TIME, and BEST LAP once it completed one. The race facts give the rank (by the race's standing) and times; the run's one
 record judgement ([Player record](#player-record)) gives the record lines. Its items are RETRY (the same run again, through the PRE-RACE card with
@@ -879,7 +879,8 @@ blocks only after this HUD asks them to ([Audio](audio.md#mix-and-lifetime)). Th
 records, two localStorage entries that every page of the site shares, `super-outride-settings` holding
 `{ "version": 1, …settings }` and `super-outride-records` holding `{ "version": 2, "generation": …, "timeAttack": { … } }`.
 The composition root opens it once at page load; shell controls read the admitted settings and records and change them
-only through the record. Every change reads the latest stored entry, changes it and writes it back at once, and touches
+only through the record. Every change is a function of the latest stored entry, read again as it is made, which sets its
+own value (one volume, one form's camera, one vehicle's color) and passes on the rest; it is written back at once and touches
 only its own entry: saving a setting never writes a record, and a record never writes a setting.
 
 | Setting            | Shape and default                                                                                                                                                                               |
@@ -926,8 +927,10 @@ as it stood before the run. The judgement and the HUD's record belong to the run
 Reading admits each entry's own version (settings 1, records 2) with exactly these keys and value types. There are no
 migration readers (K, 2026-12-21: no compatibility with earlier records): an absent, unreadable, unparsable or
 other-version entry, or settings that are malformed, read as the defaults (no records, generation 0) and are replaced by
-the next save. A record whose key or value is malformed is dropped alone. Where localStorage is missing or writing it
-throws, the page keeps the entry it could not write and reads it instead, and the game continues. SETTINGS and the DEV
+the next save. A record whose key or value is malformed is dropped alone. Where localStorage is missing, or
+once it refuses a reading or a writing, the page has a record of its own until it is reloaded, starting from what the
+storage still reads: it never writes to the shared entries again, so it undoes nothing other pages write there. The game
+continues, SETTINGS says `NOT SAVED: THIS PAGE ONLY` under its name and RESULT `NEW RECORD, NOT SAVED`. SETTINGS and the DEV
 volume stepper ([Sound controls](#sound-controls)) save volumes, SETTINGS saves the cameras, steering, SLOW DOWN, COURSE
 PICTURES and RESOLUTION, which the frame follows from its next presented frame, and a run reads its vehicle form's
 camera and steering rule, SLOW DOWN and COURSE PICTURES when it is assembled, as the attract demo reads COURSE PICTURES.

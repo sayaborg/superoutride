@@ -42,6 +42,9 @@ import type { CompiledDrivingDefinition } from '../vehicle/compiled-driving-defi
 /** A move on SELECT SERIES, and leaving it for TITLE, fade the title track out over this time. */
 export const SERIES_FADE_SECONDS = 0.25;
 
+/** SETTINGS' line while the storage keeps nothing of the page's: what is set and driven lasts until a reload. */
+const NOT_SAVED = 'NOT SAVED: THIS PAGE ONLY';
+
 /** What the selection offers: delivered courses, series and vehicles and the front end's lists. */
 export interface SelectionCatalog {
   readonly courses: CourseIndex;
@@ -115,7 +118,10 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
 
   const latest = (key: string): string | undefined => player.settings.latestSelections[key];
   const remember = (key: string, value: string) =>
-    player.updateSettings({ latestSelections: { ...player.settings.latestSelections, [key]: value } });
+    player.updateSettings((latest) => ({
+      ...latest,
+      latestSelections: { ...latest.latestSelections, [key]: value },
+    }));
   // The current selection.
   let pressed = false,
     seriesChoice: CompiledSeries | null = null,
@@ -316,7 +322,10 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
             const id = v.compiledVehicle.id;
             const color = runClass.fixedColors ? null : colorOf(v);
             if (color !== null)
-              player.updateSettings({ vehicleColors: { ...player.settings.vehicleColors, [id]: color } });
+              player.updateSettings((latest) => ({
+                ...latest,
+                vehicleColors: { ...latest.vehicleColors, [id]: color },
+              }));
             vehicleId = id;
             remember('vehicle', id);
             devices.run(request(id, color), () => enter(vehicleRow()));
@@ -375,7 +384,7 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       world: opened!.row.world,
       path: [PATH_ROOT, 'SETTINGS'],
       initialItem: at === null ? 0 : items.findIndex(({ name }) => name === at),
-      cards: [{ name: 'SETTINGS', items }],
+      cards: [{ name: 'SETTINGS', line: () => (player.saved ? '' : NOT_SAVED), items }],
       back: () => (close(), 'back'),
     });
   };

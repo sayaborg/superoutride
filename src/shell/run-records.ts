@@ -28,6 +28,8 @@ export interface RecordOutcome {
   readonly previous: ShownRecord | null;
   /** The run (on a CIRCUIT, one of its laps) set a record. */
   readonly newRecord: boolean;
+  /** Whether the site keeps its records (`PlayerRecord.saved`); else a new one lasts until a reload. */
+  readonly saved: boolean;
 }
 
 /** The difference from the record at the player's latest gate crossing, and that crossing's race time. */
@@ -46,7 +48,7 @@ export interface RecordSplit {
  * its own: the record it read before it started, then the latest it set.
  */
 export function createRunRecords(
-  player: Pick<PlayerRecord, 'records' | 'offerTimeAttack'>,
+  player: Pick<PlayerRecord, 'saved' | 'records' | 'offerTimeAttack'>,
   selection: RecordSelection,
 ) {
   const key = timeAttackRecordKey(selection.seriesId, selection.classId, selection.courseId);
@@ -100,6 +102,6 @@ export function createRunRecords(
       return lapRecord;
     },
     /** RESULT's record lines: the record before the run, and whether it fell. */
-    outcome: (): RecordOutcome => ({ previous: shown, newRecord: set !== null }),
+    outcome: (): RecordOutcome => ({ previous: shown, newRecord: set !== null, saved: player.saved }),
   });
 }
