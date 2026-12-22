@@ -543,16 +543,9 @@ function goalSpan(stage: Stage, goal: GoalOptions, start: number, centre: 'b' | 
 
 /** A heading table over its positions `[from, to]`, from `from`: its ends' headings straight between its entries. */
 function slicedTable({ positions, headings }: HeadingTable, from: number, to: number): HeadingTable {
-  const at = (p: number) => {
-    const i = Math.max(
-      1,
-      positions.findIndex((q) => q >= p),
-    );
-    const [p0, p1] = [positions[i - 1]!, positions[i]!];
-    return headings[i - 1]! + ((headings[i]! - headings[i - 1]!) * (p - p0)) / (p1 - p0);
-  };
+  const line = straightThrough(positions.map((p, i) => [p, headings[i]!]));
   const inner = positions.flatMap((p, i) => (p > from && p < to ? [[p - from, headings[i]!] as const] : []));
-  const entries = [[0, at(from)] as const, ...inner, [to - from, at(to)] as const];
+  const entries = [[0, line.at(from)] as const, ...inner, [to - from, line.at(to)] as const];
   return { positions: entries.map(([p]) => p), headings: entries.map(([, h]) => h) };
 }
 
