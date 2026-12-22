@@ -2478,43 +2478,6 @@ change of the original reaches it only when K takes it. Nothing derives it. None
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged; original far scenery is reused.
 
-## Observation formats
-
-### Course observations
-
-`superoutride.course-observations` version 1 contains `id`,
-`source: {kind:"video"|"analyzed-data",location,edition}`, calibration method/units and these arrays:
-
-| Array                | Records                                                                   |
-| -------------------- | ------------------------------------------------------------------------- |
-| `samples`            | `{s,timeSeconds,curvaturePerMeter,grade,roadWidthMeters,heightMeters}`    |
-| `spriteRows`         | `{kind,startS,endS,spacingMeters,side,offsetMeters,groundOffsetMeters}`   |
-| `environments`       | `{s,label}`                                                               |
-| `checkpoints`        | `{s,name}` observation markers                                            |
-| `remasterDeviations` | Nonempty descriptions of departures/assumptions                           |
-| `measurements`       | Raw frame provenance and numeric measurements, or empty for analyzed data |
-
-Samples number 2 through 4096, are strictly ordered from zero to positive distance, and may have null
-time/height. Environments begin at zero; checkpoints are ordered independently of game timing.
-
-### Frame measurements
-
-`superoutride.frame-measurement` version 1 contains `id`, `source`, `environmentLabel`,
-`frames:[{path,timeSeconds}]` and `calibration`. Frame paths are relative to the request; each PNG is
-at most 16 MiB and 4194304 pixels. Requests contain 2–4096 frames with increasing nonnegative times.
-
-| Calibration record | Fields                                                                                                                |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `camera`           | `focalLengthPixels`, `centerXPixels`, `heightMeters`, `horizonReferencePixels`                                        |
-| `horizon`          | `columns`, `top`, `bottom`, RGB-array `palette`, `tolerance`                                                          |
-| `road`             | At least three distinct `rows`, `left`, `right`, `maxGapPixels`, `minWidthPixels`, `palette`, `tolerance`             |
-| `hud`              | `x`, `y`, `digitWidth`, `digitHeight`, `spacing`, `count`, `palette`, `tolerance`, `maxMismatchFraction`, `templates` |
-
-HUD templates map all digits 0 through 9 to equal-sized binary-string rows. Matching uses maximum
-per-channel RGB difference; ambiguous road runs or missing/tied HUD digits fail. Measurements use a
-calibrated planar pinhole approximation, horizon-based grade and integrated HUD speed. Output records
-frame SHA-256, centers/horizon, HUD mismatch and geometric residuals. Sprites and semantic landmarks are authored observations.
-
 ## Course sounds
 
 K's decisions (2026-10-31 and 2026-11-11): a course's music goes with the course. Its sounds are a document under

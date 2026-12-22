@@ -112,10 +112,10 @@ verification) read `dist/delivery` through `tools/node/read-content.ts`. Build c
 (`tools/build/build-browser-tools.ts`), then runs the content build (`tools/build/build-content.ts`).
 
 Every tool reads its arguments one way, through [`authoring-io`](../tools/node/authoring-io.ts) (`options`,
-`numberOption`, `namedOption`, `number`, `outsideContent`): an option the command does not take, one given twice and a value missing
-are refused naming the argument; a number, an option's or a request's, is decimal (never `NaN`, `Infinity` or hex),
+`numberOption`, `namedOption`, `outsideContent`): an option the command does not take, one given twice and a value missing
+are refused naming the argument; a number is decimal (never `NaN`, `Infinity` or hex),
 finite and in the range its use names (whole where it counts); and an output (the course command's frames and report,
-`measure`'s observations and trace, a road data dump or trace) never lies in `content/`, checked as the file system
+`measure`'s trace, a road data dump or trace) never lies in `content/`, checked as the file system
 resolves the path, its symbolic links followed. The course command's edited document alone may, as a change of
 [`content/`](#writing-content). Each is checked before
 the tool writes anything, so a refused argument changes nothing and the diagnostic names why.
@@ -143,7 +143,6 @@ npm run course -- move content/courses/tsukuba.course.json --element /sections/0
 npm run course -- set content/courses/tsukuba.course.json --values /sections/0/pis/1/radius=420 --out content/courses/tsukuba.course.json
 npm run course -- unbind content/courses/tsukuba.course.json --lateral /sections/0/boundaries/1/knots/0/lateral
 npm run course -- remove-knots content/courses/tsukuba.course.json --tolerance 0 --apply all --out content/courses/tsukuba.course.json
-node --import tsx tools/course/measure.ts request.json --out observations.json
 ```
 
 `compile` reports the compiled course: its identity, type, entry Section, Sections and ground metrics.
@@ -170,7 +169,6 @@ a scope (`--section` id or `--elements` Pointers, and `--kinds`): they print the
 `findings` prints the course's [findings](content-and-gameplay.md#course-authoring-operations) and their counts by
 kind (`--step`, default 0.001 m; `--tolerance`, default 0.1 m; `--color-tolerance`, default 1); findings never make
 it fail.
-[Content and gameplay](content-and-gameplay.md#observation-formats) owns saved tool formats.
 `report` and `render` write what two core functions in
 [`course-views.ts`](../tools/authoring/course-views.ts) return from the compiled course: `courseReport` (a Section's
 plan position, curvature, height and Boundary positions at regular and knot stations, its sprites, environments and
@@ -690,8 +688,7 @@ extracted frames and pixel-bearing reference data stay in ignored `reference-med
 outside the checkout. Git ignores the name `reference-media` whatever it is, and the repository tracks no symbolic
 link ([its check](../tests/infrastructure/tracked-files.test.mjs)): a link that shares `reference-media/` between
 working trees stays uncommitted, so that a checkout never replaces the directory and its ignored files. This includes pixel arrays, masks and crops stored in JSON or other containers.
-Only numeric observations, scalar calibration and source/edition descriptions are committed as
-reference evidence. Product-renderer previews and reports are generated outputs.
+Only numbers and source/edition descriptions are committed as reference evidence. Product-renderer previews and reports are generated outputs.
 
 ## Build outputs
 
