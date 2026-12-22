@@ -334,11 +334,14 @@ export function runRules({ scenario, race, vehicle, competitors, setup, course, 
       let bestLapSeconds;
       if (scenario.endAfterLaps) {
         assert.equal(race.lapCount, null, 'a run without a finish has a lap count');
-        assert.equal(race.player.finishSeconds, null, 'a run without a finish finished');
+        assert.equal(race.player.tally.finishSeconds, null, 'a run without a finish finished');
         assert.equal(race.player.progress.acceptedFinishCount, scenario.endAfterLaps);
         assert.equal(race.lap, scenario.endAfterLaps + 1);
-        assert.ok(race.player.bestLapSeconds !== null && race.player.bestLapSeconds <= race.player.lastLapSeconds);
-        bestLapSeconds = race.player.bestLapSeconds;
+        assert.ok(
+          race.player.tally.bestLapSeconds !== null &&
+            race.player.tally.bestLapSeconds <= race.player.tally.lastLapSeconds,
+        );
+        bestLapSeconds = race.player.tally.bestLapSeconds;
       }
       if (expect.position) assert.equal(ending.position, expect.position);
       // The takeover's runout: the speed cap² / (2a) at the run driver's a, within the 5 % the plan's braking and the

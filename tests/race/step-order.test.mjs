@@ -77,14 +77,14 @@ test('crossings of one step are accepted in race-time order, and none after the 
   second.race.advance(null);
   assert.deepEqual(crossers(second.race), [second.player.id]);
   assert.equal(second.race.outcome.status, 'GOAL');
-  assert.equal(second.rival.finishSeconds, null);
+  assert.equal(second.rival.tally.finishSeconds, null);
 });
 
 test('a finish exactly at the deadline is a GOAL, and one just after it a GAME OVER at the deadline', () => {
   const before = { player: 0.5, rival: 30 };
   const free = atFinish(before);
   free.race.advance(null);
-  const seconds = free.player.finishSeconds;
+  const seconds = free.player.tally.finishSeconds;
   const at = atFinish(before, seconds * 1000);
   assert.equal(at.race.clock.deadlineSeconds, seconds);
   at.race.advance(null);
@@ -98,7 +98,7 @@ test('a finish exactly at the deadline is a GOAL, and one just after it a GAME O
     ['GAME_OVER', 'TIME', deadline],
   );
   assert.deepEqual(crossers(late.race), []);
-  assert.equal(late.player.finishSeconds, null);
+  assert.equal(late.player.tally.finishSeconds, null);
 });
 
 test('a step that recovers the player crosses no line, and the line it drove over awaits it still', () => {

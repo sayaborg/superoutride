@@ -1,4 +1,4 @@
-import type { RaceEvent } from '../race/course-race.js';
+import type { RaceEvent } from '../race/race-judgement.js';
 import { recordIsCurrent, timeAttackRecordKey, type PlayerRecord, type TimeAttackRecord } from './player-record.js';
 import { raceMilliseconds } from './race-time.js';
 

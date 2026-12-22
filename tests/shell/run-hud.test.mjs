@@ -33,7 +33,7 @@ function facts(race = {}) {
       outcome: { status: 'RUNNING', cause: null, endSeconds: null },
       clock: { elapsedSeconds: 10, deadlineSeconds: null, lastExtension: null },
       countdown: { signalLamps: 0 },
-      player: { id: 'player', lapStartSeconds: 0, lastLapSeconds: null, bestLapSeconds: null },
+      player: { id: 'player', tally: { lapStartSeconds: 0, lastLapSeconds: null, bestLapSeconds: null } },
       ...race,
     },
     player: {

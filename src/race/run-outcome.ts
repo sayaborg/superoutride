@@ -1,4 +1,4 @@
-import type { RaceEvent } from './course-race.js';
+import type { RaceEvent } from './race-judgement.js';
 
 /** ENDED: the player ended a run without a finish. */
 export type RunStatus = 'RUNNING' | 'GOAL' | 'GAME_OVER' | 'ENDED';

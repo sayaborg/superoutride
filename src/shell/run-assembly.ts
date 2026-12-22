@@ -48,7 +48,7 @@ import type { WorkSlices } from '../core/work-slices.js';
 import { createContactExplosionSprites, explosionShowsVehicle } from '../view/contact-explosion-sprites.js';
 import type { ContactExplosion } from '../content/contact-explosion-pictures.js';
 import { contactResponseStopped } from '../race/contact-response.js';
-import type { RaceStatus } from '../race/course-race.js';
+import type { RaceStatus } from '../race/race-judgement.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
 

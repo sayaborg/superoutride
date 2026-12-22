@@ -37,7 +37,7 @@ export function runResult(race: RaceFacts, record: RecordOutcome | null): RunRes
     standing: shownStanding(race),
     raceSeconds: ended ? null : race.outcome.endSeconds!,
     laps: ended ? race.lap - 1 : null,
-    bestLapSeconds: race.courseType === 'CIRCUIT' ? race.player.bestLapSeconds : null,
+    bestLapSeconds: race.courseType === 'CIRCUIT' ? race.player.tally.bestLapSeconds : null,
     record,
   });
 }

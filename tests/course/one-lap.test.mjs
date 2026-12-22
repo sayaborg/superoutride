@@ -74,7 +74,7 @@ test('the road and the lines held do not grow with the laps driven', () => {
     const there = createCourseRoute(course.sections[0], course.gates.start);
     there.hold(previous.s - BEHIND, previous.s + AHEAD);
     assert.deepEqual(there.route.occurrences, route.occurrences);
-    assert.deepEqual(createRouteProgress(lines, previous, previous.s).state.next, progress.state.next);
+    assert.deepEqual(createRouteProgress(lines, previous).state.next, progress.state.next);
   }
 });
 
