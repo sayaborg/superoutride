@@ -9,7 +9,7 @@ import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
 import { CLASS_TITLE, loadSeriesCatalog } from '../../src/content/series-catalog.js';
-import { loadScreenPictures, mainPicture } from '../../src/content/screen-picture-catalog.js';
+import { CONTROLS_PICTURE, loadScreenPictures, mainPicture } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadFrontEndSelection } from '../../src/content/front-end-selection.js';
 import { createTextLayer, TEXT_COLUMNS } from '../../src/view/text-layer.js';
@@ -58,6 +58,7 @@ test('the front end screens render from the delivered content', async () => {
       player,
       dev: true,
       mainPicture: mainPicture(pictures),
+      controlsPicture: pictures.get(CONTROLS_PICTURE.id),
       cardStyle: { current: () => CARD_STYLES[0], step: () => {} },
     },
     {

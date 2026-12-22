@@ -273,7 +273,7 @@ TITLE: the main picture over the attract demo; PRESS START
 SELECT SERIES: the series, then FREE PLAY last
   a series:  in the series' world SELECT CLASS → SELECT COURSE → SELECT VEHICLE
   FREE PLAY: in the main world SELECT CLASS → SELECT COURSE (every course offered) → SELECT VEHICLE (every vehicle on a grid)
-SETTINGS (PAUSE, from any row): one card of the settings; CONTROLS and CLEAR RECORDS each open a card of their own
+SETTINGS (PAUSE, from any row): one card of the settings; CONTROLS shows the picture of the controls, CLEAR RECORDS opens its cards
 → PRE-RACE card (doubles as loading) → READY → RACE → RESULT
 RESULT: RETRY / CHANGE VEHICLE / SELECT / TITLE
 PAUSE:  RESUME / RETRY / QUIT
