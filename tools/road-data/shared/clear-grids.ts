@@ -1,13 +1,13 @@
 /**
  * The courses' grids laid again where their places are clear ([The grid](../../../docs/original-road-data.md#the-grid),
  * 2026-12-21): once a conversion has written its courses, each start gate the rule laid is laid again, its places
- * read on the course as written, its roads and its fixed objects (`gridPlaceClear`).
+ * read on the course as written, its roads and its fixed objects (`gridPlaces`).
  */
 import type { CourseDocument } from '../../../src/course/course-document.js';
 import { readCourseDocumentBytes } from '../../../src/course/course-document.js';
 import { compileCourseDocument } from '../../../src/course/compiler/compiled-course.js';
 import { resolveCourseLateral } from '../../../src/course/compiler/course-lateral.js';
-import { gridPlaceClear } from '../../../src/course/vehicle-place.js';
+import { gridPlaces } from '../../../src/course/vehicle-place.js';
 import { GRID_BODIES } from '../../../src/course/run-rules.js';
 import type { SurfaceMaterialCatalog } from '../../../src/course/surface-material.js';
 import { requireLoaded } from '../../../src/content/content-load-error.js';
@@ -44,6 +44,7 @@ export async function clearGrids(outputs: OriginalOutputs, materials: SurfaceMat
       await compileCourseDocument(written, name, '0'.repeat(64), images, materials, place),
     );
     const start = compiled.gates.start;
+    const placeIsClear = gridPlaces(compiled);
     const lines = { boundaries: new Map(start.boundaries.map((b) => [b.id, b])), lanes: start.lanes };
     // The rule's stations are the start Section's, shifted by one length: the first slot's, as written.
     const { at, options } = gate.rule;
@@ -63,7 +64,7 @@ export async function clearGrids(outputs: OriginalOutputs, materials: SurfaceMat
       } catch {
         return false;
       }
-      return gridPlaceClear(start, s, l, GRID_BODIES[kind]);
+      return placeIsClear(s, l, GRID_BODIES[kind]);
     };
     const grids = ruleGrids(options, clear);
     const ends = (places: readonly GridPlace[]) =>
