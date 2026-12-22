@@ -79,19 +79,24 @@ const EDITS = [
   'remove-width',
 ];
 const FORMS = ['explode', 'combine', 'bind', 'unbind'];
-const CLEANING = ['round', 'remove-knots', 'join', 'merge', 'same'];
+const CLEANING = ['round', 'remove-knots', 'join', 'merge'];
+const SAME = 'same';
 const FINDINGS = 'findings';
 const [verb, file, ...args] = process.argv.slice(2);
 try {
   requireInput(
-    ['compile', 'render', 'report', 'structure', ...EDITS, ...FORMS, ...CLEANING, FINDINGS].includes(verb!) && file,
+    ['compile', 'render', 'report', 'structure', ...EDITS, ...FORMS, ...CLEANING, SAME, FINDINGS].includes(verb!) &&
+      file,
     '/arguments',
-    `Usage: npm run course -- compile|render|report|structure|${[...EDITS, ...FORMS, ...CLEANING, FINDINGS].join('|')} course.json [options]`,
+    `Usage: npm run course -- compile|render|report|structure|${[...EDITS, ...FORMS, ...CLEANING, SAME, FINDINGS].join('|')} course.json [options]`,
   );
   if (EDITS.includes(verb!)) await editVerb(file);
   else if (FORMS.includes(verb!)) await formVerb(file);
   else if (CLEANING.includes(verb!)) await cleaningVerb(file);
-  else if (verb === FINDINGS) {
+  else if (verb === SAME) {
+    options(args, {});
+    console.log(JSON.stringify({ ok: true, ...sameValueGroups((await jsonFile(file)).value as Json) }));
+  } else if (verb === FINDINGS) {
     // Findings never fail the command: they are printed, by kind, and the exit code is 0.
     const opts = options(args, valueOptions(['--step', '--tolerance', '--color-tolerance']));
     const findings = courseFindings((await jsonFile(file)).value as Json, {
@@ -245,24 +250,27 @@ async function formVerb(file: string) {
 
 /**
  * The cleaning operations, in two phases: without `--apply` the candidates are printed (each with its changes and
- * shift); `--apply all` or `--apply id,id` applies the chosen ones as one edit, printing the shift and each changed
+ * shift); `--apply all` (none found is none applied) or `--apply id,id` (each must be found, or nothing is applied)
+ * applies the chosen ones as one edit, printing the shift, whether it is exact or measured at points, and each changed
  * Section's centreline shift and length change, and `--out` writes the result.
  */
 async function cleaningVerb(file: string) {
-  const own = { round: ['--step', '--values'], merge: ['--color-tolerance'], same: [] }[verb!] ?? ['--tolerance'];
+  const own = { round: ['--step', '--values'], merge: ['--color-tolerance'] }[verb!] ?? ['--tolerance'];
   const opts = options(args, valueOptions([...own, '--section', '--elements', '--kinds', '--apply', '--out']));
   using output = await openCourseOutput(opts.get('--out'));
   const document = (await jsonFile(file)).value as Json;
   const list = (flag: string) => (opts.has(flag) ? opts.get(flag)!.split(',') : undefined);
+  requireInput(opts.has('--apply') || !opts.has('--out'), '/arguments', '--out writes what --apply applies');
+  requireInput(!(opts.has('--section') && opts.has('--elements')), '/arguments', 'Choose --section or --elements');
+  const section = opts.has('--section')
+    ? readCourseStructure(document).sections.find((s) => s.id === opts.get('--section'))
+    : null;
+  requireInput(section !== undefined, '/section', 'Unknown Section');
+  const pointers = section ? [section.pointer] : list('--elements');
   const scope: CleaningScope = {
-    ...(opts.has('--section') ? { section: opts.get('--section')! } : {}),
-    ...(opts.has('--elements') ? { pointers: list('--elements')! } : {}),
+    ...(pointers ? { pointers } : {}),
     ...(opts.has('--kinds') ? { kinds: list('--kinds')! as CourseElementKind[] } : {}),
   };
-  if (verb === 'same') {
-    console.log(JSON.stringify({ ok: true, ...sameValueGroups(document) }));
-    return;
-  }
   const tolerance = (flag: string, otherwise: number) => numberOption(opts, flag, { min: 0 }, otherwise);
   let candidates;
   if (verb === 'join') candidates = joinCandidates(document, { tolerance: tolerance('--tolerance', 0.1), scope });
@@ -281,7 +289,10 @@ async function cleaningVerb(file: string) {
     console.log(JSON.stringify({ ok: true, candidates }));
     return;
   }
-  const chosen = opts.get('--apply') === 'all' ? candidates : candidates.filter((c) => list('--apply')!.includes(c.id));
+  const ids = opts.get('--apply') === 'all' ? candidates.map((c) => c.id) : list('--apply')!;
+  const unknown = ids.filter((id) => !candidates.some((c) => c.id === id));
+  requireInput(!unknown.length, '/apply', `No such candidate: ${unknown.join(', ')}`);
+  const chosen = candidates.filter((c) => ids.includes(c.id));
   // Candidates found within a tolerance apply together only within it.
   const result = applyCleaning(
     document,
@@ -295,6 +306,7 @@ async function cleaningVerb(file: string) {
       ok: true,
       applied: chosen.length,
       shift: result.shift,
+      exact: result.exact,
       sections: result.sections,
       changes: result.changes,
     }),

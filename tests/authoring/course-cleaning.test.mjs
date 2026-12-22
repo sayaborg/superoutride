@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import {
   applyCleaning,
   applyCourseChanges,
   joinCandidates,
+  mergeCandidates,
   unneededKnotCandidates,
 } from '../../tools/authoring/course-cleaning.ts';
+import { courseFindings } from '../../tools/authoring/course-findings.ts';
+import { plotCourseReport } from '../../tools/course/plot-report.ts';
 
 const tsukuba = JSON.parse(
   await readFile(new URL('../../content/courses/tsukuba.course.json', import.meta.url), 'utf8'),
@@ -61,4 +68,75 @@ test('removals from one array go last first by index, /10 before /2', () => {
     { pointer: '/list/10', before: 10, after: undefined },
   ]);
   assert.deepEqual(next.list, [0, 1, 3, 4, 5, 6, 7, 8, 9, 11]);
+});
+
+test('a scope is Pointers and what they hold: a Section holds its colours, and not those of a Section it begins', () => {
+  const strip = (color) => ({ kind: 'strip', color });
+  const document = { sections: Array.from({ length: 12 }, () => ({ strips: [1, 1, 2].map(strip) })) };
+  const merged = (pointers) => mergeCandidates(document, { colorTolerance: 1, scope: { pointers } });
+  const [found] = merged(['/sections/1']);
+  assert.deepEqual(
+    found?.changes.map((change) => change.pointer),
+    ['/sections/1/strips/2/color'],
+  );
+  const alone = { ...tsukuba, sections: tsukuba.sections.slice(0, 1) };
+  const ids = (options) => mergeCandidates(alone, { colorTolerance: 1, ...options }).map((c) => c.id);
+  assert.ok(ids({}).length > 0);
+  assert.deepEqual(ids({ scope: { pointers: ['/sections/0'] } }), ids({}));
+});
+
+test('a Boundary is used by the laterals written from it alone, not by a value of the same text', () => {
+  const unused = (sprite) =>
+    courseFindings(
+      { sections: [{ id: 'one', boundaries: [{ id: 'edge' }], sprites: [sprite] }] },
+      { step: 1, tolerance: 0, colorTolerance: 0 },
+    ).filter((finding) => finding.kind === 'unused').length;
+  assert.equal(unused({ kind: 'sprite', image: 'edge', lateral: 0 }), 1);
+  assert.equal(unused({ kind: 'sprite', image: 'edge', lateral: { boundary: 'edge', offset: 0 } }), 0);
+});
+
+test('a report of the most stations and Boundaries is plotted', () => {
+  const samples = Array.from({ length: 4097 }, (_, s) => ({
+    s,
+    x: s,
+    z: 0,
+    curvaturePerMeter: 0,
+    heightMeters: 0,
+    boundaries: Array.from({ length: 32 }, (_, b) => b),
+  }));
+  const plots = plotCourseReport({
+    course: 'c',
+    section: 's',
+    lengthMeters: 4096,
+    boundaries: samples[0].boundaries.map((b) => `b${b}`),
+    samples,
+    sprites: [],
+    environments: [],
+  });
+  for (const plot of Object.values(plots)) assert.doesNotMatch(plot, /NaN|Infinity/);
+});
+
+test('the command applies every candidate it is told or none, and says whether the shift is exact', async (t) => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'course-command-'));
+  t.after(() => rm(directory, { recursive: true }));
+  const file = path.join(directory, 'one.course.json'),
+    out = path.join(directory, 'out.course.json');
+  await writeFile(file, JSON.stringify({ ...tsukuba, sections: tsukuba.sections.slice(0, 1) }));
+  const course = (verb, ...args) => {
+    const run = spawnSync(process.execPath, ['--import', 'tsx', 'tools/course/course.ts', verb, file, ...args], {
+      encoding: 'utf8',
+      maxBuffer: 2 ** 28,
+    });
+    return { failed: run.status !== 0, text: run.stdout + run.stderr, value: () => JSON.parse(run.stdout) };
+  };
+  const [{ id }] = course('round', '--step', '1').value().candidates;
+  const mixed = course('round', '--step', '1', '--apply', `${id},stale-id`, '--out', out);
+  assert.ok(mixed.failed && mixed.text.includes('stale-id') && !existsSync(out));
+  assert.equal(course('round', '--step', '1', '--apply', id).value().applied, 1);
+  // A changed plan is measured at points, so its shift is not exact.
+  assert.equal(course('round', '--step', '1', '--values', 'length', '--apply', 'all').value().exact, false);
+  const none = course('merge', '--elements', '/none', '--apply', 'all').value();
+  assert.deepEqual([none.applied, none.exact, none.changes], [0, true, []]);
+  assert.ok(course('same', '--apply', 'all').failed);
+  assert.ok(course('round', '--step', '1', '--out', out).failed);
 });

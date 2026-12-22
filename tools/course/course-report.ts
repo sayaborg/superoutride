@@ -21,8 +21,6 @@ export async function writeCourseReport(
   );
   const report: CourseReport = courseReport(course, section, step);
   const samples = report.samples;
-  const json = path.join(directory, 'report.json');
-  await atomicWrite(json, JSON.stringify(report, null, 2) + '\n');
   const text =
     [
       `COURSE ${course.id} / ${section.id}`,
@@ -43,12 +41,14 @@ export async function writeCourseReport(
       'ENVIRONMENTS',
       ...report.environments.map((e) => `${e.s.toFixed(3)} ${e.name}`),
     ].join('\n') + '\n';
-  await atomicWrite(path.join(directory, 'report.txt'), text);
   const plots = plotCourseReport(report);
-  await atomicWrite(path.join(directory, 'station-plots.svg'), plots.stationPlots);
-  await atomicWrite(path.join(directory, 'plan.svg'), plots.plan);
-  return {
-    directory,
-    files: ['report.json', 'report.txt', 'station-plots.svg', 'plan.svg'].map((f) => path.join(directory, f)),
+  // Every form is made before the first is written, so a report that cannot be made leaves the one before whole.
+  const files = {
+    'report.json': JSON.stringify(report, null, 2) + '\n',
+    'report.txt': text,
+    'station-plots.svg': plots.stationPlots,
+    'plan.svg': plots.plan,
   };
+  for (const [name, content] of Object.entries(files)) await atomicWrite(path.join(directory, name), content);
+  return { directory, files: Object.keys(files).map((name) => path.join(directory, name)) };
 }
