@@ -179,7 +179,7 @@ size's pixels on its texel grid at 40 texels/m (`sceneryBoards`):
 - **Scale.** A road unit is `UNIT_METRES` ([Course documents](#course-documents), Across). A pixel spans
   its routine's road units across and 15/14 of them down (`PIXEL_ASPECT`, [The hardware's
   constants](original-road-data.md#the-hardwares-constants)). A pixel of 2 units is 2.0282 texels across and 2.1730 down; one of 1 unit half that.
-- **Sampling.** By [chosen lines](original-road-data.md#chosen-lines) (`chosenLines`), each axis at its pixel's texels:
+- **Sampling.** By [chosen lines](original-road-data.md#chosen-lines) (`chosenGrid`), each axis at its pixel's texels:
   a pixel of 2 units is two texels across and down, one more where a window's chosen line repeats, so a line a texel
   wider stands where the picture is flat. Every board keeps
   the size the scale rounds to.

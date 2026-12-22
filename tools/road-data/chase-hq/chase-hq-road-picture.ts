@@ -110,13 +110,6 @@ export function nearestRow(sub: Uint8Array) {
 /** A color of the road's: from the road palette entry's word, from the stage's, or where none sets it its start's. */
 export type RoadColor = { readonly road: number } | { readonly stage: number } | { readonly fixed: number };
 
-/** A line the road's body line draws, metres right of its centre, and its pen. */
-export interface BodyLine {
-  readonly left: number;
-  readonly right: number;
-  readonly pen: number;
-}
-
 /** A run of the body line's pens but its surface's (3) between the ground's (0), pixels from its start. */
 interface BodyRun {
   readonly from: number;

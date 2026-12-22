@@ -146,19 +146,6 @@ function chosenAxis(n: number, r: number, differs: (a: number, b: number) => num
 }
 
 /**
- * `pixels` (`width` wide, row-major palette indices or colors, transparency among them) on the texel grid by chosen
- * lines, `across` and `down` texels a pixel: each texel the pixel of its chosen row and column (`chosenGrid`).
- */
-export function chosenLines(pixels: ArrayLike<number>, width: number, across: number, down: number) {
-  const { columns, rows } = chosenGrid(pixels, width, across, down);
-  return {
-    width: columns.length,
-    height: rows.length,
-    indices: rows.flatMap((y) => columns.map((x) => pixels[y * width + x]!)),
-  };
-}
-
-/**
  * The source columns and rows of `pixels`' texels at `across` and `down` texels a pixel: each axis planned from the
  * picture (`chosenAxis`), transparency counted as an index or a color. A picture whose every column is its mirror's
  * stays symmetric.

@@ -105,7 +105,7 @@ export function boardShapes(main: Uint8Array, words: Uint32Array, uses: readonly
 /**
  * The boards `uses` need: one a sprite, mirroring and shadow, carrying every palette it is shown in (the first, by
  * number, its default). Each is made from the largest size's pixels (a family's nearest size) on its texel grid by
- * chosen lines (`chosenLines`), a mirrored one the unmirrored output mirrored, in the palettes' own colors, by the
+ * chosen lines (`chosenGrid`), a mirrored one the unmirrored output mirrored, in the palettes' own colors, by the
  * sprites' rules (`pictureBody`), drawn with shadows allowed as its drawing allows them. Across, an object standing by
  * its edge (`standsByEdge`) stands at that edge, any other at the middle of its hit extents, where a solid object's body
  * stands; down, at its anchor's (its bottom edge, middle or top edge). What its original draws on the road (drawing

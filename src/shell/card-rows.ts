@@ -507,4 +507,3 @@ export function createCardRows(
   };
   return screen;
 }
-export type CardRows = ReturnType<typeof createCardRows>;

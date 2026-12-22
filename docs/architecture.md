@@ -51,7 +51,6 @@ field or construct, `invalid_numeric_domain` for a number outside its domain, `i
 or a format's semantic code. `admit(document, read)` returns `{ok:true,value}` or `{ok:false,diagnostics}`
 with the first failure; admission stops there and never publishes a partial product. Only admission
 errors become diagnostics; other exceptions are internal faults and propagate.
-`readEmbedded(base, read)` reads a document embedded in another, relocating its pointers under `base`.
 
 The content layer owns catalogs of documents. A catalog admits `DocumentSource` records (`id`, `path`, `value`, `sha256`); `id` is the document's only
 identifier, which the documents themselves do not repeat, and `sha256` is the digest of its delivered

@@ -18,13 +18,6 @@ function boundaryEdgeAt(vertices: CompiledBoundary['vertices'], s: number): numb
   return Math.min(Math.max(0, low - 1), vertices.length - 2);
 }
 
-/** The Boundary's lateral change per metre of station at s: its affine edge's slope (the following edge at a vertex). */
-export function courseBoundarySlopeAt(boundary: CompiledBoundary, s: number): number {
-  const vertices = boundary.vertices;
-  const i = boundaryEdgeAt(vertices, s);
-  return (vertices[i + 1]!.l - vertices[i]!.l) / (vertices[i + 1]!.at.s - vertices[i]!.at.s);
-}
-
 /**
  * The Boundary's lateral at s, `offset` metres right of it: its vertices moved by the offset first, then interpolated,
  * as a Strip edge reading it at that offset is.

@@ -309,10 +309,6 @@ export function touchingThings(pieces: readonly JoinPiece[]): TouchingThing[] {
   return things;
 }
 
-/** Of `pieces`, the things of several pieces (`touchingThings`), each its pieces' indices in drawing order. */
-export const joinedThings = (pieces: readonly JoinPiece[]): number[][] =>
-  touchingThings(pieces).map((thing) => [...thing.pieces]);
-
 /** A piece as the plan reads it: its picture's identity (its original's id and its mirroring), shading and scale aside. */
 export interface PlanPiece extends JoinPiece {
   readonly id: string;

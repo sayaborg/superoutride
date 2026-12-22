@@ -33,12 +33,10 @@ export interface ChangeArchive {
   readonly changes: readonly ArchivedChange[];
 }
 
-/** The archive of `changes` made on the build `commit`; `base` gives each path's digest there. */
-export function writeChangeArchive(archive: ChangeArchive): Uint8Array<ArrayBuffer> {
-  return writeZip(changeArchiveEntries(archive));
-}
-
-/** The archive of `writeChangeArchive`, its CRCs worked out a part in each task (`zipCrcsInTasks`). */
+/**
+ * The archive of `changes` made on the build `commit`, `base` each path's digest there; its CRCs are worked out a part
+ * in each task (`zipCrcsInTasks`).
+ */
 export async function writeChangeArchiveInTasks(archive: ChangeArchive): Promise<Uint8Array<ArrayBuffer>> {
   const entries = changeArchiveEntries(archive);
   return writeZip(entries, await zipCrcsInTasks(entries));

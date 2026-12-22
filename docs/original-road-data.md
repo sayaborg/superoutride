@@ -37,7 +37,7 @@ holds and links the section here that states its rule; this is their one map.
     road laid out](#a-road-laid-out) that closes no lap (`road-layout`), and [a circuit laid out](#a-circuit-laid-out)
     (`circuit-layout`);
   - _pictures_: the originals' pixels on this game's texel grid (`pixel-grid`: a pixel's texels at its width in metres
-    and its original's aspect, its pixels by [chosen lines](#chosen-lines) `chosenLines`, a picture turned as shown,
+    and its original's aspect, its pixels by [chosen lines](#chosen-lines) `chosenGrid`, a picture turned as shown,
     palettes' names and a board's master), the [sprites' rules](#pictures-from-the-extract) (`sprite-rules`: a picture
     of the extract made its body and its base), a picture and the band it lies in cut from one grid
     ([`band-boards`](#strips)), and a background baked into one sky
@@ -1268,7 +1268,7 @@ rows below lying on the nearer ground, but where K's table lays it (`lies`) or s
 
 ### Chosen lines
 
-A ROM's picture is put on the 40 texels/m grid by chosen lines (`chosenLines`), so that its one-pixel lines (outlines,
+A ROM's picture is put on the 40 texels/m grid by chosen lines (`chosenGrid`), so that its one-pixel lines (outlines,
 letters' strokes, poles) neither break nor change their width: every texel is a source pixel, its colors unmixed. Each axis is planned from the picture on its own, at its r texels a pixel:
 
 - **Count.** N = max(1, round(n × r)) of its n lines, each a source line in order: shrinking (N < n), K = n − N lines
