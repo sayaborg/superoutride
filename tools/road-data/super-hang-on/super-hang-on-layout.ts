@@ -4,6 +4,7 @@
  * by its hills, its colors and stripes, its scenery, gates, the goal's crowd and the ending's
  * figures.
  */
+import { showsOver } from './super-hang-on-road.js';
 import { VERTICAL_RULES, VECTOR_RESOLUTION, VECTOR_UNIT, WRITTEN_SLACK } from '../shared/shared-constants.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { computedValue } from '../../authoring/course-joints.js';
@@ -441,17 +442,11 @@ function sectionDocument(
     .filter((t) => stations.apart(t.from - origin, t.to - origin));
   /** A stretch's sections' colors: its own and, within a change, the one it mixes from. */
   const shown = (t: ColorStretch<StretchColors>) => [t.colors, t.before ?? t.colors];
-  /** Over a stretch, colors `pick` over the half `h` of each period where they differ from the half beneath, `under`. */
-  const differ = (
-    t: ColorStretch<StretchColors>,
-    pick: (c: StretchColors) => readonly [number, number],
-    under: (c: StretchColors) => readonly [number, number],
-    h: 0 | 1,
-  ) => shown(t).some((c) => pick(c)[h] !== under(c)[h]);
+  /** Whether a stretch stripes in `pick`'s two colors, so that its half 0 shows over its half 1 laid everywhere. */
+  const striped = (t: ColorStretch<StretchColors>, pick: (c: StretchColors) => readonly [number, number]) =>
+    shown(t).some((c) => pick(c)[0] !== pick(c)[1]);
   // The ground everywhere, then its material between the boundaries.
   const ground = (c: StretchColors) => two(c.ground);
-  const whole = (pick: (c: StretchColors) => readonly [number, number]) => (c: StretchColors) =>
-    [pick(c)[1], pick(c)[1]] as const;
   for (const t of own) {
     strips.push(
       strip(
@@ -463,7 +458,7 @@ function sectionDocument(
         null,
       ),
     );
-    if (differ(t, ground, whole(ground), 0))
+    if (striped(t, ground))
       strips.push(
         ...halves(
           0,
@@ -523,7 +518,7 @@ function sectionDocument(
         ROAD_MATERIAL,
       ),
     );
-    if (differ(t, surface, whole(surface), 0))
+    if (striped(t, surface))
       strips.push(
         ...halves(
           0,
@@ -543,7 +538,7 @@ function sectionDocument(
   for (const f of features)
     for (const t of own)
       for (const h of [0, 1] as const)
-        if (differ(t, f.colors, surface, h))
+        if (shown(t).some((c) => showsOver(f.colors(c), f.stripe, h, surface(c), inputs.stripes.surface)))
           strips.push(
             ...halves(
               h,
