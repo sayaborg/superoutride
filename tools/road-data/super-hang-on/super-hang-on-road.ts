@@ -284,6 +284,21 @@ export interface StripeRate {
 }
 
 /**
+ * Whether half `h` of `colors`, striped at `stripe`, shows over `under`, striped at `underStripe`: over `under`'s same
+ * half where the two stripe in step, over both its halves where they do not.
+ */
+export function showsOver(
+  colors: readonly [number, number],
+  stripe: StripeRate,
+  h: 0 | 1,
+  under: readonly [number, number],
+  underStripe: StripeRate,
+): boolean {
+  const inStep = stripe.share === underStripe.share && stripe.first === underStripe.first;
+  return (inStep ? [under[h]] : under).some((c) => c !== colors[h]);
+}
+
+/**
  * Each color's stripes as the bike's line shows them (`readStripes`' last row) over the phases: bit 0 the surface,
  * 1 the lines, 2 the edge bands, 3 the centre line and 8 the ground, each switching between its halves in equal runs,
  * the period's whole or a part of it.
