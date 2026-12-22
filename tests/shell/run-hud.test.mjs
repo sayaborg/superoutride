@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TEXT_FIELDS } from '../../src/image/text-fields.js';
+import { TEXT_FONTS } from '../../src/image/text-tiles.js';
 import { writeHud } from '../../src/shell/run-hud.js';
 
 /** A text layer that records each line written, by row and column. */
@@ -143,4 +145,25 @@ test('before GO a TIME ATTACK record shows its time alone, centred on row 12 (K,
   const record = text.lines.find((l) => l.row === 12);
   assert.equal(record.line, `RECORD 1'23"456`);
   assert.equal(record.column, Math.floor((40 - record.line.length) / 2));
+});
+
+test('the longest texts and numbers a run has stand on the HUD whole, none over another', () => {
+  const race = {
+    stage: 10 ** TEXT_FIELDS.stageDigits - 1,
+    standing: { rank: 16, count: 16 },
+    nextRankLimit: 16,
+    clock: { elapsedSeconds: 3599.999, deadlineSeconds: 9999, lastExtension: null },
+  };
+  const { lines, ...text } = recordingText();
+  const message = { speaker: 'W'.repeat(TEXT_FIELDS.speaker), text: 'W'.repeat(TEXT_FIELDS.message) };
+  writeHud({ ...facts(race), message }, text, false);
+  const cells = new Map();
+  for (const { column, row, line, font } of lines)
+    for (let r = row; r < row + TEXT_FONTS[font].rows; r++)
+      for (let c = column; c < column + line.length; c++) {
+        assert.ok(c >= 0 && c < 40, line);
+        assert.ok(!cells.has(`${c},${r}`), `${line} over ${cells.get(`${c},${r}`)}`);
+        cells.set(`${c},${r}`, line);
+      }
+  assert.ok(lines.some(({ line }) => line === '999') && lines.some(({ line }) => line === `${message.speaker}:`));
 });

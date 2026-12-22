@@ -6,7 +6,8 @@ import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
-import { compileSeriesCatalog, MESSAGE_LINE_LENGTH } from '../../src/content/series-catalog.js';
+import { TEXT_FIELDS } from '../../src/image/text-fields.js';
+import { compileSeriesCatalog } from '../../src/content/series-catalog.js';
 import { runMessages } from '../../src/race/run-plan.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 
@@ -59,11 +60,11 @@ const refused = (index, messages, path) => {
 const line = (n) => 'x'.repeat(n);
 
 test("a message line holds the text layer's columns", () => {
-  assert.equal(MESSAGE_LINE_LENGTH, TEXT_COLUMNS);
+  assert.equal(TEXT_FIELDS.message, TEXT_COLUMNS);
 });
 
 test('an entry appearing on the road may say a join and, with stages, fork messages ahead and behind; a speaker may be left out', () => {
-  const message = { speaker: null, text: line(MESSAGE_LINE_LENGTH) };
+  const message = { speaker: null, text: line(TEXT_FIELDS.message) };
   const messages = {
     join: { speaker: 'Tony', text: "Hi! I'm Tony. Catch me if you can." },
     fork: { ahead: message, behind: { speaker: 'Tony', text: 'You win.' } },
@@ -95,13 +96,13 @@ test('messages are refused where their event cannot come, empty, or longer than 
   refused(1, { join: message, fork: { ahead: null, behind: null } }, '/fork');
   refused(
     1,
-    { join: null, fork: { ahead: { speaker: null, text: line(MESSAGE_LINE_LENGTH + 1) }, behind: null } },
+    { join: null, fork: { ahead: { speaker: null, text: line(TEXT_FIELDS.message + 1) }, behind: null } },
     '/fork/ahead/text',
   );
   // A line is at most the text layer's 40 columns; the speaker's with its colon after.
-  refused(1, { join: { speaker: null, text: line(MESSAGE_LINE_LENGTH + 1) }, fork: null }, '/join/text');
-  refused(1, { join: { speaker: line(MESSAGE_LINE_LENGTH), text: 'Hello.' }, fork: null }, '/join/speaker');
-  assert.ok(compiled(1, { join: { speaker: line(MESSAGE_LINE_LENGTH - 1), text: 'Hello.' }, fork: null }).ok);
+  refused(1, { join: { speaker: null, text: line(TEXT_FIELDS.message + 1) }, fork: null }, '/join/text');
+  refused(1, { join: { speaker: line(TEXT_FIELDS.speaker + 1), text: 'Hello.' }, fork: null }, '/join/speaker');
+  assert.ok(compiled(1, { join: { speaker: line(TEXT_FIELDS.speaker), text: 'Hello.' }, fork: null }).ok);
   // The text tiles' characters only.
   refused(1, { join: { speaker: null, text: 'Ciao — ciao' }, fork: null }, '/join/text');
   refused(1, { join: { speaker: 'X', text: 'Hello.', mood: 'happy' }, fork: null }, '/join/mood');
@@ -130,6 +131,6 @@ test("a speaker left out is its vehicle's manufacturer and model, which fits a l
   );
   for (const vehicle of vehicles) {
     const { speaker } = runMessages({ join: { speaker: null, text: '.' }, fork: null, onward: null }, vehicle).join;
-    assert.ok(speaker.length + 1 <= MESSAGE_LINE_LENGTH, speaker);
+    assert.ok(speaker.length <= TEXT_FIELDS.speaker, speaker);
   }
 });

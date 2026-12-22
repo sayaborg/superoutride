@@ -7,6 +7,7 @@ import { COURSE_FIGURES } from '../../src/course/course-figures.js';
 import { COURSE_TEXT_LIMITS } from '../../src/course/course-limits.js';
 import {
   CARD,
+  cardNameLines,
   createCardFaces,
   FACE_TURN,
   WORDS_SCROLL,
@@ -15,10 +16,11 @@ import {
 } from '../../src/shell/card-face.js';
 import { CARD_STYLES } from '../../src/shell/card-styles.js';
 import { coursePage } from '../../src/shell/course-page.js';
-import { drawSmallPrint, smallPrintDraws } from '../../src/shell/small-print.js';
+import { drawSmallPrint } from '../../src/shell/small-print.js';
 import { vehicleCard } from '../../src/shell/vehicle-card.js';
 import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
-import { VEHICLE_TEXT_LIMITS } from '../../src/vehicle/definition-document.js';
+import { TEXT_FIELDS } from '../../src/image/text-fields.js';
+import { TEXT_CHARACTER_ORDER, TEXT_CHARACTERS } from '../../src/image/text-tiles.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { spriteSetColors } from '../../src/vehicle/vehicle-sprite-set.js';
 import { SoftwareSurface } from '../../src/view/software-surface.js';
@@ -64,13 +66,18 @@ const faceOf = (page) => ({ name: page.title, line: '', dim: false, page });
 // The steps at which a page's face `face` has stood for `since` steps.
 const at = (face, since) => face * FACE_TURN.steps + since;
 
-test('the small print draws capitals, digits and its marks, and nothing else', () => {
-  assert.ok(smallPrintDraws("LENGTH 2.045KM L4/R5: 3.8% (MAX) +4'-1, A&B!?"));
-  assert.ok(!smallPrintDraws('km'));
-  const surface = new SoftwareSurface(16, 8);
-  drawSmallPrint(surface, 0, 0, 'I1', 0x7fff);
-  assert.equal(surface.pixels.filter((pixel) => pixel === 0x7fff).length, 9 + 8);
-  assert.throws(() => drawSmallPrint(surface, 0, 0, 'k', 0x7fff), RangeError);
+test('every character a document may write is drawn, and told apart, in the small print', () => {
+  const drawn = new Map();
+  for (const character of TEXT_CHARACTER_ORDER) {
+    assert.ok(TEXT_CHARACTERS.test(character));
+    const surface = new SoftwareSurface(4, 8);
+    drawSmallPrint(surface, 0, 0, character, 0x7fff);
+    const picture = surface.pixels.join();
+    // A small letter is its capital.
+    assert.equal(drawn.get(picture) ?? character.toUpperCase(), character.toUpperCase(), character);
+    drawn.set(picture, character.toUpperCase());
+  }
+  assert.throws(() => drawSmallPrint(new SoftwareSurface(4, 8), 0, 0, 'é', 0x7fff), RangeError);
 });
 
 test('in every style the plain cards and every face of the longest course the index admits stay within the card', () => {
@@ -154,45 +161,118 @@ test("in every style every delivered vehicle's card fits in each of its colors, 
   }
 });
 
-test('in every style the card of the longest vehicle the listing admits stays within the card', () => {
-  const { name, period, fact, engine, colorName } = VEHICLE_TEXT_LIMITS;
-  const W = (length) => 'W'.repeat(length);
-  for (const vehicle of vehicles) {
-    const { metadata, visuals } = vehicle.listing;
-    const colors = spriteSetColors(vehicle.spriteSet);
-    // The name unbroken and broken at a space, and every other text at its longest.
-    for (const manufacturer of [W(1), W(name / 2 - 1)]) {
-      const longest = {
-        ...vehicle,
-        listing: {
-          ...vehicle.listing,
-          metadata: {
-            ...metadata,
-            manufacturer,
-            model: W(name - manufacturer.length - 1),
-            period: W(period),
-            engine: W(engine),
-            officialLabel: W(fact),
-            physicsAnchor: { ...metadata.physicsAnchor, modelYear: W(fact) },
-          },
-          visuals: {
-            ...visuals,
-            colorNames: Object.fromEntries(colors.map((color) => [color, W(colorName)])),
-          },
-        },
-      };
-      for (const style of CARD_STYLES) {
-        const faces = createCardFaces(tiles, () => style);
-        const page = vehicleCard(
-          longest,
-          sets[longest.spriteSet.id],
-          { color: colors[0], changes: true },
-          driving,
-          style,
+// Texts of `length` characters that between them write every character a document may.
+const everyText = (length) =>
+  Array.from({ length: Math.ceil(TEXT_CHARACTER_ORDER.length / length) }, (_, i) =>
+    Array.from({ length }, (_, k) => TEXT_CHARACTER_ORDER[(i * length + k) % TEXT_CHARACTER_ORDER.length]).join(''),
+  );
+// `vehicle` with every text of its listing as long as its field, the `i`-th of the texts that write every character.
+const longestVehicle = (vehicle, i) => {
+  const text = (length) => {
+    const texts = everyText(length);
+    return texts[i % texts.length];
+  };
+  const { metadata, visuals } = vehicle.listing;
+  return {
+    ...vehicle,
+    listing: {
+      ...vehicle.listing,
+      metadata: {
+        ...metadata,
+        manufacturer: text(TEXT_FIELDS.vehicleName - 11),
+        model: text(10),
+        period: text(TEXT_FIELDS.period),
+        engine: text(TEXT_FIELDS.engine),
+        officialLabel: text(TEXT_FIELDS.officialLabel),
+        physicsAnchor: { ...metadata.physicsAnchor, modelYear: text(TEXT_FIELDS.modelYear) },
+      },
+      visuals: {
+        ...visuals,
+        colorNames: Object.fromEntries(
+          spriteSetColors(vehicle.spriteSet).map((color) => [color, 'W'.repeat(TEXT_FIELDS.colorName)]),
+        ),
+      },
+    },
+  };
+};
+const longestCourse = (course, i) => {
+  const [names, descriptions] = [COURSE_TEXT_LIMITS.nameCodeUnits, COURSE_TEXT_LIMITS.descriptionCodeUnits].map(
+    everyText,
+  );
+  return { ...course, name: names[i % names.length], description: descriptions[i % descriptions.length] };
+};
+
+test('in every style a card of the longest texts writes each of them whole: no text over another, under a fill or cut', () => {
+  // A canvas that keeps where each text stands, and refuses what would hide a part of one.
+  const checked = (name) => {
+    const texts = [];
+    const place = (x, y, width, height, line) => {
+      if (line.trim() === '') return;
+      const box = { x, y, width: width - 1, height, line };
+      assert.ok(
+        x >= 0 && y >= 0 && x + box.width <= CARD.columns * 8 && y + height <= CARD.rows * 8,
+        `${name}: ${line}`,
+      );
+      clear(box, line);
+      texts.push(box);
+    };
+    const clear = (box, what) => {
+      for (const text of texts)
+        assert.ok(
+          box.x >= text.x + text.width ||
+            text.x >= box.x + box.width ||
+            box.y >= text.y + text.height ||
+            text.y >= box.y + box.height,
+          `${name}: ${what} over ${text.line}`,
         );
-        for (let face = 0; face < page.faces; face++) draw(faces, faceOf(page), at(face, FACE_TURN.thin));
-      }
-    }
+    };
+    return {
+      texts,
+      clear,
+      mainColor: () => 1,
+      fill: (box) => clear(box, 'a fill'),
+      write: (column, row, line) => place(column * 8, row * 8, line.length * 8, 8, line),
+      ink: (x, y, line) => place(x, y, line.length * 8, 7, line),
+      small: (x, y, line) => place(x, y, line.length * 4, 5, line),
+      ornate: (x, y, line) => place(x, y, line.length * 8, 8, line),
+      title: (x, y, columns, line) =>
+        line.length <= columns
+          ? place(x, y, line.length * 8, 16, line)
+          : cardNameLines(line).forEach((part, i) => place(x, y + i * 8, part.length * 8, 8, part)),
+    };
+  };
+  for (const style of CARD_STYLES) {
+    const check = (name, pageOf, written = []) => {
+      const all = [];
+      // The page's own pictures are left out: its style says where they stand.
+      const page = pageOf({
+        ...style,
+        page(_, parts, face) {
+          const canvas = checked(`${style.id} ${name} ${face}`),
+            layout = style.page(canvas, parts, face);
+          for (const part of ['picture', 'chart', 'words'])
+            if (layout[part]) canvas.clear(layout[part].box, `the ${part}`);
+          all.push(...canvas.texts.map(({ line }) => line));
+          return layout;
+        },
+      });
+      const faces = createCardFaces(tiles, () => style);
+      for (let face = 0; face < page.faces; face++) draw(faces, faceOf(page), at(face, FACE_TURN.thin));
+      // Lines broken at spaces and small letters aside, each text is there to its last character.
+      const plain = (text) => text.replaceAll(' ', '').toUpperCase();
+      for (const text of written) assert.ok(plain(all.join('')).includes(plain(text)), `${style.id} ${name}: ${text}`);
+    };
+    courses.forEach((course, i) => check(course.id, (shown) => coursePage(longestCourse(course, i), shown)));
+    vehicles.forEach((delivered, i) => {
+      const vehicle = longestVehicle(delivered, i),
+        color = spriteSetColors(vehicle.spriteSet)[0],
+        { metadata, visuals } = vehicle.listing;
+      check(
+        vehicle.compiledVehicle.id,
+        (shown) => vehicleCard(vehicle, sets[vehicle.spriteSet.id], { color, changes: true }, driving, shown),
+        [metadata.physicsAnchor.modelYear, metadata.officialLabel, metadata.engine, visuals.colorNames[color]],
+      );
+    });
   }
 });
 

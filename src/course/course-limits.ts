@@ -1,3 +1,4 @@
+import { TEXT_FIELDS } from '../image/text-fields.js';
 import { RUN_RULE_LIMITS } from './run-rules.js';
 
 /** Admission ceilings, not device budgets. Derivation: content-and-gameplay.md, Numeric and resource domains. */
@@ -25,7 +26,8 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   activeStrips: 64,
   stripSlabs: 1048576,
   boundaryVertices: 65536,
-  gates: 2048,
+  /** So that every stage of a run is written in the HUD's digits. */
+  gates: 10 ** TEXT_FIELDS.stageDigits - 1,
   /** The courses a road coming in at a joining carries. */
   joiningCourses: RUN_RULE_LIMITS.competitors,
   lengthMeters: 42000,
