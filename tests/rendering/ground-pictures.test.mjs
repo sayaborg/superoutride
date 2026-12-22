@@ -325,3 +325,29 @@ test('a flipped picture lies on the ground as its mirror drawn unflipped, each p
   );
   assert.deepEqual(flipped.pixels, expected.pixels);
 });
+
+test("a pixel at a texel's edge meets the greater texel on a camera looking ahead and back, as a tire does", () => {
+  // Two texels, each opaque alone, the edge between them at pixel 100's centre.
+  const seen = (opaque, turned) => {
+    const shadow = {
+      kind: 'cast',
+      frame: { width: 2, height: 1, anchorX: 0, anchorY: 0, pattern: new IndexedPattern(2, 1, opaque) },
+      extend: null,
+      pictureWidth: 2,
+      dNear: 0,
+      dFar: 1,
+      texelsPerMeter: 1,
+      along: 1,
+      sTop: 1,
+      lLeft: -1,
+      rowTo: 1,
+    };
+    // Laterals −1 to 1 over 8 pixels, a texel 4 of them, about x = 100.5.
+    const [xGroundL, xGroundR] = turned ? [104.5, 96.5] : [96.5, 104.5];
+    return groundShadowSpans({ s: 0.5, y: 0, xGroundL, xGroundR }, [shadow], 200, [], 1);
+  };
+  assert.deepEqual(seen([1, 0], false), [96, 100]);
+  assert.deepEqual(seen([0, 1], false), [100, 104]);
+  assert.deepEqual(seen([1, 0], true), [101, 105]);
+  assert.deepEqual(seen([0, 1], true), [97, 101]);
+});

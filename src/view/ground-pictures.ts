@@ -252,17 +252,16 @@ interface GroundLine {
 }
 
 /**
- * One ground frame's texel row on one ground row: its left edge on screen, its pixels per texel, and whether it is seen
- * `turned`, its greater columns to the left, as a camera looking back sees what lies on the road.
+ * One ground frame's texel row on one ground row: where its texel edge 0 is on screen and its pixels per texel, negative
+ * where its greater columns are to the left, as a camera looking back sees what lies on the road.
  */
-const across = { row: 0, left: 0, scaleX: 0, turned: false };
+const across = { row: 0, left: 0, scaleX: 0 };
 
-/** Set `across` to texel row `row` of a frame `width` wide whose texel edge `u` is drawn at `edge + u × scale`. */
-function setAcross(row: number, edge: number, scale: number, width: number) {
+/** Set `across` to texel row `row` of a frame whose texel edge `u` is drawn at `left + u × scaleX`. */
+function setAcross(row: number, left: number, scaleX: number) {
   across.row = row;
-  across.turned = scale < 0;
-  across.left = across.turned ? edge + width * scale : edge;
-  across.scaleX = Math.abs(scale);
+  across.left = left;
+  across.scaleX = scaleX;
 }
 
 /** Where `ground`'s texels meet `line`'s pixels at fineness `k`, in `across`; false where none of its rows is there. */
@@ -270,7 +269,7 @@ function meet(ground: LyingPicture | GroundShadow, line: GroundLine, k: number):
   if (ground.kind === 'drawn') {
     const v = (pixelCentre(line.y, k) - ground.top) / ground.scaleY;
     if (!(v >= 0 && v < ground.frame.height)) return false;
-    setAcross(Math.floor(v), ground.left, ground.scaleX, ground.frame.width);
+    setAcross(Math.floor(v), ground.left, ground.scaleX);
     return true;
   }
   // The row's laterals run linearly from -1 at `xGroundL` to 1 at `xGroundR`, leftward on a camera looking back.
@@ -279,7 +278,7 @@ function meet(ground: LyingPicture | GroundShadow, line: GroundLine, k: number):
   if (ground.kind === 'cast') {
     const v = (ground.sTop - line.s) / ground.along;
     if (!(v >= 0 && v < ground.rowTo)) return false;
-    setAcross(Math.floor(v), centre + ground.lLeft * half, half / ground.texelsPerMeter, ground.frame.width);
+    setAcross(Math.floor(v), centre + ground.lLeft * half, half / ground.texelsPerMeter);
     return true;
   }
   // The row's depth from the picture camera, and the frame's row that camera saw there.
@@ -289,7 +288,7 @@ function meet(ground: LyingPicture | GroundShadow, line: GroundLine, k: number):
   const v = ground.v + pictureRowsAt(z, distance);
   if (!(v >= ground.rowFrom && v < ground.frame.height)) return false;
   const metres = pictureTexelAcross(z);
-  setAcross(Math.floor(v), centre + (ground.l - ground.u * metres) * half, half * metres, ground.frame.width);
+  setAcross(Math.floor(v), centre + (ground.l - ground.u * metres) * half, half * metres);
   return true;
 }
 
@@ -316,19 +315,26 @@ export function groundShadowSpans(
 
 /** The first and last pixels of a row `width` wide that `across`'s row of `frame`, continuing by `extend`, may meet. */
 function pixelReach(frame: SpriteFrame, extend: SpriteExtend | null, width: number, k: number): [number, number] {
-  const { left, scaleX, turned } = across;
+  const { left, scaleX } = across,
+    right = left + scaleX * frame.width,
+    turned = scaleX < 0;
   const toLeft = turned ? extend?.right : extend?.left,
     toRight = turned ? extend?.left : extend?.right;
   return [
-    toLeft ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1),
-    toRight ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(left + scaleX * frame.width, k)) + 1),
+    toLeft ? 0 : Math.max(0, Math.floor(pixelAt(Math.min(left, right), k) - 0.5) - 1),
+    toRight ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(Math.max(left, right), k)) + 1),
   ];
 }
 
-/** The column of `across`'s row, of a frame `columns` wide, that pixel `x`'s logical centre meets; any whole number. */
-function columnAt(x: number, columns: number, k: number): number {
-  const column = Math.floor((pixelCentre(x, k) - across.left) / across.scaleX);
-  return across.turned ? columns - 1 - column : column;
+/** The column of `across`'s row that pixel `x`'s logical centre meets, an edge the greater's; any whole number. */
+const columnAt = (x: number, k: number) => Math.floor((pixelCentre(x, k) - across.left) / across.scaleX);
+
+/** The pixels of `[x0, x1]` that meet columns `[start, end)` of `across`'s row, as `[from, to)`. */
+function runPixels(start: number, end: number, x0: number, x1: number, k: number): [number, number] {
+  const { left, scaleX } = across,
+    turned = scaleX < 0;
+  const from = pixelFrom(turned ? end : start, left, scaleX, k, x0, x1 + 1);
+  return [from, pixelFrom(turned ? start : end, left, scaleX, k, from, x1 + 1)];
 }
 
 /** Sort `[start, end)` pairs by start and join the ones that overlap or touch, in place. */
@@ -365,16 +371,13 @@ function mergeSpans(spans: number[]): number[] {
  * `right` on), so a wider frame (a shadow) reaches its neighbour's.
  */
 function frameRowSpans({ frame, extend, pictureWidth }: GroundShadow, width: number, out: number[], k: number): void {
-  const { row, left, scaleX, turned } = across;
+  const { row } = across;
   const [x0, x1] = pixelReach(frame, extend, width, k);
   if (x0 > x1) return;
   if (extend === null) {
     const { pattern } = frame;
     for (let r = pattern.firstRun(row), last = pattern.firstRun(row + 1); r < last; r++) {
-      const start = turned ? frame.width - pattern.runEnd(r) : pattern.runStart(r),
-        end = turned ? frame.width - pattern.runStart(r) : pattern.runEnd(r);
-      const from = pixelFrom(start, left, scaleX, k, x0, x1 + 1),
-        to = pixelFrom(end, left, scaleX, k, from, x1 + 1);
+      const [from, to] = runPixels(pattern.runStart(r), pattern.runEnd(r), x0, x1, k);
       if (from < to) out.push(from, to);
     }
     return;
@@ -388,7 +391,7 @@ function frameRowSpans({ frame, extend, pictureWidth }: GroundShadow, width: num
     read = NaN,
     opaque = false;
   for (let x = x0; x <= x1; x++) {
-    const texel = columnAt(x, frame.width, k);
+    const texel = columnAt(x, k);
     if (texel !== read) {
       read = texel;
       opaque = opaqueAt(texel);
@@ -438,7 +441,7 @@ export function paintGroundPictures(
     if (!meet(picture, line, k)) continue;
     const { frame, extend } = picture;
     const palette = picture.palette,
-      { row, left, scaleX, turned } = across,
+      { row, scaleX } = across,
       pattern = frame.pattern,
       base = row * frame.width;
     let band = 0;
@@ -451,7 +454,7 @@ export function paintGroundPictures(
     const [x0, x1] = pixelReach(frame, extend, width, k);
     if (extend) {
       for (let x = x0; x <= x1; x++) {
-        const column = extendedColumn(columnAt(x, frame.width, k), frame.width, extend);
+        const column = extendedColumn(columnAt(x, k), frame.width, extend);
         if (column < 0) continue;
         const index = pattern.indexAt(base + column);
         if (index !== 0) put(x, palette[index]!);
@@ -461,12 +464,9 @@ export function paintGroundPictures(
     const first = pattern.firstRun(row),
       last = pattern.firstRun(row + 1) - 1;
     for (let n = 0; n <= last - first; n++) {
-      const r = turned ? last - n : first + n;
-      const start = turned ? frame.width - pattern.runEnd(r) : pattern.runStart(r),
-        end = turned ? frame.width - pattern.runStart(r) : pattern.runEnd(r);
-      const from = pixelFrom(start, left, scaleX, k, x0, x1 + 1),
-        to = pixelFrom(end, left, scaleX, k, from, x1 + 1);
-      for (let x = from; x < to; x++) put(x, palette[pattern.indexAt(base + columnAt(x, frame.width, k))]!);
+      const r = scaleX < 0 ? last - n : first + n;
+      const [from, to] = runPixels(pattern.runStart(r), pattern.runEnd(r), x0, x1, k);
+      for (let x = from; x < to; x++) put(x, palette[pattern.indexAt(base + columnAt(x, k))]!);
     }
   }
   return written;
