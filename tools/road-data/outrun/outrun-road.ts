@@ -23,7 +23,7 @@ import {
 } from '../out-run-hardware/road-tables.js';
 
 /**
- * The stage numbers of the world edition, by row 1 to 5, left to right: the stage table the program at 0xE4CA copies
+ * The stage numbers of the world edition, by row 1 to 5, each row's right to left on the map: the stage table the program at 0xE4CA copies
  * to the shared RAM ($260010), its address and its longs less one the operands of `move.w #9, d0` at 0xE4D4 and
  * `lea.l $E49C, a1` at 0xE4DE, a row 8 bytes; row r (0 from) its first r + 1, the rest 0.
  */
