@@ -48,10 +48,14 @@ export function profileOf(
   kinks: readonly Kink[] = [],
 ): Profile {
   const cuts: number[] = [];
+  // The one cut each station lies on.
+  const cutOf = new Map<number, number>();
   for (const at of [...bends.flatMap((b) => [b.from, b.to]), ...breaks, ...kinks.map((k) => k.at)].sort(
     (a, b) => a - b,
-  ))
+  )) {
     if (!cuts.length || at - cuts.at(-1)! > SAME_STATION) cuts.push(at);
+    cutOf.set(at, cuts.length - 1);
+  }
   // Each node a piece's start or a kink, its grade and height there; past it the grade is constant until the next.
   const nodes: { from: number; to: number; curvature: number; grade: number; height: number }[] = [];
   const turns: Kink[] = [];
@@ -64,14 +68,14 @@ export function profileOf(
     // The tangent to this piece.
     height += grade * (from - last);
     last = from;
-    const change = kinks.reduce((sum, k) => (Math.abs(k.at - from) <= SAME_STATION ? sum + k.change : sum), 0);
+    const change = kinks.reduce((sum, k) => (cutOf.get(k.at) === i ? sum + k.change : sum), 0);
     if (change !== 0) {
       grade += change;
       turns.push({ at: from, change });
       nodes.push({ from, to: from, curvature: 0, grade, height });
     }
     const curvature = bends.reduce(
-      (k, b) => (b.from <= from + SAME_STATION && to <= b.to + SAME_STATION ? k + b.curvature : k),
+      (k, b) => (cutOf.get(b.from)! <= i && i < cutOf.get(b.to)! ? k + b.curvature : k),
       0,
     );
     if (curvature === 0 || to === from) continue;
