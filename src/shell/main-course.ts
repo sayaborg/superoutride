@@ -390,6 +390,7 @@ async function startPage(): Promise<void> {
         player,
         dev,
         mainPicture: mainPicture(screenPictures),
+        controlsPicture: screenPictures.get(CONTROLS_PICTURE.id)!,
         cardStyle,
       },
       {

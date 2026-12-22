@@ -18,7 +18,7 @@ import type { TilePicture } from '../image/tile-picture.js';
 import type { MusicTrack } from '../audio/music-document.js';
 import type { MusicCatalog } from '../content/recording-catalog.js';
 import type { PlayerRecord, VolumeName } from './player-record.js';
-import { latestTrack, recordedColor, type RunRequest } from './run-request.js';
+import { recordedColor, type RunRequest } from './run-request.js';
 import type { Screen } from './screen-host.js';
 import { clearRecordCards, settingCards } from './settings-screens.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
@@ -55,13 +55,15 @@ export interface SelectionCatalog {
   readonly spriteSets: Pick<PageSpriteSets, 'held' | 'read'>;
   /** The driving definition the vehicles run under: their cards' engines rev and their graphs end at its fuel cut. */
   readonly driving: CompiledDrivingDefinition;
-  /** The delivered tracks; the SETTINGS audition plays the latest, else the first. */
+  /** The delivered tracks, the first of which is the SETTINGS audition. */
   readonly music: MusicCatalog;
   readonly player: PlayerRecord;
   /** `dev=1`: DEV series, and the courses in no series, are offered. */
   readonly dev: boolean;
   /** The main picture (`mainPicture`), which the main world shows over the attract demo. */
   readonly mainPicture: TilePicture;
+  /** The picture of the controls, which LOADING stands on too (`CONTROLS_PICTURE`). */
+  readonly controlsPicture: TilePicture;
   /** The cards' style while their design is tried (K, 2026-11-12): the one shown, and SETTINGS' step to the next. */
   readonly cardStyle: { current(): CardStyle; step(by: -1 | 1): void };
 }
@@ -364,12 +366,7 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       {
         setVolume: devices.setVolume,
         // The rows' music plays on in SETTINGS and is its audition; where they are silent, a track plays for it.
-        audition: () =>
-          music.playing
-            ? () => {}
-            : devices.audition(
-                catalog.music.find((t) => t.id === latestTrack(player, catalog.music)) ?? catalog.music[0]!,
-              ),
+        audition: () => (music.playing ? () => {} : devices.audition(catalog.music[0]!)),
       },
       {
         controls: () => go(controlsRow(), 'thin'),
@@ -386,12 +383,12 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       back: () => (close(), 'back'),
     });
   };
+  // CONTROLS: the picture of the controls alone, as LOADING shows it.
   const controlsRow = (): CardRow =>
     row({
       kind: 'cards',
-      world: opened!.row.world,
-      path: [PATH_ROOT, 'SETTINGS'],
-      cards: [{ name: 'CONTROLS' }],
+      world: catalog.controlsPicture,
+      cards: [],
       back: () => (go(settingsRow('CONTROLS'), 'thin'), 'back'),
     });
   const clearRow = (): CardRow =>
