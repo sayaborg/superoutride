@@ -6,6 +6,9 @@ interface EngineTorquePoint {
   readonly torqueNewtonMeters: number;
 }
 
+/** The most forward gears a vehicle has: each is one digit, on the HUD and in a driver's plan, whose 0 is no gear. */
+const MAXIMUM_FORWARD_GEARS = 9;
+
 /** Automated MT with one clutch rule and an engine rotor; no converter or shift-duration model. */
 export interface AutomaticPowertrainDefinition {
   /** Authored engine size and cycle; friction torque derives from them with game-wide pressures. */
@@ -507,8 +510,11 @@ export function compileAutomaticPowertrainDefinition(
     throw new DefinitionDomainError('redlineRpm', 'redlineRpm must be greater than idleRpm');
   if (!(definition.finalDriveRatio > 0))
     throw new DefinitionDomainError('finalDriveRatio', 'finalDriveRatio must be > 0');
-  if (definition.gearRatios.length === 0)
-    throw new DefinitionDomainError('gearRatios', 'powertrain requires forward gear ratios');
+  if (definition.gearRatios.length === 0 || definition.gearRatios.length > MAXIMUM_FORWARD_GEARS)
+    throw new DefinitionDomainError(
+      'gearRatios',
+      `powertrain requires 1 to ${MAXIMUM_FORWARD_GEARS} forward gear ratios`,
+    );
   for (let i = 0; i < definition.gearRatios.length; i += 1) {
     const ratio = definition.gearRatios[i]!;
     if (!(ratio > 0) || !Number.isFinite(ratio))
