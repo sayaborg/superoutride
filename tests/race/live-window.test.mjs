@@ -180,6 +180,43 @@ test('a rival outside the window runs as a point and drives its vehicle again on
   for (let i = 1; i < crossings.length; i++) assert.ok(crossings[i] > crossings[i - 1]);
 });
 
+test("a rival's explosion and its driver's memory end at the window's end, and it comes back made anew", async () => {
+  let old = null,
+    backs = 0;
+  await run({
+    rivals: 1,
+    kmh: 50,
+    driveSeconds: 20,
+    seconds: 110,
+    each: (race, tick, scene) => {
+      const { body } = race.rivals[0];
+      const { s } = body.vehicle.course;
+      // 10 s on, it explodes just past the window's front end.
+      if (tick === 600) {
+        const at = race.player.actor.vehicle.course.s + WINDOW + 5;
+        const l = drivenLateral(body.driving, at);
+        placeVehicle(scene.runtime.readers, body.vehicle, body.model, { s: at, l, turn: 0, speed: 60 });
+        Object.assign(body.actor.contactResponse, { phase: 'exploding', sequence: 1 });
+        body.driving.net.standing = 100;
+        old = { actor: body.actor, driving: body.driving };
+      }
+      if (tick === 601) {
+        assert.ok(body.actor !== old.actor && body.driving !== old.driving);
+        assert.deepEqual([body.actor.contactResponse.phase, body.actor.contactResponse.sequence], ['driving', 0]);
+        assert.equal(body.driving.net.standing, 0);
+        assert.equal(body.vehicle.course.l, body.driving.line.at(s));
+        old = body.actor;
+      }
+      if (tick > 601 && body.actor !== old) {
+        backs++;
+        old = body.actor;
+        assert.equal(body.actor.contactResponse.sequence, 0);
+      }
+    },
+  });
+  assert.ok(backs > 0, 'it came back');
+});
+
 test('a rival coming from behind the stopped player keeps clear of the traffic there and passes it', async () => {
   const PLACED = 3000;
   let passed = 0,

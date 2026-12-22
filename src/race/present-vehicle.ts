@@ -1,14 +1,27 @@
 import type { Writable } from '../core/writable.js';
 import type { Vec3 } from '../core/vector3.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
-import { updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-physics.js';
+import { createVehicle, updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-physics.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
 import { drivenLateral, type VehicleDriving } from './vehicle-driving.js';
 import type { VehicleSighting } from './way.js';
 import type { VehicleWorld } from '../course/vehicle-world.js';
-import { advanceVehicleWithRecovery, recoverVehicle, type RecoveryState, type RecoveryTarget } from './recovery.js';
-import { advanceContactResponse, contactResponseStopped, type ContactResponseState } from './contact-response.js';
+import {
+  advanceVehicleWithRecovery,
+  createRecoveryState,
+  recoverVehicle,
+  type RecoveryState,
+  type RecoveryTarget,
+} from './recovery.js';
+import {
+  advanceContactResponse,
+  contactResponseStopped,
+  createContactResponse,
+  type ContactResponseState,
+} from './contact-response.js';
+import type { RunVehicle } from '../content/run-vehicle.js';
+import { AFTERFIRE_SALT, vehicleWord } from './seed-mix.js';
 
 /** A vehicle's mechanics: its live state, its model and its recovery state. */
 export interface VehicleActor {
@@ -19,8 +32,29 @@ export interface VehicleActor {
 }
 
 /**
+ * The mechanics of the vehicle `id` of the run of `seed`, a `vehicle` of `model` set down at a Route place at a speed:
+ * the one way a vehicle comes to be in a race, wherever and whenever it does, with nothing behind it.
+ */
+export function createVehicleActor(
+  world: VehicleWorld,
+  { vehicleDefinition }: RunVehicle,
+  model: VehicleModel,
+  at: { readonly s: number; readonly l: number; readonly initialSpeed: number },
+  seed: number,
+  id: string,
+): VehicleActor {
+  const vehicle = createVehicle(model, world, { ...at, seed: vehicleWord(seed, AFTERFIRE_SALT, id) });
+  return {
+    vehicle,
+    model,
+    recovery: createRecoveryState(vehicle),
+    contactResponse: createContactResponse(vehicleDefinition.listing.contactResponse),
+  };
+}
+
+/**
  * A vehicle present in the run, competitor or traffic, as contacts, placement, drivers and recovery read it: its
- * mechanics (`actor`, replaced when a competitor appears on the road), the driver driving it now (a rival's, a traffic
+ * mechanics (`actor`, replaced where a competitor comes on the road or goes off it), the driver driving it now (a rival's, a traffic
  * vehicle's or the player's takeover after GOAL; null while the player drives), its route position at the start of the
  * previous step, whether that step recovered it, the contact force on it, how drivers see it and its recovery step.
  * The race owns and writes every field.

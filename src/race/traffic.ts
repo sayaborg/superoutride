@@ -1,14 +1,16 @@
-import { AFTERFIRE_SALT, mix, vehicleWord } from './seed-mix.js';
+import { mix } from './seed-mix.js';
 import type { ResolvedTraffic, TrafficCandidate } from './run-setup.js';
 import type { createCourseLaneField } from './course-lane-field.js';
 import type { createLaneDriving } from './lane-driving.js';
 import type { createVehiclePlacement } from './vehicle-placement.js';
-import { createRecoveryState } from './recovery.js';
-import { createContactResponse } from './contact-response.js';
-import { createPresentVehicle, type createPresentVehicles, type PresentVehicle } from './present-vehicle.js';
+import {
+  createPresentVehicle,
+  createVehicleActor,
+  type createPresentVehicles,
+  type PresentVehicle,
+} from './present-vehicle.js';
 import { createVehicleDriving, laneLineOf, type VehicleDriving } from './vehicle-driving.js';
 import { createCompetitorObservation, type CompetitorObservation } from './competitor-observation.js';
-import { createVehicle } from '../vehicle/physics/vehicle-physics.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
 import type { VehicleWorld } from '../course/vehicle-world.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
@@ -177,28 +179,19 @@ export function createTrafficField(options: {
     // The first group's IDs are TRAFFIC_0001, … for positions 0, 1, …; the second's TRAFFIC_2_0001, ….
     const number = String(position + 1).padStart(4, '0');
     const id = `TRAFFIC_${group.index === 0 ? '' : `${group.index + 1}_`}${number}`;
-    const vehicle = createVehicle(model, runtime.readers, {
-      s,
-      l,
-      initialSpeed: speed,
-      seed: vehicleWord(options.seed, AFTERFIRE_SALT, id),
-    });
+    const actor = createVehicleActor(
+      runtime.readers,
+      candidate.vehicle,
+      model,
+      { s, l, initialSpeed: speed },
+      options.seed,
+      id,
+    );
     const color = candidate.colors[trafficDraw(seed, 'color', position, candidate.colors.length)]!;
     // Traffic plans in turn by its position on the Route.
     const driving = createVehicleDriving(driver, line, s, l, position);
     const motion: TrafficVehicle = Object.assign(
-      createPresentVehicle(
-        id,
-        {
-          vehicle,
-          model,
-          recovery: createRecoveryState(vehicle),
-          contactResponse: createContactResponse(candidate.vehicle.vehicleDefinition.listing.contactResponse),
-        },
-        driving,
-        driver.steering,
-        placement.recoveryPlace,
-      ),
+      createPresentVehicle(id, actor, driving, driver.steering, placement.recoveryPlace),
       {
         driving,
         group,
