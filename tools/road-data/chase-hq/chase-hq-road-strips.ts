@@ -230,14 +230,18 @@ export function chaseHqRoadStrips({ picture, levels, lane, back, lanes, stretche
       const pen = lines[Math.floor((k - 2) / 2)]!.pen;
       return parted(from, to, left, right, pen, null, frame, interval.left.road as 0 | 1);
     });
-  }; // The course's lanes' sides at `s` as a Section writes its lanes, each lane's width to the micrometre.
-  // (at its Section's end `end`, the widths before the cut).
+  };
+
+  // The course's lanes' sides at `s` as a Section writes its lanes, each lane's width to the micrometre, at its
+  // Section's end `end` the width before the cut.
   const writtenLaneSides =
     (end: number) =>
     (s: number): readonly [number, number] => [
       -[0, 1, 2].reduce((sum, k) => sum + micrometre(laneWidthAt(lanes[k]!, s, s === end)), 0),
       [3, 4, 5].reduce((sum, k) => sum + micrometre(laneWidthAt(lanes[k]!, s, s === end)), 0),
-    ]; // The course's road laid over a Section straight between `knots`: its lanes' sides, or `across` (metres right of P)
+    ];
+
+  // The course's road laid over a Section straight between `knots`: its lanes' sides, or `across` (metres right of P)
   // where its picture is not its lanes'; its centre P.
   const courseRoad = (
     { present, to }: SectionFrame,
