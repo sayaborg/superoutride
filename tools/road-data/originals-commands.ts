@@ -4,7 +4,7 @@
  * conversion in one order, each reading its zips from its ROM directory, and the originals' place made exactly what
  * they write; and every original's read account, a line a table.
  */
-import { courseImageNames, readCourseDocument } from '../../src/course/course-document.js';
+import { courseImageNames, type CourseDocument } from '../../src/course/course-document.js';
 import { namingSources } from './shared/conversion-errors.js';
 import { conversionName, ORIGINALS } from './originals-register.js';
 import { command, readSource, type RoadDataCommands } from './road-data-commands.js';
@@ -16,7 +16,6 @@ import {
   settleOutputs,
   told,
 } from './original-outputs.js';
-import type { OriginalOutputs } from './shared/conversion.js';
 import { tableKey } from './shared/sprite-rules.js';
 
 /** An error's diagnostics, else its message as one. */
@@ -27,22 +26,17 @@ function diagnosticsOf(error: unknown): readonly unknown[] {
   );
 }
 
-const COURSE = /^courses\/(.+)\.course\.json$/;
 const IMAGE = /^images\/(.+)\.json$/;
 
-/** The courses of `outputs` whose document or one of whose images is among `changed`, by course id. */
-function changedCourses(outputs: OriginalOutputs, changed: ReadonlySet<string>): string[] {
-  const courses: string[] = [];
-  for (const place of outputs.paths) {
-    const id = COURSE.exec(place)?.[1];
-    if (id === undefined) continue;
-    const read = readCourseDocument(JSON.parse(new TextDecoder().decode(outputs.bytes(place))), place);
-    if (!read.ok) throw new Error(`${place} does not read`);
-    if (changed.has(place) || courseImageNames(read.value).some((name) => changed.has(`images/${name}.json`)))
-      courses.push(id);
-  }
-  return courses;
-}
+/** Those of `courses`, by their ids, whose document or one of whose images is among `changed`. */
+const changedCourses = (courses: ReadonlyMap<string, CourseDocument>, changed: ReadonlySet<string>) =>
+  [...courses]
+    .filter(([id, course]) =>
+      [`courses/${id}.course.json`, ...courseImageNames(course).map((name) => `images/${name}.json`)].some((place) =>
+        changed.has(place),
+      ),
+    )
+    .map(([id]) => id);
 
 /**
  * The originals' commands ([Road data commands](../../docs/development.md#road-data-commands)): each conversion's own,
@@ -67,7 +61,7 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
         name = conversionName(original);
       try {
         const { zips, set } = await readSource(source, new Map());
-        const { outputs, report } = await raise(conversion, set);
+        const { outputs, courses, report } = await raise(conversion, set);
         const settled = await settleOutputs(outputs);
         for (const place of outputs.paths) writers.set(place, [...(writers.get(place) ?? []), name]);
         // K's table judges pictures some original draws: an image written or a piece a joined one draws.
@@ -75,7 +69,7 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
           drawn.add(tableKey(piece));
         for (const [place, bytes] of settled.writes) writes.set(place, bytes);
         const touched = new Set(settled.writes.keys());
-        changed.push(...changedCourses(outputs, touched));
+        changed.push(...changedCourses(courses, touched));
         pictures.push(...[...touched].filter((place) => IMAGE.test(place)));
         const diagnostics = check ? outputsDiagnostics(settled) : [];
         if (diagnostics.length) yield { ok: false, command: name, outputs: told(settled), diagnostics };
