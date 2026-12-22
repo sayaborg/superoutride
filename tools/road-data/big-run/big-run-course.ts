@@ -16,7 +16,8 @@ import { shadingNames } from '../shared/sprite-rules.js';
 import { VERTICAL_RULES } from '../shared/shared-constants.js';
 import { SkyBandsReport } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
-import { faceHeight, layBoardCourse, PARTED, partedStretches, type BoardCourseRoads } from '../jaleco/board-course.js';
+import { layBoardCourse } from '../jaleco/board-course.js';
+import { faceHeight, PARTED, partedStretches, type BoardCourseRoads } from '../jaleco/board-stage.js';
 import { zoomBoards, boardUses } from '../jaleco/zoom-boards.js';
 import {
   bigRunDescriptors,
