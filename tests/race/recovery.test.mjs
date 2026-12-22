@@ -4,6 +4,7 @@ import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { standsOnGrid } from '../../src/content/series-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
@@ -401,7 +402,7 @@ test('an engine rising from idle, or too little throttle to rise, delivers no dr
 
 test('READY does not count throttle, and the slowest vehicle starts from the grid without recovering', async (t) => {
   let slowest = { id: null, steps: 0 };
-  for (const entry of definitions.vehicles)
+  for (const entry of definitions.vehicles.filter(standsOnGrid))
     for (const ready of [idle, throttle]) {
       const { race, actor } = await run({ entry, ready });
       assert.equal(actor.recovery.stuckSteps, 0, `${entry.compiledVehicle.id}: READY counted`);
