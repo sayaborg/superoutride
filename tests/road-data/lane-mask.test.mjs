@@ -92,3 +92,22 @@ test("a side's edge still moving turns toward a newer change's lanes from where 
   assert.ok(near(at(lanes, back).e, 0) && near(at(lanes, back).d, 3.6));
   assert.ok(near(at(lanes, 400).d, 3.6) && at(lanes, 400).e === 0);
 });
+
+test('a newer change ends an older one still moving, though the edge stands just where the newer asks', () => {
+  // Right of P one lane becomes two over the 10 m from 10 m; before, just as and after it is one and a half, one again.
+  const two = { mask: 0x0c, at: 10, length: 10 };
+  const back = (at_) => laneWidths(STARTING, 0, 0x08, [two, { mask: 0x08, at: at_, length: 10 }], []);
+  for (const from of [10, 10 + 1e-7, 15, 20]) assert.equal(at(back(from), 40).e, 0, `one lane asked for at ${from} m`);
+  // Three lanes asked for from one, 10 m a lane, and two from where the edge stands at two.
+  const lanes = laneWidths(
+    STARTING,
+    0,
+    0x08,
+    [
+      { mask: 0x0e, at: 10, length: 10 },
+      { mask: 0x0c, at: 20, length: 10 },
+    ],
+    [],
+  );
+  assert.deepEqual([at(lanes, 40).e, at(lanes, 40).f], [3.6, 0]);
+});
