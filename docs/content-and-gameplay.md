@@ -1589,7 +1589,7 @@ Each procedure that produces a measured product has one record, its name, versio
 results, and one identity: the SHA-256 of the record's JSON ([procedure](../tools/authoring/procedure.ts)), as the course
 compiler's record is part of a course build identity. A code change that changes a procedure's results raises that
 procedure's version. The reference run (`REFERENCE_RUN`,
-`superoutride.reference-driving` version 14) records the race's fixed step, the run seed and the driver policy
+`superoutride.reference-driving` version 15) records the race's fixed step, the run seed and the driver policy
 `PLANNED_DRIVER` the standard driver drives by (its utilization is the driving definition's, part of each vehicle's
 digest). The lines it drives are an input of their own, held by their identity, not by the procedure that solved
 them. Authored values belong to the per-vehicle digest, so editing one vehicle does not invalidate unchanged

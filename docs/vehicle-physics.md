@@ -480,15 +480,16 @@ uses, so the wheel pair's inertia matrix is `diag(Ifront, Irear) + Ie*G^2 * [[f^
 reflected inertia passes through the driveline without loss; `drivelineEfficiency` is a loss on the engine's own
 torque only. The term is solved inside the same implicit step, never lagged. With one driven wheel (`f` of 0 or 1),
 `Ie*G^2` adds to that wheel's inertia, which is exact. Otherwise an outer monotone scalar solve finds the root of the
-residual `G*inertiaTorque - Ie*G^2*(f*omegaDotF + (1-f)*omegaDotR)`, which increases with the inertia torque with slope
-at least 1. It starts from the vehicle's last solved value `x0`: the root lies between `x0` and `x0` minus the
-residual there, and Illinois regula falsi narrows that bracket, bisecting whenever its secant point leaves it, until a
-residual or the bracket is within 1e-6 N m or the bracket holds no number inside it. Each trial runs the unchanged
-front and rear wheel solves. Every wheel-pair solve uses the same locked inertia: the drive-torque bounds (TCS,
-nose-up pitch protection, MSR), the protected pair (ABS, nose-down pitch protection) and all their trials. Unlocked or
-held, the wheels carry only their own inertia. A shift while locked keeps the wheel speeds and moves engine RPM to the
-new ratio; the clutch absorbs the engine's kinetic-energy difference, which is not modelled as a torque. The body
-wrench keeps its wheel-inertia terms; the engine rotor's reaction on the body is not modelled.
+residual `G*inertiaTorque - Ie*G^2*(f*omegaDotF + (1-f)*omegaDotR)`, which increases with the inertia torque with
+slope at least 1. It starts from the substep's last solved value `x0`, 0 at its first, so that a step's result is its
+starting state's alone: the root lies between `x0` and `x0` minus the residual there, and Illinois regula falsi
+narrows that bracket, bisecting whenever its secant point leaves it, until a residual or the bracket is within 1e-6 N
+m or the bracket holds no number inside it. Each trial runs the unchanged front and rear wheel solves. Every
+wheel-pair solve uses the same locked inertia: the drive-torque bounds (TCS, nose-up pitch protection, MSR), the
+protected pair (ABS, nose-down pitch protection) and all their trials. Unlocked or held, the wheels carry only their
+own inertia. A shift while locked keeps the wheel speeds and moves engine RPM to the new ratio; the clutch absorbs the
+engine's kinetic-energy difference, which is not modelled as a torque. The body wrench keeps its wheel-inertia terms;
+the engine rotor's reaction on the body is not modelled.
 
 While the clutch is at capacity, changing the opening does not change wheel torque, so a
 drive-torque upper bound below the capacity may be unreachable. The opening's upper bound is then
