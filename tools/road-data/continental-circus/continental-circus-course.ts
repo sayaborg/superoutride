@@ -244,8 +244,8 @@ const times = (road: { bends: readonly Bend[]; kinks: readonly Kink[] }, factor:
 
 /**
  * A color's runs over one bank period from place 0 (`BANK_PERIOD`), as the bank at each place gives it (`color`): each
- * its first place, its positions and its color, neighbours of one color one run, the last joined to the first round
- * the period.
+ * its first place, its positions and its color, neighbours of one color one run; the period's last and first stay two
+ * whatever their colors, as a strip takes the period from its start to its end (`placeStrips`).
  */
 function periodRuns(bank: (place: number) => number, color: (bank: number) => number) {
   const runs: { from: number; length: number; color: number }[] = [];
@@ -381,6 +381,7 @@ export function continentalCircusCourses(set: RomSet) {
         {
           at: t.at,
           face,
+          addresses,
           band: { name: stemOf(addresses), described: addresses.map(described), sides: 'both' as const },
         },
       ];
@@ -418,10 +419,9 @@ export function continentalCircusCourses(set: RomSet) {
     const screenBands = [
       ...stations.flatMap((t) =>
         t.addresses
+          .filter((a) => !bridges.some((p) => p.at === t.at && p.addresses.includes(a)))
           .map(described)
-          .filter(
-            (d) => d.type <= THING_TYPE.sideFace && !bridges.some((p) => p.at === t.at && p.band.described.includes(d)),
-          )
+          .filter((d) => d.type <= THING_TYPE.sideFace)
           .map((d) => ({ at: t.at, band: bandOf(d) })),
       ),
       ...bridges.map(({ at, band }) => ({ at, band })),
