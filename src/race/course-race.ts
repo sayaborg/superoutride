@@ -38,7 +38,8 @@ import {
 } from './planned-driver.js';
 import { courseBoundaryAt } from '../course/course-boundaries.js';
 import { roomy } from '../course/course-lanes.js';
-import { roadNotTakenMiddle, type RoadNotTaken } from '../course/course-parting.js';
+import { roadNotTakenMiddle } from '../course/course-parting.js';
+import { drivingFrom, inRun, wayEnd, wayLateral, type CompetitorStanding, type WayOff } from './competitor-standing.js';
 import { appearancePlace } from '../course/course-run.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import { createVehicle, placeVehicle, updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-physics.js';
@@ -199,13 +200,14 @@ export function createCourseRace(options: {
       pacing,
       /** The stages this competitor takes part in; null for the whole run. */
       stages,
-      /**
-       * Whether the competitor is in the run: one that has not yet appeared or has left is never moved, ranked,
-       * judged, drawn or voiced.
-       */
-      present: !appearsOnRoad,
-      /** Whether the competitor has entered the run; its leaving is final. */
-      appeared: !appearsOnRoad,
+      /** Where it stands in the run; the player drives throughout. */
+      standing: (appearsOnRoad
+        ? { kind: 'waiting', place: null }
+        : drivingFrom(actor.vehicle.course.s)) as CompetitorStanding,
+      /** Whether it is in the run (`inRun`). */
+      get present(): boolean {
+        return inRun(this.standing);
+      },
       observer: createRouteProgress(lines, body.vehicle.course),
       get progress() {
         return this.observer.state;
@@ -303,18 +305,13 @@ export function createCourseRace(options: {
     passS: playerActor.vehicle.course.s,
     /** Its top speed: its drivers' speed cap, the steady speed on a level straight (`RunMechanics.speedCap`). */
     speed: options.setup.mechanicsOf(rivalEntries[chaserIndex]!.vehicle).speedCap,
-    /** READY's fixed steps so far, and whether it has drawn level with the player. */
+    /** READY's fixed steps so far. */
     readySteps: 0,
-    passed: false,
   };
-  if (chaser) chaser.present = chaser.appeared = false;
+  if (chaser) chaser.standing = { kind: 'waiting', place: null };
   /** Where a CHASE rival is, or would be on a road reaching so far back, at READY's present step. */
   const chaseS = () => chase!.passS - chase!.speed * (READY_SECONDS - chase!.readySteps * SIM_DT);
   const competitors = [player, ...rivals];
-  // The rivals going on along a road not taken (`leave`), each with its way there.
-  const onWay = new Map<(typeof competitors)[number], WayOff>();
-  // The rivals outside the live window, running as points (`runPoint`), each with its speed plan's workspace.
-  const points = new Map<(typeof competitors)[number], ReturnType<typeof createPlannedDriverWorkspace>>();
   // The vehicles on the road. A rival going on along a road not taken, or running as a point, is present but not on it:
   // out of contact and out of every driver's sight.
   const road = createPresentVehicles(competitors.map((c) => c.body));
@@ -393,9 +390,6 @@ export function createCourseRace(options: {
   // where the road's lane first holds it. It waits for a later step while its lane there has no room for it, its place
   // lies on another vehicle's footprint, or a vehicle behind could not stop for it; then it drives from its lane's
   // centre (`driveFrom`).
-  const reached = new Map<(typeof rivals)[number], { readonly lane: LaneIntent; readonly opening: number }>();
-  // The rivals keeping their lanes on a road coming in, each with its racing line driving, held until it joins.
-  const joining = new Map<(typeof rivals)[number], VehicleDriving>();
   // The step's joins and parts, in order.
   const noPresence: readonly PresenceEvent[] = Object.freeze([]);
   let presence = noPresence;
@@ -408,7 +402,7 @@ export function createCourseRace(options: {
     if (laneField.roadLanes(s, own.width).includes(own.lane)) {
       takeLine(line.intent, s, laneField.targetL(s, own), line.offset!);
       line.target = (station: number) => laneField.targetL(station, line.intent);
-      return { driving: line, keeps: null };
+      return { driving: line, joins: null };
     }
     const driving: VehicleDriving = {
       ...line,
@@ -416,16 +410,7 @@ export function createCourseRace(options: {
       offset: null,
       target: (station: number) => laneField.targetL(station, own),
     };
-    return { driving, keeps: line };
-  };
-  const show = (c: (typeof rivals)[number], entry: RunEntry, at: { s: number; l: number; initialSpeed: number }) => {
-    c.body.actor = spawn(entry, at);
-    // It starts where it appears: it moved from nowhere, so its contacts sweep nothing before it.
-    Object.assign(c.body.previous, { s: at.s, l: at.l });
-    c.observer = createRouteProgress(lines, c.actor.vehicle.course, at.s);
-    c.present = c.appeared = true;
-    road.enter(c.body);
-    stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'join' }));
+    return { driving, joins: line };
   };
   const appear = () => {
     const playerS = player.actor.vehicle.course.s;
@@ -433,8 +418,8 @@ export function createCourseRace(options: {
       const c = rivals[i]!;
       const entry = rivalEntries[i]!;
       const { appears } = entry;
-      if (c.appeared || !appears) continue;
-      let place = reached.get(c);
+      if (c.standing.kind !== 'waiting' || !appears) continue;
+      let { place } = c.standing;
       if (!place) {
         if (playerGates + 1 !== entry.stages!.first) continue;
         // Its vehicle's width, as content compilation admits its place for it.
@@ -443,44 +428,51 @@ export function createCourseRace(options: {
         if (!('occurrence' in found)) continue;
         // Its lane as an index of the Section's lanes, from the Section's start.
         place = { lane: laneIntent(width, found.lane, found.occurrence.start), opening: found.opening };
-        reached.set(c, place);
+        c.standing = { kind: 'waiting', place };
       }
       const s = playerS + appears.offset;
-      const speed = player.actor.vehicle.speed + APPEARANCE_CLOSING;
-      const { lane } = place;
       if (s < place.opening) continue;
       // While it waits its lane goes on with the player, as every driver's does.
-      laneField.carry(lane, s);
-      if (!laneField.roomy(s, lane)) continue;
-      const own: LaneIntent = { ...lane };
-      const { driving, keeps } = driveFrom(c, s, own);
+      const own: LaneIntent = { ...place.lane };
+      laneField.carry(own, s);
+      c.standing = { kind: 'waiting', place: { ...place, lane: { ...own } } };
+      if (!laneField.roomy(s, own)) continue;
+      const { driving, joins } = driveFrom(c, s, own);
       const l = driving.target(s);
       if (placement.occupied(c.actor.model, s, l)) continue;
+      const speed = player.actor.vehicle.speed + APPEARANCE_CLOSING;
       const initialSpeed = laneDriving.appearanceSpeed(c.actor.model, s, driving.intent, driving.driver, speed);
       if (initialSpeed === null) continue;
       c.body.driving = driving;
-      if (keeps) joining.set(c, keeps);
-      show(c, entry, { s, l, initialSpeed });
+      c.body.actor = spawn(entry, { s, l, initialSpeed });
+      // It starts where it appears: it moved from nowhere, so its contacts sweep nothing before it.
+      Object.assign(c.body.previous, { s, l });
+      c.observer = createRouteProgress(lines, c.actor.vehicle.course, s);
+      c.standing = drivingFrom(s, joins);
+      road.enter(c.body);
+      stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'join' }));
     }
   };
   // A rival keeping its lane on a road coming in takes the racing line from where it is once its lane is a lane of the
   // road drivers drive.
   const join = () => {
-    for (const [c, line] of joining) {
+    for (const c of rivals) {
+      const { standing } = c;
+      if (standing.kind !== 'driving' || !standing.joins) continue;
+      const line = standing.joins;
       const { intent } = c.body.driving!;
       const { s, l } = c.actor.vehicle.course;
       laneField.carry(intent, s);
-      if (c.present && !laneField.roadLanes(s, intent.width).includes(intent.lane)) continue;
-      joining.delete(c);
-      if (!c.present) continue;
+      if (!laneField.roadLanes(s, intent.width).includes(intent.lane)) continue;
       takeLine(line.intent, s, l, line.offset!);
       line.target = (station: number) => laneField.targetL(station, line.intent);
       c.body.driving = line;
+      c.standing = { ...standing, joins: null };
     }
   };
   // A rival leaves the run, for good.
   const quit = (c: (typeof rivals)[number]) => {
-    c.present = false;
+    c.standing = { kind: 'left' };
     road.leave(c.body);
   };
   const depart = () => {
@@ -497,22 +489,10 @@ export function createCourseRace(options: {
   // road's middle taken, and otherwise leaves its physics and goes on along the road not taken's middle at the speed it
   // had, heading along it, out of contact (`goOn`), until that road ends or it is out of view. The next Section's
   // `parting` says which side its road takes and which of its Boundaries edge the road not taken.
-  const toParting = new Map<
-    (typeof competitors)[number],
-    {
-      readonly s: number;
-      readonly way: RoadBeside;
-      readonly notTaken: 1 | -1;
-      lane?: { readonly section: string; readonly index: number };
-    }
-  >();
-  // The forks each rival has reached in its last stage.
-  const lastForks = new Map<(typeof competitors)[number], number>();
   // A rival with stages reaches each fork ahead of it while it takes part, the parting at its stages' ends,
   // once, whichever of it and the player passes there first (K, 2026-12-08); the player
-  // first, at its last stage's, it leaves at once. Each one's next fork is the first beyond the station it was first
-  // seen at, or beyond the last fork it reached, on the Route as far as it is laid.
-  const forkAfter = new Map<(typeof competitors)[number], number>();
+  // first, at its last stage's, it leaves at once. Each one's next fork is the first beyond the station it drives from,
+  // or beyond the last fork it reached, on the Route as far as it is laid.
   const partingAfter = (s: number) =>
     runtime.route.occurrences.find((o) => o.start > s && o.section.parting)?.start ?? null;
   // The parting at the end of the occurrence at route station `s`, within `lookahead`, with its road not taken.
@@ -552,34 +532,31 @@ export function createCourseRace(options: {
   const leave = () => {
     const playerS = player.actor.vehicle.course.s;
     for (const c of rivals) {
-      if (!c.present || c.stages === null || onWay.has(c)) continue;
+      if (c.standing.kind !== 'driving' || c.stages === null) continue;
+      let standing = c.standing;
       const { s, l } = c.actor.vehicle.course;
-      if (!forkAfter.has(c)) forkAfter.set(c, s);
-      const fork = partingAfter(forkAfter.get(c)!);
+      const fork = partingAfter(standing.forkAfter);
       // A fork counts in the stage it lies in, wherever the rival is.
       const stage = fork === null ? Infinity : lines.stageAt(fork);
+      const last = stage === c.stages.last;
+      // Whether its next fork is the one it leaves at, its last stage's `fork`-th.
+      const leaves = last && standing.lastForks + 1 === c.stages.fork;
       if (fork !== null && stage <= c.stages.last && (s >= fork || playerS >= fork)) {
         const ahead = s >= fork && (playerS < fork || s >= playerS);
-        if (stage === c.stages.last) lastForks.set(c, (lastForks.get(c) ?? 0) + 1);
-        const leaves = stage === c.stages.last && lastForks.get(c) === c.stages.fork;
         stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'fork', ahead, leaves }));
-        forkAfter.set(c, fork);
         if (!ahead && leaves) {
-          toParting.delete(c);
-          joining.delete(c);
           quit(c);
           continue;
         }
+        c.standing = standing = { ...standing, forkAfter: fork, lastForks: standing.lastForks + (last ? 1 : 0) };
       }
-      if (joining.has(c)) continue;
-      const parting = toParting.get(c);
+      if (standing.joins) continue;
+      const { parting } = standing;
       if (!parting) {
-        // Its next fork, when that is the one it leaves at, its last stage's `fork`-th, within the lookahead.
-        if (stage !== c.stages.last || (lastForks.get(c) ?? 0) + 1 !== c.stages.fork) continue;
+        // The fork it leaves at, once within the lookahead.
+        if (!leaves || standing.forkAfter === fork) continue;
         const ahead = partingAhead(s, c.body.driving!.driver.terms.lookahead);
-        // Its next fork, the one it leaves at.
         if (!ahead || ahead.s !== fork) continue;
-        toParting.set(c, ahead);
         // The lane of its Section where the road not taken's middle begins: of the lanes at the Section's end there for its
         // vehicle (`roomy`) on the side not taken of their middle, the nearest to it.
         const { here, way, notTaken } = ahead;
@@ -595,10 +572,10 @@ export function createCourseRace(options: {
           if (!roomy(courseBoundaryAt(lane.width, end), width) || (centres[i]! - half) * notTaken <= 0) return;
           if (nearest < 0 || Math.abs(centres[i]! - begin) < Math.abs(centres[nearest]! - begin)) nearest = i;
         });
-        if (nearest < 0) continue;
+        const lane = nearest < 0 ? null : { section: here.section.id, index: nearest };
+        c.standing = { ...standing, parting: { s: ahead.s, way, notTaken, lane } };
         // Held to just short of the parting, the seam it ends at, which the lane need not cross.
-        toParting.get(c)!.lane = { section: here.section.id, index: nearest };
-        keepLane(c, nearest, ahead.s - 0.01);
+        if (lane) keepLane(c, nearest, ahead.s - 0.01);
         continue;
       }
       // A recovery before the parting puts it in the lane it recovers to: it heads for its lane again.
@@ -609,54 +586,44 @@ export function createCourseRace(options: {
       // At the parting: on the side of the road's middle taken it leaves the run there; else it goes on.
       const edges = laneField.roadEdges(s);
       const middle = (edges.left + edges.right) / 2;
-      toParting.delete(c);
       if (Math.sign(l - middle) !== parting.notTaken) {
         quit(c);
         continue;
       }
       // Its lateral off the road not taken's middle there closes evenly to none at that road's end.
-      const at = s - parting.way.start;
-      const off = l + parting.way.origin - roadNotTakenMiddle(parting.way.road, at);
-      onWay.set(c, { ...parting.way, at, from: at, off, speed: c.actor.vehicle.speed });
+      const { way } = parting;
+      const off = l + way.origin - roadNotTakenMiddle(way.road, s - way.start);
+      c.standing = { kind: 'onWay', way: { ...way, from: s, off, speed: c.actor.vehicle.speed } };
       road.leave(c.body);
     }
     // One gone on along a road not taken leaves at that road's end or out of view.
-    for (const [c, way] of onWay)
-      if (!c.present || way.at >= way.road.end || outOfView(c.actor.vehicle.course.s)) {
-        onWay.delete(c);
-        quit(c);
-      }
+    for (const c of rivals) {
+      const { s } = c.actor.vehicle.course;
+      if (c.standing.kind === 'onWay' && (s >= wayEnd(c.standing.way) || outOfView(s))) quit(c);
+    }
   };
   // One step along its way at its speed: the arc length moved in the Section's plan.
   const goOn = (c: (typeof competitors)[number], way: WayOff) => {
     const { body } = c;
-    body.previous.s = body.vehicle.course.s;
+    const end = wayEnd(way);
+    let { s } = body.vehicle.course;
+    body.previous.s = s;
     body.previous.l = body.vehicle.course.l;
     body.recovered = false;
     let step = way.speed * SIM_DT;
     const ds = 0.25;
-    while (step > 0 && way.at < way.road.end) {
-      const next = Math.min(way.road.end, way.at + ds);
-      const run = Math.hypot(next - way.at, wayLateral(way, next) - wayLateral(way, way.at));
-      if (run > step) {
-        way.at += ((next - way.at) * step) / run;
-        step = 0;
-      } else {
-        way.at = next;
-        step -= run;
-      }
+    while (step > 0 && s < end) {
+      const next = Math.min(end, s + ds);
+      const run = Math.hypot(next - s, wayLateral(way, next) - wayLateral(way, s));
+      s = run > step ? s + ((next - s) * step) / run : next;
+      step -= run;
     }
-    placeOnWay(c, way);
-  };
-  // Places one on its way where it is along it, heading along it.
-  const placeOnWay = (c: (typeof competitors)[number], way: WayOff) => {
-    const ds = 0.25;
-    const at = Math.min(way.at, way.road.end - ds);
-    const turn = Math.atan2(wayLateral(way, at + ds) - wayLateral(way, at), ds);
-    placeVehicle(runtime.readers, c.body.vehicle, c.body.model, {
-      s: way.start + way.at,
-      l: wayLateral(way, way.at) - way.origin,
-      turn,
+    // It is placed heading along its way.
+    const at = Math.min(s, end - ds);
+    placeVehicle(runtime.readers, body.vehicle, body.model, {
+      s,
+      l: wayLateral(way, s),
+      turn: Math.atan2(wayLateral(way, at + ds) - wayLateral(way, at), ds),
       speed: way.speed,
     });
   };
@@ -668,20 +635,14 @@ export function createCourseRace(options: {
   // drives its vehicle, its contacts sweeping nothing before it. Until it can enter it goes on as a point and tries again
   // at every step.
   const settlePoints = () => {
-    for (const c of points.keys()) if (!c.present) points.delete(c);
     for (const c of rivals) {
-      if (!c.present || onWay.has(c) || (c === chaser && !chase!.passed)) continue;
+      const { standing } = c;
+      if (standing.kind !== 'driving') continue;
       const outside = !live(c.actor.vehicle.course.s);
-      if (outside) {
-        if (!points.has(c)) {
-          points.set(c, createPlannedDriverWorkspace());
-          road.leave(c.body);
-        }
-        continue;
-      }
-      if (!points.has(c) || !enter(c)) continue;
-      points.delete(c);
-      road.enter(c.body);
+      if (outside === standing.point || (standing.point && !enter(c))) continue;
+      c.standing = { ...standing, point: outside };
+      if (outside) road.leave(c.body);
+      else road.enter(c.body);
     }
   };
   // A point enters the window where it is, or waits: whether it entered.
@@ -701,7 +662,7 @@ export function createCourseRace(options: {
     Object.assign(body.previous, { s, l });
     return true;
   };
-  const runPoint = (c: (typeof competitors)[number], workspace: ReturnType<typeof createPlannedDriverWorkspace>) => {
+  const runPoint = (c: (typeof competitors)[number]) => {
     const { body } = c;
     const driving = body.driving!;
     const { s } = body.vehicle.course;
@@ -717,7 +678,7 @@ export function createCourseRace(options: {
       runtime.route,
       null,
       driving.offset !== null,
-      workspace,
+      driving.workspace,
     );
     const next = s + speed * SIM_DT;
     const l = driving.target(next);
@@ -751,11 +712,11 @@ export function createCourseRace(options: {
   const chaseReady = (input: DrivingInput | null) => {
     const c = chaser!,
       s = chaseS();
-    if (!chase!.passed && s >= runtime.route.start) {
+    if (c.standing.kind !== 'driving' && s >= runtime.route.start) {
       const { intent, offset } = c.body.driving!;
-      if (!c.appeared) {
+      if (c.standing.kind === 'waiting') {
         takeLine(intent, chase!.passS, chase!.entry.beside!.l, offset!);
-        c.present = c.appeared = true;
+        c.standing = { kind: 'approaching' };
         road.enter(c.body);
       }
       const l = laneField.targetL(s, intent);
@@ -763,7 +724,7 @@ export function createCourseRace(options: {
       // It is where the rule places it: it moved from nowhere, so its contacts sweep nothing before it.
       Object.assign(c.body.previous, { s, l });
       if (s >= player.actor.vehicle.course.s) {
-        chase!.passed = true;
+        c.standing = drivingFrom(s);
         startPhase.release();
       }
     }
@@ -982,13 +943,11 @@ export function createCourseRace(options: {
         pacing.pace.update(c.progress.s - player.progress.s);
         pacing.set(pacing.pace.utilization);
       }
-      // A CHASE rival is where its rule places it until it draws level with the player.
-      if (c === chaser && !chase!.passed) continue;
-      const way = onWay.get(c);
-      const point = points.get(c);
-      if (way) goOn(c, way);
-      else if (point) runPoint(c, point);
-      else move(body, laneDriving.drive(body));
+      // An approaching rival is where its rule placed it (`chaseReady`).
+      if (c.standing.kind === 'onWay') goOn(c, c.standing.way);
+      else if (c.standing.kind === 'driving')
+        if (c.standing.point) runPoint(c);
+        else move(body, laneDriving.drive(body));
     }
     // Traffic drives as rivals do.
     trafficField.advance();
@@ -1187,7 +1146,7 @@ export function createCourseRace(options: {
      * so far back (K, 2026-11-20); null otherwise.
      */
     get approachGap(): number | null {
-      return chaser && !chaser.appeared && startPhase.status === 'READY'
+      return chaser?.standing.kind === 'waiting' && startPhase.status === 'READY'
         ? chaseS() - player.actor.vehicle.course.s
         : null;
     },
@@ -1330,23 +1289,3 @@ export type RaceFacts = Pick<
     readonly bestLapSeconds: number | null;
   };
 };
-
-/** A road not taken on the Route: where its Section begins and its lateral origin there. */
-interface RoadBeside {
-  readonly road: RoadNotTaken;
-  readonly start: number;
-  readonly origin: number;
-}
-/**
- * A way along a road not taken: how far along (native station), from where, at what speed, and its lateral off the
- * road's middle, `off` at its start, closing evenly to the middle at the road's end.
- */
-interface WayOff extends RoadBeside {
-  at: number;
-  readonly from: number;
-  readonly off: number;
-  readonly speed: number;
-}
-/** A way's native lateral at native station `at`: the road's middle and what remains of its offset. */
-const wayLateral = (way: WayOff, at: number) =>
-  roadNotTakenMiddle(way.road, at) + (way.off * (way.road.end - at)) / (way.road.end - way.from);
