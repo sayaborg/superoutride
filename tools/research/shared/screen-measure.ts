@@ -4,17 +4,17 @@
  * original's rows, against the original's screen frame by frame, both ways, each screen against its own level road. The
  * cost, its derivative and the look.
  */
-import { romDiffers } from './conversion-errors.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
-import { RENDER_FAR_DEPTH_METERS } from '../../../src/view/camera.js';
-import { DISTANCE_STEP_ROWS, HILL_ROWS, ROW_STEPS, ROW_STEP_SLACK } from './shared-constants.js';
+import { romDiffers } from '../../road-data/shared/conversion-errors.js';
+import {
+  FAR,
+  GAME_ROWS,
+  originalRowsARow,
+  type ReadingCamera,
+  type ScreenFrames,
+} from '../../road-data/shared/screen-frames.js';
+import { DISTANCE_STEP_ROWS, HILL_ROWS, ROW_STEPS, ROW_STEP_SLACK } from '../../road-data/shared/shared-constants.js';
 
-/** This game's screen rows: twice its horizon's row. */
-const GAME_ROWS = 2 * CAMERA_DEFINITION.horizonRow;
-/** The original's rows a row of this game's, its screen `screenRows` rows high. */
-export const originalRowsARow = (screenRows: number) => screenRows / GAME_ROWS;
-/** How far the read road is seen: as far as this game draws it. */
-export const FAR = RENDER_FAR_DEPTH_METERS;
 /**
  * The original's rows on their steps (Row steps): each a whole number of 1/`ROW_STEPS` row, so that the measure's choices
  * (a line's whole row, whether it is seen, whether a frame shows a hill) are made on the original's own values.
@@ -27,39 +27,6 @@ function onRowSteps(rows: Float64Array): Float64Array {
     return steps / ROW_STEPS;
   });
 }
-
-/** The original's screen, frame by frame. */
-export interface ScreenFrames {
-  /** Each frame's camera station, metres along the read road. */
-  readonly cameras: Float64Array;
-  /** Each frame's rows of the original's lines, near to far: the original's own, on its steps (`ROW_STEPS`). */
-  readonly rows: readonly Float64Array[];
-  /** Each frame's lines' distances from the reading camera, metres, ascending. */
-  readonly lineDistances: readonly Float64Array[];
-  /** Each frame's level road's rows at its lines: the original's own, or computed (a difference only). */
-  readonly levelRows: readonly Float64Array[];
-  /** The original's screen's rows (`SCREEN_ROWS`): its bottom cuts what it shows. */
-  readonly screenRows: number;
-  /** Each frame's weight in the cost; 1 where absent, 0 leaves a frame out. */
-  readonly weights?: Float64Array;
-}
-
-/** The camera that reads the road: its focal length in this game's rows, its eye and its distance behind the player. */
-export interface ReadingCamera {
-  readonly focal: number;
-  readonly eye: number;
-  readonly behind: number;
-  /** Whether it pitches with the grade under the player (this game's), or stays level (ENDURO RACER's). */
-  readonly tilts: boolean;
-}
-
-/** This game's camera, the product camera at rest. */
-export const GAME_CAMERA: ReadingCamera = Object.freeze({
-  focal: CAMERA_DEFINITION.focalLength,
-  eye: CAMERA_DEFINITION.height,
-  behind: CAMERA_DEFINITION.focalLength / 40,
-  tilts: true,
-});
 
 /** A road's measure against an original's screen, on `edges` + 1 cell borders `cell` metres apart. */
 export interface Measure {

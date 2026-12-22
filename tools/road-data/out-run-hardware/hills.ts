@@ -8,7 +8,7 @@ import { phaseGains, phaseUnit, stripePeriod, type ProgramClock, type HeightCoun
 import { driveTable, level, levelWords, procedureTick } from './height-procedure.js';
 import { instruction, word } from '../cpu/program-words.js';
 import type { HeightTable, WidthHeightPoint } from './road-tables.js';
-import { GAME_CAMERA, originalRowsARow } from '../shared/screen-measure.js';
+import { GAME_CAMERA, originalRowsARow } from '../shared/screen-frames.js';
 import { SCREEN_ROWS } from '../sega-16/display.js';
 
 /**

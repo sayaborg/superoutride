@@ -11,6 +11,7 @@ import { PENS, rgb555Of } from '../jaleco/palette.js';
 import type { RoadNumber } from '../jaleco/road-tables.js';
 import { SPRITE_TILE } from '../jaleco/zoom-sprites.js';
 import { STAGES } from './cisco-heat-backgrounds.js';
+import { stageGoal } from './cisco-heat-road.js';
 
 /** A record of an object. */
 export interface CiscoHeatObject {
@@ -77,6 +78,14 @@ export function objectScales(main: Uint8Array): readonly number[] {
 export function drawnAhead(main: Uint8Array): number {
   const [high, low] = instruction(main, 0xde0a, [0x0681, null, null], "the objects' distance ahead (addi.l)");
   return high * 0x10000 + low;
+}
+
+/**
+ * A stage's end: its goal, and on past it as far as its objects are drawn ahead of the car (`drawnAhead`), so that
+ * what the original shows past the goal from before it is laid (K, 2026-12-18).
+ */
+export function stageEnd(main: Uint8Array, stage: number): number {
+  return stageGoal(main, stage) + drawnAhead(main);
 }
 
 /**
