@@ -17,6 +17,12 @@ export interface RecordingHandle {
 
 const SILENT: RecordingHandle = Object.freeze({ pause() {}, resume() {}, stop() {}, fadeOut() {} });
 
+/** A scene and what was decoded on it, by recording. */
+interface SceneDecodes {
+  readonly scene: AudioScene;
+  readonly byId: Map<string, Promise<AudioBuffer | null>>;
+}
+
 /** A request the player holds: its recording, bus and options, its state and its playback on the current scene. */
 interface Request {
   readonly id: string;
@@ -46,21 +52,19 @@ export function createRecordingPlayer(
 ) {
   const failed = new Set<string>();
   const looped = new Set<Request>();
-  let scene: AudioScene | null = null,
+  // The scene with its decodes: they go with it, and a decode settles only into its own.
+  let current: SceneDecodes | null = null,
     begun = false;
-  // The decodes of one scene: a new scene starts a new map, and a decode settles only into its own.
-  let decodes = { owner: null as AudioScene | null, byId: new Map<string, Promise<AudioBuffer | null>>() };
-  const decode = (id: string, owner: AudioScene): Promise<AudioBuffer | null> => {
+  const decode = (id: string, owner: SceneDecodes): Promise<AudioBuffer | null> => {
     if (failed.has(id)) return Promise.resolve(null);
-    if (decodes.owner !== owner) decodes = { owner, byId: new Map() };
-    const { byId } = decodes;
+    const { scene, byId } = owner;
     const known = byId.get(id);
     if (known) return known;
     if (id.startsWith('music/')) for (const key of [...byId.keys()]) if (key.startsWith('music/')) byId.delete(key);
     const pending = read(id)
-      .then((bytes) => owner.decodeRecording(bytes))
+      .then((bytes) => scene.decodeRecording(bytes))
       .catch((error: unknown) => {
-        if (scene === owner && !failed.has(id)) {
+        if (current === owner && !failed.has(id)) {
           failed.add(id);
           onFailure(id, error);
         }
@@ -70,12 +74,12 @@ export function createRecordingPlayer(
     return pending;
   };
   // A request's playback on `owner`, from the recording's start, once it is decoded.
-  const bind = (request: Request, owner: AudioScene) => {
+  const bind = (request: Request, owner: SceneDecodes) => {
     request.playback = null;
     const binding = ++request.binding;
     void decode(request.id, owner).then((buffer) => {
-      if (!buffer || request.state === 'ended' || scene !== owner || request.binding !== binding) return;
-      request.playback = owner.createPlayback(buffer, request.bus, request.options);
+      if (!buffer || request.state === 'ended' || current !== owner || request.binding !== binding) return;
+      request.playback = owner.scene.createPlayback(buffer, request.bus, request.options);
       if (request.state === 'playing') request.playback.play();
     });
   };
@@ -88,24 +92,27 @@ export function createRecordingPlayer(
     begin(): void {
       begun = true;
     },
-    /** The scene playbacks are made on, or null while there is none; looped requests move to it. */
-    setScene(value: AudioScene | null): void {
-      scene = value;
+    /**
+     * The scene playbacks are made on, or null while there is none: the one before goes with all it decoded, and looped
+     * requests move to the new one.
+     */
+    setScene(scene: AudioScene | null): void {
+      current = scene && { scene, byId: new Map() };
       for (const request of looped)
-        if (value) bind(request, value);
+        if (current) bind(request, current);
         else request.playback = null;
     },
     /** Decode the recording `id` ahead of its first play. */
     prepare(id: string): void {
-      if (scene) void decode(id, scene);
+      if (current) void decode(id, current);
     },
     /** Play the recording `id` on `bus` from its start, once or looped, at `volume` (0–1). */
     play(id: string, bus: SoundBus, options?: Omit<PlaybackOptions, 'from'>): RecordingHandle {
       const loop = (options?.loop ?? null) !== null;
-      if (!scene && !(loop && begun)) return SILENT;
+      if (!current && !(loop && begun)) return SILENT;
       const request: Request = { id, bus, options, state: 'playing', playback: null, binding: 0 };
       if (loop) looped.add(request);
-      if (scene) bind(request, scene);
+      if (current) bind(request, current);
       return {
         pause() {
           if (request.state !== 'playing') return;
