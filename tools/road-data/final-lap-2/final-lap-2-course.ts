@@ -62,7 +62,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 34;
+export const FINAL_LAP_2_CONVERSION_VERSION = 35;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -497,6 +497,7 @@ export function finalLap2Courses(set: RomSet) {
       surface: finalLap2Surface({
         ...picture,
         edges: Array.from({ length: LAP_UNITS / STEP_UNITS }, (_, s) => columns[(s * STEP_UNITS) / ROW_UNITS]!),
+        lines: across.edges,
         centre: across.centre,
         metres,
         line,

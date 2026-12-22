@@ -78,15 +78,15 @@ export function bandStrips(
 }
 
 /**
- * A Strip of a road's surface: from and to stations of the lap, its laterals (none beyond the road), its color, and a
- * kerb's material where it is one (`KERB`; color alone otherwise).
+ * A Strip of a road's surface: from and to stations of the lap, its laterals (none beyond the road), and its color
+ * alone, or a kerb's material alone (`KERB`), which lies beneath its colors.
  */
 export interface SurfacePart {
   readonly from: number;
   readonly to: number;
   readonly left: Lateral | null;
   readonly right: Lateral | null;
-  readonly color: number;
+  readonly color: number | null;
   readonly material?: 'KERB';
 }
 
@@ -107,8 +107,7 @@ export function sectionSurface(
   to: number,
   at: (s: number) => ReturnType<ReturnType<typeof sectionStations>['at']>,
 ) {
-  const kerbSpans: { key: string; left: Lateral | null; right: Lateral | null; from: number; to: number }[] = [];
-  const strips = surface.flatMap(({ parts, every: given, count }) => {
+  return surface.flatMap(({ parts, every: given, count }) => {
     const every = micrometre(given);
     const [first, last] = [Math.min(...parts.map((p) => p.from)), Math.max(...parts.map((p) => p.to))];
     const placed = (p: SurfacePart, shift: number, a = from, b = to) => {
@@ -134,43 +133,12 @@ export function sectionSurface(
         k++;
         continue;
       }
-      // A repeat is of color alone: each kerb's columns take their material once, from its first time to its last.
-      const elements = parts.flatMap((p) => placed({ ...p, material: undefined }, k * every, -Infinity, Infinity));
-      const kerbs = new Map<string, SurfacePart[]>();
-      for (const p of parts)
-        if (p.material) {
-          const key = JSON.stringify([p.left, p.right]);
-          kerbs.set(key, [...(kerbs.get(key) ?? []), p]);
-        }
+      const elements = parts.flatMap((p) => placed(p, k * every, -Infinity, Infinity));
       out.push({ kind: 'repeat' as const, every, count: n, elements });
-      for (const [key, same] of kerbs)
-        kerbSpans.push({
-          key,
-          left: same[0]!.left,
-          right: same[0]!.right,
-          from: Math.min(...same.map((p) => p.from)) + k * every,
-          to: Math.max(...same.map((p) => p.to)) + (k + n - 1) * every,
-        });
       k += n;
     }
     return out;
   });
-  // Each kerb's columns' spans, joined where they meet or overlap, so that its material lies once beneath its times.
-  kerbSpans.sort((x, y) => x.key.localeCompare(y.key) || x.from - y.from);
-  const joined: typeof kerbSpans = [];
-  for (const span of kerbSpans) {
-    const last = joined.at(-1);
-    if (last && last.key === span.key && span.from <= last.to + 1e-6)
-      joined[joined.length - 1] = { ...last, to: Math.max(last.to, span.to) };
-    else joined.push(span);
-  }
-  return [
-    ...joined.flatMap((j) => {
-      const [start, end] = [Math.max(from, j.from), Math.min(to, j.to)];
-      return end - start > 1e-6 ? [stripElement(at(start), at(end), j.left, j.right, null, 'KERB')] : [];
-    }),
-    ...strips,
-  ];
 }
 
 /**
