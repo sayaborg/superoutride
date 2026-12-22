@@ -328,25 +328,26 @@ const ACROSS = 0.5;
 
 /**
  * A road's lateral beside P at P's station `s`, P's pose there `at`: where the line across P there meets the road whose
- * pose at its own station `t` is `pose(t)`, found from `t = s` (positions right of P, across P); refused where the road
- * heads more than 60° from P.
+ * pose at its own station `t` is `pose(t)`, found from `t = s` (positions right of P, across P), and that station; null
+ * where the road heads more than 60° from P, where none is taken.
  */
-function across(s: number, at: ArcPose, pose: (t: number) => ArcPose) {
-  return abreast(s, at, pose).lateral;
-}
-
-/** As `across`, with the road's own station `t` there. */
-function abreast(s: number, at: ArcPose, pose: (t: number) => ArcPose) {
+function abreast(s: number, at: ArcPose, pose: (t: number) => ArcPose): { t: number; lateral: number } | null {
   const [ux, uy] = [Math.cos(at.heading), Math.sin(at.heading)];
   let t = s;
   for (let n = 0; n < 8; n++) {
     const o = pose(t);
     const cos = Math.cos(o.heading - at.heading);
-    if (cos < ACROSS) throw contractUnmet(`A road beside P heads more than 60° from P at ${s}`);
+    if (cos < ACROSS) return null;
     t -= ((o.x - at.x) * ux + (o.y - at.y) * uy) / cos;
   }
   const o = pose(t);
   return { t, lateral: (o.x - at.x) * uy - (o.y - at.y) * ux };
+}
+
+/** What lies abreast of P at `s` (`abreast`), refused where nothing is taken there. */
+function taken<T>(there: T | null, s: number): T {
+  if (there === null) throw contractUnmet(`A road beside P heads more than 60° from P at ${s}`);
+  return there;
 }
 
 /**
@@ -359,7 +360,8 @@ function abreast(s: number, at: ArcPose, pose: (t: number) => ArcPose) {
  * - where they start apart, the second is laid from its own first pose, taken in the tables' plane as P's is, its miss
  *   where they first meet spread the same way.
  * Returns its partings, its pose at its own station (`pose`), and its lateral at P's station (`lateralAt`, positions
- * right of P, across P, 0 where the two are one), which is refused where it heads more than 60° from P.
+ * right of P, across P, 0 where the two are one), which is taken but where it heads more than 60° from P
+ * (`takenAt`), and refused there.
  */
 export function secondRoad(
   p: readonly ArcRecord[],
@@ -399,11 +401,12 @@ export function secondRoad(
     const f = (s - g.from) / (g.to - g.from);
     return { x: own.x - g.dx * f, y: own.y - g.dy * f, heading: own.heading };
   };
-  const lateralAt = (s: number) => (partingAt(s) ? across(s, P.pose(s), pose) : 0);
+  const there = (s: number) => (partingAt(s) ? abreast(s, P.pose(s), pose) : { lateral: 0 });
   return {
     partings: partings.map(({ from, to, meets, jumps, miss }): ArcParting => ({ from, to, meets, jumps, miss })),
     pose,
-    lateralAt,
+    takenAt: (s: number) => there(s) !== null,
+    lateralAt: (s: number) => taken(there(s), s).lateral,
   };
 }
 
@@ -412,7 +415,7 @@ export function secondRoad(
  * arcs](../../../docs/original-road-data.md#plan-from-a-tables-arcs)): the straight lines it turns between, each running
  * on through the point where they meet, the turn's middle abreast of it, the one it leaves (`leaves`) and the one it
  * takes (`takes`). A line `offset` positions right of one is taken at P's station `s` across P as a second road's
- * (positions right of P), and is refused where it heads more than 60° from P; `slant` is how many positions across P
+ * (positions right of P), where it is taken there (`taken`: it heads within 60° of P), and refused elsewhere; `slant` is how many positions across P
  * a position across the street spans there, the secant of the angle between them; `reach` how far along the street from
  * where they meet its middle line lies abreast of P's station `s`.
  */
@@ -434,9 +437,10 @@ export function crossingStreets(p: readonly ArcRecord[], pPlan: ReturnType<typeo
     });
   };
   const line = (heading: number) => ({
-    lateral: (s: number, offset = 0) => across(s, P.pose(s), street(heading, offset)),
+    taken: (s: number) => abreast(s, P.pose(s), street(heading, 0)) !== null,
+    lateral: (s: number, offset = 0) => taken(abreast(s, P.pose(s), street(heading, offset)), s).lateral,
     slant: (s: number) => 1 / Math.cos(heading - P.pose(s).heading),
-    reach: (s: number) => Math.abs(abreast(s, P.pose(s), street(heading, 0)).t - middle),
+    reach: (s: number) => Math.abs(taken(abreast(s, P.pose(s), street(heading, 0)), s).t - middle),
   });
   return { middle, leaves: line(a.heading), takes: line(b.heading) };
 }

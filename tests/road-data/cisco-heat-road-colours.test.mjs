@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   LAST_SKY_SET,
-  rowEntry,
+  rowEntries,
   SHOWN_SKY_LAYER,
   shownSkyFade,
   skyFade,
@@ -49,10 +49,10 @@ test("a row's entry is its stripe's word at its record's stripes and its phase, 
     stripes: 6,
   };
   // Position 1000 + 7: its phase 1007 mod 510 = 497, the byte 6 + 497 to an even one, 502: word 251, 27.
-  assert.equal(rowEntry(road, 1, record, 1007), (0x43 + (251 & 0x1f)) & 0x3f);
-  assert.equal(rowEntry(road, 2, record, 1007 + 510), rowEntry(road, 1, record, 1007));
+  assert.equal(rowEntries(road, 1)(record, 1007), (0x43 + (251 & 0x1f)) & 0x3f);
+  assert.equal(rowEntries(road, 2)(record, 1007 + 510), rowEntries(road, 1)(record, 1007));
   road[0x1621] = 0xff;
-  assert.throws(() => rowEntry(road, 1, record, 1007), /divu/);
+  assert.throws(() => rowEntries(road, 1)(record, 1007), /divu/);
 });
 
 const BASE = 0x10000;
