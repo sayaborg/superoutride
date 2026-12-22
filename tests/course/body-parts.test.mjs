@@ -24,8 +24,11 @@ const prepared = await compileCourseImages(
   ),
 );
 
-/** The course compiled with its first solid placement's body made `body` (its old one handed to it). */
-async function compiled(body) {
+/**
+ * The course compiled with its first solid placement's body made `body` (its old one handed to it) and its picture's
+ * saved document changed by `picture`.
+ */
+async function compiled(body, picture = null) {
   const document = structuredClone(prepared.document);
   const [section, index] = document.sections
     .map((s, i) => [i, s.sprites.findIndex((e) => e.kind === 'sprite' && e.body?.length === 1)])
@@ -38,7 +41,12 @@ async function compiled(body) {
     admitted.value,
     'body-parts',
     await courseFileSha256(admitted.value),
-    prepared.images,
+    prepared.images.map((image) => {
+      if (!picture || image.name !== placement.image) return image;
+      const saved = JSON.parse(new TextDecoder().decode(image.bytes));
+      picture(saved);
+      return { ...image, bytes: new TextEncoder().encode(JSON.stringify(saved)) };
+    }),
     materials,
   );
   return { admitted, result, section: document.sections[section].id };
@@ -82,4 +90,21 @@ test('a movable body is one part on its lateral, and a part stands within its pi
     result.diagnostics.map((d) => [d.code, d.path.replace(/^.*\/body/, '/body')]),
     [['invalid_placement', '/body/0/across']],
   );
+});
+
+test("a movable object's picture shows something and stands: else its placement is refused, by its place", async () => {
+  const breaks = ([part]) => [{ ...part, movable: { launchDegrees: 30, near: null } }];
+  assert.ok((await compiled(breaks)).result.ok);
+  for (const picture of [
+    (image) => image.indices.fill(0),
+    (image) => (image.lies = true),
+    (image) => (image.anchorY = image.height - 1.5),
+  ]) {
+    const { result } = await compiled(breaks, picture);
+    assert.equal(result.ok, false);
+    assert.deepEqual(
+      result.diagnostics.map((d) => [d.code, d.path.replace(/^\/sections\/\d+\/sprites\/\d+/, '')]),
+      [['invalid_placement', '/image']],
+    );
+  }
 });
