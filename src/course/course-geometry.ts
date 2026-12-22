@@ -1,12 +1,19 @@
 import { readonlyMap } from '../core/admission.js';
 import { CourseInputError, requireCourse } from './course-diagnostics.js';
 import { COURSE_DOCUMENT_LIMITS } from './course-limits.js';
-import { SECTION_END_JOINT, type CoursePosition, type SectionDocument } from './course-document.js';
-import { compilePlanPath, type PlanSegmentGeometry } from './geometry/plan-path.js';
+import { SECTION_END_JOINT, type CoursePosition, type PlanElement, type SectionDocument } from './course-document.js';
+import { compilePlanPath, type PlanStretch } from './geometry/plan-path.js';
 
 export type { CompiledPlanSegment } from './geometry/plan-path.js';
 export interface CompiledCoursePosition {
   readonly s: number;
+}
+
+/** A plan element as its curvature lays it. */
+export function planStretch(element: PlanElement): PlanStretch {
+  const { length } = element;
+  if (element.kind === 'straight') return { length, curvature: 0 };
+  return { length, curvature: (element.turn === 'right' ? 1 : -1) / element.radius };
 }
 
 /**
@@ -18,7 +25,6 @@ export function compileCourseGeometry(section: SectionDocument, path: string) {
   const check = (condition: boolean, index: number, message: string) =>
     requireCourse(condition, `${path}/plan/${index}`, message, 'invalid_plan');
   check(elements.length >= 1, 0, 'A Section requires at least one plan element');
-  const geometry: PlanSegmentGeometry[] = [];
   elements.forEach((element, i) => {
     const before = elements[i - 1];
     if (before?.kind === 'straight') check(element.kind !== 'straight', i, 'A straight cannot follow a straight');
@@ -35,17 +41,8 @@ export function compileCourseGeometry(section: SectionDocument, path: string) {
         i,
         `An arc turns less than once round, ${2 * Math.PI * element.radius} m at this radius`,
       );
-    geometry.push(
-      element.kind === 'straight'
-        ? { kind: 'straight', length: element.length }
-        : {
-            kind: 'arc',
-            radius: element.radius,
-            turn: ((element.turn === 'right' ? 1 : -1) * element.length) / element.radius,
-          },
-    );
   });
-  const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, geometry);
+  const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, elements.map(planStretch));
   const order = [...elements.map((element) => element.id), SECTION_END_JOINT];
   const stations = new Map<string, number>(elements.map((element, i) => [element.id, plan.segments[i]!.sStart]));
   stations.set(SECTION_END_JOINT, plan.length);

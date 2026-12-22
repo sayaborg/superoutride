@@ -145,20 +145,21 @@ export function buildPlan(layout: CourseLayout): LineLayer {
     labels: Label[] = [];
   for (const placed of layout.sections)
     for (const segment of placed.section.segments) {
-      const arc = segment.geometry.kind === 'arc' ? segment.geometry : null;
-      const color = !arc ? [230, 230, 230, 255] : arc.turn > 0 ? [255, 90, 90, 255] : [90, 160, 255, 255];
+      const { curvature } = segment;
+      const color = !curvature ? [230, 230, 230, 255] : curvature > 0 ? [255, 90, 90, 255] : [90, 160, 255, 255];
       lines.polyline(
         roadLine(layout, placed, segment.sStart, segment.sEnd, () => 0, [], 0.03),
         color,
       );
       const joint = across(layout, placed, segment.sStart, -3, 3, 0.03);
       lines.segment(joint.slice(0, 3), joint.slice(3), WHITE);
-      if (arc) {
+      if (curvature) {
+        const radius = 1 / Math.abs(curvature);
         const mid = (segment.sStart + segment.sEnd) / 2;
         labels.push({
           at: across(layout, placed, mid, 0, 0).slice(0, 3),
-          text: `R ${arc.radius.toFixed(arc.radius < 100 ? 1 : 0)} ${arc.turn > 0 ? 'right' : 'left'}`,
-          color: arc.turn > 0 ? '#f66' : '#69f',
+          text: `R ${radius.toFixed(radius < 100 ? 1 : 0)} ${curvature > 0 ? 'right' : 'left'}`,
+          color: curvature > 0 ? '#f66' : '#69f',
         });
       }
     }

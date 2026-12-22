@@ -1,5 +1,11 @@
 import { normalFromHeading, tangentFromHeading } from '../core/math.js';
-import { samplePlanPath, type CompiledPlanSegment, type PlanPath, type PlanPathSample } from './geometry/plan-path.js';
+import {
+  planSegmentFoot,
+  samplePlanPath,
+  type CompiledPlanSegment,
+  type PlanPath,
+  type PlanPathSample,
+} from './geometry/plan-path.js';
 import { FORMAT_STEP_METERS, MAXIMUM_VEHICLE_REACH } from './course-coordinate-domain.js';
 import { stripEdgeAt, stripSlabAt, type StripPiece } from './strip-slabs.js';
 import type { StripMaterial } from './strip-material.js';
@@ -102,39 +108,21 @@ export function createPlanClearance(path: PlanPath): (s: number, side: 1 | -1, b
  * that touch lies on the segment; otherwise infinite.
  */
 function touching(segment: CompiledPlanSegment, px: number, pz: number, nx: number, nz: number): number {
-  const { start } = segment;
-  if (segment.geometry.kind === 'straight') {
-    const tangent = tangentFromHeading(start.heading);
-    const normal = normalFromHeading(start.heading);
-    const offset = (px - start.x) * normal.x + (pz - start.z) * normal.z;
-    const facing = Math.sign(offset) * (nx * normal.x + nz * normal.z);
-    if (offset === 0 || facing >= 1) return Infinity;
-    const r = Math.abs(offset) / (1 - facing);
-    const along = (px + r * nx - start.x) * tangent.x + (pz + r * nz - start.z) * tangent.z;
-    return along >= 0 && along <= segment.sEnd - segment.sStart ? r : Infinity;
-  }
-  const { radius, turn } = segment.geometry;
-  // In the start's frame: `u` along its tangent, `v` toward the centre, (0, radius); the circle's normal likewise.
-  const sign = Math.sign(turn);
+  const { start, curvature } = segment;
+  // In the start's frame: `u` along its tangent, `v` along its right normal, and the circle's normal likewise.
   const tangent = tangentFromHeading(start.heading);
-  const normal = normalFromHeading(start.heading);
+  const right = normalFromHeading(start.heading);
   const [ax, az] = [px - start.x, pz - start.z];
-  const [u, v] = [ax * tangent.x + az * tangent.z, sign * (ax * normal.x + az * normal.z)];
-  const [nu, nv] = [nx * tangent.x + nz * tangent.z, sign * (nx * normal.x + nz * normal.z)];
-  // p's squared distance from the centre less the radius squared, and its offset from the centre along n.
-  const excess = u * u + v * v - 2 * radius * v;
-  // From outside, the circles touch it from without (if they reach it at all); from inside, from within.
-  const toward = radius * (1 + nv) - u * nu - v * nv;
-  const r =
-    excess > 0
-      ? toward > 0
-        ? excess / (2 * toward)
-        : Infinity
-      : -excess / (2 * (u * nu + v * nv + radius * (1 - nv)));
-  if (!(r < Infinity)) return Infinity;
-  const [uo, vo] = [u + r * nu, v + r * nv];
-  const swept = Math.atan2(uo / radius, 1 - vo / radius);
-  return (swept < 0 ? swept + 2 * Math.PI : swept) <= Math.abs(turn) ? r : Infinity;
+  const [u, v] = [ax * tangent.x + az * tangent.z, ax * right.x + az * right.z];
+  const [nu, nv] = [nx * tangent.x + nz * tangent.z, nx * right.x + nz * right.z];
+  // The segment's circle is `k(u² + v²) = 2v`, a straight's line at k = 0; p's side of it is the sign of the difference,
+  // and the circle about p + r·n touches it, on that side, at this r.
+  const excess = curvature * (u * u + v * v) - 2 * v;
+  const along = curvature * (u * nu + v * nv);
+  const r = excess > 0 ? excess / (2 * (1 + nv - along)) : -excess / (2 * (1 - nv + along));
+  if (!(r >= 0 && r < Infinity)) return Infinity;
+  const foot = planSegmentFoot(segment, u + r * nu, v + r * nv);
+  return foot >= 0 && foot <= segment.sEnd - segment.sStart ? r : Infinity;
 }
 
 /** One sample of the clearance on a side: its station, the clearance asked for there and the clearance up to it. */

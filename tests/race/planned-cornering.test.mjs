@@ -23,7 +23,7 @@ const driver = compilePlannedDriver(model, limits, 1, 90, true, 'grip');
 // resistance, `rolling`, may differ there.
 function repeatingRoad(rolling, rise) {
   const radius = 490 / (4 * Math.PI);
-  const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, [{ kind: 'arc', radius, turn: 4 * Math.PI }]);
+  const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, [{ length: 4 * Math.PI * radius, curvature: 1 / radius }]);
   const circle = createPlanCoordinateReader(plan.segments, plan.length, (_s, out) => {
     out.left = -50;
     out.right = 50;
