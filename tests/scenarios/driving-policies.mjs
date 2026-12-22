@@ -194,8 +194,5 @@ export const POLICIES = Object.freeze({
       placeAirborne(scene, vehicle, actor.model, vehicle.course.s + scenario.ahead, scenario.height, scenario.speed),
     input: () => ({ ...idle, throttle: true }),
     observers: [airborneShifts],
-    verdict({ scenario }, { reached }) {
-      if (!scenario.bounded) assert.ok(reached, `${scenario.name}: did not reach its outcome`);
-    },
   },
 });

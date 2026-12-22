@@ -8,7 +8,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
-import { createCameraRig, resetCameraRig, updateCamera } from '../../src/view/camera.js';
+import { createCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { DEFAULT_CAMERAS } from '../../src/shell/player-record.js';
 import { createLogicalFrame } from '../../src/view/display-scale.js';
@@ -171,8 +171,8 @@ async function assembleRun(course, scenario, policy) {
 /**
  * Drives a run from READY for the scenario's seconds after it, or until its ending and `afterEndingSeconds` more: each
  * fixed step takes the policy's input (none while READY holds the player), advances the race, the camera and the puffs,
- * shows the step to every observer, and renders a frame every second, at a recovery, at the ending and every tenth of
- * a second outside the domain. A run without a finish ends once the player has completed `endAfterLaps` laps.
+ * shows the step to every observer, and renders a frame every second, at the ending and every tenth of a second outside
+ * the domain. A run without a finish ends once the player has completed `endAfterLaps` laps.
  */
 function drive(run, policy, observers) {
   const { scenario, scene, race, entry, vehicle, puffs, competitors } = run;
@@ -220,7 +220,6 @@ function drive(run, policy, observers) {
     const step = race.advance(held ? idle : policy.input(run));
     if (scenario.endAfterLaps && race.player.progress.acceptedFinishCount >= scenario.endAfterLaps && race.endable)
       race.end();
-    if (step.recovered) resetCameraRig(rig);
     camera = updateCamera(
       rig,
       scene.world,
@@ -236,7 +235,7 @@ function drive(run, policy, observers) {
     const first = ended && endedAt === null;
     if (first) endedAt = tick;
     for (const observer of observers) observer.step?.({ tick, step, held, shiftBefore, previous, camera, ended });
-    if (tick % 60 === 0 || step.recovered || first || (!vehicle.course.inDomain && tick % 6 === 0)) render();
+    if (tick % 60 === 0 || first || (!vehicle.course.inDomain && tick % 6 === 0)) render();
     reached = ended && tick - endedAt >= (scenario.afterEndingSeconds ?? 0) * STEPS_PER_SECOND;
   }
   return { ticks, frames, reached };

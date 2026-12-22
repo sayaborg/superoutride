@@ -230,7 +230,10 @@ test("stage 1's rival appears at its point once the player is its offset behind:
   assert.deepEqual([appears.section, appears.lane], ['coconut-beach', 'e']);
   for (let tick = 0; tick < 120 / SIM_DT && !esprit.present; tick++) {
     race.advance(null);
+    // An absent rival is neither observed nor counted in the position.
     for (const other of later) assert.equal(other.present, false);
+    assert.equal(race.observe().rivals.length, esprit.present ? 1 : 0);
+    assert.equal(race.standing.count, esprit.present ? 2 : 1);
     if (esprit.present) break;
     const { s } = race.player.actor.vehicle.course;
     // Until the player is its offset behind the point it is absent.

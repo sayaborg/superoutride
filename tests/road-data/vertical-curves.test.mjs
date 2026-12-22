@@ -176,7 +176,7 @@ test('a lap the limit holds so that it no longer closes in height stops the conv
 const keepsTheRule = (p, q, length, radii, limit) => {
   const [fall, rise] = [1 / radii.crest, 1 / radii.dip];
   for (const b of q.bends) assert.ok(b.curvature >= -fall * (1 + 1e-9) && b.curvature <= rise * (1 + 1e-9));
-  assert.ok(q.kinks.every((k) => k.at === 0 || Math.abs(k.change) < 1e-9));
+  assert.deepEqual(q.kinks, []);
   // The curves, adjacent bends of one radius one.
   const laid = [];
   for (const b of q.bends

@@ -393,7 +393,7 @@ test('SELECT SERIES plays the series in focus once it rests; the world keeps it,
   send('PAUSE');
   for (let i = 0; i < CARD_STEPS.rest; i++) screen.tick();
   send('PAUSE');
-  assert.ok(log.music.every(([kind, id]) => kind === 'play' && id === entry.titleTrack.id));
+  assert.deepEqual(log.music, []);
   // FREE PLAY's card plays nothing, nor its rows; back to TITLE fades out.
   log.music.length = 0;
   send('RIGHT');
