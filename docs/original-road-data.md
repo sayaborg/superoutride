@@ -1406,7 +1406,8 @@ it a course image, the originals differing only by their flags and K's table. It
 - **Base.** A picture's base point is its original's: OUTRUN's and TURBO OUTRUN's the anchor its routine draws it at
   (its bottom edge, its middle row, H/2 − 0.5, or its top edge; `anchorPoint`), SUPER HANG-ON's and ENDURO RACER's its
   bottom edge, the other originals' the row their chapters name, their ROM's bottom row where it draws a picture from
-  there (`partsOnGrid` has no default row). Its image keeps the original's rows, its bottom edge the
+  there (`partsOnGrid` has no default row). A middle between two edges of the image's rows is written
+  at the nearest edge, the lower of two as near (`namedBoardMaster`). Its image keeps the original's rows, its bottom edge the
   original's, so that what lies below the base point folds onto the nearer ground ([Sprites and
   Painter](architecture.md#sprites-and-painter)) and the rest stands (`partsOnGrid`). A picture sunk into the ground
   keeps its height, and one wholly below it is not placed (`liesBelowGround`).

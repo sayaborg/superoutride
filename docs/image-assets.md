@@ -27,7 +27,8 @@ format; vehicle pictures use the [vehicle sprite sets](#vehicle-sprite-sets)'s.
 ```
 
 An image stands on its bottom edge: its anchor is `(anchorX, H − 0.5)`, the height following from `H` alone, unless it
-carries `anchorY` (texel centres, −0.5 ≤ anchorY ≤ H − 0.5), written only for a picture folding above its bottom edge:
+carries `anchorY` (texel centres, −0.5 ≤ anchorY ≤ H − 0.5), its ground line, which lies on an edge between two rows: a
+whole number less a half, so a row stands or lies whole. It is written only for a picture folding above its bottom edge:
 what lies on the ground at the original's anchor, a picture whose ground painted at its foot lies below its base, a
 roadside wall folding at the ground's row. A shadow keeps its own `anchorY`. The default anchor, which drawn pictures take, is the middle of the bottom edge, `((W − 1)/2, H − 0.5)`. An image is its full size
 alone, `W` by `H` texels at 40 texels/m, which defines physical width; a course sprite's solid width is bounded by it,
@@ -309,7 +310,7 @@ actual width is that integer divided by 40. The uniform scale is master width/cr
 height is the ceiling of scaled crop height, with transparent fractional-row padding.
 
 The source anchor is an original-image texel-center coordinate across and, with `y`, down, each mapping by pixel edges
-to `(sourceAnchor+0.5-cropOrigin)*scale-0.5`: `x` to the master's `anchorX` and `y` to its `anchorY`, the ground row.
+to `(sourceAnchor+0.5-cropOrigin)*scale-0.5`: `x` to the master's `anchorX` and `y` to the ground line nearest it, its `anchorY`.
 Without `y` the master stands on its bottom edge. Fractional/outside anchors are valid.
 Exact overlap-area integration applies to reduction and enlargement. Straight alpha weights opaque color before the
 common binary coverage threshold. The supplied palette has 16 slots, including unused slot zero. Output is the

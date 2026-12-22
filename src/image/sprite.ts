@@ -99,7 +99,10 @@ export interface CourseImageDocument {
   readonly height: number;
   /** Its base point across. */
   readonly anchorX: number;
-  /** Its base point down, texel centres, where it folds; absent, its bottom edge, `height − 0.5`. */
+  /**
+   * Its base point down, texel centres, where it folds: its ground line, an edge between two of its rows, so a whole
+   * number less a half (`groundLineY`); absent, its bottom edge, `height − 0.5`.
+   */
   readonly anchorY?: number;
   readonly defaultPalette: string;
   readonly palettes: Readonly<Record<string, SpritePalette>>;
@@ -134,6 +137,9 @@ function readFrameIndices(value: unknown, path: string, width: number, height: n
 
 const has = (value: unknown, key: string) => typeof value === 'object' && value !== null && Object.hasOwn(value, key);
 
+/** The ground line nearest `y` (texel centres): the edge between two rows a picture standing there folds at. */
+export const groundLineY = (y: number) => Math.round(y + 0.5) - 0.5;
+
 /** Completed-image admission, its picture's and its shadow's texels taken from `area`, a course's or its own. */
 export function readCourseImage(value: unknown, area = new PictureArea(COURSE_PICTURE_AREA)): CourseImage {
   const document = readDocument(
@@ -163,11 +169,17 @@ export function readCourseImage(value: unknown, area = new PictureArea(COURSE_PI
   const height = readNumber(document.height, '/height', extent);
   area.take(width, height, '/height');
   const anchorX = readNumber(document.anchorX, '/anchorX');
-  // A picture stands on its bottom edge unless its anchor's height is given, within the picture.
+  // A picture stands on its bottom edge unless its anchor's height is given, an edge of its rows.
   const anchorY =
     document.anchorY === undefined
       ? height - 0.5
       : readNumber(document.anchorY, '/anchorY', { min: -0.5, max: height - 0.5 });
+  requireAdmission(
+    anchorY === groundLineY(anchorY),
+    'invalid_value',
+    '/anchorY',
+    "A picture's ground line lies between two of its rows, at a whole number less a half",
+  );
   const continues = document.extend === undefined ? undefined : readExtend(document.extend, '/extend', width, height);
   const extend = continues === undefined ? {} : { extend: continues };
   if (document.lies !== undefined)

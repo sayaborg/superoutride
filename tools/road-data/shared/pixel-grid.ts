@@ -3,7 +3,7 @@
  * the pixels' aspect, a pixel's texels, chosen lines, a picture turned as shown, a palette's name
  * and a board's master.
  */
-import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
+import { groundLineY, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
 
 /** `pixels`, `width` wide, turned as shown: mirrored left to right, flipped upside down. */
 export function turned(pixels: ArrayLike<number>, width: number, mirrored: boolean, flipped = false): number[] {
@@ -61,7 +61,7 @@ export const boardColors = (pens: readonly number[], transparent: readonly numbe
 
 /**
  * A board's master: `indices` on its texel grid in each of `palettes`' colors (`colors`, the first palette its
- * default), its base point (`anchorY` written where it is given and not the bottom edge's) and what more it carries
+ * default), its base point (`anchorY` written where it is given and not the bottom edge's, at the ground line nearest it) and what more it carries
  * (`more`, in its order).
  */
 export function boardMaster(
@@ -86,6 +86,7 @@ export function namedBoardMaster(
   palettes: readonly { readonly name: string; readonly colors: readonly number[] }[],
   more: Partial<CourseImageDocument> = {},
 ): CourseImageDocument {
+  const ground = anchor.y === undefined ? grid.height - 0.5 : groundLineY(anchor.y);
   return {
     format: 'superoutride.course-image',
     version: 10,
@@ -93,7 +94,7 @@ export function namedBoardMaster(
     width: grid.width,
     height: grid.height,
     anchorX: anchor.x,
-    ...(anchor.y === undefined || anchor.y === grid.height - 0.5 ? {} : { anchorY: anchor.y }),
+    ...(ground === grid.height - 0.5 ? {} : { anchorY: ground }),
     defaultPalette: palettes[0]!.name,
     palettes: Object.fromEntries(palettes.map((p) => [p.name, { colors: p.colors }])),
     indices,
