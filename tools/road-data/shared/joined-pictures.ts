@@ -367,9 +367,12 @@ export function bandOrder(
  * floating piece of which it stands alone, in no thing (K, 2026-12-12), is not baked:
  * its pieces stay pieces, but its floating pieces that touch and are never placed apart (touching no other floating
  * piece) are baked as one band. Any other thing is baked whole. A piece is its `id`: a
- * mirrored one another piece.
+ * mirrored one another piece. `others` are placements more, each in no thing, that count as reuse alone.
  */
-export function joinPlan(roads: readonly (readonly PlanPiece[])[]): RoadPlan[] {
+export function joinPlan(
+  roads: readonly (readonly PlanPiece[])[],
+  others: readonly Pick<PlanPiece, 'id' | 'floats'>[] = [],
+): RoadPlan[] {
   const things = roads.map((pieces) => touchingThings(pieces));
   // An arrangement: its pieces' ids at their laid places, in no order.
   const arrangement = (pieces: readonly PlanPiece[], thing: TouchingThing) => {
@@ -384,6 +387,8 @@ export function joinPlan(roads: readonly (readonly PlanPiece[])[]): RoadPlan[] {
   const alone = new Set<string>();
   const arrangements = new Map<string, Set<string>>();
   const apart = new Set<string>();
+  const standAlone = ({ id, floats }: Pick<PlanPiece, 'id' | 'floats'>) => (floats ? apart : alone).add(id);
+  others.forEach(standAlone);
   roads.forEach((pieces, r) => {
     const grouped = new Set<number>();
     for (const thing of things[r]!) {
@@ -398,10 +403,8 @@ export function joinPlan(roads: readonly (readonly PlanPiece[])[]): RoadPlan[] {
         else if (!partnered.has(k)) apart.add(id);
       }
     }
-    pieces.forEach(({ id, floats }, k) => {
-      if (grouped.has(k)) return;
-      if (floats) apart.add(id);
-      else alone.add(id);
+    pieces.forEach((piece, k) => {
+      if (!grouped.has(k)) standAlone(piece);
     });
   });
   return roads.map((pieces, r) => {

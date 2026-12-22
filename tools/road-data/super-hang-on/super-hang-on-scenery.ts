@@ -85,11 +85,11 @@ export function endingPlaces(
   const [speed] = instruction(main, 0xb7ac, [0x33fc, null, 0x0026, 0x0078], "the ending's speed");
   const [beyond] = instruction(main, 0xb7c8, [0x342d, 0x0026, 0x0442, null], "the crowd's depth beyond the ending");
   const [stop] = instruction(main, 0xb82a, [0x0c6d, null, 0x0026], "the ending's stop");
-  let depth = from!;
-  while (depth >= low!) depth -= fall!;
   const step = word(main, DEPTH_STEPS + 2 * speed!);
-  let ticks = 0;
-  for (; depth < stop!; ticks++) depth += step;
+  if (!(fall! > 0 && step > 0 && from! >= low!)) throw romDiffers("The ending's depth does not fall and rise");
+  const lowest = from! - fall! * (Math.floor((from! - low!) / fall!) + 1);
+  const ticks = Math.ceil((stop! - lowest) / step);
+  const depth = lowest + ticks * step;
   const bike = finish + 1 + (ticks * rules.advance * speed!) / 65536;
   return { endingAt: bike + rules.ahead(depth), crowdAt: bike + rules.ahead(depth - beyond!) };
 }

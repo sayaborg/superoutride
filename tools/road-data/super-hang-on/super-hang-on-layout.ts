@@ -4,7 +4,6 @@
  * by its hills, its colors and stripes, its scenery, gates, the goal's crowd and the ending's
  * figures.
  */
-import type { PictureUse } from './super-hang-on-boards.js';
 import { VERTICAL_RULES, VECTOR_RESOLUTION, VECTOR_UNIT, WRITTEN_SLACK } from '../shared/shared-constants.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { computedValue } from '../../authoring/course-joints.js';
@@ -43,10 +42,14 @@ import {
   type LaneDocument,
 } from '../../../src/course/course-document.js';
 
-/** A picture's use, named with every other use's (`pictureNames`), its palette's name, and its colored columns' width. */
-export interface PictureNames {
-  readonly use: PictureUse;
+/** A picture as placed: its image's and its palette's names. */
+interface NamedPicture {
+  readonly image: string;
   readonly palette: string;
+}
+
+/** A sprite's or frame's picture as placed, with its colored columns' width. */
+export interface ColoredPicture extends NamedPicture {
   /** Its colored columns' (`coloredColumns`) width, metres. */
   readonly colored: number;
 }
@@ -98,7 +101,7 @@ export interface SuperHangOnCourseInputs {
   /** How each gate comes out, and its signal lit (`readGateBringOuts`). */
   readonly bringOuts: ReturnType<typeof readGateBringOuts>;
   /** A picture's names; none for a use its original draws as shadow alone, which is not placed. */
-  readonly picture: (list: number, mirrored: boolean, palette: number) => PictureNames | null;
+  readonly picture: (list: number, mirrored: boolean, palette: number) => ColoredPicture | null;
   /**
    * A gate's parts as they come out at station `s`, its things of several pieces joined ([Things of several
    * pieces](../../../docs/original-road-data.md#things-of-several-pieces)): each one picture, its middle's lateral and its
@@ -157,9 +160,7 @@ interface SectionSpan {
 interface Placed {
   readonly s: number;
   readonly lateral: number;
-  readonly picture: PictureNames;
-  /** A joined thing's picture, by name, in place of its picture's use's. */
-  readonly image?: string;
+  readonly picture: NamedPicture;
   /** A gate's: written with its other parts at their middle across (`lateral`), in its drawing order (`order`). */
   readonly block?: { readonly lateral: number; readonly order: number };
   readonly groundOffset: number;
@@ -279,8 +280,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
       placed.push({
         s: stationOf(q),
         lateral: thing.lateral,
-        picture: { use: { list: 0, mirrored: false, palette: 0 }, palette: thing.palette, colored: 0 },
-        image: thing.image,
+        picture: thing,
         groundOffset: thing.height,
         body: null,
         block: { lateral: middle, order: thing.order },
@@ -331,7 +331,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
 
   // The Sections, SAND reaching `ground` beyond the lanes.
   const startHeading = path.pose(0).heading;
-  const write = (ground: number, image: (use: PictureUse) => string) =>
+  const write = (ground: number) =>
     courseDocument(
       spans.map((span, i) =>
         sectionDocument(span, {
@@ -344,7 +344,6 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
           last: i === spans.length - 1,
           stretches,
           ground,
-          image,
           objects: placed.filter((o) => o.s >= origins[i]! && o.s < origins[i + 1]!),
           checkpoints: checks.map((q, k) => ({ id: `${inputs.slug}-CP${k + 1}`, s: stationOf(q) })),
           finish: { id: `${inputs.slug}-GOAL`, s: stationOf(finish) },
@@ -360,8 +359,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
     );
   return {
     /**
-     * The course's document, SAND reaching `ground` beyond the lanes, to the bike's lateral limit, each picture by its
-     * image name.
+     * The course's document, SAND reaching `ground` beyond the lanes, to the bike's lateral limit.
      */
     write,
     heights,
@@ -399,7 +397,6 @@ function sectionDocument(
     readonly last: boolean;
     readonly stretches: readonly ColorStretch<StretchColors>[];
     readonly ground: number;
-    readonly image: (use: PictureUse) => string;
     readonly objects: readonly Placed[];
     readonly checkpoints: readonly { readonly id: string; readonly s: number }[];
     readonly finish: { readonly id: string; readonly s: number };
@@ -496,25 +493,20 @@ function sectionDocument(
       ),
     );
   // The road: its surface to the edge bands' outer edges, then lines, edge bands and centre line over it.
-  const edgeColors = (c: StretchColors) => two(c.road.edges);
-  const features: {
-    left: number;
-    right: number;
-    colors: (c: StretchColors) => readonly [number, number];
-    stripe: StripeRate;
-  }[] = [
+  const edgeBands = [-1, 1].map((side) => ({
+    left: lateral(side < 0 ? -asphalt : xs.edgesIn * unit),
+    right: lateral(side < 0 ? -xs.edgesIn * unit : asphalt),
+    colors: (c: StretchColors) => two(c.road.edges),
+    stripe: inputs.stripes.edges,
+  }));
+  const features = [
     ...[-1, 1].map((side) => ({
       left: lateral(side < 0 ? -xs.linesOut * unit : xs.linesIn * unit),
       right: lateral(side < 0 ? -xs.linesIn * unit : xs.linesOut * unit),
       colors: (c: StretchColors) => two(c.road.lines),
       stripe: inputs.stripes.lines,
     })),
-    ...[-1, 1].map((side) => ({
-      left: lateral(side < 0 ? -asphalt : xs.edgesIn * unit),
-      right: lateral(side < 0 ? -xs.edgesIn * unit : asphalt),
-      colors: edgeColors,
-      stripe: inputs.stripes.edges,
-    })),
+    ...edgeBands,
     {
       left: lateral(-xs.centre * unit),
       right: lateral(xs.centre * unit),
@@ -551,8 +543,7 @@ function sectionDocument(
   // Its edge bands, outside its lanes, kerbs where their two colors are (`isKerb`): their material.
   for (const t of own)
     if (isKerb(two(t.colors.road.edges), surface(t.colors)))
-      for (const f of features.filter((f) => f.colors === edgeColors))
-        strips.push(strip(t.from, t.to, f.left, f.right, null, 'KERB'));
+      for (const f of edgeBands) strips.push(strip(t.from, t.to, f.left, f.right, null, 'KERB'));
   for (const f of features)
     for (const t of own)
       for (const h of [0, 1] as const)
@@ -575,8 +566,8 @@ function sectionDocument(
   if (context.first) gates.push(startGate(at, context.grid));
   gates.push(...sectionGates(stations, origin, context.checkpoints, context.finish));
 
-  // The skies: the section's from the span's start, the next section's from where the original brings it in, 6 m
-  // before the bike reaches it; each facing as the original's heading 0 does.
+  // The skies: the section's from the span's start, the next section's from where the original brings it in,
+  // position `transition` of the section; each facing as the original's heading 0 does.
   const skyOrder = (s: number) => {
     let order = Math.min(span.order, context.skyChanges.length);
     if (order < context.skyChanges.length && s >= context.skyChanges[order]!) order++;
@@ -628,7 +619,7 @@ function sectionDocument(
         )
         .map((o) =>
           spriteElement({
-            image: o.image ?? context.image(o.picture.use),
+            image: o.picture.image,
             palette: o.picture.palette,
             at: at(o.s),
             lateral: o.lateral,
