@@ -772,7 +772,7 @@ sounds (resolved against those materials), puffs, the contact explosion, recordi
 (each course's name and description from the course texts, admitted against those courses; [Content and
 gameplay](content-and-gameplay.md#course-texts)), then series (admitted against those courses and the vehicle
 catalog), then the front end selection (admitted against the series, the screen pictures, the tracks and the courses).
-Each stage receives earlier products directly, and a course and its images are delivered only after the course
+Each step receives earlier products directly, and a course and its images are delivered only after the course
 compiles. Last, the core admits the saved measured products against this content and delivers each course's racing
 lines and, for each course a class runs, once for each vehicle a
 class runs there, its reference times (before any margin; a run applies its series' margin); only

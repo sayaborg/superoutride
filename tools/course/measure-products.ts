@@ -19,7 +19,7 @@ import { RACING_LINE_PROCEDURE } from '../authoring/racing-line.js';
 import { readRacingLines } from '../../src/content/racing-line.js';
 import { measureRacingLines, measuringVehicles } from '../authoring/measured-products.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
-import { storeRecord, type StoreRecord } from '../authoring/compile-stages.js';
+import { recordingStore, type StoreRecord } from '../authoring/recorded-store.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { prepareMeasurement, type MeasuredChange, type MeasureJob, type MeasureResult } from '../authoring/measure.js';
 import type { PlannedProduct } from '../authoring/measurement-plan.js';
@@ -97,9 +97,9 @@ function summary(products: readonly PlannedProduct[], changes: readonly Measured
  * that it is released before the jobs run: the measurement keeps plain values alone.
  */
 async function prepare(store: ContentStore, everything: boolean) {
-  const compiled = await compileContent(store);
-  const measurement = await prepareMeasurement(store, requireCompiled(compiled), everything);
-  return { ...measurement, read: storeRecord(compiled.stages) };
+  const { store: recording, record } = recordingStore(store);
+  const content = requireCompiled(await compileContent(recording));
+  return { ...(await prepareMeasurement(store, content, everything)), read: record };
 }
 
 /** Run the jobs on up to four workers, each on the content the plan read; each result by vehicle. */

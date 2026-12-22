@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compileContent, compileRunInputs, deliverContent } from '../../tools/authoring/compile-content.ts';
-import { storeAsRecorded, storeRecord } from '../../tools/authoring/compile-stages.ts';
+import { recordingStore, storeAsRecorded } from '../../tools/authoring/recorded-store.ts';
 import { planMeasurement } from '../../tools/authoring/measurement-plan.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
@@ -16,7 +16,7 @@ const saved = createNodeContentStore();
 const readJson = async (path) => JSON.parse(new TextDecoder().decode(await saved.read(path)));
 const bytes = (value) => new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
 
-/** The authored content of one course and the one series that runs it, with `changes` over it: small enough to compile whole twice. */
+/** The authored content of one course and the one series that runs it, with `changes` over it: small enough to compile twice. */
 async function slice(changes = []) {
   const selection = await readJson(SELECTION_PATH);
   selection.series = [SERIES];
@@ -52,26 +52,11 @@ const compiled = (result) => {
   assert.ok(result.ok, JSON.stringify(result.diagnostics));
   return result.value;
 };
-/** The names of the stages of `result` that ran: one taken from the compile before shares its value. */
-const ran = (result, before) =>
-  [...result.stages].filter(([name, stage]) => stage.value !== before.stages.get(name)?.value).map(([name]) => name);
-
 const store = await slice();
-const whole = await deliverContent(store);
+const { store: recording, record: recorded } = recordingStore(store);
+const whole = await deliverContent(recording);
 
-test('a reworded description compiles again only the course index, and delivers what a whole compile does', async () => {
-  compiled(whole);
-  const edited = await reworded();
-  const again = await deliverContent(edited, { previous: whole });
-  const fresh = await deliverContent(edited);
-  assert.deepEqual(ran(again, whole), ['course-index']);
-  const [ours, theirs] = [compiled(again).files, compiled(fresh).files];
-  const name = ({ kind, id }) => `${kind} ${id}`;
-  assert.deepEqual(ours.map(name), theirs.map(name));
-  assert.deepEqual(ours.filter((file, i) => Buffer.compare(file.bytes, theirs[i].bytes) !== 0).map(name), []);
-});
-
-test('the content is the delivery short of its measured products; a stale one ends the delivery and not the content', async () => {
+test('the content is the delivery short of its measured products; a stale one ends the delivery alone', async () => {
   const { content, files } = compiled(whole);
   const measured = ['racing-line', 'reference-times', 'engine-loudness'];
   assert.deepEqual(
@@ -79,10 +64,10 @@ test('the content is the delivery short of its measured products; a stale one en
     files.filter((file) => !measured.includes(file.kind)),
   );
   assert.ok(files.length > content.files.length);
-  // Racing lines of another procedure are stale: the delivery ends, its content does not.
+  // Racing lines of another procedure are stale: the delivery ends, and the content, which reads none, does not.
   const path = `measured/racing-lines/${COURSE}.json`;
   const stale = await slice([[path, bytes({ ...(await readJson(path)), procedureSha256: '0'.repeat(64) })]]);
-  const ended = await deliverContent(stale, { previous: whole });
+  const ended = await deliverContent(stale);
   // It says what the plan does, of every product not kept: the lines, and the times of the runs that drive them.
   const { products } = await planMeasurement(stale, content);
   assert.deepEqual(
@@ -95,17 +80,12 @@ test('the content is the delivery short of its measured products; a stale one en
     ],
   );
   assert.equal(ended.diagnostics[0].document, `content/${path}`);
-  assert.deepEqual(ended.content.files, content.files);
-  // The content alone reads no measured product.
-  const short = await compileContent(stale, { previous: whole });
-  assert.deepEqual(ran(short, whole), []);
-  assert.ok(!short.stages.has('measured'));
+  assert.deepEqual(compiled(await compileContent(stale)).files, content.files);
 });
 
-test('what a run of a course reads is the course and the vehicles of the content, and no more is compiled', async () => {
+test('what a run of a course reads is that course and the vehicles of the content', async () => {
   const { content } = compiled(whole);
-  const run = await compileRunInputs(store, [COURSE]);
-  const inputs = compiled(run);
+  const inputs = compiled(await compileRunInputs(store, [COURSE]));
   assert.deepEqual(
     inputs.courses.map((course) => [course.id, course.identity.buildSha256]),
     content.courses.map((course) => [course.id, course.identity.buildSha256]),
@@ -113,18 +93,18 @@ test('what a run of a course reads is the course and the vehicles of the content
   const vehicles = ({ definitions }) =>
     Promise.all(definitions.vehicles.map((entry) => runVehicleSha256(createRunVehicle(entry, definitions.driving))));
   assert.deepEqual(await vehicles(inputs), await vehicles(content));
-  assert.deepEqual(
-    [...run.stages.keys()].filter((name) => !name.startsWith('course:')),
-    ['places', 'sprites', 'materials', 'audio', 'engine-sounds', 'definitions'],
-  );
 });
 
 test('a compile takes only the content it is recorded against', async () => {
-  const recorded = storeRecord(whole.stages);
   // The same files: what a run of the course reads compiles, though one it does not read is another.
   compiled(await compileRunInputs(storeAsRecorded(await reworded(), recorded), [COURSE]));
   // A vehicle's settings changed since: the compile ends rather than measuring them.
   const path = 'driving/default.json';
   const edited = await slice([[path, bytes({ ...(await readJson(path)), notes: 'changed' })]]);
   await assert.rejects(compileRunInputs(storeAsRecorded(edited, recorded), [COURSE]), new RegExp(path));
+  // A record is of one content: what changes while it is made is refused.
+  let version = 0;
+  const changing = recordingStore({ ...store, read: async () => bytes(version++) }).store;
+  await changing.read(path);
+  await assert.rejects(changing.read(path), new RegExp(path));
 });
