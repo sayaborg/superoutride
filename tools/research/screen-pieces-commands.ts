@@ -89,15 +89,6 @@ const FILE = 'tools/road-data/shared/screen-pieces.json';
 const RISE_PLACES = 3;
 const STEEPEST_PLACES = 2;
 /**
- * The sensitivity search's shift of the original's rows, rows: far below their sixteenths, far above the solve's
- * rounding. A piece whose heights then move by more than `MOVES` metres is reported. The measure's choices, made on
- * whole row steps (`ROW_STEPS`), are below its reach by construction: it tries the solve's continuous part alone, the
- * cost the rows enter as differences, and its limits.
- */
-const SHIFT = 1e-9;
-const MOVES = 1e-3;
-
-/**
  * A piece as the file writes it: its stretch, whether it is a lap (`closed`), its grades on its cells' borders, its look
  * and the best look (L*; none where its screen shows no hill), the level road's look, its rise and steepest grade, %.
  */
@@ -196,33 +187,12 @@ export function solveWritten(
   return { piece, looks, ...(starts ? { starts } : {}) };
 }
 
-/** `frames` with the original's rows each moved by `rows`. */
-const shifted = (frames: PieceFrames, rows: number): PieceFrames => ({
-  ...frames,
-  frames: { ...frames.frames, rows: frames.frames.rows.map((r) => r.map((x) => x + rows)) },
-});
-
-/** Whether a piece solved again from its rows shifted either way by `SHIFT` moves: the most its heights move. */
-function sensitivity(frames: PieceFrames, piece: WrittenPiece, rule: SolveRule, name: string) {
-  let metres = 0;
-  for (const rows of [SHIFT, -SHIFT])
-    metres = Math.max(metres, heightDifference(solveWritten(shifted(frames, rows), rule, name).piece, piece));
-  return { moved: metres > MOVES, metres: round(metres, 4) };
-}
-
 /** How far a piece's heights lie from the one kept, metres: everywhere where none is kept or it is of other cells. */
-const differenceFrom = (piece: WrittenPiece, old: WrittenPiece | undefined) => {
-  const metres = old ? heightDifference(piece, old) : Infinity;
-  return Number.isFinite(metres) ? round(metres, 4) : Infinity;
-};
-
-/** Where two pieces' heights along their stretches differ most, metres; pieces of other cells (or none), everywhere. */
-function heightDifference(a: WrittenPiece, b: WrittenPiece): number {
-  if (!a.grades || !b.grades || a.grades.length !== b.grades.length || a.stretch !== b.stretch) return Infinity;
-  if (!a.stretch) return 0;
-  const cell = a.stretch / (a.grades.length - 1);
-  const [h, k] = [heightsOf(Float64Array.from(a.grades), cell), heightsOf(Float64Array.from(b.grades), cell)];
-  return Math.max(...h.map((v, j) => Math.abs(v - k[j]!)));
+function differenceFrom(piece: WrittenPiece, old: WrittenPiece | undefined): number {
+  if (!old || piece.grades.length !== old.grades.length || piece.stretch !== old.stretch) return Infinity;
+  if (!piece.stretch) return 0;
+  const cell = piece.stretch / (piece.grades.length - 1);
+  return round(apart(piece.grades, old.grades, cell).height, 4);
 }
 
 /** A table to solve: its number, the speed it holds at (held tables), and the program and clock it runs by. */
@@ -416,7 +386,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       '--laps': 'flag',
       '--course': 'value',
       '--piece': 'value',
-      '--sensitivity': 'flag',
       '--starts': 'flag',
       ...zipOptions(OUTRUN_ROMS, TURBO_OUTRUN_ROMS, ENDURO_RACER_ROMS, FINAL_LAP_2_ROMS),
     },
@@ -427,7 +396,8 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       const er = assembleEnduroRacerPrograms((await readSource(ENDURO_RACER_ROMS, options)).set);
       const screen: EnduroRacerScreen = readEnduroRacerScreen(er);
       const fl2 = assembleFinalLap2((await readSource(FINAL_LAP_2_ROMS, options)).set);
-      const kept = JSON.parse(await readFile(FILE, 'utf8')) as PiecesFile;
+      // The file is read to be checked alone: a whole solve needs none.
+      const kept = check ? (JSON.parse(await readFile(FILE, 'utf8')) as PiecesFile) : null;
       const solved: string[] = [];
       const seconds: Record<string, number> = {};
       const cells: Record<string, number> = {};
@@ -436,10 +406,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       // Each piece's best look from each start.
       const looksOf: Record<string, Readonly<Record<string, number>>> = {};
       const differ: { piece: string; metres: number }[] = [];
-      const moved: { piece: string; metres: number }[] = [];
-      const search = options.has('--sensitivity');
-      // A piece solved from its frames, compared with the one kept, and with `--sensitivity` solved again from them shifted.
-      const kepts = new Map(kept.originals.flatMap((o) => o.pieces.map((p) => [`${o.original}/${p.piece}`, p])));
+      const kepts = new Map(kept?.originals.flatMap((o) => o.pieces.map((p) => [`${o.original}/${p.piece}`, p])));
       // Each original's rule (`ruleOf`): with `--starts` every chosen piece solved from two starts.
       const starts = options.has('--starts');
       const take = (
@@ -457,12 +424,8 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
         if (solvedPiece.looks) looksOf[name] = solvedPiece.looks;
         cells[name] = frames.b - frames.a;
         solved.push(name);
-        if (JSON.stringify(piece) !== JSON.stringify(old))
+        if (check && JSON.stringify(piece) !== JSON.stringify(old))
           differ.push({ piece: name, metres: differenceFrom(piece, old) });
-        if (search) {
-          const { moved: moves, metres } = sensitivity(frames, piece, rule, name);
-          if (moves) moved.push({ piece: name, metres });
-        }
         return piece;
       };
       const outrunPieces = outrunTasks(outrun, turbo).map((t): NextPiece => {
@@ -556,17 +519,27 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
           pieces: laps,
         },
       ];
-      // The file of the pieces `of` holds, by their original and name; an original with none left out.
-      const file = (of: ReadonlyMap<string, KeptPiece>): PiecesFile => ({
+      // The file with each piece as `written` writes it.
+      const file = <P>(written: (original: string, piece: string) => P) => ({
         about: ABOUT,
         camera: piecesCamera(),
-        originals: originals
-          .map(({ pieces, ...o }) => ({
-            ...o,
-            pieces: pieces.flatMap((p) => of.get(`${o.original}/${p.piece}`) ?? []),
-          }))
-          .filter((o) => o.pieces.length > 0),
+        originals: originals.map(({ pieces, ...o }) => ({
+          ...o,
+          pieces: pieces.map((p) => written(o.original, p.piece)),
+        })),
       });
+      // The file's settings, all but its pieces' solutions (its texts, the camera, each original's scales, its pieces'
+      // names and their order), are the ROMs' before a piece is solved, whichever are chosen.
+      requireInput(
+        !kept ||
+          JSON.stringify(file((_, piece) => piece)) ===
+            JSON.stringify({
+              ...kept,
+              originals: kept.originals.map((o) => ({ ...o, pieces: o.pieces.map((p) => p.piece) })),
+            }),
+        `/${FILE}`,
+        "the pieces' settings, names or order are not the file's",
+      );
       const every = originals.flatMap((o) => o.pieces);
       const chosen = chosenPieces(options, every);
       const taken = new Map<string, KeptPiece>();
@@ -582,22 +555,13 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             ...(startsApart[next.piece] ? { starts: startsApart[next.piece] } : {}),
           };
         }
-      if (check) {
-        // The file's settings, all but its pieces' solutions (its texts, the camera, each original's scales, its pieces
-        // and their order), as the ROMs give them now.
-        const settled = formatSavedJson(file(kepts)) === formatSavedJson(kept);
+      if (check)
         requireInput(
-          differ.length === 0 && settled,
+          differ.length === 0,
           `/${FILE}`,
-          [
-            ...(settled ? [] : ["the pieces' settings are not the file's"]),
-            ...(differ.length
-              ? [`${differ.map((d) => `${d.piece} (${d.metres} m)`).join(', ')} differ from the pieces kept`]
-              : []),
-          ].join('; ') +
-            (search ? `; ${moved.map((d) => `${d.piece} (${d.metres} m)`).join(', ') || 'none'} move` : ''),
+          `${differ.map((d) => `${d.piece} (${d.metres} m)`).join(', ')} differ from the pieces kept`,
         );
-      } else await atomicWrite(FILE, formatSavedJson(file(taken)));
+      else await atomicWrite(FILE, formatSavedJson(file((original, piece) => taken.get(`${original}/${piece}`)!)));
       yield {
         ok: true,
         checked: check,
@@ -606,7 +570,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
         seconds,
         cells,
         differ,
-        ...(search ? { moved } : {}),
       };
     },
     [OUTRUN_ROMS, TURBO_OUTRUN_ROMS, ENDURO_RACER_ROMS, FINAL_LAP_2_ROMS],

@@ -302,7 +302,7 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
         const start = routineOf(a);
         if (start === undefined || seen.has(start) || level > depth) return;
         seen.add(start);
-        const calls = (targets.get(start) ?? []).sort((x, y) => x.source - y.source).slice(0, 8);
+        const calls = (targets.get(start) ?? []).sort((x, y) => x.source - y.source);
         found.push({
           level,
           at: hex(a, 6),

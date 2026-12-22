@@ -3,11 +3,10 @@
  * result, or its diagnostics and exits 1.
  */
 import path from 'node:path';
-import { readFile } from 'node:fs/promises';
 import { atomicWrite, namedOption, numberOption } from '../../node/authoring-io.js';
 import { assemblePrograms, OUTRUN_ROMS } from '../../road-data/outrun/outrun-rom.js';
 import { readClock, readTopKmh, type Stage } from '../../road-data/outrun/outrun-road.js';
-import { pathTurn, takenAt, type HeightTable } from '../../road-data/out-run-hardware/road-tables.js';
+import { pathTurn, takenAt } from '../../road-data/out-run-hardware/road-tables.js';
 import {
   readSource,
   zipOptions,
@@ -97,15 +96,11 @@ export const OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
   'outrun-hills': command(
     { ...zipOptions(OUTRUN_ROMS), '--out': 'value', '--kmh': 'value', '--stage': 'value' },
     async function* (options) {
-      // The road's top row along each stage by the original's rule, from the dump, at a quarter position's spacing;
+      // The road's top row along each stage by the original's rule, from the ROMs, at a quarter position's spacing;
       // the holds counted at `--kmh` (default the top speed, `readTopKmh`).
       const out = await dumpOutput(options, OUTRUN_ROMS);
-      const dump = JSON.parse(await readFile(path.join(out, 'outrun.json'), 'utf8')) as {
-        stageLength: number;
-        stages: Stage[];
-        heightTables: Record<string, HeightTable>;
-      };
       const { programs } = await readPrograms(options);
+      const dump = outrunDump(programs);
       const kmh = numberOption(options, '--kmh', { whole: true, min: 1 }, readTopKmh(programs));
       const clock = readClock(programs);
       const tables = new Map(Object.entries(dump.heightTables).map(([n, table]) => [Number(n), table]));
