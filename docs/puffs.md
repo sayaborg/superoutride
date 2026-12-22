@@ -82,8 +82,7 @@ wheel's rolling radius. In the wheel's frame (forward, right, up) it leaves at
 turned by the body's yaw into the world and then along and across the Route's heading at its route position. At φ = 0 a
 puff leaves with the patch's slip velocity (smoke); above 0 a faster wheel throws it higher (water, dirt).
 
-**One per event.** An event throws one puff of its kind from a vehicle: the one entry takes the vehicle and the event,
-in the step it happens. The exhaust's events are each afterfire the powertrain counts (`powertrain.afterfire` rising
+**One per event.** An event throws one puff of its kind from a vehicle in the step it happens. The exhaust's events are each afterfire the powertrain counts (`powertrain.afterfire` rising
 by one) and the fuel cut coming in (`powertrain.fuelCut` turning true); a vehicle first seen throws none for what it did
 before. Its puff leaves the body's rear end, in its middle, the rear wheel's rolling radius above the road, with the
 body's velocity, so a flame goes on with the vehicle until the air leaves it behind.
