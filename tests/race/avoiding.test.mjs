@@ -1,31 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LINE } from '../../src/race/course-lane-field.js';
-import { CONDUCT, createLaneFollowing, laneIntent } from '../../src/race/lane-following.js';
-import {
-  PLANNED_DRIVER,
-  steeringLookahead,
-  steeringPathReach,
-  traceSteeringPath,
-} from '../../src/race/planned-driver.js';
+import { createWay, createWayFinder, wayOffset, WAY } from '../../src/race/way.js';
 
-// A straight road with the racing line at lateral 0, its edges 7 m either side and the ground 15 m. Drivers plan at
-// 8 m/s² of braking and 40 m/s without a vehicle ahead.
-const FREE = 40,
-  BRAKING = 8;
-const laneField = {
-  targetL: (s, intent) => (intent.offset ? intent.offset(s) : 0),
-  adjacentLanes: () => [],
-};
-const terms = {
-  lookahead: PLANNED_DRIVER.lookahead,
-  endSpeedSquared: () => 0,
-  traceSteering: (path, s, l, heading, speed, target) =>
-    traceSteeringPath(path, s, l, heading, steeringLookahead(speed), target),
-  steeringReach: steeringPathReach,
-};
-const driver = { passes: true, braking: BRAKING, terms };
-const vehicle = (s, l, speed, own = null) => ({
+// A straight road with the racing line at lateral 0, its edges 7 m either side and the ground 15 m, on which the driver
+// at the origin plans 40 m/s.
+const FREE = 40;
+const vehicle = (s, l, speed, own = {}) => ({
   s,
   l,
   length: 4,
@@ -34,135 +14,117 @@ const vehicle = (s, l, speed, own = null) => ({
   heading: 0,
   target: l,
   path: () => l,
-  driver: own,
+  driver: null,
+  way: null,
   standing: false,
+  ...own,
 });
+const object = (s, l) => vehicle(s, l, 0, { length: 1, width: 1, standing: true });
 
 /**
- * The target the driver at the origin, at 40 m/s heading for `to` by a move from station `at` over `length` metres, takes
- * among `others` between road `edges`: its offset, the station it is to be reached by and whether it is beside a fixed
- * object.
+ * The way the driver `self` finds among `others` between road `edges`: `at(s)`, its offset at station s, its timetable
+ * `way`, and the end of its plan `behind` whom it waits for.
  */
-function aim(others, to = 0, edges = { left: -7, right: 7 }, { at = 0, length = 0 } = {}) {
-  const following = createLaneFollowing(laneField, { end: Infinity });
-  const self = vehicle(0, to, FREE, driver);
-  const offset = { from: to, to, at, length, clearing: false, beside: null, alongside: new Map() };
-  const sightings = [self, ...others].sort((a, b) => a.s - b.s);
-  const speedBehind = (end) =>
-    end === null
-      ? FREE
-      : Math.min(
-          FREE,
-          Math.sqrt(
-            end.speed ** 2 +
-              2 *
-                BRAKING *
-                Math.max(0, end.s - self.s - end.clearance - end.gap - FREE * PLANNED_DRIVER.responseSeconds),
-          ),
-        );
-  const target = following.offsetTarget(laneIntent(self.width, LINE, 0), self, sightings, {
+function find(others, { self = vehicle(0, 0, FREE), edges = 7, lapLength = null, speed = FREE } = {}) {
+  const finder = createWayFinder({
     line: () => 0,
-    path: () => to,
-    edges: () => edges,
-    ground: () => ({ left: -15, right: 15 }),
-    offset,
-    lapLength: null,
-    speedBehind,
+    roadEdges: () => ({ left: -edges, right: edges }),
+    groundEdges: () => ({ left: -15, right: 15 }),
+    lapLength,
   });
-  return { ...target };
+  const way = createWay();
+  const end = finder.find(way, self, [self, ...others], () => speed, Infinity, 0);
+  return { way, at: (s) => wayOffset(way, s), behind: end && { ...end } };
 }
-/** The offset `aim` gives. */
-const avoid = (...args) => aim(...args).value;
-
 // Beside a 2 m wide vehicle a 2 m wide driver keeps half the two widths plus `clearance`.
-const SIDE = 2 + CONDUCT.clearance;
+const SIDE = 2 + WAY.clearance;
 
-test('a driver passing a vehicle whose side another vehicle blocks takes the other side or the side beyond it', () => {
-  const slow = vehicle(80, 0, 20);
-  // Passing by the left, nothing in the way: it keeps that side.
-  assert.equal(avoid([slow], -SIDE), -SIDE);
-  // Another slow vehicle in that side: it moves to the right of the first, or to the left of the second.
-  const value = avoid([slow, vehicle(60, -SIDE, 20)], -SIDE);
-  assert.ok(value === SIDE || value === -2 * SIDE, `${value}`);
+test('alone a driver keeps the line, and goes back to it from beside it', () => {
+  const alone = find([]);
+  assert.deepEqual([...alone.way.offsets], Array(WAY.stages + 1).fill(0));
+  assert.equal(alone.behind, null);
+  const beside = find([], { self: vehicle(0, 3, FREE) });
+  assert.equal(beside.at(0), 3);
+  assert.equal(beside.at(200), 0);
 });
 
-test('a driver leaves the line only for a path faster by the passing margin, and keeps its side while the line is held', () => {
-  // A vehicle ahead on the line holds the plan below its free speed by less than the passing margin: it stays.
-  const near = vehicle(
-    FREE * PLANNED_DRIVER.responseSeconds + 4 + CONDUCT.stopGap + 39.9 * CONDUCT.followSeconds,
-    0,
-    39.9,
-  );
-  assert.equal(avoid([near]), 0);
-  // A slow vehicle on the line: it goes by the left (the left on a tie).
-  const slow = vehicle(80, 0, 20);
-  assert.equal(avoid([slow]), -SIDE);
-  // On that side it stays while the line is held, and goes back to the line once nothing holds the line.
-  assert.equal(avoid([slow], -SIDE), -SIDE);
-  assert.equal(avoid([], -SIDE), 0);
+test('a driver goes beside a slower vehicle where it meets it, without waiting', () => {
+  // 80 m ahead at half its speed: met 160 m on.
+  const { at, behind } = find([vehicle(80, 0, 20)]);
+  assert.equal(behind, null);
+  assert.ok(Math.abs(at(160)) >= SIDE, `${at(160)} beside it`);
 });
 
-test('a driver does not move to a side a vehicle alongside takes, even to pass', () => {
-  // A slow vehicle on the line, the road's right edge 3 m away (its right side beyond the edge margin): with the left
-  // open it passes by the left; with a vehicle just behind alongside on the left it stays behind on the line.
-  const slow = vehicle(80, 0, 20);
-  const edges = { left: -7, right: 3 };
-  assert.equal(avoid([slow], 0, edges), -SIDE);
-  assert.equal(avoid([slow, vehicle(-1, -SIDE, FREE)], 0, edges), 0);
+test('a driver behind a vehicle as fast as itself keeps the line', () => {
+  const { way, behind } = find([vehicle(40, 0, FREE)]);
+  assert.ok(way.offsets.every((offset) => offset === 0));
+  assert.equal(behind, null);
 });
 
-test('a driver moving to a side does not go back to the line while the move lasts, and does once it is over', () => {
-  // Midway through a 60 m move to the left side, nothing holding the line: it keeps on to that side.
-  assert.equal(avoid([], -SIDE, undefined, { at: -20, length: 60 }), -SIDE);
-  // The move over: back to the line.
-  assert.equal(avoid([], -SIDE, undefined, { at: -60, length: 60 }), 0);
+test('a driver takes the side no vehicle blocks', () => {
+  for (const side of [-1, 1]) {
+    const { at, behind } = find([vehicle(80, 0, 20), vehicle(80, side * SIDE, 20)], { edges: 5 });
+    assert.equal(behind, null);
+    assert.ok(-side * at(160) >= SIDE, `${at(160)}, the ${side < 0 ? 'left' : 'right'} blocked`);
+  }
 });
 
-test('a driver moves beside a vehicle over its usual length, and beside a fixed object ends the move before it', () => {
-  // A slow vehicle 100 m ahead, closed on in 5 s, in which the driver's own path following takes it aside: the side it
-  // takes has no station to be reached by.
-  const beside = aim([vehicle(100, 0, 20)]);
-  assert.equal(beside.value, -SIDE);
-  assert.equal(beside.by, Infinity);
-  assert.equal(beside.clearing, false);
-  // A fixed object 1 m long and wide on the line 100 m ahead: beside it within the ground, the move ending half the two
-  // lengths before it.
-  const object = {
-    s: 100,
-    l: 0,
-    length: 1,
-    width: 1,
-    speed: 0,
-    heading: 0,
-    target: 0,
-    path: () => 0,
-    driver: null,
-    standing: true,
-  };
-  const clear = aim([object]);
-  assert.equal(clear.value, -((2 + 1) / 2 + CONDUCT.clearance));
-  assert.equal(clear.by, 100 - (4 + 1) / 2);
-  assert.equal(clear.clearing, true);
+test('a driver waits behind vehicles that leave it no side, as far as one that drives keeps behind it', () => {
+  const { behind } = find([vehicle(40, 0, 20), vehicle(40, 3, 20), vehicle(40, -3, 20)], { edges: 4.5 });
+  assert.equal(behind.s, 40);
+  assert.equal(behind.speed, 20);
+  assert.ok(behind.gap >= 20 * WAY.headway);
 });
 
-test('a driver judged after another is judged by its own offset and width alone', () => {
-  // The line at lateral 0, and lanes that lie by the vehicle they are read for.
-  const field = {
-    targetL: (s, intent) => (intent.lane === LINE ? (intent.offset?.(s) ?? 0) : 10 + 3 * intent.width),
-    adjacentLanes: (s, lane, width) => (width > 1.5 ? [] : [0]),
-  };
-  const wide = { ...laneIntent(2, LINE, 0), offset: () => 5 };
-  const narrow = laneIntent(1, LINE, 0);
-  // A vehicle standing on the line, another 5 m beside it.
-  const others = [vehicle(60, 0, 0), vehicle(80, 5, 0)];
-  const judge = (following, intent, l) => {
-    const self = { ...vehicle(0, l, FREE, driver), width: intent.width };
-    const { s, clearance, gap, speed } = following.leader(intent, self, [self, ...others]);
-    return { s, clearance, gap, speed };
-  };
-  const alone = judge(createLaneFollowing(field, { end: Infinity }), narrow, 0);
-  const shared = createLaneFollowing(field, { end: Infinity });
-  assert.equal(judge(shared, wide, 5).s, 80);
-  assert.equal(alone.s, 60);
-  assert.deepEqual(judge(shared, narrow, 0), alone);
+test('a driver does not move into a vehicle alongside', () => {
+  // A slow vehicle ahead on the line and one at its own speed alongside on the left, which keeps there.
+  const { at } = find([vehicle(80, 0, 20), vehicle(-1, -SIDE, FREE)], { edges: 5 });
+  assert.ok(at(160) >= SIDE, `${at(160)}`);
+});
+
+test('a driver gives a faster vehicle coming from behind the place it is heading for', () => {
+  // Beside the line to the right, back to it but for one coming along the line half as fast again.
+  const self = vehicle(0, SIDE + 0.1, FREE);
+  const { at } = find([vehicle(-15, 0, 60)], { self });
+  assert.ok(find([], { self }).at(30) < SIDE);
+  assert.ok(at(30) >= SIDE - WAY.column, `${at(30)}`);
+  assert.equal(at(250), 0);
+});
+
+test("a driver reads another's timetable: one about to leave the line does not hold it there", () => {
+  const other = vehicle(60, 0, 20);
+  const way = createWay();
+  way.count = 2;
+  // It goes 4 m to the right within 20 m and stays there.
+  way.stations.set([60, 80, 220]);
+  way.times.set([0, 1, 8]);
+  way.offsets.set([0, 4, 4]);
+  other.way = way;
+  other.path = (s) => wayOffset(way, s);
+  const { way: own, behind } = find([other]);
+  assert.equal(behind, null);
+  assert.ok(own.offsets.every((offset) => offset === 0));
+});
+
+test('a driver goes beside a standing object, over the ground where the road leaves no room', () => {
+  const clear = (1 + 2) / 2;
+  const { at, behind } = find([object(100, 0)]);
+  assert.equal(behind, null);
+  assert.ok(Math.abs(at(100)) >= clear, `${at(100)}`);
+  // Objects across the whole road: beyond its edge, on the ground.
+  const across = Array.from({ length: 7 }, (_, k) => object(200, -4.2 + 1.4 * k));
+  const around = find(across, { edges: 4 });
+  assert.equal(around.behind, null);
+  assert.ok(Math.abs(around.at(200)) >= 4.2 + clear, `${around.at(200)}`);
+  // Across the ground too: it stops short of them.
+  const wall = Array.from({ length: 23 }, (_, k) => object(200, -15.4 + 1.4 * k));
+  assert.equal(find(wall).behind.speed, 0);
+});
+
+test('on a circuit a driver goes among the vehicles of other laps as among those of its own', () => {
+  const own = find([vehicle(40, 0, 20)]);
+  for (const laps of [-2, 1]) {
+    const other = find([vehicle(40 + 1000 * laps, 0, 20)], { lapLength: 1000 });
+    assert.deepEqual([...other.way.offsets], [...own.way.offsets]);
+  }
 });

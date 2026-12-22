@@ -1,33 +1,21 @@
 import { LINE, type createCourseLaneField } from './course-lane-field.js';
-import type { LaneIntent, PathOffset } from './lane-following.js';
-
-/** A path offset of a driver that has taken no line yet. */
-export const lineOffset = (): PathOffset => ({
-  from: 0,
-  to: 0,
-  at: 0,
-  length: 0,
-  clearing: false,
-  beside: null,
-  alongside: new Map(),
-});
+import type { LaneIntent } from './lane-following.js';
+import { createWay, holdWay, wayOffset, type Way } from './way.js';
 
 /**
- * A driver takes the racing line at route station `s` from lateral `l`: its `intent` drives the line, holding `l`'s
- * offset from it, written to `offset`.
+ * A driver takes the racing line at route station `s` from lateral `l`: its `intent` drives the line along `way`, which
+ * holds `l`'s offset from it until the driver finds its way.
  */
 export function takeLine(
   laneField: Pick<ReturnType<typeof createCourseLaneField>, 'lineL'>,
   intent: LaneIntent,
   s: number,
   l: number,
-  offset = lineOffset(),
-): PathOffset {
-  const from = l - laneField.lineL(s);
+  way: Way = createWay(),
+): Way {
   intent.lane = LINE;
   intent.at = s;
-  intent.offset = () => from;
-  Object.assign(offset, { from, to: from, at: s, length: 0, clearing: false, beside: null });
-  offset.alongside.clear();
-  return offset;
+  intent.offset = (station) => wayOffset(way, station);
+  holdWay(way, l - laneField.lineL(s));
+  return way;
 }

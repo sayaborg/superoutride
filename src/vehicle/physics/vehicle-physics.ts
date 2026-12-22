@@ -17,7 +17,12 @@ import {
   powertrainWheelTorque,
   prepareAutomaticPowertrain,
 } from './automatic-powertrain.js';
-import { createDrivingActuatorState, updateDrivingActuators, type DrivingActuatorState } from './driving-actuator.js';
+import {
+  createDrivingActuatorState,
+  resetDrivingActuatorState,
+  updateDrivingActuators,
+  type DrivingActuatorState,
+} from './driving-actuator.js';
 import type { WheelSolveInput } from './tire-wheel.js';
 import { VEHICLE_SUBSTEPS, type VehicleModel } from './vehicle-model.js';
 import type { DriverSteering } from './vehicle-calibration.js';
@@ -158,7 +163,8 @@ export function createVehicle(
 /**
  * Places a vehicle with none of its physics (K, 2026-12-02: a rival going on along the road not taken's picture): on
  * the course's plan and profile at (s, l), its heading `turn` off the plan's heading there, moving that way at `speed`,
- * its wheels rolling at it. No tire, contact, recovery or powertrain law runs, and (s, l) needs no surface material.
+ * its wheels rolling at it and its controls let go. No tire, contact, recovery or powertrain law runs, and (s, l) needs
+ * no surface material.
  */
 export function placeVehicle(
   { coordinates, height, surfaces }: VehicleWorld,
@@ -195,6 +201,7 @@ export function placeVehicle(
     lateralAcceleration: 0,
     bumpStopWork: 0,
   });
+  resetDrivingActuatorState(vehicle.actuator);
   Object.assign(vehicle.course, { s, l, inDomain: true });
   publishVehicleRenderY(vehicle, model);
 }

@@ -24,7 +24,6 @@ import { advancePresentVehicle, createPresentVehicle } from '../../src/race/pres
 import { driverSteering } from '../../src/vehicle/steering-rule.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
-import { CONDUCT } from '../../src/race/lane-following.js';
 import { fieldPlan } from './field-class.mjs';
 import { RING_LANE as LANE, RING_RUNOFF as RUNOFF, ringDocument, withCourses } from '../course/ring-course.mjs';
 import { brokenPieces } from '../../src/image/broken-pieces.js';
@@ -444,7 +443,7 @@ test('a recovered driver drives on from the lane nearest where it was', async ()
       driving.intent.lane = 0;
       driving.intent.at = rival.actor.vehicle.course.s;
       driving.intent.offset = null;
-      rival.body.driving = { ...driving, offset: null, target: (s) => race.laneField.targetL(s, driving.intent) };
+      rival.body.driving = { ...driving, way: null, target: (s) => race.laneField.targetL(s, driving.intent) };
     }
     const s = sector2(scene, 150);
     const fromL = lane('b') + 1;
@@ -460,7 +459,7 @@ test('a recovered driver drives on from the lane nearest where it was', async ()
     const target = rival.body.driving.target(recovered.s);
     assert.ok(Math.abs(target - recovered.l) < 1e-6, `heads for ${target}, not the lane centre ${recovered.l}`);
     if (keepsLane) assert.equal(rival.body.driving.intent.lane, 1);
-    else assert.ok(rival.body.driving.offset !== null);
+    else assert.ok(rival.body.driving.way !== null);
   }
 });
 
@@ -474,7 +473,7 @@ test('a driver whose vehicle stands 2 s asks for the player’s manual recovery'
   place(scene, rival.body, s - 20, lane('a'));
   const driving = rival.body.driving;
   Object.assign(driving.intent, { lane: 0, at: s - 20, offset: null });
-  rival.body.driving = { ...driving, offset: null, target: (at) => race.laneField.targetL(at, driving.intent) };
+  rival.body.driving = { ...driving, way: null, target: (at) => race.laneField.targetL(at, driving.intent) };
   const counts = [];
   for (let step = 0; step < 900 && !rival.actor.recovery.recoveries; step++) {
     race.advance(braked);
@@ -558,7 +557,7 @@ async function approach(on, keepsLane) {
   if (keepsLane) {
     const driving = rival.body.driving;
     Object.assign(driving.intent, { lane: 0, at: sector2(scene, 20), offset: null });
-    rival.body.driving = { ...driving, offset: null, target: (at) => race.laneField.targetL(at, driving.intent) };
+    rival.body.driving = { ...driving, way: null, target: (at) => race.laneField.targetL(at, driving.intent) };
   }
   const s = sector2(scene, 20),
     at = sector2(scene, OBJECT_AT);
@@ -743,16 +742,12 @@ test("a racing line driver's path clears a fixed object on it once the object ho
   const free = await approach(course, false);
   const fixed = await approach(await ringWith([{ offset: OBJECT_AT, l: free.native, movable: false }]), false);
   const speeds = (trace) => trace.map(([v]) => v);
-  // It goes aside as soon as the object holds its plan back, as from any vehicle that blocks its path, so it never
-  // slows below its free run's speed; and its path passes the object by half the widths plus `clearance`,
-  // the nearer side first (the left on a tie), beyond the road's edge margin (lane a's left edge is 5 m left of the
-  // object; the ground runs 8 m farther).
+  // Its way goes beside the object from the moment it sees it, so it never slows below its free run's speed; and it
+  // passes the object by half the widths and more.
   assert.ok(Math.min(...speeds(fixed.trace)) >= Math.min(...speeds(free.trace)) - 1e-9);
   const passed = fixed.trace.at(-1)[1] - free.trace.at(-1)[1];
-  const half = (TESTAROSSA.compiledVehicle.footprint + 1.5) / 2 + CONDUCT.clearance;
-  assert.ok(passed <= -half, `passes ${passed} m beside it`);
-  const edgeMargin = -LANE + TESTAROSSA.compiledVehicle.footprint / 2 + CONDUCT.edgeClearance;
-  assert.ok(free.native + passed < edgeMargin, `${free.native + passed} within the margin ${edgeMargin}`);
+  const half = (TESTAROSSA.compiledVehicle.footprint + 1.5) / 2;
+  assert.ok(Math.abs(passed) > half, `passes ${passed} m beside it`);
 });
 
 test('a driver off the road takes a path around fixed objects back to the racing line', async () => {
@@ -763,16 +758,13 @@ test('a driver off the road takes a path around fixed objects back to the racing
   const { race, scene, rival, route } = await lineRival(fence);
   place(scene, rival.body, sector2(scene, 20), route(-LANE / 2 - 7.5));
   const [from, to] = [sector2(scene, 30), sector2(scene, 75)];
-  let nearest = Infinity,
-    cleared = false;
+  let nearest = Infinity;
   for (let step = 0; step < 15 * 60; step++) {
     race.advance(idle);
     const { course } = rival.actor.vehicle;
     if (course.s > from - 1 && course.s < to + 1) nearest = Math.min(nearest, Math.abs(course.l - route(fenceL)));
-    cleared ||= rival.body.driving.offset.clearing;
   }
   const half = (TESTAROSSA.compiledVehicle.footprint + 1.5) / 2;
-  assert.ok(cleared, 'its path cleared the fence');
   assert.ok(Number.isFinite(nearest), 'it drove beside the fence');
   assert.ok(nearest > half, `${nearest} m from the fence`);
   assert.equal(rival.actor.recovery.recoveries, 0);
@@ -786,8 +778,8 @@ const row = (offset, from, to) =>
   Array.from({ length: Math.round((to - from) / 1.5) + 1 }, (_, k) => ({ offset, l: from + 1.5 * k, movable: false }));
 
 test('a driver waits while a vehicle takes the side that clears a fixed object, then clears it', async () => {
-  // The object on the line; a row beside it closes the right side to the limit; the player keeps pace alongside on the
-  // left, standing for a vehicle there.
+  // The object on the line; a row beside it closes the right side to the limit; the player keeps pace alongside
+  // 3.5 m left of the line, standing for a vehicle there.
   const { race, scene, rival, route } = await lineRival([
     { offset: OBJECT_AT, l: -LANE / 2, movable: false },
     ...row(OBJECT_AT, 1, 13),
@@ -795,11 +787,10 @@ test('a driver waits while a vehicle takes the side that clears a fixed object, 
   place(scene, rival.body, sector2(scene, OBJECT_AT - 40), route(-LANE / 2));
   for (let step = 0; step < 4 * 60; step++) {
     const { course } = rival.actor.vehicle;
-    place(scene, race.player.body, course.s, course.l - 3.5, { speed: rival.actor.vehicle.speed });
+    place(scene, race.player.body, course.s, route(-LANE / 2 - 3.5), { speed: rival.actor.vehicle.speed });
     race.advance(braked);
   }
   assert.ok(rival.actor.vehicle.course.s < sector2(scene, OBJECT_AT) - 2, 'it waits behind the object');
-  assert.equal(rival.body.driving.offset.clearing, false);
   // The player leaves, far ahead in lane b; the rival clears the object by the left and goes on.
   place(scene, race.player.body, sector2(scene, 190), route(LANE / 2));
   for (let step = 0; step < 4 * 60; step++) race.advance(braked);

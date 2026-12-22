@@ -6,13 +6,13 @@ import type { CompiledGridSlot } from '../course/compiler/course-rules.js';
 import type { createRouteCrossSections } from '../course/route-cross-sections.js';
 import { READY_SECONDS, RUN_RULE_LIMITS } from '../course/run-rules.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
-import { createVehicle, placeVehicle } from '../vehicle/physics/vehicle-physics.js';
+import { createVehicle } from '../vehicle/physics/vehicle-physics.js';
 import { drivingFrom, inRun, wayEnd, type CompetitorStanding } from './competitor-standing.js';
 import { createContactResponse } from './contact-response.js';
 import { LINE, type createCourseLaneField } from './course-lane-field.js';
 import { SIM_DT } from './fixed-step.js';
 import type { createLaneDriving } from './lane-driving.js';
-import { laneIntent, moveLength, type LaneIntent } from './lane-following.js';
+import { laneIntent, moveLength, moveOffset, type LaneIntent } from './lane-following.js';
 import { createPlannedDriverWorkspace, createVariablePlannedDriver } from './planned-driver.js';
 import {
   createPresentVehicle,
@@ -28,7 +28,8 @@ import type { createRouteRuntime } from './route-runtime.js';
 import type { RunEntry, RunSetup } from './run-setup.js';
 import { createSafetyNet } from './safety-net.js';
 import { AFTERFIRE_SALT, vehicleWord } from './seed-mix.js';
-import { lineOffset, takeLine } from './taking-line.js';
+import { takeLine } from './taking-line.js';
+import { createWay } from './way.js';
 import { createTrafficField } from './traffic.js';
 import type { createVehiclePlacement } from './vehicle-placement.js';
 
@@ -143,7 +144,7 @@ export function createRaceField(options: {
   const rivals = rivalEntries.map((entry, rivalIndex) => {
     const { model, limits, speedCap } = setup.mechanicsOf(entry.vehicle);
     const pace = createRivalPace(entry.vehicle.drivingDefinition.compiledDriving.roles.rival, SIM_DT);
-    const { driver, set } = createVariablePlannedDriver(model, limits, pace.utilization, speedCap, true);
+    const { driver, set } = createVariablePlannedDriver(model, limits, pace.utilization, speedCap);
     // A grid rival takes the racing line from its slot; one appearing on the road when it appears, from its lane, and
     // nothing reads its intent until then.
     const intent = laneIntent(model.compiledVehicle.footprint, LINE, 0);
@@ -151,7 +152,7 @@ export function createRaceField(options: {
     const driving = {
       driver,
       intent,
-      offset: entry.slot ? takeLine(laneField, intent, at.s, at.l) : lineOffset(),
+      way: entry.slot ? takeLine(laneField, intent, at.s, at.l) : createWay(),
       // Drivers plan in turn: the player's at phase 0, each rival's at its place on the entry list.
       workspace: createPlannedDriverWorkspace(rivalIndex + 1),
       target: (s: number) => laneField.targetL(s, intent),
@@ -212,14 +213,14 @@ export function createRaceField(options: {
   const driveFrom = (c: Competitor, s: number, own: LaneIntent) => {
     const line = c.body.driving!;
     if (laneField.roadLanes(s, own.width).includes(own.lane)) {
-      takeLine(laneField, line.intent, s, laneField.targetL(s, own), line.offset!);
+      takeLine(laneField, line.intent, s, laneField.targetL(s, own), line.way!);
       line.target = (station: number) => laneField.targetL(station, line.intent);
       return { driving: line, joins: null };
     }
     const driving: VehicleDriving = {
       ...line,
       intent: own,
-      offset: null,
+      way: null,
       target: (station: number) => laneField.targetL(station, own),
     };
     return { driving, joins: line };
@@ -272,7 +273,7 @@ export function createRaceField(options: {
       const { s, l } = c.actor.vehicle.course;
       laneField.carry(intent, s);
       if (!laneField.roadLanes(s, intent.width).includes(intent.lane)) continue;
-      takeLine(laneField, line.intent, s, l, line.offset!);
+      takeLine(laneField, line.intent, s, l, line.way!);
       line.target = (station: number) => laneField.targetL(station, line.intent);
       c.body.driving = line;
       c.standing = { ...standing, joins: null };
@@ -321,22 +322,18 @@ export function createRaceField(options: {
     };
   };
   // A rival heads for lane `index` of the Section it is in, held to route station `until`, from where it is: its target
-  // blends from its lateral to the lane's centre by a cosine over the length a move of that size takes (`moveLength`),
-  // as a path offset does.
+  // blends from its lateral to the lane's centre by a cosine over the length a move of that size takes (`moveLength`).
   const keepLane = (c: Competitor, index: number, until: number) => {
     const { s, l } = c.actor.vehicle.course;
     const own: LaneIntent = { ...laneIntent(c.body.driving!.intent.width, index, s), until };
     const lane = (station: number) => laneField.targetL(station, own);
     const from = l - lane(s);
-    const length = moveLength(c.body.driving!.driver, c.actor.vehicle.speed, Math.abs(from));
+    const move = { from, at: s, length: moveLength(c.body.driving!.driver, c.actor.vehicle.speed, Math.abs(from)) };
     c.body.driving = {
       ...c.body.driving!,
       intent: own,
-      offset: null,
-      target: (station: number) => {
-        const u = Math.min(1, Math.max(0, (station - s) / length));
-        return lane(station) + (from * (1 + Math.cos(Math.PI * u))) / 2;
-      },
+      way: null,
+      target: (station: number) => lane(station) + moveOffset(move, station),
     };
   };
   const leave = () => {
@@ -413,17 +410,9 @@ export function createRaceField(options: {
   // A point enters the window where it is, or waits: whether it entered.
   const enter = (c: Competitor) => {
     const { body } = c;
-    const driving = body.driving!;
     const { s, l } = body.vehicle.course;
-    if (placement.occupied(body.model, s, l)) return false;
-    const speed = laneDriving.appearanceSpeed(body.model, s, driving.intent, driving.driver);
-    if (speed === null) return false;
-    placeVehicle(runtime.readers, body.vehicle, body.model, {
-      s,
-      l,
-      turn: Math.atan2(driving.target(s + 1) - l, 1),
-      speed,
-    });
+    if (placement.occupied(body.model, s, l) || !laneDriving.mayEnter(body)) return false;
+    // It drives on from the speed and heading its point was placed at.
     Object.assign(body.previous, { s, l });
     return true;
   };
@@ -454,9 +443,9 @@ export function createRaceField(options: {
       chase.readySteps += 1;
       if (s < runtime.route.start) return false;
       const { body, entry } = chaser;
-      const { intent, offset } = body.driving!;
+      const { intent, way } = body.driving!;
       if (chaser.standing.kind === 'waiting') {
-        takeLine(laneField, intent, chase.passS, slotPosition(entry.beside!).l, offset!);
+        takeLine(laneField, intent, chase.passS, slotPosition(entry.beside!).l, way!);
         chaser.standing = { kind: 'approaching' };
         road.enter(body);
       }

@@ -182,8 +182,8 @@ export function createTrafficField(options: {
     const speed = laneDriving.appearanceSpeed(model, s, intent, candidate.driver);
     if (speed === null) return;
     // Traffic of the racing line takes it from its lane's centre where it appears, as an appearing rival does.
-    const offset = traffic.path === 'line' ? takeLine(laneField, intent, s, l) : null;
-    if (offset) lane = (station: number) => laneField.targetL(station, intent);
+    const way = traffic.path === 'line' ? takeLine(laneField, intent, s, l) : null;
+    if (way) lane = (station: number) => laneField.targetL(station, intent);
     // The first group's IDs are TRAFFIC_0001, … for positions 0, 1, …; the second's TRAFFIC_2_0001, ….
     const number = String(position + 1).padStart(4, '0');
     const id = `TRAFFIC_${group.index === 0 ? '' : `${group.index + 1}_`}${number}`;
@@ -197,7 +197,7 @@ export function createTrafficField(options: {
     const driving = {
       driver: candidate.driver,
       intent,
-      offset,
+      way,
       // Traffic plans in turn by its position on the Route.
       workspace: createPlannedDriverWorkspace(position),
       target: lane,

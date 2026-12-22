@@ -7,14 +7,14 @@ import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coord
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { createCourseLaneField } from '../../src/race/course-lane-field.js';
 import { roomy } from '../../src/course/course-lanes.js';
-import { CONDUCT, laneIntent, pathOffsetAt, type LaneIntent } from '../../src/race/lane-following.js';
+import { CONDUCT, laneIntent, moveOffset, type LaneIntent, type LaneMove } from '../../src/race/lane-following.js';
 
 /**
  * The viewer's drive: one car going along a lane of the Route, the camera riding on it. The car keeps to its lane's
  * centre as the race carries a driver's lane along the Route (`createCourseLaneField`'s `carry` and `targetL`: across
  * each seam the lane continues); where its lane ends ahead
  * (narrower than the car, or a seam it does not continue across) it moves to the lane beside it that continues, as a
- * driver's path offset moves, by a cosine blend over `max(CONDUCT.blendLeast, speed · CONDUCT.blendSeconds)`.
+ * driver that keeps lanes does, over `max(CONDUCT.moveLeast, speed · CONDUCT.moveSeconds)`.
  */
 
 /** Metres: the car's width; a lane narrower than it ends for it. */
@@ -22,11 +22,11 @@ export const CAR_WIDTH = 1.8;
 /** Metres along the road over which the car's heading is read from its lateral's change. */
 const HEADING_STEP = 0.5;
 
-/** A car's place: its route station, its lane's intent and, while it moves to another lane, the blend toward it. */
+/** A car's place: its route station, its lane's intent and, while it moves to another lane, that move. */
 export interface Car {
   s: number;
   readonly intent: LaneIntent;
-  blend: { readonly from: number; readonly to: number; readonly at: number; readonly length: number } | null;
+  move: LaneMove | null;
 }
 
 /**
@@ -73,8 +73,7 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
     };
   };
   // The car's route lateral at route station s.
-  const lateral = (car: Car, s: number) =>
-    laneField.targetL(s, car.intent) + (car.blend ? pathOffsetAt(car.blend, s) : 0);
+  const lateral = (car: Car, s: number) => laneField.targetL(s, car.intent) + (car.move ? moveOffset(car.move, s) : 0);
 
   return Object.freeze({
     /** The lanes at route station s: each its index, its centre's native lateral and its width. */
@@ -95,27 +94,27 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
     },
     /** A car at route station s in lane `lane` (an index of `lanesAt(s)`). */
     car(s: number, lane: number): Car {
-      return { s, intent: laneIntent(CAR_WIDTH, lane, s), blend: null };
+      return { s, intent: laneIntent(CAR_WIDTH, lane, s), move: null };
     },
     /**
-     * The car moved `distance` metres on, carrying its lane, at `speed` metres a second (for its blends); false where
+     * The car moved `distance` metres on, carrying its lane, at `speed` metres a second (for its moves); false where
      * the Route has ended.
      */
     advance(car: Car, distance: number, speed: number): boolean {
-      const length = Math.max(CONDUCT.blendLeast, speed * CONDUCT.blendSeconds);
+      const length = Math.max(CONDUCT.moveLeast, speed * CONDUCT.moveSeconds);
       const next = car.s + distance;
       hold(car.s, next + length);
       const terminal = route.terminal;
       car.s = terminal === null ? next : Math.min(next, terminal);
       laneField.carry(car.intent, car.s);
-      if (car.blend && car.s >= car.blend.at + car.blend.length) car.blend = null;
-      // Its lane ending within a blend's length ahead: move to the lane beside it that continues.
-      const end = car.blend ? null : laneField.laneEnd(car.s, car.s + length, car.intent);
+      if (car.move && car.s >= car.move.at + car.move.length) car.move = null;
+      // Its lane ending within a move's length ahead: move to the lane beside it that continues.
+      const end = car.move ? null : laneField.laneEnd(car.s, car.s + length, car.intent);
       if (end && end.merge !== null) {
         const from = lateral(car, car.s);
         car.intent.lane = end.merge;
         car.intent.at = car.s;
-        car.blend = { from: from - laneField.targetL(car.s, car.intent), to: 0, at: car.s, length };
+        car.move = { from: from - laneField.targetL(car.s, car.intent), at: car.s, length };
       }
       return terminal === null || car.s < terminal;
     },

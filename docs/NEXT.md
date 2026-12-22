@@ -379,18 +379,27 @@ A series' traffic is of two kinds, the ordinary in its lanes and cars driven har
 
 ## Stage AP — Passing and braking in traffic
 
-How a driver passes and avoids is [Path offsets](content-and-gameplay.md#path-offsets)' and
+How a driver passes and avoids is [The way](content-and-gameplay.md#the-way)'s and
 [Drivers](content-and-gameplay.md#drivers)'. Seen and left for K:
 
-- A standing object off the road blocks a racing line driver: on GHOST RIDERS' first section rivals were held so 77 s of
-  300 s outside the road's edge margin and 19 s within it (the auditor's estimate: where the line runs close beside
-  objects off the road).
 - In a curve that traffic takes slower than its speed cap, short brake touches may remain. Rivals' and the player's run
   driver's brake onsets come 5 m apart (RENDEZVOUS `a`, the run driver 0.86 a second); the cause is not looked into, the
   estimate the plan's cells. K looks in DEV.
 - Vehicles alone on SUPER HANG-ON's and TURBO OUTRUN's courses recovered many times (EUROPE with the NSR500 of 1984: 33
   times, before the vertical radii of Stage VR), and on RENDEZVOUS B's GATEWAY 2 (about 8,710 m) a racing line driver
   slid off the line into the wall, perhaps from the grades. To be looked at again on the roads as they are now.
+
+## Stage AW — The AI drivers, rethought
+
+K's decision of 2026-12-22/23: the AI drivers' algorithm is rethought from its base, drift vehicles included, in steps
+from the choice of the way.
+
+- AW-1: a driver of the racing line goes the soonest way among the others, over one speed plan
+  ([The way](content-and-gameplay.md#the-way)).
+  - Left: on TURBO OUTRUN SECTION 1 (about 1,630–1,780 m) rivals land off the road from a jump and touch what stands
+    there. The speed plan must hold the speed a landing allows.
+- AW-2: traffic that keeps lanes goes its way by the same computation; `CONDUCT` and the lane rules it alone reads go.
+- AW-3: the drift driver; it drives as now until the new one is better than it in the same scenes.
 
 ## Stage GR — GHOST RIDERS
 

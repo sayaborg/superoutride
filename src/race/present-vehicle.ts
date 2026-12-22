@@ -5,7 +5,8 @@ import { updateVehicle, type VehicleState } from '../vehicle/physics/vehicle-phy
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
 import type { createPlannedDriverWorkspace, PlannedDriver } from './planned-driver.js';
-import type { LaneIntent, PathOffset, VehicleSighting } from './lane-following.js';
+import type { LaneIntent, VehicleSighting } from './lane-following.js';
+import type { Way } from './way.js';
 import type { SafetyNet } from './safety-net.js';
 import type { VehicleWorld } from '../course/vehicle-world.js';
 import { advanceVehicleWithRecovery, recoverVehicle, type RecoveryState, type RecoveryTarget } from './recovery.js';
@@ -20,15 +21,15 @@ export interface VehicleActor {
 }
 
 /**
- * A driver driving a present vehicle: its planned driver, the lane intent it changes, its offset from the racing line
- * when it drives the line, its plan workspace and its target lateral along the Route (`target`), a new function
- * whenever its lane or offset changes, since the driver caches by path.
+ * A driver driving a present vehicle: its planned driver, the lane intent it changes, its way when it
+ * drives the racing line, its plan workspace and its target lateral along the Route (`target`), a new function
+ * whenever its lane changes, since the driver caches by path.
  */
 export interface VehicleDriving {
   readonly driver: PlannedDriver;
   readonly intent: LaneIntent;
-  /** Its offset from the racing line when it drives the line (its intent's lane is `LINE`); null while it keeps lanes. */
-  readonly offset: PathOffset | null;
+  /** Its way among the others along the racing line (its intent's lane is `LINE`); null while it keeps lanes. */
+  readonly way: Way | null;
   readonly workspace: ReturnType<typeof createPlannedDriverWorkspace>;
   target: (s: number) => number;
   /** Its safety net's counts (`countSafetyNet`). */
@@ -101,6 +102,7 @@ export function createPresentVehicle(
       target: 0,
       path: (s: number) => (present.driving ? present.driving.target(s) : present.sighting.l),
       driver: null,
+      way: null,
       standing: false,
     },
     step: {

@@ -141,10 +141,10 @@ export function createRaceDriving(options: {
       runtime.readers,
       s,
       driving.driver,
-      driving.target,
+      driving.way ? laneField.lineL : driving.target,
       runtime.route,
       null,
-      driving.offset !== null,
+      driving.way !== null,
       driving.workspace,
     );
     const next = s + speed * SIM_DT;
@@ -201,7 +201,7 @@ export function createRaceDriving(options: {
     return {
       driver: runDriver,
       intent,
-      offset: takeLine(laneField, intent, s, l),
+      way: takeLine(laneField, intent, s, l),
       workspace: createPlannedDriverWorkspace(),
       target: (station: number) => laneField.targetL(station, intent),
       net: createSafetyNet(),
@@ -224,6 +224,7 @@ export function createRaceDriving(options: {
     const stations = competitors.filter((c) => c.present).map((c) => c.actor.vehicle.course.s);
     runtime.refresh(Math.min(...stations), Math.max(...stations));
   };
+  const frontFirst = (a: PresentVehicle, b: PresentVehicle) => b.vehicle.course.s - a.vehicle.course.s;
   return Object.freeze({
     placement,
     laneDriving,
@@ -236,8 +237,8 @@ export function createRaceDriving(options: {
       return playerContacts;
     },
     /**
-     * Moves everyone one step: the player by `input`, each rival and the `traffic` by its driver, and the
-     * loaded road with them. A running step also paces the rivals by their lead over the player, the progress the
+     * Moves everyone one step: the player by `input`, each rival and the `traffic` by its driver, all of whom decide
+     * first, from the front of the road to the back, and the loaded road with them. A running step also paces the rivals by their lead over the player, the progress the
      * standing ranks by; after the run ends they hold their pace.
      */
     step(
@@ -268,13 +269,8 @@ export function createRaceDriving(options: {
             explosionSeed(setup.seed, body.id, sequence),
           );
       contactStarts.clear();
-      if (status === 'READY') hold(player.body, own ?? revving);
-      else {
-        // After GAME OVER the player's throttle is released; its steering and brake still apply.
-        const asked = own ?? laneDriving.drive(player.body, playerDomain(player.body, over));
-        const given = status === 'GAME_OVER' ? { ...asked, throttle: false } : asked;
-        move(player.body, given, own ? playerSteering : runDriver.steering);
-      }
+      // The vehicles their drivers drive this step.
+      const driven: PresentVehicle[] = own || status === 'READY' ? [] : [player.body];
       for (const c of rivals) {
         if (!c.present) continue;
         const { body, pacing } = c;
@@ -287,10 +283,18 @@ export function createRaceDriving(options: {
         else if (c.standing.kind === 'driving')
           if (status === 'READY' && c.entry.slot) hold(body, revving);
           else if (c.standing.point) runPoint(c);
-          else move(body, laneDriving.drive(body));
+          else driven.push(body);
       }
-      // Traffic drives as rivals do.
-      for (const body of traffic) move(body, laneDriving.drive(body));
+      driven.push(...traffic);
+      // Every driver decides before anyone moves, from the front of the road to the back: whom a driver goes among ahead
+      // has decided already.
+      for (const body of [...driven].sort(frontFirst))
+        body.step.input = laneDriving.drive(body, body === player.body ? playerDomain(body, over) : runtime.route);
+      // After GAME OVER the player's throttle is released; its steering and brake still apply.
+      const given = (input: DrivingInput) => (status === 'GAME_OVER' ? { ...input, throttle: false } : input);
+      if (status === 'READY') hold(player.body, own ?? revving);
+      else if (own) move(player.body, given(own), playerSteering);
+      for (const body of driven) move(body, body === player.body ? given(body.step.input) : body.step.input);
       // Only a running step counts: READY holds the field, and after the run ends nothing counts.
       for (const body of road.vehicles) safetyNet(body, status === 'RUNNING');
       roadsideObjects.advance();

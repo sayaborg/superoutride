@@ -119,7 +119,7 @@ async function drive(
   });
   const standard = setup.driverOf(vehicleConfiguration);
   const utilization = chosen ?? standard.utilization;
-  const driver = compilePlannedDriver(standard.model, standard.limits, utilization, standard.speedCap, false, style);
+  const driver = compilePlannedDriver(standard.model, standard.limits, utilization, standard.speedCap, style);
   const rule = style === 'drift' ? DRIFT_DRIVER.steering : PLANNED_DRIVER.steering;
   const race = createCourseRace({ setup, runtime: scene.runtime, playerSteering: rule });
   const { actor } = race.player;
