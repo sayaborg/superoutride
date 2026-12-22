@@ -1,33 +1,33 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "3fc99029020b3d35de7458e014fb9963c8ad5667e54c1c4d0c59917b191ed6de",
-  "procedureSha256": "320dc87cff96945b1f6b3521be955923645b79040051e7a1c2a05233ad33b8f5",
+  "courseBuildSha256": "ee3fea1c27605d6ec23e91b54dc02c4fe6bf411eb7656971b9c981788cbaee9d",
+  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
   "racingLinesSha256": "123ab44ddf87b29b75d17a4e93279744f08ede4976b3983d9a857d8e201e5366",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "NSR500_1984",
       "vehicleSha256": "df1d3b7be434354e1a43d307bf813c2ba6201dfea7caaf87dc67a86e734148fb",
-      "initialSeconds": 59.65982803047019,
+      "initialSeconds": 59.65986014036465,
       "after": [
-        ["europe-CP1", [61.90969198376121]],
-        ["europe-CP2", [90.26038201974849]],
-        ["europe-CP3", [105.8943049761223]],
-        ["europe-CP4", [58.71015407588101]],
-        ["europe-CP5", [98.45605244551064]],
-        ["europe-CP6", [48.00116906873478]],
-        ["europe-CP7", [141.63933301578265]],
-        ["europe-CP8", [72.3444802085802]],
-        ["europe-CP9", [66.79638462456865]],
-        ["europe-CP10", [59.78307210528999]],
-        ["europe-CP11", [95.75622315644398]],
-        ["europe-CP12", [48.84334301046022]],
-        ["europe-CP13", [97.35183783344905]],
-        ["europe-CP14", [105.26382128580417]],
-        ["europe-CP15", [62.124421953879164]],
-        ["europe-CP16", [76.42508206049774]],
-        ["europe-CP17", [70.97124297176674]]
+        ["europe-CP1", [50.14904854898334]],
+        ["europe-CP2", [98.42391264048922]],
+        ["europe-CP3", [72.90343827633345]],
+        ["europe-CP4", [58.37586143618313]],
+        ["europe-CP5", [69.54023878139208]],
+        ["europe-CP6", [76.46328315013625]],
+        ["europe-CP7", [50.29422356154191]],
+        ["europe-CP8", [50.887245831276346]],
+        ["europe-CP9", [63.67670773859129]],
+        ["europe-CP10", [59.743106252671055]],
+        ["europe-CP11", [64.28389136178225]],
+        ["europe-CP12", [485.02229093389406]],
+        ["europe-CP13", [59.63269629958859]],
+        ["europe-CP14", [103.73120804377572]],
+        ["europe-CP15", [71.55748251537784]],
+        ["europe-CP16", [71.24662628835085]],
+        ["europe-CP17", [59.81501331400864]]
       ]
     }
   ]
