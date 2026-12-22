@@ -11,7 +11,7 @@ import { createCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createLogicalFrame } from '../../src/view/display-scale.js';
 import { createVehicleSprites } from '../../src/view/vehicle-sprites.js';
-import type { CompiledContent } from './compile-content.js';
+import type { RunInputs } from './compile-content.js';
 
 /**
  * Views of a compiled course for its authors, free of Node and the DOM: a Section's numeric report and the game's
@@ -109,7 +109,7 @@ export interface CourseFrame {
  * standing at rest at a position, the camera behind it. One renderer draws any number of positions on its one scene.
  */
 export function createCourseFrameRenderer(
-  content: Pick<CompiledContent, 'definitions' | 'sprites'>,
+  content: Pick<RunInputs, 'definitions' | 'sprites'>,
   course: CompiledCourse,
   section: CompiledSection,
   { vehicle: vehicleId }: { readonly vehicle?: string } = {},

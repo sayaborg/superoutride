@@ -127,11 +127,12 @@ All authoring implementations are TypeScript. Browser entries and worklet adapte
 
 ### Course commands
 
-The course commands compile the content through the authoring core and need no build: the named course document
-stands in for the content course of its file name in the place that course lies (or joins the content under
-`content/courses/`), and its images are read from `--images` (by default the `images` directory beside its directory),
-then from the place each lies in ([Geometry and reference records](content-and-gameplay.md#geometry-and-reference-records)). Vehicles, materials
-and series come from the same compiled content.
+The course commands read a course document through the authoring core and need no build. `compile`, `render` and
+`report` compile the course they name with the vehicles, materials and sounds a run of it reads, and no other course, so
+they answer in seconds and check that course alone; the build checks what names it. The document stands in for the
+content course of its file name in the place that course lies (or joins the content under `content/courses/`), and its
+images are read from `--images` (by default the `images` directory beside its directory), then from the place each lies
+in ([Geometry and reference records](content-and-gameplay.md#geometry-and-reference-records)).
 
 ```sh
 npm run course -- compile content/courses/tsukuba.course.json

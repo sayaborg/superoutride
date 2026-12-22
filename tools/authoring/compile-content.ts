@@ -83,8 +83,14 @@ export interface DeliveredFile {
   readonly bytes: Uint8Array<ArrayBuffer>;
 }
 
-/** What a run reads, and a measurement measures with: the materials, the vehicles, the sound settings and courses. */
+/** What a run reads, and a measurement measures with: the vehicles and their pictures, the materials, the sound
+ *  settings and courses. */
 export interface RunInputs {
+  /** The vehicle sprite sets: admitted, and each set's admitted document by name. */
+  readonly sprites: {
+    readonly sets: VehicleSpriteSets;
+    readonly documents: Readonly<Record<string, VehicleSpriteSetDocument>>;
+  };
   readonly materials: SurfaceMaterialCatalog;
   readonly definitions: VehicleDefinitions;
   /** The game-wide sound settings, which the engine loudness is measured with. */
@@ -100,11 +106,6 @@ export interface RunInputs {
 export interface CompiledContent extends RunInputs {
   /** Every delivered file but the measured products, each kind and ID once: courses share their images. */
   readonly files: readonly DeliveredFile[];
-  /** The vehicle sprite sets: admitted, and each set's admitted document by name. */
-  readonly sprites: {
-    readonly sets: VehicleSpriteSets;
-    readonly documents: Readonly<Record<string, VehicleSpriteSetDocument>>;
-  };
   /** How many course texts name a course not yet raised. */
   readonly unraisedCourseTexts: number;
   /** Each class on each course it offers, with what its RACE plans there and the vehicles it offers. */
@@ -147,11 +148,15 @@ export type Compilation<T> =
  */
 export const compileContent = (store: ContentStore) => compiling(() => contentSteps(store));
 
-/** What a run of `courses` reads, the vehicles' catalogs with them; a measurement job compiles only this. */
+/**
+ * What a run of `courses` reads, the vehicles' catalogs with them: a measurement job, or the course command on its one
+ * course, compiles only this.
+ */
 export const compileRunInputs = (store: ContentStore, courses: readonly string[]) =>
   compiling(async (): Promise<RunInputs> => {
     const run = await runSteps(store, courses);
     return Object.freeze({
+      sprites: run.sprites.sprites,
       materials: run.materials.catalog,
       definitions: run.definitions.definitions,
       audio: run.audio.settings,
@@ -440,7 +445,7 @@ async function courseIndexStep(
 /** The series, with every run they offer: every class is admitted against its compiled course. */
 async function seriesStep(
   from: ContentStore,
-  { places, definitions }: Awaited<ReturnType<typeof runSteps>>,
+  { definitions }: Awaited<ReturnType<typeof runSteps>>,
   compiledCourses: readonly CompiledCourse[],
   { screenPictures, recordings }: Awaited<ReturnType<typeof presentationSteps>>,
 ) {
@@ -455,9 +460,6 @@ async function seriesStep(
     ),
   );
   const { vehicles } = definitions.definitions;
-  // Every course is admitted against the vehicle catalog: its crossing cars' vehicles and colors.
-  for (const course of compiledCourses)
-    requireLoaded(admitCourseVehicles(course, vehicles, `content/${places.courses.get(course.id)!}`));
   // Every run the selection offers is planned as a run plans it (`planRun`): each class on each course it offers
   // (its own, or every course), with each vehicle it offers (`classVehicles`), in RACE and, on a class of its own
   // courses, TIME ATTACK. Each class on each course is published with what its RACE plans and the vehicles it offers.
@@ -540,8 +542,13 @@ async function runSteps(from: ContentStore, only: readonly string[] | null) {
   const sounds = await engineSoundStep(from);
   const definitions = await definitionStep(from, sprites, sounds);
   const courses = [];
-  for (const [id, file] of places.courses)
-    if (!only || only.includes(id)) courses.push(await courseStep(from, id, file, places, materials.catalog));
+  for (const [id, file] of places.courses) {
+    if (only && !only.includes(id)) continue;
+    const course = await courseStep(from, id, file, places, materials.catalog);
+    // Its crossing cars' vehicles and colors, against the vehicle catalog.
+    requireLoaded(admitCourseVehicles(course.compiled, definitions.definitions.vehicles, `content/${file}`));
+    courses.push(course);
+  }
   return { places, sprites, materials, audio, sounds, definitions, courses };
 }
 

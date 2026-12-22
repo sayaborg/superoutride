@@ -2,22 +2,14 @@ import { COURSE_DOCUMENT_LIMITS } from '../../src/course/course-limits.js';
 import { readFile, mkdir, writeFile, rename, rm, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { courseImageNames, readCourseDocumentBytes } from '../../src/course/course-document.js';
-import { compileContent, type Compilation } from '../authoring/compile-content.js';
+import { compileRunInputs, type Compilation } from '../authoring/compile-content.js';
 import { pathsUnder, splitContentPath, type ContentStore } from '../authoring/content-store.js';
-import {
-  contentWriter,
-  coursePath,
-  imageNameOfPath,
-  imagePath,
-  readContentPlaces,
-} from '../authoring/content-places.js';
+import { contentWriter, coursePath, imageNameOfPath, readContentPlaces } from '../authoring/content-places.js';
 import { savedCourseDocument } from '../authoring/course-edits.js';
 import type { Json } from '../authoring/json-pointer.js';
 import { CONTENT_ROOT, createNodeContentStore, openContent, requireSettled } from './node-content-store.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { fileURLToPath } from 'node:url';
-import { readCourseImages } from '../authoring/read-course-images.js';
 import { courseFileId } from '../authoring/course-file-id.js';
 import { AuthoringError, requireInput, type AuthoringDiagnostic } from '../authoring/authoring-error.js';
 
@@ -190,27 +182,13 @@ async function courseFileStore(file: string, imagesDirectory: string): Promise<C
 }
 
 /**
- * Compile the content with the course document `file` (its images from `imagesDirectory`, by default the `images`
- * directory beside its directory) through the authoring core: the compiled course, its admitted document and saved
- * image inputs, and the compiled content.
+ * Compile the course document `file` (its images from `imagesDirectory`, by default the `images` directory beside its
+ * directory) through the authoring core, with what a run of it reads and no other course.
  */
 export async function loadCourse(file: string, imagesDirectory?: string) {
   const store = await courseFileStore(file, imagesDirectory ?? path.resolve(path.dirname(file), '../images'));
-  const content = requireCompiled(await compileContent(store));
-  const id = courseFileId(file),
-    places = await readContentPlaces(store);
-  const document = readCourseDocumentBytes(await store.read(coursePath(places, id)), file);
-  if (!document.ok) throw new AuthoringError(document.diagnostics);
-  const images = await readCourseImages(courseImageNames(document.value), (name) =>
-    store.read(imagePath(places, name.slice(0, -'.json'.length))),
-  );
-  return {
-    document: document.value,
-    course: content.courses.find((course) => course.id === id)!,
-    images,
-    materials: content.materials,
-    content,
-  };
+  const content = requireCompiled(await compileRunInputs(store, [courseFileId(file)]));
+  return { course: content.courses[0]!, content };
 }
 /** Where the course command writes an edited document, open from before the document is read until it is disposed. */
 export interface CourseOutput extends Disposable {
