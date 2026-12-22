@@ -78,3 +78,22 @@ test('a recording that cannot be decoded reports once and is not read again, wha
   assert.deepEqual(reads, ['music/a', 'music/b']);
   assert.deepEqual(log, ['play music/b on one']);
 });
+
+test('a scene that goes takes what it decoded with it: nothing of it is heard on the next', async () => {
+  const { recordings, failures, log } = player();
+  const old = scene('old', log);
+  recordings.setScene(old);
+  recordings.prepare('effects/a');
+  await old.finish('effects/a', true);
+  // One is still decoding as the scene fails.
+  recordings.play('effects/b', 'effects');
+  await settle();
+  recordings.setScene(null);
+  await old.finish('effects/b', true);
+  assert.deepEqual([failures, log], [[], []]);
+  const next = scene('new', log);
+  recordings.setScene(next);
+  recordings.play('effects/a', 'effects');
+  await next.finish('effects/a', true);
+  assert.deepEqual(log, ['play effects/a on new']);
+});
