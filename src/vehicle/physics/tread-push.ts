@@ -1,4 +1,4 @@
-import { TREAD_TIRE_WIDTH, treadDepth } from '../../course/surface-material.js';
+import { TREAD_TIRE_WIDTH, treadLayer } from '../../course/surface-material.js';
 import { add3, cross3, dot3, scale3, sub3 } from '../../core/vector3.js';
 import type { ContactObservation } from './vehicle-contact.js';
 import type { BodyKinematics } from './vehicle-state.js';
@@ -12,8 +12,8 @@ export function createTreadPushWorkspace() {
 
 /**
  * Adds to `workspace`'s `force` and `moment` (about the body's centre) what `contact`'s tires push their treads' layers
- * aside with ([Treads](../../../docs/content-and-gameplay.md#treads)): a loaded tire on a tread of depth `d` > 0 and
- * density `ρ` meets `½ ρ v² w d` (`w` TREAD_TIRE_WIDTH) at its place, against its velocity `v` over the ground there, the
+ * aside with ([Treads](../../../docs/content-and-gameplay.md#treads)): a loaded tire on a tread in a layer of depth `d`
+ * and density `ρ` meets `½ ρ v² w d` (`w` TREAD_TIRE_WIDTH) at its place, against its velocity `v` over the ground there, the
  * part along the ground.
  */
 export function addTreadPush(
@@ -27,9 +27,8 @@ export function addTreadPush(
   for (const tire of contact.tires) {
     const tread = tire.tread;
     if (!tread) continue;
-    const depth = treadDepth(tread.material);
-    const density = tread.material.density ?? 0;
-    if (!(depth > 0 && density > 0)) continue;
+    const layer = treadLayer(tread.material);
+    if (!layer) continue;
     // The tire's place, beside the contact along the body's right, and its velocity there; the part along the ground.
     add3(contact.contactPoint, scale3(body.right, tire.lateral, a), point);
     sub3(point, body.position, arm);
@@ -38,7 +37,7 @@ export function addTreadPush(
     const speed = Math.sqrt(dot3(velocity, velocity));
     if (!(speed > 0)) continue;
     // −½ ρ |v| v w d: the force's size ½ ρ v² w d against the velocity.
-    const push = scale3(velocity, -0.5 * density * speed * TREAD_TIRE_WIDTH * depth, a);
+    const push = scale3(velocity, -0.5 * layer.density * speed * TREAD_TIRE_WIDTH * layer.depth, a);
     add3(force, push, force);
     add3(moment, cross3(arm, push, point), moment);
   }

@@ -165,7 +165,7 @@ async function startPage(): Promise<void> {
     );
     const puffs = await reading.read((delivery) => loadPuffs(delivery, materialIds, slices));
     // DEV's PUFFS group and its export, for the page's lifetime; new runs throw with its values.
-    const puffSettings = dev ? mountPuffSettings(mustGet('puff-settings'), puffs) : null;
+    const puffSettings = dev ? mountPuffSettings(mustGet('puff-settings'), puffs, materials) : null;
     if (puffSettings)
       mustGet('export-puffs-button').addEventListener('click', () =>
         downloadDefinition(`${PUFFS_ID}.json`, puffSettings.read()),
