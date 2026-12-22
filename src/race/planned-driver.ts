@@ -785,7 +785,7 @@ function settles(
  * like every node's keep within the driver's speed cap; a cell's cornering speed bounds the node at its end. It reaches its
  * stopping distance at its planning braking and `reachMargin` beyond, then twice as far up to the lookahead until its
  * speeds through the node the driver's input reads (`segmentAt` half a cell) settle (`settles`): they are the plan's
- * over the whole lookahead.
+ * over the whole lookahead. A `whole` plan reaches the lookahead at once, for who reads its speeds farther ahead.
  */
 function plan(
   road: DriverRoad,
@@ -798,6 +798,7 @@ function plan(
   end: PlanEnd | null,
   offset: number,
   smooth: boolean,
+  whole: boolean,
 ) {
   const { limits } = driver;
   const u = plannedUtilization(driver.utilization);
@@ -806,7 +807,8 @@ function plan(
   const terminal = domain.terminal === null ? Infinity : domain.terminal - terminalClearance - response;
   const ahead = end === null ? 0 : behindSpeed(end, s, response);
   const stop = end === null ? Infinity : end.s - end.clearance - end.gap - response;
-  for (let reach = (speed * speed) / (2 * driver.braking) + reachMargin; ; reach = Math.min(lookahead, 2 * reach)) {
+  const least = whole ? lookahead : (speed * speed) / (2 * driver.braking) + reachMargin;
+  for (let reach = least; ; reach = Math.min(lookahead, 2 * reach)) {
     const ended = readCells(road, s, speed, offset, lane, smooth, ws, domain, reach);
     readCornering(driver, u, ws, ws.cornering);
     readCorners(driver, ws, ws.cornering);
@@ -835,7 +837,8 @@ function plan(
 /**
  * The driver's plan now, at the vehicle's station and speed along `lane`, before `end` when one is given: its speed
  * now without and with its end (borrowed from the workspace). A
- * `smooth` path (the racing line) is planned on its own curvature, any other on the road's at its lateral.
+ * `smooth` path (the racing line) is planned on its own curvature, any other on the road's at its lateral. A `whole`
+ * plan reads the whole lookahead.
  */
 export function planDriving(
   road: DriverRoad,
@@ -846,10 +849,11 @@ export function planDriving(
   domain: DrivingDomain,
   end: PlanEnd | null,
   smooth = false,
+  whole = false,
 ): { readonly free: number; readonly target: number } {
   const { s, l } = car.course;
   const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
-  return plan(road, s, speed, driver, lane, ws, domain, end, l - lateralOf(lane, s), smooth);
+  return plan(road, s, speed, driver, lane, ws, domain, end, l - lateralOf(lane, s), smooth, whole);
 }
 
 /**
@@ -915,7 +919,7 @@ export function plannedNode(
   smooth: boolean,
   out: { s: number; distance: number; speed: number },
 ): { s: number; distance: number; speed: number } | null {
-  plan(road, s, speed, driver, lane, ws, domain, null, 0, smooth);
+  plan(road, s, speed, driver, lane, ws, domain, null, 0, smooth, false);
   if (ws.count === 0) return null;
   out.s = ws.stations[1]!;
   out.distance = ws.distances[1]!;
@@ -937,7 +941,7 @@ export function plannedSpeed(
   smooth = false,
   ws = createPlannedDriverWorkspace(),
 ): number {
-  return plan(road, s, driver.speedCap, driver, lane, ws, domain, end, 0, smooth).target;
+  return plan(road, s, driver.speedCap, driver, lane, ws, domain, end, 0, smooth, false).target;
 }
 
 /**
@@ -1075,7 +1079,7 @@ function lateralSteering(
 }
 
 /**
- * The speed the latest plan in `ws` allows at route station `s` without its end, at the first node from `from` at or
+ * The speed the latest plan in `ws` allows at route station `s` it reads without its end, at the first node from `from` at or
  * beyond it, written back to `from.node`: read at rising stations.
  */
 export function plannedFreeSpeed(ws: Workspace, s: number, from: { node: number }): number {
