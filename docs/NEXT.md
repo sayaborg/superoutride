@@ -33,11 +33,6 @@ To do, in order:
 6. [RD-6e](#courses-of-the-originals), once K's recordings come.
 7. [Stage 16](#stage-16--produce-product-courses).
 
-## Stage AT — The third audit, by principles
-
-- AT-4, a course position is one pair of coordinates: the treads' rows, arcs of less than a turn, breaking objects'
-  pieces apart from their pictures, a Section's outer edges made once.
-
 ## Stage AX — The fourth audit, by principles
 
 K's fourth audit (2026-12-23), in nine parts by their principles, elegance and simplicity first; each part keeps one
@@ -389,7 +384,9 @@ How a driver passes and avoids is [The way](content-and-gameplay.md#the-way)'s a
   estimate the plan's cells. K looks in DEV.
 - Vehicles alone on SUPER HANG-ON's and TURBO OUTRUN's courses recovered many times (EUROPE with the NSR500 of 1984: 33
   times, before the vertical radii of Stage VR), and on RENDEZVOUS B's GATEWAY 2 (about 8,710 m) a racing line driver
-  slid off the line into the wall, perhaps from the grades. To be looked at again on the roads as they are now.
+  slid off the line into the wall, perhaps from the grades. To be looked at again on the roads as they are now, where
+  the NSR500 still recovers 34 times on EUROPE. Rounding alone moves such a run: its steering scaled by 1 ± 1e-13, it
+  recovered 38 times in 1,344 s and 148 times in 3,159 s, against 34 in 1,420 s unscaled.
 
 ## Stage AW — The AI drivers, rethought
 
@@ -716,9 +713,9 @@ Left by the stages that raised them, beside what follows:
   planner's driver overturns near COCONUT BEACH's fork, outrun-a's at about tick 6710, and outrun-e's is blocked and
   recovers; EX-7's one-off drive found it, and it predates Stage EX. FREE PLAY's rivals on OUTRUN's courses drive with
   the same driver. Its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10): the TESTAROSSA's reference
-  runs recover 0 to 5 times a road (none on A, B and E; measured again for Stage RS on main of 2026-12-03), and
-  outrun-a's ends off the pavement past its GOAL, so its class has no clock until the driver is mended; then its
-  product courses, its vehicles and the original's traffic. Its six roads run 18 of the map's 20 fork pieces (K,
+  runs recover 0 to 5 times a road (none on A, B and E; measured again for Stage RS on main of 2026-12-03). Not
+  decided: whether A's race gets the others' clock, a run that crosses its GOAL off the pavement being counted now. Then
+  its product courses, its vehicles and the original's traffic. Its six roads run 18 of the map's 20 fork pieces (K,
   2026-12-02; [its roads](outrun-road-data.md#outruns-roads)), and RENDEZVOUS's with them.
 - TOP SPEED: its ARCADE TRIBUTE series runs the RX-7 Turbo II of 1987 alone, without its nitro, which is not made (K,
   2026-11-27), through four traffic vehicles for now; the Econoline E-150 of 1983 joins its traffic in its van's place

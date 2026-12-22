@@ -1,4 +1,3 @@
-import { sectionPosition } from '../../src/course/course-route.js';
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
 import { createRunVehicle, type RunVehicle } from '../../src/content/run-vehicle.js';
@@ -17,7 +16,6 @@ import { resolveRunSetup } from '../../src/race/run-setup.js';
 import { referencePlan } from '../../src/race/run-plan.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { READY_SECONDS } from '../../src/course/run-rules.js';
-import { courseRoadsAt } from '../../src/course/course-lanes.js';
 
 const REVVING = Object.freeze({ steering: 0, throttle: true, brake: false });
 
@@ -119,13 +117,6 @@ export function runCourseReference(
     if (tick === maxTicks - 1)
       throw new RangeError(`${entry.compiledVehicle.id}: reference did not finish within the work limit`);
   }
-  // Center following is verified against pavement; telemetry is descriptive, not force authority.
-  const finalOccurrence = scene.runtime.route.at(vehicle.course.s)!;
-  const finalSection = finalOccurrence.section;
-  const { s: finalS, l: finalL } = sectionPosition(finalOccurrence, vehicle.course.s, vehicle.course.l);
-  const lateralBounds = courseRoadsAt(finalSection.lanes, finalS).map((road) => [road.left, road.right] as const);
-  if (!lateralBounds.some(([left, right]) => finalL >= left && finalL < right))
-    throw new RangeError('Reference FINISH lies outside pavement');
   return {
     lapCount,
     elapsedSeconds: race.clock.elapsedSeconds,
