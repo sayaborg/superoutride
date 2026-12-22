@@ -158,7 +158,7 @@ export const vehicleDrivingStyle = (model: VehicleModel): DrivingStyle =>
 
 /**
  * A planned driver: its vehicle's model and limits, its utilization, speed cap, planning braking (the braking limit at
- * its utilization on level ground of unit grip, which other drivers' judgements read through its terms), whether it
+ * its planned utilization on level ground of unit grip, which other drivers' judgements read through its terms), whether it
  * passes slower vehicles (`passes`, by its path offsets; a driver that does not only follows them, though it still
  * merges where its lane ends), its driving style and its style's steering rule on its vehicle, and the terms the rules
  * among vehicles read of it. Its builder decides the rest.
@@ -176,8 +176,14 @@ export interface PlannedDriver {
   readonly terms: DriverTerms;
 }
 
+/** The utilization a driver of `utilization` plans at: in steps of `utilizationResolution`, at least one. */
+function plannedUtilization(utilization: number) {
+  const { utilizationResolution } = PLANNED_DRIVER;
+  return Math.max(1, Math.round(utilization / utilizationResolution)) * utilizationResolution;
+}
+
 const planningBraking = (limits: VehicleLimits, utilization: number) =>
-  limits.brakeLimit(utilization, 1, 1, 0) / limits.inertia;
+  limits.brakeLimit(plannedUtilization(utilization), 1, 1, 0) / limits.inertia;
 
 export function compilePlannedDriver(
   model: VehicleModel,
@@ -773,12 +779,6 @@ function settles(
   return false;
 }
 
-/** The utilization `driver`'s plan reads: its own, in steps of `utilizationResolution`. */
-function plannedUtilization(driver: PlannedDriver) {
-  const { utilizationResolution } = PLANNED_DRIVER;
-  return Math.round(driver.utilization / utilizationResolution) * utilizationResolution;
-}
-
 /**
  * The speed plan at station `s` moving at `speed` along `lane` within `domain`: the forward pass, then the backward pass
  * from the terminal (free) and also from its end, when one is given (target). Writes the plan's speeds now, which
@@ -800,7 +800,7 @@ function plan(
   smooth: boolean,
 ) {
   const { limits } = driver;
-  const u = plannedUtilization(driver);
+  const u = plannedUtilization(driver.utilization);
   const { terminalClearance, responseSeconds, lookahead, spacing, reachMargin } = PLANNED_DRIVER;
   const response = speed * responseSeconds;
   const terminal = domain.terminal === null ? Infinity : domain.terminal - terminalClearance - response;
@@ -881,7 +881,7 @@ export function plannedSpeedAhead(
   speed: number,
   distance: number,
 ): number {
-  const u = plannedUtilization(driver);
+  const u = plannedUtilization(driver.utilization);
   readCornering(driver, u, ws, cornering);
   readCorners(driver, ws, cornering);
   forwardPass(driver.limits, ws, speed, u);

@@ -59,3 +59,19 @@ test("a plan's speed at 490 m does not depend on the plan its workspace made at 
     assert.equal(after, fresh, `${name}: ${after} after a plan at 0 m, ${fresh} fresh`);
   }
 });
+
+test('a driver of the least utilization still plans to drive and to brake', () => {
+  const road = repeatingRoad(
+    () => 0.01,
+    () => 0,
+  );
+  const domain = { start: 0, end: 490, terminal: null };
+  for (const utilization of [0.004, 0.005, 0.01]) {
+    const least = compilePlannedDriver(model, limits, utilization, 90, true, 'grip');
+    const hundredth = compilePlannedDriver(model, limits, 0.01, 90, true, 'grip');
+    assert.equal(least.braking, hundredth.braking, `${utilization}`);
+    const speed = plannedSpeed(road, 0, least, 0, domain);
+    assert.ok(speed > 0, `${utilization}: ${speed} m/s`);
+    assert.equal(speed, plannedSpeed(road, 0, hundredth, 0, domain), `${utilization}`);
+  }
+});

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { compileVehicleDefinitions, loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadVehicleSpriteFacts } from '../../src/content/vehicle-sprite-index.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
@@ -55,4 +56,33 @@ test('a speed cap is one the vehicle drives up to, whatever speed above a dip in
   for (let v = 0.5; v < cap; v += 0.5) assert.ok(holds(v), `${v} m/s does not hold below the cap ${cap}`);
   assert.ok(!holds(cap + 0.1));
   assert.ok(Array.from({ length: 200 }, (_, i) => cap + i / 5).some((v) => v > cap + 0.2 && holds(v)));
+});
+
+test('a speed cap is found in a bounded number of tries, however far past its redline an engine runs', () => {
+  const entry = definitions.vehicles.find(({ compiledVehicle }) => compiledVehicle.id === '911_TURBO_3_3_1986');
+  const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
+  const { compiledVehicle, powertrain } = model;
+  const limits = createVehicleLimits({
+    ...model,
+    compiledVehicle: { ...compiledVehicle, quadraticDrag: 0 },
+    powertrain: { ...powertrain, fuelCutEnterRedlineRatio: 1e14 },
+  });
+  assert.ok(Number.isFinite(limits.speedCap(0)));
+});
+
+// A driver plans to its vehicle's braking, so a vehicle without any is none.
+test('a vehicle brakes on both axles', async () => {
+  const [sprites, sounds, driving, mechanics, listings] = await Promise.all([
+    loadVehicleSpriteFacts(content),
+    loadEngineSounds(content),
+    ...['driving', 'vehicle', 'vehicle-listing'].map((kind) => content.documents(kind)),
+  ]);
+  for (const field of ['frontBrakeTorqueMax', 'rearBrakeTorqueMax']) {
+    const changed = mechanics.map((file) =>
+      file.id === 'TESTAROSSA' ? { ...file, value: { ...file.value, [field]: 0 } } : file,
+    );
+    const { ok, diagnostics } = compileVehicleDefinitions(sprites, sounds, driving, changed, listings);
+    assert.equal(ok, false, field);
+    assert.equal(diagnostics[0].path, `/${field}`);
+  }
 });

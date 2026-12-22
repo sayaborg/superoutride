@@ -134,6 +134,8 @@ for (const [id, entry] of checked) {
       updateVehicle(world, car, model, { steering: 0, throttle: 0, brake: 1 }, steering);
       if (start === null && car.actuator.brake >= 1) [start, from] = [car.course.s, car.speed];
     }
+    assert.ok(start !== null, `${id}: the brake is never fully applied`);
+    assert.ok(car.speed <= 0.05, `${id}: still at ${car.speed} m/s after 20 s`);
     const distance = car.course.s - start;
     let plan = 0;
     const dv = 0.01;
