@@ -14,7 +14,7 @@ export const SURFACE_MATERIALS_ID = 'surface';
 export function compileSurfaceMaterials(sources: readonly DocumentSource[]): AdmissionResult<SurfaceMaterialCatalog> {
   const single = admitSingleDocument(sources, SURFACE_MATERIALS_ID, 'surface material document');
   if (!single.ok) return single;
-  return compileSurfaceMaterialDocument(single.value.value, single.value.path, single.value.sha256);
+  return compileSurfaceMaterialDocument(single.value.value, single.value.path);
 }
 
 /**
