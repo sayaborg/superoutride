@@ -1336,11 +1336,8 @@ specifications follow [Era](product.md#era): one consistent model year, market a
 
 ### Courses of the originals
 
-OUTRUN's, SUPER HANG-ON's, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's, FINAL LAP 2's, CHASE H.Q.'s, TOP
-SPEED's, CONTINENTAL CIRCUS's, BIG RUN's and CISCO HEAT's courses are raised from their ROMs' road data ([Original road
-data](original-road-data.md));
-WEC LE MANS 24's is raised by [Stage WE](#stage-we--wec-le-mans-24);
-RACING HERO is not made (K, 2026-10-22). Their time limits come from reference driving, as for every course.
+The courses raised are [the originals'](original-road-data.md#the-originals); RACING HERO is not made (K, 2026-10-22).
+Their time limits come from reference driving, as for every course.
 
 Left by the stages that raised them, beside what follows:
 
