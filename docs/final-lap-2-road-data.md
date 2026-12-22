@@ -139,8 +139,9 @@ Its scale across is a racing road's ([Length and time](original-road-data.md#len
 track where its road is widest, USA's on its picture's first row, is 4.5 lanes, 16.2 m (`TRACK_LANES`, `scaleAcross`).
 That track is 623 road pixels, from its left shoulder's outer edge, where the ground ends (column 32), to its right edge
 line's outer edge (column 655): the right edge line has no shoulder, a pixel of a lighter asphalt and a dark band (to
-column 704) lying beyond it. Its kerbs, red bands on part of a lap either side, are `KERB` ([Kerbs](original-road-data.md#kerbs)): runs beyond the edge lines, of no
-surface color, that change color along the road.
+column 704) lying beyond it. Its kerbs, red bands on part of a lap either side, are `KERB` ([Kerbs](original-road-data.md#kerbs)): bands beyond the edge lines, unbroken in colors neither the lap's
+ground's nor its surface's (those most of its units draw at the picture's first column and at P), whose colors change
+along them, each one Strip of the material alone over the whole of it, beneath its colors.
 The slave makes a road line's zoom its depth over 16 (its 0x1666 and 0x1672), the line 0x87C2C0 over the depth less
 0x15A, and scales an object by 0x1AF26 over the line + 0x15A (its 0x303E and 0x305E), a car's 32-pixel tiles a quarter
 of that apart (its 0x3078 and 0x2C90): a car's pixel is 1.591 road pixels at every depth, and its own car's 57 colored
@@ -148,8 +149,8 @@ columns are 90.7, 2.36 m at this scale. A road pixel is 2.600 cm, a lane 7.70 m,
 
 ### Its road surface
 
-Its road's surface is its picture's rows along its lap as Strips (`final-lap-2-surface`), color alone, over its bands
-(K, 2026-11-05): its edge lines, lane dashes, kerbs' red and white with their slant, the grid's marks, the start line,
+Its road's surface is its picture's rows along its lap as Strips (`final-lap-2-surface`), color alone but its kerbs' material, over its
+bands (K, 2026-11-05): its edge lines, lane dashes, kerbs' red and white with their slant, the grid's marks, the start line,
 USA's letters and the patches of shade, as its road chip draws them (`pictureRows`, a row each unit, a tile row's 16
 pixel rows at its 16 units).
 
@@ -167,8 +168,8 @@ pixel rows at its 16 units).
   table position to the next. Runs of one side, spacing and count whose first times lie within a spacing of each other
   are one repeat. The part left of P is drawn first.
 - **What it takes.** Every Section keeps within the format's limits with its patches, so no course leaves them out:
-  JAPAN's five take 935, 81, 557, 223 and 575 Strips of 2,048, MONACO's three 335, 1,133 and 346, ITALY's two 300 and
-  663, USA's two 154 and 212.
+  JAPAN's five take 910, 82, 541, 215 and 568 Strips of 2,048, MONACO's three 335, 1,153 and 340, ITALY's two 292 and
+  643, USA's two 146 and 204.
 - **Letters.** USA's road reads "namco" from 2,858.5 m to 2,865.7 m round its lap, 68 m before its line: 19 of its
   second Section's Strips. JAPAN's, MONACO's and ITALY's roads draw no letters.
 
