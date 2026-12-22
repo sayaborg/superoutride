@@ -12,7 +12,7 @@ import {
 import { PLAYER_DEPTH_PIXELS_PER_METER } from '../view/display-scale.js';
 import { drawScaledSprite, scaledSpriteBounds } from '../view/sprite.js';
 import type { CardPage, PageCanvas, PixelBox } from './card-face.js';
-import { paintPage, type PageFact, type PageParts } from './card-styles.js';
+import { createPageText, SHEET, type PageFact } from './page-sheet.js';
 
 /** The side view the grid shows each vehicle in: the yaw image a quarter turn round, its front to the right. */
 const SIDE_TURN = 0.25;
@@ -70,13 +70,12 @@ function alike(each: readonly (readonly PageFact[])[]): PageFact[] {
 }
 
 /**
- * What a class's card says of it (K, 2026-11-19 to 2026-12-19), never a record: its series along the title's foot, and
- * its rules in full under its grid: its courses, every vehicle, laps where its courses have them, where the player
+ * What a class's card says of it (K, 2026-11-19 to 2026-12-19), never a record: its rules in full: its courses, every vehicle, laps where its courses have them, where the player
  * starts; its rivals' vehicles each with its entries' colors; each traffic group's density, speed, path and vehicles;
  * the rank to hold at each gate where it has one; and its clock with its margin; each where its courses differ saying
  * so.
  */
-function classParts(runClass: SeriesClass, courses: readonly CardCourse[], vehicles: Vehicles): PageParts {
+function classFacts(runClass: SeriesClass, courses: readonly CardCourse[], vehicles: Vehicles): readonly PageFact[] {
   const modelOf = (id: string | null) => (id === null ? YOURS : vehicles(id).listing.metadata.model.toUpperCase());
   // The rules of one course. On any course a grid may hold fewer of the field: its rivals are at most the class's, its
   // place first or last.
@@ -130,27 +129,18 @@ function classParts(runClass: SeriesClass, courses: readonly CardCourse[], vehic
   const rules = alike(courses.map(rulesOf)),
     rule = (...labels: readonly string[]) => rules.filter((item) => labels.includes(item.label)),
     ranks = Object.entries(runClass.rankLimits);
-  return Object.freeze({
-    title: runClass.title,
-    line: [{ label: 'SERIES', value: runClass.series.title }],
-    beside: [],
-    table: null,
-    rest: [
-      { label: 'COURSE', value: courses.map(({ course }) => course?.name ?? ANY).join(', ') },
-      {
-        label: 'VEHICLE',
-        value: runClass.vehicles === null ? ANY : [...new Set(runClass.vehicles.map(modelOf))].join(', '),
-      },
-      ...rule('LAPS', 'START', 'RIVALS', 'TRAFFIC'),
-      ...(ranks.length === 0
-        ? []
-        : [{ label: 'RANK', value: ranks.map(([gate, rank]) => `TOP ${rank} AT ${gate.toUpperCase()}`).join(', ') }]),
-      ...rule('CLOCK'),
-    ],
-    choice: null,
-    chart: null,
-    description: null,
-  });
+  return [
+    { label: 'COURSE', value: courses.map(({ course }) => course?.name ?? ANY).join(', ') },
+    {
+      label: 'VEHICLE',
+      value: runClass.vehicles === null ? ANY : [...new Set(runClass.vehicles.map(modelOf))].join(', '),
+    },
+    ...rule('LAPS', 'START', 'RIVALS', 'TRAFFIC'),
+    ...(ranks.length === 0
+      ? []
+      : [{ label: 'RANK', value: ranks.map(([gate, rank]) => `TOP ${rank} AT ${gate.toUpperCase()}`).join(', ') }]),
+    ...rule('CLOCK'),
+  ];
 }
 
 /**
@@ -243,7 +233,8 @@ export const classPageSpriteSets = (runClass: SeriesClass, vehicles: Vehicles): 
 ];
 
 /**
- * A class's card (SELECT CLASS; K, 2026-11-19): its title and rules (`classParts`), and its first course's starting grid (`gridCourse`). A class of any vehicle shows its slots alone, and a class of any
+ * A class's card (SELECT CLASS; K, 2026-11-19): its title, its series along the title's foot, its rules
+ * (`classFacts`), and its first course's starting grid (`gridCourse`). A class of any vehicle shows its slots alone, and a class of any
  * course (`courses` null) its whole field, which a course's grid may cut. The grid's cars are drawn from their sprite
  * sets (`setOf`) once every one is read (`classPageSpriteSets`); until then it shows the slots alone.
  */
@@ -257,7 +248,14 @@ export function classPage(
   const grid = shown[0]!.cars;
   const pictured = grid.every((car) => !car.vehicle || setOf(car.vehicle.spriteSet.id));
   const cars = pictured ? grid : grid.map((car) => ({ ...car, vehicle: null }));
-  const parts = classParts(runClass, shown, vehicles);
+  const { margin, row, width } = SHEET;
+  // The grid across the card, and its rules under it.
+  const box = { x: margin, y: 2 * row, width, height: 7 * row };
+  const text = createPageText({
+    title: runClass.title,
+    line: [{ label: 'SERIES', value: runClass.series.title }],
+    columns: [{ facts: classFacts(runClass, shown, vehicles), x: margin, y: 9 * row, width, label: 40, rows: 12 }],
+  });
   // Each vehicle's images in each color shown, made once.
   const made = new Map<string, VehicleSpriteImages>();
   const images = (car: GridCar) => {
@@ -267,11 +265,11 @@ export function classPage(
     return shown;
   };
   return Object.freeze({
-    title: parts.title,
-    faces: 1,
-    paint(canvas: PageCanvas) {
-      drawGrid(canvas, paintPage(canvas, parts).picture, cars, images);
-      return null;
+    title: runClass.title,
+    faces: text.faces,
+    paint(canvas: PageCanvas, face: number) {
+      text.paint(canvas, face);
+      drawGrid(canvas, box, cars, images);
     },
   });
 }

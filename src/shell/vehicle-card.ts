@@ -1,4 +1,4 @@
-import { TEXT_PALETTES } from '../image/text-tiles.js';
+import { TEXT_MARKS, TEXT_PALETTES, TEXT_TILE_SIZE } from '../image/text-tiles.js';
 import {
   createCompetitorObservation,
   writeCompetitorPowertrain,
@@ -8,6 +8,7 @@ import { SIM_DT } from '../race/fixed-step.js';
 import type { CompiledDrivingDefinition } from '../vehicle/compiled-driving-definition.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { fuelCutRpm, sampleEngineTorque } from '../vehicle/physics/automatic-powertrain.js';
+import { drivenWheels } from '../vehicle/physics/vehicle-definitions.js';
 import { createVehicleModel } from '../vehicle/physics/vehicle-model.js';
 import { createHeldVehicle, updateHeldVehicle } from '../vehicle/physics/vehicle-physics.js';
 import {
@@ -19,9 +20,17 @@ import {
 import { PLAYER_DEPTH_PIXELS_PER_METER } from '../view/display-scale.js';
 import { drawScaledSprite, scaledSpriteBounds } from '../view/sprite.js';
 import type { SoftwareSurface } from '../view/software-surface.js';
-import { CARD_GROUND, type CardPage, type PageCanvas, type PixelBox } from './card-face.js';
-import { paintPage, type PageParts } from './card-styles.js';
+import { CARD, CARD_GROUND, type CardPage, type PageCanvas, type PixelBox } from './card-face.js';
+import { createPageText, SHEET, smallWidth, unitOf } from './page-sheet.js';
 
+const { margin, row, width } = SHEET;
+const HALF = width / 2;
+/** Where the card's parts stand: the picture over the chart at the right, and the table under the facts at the left. */
+const PICTURE: PixelBox = Object.freeze({ x: margin + HALF + 4, y: 2 * row, width: HALF - 4, height: 36 });
+const CHART: PixelBox = Object.freeze({ ...PICTURE, y: PICTURE.y + PICTURE.height });
+const TABLE = Object.freeze({ x: margin, y: 11 * row, front: 36, rear: 64 });
+/** The choice's text row. */
+const CHOICE_ROW = 20;
 /** A picture too large for its box shrinks from the player depth by this factor until every yaw image fits. */
 const PICTURE_SCALE_STEP = 0.99;
 /** The still card's picture: the yaw image 40 of a turn's 64, the vehicle seen from ahead and its right. */
@@ -190,25 +199,28 @@ export interface VehicleCardColor {
 /** A quantity of a vehicle's definition as its card writes it: to four significant figures, without trailing zeros. */
 const figure = (value: number) => String(Number(value.toPrecision(4)));
 
+/** What a vehicle's drive is called. */
+const DRIVE_NAMES = Object.freeze({ front: 'FWD', rear: 'RWD', all: 'AWD' });
+
 /**
  * What a vehicle's card says of it (K, 2026-11-12 and 2026-11-20), the same in every series and in FREE PLAY: the quantities its definition holds, in its units, and nothing worked
  * out from them but its engine's peaks, whose labels are the chart's legend. Along the title's foot its model year,
  * official label and engine with its kind; beside the picture its engine and its body's size and mass; a table of its
  * front and rear values; and its gears, final drive, centre of mass's height, inertias and drag.
  */
-function vehicleParts(vehicle: CompiledVehicleDefinition, shown: VehicleCardColor): PageParts {
-  const { metadata, visuals } = vehicle.listing,
+function vehicleFacts(vehicle: CompiledVehicleDefinition) {
+  const { metadata } = vehicle.listing,
     peaks = enginePeaks(vehicle),
     m = vehicle.mechanics,
     p = m.powertrain,
+    driven = drivenWheels(m),
     front = Math.round(m.frontDriveTorqueFraction * 100);
   const pair = (label: string, values: readonly [number, number], unit = '') => ({
     label,
     values: [figure(values[0]), figure(values[1])] as const,
     unit,
   });
-  return Object.freeze({
-    title: `${metadata.manufacturer} ${metadata.model}`.toUpperCase(),
+  return {
     line: [
       { label: 'YEAR', value: metadata.physicsAnchor.modelYear.toUpperCase() },
       { label: 'TYPE', value: metadata.officialLabel?.toUpperCase() || '-' },
@@ -235,9 +247,7 @@ function vehicleParts(vehicle: CompiledVehicleDefinition, shown: VehicleCardColo
         ink: TEXT_PALETTES.YELLOW,
         main: true,
       },
-      front === 0 || front === 100
-        ? { label: 'DRIVE', value: front === 0 ? 'RWD' : 'FWD' }
-        : { label: 'DRIVE', value: 'AWD', note: `${front}/${100 - front}` },
+      { label: 'DRIVE', value: DRIVE_NAMES[driven], ...(driven === 'all' && { note: `${front}/${100 - front}` }) },
       {
         label: 'L/W/H',
         value: [m.overallLength, m.overallWidth, m.overallHeight].map(figure).join('/'),
@@ -245,19 +255,16 @@ function vehicleParts(vehicle: CompiledVehicleDefinition, shown: VehicleCardColo
       },
       { label: 'MASS', value: figure(m.mass), unit: 'KG' },
     ],
-    table: {
-      heads: ['FRONT', 'REAR'] as const,
-      rows: [
-        pair('TRACK', [m.frontTrack, m.rearTrack], 'M'),
-        pair('CG-AXLE', [m.frontAxle, m.rearAxle], 'M'),
-        pair('RIDE', [m.frontRideFrequency, m.rearRideFrequency], 'HZ'),
-        pair('DAMPING', [m.frontDampingRatio, m.rearDampingRatio]),
-        pair('TRAVEL', [m.frontQTravel, m.rearQTravel], 'M'),
-        pair('WHL R', [m.frontWheelRadius, m.rearWheelRadius], 'M'),
-        pair('WHL I', [m.frontWheelInertia, m.rearWheelInertia], 'KGM2'),
-        pair('BRAKE', [m.frontBrakeTorqueMax, m.rearBrakeTorqueMax], 'NM'),
-      ],
-    },
+    table: [
+      pair('TRACK', [m.frontTrack, m.rearTrack], 'M'),
+      pair('CG-AXLE', [m.frontAxle, m.rearAxle], 'M'),
+      pair('RIDE', [m.frontRideFrequency, m.rearRideFrequency], 'HZ'),
+      pair('DAMPING', [m.frontDampingRatio, m.rearDampingRatio]),
+      pair('TRAVEL', [m.frontQTravel, m.rearQTravel], 'M'),
+      pair('WHL R', [m.frontWheelRadius, m.rearWheelRadius], 'M'),
+      pair('WHL I', [m.frontWheelInertia, m.rearWheelInertia], 'KGM2'),
+      pair('BRAKE', [m.frontBrakeTorqueMax, m.rearBrakeTorqueMax], 'NM'),
+    ],
     rest: [
       { label: 'GEARS', value: p.gearRatios.map(figure).join(' ') },
       { label: 'FINAL', value: figure(p.finalDriveRatio) },
@@ -266,45 +273,84 @@ function vehicleParts(vehicle: CompiledVehicleDefinition, shown: VehicleCardColo
       { label: 'PITCH I', value: figure(m.pitchInertia), unit: 'KGM2' },
       { label: 'DRAG', value: figure(m.quadraticDrag), unit: 'KG/M' },
     ],
-    choice: { label: 'COLOR', value: visuals.colorNames[shown.color] ?? shown.color, changes: shown.changes },
-    chart: 'block',
-    description: null,
+  };
+}
+
+/** The front and rear values: their columns' heads, and a row each of a label, two values and their unit. */
+function paintTable(canvas: PageCanvas, rows: ReturnType<typeof vehicleFacts>['table']) {
+  const { x, y, front, rear } = TABLE;
+  canvas.small(x + front, y, 'FRONT', SHEET.dim);
+  canvas.small(x + rear, y, 'REAR', SHEET.dim);
+  rows.forEach(({ label, values, unit }, i) => {
+    const top = y + (i + 1) * row;
+    canvas.small(x, top, label, SHEET.dim);
+    canvas.small(x + front, top, values[0], SHEET.value);
+    canvas.small(x + rear, top, `${values[1]}${unitOf(unit)}`, SHEET.value);
   });
 }
 
 /**
- * A vehicle's card (SELECT VEHICLE; K, 2026-11-12: the same card wherever it appears): what it says (`vehicleParts`);
- * its picture, from its sprite set `set` (none while the set is not read), in its color, still at the yaw image 40 of 64;
- * its engine's power (RED) and torque (YELLOW) over 20 % to 110 % of its redline; and its color, between `▲` and `▼`
- * when UP and DOWN change it. At rest in focus its picture turns and its engine revs, and is heard (K, 2026-11-12).
+ * The color's line: its label in the small print, and its name YELLOW from the second tile after it, between marks if
+ * it changes: in the normal font when the line then ends a tile inside the card, else in the small print (K,
+ * 2026-11-19).
  */
-export function vehicleCard(
+function paintColor(canvas: PageCanvas, name: string, changes: boolean) {
+  const label = 'COLOR',
+    y = CHOICE_ROW * row;
+  canvas.small(margin, y, label, SHEET.dim);
+  const column = Math.ceil((margin + smallWidth(label)) / TEXT_TILE_SIZE) + 1,
+    start = column + (changes ? 2 : 0),
+    fits = start + name.length - 1 + (changes ? 2 : 0) <= CARD.columns - 2,
+    columns = fits ? name.length : Math.ceil(smallWidth(name) / TEXT_TILE_SIZE);
+  if (fits) canvas.write(start, CHOICE_ROW, name, TEXT_PALETTES.YELLOW);
+  else canvas.small(start * TEXT_TILE_SIZE, y, name, canvas.mainColor(TEXT_PALETTES.YELLOW));
+  if (!changes) return;
+  canvas.write(column, CHOICE_ROW, TEXT_MARKS.up);
+  canvas.write(start + columns + 1, CHOICE_ROW, TEXT_MARKS.down);
+}
+
+/**
+ * A vehicle's card (SELECT VEHICLE; K, 2026-11-12: the same card wherever it appears), in each color and with or
+ * without its picture: what it says (`vehicleFacts`); its picture, from its sprite set `set` (none while the set is not
+ * read), in its color, still at the yaw image 40 of 64; its engine's power (RED) and torque (YELLOW) over 20 % to 110 %
+ * of its redline; and its color, between `▲` and `▼` when UP and DOWN change it. At rest in focus its picture turns and
+ * its engine revs, and is heard (K, 2026-11-12). The free revving is the vehicle's, computed once, when first needed,
+ * for all its pages.
+ */
+export function createVehicleCard(vehicle: CompiledVehicleDefinition, driving: CompiledDrivingDefinition) {
+  let revs: ReturnType<typeof freeRevs> | null = null;
+  const revAt = (steps: number) => (revs ??= freeRevs(vehicle, driving))[freeRevStep(steps)]!;
+  return (set: VehicleSpriteSet | null, shown: VehicleCardColor): CardPage =>
+    vehiclePage(vehicle, driving.compiledDriving.powertrain.fuelCutEnterRedlineRatio, revAt, set, shown);
+}
+
+function vehiclePage(
   vehicle: CompiledVehicleDefinition,
+  fuelCutEnterRedlineRatio: number,
+  revAt: (steps: number) => ReturnType<typeof freeRevs>[number],
   set: VehicleSpriteSet | null,
   shown: VehicleCardColor,
-  driving: CompiledDrivingDefinition,
 ): CardPage {
-  const parts = vehicleParts(vehicle, shown);
-  const fuelCutEnterRedlineRatio = driving.compiledDriving.powertrain.fuelCutEnterRedlineRatio;
-  // The pictures in the shown color and the free revving, each made when first needed; and, once painted, the picture's
-  // box and fit, the graph and its inks.
+  const { metadata, visuals } = vehicle.listing,
+    { line, beside, table, rest } = vehicleFacts(vehicle),
+    title = `${metadata.manufacturer} ${metadata.model}`.toUpperCase();
+  const text = createPageText({
+    title,
+    line,
+    columns: [
+      { facts: beside, x: margin, y: 2 * row, width: HALF, label: 32, rows: 9 },
+      { facts: rest, x: margin + HALF, y: TABLE.y, width: HALF, label: 40, rows: 9 },
+    ],
+  });
+  const graph = graphOf(vehicle, CHART);
+  // The pictures in the shown color and their fit, made when first needed; and, once painted, the live card's inks.
   let images: VehicleSpriteImages | null = null,
-    revs: ReturnType<typeof freeRevs> | null = null,
+    fitted: ReturnType<typeof pictureFit> | null = null,
     heard: CompetitorObservation | null = null;
-  let painted: {
-    readonly picture: PixelBox;
-    readonly fit: ReturnType<typeof pictureFit> | null;
-    readonly graph: ReturnType<typeof graphOf>;
-    readonly inks: { readonly line: number; readonly power: number; readonly torque: number };
-  } | null = null;
+  let inks: { readonly line: number; readonly power: number; readonly torque: number } | null = null;
   const pictures = () => (images ??= createVehiclePaletteVariant(set!, shown.color));
-  const drawPicture = (
-    target: SoftwareSurface,
-    x: number,
-    y: number,
-    turn: number,
-    fit: ReturnType<typeof pictureFit>,
-  ) =>
+  const drawPicture = (target: SoftwareSurface, x: number, y: number, turn: number) => {
+    const fit = (fitted ??= pictureFit(pictures(), PICTURE));
     drawScaledSprite(
       target,
       selectVehicleSprite(pictures(), turn * 2 * Math.PI).asset,
@@ -312,37 +358,34 @@ export function vehicleCard(
       y + fit.y,
       fit.scale,
     );
+  };
   return Object.freeze({
-    title: parts.title,
-    faces: 1,
-    paint(canvas: PageCanvas) {
-      const { picture, chart, words } = paintPage(canvas, parts);
-      const fit = set && pictureFit(pictures(), picture),
-        graph = graphOf(vehicle, chart!);
-      if (fit) drawPicture(canvas.surface, 0, 0, REST_TURN, fit);
+    title,
+    faces: text.faces,
+    paint(canvas: PageCanvas, face: number) {
+      text.paint(canvas, face);
+      paintTable(canvas, table);
+      paintColor(canvas, visuals.colorNames[shown.color] ?? shown.color, shown.changes);
+      if (set) drawPicture(canvas.surface, 0, 0, REST_TURN);
       drawGraph(canvas, vehicle, graph, fuelCutEnterRedlineRatio);
-      const inks = {
+      inks = {
         line: canvas.mainColor(TEXT_PALETTES.WHITE),
         power: canvas.mainColor(TEXT_PALETTES.RED),
         torque: canvas.mainColor(TEXT_PALETTES.YELLOW),
       };
-      painted = { picture, fit, graph, inks };
-      return words;
     },
     // At rest in focus, over the painted face, the picture turns from the still one and the engine revs: its speed a
     // WHITE upright line on the graph with a mark on each curve in the curve's color.
     live(target: SoftwareSurface, x: number, y: number, steps: number) {
-      if (!painted) throw new Error('A vehicle card moves only once painted');
-      const { picture: box, fit, graph, inks } = painted;
-      if (fit) {
+      if (!inks) throw new Error('A vehicle card moves only once painted');
+      if (set) {
         const count = pictures().yawVariants;
-        for (let row = box.y; row < box.y + box.height; row++)
-          target.fillSpan(y + row, x + box.x, x + box.x + box.width - 1, CARD_GROUND);
+        for (let y0 = PICTURE.y; y0 < PICTURE.y + PICTURE.height; y0++)
+          target.fillSpan(y + y0, x + PICTURE.x, x + PICTURE.x + PICTURE.width - 1, CARD_GROUND);
         const image = Math.round(REST_TURN * count) + Math.floor(steps / YAW_IMAGE_STEPS);
-        drawPicture(target, x, y, (image % count) / count, fit);
+        drawPicture(target, x, y, (image % count) / count);
       }
-      revs ??= freeRevs(vehicle, driving);
-      const rpm = revs[freeRevStep(steps)]!.powertrain.engineRpm,
+      const rpm = revAt(steps).powertrain.engineRpm,
         at = Math.round(graph.xOf(rpm));
       if (rpm < GRAPH.first * graph.redline || at > graph.right) return;
       for (let row = graph.top; row <= graph.bottom; row++) target.setPixel(x + at, y + row, inks.line);
@@ -357,9 +400,8 @@ export function vehicleCard(
     },
     // The revving engine's observation, in the player's place, at rest but for its controls and powertrain.
     sound(steps: number) {
-      revs ??= freeRevs(vehicle, driving);
       heard ??= createCompetitorObservation('PLAYER', vehicle.compiledVehicle.id, shown.color, vehicle.listing.form);
-      writeCompetitorPowertrain(heard, revs[freeRevStep(steps)]!, (steps + 1) * SIM_DT);
+      writeCompetitorPowertrain(heard, revAt(steps), (steps + 1) * SIM_DT);
       return heard;
     },
   });

@@ -60,23 +60,17 @@ export interface PageCanvas {
   ornate(x: number, y: number, line: string): void;
 }
 
-/** A page's words, in WHITE capitals of the small print: their lines' box, a multiple of its 4×8 cell each way. */
-export interface PageWords {
-  readonly box: PixelBox;
-  readonly description: string;
-}
-
 /**
  * A page card's page (K, 2026-11-11: the card UI as before; 2026-11-12: packed with what it is about, no boxes drawn
- * around its parts): one face or several that turn at rest in focus, each painted whole by the page, with its words and
- * what moves on it.
+ * around its parts): one face or several that turn at rest in focus, each painted whole by the page, with what moves
+ * on it.
  */
 export interface CardPage {
   readonly title: string;
   /** How many faces it has, at least one. */
   readonly faces: number;
-  /** Paint face `face` on the card; its words, which the card writes and raises, or null. */
-  paint(canvas: PageCanvas, face: number): PageWords | null;
+  /** Paint face `face` on the card. */
+  paint(canvas: PageCanvas, face: number): void;
   /** Draw what moves on `face`, `steps` after the card came to rest in focus, over it standing at (`x`, `y`). */
   live?(target: SoftwareSurface, x: number, y: number, steps: number, face: number): void;
   /** What is heard of it `steps` after the card came to rest in focus: a vehicle's revving engine, as the player's. */
@@ -115,41 +109,6 @@ export function cardNameLines(name: string): readonly string[] {
     : [name.slice(0, NAME_COLUMNS), name.slice(NAME_COLUMNS)];
 }
 
-/** `text` in lines of at most `columns` characters, broken at spaces; a longer word is broken where its line ends. */
-export function wrappedLines(text: string, columns: number): readonly string[] {
-  const lines: string[] = [];
-  let line = '';
-  const end = () => {
-    if (line) lines.push(line);
-    line = '';
-  };
-  for (const word of text.split(' ')) {
-    let rest = word;
-    // A word longer than a line: its whole lines first, and its rest begins the next.
-    if (rest.length > columns) {
-      end();
-      for (; rest.length > columns; rest = rest.slice(columns)) lines.push(rest.slice(0, columns));
-    }
-    if (line && line.length + 1 + rest.length > columns) end();
-    line = line ? `${line} ${rest}` : rest;
-  }
-  end();
-  return Object.freeze(lines);
-}
-
-/**
- * The words' scroll while their card rests in focus, in fixed steps (provisional, for K): held at their top for `hold`,
- * rising a pixel every `pixel` until their last line shows, held there for `end`, then at their top again.
- */
-export const WORDS_SCROLL = Object.freeze({ hold: 90, pixel: 10, end: 180 });
-/** How far the words have risen after `steps` at rest, in pixels, when they are `overflow` pixels taller than their box. */
-export function wordsScroll(overflow: number, steps: number): number {
-  if (overflow <= 0) return 0;
-  const { hold, pixel, end } = WORDS_SCROLL,
-    t = steps % (hold + overflow * pixel + end);
-  return Math.min(overflow, Math.max(0, Math.floor((t - hold) / pixel)));
-}
-
 /**
  * A page's faces at rest in focus: each shows for `steps` fixed steps (6 s, as the catalog's pages did), and the next
  * comes over `thin` steps by line thinning, the only transition of this game (K, 2026-11-08), over the card's rows
@@ -164,14 +123,14 @@ const THIN_RANK = lineThinningRanks(HEIGHT);
  * and painted again only as it changes. A card holds the one face it shows, and a page its own, so the pictures go with
  * the row that holds the cards. A name card: the name in the large ornate font and the line in the
  * normal font's WHITE, both centred; a list card's name and entries ([browser](../../docs/browser.md#card-rows)). A page
- * card: what its page paints, and its words, painted once as one strip that shows its top lines. A dimmed card is
+ * card: what its page paints. A dimmed card is
  * painted at half brightness, as by palettes at half brightness. Nothing is written beyond its card: text that would be
  * is a `RangeError`. `draw` copies a face to any position, clipped to the target; after `steps` at rest in focus a page
- * shows the face `FACE_TURN` gives, its words risen by `wordsScroll` when taller than their box, and what moves on it.
+ * shows the face `FACE_TURN` gives and what moves on it.
  */
 export function createCardFaces(tiles: TextTiles) {
   const faces = new WeakMap<object, { readonly key: string; readonly pixels: Uint16Array }>();
-  const pages = new WeakMap<CardPage, (PageFace | undefined)[]>();
+  const pages = new WeakMap<CardPage, (Uint16Array | undefined)[]>();
   const dimmed = new WeakMap<CardPage, Uint16Array>();
   // Write `line` in `font` from the pixel (`x`, `y`) of the `width`-pixel-wide `pixels`, entirely within them.
   const paintText = (
@@ -271,53 +230,18 @@ export function createCardFaces(tiles: TextTiles) {
     return pixels;
   };
 
-  const paintPage = (page: CardPage, face: number): PageFace => {
-    const pixels = new Uint16Array(WIDTH * HEIGHT).fill(CARD_GROUND);
-    const words = page.paint(canvasOf(pixels), face);
-    if (!words) return { pixels, words: null, strip: new Uint16Array(0), overflow: 0 };
-    const { box, description } = words,
-      cell = SMALL_PRINT.width;
-    if (box.width % cell || box.height % TEXT_TILE_SIZE || box.x % cell || box.x < 0 || box.y < 0)
-      throw new RangeError("A page's words stand in whole cells of the small print");
-    if (box.x + box.width > WIDTH || box.y + box.height > HEIGHT) throw new RangeError("A page's words leave its card");
-    // The words, every line of them, on a strip of their own.
-    const lines = wrappedLines(description, box.width / cell);
-    const strip = new Uint16Array(box.width * Math.max(box.height, lines.length * TEXT_TILE_SIZE)).fill(CARD_GROUND);
-    const stripSurface = new SoftwareSurface(box.width, strip.length / box.width, strip);
-    lines.forEach((line, i) => drawSmallPrint(stripSurface, 0, i * TEXT_TILE_SIZE, line, white));
-    copy(pixels, WIDTH, HEIGHT, strip.subarray(0, box.width * box.height), box.width, box.x, box.y);
-    return { pixels, words, strip, overflow: strip.length / box.width - box.height };
-  };
-  const pageFace = (page: CardPage, face: number): PageFace => {
+  const pageFace = (page: CardPage, face: number): Uint16Array => {
     let painted = pages.get(page);
     if (!painted) pages.set(page, (painted = []));
-    return (painted[face] ??= paintPage(page, face));
+    const held = painted[face];
+    if (held) return held;
+    const pixels = new Uint16Array(WIDTH * HEIGHT).fill(CARD_GROUND);
+    page.paint(canvasOf(pixels), face);
+    return (painted[face] = pixels);
   };
-  // A page's face `face` as it is `steps` after it came, with what moves on it after `rest` steps at rest, at (x, y).
-  const drawPage = (
-    target: SoftwareSurface,
-    page: CardPage,
-    face: number,
-    x: number,
-    y: number,
-    steps: number,
-    rest: number,
-  ) => {
-    const { pixels, words, strip, overflow } = pageFace(page, face);
-    copy(target.pixels, target.width, target.height, pixels, WIDTH, x, y);
-    const risen = wordsScroll(overflow, steps);
-    if (words && risen > 0) {
-      const { box } = words;
-      copy(
-        target.pixels,
-        target.width,
-        target.height,
-        strip.subarray(risen * box.width, (risen + box.height) * box.width),
-        box.width,
-        x + box.x,
-        y + box.y,
-      );
-    }
+  // A page's face `face` with what moves on it after `rest` steps at rest, at (x, y).
+  const drawPage = (target: SoftwareSurface, page: CardPage, face: number, x: number, y: number, rest: number) => {
+    copy(target.pixels, target.width, target.height, pageFace(page, face), WIDTH, x, y);
     if (rest > 0) page.live?.(target, x, y, rest, face);
   };
   const scratch = [new SoftwareSurface(WIDTH, HEIGHT), new SoftwareSurface(WIDTH, HEIGHT)] as const;
@@ -331,7 +255,7 @@ export function createCardFaces(tiles: TextTiles) {
       if (page && face.dim) {
         let pixels = dimmed.get(page);
         if (!pixels) {
-          pixels = pageFace(page, 0).pixels.slice();
+          pixels = pageFace(page, 0).slice();
           halveRgb555Pixels(pixels);
           dimmed.set(page, pixels);
         }
@@ -340,13 +264,13 @@ export function createCardFaces(tiles: TextTiles) {
         const turn = Math.floor(steps / FACE_TURN.steps),
           since = steps % FACE_TURN.steps,
           shown = turn % page.faces;
-        if (page.faces === 1) drawPage(target, page, 0, x, y, steps, steps);
-        else if (turn === 0 || since >= FACE_TURN.thin) drawPage(target, page, shown, x, y, since, steps);
+        if (page.faces === 1) drawPage(target, page, 0, x, y, steps);
+        else if (turn === 0 || since >= FACE_TURN.thin) drawPage(target, page, shown, x, y, steps);
         else {
           // The face before, as it was when it went, and the one that comes, mixed by rows.
           const [before, after] = scratch;
-          drawPage(before, page, (turn - 1) % page.faces, 0, 0, FACE_TURN.steps - 1, steps);
-          drawPage(after, page, shown, 0, 0, since, steps);
+          drawPage(before, page, (turn - 1) % page.faces, 0, 0, steps);
+          drawPage(after, page, shown, 0, 0, steps);
           const rows = newLineCount(HEIGHT, (since + 1) / FACE_TURN.thin);
           for (let row = 0; row < HEIGHT; row++)
             copy(
@@ -372,14 +296,6 @@ export type CardFaces = ReturnType<typeof createCardFaces>;
 
 /** Where no ink fell: bit 15, which no RGB555 color sets. */
 const CLEAR = 0x8000;
-
-/** A page's face painted: its pixels, its words, their strip and how much taller it is than their box, in pixels. */
-interface PageFace {
-  readonly pixels: Uint16Array;
-  readonly words: PageWords | null;
-  readonly strip: Uint16Array;
-  readonly overflow: number;
-}
 
 /** Copy the `width`-pixel-wide `source` into `target` with its top-left corner at (`x`, `y`), clipped to `target`. */
 function copy(

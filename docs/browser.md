@@ -228,17 +228,16 @@ A page card is read before it is chosen: a class on SELECT CLASS (K, 2026-11-19)
 on SELECT VEHICLE (K, 2026-11-11: the card UI as before; [card face](../src/shell/card-face.ts)). It is packed with what it is about and
 draws no box around its parts (K, 2026-11-12), and it says its subject alone: a course's card and a vehicle's card are
 the same card in every series and in FREE PLAY, with nothing of a series' rules, its laps, field, traffic, clock or
-vehicles (K, 2026-11-12). What a page writes ([card styles](../src/shell/card-styles.ts)) has no count of facts (K,
-2026-11-20: no decorated part, as much as the card holds): a title, facts along the line under it, facts beside the
-picture, a table of front and rear values, and the rest, each part's facts in the order of what matters most; a line for
-a choice; and a description. A fact is a label, a value with its unit and a note, made once from one source. The page
-leaves room for its picture and chart.
+vehicles (K, 2026-11-12). What a page writes ([page sheet](../src/shell/page-sheet.ts)) has no count of facts (K,
+2026-11-20: no decorated part, as much as the card holds): a title, facts along the line under it, and columns of facts,
+each in the order of what matters most, wherever the page places them clear of its picture and chart. A fact is a label, a value with its unit and a note, made once from one source.
 
 On the card's ground stand only text, the picture and the chart: no line, band, field or box (K, 2026-11-20). Parts are
 told apart by where they stand and their colors: labels dim, values WHITE, the title in the small ornate font's SUNSET,
 or in the small print in its color where that font cannot hold it. A page's main values are in the normal font and all
-else in the small print; a value too long for its room goes on in the rows under it, broken at spaces, and a part's
-facts that its rows cannot hold are left out from its last. The small print ([small
+else in the small print; a value too long for its room goes on in the rows under it, broken at spaces. Nothing is
+left out: what a column's rows cannot hold goes on on the page's next faces, and the columns, pictures and chart that
+need no other face stay. The small print ([small
 print](../src/shell/small-print.ts)) is 3×5 glyphs in a 4×8 cell, two to a tile's width: every character the text tiles
 draw, a small letter as its capital (K, 2026-11-12: a 4×8 font, drawn here). It is painted as pixels for now and is to
 become a text-tile font ([NEXT](NEXT.md#card-ui)).
@@ -307,9 +306,7 @@ Its engine is heard, as the player's in a run, over the series' music (K, 2026-1
 vehicle while such a card rests in focus (`vehicleDriven`) and gives the audio the engine's observation each fixed
 step.
 
-Words taller than their box rise while their card rests in focus, within it: held at their top for 90 fixed steps, a
-pixel every 10 steps until their last line shows, held there for 180, then at their top again (K, 2026-11-12: for
-now); every other card shows their top. A board would write the lines' tiles anew at each pixel. A page of several
+A page of several
 faces shows each for 360 fixed steps while it rests in focus and turns to the next by line thinning over 16
 ([Image assets](image-assets.md#background-transitions)); any other card shows its first. Nothing on a card leaves
 it: text that would is an error.

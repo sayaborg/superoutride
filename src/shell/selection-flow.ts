@@ -35,7 +35,7 @@ import {
 import type { CardPage } from './card-face.js';
 import { classPage, classPageSpriteSets } from './class-page.js';
 import { coursePage } from './course-page.js';
-import { vehicleCard } from './vehicle-card.js';
+import { createVehicleCard } from './vehicle-card.js';
 import type { CompiledDrivingDefinition } from '../vehicle/compiled-driving-definition.js';
 
 /** A move on SELECT SERIES, and leaving it for TITLE, fade the title track out over this time. */
@@ -291,12 +291,12 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       cards: candidates.map((v): Card => {
         const { manufacturer, model } = v.listing.metadata;
         const changes = !runClass.fixedColors;
+        const card = createVehicleCard(v, catalog.driving);
         return {
           name: `${manufacturer} ${model}`.toUpperCase(),
           page: picturedPage(
             [v.spriteSet.id],
-            () =>
-              vehicleCard(v, catalog.spriteSets.held(v.spriteSet.id), { color: colorOf(v), changes }, catalog.driving),
+            () => card(catalog.spriteSets.held(v.spriteSet.id), { color: colorOf(v), changes }),
             () => colorOf(v),
           ),
           change: (by) => {

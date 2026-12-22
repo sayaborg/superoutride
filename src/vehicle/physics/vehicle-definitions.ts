@@ -28,6 +28,13 @@ export const KILOMETERS_PER_HOUR_PER_METER_PER_SECOND = 3.6;
 export const MAXIMUM_VEHICLE_SPEED_KILOMETERS_PER_HOUR =
   MAXIMUM_VEHICLE_SPEED * KILOMETERS_PER_HOUR_PER_METER_PER_SECOND;
 
+/** The wheels a vehicle's engine drives, by the share of its torque the front ones take: any share above 0 drives them. */
+export function drivenWheels({
+  frontDriveTorqueFraction: front,
+}: Pick<VehicleDefinition, 'frontDriveTorqueFraction'>): 'front' | 'rear' | 'all' {
+  return front === 0 ? 'rear' : front === 1 ? 'front' : 'all';
+}
+
 /** Road speed at redline in top gear on the larger driven rolling radius, in m/s. */
 export function topGearRedlineSpeed(
   definition: Pick<VehicleDefinition, 'frontDriveTorqueFraction' | 'frontWheelRadius' | 'rearWheelRadius'> & {
@@ -36,9 +43,10 @@ export function topGearRedlineSpeed(
 ): number {
   const { redlineRpm, finalDriveRatio, gearRatios } = definition.powertrain;
   const wheelOmega = (redlineRpm * 2 * Math.PI) / 60 / (gearRatios[gearRatios.length - 1]! * finalDriveRatio);
+  const driven = drivenWheels(definition);
   const drivenRadii = [
-    ...(definition.frontDriveTorqueFraction > 0 ? [definition.frontWheelRadius] : []),
-    ...(definition.frontDriveTorqueFraction < 1 ? [definition.rearWheelRadius] : []),
+    ...(driven !== 'rear' ? [definition.frontWheelRadius] : []),
+    ...(driven !== 'front' ? [definition.rearWheelRadius] : []),
   ];
   return wheelOmega * Math.max(...drivenRadii);
 }
