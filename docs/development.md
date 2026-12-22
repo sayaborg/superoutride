@@ -662,7 +662,7 @@ Skies without a source are left as they are; with no `recipes.json` it draws non
 
 `npm test` renders the front end's rows and screens headlessly through the same screens the page shows, from the
 delivered content with `dev=1` (`tests/infrastructure/screens-smoke.test.mjs`), and saves each drawn frame to
-`dist/screens/<name>.png` at twice the frame's size, as the reference mockups are drawn, for inspection by eye; no test
+`.test-assets/screens/<name>.png` (`saveTestPicture`: a test writes nothing into `dist/`, which the site serves) at twice the frame's size, as the reference mockups are drawn, for inspection by eye; no test
 compares their pixels: `title`, `thinning` (halfway from TITLE to SELECT SERIES), `select-series`, `zoom` (halfway into
 the series' world), `select-class`, `class-course` (its SELECT COURSE), `select-vehicle`, `prerace`, `result`,
 `free-play` (its card on SELECT SERIES), `free-play-class`, `select-course`, `free-play-vehicle`, `settings` (opened
@@ -811,4 +811,4 @@ the redline and a separate stop from exactly 100 km/h. It writes the conditions 
 `dist/vehicle-validation/measurements.json` and alters no vehicle data; a ledger's validation record is what it gave
 then ([Racing vehicles](racing-vehicles.md), [Road motorcycles](road-bikes.md),
 [Arcade car selections](chase-turbo-vehicles.md)). The racing vehicles' and road motorcycles' tests save game frames
-to the same directory.
+to `.test-assets/vehicles/`.

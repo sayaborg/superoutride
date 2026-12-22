@@ -199,9 +199,9 @@ npm run measure -- generate
 npm test
 ```
 
-Check sheets are under `dist/pictures/`; solver traces and the five actual game-renderer PNGs
-are under `dist/vehicle-validation/`. `npm test` builds first and generates game PNGs during the road-bike
-scenarios. It clears `dist`, so preserve the picture/measurement outputs before running it, or rerun their
+Check sheets are under `dist/pictures/`; solver traces are under `dist/vehicle-validation/`, and the five
+actual game-renderer PNGs, which `npm test` makes during the road-bike scenarios, under `.test-assets/vehicles/`. `npm
+test` builds first, which clears `dist`, so preserve the picture/measurement outputs before running it, or rerun their
 commands afterwards. Published review copies live in this directory. No manual PNG painting is required.
 
 The scenario tests load delivered content, start each bike in FREE PLAY, observe changing engine RPM/load

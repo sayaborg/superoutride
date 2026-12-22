@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { PNG } from 'pngjs';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { measureRacingVehicle, measureVehicleBraking } from '../../tools/build/racing-vehicle-check.ts';
 import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
@@ -21,7 +19,7 @@ import { createLogicalFrame } from '../../src/view/display-scale.js';
 import { createTextLayer } from '../../src/view/text-layer.js';
 import { writeHud } from '../../src/shell/run-hud.js';
 import { createVehicleAudioEmitter, readVehicleAudio } from '../../src/shell/vehicle-audio.js';
-import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
+import { saveTestPicture } from '../saved-pictures.mjs';
 import { fieldPlan } from './field-class.mjs';
 import { throughReady } from './run-steps.mjs';
 
@@ -137,14 +135,7 @@ for (const [id, gears] of identities) {
       false,
     );
     text.draw(frame);
-    const png = new PNG({ width: frame.width, height: frame.height });
-    frame.pixels.forEach((pixel, i) => {
-      const c = unpackRgba(rgb555ToRgba(pixel));
-      png.data.set([c.r, c.g, c.b, 255], i * 4);
-    });
-    const directory = new URL('../../dist/vehicle-validation/', import.meta.url);
-    await mkdir(directory, { recursive: true });
-    await writeFile(new URL(`${id}.png`, directory), PNG.sync.write(png));
+    await saveTestPicture('vehicles', id, frame);
     race.advance({ ...idle, brake: true });
     assert.equal(race.observe().player.brakeLampOn, true);
 

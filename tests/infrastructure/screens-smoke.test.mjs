@@ -1,9 +1,7 @@
-import { PNG } from 'pngjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdir, writeFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
+import { saveTestPicture } from '../saved-pictures.mjs';
 import { loadTextTiles } from '../../src/content/text-tiles-catalog.js';
 import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
@@ -28,7 +26,7 @@ import { createScreenHost, TRANSITION_STEPS } from '../../src/shell/screen-host.
 import { SIM_DT } from '../../src/race/fixed-step.js';
 
 // The screens smoke: the front end's rows and screens render headlessly through the same screens the page shows, from
-// the delivered content. Each drawn frame is saved to `dist/screens/<name>.png` at twice the frame's size, as the
+// the delivered content. Each drawn frame is saved to `.test-assets/screens/<name>.png` at twice the frame's size, as the
 // reference mockups are drawn, for inspection by eye; no test compares their pixels.
 test('the front end screens render from the delivered content', async () => {
   const content = await readDeliveredContent();
@@ -77,21 +75,13 @@ test('the front end screens render from the delivered content', async () => {
     },
   );
 
-  const directory = new URL('../../dist/screens/', import.meta.url);
-  await mkdir(directory, { recursive: true });
   // Save the frame at twice its size, as the mockups are drawn.
   const save = async (name) => {
     assert.ok(
       frame.pixels.some((pixel) => pixel !== 0),
       `${name} drew nothing`,
     );
-    const png = new PNG({ width: frame.width * 2, height: frame.height * 2 });
-    for (let y = 0; y < png.height; y++)
-      for (let x = 0; x < png.width; x++) {
-        const { r, g, b } = unpackRgba(rgb555ToRgba(frame.pixels[(y >> 1) * frame.width + (x >> 1)]));
-        png.data.set([r, g, b, 255], (y * png.width + x) * 4);
-      }
-    await writeFile(new URL(`${name}.png`, directory), PNG.sync.write(png));
+    await saveTestPicture('screens', name, frame, 2);
   };
   // Draw the current screen and save it.
   const capture = async (name) => {
