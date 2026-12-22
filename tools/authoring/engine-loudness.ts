@@ -2,6 +2,7 @@ import { compressed } from '../../src/audio/engine-chain.js';
 import { Exhaust } from '../../src/audio/exhaust.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
 import { ENGINE_LOUDNESS_ID } from '../../src/content/engine-loudness.js';
+import { MEASURED_PLACE } from './content-places.js';
 import { procedureSha256 } from './procedure.js';
 import type { ControlSettings } from '../../src/audio/audio-settings.js';
 
@@ -105,7 +106,7 @@ export function integratedLoudness(signal: Float64Array): number {
 }
 
 /** The saved engine loudness, under `content/`. */
-export const ENGINE_LOUDNESS_PATH = `engine-loudness/${ENGINE_LOUDNESS_ID}.json`;
+export const ENGINE_LOUDNESS_PATH = `${MEASURED_PLACE}/engine-loudness/${ENGINE_LOUDNESS_ID}.json`;
 
 /** The procedure's identity, which a saved engine loudness names. */
 export const engineLoudnessProcedureSha256 = (): Promise<string> => procedureSha256(ENGINE_LOUDNESS_PROCEDURE);

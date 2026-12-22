@@ -12,10 +12,11 @@ export interface CompileStage<T = unknown> {
   readonly value: T;
   /**
    * Each file read, `[path, its SHA-256 or how reading it failed]`, and each directory listed, `[directory, its names
-   * as JSON or how listing it failed]`, by path.
+   * as JSON or how listing it failed]`, by path; `trees` is each directory whose every file's path was listed.
    */
   readonly reads: readonly (readonly [string, string])[];
   readonly lists: readonly (readonly [string, string])[];
+  readonly trees: readonly (readonly [string, string])[];
   /** Each earlier stage whose value it read, `[name, key]`, by name. */
   readonly uses: readonly (readonly [string, string])[];
 }
@@ -51,13 +52,20 @@ export function createStageRunner(previous: CompileStages | undefined, base: Con
       const earlier = previous?.get(name);
       if (earlier && (await unchanged(earlier, next, base))) {
         // Taken anew, so that reading its value records its use in this compile.
-        const { key, reads, lists, uses } = earlier;
-        const stage = completed(name, { key, reads, lists, uses }, earlier.value as T);
+        const { key, reads, lists, trees, uses } = earlier;
+        const stage = completed(name, { key, reads, lists, trees, uses }, earlier.value as T);
         next.set(name, stage);
         return stage;
       }
       const reads = new Map<string, string>(),
-        lists = new Map<string, string>();
+        lists = new Map<string, string>(),
+        trees = new Map<string, string>();
+      const recordListing = async (kind: 'list' | 'paths', directory: string, into: Map<string, string>) => {
+        const { names, record, error } = await listing(base, kind, directory);
+        into.set(directory, record);
+        if (!names) throw error;
+        return names;
+      };
       const recording: ContentStore = Object.freeze({
         async read(path: string) {
           const { bytes, record, error } = await reading(base, path);
@@ -65,18 +73,19 @@ export function createStageRunner(previous: CompileStages | undefined, base: Con
           if (!bytes) throw error;
           return bytes;
         },
-        async list(directory: string) {
-          const { names, record, error } = await listing(base, directory);
-          lists.set(directory, record);
-          if (!names) throw error;
-          return names;
-        },
+        list: (directory: string) => recordListing('list', directory, lists),
+        paths: (directory: string) => recordListing('paths', directory, trees),
         write(): Promise<void> {
           throw new Error(`Stage ${name} writes; a stage only reads`);
         },
       });
       const value = await make(recording);
-      const record = { reads: sortedPairs(reads), lists: sortedPairs(lists), uses: sortedPairs(uses) };
+      const record = {
+        reads: sortedPairs(reads),
+        lists: sortedPairs(lists),
+        trees: sortedPairs(trees),
+        uses: sortedPairs(uses),
+      };
       const key = await contentDigest(new TextEncoder().encode(JSON.stringify([name, record])));
       const stage = completed(name, { key, ...record }, value);
       next.set(name, stage);
@@ -105,10 +114,10 @@ async function reading(store: ContentStore, path: string) {
   }
 }
 
-/** List `directory`: its names and them as JSON, or the error and how it failed. */
-async function listing(store: ContentStore, directory: string) {
+/** List `directory`, its files or every path under it: the names and them as JSON, or the error and how it failed. */
+async function listing(store: ContentStore, kind: 'list' | 'paths', directory: string) {
   try {
-    const names = await store.list(directory);
+    const names = await store[kind](directory);
     return { names, record: JSON.stringify(names), error: null };
   } catch (error) {
     return { names: null, record: failure(error), error };
@@ -121,7 +130,12 @@ async function listing(store: ContentStore, directory: string) {
  */
 async function unchanged(stage: CompileStage, done: CompileStages, store: ContentStore): Promise<boolean> {
   if (stage.uses.some(([name, key]) => done.get(name)?.key !== key)) return false;
-  for (const [directory, record] of stage.lists) if ((await listing(store, directory)).record !== record) return false;
+  for (const [kind, listed] of [
+    ['list', stage.lists],
+    ['paths', stage.trees],
+  ] as const)
+    for (const [directory, record] of listed)
+      if ((await listing(store, kind, directory)).record !== record) return false;
   for (const [path, record] of stage.reads) if ((await reading(store, path)).record !== record) return false;
   return true;
 }

@@ -37,7 +37,7 @@ const sha = (digit) => digit.repeat(64);
 const procedure = sha('a');
 // FUJI's saved racing lines, which its reference runs drive.
 const lines = JSON.parse(
-  await readFile(new URL('../../content/racing-lines/pole-position-ii-fuji.json', import.meta.url)),
+  await readFile(new URL('../../content/measured/racing-lines/pole-position-ii-fuji.json', import.meta.url)),
 );
 const linesSha256 = await racingLinesSha256(lines);
 const candidates = [

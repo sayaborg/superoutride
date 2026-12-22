@@ -10,6 +10,7 @@ import {
   requireCompiled,
   valueOptions,
 } from '../node/authoring-io.js';
+import { MEASURED_PLACE } from '../authoring/content-places.js';
 import { racingLinePath } from '../authoring/line-time.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { readRacingLines } from '../../src/content/racing-line.js';
@@ -100,7 +101,9 @@ async function drive(
   const lines = requireLoaded(
     readRacingLines(
       course,
-      JSON.parse(await readFile(new URL(`racing-lines/${course.id}.json`, CONTENT_ROOT), 'utf8')) as unknown,
+      JSON.parse(
+        await readFile(new URL(`${MEASURED_PLACE}/racing-lines/${course.id}.json`, CONTENT_ROOT), 'utf8'),
+      ) as unknown,
     ),
   );
   const vehicleConfiguration = createRunVehicle(entry, content.definitions.driving);

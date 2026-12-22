@@ -5,6 +5,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
+import { compileContent } from '../../tools/authoring/compile-content.ts';
+import { requireKnownPlaces } from '../../tools/authoring/content-places.ts';
 import { namesIn } from '../../tools/authoring/content-store.ts';
 import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
 import { deliveryDifferences } from '../../tools/build/delivery-differences.ts';
@@ -56,11 +58,36 @@ test('a store seen through changes lists and reads as the store with those chang
       }
     }
     assert.deepEqual(await seen.list(''), ['extra.json', 'music.json']);
+    for (const directory of ['', 'images', 'absent'])
+      assert.deepEqual(await seen.paths(directory), await made.store.paths(directory), directory);
+    assert.deepEqual(await seen.paths(''), ['extra.json', 'images/a.json', 'images/c.json', 'music.json']);
     await assert.rejects(seen.read('course-texts.json'));
     assert.deepEqual(namesIn(['extra.json', 'images/a.json', 'images/deep/x.json'], ''), ['extra.json']);
   } finally {
     await rm(base.directory, { recursive: true, force: true });
     await rm(made.directory, { recursive: true, force: true });
+  }
+});
+
+// A file where nothing reads, as an archive made before a place moved adds, ends the compile and is named.
+test('a file in no place of content is refused by its path, and the system files are none', async () => {
+  const { directory, store } = await directoryOf([
+    ['.DS_Store', ''],
+    ['course-texts.json', '{}'],
+    ['music/a.json', '{}'],
+  ]);
+  try {
+    await requireKnownPlaces(store);
+    const strays = ['racing-lines/new.json', 'stray.json'];
+    const seen = createLayeredStore(store, new Map(strays.map((path) => [path, bytes('{}')])));
+    const { ok, diagnostics } = await compileContent(seen);
+    assert.equal(ok, false);
+    assert.deepEqual(
+      diagnostics.map((diagnostic) => diagnostic.document),
+      strays.map((path) => `content/${path}`),
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
   }
 });
 

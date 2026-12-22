@@ -219,7 +219,7 @@ gate 10 LU below the gated mean. The procedure's record (`ENGINE_LOUDNESS_PROCED
 rate and what it meters; the SHA-256 of its JSON is its identity, and a change to its results raises its
 version.
 
-`content/engine-loudness/default.json` is the one `superoutride.engine-loudness` version 7 document, with exactly
+`content/measured/engine-loudness/default.json` is the one `superoutride.engine-loudness` version 7 document, with exactly
 `format`, `version`, `procedureSha256` and `vehicles`: every catalog vehicle once, in catalog order, with `vehicleId`,
 `inputsSha256` (`engineLoudnessInputs`: the `dataDigest` of what its measurement reads, its engine sound's acoustic
 values, its idle and redline engine speeds and the audio's observation window, and nothing else of the vehicle, its

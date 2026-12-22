@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import type { ContentStore } from '../authoring/content-store.js';
 import { AuthoringError } from '../authoring/authoring-error.js';
+import { CONTENT_PATH } from '../authoring/authored-index.js';
 
 /** The repository's `content/` directory. */
 export const CONTENT_ROOT = new URL('../../content/', import.meta.url);
@@ -18,6 +19,21 @@ export function createNodeContentStore(root: URL = CONTENT_ROOT): ContentStore {
           .filter((entry) => entry.isFile())
           .map((entry) => entry.name)
           .sort();
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+        throw error;
+      }
+    },
+    async paths(directory: string) {
+      try {
+        const entries = await readdir(new URL(directory ? `${directory}/` : './', root), { recursive: true });
+        const files = [];
+        for (const entry of entries) {
+          const found = path.posix.join(directory, entry.split(path.sep).join('/'));
+          // A name starting with a dot is the system's or a change set's, never content (`CONTENT_PATH`).
+          if (CONTENT_PATH.pattern.test(found) && (await lstat(new URL(found, root))).isFile()) files.push(found);
+        }
+        return files.sort();
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
         throw error;

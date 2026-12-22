@@ -1,5 +1,6 @@
 import { admit, AdmissionError } from '../../src/core/admission.js';
-import { requireLoaded } from '../../src/content/content-load-error.js';
+import { ContentLoadError, requireLoaded } from '../../src/content/content-load-error.js';
+import { COURSE_TEXTS_PATH } from '../../src/content/course-texts.js';
 import { splitContentPath, type ContentStore } from './content-store.js';
 
 /**
@@ -10,6 +11,42 @@ import { splitContentPath, type ContentStore } from './content-store.js';
 export const ORIGINALS_PLACE = 'originals';
 /** Whether `path` under `content/` lies in the originals' place, which no page or command but road data writes. */
 export const inOriginalsPlace = (path: string) => path.startsWith(`${ORIGINALS_PLACE}/`);
+/**
+ * The measured products' place under `content/`: the racing lines, the reference times and the engine loudness, which
+ * `npm run measure` alone writes.
+ */
+export const MEASURED_PLACE = 'measured';
+
+/** The files at the root of `content/`, and the directories there: everything saved lies in one of them. */
+const ROOT_FILES: readonly string[] = [COURSE_TEXTS_PATH];
+const ROOT_DIRECTORIES: ReadonlySet<string> = new Set([
+  // What an author writes: one kind of thing a directory.
+  ...['audio', 'course-sounds', 'courses', 'driving', 'effects', 'engine-sounds', 'front-end', 'hud-design-sources'],
+  ...['hud-picture-sources', 'images', 'impacts', 'materials', 'music', 'puffs', 'screen-picture-sources'],
+  ...['screen-pictures', 'series', 'sky-sources', 'sprite-sources', 'sprites', 'surface-sounds', 'text-tiles'],
+  ...['vehicle-listings', 'vehicle-picture-sources', 'vehicles', 'course-underlays'],
+  // What a command writes: the raised originals, and what is measured.
+  ...[ORIGINALS_PLACE, MEASURED_PLACE],
+]);
+
+/** Refuse, each by its path, every file no directory of `content/` is for: nothing would read it. */
+export async function requireKnownPlaces(store: ContentStore) {
+  const strays = (await store.paths('')).filter((path) => {
+    const slash = path.indexOf('/');
+    return slash < 0 ? !ROOT_FILES.includes(path) : !ROOT_DIRECTORIES.has(path.slice(0, slash));
+  });
+  if (strays.length)
+    throw new ContentLoadError(
+      strays.map((path) => ({
+        kind: 'input' as const,
+        code: 'invalid_value',
+        document: `content/${path}`,
+        path: '',
+        message: 'Nothing reads this place under content/',
+      })),
+    );
+}
+
 const COURSE_DIRECTORIES = ['courses', `${ORIGINALS_PLACE}/courses`] as const;
 const IMAGE_DIRECTORIES = ['images', `${ORIGINALS_PLACE}/images`] as const;
 const COURSE_EXTENSION = '.course.json';
