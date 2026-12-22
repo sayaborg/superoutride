@@ -125,7 +125,7 @@ export function createAudioLifecycle(
   });
   /** The one way a volume changes: the player record keeps it and the scene follows. */
   function setVolume(name: VolumeName, percent: number): void {
-    player.updateSettings({ volumes: { ...player.settings.volumes, [name]: percent } });
+    player.updateSettings((latest) => ({ ...latest, volumes: { ...latest.volumes, [name]: percent } }));
     if (name === 'master') controls.showVolume(percent);
     sync();
   }
