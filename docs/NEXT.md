@@ -654,8 +654,6 @@ unwrapped; the course card's design sets the box they wrap into and the check th
 
 ### Reference and remaster goals
 
-Provenance lives in authoring project data (observations), not in the runtime course document.
-
 Record exact edition, cabinet/region or circuit layout, supporting material, deliberate approximations
 and remaster departures. Preserve topology, characteristic turn order, elevation sequence and visual
 identity within the pseudo-projection and mechanics. Checkpoints and sprites/music changes may be

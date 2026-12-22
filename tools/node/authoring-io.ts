@@ -65,29 +65,21 @@ function described({ min = -Infinity, max = Infinity, whole = false }: NumberRan
   return `a ${whole ? 'whole' : 'finite'} number${bounds ? ` ${bounds}` : ''}`;
 }
 
-const within = (value: unknown, { min = -Infinity, max = Infinity, whole = false }: NumberRange): value is number =>
-  typeof value === 'number' &&
-  Number.isFinite(value) &&
-  value >= min &&
-  value <= max &&
-  (!whole || Number.isInteger(value));
-
-/**
- * `value`, a number of a tool's input (an option's or a request's): finite and in `range`, or refused at `location`.
- * Every tool reads its numbers here, so NaN, an infinity and a number out of its range are refused alike.
- */
-export function number(value: unknown, location: string, range: NumberRange = {}): number {
-  requireInput(within(value, range), location, `Expected ${described(range)}`);
-  return value;
-}
-
 /** A number as an option writes it: decimal digits, a point and an exponent, signed; never `NaN`, `Infinity` or hex. */
 const DECIMAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
 
-/** The number `text` writes as an option does, in `range`, or refused at `location`, naming the text. */
+/**
+ * The number `text` writes as an option does, in `range`, or refused at `location`, naming the text. Every tool reads its
+ * numbers here, so NaN, an infinity and a number out of its range are refused alike.
+ */
 export function numberText(text: string, location: string, range: NumberRange = {}): number {
+  const { min = -Infinity, max = Infinity, whole = false } = range;
   const value = DECIMAL.test(text) ? Number(text) : NaN;
-  requireInput(within(value, range), location, `Expected ${described(range)}, not ${text}`);
+  requireInput(
+    Number.isFinite(value) && value >= min && value <= max && (!whole || Number.isInteger(value)),
+    location,
+    `Expected ${described(range)}, not ${text}`,
+  );
   return value;
 }
 
