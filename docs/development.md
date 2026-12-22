@@ -1192,7 +1192,7 @@ research and never for content the game ships, with the road data tool's ROM rea
 grades' pieces solved, and the research aids for an original's ROMs before the road data tool reads its tables
 (`research-<name>`, `research-commands`, over the tool's own zip reading, `readZip`, each entry checked against its
 CRC-32, and interleaving), their results one JSON line each. They are not authoring implementations: the build, the
-lint, the tests and CI never run them, and of what they write only the grades' pieces (`screen-pieces`) are a table the
+tests and CI never read them (the dependency check holds it), and of what they write only the grades' pieces (`screen-pieces`) are a table the
 road data tool reads. A program image is written only under
 `reference-media/<original>/`, as the dumps are. What they print or write (program images, strings, listing lines,
 callers) is research output under the [rules of the originals](original-road-data.md#rules-of-the-originals): it never

@@ -43,6 +43,7 @@ import {
   sedanFrames,
   spritePixelUnits,
   type CiscoHeatObject,
+  stageEnd,
 } from './cisco-heat-objects.js';
 import {
   colourSteps,
@@ -72,7 +73,6 @@ import {
   TICK_SECONDS,
   topSpeed,
 } from './cisco-heat-road.js';
-import { stageEnd } from './cisco-heat-screen-frames.js';
 import { arcRoad } from '../jaleco/road-heights.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 import { metresAcross } from '../jaleco/road-lines.js';

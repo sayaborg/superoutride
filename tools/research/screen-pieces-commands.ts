@@ -5,7 +5,7 @@
  * nothing.
  */
 import { contractUnmet } from '../road-data/shared/conversion-errors.js';
-import { GRADE_PLACES, piecesCamera, STATION_PLACES } from '../road-data/shared/screen-pieces.js';
+import { GRADE_PLACES, piecesCamera, round, STATION_PLACES } from '../road-data/shared/screen-pieces.js';
 import { heldKind, tableInputs } from '../road-data/out-run-hardware/table-grades.js';
 import { readFile } from 'node:fs/promises';
 import { requireInput } from '../authoring/authoring-error.js';
@@ -52,16 +52,15 @@ import {
   enduroRacerHillFrames,
   enduroRacerInputs,
 } from '../road-data/enduro-racer/enduro-racer-screen-frames.js';
-import { heightsOf, screenMeasure } from '../road-data/shared/screen-measure.js';
+import { heightsOf, screenMeasure } from './shared/screen-measure.js';
 import {
   apart,
   flatnessOf,
   flattestRoad,
   flattestWithin,
-  round,
   UnsettledSolve,
   type AllowedRoads,
-} from '../road-data/shared/screen-solve.js';
+} from './shared/screen-solve.js';
 import {
   assembleTurboOutrunPrograms,
   type TurboOutrunPrograms,

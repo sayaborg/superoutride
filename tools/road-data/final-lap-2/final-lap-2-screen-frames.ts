@@ -4,9 +4,14 @@
  */
 import { instruction } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
-import { closedCellPositions, type PieceFrames } from '../shared/screen-frames.js';
 import { piecesDigest } from '../shared/screen-pieces.js';
-import { GAME_CAMERA, originalRowsARow, type ReadingCamera } from '../shared/screen-measure.js';
+import {
+  closedCellPositions,
+  GAME_CAMERA,
+  originalRowsARow,
+  type PieceFrames,
+  type ReadingCamera,
+} from '../shared/screen-frames.js';
 import { SCREEN_ROWS } from '../namco-system-2/display.js';
 import { ROAD_LINE_OFFSET } from '../namco-system-2/road.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';

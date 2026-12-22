@@ -314,6 +314,20 @@ test('root and layer direction rejects inverse dependencies without broad exempt
   assert.doesNotThrow(() => checkDirection(road('enduro-racer/a'), road('sega-16/b')));
 });
 
+test('the research is run by its own command alone: no test imports it, no other script names it', async () => {
+  for (const file of await collectFiles(path.join(repositoryRoot, 'tests')))
+    for (const ref of moduleReferences(file, await readFile(file, 'utf8')))
+      assert.ok(
+        !dependencyTarget(file, ref, {})?.startsWith('tools/research/'),
+        `a test reads the research: ${relativePath(file)} -> ${ref}`,
+      );
+  const { scripts } = JSON.parse(await readFile(path.join(repositoryRoot, 'package.json'), 'utf8'));
+  assert.deepEqual(
+    Object.keys(scripts).filter((name) => /tools\/research|run research/.test(scripts[name])),
+    ['research'],
+  );
+});
+
 test('engine and authoring dependencies follow their declared directions, including type imports', async () => {
   const entries = await readdir(sourceRoot, { withFileTypes: true });
   assert.deepEqual(

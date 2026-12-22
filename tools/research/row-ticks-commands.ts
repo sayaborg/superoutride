@@ -21,8 +21,9 @@ import { arcRoad } from '../road-data/jaleco/road-heights.js';
 import { LINE_PIXELS } from '../road-data/jaleco/road-lines.js';
 import { roadTables, type RoadNumber, type RoadPlanRecord } from '../road-data/jaleco/road-tables.js';
 import { STAGES } from '../road-data/cisco-heat/cisco-heat-backgrounds.js';
-import { levelMarks, readCiscoHeatScreen, rowsAt, stageEnd } from '../road-data/cisco-heat/cisco-heat-screen-frames.js';
-import { depthPinhole, SCREEN_ROWS } from '../road-data/cisco-heat/cisco-heat-camera.js';
+import { stageEnd } from '../road-data/cisco-heat/cisco-heat-objects.js';
+import { levelMarks, readCiscoHeatScreen, rowsAt } from './cisco-heat/cisco-heat-screen-frames.js';
+import { depthPinhole, SCREEN_ROWS } from './cisco-heat/cisco-heat-camera.js';
 import { nearestLine } from '../road-data/cisco-heat/cisco-heat-road-picture.js';
 import {
   drawnEntry,
