@@ -63,7 +63,7 @@ export function mountDrivingTuningControls(
   for (const group of DRIVING_TUNING_GROUPS) {
     const steppers = drivingTuningItems(group).map((entry) => {
       const { group: element, value } = createCalibrationStepper(
-        entry.label,
+        entry.id,
         (direction) => {
           target.set(stepDrivingTuning(target.get(), entry.id, direction));
           refresh();

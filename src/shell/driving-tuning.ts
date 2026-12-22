@@ -26,10 +26,9 @@ export function tuningOwner(documents: TuningDocuments, key: 'tire' | 'wheelSlip
 }
 
 interface NumericTuningItem {
+  /** Its short name, which its DEV buttons write. */
   readonly id: string;
   readonly group: DrivingTuningGroup;
-  /** Short label shared by DEV buttons and HUD. */
-  readonly label: string;
   readonly description: string;
   readonly unit: string;
   /** Grid in integer ticks of 1/scale definition units: min, max and step are ticks. */
@@ -37,8 +36,6 @@ interface NumericTuningItem {
   readonly min: number;
   readonly max: number;
   readonly step: number;
-  /** Displayed as a percentage of the definition value. */
-  readonly percent?: boolean;
   read(documents: TuningDocuments): number;
   write(documents: TuningDocuments, value: number): TuningDocuments;
 }
@@ -87,9 +84,13 @@ const bodyContact = (key: keyof DrivingDefinition['bodyContact']) =>
     (d) => d.bodyContact[key],
     (d, value) => ({ ...d, bodyContact: { ...d.bodyContact, [key]: value } }),
   );
-const field = <K extends keyof DrivingDefinition>(key: K) =>
+/** The driving definition's own numbers. */
+type NumberKey = {
+  [K in keyof DrivingDefinition]: DrivingDefinition[K] extends number ? K : never;
+}[keyof DrivingDefinition];
+const field = (key: NumberKey) =>
   driving(
-    (d) => d[key] as number,
+    (d) => d[key],
     (d, value) => ({ ...d, [key]: value }),
   );
 
@@ -98,7 +99,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'M',
     group: 'STEERING',
-    label: 'M',
     description: 'mechanical road-wheel rack bound',
     unit: '°',
     scale: 1,
@@ -110,7 +110,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'ACT',
     group: 'STEERING',
-    label: 'ACT',
     description: 'symmetric steering traversal time',
     unit: 's',
     scale: 1000,
@@ -122,7 +121,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'THR+',
     group: 'PEDALS',
-    label: 'THR+',
     description: 'throttle apply time',
     unit: 's',
     scale: 1000,
@@ -134,7 +132,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'THR-',
     group: 'PEDALS',
-    label: 'THR-',
     description: 'throttle release time',
     unit: 's',
     scale: 1000,
@@ -146,7 +143,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'BRK+',
     group: 'PEDALS',
-    label: 'BRK+',
     description: 'brake apply time',
     unit: 's',
     scale: 1000,
@@ -158,7 +154,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'BRK-',
     group: 'PEDALS',
-    label: 'BRK-',
     description: 'brake release time',
     unit: 's',
     scale: 1000,
@@ -170,7 +165,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'G',
     group: 'TIRES',
-    label: 'G',
     description: 'tire grip, the force bound over the load',
     unit: '',
     scale: 100,
@@ -182,7 +176,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'C',
     group: 'TIRES',
-    label: 'C',
     description: 'tire stiffness, the force over the load at unit slip',
     unit: '',
     scale: 1,
@@ -194,7 +187,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'SR',
     group: 'TIRES',
-    label: 'SR',
     description: 'force sliding far past the peak, over the peak force',
     unit: '',
     scale: 100,
@@ -206,7 +198,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'LS',
     group: 'TIRES',
-    label: 'LS',
     description: 'game-wide tire load sensitivity',
     unit: '',
     scale: 100,
@@ -218,7 +209,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'BAL',
     group: 'TIRES',
-    label: 'BAL',
     description: "the vehicle's grip balance: front grip × (1 − BAL), rear × (1 + BAL)",
     unit: '',
     scale: 100,
@@ -230,7 +220,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'FMEP0',
     group: 'POWERTRAIN',
-    label: 'FMEP0',
     description: 'friction mean effective pressure at idle',
     unit: 'bar',
     scale: 10,
@@ -242,7 +231,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'FMEP1',
     group: 'POWERTRAIN',
-    label: 'FMEP1',
     description: 'friction mean effective pressure at redline',
     unit: 'bar',
     scale: 10,
@@ -254,7 +242,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'J',
     group: 'POWERTRAIN',
-    label: 'J',
     description: 'engine inertia per litre (kg m²/L)',
     unit: '',
     scale: 1000,
@@ -266,7 +253,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'ETA',
     group: 'POWERTRAIN',
-    label: 'ETA',
     description: 'driveline efficiency',
     unit: '',
     scale: 100,
@@ -278,7 +264,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'CLU',
     group: 'POWERTRAIN',
-    label: 'CLU',
     description: 'clutch capacity factor (× maximum curve torque)',
     unit: '×',
     scale: 10,
@@ -290,7 +275,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'ULVL',
     group: 'RIVALS',
-    label: 'ULVL',
     description: 'rival driving utilization level with the player',
     unit: '',
     scale: 100,
@@ -302,7 +286,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'UMIN',
     group: 'RIVALS',
-    label: 'UMIN',
     description: 'rival driving utilization at the span ahead of the player',
     unit: '',
     scale: 100,
@@ -314,7 +297,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'UMAX',
     group: 'RIVALS',
-    label: 'UMAX',
     description: 'rival driving utilization at the span behind the player',
     unit: '',
     scale: 100,
@@ -326,7 +308,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'SPAN',
     group: 'RIVALS',
-    label: 'SPAN',
     description: 'rival distance from the player at which its utilization reaches a bound',
     unit: 'm',
     scale: 1,
@@ -338,7 +319,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'RESP',
     group: 'RIVALS',
-    label: 'RESP',
     description: 'rival utilization response time constant',
     unit: 's',
     scale: 10,
@@ -351,7 +331,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'BCF',
     group: 'CONTACT',
-    label: 'BCF',
     description: 'body contact natural frequency',
     unit: 'Hz',
     scale: 10,
@@ -363,7 +342,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'BCZ',
     group: 'CONTACT',
-    label: 'BCZ',
     description: 'body contact damping ratio',
     unit: '',
     scale: 10,
@@ -375,7 +353,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
   item({
     id: 'BWF',
     group: 'CONTACT',
-    label: 'BWF',
     description: 'course limit friction, as a fraction of the push',
     unit: '',
     scale: 100,
@@ -437,10 +414,6 @@ export function formatDrivingTuningValue(id: string, documents: TuningDocuments)
   const entry = tuningItem(id);
   const value = entry.read(documents);
   // Grid values use the grid's decimals; any other value is shown exactly, never rounded onto the grid.
-  if (entry.percent) {
-    const percent = Number((value * 100).toFixed(2));
-    return `${percent / 100 === value ? percent : Number((value * 100).toPrecision(15))}%`;
-  }
   // Ticks fix the decimals; millisecond grids drop a trailing zero (0.30 s, 0.325 s).
   const text = value.toFixed(Math.round(Math.log10(entry.scale)));
   if (Number(text) !== value) return `${value}${entry.unit}`;

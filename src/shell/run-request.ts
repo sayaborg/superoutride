@@ -1,5 +1,4 @@
 import { standsOnGrid, type SeriesCatalog } from '../content/series-catalog.js';
-import type { MusicTrack } from '../audio/music-document.js';
 import { readRunAddress, type RunAddress } from '../race/run-address.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { spriteSetHasColor } from '../vehicle/vehicle-sprite-set.js';
@@ -14,19 +13,6 @@ export interface RunRequest extends RunAddress {
    * track, or none (K, 2026-11-11). Like the color, neither a rule nor a record condition.
    */
   readonly track: string | null;
-}
-
-/** The latest music choice MUSIC OFF, as the player record keeps it among its latest selections. */
-export const MUSIC_OFF = 'off';
-
-/**
- * The latest track the player record names among `offered`, which the SETTINGS audition plays: that track, or MUSIC OFF
- * (null) when it was MUSIC OFF; else the first offered track, or MUSIC OFF when none is offered.
- */
-export function latestTrack(player: PlayerRecord, offered: readonly MusicTrack[]): string | null {
-  const latest = player.settings.latestSelections.music;
-  if (latest === MUSIC_OFF) return null;
-  return offered.find((track) => track.id === latest)?.id ?? offered[0]?.id ?? null;
 }
 
 /** The player record's color for `vehicle` when its sprite set has it, else null. */
