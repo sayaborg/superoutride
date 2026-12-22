@@ -10,13 +10,13 @@ export const TEXT_FIELDS = Object.freeze({
   /** The stage's digits after STAGE on the HUD. */
   stageDigits: 3,
   /**
-   * A vehicle's name, its manufacturer, a space and its model: the speaker of its messages, and its card's title in two
-   * lines of 26.
+   * A vehicle's name, its manufacturer, a space and its model: the speaker of its messages, and its card's title in
+   * the small print where the small ornate font cannot hold it.
    */
   vehicleName: 39,
-  /** Its period, the tag beside DATA's tabs. */
+  /** Its period, among the words the attract demo writes of its machine. */
   period: 38,
-  /** Its model year, official label and engine label, which SHEET writes on one line and DATA one in a cell. */
+  /** Its model year, official label and engine label, which its card writes on one line. */
   modelYear: 4,
   officialLabel: 14,
   engine: 4,

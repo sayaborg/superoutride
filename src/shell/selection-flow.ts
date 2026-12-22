@@ -33,7 +33,6 @@ import {
   type RowChange,
 } from './card-rows.js';
 import type { CardPage } from './card-face.js';
-import type { CardStyle } from './card-styles.js';
 import { classPage, classPageSpriteSets } from './class-page.js';
 import { coursePage } from './course-page.js';
 import { vehicleCard } from './vehicle-card.js';
@@ -64,8 +63,6 @@ export interface SelectionCatalog {
   readonly mainPicture: TilePicture;
   /** The picture of the controls, which LOADING stands on too (`CONTROLS_PICTURE`). */
   readonly controlsPicture: TilePicture;
-  /** The cards' style while their design is tried (K, 2026-11-12): the one shown, and SETTINGS' step to the next. */
-  readonly cardStyle: { current(): CardStyle; step(by: -1 | 1): void };
 }
 
 /** Where the selection draws and what its rows lead to. */
@@ -206,30 +203,25 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       },
     });
   const vehicleOf = (id: string) => vehicles.find((v) => v.compiledVehicle.id === id)!;
-  // A class, course or vehicle card's page, the one it shows, which goes with the card: made in the card style and the
-  // look (a vehicle's color, and whether its pictures are read) it is shown in, and made again when shown in another.
-  const heldPage = (make: (style: CardStyle) => CardPage, lookOf: () => string = () => '') => {
-    let held: { readonly shown: string; readonly page: CardPage } | null = null;
+  // A class, course or vehicle card's page, the one it shows, which goes with the card: made in the look (a vehicle's
+  // color, and whether its pictures are read) it is shown in, and made again when shown in another.
+  const heldPage = (make: () => CardPage, lookOf: () => string = () => '') => {
+    let held: { readonly look: string; readonly page: CardPage } | null = null;
     return () => {
-      const style = catalog.cardStyle.current(),
-        shown = `${style.id}/${lookOf()}`;
-      if (held?.shown !== shown) held = { shown, page: make(style) };
+      const look = lookOf();
+      if (held?.look !== look) held = { look, page: make() };
       return held.page;
     };
   };
   // A card that draws vehicles is made without their pictures until their sprite sets (`ids`) are read, and then made
   // again. Made without them, it asks for them; a failed reading leaves it so, and the run that needs the sets reads
   // them again and fails visibly.
-  const picturedPage = (
-    ids: readonly string[],
-    make: (style: CardStyle) => CardPage,
-    colorOf: () => string = () => '',
-  ) => {
+  const picturedPage = (ids: readonly string[], make: () => CardPage, colorOf: () => string = () => '') => {
     const pictured = () => ids.every((id) => catalog.spriteSets.held(id) !== null);
     return heldPage(
-      (style) => {
+      () => {
         if (!pictured()) catalog.spriteSets.read(ids).catch(() => {});
-        return make(style);
+        return make();
       },
       () => `${colorOf()}/${pictured() ? 'pictured' : 'reading'}`,
     );
@@ -244,8 +236,8 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       cards: chosen.classes.map((c): Card => ({
         name: c.title,
         dim: runsAnyCourse(c) && offered.length === 0,
-        page: picturedPage(classPageSpriteSets(c, vehicleOf), (style) =>
-          classPage(c, runsAnyCourse(c) ? null : coursesOf(c).map(courseOf), vehicleOf, catalog.spriteSets.held, style),
+        page: picturedPage(classPageSpriteSets(c, vehicleOf), () =>
+          classPage(c, runsAnyCourse(c) ? null : coursesOf(c).map(courseOf), vehicleOf, catalog.spriteSets.held),
         ),
         confirm: () => {
           // Another class offers its own courses and vehicles.
@@ -270,7 +262,7 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       initial: at(shown, (id) => id === (courseId ?? latest('course'))),
       cards: shown.map((id): Card => ({
         name: courseOf(id).name,
-        page: heldPage((style) => coursePage(courseOf(id), style)),
+        page: heldPage(() => coursePage(courseOf(id))),
         confirm: () => {
           courseId = id;
           remember('course', id);
@@ -303,14 +295,8 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
           name: `${manufacturer} ${model}`.toUpperCase(),
           page: picturedPage(
             [v.spriteSet.id],
-            (style) =>
-              vehicleCard(
-                v,
-                catalog.spriteSets.held(v.spriteSet.id),
-                { color: colorOf(v), changes },
-                catalog.driving,
-                style,
-              ),
+            () =>
+              vehicleCard(v, catalog.spriteSets.held(v.spriteSet.id), { color: colorOf(v), changes }, catalog.driving),
             () => colorOf(v),
           ),
           change: (by) => {
@@ -371,7 +357,6 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
         controls: () => go(controlsRow(), 'thin'),
         clearRecords: () => go(clearRow(), 'thin'),
       },
-      catalog.cardStyle,
     );
     return row({
       kind: 'cards',

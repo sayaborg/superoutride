@@ -15,7 +15,6 @@ import { createLogicalFrame } from '../../src/view/display-scale.js';
 import { createSelectionFlow } from '../../src/shell/selection-flow.js';
 import { CARD_STEPS } from '../../src/shell/card-rows.js';
 import { createCardFaces } from '../../src/shell/card-face.js';
-import { CARD_STYLES } from '../../src/shell/card-styles.js';
 import { openPlayerRecord } from '../../src/shell/player-record.js';
 import { createPreRaceScreen, preRaceCardOf } from '../../src/shell/prerace-screen.js';
 import { createRunScreen, createRunScreenState } from '../../src/shell/run-screen.js';
@@ -57,12 +56,11 @@ test('the front end screens render from the delivered content', async () => {
       dev: true,
       mainPicture: mainPicture(pictures),
       controlsPicture: pictures.get(CONTROLS_PICTURE.id),
-      cardStyle: { current: () => CARD_STYLES[0], step: () => {} },
     },
     {
       frame,
       text,
-      faces: createCardFaces(tiles, () => CARD_STYLES[0]),
+      faces: createCardFaces(tiles),
       present: () => {},
       show: (next) => (host ? host.show(next) : (screen = next)),
       activate: () => {},
