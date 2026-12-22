@@ -22,7 +22,7 @@ const cross = (a: Point3, b: Point3): Point3 => [
 
 /**
  * A deterministic surface sampler for provisional authored shapes. Its output uses the same camera, palette,
- * shadows, anchors and LOD baker as a four-view solid. No runtime geometry or vehicle physics is introduced.
+ * shadows, anchors and LOD baker as a model's solid. No runtime geometry or vehicle physics is introduced.
  */
 export function createProceduralVehicleSolid(spacing = 0.008) {
   if (!(spacing > 0 && Number.isFinite(spacing))) throw new RangeError('Surface spacing must be finite and positive');

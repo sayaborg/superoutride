@@ -619,11 +619,12 @@ the recipe.
 
 - **A set with a recipe** is made by one command, `npm run pictures -- <ID>` ([Development](development.md#pictures-command)),
   from the source its recipe names: a model, by its branch, commit and SHA-256 ([Model solids](#model-solids)), whose
-  branch is an original and is never deleted; shapes the recipe holds ([Shape solids](#shape-solids)); or the four views
-  beside it ([Vehicle picture generator](#vehicle-picture-generator)).
+  branch is an original and is never deleted; or shapes the recipe holds ([Shape solids](#shape-solids)).
 - **A set without a recipe** is an original itself: nothing in the repository makes it again, so it is not removed or
-  written over until a recipe's set takes its place. They are four, all provisional. `vfr750r` was rendered from a 3D
-  model of the machine with its rider ([Vehicle picture generator](#vehicle-picture-generator) describes it).
+  written over until a recipe's set takes its place. They are five. `golf-gti-16v` was drawn from
+  four drawings of the car, kept in [`docs/golf-gti-16v/`](golf-gti-16v/) (`front.png`, `side.png`, `rear.png` and
+  `top.png`): 64 directions in red, white, black and silver. The other four are provisional. `vfr750r` was rendered from
+  a 3D model of the machine with its rider ([VFR750R's set](#vfr750rs-set)).
   `fxrt-sport-glide`, `px200e-arcobaleno` and `r80-gs-paris-dakar` were drawn by code for an earlier camera and converted
   mechanically: their size `k` is the reduction at octave `k` of a full-size picture whose anchor sits at the vehicle's
   base point (where a camera 1.75 m up and 6 m behind its ground line sees half the vehicle's width behind it), each
@@ -644,91 +645,14 @@ facts from the index; only what draws a vehicle reads the set.
 
 ## Vehicle picture generator
 
-A generated set is made from four views of the vehicle and a recipe, in the vehicle's folder: `pictures.json`
-and the views `pictures-front.png`, `pictures-side.png`, `pictures-rear.png` and `pictures-top.png`. They are
-production-only data, which the build does not deliver. `npm run pictures -- <ID>`
-([Development](development.md#pictures-command)) writes the set, `content/sprites/<set>.json`; the same sources, vehicle
-mechanics document and camera definition always give the same file.
+A generated set is made from a vehicle's solid, the surface points of its shapes or its model, by a recipe in the
+vehicle's folder, `pictures.json`: production-only data, which the build does not deliver. `npm run pictures -- <ID>`
+([Development](development.md#pictures-command)) writes the set, `content/sprites/<set>.json`; the same recipe, model,
+vehicle mechanics document and camera definition always give the same file. A saved set is the authority for its
+vehicle's pictures, and the command replaces a saved set only when told to.
 
-A solid made from outlines alone cannot hold what no outline shows (a hollow between two crests, a crowned roof, a
-rounded shoulder), and a view cannot say what is paint where its color does not. The recipe states those things, found
-by comparing the pictures with photographs of the vehicle, and is their one record. A saved set is the authority for
-its vehicle's pictures, and the command replaces a saved set only when told to.
-
-**Views.** Each view shows the whole vehicle squarely, without perspective or from far enough to have little: the side
-view with the nose to the left and the tyres on the road, the top view with the nose to the left, the front and rear
-views upright. The background is either near-white (`background: "white"`: pixels within 45 of white, summed over the
-channels, joined to the picture's border) or transparent (`"alpha"`: alpha below 128); the vehicle is the largest part
-that is not background. A view taken against anything else is cut out before it is saved; the command refuses a
-`white` view whose border shows no white. The views need not share a scale or agree exactly: the mechanics document is the one
-authority for the vehicle's dimensions, and each view is fitted to it.
-
-**Recipe.** `superoutride.vehicle-picture-recipe` version 2; rows and columns are pixel-centre coordinates of the named
-view, stations and heights are metres in vehicle coordinates (origin at the base point, z forward, y up):
-
-```text
-{format, version, yawVariants: 64, background: "white" | "alpha",
- side:  {road, roof, frontEnd, rearEnd, frontWheel, rearWheel, frontOverhangShare},
- top:   {centre, width, frontEnd, rearEnd, ties: [[sideColumn, topColumn], ...]},
- front: {centre, width, road, roof},
- rear:  {centre, width, road, roof, undersideFromFront},
- outlines: {rearUntil, frontFrom},
- mirrors: {from, to, low, high, outside},
- glass: {above, from, to, glint},
- marks: [{view: "side" | "top" | "front" | "rear", kind: "glass" | "brakeLamp" | "trim" | "paint", polygon: [[x, y], ...]}, ...],
- surface: {stations: [z, ...], across: [x, ...], heights: [[y, ...], ...]},
- paint: {color: [r, g, b], tolerance, brightness, exposure, shade},
- slots: {body, neutral, glass: 2, accent}, bodyKeys: [brightness, ...],
- palettes: {red: [[r, g, b] × 14], yellow: [...], white: [...], black: [...]}, brakeLamp: {off: [r, g, b], on: [r, g, b]}}
-```
-
-`vehicle` names the vehicle whose mechanics document (the one its listing names) gives the overall length, width and height,
-axle distances from the centre of mass and wheel radii the solid takes. Colors are written as 8-bit channels and saved
-in the set as RGB555.
-
-**Fit.** Heights follow each view's `road` and `roof` rows and the overall height; widths follow `width`, the overall
-width in that view's pixels, about `centre`. Stations follow the side view: its wheel centres stand at the axles and
-its ends at the overall length, the two overhangs sharing what the axles leave by `frontOverhangShare`. The view is
-stretched between those marks only; within 1.12 wheel radii of a hub it keeps the height's scale, so a wheel stays
-round. The top view's ends stand at the same stations, and each tie names a column of the side view and the top-view
-column showing the same station (the base of the windscreen, the roof's ends).
-
-**Solid.** The solid is the space every outline allows, on a 1 cm grid whose cells hold the share of them the solid
-fills: the share the side outline covers, the share the top outline covers (each outline averaged over about one
-cell, so a gentle slope is smooth rather than stepped), and all or nothing by a facing outline that passes from the rear view's to the front view's between the stations
-`rearUntil` and `frontFrom` (their signed distances blended by a smooth step). Outlines are made symmetric about the
-centre line. Below `undersideFromFront` the rear outline is no wider than the front's, which removes a floor shadow in
-a rear view. Parts of a facing outline thinner than a 9 cm disk whose mean height lies between `low` and `high` and
-whose mean distance from the centre line exceeds `outside` are mirrors: both facing outlines lose them, and the front
-view's are added back at the stations between `from` and `to` where the top view stands 4 cm proud of the body's
-median half width there (taken from 0.7 m behind `from`); at those stations the body's top outline runs straight
-between the stations either side.
-
-`surface` is the upper surface where no outline shows it: a net of heights in metres, `heights[station][across]`, at
-`stations` falling from the nose to the tail and distances `across` rising from the centre line. The solid's top
-reaches no higher than the net, read linearly between its knots; beyond its stations and distances the outlines alone
-shape the solid, and a set without corrections has an empty net. The solid's edges are rounded by a Gaussian of 2.5 cm,
-which keeps the tyres on the road.
-
-**Colors.** A surface point takes each view's color in proportion to the fourth power of how squarely it faces that
-view (the side view for both sides, the front view for surfaces facing forward, the rear view for those facing back,
-the top view for those facing up), where the view shows the vehicle at least 3 pixels inside its outline and sees the
-point: a view colors nothing deeper than 3 cm behind the solid's outermost surface in its direction, so what stands
-over or before a surface is not painted onto it. A point no view colors is dark, and so
-are surfaces facing the road from below the tyres' tops. Inside
-0.70 of each tyre's radius the side view is smeared about the hub, so wheels are drawn turning.
-
-A view shows paint where it is at least `paint.brightness` bright (its largest channel) and its chromaticity (each
-channel over their sum) lies within `paint.tolerance` of `paint.color`'s; each view's paint is then closed over gaps
-up to 1.6 cm wide, so a shut line, a handle or a script is drawn with its panel. A surface is paint when the views
-coloring it show paint for at least half their weight, wheels excepted; glass when it is darker than 75, above
-`glass.above` and between the stations `glass.from` and `glass.to`. `marks` say what a place is whatever its color:
-inside a mark's polygon, of its view's pixels, a surface that view colors most is glass, trim (anything that is not
-paint: a headlamp, a bright moulding), paint of the recipe's color (where the view shows something standing before the
-paint), or a brake lamp when it also lies within 0.4 m of the tail. Marks other than brake lamps are set in their
-view's paint before it closes. Paint keeps the share `paint.shade` of its views' color and takes the rest from
-`paint.color`: a view shows paint with the light of the place it was taken in, and a paint whose views are mostly
-reflections (a silver) is better lit by the generator alone.
+A solid whose points are paint, glass, brake lamp or neither ([Shape solids](#shape-solids)) is lit and colored as
+follows; a model's by its own rules ([Model solids](#model-solids)), drawn in the same frames.
 
 **Light.** Every picture is lit alike, as under an open sky: paint and glass mirror a sky several times brighter than
 the paint and a darker road, more strongly at grazing angles; a sun high and ahead to the right adds a glint; paint's
@@ -747,10 +671,7 @@ frame that holds the solid at any direction, its nearest point the solid's reach
 farthest as much farther: its top is where the solid's top shows highest, at its farthest point when the solid is lower
 than the camera and at its nearest when it is taller, so that no picture is cut; the frame's empty edges are trimmed.
 
-The generator's fixed values are author values, neither derived from a model nor recipe fields: a mirror part covers
-more than 40 cells (40 cm²) of a facing outline; the wheels are the solid within 0.37 m of the body's side and within 1.05
-tyre radii of a hub; the underside faces the road with a normal
-below −0.55 in height; a lamp shows when it fills at least 2 % of a texel (`LAMP_SHOWS`); and the light's sun
+The generator's fixed values are author values, neither derived from a model nor recipe fields: a lamp shows when it fills at least 2 % of a texel (`LAMP_SHOWS`); and the light's sun
 direction, gloss and sky values ([`vehicle-pictures.ts`](../tools/graphics/vehicle-pictures.ts)).
 
 **Palette.** The 14 slots are, in order, `slots.body` body colors from the highlight to the darkest, `slots.neutral`
@@ -764,13 +685,15 @@ the set names the same slots, so a color variant replaces the body colors and ke
 differ after the body colors is refused. By the contract's lamp
 rule, sizes 1 to 4 turn each lamp's fullest texel into a lamp texel when no texel of that lamp reached half.
 
-GOLF GTI 16V's saved set is the command's output for its recipe: red, white, black and silver. Its front and rear views are fitted to the side view's lamps and bumpers rather than to their roofs, which those views show from a little above; its marks give the rear window, the mirrors, the headlamps, foglamps and indicators, the tail lamps' amber and white sections, their lower red sections as brake lamps, and the number plates as paint; its surface is empty. Its red's two lightest steps are redder than the other sets', its middle neutral lighter, so that its silver wheels read as silver, and its red accent darker, so that a texel mixing paint with black trim stays dark in every color. VFR750R's saved set is provisional (above), rendered from a 3D model of the machine with its rider rather than by this generator: the model reduced to 200,000 triangles with its two wheels and its rider as separate parts, scaled uniformly so that its hubs stand at the mechanics document's axles, and drawn by each size's contract camera at 64 yaw by 7 bank images (`bankDegrees` 60), turned about the line where its tyres meet the road, under a sky above a darker road and a sun high, ahead and to the right, its wheels blurred over a turn. Its 14 colors are five greys (slots 1–5) and three paint ramps of three steps from light to dark (slots 6–8, 9–11 and 12–14), which take the model's red, white and navy paint, the rider's leathers and helmet included, lit as one flat paint; everything else takes the nearest grey, and the tail lamps' lenses the brake lamp. Its palettes replace the three ramps: tricolor is the real tricolour (red, white, navy), red is red with white and black, blue is blue with yellow and white, and black is black with orange and grey. The model, its classification and the bake lie outside the command and are not saved here. The reference photographs and screenshots used to judge a set are not saved here.
+### VFR750R's set
+
+VFR750R's saved set is provisional, rendered from a 3D model of the machine with its rider rather than by this generator: the model reduced to 200,000 triangles with its two wheels and its rider as separate parts, scaled uniformly so that its hubs stand at the mechanics document's axles, and drawn by each size's contract camera at 64 yaw by 7 bank images (`bankDegrees` 60), turned about the line where its tyres meet the road, under a sky above a darker road and a sun high, ahead and to the right, its wheels blurred over a turn. Its 14 colors are five greys (slots 1–5) and three paint ramps of three steps from light to dark (slots 6–8, 9–11 and 12–14), which take the model's red, white and navy paint, the rider's leathers and helmet included, lit as one flat paint; everything else takes the nearest grey, and the tail lamps' lenses the brake lamp. Its palettes replace the three ramps: tricolor is the real tricolour (red, white, navy), red is red with white and black, blue is blue with yellow and white, and black is black with orange and grey. The model, its classification and the bake lie outside the command and are not saved here. The reference photographs and screenshots used to judge a set are not saved here.
 
 ### Shape solids
 
-A set can be drawn from an authored shape, the second source beside four views and before models: a shape recipe,
+A set can be drawn from an authored shape: a shape recipe,
 `superoutride.vehicle-shape-recipe` version 2, saved as the vehicle's `pictures.json`, which
-`npm run pictures -- <ID>` ([Development](development.md#pictures-command)) takes as it takes the others:
+`npm run pictures -- <ID>` ([Development](development.md#pictures-command)) takes as it takes a model's:
 
 ```text
 {format, version, yawVariants: 64, spacing: 0.008, banks?: {count: 7, degrees: 45},
@@ -794,14 +717,14 @@ of boxes, ellipsoids, capped cylinders and wheels, a `spacing` apart, in metres 
 color and outward normal and classified as paint, glass, brake lamp or neither for the palette and lamp rules above. With `banks`, the
 shape is banked into `count` images (odd) evenly over ±`degrees`, from leaning left to leaning right, about its
 longitudinal ground line, its lowest sample put back on the road; without it, one upright image. They are drawn by the
-same cameras, sizes, light, palette quantization, anchors and shadows as a four-view solid, by the colors the recipe
-gives as a four-view recipe gives them (`slots`, `bodyKeys`, `palettes`, every palette sharing the slots after the
-body's, `paint.exposure`, `glass.glint`, `brakeLamp`). The shape is authoring input only, never delivered or used by
+cameras, light and palette above, by the colors the recipe gives (`slots`, `bodyKeys`, `palettes`, every palette
+sharing the slots after the body's, `paint.exposure`, `glass.glint`, `brakeLamp`), written as 8-bit channels and saved
+in the set as RGB555. The shape is authoring input only, never delivered or used by
 vehicle physics.
 
 ### Model solids
 
-A set can be made from a GLB model, the third source beside four views and procedural shapes. A set made from a GLB
+A set can be made from a GLB model. A set made from a GLB
 model keeps its recipe here and not its model (K, 2026-11-16): the model is kept off main, on K's branch
 `codex/<name>-glb-source` (a draft never merged, so no merge deletes it), and the recipe names it by its SHA-256 and its
 `source`, the branch, a fixed commit of it and the file's path there. `npm run pictures -- <ID> [replace]`
@@ -1195,7 +1118,7 @@ kept on K's branch `codex/928-s4-1987-glb-source`, never on main; it has no whee
 (0, 0.3157, 1.25).
 
 **The 911 Turbo 3.3 of 1986.** Its set, `911-turbo-3-3-1986`, is baked from K's model by the RX-7's recipe (K,
-2026-11-23), in place of its earlier set generated from four views: the same steps (seven paint steps, three glass
+2026-11-23): the same steps (seven paint steps, three glass
 steps and four greys), light, reflections, glare, spacing, 64 directions and brake lamp colors, none moved for this
 car. What differs is the model's: the body's red (231, 10, 14) is its one paint, within 8; the glass is (10, 10, 12),
 within 4 and of roughness below 0.5, six panes (the windscreen, the doors', the rear quarters' and the rear window),

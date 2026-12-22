@@ -758,7 +758,7 @@ runtime physics receives the resolved object or `null`, never a fixed material e
 
 A vehicle is one folder, `content/vehicles/<ID>/`, named by its ID, and holds what is its own under fixed names:
 `listing.json` always, and any of `mechanics.json`, `sound.json` ([Audio](audio.md#observations-and-engine-sounds)) and
-`pictures.json`, its sprite set's recipe, with the four views it may draw from
+`pictures.json`, its sprite set's recipe
 ([Image assets](image-assets.md#what-each-set-is-made-from)). Any other file there is refused, and so is a folder
 without a listing. No file repeats the ID.
 

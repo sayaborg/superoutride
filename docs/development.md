@@ -1081,10 +1081,10 @@ The pictures command generates a vehicle's sprite set by the
 exiting 1):
 
 ```sh
-npm run pictures -- GOLF_GTI_16V
+npm run pictures -- GSX_R750_1985
 ```
 
-It reads `content/vehicles/<ID>/pictures.json` (with a four-view recipe, the four views beside it), the vehicle's
+It reads `content/vehicles/<ID>/pictures.json`, the vehicle's
 mechanics document and the product camera definition, and writes the set its listing names, `content/sprites/<set>.json`; a shape
 recipe ([Shape solids](image-assets.md#shape-solids)) needs nothing more. A set made from a model
 ([Model solids](image-assets.md#model-solids)) takes its model from where its recipe says it is kept, a file at a fixed

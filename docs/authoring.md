@@ -63,7 +63,7 @@ listing names by that vehicle's ID, and nothing is copied:
 - **`sound.json`**: its exhaust by the rules of [Exhaust topologies](calibration.md#exhaust-topologies).
 - **`pictures.json`**: the recipe from which `npm run pictures -- <ID>` writes the sprite set the listing names and a
   check sheet ([Pictures command](development.md#pictures-command)): of K's model, at a fixed commit of its own branch;
-  of four views beside it, `pictures-front.png`, `-side`, `-rear` and `-top`; or of shapes
+  or of shapes
   ([What each set is made from](image-assets.md#what-each-set-is-made-from)).
 - **Sources**: its section in the ledger of its kind ([Racing vehicles](racing-vehicles.md),
   [Road motorcycles](road-bikes.md), [Arcade car selections](chase-turbo-vehicles.md)): the evidence read, the values
