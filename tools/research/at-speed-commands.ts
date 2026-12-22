@@ -25,7 +25,8 @@ export const AT_SPEED_COMMANDS: RoadDataCommands = Object.freeze({
         turboOutrunAtSpeed((await readSource(TURBO_OUTRUN_ROMS, options)).set, kmh),
         superHangOnAtSpeed((await readSource(SUPER_HANG_ON_ROMS, options)).set, kmh),
       ];
-      yield { ok: true, originals };
+      // A measurement, which no bound judges: its result says nothing of a check.
+      yield { originals };
     },
     [OUTRUN_ROMS, TURBO_OUTRUN_ROMS, SUPER_HANG_ON_ROMS],
   ),

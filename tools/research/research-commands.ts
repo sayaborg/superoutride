@@ -151,6 +151,7 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
           ...(of === name ? {} : { device: of }),
         })),
       );
+      requireInput(roms.length > 0, '/--driver', `The driver lists no ROM of ${name}`);
       const noDump = blocks.flatMap(({ block }) =>
         [...block.matchAll(/[A-Z][A-Z0-9_]*\(\s*"([^"\n]+)"[^\n]*NO_DUMP/g)].map((m) => m[1]!),
       );
