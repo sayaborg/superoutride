@@ -55,7 +55,7 @@ test('the road and the lines held do not grow with the laps driven', () => {
       };
       if (lap >= 1 && !seen.has(place)) seen.set(place, held);
       else if (lap > 1) assert.deepEqual(held, seen.get(place), `${course.id}: lap ${lap}, place ${place}`);
-      assert.ok(route.start <= current.s - BEHIND || route.start === route.origin);
+      assert.ok(route.start <= current.s - BEHIND || route.start === route.beginning.start);
       assert.ok(route.end >= current.s + AHEAD);
       assert.equal(route.terminal, null);
       // Each held Section begins where the one before it ends, in station, world and height.

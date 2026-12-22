@@ -1,6 +1,6 @@
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import type { CompiledSection } from '../../src/course/compiler/course-graph.js';
-import { courseMapRoute, routeSectionS, type RouteOccurrence } from '../../src/course/course-route.js';
+import { courseMapRoute, sectionPosition, type RouteOccurrence } from '../../src/course/course-route.js';
 import { transformPlanarPoint, type PlanarTransform } from '../../src/core/planar-transform.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { materialOuterEdges } from '../../src/course/course-coordinate-domain.js';
@@ -117,7 +117,7 @@ export function routeLength(route: readonly RouteOccurrence[]): number {
   return route.at(-1)!.end;
 }
 
-export { routeSectionS };
+export { sectionPosition };
 
 /**
  * The stations a placed Section's surfaces are cut at over `[a, b]`: `extra` stations, the plan's joints, the profile's

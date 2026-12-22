@@ -1,4 +1,4 @@
-import { routeS, type RouteOccurrence, type CourseRoute } from '../course/course-route.js';
+import { routePosition, type RouteOccurrence, type CourseRoute } from '../course/course-route.js';
 import type { CourseCrossing } from '../course/course-objects.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
@@ -110,8 +110,7 @@ export function createCrossingCars(options: {
       occurrence.section.crossings.forEach((crossing, index) => {
         const key = `crossing ${occurrence.ordinal} ${index}`;
         if (cars.has(key)) return;
-        const s = routeS(occurrence, crossing.s),
-          l = crossing.l - occurrence.lateralOrigin;
+        const { s, l } = routePosition(occurrence, crossing.s, crossing.l);
         cars.set(key, {
           key,
           occurrence,
@@ -220,7 +219,7 @@ export function createCrossingCars(options: {
         if (held.gone || (held.speedS === 0 && held.speedL === 0)) continue;
         held.s += held.speedS * step;
         held.l += held.speedL * step;
-        const end = held.crossing.to - held.occurrence.lateralOrigin;
+        const end = routePosition(held.occurrence, held.crossing.s, held.crossing.to).l;
         if (Math.sign(held.crossing.speedL) * (held.l - end) >= 0) held.gone = true;
       }
     },

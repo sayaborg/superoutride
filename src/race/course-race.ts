@@ -1,4 +1,4 @@
-import { routeSectionS } from '../course/course-route.js';
+import { sectionPosition } from '../course/course-route.js';
 import { createRouteCrossSections } from '../course/route-cross-sections.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import type { VehicleState } from '../vehicle/physics/vehicle-physics.js';
@@ -128,7 +128,7 @@ export function createCourseRace(options: {
       if (judgement.status === 'GOAL' || judgement.status === 'GAME_OVER') return null;
       const occurrence = runtime.route.at(player.progress.s);
       return occurrence
-        ? nextParting(course.gates, occurrence.section, routeSectionS(occurrence, player.progress.s))
+        ? nextParting(course.gates, occurrence.section, sectionPosition(occurrence, player.progress.s, 0).s)
         : null;
     },
     /** The player's STAGE (`createRaceJudgement`). */

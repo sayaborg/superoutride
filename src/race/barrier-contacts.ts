@@ -1,5 +1,5 @@
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
-import { routeSectionS, type CourseRoute } from '../course/course-route.js';
+import { sectionPosition, type CourseRoute } from '../course/course-route.js';
 import type { CompiledLink } from '../course/compiler/course-graph.js';
 import {
   bodyContactDampingPower,
@@ -37,7 +37,7 @@ import type { ContactBody, createContactFaces } from './body-contacts.js';
  */
 export function createBarrierContacts(
   coordinates: PlanCoordinateReader,
-  route: Pick<CourseRoute, 'at' | 'origin' | 'terminal'>,
+  route: Pick<CourseRoute, 'at' | 'beginning' | 'terminal'>,
   contact: CompiledBodyContact,
   faces: ReturnType<typeof createContactFaces>,
   step: number,
@@ -87,7 +87,7 @@ export function createBarrierContacts(
   };
   return (bodies: readonly ContactBody[], pushed: (body: ContactBody) => void) => {
     for (const body of bodies) {
-      end(body, route.origin, 1, 'route start', pushed);
+      end(body, route.beginning.start, 1, 'route start', pushed);
       if (route.terminal !== null) end(body, route.terminal, -1, 'route terminal', pushed);
       const vehicle = body.vehicle;
       const occurrence = route.at(vehicle.course.s);
@@ -102,8 +102,7 @@ export function createBarrierContacts(
           occurrence.lateralOrigin + exit.to.lateralOrigin - exit.from.lateralOrigin,
           pushed,
         );
-      const s = routeSectionS(occurrence, vehicle.course.s),
-        l = vehicle.course.l + occurrence.lateralOrigin;
+      const { s, l } = sectionPosition(occurrence, vehicle.course.s, vehicle.course.l);
       const { footprint, mass } = body.model.compiledVehicle;
       let heading = NaN;
       occurrence.section.barriers.forEach((line, index) => {

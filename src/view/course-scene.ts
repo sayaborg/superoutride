@@ -1,4 +1,5 @@
 import { vehicleSpriteYaw } from './dynamic-vehicle-sprite.js';
+import { routePosition } from '../course/course-route.js';
 import { createCourseRouteVisualReaders } from './course-route-visual-readers.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { LOGICAL_HEIGHT } from './display-scale.js';
@@ -195,9 +196,11 @@ export function createCourseScene(
           continue;
         }
         // A landed object lies at its place in every resident occurrence of its Section.
-        for (const occurrence of runtime.route.occurrences)
-          if (occurrence.section === k.at!.section && runtime.route.at(occurrence.start + k.at!.s) === occurrence)
-            show(occurrence.start + k.at!.s, k.at!.l - occurrence.lateralOrigin, false);
+        for (const occurrence of runtime.route.occurrences) {
+          if (occurrence.section !== k.at!.section) continue;
+          const { s, l } = routePosition(occurrence, k.at!.s, k.at!.l);
+          if (runtime.route.at(s) === occurrence) show(s, l, false);
+        }
       }
       for (const sprite of pictures) worldSprites.push(sprite);
       const oriented = worldSprites.length;

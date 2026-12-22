@@ -1,6 +1,6 @@
 import type { CompiledCourse } from './compiler/compiled-course.js';
 import type { CompiledCourseLandmark } from './compiler/course-rules.js';
-import { layCourseLap } from './course-route.js';
+import { layCourseLap, type RoadPosition } from './course-route.js';
 
 export interface RouteCrossSection {
   readonly s: number;
@@ -15,16 +15,11 @@ export interface RouteRaceLine extends RouteCrossSection {
   readonly finish: boolean;
 }
 
-export interface RoutePosition {
-  readonly s: number;
-  readonly l: number;
-}
-
 /** Arrival owns a forward crossing. Width is the closed route coordinate domain at the line. */
 export function routeCrossingFraction(
   line: RouteCrossSection,
-  previous: RoutePosition,
-  current: RoutePosition,
+  previous: RoadPosition,
+  current: RoadPosition,
 ): number | null {
   if (!(previous.s < line.s && current.s >= line.s)) return null;
   const u = (line.s - previous.s) / (current.s - previous.s);

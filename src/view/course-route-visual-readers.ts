@@ -1,6 +1,6 @@
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { RouteOccurrence, CourseRoute } from '../course/course-route.js';
-import { routeS } from '../course/course-route.js';
+import { routePosition } from '../course/course-route.js';
 import { transformPlanarPoint } from '../core/planar-transform.js';
 import { wrapAngle } from '../core/math.js';
 import { createStripGroundSampler, type StripGroundReader } from './strip-ground-sampler.js';
@@ -37,13 +37,12 @@ function placeInWorld(occurrence: RouteOccurrence, sprite: CourseSprite) {
   return {
     ...transformPlanarPoint(transform, sprite),
     y: sprite.y + occurrence.heightOrigin,
-    ...(sprite.l !== undefined && { l: sprite.l - occurrence.lateralOrigin }),
+    ...(sprite.l !== undefined && { l: routePosition(occurrence, sprite.sRender, sprite.l).l }),
     shadow:
       sprite.shadow &&
       Object.freeze({
         ...sprite.shadow,
-        s: routeS(occurrence, sprite.shadow.s),
-        l: sprite.shadow.l - occurrence.lateralOrigin,
+        ...routePosition(occurrence, sprite.shadow.s, sprite.shadow.l),
       }),
     ...(sprite.heading !== undefined && {
       heading: wrapAngle(sprite.heading + Math.atan2(transform.sine, transform.cosine)),
@@ -86,11 +85,11 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
       placed += native.sprites.length;
       return native.sprites
         .map((entry, index) => ({ ...entry, index, placement: first + index }))
-        .filter(({ sprite }) => route.at(routeS(occurrence, sprite.sRender)) === occurrence)
+        .filter(({ sprite }) => route.at(routePosition(occurrence, sprite.sRender, 0).s) === occurrence)
         .map(({ sprite, pieces, index, placement }) => {
           const place = {
             ...placeInWorld(occurrence, sprite),
-            sRender: routeS(occurrence, sprite.sRender),
+            sRender: routePosition(occurrence, sprite.sRender, 0).s,
             placement,
           };
           const positioned: CourseSprite = Object.freeze({ ...sprite, ...place });
@@ -104,7 +103,7 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
       if (!picture || route.at(environment.start) !== occurrence) return [];
       const place = {
         ...placeInWorld(occurrence, picture),
-        sRender: routeS(occurrence, picture.sRender),
+        sRender: routePosition(occurrence, picture.sRender, 0).s,
       };
       return [
         Object.freeze({

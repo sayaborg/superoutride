@@ -1,3 +1,4 @@
+import type { Writable } from '../core/writable.js';
 import {
   composePlanarTransforms,
   IDENTITY_TRANSFORM,
@@ -35,8 +36,11 @@ export interface RouteOccurrence {
  * that is held; the last held answers for its end until then.
  */
 export interface CourseRoute {
-  /** The station the road begins at: 0, or where a circuit's start lies before its line, its Section's before 0. */
-  readonly origin: number;
+  /**
+   * The occurrence the road begins with, the start's Section, in which a grid stands: the entry's, at station 0, or
+   * where a circuit's start lies before its line, its last Section's on the lap before.
+   */
+  readonly beginning: RouteOccurrence;
   readonly occurrences: readonly RouteOccurrence[];
   /** Where the held stretch begins and ends. */
   readonly start: number;
@@ -177,7 +181,7 @@ export function createCourseRoute(entry: CompiledSection, start: CompiledSection
   };
   holdNumbers(beginning, 0);
   const route: CourseRoute = Object.freeze({
-    origin: occurrences[0]!.start,
+    beginning: occurrences[0]!,
     get occurrences() {
       return occurrences;
     },
@@ -218,16 +222,36 @@ export function courseMapRoute(course: Pick<CompiledCourse, 'sections'>): readon
   return lap.sections.map((_, index) => lap.occurrence(index));
 }
 
-/** The single route-to-Section conversion used by all route readers. */
-export function routeSectionS(occurrence: RouteOccurrence, s: number): number {
-  return s - occurrence.start;
+/** A point of the road: its station and lateral, on one ruler, a Section's or the Route's. */
+export interface RoadPosition {
+  readonly s: number;
+  readonly l: number;
 }
 
-/** A Section's end is its occurrence's exactly: the seam both its Sections read. */
-export function routeS(occurrence: RouteOccurrence, nativeS: number): number {
-  return nativeS === occurrence.section.coordinates.domain.end ? occurrence.end : occurrence.start + nativeS;
+/**
+ * A Section's position on the Route, the one conversion: its station and lateral together. A Section's end is its
+ * occurrence's exactly, the seam both its Sections read. A place across the whole road is its point on the plan line,
+ * lateral 0. A reader that converts many times a step gives its own `out`.
+ */
+export function routePosition(
+  occurrence: RouteOccurrence,
+  s: number,
+  l: number,
+  out: Writable<RoadPosition> = { s: 0, l: 0 },
+): RoadPosition {
+  out.s = s === occurrence.section.coordinates.domain.end ? occurrence.end : occurrence.start + s;
+  out.l = l - occurrence.lateralOrigin;
+  return out;
 }
 
-/** A grid slot's route station: a grid stands in the start's Section, which the road begins with. */
-export const gridRouteS = (route: Pick<CourseRoute, 'origin'>, slot: { readonly at: { readonly s: number } }) =>
-  route.origin + slot.at.s;
+/** The Route's position in one of its occurrences' Section: `routePosition`'s inverse. */
+export function sectionPosition(
+  occurrence: RouteOccurrence,
+  s: number,
+  l: number,
+  out: Writable<RoadPosition> = { s: 0, l: 0 },
+): RoadPosition {
+  out.s = s - occurrence.start;
+  out.l = l + occurrence.lateralOrigin;
+  return out;
+}

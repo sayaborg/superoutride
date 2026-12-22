@@ -91,17 +91,18 @@ composition of the Links'. Sections are numbered along the road, laps counted th
 Section at that number modulo their count, its values the lap's own moved on by the laps before it: stations, lateral
 and height origins and headings by a lap's change times the lap, the world transform by a lap's transform repeated so
 many times. Any occurrence is so found from its number alone, with no lap between. A Section's end is the next one's
-start, one number (`routeS`).
+start, one number.
 
 Only the Route's owner says which stretch is held (`hold`). Consumers receive the read-only Route: where the road begins
-(`origin`), the stretch held (`occurrences`, `start`, `end`, `at`, `numbered`) and the road's end where the stretch
+(`beginning`), the stretch held (`occurrences`, `start`, `end`, `at`, `numbered`) and the road's end where the stretch
 holds it (`terminal`).
 
 A seam station belongs to the successor when that is held. Until then the last occurrence held
 answers for its end station as an endpoint. When the successor is held, ownership of the seam station
 passes to it; stations and poses do not change with the stretch.
-`routeSectionS` and `routeS` own the chainage conversion; readers select an occurrence by binary
-search, read the Section, subtract the lateral origin and map X/Z and heading into route world space.
+A position on the road is its station and lateral together, converted together: `routePosition` turns a Section's into
+the Route's and `sectionPosition` turns it back, and nothing converts one of the two alone. Readers select an occurrence
+by binary search, read the Section there and map X/Z and heading into route world space.
 The preparation layer supplies plan, authoritative height, material,
 Strip, sprites, visual labels and background readers. It indexes visual lists only when route
 occurrences change. All actors, physics, race, rendering and reference driving read these

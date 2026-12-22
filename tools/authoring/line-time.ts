@@ -1,6 +1,6 @@
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
-import { gridRouteS, routeSectionS, type CourseRoute } from '../../src/course/course-route.js';
+import { routePosition, sectionPosition, type CourseRoute } from '../../src/course/course-route.js';
 import { createRouteCrossSections, type RouteRaceLine } from '../../src/course/route-cross-sections.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
 import type { RacingLines } from '../../src/content/racing-line.js';
@@ -38,7 +38,8 @@ export function plannedCrossings(
   const workspace = createPlannedDriverWorkspace();
   const node = { s: 0, distance: 0, speed: 0 };
   const crossings: PlannedCrossing[] = [];
-  let s = gridRouteS(runtime.route, grid.at(-1)!),
+  const slot = grid.at(-1)!;
+  let { s } = routePosition(runtime.route.beginning, slot.at.s, slot.l),
     speed = 0,
     seconds = 0;
   while (!crossings.at(-1)?.line.finish) {
@@ -77,7 +78,7 @@ export function racingLineLane(route: CourseRoute, lines: RacingLines): (s: numb
     const occurrence = route.at(s)!;
     const section = occurrence.section,
       domain = section.coordinates.domain;
-    const at = Math.min(domain.end, Math.max(domain.start, routeSectionS(occurrence, s)));
+    const at = Math.min(domain.end, Math.max(domain.start, sectionPosition(occurrence, s, 0).s));
     return lines.lateral(section, at) - occurrence.lateralOrigin;
   };
 }

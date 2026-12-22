@@ -12,7 +12,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
 import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
-import { routeSectionS } from '../../src/course/course-route.js';
+import { sectionPosition } from '../../src/course/course-route.js';
 import { createContactLog } from '../../src/race/contact-log.js';
 import {
   advanceContactResponse,
@@ -80,7 +80,7 @@ function place(scene, actor, s, l, yawOffset = 0, speed = 0) {
 function touchWall(scene, actor) {
   const s = actor.vehicle.course.s + 10;
   const occurrence = scene.runtime.route.at(s);
-  const nativeS = routeSectionS(occurrence, s);
+  const nativeS = sectionPosition(occurrence, s, 0).s;
   const wall = occurrence.section.barriers.find((b) => b.keep === 1 && nativeS >= b.start && nativeS <= b.end);
   assert.ok(wall);
   place(
@@ -155,7 +155,7 @@ test('a contact at speed keeps the motion: it slides on braked by its physics, t
   const { race, scene, actor } = await run();
   const s = actor.vehicle.course.s + 20;
   const occurrence = scene.runtime.route.at(s);
-  const nativeS = routeSectionS(occurrence, s);
+  const nativeS = sectionPosition(occurrence, s, 0).s;
   const wall = occurrence.section.barriers.find((b) => b.keep === 1 && nativeS >= b.start && nativeS <= b.end);
   // Along the road at 25 m/s, its side a few centimetres into the left wall.
   const half = actor.model.compiledVehicle.footprint / 2;

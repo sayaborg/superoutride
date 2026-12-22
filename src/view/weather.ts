@@ -1,7 +1,7 @@
 import type { CourseSpriteResource } from '../course/course-appearance.js';
 import type { WeatherFalling, WeatherWind } from '../course/course-document.js';
 import type { RouteOccurrence } from '../course/course-route.js';
-import { routeS } from '../course/course-route.js';
+import { routePosition } from '../course/course-route.js';
 import { createPlanCoordinateSample, createPlanProjectionWorkspace } from '../course/geometry/plan-coordinate.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
@@ -160,8 +160,8 @@ export function createWeather() {
     for (const occurrence of occurrences) {
       if (occurrence.end < from || occurrence.start > to) continue;
       for (const { stretch, pictures } of occurrence.section.appearance.weather) {
-        const start = routeS(occurrence, stretch.start),
-          end = routeS(occurrence, stretch.end);
+        const start = routePosition(occurrence, stretch.start, 0).s,
+          end = routePosition(occurrence, stretch.end, 0).s;
         if (end < from || start > to) continue;
         const motion = WEATHER_MOTION[stretch.falling][stretch.wind];
         stretches.push({ start, end, motion, pictures: pictures.map(asset) });

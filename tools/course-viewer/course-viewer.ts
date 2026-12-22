@@ -29,7 +29,7 @@ import {
   layOutCourse,
   routeLength,
   routeOccurrenceAt,
-  routeSectionS,
+  sectionPosition,
   sectionHeading,
   sectionPoint,
   type CourseLayout,
@@ -886,7 +886,11 @@ function focusAt(s: number) {
   const layout = loaded!.layout;
   const occurrence = routeOccurrenceAt(layout.route, s);
   const placed = layout.sections.find((p) => p.occurrence === occurrence)!;
-  focus = { placed, s: Math.min(routeSectionS(occurrence, s), placed.section.coordinates.domain.end), routeS: s };
+  focus = {
+    placed,
+    s: Math.min(sectionPosition(occurrence, s, 0).s, placed.section.coordinates.domain.end),
+    routeS: s,
+  };
   sValue.textContent = `${s.toFixed(1)} m · ${placed.section.id} ${focus.s.toFixed(1)} m`;
   place = { course: loaded!.layout.course.id, section: placed.section.id, s: focus.s };
   address();

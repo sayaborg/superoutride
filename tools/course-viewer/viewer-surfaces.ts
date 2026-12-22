@@ -7,7 +7,7 @@ import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { LineBuilder, MeshBuilder } from './viewer-gl.js';
 import { createPlanClearance, sampleClearance } from '../../src/course/plan-clearance.js';
 import { routeOccurrenceAt, sectionStations, type CourseLayout, type PlacedSection } from './viewer-layout.js';
-import { routeS } from '../../src/course/course-route.js';
+import { routePosition } from '../../src/course/course-route.js';
 import { createRouteSkies } from '../../src/view/route-sky.js';
 import { createRouteGroundSampler } from '../../src/view/course-route-visual-readers.js';
 import { createStripRenderMetrics, pointLaterals } from '../../src/view/strip-ground-sampler.js';
@@ -180,7 +180,7 @@ function routeMix(layout: CourseLayout) {
      */
     at(placed: PlacedSection, slab: Slab, a: number, b: number): Slab {
       const s = (a + b) / 2,
-        station = routeS(placed.occurrence, s);
+        station = routePosition(placed.occurrence, s, 0).s;
       const mixing = placed.section.appearance.colorFrom !== null && skies.shareAt(station) !== 1;
       const under = beneath(placed);
       if (!mixing && !under.length) return slab;

@@ -9,7 +9,7 @@ import {
   type PlanProjectionWorkspace,
 } from './geometry/plan-coordinate.js';
 import type { CompiledSection } from './compiler/course-graph.js';
-import { routeS, routeSectionS, type RouteOccurrence, type CourseRoute } from './course-route.js';
+import { routePosition, sectionPosition, type RouteOccurrence, type CourseRoute } from './course-route.js';
 import type { SurfaceMaterial } from './surface-material.js';
 import type { CourseTread } from './course-treads.js';
 
@@ -20,6 +20,8 @@ const EMPTY_ROUTE_DOMAIN = Object.freeze({ left: Infinity, right: -Infinity });
 export function createCourseRouteReaders(route: CourseRoute) {
   const native = { x: 0, z: 0, s: 0, l: 0, heading: 0 };
   const bounds = { left: 0, right: 0 };
+  // The place each reader converts, read before the next conversion.
+  const at = { s: 0, l: 0 };
   const endpoint = { x: 0, z: 0, s: 0, l: 0, heading: 0 };
   function extend(out: PlanCoordinateSample, s: number, l: number, end: number) {
     const tx = Math.sin(out.heading),
@@ -45,14 +47,14 @@ export function createCourseRouteReaders(route: CourseRoute) {
         .projectionCandidates(0, occurrence.section.coordinates.domain.end)
         .map((candidate) => ({
           occurrence,
-          start: routeS(occurrence, candidate.start),
-          end: routeS(occurrence, candidate.end),
+          start: routePosition(occurrence, candidate.start, 0).s,
+          end: routePosition(occurrence, candidate.end, 0).s,
           native: candidate,
         })),
     );
     const profileKnots = indexed.flatMap((occurrence) =>
       occurrence.section.height.knots.map((knot) =>
-        Object.freeze({ ...knot, s: routeS(occurrence, knot.s), y: knot.y + occurrence.heightOrigin }),
+        Object.freeze({ ...knot, s: routePosition(occurrence, knot.s, 0).s, y: knot.y + occurrence.heightOrigin }),
       ),
     );
     heightKnots = profileKnots.filter((knot, i) => i + 1 === profileKnots.length || knot.s !== profileKnots[i + 1]!.s);
@@ -75,11 +77,11 @@ export function createCourseRouteReaders(route: CourseRoute) {
           b = Math.min(end, occurrence.end);
         if (b <= a) continue;
         const nativeEnd = occurrence.section.coordinates.forwardEnd(
-          routeSectionS(occurrence, a),
-          routeSectionS(occurrence, b),
+          sectionPosition(occurrence, a, 0, at).s,
+          sectionPosition(occurrence, b, 0, at).s,
           yaw - occurrence.rotation,
         );
-        const result = routeS(occurrence, nativeEnd);
+        const result = routePosition(occurrence, nativeEnd, 0).s;
         if (result < b) return result;
         if (b === end) break;
       }
@@ -93,7 +95,8 @@ export function createCourseRouteReaders(route: CourseRoute) {
         extend(out, s, l, end);
         return out;
       }
-      occurrence.section.coordinates.toWorld(routeSectionS(occurrence, s), l + occurrence.lateralOrigin, native);
+      sectionPosition(occurrence, s, l, at);
+      occurrence.section.coordinates.toWorld(at.s, at.l, native);
       const t = occurrence.worldFromSection;
       out.x = t.cosine * native.x + t.sine * native.z + t.translation.x;
       out.z = -t.sine * native.x + t.cosine * native.z + t.translation.z;
@@ -104,12 +107,10 @@ export function createCourseRouteReaders(route: CourseRoute) {
     },
     metricsAt(s: number, l: number, out: Writable<PlanCoordinateMetrics>): PlanCoordinateMetrics {
       const occurrence = lookup(s);
-      if (occurrence)
-        return occurrence.section.coordinates.metricsAt(
-          routeSectionS(occurrence, s),
-          l + occurrence.lateralOrigin,
-          out,
-        );
+      if (occurrence) {
+        sectionPosition(occurrence, s, l, at);
+        return occurrence.section.coordinates.metricsAt(at.s, at.l, out);
+      }
       out.curvature = 0;
       out.offsetMetric = 1;
       return out;
@@ -148,15 +149,15 @@ export function createCourseRouteReaders(route: CourseRoute) {
         workspace.local.z = -t.sine * world.x + t.cosine * world.z + t.translation.z;
         candidate.native.project(
           workspace.local,
-          Math.max(candidate.native.start, routeSectionS(occurrence, a)),
-          Math.min(candidate.native.end, routeSectionS(occurrence, b)),
+          Math.max(candidate.native.start, sectionPosition(occurrence, a, 0, at).s),
+          Math.min(candidate.native.end, sectionPosition(occurrence, b, 0, at).s),
           workspace.candidate,
         );
         const projected = workspace.candidate;
         occurrence.section.coordinates.domain.lateralAt(projected.s, workspace.bounds);
         const inside =
           projected.isFoot && projected.l >= workspace.bounds.left && projected.l <= workspace.bounds.right;
-        const s = routeS(occurrence, projected.s),
+        const { s, l } = routePosition(occurrence, projected.s, projected.l, at),
           owner = lookup(s) === occurrence;
         if (
           found &&
@@ -168,7 +169,7 @@ export function createCourseRouteReaders(route: CourseRoute) {
         )
           continue;
         out.s = s;
-        out.l = projected.l - occurrence.lateralOrigin;
+        out.l = l;
         out.inDomain = inside;
         bestDistance = projected.distanceSquared;
         bestChange = Math.abs(s - previousS);
@@ -207,7 +208,7 @@ export function createCourseRouteReaders(route: CourseRoute) {
       out.right = EMPTY_ROUTE_DOMAIN.right;
       return out;
     }
-    occurrence.section.coordinates.domain.lateralAt(routeSectionS(occurrence, s), bounds);
+    occurrence.section.coordinates.domain.lateralAt(sectionPosition(occurrence, s, 0, at).s, bounds);
     out.left = bounds.left - occurrence.lateralOrigin;
     out.right = bounds.right - occurrence.lateralOrigin;
     return out;
@@ -215,8 +216,9 @@ export function createCourseRouteReaders(route: CourseRoute) {
   const endpointHeight = (s: number) => {
     const occurrence = s < route.start ? route.occurrences[0]! : route.occurrences.at(-1)!;
     return (
-      occurrence.section.height.sample(routeSectionS(occurrence, s < route.start ? route.start : route.end)) +
-      occurrence.heightOrigin
+      occurrence.section.height.sample(
+        sectionPosition(occurrence, s < route.start ? route.start : route.end, 0, at).s,
+      ) + occurrence.heightOrigin
     );
   };
   const height = Object.freeze({
@@ -227,13 +229,13 @@ export function createCourseRouteReaders(route: CourseRoute) {
     sample(s: number) {
       const occurrence = lookup(s);
       return occurrence
-        ? occurrence.section.height.sample(routeSectionS(occurrence, s)) + occurrence.heightOrigin
+        ? occurrence.section.height.sample(sectionPosition(occurrence, s, 0, at).s) + occurrence.heightOrigin
         : endpointHeight(s);
     },
     sampleDifferential(s: number, out = { y: 0, dYdS: 0 }) {
       const occurrence = lookup(s);
       if (occurrence) {
-        occurrence.section.height.sampleDifferential(routeSectionS(occurrence, s), out);
+        occurrence.section.height.sampleDifferential(sectionPosition(occurrence, s, 0, at).s, out);
         out.y += occurrence.heightOrigin;
         return out;
       }
@@ -247,16 +249,15 @@ export function createCourseRouteReaders(route: CourseRoute) {
     sample(s: number, l: number): SurfaceMaterial | null {
       const occurrence = lookup(s);
       if (!occurrence) return null;
-      const nativeS = routeSectionS(occurrence, s);
-      occurrence.section.coordinates.domain.lateralAt(nativeS, bounds);
-      const nativeL = l + occurrence.lateralOrigin;
-      if (nativeL < bounds.left || nativeL > bounds.right) return null;
-      return occurrence.section.ground.sampleInChart(nativeS, l, occurrence.lateralOrigin);
+      sectionPosition(occurrence, s, l, at);
+      occurrence.section.coordinates.domain.lateralAt(at.s, bounds);
+      if (at.l < bounds.left || at.l > bounds.right) return null;
+      return occurrence.section.ground.sampleInChart(at.s, l, occurrence.lateralOrigin);
     },
     tread(s: number, l: number): CourseTread | null {
       const occurrence = lookup(s);
       if (!occurrence) return null;
-      const nativeS = routeSectionS(occurrence, s);
+      const nativeS = sectionPosition(occurrence, s, 0, at).s;
       return occurrence.section.ground.treadInChart(nativeS, l, occurrence.lateralOrigin);
     },
   });
