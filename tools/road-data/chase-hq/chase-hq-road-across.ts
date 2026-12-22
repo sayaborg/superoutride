@@ -63,13 +63,16 @@ export function maskLanes(scale: ChaseHqScale, sub: Uint8Array): MaskLanes & { r
   };
 }
 
-/** A record's mask as the sub program draws it: a merge's kind 4 keeping its left nibble, 5 its right (S 0x4BCE). */
-export function drawnMask(sub: Uint8Array, record: ChaseHqRecord) {
+/** A record's mask as the sub program draws it. */
+export type DrawnMask = (record: ChaseHqRecord) => number;
+
+/** Each record's mask as the sub program draws it: a merge's kind 4 keeping its left nibble, 5 its right (S 0x4BCE). */
+export function drawnMasks(sub: Uint8Array): DrawnMask {
   instruction(sub, 0x4bce, [0x0c02, KEEP_LEFT], "a merge's left kept (cmpi.b #4)");
   instruction(sub, 0x4bd4, [0x0210, 0x00f0], "a merge's left nibble (andi.b #$f0)");
   instruction(sub, 0x4bda, [0x0c02, KEEP_RIGHT], "a merge's right kept (cmpi.b #5)");
   instruction(sub, 0x4be0, [0x0210, 0x000f], "a merge's right nibble (andi.b #$f)");
-  return record.kind === KEEP_LEFT ? record.mask & 0xf0 : record.kind === KEEP_RIGHT ? record.mask & 0x0f : record.mask;
+  return ({ kind, mask }) => (kind === KEEP_LEFT ? mask & 0xf0 : kind === KEEP_RIGHT ? mask & 0x0f : mask);
 }
 
 /**
@@ -79,32 +82,38 @@ export function drawnMask(sub: Uint8Array, record: ChaseHqRecord) {
  */
 export function maskChanges(scale: ChaseHqScale, sub: Uint8Array, records: readonly ChaseHqRecord[]) {
   const lanes = maskLanes(scale, sub);
+  const drawnMask = drawnMasks(sub);
   const changes: MaskChange[] = [];
   const atOnce: number[] = [];
   records.forEach((r, i) => {
-    if (i === 0 || drawnMask(sub, r) === drawnMask(sub, records[i - 1]!)) return;
+    if (i === 0 || drawnMask(r) === drawnMask(records[i - 1]!)) return;
     if (r.secondRoad !== 0 || records[i - 1]!.secondRoad !== 0 || r.kind === UNSMOOTHED) atOnce.push(i * RECORD_METRES);
-    changes.push({ mask: drawnMask(sub, r), at: i * RECORD_METRES, length: lanes.smoothing });
+    changes.push({ mask: drawnMask(r), at: i * RECORD_METRES, length: lanes.smoothing });
   });
-  return { lanes, first: drawnMask(sub, records[0]!), changes, atOnce };
+  return { lanes, first: drawnMask(records[0]!), changes, atOnce };
 }
 
+/** A record's limits, metres right of P. */
+export type RecordLimits = (record: ChaseHqRecord) => readonly [number, number];
+
 /**
- * A record's limits, metres right of P: the main program holds the car within its mask's outermost lanes' centres
+ * Each record's limits: the main program holds the car within its mask's outermost lanes' centres
  * 0xDE0 laterals out (M 0x8B50), and in a tunnel 0x1E0 out (M 0x9B5A).
  */
-export function recordLimits(main: Uint8Array, scale: ChaseHqScale, record: ChaseHqRecord): readonly [number, number] {
+export function recordLimits(main: Uint8Array, scale: ChaseHqScale): RecordLimits {
   const [beyond] = instruction(main, 0x8b50, [0x0681, 0xf220, null], "the limits beyond the lanes' centres (addi.l)");
   const [wall] = instruction(main, 0x9b5a, [0x0681, 0xfe20, null], "a tunnel's walls (addi.l)");
-  const set = BITS.map((bit, k) => ((record.mask >> bit) & 1 ? k : -1)).filter((k) => k >= 0);
-  if (set.length === 0) throw romDiffers('A record sets no lane');
-  const out = (record.event === TUNNEL ? wall : beyond) * scale.lateral;
-  return [(set[0]! - CENTRE + 0.5) * scale.lane - out, (set.at(-1)! - CENTRE + 0.5) * scale.lane + out];
+  return (record) => {
+    const set = BITS.map((bit, k) => ((record.mask >> bit) & 1 ? k : -1)).filter((k) => k >= 0);
+    if (set.length === 0) throw romDiffers('A record sets no lane');
+    const out = (record.event === TUNNEL ? wall : beyond) * scale.lateral;
+    return [(set[0]! - CENTRE + 0.5) * scale.lane - out, (set.at(-1)! - CENTRE + 0.5) * scale.lane + out];
+  };
 }
 
 /** Where a course's limits change at once: each record's start whose limits differ from the record's before. */
-export function limitCuts(main: Uint8Array, scale: ChaseHqScale, records: readonly ChaseHqRecord[]) {
-  const limits = records.map((r) => recordLimits(main, scale, r));
+export function limitCuts(limitsOf: RecordLimits, records: readonly ChaseHqRecord[]) {
+  const limits = records.map(limitsOf);
   return limits.flatMap((l, i) =>
     i > 0 && (l[0] !== limits[i - 1]![0] || l[1] !== limits[i - 1]![1]) ? [i * RECORD_METRES] : [],
   );
@@ -163,7 +172,7 @@ export interface BandPiece {
  * outermost bands, which the ground reaches out from.
  */
 export function spanBands(
-  sub: Uint8Array,
+  drawnMask: DrawnMask,
   scale: ChaseHqScale,
   records: readonly ChaseHqRecord[],
   span: Span,
@@ -218,7 +227,7 @@ export function spanBands(
   });
   // The outermost bands' metres across, the record's drawn mask's at the Section's start.
   const r = record(span.from);
-  const set = BITS.map((bit, k) => ((drawnMask(sub, r) >> bit) & 1 ? k : -1)).filter((k) => k >= 0);
+  const set = BITS.map((bit, k) => ((drawnMask(r) >> bit) & 1 ? k : -1)).filter((k) => k >= 0);
   const [l, rr] = [(set[0]! - CENTRE) * scale.lane, (set.at(-1)! - CENTRE + 1) * scale.lane];
   const band = (from: number, to: number): Band => ({ left: from, right: to, colors: [], material: edgeMaterial(r) });
   return {

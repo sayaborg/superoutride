@@ -123,11 +123,13 @@ export function readRoads(main: Uint8Array): readonly (readonly ChaseHqSection[]
   );
 }
 
-/** A road palette entry's colors (RGB555): the road's body, two, and the ground's, two (banks 0–3 and 4–7). */
-export function readRoadPalette(main: Uint8Array, entry: number) {
-  const at = tables(main).palettes + 8 * entry;
-  const colors = [0, 1, 2, 3].map((k) => rgb555Of(word(main, at + 2 * k)));
-  return { body: [colors[0]!, colors[1]!] as const, ground: [colors[2]!, colors[3]!] as const };
+/** Each road palette entry's colors (RGB555): the road's body, two, and the ground's, two (banks 0–3 and 4–7). */
+export function readRoadPalettes(main: Uint8Array) {
+  const { palettes } = tables(main);
+  return (entry: number) => {
+    const colors = [0, 1, 2, 3].map((k) => rgb555Of(word(main, palettes + 8 * entry + 2 * k)));
+    return { body: [colors[0]!, colors[1]!] as const, ground: [colors[2]!, colors[3]!] as const };
+  };
 }
 
 /** The far sky layer's turn by the curve's size, 0 to 127: its pixels a record, eight times over (BG1's upper band). */

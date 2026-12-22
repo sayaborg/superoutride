@@ -9,6 +9,7 @@
  * give, the account the original's own four courses' alone.
  */
 import { curveReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
+import { CoursePath } from '../shared/course-path.js';
 import { crossings } from '../shared/overpasses.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { layRoad } from '../shared/road-layout.js';
@@ -16,11 +17,10 @@ import { profileOf } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { lensRatio } from '../shared/screen-pieces.js';
 import { VERTICAL_RULES } from '../shared/shared-constants.js';
-import { SkyBandsReport } from '../shared/sky-baking.js';
+import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { stepHeights } from '../taito/course-records.js';
-import { topSpeedInsideColor, topSpeedSky } from './top-speed-backgrounds.js';
-import { topSpeedEnvironments } from './top-speed-environments.js';
+import { SKY_MIDDLE, SKY_TURN, topSpeedInsideColor, topSpeedSky } from './top-speed-backgrounds.js';
 import { FOCAL_ROWS, STEP_METRES } from './top-speed-heights.js';
 import { topSpeedLooks, type TopSpeedLooks } from './top-speed-looks.js';
 import { topSpeedPictures } from './top-speed-pictures.js';
@@ -55,13 +55,22 @@ interface LaidCourse {
 }
 
 /** Course `course`'s document, its heights its records' times the factor, and its row of the report. */
-function layCourse(
-  reads: ReturnType<typeof readTopSpeed>,
-  { road, placed, looks }: LaidCourse,
-  environments: ReturnType<typeof topSpeedEnvironments>,
-) {
+function layCourse(reads: ReturnType<typeof readTopSpeed>, { road, placed, looks }: LaidCourse, inside: number) {
   const { run, back, goal, length, pieces } = road;
   const { id, name } = run;
+  const mouthOf = ({ s, face, lateral }: TopSpeedLooks['tunnels'][number]['entry']) => ({
+    s,
+    image: face.name,
+    lateral: lateral + road.shift(s),
+  });
+  const skies = {
+    path: new CoursePath(pieces),
+    skyKnots: looks.skyKnots,
+    yawOrigin: skyYawOrigin(SKY_MIDDLE, bandTurn(SKY_TURN)),
+    tunnels: looks.tunnels.map(({ entry, exit }) => ({ entry: mouthOf(entry), exit: mouthOf(exit) })),
+    inside,
+    nameAt: (s: number) => `STAGE ${road.records[road.recordOf(s)]!.stage + 1}`,
+  };
   const kinks = road.kinks.map((k) => ({ ...k, change: HEIGHT_FACTOR * k.change }));
   const laid = layRoad({
     id,
@@ -77,7 +86,7 @@ function layCourse(
       s: back + (k + 1) * STAGE_RECORDS * RECORD_METRES,
     })),
     finish: { id: `${id}-GOAL`, s: back + goal },
-    section: topSpeedSections(reads, road, placed, looks, environments),
+    section: topSpeedSections(reads, road, placed, looks, skies),
   });
   // The road before its vertical curves, as laid, and as the sub program adds its steps.
   const straight = profileOf([], [], kinks);
@@ -238,7 +247,7 @@ export function topSpeedCourses(set: RomSet) {
   const skies = new Map(courses.flatMap((c) => c.looks.skyKnots).map((k) => [k.image, k.state]));
   const skyBands = new SkyBandsReport();
   for (const [image, { a, b, sky }] of skies) skyBands.lay(image, () => topSpeedSky(main, tiles, a, b, sky), 1);
-  const laid = courses.map((c) => layCourse(reads, c, topSpeedEnvironments(c.road, c.looks, inside.color)));
+  const laid = courses.map((c) => layCourse(reads, c, inside.color));
   laid.forEach(({ document }, i) => outputs.course(runs[i]!.id, document));
   skyBands.write(outputs);
   return {

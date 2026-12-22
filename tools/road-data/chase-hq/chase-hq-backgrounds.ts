@@ -153,9 +153,11 @@ export function chaseHqSky(main: Uint8Array, gfx: Uint8Array, set: number, mode:
  */
 export const farPicture = (set: number, mode: number) => `${set}${mode === 4 ? ' 4' : ''}`;
 
-/** A record's background mode (its byte 6 through the modes' table), null where it sets none. */
-export const backgroundMode = (main: Uint8Array, record: ChaseHqRecord) =>
-  record.background === 0 ? null : word(main, tables(main).modes + 2 * record.background);
+/** Each record's background mode (its byte 6 through the modes' table), null where it sets none. */
+export function backgroundModes(main: Uint8Array): (record: ChaseHqRecord) => number | null {
+  const { modes } = tables(main);
+  return ({ background }) => (background === 0 ? null : word(main, modes + 2 * background));
+}
 
 /** The ticks a scene's fade takes at most: 13 lines, 3 every 4th frame (0xED0, 0xE72). */
 export const SCENE_FADE_TICKS = 20;

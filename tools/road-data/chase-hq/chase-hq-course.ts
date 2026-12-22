@@ -5,13 +5,7 @@
  * and its things in their Sections.
  */
 import { VERTICAL_RULES } from '../shared/shared-constants.js';
-import type {
-  CoursePosition,
-  EnvironmentDocument,
-  LaneDocument,
-  Lateral,
-  SpriteDocument,
-} from '../../../src/course/course-document.js';
+import type { LaneDocument, SpriteDocument } from '../../../src/course/course-document.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
@@ -22,42 +16,18 @@ import { laneWidths, withLanePoints } from '../shared/lane-mask.js';
 import { crossings } from '../shared/overpasses.js';
 import { layRoad } from '../shared/road-layout.js';
 import { profileOf } from '../shared/road-profile.js';
-import { partedStrips, type Material } from '../shared/road-surface.js';
+import type { Material } from '../shared/road-surface.js';
 import { isKerb } from '../shared/ground-material.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import type { RomSet } from '../shared/rom-set.js';
-import {
-  lateralLine,
-  micrometre,
-  simplified,
-  spriteElement,
-  stripElement,
-  widthLine,
-} from '../shared/section-writing.js';
-import {
-  bandTurn,
-  SkyBandsReport,
-  pictureShown,
-  sectionYawOrigin,
-  SKY_HORIZON,
-  skyYawOrigin,
-} from '../shared/sky-baking.js';
+import { lateralLine, micrometre, spriteElement, stripElement, widthLine } from '../shared/section-writing.js';
+import { bandTurn, SkyBandsReport, pictureShown, skyYawOrigin } from '../shared/sky-baking.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
-import { straightThrough } from '../shared/piecewise-linear.js';
 import {
-  arrangements,
-  compositeOf,
-  drawnIntervals,
-  narrowGround,
-  type FeatureEdge,
-  type RoadPicture,
-} from '../shared/two-roads.js';
-import {
-  backgroundMode,
+  backgroundModes,
   chaseHqSky,
   farPicture,
   paletteTicks,
-  type SkyChange,
   skyChanges,
   SKY_MIDDLE,
   SKY_TURN,
@@ -70,7 +40,7 @@ import { lensRatio } from '../shared/screen-pieces.js';
 import { laidProfile } from '../shared/vertical-curves.js';
 import { coursePieces, RECORD_METRES } from './chase-hq-plan.js';
 import {
-  drawnMask,
+  drawnMasks,
   groundAlong,
   LANES,
   limitCuts,
@@ -79,11 +49,13 @@ import {
   roadMaterial,
   roadNotTaken,
   spanBands,
-  beside,
   darkRecord,
   dirtRecord,
 } from './chase-hq-road-across.js';
 import { chaseHqPlacements, GATE, type ChaseHqHit, type ChaseHqPlacement } from './chase-hq-objects.js';
+import { chaseHqRoadStrips, roadNotTakenStrips, type Place, type RoadDrawing } from './chase-hq-road-strips.js';
+import { centreLaneFrom, laneWidthAt } from '../taito/centre-lane.js';
+import { sectionEnvironments, type CourseSkies } from '../taito/section-environments.js';
 import { chaseHqRoadLevels, chaseHqRoadPicture, type RoadColor } from './chase-hq-road-picture.js';
 import {
   assembleChaseHqMain,
@@ -98,7 +70,7 @@ import {
   courseSections,
   chaseHqScale,
   POSITION_METRES,
-  readRoadPalette,
+  readRoadPalettes,
   readRoads,
   STAGES,
   type ChaseHqRecord,
@@ -142,7 +114,7 @@ function bodyOf(hit: ChaseHqHit | null, at: number, metres: number, colored: rea
 const EXIT_MOUTH = 0x08;
 
 /** The lanes set in a record's drawn mask, left to right. */
-const setLanes = (sub: Uint8Array, r: ChaseHqRecord) => LANES.filter((_, k) => (drawnMask(sub, r) >> (6 - k)) & 1);
+const setLanes = (mask: number) => LANES.filter((_, k) => (mask >> (6 - k)) & 1);
 
 export function chaseHqCourses(set: RomSet) {
   const main = assembleChaseHqMain(set),
@@ -152,6 +124,10 @@ export function chaseHqCourses(set: RomSet) {
   const picture = chaseHqRoadPicture(main, sub, set.data(CHASE_HQ_ROAD_ROM));
   const scale = chaseHqScale(main, picture.programLane);
   const levels = chaseHqRoadLevels(sub);
+  const paletteOf = readRoadPalettes(main);
+  const modeOf = backgroundModes(main);
+  const drawnMask = drawnMasks(sub);
+  const limitsOf = recordLimits(main, scale);
   const tickMetres = TOP_SPEED * POSITION_METRES;
   const outputs = new OriginalOutputs();
   const skies = new Set<string>();
@@ -299,10 +275,10 @@ export function chaseHqCourses(set: RomSet) {
     const recordAt = (s: number) =>
       records[Math.min(records.length - 1, Math.max(0, Math.floor(s / RECORD_METRES + 1e-9)))]!;
     // The own car alone at GO in its stage's start's rightmost lane, the general form on it and its left neighbour.
-    const lanesAtStart = setLanes(sub, first);
+    const lanesAtStart = setLanes(drawnMask(first));
     const own = lanesAtStart.at(-1)!;
     const ownLateral = (LANES.indexOf(own) - 3 + 0.5) * scale.lane;
-    const [limitLeft, limitRight] = recordLimits(main, scale, first);
+    const [limitLeft, limitRight] = limitsOf(first);
     const stand = (s: number): StartGrids => ({
       origin: { s, lateral: { lane: own, side: 'center', offset: 0 } },
       originals: { car: { places: [{ ahead: 0, right: 0 }] } },
@@ -352,7 +328,7 @@ export function chaseHqCourses(set: RomSet) {
     // where the limits are the outside's instead.
     const recordIndex = (s: number) =>
       Math.min(records.length - 1, Math.max(0, Math.floor(at(s) / RECORD_METRES + 1e-9)));
-    const limitsCut = limitCuts(main, scale, records);
+    const limitsCut = limitCuts(limitsOf, records);
     const walls = tunnels.map(({ entry, exit }) => {
       const [first, last] = [recordIndex(entry.s), recordIndex(exit.s)];
       for (const k of [first, last + 1])
@@ -366,7 +342,7 @@ export function chaseHqCourses(set: RomSet) {
         if (k === w.first && s < w.entry - 1e-6) k = w.first - 1;
         else if (k === w.last && s >= w.exit - 1e-6) k = w.last + 1;
       }
-      return recordLimits(main, scale, records[k]!);
+      return limitsOf(records[k]!);
     };
     const crossed = crossings(pieces, back + goal, STEP_METRES);
     // Its heights: each record's grade as the sub program adds it, times the factor; and the program's own sum of a
@@ -466,20 +442,20 @@ export function chaseHqCourses(set: RomSet) {
       masks.changes.map((c) => ({ ...c, at: recordStation(c.at) })),
       cuts,
     );
-    const groundRuns = groundAlong(records, (e) => readRoadPalette(main, e).ground);
+    const groundRuns = groundAlong(records, (e) => paletteOf(e).ground);
     const ground = {
       left: groundRuns.left.map(([s, m], i) => [i === 0 ? 0 : s + back, m] as const),
       right: groundRuns.right.map(([s, m], i) => [i === 0 ? 0 : s + back, m] as const),
     };
-    const reach = Math.max(...records.map((r) => Math.max(...recordLimits(main, scale, r).map(Math.abs))));
+    const reach = Math.max(...records.map((r) => Math.max(...limitsOf(r).map(Math.abs))));
     // Its skies and colors: the stage's start's, then each change of set, mode, scene or road palette where its record
     // starts, over the ticks it takes (the scene's fade, the road palette's steps, the longer) at top speed without
     // the turbo; changes the next of which begins before it has ended joined into one (`joinedChanges`).
     const recordChanges = skyChanges(
-      records.map((r) => ({ mode: backgroundMode(main, r), scene: r.scene, palette: r.palette })),
+      records.map((r) => ({ mode: modeOf(r), scene: r.scene, palette: r.palette })),
       STAGE_SETS[stage]!,
       (a, b) => {
-        const [p, q] = [readRoadPalette(main, a), readRoadPalette(main, b)];
+        const [p, q] = [paletteOf(a), paletteOf(b)];
         return paletteTicks([...p.body, ...p.ground], [...q.body, ...q.ground]);
       },
     );
@@ -488,7 +464,7 @@ export function chaseHqCourses(set: RomSet) {
       recordChanges.slice(1).map((c) => ({ at: c.record * RECORD_METRES + back, length: c.ticks * tickMetres })),
     );
     for (const r of records) {
-      const mode = backgroundMode(main, r);
+      const mode = modeOf(r);
       if (mode !== null) {
         counted.read.modes.add(mode);
         for (const set of mode === 4 ? [1] : [0, 2]) counted.read.sets.add(set);
@@ -519,8 +495,6 @@ export function chaseHqCourses(set: RomSet) {
       skies.add(k.image);
       skyBands.lay(k.image, () => chaseHqSky(main, tiles, k.sky.set, k.sky.mode, k.sky.scene), 1);
     }
-    const path = new CoursePath(pieces);
-    const yawOrigin = skyYawOrigin(SKY_MIDDLE, bandTurn(SKY_TURN));
     // Its edges' material by record: a kerb's where its edge's colors over the lit banks are a kerb's against its body's
     // (`isKerb`), in its road palette entry, the same in a tunnel; the dirt road's its own.
     const kerbs = new Map<number, boolean>();
@@ -544,50 +518,15 @@ export function chaseHqCourses(set: RomSet) {
     const color = (c: RoadColor, palette: number) => {
       if ('stage' in c) return picture.stageColors(stage)[c.stage]!;
       if ('fixed' in c) return c.fixed;
-      const p = readRoadPalette(main, palette);
+      const p = paletteOf(palette);
       return [...p.body, ...p.ground][c.road]!;
     };
-    // A Section's centre lane, which the Link before it continues: the first of c, d, b, e, a and f wide all the way
-    // from its start to the next cut, within which every Section that starts there ends.
-    // A lane's width at `s`, at a cut the one after it, or with `before` the one before it.
-    const laneWidthAt = (k: number, s: number, before = false) => {
-      const pieces = lanes[k]!.pieces;
-      return ([...pieces].reverse().find((p) => p.from <= s + (before ? -1e-9 : 1e-9)) ?? pieces[0]!).width(s);
-    };
-    const centreFrom = (from: number) => {
-      const to = cuts.find((c) => c > from + 1e-6) ?? length;
-      const along = [
-        from,
-        ...Array.from({ length: Math.ceil((to - from) / STEP_METRES) }, (_, k) =>
-          Math.min(to, from + (k + 1) * STEP_METRES),
-        ),
-      ];
-      const lane = ['c', 'd', 'b', 'e', 'a', 'f'].find((l) =>
-        along.every((s) => laneWidthAt(LANES.indexOf(l), s, s === to) > 0),
-      );
-      if (!lane) throw contractUnmet(`${name} has no lane wide all the way from ${from} m`);
-      return lane;
-    };
+    const centreFrom = (from: number) => centreLaneFrom(name, lanes, ['c', 'd'], cuts, length, from);
     // A record's drawn mask's sides, metres right of P.
     const maskSides = (r: ChaseHqRecord): readonly [number, number] => {
-      const set = setLanes(sub, r).map((l) => LANES.indexOf(l));
+      const set = setLanes(drawnMask(r)).map((l) => LANES.indexOf(l));
       return [(set[0]! - 3) * scale.lane, (set.at(-1)! - 2) * scale.lane];
     };
-    // The course's lanes' sides at station `s`, metres right of P.
-    const laneSides = (s: number): readonly [number, number] => [
-      -[0, 1, 2].reduce((sum, k) => sum + laneWidthAt(k, s), 0),
-      [3, 4, 5].reduce((sum, k) => sum + laneWidthAt(k, s), 0),
-    ];
-    const edge = picture.edgeMetres;
-    // Its stripes: the banks step along the road from the stage's start, eight a record, each Strip's colors its
-    // bank's in its colors' stretch (`partedStrips`).
-    // A Section as its Strips are written: its start's station, its size as written and its stations' Positions.
-    interface SectionFrame {
-      readonly from: number;
-      readonly to: number;
-      readonly size: number;
-      readonly positionAt: (s: number) => CoursePosition;
-    }
     // The stretches of records `recs` where `holds` holds, metres from the course's start.
     const runsOf = (recs: readonly ChaseHqRecord[], holds: (r: ChaseHqRecord) => boolean) => {
       const out: [number, number][] = [];
@@ -607,317 +546,43 @@ export function chaseHqCourses(set: RomSet) {
       const middles = things.filter((t) => t.across === 'gate' && t.record === record).map((t) => t.s);
       return [Math.min(...middles), Math.max(...middles)] as const;
     });
-    // Each road's places along it as its records give them: lit, dark (a tunnel's records, at once at their ends, and
-    // the course's road under its gates) or the dirt road's (the course's road alone, the sub program drawing the dirt
-    // road on road A); where they may change, the records' ends and the gates'.
-    type Place = 'lit' | 'dark' | 'dirt';
     const placesOf =
       (recs: readonly ChaseHqRecord[], course: boolean) =>
       (s: number): Place => {
-        const r = recs[Math.min(recs.length - 1, Math.max(0, Math.floor((s - back) / RECORD_METRES + 1e-9)))]!;
+        const r = recs[Math.min(recs.length - 1, Math.max(0, Math.floor(at(s) / RECORD_METRES + 1e-9)))]!;
         if (course && dirtRecord(r)) return 'dirt';
         const gated = course && gates.some(([from, to]) => s >= from - 1e-9 && s < to - 1e-9);
         return darkRecord(r) || gated ? 'dark' : 'lit';
       };
-    const places = [placesOf(records, true), placesOf(other, false)];
     // A tunnel is placed where its two knots are: as many as its records' dark stretches.
     counted.tunnels.records += runsOf(records, darkRecord).length;
     counted.tunnels.placed += tunnels.length;
     counted.dirt += records.filter(dirtRecord).length;
     counted.gates.records += records.filter((r) => r.event === GATE).length;
     counted.gates.dark += gates.length;
-    const placeEnds = [gates.flat(), []] as const;
-    // A band's part: its edges, its body, the ground beyond, or a body line's pen.
-    type Part = 'edge' | 'body' | 'ground' | number;
-    // A part's colors by bank in a set, at a place: the dirt road its one color across the whole view.
-    const partBanks =
-      (part: Part, place: Place) =>
-      (set: SkyChange): readonly number[] =>
-        place === 'dirt'
-          ? picture.banks.map(() => color(picture.dirt, set.palette))
-          : (place === 'dark' ? picture.dark : picture.banks).map((b) =>
-              color(
-                part === 'edge' ? b.edge[0]! : part === 'body' ? b.body : part === 'ground' ? b.ground : b.pens[part]!,
-                set.palette,
-              ),
-            );
-    // A band's part's Strips over stations `[a, b]` of a Section on road `road`, cut where its places change, each in
-    // its place's colors (a line only where its colors are not its body's), in Section metres as the Section writes
-    // them, so that a repeat's last stripe ends within it as the Section resolves it.
-    const parted = (
-      a: number,
-      b: number,
-      left: Lateral | null,
-      right: Lateral | null,
-      part: Part,
-      material: Material | null,
-      frame: SectionFrame,
-      road = 0,
-    ) => {
-      const placeAt = places[road]!;
-      const ends = [...placeEnds[road]!];
-      for (let k = Math.floor((a - back) / RECORD_METRES) + 1; back + k * RECORD_METRES < b - 1e-9; k++)
-        ends.push(back + k * RECORD_METRES);
-      const cuts = [
-        a,
-        ...[...new Set(ends)]
-          .filter((s) => s > a + 1e-9 && s < b - 1e-9 && placeAt(s) !== placeAt(s - 1e-6))
-          .sort((x, y) => x - y),
-        b,
-      ];
-      const local = (s: number) => Math.min(frame.size, micrometre(s - frame.from));
-      const at = (x: number) => frame.positionAt(x >= frame.size - 1e-9 ? frame.to : frame.from + x);
-      return cuts.slice(0, -1).flatMap((from, j) => {
-        const place = placeAt((from + cuts[j + 1]!) / 2);
-        return partedStrips(
-          stretches.map((t) => ({ ...t, from: t.from - frame.from, to: t.to - frame.from })),
-          partBanks(part, place),
-          typeof part === 'number' ? partBanks('body', place) : null,
-          RECORD_METRES,
-          back - frame.from,
-          local(from),
-          local(cuts[j + 1]!),
-          material,
-          (x, y, c, m) => stripElement(at(x), at(y), left, right, c, m),
-        );
-      });
-    };
-    // A road's picture as the TC0150ROD draws it at its nearest row, metres from its centre: an edge band, its body
-    // over six lanes with the lines its body line draws (those beyond six lanes lie under its edges), an edge band. A
-    // road laid where it passes (`compositeOf`) draws its lines only within its body's sides, each clipped to them.
-    const half = 3 * scale.lane;
-    const lines = picture.lines.filter((l) => l.left >= -half && l.right <= half);
-    const road: RoadPicture = [
-      { at: -half - edge, right: 'edge' },
-      { at: -half, right: 'surface' },
-      ...lines.flatMap((l) => [
-        { at: l.left, right: 'line' as const },
-        { at: l.right, right: 'surface' as const },
-      ]),
-      { at: half, right: 'edge' },
-      { at: half + edge, right: 'outside' },
-    ];
-    const lineAt = lines.flatMap((l) => [l.left, l.right]);
-    const feature = (e: FeatureEdge) => road.findIndex((f) => f.at === e.at);
-    /** A road as its picture is laid: its body's sides at `s` (metres right of P), its centre, and how each is written. */
-    interface LaidRoad {
-      readonly sides: (s: number) => readonly [number, number];
-      readonly centre: (s: number) => number;
-      readonly written: readonly [Lateral, Lateral];
-      readonly line: (x: number) => Lateral;
-    }
-    // A laid road's picture's edges at `s`, its lines clipped to its body's sides, and which side each line's edge is
-    // clipped to (-1, 1, or 0 where it lies within).
-    const placed = (r: LaidRoad, s: number) => {
-      const [l, rr] = r.sides(s);
-      const c = r.centre(s);
-      // A line's edge within a micrometre of a side lies on it, as the Section writes laterals.
-      const clips = lineAt.map((x) => (c + x < l + 1e-6 ? -1 : c + x > rr - 1e-6 ? 1 : 0));
-      return {
-        edges: [l - edge, l, ...lineAt.map((x, k) => (clips[k]! < 0 ? l : clips[k]! > 0 ? rr : c + x)), rr, rr + edge],
-        clips,
-      };
-    };
-    // The Strips of laid roads' pictures over `[a, b]`, the roads straight between `knots`: each line, and with
-    // `edges` each edge band, the pictures show in the TC0150ROD's order, between its two features' edges, cut where
-    // the arrangement changes (`arrangements`, a line clipped where a body's side crosses it) and drawn in where it
-    // narrows to nothing (`drawnIntervals`), striped by its banks, a line only where its color is not the body's.
-    const pictureStrips = (
-      a: number,
-      b: number,
-      roads: readonly LaidRoad[],
-      knots: readonly number[],
-      edges: boolean,
-      frame: SectionFrame,
-    ) => {
-      const breaks = [...knots];
-      for (let i = 0; i + 1 < knots.length; i++) {
-        const [s0, s1] = [knots[i]!, knots[i + 1]!];
-        for (const r of roads)
-          for (const x of lineAt)
-            for (const k of [0, 1]) {
-              const d = (s: number) => r.centre(s) + x - r.sides(s)[k]!;
-              const [d0, d1] = [d(s0), d(s1)];
-              if (d0 * d1 < 0) breaks.push(s0 + ((s1 - s0) * d0) / (d0 - d1));
-            }
-      }
-      const edgesAt = (s: number) => roads.map((r) => placed(r, s).edges);
-      const regimes = arrangements(
-        a,
-        b,
-        breaks,
-        (s) => edgesAt(s).flat(),
-        (s) => {
-          const clips = roads.map((r) => placed(r, s).clips);
-          const list = compositeOf(
-            edgesAt(s),
-            roads.map(() => road),
-            levels,
-          ).map((i) => ({ ...i, clips }));
-          return { key: JSON.stringify(list), intervals: list };
-        },
-      );
-      const writtenAt = (e: FeatureEdge, clips: readonly (readonly number[])[]) => {
-        const r = roads[e.road]!;
-        const k = feature(e);
-        if (k === 0) return beside(r.written[0], -edge);
-        if (k === road.length - 1) return beside(r.written[1], edge);
-        if (k === 1) return r.written[0];
-        if (k === road.length - 2) return r.written[1];
-        const clip = clips[e.road]![k - 2]!;
-        return clip < 0 ? r.written[0] : clip > 0 ? r.written[1] : r.line(lineAt[k - 2]!);
-      };
-      const across = (i: { left: FeatureEdge; right: FeatureEdge }) => (s: number) =>
-        edgesAt(s)[i.right.road]![feature(i.right)]! - edgesAt(s)[i.left.road]![feature(i.left)]!;
-      return [...drawnIntervals(regimes, across)].flatMap(({ interval, from, to }) => {
-        if (interval.paint === 'edge' && !edges) return [];
-        const [left, right] = [writtenAt(interval.left, interval.clips), writtenAt(interval.right, interval.clips)];
-        if (interval.paint === 'edge') return parted(from, to, left, right, 'edge', null, frame, interval.left.road);
-        const k = [feature(interval.left), feature(interval.right)].find((j) => j >= 2 && j < road.length - 2)!;
-        const pen = lines[Math.floor((k - 2) / 2)]!.pen;
-        return parted(from, to, left, right, pen, null, frame, interval.left.road);
-      });
-    };
-    // Sides as a Section writes them: their values at `knots` to the micrometre, straight between.
-    const writtenSides = (knots: readonly number[], f: (s: number) => readonly [number, number]) => {
-      const values = knots.map((s) => f(s).map(micrometre) as unknown as readonly [number, number]);
-      return (s: number): readonly [number, number] => {
-        let i = 0;
-        while (i + 2 < knots.length && s > knots[i + 1]!) i++;
-        const [a, b] = [knots[i]!, knots[i + 1] ?? knots[i]!];
-        const t = b > a ? Math.min(1, Math.max(0, (s - a) / (b - a))) : 0;
-        const [p, q] = [values[i]!, values[i + 1] ?? values[i]!];
-        return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-      };
-    };
-    // The course's lanes' sides at `s` as a Section writes its lanes, each lane's width to the micrometre.
-    // (at its Section's end `end`, the widths before the cut).
-    const writtenLaneSides =
-      (end: number) =>
-      (s: number): readonly [number, number] => [
-        -[0, 1, 2].reduce((sum, k) => sum + micrometre(laneWidthAt(k, s, s === end)), 0),
-        [3, 4, 5].reduce((sum, k) => sum + micrometre(laneWidthAt(k, s, s === end)), 0),
-      ];
-    // The course's road laid over a Section straight between `knots`: its lanes' sides, or `across` (metres right of P)
-    // where its picture is not its lanes'; its centre P.
-    const courseRoad = (
-      present: readonly string[],
-      knots: readonly number[],
-      end: number,
-      across?: readonly [number, number],
-    ): LaidRoad => ({
-      sides: across ? () => across : writtenSides(knots, writtenLaneSides(end)),
-      centre: () => 0,
-      written: across ?? [
-        { lane: present[0]!, side: 'left', offset: 0 },
-        { lane: present.at(-1)!, side: 'right', offset: 0 },
+    const drawing: RoadDrawing = {
+      picture,
+      levels,
+      lane: scale.lane,
+      back,
+      lanes,
+      stretches,
+      colorOf: color,
+      places: [
+        { at: placesOf(records, true), ends: gates.flat() },
+        { at: placesOf(other, false), ends: [] },
       ],
-      line: (x) => micrometre(x),
-    });
-    // The road not taken over a Section's stretch `[a, b]` of the fork's 197 m, drawn with the course's road as two
-    // roads (`pictureStrips`) in the TC0150ROD's order (`levels`), the course's road 0 (its road A) and the road not
-    // taken road 1 (its road B): its sides and its centre three Boundaries straight between its table's steps; its
-    // body over its lanes, striped as the course's, and each edge band and line the pictures show; its material
-    // within the limits, and the ground between the two roads where it is no wider than `OPEN` asphalt
-    // (`narrowGround`, each road's facing half its edge band beyond its lanes).
-    const roadNotTakenParts = (
-      [a, b]: readonly [number, number],
-      present: readonly string[],
-      end: number,
-      frame: SectionFrame,
-    ) => {
-      const { positionAt } = frame;
-      // Every edge is straight between the table's steps, on which the lanes' steps lie, and the lanes' points.
-      const knots = withLanePoints(
-        [
-          a,
-          ...Array.from({ length: notTaken.steps + 1 }, (_, k) => notTakenAt(k)).filter(
-            (s) => s > a + 1e-6 && s < b - 1e-6,
-          ),
-          b,
-        ],
-        lanes,
-      );
-      // The knots on the heights' steps and the lanes' points, where the Section writes its lanes, straight between.
-      const onSteps = withLanePoints(
-        knots.filter(
-          (s, i) =>
-            i === 0 ||
-            i === knots.length - 1 ||
-            Math.abs((s - back) / STEP_METRES - Math.round((s - back) / STEP_METRES)) < 1e-6,
-        ),
-        lanes,
-      );
-      const sideOf = (s: number) => {
-        const [l, r] = notTaken.edges(at(s));
-        return [offsetAt(s) + l, offsetAt(s) + r] as const;
-      };
-      const boundaryOf = (id: string, f: (s: number) => number) => ({
-        id,
-        knots: simplified(knots.map((s) => [s, micrometre(f(s))] as [number, number])).map(([s, lateral]) => ({
-          at: positionAt(s),
-          lateral,
-        })),
-      });
-      const boundaries = [
-        boundaryOf('not-taken-left', (s) => sideOf(s)[0]),
-        boundaryOf('not-taken-right', (s) => sideOf(s)[1]),
-        boundaryOf('not-taken-centre', offsetAt),
-      ];
-      const left = { boundary: 'not-taken-left', offset: 0 },
-        right = { boundary: 'not-taken-right', offset: 0 };
-      const notTakenRoad: LaidRoad = {
-        sides: writtenSides(knots, sideOf),
-        centre: offsetAt,
-        written: [left, right],
-        line: (x) => ({ boundary: 'not-taken-centre', offset: micrometre(x) }),
-      };
-      // Its colors and stripes the course's (`chaseHqRoadLevels`: its banks are the course's row by row).
-      const strips = [
-        ...parted(a, b, left, right, 'body', null, frame, 1),
-        ...pictureStrips(a, b, [courseRoad(present, onSteps, end), notTakenRoad], knots, true, frame),
-      ];
-      // Its material where its inner edge band lies within the limit on its side (a tunnel's wall may leave it all
-      // out), and the ground between the roads where it is no wider than OPEN, both measured outward from the course:
-      // that from the course's edge band to the road not taken's lanes, sides that never cross where the ground
-      // narrows to nothing.
-      const material = roadMaterial(other[Math.floor(at(a) / RECORD_METRES + 1e-9)]!);
-      const [limitLeft, limitRight] = limitsAt(a);
-      const onRight = notTaken.beside === 'right';
-      const outward = (f: (s: number) => number) =>
-        straightThrough(knots.map((s) => [s, (onRight ? 1 : -1) * f(s)] as const));
-      const inner = outward((s) => (onRight ? sideOf(s)[0] - edge : sideOf(s)[1] + edge));
-      const apart = outward((s) => (onRight ? sideOf(s)[0] - laneSides(s)[1] : sideOf(s)[1] - laneSides(s)[0]) / 2);
-      const course = courseRoad(present, onSteps, end).written;
-      const over = [
-        ...inner
-          .atMost(onRight ? limitRight : -limitLeft)
-          .map((q) =>
-            onRight
-              ? stripElement(
-                  positionAt(q.from),
-                  positionAt(q.to),
-                  beside(left, -edge),
-                  { boundary: 'outer-right', offset: 0 },
-                  null,
-                  material,
-                )
-              : stripElement(
-                  positionAt(q.from),
-                  positionAt(q.to),
-                  { boundary: 'outer-left', offset: 0 },
-                  beside(right, edge),
-                  null,
-                  material,
-                ),
-          ),
-        ...narrowGround(apart, [edge, edge], 1).map((q) =>
-          onRight
-            ? stripElement(positionAt(q.from), positionAt(q.to), beside(course[1], edge), left, null, material)
-            : stripElement(positionAt(q.from), positionAt(q.to), right, beside(course[0], -edge), null, material),
-        ),
-      ];
-      return { strips, over, boundaries };
+    };
+    const strips = chaseHqRoadStrips(drawing);
+    const notTakenLaid = { road: notTaken, stationAt: notTakenAt, offsetAt, records: other };
+    const mouthOf = ({ s, kind, lateral }: (typeof things)[number]) => ({ s, image: faces.get(kind)!.name, lateral });
+    const courseSkies: CourseSkies = {
+      path: new CoursePath(pieces),
+      skyKnots,
+      yawOrigin: skyYawOrigin(SKY_MIDDLE, bandTurn(SKY_TURN)),
+      tunnels: tunnels.map(({ entry, exit }) => ({ entry: mouthOf(entry), exit: mouthOf(exit) })),
+      inside: inside.color,
+      nameAt: () => name,
     };
     const laid = layRoad({
       id,
@@ -931,7 +596,6 @@ export function chaseHqCourses(set: RomSet) {
       checkpoints: [],
       finish: { id: `${id}-GOAL`, s: back + goal },
       section: (span, positionAt) => {
-        const frame = { from: span.from, to: span.to, size: positionAt(span.to).offset, positionAt };
         // The heights' steps from `from` to `to`, and the lanes' points between them, where the Section writes its lanes.
         const steps = (from: number, to: number) => {
           const out = [from];
@@ -943,30 +607,29 @@ export function chaseHqCourses(set: RomSet) {
             out.push(s);
           return withLanePoints([...out, to], lanes);
         };
-        const widthOf = (k: number, s: number) => laneWidthAt(k, s, s === span.to);
+        const widthOf = (k: number, s: number) => laneWidthAt(lanes[k]!, s, s === span.to);
         const widths = LANES.map((_, k) =>
           steps(span.from, span.to).map((s): [number, number] => [s, micrometre(widthOf(k, s))]),
         );
         const present = LANES.filter((_, k) => widths[k]!.some(([, w]) => w !== 0));
+        const frame = { from: span.from, to: span.to, size: positionAt(span.to).offset, positionAt, present };
         const laneDocs: LaneDocument[] = present.map((lane) => ({
           kind: 'lane',
           id: lane,
           width: widthLine(widths[LANES.indexOf(lane)]!, positionAt),
         }));
-        // P lies between lanes c and d: the centre lane c's centre half its width left of it, else d's half right.
-        const centerLane = centreFrom(span.from);
+        const center = centreFrom(span.from);
         const centre = steps(span.from, span.to).map((s): [number, number] => [
           s,
-          micrometre(((centerLane === 'c' ? -1 : 1) * widthOf(LANES.indexOf(centerLane), s)) / 2),
+          micrometre((center.side * widthOf(LANES.indexOf(center.lane), s)) / 2),
         ]);
-        const linkLane = centreFrom(span.to);
         // The stretch of the fork's 197 m within the Section, where the road not taken is drawn.
         const twoRoads = [Math.max(span.from, forkAt), Math.min(span.to, forkEnd)] as const;
         const drawn = twoRoads[1] - twoRoads[0] > 1e-6;
         const across =
           span.from >= narrowing - 1e-6 && span.to <= forkAt + 1e-6 ? maskSides(recordAt(at(forkAt) - 1)) : undefined;
         const bands = spanBands(
-          sub,
+          drawnMask,
           scale,
           records,
           { from: at(span.from), to: at(span.to) },
@@ -981,7 +644,7 @@ export function chaseHqCourses(set: RomSet) {
         const bandStrips = bands.pieces.flatMap((q) => {
           const [from, to] = [q.from + back, q.to + back];
           if (q.pictured) return [stripElement(positionAt(from), positionAt(to), q.left, q.right, null, q.material)];
-          return parted(from, to, q.left, q.right, q.band === 1 ? 'body' : 'edge', q.material, frame);
+          return strips.parted(from, to, q.left, q.right, q.band === 1 ? 'body' : 'edge', q.material, frame);
         });
         // Its lines, where the road not taken is not drawn: the course's road's picture alone, straight between the
         // lanes' steps.
@@ -990,23 +653,14 @@ export function chaseHqCourses(set: RomSet) {
           [drawn ? twoRoads[1] : span.to, span.to],
         ]
           .filter(([sa, sb]) => sb! - sa! > 1e-6)
-          .flatMap(([sa, sb]) =>
-            pictureStrips(
-              sa!,
-              sb!,
-              [courseRoad(present, steps(sa!, sb!), span.to, across)],
-              steps(sa!, sb!),
-              false,
-              frame,
-            ),
-          );
+          .flatMap(([sa, sb]) => strips.lines(sa!, sb!, steps(sa!, sb!), frame, across));
         const notTakenParts = drawn
-          ? roadNotTakenParts(twoRoads, present, span.to, frame)
+          ? roadNotTakenStrips(drawing, strips, notTakenLaid, twoRoads, limitsAt(twoRoads[0]), frame)
           : { strips: [], over: [], boundaries: [] };
         const [left, right] = limitsAt(span.from);
         // The ground beyond the road's outermost bands, striped.
         const beyond = [-1, 1].flatMap((sideOf) =>
-          parted(
+          strips.parted(
             span.from,
             span.to,
             sideOf < 0 ? null : bands.outermost[1].right,
@@ -1016,54 +670,6 @@ export function chaseHqCourses(set: RomSet) {
             frame,
           ),
         );
-        // Its environments: the sky's knots, but those that begin within a tunnel, and each tunnel's two, the near
-        // mouth's the inside's color and the far mouth's the sky in force there, each with its mouth's window.
-        const skyAt = (s: number) => [...skyKnots].reverse().find((k) => k.s <= s + 1e-6)!;
-        const within = (s: number) => tunnels.find((t) => s > t.entry.s + 1e-6 && s < t.exit.s - 1e-6);
-        // A knot's sky: its picture facing as where the original shows it, turned as the road turns from there.
-        const sky = (k: (typeof skyKnots)[number]) => ({
-          image: k.image,
-          horizonY: SKY_HORIZON,
-          yawOrigin: micrometre(
-            sectionYawOrigin(yawOrigin, ((path.pose(span.from).heading - path.pose(k.shown).heading) * 180) / Math.PI),
-          ),
-        });
-        const windowOf = (mouth: (typeof things)[number]) => ({
-          image: faces.get(mouth.kind)!.name,
-          lateral: mouth.lateral,
-          groundOffset: 0,
-        });
-        type Knot = {
-          s: number;
-          background: EnvironmentDocument['background'];
-          window: EnvironmentDocument['window'];
-          transition: number;
-        };
-        const knots: Knot[] = [
-          ...skyKnots
-            .filter((k) => !within(k.s))
-            .map((k) => ({ s: k.s, background: sky(k), window: null, transition: micrometre(k.transition) })),
-          ...tunnels.flatMap((t) => [
-            { s: t.entry.s, background: { color: inside.color }, window: windowOf(t.entry), transition: 0 },
-            { s: t.exit.s, background: sky(skyAt(t.exit.s)), window: windowOf(t.exit), transition: 0 },
-          ]),
-        ].sort((a, b) => a.s - b.s);
-        // At the Section's start, the knot in force there: a change begun in a Section before continues into this
-        // one, which begins with its new sky; within a tunnel, the inside without a window.
-        const before = [...knots].reverse().find((k) => k.s <= span.from + 1e-6)!;
-        const first: Knot =
-          before.s >= span.from - 1e-6
-            ? before
-            : within(span.from)
-              ? { s: span.from, background: { color: inside.color }, window: null, transition: 0 }
-              : { ...before, s: span.from, window: null, transition: 0 };
-        const environment = (k: Knot): EnvironmentDocument => ({
-          at: positionAt(k.s),
-          name: `STAGE ${stage + 1}`,
-          background: k.background,
-          window: k.window,
-          transition: k.transition,
-        });
         const sprites: SpriteDocument[] = standing
           .filter((t) => t.s >= span.from && (t.s < span.to || (span.to >= length - 1e-6 && t.s <= span.to)))
           .flatMap((t) =>
@@ -1073,9 +679,9 @@ export function chaseHqCourses(set: RomSet) {
           );
         return {
           lanes: laneDocs,
-          centerLane,
+          centerLane: center.lane,
           centerLateral: lateralLine(centre, positionAt),
-          linkLane,
+          linkLane: centreFrom(span.to).lane,
           strips: [...beyond, ...bandStrips, ...lineStrips, ...notTakenParts.strips],
           boundaries: notTakenParts.boundaries,
           over: notTakenParts.over,
@@ -1091,10 +697,7 @@ export function chaseHqCourses(set: RomSet) {
             ],
             ground,
           },
-          environments: [
-            environment(first),
-            ...knots.filter((k) => k.s > span.from + 1e-6 && k.s < span.to - 1e-6).map(environment),
-          ],
+          environments: sectionEnvironments(courseSkies, span, positionAt),
           sprites,
         };
       },
