@@ -1,3 +1,4 @@
+import { COURSE_PICTURE_AREA } from '../image/picture-area.js';
 import { TEXT_FIELDS } from '../image/text-fields.js';
 import { RUN_RULE_LIMITS } from './run-rules.js';
 
@@ -38,8 +39,7 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   bodyParts: 16,
   imageEncodedBytes: 16 * 1024 * 1024,
   imageTotalEncodedBytes: 128 * 1024 * 1024,
-  imageMasterTexels: 2 * 1024 * 1024,
-  imageTotalTexels: 32 * 1024 * 1024,
+  imageMasterTexels: COURSE_PICTURE_AREA.each,
 });
 
 /** The course texts' admission ceilings. Derivation: content-and-gameplay.md, Numeric and resource domains. */
