@@ -1,11 +1,13 @@
 import type { Writable } from '../core/writable.js';
 import {
+  compilePlanarTransform,
   composePlanarTransforms,
   IDENTITY_TRANSFORM,
   invertPlanarTransform,
   type PlanarTransform,
 } from '../core/planar-transform.js';
-import type { CompiledLink, CompiledSection } from './compiler/course-graph.js';
+import { createPlanCoordinateSample } from './geometry/plan-coordinate.js';
+import type { CompiledCut, CompiledLink, CompiledSection } from './compiler/course-graph.js';
 import type { CompiledCourse } from './compiler/compiled-course.js';
 
 /** One traversal of a Section, shared by all vehicles: a lap's Section placed on that lap (`layCourseLap`). */
@@ -81,6 +83,13 @@ function occurrenceAt(occurrences: readonly RouteOccurrence[], s: number): Route
   return occurrences[lo - 1]!;
 }
 
+/** Maps the frame of the Section a Link leaves to that of the one it enters: its two cuts lie on each other. */
+export function linkFrame({ from, to }: CompiledLink): PlanarTransform {
+  const pose = ({ section, lateralOrigin }: CompiledCut, s: number) =>
+    section.coordinates.toWorld(s, lateralOrigin, createPlanCoordinateSample());
+  return compilePlanarTransform(pose(from, from.section.coordinates.domain.end), pose(to, 0));
+}
+
 /** Where a Section lies on the lap from the entry: on every lap, its place and height the same. */
 type LapPlace = Pick<
   RouteOccurrence,
@@ -124,7 +133,7 @@ export function laySections(entry: CompiledSection) {
     if (exit) {
       lateralOrigin += exit.to.lateralOrigin - exit.from.lateralOrigin;
       heightOrigin += exit.rise;
-      worldFromSection = composePlanarTransforms(worldFromSection, invertPlanarTransform(exit.toFromFrom));
+      worldFromSection = composePlanarTransforms(worldFromSection, invertPlanarTransform(linkFrame(exit)));
     }
     section = exit?.to.section;
   } while (section && section !== entry);

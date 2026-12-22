@@ -30,13 +30,12 @@ export interface CourseObject {
 }
 
 /**
- * A car that crosses a Section's road by itself: vehicle `vehicle` painted `palette`, standing at station `s` and
+ * A car that crosses a Section's road by itself: vehicle `vehicle`, standing at station `s` and
  * lateral `l` until a vehicle comes `meters` or less before it, then driving at `speedS` along and `speedL` across
  * (m/s) until its lateral passes `to`, where it is gone. It meets vehicles as they meet each other.
  */
 export interface CourseCrossing {
   readonly vehicle: string;
-  readonly palette: string;
   readonly s: number;
   readonly l: number;
   readonly to: number;
