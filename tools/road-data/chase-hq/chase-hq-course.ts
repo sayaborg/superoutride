@@ -105,7 +105,7 @@ import {
 } from './chase-hq-road.js';
 import { chaseHqPixelLaterals } from './chase-hq-things.js';
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
-import { SECTION_RECORDS, stepHeight } from '../taito/course-records.js';
+import { SECTION_RECORDS, stepHeights } from '../taito/course-records.js';
 
 export const CHASE_HQ_CONVERSION_VERSION = 32;
 
@@ -1103,12 +1103,11 @@ export function chaseHqCourses(set: RomSet) {
     // The road before its vertical curves, and as laid.
     const original = profileOf(rises.bends, [], rises.kinks);
     const profile = laidProfile(laid.heights);
+    // The road as the sub program adds its steps.
+    const stepped = stepHeights(grades, STEP_METRES);
     let departs = 0;
     for (let p = 0; p * STEP_METRES <= goal; p++)
-      departs = Math.max(
-        departs,
-        Math.abs(original.height(station(p)) - stepHeight(grades, STEP_METRES, p * STEP_METRES)),
-      );
+      departs = Math.max(departs, Math.abs(original.height(station(p)) - stepped(p * STEP_METRES)));
     return {
       course: `courses/${id}.course.json`,
       name,
@@ -1123,7 +1122,7 @@ export function chaseHqCourses(set: RomSet) {
         at: [round1(a), round1(b)],
         apart: round3(original.height(b) - original.height(a)),
         moved: [a, b].map((s) => round3(profile.height(s) - original.height(s))),
-        original: round3(stepHeight(grades, STEP_METRES, at(b)) - stepHeight(grades, STEP_METRES, at(a))),
+        original: round3(stepped(at(b)) - stepped(at(a))),
       })),
       // Where the original changes its lanes at once and the course over 12.3 m (K, 2026-11-08), metres.
       lanesAtOnce: masks.atOnce.map((s) => round1(s + back)),

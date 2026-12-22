@@ -25,12 +25,19 @@ export function sectionRecords(p: Uint8Array, at: number): RawRecord[] {
 export const nextSections = (p: Uint8Array, at: number): readonly [number, number] => [u8(p, at), u8(p, at + 1)];
 
 /**
- * A road's height `metres` along it as a sub program adds it, from 0 at its start: a grade a step (`grades`, each over a
- * step `step` metres long), the steps before it whole and its own in part; the last grade held past them.
+ * A road's height, metres, at each distance along it as a sub program adds it, from 0 at its start: a grade a step
+ * (`grades`, each over a step `step` metres long), the steps before it whole, each added once whatever is asked, and its
+ * own in part; the last grade held past them, and 0 before its start.
  */
-export function stepHeight(grades: readonly number[], step: number, metres: number) {
-  let height = 0;
-  for (let i = 0; i * step < metres; i++)
-    height += (grades[Math.min(i, grades.length - 1)] ?? 0) * (Math.min(metres, (i + 1) * step) - i * step);
-  return height;
+export function stepHeights(grades: readonly number[], step: number): (metres: number) => number {
+  const grade = (i: number) => grades[Math.min(i, grades.length - 1)] ?? 0;
+  // The height at each step's start.
+  const starts = [0];
+  return (metres) => {
+    if (metres <= 0) return 0;
+    let i = Math.floor(metres / step);
+    if (i * step > metres) i--;
+    for (let k = starts.length; k <= i; k++) starts.push(starts[k - 1]! + grade(k - 1) * (k * step - (k - 1) * step));
+    return starts[i]! + grade(i) * (metres - i * step);
+  };
 }

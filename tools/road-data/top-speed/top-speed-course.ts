@@ -39,7 +39,7 @@ import {
   SKY_HORIZON,
   skyYawOrigin,
 } from '../shared/sky-baking.js';
-import { RECORD_UNITS, stepHeight } from '../taito/course-records.js';
+import { RECORD_UNITS, stepHeights } from '../taito/course-records.js';
 import { rgb555Of } from '../taito/palette.js';
 import {
   colorSet,
@@ -1304,9 +1304,11 @@ export function topSpeedCourses(set: RomSet) {
     // The road before its vertical curves, and as laid.
     const road = profileOf([], [], kinks);
     const profile = laidProfile(laid.heights);
+    // The road as the sub program adds its steps.
+    const stepped = stepHeights(grades, STEP_METRES);
     let departs = 0;
     for (let p = 0; p * STEP_METRES <= goal; p++)
-      departs = Math.max(departs, Math.abs(road.height(station(p)) - stepHeight(grades, STEP_METRES, p * STEP_METRES)));
+      departs = Math.max(departs, Math.abs(road.height(station(p)) - stepped(p * STEP_METRES)));
     return {
       course: `courses/${id}.course.json`,
       name,
@@ -1369,7 +1371,7 @@ export function topSpeedCourses(set: RomSet) {
         at: [round1(a), round1(b)],
         apart: round3(road.height(b) - road.height(a)),
         moved: [a, b].map((s) => round3(profile.height(s) - road.height(s))),
-        original: round3(stepHeight(grades, STEP_METRES, at(b)) - stepHeight(grades, STEP_METRES, at(a))),
+        original: round3(stepped(at(b)) - stepped(at(a))),
       })),
       heights: { factor: round3(factor), departs: round3(departs), ...curveReport(laid.heights) },
       skies: skyKnots.map((k) => ({ at: round1(k.s), image: k.image, transition: round1(k.transition) })),
