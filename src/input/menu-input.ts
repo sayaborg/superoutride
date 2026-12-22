@@ -1,4 +1,4 @@
-import type { GamepadReading } from './gamepads.js';
+import type { GamepadConnection, GamepadReading } from './gamepads.js';
 import { TOUCH_FLICK_DISTANCE_PX, type TouchArea } from './touch-input.js';
 import type { TouchPointer, TouchPointers } from './touch-pointers.js';
 
@@ -49,8 +49,8 @@ const STICK_DIRECTION_THRESHOLD = 0.5;
 export class MenuInput {
   private route: InputRoute = 'off';
   private readonly queue: MenuCommand[] = [];
-  // Each connected gamepad's ID and the controls held at its last reading, by gamepad index.
-  private readonly held = new Map<number, { readonly id: string; readonly names: Set<string> }>();
+  // The controls each connected gamepad held at its last reading on this route.
+  private held: ReadonlyMap<GamepadConnection, ReadonlySet<string>> = new Map();
   private readonly touches = new Map<
     number,
     { readonly left: boolean; readonly x: number; readonly y: number; at: TouchPointer }
@@ -77,6 +77,7 @@ export class MenuInput {
     if (route === this.route) return;
     this.route = route;
     this.queue.length = 0;
+    this.held = new Map();
     this.touches.clear();
   }
 
@@ -86,28 +87,27 @@ export class MenuInput {
   }
 
   /**
-   * Take the step's gamepad reading and return the commands since the last poll, in order. A gamepad's first reading,
-   * on its connection or reconnection, commands nothing: what it holds then commands once released and pressed again.
+   * Take the step's gamepad reading and return the commands since the last poll, in order. A connection's first reading
+   * on a route commands nothing: what it holds then commands once released and pressed again.
    */
   poll(): MenuCommand[] {
-    const seen = new Set<number>();
-    for (const gamepad of this.gamepads.gamepads) {
-      const previous = this.held.get(gamepad.index);
-      const connected = previous?.id === gamepad.id;
+    const held = new Map<GamepadConnection, ReadonlySet<string>>();
+    for (const connection of this.gamepads.connections) {
+      const { gamepad } = connection,
+        previous = this.held.get(connection);
       const pressed = new Set<string>();
       const fire = (name: string, command: MenuCommand) => {
         pressed.add(name);
-        if (connected && !previous.names.has(name)) this.accept(command);
+        if (previous && !previous.has(name)) this.accept(command);
       };
       for (const [index, command] of BUTTONS) if (gamepad.buttons[index]?.pressed) fire(`b${index}`, command);
       if (gamepad.buttons[START_BUTTON]?.pressed) fire('start', 'PAUSE');
       const [x = 0, y = 0] = gamepad.axes;
       if (Math.max(Math.abs(x), Math.abs(y)) > STICK_DIRECTION_THRESHOLD)
         fire('stick', Math.abs(x) > Math.abs(y) ? (x < 0 ? 'LEFT' : 'RIGHT') : y < 0 ? 'UP' : 'DOWN');
-      this.held.set(gamepad.index, { id: gamepad.id, names: pressed });
-      seen.add(gamepad.index);
+      held.set(connection, pressed);
     }
-    for (const index of this.held.keys()) if (!seen.has(index)) this.held.delete(index);
+    this.held = held;
     return this.queue.splice(0);
   }
 
