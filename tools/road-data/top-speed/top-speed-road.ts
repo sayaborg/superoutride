@@ -14,63 +14,31 @@ export const STAGES = 5;
 export const SECTIONS = 16;
 const GOAL = SECTIONS - 1;
 const LAST_FIRST = 7;
+/** A stage's records: five sections of 32. */
+export const STAGE_RECORDS = 5 * 32;
 /** A stage's records and a section's, bytes apart; the goal sections' indices, 8 bytes a stage. */
 const STAGE_BYTES = 0x1000;
 const SECTION_BYTES = 0x100;
 const GOAL_INDICES = 8;
+/** A course as its stages are run: its id, its name and its word, the side it takes at a stage's forks. */
+export interface TopSpeedRoute {
+  readonly id: string;
+  readonly name: string;
+  readonly forks: string;
+}
+
 /**
  * Its four roads, TOP SPEED A to D, each by its word (K, 2026-12-03): where a stage's road splits at the end of its
  * k-th section, the side of the word's k-th letter. The first two letters run the 2 × 2 of a stage's first and second
  * forks and the third keeps the second's side, so that no road changes sides after its first fork and the one section
  * beyond a stage's last fork is run on one side alone, as CHASE H.Q.'s other side is.
  */
-export const TOP_SPEED_ROUTES = Object.freeze([
-  { id: 'top-speed-a', forks: 'LLL' },
-  { id: 'top-speed-b', forks: 'LRR' },
-  { id: 'top-speed-c', forks: 'RLL' },
-  { id: 'top-speed-d', forks: 'RRR' },
+export const TOP_SPEED_ROUTES: readonly TopSpeedRoute[] = Object.freeze([
+  { id: 'top-speed-a', name: 'TOP SPEED A', forks: 'LLL' },
+  { id: 'top-speed-b', name: 'TOP SPEED B', forks: 'LRR' },
+  { id: 'top-speed-c', name: 'TOP SPEED C', forks: 'RLL' },
+  { id: 'top-speed-d', name: 'TOP SPEED D', forks: 'RRR' },
 ]);
-
-/**
- * TOP SPEED REJOINED (K, 2026-12-20): four courses of A to D's words over the stages as `rejoinedStages` leaves them,
- * each stage's roads merging into one before the next stage's start, or before the goal.
- */
-export const TOP_SPEED_REJOINED_ROUTES = Object.freeze(
-  TOP_SPEED_ROUTES.map((route) => ({ id: `${route.id}-rejoined`, forks: route.forks })),
-);
-
-/**
- * The links TOP SPEED REJOINED removes, each its stage (0 to 4), its section and the next it no longer takes (K,
- * 2026-12-20): stage 4's crossings 3 to 8 and 4 to 7, stage 4's 6 to 13 and stage 5's 5 to 11, so that every road
- * left is run by a course.
- */
-export const REJOINED_REMOVED = Object.freeze([
-  { stage: 3, section: 3, next: 8 },
-  { stage: 3, section: 4, next: 7 },
-  { stage: 3, section: 6, next: 13 },
-  { stage: 4, section: 5, next: 11 },
-]);
-
-/**
- * The stages TOP SPEED REJOINED runs: `stages` with each link of `REJOINED_REMOVED` gone, its section going on to its
- * other next alone and its fork's record joining nothing, so that no fork is left there.
- */
-export function rejoinedStages(stages: readonly TopSpeedStage[]): readonly TopSpeedStage[] {
-  return stages.map((stage, s) => ({
-    ...stage,
-    sections: stage.sections.map((section, k) => {
-      const removed = REJOINED_REMOVED.find((r) => r.stage === s && r.section === k);
-      if (!removed) return section;
-      const kept = section.next.find((n) => n !== removed.next);
-      if (kept === undefined || !section.next.includes(removed.next))
-        throw romDiffers(`Stage ${s + 1}'s section ${k} does not split to ${removed.next}`);
-      return {
-        records: section.records.map((r) => (r.join === 3 ? { ...r, join: 0 } : r)),
-        next: [kept, kept] as const,
-      };
-    }),
-  }));
-}
 
 /** The frames a second of TOP SPEED's screen, as MAME's description has it, measured on the hardware. */
 export const FRAMES_A_SECOND = 60.0532;
@@ -101,10 +69,6 @@ export interface TopSpeedRecord {
   readonly left: number;
   readonly right: number;
   readonly parameter: number;
-  /** REJOINED's (`mirroredMasks`): the section of the record whose mask it takes, its stage's first half's. */
-  readonly mirrors?: number;
-  /** REJOINED's start (`gatheredStart`): the record of its run whose mask it takes, its stage 4's end's. */
-  readonly copies?: number;
 }
 
 const signed = (b: number) => (b << 24) >> 24;
@@ -225,65 +189,4 @@ export function courseSections(stages: readonly TopSpeedStage[], forks: string) 
       { stage: s, section: GOAL, records: goal },
     ];
   });
-}
-
-/**
- * TOP SPEED REJOINED's merges, each its fork seen in a mirror (K, 2026-12-21): in each stage of sections `sections`
- * (`courseSections`) that forks, each record of its second half takes the mask of the record as far from the stage's
- * end as it lies from the stage's start, and names that record's section (`mirrors`), so that its lanes close up as
- * they opened: the roads that split last merge first, each merge's road the fork's six-lane road, each half where the
- * fork had it, narrowing back as the road before it widened. Its curves, heights and things are its own; and its
- * last stage's last records, from its last change of mask on, keep theirs: its END as the original has it, leading on
- * to the road past its goal.
- */
-export function mirroredMasks<
-  S extends { readonly stage: number; readonly section: number; readonly records: readonly TopSpeedRecord[] },
->(sections: readonly S[]): S[] {
-  return sections.map((s) => {
-    const stage = sections.filter((x) => x.stage === s.stage);
-    const records = stage.flatMap((x) => x.records.map((record) => ({ record, section: x.section })));
-    const half = records.length / 2;
-    const forks = records.flatMap((r, i) => (r.record.join === 3 ? [i] : []));
-    if (!forks.length) return s;
-    if (forks.some((i) => i + 1 > half))
-      throw romDiffers(`Stage ${s.stage + 1}'s road forks in its second half, which mirrors its first`);
-    const first = stage.slice(0, stage.indexOf(s)).reduce((n, x) => n + x.records.length, 0);
-    const last = s.stage === sections.at(-1)!.stage;
-    const end = last
-      ? records.reduce((at, r, i) => (i > 0 && r.record.mask !== records[i - 1]!.record.mask ? i : at), -1)
-      : -1;
-    return {
-      ...s,
-      records: s.records.map((record, k) => {
-        const i = first + k;
-        if (i < half || (end >= half && i >= end)) return record;
-        const mirror = records[records.length - 1 - i]!;
-        return { ...record, mask: mirror.record.mask, mirrors: mirror.section };
-      }),
-    };
-  });
-}
-
-/**
- * TOP SPEED REJOINED's start (K, 2026-12-21): its roads meet just after GO as they meet at stage 4's end, the same
- * merges at the same lengths from one another. Stage 1's first half takes the masks of stage 4's second, its merging
- * half (`mirroredMasks`), record by record, each naming the record whose mask it takes (`copies`): GO lies on its own
- * road alone, and every course's roads meet at the same records, as they meet at stage 4's end, before stage 1's road
- * goes on as the original's, as stage 5's does after stage 4's end. A course of sections `sections` whose masks are
- * mirrored, `stageRecords` records a stage.
- */
-export function gatheredStart<
-  S extends { readonly stage: number; readonly section: number; readonly records: readonly TopSpeedRecord[] },
->(sections: readonly S[], stageRecords: number): S[] {
-  const run = sections.flatMap((s) => s.records);
-  const end = 4 * stageRecords;
-  const source = end - stageRecords / 2;
-  let i = 0;
-  return sections.map((s) => ({
-    ...s,
-    records: s.records.map((record) => {
-      const k = i++;
-      return k < end - source ? { ...record, mask: run[source + k]!.mask, copies: source + k } : record;
-    }),
-  }));
 }
