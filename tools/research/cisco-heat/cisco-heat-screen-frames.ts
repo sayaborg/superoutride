@@ -1,14 +1,12 @@
 /**
  * CISCO HEAT's screen ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md)): a road's rows as its road CPU
  * draws them, each row of its depth table raised by the road's height ahead of the car, pitched by its angle under the
- * car, at the row's scale; and a stage's end.
+ * car, at the row's scale.
  */
-import { instruction, word } from '../cpu/program-words.js';
-import type { ArcRoad } from '../jaleco/road-heights.js';
-import type { RoadProfileRecord } from '../jaleco/road-tables.js';
+import { instruction, word } from '../../road-data/cpu/program-words.js';
+import type { ArcRoad } from '../../road-data/jaleco/road-heights.js';
+import type { RoadProfileRecord } from '../../road-data/jaleco/road-tables.js';
 import { SCREEN_ROWS } from './cisco-heat-camera.js';
-import { drawnAhead } from './cisco-heat-objects.js';
-import { stageGoal } from './cisco-heat-road.js';
 
 /** The screen row its nearest road row lies on: its last. */
 const NEAREST_ROW = SCREEN_ROWS - 1;
@@ -71,12 +69,4 @@ export function rowsAt(screen: CiscoHeatScreen, road: ArcRoad, p: number, level:
     const up = Math.floor((Math.floor((dh * cos - dx * sin) / UNIT) * screen.scales[k]!) / UNIT);
     return NEAREST_ROW - (k + 1) - up;
   });
-}
-
-/**
- * A stage's end: its goal, and on past it as far as its objects are drawn ahead of the car (`drawnAhead`), so that
- * what the original shows past the goal from before it is laid (K, 2026-12-18).
- */
-export function stageEnd(main: Uint8Array, stage: number): number {
-  return stageGoal(main, stage) + drawnAhead(main);
 }
