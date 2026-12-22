@@ -2572,7 +2572,7 @@ reports how many there are. Descriptions are kept unwrapped; no screen shows the
 
 ## Course index
 
-The content build delivers one course index (`superoutride.course-index` version 10) so menus can show courses
+The content build delivers one course index (`superoutride.course-index` version 11) so menus can show courses
 without loading them. It lists every compiled course once, in the [course texts'](#course-texts) order, a product
 course after its original (K, 2026-11-11: FREE PLAY lists the courses in it), as
 `{id, name, description, type, maxLaps, gridSlots, buildSha256, raceTracks, map, figures}`: the course ID, its
@@ -2601,12 +2601,13 @@ the heights the road gains and loses in all, read every 4 m; `turnRadians` is ho
 hand, its curvature over its length; `partings` counts the [partings](#section-gates-and-run-settings) along the
 route. `road` is the road holding each Section's centre lane, read every 4 m: `{widthMeters: [least, most], lanes:
 [least, most], surfaces}`, its width edge to edge, its lanes wider than 0, and `surfaces` the materials under its lanes'
-centres as `[material, share]`, each material once with its share of the readings, the larger first. The index writes
-heights, the climb, gains, losses and widths to 0.1 m, the grade, the turning and the shares to a thousandth and the
-straight and radius in whole metres (a material whose share rounds to 0 is left out), and admits what the cards have room to write (`COURSE_INDEX_FIGURES`): heights
+centres as `[material, readings]`, each material once with how many of the readings find it, the most first (a card
+works out the shares it shows). The index writes
+heights, the climb, gains, losses and widths to 0.1 m, the grade and the turning to a thousandth and the
+straight and radius in whole metres, and admits what the cards have room to write (`COURSE_INDEX_FIGURES`): heights
 within 9999 m of the start, a grade up to 9.999, 999 corners to either hand, a straight up to 999999 m, a radius up
 to a bend's 1000 m, gains and losses up to 99999 m, turning up to 99999 rad, 999 partings, a width up to 999.9 m and 99
-lanes; its surfaces' shares sum to 1 within their rounding.
+lanes. The build delivers the index only as this admission reads it: a course outside it fails the build.
 Admission requires exactly the delivered course entries of the manifest, each
 once, the rules for names and descriptions (the course texts'), laps (only `CIRCUIT` has more than one lap) and
 grid slots, and a map of points of two finite numbers, at least two on its centreline, at most 998 checkpoints (so the
