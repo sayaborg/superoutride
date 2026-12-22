@@ -24,8 +24,8 @@ Awaiting K's decision: [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) o
 
 To do, in order:
 
-1. [Stage LB](#stage-lb--every-circuit-closes)'s measuring and its OL-L, with
-   [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, then K's DEV check.
+1. [Stage LB](#stage-lb--every-circuit-closes)'s OL-L, with [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, then K's DEV
+   check.
 2. [The treads](#treads-things-lying-on-the-ground-that-a-tire-treads) on the originals' courses, then K's DEV check.
 3. [Stage RV](#stage-rv--rendezvous)'s RV-5, measured again.
 4. [The brush tire](#stage-tr--the-brush-tire)'s motorcycles' tuning.
@@ -100,8 +100,6 @@ heading and height ([Cut lines, Links and order](content-and-gameplay.md#cut-lin
 II's, FINAL LAP 2's and CONTINENTAL CIRCUS's on their models again ([Plan from a curve
 table](original-road-data.md#plan-from-a-curve-table)). WEC LE MANS 24 stays as it is, a LINEAR course.
 
-- The sixteen courses' racing lines and reference times, measured once the measurements before this stage are on main;
-  then the fields run on them, for a course where cars stop.
 - OL-L: the drivers' lane choice reads another vehicle by its route station's difference, as contact and drawing do, not
   that difference modulo the lap; its changed driving reported.
 
