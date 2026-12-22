@@ -1,3 +1,4 @@
+import { TEXT_MARKS } from '../image/text-tiles.js';
 import type { SoftwareSurface } from '../view/software-surface.js';
 
 /**
@@ -58,19 +59,39 @@ const GLYPHS: Readonly<Record<string, string>> = Object.freeze({
   '&': '010101010101011',
   '!': '010010010000010',
   '?': '110001010000010',
+  '"': '101101000000000',
+  '#': '101111101111101',
+  $: '011110111011110',
+  '*': '000101010101000',
+  ';': '000010000010100',
+  '<': '001010100010001',
+  '=': '000111000111000',
+  '>': '100010001010100',
+  '@': '010101111100011',
+  '[': '110100100100110',
+  '\\': '100100010001001',
+  ']': '011001001001011',
+  '^': '010101000000000',
+  _: '000000000000111',
+  '`': '100010000000000',
+  '{': '011010110010011',
+  '|': '010010010010010',
+  '}': '110010011010110',
+  '~': '000001111100000',
+  [TEXT_MARKS.up]: '000010111111000',
+  [TEXT_MARKS.down]: '000111111010000',
+  [TEXT_MARKS.left]: '001011111011001',
+  [TEXT_MARKS.right]: '100110111110100',
   ' ': '000000000000000',
 });
 
-/** Whether the small print draws every character of `line`: capitals, digits, spaces and `. , - / : ' % + ( ) & ! ?`. */
-export const smallPrintDraws = (line: string) => [...line].every((character) => character in GLYPHS);
-
 /**
- * Draw `line` in the small print in `color`, its first cell's left top at (`x`, `y`), clipped to `target`. A character it
- * does not draw is a `RangeError`.
+ * Draw `line` in the small print in `color`, its first cell's left top at (`x`, `y`), clipped to `target`. It draws
+ * every character the text tiles draw, a small letter as its capital; another is a `RangeError`.
  */
 export function drawSmallPrint(target: SoftwareSurface, x: number, y: number, line: string, color: number): void {
   [...line].forEach((character, i) => {
-    const glyph = GLYPHS[character];
+    const glyph = GLYPHS[character.toUpperCase()];
     if (glyph === undefined) throw new RangeError(`The small print does not draw ${JSON.stringify(character)}`);
     for (let k = 0; k < glyph.length; k++)
       if (glyph[k] === '1') target.setPixel(x + i * SMALL_PRINT.width + (k % 3), y + Math.floor(k / 3), color);

@@ -19,6 +19,7 @@ import {
   TRAFFIC_PATHS,
   type TrafficSettings,
 } from '../course/run-rules.js';
+import { TEXT_FIELDS } from '../image/text-fields.js';
 import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
 import { MAXIMUM_VEHICLE_SPEED_KILOMETERS_PER_HOUR, type VehicleId } from '../vehicle/physics/vehicle-definitions.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
@@ -79,8 +80,6 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
 export const SERIES_DOCUMENT_VERSION = 31;
-/** A message's line holds at most the text layer's 40 columns (`TEXT_COLUMNS`), its speaker's with the colon after. */
-export const MESSAGE_LINE_LENGTH = 40;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
 /**
  * Whose racing lines a series' classes drive (K, 2026-12-02): `own`, its vehicles time the lines of the courses it runs;
@@ -497,7 +496,7 @@ function readSeries(
 /**
  * An entry's messages, null or at least one of them: `join` only for an entry appearing on the road, which joins the
  * run, and `fork` only for one with stages, whose end it may reach a fork at, null or with at least one of `ahead` and
- * `behind`. A speaker is the text tiles' characters, at most a line with its colon; a line at most a line.
+ * `behind`. A speaker, named or the vehicle's name, and a line are admitted as the HUD's fields hold them (`TEXT_FIELDS`).
  */
 function readMessages(
   value: unknown,
@@ -522,8 +521,8 @@ function readMessages(
     const message = readRecord(value, at, ['speaker', 'text']);
     return Object.freeze({
       speaker:
-        message.speaker === null ? null : courseTextString(message.speaker, `${at}/speaker`, MESSAGE_LINE_LENGTH - 1),
-      text: courseTextString(message.text, `${at}/text`, MESSAGE_LINE_LENGTH),
+        message.speaker === null ? null : courseTextString(message.speaker, `${at}/speaker`, TEXT_FIELDS.speaker),
+      text: courseTextString(message.text, `${at}/text`, TEXT_FIELDS.message),
     });
   };
   if (record.join !== null) allowed('join');

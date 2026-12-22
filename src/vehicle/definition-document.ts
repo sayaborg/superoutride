@@ -1,3 +1,4 @@
+import { TEXT_FIELDS } from '../image/text-fields.js';
 import { HUD_PICTURES, SEGMENT_CHARACTERS, TEXT_CHARACTERS, type HudPicture } from '../image/text-tiles.js';
 import {
   spriteSetColors,
@@ -34,15 +35,7 @@ import type { EngineSoundCatalog } from '../audio/engine-sound-document.js';
 import { compileVehicleEngineSound, type VehicleEngineSound } from '../audio/vehicle-engine-sound.js';
 
 export type VehicleForm = 'car' | 'bike';
-/**
- * The longest texts of a vehicle's listing, in characters, as far as its card draws them in every style
- * ([card styles](../shell/card-styles.ts)): the manufacturer, a space and the model in two title lines of 26; the period
- * as the tag under the title; the model year and the official label as fact values; the engine label before the
- * displacement; and a color's display name, the longest Ferrari's VERDE SCURO METALLIZZATO (K, 2026-11-19), in the
- * small print where the normal font cannot hold it.
- */
-export const VEHICLE_TEXT_LIMITS = Object.freeze({ name: 52, period: 54, fact: 19, engine: 5, colorName: 24 });
-const COLOR_NAME = new RegExp(`^[A-Z0-9 .'&/-]{1,${VEHICLE_TEXT_LIMITS.colorName}}$`);
+const COLOR_NAME = new RegExp(`^[A-Z0-9 .'&/-]{1,${TEXT_FIELDS.colorName}}$`);
 /** A gear's name is one character a segment digit draws. */
 const GEAR_NAME = new RegExp(`^[${SEGMENT_CHARACTERS}]$`);
 export interface VehicleMetadata {
@@ -53,7 +46,7 @@ export interface VehicleMetadata {
   readonly selectedSpecification: readonly string[];
   readonly period: string;
   readonly physicsAnchor: Readonly<{ modelYear: string; market: string }>;
-  /** The engine's layout and cylinders in at most five characters, such as F12 or V8. */
+  /** The engine's layout and cylinders in at most four characters, such as F12 or V8. */
   readonly engine: string;
   /**
    * The engine's kind (K, 2026-11-20), what the vehicle's card shows of its working: not the mechanics' `cycle`, which
@@ -288,22 +281,17 @@ export function compileVehicleListingDocument(
     } as unknown as VehicleMetadata;
     const fits = (text: string, limit: number, path: string, what: string) =>
       requireAdmission(text.length <= limit, 'invalid_value', path, `Expected ${what} of at most ${limit} characters`);
-    fits(metadata.engine, VEHICLE_TEXT_LIMITS.engine, '/metadata/engine', 'an engine label');
+    fits(metadata.engine, TEXT_FIELDS.engine, '/metadata/engine', 'an engine label');
     fits(
       `${metadata.manufacturer} ${metadata.model}`,
-      VEHICLE_TEXT_LIMITS.name,
+      TEXT_FIELDS.vehicleName,
       '/metadata/model',
       'manufacturer and model with the space between',
     );
-    fits(metadata.period, VEHICLE_TEXT_LIMITS.period, '/metadata/period', 'a period');
-    fits(
-      metadata.physicsAnchor.modelYear,
-      VEHICLE_TEXT_LIMITS.fact,
-      '/metadata/physicsAnchor/modelYear',
-      'a model year',
-    );
+    fits(metadata.period, TEXT_FIELDS.period, '/metadata/period', 'a period');
+    fits(metadata.physicsAnchor.modelYear, TEXT_FIELDS.modelYear, '/metadata/physicsAnchor/modelYear', 'a model year');
     if (metadata.officialLabel !== null)
-      fits(metadata.officialLabel, VEHICLE_TEXT_LIMITS.fact, '/metadata/officialLabel', 'an official label');
+      fits(metadata.officialLabel, TEXT_FIELDS.officialLabel, '/metadata/officialLabel', 'an official label');
     const gearsNamed = typeof v.visuals === 'object' && v.visuals !== null && Object.hasOwn(v.visuals, 'gearNames');
     const visual = readRecord(v.visuals, '/visuals', [
       'spriteSet',
@@ -319,7 +307,7 @@ export function compileVehicleListingDocument(
       colorNames: readDictionary(visual.colorNames, '/visuals/colorNames', (name, path) =>
         readString(name, path, {
           pattern: COLOR_NAME,
-          patternMessage: `Expected 1 to ${VEHICLE_TEXT_LIMITS.colorName} uppercase characters the text tiles draw`,
+          patternMessage: `Expected 1 to ${TEXT_FIELDS.colorName} uppercase characters the text tiles draw`,
         }),
       ),
       ...(gearsNamed
