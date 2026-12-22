@@ -94,6 +94,45 @@ export function createStageRunner(previous: CompileStages | undefined, base: Con
   return Object.freeze({ run, stages: (): CompileStages => readonlyMap(next) });
 }
 
+/** What a compile read, over all its stages: the content it was made from, by path (`CompileStage`). */
+export type StoreRecord = Readonly<Record<'reads' | 'lists' | 'trees', ReadonlyMap<string, string>>>;
+
+/** The record of all `stages` read; a file or listing two stages read differently changed during the compile. */
+export function storeRecord(stages: CompileStages): StoreRecord {
+  const merged = (kind: keyof StoreRecord) => {
+    const found = new Map<string, string>();
+    for (const stage of stages.values())
+      for (const [path, record] of stage[kind]) {
+        if ((found.get(path) ?? record) !== record) throw changed(path);
+        found.set(path, record);
+      }
+    return found;
+  };
+  return { reads: merged('reads'), lists: merged('lists'), trees: merged('trees') };
+}
+
+/** `base` as it was `recorded`: a file or listing that is another now, or that the record lacks, is refused. */
+export function storeAsRecorded(base: ContentStore, recorded: StoreRecord): ContentStore {
+  const listed = async (kind: 'list' | 'paths', directory: string, records: ReadonlyMap<string, string>) => {
+    const { names, record, error } = await listing(base, kind, directory);
+    if (record !== records.get(directory)) throw changed(directory);
+    if (!names) throw error;
+    return names;
+  };
+  return Object.freeze({
+    async read(path: string) {
+      const { bytes, record, error } = await reading(base, path);
+      if (record !== recorded.reads.get(path)) throw changed(path);
+      if (!bytes) throw error;
+      return bytes;
+    },
+    list: (directory: string) => listed('list', directory, recorded.lists),
+    paths: (directory: string) => listed('paths', directory, recorded.trees),
+  });
+}
+
+const changed = (path: string) => new Error(`content/${path} is not what it was when it was first read; run again`);
+
 const sortedPairs = (map: ReadonlyMap<string, string>) =>
   Object.freeze([...map].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map((pair) => Object.freeze(pair)));
 

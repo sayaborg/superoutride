@@ -32,8 +32,7 @@ import { resolveSurfaceSoundRecords } from '../../src/audio/surface-sounds.js';
 import { compileSurfaceSounds } from '../../src/content/surface-sound-catalog.js';
 import { compileAudioSettings } from '../../src/content/audio-catalog.js';
 import type { CompiledAudioSettings } from '../../src/audio/audio-document.js';
-import { ENGINE_LOUDNESS_ID, engineLoudnessSources, readEngineLoudness } from '../../src/content/engine-loudness.js';
-import { ENGINE_LOUDNESS_PATH, engineLoudnessProcedureSha256 } from './engine-loudness.js';
+import { ENGINE_LOUDNESS_ID } from '../../src/content/engine-loudness.js';
 import { readVehicleCatalog, readVehicleDocuments } from './vehicle-folders.js';
 import { compilePuffs } from '../../src/content/puff-catalog.js';
 import { readCourseImage } from '../../src/image/sprite.js';
@@ -63,30 +62,14 @@ import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { compileCourseImages } from './compile-course-images.js';
 import { readCourseImages } from './read-course-images.js';
 import { courseFileSha256 } from './course-file-id.js';
-import { createRunVehicle, runVehicleSha256 } from '../../src/content/run-vehicle.js';
 import { readCourseTimeBudgets } from '../../src/content/course-time-budgets.js';
-import { procedureSha256 } from './procedure.js';
-import { REFERENCE_RUN } from './reference-run.js';
-import { RACING_LINE_PROCEDURE } from './racing-line.js';
 import { courseReferenceTimesProduct } from './course-reference.js';
-import { racingLinesSha256 } from '../../src/content/racing-line.js';
-import {
-  measuredCourses,
-  racingLinePath,
-  readSavedRacingLines,
-  racingLineVehicles,
-  readSavedReferenceTimes,
-  crossingVehicleIds,
-  referenceTimes,
-  referenceTimesPath,
-  staleMeasurement,
-  type SavedReferenceTimes,
-} from './measured-products.js';
+import { MEASUREMENT_STALE, referenceTimes } from './measured-products.js';
+import { planMeasurement, type MeasuredContent } from './measurement-plan.js';
 import type { ContentStore } from './content-store.js';
 import {
   explosionPath,
   imagePath,
-  MEASURED_PLACE,
   readContentPlaces,
   requireKnownPlaces,
   type ContentPlaces,
@@ -207,13 +190,12 @@ export async function deliverContent(
     content = compiled;
     // Read through the stages, so that the measured products' stage records those it reads.
     const measured = await stage('measured', (from) =>
-      measuredFiles(
-        from,
-        run.definitions.value.definitions,
-        run.audio.value.settings,
-        offered.series.value.seriesClasses,
-        run.courses.map((course) => course.value.compiled),
-      ),
+      measuredFiles(from, {
+        definitions: run.definitions.value.definitions,
+        audio: run.audio.value.settings,
+        courses: run.courses.map((course) => course.value.compiled),
+        seriesClasses: offered.series.value.seriesClasses,
+      }),
     );
     return Object.freeze({ content: compiled, files: eachOnce([...compiled.files, ...measured.value]) });
   });
@@ -688,98 +670,35 @@ function planOfferedRuns(
 /**
  * The measured products: each course's racing lines and, for each course a class runs, the reference times of each
  * vehicle a class runs there, from the saved measurements, each delivered once, and the engine loudness, delivered as
- * saved. Every saved file must be current and owned. A run applies its class's margin to the delivered times.
+ * saved. A delivery takes the saved files the measurement plan keeps as they are; any other ends it, each with the
+ * plan's reason. A run applies its class's margin to the delivered times.
  */
-async function measuredFiles(
-  store: ContentStore,
-  definitions: VehicleDefinitions,
-  audio: CompiledAudioSettings,
-  seriesClasses: CompiledContent['seriesClasses'],
-  compiledCourses: readonly CompiledCourse[],
-): Promise<DeliveredFile[]> {
-  const files: DeliveredFile[] = [];
-  const add = (kind: ContentKind, id: string, bytes: Uint8Array<ArrayBuffer>) =>
-    files.push(Object.freeze({ kind, id, bytes }));
-  const json = async (path: string) => parseJson(await store.read(path), `content/${path}`);
-  const referenceSha256 = await procedureSha256(REFERENCE_RUN);
-  const vehicleSha256 = new Map<string, string>();
-  for (const entry of definitions.vehicles)
-    vehicleSha256.set(entry.compiledVehicle.id, await runVehicleSha256(createRunVehicle(entry, definitions.driving)));
-  // Reference times serve the classes with a clock.
-  const courses = measuredCourses(
-    seriesClasses.filter(({ settings }) => settings.timeMargin !== null),
-    definitions.vehicles.map((entry) => entry.compiledVehicle.id),
-  );
-  // Every saved measurement belongs to a course, and each course has its own.
-  const owned = new Set([
-    ...courses.map(({ course }) => referenceTimesPath(course.id)),
-    ...compiledCourses.map((course) => racingLinePath(course.id)),
-    ENGINE_LOUDNESS_PATH,
-  ]);
-  const saved = new Set(await store.paths(MEASURED_PLACE));
-  for (const path of saved)
-    if (!owned.has(path))
-      requireLoaded(admit(`content/${path}`, () => staleMeasurement('', 'Nothing measured owns it')));
-  const savedJson = async (path: string) => {
-    if (!saved.has(path)) requireLoaded(admit(`content/${path}`, () => staleMeasurement('', 'It is absent')));
-    return json(path);
-  };
-  const loudness = await savedJson(ENGINE_LOUDNESS_PATH);
-  requireLoaded(
-    readEngineLoudness(
-      loudness,
-      await engineLoudnessSources(definitions.vehicles, audio.control),
-      `content/${ENGINE_LOUDNESS_PATH}`,
-      {
-        procedureSha256: await engineLoudnessProcedureSha256(),
-        mismatch: staleMeasurement,
-      },
-    ).whole,
-  );
-  add('engine-loudness', ENGINE_LOUDNESS_ID, encodeContentJson(loudness));
-  const lineSha256 = await procedureSha256(RACING_LINE_PROCEDURE);
-  const catalog = definitions.vehicles.map((entry) => entry.compiledVehicle.id);
-  // The identity of each course's racing lines, which its reference runs drove.
-  const linesSha256 = new Map<CompiledCourse, string>();
-  for (const course of compiledCourses) {
-    const path = racingLinePath(course.id);
-    const timing = racingLineVehicles(course.id, seriesClasses, catalog).map((vehicleId) => ({
-      vehicleId,
-      vehicleSha256: vehicleSha256.get(vehicleId)!,
-    }));
-    const lines = requireLoaded(
-      readSavedRacingLines(course, lineSha256, timing, await savedJson(path), `content/${path}`),
+async function measuredFiles(store: ContentStore, content: MeasuredContent): Promise<DeliveredFile[]> {
+  const { products, vehicles, lines, times, loudness } = await planMeasurement(store, content);
+  const stale = products.filter(({ decision }) => decision !== 'keep');
+  if (stale.length)
+    throw new ContentLoadError(
+      stale.map(({ path, at, reason }) =>
+        Object.freeze({
+          kind: 'input' as const,
+          code: MEASUREMENT_STALE,
+          document: `content/${path}`,
+          path: at,
+          message: `${reason}; run \`npm run measure -- generate\``,
+        }),
+      ),
     );
-    linesSha256.set(course, await racingLinesSha256(lines));
-    add('racing-line', course.id, encodeContentJson(lines));
-  }
-  const times = new Map<string, SavedReferenceTimes>();
-  for (const { course, vehicles } of courses) {
-    const path = referenceTimesPath(course.id);
-    const identities = (ids: readonly string[]) =>
-      ids.map((vehicleId) => ({ vehicleId, vehicleSha256: vehicleSha256.get(vehicleId)! }));
-    const saved = readSavedReferenceTimes(
-      course,
-      referenceSha256,
-      linesSha256.get(course)!,
-      identities(crossingVehicleIds(course)),
-      identities(vehicles),
-      await savedJson(path),
-      `content/${path}`,
-    );
-    times.set(course.id, requireLoaded(saved.whole));
-  }
-  for (const entry of definitions.vehicles) {
-    const id = entry.compiledVehicle.id,
-      sha256 = vehicleSha256.get(id)!;
-    for (const { course } of courses) {
-      const vehicle = times.get(course.id)!.vehicles.find((candidate) => candidate.vehicleId === id);
+  const files = [deliveredFile('engine-loudness', ENGINE_LOUDNESS_ID, encodeContentJson(loudness.document))];
+  for (const [id, { document }] of lines) files.push(deliveredFile('racing-line', id, encodeContentJson(document)));
+  for (const [id, { vehicleSha256 }] of vehicles)
+    for (const [courseId, { document }] of times) {
+      const vehicle = document!.vehicles.find((candidate) => candidate.vehicleId === id);
       if (!vehicle) continue;
-      const product = courseReferenceTimesProduct(course, sha256, referenceTimes(vehicle));
+      const course = content.courses.find((candidate) => candidate.id === courseId)!;
+      const product = courseReferenceTimesProduct(course, vehicleSha256, referenceTimes(vehicle));
       // The delivered times admit as a run admits them, here with no margin.
-      requireLoaded(readCourseTimeBudgets(course, sha256, 1, product, `reference-times/${course.id}/${id}.json`));
-      add('reference-times', `${course.id}/${id}`, encodeContentJson(product));
+      requireLoaded(readCourseTimeBudgets(course, vehicleSha256, 1, product, `reference-times/${courseId}/${id}.json`));
+      files.push(deliveredFile('reference-times', `${courseId}/${id}`, encodeContentJson(product)));
     }
-  }
   return files;
 }
