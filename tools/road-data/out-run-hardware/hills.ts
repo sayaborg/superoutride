@@ -232,7 +232,7 @@ export interface TableRun {
 }
 
 /** A table by its number from `tables`, table 0 (the level one the procedure starts between tables) among them. */
-function tableOf(tables: ReadonlyMap<number, HeightTable>) {
+export function tableOf(tables: ReadonlyMap<number, HeightTable>) {
   return (n: number) => {
     const table = tables.get(n);
     if (!table) throw new RangeError(`Height table ${n} was not read`);
@@ -363,49 +363,3 @@ export function climbBeneath(
 /** A window's rows, nearest line first: its words are `rowWords`ths of a row above the bottom row. */
 export const rowsOf = (words: Int16Array, { bottomRow, rowWords }: HeightCounts) =>
   Float64Array.from(words, (w) => bottomRow - w / rowWords);
-
-/**
- * The road's rows along a stage at each of `positions` (ascending): its tables run by `tableRuns`, each window the
- * procedure's (`driveTable`), the base a kind 4 table leaves kept; before the first, the level road.
- */
-export function rowsAlong(
-  points: readonly WidthHeightPoint[],
-  tables: ReadonlyMap<number, HeightTable>,
-  positions: readonly number[],
-  kmh: (position: number) => number,
-  clock: ProgramClock,
-): Float64Array[] {
-  const read = tableOf(tables);
-  const runs = tableRuns(points, tables, kmh, clock);
-  const { level: levelBase } = clock.heights;
-  let base = levelBase,
-    next = 0;
-  const out: Float64Array[] = [];
-  const level = (b: number) => rowsOf(levelWords(b), clock.heights);
-  while (next < positions.length && (!runs.length || positions[next]! < runs[0]!.start)) {
-    out.push(level(base));
-    next++;
-  }
-  runs.forEach((run, k) => {
-    const until = runs[k + 1]?.start ?? Infinity;
-    const asked: number[] = [];
-    while (next + asked.length < positions.length && positions[next + asked.length]! < until)
-      asked.push(positions[next + asked.length]! - run.start);
-    const driven = driveTable(run.number, read, clock, (x) => kmh(run.start + x), base, asked);
-    driven.windows.forEach((w) => out.push(rowsOf(w, clock.heights)));
-    next += asked.length;
-    base = driven.base;
-  });
-  return out;
-}
-
-/** The road's top along a stage at each of `positions` (ascending): the least of its rows (`rowsAlong`). */
-export function hillsAlong(
-  points: readonly WidthHeightPoint[],
-  tables: ReadonlyMap<number, HeightTable>,
-  positions: readonly number[],
-  kmh: (position: number) => number,
-  clock: ProgramClock,
-): Float64Array {
-  return Float64Array.from(rowsAlong(points, tables, positions, kmh, clock), (rows) => Math.min(...rows));
-}
