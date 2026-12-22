@@ -35,7 +35,6 @@ import { createRunScreen, createRunScreenState } from './run-screen.js';
 import { createLoadFailedScreen, createLoadingScreen } from './loading-screen.js';
 import { createSelectionFlow } from './selection-flow.js';
 import { createCardFaces } from './card-face.js';
-import { CARD_STYLES } from './card-styles.js';
 import { loadFrontEndSelection } from '../content/front-end-selection.js';
 import { assemblePlayedRun, assembleWatchedRun, createWatchedCourses, type Run, type RunPage } from './run-assembly.js';
 import { createPageRun, handOver } from './run-owner.js';
@@ -364,17 +363,6 @@ async function startPage(): Promise<void> {
       shell.sceneLayer,
     );
     window.addEventListener('pagehide', () => attractDemo.dispose());
-    // The cards' style while their design is tried (K, 2026-11-12): SETTINGS' CARD DESIGN and the C key step it.
-    let shownStyle = 0;
-    const cardStyle = {
-      current: () => CARD_STYLES[shownStyle]!,
-      step: (by: -1 | 1) => {
-        shownStyle = (shownStyle + by + CARD_STYLES.length) % CARD_STYLES.length;
-      },
-    };
-    window.addEventListener('keydown', (event) => {
-      if (event.code === 'KeyC' && !event.repeat) cardStyle.step(1);
-    });
     // The rows request runs that start at once; LOAD FAILED's BACK returns to the row that requested one.
     const flow = createSelectionFlow(
       {
@@ -389,12 +377,11 @@ async function startPage(): Promise<void> {
         dev,
         mainPicture: mainPicture(screenPictures),
         controlsPicture: screenPictures.get(CONTROLS_PICTURE.id)!,
-        cardStyle,
       },
       {
         frame: shell.framebuffer,
         text: textLayer,
-        faces: createCardFaces(textTiles, cardStyle.current),
+        faces: createCardFaces(textTiles),
         present,
         show: (screen) => host.show(screen),
         activate: () => shell.activate(),

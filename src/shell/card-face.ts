@@ -5,7 +5,6 @@ import {
   TEXT_FONTS,
   TEXT_PALETTES,
   TEXT_TILE_SIZE,
-  type OrnateStyle,
   type TextFont,
   type TextTiles,
 } from '../image/text-tiles.js';
@@ -33,6 +32,8 @@ const NAME_COLUMNS = CARD.columns - 2;
 /** The name's top rows, for one line and for two, and the one line's row. */
 const NAME_ROWS = Object.freeze({ one: [8], two: [6, 9] });
 const LINE_ROW = 13;
+/** Every card's one ground, on which it writes and draws nothing else (K, 2026-11-20): RGB555 (1, 2, 4). */
+export const CARD_GROUND = (1 << 10) | (2 << 5) | 4;
 
 /** A rectangle of a card's pixels. */
 export interface PixelBox {
@@ -55,25 +56,14 @@ export interface PageCanvas {
   ink(x: number, y: number, line: string, color: number): void;
   /** `line` from the pixel (`x`, `y`) in the small print ([small print](./small-print.ts)) in `color`. */
   small(x: number, y: number, line: string, color: number): void;
-  /**
-   * A title from the pixel (`x`, `y`): in the large ornate font when it fits `columns`, else in two lines of the small
-   * one (`cardNameLines`), each 16 pixels tall in all; SUNSET by default.
-   */
-  title(x: number, y: number, columns: number, text: string, style?: OrnateStyle): void;
-  /** `line` from the pixel (`x`, `y`) in the small ornate font, 8×8, in `style`. */
-  ornate(x: number, y: number, line: string, style: OrnateStyle): void;
+  /** `line` from the pixel (`x`, `y`) in the small ornate font, 8×8, SUNSET. */
+  ornate(x: number, y: number, line: string): void;
 }
 
-/**
- * A page's words: their lines' box, on a flat `ground`; a YELLOW heading or none. In the normal font (by default) the
- * box is a multiple of a tile each way; in the small print, in capitals, a multiple of its 4×8 cell.
- */
+/** A page's words, in WHITE capitals of the small print: their lines' box, a multiple of its 4×8 cell each way. */
 export interface PageWords {
   readonly box: PixelBox;
-  readonly ground: number;
-  readonly heading: string | null;
   readonly description: string;
-  readonly font?: 'normal' | 'small';
 }
 
 /**
@@ -91,12 +81,6 @@ export interface CardPage {
   live?(target: SoftwareSurface, x: number, y: number, steps: number, face: number): void;
   /** What is heard of it `steps` after the card came to rest in focus: a vehicle's revving engine, as the player's. */
   sound?(steps: number): CompetitorObservation;
-}
-
-/** How the plain cards look: an ID, and a painter of a name or list card's ground that gives the name's ornate style. */
-export interface PlainCardStyle {
-  readonly id: string;
-  plain(canvas: PageCanvas, kind: 'name' | 'list'): OrnateStyle;
 }
 
 /**
@@ -176,7 +160,7 @@ export const FACE_TURN = Object.freeze({ steps: 360, thin: 16 });
 const THIN_RANK = lineThinningRanks(HEIGHT);
 
 /**
- * The card faces, each painted into its own 224×168 pixels from the text tiles and the small print, in `style`'s look,
+ * The card faces, each painted into its own 224×168 pixels from the text tiles and the small print,
  * and painted again only as it changes. A card holds the one face it shows, and a page its own, so the pictures go with
  * the row that holds the cards. A name card: the name in the large ornate font and the line in the
  * normal font's WHITE, both centred; a list card's name and entries ([browser](../../docs/browser.md#card-rows)). A page
@@ -185,7 +169,7 @@ const THIN_RANK = lineThinningRanks(HEIGHT);
  * is a `RangeError`. `draw` copies a face to any position, clipped to the target; after `steps` at rest in focus a page
  * shows the face `FACE_TURN` gives, its words risen by `wordsScroll` when taller than their box, and what moves on it.
  */
-export function createCardFaces(tiles: TextTiles, style: () => PlainCardStyle) {
+export function createCardFaces(tiles: TextTiles) {
   const faces = new WeakMap<object, { readonly key: string; readonly pixels: Uint16Array }>();
   const pages = new WeakMap<CardPage, (PageFace | undefined)[]>();
   const dimmed = new WeakMap<CardPage, Uint16Array>();
@@ -245,31 +229,14 @@ export function createCardFaces(tiles: TextTiles, style: () => PlainCardStyle) {
         within(x, y, line.length * SMALL_PRINT.width, line, SMALL_PRINT.rows);
         drawSmallPrint(surface, x, y, line, color);
       },
-      ornate: (x, y, line, ornate) =>
-        paintText(pixels, WIDTH, x, y, line, 'ornateSmall', ornatePalette('ornateSmall', ornate)),
-      title: (x, y, columns, text, ornate = 'SUNSET') => {
-        if (text.length <= columns)
-          paintText(pixels, WIDTH, x, y, text, 'ornateLarge', ornatePalette('ornateLarge', ornate));
-        else
-          cardNameLines(text).forEach((line, i) =>
-            paintText(
-              pixels,
-              WIDTH,
-              x,
-              y + i * TEXT_TILE_SIZE,
-              line,
-              'ornateSmall',
-              ornatePalette('ornateSmall', ornate),
-            ),
-          );
-      },
+      ornate: (x, y, line) =>
+        paintText(pixels, WIDTH, x, y, line, 'ornateSmall', ornatePalette('ornateSmall', 'SUNSET')),
     };
   };
   const centred = (line: string) => Math.floor((CARD.columns - line.length) / 2);
   const paint = (face: CardFace) => {
-    const pixels = new Uint16Array(WIDTH * HEIGHT),
+    const pixels = new Uint16Array(WIDTH * HEIGHT).fill(CARD_GROUND),
       canvas = canvasOf(pixels);
-    const ornate = style().plain(canvas, face.items ? 'list' : 'name');
     const name = (line: string, row: number) =>
       paintText(
         pixels,
@@ -278,7 +245,7 @@ export function createCardFaces(tiles: TextTiles, style: () => PlainCardStyle) {
         row * TEXT_TILE_SIZE,
         line,
         'ornateLarge',
-        ornatePalette('ornateLarge', ornate),
+        ornatePalette('ornateLarge', 'SUNSET'),
       );
     if (face.items) {
       name(face.name, LIST.nameRow);
@@ -305,28 +272,19 @@ export function createCardFaces(tiles: TextTiles, style: () => PlainCardStyle) {
   };
 
   const paintPage = (page: CardPage, face: number): PageFace => {
-    const pixels = new Uint16Array(WIDTH * HEIGHT);
+    const pixels = new Uint16Array(WIDTH * HEIGHT).fill(CARD_GROUND);
     const words = page.paint(canvasOf(pixels), face);
     if (!words) return { pixels, words: null, strip: new Uint16Array(0), overflow: 0 };
-    const { box, ground, heading, description } = words,
-      small = words.font === 'small',
-      cell = small ? SMALL_PRINT.width : TEXT_TILE_SIZE;
+    const { box, description } = words,
+      cell = SMALL_PRINT.width;
     if (box.width % cell || box.height % TEXT_TILE_SIZE || box.x % cell || box.x < 0 || box.y < 0)
-      throw new RangeError(`A page's words stand in whole ${small ? 'cells of the small print' : 'tiles'}`);
+      throw new RangeError("A page's words stand in whole cells of the small print");
     if (box.x + box.width > WIDTH || box.y + box.height > HEIGHT) throw new RangeError("A page's words leave its card");
     // The words, every line of them, on a strip of their own.
-    const columns = box.width / cell;
-    const lines = [
-      ...(heading === null ? [] : wrappedLines(heading, columns).map((line) => [line, true] as const)),
-      ...wrappedLines(description, columns).map((line) => [line, false] as const),
-    ];
-    const strip = new Uint16Array(box.width * Math.max(box.height, lines.length * TEXT_TILE_SIZE)).fill(ground);
+    const lines = wrappedLines(description, box.width / cell);
+    const strip = new Uint16Array(box.width * Math.max(box.height, lines.length * TEXT_TILE_SIZE)).fill(CARD_GROUND);
     const stripSurface = new SoftwareSurface(box.width, strip.length / box.width, strip);
-    lines.forEach(([line, yellow], i) => {
-      const palette = yellow ? TEXT_PALETTES.YELLOW : TEXT_PALETTES.WHITE;
-      if (small) drawSmallPrint(stripSurface, 0, i * TEXT_TILE_SIZE, line, tiles.mainColor(palette));
-      else paintText(strip, box.width, 0, i * TEXT_TILE_SIZE, line, 'normal', palette);
-    });
+    lines.forEach((line, i) => drawSmallPrint(stripSurface, 0, i * TEXT_TILE_SIZE, line, white));
     copy(pixels, WIDTH, HEIGHT, strip.subarray(0, box.width * box.height), box.width, box.x, box.y);
     return { pixels, words, strip, overflow: strip.length / box.width - box.height };
   };
@@ -402,7 +360,7 @@ export function createCardFaces(tiles: TextTiles, style: () => PlainCardStyle) {
             );
         }
       } else {
-        const key = JSON.stringify([style().id, face.name, face.line, face.dim, face.items ?? null]);
+        const key = JSON.stringify([face.name, face.line, face.dim, face.items ?? null]);
         let painted = faces.get(card);
         if (painted?.key !== key) faces.set(card, (painted = { key, pixels: paint(face) }));
         copy(target.pixels, target.width, target.height, painted.pixels, WIDTH, x, y);

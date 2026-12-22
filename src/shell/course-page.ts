@@ -2,8 +2,8 @@ import type { CourseIndexEntry } from '../content/course-index.js';
 import type { CourseMap } from '../course/course-map.js';
 import { TEXT_PALETTES } from '../image/text-tiles.js';
 import { courseMapColors, drawCourseMap } from '../view/course-map.js';
-import type { CardPage, PageCanvas, PixelBox } from './card-face.js';
-import type { CardStyle, PageFact, PageParts, PageSheet } from './card-styles.js';
+import { CARD_GROUND, type CardPage, type PageCanvas, type PixelBox } from './card-face.js';
+import { PAGE_DIM, paintPage, type PageParts } from './card-styles.js';
 
 /** A course's length as the cards write it: its map's, in kilometres to the metre. */
 export const courseLength = (map: CourseMap) => `${(map.lengthMeters / 1000).toFixed(3)}KM`;
@@ -43,19 +43,20 @@ function drawProfile(canvas: PageCanvas, course: CourseIndexEntry, box: PixelBox
   }
 }
 
-/** The share of the road's readings the sheet names a surface from, and a material ID as the sheet writes it. */
+/** The share of the road's readings the card names a surface from, and a material ID as it writes it. */
 const SURFACE_SHARE = 0.05;
 const material = (id: string) => id.replaceAll('_', ' ');
 /** A least and a most, one of them where they are the same. */
 const span = (least: string, most: string) => (least === most ? least : `${least}-${most}`);
 
 /**
- * What SHEET writes of a course (K, 2026-11-20): the course alone, from the course index. Beside its map its type,
+ * What a course's card says of it (K, 2026-11-12 and 2026-11-20): the course alone, the same in every series and in
+ * FREE PLAY, from the course index. Beside its map its type,
  * length, laps on a circuit or else stages, grid, road (width, lanes and surfaces), forks, corners, turning per
  * kilometre and longest straight; under its profile its tightest radius, steepest and average grade, climb with its
  * highest and lowest points from its start, and gains and losses in all.
  */
-function courseSheet(course: CourseIndexEntry, tag: string): PageSheet {
+function courseParts(course: CourseIndexEntry): PageParts {
   const { figures, map } = course,
     { road } = figures,
     kilometres = map.lengthMeters / 1000,
@@ -67,9 +68,10 @@ function courseSheet(course: CourseIndexEntry, tag: string): PageSheet {
       .filter(({ share }, i) => i === 0 || share >= SURFACE_SHARE);
   const average = ((figures.ascentMeters + figures.descentMeters) / map.lengthMeters) * 100;
   return Object.freeze({
+    title: course.name,
     line: [],
     beside: [
-      { label: 'TYPE', value: tag },
+      { label: 'TYPE', value: circuit ? 'CIRCUIT' : 'POINT TO POINT' },
       { label: 'LENGTH', value: kilometres.toFixed(3), unit: 'KM', main: true },
       circuit
         ? { label: 'MAX LAPS', value: String(course.maxLaps) }
@@ -112,70 +114,36 @@ function courseSheet(course: CourseIndexEntry, tag: string): PageSheet {
       },
       { label: 'UP/DOWN', value: `${meters(figures.ascentMeters)}/${meters(figures.descentMeters)}`, unit: 'M' },
     ],
-  });
-}
-
-/** What a course's card says of it: the course alone, the same in every series and in FREE PLAY (K, 2026-11-12). */
-function courseParts(course: CourseIndexEntry): PageParts {
-  const { figures, map } = course,
-    circuit = course.type === 'CIRCUIT',
-    stages = map.checkpoints.length + 1,
-    corners = figures.corners.left + figures.corners.right;
-  const facts: PageFact[] = [
-    { label: 'LENGTH', value: (map.lengthMeters / 1000).toFixed(3), unit: 'KM' },
-    { label: 'CLIMB', value: meters(figures.climbMeters), unit: 'M' },
-    { label: 'GRADE', value: (figures.steepestGrade * 100).toFixed(1), unit: '%', note: 'MAX' },
-    { label: 'CORNERS', value: String(corners), note: `L${figures.corners.left} R${figures.corners.right}` },
-    { label: 'STRAIGHT', value: String(figures.longestStraightMeters), unit: 'M' },
-    figures.tightestRadiusMeters === null
-      ? { label: 'RADIUS', value: '-' }
-      : { label: 'RADIUS', value: String(figures.tightestRadiusMeters), unit: 'M', note: 'MIN' },
-    { label: 'HIGHEST', value: `+${meters(Math.max(...figures.profile))}`, unit: 'M' },
-    circuit
-      ? { label: 'LOWEST', value: `-${meters(-Math.min(...figures.profile))}`, unit: 'M' }
-      : { label: 'STAGES', value: String(stages) },
-  ];
-  const tag = circuit ? 'CIRCUIT' : 'POINT TO POINT';
-  return Object.freeze({
-    title: course.name,
-    sheet: courseSheet(course, tag),
-    tag,
-    factsName: 'COURSE',
-    facts,
-    moreName: '',
-    more: [],
     choice: null,
     chart: 'strip',
-    chartName: 'PROFILE',
-    words: Object.freeze({ heading: null, description: course.description }),
+    description: course.description,
   });
 }
 
 /**
- * A course's card (SELECT CLASS and SELECT COURSE alike) in `style`: its name; whether it is a circuit; its length,
- * climb, steepest grade, corners, longest straight, tightest radius and, when no circuit, its stages (one more than its
- * checkpoint gates); its map, its arrowhead outlined; its profile; and its description.
+ * A course's card (SELECT CLASS and SELECT COURSE alike): its name and facts (`courseParts`); its map, its arrowhead
+ * outlined; its profile; and its description.
  */
-export function coursePage(course: CourseIndexEntry, style: CardStyle): CardPage {
+export function coursePage(course: CourseIndexEntry): CardPage {
   const parts = courseParts(course);
   return Object.freeze({
     title: parts.title,
-    faces: style.faces(parts),
-    paint(canvas: PageCanvas, face: number) {
-      const { picture, chart, words } = style.page(canvas, parts, face);
-      if (picture) {
-        const { x, y, width, height } = picture.box;
-        drawCourseMap(
-          canvas.surface,
-          course.map,
-          { x: x + CLEAR, y: y + CLEAR, width: width - 2 * CLEAR, height: height - 2 * CLEAR },
-          courseMapColors(canvas, picture.ground),
-        );
-      }
-      if (chart) {
-        drawProfile(canvas, course, chart.box, chart.ink, canvas.mainColor(TEXT_PALETTES.WHITE));
-        canvas.small(chart.box.x + 2, chart.box.y + 1, parts.chartName, chart.ink);
-      }
+    faces: 1,
+    paint(canvas: PageCanvas) {
+      const { picture, chart, words } = paintPage(canvas, parts);
+      drawCourseMap(
+        canvas.surface,
+        course.map,
+        {
+          x: picture.x + CLEAR,
+          y: picture.y + CLEAR,
+          width: picture.width - 2 * CLEAR,
+          height: picture.height - 2 * CLEAR,
+        },
+        courseMapColors(canvas, CARD_GROUND),
+      );
+      drawProfile(canvas, course, chart!, PAGE_DIM, canvas.mainColor(TEXT_PALETTES.WHITE));
+      canvas.small(chart!.x + 2, chart!.y + 1, 'PROFILE', PAGE_DIM);
       return words;
     },
   });

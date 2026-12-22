@@ -208,9 +208,9 @@ A card is 28×21 tiles (224×168 pixels) at 1:1. At rest the card in focus stand
 four rows clear above and below it over the path's row, which balances it in the frame (K, 2026-11-11), its
 neighbours 29 tiles (232 pixels) away on either side, the tile between and everything outside the cards showing the
 world behind them; cards cast no shadow (K, 2026-11-08). SELECT CLASS, SELECT COURSE and SELECT VEHICLE show page
-cards (below), each card keeping one page: made in the card style, and a vehicle's in the color, it is shown in, and
-made again when shown in another. A card's page and picture go with its row, so the selection holds no more than the
-row it shows. Every other row's card shows, on its style's ground ([card styles](#card-styles)), its name in the
+cards (below), each card keeping one page: a vehicle's made in the color it is shown in, and made again when shown in
+another. A card's page and picture go with its row, so the selection holds no more than the
+row it shows. Every other row's card shows, on every card's one dark ground, its name in the
 ornate large font, in two lines when it is longer than 26 characters, and one line in WHITE (K, 2026-11-09):
 
 | Row            | Name                  | Line                                                              |
@@ -228,24 +228,24 @@ A page card is read before it is chosen: a class on SELECT CLASS (K, 2026-11-19)
 on SELECT VEHICLE (K, 2026-11-11: the card UI as before; [card face](../src/shell/card-face.ts)). It is packed with what it is about and
 draws no box around its parts (K, 2026-11-12), and it says its subject alone: a course's card and a vehicle's card are
 the same card in every series and in FREE PLAY, with nothing of a series' rules, its laps, field, traffic, clock or
-vehicles (K, 2026-11-12). A page gives its style its parts ([card styles](../src/shell/card-styles.ts)): a title and a
-tag, up to eight facts and up to eight more, each a label, a value with its unit and a note, a line for a choice, a
-picture, a chart and words; the style lays them out and leaves room for the picture and the chart, each on a flat
-ground. A page without a chart, a class's, has its picture across the card over its facts, a row each, whose value
-and note together hold at most 40 characters, which the row takes in the small print. For SHEET a page gives its sheet
-in place of the tag and the facts, with no count of facts (K, 2026-11-20: as much as the card holds): facts along the
-line under the title, facts beside the picture, a table of front and rear values, and the rest, each part's facts in
-the order of what matters most.
+vehicles (K, 2026-11-12). What a page writes ([card styles](../src/shell/card-styles.ts)) has no count of facts (K,
+2026-11-20: no decorated part, as much as the card holds): a title, facts along the line under it, facts beside the
+picture, a table of front and rear values, and the rest, each part's facts in the order of what matters most; a line for
+a choice; and a description. A fact is a label, a value with its unit and a note, made once from one source. The page
+leaves room for its picture and chart.
+
+On the card's ground stand only text, the picture and the chart: no line, band, field or box (K, 2026-11-20). Parts are
+told apart by where they stand and their colors: labels dim, values WHITE, the title in the small ornate font's SUNSET,
+or in the small print in its color where that font cannot hold it. A page's main values are in the normal font and all
+else in the small print; a value too long for its room goes on in the rows under it, broken at spaces, and a part's
+facts that its rows cannot hold are left out from its last. The small print ([small
+print](../src/shell/small-print.ts)) is 3×5 glyphs in a 4×8 cell, two to a tile's width: every character the text tiles
+draw, a small letter as its capital (K, 2026-11-12: a 4×8 font, drawn here). It is painted as pixels for now and is to
+become a text-tile font ([NEXT](NEXT.md#card-ui)).
 
 A class's page ([class page](../src/shell/class-page.ts)) says the class's rules, which no course's or vehicle's card
 does, and never a record (K, 2026-11-19); so classes on one course are told apart by their cards:
 
-- **The title and tag:** the class's title, and its series' title.
-- **The facts** (`CLASS`), a row each: `COURSE` (its name); `VEHICLE` (the one vehicle's model, or how many with their
-  models); `LAPS`, on a circuit alone; `START` (the player's place on the grid, `<n>TH` `OF <field>`, or `ALONE`; `CHASE`
-  `GO <n> S AFTER THE RIVAL PASSES` for a CHASE, its class's seconds);
-  `RIVALS` (`NONE`, or how many with their models); `TRAFFIC` (`OFF`, or `ON` with its models); and `CLOCK` (`ON` or
-  `OFF`). A list of models longer than its row is told as `<n> MODELS`.
 - **The picture:** the starting grid, its front to the right, as the class's RACE starts its field with the player in
   the class's first vehicle (`classGridSlots`, which the run's setup uses too): each vehicle in side view, the yaw image
   a quarter turn round, in its entry's color (the player's in its run's color unless chosen otherwise), in its slot's
@@ -253,8 +253,9 @@ does, and never a record (K, 2026-11-19); so classes on one course are told apar
   short one at its foot, the player's YELLOW and the others DARK. Every vehicle takes the one scale, from the player
   depth down by 3 % at a time, at which each fits its cell; a cell is at most 32 pixels long and a row 24 tall.
   Entries appearing on the road are not on it, nor a CHASE's rival, which stands on no grid (K, 2026-11-20).
-- **The sheet** (SHEET; K, 2026-11-20): `SERIES` along the title's foot; under the grid `COURSE`; `VEHICLE` (every
-  model, or `ANY`); `LAPS`; `START`; `RIVALS` (`NONE`, or how many and each model once in the order of its first entry
+- **What it says** (K, 2026-11-20): `SERIES` along the title's foot; under the grid `COURSE` (its courses' names);
+  `VEHICLE` (every model, or `ANY`); `LAPS`, on a circuit alone; `START` (the player's place on the grid, `<n>TH`
+  `OF <field>`, or `ALONE`; `CHASE` `GO <n> S AFTER THE RIVAL PASSES` for a CHASE, its class's seconds); `RIVALS` (`NONE`, or how many and each model once in the order of its first entry
   with its entries' colors, a color shared by several written once after their count, `UP TO` and `SAME AS YOURS` as
   above); `TRAFFIC` (`OFF`, or its density a kilometre, its speed and its models); `RANK` where the class has rank
   limits (`TOP <n> AT <gate>` for each); and `CLOCK` (`OFF`, or `ON` with its margin over the reference times). A list
@@ -263,32 +264,22 @@ does, and never a record (K, 2026-11-19); so classes on one course are told apar
 A course's page ([course page](../src/shell/course-page.ts)), from the [course
 index](content-and-gameplay.md#course-index):
 
-- **The title and tag:** its name, and `CIRCUIT` or `POINT TO POINT`.
-- **The facts:** `LENGTH` (`<km>KM`, to the metre), `CLIMB` (its highest point over its lowest), `GRADE` (the steepest,
-  `MAX`), `CORNERS` (with those to the left and right, `L<n> R<n>`), `STRAIGHT` (the longest), `RADIUS` (the tightest,
-  `MIN`), `HIGHEST` (over its start) and, on a circuit, `LOWEST` (under its start) or else `STAGES` (one more than the
-  checkpoint gates on its route). Heights are whole metres from 100 m and to a tenth below.
 - **The picture:** its map, drawn as the PRE-RACE card draws it, its arrowhead outlined in the ground.
 - **The chart,** a strip under the name `PROFILE`: the road's height from its start to its end, filled to the strip's
   foot under a WHITE line; a climb of 40 m or more stands as tall as the strip, and a smaller one in proportion.
-- **The words:** its description in WHITE, broken at spaces.
-- **The sheet** (SHEET; K, 2026-11-20): beside its map `TYPE`, `LENGTH` (in the normal font), `MAX LAPS` on a circuit
+- **The words:** its description in WHITE in the small print, at the card's foot, broken at spaces.
+- **What it says** (K, 2026-11-20): beside its map `TYPE` (`CIRCUIT` or `POINT TO POINT`), `LENGTH` (kilometres to
+  the metre, in the normal font), `MAX LAPS` on a circuit
   or else `STAGES`, `GRID` (its grid slots in use), `WIDTH` and `LANES` (the least and the most along its road, or the
   one), `SURFACE` (its first material and every other of 5 % or more, with their shares when more than one), `FORKS`
   (its partings, or `NONE`), `CORNERS`, `TURNING` (degrees a kilometre) and `STRAIGHT`; under its profile `RADIUS`,
   `CLIMB` (with its highest and lowest points from its start), `GRADE` (the steepest and the average, its gains and
-  losses over its length) and `UP/DOWN` (its gains and losses in all); and its words in the small print. The original
+  losses over its length) and `UP/DOWN` (its gains and losses in all). Heights are whole metres from 100 m and to a
+  tenth below. The original
   game's name, maker and year are in no course data and are not on it.
 
 A vehicle's page ([vehicle card](../src/shell/vehicle-card.ts)):
 
-- **The title and tag:** its manufacturer and model, and its period.
-- **The facts** (`ENGINE`): `ENGINE` with its displacement, `POWER` and `TORQUE` with their engine speeds, their labels
-  in their curves' colors as the chart's legend on a dark ground, `REDLINE`, `MASS`, `P/W` (power to mass), `GEARS`
-  with the final drive, and `DRIVE` (`RWD`, `FWD`, or `AWD` with its front and rear shares).
-- **More** (`BODY`): `YEAR`, `TYPE`, `LENGTH`, `WIDTH`, `HEIGHT`, `W/BASE`, `WEIGHT` (the shares on the front and rear
-  wheels) and `TOP` (the road speed at redline in top gear, the driven wheels rolling as
-  the shifts read them).
 - **The choice:** `COLOR` with the color's name in YELLOW, between WHITE `▲` and `▼` where UP and DOWN change it: in
   the normal font when the line then ends a tile inside the card, else in the small print, which holds the longest
   name, 24 characters (K, 2026-11-19).
@@ -297,7 +288,7 @@ A vehicle's page ([vehicle card](../src/shell/vehicle-card.ts)):
 - **The chart,** a block: the engine's power (RED) and torque (YELLOW) over 20 % to 110 % of its redline, each scaled
   to its maximum, from the larger of idle and 20 % of redline to the fuel cut's entry, over DARK grid lines every 10 %
   of redline and every quarter of the height, lighter axes and the redline dashed RED.
-- **The sheet** (SHEET; K, 2026-11-20): the quantities its definition holds, in its units, each to four significant
+- **What it says** (K, 2026-11-20): its manufacturer and model as its title, and the quantities its definition holds, in its units, each to four significant
   figures without trailing zeros, and nothing worked out from them but the engine's peaks: along the title's foot
   `YEAR` (the model year), `TYPE` (the official label) and `ENGINE` (layout and cylinders, and its [kind](vehicle-physics.md#material-vehicle-and-driving-documents),
   `4-STROKE`, `2-STROKE` or `ROTARY`); beside the picture `DISP` (cc), `COMP` (`9.2:1`), `IDLE` and `REDLINE` (rpm),
@@ -322,32 +313,6 @@ now); every other card shows their top. A board would write the lines' tiles ane
 faces shows each for 360 fixed steps while it rests in focus and turns to the next by line thinning over 16
 ([Image assets](image-assets.md#background-transitions)); any other card shows its first. Nothing on a card leaves
 it: text that would is an error.
-
-### Card styles
-
-While the cards' design is tried (K, 2026-11-12: several designs, built and switched in the game), the cards have
-four styles ([card styles](../src/shell/card-styles.ts)), SHEET first (K, 2026-11-20). SETTINGS' CARD DESIGN steps
-through them, as the C key does on any row; the choice lasts for the page and no record keeps it. The one K chooses
-stays, and the others, the setting and the key go.
-
-| Style     | Plain cards                                     | Page cards                                                                                                                                                                                                                                                                                                |
-| --------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SHEET     | One dark ground, nothing drawn on it            | No line, band, stripe, board, cell, tab or field behind the picture or chart (K, 2026-11-20); parts told apart by where they stand and their colors: labels dim, values WHITE, the title in the small ornate font's SUNSET; the main values in the normal font and all else in the small print. One face. |
-| PROGRAM   | A navy ground, three racing stripes             | The tag on three stripes under the SUNSET title; the picture and chart on fields a shade lighter; the facts in ranged columns, labels in the small print; a course's words on the lowest six lines; a vehicle's more facts under its facts and its choice on the last row. One face.                      |
-| PIT BOARD | A black ground under a red band, two stripes    | The title in the ornate WHITE style and the tag on the red band; the facts in black on a signal-yellow board, without the legend's colors; the rest as PROGRAM. One face.                                                                                                                                 |
-| DATA      | A dark ground over a row of cells in two shades | The picture as large as the card allows; the facts on a board of 4×2 cells in two shades, a label and its unit in the small print over each value; faces that turn, named on tabs ranged right of the tag: the facts, the more facts, and `ABOUT` with the words over a course's chart.                   |
-
-A fact stands on one line, its label in the small print and its value and unit in the normal font with its note in
-the small print, or in a cell, a note without room left out; a value too long for its room is written in the small print instead. In SHEET a fact's
-value is in the small print but for the page's main values, and one too long for its room goes on in the rows under
-it, broken at spaces; a part's facts that its rows cannot hold are left out from its last, and a title too long for
-the small ornate font is written in the small print in its color. SHEET writes a vehicle's sheet in four parts: along
-the title's foot; beside the picture, which stands over the chart at the right; the table; and the rest at the right of
-the table, over the choice's line. A course's map stands at the left with the facts beside it, the profile across the
-card under them, and its words in the small print at the foot; a class's grid stands across the card over its facts. The small print
-([small print](../src/shell/small-print.ts)) is 3×5 glyphs in a 4×8 cell, two to a tile's width: every
-character the text tiles draw, a small letter as its capital (K, 2026-11-12: a 4×8 font, drawn here). It is painted as pixels for now and becomes a
-text-tile font with the chosen design.
 
 Every row but TITLE shows its path on the frame's last row (K, 2026-11-11), as a folder's: from SUPER OUTRIDE, the
 names chosen down to the row and the card in focus (a list card's chosen entry), each in full and joined by `>` (`SUPER
@@ -501,7 +466,7 @@ yaw](architecture.md#camera-and-fixed-metric)) for runs with a vehicle of that f
 rule](vehicle-physics.md#actuators-and-steering)), SLOW DOWN (ON or OFF; [SLOW DOWN](#slow-down)), COURSE PICTURES
 (BOARD, the course pictures drawn as boards in the road's section, or NORMAL, every picture at its full width;
 [Sprites and Painter](architecture.md#sprites-and-painter)), RESOLUTION (320x240, 640x480, 960x720, 1280x960 or MAX; [Display and
-scheduling](#display-and-scheduling)) and CARD DESIGN ([card styles](#card-styles)), the choices
+scheduling](#display-and-scheduling)), the choices
 wrapping, then CONTROLS and CLEAR RECORDS. RIGHT is the next choice or more, LEFT the one before or less; CONFIRM on a
 value does nothing. CONTROLS shows the picture of the keyboard, touch and gamepad controls.
 CLEAR RECORDS? offers NO (first) and YES: YES empties the records (`clearRecords`), the settings untouched,

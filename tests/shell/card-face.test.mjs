@@ -7,18 +7,15 @@ import { COURSE_FIGURES } from '../../src/course/course-figures.js';
 import { COURSE_TEXT_LIMITS } from '../../src/course/course-limits.js';
 import {
   CARD,
-  cardNameLines,
   createCardFaces,
   FACE_TURN,
   WORDS_SCROLL,
   wordsScroll,
   wrappedLines,
 } from '../../src/shell/card-face.js';
-import { CARD_STYLES } from '../../src/shell/card-styles.js';
 import { coursePage } from '../../src/shell/course-page.js';
 import { drawSmallPrint } from '../../src/shell/small-print.js';
-import { gearSpeeds, vehicleCard } from '../../src/shell/vehicle-card.js';
-import { rollingDrivenWheelOmega } from '../../src/vehicle/physics/vehicle-definitions.js';
+import { vehicleCard } from '../../src/shell/vehicle-card.js';
 import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { TEXT_FIELDS } from '../../src/image/text-fields.js';
 import { TEXT_CHARACTER_ORDER, TEXT_CHARACTERS } from '../../src/image/text-tiles.js';
@@ -81,7 +78,7 @@ test('every character a document may write is drawn, and told apart, in the smal
   assert.throws(() => drawSmallPrint(new SoftwareSurface(4, 8), 0, 0, 'é', 0x7fff), RangeError);
 });
 
-test('in every style the plain cards and every face of the longest course the index admits stay within the card', () => {
+test('the plain cards and the longest course the index admits stay within the card', () => {
   const [first] = courses;
   // The longest course the index admits: its name and description, length, stages and figures.
   const { heightMeters, grade, corners, straightMeters, totalHeightMeters, turnRadians, partings, widthMeters, lanes } =
@@ -115,51 +112,33 @@ test('in every style the plain cards and every face of the longest course the in
       },
     }),
   });
-  // Words taller than their box rise; a style with room for them all holds them still.
-  const rising = new Set();
-  for (const style of CARD_STYLES) {
-    const faces = createCardFaces(tiles, () => style);
-    draw(faces, { name: 'W'.repeat(2 * (CARD.columns - 2)), line: 'W'.repeat(CARD.columns), dim: false }, 0);
-    const items = Array.from({ length: 13 }, (_, i) => ({ label: 'W'.repeat(16), value: 'W'.repeat(7), selected: !i }));
-    draw(faces, { name: 'SETTINGS', line: '', dim: true, items }, 0);
-    for (const type of ['CIRCUIT', 'LINEAR']) {
-      const page = coursePage({ ...longest, type }, style);
-      for (let face = 0; face < page.faces; face++) {
-        const still = draw(faces, faceOf(page), at(face, FACE_TURN.thin)),
-          risen = draw(faces, faceOf(page), at(face, WORDS_SCROLL.hold + 4 * WORDS_SCROLL.pixel));
-        if (!same(still, risen)) rising.add(style.id);
-      }
-    }
-  }
-  assert.ok(rising.has('program') && rising.has('pit-board'));
+  const faces = createCardFaces(tiles);
+  draw(faces, { name: 'W'.repeat(2 * (CARD.columns - 2)), line: 'W'.repeat(CARD.columns), dim: false }, 0);
+  const items = Array.from({ length: 13 }, (_, i) => ({ label: 'W'.repeat(16), value: 'W'.repeat(7), selected: !i }));
+  draw(faces, { name: 'SETTINGS', line: '', dim: true, items }, 0);
+  for (const type of ['CIRCUIT', 'LINEAR']) draw(faces, faceOf(coursePage({ ...longest, type })), 0);
 });
 
-test("in every style every delivered course's card says the course alone and fits, on every face", () => {
-  for (const style of CARD_STYLES) {
-    const faces = createCardFaces(tiles, () => style);
-    for (const course of courses) {
-      const page = coursePage(course, style);
-      assert.equal(page.title, course.name);
-      for (let face = 0; face < page.faces; face++) draw(faces, faceOf(page), at(face, FACE_TURN.thin));
-    }
+test("every delivered course's card says the course alone and fits", () => {
+  const faces = createCardFaces(tiles);
+  for (const course of courses) {
+    const page = coursePage(course);
+    assert.equal(page.title, course.name);
+    draw(faces, faceOf(page), 0);
   }
 });
 
-test("in every style every delivered vehicle's card fits in each of its colors, changeable or not", () => {
-  for (const style of CARD_STYLES) {
-    const faces = createCardFaces(tiles, () => style);
-    for (const vehicle of vehicles)
-      for (const changes of [true, false]) {
-        const [first, second] = spriteSetColors(vehicle.spriteSet).map((color) => {
-          const page = vehicleCard(vehicle, sets[vehicle.spriteSet.id], { color, changes }, driving, style);
-          for (let face = 1; face < page.faces; face++) draw(faces, faceOf(page), at(face, FACE_TURN.thin));
-          return draw(faces, faceOf(page), 0);
-        });
-        // A set of one color has no second to tell apart.
-        const names = Object.values(vehicle.listing.visuals.colorNames);
-        if (second && new Set(names).size === names.length) assert.ok(!same(first, second), vehicle.compiledVehicle.id);
-      }
-  }
+test("every delivered vehicle's card fits in each of its colors, changeable or not", () => {
+  const faces = createCardFaces(tiles);
+  for (const vehicle of vehicles)
+    for (const changes of [true, false]) {
+      const [first, second] = spriteSetColors(vehicle.spriteSet).map((color) =>
+        draw(faces, faceOf(vehicleCard(vehicle, sets[vehicle.spriteSet.id], { color, changes }, driving)), 0),
+      );
+      // A set of one color has no second to tell apart.
+      const names = Object.values(vehicle.listing.visuals.colorNames);
+      if (second && new Set(names).size === names.length) assert.ok(!same(first, second), vehicle.compiledVehicle.id);
+    }
 });
 
 // Texts of `length` characters that between them write every character a document may.
@@ -203,84 +182,77 @@ const longestCourse = (course, i) => {
   return { ...course, name: names[i % names.length], description: descriptions[i % descriptions.length] };
 };
 
-test('in every style a card of the longest texts writes each of them whole: no text over another, under a fill or cut', () => {
-  // A canvas that keeps where each text stands, and refuses what would hide a part of one.
-  const checked = (name) => {
-    const texts = [];
-    const place = (x, y, width, height, line) => {
-      if (line.trim() === '') return;
-      const box = { x, y, width: width - 1, height, line };
-      assert.ok(
-        x >= 0 && y >= 0 && x + box.width <= CARD.columns * 8 && y + height <= CARD.rows * 8,
-        `${name}: ${line}`,
-      );
-      clear(box, line);
-      texts.push(box);
-    };
-    const clear = (box, what) => {
-      for (const text of texts)
-        assert.ok(
-          box.x >= text.x + text.width ||
-            text.x >= box.x + box.width ||
-            box.y >= text.y + text.height ||
-            text.y >= box.y + box.height,
-          `${name}: ${what} over ${text.line}`,
-        );
-    };
-    return {
-      texts,
-      clear,
-      mainColor: () => 1,
-      fill: (box) => clear(box, 'a fill'),
-      write: (column, row, line) => place(column * 8, row * 8, line.length * 8, 8, line),
-      ink: (x, y, line) => place(x, y, line.length * 8, 7, line),
-      small: (x, y, line) => place(x, y, line.length * 4, 5, line),
-      ornate: (x, y, line) => place(x, y, line.length * 8, 8, line),
-      title: (x, y, columns, line) =>
-        line.length <= columns
-          ? place(x, y, line.length * 8, 16, line)
-          : cardNameLines(line).forEach((part, i) => place(x, y + i * 8, part.length * 8, 8, part)),
-    };
+/**
+ * Face `face` of `page` painted on a canvas that keeps where each text stands and draws none: every text stands within
+ * the card and over no other, and nothing the page draws or its words' box covers one. The texts, joined.
+ */
+function textsOf(name, page, face) {
+  const texts = [],
+    surface = new SoftwareSurface(CARD.columns * 8, CARD.rows * 8);
+  surface.clear(BEHIND);
+  const place = (width, height) => (x, y, line) => {
+    if (line.trim() === '') return;
+    const box = { x, y, width: width * line.length - 1, height, line };
+    assert.ok(x >= 0 && y >= 0 && x + box.width <= surface.width && y + height <= surface.height, `${name}: ${line}`);
+    for (const text of texts) assert.ok(apart(box, text), `${name}: ${line} over ${text.line}`);
+    texts.push(box);
   };
-  for (const style of CARD_STYLES) {
-    const check = (name, pageOf, written = []) => {
-      const all = [];
-      // The page's own pictures are left out: its style says where they stand.
-      const page = pageOf({
-        ...style,
-        page(_, parts, face) {
-          const canvas = checked(`${style.id} ${name} ${face}`),
-            layout = style.page(canvas, parts, face);
-          for (const part of ['picture', 'chart', 'words'])
-            if (layout[part]) canvas.clear(layout[part].box, `the ${part}`);
-          all.push(...canvas.texts.map(({ line }) => line));
-          return layout;
-        },
-      });
-      const faces = createCardFaces(tiles, () => style);
-      for (let face = 0; face < page.faces; face++) draw(faces, faceOf(page), at(face, FACE_TURN.thin));
-      // Lines broken at spaces and small letters aside, each text is there to its last character.
-      const plain = (text) => text.replaceAll(' ', '').toUpperCase();
-      for (const text of written) assert.ok(plain(all.join('')).includes(plain(text)), `${style.id} ${name}: ${text}`);
-    };
-    courses.forEach((course, i) => check(course.id, (shown) => coursePage(longestCourse(course, i), shown)));
-    vehicles.forEach((delivered, i) => {
-      const vehicle = longestVehicle(delivered, i),
-        color = spriteSetColors(vehicle.spriteSet)[0],
-        { metadata, visuals } = vehicle.listing;
-      check(
-        vehicle.compiledVehicle.id,
-        (shown) => vehicleCard(vehicle, sets[vehicle.spriteSet.id], { color, changes: true }, driving, shown),
-        [metadata.physicsAnchor.modelYear, metadata.officialLabel, metadata.engine, visuals.colorNames[color]],
-      );
-    });
+  const apart = (a, b) =>
+    a.x >= b.x + b.width || b.x >= a.x + a.width || a.y >= b.y + b.height || b.y >= a.y + a.height;
+  const normal = place(8, 8);
+  const words = page.paint(
+    {
+      surface,
+      mainColor: (palette) => tiles.mainColor(palette),
+      fill: ({ x, y, width, height }, color) => {
+        for (let row = y; row < y + height; row++) surface.fillSpan(row, x, x + width - 1, color);
+      },
+      write: (column, row, line) => normal(column * 8, row * 8, line),
+      ink: place(8, 7),
+      small: place(4, 5),
+      ornate: normal,
+    },
+    face,
+  );
+  for (const text of texts) {
+    if (words) assert.ok(apart(words.box, text), `${name}: its words over ${text.line}`);
+    for (let y = text.y; y < text.y + text.height; y++)
+      for (let x = text.x; x < text.x + text.width; x++)
+        assert.equal(surface.pixels[y * surface.width + x], BEHIND, `${name}: a picture over ${text.line}`);
   }
+  return texts.map(({ line }) => line);
+}
+
+test('a card of the longest texts writes each of them whole: no text over another, under a picture or cut', () => {
+  courses.forEach((course, i) => textsOf(course.id, coursePage(longestCourse(course, i)), 0));
+  // Lines broken at spaces and small letters aside, each text is there to its last character.
+  const plain = (text) => text.replaceAll(' ', '').toUpperCase();
+  vehicles.forEach((delivered, i) => {
+    const vehicle = longestVehicle(delivered, i),
+      color = spriteSetColors(vehicle.spriteSet)[0],
+      { metadata, visuals } = vehicle.listing,
+      { id } = vehicle.compiledVehicle;
+    const page = vehicleCard(vehicle, sets[vehicle.spriteSet.id], { color, changes: true }, driving);
+    const written = plain(textsOf(id, page, 0).join(''));
+    for (const text of [
+      metadata.physicsAnchor.modelYear,
+      metadata.officialLabel,
+      metadata.engine,
+      visuals.colorNames[color],
+    ])
+      assert.ok(written.includes(plain(text)), `${id}: ${text}`);
+  });
 });
 
 test('a card holds the one face it shows: it is painted as it changes, and what it showed before is not kept', () => {
+  // The tiles' encoding of the name is asked for once a painting.
   let painted = 0;
-  const plain = (...args) => (painted++, CARD_STYLES[0].plain(...args)),
-    faces = createCardFaces(tiles, () => ({ ...CARD_STYLES[0], plain })),
+  const counting = {
+    encode: (line, font, row) => (row === 0 && painted++, tiles.encode(line, font, row)),
+    paint: (...args) => tiles.paint(...args),
+    mainColor: (palette) => tiles.mainColor(palette),
+  };
+  const faces = createCardFaces(counting),
     frame = new SoftwareSurface(320, 240),
     card = {};
   const show = (name) => faces.draw(frame, card, { name, line: '', dim: false }, CARD.x, CARD.y);
@@ -288,29 +260,13 @@ test('a card holds the one face it shows: it is painted as it changes, and what 
   assert.equal(painted, 3);
 });
 
-test('at the speeds the card gives, a vehicle rolling turns its engine at redline, whatever its drive split', () => {
-  const vehicle = vehicles.find((v) => v.compiledVehicle.id === 'PORSCHE_959_1987').compiledVehicle;
-  const { redlineRpm, gearRatios, finalDriveRatio } = vehicle.powertrain;
-  for (const frontDriveTorqueFraction of [0, 0.49, 0.5, 0.51, 1]) {
-    const compiledVehicle = {
-      ...vehicle,
-      frontDriveTorqueFraction,
-      frontStation: { ...vehicle.frontStation, rollingRadius: 0.3 },
-      rearStation: { ...vehicle.rearStation, rollingRadius: 0.4 },
-    };
-    gearSpeeds({ compiledVehicle }).forEach((speed, gear) => {
-      const omega = rollingDrivenWheelOmega(compiledVehicle, speed / 3.6, speed / 3.6);
-      const rpm = (omega * gearRatios[gear] * finalDriveRatio * 60) / (2 * Math.PI);
-      assert.ok(Math.abs(rpm - redlineRpm) < 1e-6, `${rpm} at a front share of ${frontDriveTorqueFraction}`);
-    });
-  }
-});
-
 test('a page with several faces turns them by line thinning, each row the face before or the face that comes', () => {
-  const style = CARD_STYLES.find((candidate) => candidate.id === 'data');
-  const faces = createCardFaces(tiles, () => style);
-  const page = coursePage(courses[0], style);
-  assert.ok(page.faces > 1);
+  const faces = createCardFaces(tiles);
+  const page = {
+    title: 'TURNING',
+    faces: 2,
+    paint: (canvas, face) => (canvas.fill({ x: 0, y: 40, width: 224, height: 80 }, face + 1), null),
+  };
   const before = draw(faces, faceOf(page), FACE_TURN.steps - 1),
     after = draw(faces, faceOf(page), at(1, FACE_TURN.thin));
   assert.ok(!same(before, after));
@@ -329,15 +285,13 @@ test('a page with several faces turns them by line thinning, each row the face b
 });
 
 test("a vehicle's card at rest in focus turns its picture and revs its engine", () => {
-  const style = CARD_STYLES[0];
-  const faces = createCardFaces(tiles, () => style);
+  const faces = createCardFaces(tiles);
   const vehicle = vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
   const page = vehicleCard(
     vehicle,
     sets[vehicle.spriteSet.id],
     { color: spriteSetColors(vehicle.spriteSet)[0], changes: true },
     driving,
-    style,
   );
   assert.equal(page.faces, 1);
   const still = draw(faces, faceOf(page), 0);

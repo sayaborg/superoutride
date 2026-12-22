@@ -49,6 +49,9 @@ To do, in order:
 K's fourth audit (2026-12-23), in nine parts by their principles, elegance and simplicity first; each part keeps one
 line here until it is finished, and the last removes this section.
 
+- AX-4, the screens, the sound, the records and the delivery: a fact a screen shows is made once, no setting changes the
+  physics, and what is saved or delivered is checked whole where it is received.
+
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,
@@ -580,10 +583,8 @@ line until the cards are designed. What follows goes to K first:
   traffic or clock may end it records as it runs, and how a record is kept (by class with its vehicle, as now) and
   shown (on READY and RESULT; K, 2026-11-19: no card shows a record). Until then TIME ATTACK runs only from a URL.
 - **The cards' design** (K, 2026-11-12): packed with what a card is about, no boxes drawn round its parts, and a
-  course's and a vehicle's card the same in every series and in FREE PLAY. Four styles are built to choose among ([card
-  styles](browser.md#card-styles)), SHEET first (K, 2026-11-20: no decorated part, as much as the card holds): when K
-  has chosen, the others, SETTINGS' CARD DESIGN and the C key go, the small
-  print becomes a text-tile font. To follow in the chosen design: SERIES (its description, researched and rewritten as K asked),
+  course's and a vehicle's card the same in every series and in FREE PLAY; no decorated part, as much as the card
+  holds (K, 2026-11-20; chosen, 2026-12-23). The small print is to become a text-tile font. To follow in this design: SERIES (its description, researched and rewritten as K asked),
   each vehicle's description (the same), RULES, SETTINGS and CONTROLS. For K: as K's
   prototype offered, a course without laps drawn as its stages' heights rather than from above.
 - **The main picture:** K's 40×30 picture, whose clear parts show the attract demo; until it comes the title logo

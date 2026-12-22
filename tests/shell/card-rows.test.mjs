@@ -19,7 +19,6 @@ import { drawPlaneRow } from '../../src/view/scaled-plane.js';
 import { createSelectionFlow, SERIES_FADE_SECONDS } from '../../src/shell/selection-flow.js';
 import { CARD_STEPS, DEMO, SERIES_SCALE, ZOOM_CENTRE } from '../../src/shell/card-rows.js';
 import { CARD, createCardFaces } from '../../src/shell/card-face.js';
-import { CARD_STYLES } from '../../src/shell/card-styles.js';
 import { openPlayerRecord } from '../../src/shell/player-record.js';
 
 const content = await readDeliveredContent();
@@ -41,6 +40,9 @@ const clubPicture = delivered.seriesRow(true)[clubAt].picture;
 const seriesNames = delivered.seriesRow(true).map((entry) => entry.name);
 const freePlay = series.series.find((s) => s.id === 'free-play');
 
+// A vehicle's card's name on SELECT VEHICLE.
+const cardName = ({ listing: { metadata } }) => `${metadata.manufacturer} ${metadata.model}`.toUpperCase();
+
 // A selection over the delivered content, its devices recording what the rows asked for. `frontEnd` may add a series
 // without a document beside the delivered one; `spriteSets` are every set read, unless given.
 function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } = {}) {
@@ -59,12 +61,11 @@ function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } =
       dev,
       mainPicture: mainPicture(pictures),
       controlsPicture: pictures.get(CONTROLS_PICTURE.id),
-      cardStyle: { current: () => CARD_STYLES[0], step: () => {} },
     },
     {
       frame,
       text: createTextLayer(tiles),
-      faces: createCardFaces(tiles, () => CARD_STYLES[0]),
+      faces: createCardFaces(tiles),
       present: () => {},
       show: () => log.shown++,
       activate: () => {},
@@ -169,9 +170,8 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   const tsukuba = courses.find((c) => c.id === 'tsukuba');
   assert.equal(names()[screen.index], tsukuba.name);
   send('CONFIRM');
-  // Every vehicle that stands on a grid: the three trucks stand on none.
-  assert.equal(screen.row.cards.length, vehicles.filter(standsOnGrid).length);
-  assert.equal(vehicles.length - screen.row.cards.length, 3);
+  // Every vehicle that stands on a grid, and no other.
+  assert.deepEqual(names(), vehicles.filter(standsOnGrid).map(cardName));
   assert.equal(screen.row.world, null);
   send('CONFIRM');
   assert.deepEqual(
@@ -186,11 +186,11 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   assert.equal(send('PAUSE'), 'confirm');
   assert.deepEqual(names(), ['SETTINGS']);
   assert.equal(screen.row.world, DEMO);
-  assert.equal(items().length, 15);
+  assert.equal(items().length, 14);
   assert.deepEqual(items().slice(-2), ['CONTROLS', 'CLEAR RECORDS']);
   // A value's CONFIRM does nothing.
   assert.equal(send('CONFIRM'), null);
-  for (let i = 0; i < 13; i++) assert.equal(send('DOWN'), 'move');
+  for (let i = 0; i < 12; i++) assert.equal(send('DOWN'), 'move');
   send('CONFIRM');
   assert.deepEqual([names(), screen.row.world], [[], pictures.get(CONTROLS_PICTURE.id)]);
   screen.render();
@@ -243,7 +243,7 @@ test('PAUSE opens SETTINGS from any row, on what that row stands on, and BACK or
   const at = screen.index;
   send('PAUSE');
   assert.equal(screen.row.world, clubPicture);
-  for (let i = 0; i < 13; i++) send('DOWN');
+  for (let i = 0; i < 12; i++) send('DOWN');
   send('CONFIRM');
   assert.equal(screen.row.world, pictures.get(CONTROLS_PICTURE.id));
   assert.equal(send('PAUSE'), 'back');
@@ -298,8 +298,6 @@ test('LEFT and RIGHT wrap a row of three or more and shake one of one or two; UP
   assert.equal(screen.index, 0);
   // In a list card UP and DOWN choose an entry, stopping at its ends, and LEFT and RIGHT change its value.
   send('BACK');
-  assert.equal(send('UP'), 'move');
-  assert.equal(items()[screen.item], 'CARD DESIGN');
   assert.equal(send('UP'), 'move');
   assert.equal(items()[screen.item], 'RESOLUTION');
   const item = () => screen.row.cards[0].items[screen.item];
@@ -441,13 +439,14 @@ test("FREE PLAY's classes run any offered course with any vehicle, which the run
   const course = courses.find((c) => c.id === 'pole-position-ii-fuji');
   for (let i = 0; names()[screen.index] !== course.name; i++) assert.ok(i < 80 && send('RIGHT'));
   send('CONFIRM');
-  const bike = vehicles.findIndex((v) => v.listing.form === 'bike');
-  for (let i = 0; i < bike; i++) send('RIGHT');
+  // A bike, found among the cards shown, which are not the catalog's vehicles one for one.
+  const bike = vehicles.find((v) => v.listing.form === 'bike' && standsOnGrid(v));
+  for (let i = 0; names()[screen.index] !== cardName(bike); i++) assert.ok(i < vehicles.length && send('RIGHT'));
   send('CONFIRM');
   const { request } = log.runs.at(-1);
   assert.deepEqual(
     [request.seriesId, request.classId, request.courseId, request.vehicleId, request.session],
-    ['free-play', 'chase', course.id, vehicles[bike].compiledVehicle.id, 'RACE'],
+    ['free-play', 'chase', course.id, bike.compiledVehicle.id, 'RACE'],
   );
   // The class names no course or vehicle: the run's class on its course takes the player's.
   const chase = freePlay.classes.find((c) => c.id === 'chase');
