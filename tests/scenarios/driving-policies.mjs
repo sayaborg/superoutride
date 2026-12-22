@@ -28,16 +28,12 @@ function closedLimitsAt(scene, s) {
   return { left: at(1), right: at(-1) };
 }
 
-function pavementBounds(scene, vehicle) {
+/** Whether a vehicle's centre lies on one of the roads at its station, and not on a median between two. */
+export function onRoad(scene, vehicle) {
   const occurrence = scene.runtime.route.at(vehicle.course.s);
-  if (!occurrence) return null;
-  const s = sectionPosition(occurrence, vehicle.course.s, 0).s;
-  const roads = courseRoadsAt(occurrence.section.lanes, s);
-  if (!roads.length) return null;
-  return {
-    left: Math.min(...roads.map((r) => r.left)) - occurrence.lateralOrigin,
-    right: Math.max(...roads.map((r) => r.right)) - occurrence.lateralOrigin,
-  };
+  if (!occurrence) return false;
+  const { s, l } = sectionPosition(occurrence, vehicle.course.s, vehicle.course.l);
+  return courseRoadsAt(occurrence.section.lanes, s).some(({ left, right }) => l > left && l < right);
 }
 
 /**
@@ -174,8 +170,7 @@ export const POLICIES = Object.freeze({
         ? { ...idle, steering: scenario.steering, throttle: true }
         : null,
     verdict({ scene, vehicle }) {
-      const bounds = pavementBounds(scene, vehicle);
-      assert.ok(vehicle.course.l > bounds.left && vehicle.course.l < bounds.right, 'did not return to the road');
+      assert.ok(onRoad(scene, vehicle), 'did not return to the road');
       assert.ok(Math.hypot(vehicle.longitudinalSpeed, vehicle.lateralSpeed) > 20, 'did not drive on after the limit');
     },
   },
