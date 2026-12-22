@@ -14,7 +14,7 @@ import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
 /** The racing line procedure: its name, version and the values deciding its lines. */
 export const RACING_LINE_PROCEDURE = Object.freeze({
   name: 'superoutride.racing-line',
-  version: 5,
+  version: 6,
   /**
    * Per square metre: the length weights λ the lines are solved for, ascending from 0 (the minimum-curvature lines),
    * each from the lines of the one before; the one whose lines the timing driver drives fastest is chosen. Author
@@ -33,8 +33,8 @@ export const RACING_LINE_PROCEDURE = Object.freeze({
   driver: PLANNED_DRIVER,
   /**
    * Metres: the width of the vehicle the lines are solved for, every course's (K, 2026-10-26), and the room it keeps
-   * from the road's edges and from a fixed body standing on the road. A line keeps half the width plus the room from
-   * each.
+   * from the road's edges and from a fixed body, on the road or beside it. A line keeps half the width plus the room
+   * from each.
    */
   vehicleWidth: 2,
   edgeClearance: 0.3,
@@ -51,7 +51,7 @@ export const RACING_LINE_PROCEDURE = Object.freeze({
   complementarity: 1e-14,
   /** The centring of each interior-point step. */
   centring: 0.1,
-  /** Metres: the least width of a lateral's bounds (a gap too narrow for its margins bounds it to its middle). */
+  /** Metres: the least width of a lateral's bounds (a gap too narrow for its margins bounds it to their middle). */
   leastWidth: 1e-4,
   /** The saved laterals' resolution in metres. */
   resolution: 0.001,
@@ -144,7 +144,7 @@ export interface RacingLineCorridor {
  * For a length weight λ they minimise `Σ m κ² + λ Σ len`: the summed squared path
  * curvature, measured on the chords between the stations' points as the planned driver reads it and weighted by the
  * chords' mean length, plus λ times the lines' length, the sum of their chords. They are kept within the road each line
- * drives less its margins from the road's edges and the fixed bodies on it, and solved jointly over the course graph as
+ * drives less its margins from the road's edges and the fixed bodies, and solved jointly over the course graph as
  * one sparse problem: every seam shares one lateral among the lines ending and beginning there, and curvature terms span
  * each seam, so the slope carries across it. Of the procedure's length weights, the one whose lines `time` (each timing vehicle's seconds on them) sums least
  * is chosen, the smaller on a tie.
@@ -245,8 +245,8 @@ function layoutLines(course: CompiledCourse): { lines: Line[]; count: number } {
 }
 
 /**
- * The corridor the racing lines of `course` keep to, decided before they are solved: at each sample the widest gap the
- * fixed bodies leave on the road its line drives, less its margins (`lineBounds`); at a seam the overlap of every
+ * The corridor the racing lines of `course` keep to, decided before they are solved: at each sample the widest room the
+ * fixed bodies leave on the road its line drives, within its margins (`lineBounds`); at a seam the overlap of every
  * line's meeting there. Where the margins leave less than the procedure's least width, or a seam's lines do not
  * overlap, the bounds are the least width about the middle, and the place is a relaxation.
  */
@@ -311,10 +311,10 @@ function sampleBodies(line: Line): CourseObject[][] {
 }
 
 /**
- * The bounds of `line` at station `s`: of the gaps that `bodies` standing on the road it drives leave between its edges,
- * the widest less its margins, half the procedure's vehicle width plus its clearance from an edge or a body on each
- * side. A gap narrower than its margins bounds the line to the least width about its middle, a relaxation; a road the
- * bodies close throws.
+ * The bounds of `line` at station `s`: the widest room that the edges of the road it drives and `bodies` leave the
+ * middle of the procedure's vehicle, half its width plus their clearance from each. A body keeps its clearance wherever
+ * it stands, on the road or beside it, so the bounds move no farther than it does. A gap narrower than its margins bounds
+ * the line to the least width about their middle, a relaxation; a road the bodies close throws.
  */
 function lineBounds(
   line: Line,
@@ -323,28 +323,23 @@ function lineBounds(
   procedure: RacingLineProcedure,
 ): { lower: number; upper: number; relaxation: CorridorRelaxation | null } {
   const [left, right] = roadAt(line, s);
-  const edge = procedure.vehicleWidth / 2 + procedure.edgeClearance,
-    body = procedure.vehicleWidth / 2 + procedure.bodyClearance;
-  const standing = bodies
-    .map((object) => [object.l - object.width / 2, object.l + object.width / 2] as const)
-    .filter(([a, b]) => b > left && a < right)
-    .sort(([a], [b]) => a - b);
-  // The widest gap less its margins (its room, negative where the margins overlap), the leftmost of equals; a gap
-  // beside a body keeps the body's margin on that side.
-  type Gap = { lower: number; upper: number; from: number; to: number; room: number; body: boolean };
+  const body = procedure.vehicleWidth / 2 + procedure.bodyClearance;
+  const least = left + procedure.vehicleWidth / 2 + procedure.edgeClearance,
+    most = right - procedure.vehicleWidth / 2 - procedure.edgeClearance;
+  // The road's gaps from its left, each from what closes it on the left (`from`) to a body or the right edge: the
+  // widest within its margins, the leftmost of equals.
+  type Gap = { readonly lower: number; readonly upper: number; readonly width: number };
   let best: Gap | null = null;
-  let [from, fromBody] = [left, false];
-  const gap = (to: number, toBody: boolean) => {
-    const [fromMargin, toMargin] = [fromBody ? body : edge, toBody ? body : edge];
-    const [lower, upper, room] = [from + fromMargin, to - toMargin, to - from - fromMargin - toMargin];
-    if (to > from && room > (best?.room ?? -Infinity))
-      best = { lower, upper, from, to, room, body: fromBody || toBody };
+  let [from, lower] = [left, least];
+  const gap = (to: number, upper: number) => {
+    if (to > from && (!best || upper - lower > best.upper - best.lower)) best = { lower, upper, width: to - from };
   };
+  const standing = bodies.map(({ l, width }) => [l - width / 2, l + width / 2] as const).sort(([a], [b]) => a - b);
   for (const [a, b] of standing) {
-    gap(a, true);
-    if (b > from) [from, fromBody] = [b, true];
+    gap(Math.min(a, right), Math.min(a - body, most));
+    [from, lower] = [Math.max(from, b), Math.max(lower, b + body)];
   }
-  gap(right, false);
+  gap(right, most);
   const chosen = best as Gap | null;
   if (!chosen)
     throw new AdmissionError(
@@ -352,19 +347,18 @@ function lineBounds(
       `/sections/${line.section.id}`,
       `Bodies close the road at station ${s.toFixed(3)} m`,
     );
-  if (chosen.room >= 0) return { lower: chosen.lower, upper: chosen.upper, relaxation: null };
-  const middle = (chosen.from + chosen.to) / 2,
-    width = chosen.to - chosen.from;
+  if (chosen.upper >= chosen.lower) return { lower: chosen.lower, upper: chosen.upper, relaxation: null };
+  const middle = (chosen.lower + chosen.upper) / 2;
   return {
     lower: middle - procedure.leastWidth / 2,
     upper: middle + procedure.leastWidth / 2,
     relaxation: {
-      kind: width >= procedure.vehicleWidth ? 'clearance' : 'vehicle',
+      kind: chosen.width >= procedure.vehicleWidth ? 'clearance' : 'vehicle',
       section: line.section.id,
       station: s,
-      constraint: chosen.body ? 'body' : 'edges',
-      width,
-      relaxed: -chosen.room,
+      constraint: chosen.lower > least || chosen.upper < most ? 'body' : 'edges',
+      width: chosen.width,
+      relaxed: chosen.lower - chosen.upper,
     },
   };
 }
