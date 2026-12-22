@@ -8,6 +8,10 @@ import { SIM_DT } from '../race/fixed-step.js';
 import type { CompiledDrivingDefinition } from '../vehicle/compiled-driving-definition.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import { fuelCutRpm, sampleEngineTorque } from '../vehicle/physics/automatic-powertrain.js';
+import {
+  KILOMETERS_PER_HOUR_PER_METER_PER_SECOND,
+  rollingDrivenWheelOmega,
+} from '../vehicle/physics/vehicle-definitions.js';
 import { createVehicleModel } from '../vehicle/physics/vehicle-model.js';
 import { createHeldVehicle, updateHeldVehicle } from '../vehicle/physics/vehicle-physics.js';
 import {
@@ -187,13 +191,14 @@ export interface VehicleCardColor {
   readonly changes: boolean;
 }
 
-/** Each gear's road speed at redline (km/h), at the rolling radius of the wheels taking more than half the drive. */
-function gearSpeeds(vehicle: CompiledVehicleDefinition) {
+/** Each gear's road speed at redline (km/h), its driven wheels rolling as the shifts read them. */
+export function gearSpeeds(vehicle: Pick<CompiledVehicleDefinition, 'compiledVehicle'>) {
   const v = vehicle.compiledVehicle,
     p = v.powertrain;
-  const radius = (v.frontDriveTorqueFraction > 0.5 ? v.frontStation : v.rearStation).rollingRadius;
-  const metersPerSecond = (p.redlineRpm / 60) * 2 * Math.PI * radius;
-  return p.gearRatios.map((gear) => (metersPerSecond * 3.6) / (gear * p.finalDriveRatio));
+  const metersPerSecond = ((p.redlineRpm / 60) * 2 * Math.PI) / rollingDrivenWheelOmega(v, 1, 1);
+  return p.gearRatios.map(
+    (gear) => (metersPerSecond * KILOMETERS_PER_HOUR_PER_METER_PER_SECOND) / (gear * p.finalDriveRatio),
+  );
 }
 
 /** A quantity of a vehicle's definition as SHEET writes it: to four significant figures, without trailing zeros. */

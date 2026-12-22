@@ -45,8 +45,9 @@ export interface WheelSolveInput {
   readonly rollingResistance: number;
   /** Actual torque delivered for this substep, after any external torque protection. */
   readonly driveTorque: number;
+  /** The pedal brake's torque on this wheel, after ABS where it acts (N m). */
   readonly brakeTorque: number;
-  /** The handbrake's torque on this wheel, added after ABS, which does not limit it (N m). */
+  /** The handbrake's torque on this wheel, which ABS does not limit: the wheel is braked by both (N m). */
   readonly handbrakeTorque: number;
   readonly dt: number;
 }
@@ -196,9 +197,9 @@ export function solveWheelOmega(
     characteristics,
     rollingResistance,
     driveTorque,
-    brakeTorque,
     dt,
   } = input;
+  const brakeTorque = input.brakeTorque + input.handbrakeTorque;
   // Contact velocity and the fall are fixed throughout the scalar solve, including its final force evaluation.
   scratch.referenceSpeed = Math.hypot(input.longitudinalVelocity, TIRE_LOW_SPEED_REGULARIZATION);
   scratch.fall = startingFall(input, scratch);
@@ -269,7 +270,8 @@ function netTorqueAtOmega(input: WheelSolveInput, scratch: TireForceScratch, res
 function wheelResidual(input: WheelSolveInput, scratch: TireForceScratch, positive: boolean, out: Float64Array): void {
   netTorqueAtOmega(input, scratch, out);
   const residual = out[0]! - input.driveTorque;
-  out[0]! = positive ? residual + input.brakeTorque : residual - input.brakeTorque;
+  const brakeTorque = input.brakeTorque + input.handbrakeTorque;
+  out[0]! = positive ? residual + brakeTorque : residual - brakeTorque;
 }
 
 function bisectMonotone(

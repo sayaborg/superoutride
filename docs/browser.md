@@ -287,7 +287,8 @@ A vehicle's page ([vehicle card](../src/shell/vehicle-card.ts)):
   in their curves' colors as the chart's legend on a dark ground, `REDLINE`, `MASS`, `P/W` (power to mass), `GEARS`
   with the final drive, and `DRIVE` (`RWD`, `FWD`, or `AWD` with its front and rear shares).
 - **More** (`BODY`): `YEAR`, `TYPE`, `LENGTH`, `WIDTH`, `HEIGHT`, `W/BASE`, `WEIGHT` (the shares on the front and rear
-  wheels) and `TOP` (the road speed at redline in top gear).
+  wheels) and `TOP` (the road speed at redline in top gear, the driven wheels rolling as
+  the shifts read them).
 - **The choice:** `COLOR` with the color's name in YELLOW, between WHITE `▲` and `▼` where UP and DOWN change it: in
   the normal font when the line then ends a tile inside the card, else in the small print, which holds the longest
   name, 24 characters (K, 2026-11-19).
@@ -786,7 +787,8 @@ grows from its centre (between columns 19 and 20) toward the steering actuator's
 pixels a side, white, so a key's rate-limited input grows to full and an analog input follows it. The throttle meter
 fills to the throttle actuator in green and the brake meter to the brake actuator in yellow; the part the protections
 take away shows red at the fill's end: the throttle beyond the powertrain's effective opening, and the brake beyond its
-share applied at the station whose share is smaller (`frontBrakeApplied`, `rearBrakeApplied`).
+share of the pedal brake applied at the station whose share is smaller (`frontBrakeApplied`, `rearBrakeApplied`), the
+handbrake apart.
 
 The tire gauge, above the speed, draws the player vehicle's axles from above in the
 [tire gauge](image-assets.md#text-tiles)'s pattern for its form: a car's front and rear axles as an H, each a line between
