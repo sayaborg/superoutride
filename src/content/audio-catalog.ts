@@ -1,5 +1,6 @@
 import type { AdmissionResult } from '../core/admission.js';
-import { compileAudioDocument, type CompiledAudioSettings } from '../audio/audio-document.js';
+import { compileAudioDocument } from '../audio/audio-document.js';
+import type { AudioSettings } from '../audio/audio-settings.js';
 import type { ContentDelivery } from './content-delivery.js';
 import { requireLoaded } from './content-load-error.js';
 import { admitSingleDocument, type DocumentSource } from './document-catalog.js';
@@ -8,14 +9,14 @@ import { admitSingleDocument, type DocumentSource } from './document-catalog.js'
 export const AUDIO_SETTINGS_ID = 'default';
 
 /** Admit the game-wide sound settings, from the build's file or delivery's manifest alike: one document, `default`. */
-export function compileAudioSettings(sources: readonly DocumentSource[]): AdmissionResult<CompiledAudioSettings> {
+export function compileAudioSettings(sources: readonly DocumentSource[]): AdmissionResult<AudioSettings> {
   const single = admitSingleDocument(sources, AUDIO_SETTINGS_ID, 'audio document');
   if (!single.ok) return single;
-  return compileAudioDocument(single.value.value, single.value.path, single.value.sha256);
+  return compileAudioDocument(single.value.value, single.value.path);
 }
 
 /** Transport verifies the saved bytes before admission; each composition loads the settings once. */
-export async function loadAudioSettings(content: ContentDelivery): Promise<CompiledAudioSettings> {
+export async function loadAudioSettings(content: ContentDelivery): Promise<AudioSettings> {
   const sources = await content.documents('audio');
   return requireLoaded(compileAudioSettings(sources));
 }

@@ -19,7 +19,6 @@ export interface MusicTrack {
   readonly selectionOrder: number;
   /** Seconds from the start of the decoded recording: playback returns from `end` to `start`. */
   readonly loop: Readonly<{ start: number; end: number }>;
-  readonly sha256: string;
 }
 
 export const MUSIC_DOCUMENT_FORMAT = 'superoutride.music';
@@ -30,12 +29,7 @@ export const MUSIC_DOCUMENT_VERSION = 1;
  * `selectionOrder` and `loop` with `0 <= start < end`. The recording's length and the catalog's rules are checked
  * where the recordings are admitted.
  */
-export function compileMusicDocument(
-  value: unknown,
-  id: string,
-  path: string,
-  sha256: string,
-): AdmissionResult<MusicTrack> {
+export function compileMusicDocument(value: unknown, id: string, path: string): AdmissionResult<MusicTrack> {
   return admit(path, () => {
     const v = readDocument(
       value,
@@ -52,6 +46,6 @@ export function compileMusicDocument(
     const start = readNumber(loop.start, '/loop/start', { min: 0 });
     const end = readNumber(loop.end, '/loop/end', { min: 0 });
     if (end <= start) throw new AdmissionError('invalid_value', '/loop/end', 'Expected the loop end after its start');
-    return Object.freeze({ id, title, selectionOrder, loop: Object.freeze({ start, end }), sha256 });
+    return Object.freeze({ id, title, selectionOrder, loop: Object.freeze({ start, end }) });
   });
 }

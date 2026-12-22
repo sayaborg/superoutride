@@ -1,12 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  accountRow,
-  NOT_PLACED_REASONS,
-  recordsRow,
-  unreadTable,
-  wholeTable,
-} from '../../tools/road-data/shared/read-account.ts';
+import { accountRow, NOT_PLACED_REASONS, recordsRow, wholeTable } from '../../tools/road-data/shared/read-account.ts';
 import { readPanoramaShapes } from '../../tools/road-data/pole-position-ii/pole-position-ii-backgrounds.ts';
 import { writer } from './program-writer.mjs';
 
@@ -17,7 +11,6 @@ test("an account's row balances: its records are those placed and those not plac
   // Its reasons in their one order, a reason with none left out.
   assert.deepEqual(made.notPlaced, { 'off-course': 1, unread: 3 });
   assert.ok(Object.isFrozen(made) && Object.isFrozen(made.notPlaced));
-  assert.deepEqual(unreadTable('palettes', 'M 0x2000', 7).notPlaced, { unread: 7 });
   // A row that does not balance, or counts no whole number of records, cannot be made.
   assert.throws(() => accountRow({ ...row, notPlaced: { unread: 3 } }), Error);
   assert.throws(() => accountRow({ ...row, notPlaced: { unread: 5 } }), Error);

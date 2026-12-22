@@ -22,11 +22,7 @@ export function surfaceSoundDocument(surfaces: Readonly<Record<string, SurfaceSo
  * Admit the `superoutride.surface-sounds` version 1 document: one record per material ID. The reader checks format,
  * version and field shapes; `compileSurfaceSound` alone validates the values.
  */
-export function compileSurfaceSoundDocument(
-  value: unknown,
-  path: string,
-  sha256: string,
-): AdmissionResult<CompiledSurfaceSounds> {
+export function compileSurfaceSoundDocument(value: unknown, path: string): AdmissionResult<CompiledSurfaceSounds> {
   return admit(path, () => {
     const v = readDocument(
       value,
@@ -54,6 +50,6 @@ export function compileSurfaceSoundDocument(
         (path) => relativePointer(path, at),
       );
     });
-    return Object.freeze({ surfaces, sha256 });
+    return Object.freeze({ surfaces });
   });
 }

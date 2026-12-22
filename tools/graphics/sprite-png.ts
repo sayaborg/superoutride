@@ -4,7 +4,7 @@ import { SPRITE_SOURCE_PIXEL_LIMIT, type SourceImage } from './sprite-source-com
 
 export const SPRITE_PNG_BYTE_LIMIT = 32 * 1024 * 1024;
 
-/** Same pinned pngjs decoder in Node and the authoring browser; no canvas color conversion. */
+/** The pinned pngjs decoder; no color conversion. */
 export async function decodeSpritePng(
   bytes: Uint8Array,
   PNG: typeof PngDecoder,
@@ -59,7 +59,7 @@ export async function decodeSpritePng(
   return { width, height, pixels };
 }
 
-/** An image as an 8-bit RGBA PNG by the same pinned pngjs, in Node and the authoring browser. */
+/** An image as an 8-bit RGBA PNG by the same pinned pngjs. */
 export function encodeSpritePng(image: SourceImage, PNG: typeof PngDecoder): Uint8Array<ArrayBuffer> {
   const png = new PNG({ width: image.width, height: image.height });
   image.pixels.forEach((pixel, i) => {

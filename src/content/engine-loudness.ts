@@ -63,7 +63,7 @@ export function engineLoudnessInputs(
   );
 }
 
-const SOUND_OUTSIDE = new Set(['id', 'sha256', 'metadata']);
+const SOUND_OUTSIDE = new Set(['id', 'metadata']);
 
 export async function engineLoudnessSources(
   vehicles: readonly CompiledVehicleDefinition[],

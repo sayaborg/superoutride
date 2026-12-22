@@ -31,7 +31,7 @@ import { compileSurfaceMaterials } from '../../src/content/surface-material-cata
 import { resolveSurfaceSoundRecords } from '../../src/audio/surface-sounds.js';
 import { compileSurfaceSounds } from '../../src/content/surface-sound-catalog.js';
 import { compileAudioSettings } from '../../src/content/audio-catalog.js';
-import type { CompiledAudioSettings } from '../../src/audio/audio-document.js';
+import type { AudioSettings } from '../../src/audio/audio-settings.js';
 import { ENGINE_LOUDNESS_ID } from '../../src/content/engine-loudness.js';
 import { readVehicleCatalog, readVehicleDocuments } from './vehicle-folders.js';
 import { compilePuffs } from '../../src/content/puff-catalog.js';
@@ -88,7 +88,7 @@ export interface RunInputs {
   readonly materials: SurfaceMaterialCatalog;
   readonly definitions: VehicleDefinitions;
   /** The game-wide sound settings, which the engine loudness is measured with. */
-  readonly audio: CompiledAudioSettings;
+  readonly audio: AudioSettings;
   readonly courses: readonly CompiledCourse[];
 }
 

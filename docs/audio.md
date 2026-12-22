@@ -66,7 +66,7 @@ compiles a document: [`compileEngineSoundDocument`](../src/audio/engine-sound-do
 field shapes with the admission toolkit and leaves value validation to `compileEngineSound`, whose failure is an
 `invalid_value` diagnostic at the field the rule reads (`/exhaust/tubes/0/length`, `/exhaust/tubes/2/from`,
 `/exhaust/diameter`, `/exhaust/valve/open`), or at `/exhaust/tubes` for the rules over the tubes together; the
-`CompiledEngineSound` adds the sound ID and the delivered bytes' SHA-256. Firing phases are used exactly as written. The
+`CompiledEngineSound` adds the sound ID. Firing phases are used exactly as written. The
 content layer ([engine-sound catalog](../src/content/engine-sound-catalog.ts)) admits every document, delivers it as
 kind `engine-sound` and passes the catalog to the vehicle catalog, whose listings resolve their `sound` in it; the same
 sample-free engine kernel plays every sound. DEV's ENGINE SOUNDS panel ([Browser](browser.md#sound-controls)) changes a

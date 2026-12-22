@@ -102,10 +102,6 @@ export function recordsRow<T extends object>(row: {
 export const wholeTable = (table: string, read: string, records: number) =>
   accountRow({ table, read, records, placed: records, whole: true });
 
-/** A table the conversion does not read at all: every one of its records `unread`. */
-export const unreadTable = (table: string, read: string, records: number) =>
-  accountRow({ table, read, records, placed: 0, notPlaced: { unread: records } });
-
 /** An original's account, its rows frozen in their order. */
 export const readAccount = (rows: readonly AccountRow[]): ReadAccount => Object.freeze([...rows]);
 

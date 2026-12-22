@@ -100,10 +100,9 @@ export interface PuffDocument {
   readonly events: Readonly<Record<PuffEvent, PuffEventRecord>>;
 }
 
-/** The admitted puffs: the document and its delivered SHA-256. */
+/** The admitted puffs. */
 export interface CompiledPuffs {
   readonly source: PuffDocument;
-  readonly sha256: string;
 }
 
 const MOTION_KEYS = [
@@ -167,7 +166,6 @@ export function checkPuffMass(record: Pick<PuffGroundRecord, 'kilogramsPerPuff'>
 export function compilePuffDocument(
   value: unknown,
   path: string,
-  sha256: string,
   materialIds: readonly string[],
 ): AdmissionResult<CompiledPuffs> {
   return admit(path, () => {
@@ -261,7 +259,7 @@ export function compilePuffDocument(
       sides,
       events,
     }) as PuffDocument;
-    return Object.freeze({ source, sha256 });
+    return Object.freeze({ source });
   });
 }
 
@@ -272,7 +270,7 @@ export function compilePuffs(
 ): AdmissionResult<CompiledPuffs> {
   const single = admitSingleDocument(sources, PUFFS_ID, 'puff document');
   if (!single.ok) return single;
-  return compilePuffDocument(single.value.value, single.value.path, single.value.sha256, materialIds);
+  return compilePuffDocument(single.value.value, single.value.path, materialIds);
 }
 
 /**

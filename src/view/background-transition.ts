@@ -78,8 +78,3 @@ export function skyPainter(sky: RouteSky, camera: PseudoCamera, yaw: number, hei
     }
   };
 }
-
-/** Draw `sky` over the whole of `target`, a frame of fineness `k` (`skyPainter`). */
-export function drawSky(target: SoftwareSurface, sky: RouteSky, camera: PseudoCamera, yaw: number, k = 1): void {
-  skyPainter(sky, camera, yaw, target.height, k)(target, 0, target.height, 0, target.width);
-}

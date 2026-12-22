@@ -10,9 +10,6 @@ import { metresAPosition } from '../shared/road-position.js';
 import { FRAMES_A_SECOND } from '../taito/z-system-display.js';
 import { CAR_DISTANCE } from './continental-circus-road-picture.js';
 
-/** Its courses, BRAZIL to JAPAN, in the program's order (its names at M 0x46FA). */
-export const COURSES = 8;
-
 /**
  * A road position, metres: the speedometer shows the frame's step itself as km/h (M 0x37F0, the sub program setting it
  * to the speed word shifted right 5 as it advances the road by it, S 0x670C to 0x6716), its tasks running once a frame
