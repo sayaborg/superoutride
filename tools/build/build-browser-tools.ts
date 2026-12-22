@@ -16,7 +16,6 @@ await build({
     'tools/course-editor/course-editor.ts',
     'tools/browser-shared/compile-worker.ts',
     'tools/course-editor/findings-worker.ts',
-    'tools/workbench/measure-worker.ts',
     'tools/sprite-editor/sprite-import-worker.ts',
     'tools/sprite-editor/sprite-look-worker.ts',
     'tools/sprite-editor/sprite-rom-worker.ts',

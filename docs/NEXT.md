@@ -29,6 +29,14 @@ To do, in order:
 7. [RD-6e](#courses-of-the-originals), once K's recordings come.
 8. [Stage 16](#stage-16--produce-product-courses).
 
+## Stage AT — The third audit, by principles
+
+K's third audit (2026-12-22), mended by principles rather than item by item; the last part removes this section. Each
+part keeps its one line here and removes it when it is done:
+
+- AT-1, writes and measurements are one plan: opening `content/` to write, who writes each place, and the measurement
+  plan.
+
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,
@@ -711,7 +719,7 @@ the PNG codec carries its license.
 | Course editor | in the course screen | `tools/course-editor/` | the workbench's Course module and course-\* screens; a Run of its course |
 | Sprite editor | `sprite-editor.html` | `tools/sprite-editor/` | product pictures and everything the Sprites module does                  |
 | Course viewer | `course-viewer.html` | `tools/course-viewer/` | the course screen: the current build, the editor's compile once editing  |
-| Workbench     | `workbench.html`     | `tools/workbench/`     | Documents, Changes, Measure, Run and Music                               |
+| Workbench     | `workbench.html`     | `tools/workbench/`     | Documents, Changes, Run and Music                                        |
 
 **Shared parts.** What two or more pages use is in `tools/browser-shared/` once; each page holds only its screens:
 `published-store.ts`; the editing pages' frame (the part of `workbench.ts` that does not depend on a screen: the

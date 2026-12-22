@@ -606,8 +606,7 @@ exhaust throws a flame at each afterfire and as the fuel is cut. A puff is a clu
 spreads, an opaque picture like the rest, hidden by what stands before it ([Puffs](puffs.md)). Courses and assets
 are saved files.
 Courses, images and definitions are saved documents. One authoring core compiles them for the build, the CLI and the
-workbench. The workbench is a browser page served with each build: it edits documents, previews measured racing lines
-and reference times, authors sprites and palettes, and starts the game on its own build. Its changes leave as one
+workbench. The workbench is a browser page served with each build: it edits documents, authors sprites and palettes, and starts the game on its own build. Its changes leave as one
 archive of documents. [Development](development.md) owns the commands.
 
 The workbench's course editor shows how a course is written as well as how it looks: repeats and single elements,
