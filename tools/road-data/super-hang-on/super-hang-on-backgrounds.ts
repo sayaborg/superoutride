@@ -36,21 +36,23 @@ export const backgroundNumber = (main: Uint8Array, course: number, order: number
 
 /**
  * Background `number`'s palettes: the long at 0x1E06 + 4 × number points at {word count − 1, then that many byte pairs
- * {palette, source}}; each palette takes the 8 words at 0x21F2 + 16 × its source. Returns palette RAM's words (8 a
- * palette), the palettes it loads.
+ * {palette, source}}; each palette takes the 8 words at 0x21F2 + 16 × its source, a later pair's over an earlier's.
+ * Returns palette RAM's words (8 a palette), the palettes it loads, and each pair's palette in turn (`loads`).
  */
 export function backgroundPalettes(main: Uint8Array, number: number) {
   const address = long(main, PALETTE_LISTS + 4 * number);
   const count = word(main, address) + 1;
   const ram = new Map<number, number[]>();
+  const loads: number[] = [];
   for (let i = 0; i < count; i++) {
     const [palette, source] = [u8(main, address + 2 + 2 * i), u8(main, address + 3 + 2 * i)];
+    loads.push(palette);
     ram.set(
       palette,
       Array.from({ length: PALETTE }, (_, k) => word(main, PALETTE_SOURCES + 16 * source + 2 * k)),
     );
   }
-  return { address, palettes: ram };
+  return { address, palettes: ram, loads };
 }
 
 /** A part of a background's drawing: where it lies, its column and row, its size and its content's address. */

@@ -11,7 +11,14 @@ import { groundMaterial, isKerb } from '../shared/ground-material.js';
 import type { Material } from '../shared/road-surface.js';
 import type { Change } from '../shared/road-profile.js';
 import type { RomSet } from '../shared/rom-set.js';
-import { accountRow, readAccount, tally, type AccountRow, type NotPlacedReason } from '../shared/read-account.js';
+import {
+  accountRow,
+  readAccount,
+  tally,
+  type AccountRow,
+  type NotPlacedReason,
+  wholeTable,
+} from '../shared/read-account.js';
 import { cellPositionsOf } from '../shared/screen-frames.js';
 import { SkyBandsReport } from '../shared/sky-baking.js';
 import { lanesOverTwoRoads } from '../shared/two-roads.js';
@@ -484,9 +491,7 @@ export function ciscoHeatCourses(set: RomSet) {
   const vehicles = boardUses();
   // Its read account, a row a table: the sky's rows, then each stage's.
   const ramp = skyRamp(programOf(2), board, stagePalettes(main, 0)[1]).rows.length;
-  const account: AccountRow[] = [
-    accountRow({ table: "the sky's rows", read: 'R2 0x1B80', records: ramp, placed: ramp }),
-  ];
+  const account: AccountRow[] = [wholeTable("the sky's rows", 'R2 0x1B80', ramp)];
   objects.forEach(({ plain, colors }, stage) => {
     for (const o of plain) {
       if (o.face) continue;

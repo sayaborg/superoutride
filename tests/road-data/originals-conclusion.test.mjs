@@ -45,6 +45,7 @@ const raised = (overrides = {}) => ({
   ]),
   writes: new Map([['courses/a.course.json', new TextEncoder().encode('new')]]),
   drawn: new Set(['x']),
+  changed: ['a'],
   ...overrides,
 });
 
@@ -86,4 +87,15 @@ test('a sound raise makes a place that is not there', async (t) => {
   const written = await conclude(raised(), false, ['x']);
   assert.deepEqual([written.ok, written.written], [true, true]);
   assert.deepEqual(await files(), { 'courses/a.course.json': 'new' });
+});
+
+test('a course a raise only removes asks for the measuring again', async (t) => {
+  const { originals, files, conclude } = await place(t);
+  await writeFile(path.join(originals, 'courses/gone.course.json'), 'gone');
+  const given = raised({ writes: new Map(), changed: [] });
+  const checked = await conclude(given, true, ['x']);
+  assert.deepEqual([checked.changedCourses, checked.measure], [['gone'], null]);
+  const written = await conclude(given, false, ['x']);
+  assert.deepEqual([written.changedCourses, written.measure], [['gone'], 'npm run measure -- generate']);
+  assert.equal((await files())['courses/gone.course.json'], undefined);
 });

@@ -73,10 +73,12 @@ export function superHangOnAccount(
     sections.flatMap(({ c, order }) => {
       const map = backgroundMap(main, c, order);
       const named = new Set(bandCells.map(([row, column]) => (map[row! * MAP_COLUMNS + column!]! >> 5) & 0x7f));
-      return [...backgroundPalettes(main, backgroundNumber(main, c, order)).palettes.keys()].map((p) => named.has(p));
+      const { loads } = backgroundPalettes(main, backgroundNumber(main, c, order));
+      return loads.map((p, k) => named.has(p) && !loads.includes(p, k + 1));
     }),
-    // A palette its background's list loads but none of its tiles names (another background's) draws nothing.
-    (named) => (named ? 'placed' : 'empty'),
+    // A palette its background's list loads but none of its tiles names (another background's), or loads again, draws
+    // nothing.
+    (shown) => (shown ? 'placed' : 'empty'),
   );
   return readAccount([
     recordsRow({

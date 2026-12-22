@@ -76,7 +76,7 @@ import {
   type ChaseHqRecord,
 } from './chase-hq-road.js';
 import { chaseHqPixelLaterals } from './chase-hq-things.js';
-import { accountRow, readAccount, tally } from '../shared/read-account.js';
+import { accountRow, readAccount, tally, wholeTable } from '../shared/read-account.js';
 import { SECTION_RECORDS, stepHeights } from '../taito/course-records.js';
 
 export const CHASE_HQ_CONVERSION_VERSION = 33;
@@ -758,7 +758,7 @@ export function chaseHqCourses(set: RomSet) {
     accountRow({ table: 'far bands', read: 'M 0x60A4', ...shownOf(counted.read.sets, counted.shown.sets) }),
     accountRow({ table: 'nearer bands', read: 'M 0x6048', ...shownOf(counted.read.modes, counted.shown.modes) }),
     accountRow({ table: "scenes' colors", read: 'M 0xEA6', ...shownOf(counted.read.scenes, counted.shown.scenes) }),
-    accountRow({ table: 'sky changes', read: 'M 0x5FA0', records: counted.changes, placed: counted.changes }),
+    wholeTable('sky changes', 'M 0x5FA0', counted.changes),
     accountRow({
       table: 'road palette',
       read: 'M 0xF20',
@@ -767,8 +767,8 @@ export function chaseHqCourses(set: RomSet) {
         counted.shown.palettes.has(v) ? 'placed' : counted.changed.has(v) ? 'effect' : 'unread',
       ),
     }),
-    accountRow({ table: "stages' edge colors", read: 'M 0xE46', records: STAGES, placed: STAGES }),
-    accountRow({ table: 'dirt road', read: 'S 0x4ED2', records: counted.dirt, placed: counted.dirt }),
+    wholeTable("stages' edge colors", 'M 0xE46', STAGES),
+    wholeTable('dirt road', 'S 0x4ED2', counted.dirt),
     accountRow({
       table: 'tunnels',
       read: 'S 0x340C',
