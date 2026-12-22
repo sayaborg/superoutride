@@ -7,7 +7,7 @@ import test from 'node:test';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { compileContent } from '../../tools/authoring/compile-content.ts';
 import { requireKnownPlaces } from '../../tools/authoring/content-places.ts';
-import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
+import { openContentToRead } from '../../tools/node/node-content-store.ts';
 
 const bytes = (text) => new TextEncoder().encode(text);
 
@@ -18,7 +18,7 @@ async function directoryOf(files) {
     await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
     await writeFile(path.join(directory, file), text);
   }
-  return { directory, store: createNodeContentStore(pathToFileURL(`${directory}/`)) };
+  return { directory, store: openContentToRead('a test', pathToFileURL(`${directory}/`)).store };
 }
 
 // The root, `''`, and a directory below it list and read alike in every store, seen through changes or not (C07).

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { CONTENT_PATH, type ContentStore } from '../authoring/content-store.js';
 import { AuthoringError } from '../authoring/authoring-error.js';
 import { contentWriter, type ContentWriter } from '../authoring/content-places.js';
@@ -11,71 +11,60 @@ import { contentWriter, type ContentWriter } from '../authoring/content-places.j
 /** The repository's `content/` directory. */
 export const CONTENT_ROOT = new URL('../../content/', import.meta.url);
 
+/** `content/` opened to read (`openContentToRead`), until it is disposed or the process ends. */
+export interface ReadContent extends Disposable {
+  /** The files as they are, no command writing them. */
+  readonly store: ContentStore;
+}
+
 /**
- * The content store over a directory of the file system, as a command that only reads takes it. While the record of a
- * change set lies there (one being written, or stopped part way), every read is refused, saying so: reading mends
- * nothing.
+ * Open the files under `root` for `command` to read: the one way a command that writes nothing there reads them. It opens
+ * them before its first reading and holds them until its last, so everything it reads is of one version. Any number of
+ * commands read at once; while one has them open to write, this one is refused, naming it. While the record of a change
+ * set stopped part way lies there it is refused too, saying so: reading mends nothing.
  */
-export function createNodeContentStore(root: URL = CONTENT_ROOT): ContentStore {
-  const files = directoryStore(root);
-  let settled: Promise<void> | null = null;
-  const once = () => (settled ??= requireSettled(root));
-  return Object.freeze({
-    read: (path: string) => once().then(() => files.read(path)),
-    list: (directory: string) => once().then(() => files.list(directory)),
-    paths: (directory: string) => once().then(() => files.paths(directory)),
-  });
-}
-
-/** Refuse `root` while the record of a change set lies there. */
-export async function requireSettled(root: URL = CONTENT_ROOT): Promise<void> {
-  const journal = path.join(fileURLToPath(root), JOURNAL);
-  try {
-    await lstat(journal);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
-    throw ioFailure(journal, 'read', error);
+export function openContentToRead(command: string, root: URL = CONTENT_ROOT): ReadContent {
+  const directory = fileURLToPath(root);
+  const close = hold(directory, command, 'read');
+  const journal = path.join(directory, JOURNAL);
+  if (existsSync(journal)) {
+    close();
+    throw new AuthoringError([
+      {
+        kind: 'tool',
+        code: 'content_unsettled',
+        path: `/${path.relative(process.cwd(), journal)}`,
+        message: `A change of ${shown(directory)} was stopped part way; the next command that writes it settles it first`,
+      },
+    ]);
   }
-  throw new AuthoringError([
-    {
-      kind: 'tool',
-      code: 'content_unsettled',
-      path: `/${path.relative(process.cwd(), journal)}`,
-      message: `A change of ${shown(fileURLToPath(root))} is being written or was stopped part way; the next command that writes it settles it first`,
-    },
-  ]);
+  return Object.freeze({ store: directoryStore(root), [Symbol.dispose]: close });
 }
 
-/** The files of a directory, as they are. */
-function directoryStore(root: URL): ContentStore {
+/**
+ * The files of a directory, as they are. A command reads `content/` through what it opened (`openContent`,
+ * `openContentToRead`); only a worker of a command that has it open reads it so.
+ */
+export function directoryStore(root: URL): ContentStore {
+  const files = async (directory: string, recursive: boolean) => {
+    const at = fileURLToPath(new URL(directory ? `${directory}/` : './', root));
+    // A directory that is absent holds nothing; whatever else cannot be listed is a failure.
+    if (!existsSync(at)) return [];
+    return (
+      (await readdir(at, { withFileTypes: true, recursive }))
+        // A name starting with a dot is the system's, a holder's or a change set's, never content (`CONTENT_PATH`).
+        .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+        .map((entry) => path.relative(at, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
+        .sort()
+    );
+  };
   return Object.freeze({
     read: async (path: string) => new Uint8Array(await readFile(new URL(path, root))),
-    async list(directory: string) {
-      try {
-        return (await readdir(new URL(directory ? `${directory}/` : './', root), { withFileTypes: true }))
-          .filter((entry) => entry.isFile())
-          .map((entry) => entry.name)
-          .sort();
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
-        throw error;
-      }
-    },
-    async paths(directory: string) {
-      try {
-        const entries = await readdir(new URL(directory ? `${directory}/` : './', root), { recursive: true });
-        const files = [];
-        for (const entry of entries) {
-          const found = path.posix.join(directory, entry.split(path.sep).join('/'));
-          // A name starting with a dot is the system's or a change set's, never content (`CONTENT_PATH`).
-          if (CONTENT_PATH.test(found) && (await lstat(new URL(found, root))).isFile()) files.push(found);
-        }
-        return files.sort();
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
-        throw error;
-      }
-    },
+    list: (directory: string) => files(directory, false),
+    paths: async (directory: string) =>
+      (await files(directory, true))
+        .map((file) => path.posix.join(directory, file))
+        .filter((file) => CONTENT_PATH.test(file)),
   });
 }
 
@@ -139,13 +128,13 @@ export const ioFailure = (file: string, what: string, error: unknown) => {
   );
 };
 
-/** The lock a command writing `content/` holds (`holdWriting`), and the file naming the command that holds it. */
-const WRITER_LOCK = '.content-writer.lock';
-const WRITER_NAME = '.content-writer';
+/** The lock every command that opens `content/` holds (`hold`), and the names of the files saying who holds it. */
+const LOCK = '.content-lock';
+const HOLDER = /^\.content-holder-(\d+)-/;
 
 /** `content/` opened to write (`openContent`), until it is disposed or the process ends. */
 export interface OpenContent extends Disposable {
-  /** The files as they are, no other command writing them. */
+  /** The files as they are, no other command reading or writing them. */
   readonly store: ContentStore;
   /** Apply a change set of the writer's own files: all of it, or, whatever fails or stops it, none. */
   apply(changes: readonly ContentChange[]): Promise<void>;
@@ -153,8 +142,8 @@ export interface OpenContent extends Disposable {
 
 /**
  * Open the files under `root` for `command` to write, as `writer`: the one way anything is written there. A command opens
- * them before it reads what its changes are made from, so nothing another command writes comes between. One command
- * writes at a time: while another has them open, this one is refused, naming it. A change set that one before left
+ * them before it reads what its changes are made from, so nothing another command writes comes between. A command
+ * writes alone: while others have them open, to read or to write, this one is refused, naming them. A change set that one before left
  * unfinished (its process ended while applying) is settled here, before anything is read: undone, or finished when it was
  * marked applied.
  */
@@ -165,10 +154,10 @@ export async function openContent(
   files: ChangeFiles = nodeFiles,
 ): Promise<OpenContent> {
   const directory = fileURLToPath(root);
-  const release = holdWriting(directory, command);
+  const release = hold(directory, command, 'write');
   let open = true;
   const close = () => {
-    if (open) release();
+    release();
     open = false;
   };
   try {
@@ -201,43 +190,70 @@ export async function openContent(
 }
 
 /**
- * Hold the right to write `directory` for `command`, or refuse, naming the command that holds it. It is a lock of the
- * operating system's (SQLite's, on a file kept for it), which goes with the process that took it however that ends, so
- * none is ever left behind. Returns its release.
+ * Hold `directory` for `command` to read, with any others that read it, or to write, alone; or refuse, naming the commands
+ * that hold it. It is a lock of the operating system's (SQLite's, on a file kept for it), which goes with the process
+ * that took it however that ends, so none is ever left behind. Each holder's name lies beside the lock while it holds it;
+ * one whose process was killed leaves its name, which the next to write clears. Returns its release.
  */
-function holdWriting(directory: string, command: string): () => void {
-  const name = path.join(directory, WRITER_NAME);
+function hold(directory: string, command: string, to: 'read' | 'write'): () => void {
+  const name = path.join(directory, `.content-holder-${process.pid}-${randomUUID()}`);
+  // A command refused the right to write keeps readers out while it asks, so a reader asks for a moment.
   let lock: DatabaseSync | null = null;
+  const release = () => {
+    if (!lock) return;
+    process.off('exit', release);
+    rmSync(name, { force: true });
+    lock.close();
+    lock = null;
+  };
   try {
-    lock = new DatabaseSync(path.join(directory, WRITER_LOCK));
-    lock.exec('PRAGMA journal_mode = MEMORY; BEGIN IMMEDIATE');
-    writeFileSync(name, `${command} (process ${process.pid})`);
+    lock = new DatabaseSync(path.join(directory, LOCK), { timeout: to === 'read' ? 500 : 0 });
+    // The lock to read is taken by the transaction's first reading and held until its end.
+    lock.exec(to === 'read' ? 'BEGIN; SELECT 1 FROM sqlite_master' : 'BEGIN EXCLUSIVE');
+    if (to === 'write') for (const { file } of holders(directory)) rmSync(file, { force: true });
+    writeFileSync(name, `${command} (process ${process.pid}) has ${shown(directory)} open to ${to}`);
+    process.on('exit', release);
+    return release;
   } catch (error) {
-    lock?.close();
-    if ((error as { errcode?: number }).errcode !== SQLITE_BUSY) throw ioFailure(directory, 'opened to write', error);
+    release();
+    if ((error as { errcode?: number }).errcode !== SQLITE_BUSY) throw ioFailure(directory, `opened to ${to}`, error);
+    const names = holders(directory).flatMap(({ file, process }) => (runs(process) ? (textOf(file) ?? []) : []));
+    // A holder's name is not there for the moment between its lock and its writing.
+    if (!names.length) names.push(`Another command has ${shown(directory)} open`);
     throw new AuthoringError([
       {
         kind: 'tool',
         code: 'content_in_use',
         path: `/${path.relative(process.cwd(), directory)}`,
-        message: `${holderIn(name)} has ${shown(directory)} open to write; run ${command} again when it is done`,
+        message: `${names.join('; ')}: run ${command} again when it is closed`,
       },
     ]);
   }
-  const held = lock;
-  return () => {
-    rmSync(name, { force: true });
-    held.close();
-  };
 }
 const SQLITE_BUSY = 5;
 
-/** Who the file `name` says holds the lock; it is not there for the moment between the lock and its writing. */
-function holderIn(name: string): string {
+/** The files naming a holder of `directory`, each with its process. */
+const holders = (directory: string) =>
+  readdirSync(directory).flatMap((entry) => {
+    const [, process] = HOLDER.exec(entry) ?? [];
+    return process === undefined ? [] : [{ file: path.join(directory, entry), process: Number(process) }];
+  });
+
+/** Whether process `id` is running, this user's or another's. */
+function runs(id: number): boolean {
   try {
-    return readFileSync(name, 'utf8');
+    return process.kill(id, 0);
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'EPERM';
+  }
+}
+
+/** The text of `file`, or null when it has gone. */
+function textOf(file: string): string | null {
+  try {
+    return readFileSync(file, 'utf8');
   } catch {
-    return 'Another command';
+    return null;
   }
 }
 

@@ -21,9 +21,8 @@ import {
   valueOptions,
   atomicWrite,
   reportError,
-  jsonFile,
   outsideContent,
-  openCourseOutput,
+  openCourseContent,
 } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { readCourseStructure } from '../authoring/course-structure.js';
@@ -95,11 +94,13 @@ try {
   else if (CLEANING.includes(verb!)) await cleaningVerb(file);
   else if (verb === SAME) {
     options(args, {});
-    console.log(JSON.stringify({ ok: true, ...sameValueGroups((await jsonFile(file)).value as Json) }));
+    using content = await openCourseContent();
+    console.log(JSON.stringify({ ok: true, ...sameValueGroups((await content.document(file)) as Json) }));
   } else if (verb === FINDINGS) {
     // Findings never fail the command: they are printed, by kind, and the exit code is 0.
     const opts = options(args, valueOptions(['--step', '--tolerance', '--color-tolerance']));
-    const findings = courseFindings((await jsonFile(file)).value as Json, {
+    using content = await openCourseContent();
+    const findings = courseFindings((await content.document(file)) as Json, {
       step: numberOption(opts, '--step', { min: 1e-9 }, 0.001),
       tolerance: numberOption(opts, '--tolerance', { min: 0 }, 0.1),
       colorTolerance: numberOption(opts, '--color-tolerance', { min: 0 }, 1),
@@ -108,7 +109,8 @@ try {
   } else if (verb === 'structure') {
     // The form of the document as saved, compiled or not: read alone, without the content.
     const opts = options(args, valueOptions(['--section']));
-    const structure = readCourseStructure((await jsonFile(file)).value);
+    using content = await openCourseContent();
+    const structure = readCourseStructure(await content.document(file));
     const sections = opts.has('--section')
       ? structure.sections.filter((section) => section.id === opts.get('--section'))
       : structure.sections;
@@ -147,8 +149,8 @@ async function editVerb(file: string) {
     'remove-width': ['--element'],
   }[verb!]!;
   const opts = options(args, valueOptions([...flags, '--out']));
-  using output = await openCourseOutput(opts.get('--out'));
-  const document = (await jsonFile(file)).value as Json;
+  using content = await openCourseContent(opts.get('--out'));
+  const document = (await content.document(file)) as Json;
   const number = (flag: string) => numberOption(opts, flag);
   const pointer = (flag: string) => pointerText(opts.get(flag) ?? '', flag);
   let result: CourseEditResult;
@@ -210,7 +212,7 @@ async function editVerb(file: string) {
   else if (verb === 'remove-width') result = removeCourseWidthKnot(document, pointer('--element'));
   else result = { ok: true, ...normalizeCoursePositions(document) };
   requireInput(result.ok, '/edit', result.ok ? '' : result.reason);
-  await output?.write(result.document);
+  await content.write(result.document);
   console.log(JSON.stringify({ ok: true, changes: result.changes }));
 }
 
@@ -226,8 +228,8 @@ async function formVerb(file: string) {
     unbind: ['--lateral'],
   }[verb!]!;
   const opts = options(args, valueOptions([...flags, '--out']));
-  using output = await openCourseOutput(opts.get('--out'));
-  const document = (await jsonFile(file)).value as Json;
+  using content = await openCourseContent(opts.get('--out'));
+  const document = (await content.document(file)) as Json;
   const pointer = (flag: string) => pointerText(opts.get(flag) ?? '', flag);
   const lateral = pointer('--lateral');
   const [element, field] = [lateral.slice(0, lateral.lastIndexOf('/')), lateral.slice(lateral.lastIndexOf('/') + 1)];
@@ -251,7 +253,7 @@ async function formVerb(file: string) {
             )
           : unbindCourseLateral(document, element, field);
   requireInput(result.ok, result.ok ? '/operation' : (result.pointer ?? '/operation'), result.ok ? '' : result.reason);
-  await output?.write(result.document);
+  await content.write(result.document);
   console.log(JSON.stringify({ ok: true, shift: result.shift, changes: result.changes }));
 }
 
@@ -264,8 +266,8 @@ async function formVerb(file: string) {
 async function cleaningVerb(file: string) {
   const own = { round: ['--step', '--values'], merge: ['--color-tolerance'] }[verb!] ?? ['--tolerance'];
   const opts = options(args, valueOptions([...own, '--section', '--elements', '--kinds', '--apply', '--out']));
-  using output = await openCourseOutput(opts.get('--out'));
-  const document = (await jsonFile(file)).value as Json;
+  using content = await openCourseContent(opts.get('--out'));
+  const document = (await content.document(file)) as Json;
   const list = (flag: string) => (opts.has(flag) ? opts.get(flag)!.split(',') : undefined);
   requireInput(opts.has('--apply') || !opts.has('--out'), '/arguments', '--out writes what --apply applies');
   requireInput(!(opts.has('--section') && opts.has('--elements')), '/arguments', 'Choose --section or --elements');
@@ -307,7 +309,7 @@ async function cleaningVerb(file: string) {
     verb === 'join' || verb === 'remove-knots' ? tolerance('--tolerance', verb === 'join' ? 0.1 : 0) : null,
   );
   requireInput(result.ok, '/apply', result.ok ? '' : result.reason);
-  await output?.write(result.document);
+  await content.write(result.document);
   console.log(
     JSON.stringify({
       ok: true,
@@ -328,8 +330,9 @@ async function compiledCourseVerb(file: string) {
       : verb === 'report'
         ? ['--images', '--section', '--out', '--step']
         : ['--images', '--section', '--s', '--l', '--vehicle', '--out', '--start', '--end', '--step'];
-  const opts = options(args, valueOptions(flags)),
-    { course, content } = await loadCourse(file, opts.get('--images'));
+  const opts = options(args, valueOptions(flags));
+  using opened = await openCourseContent();
+  const { course, content } = await loadCourse(opened.store, file, opts.get('--images'));
   const result: {
     ok: boolean;
     course: string;

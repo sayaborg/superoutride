@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PNG } from 'pngjs';
-import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
+import { openContentToRead } from '../../tools/node/node-content-store.ts';
 import { drawTilePictures } from '../../tools/graphics/screen-pictures.ts';
 import { drawHudPictures } from '../../tools/graphics/hud-pictures.ts';
 
@@ -14,7 +14,7 @@ function png(width, height, rgba) {
 
 /** The content store with `files` (path to bytes) in place of its own. */
 function storeWith(files) {
-  const store = createNodeContentStore();
+  const store = openContentToRead('a test').store;
   return { ...store, read: async (path) => files[path] ?? store.read(path) };
 }
 

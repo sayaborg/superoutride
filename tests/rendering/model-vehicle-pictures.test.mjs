@@ -11,7 +11,7 @@ import { drawModelSet, generateModelSpriteSet } from '../../tools/graphics/vehic
 import { drawModelSpriteSet, modelTexelRoles } from '../../tools/graphics/vehicle-role-pictures.ts';
 import { drawSize } from '../../tools/graphics/vehicle-pictures.ts';
 import { paintTexelRoles } from '../../tools/graphics/vehicle-paint-pictures.ts';
-import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
+import { openContentToRead } from '../../tools/node/node-content-store.ts';
 import { readVehicleSpriteSetDocument } from '../../src/vehicle/vehicle-sprite-library.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { cameraDistance } from '../../src/view/camera.js';
@@ -354,7 +354,7 @@ test('a model recipe traces its model to where it is kept: a branch, a fixed com
 test('the model recipe refuses a model whose SHA-256 is not its own', async () => {
   await assert.rejects(
     generateModelSpriteSet(
-      await readPictureParts(createNodeContentStore(), VEHICLE),
+      await readPictureParts(openContentToRead('a test').store, VEHICLE),
       async () => glb({ quads: [quad(2, 0, 1, [0, 1], [0, 1])] }),
       PNG,
     ),

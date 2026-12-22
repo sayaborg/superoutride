@@ -2,7 +2,7 @@ import { deliverContent } from '../authoring/compile-content.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { layoutDelivery } from '../authoring/delivery-layout.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
-import { createNodeContentStore } from '../node/node-content-store.js';
+import { openContentToRead } from '../node/node-content-store.js';
 import { ORIGINALS_INDEX, originalsRequested, readOriginals } from '../node/originals.js';
 
 /**
@@ -11,7 +11,8 @@ import { ORIGINALS_INDEX, originalsRequested, readOriginals } from '../node/orig
  * the originals (`npm run build:originals`) compiles them in place of the published files of their paths, and lists
  * them in `dist/originals.json`.
  */
-const published = createNodeContentStore();
+using opened = openContentToRead('npm run build');
+const published = opened.store;
 const originals = originalsRequested() ? await readOriginals(published) : null;
 const compiled = await deliverContent(originals ? createLayeredStore(published, originals) : published);
 // An expected content error prints its diagnostics alone; internal faults keep their stack.

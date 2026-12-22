@@ -5,7 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createNodeContentStore, openContent, type OpenContent } from '../node/node-content-store.js';
+import { openContent, openContentToRead, type OpenContent } from '../node/node-content-store.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { ORIGINALS_PLACE } from '../authoring/content-places.js';
 import type { RomSet, RomSource } from './shared/rom-set.js';
@@ -31,9 +31,10 @@ export interface OriginalsContent extends Disposable {
 
 /** The content for a raise by `command`: read alone for a check, else opened to write before anything is compared. */
 export async function originalsContent(command: string, check: boolean): Promise<OriginalsContent> {
+  const named = `npm run road-data -- ${command}`;
   return check
-    ? { store: createNodeContentStore(contentRoot()), apply: null, [Symbol.dispose]() {} }
-    : openContent(`npm run road-data -- ${command}`, 'road data', contentRoot());
+    ? { ...openContentToRead(named, contentRoot()), apply: null }
+    : openContent(named, 'road data', contentRoot());
 }
 
 /** The authored surface materials, which the courses' grids are read on (`clearGrids`). */

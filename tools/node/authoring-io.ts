@@ -13,7 +13,7 @@ import {
 } from '../authoring/content-places.js';
 import { savedCourseDocument } from '../authoring/course-edits.js';
 import type { Json } from '../authoring/json-pointer.js';
-import { CONTENT_ROOT, createNodeContentStore, openContent, requireSettled } from './node-content-store.js';
+import { CONTENT_ROOT, openContent, openContentToRead } from './node-content-store.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { fileURLToPath } from 'node:url';
 import { courseFileId } from '../authoring/course-file-id.js';
@@ -126,9 +126,8 @@ export function namedOption<T>(
   );
   return chosen;
 }
-/** An authoring JSON file; one under `content/` is not read while a change set lies there unsettled. */
-export async function jsonFile(file: string): Promise<{ bytes: Buffer; value: unknown }> {
-  if ((await pathInContent(file)) !== null) await requireSettled();
+/** An authoring JSON file outside `content/`, or one of it that the command has open (`openCourseContent`). */
+async function jsonFile(file: string): Promise<unknown> {
   const bytes = await readFile(file);
   requireInput(
     bytes.length <= COURSE_DOCUMENT_LIMITS.jsonBytes,
@@ -136,7 +135,7 @@ export async function jsonFile(file: string): Promise<{ bytes: Buffer; value: un
     `Authoring JSON exceeds ${COURSE_DOCUMENT_LIMITS.jsonBytes} bytes`,
   );
   try {
-    return { bytes, value: JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) };
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch (error) {
     throw new AuthoringError([{ kind: 'tool', code: 'parse_failure', path: file, message: (error as Error).message }]);
   }
@@ -158,12 +157,11 @@ async function directoryNames(directory: string): Promise<readonly string[]> {
 }
 
 /**
- * The repository's content store with `file` as the course of its name, in the place a course of that name lies (the
+ * `content` with `file` as the course of its name, in the place a course of that name lies (the
  * hand-made one where none does), and, before either place's images, the saved images of `imagesDirectory`.
  */
-async function courseFileStore(file: string, imagesDirectory: string): Promise<ContentStore> {
-  const content = createNodeContentStore(),
-    places = await readContentPlaces(content),
+async function courseFileStore(content: ContentStore, file: string, imagesDirectory: string): Promise<ContentStore> {
+  const places = await readContentPlaces(content),
     target = coursePath(places, courseFileId(file));
   // An image of the directory that `content/` has not joins the hand-made place, where a name without a place lies.
   const joined = [
@@ -194,28 +192,38 @@ async function courseFileStore(file: string, imagesDirectory: string): Promise<C
 
 /**
  * Compile the course document `file` (its images from `imagesDirectory`, by default the `images` directory beside its
- * directory) through the authoring core, with what a run of it reads and no other course.
+ * directory) over `content` through the authoring core, with what a run of it reads and no other course.
  */
-export async function loadCourse(file: string, imagesDirectory?: string) {
-  const store = await courseFileStore(file, imagesDirectory ?? path.resolve(path.dirname(file), '../images'));
-  const content = requireCompiled(await compileRunInputs(store, [courseFileId(file)]));
-  return { course: content.courses[0]!, content };
+export async function loadCourse(content: ContentStore, file: string, imagesDirectory?: string) {
+  const store = await courseFileStore(content, file, imagesDirectory ?? path.resolve(path.dirname(file), '../images'));
+  const compiled = requireCompiled(await compileRunInputs(store, [courseFileId(file)]));
+  return { course: compiled.courses[0]!, content: compiled };
 }
-/** Where the course command writes an edited document, open from before the document is read until it is disposed. */
-export interface CourseOutput extends Disposable {
+/** `content/` as the course command has it open, from before it reads its document until it is disposed. */
+export interface CourseContent extends Disposable {
+  readonly store: ContentStore;
+  /** The course document `file`, of `content/` or not. */
+  document(file: string): Promise<unknown>;
+  /** Write the edited document to `--out`; without one nothing is written. */
   write(document: Json): Promise<void>;
 }
 
 /**
- * Open the course command's `--out`, before it reads the document it edits; none is null. A file under `content/` is a
- * change of the content like any command's (`openContent`), so only an author's; any other file is written alone.
+ * Open `content/` for the course command, before it reads its document: to write where its `--out` lies there, which is a
+ * change of the content like any command's (`openContent`) and so only an author's, else to read. An `--out` elsewhere is
+ * written alone.
  */
-export async function openCourseOutput(file: string | undefined): Promise<CourseOutput | null> {
-  if (file === undefined) return null;
+export async function openCourseContent(out?: string): Promise<CourseContent> {
   const bytes = (document: Json) => new TextEncoder().encode(formatSavedJson(savedCourseDocument(document)));
-  const saved = await pathInContent(file);
+  const saved = out === undefined ? null : await pathInContent(out);
   if (saved === null)
-    return { write: (document) => atomicWrite(path.resolve(file), bytes(document)), [Symbol.dispose]() {} };
+    return {
+      ...openContentToRead('npm run course'),
+      document: jsonFile,
+      async write(document) {
+        if (out !== undefined) await atomicWrite(path.resolve(out), bytes(document));
+      },
+    };
   requireInput(
     contentWriter(saved) === 'author',
     '/arguments/--out',
@@ -223,8 +231,9 @@ export async function openCourseOutput(file: string | undefined): Promise<Course
   );
   const content = await openContent('npm run course', 'author');
   return {
+    ...content,
+    document: jsonFile,
     write: (document) => content.apply([{ path: saved, bytes: bytes(document) }]),
-    [Symbol.dispose]: () => content[Symbol.dispose](),
   };
 }
 
