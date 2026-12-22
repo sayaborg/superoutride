@@ -183,18 +183,21 @@ test('a GLB becomes a solid of its texture’s colors and its faces’ normals, 
 });
 
 test('a GLB with vertex normals gives its samples those normals interpolated, not its faces’', () => {
-  const tilt = [0, Math.SQRT1_2, Math.SQRT1_2];
+  // A flat quad 1 m across whose normals lean 45° outward at its two sides, so that they turn with the way across.
   const { corners } = quad(2, 0, 1, [-0.5, 0.5], [0, 0.5]);
-  const solid = buildModelVehicleSolid(
-    readGlbModel(glb({ quads: [{ corners, normals: [tilt, tilt, tilt, tilt] }] }), PNG),
-    smallRecipe,
-    0,
-  );
-  for (let n = 0; n < solid.count; n++)
-    assert.deepEqual(
-      [...solid.normals.subarray(n * 3, n * 3 + 3)].map((v) => Math.round(v * 1e6) / 1e6 + 0),
-      [0, 0.707107, 0.707107],
+  const normals = corners.map(([x]) => [Math.sign(x) * Math.SQRT1_2, 0, Math.SQRT1_2]);
+  const solid = buildModelVehicleSolid(readGlbModel(glb({ quads: [{ corners, normals }] }), PNG), smallRecipe, 0);
+  assert.ok(solid.count > 0);
+  for (let n = 0; n < solid.count; n++) {
+    const x = solid.positions[n * 3];
+    const length = Math.hypot(2 * x, 1);
+    [(2 * x) / length, 0, 1 / length].forEach((value, i) =>
+      assert.ok(
+        Math.abs(solid.normals[n * 3 + i] - value) < 1e-5,
+        `sample ${n} at x ${x}: ${solid.normals[n * 3 + i]}`,
+      ),
     );
+  }
 });
 
 test('the floor of a hollow is darker than the face around it that looks the same way', () => {

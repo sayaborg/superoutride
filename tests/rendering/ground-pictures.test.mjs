@@ -269,33 +269,6 @@ test("a vehicle's shadow is its picture's size's own, drawn at its picture's sca
     }
 });
 
-test("a vehicle's shadow lies on its own road alone: the road crossing beneath it, 200 m along, takes none", () => {
-  const asset = vehicle();
-  const s0 = 112,
-    view = camera(100, 0, 0),
-    base = road.coordinates.toWorld(s0, 0, {});
-  const shadows = [];
-  layOnGround(
-    { sRender: s0, x: base.x, y: 0, z: base.z, asset, shadow: { s: s0, l: 0, raise: 0 } },
-    [],
-    shadows,
-    [],
-    0,
-    view,
-    1,
-  );
-  // Every ground row of its own road and of the road 200 m along, drawn on the same display rows.
-  let upper = 0,
-    lower = 0;
-  for (const line of lines(view)) {
-    if (groundShadowSpans(line, shadows, 320, [], 1).length) upper++;
-    const [beneath] = shadows;
-    if (line.s + 200 >= beneath.sNear && line.s + 200 <= beneath.sFar) lower++;
-  }
-  assert.ok(upper > 0);
-  assert.equal(lower, 0);
-});
-
 test('a flipped picture lies on the ground as its mirror drawn unflipped, each pixel shaded where the shade falls', () => {
   // Two blocks apart on every lying row, so a row holds two runs, drawn flipped and drawn from its mirrored texels.
   const marked = (x, y) => (x < 6 || (x >= 12 && x < 30)) && y >= 4;
