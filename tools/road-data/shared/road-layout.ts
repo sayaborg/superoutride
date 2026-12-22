@@ -95,7 +95,12 @@ export interface RoadLayout {
   readonly grids: StartGrids;
   readonly checkpoints: readonly CourseGate[];
   readonly finish: CourseGate;
-  readonly section: (span: RoadSpan, positionAt: (s: number) => CoursePosition) => SectionParts;
+  /** A Section's parts over its span, one of the road's `spans`. */
+  readonly section: (
+    span: RoadSpan,
+    positionAt: (s: number) => CoursePosition,
+    spans: readonly RoadSpan[],
+  ) => SectionParts;
 }
 
 /** Whether a Section's limits hold straight within it: each side's stations strictly in order. */
@@ -140,7 +145,7 @@ export function layRoad(options: RoadLayout): {
       const stations = sectionStations(plan);
       const endAt = { joint: stations.joint, offset: stations.size };
       const positionAt = (s: number) => (s === to ? endAt : stations.at(s - from));
-      const parts = options.section(span, positionAt);
+      const parts = options.section(span, positionAt, spans);
       if (!straight(parts.limits.left) || !straight(parts.limits.right))
         throw contractUnmet(`${name}'s course limits jump within its Section ${span.id}`);
       linkLanes.push(parts.linkLane);

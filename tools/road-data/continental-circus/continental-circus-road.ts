@@ -42,12 +42,13 @@ export interface LapRecord {
 }
 
 /**
- * A course's lap from its line: its length and records, how far before its line the race stands its own car, and its
+ * A course's lap from its line: its length and records, the records before its line, how far before its line the race stands its own car, and its
  * line's place in the picture's pinhole's positions as the race's first lap lays it, positions.
  */
 export interface ContinentalCircusLap {
   readonly length: number;
   readonly records: readonly LapRecord[];
+  readonly before: readonly LapRecord[];
   readonly start: number;
   readonly place: number;
 }
@@ -89,55 +90,38 @@ function carStands(sub: Uint8Array) {
 }
 
 /**
- * Course `course`'s lap (0 to 7): its loop's records from the one after the record the loop goes back to, each at its
- * running position from the lap's first, its line (a zone of a line's kind), the loop's own running position the lap's
- * length; its start, the line's running position from its stream's start (`carStands`), and its line's place, that
- * running position laid ahead as a record's.
+ * Course `course`'s lap (0 to 7), its stream read once to its loop, its first record whose command is the loop: its
+ * records from the one after the record the loop goes back to, each at its running position from the lap's first, its
+ * line (a zone of a line's kind), the loop's own running position the lap's length; those before its line, which the
+ * stream task reads in the race's first lap alone, to the record the loop names, each at its running position from the
+ * stream's start; its start, the line's running position from there (`carStands`), and its line's place, that running
+ * position laid ahead as a record's.
  */
 export function continentalCircusLap(sub: Uint8Array, course: number): ContinentalCircusLap {
   const ahead = carStands(sub);
   const start = streamOf(sub, course);
-  // The loop's record: the first whose command is the loop, its target within the stream.
-  let loop = start;
-  while (sword(sub, loop + 2) !== COMMAND.loop) loop += 8;
-  const first = long(sub, loop + 4) + 8;
-  if (!(first > start && first <= loop)) throw romDiffers(`Course ${course}'s loop does not go back within its stream`);
-  const records: LapRecord[] = [];
-  let at = 0;
-  for (let a = first; a <= loop; a += 8) {
-    at += word(sub, a);
-    records.push({ at, command: sword(sub, a + 2), argument: long(sub, a + 4) });
-  }
-  const line = records[0]!;
+  const stream: LapRecord[] = [];
+  for (let a = start; stream.at(-1)?.command !== COMMAND.loop; a += 8)
+    stream.push({
+      at: (stream.at(-1)?.at ?? 0) + word(sub, a),
+      command: sword(sub, a + 2),
+      argument: long(sub, a + 4),
+    });
+  const loop = stream.pop()!;
+  // The record after the one the loop names, the lap's line.
+  const first = (loop.argument - start) / 8 + 1;
+  const line = stream[first];
+  if (!(first > 0 && line)) throw romDiffers(`Course ${course}'s loop does not go back within its stream`);
   if (line.command !== COMMAND.zone || !LINE_KINDS.includes(line.argument >>> 16))
     throw romDiffers(`Course ${course}'s lap does not start at its line`);
-  let before = 0;
-  for (let a = start; a <= first; a += 8) before += word(sub, a);
-  // The next lap's line lies its first record's word past the loop: a lap is the loop's running position long.
   return {
-    length: records.at(-1)!.at,
-    records: records.slice(0, -1).map((r) => ({ ...r, at: r.at - line.at })),
-    start: before,
-    place: before + ahead,
+    // The next lap's line lies its first record's word past the loop: a lap is the loop's running position long.
+    length: loop.at - stream[first - 1]!.at,
+    records: stream.slice(first).map((r) => ({ ...r, at: r.at - line.at })),
+    before: stream.slice(0, first),
+    start: line.at,
+    place: line.at + ahead,
   };
-}
-
-/**
- * The records course `course`'s stream holds before its lap's line (0 to 7), which the stream task reads in the race's
- * first lap alone: from its stream's start to the record the loop names, which the loop goes on after (S 0xC0D8), each
- * at its running position from the stream's start.
- */
-export function beforeItsLine(sub: Uint8Array, course: number): LapRecord[] {
-  const start = streamOf(sub, course);
-  let loop = start;
-  while (sword(sub, loop + 2) !== COMMAND.loop) loop += 8;
-  const records: LapRecord[] = [];
-  let at = 0;
-  for (let a = start; a <= long(sub, loop + 4); a += 8) {
-    at += word(sub, a);
-    records.push({ at, command: sword(sub, a + 2), argument: long(sub, a + 4) });
-  }
-  return records;
 }
 
 /** A curve record's value: its argument, a signed long (S 0xC0E8). */

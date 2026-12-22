@@ -4,10 +4,10 @@
  * beside the road, from the bounds the master reads in its road picture's row two steps ahead, each found by the
  * instructions that read it.
  */
-import { instruction } from '../cpu/program-words.js';
+import { instruction, long } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
-import { COURSES, long, readRoadRow } from './final-lap-2-road.js';
+import { COURSES, type RoadPictures, roadPicturesTable } from './final-lap-2-road.js';
 
 /** A step's limits for the player's car's middle, laterals from P (positive right). */
 export interface StepLimits {
@@ -24,10 +24,10 @@ const signed = (v: number) => (v << 16) >> 16;
  * bound −5,280 plus 0x400 for each empty word at the row's left end, its right bound 10,304 less 0x400 for each at its
  * right end (0x6266 to 0x6288), −5,280 and 0x1400 where all are empty (0x628A), to its $20 and $22 (0x6292). 0x6B18
  * holds the car's x from its left bound less 0x800 to its right bound plus 0x600 (0x6C1C to 0x6C38, signed). The
- * master's table is the slave's road pictures' (`readRoadRow`), which the conversion checks. Rivals' records take
+ * master's table is the slave's road pictures' (`roadPicturesTable`), which the conversion checks. Rivals' records take
  * bounds too, but only steer for their middle (0x6038, 0xC74A); none holds them.
  */
-export function limitsReader(p: FinalLap2) {
+export function limitsReader(p: FinalLap2, roads: RoadPictures) {
   const at = <const E extends readonly (number | null)[]>(address: number, words: E, what: string) =>
     instruction(p.master, address, words, `the car's limits' ${what}`);
   at(0x6382, [0x41ee, 0x4000, 0x4a50, 0x67f0, 0x6bee, 0x6100, 0xfe28], "call (0x61B6, a0 the player's car)");
@@ -126,16 +126,16 @@ export function limitsReader(p: FinalLap2) {
     [0x3228, 0x0020, 0x3428, 0x0022, 0x0441, null, 0x0642, null, 0xb041, 0x6c02, 0x3001, 0xb042, 0x6f02, 0x3002],
     'hold',
   );
-  // The master's course table is the slave's road pictures' (`readRoadRow`'s).
-  const [pictures] = instruction(p.slave, 0x141c, [0x41f9, 0x0000, null], 'the road pictures');
+  // The master's course table is the slave's road pictures' (`roadPicturesTable`).
+  const pictures = roadPicturesTable(p);
   const table = (tableHigh! << 16) | tableLow!;
   for (let c = 0; c < COURSES; c++)
-    if (long(p.master, table + 4 * c) !== long(p.slave, pictures! + 4 * c))
+    if (long(p.master, table + 4 * c) !== long(p.slave, pictures + 4 * c))
       throw romDiffers("The car's bounds' rows are not the road picture's");
   return {
     /** Course c's limits at step `step` (4,096 a lap): its row's two steps ahead. */
     at: (course: number, s: number): StepLimits => {
-      const row = readRoadRow(p, course, (s + 2) & 0xfff);
+      const row = roads.rows[course]![(s + 2) & 0xfff]!;
       let k = 0;
       while (k < row.length && row[k] === 0) k++;
       if (k === row.length) return { left: signed(left!) - inside!, right: signed(empty!) + outside! };

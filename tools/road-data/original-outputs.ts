@@ -42,20 +42,21 @@ async function authoredMaterials() {
 
 /**
  * A conversion's outputs and report from `set`, the shadows at its standing pictures' feet taken ([Shadows at the
- * feet](../../docs/original-road-data.md#shadows-at-the-feet)) and told in its report (`footShadows`), and its courses
+ * feet](../../docs/original-road-data.md#shadows-at-the-feet)) and told in its report (`footShadows`), its courses' grids laid
+ * where their places are clear and told in it too (`grids`, `clearGrids`), and its courses
  * as they are written, each read as the program reads one, by its id.
  */
 export async function raise(conversion: Conversion, set: RomSet) {
   const { outputs, report } = conversion(set);
   const footShadows = takeFootShadows(outputs);
-  await clearGrids(outputs, await authoredMaterials());
+  const grids = await clearGrids(outputs, await authoredMaterials());
   const courses = new Map(
     outputs.courses.map(({ name }) => {
       const place = `courses/${name}.course.json`;
       return [name, requireLoaded(readCourseDocumentBytes(outputs.bytes(place), originalFile(place)))];
     }),
   );
-  return { outputs, courses, report: { ...report, footShadows } };
+  return { outputs, courses, report: { ...report, footShadows, grids } };
 }
 
 /**

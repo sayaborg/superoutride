@@ -8,7 +8,7 @@ import { romDiffers } from '../shared/conversion-errors.js';
 import type { Band, CrossSection, Material } from '../shared/road-surface.js';
 import { ROAD_TILE, roadTile, roadTilePixels } from '../namco-system-2/road.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
-import { LAP_UNITS, readRoadStep, ROW_UNITS, STEP_UNITS } from './final-lap-2-road.js';
+import { LAP_UNITS, ROW_UNITS, type RoadPictures } from './final-lap-2-road.js';
 import { USA } from './final-lap-2-constants.js';
 import { LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';
 
@@ -25,7 +25,7 @@ const MAP_PIXELS = 1024;
  * pixels over the line + 0x15A; its 0x305E scales an object by 0x1AF26 over the line + 0x15A, a big sprite's 32 pixels
  * a quarter of it (its 0x3078 and a car's 0x2C90).
  */
-export function scaleAcross(p: FinalLap2, tiles: Uint8Array, palette: readonly number[]) {
+export function scaleAcross(p: FinalLap2, roads: RoadPictures, tiles: Uint8Array, palette: readonly number[]) {
   const [roadHigh, roadLow] = instruction(p.slave, 0x1622, [0x267c, null, null], 'the road lines');
   instruction(p.slave, 0x1670, [0x3202, 0xe849], "a line's zoom");
   instruction(p.slave, 0x303e, [0x0641, 0x015a], "an object's line");
@@ -34,10 +34,13 @@ export function scaleAcross(p: FinalLap2, tiles: Uint8Array, palette: readonly n
   instruction(p.slave, 0x2c90, [0xd645], "a car's tiles side by side");
   const road = ((roadHigh! << 16) | roadLow!) / 16 / MAP_PIXELS;
   const object = ((objectHigh! << 16) | objectLow!) / 4 / 32;
-  const usa = rowColors(p, readRoadStep(p, USA, 0)[0]!, 0, tiles, palette);
+  const usa = rowColors(p, firstWords(roads, USA), 0, tiles, palette);
   const pixel = (TRACK_LANES['final-lap-2'] * LANE_METRES) / trackPixels(usa);
   return Object.freeze({ road: pixel, object: (pixel * object) / road });
 }
+
+/** Course `c`'s picture's first tile row's words, its line's. */
+export const firstWords = (roads: RoadPictures, c: number) => roads.tileWords(roads.rows[c]![0]!)[0]!;
 
 /** Each road tile's pixels as read once, by the tiles' memory. */
 const tilePixels = new WeakMap<Uint8Array, Map<number, Uint8Array>>();
@@ -150,12 +153,18 @@ export function crossSection(
  * over the columns the chip draws once (`rows`), and each unit's row among them (`ids`). A tile row's 16 pixel rows lie
  * at its 16 units, its first at the nearest.
  */
-export function pictureRows(p: FinalLap2, c: number, tiles: Uint8Array, palette: readonly number[]) {
+export function pictureRows(
+  p: FinalLap2,
+  roads: RoadPictures,
+  c: number,
+  tiles: Uint8Array,
+  palette: readonly number[],
+) {
   const rows: (readonly number[])[] = [];
   const known = new Map<string, number>();
   const tileRows = new Map<string, readonly number[]>();
   const ids = new Uint32Array(LAP_UNITS);
-  const tileWords = Array.from({ length: LAP_UNITS / STEP_UNITS }, (_, step) => readRoadStep(p, c, step)).flat();
+  const tileWords = roads.rows[c]!.flatMap(roads.tileWords);
   tileWords.forEach((words, k) => {
     const key = words.join();
     let pixelRows = tileRows.get(key);

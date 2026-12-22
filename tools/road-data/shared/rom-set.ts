@@ -33,9 +33,9 @@ export class RomSet {
 
   constructor(
     readonly name: string,
-    zips: readonly ReadonlyMap<string, ZipFile>[],
+    zips: readonly (readonly ZipFile[])[],
   ) {
-    for (const zip of zips) for (const file of zip.values()) this.files.set(key(file.crc, file.data.length), file.data);
+    for (const zip of zips) for (const file of zip) this.files.set(key(file.crc, file.data.length), file.data);
   }
 
   /** The ROM's bytes; a set without it is refused, naming the set and the ROM. */

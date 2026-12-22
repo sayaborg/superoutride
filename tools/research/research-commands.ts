@@ -112,7 +112,7 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
       zip: path.basename(file),
       bytes: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'),
-      entries: [...files.values()]
+      entries: [...files]
         .sort((a, b) => (a.name < b.name ? -1 : 1))
         .map((f) => ({ name: f.name, size: f.data.length, crc: hex(f.crc, 8) })),
     };
@@ -162,7 +162,7 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
       const read = async (option: string) => {
         const file = options.get(option);
         if (file === undefined) return [];
-        return [...(await readZip(await bytesOf(file, option), file)).values()];
+        return readZip(await bytesOf(file, option), file);
       };
       const own = await read('--zip');
       const all = [...own, ...(await read('--parent-zip'))];
@@ -199,9 +199,7 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
   'research-image': command({ '--zip': 'value', '--pairs': 'value', '--out': 'value' }, async function* (options) {
     const file = required(options, '--zip');
     const out = researchOutput(options);
-    const files = new Map(
-      [...(await readZip(await bytesOf(file, '--zip'), file)).values()].map((f) => [f.name, f.data]),
-    );
+    const files = new Map((await readZip(await bytesOf(file, '--zip'), file)).map((f) => [f.name, f.data]));
     const halves = required(options, '--pairs')
       .split(',')
       .map((piece) => {

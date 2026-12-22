@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GRID_BODIES } from '../../src/course/run-rules.ts';
-import { byRule, gridReach, ruleGrid, startGate, writtenGate } from '../../tools/road-data/shared/grid-rule.ts';
+import {
+  byRule,
+  gridReach,
+  ruleGrid,
+  ruleGrids,
+  startGate,
+  writtenGate,
+} from '../../tools/road-data/shared/grid-rule.ts';
 
 /** The grid bodies' lengths, metres: a car's and a bike's (K, 2026-12-02). */
 const CAR = GRID_BODIES.car.length;
@@ -111,7 +118,11 @@ test('a start gate by the rule carries what it was laid from in its value, until
   const copy = { ...startGate(at, stand) };
   assert.ok(byRule(copy));
   assert.equal(copy.rule.options, stand);
-  const relaid = startGate(copy.rule.at, copy.rule.options, (kind, place) => place.s < 290);
+  const relaid = startGate(
+    copy.rule.at,
+    copy.rule.options,
+    ruleGrids(copy.rule.options, (kind, place) => place.s < 290),
+  );
   assert.ok(relaid.grid.every((slot) => slot.at.offset < 290));
   // Its course is written with the gate alone.
   const written = writtenGate(copy);

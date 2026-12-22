@@ -5,7 +5,7 @@
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
 import { curvePlan, onceRound, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
-import { curveReport, heightsReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
+import { gradeReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { straightThrough } from '../shared/piecewise-linear.js';
@@ -13,7 +13,6 @@ import { VERTICAL_RULES, PASSAGE_STEP } from '../shared/shared-constants.js';
 import type { Band } from '../shared/road-surface.js';
 import { bandScale, bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { profileOf, type Bend } from '../shared/road-profile.js';
-import { laidProfile } from '../shared/vertical-curves.js';
 import { screenPieces, type Piece } from '../shared/screen-pieces.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { finalLap2Inputs, readProjection } from './final-lap-2-screen-frames.js';
@@ -30,11 +29,12 @@ import {
   readLine,
   readNames,
   readRoadPalette,
-  readRoadStep,
+  readRoadPictures,
+  type RoadPictures,
   readRoadTiles,
   readSlopeTables,
 } from './final-lap-2-road.js';
-import { crossSection, leftEdges, pictureRows, scaleAcross } from './final-lap-2-cross-section.js';
+import { crossSection, firstWords, leftEdges, pictureRows, scaleAcross } from './final-lap-2-cross-section.js';
 import { finalLap2Surface } from './final-lap-2-surface.js';
 import {
   hitHalfWidth,
@@ -83,13 +83,14 @@ function fromLine(intervals: readonly CurveInterval[], line: number): CurveInter
 /** The road across of course `c`, named `name`: its picture's first row, its ground's material by its color. */
 function courseAcross(
   p: FinalLap2,
+  roads: RoadPictures,
   c: number,
   name: string,
   tiles: Uint8Array,
   palette: readonly number[],
   metres: number,
 ) {
-  return crossSection(p, readRoadStep(p, c, 0)[0]!, tiles, palette, metres, (color) =>
+  return crossSection(p, firstWords(roads, c), tiles, palette, metres, (color) =>
     stageGround('final-lap-2', name, 'left', color),
   );
 }
@@ -97,11 +98,12 @@ function courseAcross(
 /** The courses with a model, each its id, its name and what its lap on its model is solved from. */
 export function finalLap2ModelLaps(p: FinalLap2): { course: string; name: string; inputs: LapInputs }[] {
   const [tables, tiles, palette, names] = [readCurveTables(p), readRoadTiles(p), readRoadPalette(p), readNames(p)];
-  const metres = scaleAcross(p, tiles, palette).road;
+  const roads = readRoadPictures(p);
+  const metres = scaleAcross(p, roads, tiles, palette).road;
   return MODELS.flatMap((id, c) => {
     if (id === null) return [];
     const name = `FINAL LAP 2 ${names[c]!}`;
-    const roadWidth = courseAcross(p, c, names[c]!, tiles, palette, metres).width;
+    const roadWidth = courseAcross(p, roads, c, names[c]!, tiles, palette, metres).width;
     const inputs = {
       values: tables[c]!,
       model: courseModel(id, name),
@@ -315,7 +317,8 @@ export function finalLap2Courses(set: RomSet) {
   const { unit, interval } = intervalMetres(p);
   const tiles = readRoadTiles(p);
   const palette = readRoadPalette(p);
-  const pixel = scaleAcross(p, tiles, palette);
+  const roads = readRoadPictures(p);
+  const pixel = scaleAcross(p, roads, tiles, palette);
   const metres = pixel.road;
   const outputs = new OriginalOutputs();
   const skyBands = new SkyBandsReport();
@@ -355,7 +358,7 @@ export function finalLap2Courses(set: RomSet) {
     underpassCourses.length > 0 ? underpassBoards(p, underpassCourses[0]!, pixel.object) : undefined;
   if (underpassBoard) outputs.file(underpassBoard.image.path, underpassBoard.image.bytes);
   const reachUnits = underpassReach(p);
-  const carLimits = limitsReader(p);
+  const carLimits = limitsReader(p, roads);
   const opening = underpassOpening(p) * lateral;
   // The walls' parts: from the opening's edge, their inner face, out to the picture's colored columns, either side.
   const walls = underpassBoard
@@ -374,7 +377,7 @@ export function finalLap2Courses(set: RomSet) {
   const onModels = new Map(finalLap2ModelLaps(p).map((lap) => [lap.course, lap]));
   const courses = COURSE_IDS.map((id, c) => {
     const name = names[c]!;
-    const across = courseAcross(p, c, name, tiles, palette, metres);
+    const across = courseAcross(p, roads, c, name, tiles, palette, metres);
     const onModel = onModels.get(id);
     const lap = onModel
       ? courseOnModel(id, onModel.name, onModel.inputs)
@@ -385,7 +388,7 @@ export function finalLap2Courses(set: RomSet) {
     const station = lapStations(lap.intervals, line);
     const laidHeights = lapHeights(lapPiece(c), unit, station, length, line);
     const road = laidHeights;
-    const picture = pictureRows(p, c, tiles, palette);
+    const picture = pictureRows(p, roads, c, tiles, palette);
     const columns = leftEdges(picture, c, across);
     const left = columns.map((column) => (column - across.centre) * metres);
     const right = across.edges[1].middle;
@@ -547,10 +550,8 @@ export function finalLap2Courses(set: RomSet) {
         walls: [round3(from), round3(to)],
         sound: [-1, 1].map((side) => round3(s + station(o.step * STEP_UNITS + side * reachUnits.sound) - table)),
       })),
-      gridFromLine: [laid.grid[0]!, laid.grid.at(-1)!].map((slot) => round3(length - slot.s)),
       heights: {
-        ...heightsReport(laidProfile(laid.heights), length),
-        ...curveReport(laid.heights),
+        ...gradeReport(laid.heights),
         // The grades' factor: the lap's, its length by the clock over its length as laid.
         factor: round3(laidHeights.factor),
       },

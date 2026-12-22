@@ -52,7 +52,7 @@ const parts = (span, positionAt, limits = limitsOf(span)) => ({
     },
   ],
 });
-const layout = (section = parts) => ({
+const layout = (section = (span, positionAt) => parts(span, positionAt)) => ({
   id: 'test',
   name: 'TEST',
   pieces: [{ length: 600, turn: 0 }],

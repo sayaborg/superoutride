@@ -13,7 +13,8 @@ import { partsOnGrid, type ExtractPicture } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT } from '../namco-system-2/display.js';
 import { SPRITE_CLEAR, SPRITE_SIZE, spritePens } from '../namco-system-2/sprites.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
-import { long, readPaletteLoad } from './final-lap-2-road.js';
+import { long } from '../cpu/program-words.js';
+import { readPaletteLoad } from './final-lap-2-road.js';
 import { objectLayout, underpassLayout, type ObjectLayout } from './final-lap-2-scenery.js';
 import { underpassGround } from './final-lap-2-bank.js';
 

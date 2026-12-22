@@ -11,7 +11,7 @@ import { crossings } from '../shared/overpasses.js';
 import { VERTICAL_RULES, PASSAGE_STEP } from '../shared/shared-constants.js';
 import { curvePlan, type CurveInterval } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
-import { curveReport, heightsReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
+import { gradeReport, OriginalOutputs, round1, round3, type Conversion } from '../shared/conversion.js';
 import { layCourse } from '../shared/circuit-layout.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { isKerb, stageGround } from '../shared/ground-material.js';
@@ -32,7 +32,7 @@ import {
   SKY_MIDDLE,
   SKY_TURN,
 } from './continental-circus-backgrounds.js';
-import { beforeItsLine, COMMAND, continentalCircusLap, curveTable, type LapRecord } from './continental-circus-road.js';
+import { COMMAND, continentalCircusLap, curveTable, type LapRecord } from './continental-circus-road.js';
 import {
   continentalCircusBands,
   continentalCircusBoards,
@@ -472,7 +472,7 @@ export function continentalCircusCourses(set: RomSet) {
       name,
       records: lap.records,
       length: lap.length,
-      before: beforeItsLine(sub, c),
+      before: lap.before,
       start: lap.start,
       stations: stations.map((t) => ({ at: t.at, addresses: t.addresses, laid: laidAt(t.at) })),
       zones: lapZoneList.map((zone) => ({
@@ -791,11 +791,9 @@ export function continentalCircusCourses(set: RomSet) {
         body: !!bandBoards.get(b.band.name)!.body,
       })),
       startFromLine: round3(-start),
-      gridFromLine: [course.grid[0]!, course.grid.at(-1)!].map((slot) => round3(length - slot.s)),
       // Its heights as laid, within its vertical curves.
       heights: {
-        ...heightsReport(asLaid, length),
-        ...curveReport(course.heights),
+        ...gradeReport(course.heights),
         runs: heights.runs,
         // The most the grade and the height depart from the ROM's, as laid.
         departs: {
