@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadTextTiles } from '../../src/content/text-tiles-catalog.js';
 import { COURSE_INDEX_FIGURES, COURSE_INDEX_MAP, loadCourseIndex } from '../../src/content/course-index.js';
@@ -51,7 +53,7 @@ test('words taller than their box rise: held at the top, a pixel at a time, held
 function draw(faces, face, steps) {
   const frame = new SoftwareSurface(320, 240);
   frame.clear(BEHIND);
-  faces.draw(frame, face, CARD.x, CARD.y, steps);
+  faces.draw(frame, face, face, CARD.x, CARD.y, steps);
   for (let y = 0; y < frame.height; y++)
     for (let x = 0; x < frame.width; x++) {
       const within = x >= CARD.x && x < CARD.x + CARD.columns * 8 && y >= CARD.y && y < CARD.y + CARD.rows * 8;
@@ -194,6 +196,23 @@ test('in every style the card of the longest vehicle the listing admits stays wi
       }
     }
   }
+});
+
+test('the pictures held are those of the cards held, one a card, however many faces they have shown', () => {
+  setFlagsFromString('--expose_gc');
+  const gc = runInNewContext('gc');
+  const used = () => (gc(), process.memoryUsage().arrayBuffers);
+  const faces = createCardFaces(tiles, () => CARD_STYLES[0]),
+    frame = new SoftwareSurface(320, 240),
+    card = {};
+  const show = (held, i) => faces.draw(frame, held, { name: `NAME ${i}`, line: '', dim: false }, CARD.x, CARD.y);
+  show(card, 0);
+  const one = used(),
+    picture = CARD.columns * 8 * CARD.rows * 8 * 2;
+  // One card showing face after face, and row after row of cards let go.
+  for (let i = 0; i < 100; i++) show(card, i);
+  for (let i = 0; i < 100; i++) show({}, i);
+  assert.ok(used() - one < 10 * picture);
 });
 
 test('a page with several faces turns them by line thinning, each row the face before or the face that comes', () => {

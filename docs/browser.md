@@ -208,7 +208,8 @@ four rows clear above and below it over the path's row, which balances it in the
 neighbours 29 tiles (232 pixels) away on either side, the tile between and everything outside the cards showing the
 world behind them; cards cast no shadow (K, 2026-11-08). SELECT CLASS, SELECT COURSE and SELECT VEHICLE show page
 cards (below), each card keeping one page: made in the card style, and a vehicle's in the color, it is shown in, and
-made again when shown in another, so what the selection holds does not grow with the colors and styles seen. Every other row's card shows, on its style's ground ([card styles](#card-styles)), its name in the
+made again when shown in another. A card's page and picture go with its row, so the selection holds no more than the
+row it shows. Every other row's card shows, on its style's ground ([card styles](#card-styles)), its name in the
 ornate large font, in two lines when it is longer than 26 characters, and one line in WHITE (K, 2026-11-09):
 
 | Row            | Name                  | Line                                                              |
@@ -426,7 +427,8 @@ RIGHT cut the race film to the shot before or after the shown one in the table's
 QUARTER, FRONT, FRONT QUARTER and APPROACH, round again), passing over START, GOAL and any whose camera cannot stand; the cut lasts its time from there, and chance goes on after it. Over the course film they do
 nothing. UP and DOWN choose the next series (K, 2026-11-14 and 2026-12-16): the series before or after the shown one in SERIES'
 order, and pressed again, the one before or after the series so chosen. The demo still holds two reels, the shown one
-and the next: the chosen series replaces the drawn next one (a loaded reel is released, a loading one released once loaded),
+and the next: the chosen series replaces the drawn next one (a loaded reel is released, a loading one released once loaded; one series loads at a time, so however often they are
+pressed the last chosen is the one that loads after it),
 and once its run is loaded the shown turn ends and the chosen one thins in as any turn does; while it loads the shown
 turn goes on, over the course film too. The first series loads behind the logo over black and its turn begins once it is
 loaded; each turn has the next series' reel loaded (loading only, its run standing in READY), so no later turn waits on

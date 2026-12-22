@@ -136,6 +136,7 @@ test('a course name as long as the course texts admit fits every screen that sho
   for (const style of CARD_STYLES)
     createCardFaces(tiles, () => style).draw(
       frame,
+      style,
       { name, line: '', dim: false, page: coursePage(courses[0], style) },
       CARD.x,
       CARD.y,
@@ -147,6 +148,7 @@ test('a course name as long as the course texts admit fits every screen that sho
     for (const runClass of series.series.flatMap((s) => s.classes))
       createCardFaces(tiles, () => style).draw(
         frame,
+        runClass,
         {
           name: runClass.title,
           line: '',

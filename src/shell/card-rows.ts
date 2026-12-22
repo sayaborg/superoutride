@@ -349,6 +349,7 @@ export function createCardRows(
       const card = row.cards[at]!;
       faces.draw(
         target,
+        card,
         {
           name: card.name,
           line: card.line?.() ?? '',
