@@ -915,7 +915,8 @@ test('a finished rival stops on its runout before the end of the road', async ()
   const { race, scene } = await run({ rivals: 1, on: lineCourse });
   const { route } = scene.runtime;
   const [rival] = race.rivals;
-  place(scene, race.player.body, 20, lane('b'));
+  // The player stands near enough that the whole runout lies in the live window.
+  place(scene, race.player.body, 100, lane('b'));
   place(scene, rival.body, 200, lane('a'), { speed: 30 });
   for (let step = 0; step < 15 * 60; step++) race.advance(braked);
   assert.equal(rival.progress.status, 'FINISHED');

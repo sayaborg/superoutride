@@ -140,7 +140,7 @@ export function createCourseRace(options: {
       return Math.min(plan.laps ?? Infinity, player.progress.acceptedFinishCount + 1);
     },
     /**
-     * The player's rank among the competitors present in the run (`rankRaceProgress`) and their count: the one
+     * The player's rank among the competitors present in the run or finished (`rankRaceProgress`) and their count: the one
      * standing every display reads.
      */
     get standing(): { readonly rank: number; readonly count: number } {
@@ -153,7 +153,9 @@ export function createCourseRace(options: {
      * player's in metres, positive while it is ahead and negative behind. Null when the player is alone.
      */
     get opponent(): { readonly id: string; readonly rank: number; readonly gap: number } | null {
-      const standings = judgement.ranking(competitors);
+      const standings = judgement
+        .ranking(competitors)
+        .filter((s) => competitors.find((c) => c.id === s.competitorId)!.present);
       const at = standings.findIndex((s) => s.competitorId === player.id);
       const other = standings[at === 0 ? 1 : at - 1];
       if (!other) return null;

@@ -386,7 +386,7 @@ for (const road of ROADS)
           // On the road coming in: its lane is not on the road the player drives.
           assert.ok(place < closes, `${rival.actor.model.compiledVehicle.id} at ${speed} m/s appears after it closes`);
           // Stage 5's queue: once the last has appeared, from the front COUNTACH, 911 Turbo, Turbo Esprit; with the
-          // GTO of stage 4 driving on, the player and four rivals.
+          // GTO of stage 4 driving on, or gone with its result, the player and four rivals.
           if (entry.start.stages.first === 4 && entry.start.appears.offset === 50) {
             const queue = [...race.rivals]
               .filter((r, i) => r.present && entries[i].start.stages.first === 4)
@@ -394,7 +394,9 @@ for (const road of ROADS)
               .map((r) => r.actor.model.compiledVehicle.id);
             assert.deepEqual(queue, ['COUNTACH_5000_QV_1985', '911_TURBO_3_3_1986', 'TURBO_ESPRIT_1984']);
             assert.deepEqual(
-              race.rivals.filter((r) => r.present).map((r) => r.actor.model.compiledVehicle.id),
+              race.rivals
+                .filter((r) => r.present || r.tally.finishSeconds !== null)
+                .map((r) => r.actor.model.compiledVehicle.id),
               ['FERRARI_GTO_1984', 'COUNTACH_5000_QV_1985', '911_TURBO_3_3_1986', 'TURBO_ESPRIT_1984'],
             );
           }
