@@ -1,3 +1,4 @@
+import { deepFreeze } from '../core/admission.js';
 import { halveRgb555Pixels } from '../image/rgb555.js';
 import {
   ornatePalette,
@@ -116,7 +117,7 @@ export interface CardFace {
  * from `first`, the label from `label`, the value centred between the marks at `marks`, which stand either side of the
  * selected entry's value.
  */
-export const LIST = Object.freeze({ nameRow: 1, lineRow: 3, first: 5, label: 1, marks: [18, 26] as const });
+export const LIST = deepFreeze({ nameRow: 1, lineRow: 3, first: 5, label: 1, marks: [18, 26] as const });
 
 /**
  * `name` in lines of at most `NAME_COLUMNS` characters: one, else two broken at the last space that leaves both short

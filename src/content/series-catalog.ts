@@ -86,7 +86,7 @@ const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
  * Whose racing lines a series' classes drive (K, 2026-12-02): `own`, its vehicles time the lines of the courses it runs;
  * `borrowed`, a series set on another's courses ("… in OUTRUN") drives their lines and times none.
  */
-export const SERIES_RACING_LINES = ['own', 'borrowed'] as const;
+export const SERIES_RACING_LINES = Object.freeze(['own', 'borrowed'] as const);
 
 /**
  * One series: a named set of classes, the one owner of its classes, the races it runs. It holds no rule values; every
