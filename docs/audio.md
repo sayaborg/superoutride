@@ -414,7 +414,8 @@ that time, in silence. `transitionSeconds` is the time woken kernels follow the 
 opens. The main thread reads these values when it schedules each change; the kernel
 values (`observationSeconds`, `componentSeconds`) travel with the worklet's settings message, so a TIMING change
 replaces the kernels like a settings change. Engine sound, gain and control
-replacement fades to silence before installing a new kernel. The values as they are once it is silent are
+replacement fades to silence before installing a new kernel. A source that ends, a rival gone out of hearing too, takes
+its kernel with it the moment it is silent, so an engine nobody hears computes nothing. The values as they are once it is silent are
 installed. Tire replacement is specified in
 [Tire audio](tire-audio.md#settings-replacement).
 
