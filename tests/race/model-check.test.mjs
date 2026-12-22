@@ -34,7 +34,8 @@ const definitions = await loadVehicleDefinitions(content, await loadEngineSounds
 const PROTECTED = Object.freeze({ drive: true, brake: true });
 const UTILIZATION = 0.9,
   RADIUS = 100;
-// What the plan's model guarantees: the mechanics hold its steady circle, radius and lateral acceleration, within 5 %.
+// What the plan's model guarantees: the mechanics hold its steady circle, radius and lateral acceleration, within 5 %, at
+// every step once it has settled.
 const MODEL_TOLERANCE = 0.05;
 // What the plan's approximation keeps to: its braking distance, without the actuator's response or load transfer,
 // within 5 % of the mechanics'. A vehicle K is still tuning may miss it by its allowance (`TUNING_ALLOWANCES`).
@@ -69,9 +70,7 @@ for (const [id, entry] of checked) {
     const cx = car.x + RADIUS * Math.cos(car.yaw),
       cz = car.z - RADIUS * Math.sin(car.yaw);
     const input = createPlannedInput();
-    let speed = 0,
-      radius = 0,
-      samples = 0;
+    const plan = planned ** 2 / RADIUS;
     for (let tick = 0; tick < 20 / SIM_DT; tick++) {
       const distance = Math.hypot(car.x - cx, car.z - cz);
       const travel = car.yaw + Math.atan2(car.lateralSpeed, car.longitudinalSpeed);
@@ -89,20 +88,16 @@ for (const [id, entry] of checked) {
       plannedPedals(model, limits, car, (planned - v) / PLANNED_DRIVER.speedSeconds, 0, input);
       updateVehicle(world, car, model, input, steering);
       if (tick * SIM_DT >= 8) {
-        speed += v;
-        radius += distance;
-        samples++;
+        // At every step, so that a circle it only swings about is no steady one.
+        const at = `${id} at ${(tick * SIM_DT).toFixed(2)} s`;
+        assert.ok(Math.abs(distance / RADIUS - 1) <= MODEL_TOLERANCE, `${at}: radius ${distance.toFixed(1)} m`);
+        const lateral = v ** 2 / distance;
+        assert.ok(
+          Math.abs(lateral / plan - 1) <= MODEL_TOLERANCE,
+          `${at}: lateral ${lateral.toFixed(2)} m/s² against the plan's ${plan.toFixed(2)}`,
+        );
       }
     }
-    speed /= samples;
-    radius /= samples;
-    assert.ok(Math.abs(radius / RADIUS - 1) <= MODEL_TOLERANCE, `${id}: radius ${radius.toFixed(1)} m`);
-    const lateral = speed ** 2 / radius,
-      plan = planned ** 2 / RADIUS;
-    assert.ok(
-      Math.abs(lateral / plan - 1) <= MODEL_TOLERANCE,
-      `${id}: lateral ${lateral.toFixed(2)} m/s² against the plan's ${plan.toFixed(2)}`,
-    );
   });
 
   test(`${id}: at utilization 1 the plan corners at the model's lateral limit itself`, () => {
