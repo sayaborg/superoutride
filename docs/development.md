@@ -191,19 +191,20 @@ npm run measure -- compare
 npm run measure -- trace --course tsukuba --vehicle TESTAROSSA --out /tmp/reference.json
 ```
 
-`generate` solves again each course's stale or absent racing lines first (a line is also stale when a vehicle that times
-it changed), then measures again only the reference
-times and the engine loudness whose identities are stale or that are absent (reference times hold the identity of the
-lines their runs drove, so lines solved again to another shape make their course's reference times stale), writes them, removes saved products no course owns, and prints why each stale product was stale (`stale`: its file and
-stale field, and the reason) and what it measured with each changed
-time (`before`, `after` and `difference` by gate and lap). `regenerate` measures and writes everything. `compare`
+`generate` does what the [measurement plan](content-and-gameplay.md#measured-products) says of each saved file: it
+solves the racing lines to be solved first, since the reference runs drive them, then measures the reference times and
+engine loudness due, rebuilds the files whose current values are saved otherwise, and removes those nothing owns. It
+prints what it measured and what it wrote, counted apart (`summary`: a file may be rewritten with nothing measured), each
+file it did not keep with the plan's answer, field and reason (`products`), and each changed
+time by gate and lap (`before` and `after`; `before` is null where nothing saved compares). Run again, it writes nothing. `regenerate` measures and writes everything. `compare`
 measures everything, writes nothing, and fails listing the files that would change; CI does not run it. `trace` writes
 one reference run of a course a class runs (route index and laps optional; laps default to the first class running
 it) to a disposable file. Vehicles are measured in parallel on up to four workers, each vehicle's reference runs and
 engine loudness on one. The measurement itself
-(which products are stale, the jobs, the saved files) is one implementation in
-[`tools/authoring/measure.ts`](../tools/authoring/measure.ts), free of Node; the tool starts the
-workers and writes the files.
+is free of Node: the plan in [`tools/authoring/measurement-plan.ts`](../tools/authoring/measurement-plan.ts), the jobs
+and the files they make in [`tools/authoring/measure.ts`](../tools/authoring/measure.ts); the tool starts the
+workers and writes the files. A worker compiles from the files the plan read and stops when one has changed
+since (`storeAsRecorded`), so one run measures one content.
 
 ### Browser tools
 
@@ -426,8 +427,8 @@ computation's last digit), the sprite command's change set over the checkout see
 `<name>-mirrored` when its recipe mirrors it, and a `<name>-mirrored` the import no longer makes is deleted. Then it
 writes and deletes the files under `content/` as one change set, all or none, and prints, on one line, what it wrote,
 deleted and imported and each picture whose bytes differ from the archive's (which the PR names); on a second line,
-the courses whose measured products are now stale and whether engine loudness is, found from the saved products'
-identities without solving a racing line or running anything (`staleMeasurements`). Then run
+each measured product no longer current, as the [measurement plan](content-and-gameplay.md#measured-products) finds it
+without solving a racing line or running anything. Then run
 `npm run measure -- generate` and `npm test`.
 
 ### Writing `content/`
@@ -1371,7 +1372,7 @@ Each stage receives earlier products directly, and a course and its images are d
 compiles. Last, the core admits the saved measured products against this content and delivers each course's racing
 lines and, for each course a class runs, once for each vehicle a
 class runs there, its reference times (before any margin; a run applies its series' margin); only
-courses a class runs are timed, since only RACE has the clock. A stale, absent or unowned saved product fails the build
+courses a class runs are timed, since only RACE has the clock. A saved product the measurement plan does not keep fails the build
 ([Measured products](content-and-gameplay.md#measured-products)). A document whose bytes are not UTF-8 JSON is an
 input error of that document (`parse_failure` at its root), as for course documents. The build lays the returned files
 out with the delivery layout and writes them, the manifest last.

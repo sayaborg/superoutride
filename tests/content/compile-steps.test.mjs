@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compileContent, compileRunInputs, deliverContent } from '../../tools/authoring/compile-content.ts';
-import { planMeasurement } from '../../tools/authoring/measure.ts';
-import { ENGINE_LOUDNESS_PATH } from '../../tools/authoring/engine-loudness.ts';
+import { storeAsRecorded, storeRecord } from '../../tools/authoring/compile-stages.ts';
+import { planMeasurement } from '../../tools/authoring/measurement-plan.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
 import { COURSE_TEXTS_PATH } from '../../src/content/course-texts.js';
@@ -83,7 +83,18 @@ test('the content is the delivery short of its measured products; a stale one en
   const path = `measured/racing-lines/${COURSE}.json`;
   const stale = await slice([[path, bytes({ ...(await readJson(path)), procedureSha256: '0'.repeat(64) })]]);
   const ended = await deliverContent(stale, { previous: whole });
-  assert.deepEqual([ended.ok, ended.diagnostics.map(({ code }) => code)], [false, ['measurement_stale']]);
+  // It says what the plan does, of every product not kept: the lines, and the times of the runs that drive them.
+  const { products } = await planMeasurement(stale, content);
+  assert.deepEqual(
+    [ended.ok, ended.diagnostics.map(({ code, document, path }) => [code, document, path])],
+    [
+      false,
+      products
+        .filter(({ decision }) => decision !== 'keep')
+        .map(({ path, at }) => ['measurement_stale', `content/${path}`, at]),
+    ],
+  );
+  assert.equal(ended.diagnostics[0].document, `content/${path}`);
   assert.deepEqual(ended.content.files, content.files);
   // The content alone reads no measured product.
   const short = await compileContent(stale, { previous: whole });
@@ -108,20 +119,12 @@ test('what a run of a course reads is the course and the vehicles of the content
   );
 });
 
-test('a vehicle removed leaves the measured products with nothing measured again', async () => {
-  const { content } = compiled(whole);
-  const loudness = await readJson(ENGINE_LOUDNESS_PATH);
-  const left = { ...loudness, vehicles: [...loudness.vehicles, { ...loudness.vehicles[0], vehicleId: 'REMOVED' }] };
-  // As it is saved nothing is to change; with an entry no vehicle has, that entry alone goes.
-  for (const [edits, changes] of [
-    [[], []],
-    [
-      [[ENGINE_LOUDNESS_PATH, bytes(left)]],
-      [{ path: ENGINE_LOUDNESS_PATH, text: new TextDecoder().decode(await saved.read(ENGINE_LOUDNESS_PATH)) }],
-    ],
-  ]) {
-    const plan = await planMeasurement(await slice(edits), content, false);
-    assert.deepEqual(plan.jobs, []);
-    assert.deepEqual(plan.assemble(new Map()).changes, changes);
-  }
+test('a compile takes only the content it is recorded against', async () => {
+  const recorded = storeRecord(whole.stages);
+  // The same files: what a run of the course reads compiles, though one it does not read is another.
+  compiled(await compileRunInputs(storeAsRecorded(await reworded(), recorded), [COURSE]));
+  // A vehicle's settings changed since: the compile ends rather than measuring them.
+  const path = 'driving/default.json';
+  const edited = await slice([[path, bytes({ ...(await readJson(path)), notes: 'changed' })]]);
+  await assert.rejects(compileRunInputs(storeAsRecorded(edited, recorded), [COURSE]), new RegExp(path));
 });

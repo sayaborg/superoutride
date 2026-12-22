@@ -17,9 +17,13 @@ import { procedureSha256 } from '../authoring/procedure.js';
 import { REFERENCE_RUN, runCourseReference } from '../authoring/reference-run.js';
 import { RACING_LINE_PROCEDURE } from '../authoring/racing-line.js';
 import { readRacingLines } from '../../src/content/racing-line.js';
-import { measureRacingLines, racingLineVehicles } from '../authoring/measured-products.js';
+import { measureRacingLines, measuringVehicles } from '../authoring/measured-products.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
-import { planMeasurement, type MeasureJob, type MeasureResult } from '../authoring/measure.js';
+import { storeRecord, type StoreRecord } from '../authoring/compile-stages.js';
+import type { ContentStore } from '../authoring/content-store.js';
+import { prepareMeasurement, type MeasuredChange, type MeasureJob, type MeasureResult } from '../authoring/measure.js';
+import type { PlannedProduct } from '../authoring/measurement-plan.js';
+import type { MeasureWork } from './measure-worker.js';
 
 /**
  * The measured products' tool. `generate` measures again only what is stale (or absent) and writes it; `regenerate`
@@ -44,9 +48,8 @@ async function measure(verb: 'generate' | 'regenerate' | 'compare') {
   const started = performance.now();
   using writing = verb === 'compare' ? null : await openContent(`npm run measure -- ${verb}`, 'measurement');
   const store = writing?.store ?? createNodeContentStore();
-  // The compiled content serves the plan alone: the plan keeps plain values, so it is released before the jobs run.
-  const plan = await planMeasurement(store, requireCompiled(await compileContent(store)), verb !== 'generate');
-  const { changes, report } = plan.assemble(await runJobs(plan.jobs));
+  const { products, jobs, assemble, read } = await prepare(store, verb !== 'generate');
+  const { changes, report } = assemble(await runJobs(jobs, read));
   const seconds = Math.round((performance.now() - started) / 100) / 10;
   if (!writing) {
     const differences = changes.map((change) => change.path);
@@ -66,13 +69,9 @@ async function measure(verb: 'generate' | 'regenerate' | 'compare') {
     JSON.stringify({
       ok: true,
       seconds,
-      // Why each product measured again was stale.
-      stale: plan.reasons,
-      measured: plan.jobs.map(({ vehicleId, courses: due, loudness }) => ({
-        vehicle: vehicleId,
-        courses: due,
-        loudness,
-      })),
+      summary: summary(products, changes),
+      // Each saved product not kept as it was, and why.
+      products: products.filter(({ decision }) => decision !== 'keep'),
       written: changes.filter((change) => change.text !== null).map((change) => change.path),
       removed: changes.filter((change) => change.text === null).map((change) => change.path),
       report,
@@ -80,14 +79,39 @@ async function measure(verb: 'generate' | 'regenerate' | 'compare') {
   );
 }
 
-/** Run the jobs on up to four workers; each result by vehicle. */
-async function runJobs(jobs: readonly MeasureJob[]): Promise<Map<string, MeasureResult>> {
+/** What was measured and what was written, counted apart: a file may be written with nothing measured. */
+function summary(products: readonly PlannedProduct[], changes: readonly MeasuredChange[]) {
+  const measured = products.filter(({ decision }) => decision === 'measure');
+  const entries = measured.reduce((sum, { vehicles }) => sum + vehicles.length, 0);
+  const rebuilt = products.filter(({ decision }) => decision === 'rebuild').length;
+  const removed = changes.filter(({ text }) => text === null).length;
+  return (
+    `Measured ${measured.filter(({ vehicles }) => !vehicles.length).length} courses' racing lines and ${entries} ` +
+    `vehicle entries; wrote ${changes.length - removed} files (${rebuilt} rebuilt from the values they held, nothing ` +
+    `measured for them) and removed ${removed}`
+  );
+}
+
+/**
+ * The measurement of the content in `store`, with the record of what compiling it read. The content is compiled here, so
+ * that it is released before the jobs run: the measurement keeps plain values alone.
+ */
+async function prepare(store: ContentStore, everything: boolean) {
+  const compiled = await compileContent(store);
+  const measurement = await prepareMeasurement(store, requireCompiled(compiled), everything);
+  return { ...measurement, read: storeRecord(compiled.stages) };
+}
+
+/** Run the jobs on up to four workers, each on the content the plan read; each result by vehicle. */
+async function runJobs(jobs: readonly MeasureJob[], read: StoreRecord): Promise<Map<string, MeasureResult>> {
   const results = new Map<string, MeasureResult>(),
     running = new Set<Worker>();
   let next = 0;
   const run = (job: MeasureJob) =>
     new Promise<MeasureResult>((resolve, reject) => {
-      const worker = new Worker(new URL('./measure-worker.ts', import.meta.url), { workerData: job });
+      const worker = new Worker(new URL('./measure-worker.ts', import.meta.url), {
+        workerData: { job, read } satisfies MeasureWork,
+      });
       running.add(worker);
       worker.once('message', resolve);
       worker.once('error', reject);
@@ -126,11 +150,8 @@ async function trace(args: readonly string[]) {
   // The course's racing lines, solved as the measured product's are.
   const lineSha256 = await procedureSha256(RACING_LINE_PROCEDURE);
   const timing = [];
-  for (const vehicleId of racingLineVehicles(
-    course.id,
-    content.seriesClasses,
-    content.definitions.vehicles.map((candidate) => candidate.compiledVehicle.id),
-  )) {
+  const catalog = content.definitions.vehicles.map((candidate) => candidate.compiledVehicle.id);
+  for (const vehicleId of measuringVehicles(content.seriesClasses, catalog).racingLines.get(course.id) ?? []) {
     const timed = createRunVehicle(
       content.definitions.vehicles.find((candidate) => candidate.compiledVehicle.id === vehicleId)!,
       content.definitions.driving,

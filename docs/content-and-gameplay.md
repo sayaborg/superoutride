@@ -1671,15 +1671,30 @@ Each measured product holds the identities of what its measurement reads, and is
 ones, whatever else changed: racing lines their course, procedure and timing vehicles; reference times their course,
 procedure, the racing lines their runs drove, the crossing cars' vehicles and each vehicle; the engine loudness its
 procedure and each vehicle's inputs ([Audio](audio.md#engine-loudness)). A record compares a course's and a vehicle's
-run identities, and a build its files' digests: three questions, each answered by its own identities. The measurement
-plan says, for each saved product it measures again, why: the first of its identities that is stale, by its field. Builds admit the saved products ([`deliverContent`](../tools/authoring/compile-content.ts)) and derive the
-delivered racing lines, reference times and schedules from them, each once. A saved product that is stale, absent or
-owned by nothing measured, or reference times whose entries are not the vehicles the
-classes run on that course in catalog order (a measurement no class uses is stale), fail
-with a `measurement_stale` diagnostic at the file and the stale field that names `npm run measure -- generate`; other
-malformed values fail as any admitted document does. Changing a class's `timeMargin` changes only the series document
+run identities, and a build its files' digests: three questions, each answered by its own identities.
+
+One plan ([`planMeasurement`](../tools/authoring/measurement-plan.ts)) gives each saved file one answer with its reason,
+the first field that is not current:
+
+| Answer    | When                                                                                                      |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| `keep`    | It is exactly the file its current values are saved as                                                    |
+| `rebuild` | Every value it should hold is current, but it holds more, in another order or in another form             |
+| `measure` | It is absent, is not JSON, or something in it is malformed or not current: named vehicles, or lines whole |
+| `remove`  | Nothing measured owns it                                                                                  |
+
+The reference times and the engine loudness are read alike: the file's own identities first, then each vehicle's entry
+alone, so what is wrong with one entry measures that vehicle and no other, and a vehicle with two entries has none. A
+saved time or loudness is compared with the one measured only when its entry reads as one. Which vehicles time each course's lines and which run its reference times is one table of all courses
+(`measuringVehicles`). Reference times are judged by the lines their runs will drive, so where lines are to be solved
+again their times are to be measured until the lines are solved.
+
+Builds take only what the plan keeps ([`deliverContent`](../tools/authoring/compile-content.ts)) and derive the
+delivered racing lines, reference times and schedules from it, each once; every other saved product fails the build
+with a `measurement_stale` diagnostic of the plan's field and reason, naming `npm run measure -- generate`. Changing a class's `timeMargin` changes only the series document
 and needs no measurement. Tools that produce the measured products, or need none, compile the content short of
-them (`compileContent`), and a measurement job only what a run of its courses reads (`compileRunInputs`).
+them (`compileContent`), and a measurement job only what a run of its courses reads (`compileRunInputs`), from the
+very files the plan read: one changed since ends the measurement.
 
 Measurement is reproducible within one JavaScript engine. `Math.sin` and `Math.cos` differ between engines in their
 last bits, so the Node tool alone measures; an editing page measures nothing.
@@ -1688,7 +1703,7 @@ last bits, so the Node tool alone measures; an editing page measures nothing.
 
 A course's racing lines are a lateral `l(s)` for each Section, over the whole Section ([`racing-line.ts`](../tools/authoring/racing-line.ts)). Every vehicle drives the same lines. They depend on the
 course and on the vehicles that time them, every vehicle a class of a series with its own lines (`racingLines: own`)
-runs on the course (`racingLineVehicles`). A series that borrows them times none (K, 2026-12-02): its vehicles'
+runs on the course (`measuringVehicles`). A series that borrows them times none (K, 2026-12-02): its vehicles'
 reference runs drive the lines the course's own series time. A course no class of such a series runs is timed by no
 vehicle (K, 2026-10-23): its lines are the minimum-curvature lines, the only ones solved.
 
@@ -1751,9 +1766,8 @@ procedure's identity, whose record holds the vehicle width and clearances, the l
 and `lines`: for each Section in course order, its `section` and `laterals`, one at each of the Section's schedule
 stations (every 5 m from its start, then its end), rounded to the millimetre. It is delivered as saved
 (`racing-line`, by course ID). Admission (`readRacingLines`) checks the course identity, the spacing and one line of
-the right length for every Section, and the shape of `lengthWeight` and `vehicles`; the build also checks the
-procedure identity and that `vehicles` are the timing vehicles with their current identities, and a stale or absent
-product fails it as any measured product does. Reference runs drive the lines, so the measurement tool measures a
+the right length for every Section, and the shape of `lengthWeight` and `vehicles`; the measurement plan also checks the
+procedure identity and that `vehicles` are the timing vehicles with their current identities. Reference runs drive the lines, so the measurement tool measures a
 course's reference times again whenever it solves its lines again. The admitted lines read a Section's lateral at a
 native station, interpolated linearly between stations. A run admits its course's lines with its other measured
 products; rivals, reference runs and the player's run driver drive them ([Drivers](#drivers)).
