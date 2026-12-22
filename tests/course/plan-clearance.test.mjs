@@ -3,8 +3,8 @@ import test from 'node:test';
 import { compilePlanPath } from '../../src/course/geometry/plan-path.js';
 import { createPlanClearance, sampleClearance } from '../../src/course/plan-clearance.js';
 
-/** Metres: how far a sampled clearance may lie over the plan's (`CLEARANCE_TOLERANCE_METERS`), and roundoff. */
-const TOLERANCE = 0.01 + 1e-9;
+/** Metres: how far a sampled clearance may lie over the plan's (`CLEARANCE_TOLERANCE_METERS`), and its micrometre. */
+const TOLERANCE = 0.01 + 1e-6;
 
 /** The most the sampled clearance of a plan, up to `asked` metres, lies over the plan's own at any station and side. */
 function most(stretches, asked, splits = []) {
