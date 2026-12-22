@@ -1821,7 +1821,7 @@ the cell's start (no material: no grip). While the vehicle is more than `offPath
 within `offPathSeconds` (3 s) of its speed, at least `offPathLeast` (30 m), are planned on the lesser grip of that
 surface and the surface at the path plus its offset, where it actually drives. Its cornering speed is the fastest speed
 whose lateral demand lies within the lateral limit at the planned utilization (the driver's utilization, read in steps
-of `utilizationResolution`, 0.01) and below the speed cap; the drive and braking limits keep each axle's lateral the
+of `utilizationResolution`, 0.01, at least one) and below the speed cap; the drive and braking limits keep each axle's lateral the
 cell asks for. A driver's utilization is the fraction of its tires' limits it plans to use, with no other factor: at 1
 the plan corners at the limit itself (K, 2026-11-12). The steering rule's full input reaches the front tire's whole
 bound (100 %), so the utilization's remaining share of the limit is left for closing the path-following error. The load factor `n(v) = cos θ + v²·kv/g` enters every limit. The workspace caches a cell's geometry
@@ -2162,7 +2162,9 @@ centre of mass). From it:
   whose drive covers drag, grade, rolling and cornering drag; the speed cap is its value on a level straight at full
   utilization. Where `n` reaches 0 the vehicle is airborne and its tires carry no force: on a straight path any speed
   holds, on a curved one none does, so over a crest the cornering and steady speeds are at most the speed at which `n`
-  falls to 0, the lesser of it and the grip's limit. Every speed below the limit holds, so bisection finds it.
+  falls to 0, the lesser of it and the grip's limit. Lateral demand only grows with speed, so bisection finds
+  the limit; the drive may fall short below it, so a steady speed's slower speeds are tried in 256 even steps, and it is
+  the one below the first that does not hold (a dip between two steps is not seen).
 
 The control inverts the mechanics' own relations. The pedals ask a target acceleration of one pedal, never both: the
 throttle opening that delivers the force for it, drag and the resistances by inverting the affine opening-to-wheel-torque

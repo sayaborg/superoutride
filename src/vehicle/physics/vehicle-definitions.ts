@@ -150,13 +150,11 @@ export function compileVehicle(definition: VehicleDefinition): Readonly<Compiled
     'rearWheelRadius',
     'frontWheelInertia',
     'rearWheelInertia',
+    'frontBrakeTorqueMax',
+    'rearBrakeTorqueMax',
   ] as const) {
     if (!(definition[field] > 0) || !Number.isFinite(definition[field]))
       throw new DefinitionDomainError(field, `${field} must be finite and > 0`);
-  }
-  for (const field of ['frontBrakeTorqueMax', 'rearBrakeTorqueMax'] as const) {
-    if (!(definition[field] >= 0) || !Number.isFinite(definition[field]))
-      throw new DefinitionDomainError(field, `${field} must be finite and >= 0`);
   }
   // The body, centred on the vehicle centre, contains both contact stations.
   if (!(definition.overallLength / 2 >= Math.max(definition.frontAxle, definition.rearAxle)))
