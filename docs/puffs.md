@@ -18,9 +18,9 @@ takes (a puff's and a knocked object's), the puffs' colors and pictures, and the
 ```
 
 The kinds are content data like material IDs (`smoke`, `spray`, `dust`, `flame` and `spark` today); code names none of
-them. Six values say how its puffs move, grow and end: `releaseDegrees` in [0, 90), positive `responseSeconds`, finite `riseMps`, positive
-`startDiameterMeters`, `growthMps` at least 0 and positive `lifeSeconds`. Two say how its pictures are baked
-([Pictures](#pictures)): `particles` and `dotTexels`, positive integers. `color` (RGB555) is the kind's own color; a kind
+them. Six values say how its puffs move, grow and end: `releaseDegrees`, `responseSeconds`, `riseMps`,
+`startDiameterMeters`, `growthMps` and `lifeSeconds`. Two say how its pictures are baked
+([Pictures](#pictures)): `particles` and `dotTexels`, whole numbers. `color` (RGB555) is the kind's own color; a kind
 the ground throws has none and takes the ground's ([Color](#color)).
 
 Every surface material of the [material catalog](vehicle-physics.md#material-vehicle-and-driving-documents) has exactly
@@ -30,10 +30,10 @@ pushes aside where it lies as a tread ([Treads](content-and-gameplay.md#treads))
 `PACKED_DIRT`, `SAND` and `SNOW` throw dust and `WATER` and `OIL` spray. `sides` says what each touching side throws where the
 ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each with its work per puff. `events` says what
 each event throws: the `exhaust`'s flame. A kind a surface names has no color of its own; a kind a side or an event names
-has one. `groundTowardWhite`, in [0, 1], is how far flying ground's color goes toward white ([Color](#color)). One
-function checks it, one a kind's six motion values, one its `particles` and `dotTexels`, one a work per puff and one a
-mass per puff;
-admission and DEV use them. An unknown kind or material is an `unresolved_reference`. The build delivers the document
+has one. `groundTowardWhite`, in [0, 1], is how far flying ground's color goes toward white ([Color](#color)).
+Every number lies within its range of the one table `PUFF_RANGES`, inside which a puff's flight and what a contact
+carries stay finite, and a kind's pictures hold at most `PUFF_KIND_TEXELS` (2^22) texels in all, counted before any is
+baked; admission and DEV share the two checks (`checkPuffNumber`, `checkPuffKind`). An unknown kind or material is an `unresolved_reference`. The build delivers the document
 as authored, and the game loads it and bakes every kind's pictures from it once, at startup ([Pictures](#pictures)).
 
 ## Throwing
@@ -168,7 +168,8 @@ step and draw them in the frames they render, checking the limit and that a repl
 With `dev=1`, DEV's PUFFS group ([Browser](browser.md#dev-controls)) replaces the records new puffs are thrown with: how far
 flying ground's color goes toward white, a kind's six motion values, its `particles` and `dotTexels` and its color, a surface's hard or soft ground and its kind, work per puff and mass per puff and its treads' depth (its
 material's layer's, which DEV alone replaces), a side's kind
-and work per puff and the exhaust's kind, under the same checks as admission. A changed kind's pictures are baked anew from it. A puff keeps its kind's values as they
+and work per puff and the exhaust's kind, under the same checks as admission. A kind's pictures are baked anew as
+what shapes them changes, not its color. A puff keeps its kind's values as they
 were when it was thrown. The export saves the records as this document in the saved layout, to adopt as content.
 
 ## Pictures
@@ -176,7 +177,8 @@ were when it was thrown. The export saves the records as this document in the sa
 A puff is a cluster of particles released at once (K, 2026-12-16): they neither multiply nor vanish, and the air's
 turbulence spreads them in a bell, a normal distribution, so a puff twice as wide is a quarter as dense. No picture
 is saved: when the game loads, one function (`puffPictures` in `src/image/puff-pictures.ts`) bakes each kind's pictures
-from its values in this document, once per kind record, and a puff draws the baked pictures. The same values bake the
+from its values in this document, and again only as DEV changes what shapes them; the pictures before stay only while a
+puff drawn in them lives. The same values bake the
 same pictures, texel for texel:
 
 - Each kind draws, from a seed of its own name, `particles` points of a unit two-dimensional normal distribution.

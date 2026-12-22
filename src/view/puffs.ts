@@ -28,8 +28,8 @@ interface Puff extends FlyingPoint {
   age: number;
   kind: PuffKindRecord;
   sizes: readonly PuffPictureSize[];
-  /** The palette its pictures take: transparent, then its one color. */
-  colors: readonly number[];
+  /** The one color its pictures take (RGB555). */
+  color: number;
   /** Its birth's order, which turns its shapes. */
   serial: number;
   sprite: CourseSprite;
@@ -92,20 +92,15 @@ export function createPuffs(
     workspace = createPlanProjectionWorkspace(),
     sample = createPlanCoordinateSample(),
     point = { x: 0, z: 0 };
-  // Each color's palette, and each picture in each, resolved once on first use.
-  const palettes = new Map<number, readonly number[]>();
-  const paletteOf = (color: number) => {
-    let palette = palettes.get(color);
-    if (!palette) palettes.set(color, (palette = Object.freeze([0, color, ...Array<number>(14).fill(0)])));
-    return palette;
-  };
-  const colored = new Map<CourseImage, Map<readonly number[], CourseImage>>();
-  const inColors = (asset: CourseImage, colors: readonly number[]) => {
-    let byColors = colored.get(asset);
-    if (!byColors) colored.set(asset, (byColors = new Map()));
-    let resolved = byColors.get(colors);
-    if (!resolved) byColors.set(colors, (resolved = createSpriteColors(asset, colors)));
-    return resolved;
+  // Each picture in each color a puff took of it, made on first use and gone with the picture.
+  const colored = new WeakMap<CourseImage, Map<number, CourseImage>>();
+  const inColor = (asset: CourseImage, color: number) => {
+    let byColor = colored.get(asset);
+    if (!byColor) colored.set(asset, (byColor = new Map()));
+    let made = byColor.get(color);
+    if (!made)
+      byColor.set(color, (made = createSpriteColors(asset, Object.freeze([0, color, ...Array<number>(14).fill(0)]))));
+    return made;
   };
   const sprites: CourseSprite[] = [];
 
@@ -149,7 +144,7 @@ export function createPuffs(
     puff.age = 0;
     puff.kind = document.kinds[kind]!;
     puff.sizes = puffPictures(kind, puff.kind);
-    puff.colors = paletteOf(drawn);
+    puff.color = drawn;
     puff.serial = births++;
     live.push(puff);
   };
@@ -322,7 +317,7 @@ export function createPuffs(
         sprite.y = puff.y;
         sprite.z = position.z;
         sprite.sRender = puff.s;
-        sprite.asset = inColors(size.shapes[puff.serial % size.shapes.length]!, puff.colors);
+        sprite.asset = inColor(size.shapes[puff.serial % size.shapes.length]!, puff.color);
         sprites.push(sprite);
       }
       return sprites;
@@ -364,7 +359,7 @@ function createPuff(): Puff {
     age: 0,
     kind: null!,
     sizes: [],
-    colors: [],
+    color: 0,
     serial: 0,
     sprite: { x: 0, y: 0, z: 0, sRender: 0, asset: null!, shadow: null },
   };
