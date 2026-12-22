@@ -68,7 +68,7 @@ export function runsOf(colors: readonly number[]) {
 /**
  * A row's edge lines' runs' indices: the first two runs of its lightest color.
  */
-export function edgeLineRuns(runs: readonly { color: number }[]) {
+function edgeLineRuns(runs: readonly { color: number }[]) {
   const lightness = (c: number) => ((c >> 10) & 31) + ((c >> 5) & 31) + (c & 31);
   const lightest = Math.max(...runs.map((r) => lightness(r.color)));
   const lines = runs.flatMap((r, k) => (lightness(r.color) === lightest ? [k] : [])).slice(0, 2);
@@ -97,7 +97,7 @@ function trackPixels(colors: readonly number[]) {
  * An edge line as a row draws it: its colors from its first column `from`, and its lightest run's middle, its column
  * and metres from P at the line.
  */
-interface EdgeLine {
+export interface EdgeLine {
   readonly colors: readonly number[];
   readonly from: number;
   readonly column: number;

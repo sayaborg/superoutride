@@ -5,7 +5,7 @@
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { sameColor } from '../shared/ground-material.js';
-import { edgeLineRuns, runsOf } from './final-lap-2-cross-section.js';
+import type { EdgeLine } from './final-lap-2-cross-section.js';
 import type { SurfacePart, SurfaceStrip } from '../shared/road-surface.js';
 import { laneLateral, micrometre } from '../shared/section-writing.js';
 import { LAP_UNITS, STEP_UNITS } from './final-lap-2-road.js';
@@ -23,14 +23,43 @@ interface Run {
   readonly to: number;
   readonly color: number;
   readonly outer: boolean;
-  /** Whether it lies between an edge line and the ground in a color not its row's surface's: a kerb's, if striped. */
+  /** Whether it lies beyond an edge line in a color neither the lap's ground's nor its surface's: a band's (`Band`). */
   readonly beyond: boolean;
 }
 
 /**
+ * A band beyond an edge line: its columns, as a run's, unbroken in colors neither the ground's nor the surface's, from
+ * unit `start` for as long as it keeps them; `runs` its last row's, and whether any of its columns has changed color.
+ */
+interface Band {
+  readonly side: Run['side'];
+  readonly from: number;
+  readonly to: number;
+  readonly start: number;
+  runs: readonly Run[];
+  striped: boolean;
+}
+
+/** A row's runs beyond its edge lines, those side by side together, by their columns. */
+function bandsOf(runs: readonly Run[]) {
+  const bands: Run[][] = [];
+  for (const run of runs) {
+    if (!run.beyond) continue;
+    const last = bands.at(-1)?.at(-1);
+    if (last && last.side === run.side && last.to === run.from) bands.at(-1)!.push(run);
+    else bands.push([run]);
+  }
+  return new Map(bands.map((band) => [`${band[0]!.side} ${band[0]!.from} ${band.at(-1)!.to}`, band]));
+}
+
+/** Whether a column of two rows of one band changes color from one to the other. */
+const changes = (a: readonly Run[], b: readonly Run[]) =>
+  a.some((x) => b.some((y) => x.from < y.to && y.from < x.to && !sameColor(x.color, y.color)));
+
+/**
  * The surface of a course's road from its picture (`pictureRows`): its rows (`rows`, `ids` a unit), its left edge
- * line's column at each step (`edges`), the column of P (`centre`), a column's width (`metres`), and where a unit lies
- * on the lap as laid (`station`, its length `length`).
+ * line's column at each step (`edges`), both edge lines as its line's row draws them (`lines`), the column of P
+ * (`centre`), a column's width (`metres`), and where a unit lies on the lap as laid (`station`, its length `length`).
  *
  * - **Where the width changes.** A step whose left edge line stands where neither neighbour's does lies where the road
  *   narrows or widens; its rows' part left of P is the nearest level step's, a whole number of blocks away
@@ -43,18 +72,21 @@ interface Run {
  *   the line, its length and spacing kept (a unit the lap's length over its units), the stretch's ends cut; any other
  *   lies from its curve table position to the next. Repeats of one side, spacing and count whose first times begin
  *   within a spacing of each other are one pattern; the left side's are drawn first.
+ * - **Kerbs.** A band beyond an edge line (`Band`) whose colors change along it is a kerb (`isKerb`): its material alone
+ *   over the whole of it, one Strip beneath the runs.
  */
 export function finalLap2Surface(options: {
   readonly rows: readonly (readonly number[])[];
   readonly ids: Uint32Array;
   readonly edges: readonly number[];
+  readonly lines: readonly [EdgeLine, EdgeLine];
   readonly centre: number;
   readonly metres: number;
   readonly line: number;
   readonly station: (u: number) => number;
   readonly length: number;
 }): SurfaceStrip[] {
-  const { rows, ids, edges, centre, metres, line, station, length } = options;
+  const { rows, ids, edges, lines, centre, metres, line, station, length } = options;
   const steps = LAP_UNITS / STEP_UNITS;
   const split = Math.floor(centre);
   const edge = (s: number) => edges[((s % steps) + steps) % steps]!;
@@ -70,47 +102,51 @@ export function finalLap2Surface(options: {
           return ((v % LAP_UNITS) + LAP_UNITS) % LAP_UNITS;
     throw romDiffers('A road picture has no level step');
   };
-  // A row's edge lines' columns, its surface's color between them (its widest run's) and its ground's (its first
-  // column's).
-  const rowsInfo = new Map<readonly number[], { left: number; right: number; surface: number; ground: number }>();
-  const infoOf = (colors: readonly number[]) => {
-    let info = rowsInfo.get(colors);
-    if (!info) {
-      const runs = runsOf(colors);
-      const [kl, kr] = edgeLineRuns(runs);
-      const surface = runs
-        .slice(kl + 1, kr)
-        .reduce((w, r) => (r.to - r.from > w.to - w.from ? r : w), runs[kl + 1]!).color;
-      rowsInfo.set(colors, (info = { left: runs[kl]!.from, right: runs[kr]!.to, surface, ground: colors[0]! }));
-    }
-    return info;
+  // The lap's ground and surface: the colors most of its units draw at the picture's first column and at P.
+  const mostly = (column: number) => {
+    const units = new Map<number, number>();
+    for (const id of ids) units.set(rows[id]![column]!, (units.get(rows[id]![column]!) ?? 0) + 1);
+    return [...units].reduce((most, one) => (one[1] > most[1] ? one : most))[0];
   };
+  const [ground, surface] = [mostly(0), mostly(split)];
+  // The edge lines' outer columns, the left's from its middle's.
+  const [leftLine, rightLine] = lines;
+  const [leftReach, rightEnd] = [leftLine.column - leftLine.from, rightLine.from + rightLine.colors.length];
   const pieces = (left: number, right: number) => {
     const runs: Run[] = [];
-    const add = (colors: readonly number[], from: number, to: number, side: Run['side'], shift: number) => {
-      const info = infoOf(colors);
+    const add = (u: number, from: number, to: number, side: Run['side']) => {
+      const colors = rows[ids[u]!]!;
+      const line = edge(Math.floor(u / STEP_UNITS));
+      const shift = side === 'left' ? line : 0;
       for (let x = from; x < to;) {
         let end = x + 1;
         while (end < to && colors[end] === colors[x]) end++;
         // The picture's first column stays where it is drawn, the edge line moving or not.
         const outer = x === 0;
         const color = colors[x]!;
-        const beyond =
-          (end <= info.left || x >= info.right) && color !== info.ground && !sameColor(color, info.surface);
+        const beyond = (end <= line - leftReach || x >= rightEnd) && color !== ground && !sameColor(color, surface);
         const run = { side, from: x - shift, to: end - shift, color, outer, beyond };
         runs.push({ ...run, key: `${side} ${outer ? 'outer' : run.from} ${run.to} ${run.color}` });
         x = end;
       }
     };
-    const s = Math.floor(left / STEP_UNITS);
-    add(rows[ids[left]!]!, 0, split, 'left', edge(s));
-    add(rows[ids[right]!]!, split, rows[ids[right]!]!.length, 'right', 0);
+    add(left, 0, split, 'left');
+    add(right, split, rows[ids[right]!]!.length, 'right');
+    return runs;
+  };
+  // Each unit's runs, one list for each pair of rows.
+  const read = new Map<string, readonly Run[]>();
+  const runsAt = (u: number) => {
+    const left = source(u);
+    const key = `${ids[left]} ${edge(Math.floor(left / STEP_UNITS))} ${ids[u]}`;
+    let runs = read.get(key);
+    if (!runs) read.set(key, (runs = pieces(left, u)));
     return runs;
   };
   // Each run as long as it lasts, cut at the line.
+  let last: readonly Run[] = [];
   const lasting: { run: Run; from: number; to: number }[] = [];
   const open = new Map<string, { run: Run; from: number }>();
-  let last = '';
   const close = (key: string, u: number) => {
     const { run, from } = open.get(key)!;
     open.delete(key);
@@ -118,39 +154,61 @@ export function finalLap2Surface(options: {
     else lasting.push({ run, from, to: u });
   };
   for (let u = 0; u < LAP_UNITS; u++) {
-    const left = source(u);
-    const now = `${ids[left]} ${edge(Math.floor(left / STEP_UNITS))} ${ids[u]}`;
-    if (now === last) continue;
-    last = now;
-    const runs = pieces(left, u);
+    const runs = runsAt(u);
+    if (runs === last) continue;
+    last = runs;
     const keys = new Set(runs.map((r) => r.key));
     for (const key of [...open.keys()]) if (!keys.has(key)) close(key, u);
     for (const run of runs) if (!open.has(run.key)) open.set(run.key, { run, from: u });
   }
   for (const key of [...open.keys()]) close(key, LAP_UNITS);
-  // Its kerbs (`isKerb`): runs beyond an edge line that meet a run of other color in the same columns, the two halves
-  // of a stripe along the lap.
-  const columns = (run: Run) => `${run.side} ${run.from} ${run.to}`;
-  const ends = new Map<string, { run: Run; from: number; to: number }[]>();
-  for (const l of lasting) if (l.run.beyond) ends.set(columns(l.run), [...(ends.get(columns(l.run)) ?? []), l]);
-  const kerbs = new Set<string>();
-  for (const same of ends.values())
-    for (const a of same)
-      for (const b of same)
-        if (a.to === b.from && !sameColor(a.run.color, b.run.color)) kerbs.add(a.run.key).add(b.run.key);
   // Where a unit lies on the lap (the table's end its start), a run's end at the line the lap's end.
   const at = (u: number, end: boolean) => (end && u === line ? length : station(u % LAP_UNITS));
   const unit = length / LAP_UNITS;
-  const lateral = (run: Run, column: number) =>
-    run.side === 'left' ? laneLateral('a', 'left', column * metres) : micrometre((column - centre) * metres);
+  const lateral = (side: Run['side'], column: number) =>
+    side === 'left' ? laneLateral('a', 'left', column * metres) : micrometre((column - centre) * metres);
   const part = (run: Run, from: number, to: number): SurfacePart => ({
     from,
     to,
-    left: run.outer ? micrometre(-centre * metres) : lateral(run, run.from),
-    right: lateral(run, run.to),
+    left: run.outer ? micrometre(-centre * metres) : lateral(run.side, run.from),
+    right: lateral(run.side, run.to),
     color: run.color,
-    ...(kerbs.has(run.key) ? { material: 'KERB' as const } : {}),
   });
+  // The bands in turn from the line, each a kerb where it is striped.
+  const kerbs: SurfaceStrip[] = [];
+  const bands = new Map<string, Band>();
+  const endBand = (key: string, u: number) => {
+    const { side, from, to, start, striped } = bands.get(key)!;
+    bands.delete(key);
+    if (!striped) return;
+    const [left, right] = [lateral(side, from), lateral(side, to)];
+    kerbs.push({
+      parts: [{ from: at(start, false), to: at(u, true), left, right, color: null, material: 'KERB' }],
+      every: 0,
+      count: 1,
+    });
+  };
+  for (let k = 0; k < LAP_UNITS; k++) {
+    const u = (line + k) % LAP_UNITS;
+    const now = bandsOf(runsAt(u));
+    for (const key of [...bands.keys()]) if (!now.has(key)) endBand(key, u);
+    for (const [key, runs] of now) {
+      const band = bands.get(key);
+      if (band) {
+        band.striped ||= changes(band.runs, runs);
+        band.runs = runs;
+      } else
+        bands.set(key, {
+          side: runs[0]!.side,
+          from: runs[0]!.from,
+          to: runs.at(-1)!.to,
+          start: u,
+          runs,
+          striped: false,
+        });
+    }
+  }
+  for (const key of [...bands.keys()]) endBand(key, line);
   // The runs of one key and length in turn: those recurring at one spacing a repeat, the others each alone.
   const groups = new Map<string, { run: Run; from: number; to: number }[]>();
   for (const l of lasting) {
@@ -224,7 +282,6 @@ export function finalLap2Surface(options: {
     }
   }
   // Left of P first, so that the right part lies over where they meet.
-  return [...patterns, ...alone]
-    .sort((a, b) => (a.side === b.side ? 0 : a.side === 'left' ? -1 : 1))
-    .map((e) => e.strip);
+  const colors = [...patterns, ...alone].sort((a, b) => (a.side === b.side ? 0 : a.side === 'left' ? -1 : 1));
+  return [...kerbs, ...colors.map((e) => e.strip)];
 }
