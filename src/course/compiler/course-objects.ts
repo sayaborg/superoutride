@@ -68,6 +68,15 @@ export function compileCourseSpritePlacements(
         'A picture not anchored at its bottom edge stands at height 0',
         'invalid_placement',
       );
+      // A movable object stands, flies and breaks as its picture does: one with something to show, casting its shadow, on
+      // its bottom edge.
+      if (source.body?.[0]!.movable)
+        requireCourse(
+          image.image.levels[0]!.shadow !== null && image.image.anchorY === image.image.height - 0.5,
+          `${at}/image`,
+          "A movable object's picture stands on its bottom edge and casts a shadow: it is neither clear all over, lying nor terrain",
+          'invalid_placement',
+        );
       const position = shiftedCoursePosition(resolve, offset, length)(source.at, `${at}/at`);
       placements.push(
         Object.freeze({
