@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  courseSections,
-  rejoinedStages,
-  stagePaths,
-  TOP_SPEED_REJOINED_ROUTES,
-  TOP_SPEED_ROUTES,
-} from '../../tools/road-data/top-speed/top-speed-road.ts';
+import { rejoinedStages, TOP_SPEED_REJOINED_ROUTES } from '../../tools/road-data/top-speed/top-speed-rejoined.ts';
+import { courseSections, stagePaths, TOP_SPEED_ROUTES } from '../../tools/road-data/top-speed/top-speed-road.ts';
 
 const GOAL = 15;
 /** TOP SPEED's five stages by their sections' next, the left and the right: one number where the road does not split. */
