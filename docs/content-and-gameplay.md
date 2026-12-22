@@ -559,7 +559,7 @@ assumptions, not a reconstruction of Cool Riders' exact map.
 | Section `activeStrips`                                                   |                 64 | 16 base layers + 14 glyph/marking runs + 2 kerbs, doubled; counts hidden pieces                                        |
 | Section `stripSlabs` (all color and material tables)                     |            1048576 | Expanded-piece budget × two endpoints × four for crossing subdivisions                                                 |
 | Section resolved `boundaryVertices`                                      |              65536 | 32 Boundaries × 1024 knots × 2 for inherited vertices                                                                  |
-| Course `gates` (also bounds each Section array)                          |               2048 | 50 stage positions × (8 checkpoints + 2 joinings + 1 finish) × 2, plus one start, rounded up                           |
+| Course `gates` (also bounds each Section array)                          |                999 | The stages a run counts, no more than its gates, in the HUD's three digits (`TEXT_FIELDS`)                             |
 | Start gate grid slots (each grid)                                        |                 16 | `RUN_RULE_LIMITS.competitors`: a grid holds no slot a run does not use                                                 |
 | `lengthMeters` (chainage, signed offsets and lengths)                    |            42000 m | 21 km × 2                                                                                                              |
 | `lateralMeters` / `heightMeters`                                         |   ±1000 / ±10000 m | 100 m lateral span / 1000 m elevation envelope, each × 10                                                              |
@@ -1239,8 +1239,8 @@ it reaches each other fork, where it goes on with the player (K, 2026-12-20), ea
 first and `behind` where the player does, each null for nothing and one at least not null; only an entry with `stages`
 has `onward`, and only one whose `stages` name a fork has `fork`. A message is `{ "speaker": <name>, "text": <line>
 }`: the speaker, or null for the entry's vehicle by its listing's manufacturer and model (`LOTUS TURBO ESPRIT`), is at
-most 39 of the text tiles' characters, so that the line it stands on with its colon after fits the text layer's 40
-columns (`MESSAGE_LINE_LENGTH`); the text, written as it shows, is at most 40. The run shows them as the HUD [shows
+most 39 of the text tiles' characters, which every vehicle's name is too, so that the line it stands on with its colon
+after fits the text grid's 40 columns ([`TEXT_FIELDS`](../src/image/text-fields.ts)); the text, written as it shows, is at most 40. The run shows them as the HUD [shows
 messages](browser.md#hud); a player's entry says nothing. Every candidate vehicle of the class has at least one grid
 entry, which the player can take; an entry whose `vehicle` and `color` are null is the player's own vehicle, whichever
 candidate it chooses, in its own color, and so a grid entry of every candidate (SUNDAY DRIVERS' player alone).
