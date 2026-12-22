@@ -39,8 +39,6 @@ interface DemoSeries {
   /** Chosen by hand: shown once loaded, ending the turn shown. */
   readonly chosen: boolean;
   reel: DemoReel | null;
-  /** Replaced while loading: released once loaded. */
-  dropped: boolean;
 }
 
 /** The series shown and how far its turn has gone: fixed steps shown, the film shown, and its subject and its start. */
@@ -78,7 +76,7 @@ export function createDemoRandom(seed: number): () => number {
  * cut's, thins in over the frame drawn before it, and the first over black. Its one line of text, on TITLE alone (when
  * `draw` is given the text layer), is the ticker, which runs the shown film's subjects in turn, each to its end. When a
  * turn ends its reel is released; each turn has the next series' reel loaded, its run standing in READY, so only the
- * first turn waits on a load. A series whose class cannot load is passed over. `steer` takes TITLE's LEFT and RIGHT to
+ * first turn waits on a load; one series loads at a time, and only the next series, as it stands then, takes its load. A series whose class cannot load is passed over. `steer` takes TITLE's LEFT and RIGHT to
  * the shown film (the race film cuts to the shot before or after) and UP and DOWN to the next series: the series before
  * or after the shown one in SERIES' order, or after the one chosen so, which replaces the drawn next series and ends
  * the shown turn once loaded. `random`, the demo's one random source, draws every choice; nothing of the race sees it.
@@ -129,22 +127,21 @@ export function createAttractDemo(
       },
       chosen,
       reel: null,
-      dropped: false,
     };
   };
   const showSteps = Math.round(ATTRACT_SECONDS / SIM_DT);
   const failed = new Set<number>();
   let turn: Turn | null = null,
     next: DemoSeries | null = null,
+    loading = false,
     entered = false,
     disposed = false,
     // The frame drawn last, which a change of picture thins over (black before the first), and how far it has gone.
     left: Uint16Array | null = null,
     thinning = THINNING_STEPS;
-  // A turn's series released: its reel, or once loaded the reel it is loading.
+  // A turn's series has given way: the reel it holds is released.
   const release = (ended: DemoSeries | null) => {
     if (!ended) return;
-    ended.dropped = true;
     ended.reel?.dispose();
     ended.reel = null;
   };
@@ -153,25 +150,35 @@ export function createAttractDemo(
     const open = series.flatMap((_, i) => (failed.has(i) ? [] : [i]));
     if (open.length === 0) return;
     release(next);
-    const entry = (next = seriesAt(
-      at ?? open[drawOther(open.length, open.indexOf(turn?.shown.at ?? -1), random)]!,
-      at !== null,
-    ));
-    assemble(entry.request, entry.subjects, random).then(
-      (reel) => {
-        if (disposed || entry.dropped) return reel.dispose();
-        entry.reel = reel;
-        if (!turn) begin();
-        else if (entry.chosen) end();
-      },
-      (error: unknown) => {
-        // A series whose class cannot load is passed over; with none loadable the main world stays over black.
-        console.error('Attract demo could not start', error);
-        failed.add(entry.at);
-        if (next === entry) [next, entry.dropped] = [null, true];
-        if (!next && !disposed) prepare(null);
-      },
-    );
+    next = seriesAt(at ?? open[drawOther(open.length, open.indexOf(turn?.shown.at ?? -1), random)]!, at !== null);
+    load();
+  };
+  // Load the next series' reel, one load at a time. Only the series that is still next when its load ends takes what the
+  // load gave; for one replaced meanwhile a reel is released and a failure says nothing, and the next then loads.
+  const load = () => {
+    const entry = next;
+    if (loading || !entry || entry.reel) return;
+    loading = true;
+    assemble(entry.request, entry.subjects, random)
+      .then(
+        (reel) => {
+          loading = false;
+          if (entry !== next) return reel.dispose();
+          entry.reel = reel;
+          if (!turn) begin();
+          else if (entry.chosen) end();
+        },
+        (error: unknown) => {
+          loading = false;
+          if (entry !== next) return;
+          // A series whose class cannot load is passed over; with none loadable the main world stays over black.
+          console.error('Attract demo could not start', error);
+          failed.add(entry.at);
+          next = null;
+          prepare(null);
+        },
+      )
+      .then(load);
   };
   // Begin the next series' turn once its reel is loaded; the series after it loads meanwhile.
   const begin = () => {

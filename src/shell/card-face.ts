@@ -176,8 +176,9 @@ export const FACE_TURN = Object.freeze({ steps: 360, thin: 16 });
 const THIN_RANK = lineThinningRanks(HEIGHT);
 
 /**
- * The card faces, each painted once into its own 224×168 pixels from the text tiles and the small print, in `style`'s
- * look as it is when the card is first drawn in it. A name card: the name in the large ornate font and the line in the
+ * The card faces, each painted into its own 224×168 pixels from the text tiles and the small print, in `style`'s look,
+ * and painted again only as it changes. A card holds the one face it shows, and a page its own, so the pictures go with
+ * the row that holds the cards. A name card: the name in the large ornate font and the line in the
  * normal font's WHITE, both centred; a list card's name and entries ([browser](../../docs/browser.md#card-rows)). A page
  * card: what its page paints, and its words, painted once as one strip that shows its top lines. A dimmed card is
  * painted at half brightness, as by palettes at half brightness. Nothing is written beyond its card: text that would be
@@ -185,7 +186,7 @@ const THIN_RANK = lineThinningRanks(HEIGHT);
  * shows the face `FACE_TURN` gives, its words risen by `wordsScroll` when taller than their box, and what moves on it.
  */
 export function createCardFaces(tiles: TextTiles, style: () => PlainCardStyle) {
-  const faces = new Map<string, Uint16Array>();
+  const faces = new WeakMap<object, { readonly key: string; readonly pixels: Uint16Array }>();
   const pages = new WeakMap<CardPage, (PageFace | undefined)[]>();
   const dimmed = new WeakMap<CardPage, Uint16Array>();
   // Write `line` in `font` from the pixel (`x`, `y`) of the `width`-pixel-wide `pixels`, entirely within them.
@@ -364,10 +365,10 @@ export function createCardFaces(tiles: TextTiles, style: () => PlainCardStyle) {
   const scratch = [new SoftwareSurface(WIDTH, HEIGHT), new SoftwareSurface(WIDTH, HEIGHT)] as const;
   return Object.freeze({
     /**
-     * Copy `face` with its top-left corner at (`x`, `y`), clipped to `target`; a page as it is after `steps` at rest in
+     * Copy `face`, as `card` shows it now, with its top-left corner at (`x`, `y`), clipped to `target`; a page as it is after `steps` at rest in
      * focus.
      */
-    draw(target: SoftwareSurface, face: CardFace, x: number, y: number, steps = 0) {
+    draw(target: SoftwareSurface, card: object, face: CardFace, x: number, y: number, steps = 0) {
       const { page } = face;
       if (page && face.dim) {
         let pixels = dimmed.get(page);
@@ -402,9 +403,9 @@ export function createCardFaces(tiles: TextTiles, style: () => PlainCardStyle) {
         }
       } else {
         const key = JSON.stringify([style().id, face.name, face.line, face.dim, face.items ?? null]);
-        let pixels = faces.get(key);
-        if (!pixels) faces.set(key, (pixels = paint(face)));
-        copy(target.pixels, target.width, target.height, pixels, WIDTH, x, y);
+        let painted = faces.get(card);
+        if (painted?.key !== key) faces.set(card, (painted = { key, pixels: paint(face) }));
+        copy(target.pixels, target.width, target.height, painted.pixels, WIDTH, x, y);
       }
     },
   });
