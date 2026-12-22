@@ -43,7 +43,7 @@ export interface ContactBody {
 
 /**
  * What one meeting of a pair wrote: the force on `b` (world x and z, N), whether it is the contact's first push, and the
- * power its damper term dissipates (W; zero while the heights do not overlap).
+ * power its damper term dissipates (W).
  */
 export interface ContactPush {
   x: number;
@@ -69,8 +69,8 @@ interface Contact {
 
 /**
  * One side of a contact as contacts read it, on the Route: its stable key, its route position now and at the start of
- * the previous step, its footprint (overall length and width), its height range, its mass (infinite for a body that does
- * not move) and its world velocity.
+ * the previous step, how fast that position moves, its footprint (overall length and width), its height range and its
+ * mass (infinite for a body that does not move).
  */
 export interface ContactParty {
   key: string;
@@ -78,13 +78,25 @@ export interface ContactParty {
   l: number;
   previousS: number;
   previousL: number;
+  /** m/s of route station and of route lateral. */
+  speedS: number;
+  speedL: number;
   length: number;
   width: number;
   bottom: number;
   top: number;
   mass: number;
-  velocityX: number;
-  velocityZ: number;
+}
+
+/** How a vehicle moves on the road at its place, m/s. */
+export interface RouteMotion {
+  /** The road's heading there, radians. */
+  heading: number;
+  /** Its speeds over the ground along the road's tangent and to its right; the right one is its lateral's rate too. */
+  along: number;
+  across: number;
+  /** The rate of its route station: on the inside of a bend the road's stations lie closer together. */
+  speedS: number;
 }
 
 /**
@@ -147,15 +159,26 @@ function entryFace(ps: number, pl: number, ds: number, dl: number, hs: number, h
  * The race's contact faces, one rule for every pair that pushes apart: two vehicles, a vehicle and an object. A contact
  * is held from when the two footprints and height ranges overlap, or when the height ranges overlap and the footprints
  * passed through each other within the step (`sweptOverlap`), as thin footprints at a high closing speed do. Its face,
- * the axis and the side each is pushed to, is decided once then (`entryFace`) and kept until the footprints separate: until the overlap along the face, the half sum
- * less the signed relative position, or the other axis's overlap is no longer positive. While the height ranges overlap
- * it pushes along that axis, the road's horizontal tangent or right read at the pair's midpoint, with the spring-damper on
- * the pair's reduced mass (a party that does not move contributes the other's mass). A pair is keyed by its two keys in
- * order, so neither key nor face depends on which party is `a`; a pair not met in a step is forgotten. A contact begins, for
+ * the axis and the side each is pushed to, is decided once then (`entryFace`) and kept until the two separate: until the
+ * overlap along the face, the half sum less the signed relative position, the other axis's overlap or the height
+ * ranges' is no longer positive. It pushes along that axis, the road's horizontal tangent or right read at the pair's
+ * midpoint, with the spring-damper on the pair's reduced mass (a party that does not move contributes the other's mass)
+ * and on how fast the overlap along the face grows. A pair is keyed by its two keys in
+ * order, so neither key nor face depends on which party is `a`; a pair not in contact in a step is forgotten. A contact begins, for
  * whoever records it, with its first push: a pair already parting where it is first held has none until it closes again.
  */
 export function createContactFaces(coordinates: PlanCoordinateReader, response: CompiledBodyContact) {
-  const sample = createPlanCoordinateSample();
+  const sample = createPlanCoordinateSample(),
+    metrics = { curvature: 0, offsetMetric: 1 };
+  const motion: RouteMotion = { heading: 0, along: 0, across: 0, speedS: 0 };
+  const motionOf = ({ course: { s, l }, velocityX, velocityZ }: ContactBody['vehicle']): Readonly<RouteMotion> => {
+    const { heading } = coordinates.toWorld(s, l, sample);
+    motion.heading = heading;
+    motion.along = velocityX * Math.sin(heading) + velocityZ * Math.cos(heading);
+    motion.across = velocityX * Math.cos(heading) - velocityZ * Math.sin(heading);
+    motion.speedS = motion.along / coordinates.metricsAt(s, l, metrics).offsetMetric;
+    return motion;
+  };
   // Contacts by the pair's lesser key, then its greater one: a lookup allocates nothing.
   type Contacts = Map<string, Map<string, Contact>>;
   let contacts: Contacts = new Map(),
@@ -176,6 +199,31 @@ export function createContactFaces(coordinates: PlanCoordinateReader, response: 
       [contacts, next] = [next, contacts];
       next.clear();
     },
+    /** How a vehicle moves on the road: one borrowed value. */
+    motionOf,
+    /** Write a vehicle as a contact party. */
+    writeVehicle(party: ContactParty, { id, vehicle, model, previous, recovered }: ContactBody): ContactParty {
+      const { footprint, overallHeight, desiredCgHeight, mass } = model.compiledVehicle;
+      const { s, l } = vehicle.course;
+      // A vehicle recovery placed swept nothing to its place: its contacts start from where it stands.
+      const from = recovered ? vehicle.course : previous;
+      const { speedS, across } = motionOf(vehicle);
+      const bottom = vehicle.y - desiredCgHeight;
+      return Object.assign(party, {
+        key: id,
+        s,
+        l,
+        previousS: from.s,
+        previousL: from.l,
+        speedS,
+        speedL: across,
+        length: footprint,
+        width: footprint,
+        bottom,
+        top: bottom + overallHeight,
+        mass,
+      });
+    },
     /**
      * Record that the body keyed `body` touches the line keyed `line` this step, which pushes it or not; true when the
      * contact begins, with its first push.
@@ -184,11 +232,11 @@ export function createContactFaces(coordinates: PlanCoordinateReader, response: 
       return hold(body, line, held(body, line) ?? { face: null, pushed: false }, pushing);
     },
     /**
-     * Meet `a` and `b` this step: true while they are in contact, with the force on `b` (world x and z, N; zero while
-     * their heights do not overlap), whether it is the contact's first push and its damping power written to `out`; `a` receives the
-     * opposite force.
+     * Meet `a` and `b` this step: true while they are in contact, with the force on `b` (world x and z, N), whether it is
+     * the contact's first push and its damping power written to `out`; `a` receives the opposite force.
      */
     push(a: ContactParty, b: ContactParty, out: ContactPush): boolean {
+      if (Math.min(a.top, b.top) - Math.max(a.bottom, b.bottom) <= 0) return false;
       const hs = (a.length + b.length) / 2,
         hl = (a.width + b.width) / 2;
       const ds = b.s - a.s,
@@ -211,25 +259,14 @@ export function createContactFaces(coordinates: PlanCoordinateReader, response: 
           return false;
         face = entryFace(ps, pl, flip * ds, flip * dl, hs, hl);
       }
-      const touching = Math.min(a.top, b.top) - Math.max(a.bottom, b.bottom) > 0;
-      // A contact is first held only where the parties touch; from then its face holds while their footprints overlap.
-      if (!touching && !before) return false;
       const contact = before ?? { face, pushed: false };
-      out.x = 0;
-      out.z = 0;
-      out.began = false;
-      out.dampingPower = 0;
-      if (!touching) {
-        hold(low, high, contact, false);
-        return true;
-      }
       const { heading } = coordinates.toWorld((a.s + b.s) / 2, (a.l + b.l) / 2, sample);
       // The unit axis from a towards b, and the overlap along it.
       const sign = face.sign * flip;
       const overlap = face.alongS ? hs - sign * ds : hl - sign * dl;
       const nx = sign * (face.alongS ? Math.sin(heading) : Math.cos(heading));
       const nz = sign * (face.alongS ? Math.cos(heading) : -Math.sin(heading));
-      const approach = (a.velocityX - b.velocityX) * nx + (a.velocityZ - b.velocityZ) * nz;
+      const approach = sign * (face.alongS ? a.speedS - b.speedS : a.speedL - b.speedL);
       const reduced = !Number.isFinite(b.mass)
         ? a.mass
         : !Number.isFinite(a.mass)
@@ -239,30 +276,10 @@ export function createContactFaces(coordinates: PlanCoordinateReader, response: 
       out.x = force * nx;
       out.z = force * nz;
       out.began = hold(low, high, contact, force > 0);
-      if (force > 0) out.dampingPower = bodyContactDampingPower(response, reduced, approach);
+      out.dampingPower = force > 0 ? bodyContactDampingPower(response, reduced, approach) : 0;
       return true;
     },
   });
-}
-
-/** A vehicle as a contact party: its id, route position now and one step earlier, footprint, height range, mass and velocity. */
-export function writeVehicleParty(party: ContactParty, body: ContactBody): ContactParty {
-  const { vehicle } = body,
-    { footprint, overallHeight, desiredCgHeight, mass } = body.model.compiledVehicle;
-  party.key = body.id;
-  party.s = vehicle.course.s;
-  party.l = vehicle.course.l;
-  // A vehicle recovery placed swept nothing to its place: its contacts start from where it stands.
-  party.previousS = body.recovered ? vehicle.course.s : body.previous.s;
-  party.previousL = body.recovered ? vehicle.course.l : body.previous.l;
-  party.length = footprint;
-  party.width = footprint;
-  party.bottom = vehicle.y - desiredCgHeight;
-  party.top = party.bottom + overallHeight;
-  party.mass = mass;
-  party.velocityX = vehicle.velocityX;
-  party.velocityZ = vehicle.velocityZ;
-  return party;
 }
 
 /** An empty contact party, to be written before each use. */
@@ -273,13 +290,13 @@ export function createContactParty(): ContactParty {
     l: 0,
     previousS: 0,
     previousL: 0,
+    speedS: 0,
+    speedL: 0,
     length: 0,
     width: 0,
     bottom: 0,
     top: 0,
     mass: 0,
-    velocityX: 0,
-    velocityZ: 0,
   };
 }
 
@@ -300,7 +317,7 @@ export function createBodyContacts(faces: ReturnType<typeof createContactFaces>,
       body.contactForce.x = 0;
       body.contactForce.y = 0;
       body.contactForce.z = 0;
-      writeVehicleParty(parties[i]!, body);
+      faces.writeVehicle(parties[i]!, body);
     }
     for (let i = 0; i < bodies.length; i += 1)
       for (let j = i + 1; j < bodies.length; j += 1) {

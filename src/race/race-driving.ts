@@ -50,14 +50,7 @@ export function createRaceDriving(options: {
   let playerContacts: PlayerContacts = contactLog.publish();
   const bodyContacts = createBodyContacts(contactFaces, SIM_DT, contactLog);
   // Course limits push every present vehicle back with the same spring-damper.
-  const barrierContacts = createBarrierContacts(
-    runtime.readers.coordinates,
-    runtime.route,
-    setup.bodyContact,
-    contactFaces,
-    SIM_DT,
-    contactLog,
-  );
+  const barrierContacts = createBarrierContacts(runtime.route, setup.bodyContact, contactFaces, SIM_DT, contactLog);
   // Standing roadside objects push every present vehicle back as a vehicle would; movable ones are knocked away.
   const roadsideObjects = createRoadsideObjects({
     route: runtime.route,
