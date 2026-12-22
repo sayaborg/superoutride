@@ -10,8 +10,7 @@ import type { BasePoint } from './base-point.js';
 import { selectVehicleSprite, vehicleSpriteViewYaw, type VehicleSpriteImages } from '../vehicle/vehicle-sprite-set.js';
 import type { CourseSprite, SpriteShadowPlace } from './course-sprite.js';
 import type { CameraState } from './camera.js';
-import { cameraRightDistance, pseudoDepth } from './projection.js';
-import { cameraRulerStation } from './reversed-view.js';
+import { cameraRightDistance, cameraRulerStation, pseudoDepth } from './projection.js';
 import { deriveVehicleLeanRadians, type VehicleTurnObservation } from './vehicle-visuals.js';
 
 const roadSample = createPlanCoordinateSample(),

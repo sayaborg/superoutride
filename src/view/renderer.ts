@@ -3,6 +3,7 @@ import { createStripRenderMetrics, type StripGroundReader, type StripRenderMetri
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import {
   pictureHeightRatio,
+  cameraRulerStation,
   pseudoDepth,
   pseudoProject,
   type PseudoCamera,
@@ -100,8 +101,13 @@ interface RenderScene {
    */
   readonly player: RenderPlayer | null;
   readonly terrainParameters: TerrainRenderParameters;
-  /** The pictures but the player's: course images, puffs and the other vehicles' pictures. */
+  /**
+   * The pictures but the player's, course images, puffs and the other vehicles' pictures, on the route's own ruler: what
+   * they lay on the road is read there, whichever way the camera looks.
+   */
   readonly worldSprites: readonly CourseSprite[];
+  /** The same pictures as they stand on the ruler the camera reads the road by: a camera looking ahead's, themselves. */
+  readonly standingSprites: readonly CourseSprite[];
   /** How the course pictures are drawn: as boards in the road's section, or at their full width. */
   readonly coursePictures: CoursePictureDrawing;
 }
@@ -126,7 +132,7 @@ export function createRenderWorkspace() {
     /** Each row's shaded pixel spans. */
     shade: [] as number[],
     /**
-     * The frame's frames lying on the road (`layOnGround`): pictures and shadows, each in order of the station where
+     * The frame's frames lying on the road (`layOnGround`): pictures and shadows, each in order of the depth where
      * its lying rows begin, far to near; and those on the current ground row, pictures in their lying order.
      */
     groundPictures: [] as LyingPicture[],
@@ -334,7 +340,18 @@ export function renderDriving(
  */
 function prepareFrame(
   target: SoftwareSurface,
-  { sky, skyYaw, windows, guide, camera, player, terrainParameters, worldSprites, coursePictures }: RenderScene,
+  {
+    sky,
+    skyYaw,
+    windows,
+    guide,
+    camera,
+    player,
+    terrainParameters,
+    worldSprites,
+    standingSprites,
+    coursePictures,
+  }: RenderScene,
   workspace: RenderWorkspace,
   watched: string | null,
 ): PreparedFrame {
@@ -370,9 +387,9 @@ function prepareFrame(
   groundPictures.length = groundShadows.length = 0;
   if (visible) {
     for (const sprite of worldSprites) {
-      const d = pseudoDepth(sprite.sRender, camera.s);
+      const d = pseudoDepth(cameraRulerStation(camera, sprite.sRender), camera.s);
       const level = d > 0 ? spriteSizeAt(sprite.asset, camera.focalLength * (1 / d)) : 0;
-      layOnGround(sprite, groundPictures, groundShadows, camera, heightRatio, level, terrainParameters.reversed);
+      layOnGround(sprite, groundPictures, groundShadows, camera, heightRatio, level);
     }
     if (shownPlayer) {
       const { asset } = shownPlayer.selected;
@@ -385,11 +402,11 @@ function prepareFrame(
         spriteSizeAt(asset, shownPlayer.projection.scale),
       );
     }
-    keepWithin(groundPictures, camera.s + visible.dStart, camera.s + visible.dEnd);
-    keepWithin(groundShadows, camera.s + visible.dStart, camera.s + visible.dEnd);
+    keepWithin(groundPictures, visible.dStart, visible.dEnd);
+    keepWithin(groundShadows, visible.dStart, visible.dEnd);
   }
   const visibleSprites = visible
-    ? collectVisibleCourseSprites(worldSprites, camera, visible.dStart, visible.dEnd, coursePictures)
+    ? collectVisibleCourseSprites(standingSprites, camera, visible.dStart, visible.dEnd, coursePictures)
     : [];
   const sprites = visibleSprites.filter((sprite) => !(sprite.asset.lies && sprite.l !== undefined));
   // The pictures at the player's depth or beyond join the terrain merge; the nearer ones follow the player.
@@ -428,12 +445,12 @@ function indexRows(terrain: readonly TerrainLine[], height: number, workspace: R
   rowFirst[0] = 0;
 }
 
-/** Keep the frames reaching stations `[near, far]`, in order of the station where each one's lying rows begin, far to near. */
+/** Keep the frames reaching depths `[near, far]`, in order of the depth where each one's lying rows begin, far to near. */
 function keepWithin(frames: (LyingPicture | GroundShadow)[], near: number, far: number) {
   let kept = 0;
-  for (const frame of frames) if (frame.sFar >= near && frame.sNear <= far) frames[kept++] = frame;
+  for (const frame of frames) if (frame.dFar >= near && frame.dNear <= far) frames[kept++] = frame;
   frames.length = kept;
-  frames.sort((a, b) => b.sFar - a.sFar);
+  frames.sort((a, b) => b.dFar - a.dFar);
 }
 
 /**
@@ -476,10 +493,10 @@ function composeGroundAndPictures(
       laterals.minus = line.xGroundL + line.xGroundR;
       laterals.over = line.xGroundR - line.xGroundL;
       // Pictures are kept in their lying order, the one a tire reads too.
-      const joined = reach(groundPictures, nextPicture, onPictures, line.s);
+      const joined = reach(groundPictures, nextPicture, onPictures, line.d);
       if (joined > nextPicture) onPictures.sort(lyingOrder);
       nextPicture = joined;
-      nextShadow = reach(groundShadows, nextShadow, onShadows, line.s);
+      nextShadow = reach(groundShadows, nextShadow, onShadows, line.d);
       const shade = groundShadowSpans(line, onShadows, target.width, workspace.shade, k);
       // Shadows darken the row's own ground as it is written, before any sprite at its depth.
       const offset = line.y * target.width;
@@ -501,14 +518,14 @@ function composeGroundAndPictures(
 }
 
 /**
- * The ground frames `on` a ground row at station `s`, and the first of `frames` from `next` not yet reached: rows come far
+ * The ground frames `on` a ground row at depth `d`, and the first of `frames` from `next` not yet reached: rows come far
  * to near, so each frame joins once its lying rows begin and leaves once they end.
  */
-function reach<F extends LyingPicture | GroundShadow>(frames: readonly F[], next: number, on: F[], s: number): number {
+function reach<F extends LyingPicture | GroundShadow>(frames: readonly F[], next: number, on: F[], d: number): number {
   let kept = 0;
-  for (const frame of on) if (frame.sNear <= s) on[kept++] = frame;
+  for (const frame of on) if (frame.dNear <= d) on[kept++] = frame;
   on.length = kept;
-  for (; next < frames.length && frames[next]!.sFar >= s; next++) if (frames[next]!.sNear <= s) on.push(frames[next]!);
+  for (; next < frames.length && frames[next]!.dFar >= d; next++) if (frames[next]!.dNear <= d) on.push(frames[next]!);
   return next;
 }
 

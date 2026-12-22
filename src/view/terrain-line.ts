@@ -1,13 +1,15 @@
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileKnot, ProfileReader } from '../course/geometry/profile.js';
-import { horizonY, pseudoProject, type PseudoCamera } from './projection.js';
+import { cameraRulerStation, horizonY, pseudoProject, type PseudoCamera } from './projection.js';
 import { pixelAt, pixelCentre } from './display-scale.js';
 
 interface TerrainLineGeometry {
   d: number;
+  /** Its route station, whichever way the camera looks along the road. */
   s: number;
   /** The display row it draws. */
   y: number;
+  /** Where its route laterals −1 and 1 are drawn: on a camera looking back, the first right of the second. */
   xGroundL: number;
   xGroundR: number;
 }
@@ -65,8 +67,6 @@ export interface TerrainRenderParameters {
   dMax: number;
   /** The road's authoritative height on the ruler the camera reads ([Height and projection](../../docs/architecture.md#height-and-projection)). */
   height: GroundHeight;
-  /** Whether the ruler runs against the road (a camera looking back). */
-  reversed: boolean;
 }
 
 /**
@@ -358,10 +358,11 @@ function createTerrainLine(
     workspace.pool.push(line);
   }
   line.d = d;
-  line.s = s;
+  // What lies on the ground is read in the road's own coordinates: only the projection knows which way the camera looks.
+  line.s = cameraRulerStation(camera, s);
   line.y = y;
-  line.xGroundL = projectedLeft.x;
-  line.xGroundR = projectedRight.x;
+  line.xGroundL = camera.reversed ? projectedRight.x : projectedLeft.x;
+  line.xGroundR = camera.reversed ? projectedLeft.x : projectedRight.x;
   // The tangent's height at the camera, `α − γ·d²`, above the eye: the ground faces away.
   line.away = tangentRow(piece, d, camera) < 0;
   return line;

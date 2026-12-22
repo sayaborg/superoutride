@@ -15,7 +15,8 @@ import { BOARD_SHADOW_LIGHT, BOARD_SHADOW_SHIFT } from '../../src/image/board-sh
 import { SoftwareSurface } from '../../src/view/software-surface.js';
 import { pixelCentre } from '../../src/view/display-scale.js';
 import { IndexedPattern } from '../../src/image/indexed-image.js';
-import { mirrored } from '../../src/view/reversed-view.js';
+import { mirrored, reverseRoad } from '../../src/view/reversed-view.js';
+import { routeCamera } from '../../src/view/route-camera.js';
 import { halveRgb555 } from '../../src/image/rgb555.js';
 
 // A level, straight road heading 0.6: station s along it, lateral l to its right.
@@ -59,14 +60,18 @@ const camera = (s, l, theta) =>
     CAMERA_DEFINITION,
     'FACING',
   );
-const lines = (view) =>
-  generateTerrainLines(road, view, {
+const lines = (view) => {
+  const seen = view.reversed ? reverseRoad(road) : road;
+  return generateTerrainLines(seen, view, {
     extent: { start: -1000, end: 1000 },
     screenHeight: 240,
     dMin: 1,
     dMax: 200,
-    height: road.height,
+    height: seen.height,
   }).lines;
+};
+// A camera standing 2 m over the road at station `s`, looking back along it.
+const back = (s, l, aim) => routeCamera(road, { s, l, height: 2, aim, back: true }, CAMERA_DEFINITION);
 
 // A 32 × 60 texel picture anchored in its middle; texels `marked` opaque, the rest transparent.
 const WIDTH = 32,
@@ -222,6 +227,35 @@ test('the light, 45° high and 45° across, moves a point 1 m high 0.71 m right 
   assert.ok(Math.abs(BOARD_SHADOW_SHIFT.across - c) < 1e-12);
   assert.ok(Math.abs(BOARD_SHADOW_SHIFT.along - c) < 1e-12);
   assert.ok(Math.abs(BOARD_SHADOW_SHIFT.up - c / 3) < 1e-12);
+});
+
+test('a camera looking back sees what lies on the road where a camera looking ahead does, its texels on the same road', () => {
+  const S0 = 112,
+    L0 = 0.8;
+  const shadow = { ...frame(block(6, 20), HEIGHT - 0.5), cast: true };
+  // The stations a texel row's block spans, by the picture camera and on the road's grid.
+  const seenAt = (v) => S0 + 480 / (80 + v - HEIGHT / 2 - 0.5) - 6,
+    gridAt = (v) => S0 + (HEIGHT - v) * GROUND_ROW_METERS_PER_TEXEL;
+  for (const [asset, u, v, v0, cast, near, far] of [
+    [picture(block(20, 33), null), 20, 33, HEIGHT / 2, false, seenAt(57), seenAt(33)],
+    [picture(block(4, 2), null, true), 4, 2, HEIGHT / 2, false, seenAt(26), seenAt(2)],
+    [picture(() => false, shadow), 6, 20, HEIGHT - 0.5, true, gridAt(44), gridAt(20)],
+  ]) {
+    const sprite = { sRender: S0, l: L0, asset, shadow: cast ? { s: S0, l: L0, raise: 0 } : null };
+    for (const [s, l, aim] of [
+      [near + 10, 0, 0],
+      [near + 12, 2, -4],
+      [near + 9, -2, 5],
+    ]) {
+      const { painted, darkened } = laid(sprite, back(s, l, aim));
+      const points = cast ? darkened : painted;
+      assert.ok(points.length > 0);
+      for (const p of points) assert.ok(on(p, u, v, (WIDTH - 1) / 2, v0, S0, L0, cast), `${cast} ${s}: ${p.s} ${p.l}`);
+      // All of it is seen, from its near end to its far one within a ground row or two.
+      const stations = points.map((p) => p.s);
+      assert.ok(Math.min(...stations) < near + 0.3 && Math.max(...stations) > far - 0.3, `${s}: ${near} to ${far}`);
+    }
+  }
 });
 
 // A vehicle's picture at one size and the shadow drawn with it (not cast): an outline below its base point, on the

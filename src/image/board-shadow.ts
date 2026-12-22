@@ -87,21 +87,3 @@ export function castBoardShadow(frame: SpriteFrame, area?: PictureArea): SpriteF
     cast: true,
   });
 }
-
-/**
- * `shadow` turned half round, the same ground read along the reversed ruler ([A camera looking back](../../docs/architecture.md#a-camera-looking-back)): its texel (u, v)
- * is the turned frame's (width − 1 − u, height − 1 − v), its base point turned with it.
- */
-export function turnBoardShadow(shadow: SpriteFrame): SpriteFrame {
-  const { width, height, pattern } = shadow;
-  const marks = new Uint8Array(width * height);
-  for (let i = 0, last = marks.length - 1; i <= last; i++) marks[i] = pattern.indexAt(last - i);
-  return Object.freeze({
-    width,
-    height,
-    anchorX: width - 1 - shadow.anchorX,
-    anchorY: height - 1 - shadow.anchorY,
-    pattern: new IndexedPattern(width, height, marks),
-    cast: true,
-  });
-}

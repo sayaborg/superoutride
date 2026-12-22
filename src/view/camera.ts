@@ -60,15 +60,13 @@ export interface CameraRig {
 }
 
 export interface CameraState extends PseudoCamera {
-  /** The route position of the point the camera follows, the player's base point, `D_cam` ahead of its own `s`. */
+  /** The position on its ruler of the point the camera follows, the player's base point, `D_cam` ahead of its own `s`. */
   readonly follows: number;
   /**
    * Whether the camera is held at its yaw limit, and on which side of the road heading: 1 when its source has turned
    * right beyond the limit, -1 left, 0 while it is within the limit.
    */
   readonly heldAtLimit: -1 | 0 | 1;
-  /** It reads the road the other way, looking back along it: its `s` and `follows` are on the reversed ruler. */
-  readonly reversed?: true;
 }
 
 const planWorkspaces = new WeakMap<

@@ -12,6 +12,16 @@ export interface PseudoCamera {
   focalLength: number;
   centerX: number;
   centerY: number;
+  /** It reads the road the other way, looking back along it: its `s` is on the reversed ruler. */
+  readonly reversed?: true;
+}
+
+/**
+ * A route station on the ruler `camera` reads the road by: on a camera looking back, the reversed ruler's
+ * (`reverseRoad`), else its own. A depth along the road is a station on that ruler less the camera's.
+ */
+export function cameraRulerStation(camera: Readonly<Pick<PseudoCamera, 'reversed'>>, s: number): number {
+  return camera.reversed ? -s : s;
 }
 
 interface PseudoAnchor {
