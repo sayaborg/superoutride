@@ -16,7 +16,7 @@ const definitions = await loadVehicleDefinitions(content, await loadEngineSounds
 const f40 = definitions.vehicles.find((entry) => entry.compiledVehicle.id === 'FERRARI_F40_1988');
 const model = createVehicleModel(createRunVehicle(f40, definitions.driving), SIM_DT);
 const limits = createVehicleLimits(model);
-const driver = compilePlannedDriver(model, limits, 1, 90, true, 'grip');
+const driver = compilePlannedDriver(model, limits, 1, 90, 'grip');
 
 // A road whose plan repeats every 490 m exactly, a circle twice round read again from its start, so a workspace's cells
 // at 0 m and at 490 m share their curvature and grip; its height, flat to 490 m and then `rise`, and its rolling

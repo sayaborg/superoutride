@@ -113,10 +113,7 @@ export function resolveRunSetup(
     let driver = drivers.get(runVehicle);
     if (!driver) {
       const { model, limits, speedCap } = mechanicsOf(runVehicle);
-      drivers.set(
-        runVehicle,
-        (driver = compilePlannedDriver(model, limits, roles.standard.utilization, speedCap, true)),
-      );
+      drivers.set(runVehicle, (driver = compilePlannedDriver(model, limits, roles.standard.utilization, speedCap)));
     }
     return driver;
   };
@@ -156,14 +153,12 @@ export function resolveRunSetup(
                 ...candidate,
                 colors: spriteSetColors(candidate.vehicle.vehicleDefinition.spriteSet),
                 weight: group.weights[index]!,
-                // Traffic never changes lanes to pass; it follows a slower vehicle in its lane and merges where its
-                // lane ends.
+                // Traffic in lanes follows a slower vehicle in its lane and merges where its lane ends.
                 driver: compilePlannedDriver(
                   model,
                   limits,
                   roles.traffic.utilization,
                   trafficSpeed === null ? speedCap : Math.min(trafficSpeed, speedCap),
-                  false,
                 ),
               });
             }),

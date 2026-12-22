@@ -10,6 +10,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { RECOVERY_POLICY } from '../../src/race/recovery.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+import { wayOffset } from '../../src/race/way.js';
 import { fieldPlan } from './field-class.mjs';
 import { stepUntil, throughReady } from './run-steps.mjs';
 
@@ -135,6 +136,41 @@ test('contact forces come from where the vehicles stand as the step begins, what
   });
   assert.ok(Math.hypot(forces[0].x, forces[0].z) > 0);
   assert.deepEqual(forces[0], forces[1]);
+});
+
+test('drivers decide from the front of the road to the back, whatever their order on the list', async () => {
+  const setup = (
+    await prepareRun(content, catalog, fieldPlan(tsukuba, definitions.vehicles, 'TESTAROSSA', { rivals: 2 }))
+  ).resolve(0);
+  // The player stands on the line; one rival comes to it and the other follows close behind, both planning this step.
+  const ways = (front, back) => {
+    const run = start(tsukuba, setup);
+    const { race, scene } = run;
+    const line = race.player.progress.next.s;
+    scene.runtime.refresh(line - 150, line + 150);
+    const { target, way: held } = race.rivals[0].body.driving;
+    const onLine = (s) => target(s) - wayOffset(held, s);
+    place(run, race.player.body, line + 60, onLine(line + 60), { speed: 0 });
+    for (const [index, s] of [
+      [front, line + 15],
+      [back, line],
+    ]) {
+      const { body } = race.rivals[index];
+      place(run, body, s, onLine(s), { speed: index === front ? 20 : 40 });
+      body.recovered = true;
+    }
+    race.advance(idle);
+    return [front, back].map((index) => {
+      const { count, stations, times, offsets } = race.rivals[index].body.driving.way;
+      return { count, stations: [...stations], times: [...times], offsets: [...offsets] };
+    });
+  };
+  const [first, second] = [ways(0, 1), ways(1, 0)];
+  assert.ok(
+    first[0].offsets.some((offset) => Math.abs(offset) > 1),
+    'the front one goes aside',
+  );
+  assert.deepEqual(first, second);
 });
 
 test('after ENDED the run driver stops the player, whatever input is given', () => {

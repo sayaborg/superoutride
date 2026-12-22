@@ -43,7 +43,7 @@ export function createSlowDown(
 ) {
   const { aheadSeconds, lateralResolution } = SLOW_DOWN;
   const stages = utilizations.map((utilization) => ({
-    driver: compilePlannedDriver(mechanics.model, mechanics.limits, utilization, mechanics.speedCap, false),
+    driver: compilePlannedDriver(mechanics.model, mechanics.limits, utilization, mechanics.speedCap),
     cornering: createPlannedCornering(),
   }));
   const workspace = createPlannedDriverWorkspace();

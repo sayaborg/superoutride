@@ -7,6 +7,7 @@ import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
+import { placeSafetyNet } from '../../src/race/safety-net.ts';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { resolveLoadingCoverage } from '../../src/race/loading-coverage.js';
@@ -191,6 +192,8 @@ test('a rival in the window behind the stopped player keeps clear of the traffic
         });
         body.previous.s = s;
         body.previous.l = body.vehicle.course.l;
+        // Its progress is counted from where it was put, not from the farthest it had come.
+        placeSafetyNet(body.driving.net, s);
         assert.ok(
           race.traffic.some((t) => t.vehicle.course.s > s && t.vehicle.course.s < p),
           'no traffic ahead of the rival',

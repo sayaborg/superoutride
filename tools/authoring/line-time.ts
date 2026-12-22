@@ -30,7 +30,7 @@ export function plannedCrossings(
   utilization: number,
 ): readonly PlannedCrossing[] {
   const { model, limits, speedCap } = createRunMechanics(vehicle);
-  const driver = compilePlannedDriver(model, limits, utilization, speedCap, false);
+  const driver = compilePlannedDriver(model, limits, utilization, speedCap);
   const grid = courseStartGrid(course.gates, vehicle.vehicleDefinition.listing.form === 'bike');
   const { runtime } = createCourseScene(course.sections[0], course.gates, catalog);
   const race = createRouteCrossSections(course, course.type === 'CIRCUIT' ? 2 : 1);

@@ -222,7 +222,7 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
         traffic.appeared.push({
           id: t.id,
           vehicle: t.observation.vehicleId,
-          line: t.driving.offset !== null,
+          line: t.driving.way !== null,
           tick,
           s: t.vehicle.course.s,
           playerS: vehicle.course.s,
@@ -234,7 +234,7 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
           );
         // Traffic of the racing line has taken the line from its lane as it appeared, its intent the line's.
         const { lane, at } = t.driving.intent;
-        if (t.driving.offset === null)
+        if (t.driving.way === null)
           assert.ok(
             laneWidth(at, lane) >= t.model.compiledVehicle.footprint,
             `${t.id} appeared in a lane narrower than its vehicle`,

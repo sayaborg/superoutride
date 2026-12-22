@@ -158,10 +158,9 @@ export const vehicleDrivingStyle = (model: VehicleModel): DrivingStyle =>
 
 /**
  * A planned driver: its vehicle's model and limits, its utilization, speed cap, planning braking (the braking limit at
- * its planned utilization on level ground of unit grip, which other drivers' judgements read through its terms), whether it
- * passes slower vehicles (`passes`, by its path offsets; a driver that does not only follows them, though it still
- * merges where its lane ends), its driving style and its style's steering rule on its vehicle, and the terms the rules
- * among vehicles read of it. Its builder decides the rest.
+ * its planned utilization on level ground of unit grip, which other drivers' judgements read through its terms), its
+ * driving style and its style's steering rule on its vehicle, and the terms the rules among vehicles read of it. Its
+ * builder decides the rest.
  */
 export interface PlannedDriver {
   readonly model: VehicleModel;
@@ -169,7 +168,6 @@ export interface PlannedDriver {
   readonly utilization: number;
   readonly speedCap: number;
   readonly braking: number;
-  readonly passes: boolean;
   /** A drift driver's values from its vehicle; null for a grip driver. */
   readonly drift: DriftDriving | null;
   readonly steering: Readonly<DriverSteering>;
@@ -190,7 +188,6 @@ export function compilePlannedDriver(
   limits: VehicleLimits,
   utilization: number,
   speedCap: number,
-  passes: boolean,
   style: DrivingStyle = vehicleDrivingStyle(model),
 ): PlannedDriver {
   return Object.freeze({
@@ -199,7 +196,6 @@ export function compilePlannedDriver(
     utilization,
     speedCap,
     braking: planningBraking(limits, utilization),
-    passes,
     drift: style === 'drift' ? compileDriftDriving(model) : null,
     // A grip driver always drives with wheel slip protection on both sides, whatever the vehicle's own choice for the
     // player; a drift driver with ABS alone.
@@ -217,10 +213,9 @@ export function createVariablePlannedDriver(
   limits: VehicleLimits,
   utilization: number,
   speedCap: number,
-  passes: boolean,
   style: DrivingStyle = vehicleDrivingStyle(model),
 ) {
-  const driver = { ...compilePlannedDriver(model, limits, utilization, speedCap, passes, style) };
+  const driver = { ...compilePlannedDriver(model, limits, utilization, speedCap, style) };
   return Object.freeze({
     driver: driver as PlannedDriver,
     set(nextUtilization: number) {
@@ -234,6 +229,11 @@ export function createVariablePlannedDriver(
 
 /** A driver's path: a constant lateral or a lateral along the Route. */
 type Lane = number | ((s: number) => number);
+/** Where a driver that goes beside its path steers: to `offset` from the path, `ahead` metres on. */
+export interface Aim {
+  readonly ahead: number;
+  readonly offset: number;
+}
 const lateralOf = (lane: Lane, s: number) => (typeof lane === 'number' ? lane : lane(s));
 
 /**
@@ -1028,6 +1028,17 @@ function pathLateral(speed: number, curvature: number, lateralError: number, hea
 }
 
 /**
+ * The lateral acceleration (m/s², positive to the right) that takes a vehicle at `speed`, `lateralError` right of a path
+ * of signed curvature `curvature` and travelling `headingError` right of it, to `aim`: by the arc there from where it is
+ * and heads.
+ */
+function aimLateral(speed: number, curvature: number, lateralError: number, headingError: number, aim: Aim) {
+  const { ahead, offset } = aim;
+  const across = offset - lateralError - ahead * Math.sin(headingError);
+  return speed * speed * (curvature + (2 * across) / (ahead * ahead));
+}
+
+/**
  * The steering input that asks the yaw rate of a path of signed curvature `curvature` (1/m, positive to the right) with
  * the path-following error closed: `lateralError` (m, positive right of the path) and `headingError` (rad, the travel
  * direction's, positive right of the path's). The yaw rate is inverted through the steering rule's full-input yaw rate
@@ -1042,14 +1053,34 @@ export function plannedSteering(
   lateralError: number,
   headingError: number,
 ): number {
+  const speed = Math.max(PLANNED_DRIVER.minimumSteeringSpeed, Math.hypot(car.longitudinalSpeed, car.lateralSpeed));
+  return lateralSteering(model, steering, car, grip, pathLateral(speed, curvature, lateralError, headingError));
+}
+
+/** The steering input that asks lateral acceleration `lateral` (m/s², positive to the right) on a surface of `grip`. */
+function lateralSteering(
+  model: VehicleModel,
+  steering: DriverSteering,
+  car: VehicleDrivingRead,
+  grip: number,
+  lateral: number,
+): number {
   if (car.longitudinalSpeed <= 0) return 0;
   const speed = Math.max(PLANNED_DRIVER.minimumSteeringSpeed, Math.hypot(car.longitudinalSpeed, car.lateralSpeed));
-  const lateral = pathLateral(speed, curvature, lateralError, headingError);
   // The steering rule's own definition read backwards: the input is the yaw rate asked over the full input's; the
   // loads are no part of it (K, 2026-11-17).
   const full = fullSteeringYawRate(model, steering, grip, car.longitudinalSpeed, car.lateralSpeed);
   // Where the front has no turn to give (no grip, or the rack at its stop) any input asks the same: the path's side.
   return full > 0 ? clamp(lateral / speed / full, -1, 1) : Math.sign(lateral);
+}
+
+/**
+ * The speed the latest plan in `ws` allows at route station `s` without its end, at the first node from `from` at or
+ * beyond it, written back to `from.node`: read at rising stations.
+ */
+export function plannedFreeSpeed(ws: Workspace, s: number, from: { node: number }): number {
+  while (from.node < ws.count && ws.stations[from.node]! < s) from.node++;
+  return Math.sqrt(ws.free[from.node]!);
 }
 
 /** The index of the plan's segment holding the station `ahead` metres along the path from the vehicle. */
@@ -1085,10 +1116,9 @@ export function plannedDrivingInput(
   driver: PlannedDriver,
   lane: Lane,
   ws: Workspace,
-  target: number,
+  aim: Aim | null = null,
 ): DrivingInput {
-  // A target above the constrained plan (a lane the driver moved to) follows the free plan.
-  return drivingInput(road, car, driver, lane, ws, target > ws.plan.target ? ws.free : ws.constrained, target);
+  return drivingInput(road, car, driver, lane, aim, ws, ws.plan.target);
 }
 
 /**
@@ -1118,13 +1148,14 @@ export function heldDrivingInput(
   driver: PlannedDriver,
   lane: Lane,
   ws: Workspace,
+  aim: Aim | null = null,
 ): DrivingInput {
   const { distance, node } = alongPlan(ws, car.course.s, ws.along);
   const from = node === 0 ? ws.plan.target ** 2 : ws.constrained[node]!,
     to = ws.constrained[node + 1]!;
   const a = ws.distances[node]!,
     t = (distance - a) / (ws.distances[node + 1]! - a);
-  return drivingInput(road, car, driver, lane, ws, ws.constrained, Math.sqrt(from + t * (to - from)));
+  return drivingInput(road, car, driver, lane, aim, ws, Math.sqrt(from + t * (to - from)));
 }
 
 /** The driver's input along its plan's speeds² `speeds`, `target` its speed now (`plannedDrivingInput`). */
@@ -1133,8 +1164,8 @@ function drivingInput(
   car: VehicleDrivingRead,
   driver: PlannedDriver,
   lane: Lane,
+  aim: Aim | null,
   ws: Workspace,
-  speeds: Float64Array,
   target: number,
 ): DrivingInput {
   const { model, limits } = driver;
@@ -1151,7 +1182,7 @@ function drivingInput(
     const n = loadFactor(ws, i, speed);
     const lateral = speed * speed * Math.abs(ws.curvatures[i]!);
     const acceleration =
-      (speeds[j]! - speed * speed) / (2 * Math.max(PLANNED_DRIVER.spacing / 2, ws.distances[j]! - along)) +
+      (ws.constrained[j]! - speed * speed) / (2 * Math.max(PLANNED_DRIVER.spacing / 2, ws.distances[j]! - along)) +
       (target - speed) / PLANNED_DRIVER.speedSeconds;
     const resistance =
       VEHICLE_GRAVITY * (Math.sin(ws.grades[i]!) + ws.rollings[i]! * Math.max(0, n)) +
@@ -1171,10 +1202,14 @@ function drivingInput(
     const grip = road.surfaces.sample(s, car.course.l)?.gripFactor ?? 1;
     const lateralError = car.course.l - lateralOf(lane, s),
       headingError = wrapAngle(travelYaw(car) - heading);
-    input.steering = plannedSteering(model, driver.steering, car, grip, curvature, lateralError, headingError);
+    const pathSpeed = Math.max(PLANNED_DRIVER.minimumSteeringSpeed, speed);
+    const lateral =
+      aim === null
+        ? pathLateral(pathSpeed, curvature, lateralError, headingError)
+        : aimLateral(pathSpeed, curvature, lateralError, headingError, aim);
+    input.steering = lateralSteering(model, driver.steering, car, grip, lateral);
     if (driver.drift !== null) {
-      const pathSpeed = Math.max(PLANNED_DRIVER.minimumSteeringSpeed, speed);
-      ws.steer.lateral = pathLateral(pathSpeed, curvature, lateralError, headingError);
+      ws.steer.lateral = lateral;
       ws.steer.grip = grip;
     }
   }
@@ -1197,8 +1232,8 @@ export function samplePlannedDrivingInput(
   smooth = false,
 ): DrivingInput {
   if (!replanDue(ws, lane, car.course.s)) return heldDrivingInput(road, car, driver, lane, ws);
-  const { target } = planDriving(road, car, driver, lane, ws, domain, null, smooth);
-  return plannedDrivingInput(road, car, driver, lane, ws, target);
+  planDriving(road, car, driver, lane, ws, domain, null, smooth);
+  return plannedDrivingInput(road, car, driver, lane, ws);
 }
 
 /** Steps of a traced steering path per steering lookahead, and the lookaheads it is traced over. */
