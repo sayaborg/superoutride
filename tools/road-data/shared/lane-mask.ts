@@ -168,9 +168,10 @@ export function laneWidths(
       if (from < last && lanes.placement === 'ending')
         throw contractUnmet(`The mask's changes on a side overlap at ${from} m`);
       const stands = edgeAt(edge, from);
-      if (stands === next[side]) return;
+      // What was still to come of an older change is cut first, wherever the newer one leaves the edge to go.
       while (edge.length > 1 && edge.at(-1)![0] > from) edge.pop();
       if (edge.at(-1)![0] < from) edge.push([from, stands]);
+      if (stands === next[side]) return;
       const length = stretch(change, Math.abs(next[side]! - stands));
       if (length === 0) edge.push([from, next[side]!]);
       else

@@ -27,3 +27,15 @@ test("a Section of one steep grade keeps it at both its ends as the Section's le
   assert.ok(Math.abs((end.y - last.y) / (size - along(last)) - 0.55) < 1e-12);
   assert.equal(end.y, profile.height(to));
 });
+
+test('a grade changes by each kink and bend once, however near other stations lie', () => {
+  const near = (a, b) => Math.abs(a - b) < 1e-12;
+  // Two stations 1.5 µm apart, and a kink on, between and past them.
+  for (const past of [0, 0.5e-6, 0.75e-6, 1e-6, 1.25e-6, 1.5e-6, 2e-6]) {
+    const profile = profileOf([], [1, 1.0000015], [{ at: 1 + past, change: 0.1 }]);
+    assert.equal(profile.kinks.length, 1);
+    assert.ok(near(profile.grade(2), 0.1));
+    const bent = profileOf([{ from: 1 + past, to: 2, curvature: 0.1 }], [1, 1.0000015]);
+    assert.ok(Math.abs(bent.grade(3) - 0.1) < 1e-6);
+  }
+});
