@@ -2,7 +2,7 @@ import type { CompiledCourse } from '../../src/course/compiler/compiled-course.j
 import type { CompiledLink, CompiledSection } from '../../src/course/compiler/course-graph.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { courseRoadsAt } from '../../src/course/course-lanes.js';
-import { racingLineStations, type RacingLineLaterals } from '../../src/content/racing-line.js';
+import { createRacingLines, racingLineStations, type RacingLineLaterals } from '../../src/content/racing-line.js';
 import { wrapAngle } from '../../src/core/math.js';
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../../src/course/geometry/plan-coordinate.js';
 import { invertPlanarTransform, type PlanarTransform } from '../../src/core/planar-transform.js';
@@ -211,7 +211,25 @@ export function solveRacingLines(
     if (lengthWeight === 0) minimumCurvatureSeconds = seconds;
     if (!chosen || sum(seconds) < sum(chosen.seconds)) chosen = { laterals, lengthWeight, seconds };
   }
+  clearOfBodies(course, chosen!.laterals);
   return { ...chosen!, minimumCurvatureSeconds, relaxations };
+}
+
+/**
+ * Refuse racing lines that pass through a fixed body of `course`, read where it stands as a run reads them. Each sample
+ * takes the widest gap beside the bodies about it, so where bodies close together leave theirs on opposite sides the
+ * line between the samples crosses one.
+ */
+function clearOfBodies(course: CompiledCourse, laterals: RacingLineLaterals): void {
+  const lines = createRacingLines(course, laterals);
+  for (const section of course.sections)
+    for (const { s, l, width, movable } of section.objects)
+      if (!movable && Math.abs(lines.lateral(section, s) - l) < width / 2)
+        throw new AdmissionError(
+          'line_through_body',
+          `/sections/${section.id}`,
+          `The racing line passes through the body at station ${s.toFixed(3)} m, lateral ${l.toFixed(3)} m`,
+        );
 }
 
 /**

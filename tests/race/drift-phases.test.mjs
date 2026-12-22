@@ -26,16 +26,18 @@ const DEGREE = Math.PI / 180;
 
 /** The plan of a road curving at `curvature(metres ahead)`, drifted in `GEAR` at `SPEED` where it curves. */
 function road(curvature, target = SPEED) {
-  const count = 40;
-  const curvatures = Float64Array.from({ length: count }, (_, j) => curvature(j));
+  const count = 40,
+    nodes = count + 1;
+  const curvatures = Float64Array.from({ length: nodes }, (_, j) => curvature(j));
   return {
     count,
-    distances: Float64Array.from({ length: count }, (_, j) => j),
-    segmentCells: Int32Array.from({ length: count }, (_, j) => j),
+    distances: Float64Array.from({ length: nodes }, (_, j) => j),
+    segmentCells: Int32Array.from({ length: nodes }, (_, j) => j),
     curvatures,
-    cornering: { drifts: new Float64Array(count).fill(SPEED ** 2) },
-    constrained: new Float64Array(count).fill(target ** 2),
-    driftGears: Uint8Array.from(curvatures, (k) => (k === 0 ? 0 : GEAR)),
+    cornering: { drifts: new Float64Array(nodes).fill(SPEED ** 2) },
+    constrained: new Float64Array(nodes).fill(target ** 2),
+    // Segments run from 1 to the count.
+    driftGears: Uint8Array.from(curvatures, (k, j) => (j === 0 || k === 0 ? 0 : GEAR)),
     plan: { target },
     steer: { lateral: 0, grip: 1 },
   };
@@ -144,4 +146,19 @@ test('in flight the grip input holds and the phase waits', () => {
   const { seconds } = state;
   assert.equal(drive(state, CORNER, flying, 1).handbrake, false);
   assert.deepEqual([...phase(state), state.seconds], ['hold', 'sliding', 1, seconds]);
+});
+
+test("a corner in the plan's last segment is drifted as any other", () => {
+  const plan = road((s) => (s === 40 ? 1 / 40 : 0));
+  plan.distances.forEach((_, j) => (plan.distances[j] = j / 10));
+  const state = createDriftState();
+  drive(state, plan, car(SPEED, 0));
+  assert.deepEqual(phase(state), ['open', 'corner', 1]);
+});
+
+test('on ground of no grip every input is a number', () => {
+  const plan = { ...CORNER, steer: { lateral: 0, grip: 0 } };
+  const state = createDriftState();
+  const input = drive(state, plan, car(SPEED, 25));
+  assert.ok(Number.isFinite(input.steering) && Number.isFinite(input.throttle), JSON.stringify(input));
 });

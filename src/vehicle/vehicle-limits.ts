@@ -11,6 +11,8 @@ import type { VehicleModel } from './physics/vehicle-model.js';
 
 /** Bisection steps of a steady speed; the bracket runs to the top gear's fuel-cut speed. */
 const STEADY_SPEED_ITERATIONS = 40;
+/** m/s: the steps in which the speeds below a steady speed are checked to hold. */
+const STEADY_SPEED_STEP = 0.5;
 /** Bisection steps of a longitudinal limit, whose axle loads move with the force itself. */
 const LOAD_TRANSFER_ITERATIONS = 12;
 
@@ -65,7 +67,8 @@ export interface VehicleLimits {
    * demand within the lateral limit, and drive enough for drag, grade, rolling and cornering drag within what the
    * circles leave the driven axles. Where the load factor reaches 0 the vehicle leaves the ground, where its tires carry
    * no force: on a straight path any speed holds, on a curved one none does, so over a crest the speed is at most the
-   * one at which the load factor falls to 0. Every speed below it holds whenever it does, so bisection finds it.
+   * one at which the load factor falls to 0. It is the fastest speed reached from rest with every speed on the way
+   * holding: a torque curve may hold again above a speed it does not hold, which the vehicle does not drive through.
    */
   steadySpeed(
     curvature: number,
@@ -217,14 +220,20 @@ export function createVehicleLimits(model: VehicleModel): VehicleLimits {
       return !steady || driveLimit(v, utilization, grip, n, lateral) >= longitudinal;
     };
     if (!steady && k === 0) return upper;
-    let low = 0,
-      high = upper;
-    for (let i = 0; i < STEADY_SPEED_ITERATIONS; i++) {
-      const v = (low + high) / 2;
-      if (feasible(v)) low = v;
-      else high = v;
-    }
-    return low;
+    const bisect = (low: number, high: number) => {
+      for (let i = 0; i < STEADY_SPEED_ITERATIONS; i++) {
+        const v = (low + high) / 2;
+        if (feasible(v)) low = v;
+        else high = v;
+      }
+      return low;
+    };
+    const held = bisect(0, upper);
+    // Lateral demand only grows with speed; the drive may fall short below a speed it holds, at a gear's end or a dip.
+    if (steady)
+      for (let j = 1; j * STEADY_SPEED_STEP < held; j++)
+        if (!feasible(j * STEADY_SPEED_STEP)) return bisect((j - 1) * STEADY_SPEED_STEP, j * STEADY_SPEED_STEP);
+    return held;
   };
   const steadySpeed = (
     curvature: number,

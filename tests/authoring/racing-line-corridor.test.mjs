@@ -3,17 +3,17 @@ import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { RACING_LINE_PROCEDURE, racingLineCorridor } from '../../tools/authoring/racing-line.ts';
+import { RACING_LINE_PROCEDURE, racingLineCorridor, solveRacingLines } from '../../tools/authoring/racing-line.ts';
 import { ringDocument, withCourses } from '../course/ring-course.mjs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
 
 /**
- * The corridor of the ring with `bodies` standing on its first straight's road (−5 to 5 m): each `[station, from, to]`,
+ * The ring with `bodies` standing on its first straight's road (−5 to 5 m): each `[station, from, to]`,
  * its body across the road from `from` to `to` metres.
  */
-async function corridorOf(bodies) {
+async function ringCourse(bodies) {
   const ring = ringDocument(({ sections: [first] }) => {
     first.sprites = bodies.map(([station, from, to]) => ({
       kind: 'sprite',
@@ -25,11 +25,9 @@ async function corridorOf(bodies) {
       body: [{ across: 0, width: to - from, movable: null }],
     }));
   });
-  return racingLineCorridor(
-    await loadDeliveredCourse(withCourses(content, { ring }), 'ring', materials),
-    RACING_LINE_PROCEDURE,
-  );
+  return loadDeliveredCourse(withCourses(content, { ring }), 'ring', materials);
 }
+const corridorOf = async (bodies) => racingLineCorridor(await ringCourse(bodies), RACING_LINE_PROCEDURE);
 
 test("a racing line's corridor tells a gap short of its clearance from one short of the vehicle itself", async () => {
   const { vehicleWidth, edgeClearance, bodyClearance } = RACING_LINE_PROCEDURE;
@@ -57,4 +55,24 @@ test("a racing line's corridor tells a gap short of its clearance from one short
   }
   // Nowhere else.
   assert.equal(relaxations.length, short.length + closed.length);
+});
+
+test('racing lines that would pass through a body between two samples are refused, and one side past them is taken', async () => {
+  const solve = async (bodies) =>
+    solveRacingLines(await ringCourse(bodies), { ...RACING_LINE_PROCEDURE, lengthWeights: [0] }, () => []);
+  // The bodies leave the right open at 60 m and the left at 65 m, and one between them stands in the middle.
+  await assert.rejects(
+    solve([
+      [60, -5, -1],
+      [62.5, -1, 1],
+      [65, 1, 5],
+    ]),
+    { code: 'line_through_body' },
+  );
+  const { relaxations } = await solve([
+    [60, -5, -1],
+    [62.5, -5, 1],
+    [65, -5, -1],
+  ]);
+  assert.deepEqual(relaxations, []);
 });

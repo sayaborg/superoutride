@@ -291,47 +291,37 @@ function segmentAhead(plan: DriftPlanRead, ahead: number) {
   return j;
 }
 
-/** The strongest signed curvature the plan drifts within `reach` metres, of sign `sign` when it is not 0; else 0. */
-function strongestAhead(plan: DriftPlanRead, reach: number, sign = 0) {
-  let best = 0;
-  for (let j = 1; j < plan.count && plan.distances[j - 1]! <= reach; j++) {
-    if (plan.driftGears[j] === 0) continue;
+/**
+ * The segment of the strongest corner the plan drifts within `reach` metres, the nearest of equals, of sign `sign` when
+ * it is not 0; 0 where none. A plan's segments run from 1 to its `count`.
+ */
+function drifted(plan: DriftPlanRead, reach: number, sign = 0) {
+  let best = 0,
+    segment = 0;
+  for (let j = 1; j <= plan.count && plan.distances[j - 1]! <= reach; j++) {
     const k = plan.curvatures[plan.segmentCells[j]!]!;
-    if (sign !== 0 && Math.sign(k) !== sign) continue;
-    if (Math.abs(k) > Math.abs(best)) best = k;
+    if (plan.driftGears[j] === 0 || (sign !== 0 && Math.sign(k) !== sign) || Math.abs(k) <= best) continue;
+    best = Math.abs(k);
+    segment = j;
   }
-  return best;
+  return segment;
 }
 
-/** The drift speed (m/s) of the tightest segment of sign `sign` the plan drifts within `reach` metres; Infinity where none. */
+/** The strongest signed curvature the plan drifts within `reach` metres, of sign `sign` when it is not 0; else 0. */
+function strongestAhead(plan: DriftPlanRead, reach: number, sign = 0) {
+  const j = drifted(plan, reach, sign);
+  return j === 0 ? 0 : plan.curvatures[plan.segmentCells[j]!]!;
+}
+
+/** The drift speed (m/s) of the strongest corner of sign `sign` the plan drifts within `reach` metres; Infinity where none. */
 function tightestDrift(plan: DriftPlanRead, reach: number, sign: number) {
-  let best = 0,
-    drift = Infinity;
-  for (let j = 1; j < plan.count && plan.distances[j - 1]! <= reach; j++) {
-    const i = plan.segmentCells[j]!;
-    const k = plan.curvatures[i]!;
-    if (plan.driftGears[j] === 0 || Math.sign(k) !== sign) continue;
-    if (Math.abs(k) > Math.abs(best)) {
-      best = k;
-      drift = Math.sqrt(plan.cornering.drifts[i]!);
-    }
-  }
-  return drift;
+  const j = drifted(plan, reach, sign);
+  return j === 0 ? Infinity : Math.sqrt(plan.cornering.drifts[plan.segmentCells[j]!]!);
 }
 
 /** The gear the plan drifts the strongest corner of sign `sign` within `reach` metres in; 0 where none. */
 function gearAhead(plan: DriftPlanRead, reach: number, sign: number) {
-  let best = 0,
-    gear = 0;
-  for (let j = 1; j < plan.count && plan.distances[j - 1]! <= reach; j++) {
-    const k = plan.curvatures[plan.segmentCells[j]!]!;
-    if (plan.driftGears[j] === 0 || Math.sign(k) !== sign) continue;
-    if (Math.abs(k) > Math.abs(best)) {
-      best = k;
-      gear = plan.driftGears[j]!;
-    }
-  }
-  return gear;
+  return sign === 0 ? 0 : plan.driftGears[drifted(plan, reach, sign)]!;
 }
 
 /**
@@ -341,7 +331,7 @@ function gearAhead(plan: DriftPlanRead, reach: number, sign: number) {
 function leastAhead(plan: DriftPlanRead, reach: number, out: { speed: number; curvature: number }) {
   let least = Infinity,
     at = 0;
-  for (let j = 0; j < plan.count && plan.distances[j]! <= reach; j++)
+  for (let j = 0; plan.count > 0 && j <= plan.count && plan.distances[j]! <= reach; j++)
     if (plan.constrained[j]! < least) {
       least = plan.constrained[j]!;
       at = j;
@@ -671,7 +661,8 @@ function driftSteering(
       steer.grip *
       effectiveTireLoad(model.tireLoadSensitivity, car.tires.front.load, front.suspension.staticLoad)) /
     model.compiledVehicle.mass;
-  const lateralError = (side * (steer.lateral - state.lateral)) / authority;
+  // Without grip the front has nothing to close it with.
+  const lateralError = authority > 0 ? (side * (steer.lateral - state.lateral)) / authority : 0;
   state.lateralIntegral = clamp(
     state.lateralIntegral + D.lateralIntegral * lateralError * model.step,
     -D.lateralIntegralBound,

@@ -32,3 +32,27 @@ test('over a crest a vehicle corners no faster than it stays on the ground, and 
     }
   }
 });
+
+test('a speed cap is one the vehicle drives up to, whatever speed above a dip in its drive would hold', () => {
+  const entry = definitions.vehicles.find(({ compiledVehicle }) => compiledVehicle.id === '911_TURBO_3_3_1986');
+  const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
+  const { compiledVehicle } = model;
+  // The drive dies in the top gear just past the third's end, and is back above it.
+  const torqueCurve = [
+    [950, 137.6],
+    [4480, 400],
+    [4500, 2],
+    [5100, 2],
+    [5120, 430],
+    [6800, 400],
+  ].map(([rpm, torqueNewtonMeters]) => ({ rpm, torqueNewtonMeters }));
+  const limits = createVehicleLimits({
+    ...model,
+    compiledVehicle: { ...compiledVehicle, powertrain: { ...compiledVehicle.powertrain, torqueCurve } },
+  });
+  const holds = (v) => limits.drive(v) >= limits.drag(v);
+  const cap = limits.speedCap(0);
+  for (let v = 0.5; v < cap; v += 0.5) assert.ok(holds(v), `${v} m/s does not hold below the cap ${cap}`);
+  assert.ok(!holds(cap + 0.1));
+  assert.ok(Array.from({ length: 200 }, (_, i) => cap + i / 5).some((v) => v > cap + 0.2 && holds(v)));
+});
