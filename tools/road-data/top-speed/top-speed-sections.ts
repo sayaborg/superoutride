@@ -3,12 +3,13 @@
  * roads beside its own part from it and join it.
  */
 import type { CoursePosition, LaneDocument } from '../../../src/course/course-document.js';
+import { centreLaneFrom, laneWidthAt } from '../taito/centre-lane.js';
+import { sectionEnvironments, type CourseSkies } from '../taito/section-environments.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { withLanePoints } from '../shared/lane-mask.js';
 import { straightThrough } from '../shared/piecewise-linear.js';
 import type { RoadSpan, SectionParts } from '../shared/road-layout.js';
 import { lateralLine, micrometre, simplified, spriteElement, widthLine } from '../shared/section-writing.js';
-import type { topSpeedEnvironments } from './top-speed-environments.js';
 import { STEP_METRES } from './top-speed-heights.js';
 import { partColors, type TopSpeedLooks } from './top-speed-looks.js';
 import type { TopSpeedPlaced } from './top-speed-placed.js';
@@ -18,12 +19,6 @@ import type { TopSpeedRoad } from './top-speed-road-laid.js';
 import { LANES, spanLimits } from './top-speed-road-across.js';
 import { laneSide, ROAD, topSpeedStrips } from './top-speed-strips.js';
 
-/** The lanes beside P, d right of it and c left: a Section's centre lane is one of them, its side of P its sign. */
-const CENTRE_LANES = [
-  { lane: 'd', side: 1 },
-  { lane: 'c', side: -1 },
-] as const;
-
 /** The stations a road's heights step at over `[from, to]`, with its ends. */
 function stepsOver(back: number, from: number, to: number) {
   const out = [from];
@@ -31,14 +26,6 @@ function stepsOver(back: number, from: number, to: number) {
     out.push(s);
   return [...out, to];
 }
-
-/** A lane's width by its index and a station, at a cut the one after it, or with `before` the one before it. */
-const laneWidth =
-  ({ lanes }: TopSpeedRoad) =>
-  (k: number, s: number, before: boolean) => {
-    const pieces = lanes[k]!.pieces;
-    return ([...pieces].reverse().find((p) => p.from <= s + (before ? -1e-9 : 1e-9)) ?? pieces[0]!).width(s);
-  };
 
 /**
  * Where each road merging comes in: on its lane one out from P's nearest, from where that lane opens about its picture's
@@ -70,21 +57,12 @@ export function topSpeedSections(
   road: TopSpeedRoad,
   placed: TopSpeedPlaced,
   looks: TopSpeedLooks,
-  environments: ReturnType<typeof topSpeedEnvironments>,
+  skies: CourseSkies,
 ) {
   const { run, back, length, cuts, shift, withBends } = road;
   const { edge, innerOut } = reads.across;
-  const widthAt = laneWidth(road);
   const joinings = joiningsOf(road);
-  // A Section's centre lane, which the Link before it continues: the first of d and c wide all the way from its start to
-  // the next cut, within which every Section that starts there ends.
-  const centreFrom = (from: number) => {
-    const to = cuts.find((c) => c > from + 1e-6) ?? length;
-    const steps = stepsOver(back, from, to);
-    const centre = CENTRE_LANES.find(({ lane }) => steps.every((s) => widthAt(LANES.indexOf(lane), s, s === to) > 0));
-    if (!centre) throw contractUnmet(`${run.name} has no lane beside P wide all the way from ${from} m to ${to} m`);
-    return centre;
-  };
+  const centreFrom = (from: number) => centreLaneFrom(run.name, road.lanes, ['d', 'c'], cuts, length, from);
   /** The Sections laid so far: a joining names its parting's by where it starts. */
   const laid: RoadSpan[] = [];
 
@@ -93,7 +71,7 @@ export function topSpeedSections(
     const steps = stepsOver(back, span.from, span.to);
     // Its lanes, at the heights' steps, where its cross-section's shift bends and at the lanes' points.
     const stations = withLanePoints(withBends(steps), road.lanes);
-    const widthOf = (k: number, s: number) => widthAt(k, s, s === span.to);
+    const widthOf = (k: number, s: number) => laneWidthAt(road.lanes[k]!, s, s === span.to);
     const lanes = LANES.flatMap((id, k): Extract<LaneDocument, { kind: 'lane' }>[] => {
       const widths = stations.map((s): [number, number] => [s, micrometre(widthOf(k, s))]);
       return widths.some(([, w]) => w !== 0) ? [{ kind: 'lane', id, width: widthLine(widths, positionAt) }] : [];
@@ -192,7 +170,7 @@ export function topSpeedSections(
         },
       ],
       limits: moves ? { ...limits, left: shifted(limits.left), right: shifted(limits.right) } : limits,
-      environments: environments(span, positionAt),
+      environments: sectionEnvironments(skies, span, positionAt),
     };
   };
 }
