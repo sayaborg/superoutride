@@ -24,3 +24,13 @@ test("a series that borrows its courses' racing lines times none of them", () =>
   // Every own series' vehicles time a course, in catalog order.
   assert.deepEqual(racingLineVehicles('two-own', classes, catalog), ['VFR750R', 'TESTAROSSA']);
 });
+
+test('a course is timed by every vehicle of its own classes, each once, whatever a borrowed class runs there', () => {
+  const classes = [
+    runs('mixed', 'borrowed', ['VFR750R']),
+    // Three vehicles in one class, out of catalog order; one of them in another class too.
+    runs('mixed', 'own', ['TESTAROSSA', 'GSX_R750_1985', 'FERRARI_F40_1988']),
+    runs('mixed', 'own', ['TESTAROSSA']),
+  ];
+  assert.deepEqual(racingLineVehicles('mixed', classes, catalog), ['FERRARI_F40_1988', 'GSX_R750_1985', 'TESTAROSSA']);
+});
