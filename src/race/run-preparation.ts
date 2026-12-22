@@ -20,8 +20,8 @@ export interface RunCatalog {
  * Prepare the run of `plan` (`planRun`): the one path from a plan to a run, which the browser and the driving scenarios
  * share. It admits the course against the vehicle catalog (`admitCourseVehicles`), then loads from delivery, once
  * each, what the run needs: every vehicle the plan may drive (`vehicleIds`), the player's reference identity, the clock's
- * time budgets (the course's reference times for the player's vehicle with the plan's margin) and, for a plan whose
- * drivers drive it (`racingLine`), the course's racing line; a product missing from delivery fails the run. `resolve(seed)` resolves the run with a seed; a DEV rebuild passes its tuned vehicle and its plan
+ * time budgets (the course's reference times for the player's vehicle with the plan's margin) and the course's racing
+ * line; a product missing from delivery fails the run. `resolve(seed)` resolves the run with a seed; a DEV rebuild passes its tuned vehicle and its plan
  * (`alonePlan`), which has no budgets.
  */
 export async function prepareRun(content: ContentDelivery, catalog: RunCatalog, plan: RunPlan) {
@@ -56,11 +56,9 @@ export async function prepareRun(content: ContentDelivery, catalog: RunCatalog, 
           (value, document) => readCourseTimeBudgets(course, vehicleSha256, plan.timeMargin!, value, document),
         )
       : null;
-  const racingLines = plan.racingLine
-    ? await admitProduct(content, 'racing-line', course.id, (value, document) =>
-        readRacingLines(course, value, document),
-      )
-    : null;
+  const racingLines = await admitProduct(content, 'racing-line', course.id, (value, document) =>
+    readRacingLines(course, value, document),
+  );
   return Object.freeze({
     plan,
     /** The player's run vehicle and its reference identity. */

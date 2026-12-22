@@ -40,7 +40,7 @@ export function readUrlRunRequest(
 ): RunRequest | null {
   const run = readRunAddress(params);
   if (!run) return null;
-  const { courseId, session, trial } = run;
+  const { courseId, session } = run;
   let { seriesId, classId } = run;
   if ((seriesId === null) !== (classId === null)) throw new RangeError('A class run names a series and a class');
   if (seriesId === null) ({ seriesId, classId } = URL_COURSE_CLASS);
@@ -61,6 +61,5 @@ export function readUrlRunRequest(
     classId: named.id,
     courseId: course,
     session,
-    trial,
   } as const);
 }

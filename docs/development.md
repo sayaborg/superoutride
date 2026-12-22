@@ -123,9 +123,7 @@ the tool writes anything, so a refused argument changes nothing and the diagnost
 The build and the command-line tools end an expected content or input error by printing its diagnostics as JSON alone
 and exiting with code 1; only an internal fault prints a stack.
 
-All authoring implementations are TypeScript. Browser entries and worklet adapters are bundled from
-source with pinned esbuild; bundling does not replace type checking. The browser build uses pngjs's
-pinned browser distribution for the same PNG codec API the sprite command uses in Node.
+All authoring implementations are TypeScript. Browser entries and worklet adapters are bundled from source with pinned esbuild; bundling does not replace type checking.
 
 ### Course commands
 
@@ -206,190 +204,22 @@ and the files they make in [`tools/authoring/measure.ts`](../tools/authoring/mea
 workers and writes the files. A worker compiles from the files the plan read and stops when one has changed
 since (`storeAsRecorded`), so one run measures one content.
 
-### Browser tools
+### Browser tool
 
-Run `npm run build`, then serve the repository root with `python3 -m http.server 8000`.
-Open the generated pages, not the source HTML templates:
+The site serves two pages, the game and the [course viewer](#course-viewer); nothing in a browser edits content, which
+its files under `content/` and the commands alone write. Run `npm run build`, then serve the repository root with
+`python3 -m http.server 8000`, and open `http://localhost:8000/course-viewer.html`.
 
-| Tool          | Local URL                                  |
-| ------------- | ------------------------------------------ |
-| Workbench     | `http://localhost:8000/workbench.html`     |
-| Sprite editor | `http://localhost:8000/sprite-editor.html` |
-| Course        | `http://localhost:8000/course-viewer.html` |
+On Pages the same `tools/...` paths live beneath `build/<commit>/`, where `<commit>` is the published `version.txt`
+value. The viewer, its worker, chunk and stylesheet resolve within that one build.
 
-On Pages these same `tools/...` paths live beneath `build/<commit>/`, where `<commit>` is the
-published `version.txt` value. Each tool, its shared chunks, worklets, stylesheet and sample assets
-resolve within that one build. The ordinary build command is the only generation step.
-
-Every page at the site's root, the game's `index.html` and the three tools' addresses, finds its build one way
+Both pages at the site's root, the game's `index.html` and `course-viewer.html`, find their build one way
 ([`build-entry.js`](../build-entry.js), `buildUrl`): without `version.txt` (a 404) it is local development and opens
-`dist/`; with a commit in it, the published build `build/<commit>/`, or for the game the build a `workbench=<commit>`
-names. A published page never opens `dist/`: when `version.txt` gives no answer, its text breaks off, another failure or
-no commit, or the
-build is not served (Pages serves its latest build alone, so a workbench's older commit is gone once a newer one is
-published), the page says why, with a retry and, for a named build, a link to the published one.
+`dist/`; with a commit in it, the published build `build/<commit>/`. A published page never opens `dist/`: when
+`version.txt` gives no answer, its text breaks off, another failure or no commit, or the build is not served, the page
+says why, with a retry.
 
-### Workbench
-
-The workbench has one address: `workbench.html` at the site root (on Pages beside `index.html`, locally the repository
-root). Like the game, it opens the workbench of the build the site serves ([Browser tools](#browser-tools)),
-`build/<commit>/tools/workbench/workbench.html`, or locally `dist/tools/workbench/workbench.html`.
-The game's DEV panel links to it. The page is the editing frame (`tools/browser-shared/editor-frame.ts`: the header,
-the archives, undo and redo, the compile and the diagnostics) started with the workbench's modules; the frame finds its
-compile worker from the build's root. The page works on the build it belongs to: its store is that build's published
-authored files ([Build outputs](#build-outputs)) under the build's working state, and the authoring core compiles it in a
-worker, so the page never waits on a compile, and each compile reuses the unchanged stages of the one before
-([Architecture](architecture.md#layer-boundaries)); an older compile's result never replaces a newer one's. The
-worker also answers the page's course queries, a Section's report or a frame at a position (the course commands' core
-functions), from the latest compile that succeeded; each answer carries that compile's step. A course document's
-cleaning candidates are answered from the document sent, compiled or not. A compile's answer carries its delivered series
-documents and a row for each delivered file, never the delivery itself, which stays in the worker until a run asks for
-it (`delivery`): the page's thread never takes in the whole delivery on a compile. The header
-always shows the build's commit, the number of changes and the compile's state; a failed compile lists its
-diagnostics (document, JSON Pointer, code and message) and keeps the last products that compiled, marked stale. A read
-of the build that fails (a 503, say) is not kept: a compile that failed internally, and a build that did not open,
-offer **Try again**, which reads again without reloading the page. The worker starts with the first request, and every
-request ends: when the worker fails (it cannot load, it stops, or a message cannot be read), the compile fails
-internally with the reason, the queries and deliveries waiting are answered as failed, and the worker is let go; the
-next request (Try again, a query) starts a new one, which compiles the latest state. The
-products of the last compile are listed with their digests, which the worker works out (a reused stage's files are not
-hashed again); both lists are in one panel under the module tabs, seen
-from every module, which a newly failed compile opens. Modules are screens of the same page, each using the full width
-below that panel; each receives only the store, the compile and the one edit. An edit in progress, a field being typed
-or a drag, is the screen's alone until it is confirmed (Enter, leaving the field or releasing the pointer), which
-replaces the document once: one step. A drag is of the first pointer pressed alone, others ignored until it ends
-(`pointerPress`); Escape, a cancelled pointer or a lost capture drops it. A change of the compile's state or of the changes never
-replaces an edit in progress: a screen leaves a field being typed as it is (the Documents module, which redraws its
-tree, waits while a value field is focused or holds text other than its value, or a JSON editor is open).
-
-The changes are the build's **working state**, which every editing page open on that build in the same browser shares
-(`tools/browser-shared/working-state.ts`): each changed file's bytes (or its deletion), the digest it has in the build,
-its content (its bytes' SHA-256, or deleted) and the revision it was last written at; and the build's record of its
-revision and of each file's content when the state was last saved or opened (**saved**). Both are records of
-`superoutride.working-state` version 1, one per file and one per build, kept in IndexedDB and written on every edit,
-so the state outlives closing the page. The build's revision is the one number every write is checked against: a write
-is taken only while the state is still at the revision the page made it from, so a write by another page meanwhile, of
-any file (one the edit only read included), refuses it, naming the files written since. The revision never goes back:
-a state discarded or removed keeps its record, empty, at its next revision. A write is one IndexedDB transaction, so
-pages writing at once take turns; it writes only the files it changes, and a failure (no space left, say) keeps nothing
-of it, tells K and leaves the page as it was. Where the records live in the page alone, its writes take the same turns
-and keep the same all or nothing. A BroadcastChannel tells the build's other pages which paths each write changed, and they read those files
-alone. An edit carries, for each file it touches, the revision its content was made from: the revision at which the
-screen read the document it edits (the open JSON, the document a drag began from at the press, or the reading a field's
-shown value was drawn from, which typing does not move on; a field left unchanged is drawn again), or, for a file whose
-content it did not read (a chosen file, a new one, the images a source writes), the revision it found. Redrawing does
-not advance it, except past the page's own writes: each page keeps the run of its own writes of a file with no other
-page's between (`follows`), and a reading a screen still holds (a field being edited, the tree under it) moves on to the
-page's own later revision, since what it shows is the page's own. The editors' fields, arrow keys and drags (the
-Documents tree, Music, the sprite source and product picture controls, Write course image, the course editor's written
-numbers) edit through `change`: in
-its turn among the page's edits, the edit is made from the files as they stand then, so a value typed after Tab, a second
-arrow key or a key held down builds on the page's own edit before it without waiting for the screen to be drawn again;
-a file another page has written since the reading refuses it. Any other edit is taken only when every file is still at
-the revision it carries; otherwise nothing is written and the page says "<file> changed in another page; edit again"
-(or "changed in this page since this screen read it" when the page's own last write is the newer one). Either way the
-working state then takes it only at the page's revision, as above; refused there, the page reads the state again. The header marks the state "(unsaved)" when its content differs from what
-was saved. Where IndexedDB cannot open, the state lives in the page alone and the header says so, naming why: no
-IndexedDB, or a page of a newer build that raised the database's version, which an older page cannot open. A stored
-record of another format leaves the page editing nothing until K removes it from the header, which names the records;
-Remove removes the records the page found unreadable, those still unreadable alone, the state's revision going on from
-where it was. A record found unreadable then (written meanwhile) keeps the page editing nothing, and the page says so.
-A page that hears another page's write reads the state again; a record that write leaves unreadable is shown in the
-header, with Remove, as on opening.
-
-The database's version is raised only by keeping the records of the version before: they are converted when the newer
-page opens (version 1's, a build's files inside its one record, become that build's state, unsaved, unless the build
-has one already), so another build's converted state is offered as any other build's is. While an open page of the
-older version holds the database, the newer page says so and waits; the older page, told of the raise, closes its
-connection, says so and edits nothing until it is reloaded.
-
-A page without the Documents module (the sprite and course editors) shows a document it opens (a diagnostic, "Open in
-Documents") in the workbench's: it asks an open workbench of the same build over a BroadcastChannel, and when none
-answers within 0.4 s it opens the build's workbench in a new tab at that document
-(`?document=<path>&pointer=<pointer>`). The asking page's header says where the document opened: in the open workbench
-tab or in a new one.
-
-A hidden page compiles nothing and draws nothing (so its modules ask the worker nothing); when it is shown it draws and
-compiles again unless its last result is of the current state.
-
-Every edit is one step of the page's own history: a document replaced (saved with `formatSavedJson`), a file's bytes
-set or a file deleted. Every path, in an edit or an archive, is a path under `content/` by one rule (`CONTENT_PATH`: relative
-segments of letters, digits, `_`, `-` and `.`, none starting with a dot), the rule the authored index admits; an edit
-at any other path is refused, and so is an edit, an archive or another build's changes that would change a file in
-the originals' place (`originals/`), which no page writes. A file equal to the build's own is no change. Undo and redo (the header's buttons, Ctrl+Z,
-Ctrl+Shift+Z or Ctrl+Y outside text fields) move through the page's own edits, each kept with its files before and
-after: at most 200 steps and 128 MiB of distinct file versions, the oldest steps going first. A page keeps the revision
-it last left each file at: an undo or redo of a file another page has written since is refused ("<file> changed in
-another page since; this undo was not made"), and once the page edits a file another page wrote, its older steps on
-that file are closed, since undoing them would reach across that change. A module may set several files as one edit
-(`setFiles`), one step undone together, and learns whether it was written. The Changes module lists every changed, added and
-deleted path with its difference from the build, each with a revert; it also sets a file's bytes from a file on disk
-and deletes a file by path. Edits, undo, redo, reverts, opening an archive and saving run in one order in a page, each after
-those asked for before it, so an archive holds every edit made before it was saved.
-
-**Save changes**, **Open archive** and **Discard** act on the whole working state from any page. Save changes writes
-one stored (uncompressed) zip: each changed or added file at its `content/` path, and `workbench-changes.json`
-(`superoutride.workbench-changes` version 1: the build's `commit` and, for each changed path, the digest it had in that
-build, `null` for an added file, and whether it is deleted), and marks saved the content the archive holds (what was
-written after it was made stays unsaved) once the archive is written: through the browser's save picker where it has
-one, so a cancelled save marks nothing, else as a download K confirms was kept. The entries' CRC-32s are worked out a megabyte in each task
-(`writeChangeArchiveInTasks`), so the page is never held long however many or large the changed files are. Open archive admits an archive
-whose every entry is the list or a changed file it names at its `content/` path, each path once (an archive naming an
-entry twice is refused, whatever their order), and replaces the working state with its
-changes, asking first when the state has unsaved changes, and marks it saved. A file already equal to this build's is
-dropped first; then, when the archive was made on another build and a file it changes was changed by this build too, the
-page names the file and asks which version to keep; it never merges. Discard empties the working state after asking.
-Opening an archive, bringing changes and discarding each replace the whole state in one write, made from the revision
-the page held when K was asked: a write by any page since refuses it, and the page says so and shows the state as it is.
-Taken, it clears every page's history. The working state is the browser's alone: only archives
-enter the repository.
-
-The page of the build the site publishes now (`version.txt`; a local build has none, and a published page whose
-`version.txt` cannot be read is not taken for it) that finds another build's working
-state with changes in the browser offers **Bring them here**, **Save as archive** or **Discard**, and never drops it
-silently; a page of an older build offers nothing. Bring them here replaces this build's state with those changes as
-opening an archive does, but unsaved (no archive holds them), and then removes the other build's state. Save as archive
-downloads it and keeps it. The other build's state is read again when K answers, and removed (by Bring them here or
-Discard) only when its records are still those K was asked about, telling its pages; otherwise it is kept and K is
-told. Dismissing the prompt keeps it for the next opening. An unreadable working state of another build is removed
-after asking, on the same condition. A removed state keeps its record, empty, at its next revision, so a write or a
-removal made from what was read before is refused.
-
-The Documents module is the one view of every kind of document. It lists the store's files by directory, marking
-changed files and files with diagnostics, and shows a document's JSON tree (an original's read-only, marked so):
-numbers, strings, booleans and null are edited in place, confirmed with Enter or by leaving the field (text that is not a value stays in the field and is not
-saved), and an RGB555 color field shows its color. Adding, removing and reordering entries edit a container's JSON
-text, shown in the saved layout. Each confirmed edit replaces the document, one step, and compiles. Diagnostics show at
-their JSON Pointer, or at the nearest existing parent with the pointer named; choosing a diagnostic in the list opens
-its document there. Containers open on demand, a long one 200 entries at a time, so large image documents open
-without expanding.
-
-An editing page measures nothing: its build either has its measured products or, while they are stale, is tried without
-them. When only measured products are stale, the header says so, the diagnostics name them with the command that measures
-them (`npm run measure -- generate`), and the page also compiles the content without them, so editing and frames go on.
-
-The Run module runs a chosen course with the one run panel of the editing pages (`createRunPanel`, the course editor's
-Run too). It opens the game in a new tab on the current compile: one of the runs the compile planned on the course
-(`planRun`), a class in a session (`RACE <series>/<class>`), in a vehicle the class offers, chosen where it offers
-several, `dev=1` and
-`workbench=<commit>` ([Browser](browser.md#selection-and-url-parameters)): the game imports this build and reads the
-compile's products in the build's delivery layout. When the tab opens, the compile worker holds that compile's
-delivery for it (a compile finished meanwhile holds nothing, and the game says to run again); the game asks for each
-file it needs, and the worker answers with a copy of that file alone. Games of one compile share its delivery, later
-edits do not reach an open game, and the hold ends within a second of its tab closing.
-With its measurements every run is offered, RACE with its time limit. While they are stale each
-class is offered once, as a trial (`trialPlan`, `trial=1`): the player alone on the centre lane, without a time limit. A
-failed compile cannot run.
-
-The Music module plays a track's recording with the product's recording playback (`createRecordingPlayback`) and the
-authored sound settings' timing: from the start, or from 3 s before `loop.end` to hear the seam. Stop, another play
-or another track ends the listening intent: a play still preparing (reading the sound settings, resuming the audio)
-then starts nothing. `loop.start` and
-`loop.end` are set by number or on the waveform, where a press moves the nearer point and its release saves it;
-`title` and `selectionOrder` are fields too. Each confirmed change replaces the music document: one step. A chosen
-file sets a recording's bytes at `<group>/<name>.m4a` in the music, effects or impacts group, adding or replacing it;
-the next compile admits its name and format as the build does. The browser decodes recordings (`decodeAudioData`); a
-recording it cannot decode is not played and the module says so.
+### Sprite command
 
 The sprite command runs the [sprite operations](image-assets.md#sprite-operations) on `content/`, printing one JSON
 result (or the diagnostics, exiting 1):
@@ -407,29 +237,7 @@ reflections to remove (`removed`), which the result lists and an import writes a
 nothing and fails naming every change of that set: `npm run check:sprites`, which `check` and `npm test` run, holds
 [every course image with a source to its import](image-assets.md#sprite-operations).
 
-### Applying changes
-
-Any editing page's archive enters the repository through one command; authors without a checkout hand the archive to
-the implementer or the auditor:
-
-```sh
-npm run apply-changes -- changes.zip
-```
-
-Everything is checked before anything is written, on the checkout seen through the archive; any failure writes
-nothing, so the same archive can be applied again once it is mended. It stops when a changed file's digest in the
-checkout is not the one the archive names (an added file must not exist), when a file would lie where nothing under `content/` reads
-(`requireKnownPlaces`, as a file an archive from before a place moved would add), when the archive changes a file that
-is not an author's ([Writing `content/`](#writing-content)), when a sprite source the archive adds or changes would write a picture of a name the originals'
-place holds, when such a source does not import, or when the content would not compile. Every such source is imported
-again with Node, and its course images are the import's, never the archive's (the browser and Node may differ in a
-computation's last digit), the sprite command's change set over the checkout seen through the archive: `<name>`,
-`<name>-mirrored` when its recipe mirrors it, and a `<name>-mirrored` the import no longer makes is deleted. Then it
-writes and deletes the files under `content/` as one change set, all or none, and prints, on one line, what it wrote,
-deleted and imported and each picture whose bytes differ from the archive's (which the PR names); on a second line,
-each measured product no longer current, as the [measurement plan](content-and-gameplay.md#measured-products) finds it
-without solving a racing line or running anything. Then run
-`npm run measure -- generate` and `npm test`.
+### Change sets
 
 ### Writing `content/`
 
@@ -454,421 +262,15 @@ its changes are made from, applies them, and closes it.
   aside and removes what was new. A process that ends part way leaves the record, which the next opening undoes, or
   finishes once it was marked applied. Directories made for new files may stay.
 
-### Product pictures, step by step
-
-K makes product pictures and mends product courses in the editing pages. Each time, K:
-
-1. Opens the game with `dev=1` and SPRITE EDITOR from the DEV panel. Above the lists, K chooses the product course (none
-   is in the repository now: K, 2026-11-06).
-2. Chooses a picture and sets its scale, base point, collision width and dither. An original picture becomes a
-   product picture at its first change, and the course's placements are renamed to it.
-3. For a thing the original places as pieces (a gate's banner), chooses its entry in **Baking**, presses **Align
-   pieces** (a piece no seam matches, such as a pole under a banner, stays where it is), moves any piece on with the
-   arrow keys and presses **Bake**.
-4. In **Generation input**, adds a note and presses **Export picture** (or **Export all**).
-5. Gives K's own generative AI `<name>-input.png` and `<name>-prompt.txt` to redraw it.
-6. Drops the PNG it makes on the page or on the picture in the list; registration and the colors are automatic.
-   K looks at how the outlines meet, and as needed uses **Register again**, the base point, width and dither,
-   and **Make alternate palettes**.
-7. Checks the picture on the road at four scales and the palettes and dithers side by side.
-8. Mends the course itself in the course editor and tries it with its Run.
-9. At a good point presses **Save changes** and gives the archive to the implementer or the auditor. How much goes in
-   one archive is free.
-10. When Pages serves the new build, opens the editors again. If the earlier build's working state is still there, K
-    chooses **Bring them here** when it holds changes made after the archive, else **Discard**.
-
-Any implementer applies K's archive so:
-
-1. `npm run apply-changes -- <archive.zip>`. When it stops, tell K why.
-2. `npm run measure -- generate` for the courses it names.
-3. Open a data PR naming the pictures and courses that changed, each picture whose bytes differ from the archive's,
-   and the repository's growth.
-4. Once it is in, tell K which Pages build holds it and to open the editors again.
-
-When road data's rules change an original (K, 2026-11-01), K decides each time whether its product takes the change;
-until then the product stays as it is. A product taking it keeps its mending and gets only what changed in the original:
-
-- A product course not yet mended, which differs from its original only in its product pictures' names and their
-  collision widths, is made again from the new original with those replacements: the placements of each product
-  picture renamed to it (its `-mirrored` too) and given the collision width the product course holds for it. The new
-  product course then differs from the new original only in those, and from the old product course, those aside, as
-  the new original does from the old one. A mended product course takes the change as K and the auditor decide then
-  (the difference of the original's before and after applied to it, for one).
-- A product picture whose original changed (`STALE`) and that is not redrawn is made again from the new original's
-  body, its scale and base point (in the original's texels) kept and its `bodySha256` new; a redrawn one is K's to
-  look at and decide.
-- The PR names the original's changes it takes (the road data PRs) and what changed in the product, and the product
-  course is measured again.
-
-### Sprite editor
-
-The sprite editor has one address, `sprite-editor.html` beside `workbench.html`, which opens the sprite editor of the
-same build as the workbench's address does (`build/<commit>/tools/sprite-editor/sprite-editor.html`, locally
-`dist/tools/sprite-editor/sprite-editor.html`); the game's DEV panel links to it. The page is the editing frame started
-with the Sprites module alone, so it shows no tabs, and it shares the build's working state with the workbench.
-
-Beside the import, the module lists a chosen product course's pictures, read from the working state. The course is one
-of the `-product` courses outside the originals' place, and the browser remembers the choice. The first list holds each
-picture the course's placements name (as their picture or a movable body's `knocked` one), a picture and its
-`-mirrored` reflection as one entry. Each entry shows a thumbnail of the saved image (its shadow dimmed), the
-name, the number of placements naming it and its kind, which is the data's. The thumbnails, the outline mark and the
-originals' body digests (which `STALE` compares) are worked out in a worker of their own (`sprite-look-worker.js`) and
-kept by the paths and revisions of the files they are made from, so a change works out again only the pictures it
-touches. No picture is read on the page: one opened (by Original's ratio, Baking's pieces) is read in the comparison's
-worker once for each revision, its master handed over as bytes with its body's digest (`pictureMaster`). What the list reads of each file (a recipe, a PNG's digest, the course) is kept for that file's
-latest revision alone. The page's list of paths is made once for each state of the changed files, and the place of each
-course and image among it once for each list (`content-places`). The body digests and the outline with the thumbnail are worked out apart, so one failing leaves the
-other; a product picture without its image still has its bodies checked. A picture whose look could not be worked out
-in part is named with why above the list and marked `STALE?` or `OUTLINE?` (unchecked), not left unmarked; a failed look
-(or one its worker failed on) is asked again once without waiting for its files to change. The chosen course is read and checked once for each revision of it, off the page's thread (`readCourseForEditor`, in
-the comparison's worker, its bytes parsed once), and Baking finds its entries in that same reading. The sprite editor's course edits (the renames of a first edit and
-of Revert picture, collision widths, baking and its undoing) and the original course's widths for the original's ratio
-are made in that worker too (`editCourse`, `courseWidthsOf`); the page writes the bytes they give. A reading again makes again only the rows
-whose kind, marks, counts or thumbnail changed, and shows the chosen picture again in a task of its own. The lists, the import screen and
-Baking read again only when what they show has changed: a compile beginning or ending, or a change of another file,
-reads nothing again:
-
-- `ORIGINAL`: its image lies in the originals' place.
-- `PRODUCT`: a sprite source with `basedOn` writes it.
-- `GENERAL`: anything else.
-
-Its marks:
-
-- `REDRAWN`: a product picture whose PNG's SHA-256 differs from its piece's `bodySha256`.
-- `STALE`: `bodySha256` differs from the body PNG (`spriteBodyPng`) of the current original.
-- `LOW-RES`: a redrawn picture whose saved PNG holds fewer than two pixels across each master texel
-  (`sourceLowResolution`). An unredrawn product's PNG is its original's body, so it is never `LOW-RES`.
-- `CHANGED`: one of its images or its source differs from the build in the working state.
-- `OUTLINE`: a product picture whose saved image's outline has an IoU below 0.9 (`REGISTRATION_IOU_LIMIT`) with its
-  original body placed by the recipe (`placedOriginalBody`, `outlineIoU`), pictures 5 and 3 below. Every picture's
-  body, an original's as a product's, is its whole master, and its shadow a frame of its own (`spriteLayers`), placed
-  under the body by one rounding (`shadowOffset`). The thumbnails and pictures 2 and 5 show it so.
-
-Above the list, the page counts the placements that still name an original picture. A second list holds every other
-sprite source. Choosing an entry opens its source in the import screen. An original picture has no source, so it opens
-none and is said to be the course's picture until it has a product picture.
-
-An original or product picture also shows its pictures at one scale, master texels, with their base points aligned:
-
-1. The ROM extract: the ROM's own pixels of the original picture's size set (its name, `enduror-<address>`, reflected
-   for `-mirrored`), pen 10 included and pens 0 and 15 clear, in the original's default palette, stretched evenly over
-   the original's grid: across the original picture's width, and down the shadow frame's height where the original
-   has one (the whole grid, its top and left the picture's), else the picture's height, without the extract's rows
-   below that hold pens 0 and 15 alone. Its top and left are the original master's, so rows below the master (the
-   shadow's rows the original leaves out) lie below picture 2, and a ROM pixel lies within a texel of the one the
-   original's chosen lines give it. A baked picture's composes its pieces' extracts, each over its original's grid in
-   the same way, through their transforms (`piecePosition`), each in the palette it was baked in.
-2. The original course image, its whole master over its shadow frame, as the game draws them.
-3. The original body placed by the open recipe (`placedOriginalBody`).
-4. The saved PNG's crop, mask applied.
-5. The product master as the open source imports it, over its shadow.
-
-Picture 1 is shown once K drops the original's ROM zips on the page or chooses them (**ROM zips…**): ENDURO RACER's
-MAME `enduror` and `endurobl`, together or one at a time. A worker of its own (`sprite-rom-worker.js`) reads them with
-road data's ROM reading (`readZip`, `RomSet`, `assembleEnduroRacerPrograms`, `assembleEnduroRacerSprites`,
-`sizeSetPixels`, `readSpritePalette`), so the page never waits on them; until the set is whole, picture 1's place and
-the line beside **ROM zips…** say what it lacks in the ROM set's own words. The zips and the extracts stay in that
-worker and the page: never in the working state, the browser's storage or an archive, and gone when the page closes.
-An original picture shows 1 and 2 alone. Each picture is drawn at a whole-number zoom (automatic, or 1 to 8) over a
-checkerboard or a road gray, with the ground row and the base point, the collision lines (each collision width of the
-course's placements, about the base point) and picture 3's outline. Two chosen pictures (3 and 5 at first) are also
-shown overlaid, the second at half opacity, or one at a time, the other shown by a click or Space.
-
-Beside them, an original or product picture has its controls:
-
-- **Height above the ground** (m, with texels). It scales the recipe's `widthMeters`.
-- **The base point across and its ground row**, in master texels. They are set by number, by a click on a picture's
-  pane (the texel clicked) or by the arrow keys outside a field (one texel).
-- **Dither**.
-- **Collision width** (m) of the chosen course's placements of the picture that have a body (`setCoursePictureWidths`;
-  a placement without one gets none). It is set by number, by dragging either collision line on a pane (both move
-  about the base point), by the arrow keys when they are set to move the lines (each line a texel out or in), or by
-  **Original's ratio**. That button takes the most common width of the original picture's placements in the original
-  course (the product course's id less `-product`), over the original's width, times the recipe's `widthMeters`.
-  Placements whose widths differ are said so, and a width entered sets them all.
-- **Palette shown**, for pictures 2 and 5 where they have it and for the road below.
-- **Revert picture**: a product picture's PNG, recipe and images return to the build's, as one edit. One this working
-  state made is removed, and the course's placements name its original again (its `-mirrored` too); a course with no
-  placement naming it is left as it is. Collision widths are left as they are, and the page says so. A redrawing in the
-  working state goes only after a confirmation. When the course's edit fails (its worker fails or stops), nothing is
-  written and the page says "Not reverted"; "Reverted" is said once the edit is written.
-
-Each change of the picture is one edit: the recipe, made from the reading the control was drawn from, and the course
-images its import writes. Its name in the history (the undo button's title) is the change and the picture,
-"<change> (product-…)"; the first edit of an original says what it did to the product picture, "Make product-…:
-<change>" when it made it, or "Use product-…: <change>" when it was there already and the course was renamed to it. A width is one edit of the course, carrying the revision the list read the course's widths
-at. Choosing a picture shows it at once: a reading of the picture before still under way is dropped, never waited for.
-Until the newly chosen picture is read, its controls, the import screen, the PNG import (Register again included), the
-generation input and the palettes take nothing: no field, drag, import or Write course image reaches the picture shown
-before. The first change of an original picture first makes its product picture in that same edit:
-
-- `product-<name>` from `originalProductSource` (made in the import script's second worker from the original's saved
-  image, once for its latest revision), `mirror` when the course also shows the reflection.
-- Its PNG, recipe and images.
-- The chosen course with every placement's picture and `knocked` picture renamed to it (`renameCoursePictures`).
-
-An edit is the first while the course still names the original, as its turn finds the course. The edits that follow it
-before the screen is drawn again (a value typed after Tab, a second arrow key) are ordinary edits of the product picture
-this page made: they build on its recipe and PNG as written, writing the made PNG no more and renaming nothing.
-When `product-<name>` is there already (the course still naming the original), it is not made again: the first change,
-or an imported PNG, is made to it, the course's placements are renamed to it, and the page says so. An imported PNG is
-registered against that product picture's own master, so the size K gave it stays. When the course
-also shows the original's reflection and that product picture has no `mirror`, the same edit gives it `mirror` and
-writes its reflection, so no placement names a picture that is not there.
-
-The list then opens the new product picture. The compile refuses a picture made narrower than a placement's collision
-width. Choosing another picture puts the controls away until its reading is drawn, so nothing typed meanwhile edits the
-picture before.
-
-**Generation input** goes out as a zip of one picture or of every original and product picture the course uses
-(**Export all**, three files a picture), made with its CRCs in a third worker of the
-import script, the export's own, from the files' bytes (`generationZip`), so neither the page nor the PNG worker's
-other requests (imports, Register again, palettes, Bake, a first edit) wait while it is made. When it cannot be made,
-the page says "Not exported: …" with the reason. Each picture's files are named from its original (its piece's `image`, or the original's own name):
-
-- `<name>-input.png`: picture 3 (a product's original body placed by its recipe at its saved image's extent,
-  `placedProduct`, or an original's body, `placedOriginal`) in the original's default colors, enlarged by nearest neighbour by the whole factor
-  that brings its longer side nearest 1024 px, transparent elsewhere (`generationInput`).
-- `<name>-guide.png`: the input with the ground row, the base point and the collision lines drawn over it.
-- `<name>-prompt.txt`: the prompt template (`GENERATION_PROMPT` unless K edits it) and K's note for the picture.
-
-The browser keeps the edited template and each note.
-
-**Baking** (a section above the comparison) lists the chosen course's bake entries (`findBakeEntries`). In each element
-list (a Section's sprites or a repeat's elements), two or more placements holding nothing but what one baked
-placement keeps (no body, no `tread`, which a tire reads, nothing else, and a palette whose name has no `+`, the
-separator of a baked placement's combination) at the same `at` and laterals from the same line (the centreline, a Boundary or a lane's side) make a group. Groups with
-the same pictures in the same order at the same offsets from the first piece (within 0.1 mm), their palettes free, are
-one entry with its count of sites. While none is chosen ("— choose pieces to bake —", as when the section opens and
-after a bake), nothing is read and Bake is disabled. Until a chosen entry's pictures are read, Bake is disabled and
-nothing of the entry before is drawn or baked; a choice overtaken by a later one is dropped.
-
-A chosen entry is drawn composed as its pieces look now (`composePieces`, at the first site's palettes). Each piece can
-be kept or left out, and the chosen piece or the base point is moved a texel by the arrow keys on the picture.
-**Align pieces** sets the kept pieces' moves to where their seams match best (`alignBakePieces`, in the import
-worker), and says each piece's move and each seam's mean difference before and after, which piece had no matching
-seam and was left in place, and which piece's best position lay on the edge of the widest search; K may move them on
-from there.
-**Reset moves** puts every piece's move back to 0. The base point keeps its own move through both. The name
-defaults to `product-<the leftmost kept piece's original>-baked`, and K may change it (it starts `product-` and is not
-taken). Bake is disabled, its reason beside it, while fewer than two pieces are kept (one piece alone is a picture
-already) or the base point is moved off the picture. These choices stay while the entry stays chosen: a reading again of the course (another page's edit, a save, a
-compile) finds the same arrangement again and keeps them; they start afresh when K chooses another entry or the entry
-is gone. A piece may be an original, a product picture or a product picture's reflection (`-mirrored`), which stands for
-its original's reflection. **Bake** takes the entry, its pictures, the pieces kept and moved, the composition and the
-name at once, refuses before it writes when K chooses another entry ("Another entry was chosen") or the entry is read
-again because the course or a piece's picture changed (saying which), finds the entry again in the course as it stands
-and writes in one edit, saying "Baked" once it is written:
-
-- the composition's PNG at master texels;
-- its recipe:
-  - its width and base point;
-  - palettes chosen once and made for every site's combination (`alternatePiecePalettes`);
-  - `basedOn` each kept piece with its original, that original's body digest, the transform from the PNG to that body,
-    and its placement before baking;
-- its images;
-- the course: at every site the kept pieces give way to one placement of the baked picture (`bakeCoursePieces`), its
-  palette the site's combination and its lateral and ground offset where the composition's texels fall on the pieces'.
-  Each element list is rebuilt once from its elements as read, so no site's edit touches another placement.
-
-A site whose kept pieces have another element between them in their list is refused before anything is made
-(`bakeRefusal`), since Revert could not put them back in their order. A baked picture is listed `PRODUCT` with its own
-marks:
-
-- `REDRAWN`: its PNG's SHA-256 differs from the recipe's `bakedSha256`, the PNG baking wrote.
-- `STALE`: any piece's original has changed.
-- `LOW-RES` and `OUTLINE`: as any product's, against its pieces' bodies placed by its recipe (`placedOriginalPieces`).
-
-Its pictures 2 and 3 are its pieces' originals composed through their transforms, each in the palette it was baked in. Its generation input is named by its own name less `product-`
-(`enduror-110a4-baked-input.png` for one made when ENDURO RACER's banner was pieces, before NM-15b), and a PNG so
-named goes to it. An imported PNG registers every piece's transform
-anew, and its palettes are made again for the combinations it has (`alternatePiecePalettes`). Revert picture returns its
-files to the build's. When this working state made it, the pieces stand again at every placement
-(`unbakeCoursePieces`, from each piece's kept placement), its combination split back into the pieces' palettes, side by
-side in their order where the baked placement stood, as they stood before baking: the same fields, order and place. A
-baked placement given more since (a tread, a body), whose putting back would lose it, refuses the whole Revert, and
-nothing is written.
-
-**K's PNGs** come back by **Import PNG…**, or by dropping them on the page or on a picture of the list. A PNG dropped on
-the page goes to the course's picture whose original its file name starts with (`enduror-10398…` or
-`product-enduror-10398…`, the longest such name). Exported `-input` and `-guide` files and other names are said and
-left. Each import is one edit through the controls (an original's first edit making its product picture):
-
-- `registeredProductSource` registers the PNG to picture 3 and takes the crop of picture 3's extent (padding with
-  transparency where it reaches past the PNG), its width and base point, and its piece's `transform` composed through the
-  old recipe. It keeps the PNG at its saved size.
-- The import chooses the colors once by the color rule, and `alternateSpritePalettes` makes the original's other
-  palettes from them, written named.
-- The page says the outline IoU and edge displacements, whether the outline differs (IoU below 0.9) and whether the
-  PNG holds fewer than two pixels across each texel.
-
-**Register again** registers the saved PNG once more, keeping the palettes. **Make alternate palettes** makes them again
-from the default palette. A height change that enlarges a redrawn picture beyond its saved PNG asks for the PNG again.
-
-Below them, a product picture is shown standing on flat road at four scales: each in a logical frame at the depth
-where it is drawn at `40 / 2^k` pixels per metre (k from 0 to 3), drawn in a task of its own once the frames are on the
-screen.
-The picture is drawn by the product's sprite drawing (`drawScaledSprite`), and its shadow is cast by the
-renderer's rules (`layOnGround` on the flat road at that size, each row's `groundShadowSpans`, half brightness). Beside the road are its
-master in each named palette and, in the Dithers section once it is opened, its source imported with each dither
-(`none`, `ordered`, `diffusion`).
-
-The Sprites module edits course images through the [sprite operations](image-assets.md#sprite-operations), each edit one
-step. Its import screen opens a source of `content/sprite-sources/` or adds one (a named PNG and a recipe over the whole
-image); the source shows its crop, mask and anchor (across, and down at the ground row `anchor.y` or else on the crop's
-bottom edge), and dragging on it with the crop, hide, show or anchor tool edits the recipe, as do its fields. The
-master is imported as the build would and previewed with the product's sprite drawing at a chosen depth; it is
-written as its named file under `images/`, replacing one of that name, and a recipe with `mirror` writes its reflection
-too, both one step, imported in the edit's turn from the recipe and PNG as they stand then, never from an earlier
-import. A name whose picture lies in the originals' place (found through `content-places`) is not
-written. Imports run in a worker, which also reads the master once as a course image, so
-the page never waits on the color rule: the worker hands the master and the image over as bytes, one slot a
-byte (`sprite-import-bytes`), which the page makes its patterns of without reading them again. The last eight results
-(of one source's bytes and recipe) are reused, a redraw or a change of depth only draws them. The import worker and the look worker share one rule (`createWorkerRequests`): a worker starts with its first
-request, not with the page; one that fails is said, refuses what it was asked and starts again with the next request;
-what a failure refused is not remembered, so choosing the picture, the bake entry or Original's ratio again asks again
-(a picture's controls, a bake entry or Original's ratio that could not be read says why); after three failures with no answer between (a worker that cannot load), it
-is not started again, K is told once and every request is refused (a look not given is marked unchecked, as above). The import worker (`tools/sprite-editor/sprite-import-worker.js`) and the look worker beside it are found from the build's
-root, as the frame's compile worker is. The import worker also makes the course image files an edit writes
-(`importedImageFiles`), so an edit makes no image on the page's thread. A second worker of the
-import script decodes every source PNG the page opens and registers K's PNGs: the registration, the reduction to the
-saved size, the encoding and the colors chosen once with the alternate palettes (`registerPng`), and Make alternate
-palettes (`remadePalettes`), Bake's picture (its PNG, digest, colors with each site's palette, and course images:
-`bakePicture`) and an original's first product source (`originalProduct`), and a third makes the generation input's
-zip (`generationZip`), so the page only writes or saves what they give. The import screen draws the source by whole 32-bit words, only
-the pixels the mask hides dimmed one by one. A second worker of the look script makes the
-comparison's pictures 2, 3 and 5 (`comparisonPictures`: the originals read from their files' bytes, a few kept by
-revision; the open source's product master, sent as its bytes once and after that named by its import's key
-while the worker holds it, the last eight; the placed body, each picture painted once with no object
-made per texel); the page draws
-picture 1 from the ROM extract and picture 4 from the open source's crop, each by whole rows.
-
-### Course editor
-
-The course editor is the editing half of the course screen ([Course viewer](#course-viewer)), which holds its page
-(`build/<commit>/tools/course-editor/course-editor.html`, locally `dist/tools/course-editor/course-editor.html`) in a
-frame. The page is the editing frame started with the Course module alone, so it shows no tabs, and it shares the
-build's working state with the workbench and the sprite editor. It opens at the screen's place and tells the screen each
-place it moves to: the course, the Section open and the cursor's s. Beside the course it runs the open course as the
-workbench's Run does (the same part). It lists and reads courses in
-either place through the content places
-(`courseIdOfPath`, `coursePathIn`). An original course is shown read-only and says so: no drag begins, and its
-selection's numbers and operations and the plan's add and remove take no edit; Clean lists its candidates without
-"Apply chosen".
-
-The Course module shows a course document as written ([form](content-and-gameplay.md#course-authoring-operations)),
-one Section at a time, with the Sections and their Links (entry, merges) beside it. Four views are seen
-together and share one cursor (the Section and a station s) and one selection:
-
-- the plan, north up, with the Strips, Boundaries, lanes, limits, centreline, gates, sprites, objects and
-  plan joints, zoomed with the wheel and panned by dragging; each lane's centre (the centre lane's solid) with its name
-  at the cursor, the lane and median edges and the roads' edges, all derived, and a width written as values at
-  Positions as points at them;
-- the profile, the road height across s, with the PVIs and the joint and gate stations;
-- the cross section at the cursor, with the Boundaries, the Strips covering it in order with their materials,
-  the lanes (edges, centres, names and widths), medians, roads and nearby objects;
-- the game's frame at the cursor, at a chosen lateral and vehicle.
-
-The plan, profile and cross section are drawn from the document through the course compiler's own functions, so they
-follow every edit at once, and draw written points filled and derived points hollow; layers can be hidden, and
-"Color by form" colours repeat originals, repeat copies, single elements by reference and absolute ones apart. The
-game's frame is the compile worker's answer for the latest compile that succeeded, marked stale when that compile is
-older than the document. A click on an element in any view selects it; "Open in Documents" shows its record in the
-workbench's Documents module, as any document a page opens is shown; a click away from elements moves the cursor. A
-selected repeat shows what it holds and every copy, a reference its line to the Boundary it reads, a Position the
-centreline from its joint, and the compile's diagnostics show on the element their Pointer falls in.
-
-The selected element is edited on the plan by the [edits that keep form](content-and-gameplay.md#course-authoring-operations):
-dragging a plan element's joint moves it along the Section, the element before it and the element taking up the move;
-dragging where a selected arc's tangents meet (drawn with the tangents) along the line to the arc's middle sets its
-radius, its turning angle and that meeting point kept, offered for an arc of less than half a circle between straights
-alone; dragging anything else moves its Positions and laterals along and across the
-Section; a repeat copy drags its original, and every copy with it. On the profile, dragging a PVI moves its Position's
-`offset` and its `y`, and dragging an end of its vertical curve sets its `curveLength`. While dragging, only the plan and
-profile change: they are read again from the pending document through the product's functions, with what moves ringed
-and the changed values listed, and the release replaces the document, one step (Escape drops it). The selection lists
-each written number as a field, including each enclosing repeat's `every` and `count`; a redraw keeps the fields while
-one of them is focused and draws the others again in place, and each value is set through `change`, so a value typed
-after Tab builds on the one before. Changed values snap to a chosen
-step (off, 0.01 to 10 m). A plan element's `length` and `radius` are also fields, an arc's turn a choice, and "Split
-at cursor" splits the element where the cursor is, the two halves held until one changes. "Add plan element at cursor" inserts a straight, or an arc of the chosen radius and turn, of
-the chosen length after the element the cursor is on, and "Remove selected plan element" removes one no Position
-measures from. A selected lane or median moves along the order, is removed (a lane only when nothing names it), adds a
-lane or median after it (3.5 m and 1 m wide, author values the author then edits), and tapers its width between two stations to a chosen width; its width, or each value of a
-width written at Positions, is a field, and such a value moves on the plan and is removed by its own button. A lane that
-is not the centre lane is made the centre lane by one button, with a note, before it is pressed, of how far the lanes
-then move against the absolute laterals and how many those are. An edit is committed even when the course then fails
-to compile; the diagnostics say why.
-
-Under "Change form" the selection offers the [operations that change form](content-and-gameplay.md#course-authoring-operations)
-that apply to it: explode the repeat it is or is in, bind an absolute lateral to a chosen Boundary or lane line or unbind a
-reference, and combine the elements chosen together (the selection and those
-shift-clicked on the plan) within a tolerance. Choosing one previews it on the plan and lists each changed Pointer with
-its value before and after and the shift; Apply makes it one step, and Cancel or another selection drops it.
-
-"Clean" runs the [cleaning operations](content-and-gameplay.md#course-authoring-operations) over the whole course,
-the open Section or the selection: round values (a step and the kinds of value), remove unneeded knots (a tolerance),
-join near things (a tolerance) or merge equal things (a colour tolerance). "Find candidates" lists each candidate
-with what it changes and whether the driving changes (its shift), rings their elements on the plan, and selects one
-when its row is clicked; applying any of them makes the measured products stale. "Preview chosen" draws the checked
-candidates applied with their shift and each Section's centreline shift and length change, and "Apply chosen" makes
-them one step. Candidates belong to the document they were found in: when the document changes (an edit, an undo, or
-another course opened) they are discarded, while a change of selection keeps them. Below, what is written alike (colours with their uses, references and absolute laterals) is shown, read in a worker of its own (`sameValueGroups`) once for each document while the panel is open.
-A search worker of the panel's own (`findings-worker.ts`, apart from the compile's and the findings') finds the
-candidates off the page's thread, from the document as it stands, so neither the compile nor the findings wait for
-it. Only the latest search shows: a newer search ends the one under way, and a change of the document ends it at once
-and says "The document changed; find the candidates again." The worker ends with its answer, holding nothing.
-
-The course's [findings](content-and-gameplay.md#course-authoring-operations), apart from its diagnostics, are counted
-by kind in the **Findings** section above the views, while it is open (the browser keeps whether it is). A search
-worker of their own (`findings-worker.ts`), apart from the compile, works them out shortly after each change of the
-document or of the chosen step and tolerances, from the document as it stands, compiled or not, so a compile never
-waits for them. A notification that changes neither (a compile, a selection, a save) asks nothing, so the document
-and amounts asked last are worked out once. Only the latest version is worked out: a request overtaken by a newer one
-(an edit here or in another page, or new amounts) is stopped by ending the worker, which starts again for the next,
-and its answer never shows. While the section is closed nothing
-is worked out and its counts are put away; opening it works them out once for the document as it stands. Findings that
-cannot be worked out say why beside the counts. A kind lists its findings; choosing one
-selects its element and shows, in the Clean panel, the candidate it was found as, alone and checked, with the
-operation, scope (the whole course) and amount it was found with; nothing is searched again. A value off the step is
-held as round's proposal and measured when shown, in the panel's search worker ("Measuring…"), since reading its
-Section twice takes over 0.1 s. The candidate belongs to the document the findings were found in, so
-a document changed since shows none. "Find candidates" then searches the chosen scope as before.
-
-"Underlay" lays a PNG or JPEG opened in the browser under the open Section's plan, to trace a course from; the image
-is never saved, in the store or an archive. It is scaled by picking two points on it and giving their distance in
-metres (the first point stays where it lies), moved by dragging (with "Move by dragging"; Escape or a lost pointer
-puts it back where the drag began) or by number, turned by
-number and shown at a chosen opacity. "Save alignment" saves the numbers, one step, as the course's
-[underlay alignments](content-and-gameplay.md#course-authoring-operations); opening the same image again lays it
-where it was saved, and an image whose SHA-256 differs from the saved one is named as different and laid with the
-saved numbers. Only the image chosen last is laid, its picture and its numbers together, whichever finishes opening
-first; one that does not open leaves the one laid. A save edits the alignments as they were read when the image was
-laid, at their revision: a write of them since refuses it.
-
 ### Course viewer
 
 The course viewer shows a course in true perspective, from any angle, so its structure (a band repeating sideways, a
-picture folding at its anchor, a road coming near itself) can be judged; it edits nothing. With the course editor it
-is the course screen: one address, `course-viewer.html` at the site root (the game's DEV panel links to it as COURSE),
-which opens the course viewer of the build `version.txt` names,
+picture folding at its anchor, a road coming near itself) can be judged; it edits nothing. It has one address, `course-viewer.html` at the site root (the game's DEV panel links to it as COURSE), which opens the course viewer of the build `version.txt` names,
 `build/<commit>/tools/course-viewer/course-viewer.html` (without `version.txt`,
-`dist/tools/course-viewer/course-viewer.html`). The address names the screen's place, `?course=<id>&section=<id>&s=<m>`
-(the Section and station of the view's focus, or of the editor's cursor), and `edit` while editing.
-
-The view reads the build as published and starts no working state, history or compile. Edit starts the course editor
-in a frame over the view, once, at the view's place; "3D view" shows the view again at the editor's place, in the
-game's camera there. Once editing has begun, the view shows the editor's latest compile that succeeded (without the
-measured products while only those are stale): the editor holds that compile's delivery for the view in the compile
-worker and serves it on a port, as it serves a game ([Workbench](#workbench)'s Run), until the view asks again, with the
-course's authored document while that compile is of the documents as they stand. The status says which build is
-shown. Only the latest view asked for is shown; each later compile renews it, and it keeps its camera while the place
-is the one editing began at.
+`dist/tools/course-viewer/course-viewer.html`). The address names the view's place, `?course=<id>&section=<id>&s=<m>` (the Section and station of its focus).
 
 The view offers every course its build's manifest delivers and loads only the chosen one, through the game's delivery
-(`loadDeliveredCourse`); how a course's elements are written (a repeat's original and copies) it reads from the
-authored document (the one the build publishes for the workbench, or the editor's), and it adds nothing to the
-delivery. It lays the course out as the course map does (`courseMapRoute`: from the entry, one lap of a circuit,
+(`loadDeliveredCourse`); how a course's elements are written (a repeat's original and copies) it reads from the delivered course document, which is the authored one. It adds nothing to the delivery. It lays the course out as the course map does (`courseMapRoute`: from the entry, one lap of a circuit,
 each occurrence placed by its transform to the world).
 
 Every position, height and direction comes from the functions physics and the game read: the plan (`toWorld`), the
@@ -1188,8 +590,7 @@ recordings. They are for K's own runs only: they never reach Git, a PR or Pages.
   ([Voices and effects](outrun-road-data.md#voices-and-effects)). Their PCM is the ROMs' alone, the same everywhere; the
   files are the same for the same ffmpeg, whose version the command tells.
 - **Build.** `npm run build:originals` runs `npm run build` with the originals in place of the published files of their
-  paths. It writes `dist/originals.json` listing them, and DEV's toggle reads `LOCAL ORIGINALS`. The workbench's
-  authored files carry the originals too. A build with `CI` set refuses it, so CI and Pages never use them.
+  paths. It writes `dist/originals.json` listing them, and DEV's toggle reads `LOCAL ORIGINALS`. A build with `CI` set refuses it, so CI and Pages never use them.
 
 To run them: put K's ROM zip in `reference-media/outrun/rom/`, run `npm run road-data -- outrun-sounds`, then
 `npm run build:originals`, serve the repository root (`python3 -m http.server 8000`)
@@ -1282,19 +683,17 @@ link ([its check](../tests/infrastructure/tracked-files.test.mjs)): a link that 
 working trees stays uncommitted, so that a checkout never replaces the directory and its ignored files. This includes pixel arrays, masks and crops stored in JSON or other containers.
 Only numeric observations, scalar calibration and source/edition descriptions are committed as
 reference evidence. Product-renderer previews and reports are generated outputs.
-An underlay image traced in the course module is such a source: it is opened in the browser and never stored, and only
-its alignment numbers are committed, under `content/course-underlays/`.
 
 ## Build outputs
 
-`dist/` contains the bundled game and the bundled browser graphics/audio tools, not Node build-script output.
+`dist/` contains the bundled game and the bundled course viewer, not Node build-script output.
 `dist/delivery/` contains every delivered file listed below and the content manifest. The game build
 ([`build-game.ts`](../tools/build/build-game.ts)) bundles with esbuild, after `tsc --noEmit` has checked the sources,
 two ESM files: `dist/shell/main-course.js`, the composition root with every module it imports, and
 `dist/audio/vehicle-processor.js`, the AudioWorklet's module graph. The browser fetches these two however deep the
 imports run. Each lies one directory under the build's root, as every module did before bundling, so `../delivery/` and
 the worklet's `../audio/vehicle-processor.js` resolve from `import.meta.url` as before, and the page loads the whole
-build from its commit directory (`build/<sha>/`) or the workbench's. Type checks, the layer check and the scenarios read
+build from its commit directory (`build/<sha>/`). Type checks, the layer check and the scenarios read
 the sources, never the bundle. Delivered files stay under `dist/delivery/` so modules and data never share a directory.
 Course JSON retains authored Strip constructs; the shared compiler expands them and resolves immutable slabs before
 browser driving or headless rendering. Expanded Strips are in-memory compiler products, not committed files or an
@@ -1359,7 +758,7 @@ build; it cannot contain its own digest. Browser course selection reads the cour
 Only the delivery layout owns output naming. Browsers, Node consumers, startup smoke and public-site
 verification read indexed content through the shared reader, never by reconstructing output paths.
 Authoring inputs under `content/` still use explicit source filenames and image directories.
-The browser-tools build writes only `dist/tools`: the bundled workbench and course viewer, and the license of the PNG codec the workbench bundles. The content build writes `dist/delivery` with the authoring core ([Architecture](architecture.md#layer-boundaries)):
+The browser-tools build writes only `dist/tools`: the bundled course viewer. The content build writes `dist/delivery` with the authoring core ([Architecture](architecture.md#layer-boundaries)):
 `deliverContent` reads `content/` through the Node content store and compiles every delivered file from authored
 documents in one pass, in dependency order: what a run reads (the vehicle sprite sets, each admitted, and their index,
 surface materials, audio settings, engine sounds, vehicle and driving definitions admitted against those sets and
@@ -1378,39 +777,25 @@ courses a class runs are timed, since only RACE has the clock. A saved product t
 input error of that document (`parse_failure` at its root), as for course documents. The build lays the returned files
 out with the delivery layout and writes them, the manifest last.
 
-| Output                         | Use                                                                           |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| `dist/delivery/manifest.json`  | Delivery index and digest authority                                           |
-| `dist/delivery/<path>`         | Each manifest entry above                                                     |
-| `dist/authored/index.json`     | Index of the build's authored files (`superoutride.authored-index` version 1) |
-| `dist/authored/content/<path>` | Each authored file under `content/`, byte for byte                            |
-| `_site/build/<commit>/`        | Complete commit-versioned Pages build                                         |
-| `_site/version.txt`            | Published build identifier                                                    |
-| `_site/build-entry.js`         | The root pages' one way to their build (`buildUrl`)                           |
-
-The build also publishes the documents it was built from, for the workbench: every file under `content/` that belongs
-to the repository (tracked, or new and not ignored, as `git ls-files --cached --others --exclude-standard` lists them)
-is copied to `dist/authored/content/` at its path, beside `dist/authored/index.json`, which no authored file can take
-(`superoutride.authored-index` version 1:
-the build's `commit` and each file's `path` and `sha256`, in path order). Readers take paths from the index, never from
-a directory listing, and verify each file's bytes against its digest. The game never reads them, and the delivery and
-its manifest are unchanged by them.
+| Output                        | Use                                                 |
+| ----------------------------- | --------------------------------------------------- |
+| `dist/delivery/manifest.json` | Delivery index and digest authority                 |
+| `dist/delivery/<path>`        | Each manifest entry above                           |
+| `_site/build/<commit>/`       | Complete commit-versioned Pages build               |
+| `_site/version.txt`           | Published build identifier                          |
+| `_site/build-entry.js`        | The root pages' one way to their build (`buildUrl`) |
 
 Dependencies, caches, dist, previews and Pages staging are generated rather than committed source.
 Pages serves one complete commit-versioned ESM build, including its relative module URLs.
 After `npm ci`, `node --import tsx tools/build/verify-published-site.ts <Pages URL> <commit>` checks the public version,
-reads every file the staging listed (`build/<commit>/files.sha256`: each page, script, worker, stylesheet, delivered and
-authored file with its SHA-256) and refuses one that is absent or other than staged, and starts the served game in
+reads every file the staging listed (`build/<commit>/files.sha256`: each page, script, worker, stylesheet and delivered
+file with its SHA-256) and refuses one that is absent or other than staged, and starts the served game in
 headless Chrome with a URL naming the course index's first course, so its run starts directly, and `dev=1`, whose
 performance HUD only rendered frames fill: the check passes once it has text, read over the DevTools protocol within 60
 s of real time. It waits in real time, not on a virtual-time budget: Chrome advances virtual time to the next timer
 whenever the page waits on real I/O, so a budget's reach depends on the machine. The 60 s deadline ends every wait of
 the attempt: a protocol call Chrome does not answer fails it, and Chrome, asked to exit, is killed if it has not exited
-by then. It then compiles the build's published authored files over HTTP with the authoring core and the editing pages'
-own store once: the compile must succeed and its products must be the published delivery both ways
-(`deliveryDifferences`): nothing compiled is missing from the manifest, nothing in the manifest was not compiled, no
-kind and ID is named twice by either, and every file's digest is its entry's (this part runs the core in Node).
-`CHROME_BIN` selects a local Chromium executable.
+by then. `CHROME_BIN` selects a local Chromium executable.
 The Pages workflow runs it twice: every build, a pull request's included, stages the site under its exact source
 commit and checks it served locally (`http://127.0.0.1:8000/`) before anything is deployed, so a build whose site
 cannot start never reaches main; a push to main checks the deployed site again.

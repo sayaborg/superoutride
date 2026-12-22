@@ -15,8 +15,7 @@ import type { CompiledContent } from './compile-content.js';
 
 /**
  * Views of a compiled course for its authors, free of Node and the DOM: a Section's numeric report and the game's
- * frame at a position. The course command writes them as files; the workbench's compile worker answers queries with
- * them. Arguments outside their domain throw a `RangeError`.
+ * frame at a position. The course command writes them as files. Arguments outside their domain throw a `RangeError`.
  */
 
 type CompiledSection = CompiledCourse['sections'][number];
@@ -149,11 +148,4 @@ export function createCourseFrameRenderer(
       };
     },
   };
-}
-
-/** A course's Section by ID, or the entry Section. */
-export function courseSection(course: CompiledCourse, id?: string): CompiledSection {
-  const section = id === undefined ? course.sections[0] : course.sections.find((candidate) => candidate.id === id);
-  if (!section) throw new RangeError('Unknown Section');
-  return section;
 }

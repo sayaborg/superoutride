@@ -33,11 +33,8 @@ function layerOf(relative) {
   return layer;
 }
 
-// The tool directories by where they run, each with the directories it may import; each imports only directories listed
-// before it, so they can form no cycle. The core runs in Node and in the browser: the authoring core, then the pictures'
-// tools. Node's own I/O and the commands run in Node, the browser's shared parts and its pages in the browser; neither
-// side imports the other but the sprite editor, which reads ROMs in the browser through the road data tool's reading
-// (its rule below keeps that reading free of Node).
+// The tool directories, each with the directories it may import; each imports only directories listed before it, so they
+// can form no cycle. The course viewer runs in the browser, whose build refuses a Node module.
 const toolDirectories = new Map([
   ['authoring', []],
   ['graphics', ['authoring']],
@@ -48,11 +45,7 @@ const toolDirectories = new Map([
   ['race', ['authoring', 'node']],
   ['docs', []],
   ['research', ['authoring', 'node', 'road-data']],
-  ['browser-shared', ['authoring']],
-  ['workbench', ['authoring', 'browser-shared']],
-  ['course-editor', ['authoring', 'browser-shared']],
-  ['course-viewer', ['authoring', 'browser-shared']],
-  ['sprite-editor', ['authoring', 'graphics', 'browser-shared', 'road-data']],
+  ['course-viewer', ['authoring']],
 ]);
 
 /** A tool file's directory under `tools/`. */
@@ -188,12 +181,9 @@ function checkDirection(from, to) {
     );
   }
   // Tools share race and view compositions, never the browser shell; from the shell, every tool may use only
-  // its DOM lookup and its reusable DOM controls.
+  // its DOM lookup.
   if (from.startsWith('tools/'))
-    assert.ok(
-      !to.startsWith('src/shell/') || /^src\/shell\/(?:dom\.[jt]s$|controls\/)/.test(to),
-      `tool depends on shell: ${edge}`,
-    );
+    assert.ok(!to.startsWith('src/shell/') || /^src\/shell\/dom\.[jt]s$/.test(to), `tool depends on shell: ${edge}`);
   assert.ok(!to.startsWith('dist/'), `source imports delivery output: ${edge}`);
   const [source, target] = [roadDataLayer(from), roadDataLayer(to)];
   if (source && target) {
@@ -260,19 +250,16 @@ test('HTML tool scripts include inline imports, module sources and worklet entri
   assert.deepEqual(moduleReferences('fixture.html', text), ['./external.mjs', './inline.js', './worklet.js']);
 });
 
-test('the tool directories import only directories listed before them, each side never the other', () => {
+test('the tool directories import only directories listed before them', () => {
   const listed = [...toolDirectories.keys()];
   for (const [directory, imports] of toolDirectories)
     for (const target of imports)
       assert.ok(listed.indexOf(target) < listed.indexOf(directory), `${directory} imports ${target} listed after it`);
   assert.throws(() => checkDirection('tools/authoring/a.ts', 'tools/course/b.ts'), /not declared/);
-  assert.throws(() => checkDirection('tools/authoring/a.ts', 'tools/browser-shared/b.ts'), /not declared/);
-  assert.throws(() => checkDirection('tools/build/a.ts', 'tools/browser-shared/b.ts'), /not declared/);
-  assert.throws(() => checkDirection('tools/workbench/a.ts', 'tools/node/b.ts'), /not declared/);
+  assert.throws(() => checkDirection('tools/course-viewer/a.ts', 'tools/node/b.ts'), /not declared/);
   assert.throws(() => checkDirection('tools/course/a.ts', 'tools/build/b.ts'), /not declared/);
   assert.throws(() => checkDirection('tools/elsewhere/a.ts', 'tools/authoring/b.ts'), /unowned tool directory/);
   assert.doesNotThrow(() => checkDirection('tools/course/a.ts', 'tools/node/b.ts'));
-  assert.doesNotThrow(() => checkDirection('tools/sprite-editor/a.ts', 'tools/road-data/shared/zip.ts'));
 });
 
 test('root and layer direction rejects inverse dependencies without broad exemptions', () => {
@@ -343,8 +330,7 @@ test('engine and authoring dependencies follow their declared directions, includ
     'src has no root-level files',
   );
 
-  // Each source file's dependencies, for the authoring core's platform rule below, and those it needs at run time.
-  const graph = new Map();
+  // Each source file's dependencies at run time.
   const runtimeGraph = new Map();
   for (const root of [sourceRoot, toolRoot]) {
     const configPath = path.join(repositoryRoot, root === sourceRoot ? 'tsconfig.json' : 'tsconfig.tools.json');
@@ -364,52 +350,22 @@ test('engine and authoring dependencies follow their declared directions, includ
       runtimeGraph.set(
         from,
         moduleReferences(file, text, { runtime: true })
-          .map((ref) => dependencyTarget(file, ref, config.options))
+          .map((ref) => (isBuiltin(ref) ? nodeModule(ref) : dependencyTarget(file, ref, config.options)))
           .filter((to) => to !== null)
           .map((to) => to.replace(/\.js$/, '.ts')),
       );
-      const targets = [];
       for (const ref of moduleReferences(file, text)) {
-        if (isBuiltin(ref)) targets.push(nodeModule(ref));
         const to = dependencyTarget(file, ref, config.options);
-        if (!to) continue;
-        checkDirection(from, to);
-        targets.push(to);
+        if (to) checkDirection(from, to);
       }
-      graph.set(from, targets);
     }
   }
-  // What runs in the browser reaches no Node module: the game, the tools' shared parts, the course viewer, and the
-  // authoring core, which runs in Node too and so reaches no shell either.
-  const reach = (roots, refused) => {
-    const reached = [...graph.keys()].filter((file) => roots.some((root) => file.startsWith(root)));
-    for (const root of roots)
-      assert.ok(
-        reached.some((file) => file.startsWith(root)),
-        `${root} holds no source`,
-      );
-    for (const file of reached)
-      for (const target of graph.get(file) ?? []) {
-        // Relative imports name the emitted `.js` file of a TypeScript source.
-        const to = graph.has(target) ? target : target.replace(/\.js$/, '.ts');
-        assert.ok(!to.startsWith(refused), `${roots.join(', ')} reaches ${refused}: ${file} -> ${to}`);
-        if (!reached.includes(to)) reached.push(to);
-      }
-  };
-  reach(['src/', 'tools/authoring/', 'tools/browser-shared/', 'tools/course-viewer/'], 'node:');
-  reach(['tools/authoring/'], 'src/shell/');
-  // The road data tool's ROM reading runs in the browser too (the sprite editor's ROM extract): the zips, the ROM set,
-  // each original's `-rom` module and the sprite reading the sprite editor imports reach no Node module.
-  const reading = [...graph.keys()].filter((file) =>
-    /^tools\/road-data\/(?:shared\/zip|shared\/rom-set|[a-z-]+\/[a-z-]+-rom|enduro-racer\/enduro-racer-sprites)\.ts$/.test(
-      file,
-    ),
-  );
-  for (const file of reading)
-    for (const target of graph.get(file) ?? []) {
-      const to = graph.has(target) ? target : target.replace(/\.js$/, '.ts');
-      assert.ok(!to.startsWith('node:'), `ROM reading reaches a Node module: ${file} -> ${to}`);
-      if (!reading.includes(to)) reading.push(to);
+  // What runs in the browser, the game and the course viewer, needs no Node module at run time, however indirectly.
+  const reached = new Set([...runtimeGraph.keys()].filter((file) => /^(?:src|tools\/course-viewer)\//.test(file)));
+  for (const file of reached)
+    for (const target of runtimeGraph.get(file) ?? []) {
+      assert.ok(!target.startsWith('node:'), `the browser reaches a Node module: ${file} -> ${target}`);
+      reached.add(target);
     }
   // No file needs at run time, however indirectly, a file that needs it; files may share types both ways.
   const state = new Map();

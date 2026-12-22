@@ -22,8 +22,8 @@ import { spriteSetHasColor } from '../vehicle/vehicle-sprite-set.js';
 
 /**
  * A run's plan: what one choice drives, settled once. A choice — a class offered on a course, a session,
- * the player's vehicle and color — becomes a `RunPlan` by one pure resolution, `planRun`, which the build, the browser,
- * the workbench's Run and the headless runs share; the run's seed then draws what is left to chance
+ * the player's vehicle and color — becomes a `RunPlan` by one pure resolution, `planRun`, which the build, the browser and
+ * the headless runs share; the run's seed then draws what is left to chance
  * (`resolveRunSetup`) and the race runs it. Nothing downstream resolves the choice again.
  */
 
@@ -122,11 +122,6 @@ export interface RunPlan {
    * crossing cars', in first-use order.
    */
   readonly vehicleIds: readonly VehicleId[];
-  /**
-   * Whether its drivers drive the course's measured racing line, a product the run needs as its clock needs the
-   * reference times; without it they drive the centre lane (`trialPlan`).
-   */
-  readonly racingLine: boolean;
   /** m/s along the grid slot's road tangent for every competitor at spawn; finite, negative allowed. The product's is 0. */
   readonly initialSpeed: number;
 }
@@ -396,7 +391,6 @@ export function planRun(
       traffic,
       chase: runClass.chase,
       rankLimits: runClass.rankLimits,
-      racingLine: true,
       initialSpeed,
     });
     if (session === 'RACE') return raced;
@@ -441,7 +435,6 @@ function alone(
     traffic: null,
     chase: null,
     rankLimits: Object.freeze({}),
-    racingLine: true,
   });
 }
 
@@ -451,13 +444,6 @@ function alone(
  */
 export const alonePlan = (planned: RunPlan, vehicles: readonly CompiledVehicleDefinition[]): RunPlan =>
   alone(planned.course, planned.entries[0]!, 'first', planned, vehicles);
-
-/**
- * A trial of `planned`: its player alone (`alonePlan`), on no measured product, neither a clock nor a racing line. An
- * editing page drives it while its content's measurements are stale.
- */
-export const trialPlan = (planned: RunPlan, vehicles: readonly CompiledVehicleDefinition[]): RunPlan =>
-  Object.freeze({ ...alonePlan(planned, vehicles), racingLine: false });
 
 /**
  * A reference run's plan (`runCourseReference`): `vehicleId` alone on `course`, `laps` laps without rivals, traffic or

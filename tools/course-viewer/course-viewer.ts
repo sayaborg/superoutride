@@ -1,7 +1,8 @@
 import { mustGet } from '../../src/shell/dom.js';
-import { loadContentManifest, type ContentDelivery } from '../../src/content/content-delivery.js';
+import { loadContentManifest } from '../../src/content/content-delivery.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
 import { readCourseDocumentBytes, type CourseDocument } from '../../src/course/course-document.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
@@ -12,7 +13,6 @@ import { createRouteSkies } from '../../src/view/route-sky.js';
 import { newLineCount } from '../../src/view/line-thinning.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { expandRgb555Pixels } from '../../src/image/rgb555.js';
-import { openPublishedStore } from '../authoring/published-store.js';
 import { createViewerGl, SHADOW_SIZE, type GpuMesh, type Light, type ViewParameters } from './viewer-gl.js';
 import {
   attachFlyControls,
@@ -59,17 +59,7 @@ import { mapRibbons } from './map-grid.js';
 import { mapBands, type MapBands } from './map-bands.js';
 import type { MapGrid } from './map-terrain.js';
 import type { MapMessage, MapRequest } from './map-protocol.js';
-import { coursePathIn } from '../authoring/content-places.js';
-import {
-  COURSE_COMPILED,
-  COURSE_PLACE,
-  COURSE_VIEW,
-  COURSE_VIEW_REQUEST,
-  placeOf,
-  placeParameters,
-  type CoursePlace,
-} from '../browser-shared/course-screen.js';
-import { servedTransport } from '../../src/content/workbench-delivery.js';
+import { placeOf, placeParameters, type CoursePlace } from './course-place.js';
 
 /**
  * The course viewer: every course of the build's delivery, drawn in true perspective from the same functions the game
@@ -274,8 +264,8 @@ const camera: FlyCamera = {
 
 interface Loaded {
   readonly layout: CourseLayout;
-  /** The authored document, for how its elements are written; null when the build published none. */
-  readonly document: CourseDocument | null;
+  /** The course's document as delivered, which is as written: for how its elements are written. */
+  readonly document: CourseDocument;
   ground: GpuMesh | null;
   materialGround: GpuMesh | null;
   unclear: GpuMesh | null;
@@ -296,73 +286,26 @@ interface Loaded {
 }
 let loaded: Loaded | null = null;
 
-/**
- * The build the view shows: a delivery as the game reads it, its materials and course index, and how a course is
- * written (its authored document, null where there is none to read).
- */
-interface ViewSource {
-  readonly content: ContentDelivery;
-  readonly materials: Awaited<ReturnType<typeof loadSurfaceMaterials>>;
-  /** The course index, whose display names the viewer shows. */
-  readonly courseIndex: Awaited<ReturnType<typeof loadCourseIndex>>;
-  readonly colors: ReadonlyMap<string, readonly number[]>;
-  readonly courses: readonly string[];
-  document(id: string): Promise<Uint8Array | null>;
-  /** What the status says the build is, after the course. */
-  readonly note: string;
-}
-async function openSource(
-  content: ContentDelivery,
-  document: ViewSource['document'],
-  note: string,
-): Promise<ViewSource> {
-  const materials = await loadSurfaceMaterials(content);
-  return {
-    content,
-    materials,
-    courseIndex: await loadCourseIndex(content),
-    colors: new Map(materials.source.materials.map((material, i) => [material.id, materialColor(material, i)])),
-    courses: content.manifest.files.filter((file) => file.kind === 'course').map((file) => file.id),
-    document,
-    note,
-  };
-}
-// The screen's place, which its address names with whether it is editing.
-let place: CoursePlace | null = placeOf(location.search);
-let editing = false;
+// The viewer's place, which its address names.
+const place = placeOf(location.search);
 let addressing: ReturnType<typeof setTimeout> | undefined;
-function address() {
+function address(at: CoursePlace) {
   clearTimeout(addressing);
-  addressing = setTimeout(() => {
-    const parameters = new URLSearchParams(place ? placeParameters(place) : {});
-    if (editing) parameters.set('edit', '');
-    history.replaceState(null, '', `?${parameters}`.replace(/=(&|$)/g, '$1'));
-  }, 300);
+  addressing = setTimeout(() => history.replaceState(null, '', `?${new URLSearchParams(placeParameters(at))}`), 300);
 }
 
-const listCourses = () => courseSelect.replaceChildren(...source.courses.map((id) => new Option(id, id)));
-
-// The published build's delivery, and the authored files it published for the workbench, until editing begins.
-const authored = await openPublishedStore(new URL('../../authored/', location.href)).catch(() => null);
-let source = await openSource(
-  await loadContentManifest(new URL('../../delivery/', location.href)).catch((error: unknown) => {
-    status.textContent = `The build's delivery did not open: ${String(error)}`;
-    throw error;
-  }),
-  async (id) =>
-    authored
-      ? authored.store
-          .read(
-            coursePathIn(
-              authored.index.files.map((file) => file.path),
-              id,
-            ),
-          )
-          .catch(() => null)
-      : null,
-  'the published build',
+// The build's delivery as the game reads it, its materials with their colors, its courses and their display names.
+const content = await loadContentManifest(new URL('../../delivery/', location.href)).catch((error: unknown) => {
+  status.textContent = `The build's delivery did not open: ${String(error)}`;
+  throw error;
+});
+const materials = await loadSurfaceMaterials(content);
+const materialColors = new Map(
+  materials.source.materials.map((material, i) => [material.id, materialColor(material, i)]),
 );
-listCourses();
+const courseIndex = await loadCourseIndex(content);
+const courses = content.manifest.files.filter((file) => file.kind === 'course').map((file) => file.id);
+courseSelect.replaceChildren(...courses.map((id) => new Option(id, id)));
 
 function buildLayers() {
   layersPanel.replaceChildren();
@@ -769,7 +712,7 @@ function rebuildGround() {
   loaded.unclear = gpu.meshFrom(built.unclear);
   loaded.clearance = gpu.linesFrom(built.clearance);
   loaded.materialGround = shown.get('materials')
-    ? gpu.meshFrom(buildGround(loaded.layout, width, source.colors).ground)
+    ? gpu.meshFrom(buildGround(loaded.layout, width, materialColors).ground)
     : null;
   rebuildBoards();
 }
@@ -809,29 +752,21 @@ function release(course: Loaded) {
 }
 
 // A course's display name is the course index's.
-const nameOf = (id: string) => source.courseIndex.find((entry) => entry.id === id)!.name;
+const nameOf = (id: string) => courseIndex.find((entry) => entry.id === id)!.name;
 const describe = (course: Loaded) =>
-  `${nameOf(course.layout.course.id)} (${course.layout.course.type}), ${course.layout.sections.length} Sections` +
-  (course.document ? '' : '; no authored document, so no data form') +
-  `; ${source.note}`;
+  `${nameOf(course.layout.course.id)} (${course.layout.course.type}), ${course.layout.sections.length} Sections`;
 
 let openings = 0;
-/**
- * Open a course of the source, the latest asked for alone: at `at`, in the game's camera there, or else at its start from above; a course opened
- * again from a new source keeps the camera where it is.
- */
+/** Open a course, the latest asked for alone: at `at`, in the game's camera there, or else at its start from above. */
 async function openCourse(id: string, at: CoursePlace | null = null) {
   const opening = ++openings;
   status.textContent = `Opening ${id}…`;
   courseSelect.disabled = true;
-  const again = loaded?.layout.course.id === id;
   try {
-    const course = await loadDeliveredCourse(source.content, id, source.materials, (bytes, total) => {
+    const course = await loadDeliveredCourse(content, id, materials, (bytes, total) => {
       status.textContent = `Opening ${id}: ${Math.floor((bytes / total) * 100)}% of its files`;
     });
-    // How the course is written comes from its authored document, as the workbench reads it.
-    const written = await source.document(id);
-    const read = written ? readCourseDocumentBytes(written) : null;
+    const written = requireLoaded(readCourseDocumentBytes(await content.bytes('course', id)));
     status.textContent = `Laying out ${id}…`;
     await new Promise((resolve) => setTimeout(resolve));
     if (opening !== openings) return;
@@ -842,7 +777,7 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
     const layout = layOutCourse(course);
     loaded = {
       layout,
-      document: read?.ok ? read.value : null,
+      document: written,
       ground: null,
       materialGround: null,
       unclear: null,
@@ -864,11 +799,11 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
     slider.max = String(length);
     slider.step = String(Math.max(0.1, length / 4000));
     const placed = at && layout.sections.find((p) => p.section.id === at.section);
-    slider.value = String(placed ? placed.routeStart + at!.s : again ? (focus?.routeS ?? 0) : 0);
+    slider.value = String(placed ? placed.routeStart + at!.s : 0);
     focusAt(Number(slider.value));
     refreshLanes();
     if (placed) viewGame();
-    else if (!again) viewTop();
+    else viewTop();
     showStatus();
     solveMap();
   } catch (error) {
@@ -892,8 +827,7 @@ function focusAt(s: number) {
     routeS: s,
   };
   sValue.textContent = `${s.toFixed(1)} m · ${placed.section.id} ${focus.s.toFixed(1)} m`;
-  place = { course: loaded!.layout.course.id, section: placed.section.id, s: focus.s };
-  address();
+  address({ course: loaded!.layout.course.id, section: placed.section.id, s: focus.s });
   updateSky();
   requestDraw();
 }
@@ -1325,9 +1259,7 @@ function showInfo(record: BoardRecord, lying: boolean) {
     ['Placement', `${record.index} of the Section's sprites`],
     [
       'Written',
-      leaf
-        ? `${leaf.path}${leaf.copies.length ? `, ${leaf.copies.map((copy) => `copy ${copy.index} of ${copy.path}`).join(', ')}` : ', not repeated'}`
-        : 'unknown',
+      `${leaf.path}${leaf.copies.length ? `, ${leaf.copies.map((copy) => `copy ${copy.index} of ${copy.path}`).join(', ')}` : ', not repeated'}`,
     ],
     [
       'Size',
@@ -1398,11 +1330,7 @@ attachFlyControls(canvas, camera, (motion) => {
 });
 attachPicking();
 window.addEventListener('resize', requestDraw);
-courseSelect.addEventListener('change', () => {
-  // The editor, once started, gives the view each course with its document.
-  place = { course: courseSelect.value, section: null, s: 0 };
-  void (editor.src ? showEdited() : openCourse(place.course));
-});
+courseSelect.addEventListener('change', () => void openCourse(courseSelect.value));
 slider.addEventListener('input', () => {
   // On the car, the slider moves the car (the camera keeping its place on it); else the camera along the road.
   if (driving && loaded) {
@@ -1440,100 +1368,7 @@ mustGet('info-focus').addEventListener('click', () => {
   requestDraw();
 });
 
-/**
- * Editing: the course editor, in a frame started when K first edits, takes the screen at the same place; back in the
- * view, the screen shows the editor's latest compile at the place the editor stood (`course-screen`).
- */
-const editButton = mustGet<HTMLButtonElement>('edit');
-const viewButton = mustGet<HTMLButtonElement>('to-view');
-const editor = mustGet<HTMLIFrameElement>('editor');
-// The editor's compiles heard of, what the view shows (one of them and a course, by whose document it is read), and
-// the place the editor was opened at.
-let compiles = 0;
-let shownOf = '';
-let editedFrom: CoursePlace | null = null;
-// What the view asked the editor for, by number; the latest alone is shown.
-let viewRequests = 0;
-const views = new Map<number, (view: EditorView) => void>();
-/** What the editor answers the view: the delivery it holds for it, the course's document, and what it is. */
-interface EditorView {
-  readonly port: MessagePort | null;
-  readonly document: Uint8Array | null;
-  readonly note: string;
-}
-const tellEditor = (message: object) => editor.contentWindow?.postMessage(message, location.origin);
-addEventListener('message', ({ data, source: from, origin }: MessageEvent) => {
-  if (from !== editor.contentWindow || origin !== location.origin) return;
-  if (data?.type === COURSE_PLACE) {
-    place = data.place as CoursePlace;
-    address();
-  } else if (data?.type === COURSE_COMPILED) {
-    compiles++;
-    if (!editing) void showEdited();
-  } else if (data?.type === COURSE_VIEW) {
-    views.get(data.id as number)?.(data);
-    views.delete(data.id as number);
-  }
-});
-function setEditing(next: boolean) {
-  editing = next;
-  if (next) {
-    setDriving(false);
-    editedFrom = place;
-    if (editor.src) tellEditor({ type: COURSE_PLACE, place });
-    else {
-      compiles++;
-      const at = new URLSearchParams(place ? placeParameters(place) : {});
-      editor.src = new URL(`../course-editor/course-editor.html?${at}`, location.href).href;
-    }
-  }
-  editor.hidden = viewButton.hidden = !next;
-  address();
-  if (!next) void showEdited();
-}
-/** Show the editor's latest compile at the editor's place, the camera kept while the place is where editing began. */
-async function showEdited() {
-  const id = ++viewRequests;
-  const overtaken = () => id !== viewRequests || editing;
-  const at = place;
-  const moved = JSON.stringify(at) !== JSON.stringify(editedFrom);
-  const of = `${compiles} ${at?.course}`;
-  try {
-    if (of !== shownOf) {
-      const view = await new Promise<EditorView>((resolve) => {
-        views.set(id, resolve);
-        tellEditor({ type: COURSE_VIEW_REQUEST, id, course: at?.course ?? courseSelect.value });
-      });
-      if (overtaken()) return;
-      if (!view.port) {
-        status.textContent = `${describe(loaded!)}; ${view.note}`;
-        return;
-      }
-      const root = new URL('../../delivery/', location.href);
-      const next = await openSource(
-        await loadContentManifest(root, servedTransport(root, Promise.resolve(view.port))),
-        async (course) => (course === at?.course ? view.document : null),
-        view.note,
-      );
-      if (overtaken()) return;
-      source = next;
-      shownOf = of;
-      listCourses();
-    } else if (!moved) return;
-    const course = at && source.courses.includes(at.course) ? at.course : source.courses[0]!;
-    courseSelect.value = course;
-    await openCourse(course, moved ? at : null);
-    // The view has taken the editor's place: a later compile keeps the camera.
-    if (!overtaken()) editedFrom = place;
-  } catch (error) {
-    if (!overtaken()) status.textContent = `The working changes did not open: ${String(error)}`;
-  }
-}
-editButton.addEventListener('click', () => setEditing(true));
-viewButton.addEventListener('click', () => setEditing(false));
-
 buildLayers();
-const first = place && source.courses.includes(place.course) ? place.course : source.courses[0]!;
+const first = place && courses.includes(place.course) ? place.course : courses[0]!;
 courseSelect.value = first;
 await openCourse(first, place);
-if (new URLSearchParams(location.search).has('edit')) setEditing(true);

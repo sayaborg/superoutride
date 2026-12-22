@@ -31,7 +31,7 @@ import { createRenderMeasurements } from '../view/renderer.js';
 import type { RunFrame, RunScreenState } from './run-screen.js';
 import { drawVehicleLeanDebug } from './debug/vehicle-lean-debug.js';
 import type { loadSurfaceMaterials } from '../content/surface-material-catalog.js';
-import { alonePlan, planRun, trialPlan, type RunPlan } from '../race/run-plan.js';
+import { alonePlan, planRun, type RunPlan } from '../race/run-plan.js';
 import { requireLoaded } from '../content/content-load-error.js';
 import type { createRaceSprites, DrawnVehicle } from '../view/race-sprites.js';
 import type { CompiledPuffs, PuffDocument } from '../content/puff-catalog.js';
@@ -271,16 +271,13 @@ async function assembleCourseRun(
   // The one path from a request to a run: its plan, then the products it needs, loaded once.
   const document = content.manifest.files.find((file) => file.kind === 'series' && file.id === named.series.id)!;
   const { session, vehicleId, color } = request;
-  const planned = requireLoaded(
-    planRun({ runClass: named, session, vehicleId, color }, course, vehicles, document.path),
-  );
-  const plan = request.trial ? trialPlan(planned, vehicles) : planned;
+  const plan = requireLoaded(planRun({ runClass: named, session, vehicleId, color }, course, vehicles, document.path));
   const prepared = await prepareRun(content, { vehicles, driving }, plan);
   const { vehicle } = prepared;
   const entry = vehicle.vehicleDefinition;
-  // What a TIME ATTACK run records against: its class on its course; a trial and other runs record nothing.
+  // What a TIME ATTACK run records against: its class on its course; other runs record nothing.
   const selection: RecordSelection | null =
-    plan.session === 'TIME_ATTACK' && !request.trial && !watched
+    plan.session === 'TIME_ATTACK' && !watched
       ? {
           seriesId: named.series.id,
           classId: named.id,

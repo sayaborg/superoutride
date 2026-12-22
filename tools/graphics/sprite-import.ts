@@ -6,13 +6,11 @@ import {
   readEnum,
   readNumber,
   readRecord,
-  readString,
 } from '../../src/core/admission.js';
 import type { PNG as PngDecoder } from 'pngjs';
 import { admit, requireAdmission } from '../../src/core/admission.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
-import { SHA256_TEXT } from '../../src/core/content-digest.js';
 import { readRgb555, rgba } from '../../src/image/rgb555.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { decodeSpritePng } from './sprite-png.js';
@@ -37,59 +35,14 @@ export const SPRITE_SOURCES_DIRECTORY = 'sprite-sources';
 
 /**
  * Why `name` cannot name a sprite source, or null when it can: letters, digits, `-` and `_`, from a letter or digit, and
- * never ending in `-mirrored`, which names the reflection of the source before it. Every way a source is made or
- * imported (the editors, an import, a change archive) admits its name by this one rule, so each course image has one
- * source that writes it, and one import its removal.
+ * never ending in `-mirrored`, which names the reflection of the source before it. The import
+ * admits its name by this one rule, so each course image has one source that writes it, and one import its removal.
  */
 export function spriteSourceNameFault(name: string): string | null {
   if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name)) return `${name} is not a source's name (letters, digits, - and _)`;
   const reflected = reflectedOf(name);
   if (reflected !== null) return `${name} is not a source's name: it names the reflection of ${reflected}`;
   return null;
-}
-
-/**
- * The default anchor of a source `width` texels wide, in texel-centre coordinates: its middle, where a board stands on
- * its bottom edge.
- */
-export function defaultSpriteAnchor(width: number): { readonly x: number } {
-  return { x: (width - 1) / 2 };
-}
-
-/**
- * One original picture a product picture is based on (a piece): its name, the SHA-256 of its body PNG (its master
- * without the shadow frame), and the map of a source pixel p to the original body's `scale·p + (x, y)`. A baked
- * piece also keeps its placement before baking, which Revert picture puts back: the picture it showed (an original or
- * product picture), its palette, its lateral and ground offset from the baked placement's (m), and how far K moved it
- * (texels).
- */
-export interface SpriteRecipePiece {
-  readonly image: string;
-  readonly bodySha256: string;
-  readonly transform: { readonly scale: number; readonly x: number; readonly y: number };
-  readonly placement?: {
-    readonly image: string;
-    readonly palette: string;
-    readonly across: number;
-    readonly up: number;
-    readonly moved: { readonly x: number; readonly y: number };
-  };
-}
-
-/** A piece's map of a source pixel p to its original body's `scale·p + (x, y)`. */
-export type PieceTransform = SpriteRecipePiece['transform'];
-
-/**
- * `transform` after `inner`: the map of a pixel p of a new source to the original body, where `inner` maps p to the old
- * source's pixel `inner.scale·p + (inner.x, inner.y)`. Every change of a product picture's source (a crop, a reduction,
- * a registration, a composition of pieces) moves its pieces' transforms by this one rule.
- */
-export function composePieceTransform(transform: PieceTransform, inner: PieceTransform): PieceTransform {
-  return {
-    scale: transform.scale * inner.scale,
-    x: transform.scale * inner.x + transform.x,
-    y: transform.scale * inner.y + transform.y,
-  };
 }
 
 export interface SpriteRecipe {
@@ -113,22 +66,10 @@ export interface SpriteRecipe {
   readonly dither?: SpriteDither;
   /** Import also writes `<name>-mirrored`, the picture reflected (`reflectionName`). */
   readonly mirror?: true;
-  /** The pieces a product picture is based on: one for a picture made from one original, several when baked. */
-  readonly basedOn?: readonly SpriteRecipePiece[];
-  /**
-   * A baked picture's (and only a baked one's): the SHA-256 of the PNG baking wrote, so a PNG of another digest has been
-   * redrawn.
-   */
-  readonly bakedSha256?: string;
-}
-
-/** The one original picture a product picture is made from; null for another picture or a baked one. */
-export function recipeOriginal(recipe: SpriteRecipe): SpriteRecipePiece | null {
-  return recipe.basedOn?.length === 1 ? recipe.basedOn[0]! : null;
 }
 
 /** The fields a recipe may omit, each meaning the behavior of a recipe without it. */
-const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror', 'basedOn', 'bakedSha256'] as const;
+const OPTIONAL_RECIPE_FIELDS = ['dither', 'mirror'] as const;
 
 function presentFields(value: unknown, fields: readonly string[]) {
   return typeof value === 'object' && value !== null ? fields.filter((field) => Object.hasOwn(value, field)) : [];
@@ -179,15 +120,6 @@ export function readSpriteRecipe(value: unknown): SpriteRecipe {
   );
   if (document.mirror !== undefined)
     requireAdmission(document.mirror === true, 'invalid_value', '/mirror', 'mirror must be true when present');
-  const basedOn =
-    document.basedOn === undefined ? null : readArray(document.basedOn, '/basedOn', readRecipePiece, { min: 1 });
-  const baked = (basedOn?.length ?? 0) > 1;
-  requireAdmission(
-    baked === (document.bakedSha256 !== undefined),
-    'invalid_value',
-    '/bakedSha256',
-    baked ? 'A baked recipe names the PNG baking wrote' : 'Only a baked recipe names a baked PNG',
-  );
   return {
     format: SPRITE_RECIPE_FORMAT,
     version: SPRITE_RECIPE_VERSION,
@@ -201,41 +133,6 @@ export function readSpriteRecipe(value: unknown): SpriteRecipe {
     palettes,
     ...(document.dither === undefined ? {} : { dither: readEnum(document.dither, SPRITE_DITHERS, '/dither') }),
     ...(document.mirror === undefined ? {} : { mirror: true as const }),
-    ...(basedOn ? { basedOn } : {}),
-    ...(baked ? { bakedSha256: readString(document.bakedSha256, '/bakedSha256', SHA256_TEXT) } : {}),
-  };
-}
-
-function readRecipePiece(value: unknown, path: string): SpriteRecipePiece {
-  const piece = readRecord(value, path, ['image', 'bodySha256', 'transform', ...presentFields(value, ['placement'])]);
-  const transform = readRecord(piece.transform, `${path}/transform`, ['scale', 'x', 'y']);
-  const placement =
-    piece.placement === undefined
-      ? null
-      : readRecord(piece.placement, `${path}/placement`, ['image', 'palette', 'across', 'up', 'moved']);
-  const moved = placement && readRecord(placement.moved, `${path}/placement/moved`, ['x', 'y']);
-  return {
-    image: readString(piece.image, `${path}/image`),
-    bodySha256: readString(piece.bodySha256, `${path}/bodySha256`, SHA256_TEXT),
-    transform: {
-      scale: readNumber(transform.scale, `${path}/transform/scale`, { min: 0, exclusiveMin: true }),
-      x: readNumber(transform.x, `${path}/transform/x`),
-      y: readNumber(transform.y, `${path}/transform/y`),
-    },
-    ...(placement && moved
-      ? {
-          placement: {
-            image: readString(placement.image, `${path}/placement/image`),
-            palette: readString(placement.palette, `${path}/placement/palette`),
-            across: readNumber(placement.across, `${path}/placement/across`),
-            up: readNumber(placement.up, `${path}/placement/up`),
-            moved: {
-              x: readNumber(moved.x, `${path}/placement/moved/x`, { integer: true }),
-              y: readNumber(moved.y, `${path}/placement/moved/y`, { integer: true }),
-            },
-          },
-        }
-      : {}),
   };
 }
 
@@ -263,7 +160,7 @@ function palettesOf(recipe: SpriteRecipe, sample: () => ReturnType<typeof sample
  * Import one master named `name`: the masked source normalized by the current normalization with the recipe's first
  * palette, its default, its colors chosen by the recipe's dither, carrying every named palette; the game casts its
  * shadow. The crop is sampled once for the color rule,
- * the normalization and the dither. `basedOn` changes nothing.
+ * the normalization and the dither.
  */
 export function importSprite(image: SourceImage, recipe: SpriteRecipe, name: string): CourseImageDocument {
   const fault = spriteSourceNameFault(name);
@@ -329,8 +226,7 @@ export function courseImageFile(picture: CourseImageDocument) {
 }
 
 /**
- * What importing source `name` changes in `store`, the one answer that checking, applying and an archive's application
- * share: each course image file the import makes whose bytes differ from the one saved (or that is not saved), and its
+ * What importing source `name` changes in `store`, the one answer that checking and applying share: each course image file the import makes whose bytes differ from the one saved (or that is not saved), and its
  * reflection, `<name>-mirrored`, removed when the recipe no longer mirrors and one is saved. Each change is a path under
  * `content/` and its bytes, or null to remove it.
  */

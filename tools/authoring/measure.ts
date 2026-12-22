@@ -16,7 +16,7 @@ import { runCourseReference } from './reference-run.js';
 
 /**
  * Measuring by the plan (`planMeasurement`): its racing lines solved, its jobs, one a vehicle, and the files their
- * results make. It depends on neither Node nor the browser: the measurement tool runs the jobs on its workers and
+ * results make. The measurement tool runs the jobs on its workers and
  * writes the files.
  */
 

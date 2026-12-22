@@ -25,22 +25,18 @@ export async function readIfPresent(store: ContentStore, path: string): Promise<
 }
 
 /**
+ * The one rule for a path under `content/`: relative, of safe segments, none starting with a dot, so no path leaves
+ * `content/`.
+ */
+export const CONTENT_PATH = /^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(?:\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$/;
+
+/**
  * The one rule for where a path under `content/` lies: its directory, empty at the root, and its file's name there.
  * Every store lists, and every tool groups paths, by it.
  */
 export function splitContentPath(path: string): { readonly directory: string; readonly name: string } {
   const slash = path.lastIndexOf('/');
   return { directory: path.slice(0, Math.max(slash, 0)), name: path.slice(slash + 1) };
-}
-
-/** The names of the files of `paths` directly inside `directory` (empty at the root), sorted. */
-export function namesIn(paths: Iterable<string>, directory: string): string[] {
-  const names: string[] = [];
-  for (const path of paths) {
-    const split = splitContentPath(path);
-    if (split.directory === directory) names.push(split.name);
-  }
-  return names.sort();
 }
 
 /** The paths of `paths` under `directory` (empty at the root), at any depth, sorted. */

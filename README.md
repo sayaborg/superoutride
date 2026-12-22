@@ -31,8 +31,7 @@ Touch and gamepads drive it too ([Browser](docs/browser.md)).
 
 ## Make
 
-[Making courses, vehicles and series](docs/authoring.md) takes each from its original to the game. Its tools are in the
-[workbench](docs/development.md#workbench), `http://localhost:8000/workbench.html`.
+[Making courses, vehicles and series](docs/authoring.md) takes each from its original to the game. The [course viewer](docs/development.md#course-viewer), `http://localhost:8000/course-viewer.html`, shows a course from any angle.
 
 The [specifications](docs/README.md) say how the game works, one document to a concept; [NEXT](docs/NEXT.md) holds the
 open work, and [AGENTS](AGENTS.md) how it is done.

@@ -564,7 +564,6 @@ Run parameters are case-sensitive:
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `series`  | Series ID; with `class`, names a run of that class                                                                                                                                         |
 | `class`   | Class ID within `series`                                                                                                                                                                   |
-| `trial`   | `1` runs a trial of the run: its player alone on the centre lane, on no measured product (an editing page's run while measurements are stale)                                              |
 | `session` | A class run's session: `race` (RACE, the default) or `attack` (TIME ATTACK); other values fail                                                                                             |
 | `course`  | Lowercase delivered course ID: one of the class's courses, any for a class of any course; alone, FREE PLAY's SOLO on it (K, 2026-11-19)                                                    |
 | `vehicle` | Exact catalog vehicle ID, such as `TESTAROSSA`: one the class offers, in a class of any vehicle one that stands on a grid; absent, the class's first, or the first such in selection order |
@@ -586,16 +585,6 @@ fails to load.
 ```
 
 A run started from the URL drives without a gesture; sound still requires an eligible browser gesture.
-
-`workbench=<commit>` is the workbench's run ([Development](development.md#workbench)). The page loader imports that
-commit's build instead of `version.txt`'s (one no longer published says so and links to the published build,
-[Browser tools](development.md#browser-tools)), and the page takes its delivery from the workbench page that opened it
-(`window.opener`, same origin) instead of fetching `../delivery/`: the workbench answers its first message with a port
-that serves each file the page asks for. That delivery passes the same manifest admission and digest checks; only the
-transport differs. Without that workbench page, or without its answer within 10 s, the page fails to start and says
-why; once the workbench page has closed, a file not yet read fails. With `dev=1`, the DEV toggle reads `WORKBENCH BUILD`. A delivery without measured
-products admits only runs that need none: no time limit, its drivers driving the centre lane
-for the racing line.
 
 ## Driving input
 

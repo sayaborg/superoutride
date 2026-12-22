@@ -346,7 +346,6 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
       classId: runClass.id,
       courseId: courseId!,
       session: 'RACE',
-      trial: false,
       vehicleId: id,
       color,
       track: raceTrack(courseId!),

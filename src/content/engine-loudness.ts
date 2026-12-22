@@ -132,7 +132,7 @@ export function readEngineLoudness(
 
 /**
  * The delivered engine loudness of the catalog's `vehicles`, observed as `control` says, or null for a
- * delivery without it (the workbench's build while measurements are stale), whose engines are not levelled.
+ * delivery without it, whose engines are not levelled.
  */
 export async function loadEngineLoudness(
   content: ContentDelivery,
