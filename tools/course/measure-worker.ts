@@ -1,6 +1,6 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { compileRunInputs } from '../authoring/compile-content.js';
-import { storeAsRecorded, type StoreRecord } from '../authoring/compile-stages.js';
+import { storeAsRecorded, type StoreRecord } from '../authoring/recorded-store.js';
 import { runMeasureJob, type MeasureJob, type MeasureResult } from '../authoring/measure.js';
 import { createNodeContentStore } from '../node/node-content-store.js';
 import { requireCompiled } from '../node/authoring-io.js';

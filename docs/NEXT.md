@@ -41,8 +41,6 @@ To do, in order:
 - AT-10, the ROM conversions of TAITO's and JALECO's originals and the research: what is read is checked once and handed
   on as values, a long solve's file is one whole generation, and no conversion reads the research.
 
-- AT-2: a browser gets the game and the course viewer alone; content is written by files and commands (K, 2026-12-23).
-
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,

@@ -877,8 +877,8 @@ import follows the order and participates in the layer-cycle check, without prod
 Tools use the compositions they share with the browser from race and view. From the shell, every tool may
 import only the DOM lookup (`src/shell/dom.ts`); the dependency check enforces this one rule.
 
-The authoring core in `tools/authoring` is one compile, in three steps, and one edit over a content store. A content store
-(`ContentStore`) reads, lists and writes the documents and files under `content/` by relative path; each platform
+The authoring core in `tools/authoring` is one compile, in three steps, over a content store. A content store
+(`ContentStore`) reads and lists the documents and files under `content/` by relative path; each platform
 supplies one, and the Node commands use the file-system store in `tools/node`. The core compiles in three steps, each
 admitting its documents and taking only the earlier products it reads, each with its own product type:
 `compileRunInputs(store, courses)` compiles what a run of those courses reads (`RunInputs`: the materials, vehicle
@@ -887,19 +887,10 @@ authored document but the measured products (`CompiledContent`: the run's inputs
 front end, and every delivered file short of the measured products), which tools that produce the measured products
 or need none work on; `deliverContent(store)` admits the saved measured products last (`DeliveredContent`: that
 content and every delivered file, kind, ID and bytes). Each returns its product or the admission diagnostics and no
-product; a delivery its measured products end still holds its content. Each stage,
-and each course on its own, reads the store through a recorder (`tools/authoring/compile-stages.ts`) and keeps what it
-actually read: each file's SHA-256 (or how reading it failed), each directory's names and each earlier stage whose
-value it read, recorded as it reads it; stages run one at a time. No list of a stage's inputs, files or stages, is kept
-beside the code that reads them; where each course and image lies is a stage too. Given a `previous` compilation (succeeded or failed; each carries its completed
-stages), a stage whose every read is unchanged takes its earlier result instead of running again, so a changed course recompiles only that course,
-the course index, the series and the measured products, and the products equal those of a compile without
-`previous`. Reused products are shared between compilations; callers read delivered bytes and never modify them. The
-build and the CLI compile without `previous`. The core only reads: a store has no
+product. Every compile reads the store and runs whole. The core only reads: a store has no
 write, a command writes [what it opened](development.md#writing-content), and the edited store is compiled again. Every authored JSON document under
 `content/` is kept in the saved JSON layout (`formatSavedJson`), so a replacement changes only the edited values, except the image documents, which
-are named by their bytes' digest. Selection, undo and views belong to the
-callers. File I/O, workers and exit codes belong to the commands. A layered store (`createLayeredStore`) shows a store with changes over it, as a build with the [local originals](development.md#local-originals) reads it.
+are named by their bytes' digest. File I/O, workers and exit codes belong to the commands. A layered store (`createLayeredStore`) shows a store with changes over it, as a build with the [local originals](development.md#local-originals) reads it.
 
 There are no other dependency exceptions. Course commands belong to `tools/course` and reference production to the
 authoring core; the product retains shared course admission, live driving policy,
