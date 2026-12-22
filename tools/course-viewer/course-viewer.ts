@@ -36,7 +36,17 @@ import {
   type PlacedSection,
 } from './viewer-layout.js';
 import { buildGround, materialColor, rgb555Bytes } from './viewer-surfaces.js';
-import { buildBoards, FORM_COLORS, FRAME_TABLE_WIDTH, type BoardMeshes, type BoardRecord } from './viewer-boards.js';
+import {
+  BOARD_FORMS,
+  BOARD_LAYERS,
+  buildBoards,
+  FRAME_TABLE_WIDTH,
+  LYING_MESHES,
+  STANDING_MESHES,
+  type BoardMeshes,
+  type BoardRecord,
+  type PictureMesh,
+} from './viewer-boards.js';
 import {
   buildBoundaries,
   buildCentreline,
@@ -169,12 +179,7 @@ const LAYERS: readonly LayerDefinition[] = [
     label: 'Boards by how they are written',
     group: 'Data',
     initial: false,
-    legend: [
-      { color: FORM_COLORS.original, text: 'repeat original' },
-      { color: FORM_COLORS.copy, text: 'repeat copy' },
-      { color: FORM_COLORS.reference, text: 'one, by reference' },
-      { color: FORM_COLORS.absolute, text: 'one, by number' },
-    ],
+    legend: Object.values(BOARD_FORMS),
   },
 ];
 
@@ -272,7 +277,7 @@ interface Loaded {
   clearance: GpuMesh | null;
   boards: Record<keyof BoardMeshes, GpuMesh> | null;
   records: BoardRecord[];
-  outlines: GpuMesh | null;
+  outlines: Record<PictureMesh, GpuMesh> | null;
   anchors: GpuMesh | null;
   lines: Map<LayerKey, { mesh: GpuMesh; labels: Label[] }>;
   limits: GpuMesh | null;
@@ -720,7 +725,7 @@ function rebuildGround() {
 function rebuildBoards() {
   if (!loaded) return;
   if (loaded.boards) for (const mesh of Object.values(loaded.boards)) gpu.remove(mesh);
-  gpu.remove(loaded.outlines);
+  if (loaded.outlines) for (const mesh of Object.values(loaded.outlines)) gpu.remove(mesh);
   gpu.remove(loaded.anchors);
   const built = buildBoards(loaded.layout, loaded.document, drawnWidth());
   const { textures } = built;
@@ -729,7 +734,9 @@ function rebuildBoards() {
     Object.entries(built.meshes).map(([key, builder]) => [key, gpu.boardsFrom(builder)]),
   ) as Record<keyof BoardMeshes, GpuMesh>;
   loaded.records = built.records;
-  loaded.outlines = gpu.linesFrom(built.outlines);
+  loaded.outlines = Object.fromEntries(
+    Object.entries(built.outlines).map(([key, builder]) => [key, gpu.linesFrom(builder)]),
+  ) as Record<PictureMesh, GpuMesh>;
   loaded.anchors = gpu.linesFrom(built.anchors);
   requestDraw();
 }
@@ -741,12 +748,12 @@ function release(course: Loaded) {
     course.materialGround,
     course.unclear,
     course.clearance,
-    course.outlines,
     course.anchors,
     course.limits,
   ])
     gpu.remove(mesh);
-  if (course.boards) for (const mesh of Object.values(course.boards)) gpu.remove(mesh);
+  for (const meshes of [course.boards, course.outlines])
+    if (meshes) for (const mesh of Object.values(meshes)) gpu.remove(mesh);
   for (const layer of course.lines.values()) gpu.remove(layer.mesh);
   gpu.setTerrain(null, null);
 }
@@ -795,12 +802,11 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
     info.hidden = true;
     rebuildGround();
     for (const layer of LAYERS) ensureLayer(layer.key);
-    const length = routeLength(loaded.layout.route);
+    const length = routeLength(layout.route);
     slider.max = String(length);
     slider.step = String(Math.max(0.1, length / 4000));
     const placed = at && layout.sections.find((p) => p.section.id === at.section);
-    slider.value = String(placed ? placed.routeStart + at!.s : 0);
-    focusAt(Number(slider.value));
+    focusAt(placed ? placed.routeStart + at!.s : 0);
     refreshLanes();
     if (placed) viewGame();
     else viewTop();
@@ -815,7 +821,10 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
   }
 }
 
-/** The focus: where the s slider stands on the Route, the occurrence it is in and its station there. */
+/**
+ * The focus: the station on the Route the page is at, the occurrence it is in and its station there. The slider shows it
+ * and sets it by hand, rounded to its step; everything else reads the focus.
+ */
 let focus: { placed: PlacedSection; s: number; routeS: number } | null = null;
 function focusAt(s: number) {
   const layout = loaded!.layout;
@@ -826,6 +835,7 @@ function focusAt(s: number) {
     s: Math.min(sectionPosition(occurrence, s, 0).s, placed.section.coordinates.domain.end),
     routeS: s,
   };
+  slider.value = String(s);
   sValue.textContent = `${s.toFixed(1)} m · ${placed.section.id} ${focus.s.toFixed(1)} m`;
   address({ course: loaded!.layout.course.id, section: placed.section.id, s: focus.s });
   updateSky();
@@ -938,7 +948,7 @@ function viewSide() {
  */
 function viewGame() {
   if (!loaded || !focus) return;
-  const pose = loaded.drive.pose(loaded.drive.car(Number(slider.value), chosenLane()));
+  const pose = loaded.drive.pose(loaded.drive.car(focus.routeS, chosenLane()));
   const { occurrence } = pose;
   const coordinates = occurrence.section.coordinates;
   const vehicle = {
@@ -973,15 +983,15 @@ let laneSelect: HTMLSelectElement | null = null;
 /** The lane the car takes at the focus: the chosen one where it is there, else the one nearest the centreline. */
 function chosenLane(): number {
   const drive = loaded!.drive;
-  const s = Number(slider.value);
+  const s = focus!.routeS;
   const lanes = drive.lanesAt(s);
   return driveSettings.lane !== null && driveSettings.lane < lanes.length ? driveSettings.lane : drive.nearestLane(s);
 }
 
 /** The lanes at the focus, left to right, in the drive's lane menu. */
 function refreshLanes() {
-  if (!laneSelect || !loaded) return;
-  const s = Number(slider.value);
+  if (!laneSelect || !loaded || !focus) return;
+  const s = focus.routeS;
   const chosen = chosenLane();
   laneSelect.replaceChildren(
     ...loaded.drive
@@ -1061,11 +1071,11 @@ let driving: { car: Car; rig: Rig; time: number } | null = null;
 
 function setDriving(on: boolean) {
   driveButton.setAttribute('aria-pressed', String(on));
-  if (!on || !loaded) {
+  if (!on || !loaded || !focus) {
     driving = null;
     return;
   }
-  const car = loaded.drive.car(Number(slider.value), chosenLane());
+  const car = loaded.drive.car(focus.routeS, chosenLane());
   driving = { car, rig: rigOf(loaded.drive.pose(car)), time: performance.now() };
   requestAnimationFrame(driveFrame);
 }
@@ -1081,7 +1091,6 @@ function driveFrame(time: number) {
   const pose = loaded.drive.pose(driving.car);
   ride(pose, driving.rig);
   const s = Math.min(pose.routeS, routeLength(loaded.layout.route));
-  slider.value = String(s);
   focusAt(s);
   if (!going) setDriving(false);
   else requestAnimationFrame(driveFrame);
@@ -1118,6 +1127,9 @@ function draw() {
   drawLabels(context, view, ratio);
 }
 
+/** Whether a mesh of the pictures shows: every layer it is of. */
+const boardShown = (mesh: PictureMesh) => BOARD_LAYERS[mesh].every((layer) => shown.get(layer));
+
 /** What lies behind the course: the sky (where its layer is shown), a solid color, or nothing. */
 type Background = 'sky' | 'solid' | 'transparent';
 /** The screen's color behind the sky. */
@@ -1146,17 +1158,10 @@ function render(
       skyPlacement.newLines,
     );
   const ground = shown.get('materials') ? loaded.materialGround : loaded.ground;
-  const boards = loaded.boards;
+  const { boards, outlines } = loaded;
   const tint = shown.get('form') ? 0.6 : 0;
   if (light && lightSettings.cast) {
-    const standing =
-      boards && shown.get('standing')
-        ? [
-            boards.standing,
-            shown.get('bands') ? boards.bandStanding : null,
-            shown.get('movable') ? boards.movableStanding : null,
-          ]
-        : [];
+    const standing = boards ? STANDING_MESHES.filter(boardShown).map((mesh) => boards[mesh]) : [];
     const held = gpu.drawShadowMaps(view, [ground], mapMode, standing, shadowSize);
     if (held !== shadowsHeld) {
       shadowsHeld = held;
@@ -1168,23 +1173,18 @@ function render(
   if (boards) {
     // What lies on the ground draws onto it: the shadows halve it first, then the lying rows cover it.
     if (shown.get('shadows')) gpu.drawShadows(boards.shadows, view, view.eye);
-    if (shown.get('lying')) {
-      gpu.drawBoards(boards.lying, view, view.eye, true, tint);
-      if (shown.get('bands')) gpu.drawBoards(boards.bandLying, view, view.eye, true, tint);
-      if (shown.get('movable')) gpu.drawBoards(boards.movableLying, view, view.eye, true, tint);
-    }
+    for (const mesh of LYING_MESHES.filter(boardShown)) gpu.drawBoards(boards[mesh], view, view.eye, true, tint);
   }
   if (shown.get('unclear')) gpu.drawMesh(loaded.unclear, view, { translucent: true });
   if (shown.get('clearance')) gpu.drawLines(loaded.clearance, view, LINE_WIDTH, true);
   for (const [key, layer] of loaded.lines)
     if (shown.get(key) && key !== 'objects') gpu.drawLines(layer.mesh, view, LINE_WIDTH, true);
-  if (boards && shown.get('standing')) {
-    gpu.drawBoards(boards.standing, view, view.eye, false, tint);
-    if (shown.get('bands')) gpu.drawBoards(boards.bandStanding, view, view.eye, false, tint);
-    if (shown.get('movable')) gpu.drawBoards(boards.movableStanding, view, view.eye, false, tint);
-  }
+  if (boards)
+    for (const mesh of STANDING_MESHES.filter(boardShown)) gpu.drawBoards(boards[mesh], view, view.eye, false, tint);
   if (shown.get('objects')) gpu.drawLines(loaded.lines.get('objects')?.mesh ?? null, view, LINE_WIDTH, true);
-  if (shown.get('outlines')) gpu.drawLines(loaded.outlines, view, LINE_WIDTH / 2, true);
+  if (outlines && shown.get('outlines'))
+    for (const mesh of [...LYING_MESHES, ...STANDING_MESHES].filter(boardShown))
+      gpu.drawLines(outlines[mesh], view, LINE_WIDTH / 2, true);
   if (shown.get('anchors')) gpu.drawLines(loaded.anchors, view, LINE_WIDTH, true);
   if (shown.get('limits')) gpu.drawMesh(loaded.limits, view, { translucent: true });
   return view;
@@ -1306,13 +1306,7 @@ function attachPicking() {
       rect.height,
       viewFocal(rect.width, rect.height),
     );
-    // The boards' records stand unstretched: the ray is taken back to them (exactly for what lies on the ground).
-    const unscale = (v: readonly number[]) => [v[0]!, v[1]! / heightScale(), v[2]!];
-    const hit = pickBoard(loaded.records, unscale(ray.origin), unscale(ray.direction), (record, lying) => {
-      if (!shown.get(lying ? 'lying' : 'standing')) return false;
-      if (record.movable && !shown.get('movable')) return false;
-      return !record.image.extend || record.copies.length === 1 || shown.get('bands')!;
-    });
+    const hit = pickBoard(loaded.records, ray.origin, ray.direction, heightScale(), (quad) => boardShown(quad.mesh));
     if (hit) showInfo(hit.record, hit.lying);
     else info.hidden = true;
   };
@@ -1359,11 +1353,10 @@ mustGet('info-close').addEventListener('click', () => (info.hidden = true));
 mustGet('info-focus').addEventListener('click', () => {
   if (!selected || !loaded) return;
   const s = selected.placed.routeStart + selected.s;
-  slider.value = String(s);
   focusAt(s);
   // The picture at the middle of the view, the eye as it looks, 20 m before it.
   const { forward } = cameraBasis(camera);
-  const base = [selected.base[0]!, selected.base[1]! * heightScale(), selected.base[2]!];
+  const base = [selected.base[0]!, selected.base[1]! + (heightScale() - 1) * selected.road, selected.base[2]!];
   camera.position = [0, 1, 2].map((i) => base[i]! - forward[i]! * LOOK_HERE_METERS) as [number, number, number];
   requestDraw();
 });

@@ -29,14 +29,14 @@ const ATLAS_SIZE = 4096;
 /** The frame table's columns: a frame's place and its extent. */
 export const FRAME_TABLE_WIDTH = 2;
 
-/** How an element is written: a repeat's original or copy, else one element by reference or by number. */
-export type BoardForm = 'original' | 'copy' | 'reference' | 'absolute';
-export const FORM_COLORS: Readonly<Record<BoardForm, readonly number[]>> = {
-  original: [0xff, 0xa6, 0x57],
-  copy: [0xf2, 0xcc, 0x8f],
-  reference: [0x58, 0xa6, 0xff],
-  absolute: [0xf7, 0x78, 0xba],
-};
+/** How an element is written, its color and name: a repeat's original or copy, else one element by reference or number. */
+export const BOARD_FORMS = {
+  original: { color: [0xff, 0xa6, 0x57], text: 'repeat original' },
+  copy: { color: [0xf2, 0xcc, 0x8f], text: 'repeat copy' },
+  reference: { color: [0x58, 0xa6, 0xff], text: 'one, by reference to a Boundary or a lane' },
+  absolute: { color: [0xf7, 0x78, 0xba], text: 'one, by number' },
+} as const;
+type BoardForm = keyof typeof BOARD_FORMS;
 
 /** One drawn board and what it was drawn from, for picking and description. */
 export interface BoardRecord {
@@ -53,10 +53,19 @@ export interface BoardRecord {
   readonly base: readonly number[];
   readonly movable: boolean;
   readonly form: BoardForm;
+  /** The road's height at its station, which the height scale stretches: what stands keeps its own height above it. */
+  readonly road: number;
   /** The picture and its continuation's repetitions, the picture first: each its lateral offset and the columns it shows. */
   readonly copies: readonly { readonly offset: number; readonly u0: number; readonly u1: number }[];
-  /** Each drawn quad: four corners (12 values), its master texels (8 values) and whether it lies. */
-  readonly quads: { readonly corners: number[]; readonly texels: number[]; readonly lying: boolean }[];
+  readonly quads: BoardQuad[];
+}
+
+/** One drawn quad: four corners (12 values), its master texels (8 values), whether it lies and the mesh it is of. */
+export interface BoardQuad {
+  readonly corners: number[];
+  readonly texels: number[];
+  readonly lying: boolean;
+  readonly mesh: PictureMesh;
 }
 
 /** The boards by what shows them: their standing and lying parts apart, as lying parts draw onto the ground. */
@@ -69,6 +78,24 @@ export interface BoardMeshes {
   movableLying: BoardBuilder;
   shadows: BoardBuilder;
 }
+/** The meshes of the pictures themselves. */
+export type PictureMesh = Exclude<keyof BoardMeshes, 'shadows'>;
+
+/**
+ * The layers that show each mesh, every one of which must be shown: what is drawn, outlined, casts and is picked by a
+ * tap alike.
+ */
+export const BOARD_LAYERS = {
+  standing: ['standing'],
+  bandStanding: ['standing', 'bands'],
+  movableStanding: ['standing', 'movable'],
+  lying: ['lying'],
+  bandLying: ['lying', 'bands'],
+  movableLying: ['lying', 'movable'],
+} as const satisfies Record<PictureMesh, readonly string[]>;
+/** The meshes whose pictures stand, and those whose lie, in the order they are drawn. */
+export const STANDING_MESHES = ['standing', 'bandStanding', 'movableStanding'] as const;
+export const LYING_MESHES = ['lying', 'bandLying', 'movableLying'] as const;
 
 /** The atlas, the frame table (each picture's and shadow's place) and the palettes (one row a picture and palette). */
 export interface BoardTextures {
@@ -180,7 +207,7 @@ export function buildBoards(
   meshes: BoardMeshes;
   records: BoardRecord[];
   textures: BoardTextures;
-  outlines: LineBuilder;
+  outlines: Record<PictureMesh, LineBuilder>;
   anchors: LineBuilder;
 } {
   const atlas = new Atlas();
@@ -221,8 +248,10 @@ export function buildBoards(
     shadows: new BoardBuilder(),
   };
   const records: BoardRecord[] = [];
-  const outlines = new LineBuilder(),
-    anchors = new LineBuilder();
+  const outlines = Object.fromEntries(
+    [...STANDING_MESHES, ...LYING_MESHES].map((key) => [key, new LineBuilder()]),
+  ) as Record<PictureMesh, LineBuilder>;
+  const anchors = new LineBuilder();
   const slab: StripSlabTarget = { start: 0, end: 0, colors: [], edges: [] };
   const up = [0, 1, 0];
   for (const placed of layout.sections) {
@@ -261,7 +290,7 @@ export function buildBoards(
       const table = placeFrame(frame);
       const palette = paletteOf(image, sprite.instance.palette);
       const fold = frame.anchorY + 0.5;
-      const tint = [...FORM_COLORS[form], 255];
+      const tint = [...BOARD_FORMS[form].color, 255];
       const planes = boardPlanes(placed, s);
       // Facing the coming cars: toward −s.
       const facing = [planes.across[2]!, 0, -planes.across[0]!];
@@ -280,9 +309,9 @@ export function buildBoards(
       };
       // Standing rows stand on the road at the anchor's station; lying rows lie on the ground they draw on.
       const road = section.height.sample(s) + placed.occurrence.heightOrigin;
-      const quad = (target: BoardBuilder, corners: number[][], texels: number[], lying: boolean) => {
+      const quad = (mesh: PictureMesh, corners: number[][], texels: number[], lying: boolean) => {
         for (const i of [0, 1, 2, 2, 1, 3])
-          target.vertex(
+          meshes[mesh].vertex(
             corners[i]!,
             lying ? corners[i]![1]! : road,
             texels[2 * i]!,
@@ -293,7 +322,18 @@ export function buildBoards(
             tint,
             planes.lie,
           );
-        quads.push({ corners: corners.flat(), texels, lying });
+        quads.push({ corners: corners.flat(), texels, lying, mesh });
+        // Its outline, the edge a picture folds at (the bottom of what stands, the top of what lies) marked.
+        const folds = !lies && spriteFolds(image);
+        for (const [a, b, fold] of [
+          [0, 1, folds && lying],
+          [0, 2, false],
+          [1, 3, false],
+          [2, 3, folds && !lying],
+        ] as const) {
+          const [p, q] = [corners[a]!, corners[b]!];
+          outlines[mesh].segment(p, q, fold ? FOLD : OUTLINE, lying ? p[1]! : road, lying ? q[1]! : road);
+        }
       };
       // Its continuation's repetitions: on each side it continues, its outermost columns there repeated outward, to the
       // drawn ground's edge at its station, a partial one keeping its part nearer the picture.
@@ -319,8 +359,8 @@ export function buildBoards(
       }
       copies.forEach((copy, k) => {
         const { u0, u1 } = copy;
-        const standing = movable ? meshes.movableStanding : k ? meshes.bandStanding : meshes.standing,
-          lying = movable ? meshes.movableLying : k ? meshes.bandLying : meshes.lying;
+        const standing = movable ? 'movableStanding' : k ? 'bandStanding' : 'standing',
+          lying = movable ? 'movableLying' : k ? 'bandLying' : 'lying';
         // The rows on and above the anchor stand, unless all of it lies.
         if (!lies && fold > 0) {
           const v1 = Math.min(frame.height, fold);
@@ -331,10 +371,6 @@ export function buildBoards(
             point(copy.offset, u1, v1, false),
           ];
           quad(standing, corners, [u0, 0, u1, 0, u0, v1, u1, v1], false);
-          outlines.segment(corners[0]!, corners[1]!, OUTLINE);
-          outlines.segment(corners[0]!, corners[2]!, OUTLINE);
-          outlines.segment(corners[1]!, corners[3]!, OUTLINE);
-          outlines.segment(corners[2]!, corners[3]!, spriteFolds(image) ? FOLD : OUTLINE);
         }
         // The rows below it lie, folded toward −s; all of them for a picture that all lies.
         if (lies || spriteFolds(image)) {
@@ -346,10 +382,6 @@ export function buildBoards(
             point(copy.offset, u1, frame.height, true),
           ];
           quad(lying, corners, [u0, v0, u1, v0, u0, frame.height, u1, frame.height], true);
-          outlines.segment(corners[0]!, corners[2]!, OUTLINE);
-          outlines.segment(corners[1]!, corners[3]!, OUTLINE);
-          outlines.segment(corners[2]!, corners[3]!, OUTLINE);
-          if (lies || fold <= 0) outlines.segment(corners[0]!, corners[1]!, OUTLINE);
         }
       });
       // The anchor, the picture's base point: a small cross.
@@ -358,7 +390,7 @@ export function buildBoards(
           b = [...base];
         a[axis] = a[axis]! - 0.3;
         b[axis] = b[axis]! + 0.3;
-        anchors.segment(a, b, FOLD);
+        anchors.segment(a, b, FOLD, road, road);
       }
       // A picture with a shadow casts it, as in the game: the shadow's anchor where the game's placement puts it (on the
       // road beneath the base point), flat on the lying plane, up toward +s.
@@ -398,6 +430,7 @@ export function buildBoards(
         base,
         movable,
         form,
+        road,
         copies,
         quads,
       });

@@ -288,15 +288,20 @@ export function buildObjectLines(layout: CourseLayout): LineLayer {
           [-half, bottom],
         ] as const)
           framePoint(f, object.l + l, h, p);
-        return p;
+        return { p, ground: f.y };
       };
       if (object.movable) {
         const near = rectangle(object.s - half),
           far = rectangle(object.s + half);
-        lines.polyline(near, red);
-        lines.polyline(far, red);
-        for (let i = 0; i < 4; i++) lines.segment(near.slice(3 * i, 3 * i + 3), far.slice(3 * i, 3 * i + 3), red);
-      } else lines.polyline(rectangle(object.s), red);
+        for (const end of [near, far]) lines.polyline(end.p, red, end.ground);
+        for (let i = 0; i < 4; i++) {
+          const [a, b] = [near, far].map((end) => end.p.slice(3 * i, 3 * i + 3));
+          lines.segment(a!, b!, red, near.ground, far.ground);
+        }
+      } else {
+        const { p, ground } = rectangle(object.s);
+        lines.polyline(p, red, ground);
+      }
     }
   return { lines, labels };
 }

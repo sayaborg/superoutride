@@ -331,7 +331,8 @@ The **course map** (the Map button) draws the whole course on the land around it
 Each placed Section is a ribbon: its road and ground out to its course limits, at its profile's height Y(s), level
 across. The map's grid covers the ribbons' rectangle seen from above and a margin around it (100 m at first) with nodes
 a spacing apart (2 m at first); a grid of more than 4,000,000 nodes is coarsened to the finest quarter metre that holds
-no more. A node lies on each ribbon that covers it, edges included.
+no more. A node lies on each ribbon that covers it, edges included; a grid too coarse to have one draws no terrain and
+says so.
 
 1. **Terrain.** The terrain's heights H at the nodes and its walls J minimise
    `E(H, J) = Σ [(1 − t) |∇²H|² + t |∇H|²] + λ Σ_ribbon n (Y − H) + μ Σ_sides ℓ |J|` under `H ≤ Y` on every ribbon
@@ -450,9 +451,12 @@ it), A and D sideways, E and Q straight up and down, five times as fast while Sh
 (30 m/s at first, by 1.25 a notch, shown on the page), or in a parallel view the scale. On a touch screen, one finger
 on the right half turns it, the left half is a stick whose direction and distance from where it touched move it (its
 speed in proportion to the distance), and two fingers moving up or down together raise or lower it. A tap or click
-that does not move shows the board under it.
+that does not move shows the board under it, among those shown and where they are drawn: a picture and its
+repetitions apart, by the layers they are of, and at the height scale (the road's height stretched, what stands on it
+as high above it as ever), as the outlines are.
 
-A slider moves the camera along the Route: to its station, keeping where the camera stands relative to the road (along
+A slider moves the camera along the Route: to its station (by hand to its step, about a 4,000th of the Route; a place
+reached any other way is kept exactly, and the slider only shows it), keeping where the camera stands relative to the road (along
 it, across it from the centreline and above the road) and how it looks against the road's heading and grade; so does a
 change of the height scale. Three views are offered, each then moved by hand as any other: Top looks straight down from
 as high as shows the whole course; Side looks across at the road at the slider's station from 200 m to its right and

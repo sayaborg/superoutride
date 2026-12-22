@@ -1298,13 +1298,16 @@ interface CoarserSolution {
 /**
  * The terrain's heights and walls, coarse to fine; `progress` hears each step. Every node's height is below or at its
  * ribbons'. At each spacing the heights (by the active set) and the walls (by `settleWalls`) are solved in turn until
- * the walls stay.
+ * the walls stay. A grid none of whose nodes lies on a ribbon is refused (`RangeError`).
  */
 export function solveTerrain(
   problem: TerrainProblem,
   parameters: TerrainParameters,
   progress: (state: TerrainProgress) => void = () => {},
 ): Terrain {
+  // Without a node on a ribbon nothing gives the ground a height.
+  if (!problem.count.some((ribbons) => ribbons > 0))
+    throw new RangeError(`no node of the ${problem.spacing} m grid lies on the road; choose a finer Grid`);
   const { tension, lambda, wall } = parameters;
   // The spacings, finest first, and each one's grid and ribbon sides.
   const grids: { nx: number; nz: number; spacing: number; stride: number; sides: RibbonSides }[] = [
