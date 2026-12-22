@@ -5,7 +5,7 @@
 import { minimiseInBox, type BoxOptions, type CostWithGradient } from './box-minimiser.js';
 import { LOOK_PLACES, SAME_GRADE, SAME_HEIGHT } from '../../road-data/shared/shared-constants.js';
 import { round } from '../../road-data/shared/screen-pieces.js';
-import { heightsOf, type Measure } from './screen-measure.js';
+import { type Measure } from './screen-measure.js';
 
 /**
  * The flattest road's solve's constants, each with its reason. A bound is met within `BOUND_TOLERANCE` of its unit (the
@@ -39,13 +39,21 @@ const INNER_PER_CELL = {
   iterations: INNER_LEAST.iterations / INNER_CELLS,
   evaluations: INNER_LEAST.evaluations / INNER_CELLS,
 };
-/** How far apart two stretches' roads lie: the most their grades, and their heights along the stretch, differ. */
-export function apart(o: Float64Array, p: Float64Array, cell: number): { grade: number; height: number } {
-  const [h, k] = [heightsOf(o, cell), heightsOf(p, cell)];
-  let [grade, height] = [0, 0];
+/**
+ * How far apart two stretches' roads lie: the most their grades, and their heights along the stretch, differ. The
+ * grades' difference is linear in a cell, so the heights' is most at a border or where the grades cross.
+ */
+export function apart(o: ArrayLike<number>, p: ArrayLike<number>, cell: number): { grade: number; height: number } {
+  let [grade, height, rise] = [0, 0, 0];
   for (let j = 0; j < o.length; j++) {
-    grade = Math.max(grade, Math.abs(o[j]! - p[j]!));
-    height = Math.max(height, Math.abs(h[j]! - k[j]!));
+    const d = o[j]! - p[j]!;
+    if (j > 0) {
+      const c = o[j - 1]! - p[j - 1]!;
+      if (c * d < 0) height = Math.max(height, Math.abs(rise + (cell * c * c) / (2 * (c - d))));
+      rise += (cell * (c + d)) / 2;
+    }
+    grade = Math.max(grade, Math.abs(d));
+    height = Math.max(height, Math.abs(rise));
   }
   return { grade, height };
 }

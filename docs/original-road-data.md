@@ -1019,12 +1019,9 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   RACER's cycle and hills and FINAL LAP 2's laps), once, when the last is solved: the file is always one whole solve's,
   by one camera and one solver, and a solve stopped leaves it as it was. It prints each piece as it is solved, its
   cells and its seconds; with `--check` it solves them again and fails, naming each piece that differs and its largest
-  height difference along its stretch; with `--sensitivity` it solves each piece again from the original's rows moved by
-  ±10⁻⁹ row and names those whose heights move by more than 1 mm (`SHIFT`, `MOVES`): a shift below the row steps, it
-  moves none of the measure's choices by construction (Row steps, above) and so tries the solve's continuous part alone,
-  the cost the rows enter as differences and its limits. A part (an option naming pieces) is only checked, never
-  written; a check fails too where the file's settings, all but its pieces' solutions (its texts, the camera, each
-  original's scales, its pieces and their order), are not those the ROMs give. The same ROMs give the same pieces,
+  height difference along its stretch. A part (an option naming pieces) is only checked, never
+  written; a check fails before it solves where the file's settings, all but its pieces' solutions (its texts, the
+  camera, each original's scales, its pieces' names and their order), are not those the ROMs give. The same ROMs give the same pieces,
   the file to the byte: one thread, every sum in a fixed order, the solves' limits and the looks' rounding fixed
   (above). The file holds one shape for every original: each original's metres a position and its pieces, each by its
   name (a table's `table <n>`, held `table <n> at <kmh> km/h`; ENDURO RACER's `cycle` and `hill <k>`, with their whole
