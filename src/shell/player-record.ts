@@ -100,10 +100,15 @@ export function recordIsCurrent(
 }
 
 export interface PlayerRecord {
+  /** Whether changes are saved; false once the storage has refused, and for the page's life from then on. */
+  readonly saved: boolean;
   /** The settings this page last read or saved. */
   readonly settings: PlayerSettings;
-  /** Applies `change` to the latest stored settings and saves them; the records are not touched. */
-  updateSettings(change: Partial<PlayerSettings>): void;
+  /**
+   * Saves what `change` makes of the latest stored settings, which another page may have changed since this one read
+   * them: it sets its own value and passes on the rest. The records are not touched.
+   */
+  updateSettings(change: (latest: PlayerSettings) => PlayerSettings): void;
   /** The records as stored now. */
   readonly records: PlayerRecords;
   /**
@@ -137,21 +142,25 @@ const NO_RECORDS = freezeRecords({ generation: 0, timeAttack: {} });
 /**
  * Opens the player record in `storage`, which other pages of the site share: each change reads the latest stored
  * entry, changes it and writes it back at once. An absent, unreadable or corrupt entry, or one of another version, reads
- * as the defaults (no records), and the next save replaces it; a malformed record alone is dropped. Where storage is
- * missing or refuses, the page keeps the entry it could not write; none of these stops the game.
+ * as the defaults (no records), and the next save replaces it; a malformed record alone is dropped. A page whose storage
+ * is missing or refuses once has a record of its own from then on (`pageStorage`); none of these stops the game.
  */
-export function openPlayerRecord(storage: Storage | null): PlayerRecord {
-  const settingsEntry = storedEntry(storage, SETTINGS_ENTRY, admitSettings),
+export function openPlayerRecord(shared: Storage | null): PlayerRecord {
+  const storage = pageStorage(shared, [SETTINGS_ENTRY.key, RECORDS_ENTRY.key]),
+    settingsEntry = storedEntry(storage, SETTINGS_ENTRY, admitSettings),
     recordsEntry = storedEntry(storage, RECORDS_ENTRY, admitRecords);
   const latestSettings = () => settingsEntry.read() ?? DEFAULT_SETTINGS,
     latestRecords = () => recordsEntry.read() ?? NO_RECORDS;
   let settings = latestSettings();
   return {
+    get saved() {
+      return storage.shared;
+    },
     get settings() {
       return settings;
     },
     updateSettings(change) {
-      settings = freezeSettings({ ...latestSettings(), ...change });
+      settings = freezeSettings(change(latestSettings()));
       settingsEntry.write(settings);
     },
     get records() {
@@ -172,30 +181,73 @@ export function openPlayerRecord(storage: Storage | null): PlayerRecord {
   };
 }
 
+/** What the entries are read from and written to. */
+type EntryStorage = Pick<Storage, 'getItem' | 'setItem'>;
+
+/**
+ * The storage a page keeps `keys` in: the site's `shared` one until it is missing or once refuses a reading or a writing
+ * (quota, privacy mode or a revoked origin), then the page's own memory, which starts from what the shared one still
+ * reads. A page that has left the shared storage never writes to it again, so it cannot undo what other pages have
+ * written there since; a reload begins anew.
+ */
+function pageStorage(
+  shared: Storage | null,
+  keys: readonly string[],
+): EntryStorage & {
+  /** Whether the site's storage is still used. */
+  readonly shared: boolean;
+} {
+  let own: Map<string, string> | null = shared ? null : new Map();
+  const leave = () => {
+    own = new Map();
+    for (const key of keys)
+      try {
+        const text = shared!.getItem(key);
+        if (text !== null) own.set(key, text);
+      } catch {
+        // An entry that cannot be read is absent.
+      }
+    return own;
+  };
+  return {
+    get shared() {
+      return own === null;
+    },
+    getItem(key) {
+      if (!own)
+        try {
+          return shared!.getItem(key);
+        } catch {
+          leave();
+        }
+      return own!.get(key) ?? null;
+    },
+    setItem(key, text) {
+      if (!own)
+        try {
+          return shared!.setItem(key, text);
+        } catch {
+          leave();
+        }
+      own!.set(key, text);
+    },
+  };
+}
+
 /**
  * One versioned entry of the player's storage: its latest value, read again on each call and admitted by `admit` (null
- * when absent, unreadable, unparsable, of another version or refused by `admit`), and its writing. Text the storage
- * refuses (quota, privacy mode or a revoked origin) or cannot hold (none) is kept for this page and read instead.
+ * when absent, unparsable, of another version or refused by `admit`), and its writing.
  */
 function storedEntry<T extends object>(
-  storage: Storage | null,
+  storage: EntryStorage,
   entry: { readonly key: string; readonly version: number },
   admit: (value: unknown) => T | null,
 ) {
-  let kept: string | null = null;
-  const text = (): string | null => {
-    if (kept !== null) return kept;
-    try {
-      return storage?.getItem(entry.key) ?? null;
-    } catch {
-      return null;
-    }
-  };
   return {
     read(): T | null {
       let parsed: unknown;
       try {
-        parsed = JSON.parse(text() ?? 'null');
+        parsed = JSON.parse(storage.getItem(entry.key) ?? 'null');
       } catch {
         return null;
       }
@@ -203,16 +255,7 @@ function storedEntry<T extends object>(
       const { version: _version, ...value } = parsed;
       return admit(value);
     },
-    write(value: T): void {
-      kept = JSON.stringify({ version: entry.version, ...value });
-      try {
-        if (!storage) return;
-        storage.setItem(entry.key, kept);
-        kept = null;
-      } catch {
-        // The page keeps the text.
-      }
-    },
+    write: (value: T): void => storage.setItem(entry.key, JSON.stringify({ version: entry.version, ...value })),
   };
 }
 

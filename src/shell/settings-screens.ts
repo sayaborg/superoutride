@@ -101,15 +101,18 @@ export function settingCards(
         CAMERA_LABELS[form],
         () => player.settings.cameras[form],
         () => {
-          const cameras = player.settings.cameras;
-          player.updateSettings({ cameras: { ...cameras, [form]: cameras[form] === 'FACING' ? 'MOVING' : 'FACING' } });
+          const camera = player.settings.cameras[form] === 'FACING' ? 'MOVING' : 'FACING';
+          player.updateSettings((latest) => ({ ...latest, cameras: { ...latest.cameras, [form]: camera } }));
         },
       ),
     ),
     ...(['car', 'bike'] as const).flatMap((form) => {
       const rule = () => player.settings.steering[form];
       const set = (change: Partial<SteeringRule>) =>
-        player.updateSettings({ steering: { ...player.settings.steering, [form]: { ...rule(), ...change } } });
+        player.updateSettings((latest) => ({
+          ...latest,
+          steering: { ...latest.steering, [form]: { ...latest.steering[form], ...change } },
+        }));
       return [
         value(
           STEERING_LABELS[form],
@@ -126,20 +129,26 @@ export function settingCards(
     value(
       'SLOW DOWN',
       () => (player.settings.slowDown ? 'ON' : 'OFF'),
-      () => player.updateSettings({ slowDown: !player.settings.slowDown }),
+      () => {
+        const slowDown = !player.settings.slowDown;
+        player.updateSettings((latest) => ({ ...latest, slowDown }));
+      },
     ),
     value(
       'COURSE PICTURES',
       () => player.settings.coursePictures,
-      (by) =>
-        player.updateSettings({
-          coursePictures: stepChoice(COURSE_PICTURE_DRAWINGS, player.settings.coursePictures, by),
-        }),
+      (by) => {
+        const coursePictures = stepChoice(COURSE_PICTURE_DRAWINGS, player.settings.coursePictures, by);
+        player.updateSettings((latest) => ({ ...latest, coursePictures }));
+      },
     ),
     value(
       'RESOLUTION',
       () => player.settings.resolution,
-      (by) => player.updateSettings({ resolution: stepChoice(RESOLUTION_STEPS, player.settings.resolution, by) }),
+      (by) => {
+        const resolution = stepChoice(RESOLUTION_STEPS, player.settings.resolution, by);
+        player.updateSettings((latest) => ({ ...latest, resolution }));
+      },
     ),
     value('CARD DESIGN', () => cardStyle.current().name, cardStyle.step),
     { name: 'CONTROLS', confirm: () => (open.controls(), 'confirm' as const) },

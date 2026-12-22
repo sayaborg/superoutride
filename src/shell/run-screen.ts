@@ -76,7 +76,7 @@ export interface RunScreenActions {
 
 /**
  * RESULT's lines: the outcome as its title, the rank when there were rivals, race time, the record before the run and
- * NEW RECORD when it was beaten, and a circuit's best lap. A run without a finish has RESULT as its title and its
+ * NEW RECORD when it was beaten, saying so when it is not saved, and a circuit's best lap. A run without a finish has RESULT as its title and its
  * completed laps instead of a time.
  */
 function resultMenu(result: RunResult, actions: RunScreenActions): MenuDefinition {
@@ -105,7 +105,9 @@ function resultMenu(result: RunResult, actions: RunScreenActions): MenuDefinitio
         : []),
       result.raceSeconds === null ? `LAPS ${result.laps}` : `TIME ${formatRaceTime(result.raceSeconds)}`,
       ...(record?.previous ? [`RECORD ${formatMilliseconds(record.previous.timeMs)}`] : []),
-      ...(record?.newRecord ? [[{ text: 'NEW RECORD', palette: TEXT_PALETTES.YELLOW }]] : []),
+      ...(record?.newRecord
+        ? [[{ text: record.saved ? 'NEW RECORD' : 'NEW RECORD, NOT SAVED', palette: TEXT_PALETTES.YELLOW }]]
+        : []),
       ...(result.bestLapSeconds === null
         ? []
         : [[{ text: `BEST LAP ${formatRaceTime(result.bestLapSeconds)}`, palette: TEXT_PALETTES.WHITE }]]),
