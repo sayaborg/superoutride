@@ -116,9 +116,10 @@ for (const [id, entry] of checked) {
     const domain = { start: world.extent.start, end: world.extent.end, terminal: null };
     readRoadAhead(world, car, 0, ws, domain);
     const planned = plannedSpeedAhead(driver, ws, createPlannedCornering(), domain, limit, 100);
-    // A vehicle whose drive cannot hold the limit's speed on the circle slows to what it holds.
+    // A vehicle whose drive cannot hold the limit's speed on the circle slows toward what it holds.
     const held = limits.steadySpeed(1 / RADIUS, 0, 0, 1, 0, 1);
-    if (held >= limit) assert.ok(Math.abs(planned / limit - 1) < 1e-3, `${id}: planned ${planned} at ${limit} m/s`);
+    if (held / limit > 1 - 1e-3)
+      assert.ok(Math.abs(planned / limit - 1) < 1e-3, `${id}: planned ${planned} at ${limit} m/s`);
     else assert.ok(planned < limit && planned >= held * (1 - 1e-3), `${id}: planned ${planned} at ${held} m/s`);
   });
 

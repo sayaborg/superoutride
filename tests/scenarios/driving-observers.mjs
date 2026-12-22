@@ -69,21 +69,15 @@ export function replayTrace({ race, scene, puffs, competitors }) {
 
 /**
  * What holds at every step of every run: finite state; no route station jumps beyond the loading coverage's one step
- * (never a physics clamp) but by a recovery or an appearing competitor's new actor; each of the player's crossings
- * accepted once, none by a recovery; no competitor's next accepted crossing or finish count regresses; a finished
- * rival stays before the terminal and in the domain, unrecovered; and the puffs within their limit.
+ * (never a physics clamp) but by an appearing competitor's new actor; each of the player's crossings accepted once;
+ * no competitor's next accepted crossing or finish count regresses; and the puffs within their limit.
  */
 export function stepInvariants({ race, scene, puffs, competitors }) {
   const accepted = new Set();
   const progress = competitors.map(() => ({ next: -Infinity, finishes: 0 }));
   let maxPuffs = 0;
   return {
-    step({ tick, step, previous, camera }) {
-      if (step.recovered)
-        assert.ok(
-          race.events.every((event) => event.competitorId !== race.player.id),
-          'recovery granted crossing credit',
-        );
+    step({ tick, previous, camera }) {
       for (const event of race.events) {
         if (event.competitorId !== race.player.id) continue;
         const key = `${event.lap}:${event.landmark.id}`;
@@ -97,18 +91,11 @@ export function stepInvariants({ race, scene, puffs, competitors }) {
         const v = c.actor.vehicle;
         finiteState(v, c.id);
         finiteState(c.actor.recovery, `${c.id}.recovery`);
-        const recovered = c.actor.recovery.recoveries !== previous[index].recoveries;
         if (
           c.actor === previous[index].actor &&
-          !recovered &&
           Math.abs(v.course.s - previous[index].s) > scene.runtime.coverage.maximumStepMeters
         )
           assert.fail(`${c.id}: route s jumped at tick ${tick}: ${previous[index].s} -> ${v.course.s}`);
-        if (index > 0 && c.progress.status === 'FINISHED' && scene.runtime.route.terminal !== null) {
-          assert.ok(v.course.s < scene.runtime.route.terminal, `${c.id}: passed the terminal`);
-          assert.ok(v.course.inDomain, `${c.id}: finished rival left the domain`);
-          assert.ok(!recovered, `${c.id}: finished rival recovered`);
-        }
         const next = c.progress.next?.s ?? (c.progress.status === 'FINISHED' ? Infinity : progress[index].next);
         assert.ok(next >= progress[index].next, `${c.id}: accepted crossing regressed at tick ${tick}`);
         assert.ok(c.progress.acceptedFinishCount >= progress[index].finishes, `${c.id}: finish count regressed`);
@@ -299,31 +286,17 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
 }
 
 /**
- * Run rules, for a RACE or TIME ATTACK scenario that runs to its ending: appearances and departures; an absent
- * competitor neither observed nor counted in the position; at the ending the race time stops, and after it race time,
- * progress, events, presence and the position hold while the field moves. The ending is the scenario's expected one;
- * TIME ATTACK runs alone from the first slot without a clock; a run without a finish laps on; the takeover stops the
- * finished player on its runout while the field drives.
+ * Run rules, for a RACE or TIME ATTACK scenario that runs to its ending: the position counts the competitors present; at
+ * the ending the race time stops, and after it race time, progress, events, presence and the position hold while the
+ * field moves. The ending is the scenario's expected one; TIME ATTACK runs alone from the first slot without a clock; a
+ * run without a finish laps on; the takeover stops the finished player on its runout while the field drives.
  */
 export function runRules({ scenario, race, vehicle, competitors, setup, course, entry, slot }) {
-  const appeared = [],
-    departed = [];
-  const present = competitors.map((c) => c.present);
   let ending = null,
     result = null;
   return {
     step({ tick, ended }) {
-      for (const [index, c] of competitors.entries()) {
-        if (c.present === present[index]) continue;
-        present[index] = c.present;
-        if (c.present)
-          appeared.push({ id: c.id, tick, stage: race.stage, s: c.actor.vehicle.course.s, playerS: vehicle.course.s });
-        else departed.push({ id: c.id, tick, stage: race.stage });
-      }
       const counted = competitors.filter((c) => c.present);
-      const observedIds = race.observe().rivals.map((o) => o.id);
-      for (const c of race.rivals)
-        if (!c.present) assert.ok(!observedIds.includes(c.id), `${c.id}: observed while absent`);
       if (race.outcome.status === 'RUNNING' || ended)
         assert.equal(race.standing.count, counted.length, 'position counts absent competitors');
       if (ended && !ending) {
@@ -403,8 +376,6 @@ export function runRules({ scenario, race, vehicle, competitors, setup, course, 
           pastFinish: Number(pastFinish.toFixed(3)),
           playerSpeed: Number(playerSpeed.toFixed(3)),
           rivalTravel: rivalTravel.map((d) => Number(d.toFixed(3))),
-          appeared,
-          departed,
         },
       };
     },

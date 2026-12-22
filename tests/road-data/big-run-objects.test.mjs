@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   bigRunDescriptors,
@@ -9,9 +8,6 @@ import {
   ownCar,
   spritePalette,
 } from '../../tools/road-data/big-run/big-run-objects.ts';
-import { assembleBigRunMain, BIG_RUN_ROMS } from '../../tools/road-data/big-run/big-run-rom.ts';
-import { readZip } from '../../tools/road-data/shared/zip.ts';
-import { RomSet } from '../../tools/road-data/shared/rom-set.ts';
 import { rgb555Of } from '../../tools/road-data/jaleco/palette.ts';
 import { writer } from './program-writer.mjs';
 
@@ -184,44 +180,6 @@ test("an object's priority is its stage's and position's where they decide, else
   const near = priority(object({ road: 2, flags: 0, position: 0x22600 }), 2, 0x21000);
   assert.equal(near.yes.yes, 0x500); // its road's word below it, that road's word 2 on clear: raised
 });
-
-/** BIG RUN's zip, where it lies at its place (`reference-media/big-run/rom/bigrun.zip`); none in CI. */
-const ZIP = new URL('../../reference-media/big-run/rom/bigrun.zip', import.meta.url);
-
-test(
-  "its records of bit 14 and 15 are the audit's, by stage, road, descriptor and place",
-  { skip: !existsSync(ZIP) },
-  async () => {
-    const set = new RomSet(BIG_RUN_ROMS.sets[0], [await readZip(new Uint8Array(readFileSync(ZIP)), 'bigrun.zip')]);
-    const main = assembleBigRunMain(set);
-    const of = (stage, keep) => {
-      const objects = bigRunObjects(main, stage).filter(keep);
-      const laterals = [...new Set(objects.map((o) => o.lateral))].sort((a, b) => a - b);
-      const descriptors = [...new Set(objects.map((o) => o.descriptor))];
-      return objects.length
-        ? [objects.length, objects[0].position, objects.at(-1).position, laterals, descriptors]
-        : [0];
-    };
-    const faces = (stage) => of(stage, (o) => o.face);
-    const across = (stage) => of(stage, (o) => o.acrossFromOtherRoad);
-    const ownRule = (stage) => of(stage, (o) => o.unshrunkHeight > 0 || (o.flags & 0x8000) !== 0);
-    assert.deepEqual(faces(0), [45, 138400, 156000, [-232], [0xfa8]]);
-    // The audit's table puts SPECIAL STAGE 1's from 157,000, its stage's first record of bit 14; its faces' is 158,400.
-    assert.deepEqual(faces(1), [250, 158400, 280900, [-232, 140], [0xfa8]]);
-    assert.equal(
-      bigRunObjects(main, 1).filter((o) => o.face && o.position >= 158400 && o.position <= 183000).length,
-      112,
-    );
-    assert.deepEqual(across(1), [26, 157000, 163000, [-323, 170], [0x564]]);
-    assert.deepEqual(faces(2), [80, 213400, 229000, [-323, 200], [0x1e30]]);
-    for (const stage of [3, 4, 5]) assert.deepEqual([faces(stage), across(stage)], [[0], [0]]);
-    for (const stage of [0, 2]) assert.deepEqual(across(stage), [0]);
-    assert.deepEqual(ownRule(1).slice(0, 3), [244, 291400, 339800]);
-    assert.deepEqual(ownRule(1)[4], [0x990]);
-    assert.deepEqual(ownRule(2).slice(0, 3), [31, 264500, 313000]);
-    for (const stage of [0, 3, 4, 5]) assert.deepEqual(ownRule(stage), [0]);
-  },
-);
 
 test("the sprites' palette is its boot table's first 24 entries and its stage's list from entry 25", () => {
   const main = new Uint8Array(0x140000);

@@ -845,6 +845,19 @@ test("the Route's ends are limits across the road: fast, airborne or reversing, 
   assert.equal(actor.recovery.recoveries, 0);
 });
 
+test('a finished rival stops on its runout before the end of the road', async () => {
+  const { race, scene } = await run({ rivals: 1, on: lineCourse });
+  const { route } = scene.runtime;
+  const [rival] = race.rivals;
+  place(scene, race.player.body, 20, lane('b'));
+  place(scene, rival.body, 200, lane('a'), { speed: 30 });
+  for (let step = 0; step < 15 * 60; step++) race.advance(braked);
+  assert.equal(rival.progress.status, 'FINISHED');
+  assert.ok(speedOf(rival.actor.vehicle) < 0.05, 'it stands');
+  assert.ok(rival.actor.vehicle.course.s < route.terminal, `at ${rival.actor.vehicle.course.s}`);
+  assert.equal(rival.actor.recovery.recoveries, 0);
+});
+
 test('a recovery whose backtrack lies behind the resident Route places the vehicle where the Route holds it', async () => {
   // The field stands far enough into Sector 2 that the resident Route lets Sector 1 go, and does not take it back. A
   // rival then stands 3 m into Sector 2, in the live window behind the player, and falls: 8 m behind it lies behind
