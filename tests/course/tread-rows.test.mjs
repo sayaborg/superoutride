@@ -3,6 +3,8 @@ import test from 'node:test';
 import { compileCourseTreads } from '../../src/course/course-treads.js';
 import { readCourseImage } from '../../src/image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureTexelAcross } from '../../src/image/picture-camera.js';
+import { normalizeSpriteSource } from '../../tools/graphics/sprite-source-compiler.js';
+import { namedBoardMaster } from '../../tools/road-data/shared/pixel-grid.js';
 
 const D = PICTURE_CAMERA.distance;
 const water = Object.freeze({
@@ -55,4 +57,43 @@ test('a tire treads each lying texel of a picture where the picture camera saw i
 
 test("a picture's ground line lies between two of its rows", () => {
   assert.throws(() => readCourseImage(picture(3, 3, 1, 0)), { code: 'invalid_value', path: '/anchorY' });
+});
+
+test('every writer of a master puts its base point on the nearest ground line, which the reader takes as it is', () => {
+  const colors = [0, ...Array(15).fill(0x7fff)];
+  // A row's middle is as near either of its edges.
+  const check = (master, y, told) => {
+    const written = master.anchorY ?? master.height - 0.5;
+    assert.equal(readCourseImage(JSON.parse(JSON.stringify(master))).anchorY, written, told);
+    assert.ok(Math.abs(written - y) <= 0.5 + 1e-12, `${told}: written ${written}`);
+  };
+  // A crop of 5 by `rows` source pixels at 3, 5 and 7 texels across, scales of 0.6, 1 and 1.4: its top edge, its bottom
+  // edge and the middle of its master's row 1.
+  for (const width of [3, 5, 7])
+    for (const rows of [4, 5]) {
+      const image = { width: 5, height: rows, pixels: new Uint32Array(5 * rows).fill(0xffffffff) };
+      const scale = width / 5;
+      for (const y of [-0.5, rows * scale - 0.5, 1]) {
+        const recipe = {
+          format: 'superoutride.sprite-source',
+          version: 4,
+          name: 'puddle',
+          crop: { x: 0, y: 0, width: 5, height: rows },
+          widthMeters: width / 40,
+          anchor: { x: 2, y: (y + 0.5) / scale - 0.5 },
+          paletteRgb555: colors,
+        };
+        const master = normalizeSpriteSource(image, recipe);
+        assert.equal(master.width, width);
+        check(master, y, `${rows} rows at ${width} across, base point ${y}`);
+      }
+    }
+  for (const y of [-0.5, 3.5, 1])
+    check(
+      namedBoardMaster('puddle', { width: 3, height: 4 }, Array(12).fill(1), { x: 1, y }, [
+        { name: 'original', colors },
+      ]),
+      y,
+      `a board's base point ${y}`,
+    );
 });

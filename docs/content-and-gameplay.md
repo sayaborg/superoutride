@@ -1357,7 +1357,7 @@ the SJ 410 Pick-up of 1983, the 240D of 1977 and the Morris 850 of 1960, at 8.8 
 1987 (K, 2026-12-03), of equal weight, at 0.5 to 2.3 a kilometre by road and up to 150 km/h. The
 GOLF GTI 16V, the F-150 of 1975, the Nova of 1975 and the Econoline E-150 of 1983 left it, and the 928 S of 1984 has
 gone from the catalog (K, 2026-11-24, 2026-11-30 and 2026-12-01). The densities and speeds are for now. B to E have a
-margin of 1.35; A has no clock for now, since its reference run ends off the pavement past its GOAL. The reference runs recover 9 to 16 times a road, so the clocks are generous until the driving is
+margin of 1.35; A has no clock for now ([open](NEXT.md#courses-of-the-originals)). The reference runs recover 9 to 16 times a road, so the clocks are generous until the driving is
 mended.
 
 ARCADE TRIBUTE - TOP SPEED is delivered on OUTRUN's terms (K, 2026-11-27), on its original roads A to D, each one run
@@ -1858,7 +1858,7 @@ asks over the yaw rate full input asks (`fullSteeringYawRate`), within ±1: the 
 backwards, the loads no part of it (K, 2026-11-17).
 
 A driver plans once in `replanSteps` (3) of its steps (K, 2026-11-13: the largest of 2, 3 and 4 steps at which every
-reference run finishes on the pavement): its speed plan and its decisions about other vehicles (the vehicle ahead, its
+reference run then finished on the pavement): its speed plan and its decisions about other vehicles (the vehicle ahead, its
 way, merging), at its phase, the step in each three at which it plans. Phases go in a fixed order, so a run repeats:
 the player's run driver and the takeover at 0, each rival at its place on the entry list (the first at 1), each traffic
 vehicle at its Route position's index k, and a reference run's driver at 0, each its remainder modulo 3 in 0 to 2,
