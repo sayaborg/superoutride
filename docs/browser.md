@@ -955,8 +955,8 @@ ground's color goes toward white; a chosen kind's six motion values, its particl
 ground throws (a kind without a color of its own; a hard one turned soft starts from the tire's work per puff and the
 delivered document's first soft surface's mass, and with no soft surface delivered every surface stays hard), its work
 per puff and its mass per puff, and the depth its treads lie
-at (the physics' `TREAD_DEPTH`, [Treads](content-and-gameplay.md#treads), which the export does not save: a depth of 0
-or more, kept until the reset or a reload); a chosen touching side's (tire or body) kind
+at (its material's layer's, [Treads](content-and-gameplay.md#treads), which the export does not save: a depth of 0
+or more, none for a material without a layer, kept until the reset or a reload); a chosen touching side's (tire or body) kind
 (one with a color of its own) and work per puff; and the exhaust's kind. A changed kind's pictures are baked anew from it. Each value is the
 document's one value check's (`checkPuffTowardWhite`, `checkPuffMotion`, `checkPuffLook`, `checkPuffWork`, `checkPuffMass`); a value it refuses leaves the previous one. A change applies to the puffs thrown
 after it, in the run and in new runs; its reset returns to the delivered document's records and a page reload restores

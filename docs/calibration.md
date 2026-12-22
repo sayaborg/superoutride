@@ -490,9 +490,9 @@ rolling throws (about 10 a tire), as a tread should (K, 2026-12-18: more than th
 
 ## Treads
 
-A tread's layer ([Treads](content-and-gameplay.md#treads)) has its material's depth (`TREAD_DEPTH` in
-[surface-material.ts](../src/course/surface-material.ts)), one value per material, every one provisional, for K to set
-with DEV's PUFFS group (仮の値、K が DEV で決める); a material not listed lies at depth 0. The width a tire pushes it
+A tread's layer ([Treads](content-and-gameplay.md#treads)) is its material's (`tread` in the
+[material catalog](../content/materials/surface.json)), one per material; every depth is provisional, for K to set
+with DEV's PUFFS group (仮の値、K が DEV で決める), and a material not listed has no layer. The width a tire pushes it
 aside over is one value for every tire, `TREAD_TIRE_WIDTH` 0.25 m (the vehicles' data have no tire width), provisional.
 
 | Material | Depth (m) | Density (kg/m³) |
@@ -502,9 +502,8 @@ aside over is one value for every tire, `TREAD_TIRE_WIDTH` 0.25 m (the vehicles'
 | SNOW     | 0.05      | 300             |
 | DIRT     | 0.01      | 1500            |
 | OIL      | 0.002     | 900             |
-| GRASS    | 0         | —               |
 
-The densities are the materials' (`density` in the [material catalog](../content/materials/surface.json)): water's by
+Of the densities, water's is by
 definition; sand's, dry sand's bulk density, about 1,400–1,700 kg/m³ in soil mechanics' tables; dirt's, loose dry
 earth's in the same tables, about 1,300–1,700; snow's, the middle of settled snow's 200–400 (W. S. B. Paterson, _The
 Physics of Glaciers_, Table 2.1: settled snow 200–300, wind-packed 350–400); oil's, a light mineral oil's, about 850–900.
@@ -562,7 +561,7 @@ law's friction) and rolling resistance coefficient.
 | SNOW        | 0.25        | 0.025              |
 | OIL         | 0.35        | 0.014              |
 
-Materials a tire pushes aside where they lie as a tread also have a density ([Treads](#treads)).
+Materials a tire pushes aside where they lie as a tread also have a layer, its depth and density ([Treads](#treads)).
 
 PACKED_DIRT is a dirt road, packed and levelled for driving (ENDURO RACER's, CHASE H.Q.'s and BIG RUN's desert): the
 loose dirt's earlier values, unchanged. KERB is a kerb outside a road's lanes ([Kerbs](original-road-data.md#kerbs)): a

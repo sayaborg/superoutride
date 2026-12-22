@@ -408,9 +408,9 @@ road](architecture.md#pictures-on-the-road): each tread keeps its place among it
 without a tread changes no tread's order), and each tread's color, the linear-light mean of its lying texels in its placement's
 palette, which is what it throws ([Puffs](puffs.md#color)).
 
-A tread lies in a layer of its material's depth `d` (`TREAD_DEPTH`, one value per material, provisional,
-[Calibration values](calibration.md#treads)); its material's `density` `ρ` (kg/m³) is required where `d` > 0
-(`invalid_placement` at `/tread/material`). A loaded tire on it pushes the layer aside over the width `w`
+A tread lies in its material's layer (`tread` in the [material document](vehicle-physics.md#material-vehicle-and-driving-documents)),
+of depth `d` and density `ρ` (kg/m³), each depth provisional ([Calibration values](calibration.md#treads)); a tread of a
+material without one is pushed aside by nothing. A loaded tire on it pushes the layer aside over the width `w`
 (`TREAD_TIRE_WIDTH`): at the tire's place it meets the force `½ ρ v² w d` against its velocity `v` over the ground, the
 part along the ground, and throws the mass `ρ w d v` a second ([Puffs](puffs.md#throwing)). Nothing else changes: no
 shaking and no steering taken away, and the slowing is that force's alone. Each tire reads its own ground: a vehicle

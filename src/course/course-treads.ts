@@ -4,7 +4,7 @@ import { spriteLyingFrom, type CourseImage } from '../image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
 import type { SpriteDocument } from './course-document.js';
 import { CourseInputError, requireCourse } from './course-diagnostics.js';
-import { TREAD_DEPTH, type SurfaceMaterial, type SurfaceMaterialCatalog } from './surface-material.js';
+import type { SurfaceMaterial, SurfaceMaterialCatalog } from './surface-material.js';
 
 /**
  * A tread where a tire stands on it: its layer's material and its picture's color, the linear-light mean of its lying
@@ -64,8 +64,7 @@ const NONE: CourseTreads = Object.freeze({ placed: Object.freeze([]), at: () => 
 /**
  * The Section's treads, from its placements with a `tread`: each the opaque texels of its picture's lying rows as they
  * lie on the ground, where the picture camera saw them as the picture is drawn ([Pictures on the
- * road](../../docs/architecture.md#pictures-on-the-road)), in its material. A tread lies: a picture with no lying row cannot be one, and its material is
- * one with a density where its layer has a depth.
+ * road](../../docs/architecture.md#pictures-on-the-road)), in its material. A tread lies: a picture with no lying row cannot be one.
  */
 export function compileCourseTreads(
   placements: readonly {
@@ -86,12 +85,6 @@ export function compileCourseTreads(
     requireCourse(from < level.height, `${path}/tread`, 'A tread is a lying picture', 'invalid_placement');
     const material = materials.get(source.tread.material);
     if (!material) throw new CourseInputError('unresolved_reference', `${path}/tread/material`, 'Unknown material');
-    requireCourse(
-      !((TREAD_DEPTH[material.id] ?? 0) > 0) || material.density !== undefined,
-      `${path}/tread/material`,
-      'A tread whose layer has a depth needs its material’s density',
-      'invalid_placement',
-    );
     const palette = asset.palettes[source.palette]?.colors ?? level.paletteRgb555;
     const { pattern, width, height } = level;
     const colors: number[] = [];
