@@ -9,8 +9,9 @@ import { fly, type FlyingPoint } from '../core/flight.js';
 import { createPlanCoordinateSample, createPlanProjectionWorkspace } from '../course/geometry/plan-coordinate.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
-import { TREAD_TIRE_WIDTH, type SurfaceMaterial } from '../course/surface-material.js';
-import type { CourseTread } from '../course/course-treads.js';
+import { TREAD_TIRE_WIDTH } from '../course/surface-material.js';
+import type { Footing, SurfaceMapReader } from '../course/vehicle-world.js';
+import type { Writable } from '../core/writable.js';
 import { puffPictures, type PuffPictureSize } from '../image/puff-pictures.js';
 import { createSpriteColors, type CourseImage } from '../image/sprite.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
@@ -49,17 +50,12 @@ interface PuffScene {
   readonly world: {
     readonly coordinates: PlanCoordinateReader;
     readonly height: ProfileReader;
-    readonly surfaces: {
-      sample(s: number, l: number): SurfaceMaterial | null;
-      tread(s: number, l: number): CourseTread | null;
-    };
+    readonly surfaces: Pick<SurfaceMapReader, 'read'>;
   };
   readonly runtime: { readonly route: { at(s: number): unknown } };
   depth(camera: CameraState, s: number): number;
   /** The ground's drawn color at a route point (RGB555), -1 where it is transparent. */
   groundColor(s: number, l: number): number;
-  /** The color (RGB555) of `tread`, lying at route station `s`. */
-  treadColor(tread: CourseTread, s: number): number;
 }
 
 /**
@@ -93,7 +89,8 @@ export function createPuffs(
   const projection = { s: 0, l: 0, inDomain: false },
     workspace = createPlanProjectionWorkspace(),
     sample = createPlanCoordinateSample(),
-    point = { x: 0, z: 0 };
+    point = { x: 0, z: 0 },
+    footing: Writable<Footing> = { material: null, tread: null };
   // Each picture in each color a puff took of it, made on first use and gone with the picture.
   const colored = new WeakMap<CourseImage, Map<number, CourseImage>>();
   const inColor = (asset: CourseImage, color: number) => {
@@ -159,11 +156,12 @@ export function createPuffs(
     point.x = x;
     point.z = z;
     const { s, l, inDomain } = scene.world.coordinates.locateLocal(point, actor.course.s, projection, workspace);
-    const tread = inDomain ? scene.world.surfaces.tread(s, l) : null;
-    const material = tread ? tread.material : inDomain ? scene.world.surfaces.sample(s, l) : null;
+    if (!inDomain) return null;
+    scene.world.surfaces.read(s, l, footing);
+    const { material, tread } = footing;
     if (!material) return null;
     const soft = document.surfaces[material.id] ?? null;
-    const color = tread && scene.treadColor(tread, s);
+    const color = tread && tread.section.appearance.treadColors[tread.tread.order]!;
     return { material, tread, color, soft: soft !== null, record: (soft ?? document.sides[side]) as PuffThrowRecord };
   };
 

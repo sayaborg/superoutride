@@ -3,6 +3,7 @@ import type { CompiledDrivingDefinition } from '../../src/vehicle/compiled-drivi
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { createPlanCoordinateReader } from '../../src/course/geometry/plan-coordinate-reader.js';
 import { compilePlanPath } from '../../src/course/geometry/plan-path.js';
+import type { VehicleWorld } from '../../src/course/vehicle-world.js';
 import { Profile } from '../../src/course/geometry/profile.js';
 import { createVehicle, updateVehicle, type VehicleState } from '../../src/vehicle/physics/vehicle-physics.js';
 import { createVehicleModel, type VehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
@@ -12,7 +13,7 @@ import { rollingDrivenWheelOmega } from '../../src/vehicle/physics/vehicle-defin
 import { SIM_DT } from '../../src/race/fixed-step.js';
 
 /** Flat 60 km, dry unit-grip asphalt, no wind, no other actors; ordinary product physics and controls. */
-export function racingValidationWorld() {
+export function racingValidationWorld(): VehicleWorld {
   const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, [{ length: 60000, curvature: 0 }]);
   const coordinates = createPlanCoordinateReader(plan.segments, plan.length, (_s, out) => {
     out.left = -100;
@@ -29,7 +30,10 @@ export function racingValidationWorld() {
     extent: { start, end, terminal: end },
     coordinates,
     height,
-    surfaces: { sample: () => surface, tread: () => null },
+    surfaces: {
+      read: (_s, _l, out) => void Object.assign(out, { material: surface, tread: null }),
+      sample: () => surface,
+    },
   };
 }
 

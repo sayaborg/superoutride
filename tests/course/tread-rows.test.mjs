@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compileCourseTreads } from '../../src/course/course-treads.js';
+import { compileCourseTreads, createTreadReader } from '../../src/course/course-treads.js';
 import { readCourseImage } from '../../src/image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureTexelAcross } from '../../src/image/picture-camera.js';
 import { importSprite, readSpriteRecipe } from '../../tools/graphics/sprite-import.js';
@@ -12,6 +12,12 @@ const water = Object.freeze({
   gripFactor: 0.5,
   rollingResistance: 0.1,
   tread: { depth: 0.01, density: 1000 },
+});
+/** A Section placed at `start` and `lateralOrigin`, its `treads` lying on it in `color`. */
+const along = (treads, start = 0, lateralOrigin = 0, color = 0) => ({
+  section: { ground: { treads }, appearance: { treadColors: [color] } },
+  start,
+  lateralOrigin,
 });
 const materials = { get: (id) => (id === 'WATER' ? water : undefined) };
 
@@ -42,9 +48,10 @@ test('a tire treads each lying texel of a picture where the picture camera saw i
           [{ source: { tread: { material: 'WATER' } }, path: '', at: { s: 100 }, l: 2, image: { image } }],
           materials,
         );
+        const reader = createTreadReader([along(treads)]);
         const at = (u, v) => {
           const z = pictureDepthAt(v + 0.5 - ground, D);
-          return treads.at(100 + z - D, 2 + (u - anchorX) * pictureTexelAcross(z));
+          return reader.at(100 + z - D, 2 + (u - anchorX) * pictureTexelAcross(z));
         };
         for (let v = -1; v <= height; v++)
           for (let u = -1; u <= width; u++) {
@@ -53,6 +60,28 @@ test('a tire treads each lying texel of a picture where the picture camera saw i
             assert.equal(at(u, v) !== null, lies, `${width} wide, anchor ${anchorX}, ground ${ground}: ${u}, ${v}`);
           }
       }
+});
+
+test('a tread across a seam is trodden on both sides of it in its own Section’s color, the later placed on top', () => {
+  const image = readCourseImage(picture(4, 8, 1.5, 3.5));
+  const lay = (s, l, id) =>
+    compileCourseTreads([{ source: { tread: { material: id } }, path: '', at: { s }, l, image: { image } }], {
+      get: () => ({ ...water, id }),
+    });
+  // One lies up to the end of its Section, at 100 m; the next one's, its laterals 7 m aside, from before its start.
+  const first = along(lay(100, 0, 'WATER'), 0, 0, 0x7c00),
+    next = along(lay(0.02, 7, 'SAND'), 100, 7, 0x03e0);
+  const [{ s: placedAt, shape }] = next.section.ground.treads.placed;
+  const near = placedAt + pictureDepthAt(shape.height - shape.v, D) - D;
+  assert.ok(near < 0);
+  const at = (road, s) => {
+    const lying = createTreadReader(road).at(s, 0);
+    return lying && [lying.tread.material.id, lying.section.appearance.treadColors[lying.tread.order]];
+  };
+  for (const s of [100 + near / 2, 100, 100.01]) {
+    assert.deepEqual(at([first], s), s > 100 ? null : ['WATER', 0x7c00], `the first alone at ${s}`);
+    assert.deepEqual(at([first, next], s), ['SAND', 0x03e0], `both at ${s}`);
+  }
 });
 
 test("a picture's ground line lies between two of its rows", () => {

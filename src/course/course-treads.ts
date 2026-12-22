@@ -1,8 +1,9 @@
-import { extentOf } from '../core/math.js';
 import { meanColor } from '../image/image-filter.js';
 import { spriteLyingFrom, type CourseImage } from '../image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
 import { CourseInputError, requireCourse } from './course-diagnostics.js';
+import type { CompiledSection } from './compiler/course-graph.js';
+import type { RouteOccurrence } from './course-route.js';
 import type { SurfaceMaterial, SurfaceMaterialCatalog } from './surface-material.js';
 
 /**
@@ -44,19 +45,13 @@ export function lyingOrder(a: { readonly placement: number }, b: { readonly plac
   return a.placement - b.placement;
 }
 
-/**
- * A Section's treads: each placed tread, kept as data (a course's identity is its data), and the one on top
- * (`lyingOrder`) under Section station `s` and native lateral `l`, or null.
- */
+/** A Section's treads as placed, kept as data: a course's identity is its data. */
 export interface CourseTreads {
   readonly placed: readonly CourseTread[];
-  at(s: number, l: number): CourseTread | null;
 }
 
 /** A course image's picture camera: its full size's, 6 m behind its base point. */
 const D = PICTURE_CAMERA.distance;
-
-const NONE: CourseTreads = Object.freeze({ placed: Object.freeze([]), at: () => null });
 
 const shapes = new WeakMap<CourseImage, TreadShape | null>();
 
@@ -114,20 +109,56 @@ export function compileCourseTreads(
     if (!material) throw new CourseInputError('unresolved_reference', `${path}/tread/material`, 'Unknown material');
     treads.push(Object.freeze({ order: treads.length, s: at.s, l, material, shape }));
   }
-  if (treads.length === 0) return NONE;
-  // The nearest and the farthest station a tread's lying rows reach.
-  const near = ({ s, shape }: CourseTread) => s + pictureDepthAt(shape.height - shape.v, D) - D;
-  const far = ({ s, shape }: CourseTread) => s + pictureDepthAt(shape.from - shape.v, D) - D;
-  treads.sort((a, b) => near(a) - near(b));
-  const nears = Float64Array.from(treads, near);
-  const fars = Float64Array.from(treads, far);
-  const [, reach] = extentOf(fars.map((end, i) => end - nears[i]!));
+  return Object.freeze({ placed: Object.freeze(treads) });
+}
+
+/** A tread lying on the road, and the Section it is written in, which holds its color. */
+export interface LyingTread {
+  readonly tread: CourseTread;
+  readonly section: CompiledSection;
+}
+
+/** What lies on the ground along a road made of several Sections, by route position. */
+export interface TreadReader {
+  /** The tread on top (`lyingOrder`) at station `s` and lateral `l`, or null. */
+  at(s: number, l: number): LyingTread | null;
+}
+
+/**
+ * The treads of the Sections `along` a road, in its order, as one list: a tread lies where its picture does, past its
+ * Section's ends too.
+ */
+export function createTreadReader(
+  along: readonly Pick<RouteOccurrence, 'section' | 'start' | 'lateralOrigin'>[],
+): TreadReader {
+  let before = 0;
+  const lying = along.flatMap(({ section, start, lateralOrigin }) => {
+    const { placed } = section.ground.treads;
+    const first = before;
+    before += placed.length;
+    return placed.map((tread) => {
+      const { shape } = tread;
+      const s = start + tread.s;
+      return Object.freeze({
+        tread,
+        section,
+        s,
+        l: tread.l - lateralOrigin,
+        // The nearest and the farthest station its lying rows reach.
+        near: s + pictureDepthAt(shape.height - shape.v, D) - D,
+        far: s + pictureDepthAt(shape.from - shape.v, D) - D,
+        placement: first + tread.order,
+      });
+    });
+  });
+  lying.sort((a, b) => a.near - b.near);
+  const nears = Float64Array.from(lying, (t) => t.near);
+  const reach = lying.reduce((most, { near, far }) => Math.max(most, far - near), 0);
   return Object.freeze({
-    placed: Object.freeze(treads),
-    at(s: number, l: number): CourseTread | null {
+    at(s: number, l: number): LyingTread | null {
       // From the first tread whose nearest station lies within the longest tread's reach behind `s`, on to `s`: of those
       // holding the point, the one on top.
-      let top: CourseTread | null = null;
+      let top: (typeof lying)[number] | null = null;
       let lo = 0,
         hi = nears.length;
       while (lo < hi) {
@@ -136,14 +167,14 @@ export function compileCourseTreads(
         else hi = mid;
       }
       for (let i = lo; i < nears.length && nears[i]! <= s; i++) {
-        if (s > fars[i]!) continue;
-        const t = treads[i]!;
-        const { shape } = t;
+        const t = lying[i]!;
+        if (s > t.far) continue;
+        const { shape } = t.tread;
         // Its row and column where the picture camera saw the road there.
         const z = s - t.s + D;
         const v = Math.floor(shape.v + pictureRowsAt(z, D));
         const column = Math.floor(shape.u + (l - t.l) / pictureTexelAcross(z));
-        if (shape.rows[v - shape.from]?.[column] === '1' && (top === null || top.order < t.order)) top = t;
+        if (shape.rows[v - shape.from]?.[column] === '1' && (!top || lyingOrder(top, t) < 0)) top = t;
       }
       return top;
     },
