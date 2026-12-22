@@ -947,7 +947,7 @@ Not decided, for K in DEV after the stage:
 ## Stage CS — CISCO HEAT from the ROMs
 
 Stage CS raises JALECO's CISCO HEAT (1990) from its ROMs ([Raising an original from its
-ROMs](original-road-data.md#raising-an-original-from-its-roms)).
+ROMs](research/raising-an-original.md)).
 
 Its board, tables and tick are [its chapter](cisco-heat-road-data.md)'s, the JALECO board's layer (`jaleco/`) reading
 them, its headings 65,536 a turn. MAME calls CISCO HEAT's pictures imperfect, so how it looks is compared with K's

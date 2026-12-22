@@ -31,7 +31,7 @@ the main's and the road CPUs' programs are plain.
   (`jaleco/palette`).
 - **Its road layers.** Two, one a road CPU, each line of the screen one line of the road ROMs' pictures, scrolled and
   colored: so its road surface is drawn a line at a time and BIG RUN is inside the tool's boundary
-  ([Rules](original-road-data.md#0-rules)). Above its road a road layer draws the sky's rows.
+  ([Rules](research/raising-an-original.md#0-rules)). Above its road a road layer draws the sky's rows.
 
 ## Its skies
 
@@ -112,7 +112,7 @@ HEAT's does (`bigRunCarRoads`):
   interrupt 4, which the board gives every second frame (MAME's description, taken as an assumption), and its waiting
   clock and last seconds' warning count 30 ticks a second, while its race clock counts a shown second in 24 to 28 ticks
   at Normal, the factory setting. Its world takes a position as a unit across, 34.3 mm ([one scale along and
-  across](original-road-data.md#4-length-and-time); K, 2026-12-17), 2.592 times its speed's reading.
+  across](original-road-data.md#length-and-time); K, 2026-12-17), 2.592 times its speed's reading.
 
 ## Its plan
 
@@ -288,7 +288,7 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   none stands where it rounds to nothing. Its pen 0 follows its flags' bit 9 as any object's: STARTING RUN's and
   SPECIAL STAGE 1's are drawn with their shadow, SPECIAL STAGE 2's with color 0. Its +A is not taken; its body is as
   any object's, its box down reaching the car on either road.
-- **Its scale across** is a public road's ([Length and time](original-road-data.md#4-length-and-time); K,
+- **Its scale across** is a public road's ([Length and time](original-road-data.md#length-and-time); K,
   2026-12-16), one for its six stages, its road's and its things' alike: its town's picture, the same in its desert but
   for its colors, has its road's middle within its middle lane, between its lane lines' middles (105 units, its
   picture's), which is `LANE_METRES`, 3.6 m, a unit across 34.3 mm; its outer lanes, ending at its edge bands, are not

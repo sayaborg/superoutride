@@ -81,7 +81,7 @@ The road across is its road palettes' colors, one a lateral step (`pole-position
 to 62 the kerbs, red and white by turns along the road, 5 and 6 and 57 and 58 the shoulders, 7 and 56 the edge lines, 8
 to 55 the road, its centre between steps 31 and 32, and step 32 the centre line where a palette dashes it. A step is
 14.4 / 54 m: its road is a racing road whose track, from its kerbs' inner edges, steps 5 to 58, is four lanes, 14.4 m
-(`TRACK_LANES`; K, 2026-12-08; [4. Length and time](original-road-data.md#4-length-and-time)). The road between its edge
+(`TRACK_LANES`; K, 2026-12-08; [Length and time](original-road-data.md#length-and-time)). The road between its edge
 lines is 12.8 m, 13.33 m with them, its picture's edges 8.27 m either side of its centre, where its colors end. Every
 step is `ASPHALT` but its kerbs', `KERB` ([Kerbs](original-road-data.md#kerbs)), though the first program slows the car from the
 kerbs' inner edges (0x22EE, [its research notes](research/pole-position-ii.md#road-and-position)); the conversion stops

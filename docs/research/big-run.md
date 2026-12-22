@@ -69,7 +69,7 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   across, up to 1,777 units: 2.592 times the conversion's road 1 when it laid a position at its speed's 13.23 mm and a
   unit at 34.3 mm. Its rows lie at their depths plus the car's position (R1 0x19F0 to 0x1B24), so its screen draws a
   position as a unit across, as CISCO HEAT's does; its course takes a position as a unit (K, 2026-12-17; [one scale along
-  and across](../original-road-data.md#4-length-and-time)).
+  and across](../original-road-data.md#length-and-time)).
 
 ## Its road across
 

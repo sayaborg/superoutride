@@ -10,7 +10,7 @@ how to start it in its own repository. [NEXT](NEXT.md#originals-with-a-sprite-ro
 - An original is raised here when its road layer draws its road surface line by line. Sprites drawn over a raster road
   (lines, tunnels, bridges, boards beside it) do not move it out.
 - An original whose road surface is sprites belongs to the sprite-road model. The check is made from the original's
-  program before it is raised ([Raising an original from its ROMs](original-road-data.md#raising-an-original-from-its-roms),
+  program before it is raised ([Raising an original from its ROMs](research/raising-an-original.md),
   step 0).
 
 ## SUPER MONACO GP, frozen

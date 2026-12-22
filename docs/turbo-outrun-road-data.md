@@ -194,7 +194,7 @@ original's, not a course's Section. Its amounts are the original's in the speed-
   roads](original-road-data.md#two-roads). At w = 218, most of the course's width, they show six lanes, the
   lines at ±145.5 and ±290.5 and road 0's edge band 8 wide between the middle two. A road unit is `UNIT_METRES`
   (`turbo-outrun-cross-section`): its road is a public road whose middle lies within a lane, between its lane lines'
-  middles, 145 units, a lane (`LANE_METRES`; [4. Length and time](original-road-data.md#4-length-and-time), K,
+  middles, 145 units, a lane (`LANE_METRES`; [Length and time](original-road-data.md#length-and-time), K,
   2026-12-08), so a unit is 24.828 mm; its outer lanes, ending at its edge bands, are not measured.
 - **Lanes.** The lanes over two roads' rule ([Two roads](original-road-data.md#two-roads)) from this road's picture:
   its lane lines' middle 72.5, its outer lanes' outer edge the edge band at 214 and its half width 250. a and f are

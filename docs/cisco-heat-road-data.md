@@ -31,7 +31,7 @@ programs are plain.
   (`jaleco/palette`).
 - **Its road layers.** Two, one a road CPU, each line of the screen one line of the road ROMs' pictures, scrolled and
   colored: so its road surface is drawn a line at a time and CISCO HEAT is inside the tool's boundary
-  ([Rules](original-road-data.md#0-rules)). The road ROMs hold 2,048 lines of 1,024 pixels at 4 bits, the left pixel of
+  ([Rules](research/raising-an-original.md#0-rules)). The road ROMs hold 2,048 lines of 1,024 pixels at 4 bits, the left pixel of
   a byte its high nibble (`jaleco/road-lines`). Above its road a road layer draws the sky's rows.
 - **Its tick** is 1/30 s (`TICK_SECONDS`): the main 68000's interrupt 4 (its vector at 0x70, M 0x44C) takes 1 from
   `$f0000`, and its main loop (M 0x800) waits until `$f0000` is no longer 0, sets it to 0 again and runs a tick, so a
@@ -108,7 +108,7 @@ and 336,000 in STAGES 2 to 5; STAGE 1's, at 800,000, past its goal, none). A roa
 m, `positionMetres`): its speedometer shows a unit of the car's speed as 1.75 km/h (M 0x15CBA: the speed held within 0 and
 160 units, four times its whole units the index of its digits at M 0x3B00, 280 km/h at its top), and the unit gains the
 road a position a tick ([its tick](#its-board)). Its world takes a position as a unit across, 25.4 mm ([one scale
-along and across](original-road-data.md#4-length-and-time); K, 2026-12-17), 1.565 times its speed's reading.
+along and across](original-road-data.md#length-and-time); K, 2026-12-17), 1.565 times its speed's reading.
 
 ## Its plan
 
@@ -440,7 +440,7 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
 - **Its limits** lie 512 units, a line's half, beyond the outermost road's centre on each side.
 - **Its grid** is its own car alone at its start on the road it is on there (road 1 in STAGE 5, road 2 in the others),
   at the centre of the lane right of its middle (71 units).
-- **Its scale across** is a public road's ([Length and time](original-road-data.md#4-length-and-time); K, 2026-12-02 and
+- **Its scale across** is a public road's ([Length and time](original-road-data.md#length-and-time); K, 2026-12-02 and
   2026-12-08): its road's middle lies on its centre line, so the lane beside it, from that line's middle to its lane
   line's (142 units, its lane picture's), the lane nearest its middle, is `LANE_METRES`, 3.6 m, a unit across 25.4 mm;
   its outer lane, to its yellow line's middle (116 units), is 2.94 m (K, 2026-12-09: its things no larger than they

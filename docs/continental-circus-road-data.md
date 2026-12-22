@@ -162,7 +162,7 @@ Its road A as the TC0150ROD draws it at its own car's line (`continental-circus-
   also its road ROM tile (the tables at M 0x53A6 and M 0xD1F0, read at M 0x4E06 to 0x4E96), their product 0x40000
   lateral units: at its own car's line, 0x42B positions ahead of the picture's pinhole (S 0x2C08), line 95, the half
   width is 245 pixels.
-- **Its scale across** is a racing road's ([Length and time](original-road-data.md#4-length-and-time); K, 2026-12-08):
+- **Its scale across** is a racing road's ([Length and time](original-road-data.md#length-and-time); K, 2026-12-08):
   its track, its road between its edges' kerbs there, its half width either side, 490 pixels, is 3.5 lanes, 12.6 m
   (`TRACK_LANES`), so a pixel there is 25.7 mm. Drawn there at zoom 0x7F, the road's own scale at that line (the
   things' zoom by S 0x7316), the car seen from behind at the start is 94 colored columns wide (the sub program's race
@@ -420,8 +420,7 @@ end, 0x312AA):
   A thing hit while its car's slow crash is under way (bit 2 of 0x83572) is drawn no more (S 0x2DA6 to 0x2DC2); every
   thing otherwise stands where it is hit, so each keeps its body as a fixed thing.
 - **Its checkpoints.** Each station holding a description of type 2 is a checkpoint gate at that station, its id the
-  course's and `-CP1` and on in order, as [the rule](original-road-data.md#9-sections-gates-limits-of-admission) places
-  an original's checkpoints (the original sets its flag once the thing lies within 0x100 positions, 1.2 m, of its car, S
+  course's and `-CP1` and on in order (the original sets its flag once the thing lies within 0x100 positions, 1.2 m, of its car, S
   0x2B2A to 0x2B36 and 0x2D54, at any lateral). Each stands on a zone's line across the road (7, or 2 in MONACO and
   JAPAN, [Its zones](#its-zones)) under its banner. Its time is the course's time budgets'; the 0x12C the program then
   adds to the word 0x8458A (S 0x11CC), which the study reads as 30.0 s in tenths, is not taken (an estimate, not

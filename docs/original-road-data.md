@@ -339,7 +339,7 @@ original's own are in its chapter, and a solver's tolerance stays with its solve
 
 | Constant                      | Value                                  | Why                                                                                                                                                                                                                                                                                                 |
 | ----------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LANE_METRES`                 | 3.6 m                                  | every original's scale across: a public road's lane nearest its middle, a racing road's track a number of them ([4. Length and time](#4-length-and-time))                                                                                                                                           |
+| `LANE_METRES`                 | 3.6 m                                  | every original's scale across: a public road's lane nearest its middle, a racing road's track a number of them ([Length and time](#length-and-time))                                                                                                                                                |
 | `TRACK_LANES`                 | each racing road's                     | its track, kerb to kerb, in lanes (K, 2026-12-08): POLE POSITION II 4, CONTINENTAL CIRCUS 3.5, FINAL LAP 2 4.5, SUPER HANG-ON 3, ENDURO RACER 2.5, WEC LE MANS 24 3.5                                                                                                                               |
 | `VERTICAL_RULES`              | each original's                        | K's least vertical radii and grade limit, its group's (2026-12-16) ([Vertical curves](#vertical-curves))                                                                                                                                                                                            |
 | `PASSAGES_APART`              | 200 m                                  | where a plan crosses itself is looked for (`crossings`), its line's cells this far apart along it are other passages                                                                                                                                                                                |
@@ -444,6 +444,59 @@ speed. A course places them in the limit of a speed falling to 0, where they dep
 
 Brought out a position at a time, objects fill an original's object slots more often than at its top speed, and those
 that find none are not brought out, as the original's are not.
+
+## Length and time
+
+How a position along an original's road and a unit across it become metres.
+
+- Find the tick (often two frames, from the main loop's wait on the frame interrupt) and the road position (usually a
+  16.16 long). A tick is its board's frames a second over the frames its program's loop takes (K, 2026-11-08); a chapter
+  states as an assumption only that no program overruns a frame.
+- Along the road the scale follows the [rules of the originals](#rules-of-the-originals): find the program's amounts
+  that give it (the advance per tick against the displayed speed, or the clock against the camera's units a tick) and
+  check them where possible (K's video, the clock against frames).
+- Across, the original's world often keeps no one scale, so the scale is K's (K, 2026-12-08): one scale an original,
+  its road's and its things' alike, measured on its own picture (the picture is the authority; no original borrows
+  another's numbers), at its nearest line where the road keeps its width. Its one constant is a lane, 3.6 m
+  (`LANE_METRES`), and a racing road's number of lanes (`TRACK_LANES`); no other width is written as a number. An
+  original's road is one of two kinds, and its rule is its kind's:
+  - **A public road** (OUTRUN, TURBO OUTRUN, TOP SPEED, CHASE H.Q., CISCO HEAT and BIG RUN): of the lanes between its
+    picture's lines' middles, the one nearest the road's middle is `LANE_METRES`. Where the road's middle lies within a
+    lane (OUTRUN, TURBO OUTRUN, BIG RUN), that lane; where it lies on a line (TOP SPEED, CHASE H.Q., CISCO HEAT), the lane beside
+    that line, the same either side. White and yellow lines count alike; a line in the surface's own color, which does
+    not show (OUTRUN's middle line), is no line; a lane with no line on its outer side (one ending at an edge's band or
+    a kerb) is not measured.
+  - **A racing road** (POLE POSITION II, CONTINENTAL CIRCUS, FINAL LAP 2, SUPER HANG-ON, ENDURO RACER and WEC LE MANS
+    24): its track is
+    `TRACK_LANES` lanes. The track is the road from its kerbs' (its edges' bands') inner edges, its lines, thin lines
+    and shoulders within it; where a side has no kerb, to its paving's edge. Its lines do not set the scale. Where its
+    road's width changes round its lap the track is measured where it is widest, and narrows as the original draws it.
+
+  Each conversion measures its lane or track on its picture from the ROMs and stops where the picture does not meet its
+  rule (its lines' number or places).
+
+  For the scale, a **kerb** is a band outside the track along its edge whose colors or pattern change along the road
+  (FINAL LAP 2's red band among them); a public road's edge bands are its kerbs. Its place sets the scale, and the
+  ground's material begins at its outer edge; its own material is `KERB` only where the kerbs' rule finds it one
+  ([Kerbs](#kerbs)).
+
+  What the original draws beside and on its road (gates, boards, kerbs, its road's lines, buildings) takes the same
+  scale, so road and things keep the original's proportions. The lanes driven (a, b and so on), the grid and how the
+  limits are read are each original's own, in its chapter and module; the rule sets only the scale. Up is the
+  original's pixel aspect times across: 15/14 where it projects both alike on a 320 × 224 screen shown at 4:3, POLE
+  POSITION II's 6/7 and FINAL LAP 2's 27/28. For a new original, decide first whether its road is a public road or a
+  racing road, then which of its picture's lines or kerbs its rule measures at its nearest line, and for a racing road
+  K's number of lanes; report the alternatives with their costs (texel bounds, grid lengths, closure, how objects and
+  the eye compare) for K to choose.
+
+- **One scale along and across** where an original's screen draws a position along as a unit across: JALECO's driving
+  board (BIG RUN, CISCO HEAT; K, 2026-12-17). Each road CPU draws a row at its depth plus the car's position and lays
+  its plan's points, and its two roads' difference ([two roads](#two-roads)), in positions taken as units across, so
+  its course takes a position as a unit across at the scale across, and lays everything placed by position (its plan,
+  its objects, grid, goal, checkpoint, skies' and colors' changes, its Sections' cuts) at it. Its heights keep their
+  grades: a height in positions is a unit up a position along. Its speed's reading of a position (its
+  `positionMetres`) is no scale of its world, but its things' speeds along are read at it, as its car's speed is
+  this game's km/h, so that they keep the original's pace beside the car.
 
 ## The road's plan
 
@@ -623,6 +676,12 @@ length there. Bodies and pictures keep their size. A grade it gives an interval 
 not closed in height (K, 2026-12-16). What repeats along the road (stripes, kerbs' blocks) keeps its length: an interval of
 it is the lap's mean interval, the lap's length over its table's intervals, laid from the course's start line, so that a
 lap holds its intervals exactly.
+
+Every object stands where its original puts it, one over another passage's road in the plan too: a course's
+passages are not drawn to each other, a depth being chainage
+([Height and projection](architecture.md#height-and-projection)), nor do they meet, an object being met at its
+route position ([Body contact](content-and-gameplay.md#body-contact)). The course viewer, drawing the plan in true
+3D, shows such an object over the other road as it shows crossing roads meeting (K, 2026-12-09).
 
 ## The road's profile
 
@@ -1160,7 +1219,7 @@ A lane is written where some position of its Section gives it a width over 10⁻
 Lane b's centre is the left road's wherever both its lane lines show (w ≥ ℓ), else (w + ℓ) / 2 left of their middle.
 Where the roads change sides their centres meet: w is 0 there and the lanes' widths change slope, a, b, c staying the
 left road's lanes and d, e, f the right road's, whichever road each is. OUTRUN's and TURBO OUTRUN's roads lie w either
-side of P. The roads are one road for the Sections' cuts ([Sections](#9-sections-gates-limits-of-admission)) where they
+side of P. The roads are one road for the Sections' cuts ([Sections' cuts](#sections-cuts)) where they
 have no median, w ≤ h.
 
 ### A lateral changed straight between points
@@ -1820,195 +1879,3 @@ and the kinds its original has none of. CISCO HEAT's road colors and passages ar
 
 `npm run road-data -- account` prints every original's account, a line a table, its original named; a line with records
 `unread` is not ok, so the command ends with a failure while any is.
-
-## Raising an original from its ROMs
-
-The way OUTRUN, SUPER HANG-ON, TURBO OUTRUN, ENDURO RACER, POLE POSITION II, FINAL LAP 2, CHASE H.Q., TOP SPEED,
-CONTINENTAL CIRCUS, BIG RUN and CISCO HEAT were raised, as steps and checks for the next original. Each original's tables and
-rules are in its own road data document; this is the procedure they share. Research (reading the program, emulating it,
-deciding) is done on K's machine with the research tools ([Development](development.md#research-tools)) and K's local
-kit (its harnesses and decrypting code); the road data tool reads the ROMs' tables and instructions and writes the
-courses.
-
-Besides what its conversion writes, a raised original holds these in the repository (K, 2026-10-23):
-
-- its directory of modules, `tools/road-data/<original>/` ([the map](#the-tools-layers)): its ROM set's source
-  (`<original>-rom`, its `RomSource`), its readers and conversion, and its research commands, if any
-  (`<original>-commands`);
-- its conversion command, `<original>-course`, with its `--check` ([Road data commands](development.md#road-data-commands)),
-  which its entry in the register makes;
-- its chapter, `<original>-road-data.md`, naming its ROM set, whose ROMs' CRC-32s and conversion's version its
-  modules hold;
-- its research note, `research/<original>.md`;
-- its entry in the register of the originals (`originals-register`), which its conversion command and `originals`, the
-  command raising every original ([Raising the originals again](#raising-the-originals-again)), read.
-
-### 0. Rules
-
-- First check the boundary (K, 2026-11-03): the tool raises an original whose road surface its road layer draws a
-  line at a time, as the eleven raised do. An original whose road surface is drawn by sprites (SUPER MONACO GP, RACING
-  HERO, POWER DRIFT, RAD MOBILE) is left to a later model ([NEXT](NEXT.md#originals-with-a-sprite-road-surface)): its
-  road's boards laid on the road as Strips are far more than a Section holds.
-  The rules of the originals (what never enters the repository, decryption, other projects' code, the picture rule) are in
-  [Rules of the originals](#rules-of-the-originals); every step below keeps them.
-- How a stage starts (as Stage NM started): originals raised in one stage are studied before any is raised, so that the
-  rules they share are decided once. Their hardware and sets are read from MAME's driver descriptions and checked
-  against the ROMs when the stage starts; their zips are checked as below (1). Their heights are raised by today's rule;
-  their scales and replacements go to K with
-  alternatives and a default. A fork in the original makes a course a road, as OUTRUN's do. Their courses' order by name
-  and their programs' tick are read from the programs; K has no MAME ([Running an original's
-  code](#rules-of-the-originals)), so what a static reading or a research command cannot settle stays an estimate, not
-  confirmed, written with the run that would confirm it; and each chapter names the MAME commit its driver was read
-  from. Where a road crosses itself at one height, how the crossing is drawn and how bodies meet it are checked, and
-  what shows is reported.
-
-### 1. The ROM set
-
-- Take MAME's parent set of the original, the version K names. Check every ROM in the zip against MAME's current list
-  for that set (`ROM_START` in its driver): name and CRC-32 (`research-set`), and size (`research-zip`). Record the set,
-  its MAME description and any ROM whose name or content differs (an older MAME's zip may name ROMs differently; a key
-  file may differ).
-- Note the clones: regions, revisions, cabinets, bootlegs. Some hold other content (another course order, other
-  courses); some are decrypted bootlegs a tool may read.
-- Find the encryption: none; FD1094 (instruction fetches only, so every table is plain in the ROM's bytes); FD1089
-  (instructions and data: read the tables and the instructions' operands from a decrypted bootleg set, else they
-  cannot be read by the tool).
-- The road data tool reads the set by the ROM rule of the [rules of the originals](#rules-of-the-originals); record any
-  ROM whose name differs from MAME's current list.
-
-### 2. The hardware and the programs
-
-- Identify the hardware (Hang-On / Space Harrier, Out Run, X, Y, …), its CPUs, which CPU holds which tables, and
-  how the shared RAM maps between them.
-- Assemble each CPU's program from its ROMs (even and odd bytes interleaved, `research-image`); note mirrors.
-
-### 3. Finding the tables
-
-- Start from what the program shows: strings (stage names, debug labels), the stage setup routine, the per-tick road
-  advance, the routines that read a pointer and step through records.
-- For each table record its address, entry format, terminator and who reads it (routine and RAM variable). Expect: stage
-  or section descriptors; the plan (curves with radii, or heading tables, or path vectors); widths; heights or slopes;
-  scenery points and object types; colors (road, ground, sky ramp); background layers and palettes; start, checkpoint
-  and goal objects; the time and extension tables.
-- Confirm by running the program (research emulation, on K's machine): dump RAM and compose frames from the tilemaps,
-  sprites and road layer; check that a table's entries appear where the reading says, at the frames and positions
-  recorded as evidence.
-
-### 4. Length and time
-
-- Find the tick (often two frames, from the main loop's wait on the frame interrupt) and the road position (usually a
-  16.16 long). A tick is its board's frames a second over the frames its program's loop takes (K, 2026-11-08); a chapter
-  states as an assumption only that no program overruns a frame.
-- Along the road the scale follows the [rules of the originals](#rules-of-the-originals): find the program's amounts
-  that give it (the advance per tick against the displayed speed, or the clock against the camera's units a tick) and
-  check them where possible (K's video, the clock against frames).
-- Across, the original's world often keeps no one scale, so the scale is K's (K, 2026-12-08): one scale an original,
-  its road's and its things' alike, measured on its own picture (the picture is the authority; no original borrows
-  another's numbers), at its nearest line where the road keeps its width. Its one constant is a lane, 3.6 m
-  (`LANE_METRES`), and a racing road's number of lanes (`TRACK_LANES`); no other width is written as a number. An
-  original's road is one of two kinds, and its rule is its kind's:
-  - **A public road** (OUTRUN, TURBO OUTRUN, TOP SPEED, CHASE H.Q., CISCO HEAT and BIG RUN): of the lanes between its
-    picture's lines' middles, the one nearest the road's middle is `LANE_METRES`. Where the road's middle lies within a
-    lane (OUTRUN, TURBO OUTRUN, BIG RUN), that lane; where it lies on a line (TOP SPEED, CHASE H.Q., CISCO HEAT), the lane beside
-    that line, the same either side. White and yellow lines count alike; a line in the surface's own color, which does
-    not show (OUTRUN's middle line), is no line; a lane with no line on its outer side (one ending at an edge's band or
-    a kerb) is not measured.
-  - **A racing road** (POLE POSITION II, CONTINENTAL CIRCUS, FINAL LAP 2, SUPER HANG-ON, ENDURO RACER and WEC LE MANS
-    24): its track is
-    `TRACK_LANES` lanes. The track is the road from its kerbs' (its edges' bands') inner edges, its lines, thin lines
-    and shoulders within it; where a side has no kerb, to its paving's edge. Its lines do not set the scale. Where its
-    road's width changes round its lap the track is measured where it is widest, and narrows as the original draws it.
-
-  Each conversion measures its lane or track on its picture from the ROMs and stops where the picture does not meet its
-  rule (its lines' number or places).
-
-  For the scale, a **kerb** is a band outside the track along its edge whose colors or pattern change along the road
-  (FINAL LAP 2's red band among them); a public road's edge bands are its kerbs. Its place sets the scale, and the
-  ground's material begins at its outer edge; its own material is `KERB` only where the kerbs' rule finds it one
-  ([Kerbs](#kerbs)).
-
-  What the original draws beside and on its road (gates, boards, kerbs, its road's lines, buildings) takes the same
-  scale, so road and things keep the original's proportions. The lanes driven (a, b and so on), the grid and how the
-  limits are read are each original's own, in its chapter and module; the rule sets only the scale. Up is the
-  original's pixel aspect times across: 15/14 where it projects both alike on a 320 × 224 screen shown at 4:3, POLE
-  POSITION II's 6/7 and FINAL LAP 2's 27/28. For a new original, decide first whether its road is a public road or a
-  racing road, then which of its picture's lines or kerbs its rule measures at its nearest line, and for a racing road
-  K's number of lanes; report the alternatives with their costs (texel bounds, grid lengths, closure, how objects and
-  the eye compare) for K to choose.
-
-- **One scale along and across** where an original's screen draws a position along as a unit across: JALECO's driving
-  board (BIG RUN, CISCO HEAT; K, 2026-12-17). Each road CPU draws a row at its depth plus the car's position and lays
-  its plan's points, and its two roads' difference ([two roads](#two-roads)), in positions taken as units across, so
-  its course takes a position as a unit across at the scale across, and lays everything placed by position (its plan,
-  its objects, grid, goal, checkpoint, skies' and colors' changes, its Sections' cuts) at it. Its heights keep their
-  grades: a height in positions is a unit up a position along. Its speed's reading of a position (its
-  `positionMetres`) is no scale of its world, but its things' speeds along are read at it, as its car's speed is
-  this game's km/h, so that they keep the original's pace beside the car.
-
-### 5. Plan, profile, cross-section
-
-- The plan becomes straights and arcs by the [plan from a heading table](#plan-from-a-heading-table), by the [plan from
-  a curve table](#plan-from-a-curve-table), or by the [plan from a table's arcs](#plan-from-a-tables-arcs) where it
-  holds them; each original's document records how far its plan lies off its path.
-- Lanes lie on the material and keep their number across a Section's Links; SUPER HANG-ON, ENDURO RACER and POLE POSITION II lay two lanes, a and b, either side of the original's centre line, and an original's painted lanes are
-  Strips over them.
-- Heights by the [grades' rule](#profile-from-the-originals-screen): a 3D road in the ROMs times its factor, or its
-  screen read back piece by piece ([Profile](#profile)); record the original's height or slope format.
-- Cross-section: lanes, lines, edge bands from the road ROM's nearest line or the surface sprites; colors and the
-  stripes' period and phase (check the phase in the original, the bike or car held still while the position is set).
-- Materials and limits from the original's band or zone tables where it has them; where a car cannot go, the course
-  limit alone decides.
-
-### 6. Objects
-
-- Pictures follow the picture rule of the [rules of the originals](#rules-of-the-originals) and the [picture
-  contract](image-assets.md#picture-contract).
-- Place each object at its station and lateral as the original's routine places it (on a curve table's course, at its
-  curve table position, [Places and patterns](#places-and-patterns)), with its picture's bottom edge at
-  the height the original draws it, its mirroring and palette; spawn and approach rules decide where it stands (simulate
-  them tick by tick at the speed the original's layout assumes).
-- Bodies follow the original's hit routines: an object it tests gets a body as wide as its extents, at most its
-  picture's colored columns (`coloredColumns`); the rest pass through.
-- Every object stands where its original puts it, one over another passage's road in the plan too: a course's
-  passages are not drawn to each other, a depth being chainage
-  ([Height and projection](architecture.md#height-and-projection)), nor do they meet, an object being met at its
-  route position ([Body contact](content-and-gameplay.md#body-contact)). The course viewer, drawing the plan in true
-  3D, shows such an object over the other road as it shows crossing roads meeting (K, 2026-12-09).
-- Pictures by chosen lines at their size class; check the course's texel and image bounds.
-
-### 7. Skies
-
-- Bake the background into one sky by [Sky baking](#sky-baking);
-  background changes (stages, tunnels, weather) become sky changes at the original's positions, which the renderer
-  reaches with the point its camera follows ([Architecture](architecture.md#ground-and-background)).
-
-### 8. The original's camera
-
-- Measure the eye on a level road: the horizon row y_h and the road's lateral scale s (pixels a unit) at a row y give
-  the eye H = (y − y_h) / s in lateral units, the same at every row for a pinhole projection. Report it raw and with
-  rows 15/14 of a column, in metres at the adopted scale, against the player's vehicle, and the camera's distance and
-  field of view where the original's depth allows (its along-road depth is often not a perspective). Measure and record
-  its focal length too, in screen heights, so its lens ratio, which the [grades' rule](#profile-from-the-originals-screen)
-  scales by. Each research note's Camera (eye height) section keeps its original's figures.
-
-### 9. Sections, gates, limits of admission
-
-- Cut Sections where the original changes stage or sector, and again where its road comes near itself (within its lanes'
-  least radius) or its boards pass the format's sprite element bound; check every bound in [Numeric and resource
-  domains](content-and-gameplay.md#numeric-and-resource-domains).
-- Gates: the grids by [The grid](#the-grid); checkpoints, the finish or goal, as the original places them.
-- Write the document by the course format's types, every original's by one part (`course-writing`): a course is
-  entered at its first Section, and each Link's id is its two Sections' ids joined by a hyphen.
-
-### 10. The read account
-
-- Follow each display routine (the sprite list's, the backgrounds' and their scroll's, the palettes' loading, the road
-  colors' writing) from its address and give every table it reads a row of the [read account](#the-read-account), a
-  table the conversion does not read with all its records `unread`. Name the tables and where they are read, and the
-  kinds the original has none of, in its chapter.
-
-### 11. Identity and checks
-
-- A course's identity is [Content and gameplay](content-and-gameplay.md#compiled-identity-and-project-publication)'s;
-  the checks before handing over are [AGENTS](../AGENTS.md)'s and the [rules of the originals](#rules-of-the-originals)'
-  (every original's `--check`).

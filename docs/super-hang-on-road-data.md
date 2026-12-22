@@ -249,7 +249,7 @@ its table's line (`positionDrift`) and its grades:
   frontmost rival (3.01 m and 2.58 m ahead of the bike; [The road's plan](original-road-data.md#the-roads-plan)).
 - **Lanes.** a and b, 4.96 m each, either side of P, each to its lines' inner edges; the centre lane a, its centre half
   a lane left of P (`centerLateral` −2.48). Its road is a racing road whose track, from its edge bands' inner edges, is
-  three lanes, 10.8 m (`TRACK_LANES`; K, 2026-12-08; [4. Length and time](original-road-data.md#4-length-and-time)), the
+  three lanes, 10.8 m (`TRACK_LANES`; K, 2026-12-08; [Length and time](original-road-data.md#length-and-time)), the
   one measure of SUPER HANG-ON's sizes across and up; its lines and its centre line lie on its track and set no scale.
   Its edge bands are `KERB` on the sections whose edge stripes are two colors,
   neither the surface's ([Kerbs](original-road-data.md#kerbs)), and its track's `ASPHALT` elsewhere. The camera stays the same for every vehicle (changing it per
