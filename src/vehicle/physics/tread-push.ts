@@ -14,7 +14,7 @@ export function createTreadPushWorkspace() {
  * Adds to `workspace`'s `force` and `moment` (about the body's centre) what `contact`'s tires push their treads' layers
  * aside with ([Treads](../../../docs/content-and-gameplay.md#treads)): a loaded tire on a tread in a layer of depth `d`
  * and density `ρ` meets `½ ρ v² w d` (`w` TREAD_TIRE_WIDTH) at its place, against its velocity `v` over the ground there, the
- * part along the ground.
+ * part along the ground, and pushes aside the mass `ρ w d v` a second (`TireGround.pushedMass`).
  */
 export function addTreadPush(
   contact: ContactObservation,
@@ -34,8 +34,9 @@ export function addTreadPush(
     sub3(velocity, scale3(normal, dot3(velocity, normal), a), velocity);
     const speed = Math.sqrt(dot3(velocity, velocity));
     if (!(speed > 0)) continue;
-    // −½ ρ |v| v w d: the force's size ½ ρ v² w d against the velocity.
-    const push = scale3(velocity, -0.5 * layer.density * speed * TREAD_TIRE_WIDTH * layer.depth, a);
+    tire.pushedMass = layer.density * speed * TREAD_TIRE_WIDTH * layer.depth;
+    // −½ (ρ |v| w d) v: the force's size ½ ρ v² w d against the velocity.
+    const push = scale3(velocity, -0.5 * tire.pushedMass, a);
     add3(force, push, force);
     add3(moment, cross3(arm, push, point), moment);
   }

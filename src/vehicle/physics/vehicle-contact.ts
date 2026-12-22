@@ -53,7 +53,7 @@ export interface ContactObservation {
   readonly longitudinalVelocity: number;
   readonly lateralVelocity: number;
   /** Its tires, one or, with a track, left and right: each where it stands and what it stands on. */
-  readonly tires: readonly TireGround[];
+  readonly tires: readonly Writable<TireGround>[];
   /** The mean of its tires' grip factors and rolling resistances, a tire on no ground counting 0. */
   readonly gripFactor: number;
   readonly rollingResistance: number;
@@ -62,6 +62,8 @@ export interface ContactObservation {
 /** One tire of a contact: `lateral` metres along the body's right from the contact, and what it stands on. */
 export interface TireGround extends Footing {
   readonly lateral: number;
+  /** The mass of its tread's layer it pushes aside, kg/s (`addTreadPush`): 0 on none, or unloaded. */
+  readonly pushedMass: number;
 }
 
 export function createContactWorkspace(station: CompiledContactStation) {
@@ -97,6 +99,7 @@ export function createContactWorkspace(station: CompiledContactStation) {
         lateral,
         material: null as SurfaceMaterial | null,
         tread: null as LyingTread | null,
+        pushedMass: 0,
       })),
       gripFactor: 0,
       rollingResistance: 0,
@@ -142,6 +145,7 @@ export function deriveContactObservation(
     for (const tire of out.tires) {
       tire.material = null;
       tire.tread = null;
+      tire.pushedMass = 0;
     }
     out.gripFactor = out.rollingResistance = 0;
     Object.assign(out.contactPoint, reachPoint);
@@ -194,6 +198,7 @@ function readTireGround(
     const s = coordinate.s + tire.lateral * alongS,
       l = coordinate.l + tire.lateral * alongL;
     surfaces.read(s, l, tire);
+    tire.pushedMass = 0;
     grip += tire.material?.gripFactor ?? 0;
     rolling += tire.material?.rollingResistance ?? 0;
   }

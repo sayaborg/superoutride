@@ -45,8 +45,8 @@ throw nothing and carry nothing.
 
 **What flies.** What flies is the rubbed face's (K, 2026-12-16). On hard ground the touching side wears: a tire throws
 smoke, the body sparks, the `sides` records. On soft ground the ground flies, whatever touches it: its own surface
-record. The ground is read at the contact's point on the Route (`locateLocal`, then what a point there stands on, a tread or the
-Route's material there); a point with no material throws nothing.
+record. A tire's ground is the one its contact stands on; the body's is read at its point on the Route (`locateLocal`,
+then what a point there stands on). A point with no material throws nothing.
 
 **From lost work.** Every fixed step (`SIM_DT`) each throwing vehicle adds each rubbing contact's lost work over the
 step, read from what the physics and the race already observe, over the work per puff of what flies there, to that
@@ -66,11 +66,12 @@ ground throws nothing for rolling: the work does not break it up. The body's rea
 takes its overhangs as equal: `(frontAxle - rearAxle)/2 - overallLength/2` along the body from its centre, and its
 corner `overallWidth/2` to the side. Nothing draws randomness.
 
-**The rear tires' patches.** Each rear tire reads its own ground ([Vehicle physics](vehicle-physics.md)): its patch
+**The rear tires' patches.** Each rear tire's ground, and the mass it pushes aside, are what the physics stood it on
+and met in the step's last substep (`grounds`, [Observations](vehicle-physics.md#observations)), never asked again here. Its patch
 lies `rearAxle` behind the body's centre and half the rear track to its side, turned by the body's yaw, and it carries
 its own fraction, its share of the rear's work (a half with a track). A two-wheeler's track is 0: its one tire throws
 from the middle with the whole work. On a tread of soft ground a tire also adds the mass it pushes aside over the step,
-`ρ w d v SIM_DT` ([Treads](content-and-gameplay.md#treads), `v` the rear tire's speed over the ground), over the
+`ρ w d v SIM_DT` ([Treads](content-and-gameplay.md#treads), `v` that tire's own speed over the ground), over the
 surface's `kilogramsPerPuff`, to its fraction. A puff leaves where the tread has turned `releaseDegrees` (φ) of its kind past the
 patch: `-sign(wheelSpeed) * r * sin φ` along the body and `r * (1 - cos φ)` above the road's height there, `r` the rear
 wheel's rolling radius. In the wheel's frame (forward, right, up) it leaves at

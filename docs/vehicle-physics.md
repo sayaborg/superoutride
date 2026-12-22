@@ -741,6 +741,11 @@ grows. It reads the accepted solve's `theta` rather than the utilization, whose 
 a protection holds the tire. Physics does not read it; the competitor observations copy it with the other tire
 observations.
 
+`grounds` holds each tire's ground as its contact found it, one tire's or a track's left and right: its place across
+(`lateral`), its material, its tread and the mass of its tread's layer it pushes aside (`pushedMass`, kg/s,
+[Treads](content-and-gameplay.md#treads)). What a tire throws ([Puffs](puffs.md#throwing)) reads it, so nothing flies
+from a ground the tire did not stand on. It is empty while the contact transmits no force.
+
 ## Material, vehicle and driving documents
 
 This section owns the Surface Material format. `content/materials/surface.json` stores the single
