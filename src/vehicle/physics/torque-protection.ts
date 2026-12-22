@@ -385,7 +385,9 @@ function evaluateEnginePair(
 /**
  * The root of a residual that increases with slope at least 1, to within `tolerance`: the residual at the guess `x0`
  * brackets the root between `x0` and `x0 - r(x0)`, and Illinois regula falsi narrows the bracket, bisecting whenever
- * its secant point leaves it. A residual within the tolerance of zero puts its point within the tolerance of the root.
+ * its secant point leaves it. A residual within the tolerance of zero puts its point within the tolerance of the root. A
+ * bracket no number lies inside is as narrow as numbers get and ends the search, whatever the tolerance: every trial
+ * takes a number from the bracket, so the search ends for any residual.
  */
 function solveIncreasingRoot(residual: (x: number) => number, x0: number, tolerance: number): number {
   const r0 = residual(x0);
@@ -401,6 +403,7 @@ function solveIncreasingRoot(residual: (x: number) => number, x0: number, tolera
   while (high - low > tolerance) {
     let x = (low * rHigh - high * rLow) / (rHigh - rLow);
     if (!(x > low && x < high)) x = (low + high) * 0.5;
+    if (!(x > low && x < high)) return x;
     const r = residual(x);
     if (!(Math.abs(r) > tolerance)) return x;
     // Illinois: when the same end is replaced twice in a row, the kept end's residual is halved, so the secant passes it.
