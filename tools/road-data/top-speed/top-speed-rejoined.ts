@@ -101,7 +101,7 @@ function merged(run: TopSpeedRun, courses: (fork: number) => readonly string[]):
         lanes: n.lanes,
         steps: n.steps,
         step: n.step,
-        offset: (k) => n.offset(n.steps - k),
+        offsets: [...n.offsets].reverse(),
         driven: true,
         to: 2 * start + STAGE_RECORDS - n.from,
         fork,
