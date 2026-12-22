@@ -55,8 +55,8 @@ const lanesOf = (section: CompiledSection): CompiledLane[] =>
 
 /**
  * The drive over `course`, its car drawn in `drawn`, the occurrences the viewer lays out: the car's occurrence is drawn
- * where the drawn occurrence of its Section lies, so the drawing is the occurrence the car is in, whatever lap it is on
- * and whether or not a lap closes.
+ * where the drawn occurrence of its Section lies, so the drawing is the occurrence the car is in, whatever lap it is
+ * on.
  */
 export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurrence[]) {
   // The Route, held where it is asked for: lap after lap on a circuit.

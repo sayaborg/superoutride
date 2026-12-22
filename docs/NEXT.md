@@ -24,7 +24,7 @@ Awaiting K's decision: [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) o
 
 To do, in order:
 
-1. [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6j and OL-L, with
+1. [Stage LB](#stage-lb--every-circuit-closes)'s measuring and its OL-L, with
    [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, then K's DEV check.
 2. [The treads](#treads-things-lying-on-the-ground-that-a-tire-treads) on the originals' courses, then K's DEV check.
 3. [Stage RV](#stage-rv--rendezvous)'s RV-5, measured again.
@@ -93,33 +93,21 @@ For K to look at in DEV: WASHINGTON D.C.'s rain, PITTSBURGH's snow and blizzard,
 ([Calibration](calibration.md#weather)); how a stretch looks as the car comes into it and leaves it; whether ATLANTA's particles are sand and PITTSBURGH's
 wind-driven ones snow (the audit's reading of their palettes, in K's table).
 
-## Stage OL — A circuit as a ring that need not close
+## Stage LB — Every circuit closes
 
-K's decisions (2026-12-14, 2026-12-16): the originals read their road tables to the end and start again, never asking
-whether the shape closes; so does this game.
+K's decision (2026-12-23), revising Stage OL's of 2026-12-14 and 2026-12-16: every CIRCUIT's lap closes in place,
+heading and height ([Cut lines, Links and order](content-and-gameplay.md#cut-lines-links-and-order)), POLE POSITION
+II's, FINAL LAP 2's and CONTINENTAL CIRCUS's on their models again ([Plan from a curve
+table](original-road-data.md#plan-from-a-curve-table)). WEC LE MANS 24 stays as it is, a LINEAR course.
 
-1. A circuit is a ring of Sections; its Links carry a car to the next Section as now. A lap need not return to its
-   start's place, heading or height. A closed circuit is a ring whose lap carries it nowhere: the engine does not branch
-   on closed or open.
-2. A lap is one round of the ring; laps stay free (`maxLaps`, FREE PLAY).
-3. A road's shape: a ROM's own road shape first; else its sky's turn; but a circuit closes in heading, each of its
-   rings turned once round, a figure eight's two rings each once ([Plan from a curve
-   table](original-road-data.md#plan-from-a-curve-table)). Its place and height need not close. A circuit closed by
-   force is discarded (K, 2026-12-16: WEC LE MANS 24's LA SARTHE).
-4. A Link carries heights as it carries the plan (`rise`, an occurrence's `heightOrigin`); grades still agree. The
-   sky's rule, every lap alike, stays. Knocked objects stay gone on later laps. Route coordinates have no bound.
-5. The course viewer draws the occurrences around its car, closed or not.
-6. Apart from OL: the drivers' lane choice reads another vehicle by its route station's difference, as contact and
-   drawing do, not that difference modulo the lap.
-
-- OL-6j: FINAL LAP 2's JAPAN raised: a repeat's time within half a unit of its stretch's end counted, not cut off as
-  a sliver; its Sections take 1,058, 147 and 321 Strips. DEV: JAPAN, and its underpass at its table's place.
-- OL-L: the drivers' lane choice by route station alone, its changed driving reported.
+- The sixteen courses' racing lines and reference times, measured once the measurements before this stage are on main;
+  then the fields run on them, for a course where cars stop.
+- OL-L: the drivers' lane choice reads another vehicle by its route station's difference, as contact and drawing do, not
+  that difference modulo the lap; its changed driving reported.
 
 For K to look at in DEV:
 
-- the courses' new shapes and the FINAL LAP 2 underpass at its table's place. (OL-6)
-- TEST's straights and its lap's end. (OL-6t)
+- the sixteen courses' shapes, and FINAL LAP 2's JAPAN's underpass where its road passes under itself.
 
 ## Stage WE — WEC LE MANS 24
 
@@ -132,7 +120,7 @@ K's decisions (2026-12-11 to 2026-12-16):
 3. Its course is LE MANS, its original's race as it runs it, laid end to end and not closed: its curve table's arcs at
    its own metres and angles over its three laps from its place at GO (0x1F00 positions before the line) to the line's
    fourth crossing, its heights at factor 1 with no mean taken off. The course closed on K's model `sarthe_1986`
-   (LA SARTHE) is discarded (K, 2026-12-16): a circuit closed by force is not kept.
+   (LA SARTHE) is discarded (K, 2026-12-16).
 4. Its rivals are not mapped to the course; the series' rule places them. The original's condition at position 0x70000
    is written in its chapter as a fact alone.
 5. Its kerbs are flat Strips: kerbs are paving. Its paving is 3.5 lanes wide (K, 2026-12-16).

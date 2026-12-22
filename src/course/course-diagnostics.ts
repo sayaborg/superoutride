@@ -16,6 +16,7 @@ type CourseDiagnosticCode =
   | 'invalid_link'
   | 'seam_edge_mismatch'
   | 'seam_grade_mismatch'
+  | 'open_circuit'
   | 'invalid_parting'
   | 'invalid_topology'
   | 'invalid_image_role'

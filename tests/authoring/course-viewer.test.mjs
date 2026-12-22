@@ -11,8 +11,9 @@ import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js'
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { ringDocument, withCourses } from '../course/ring-course.mjs';
 
-// A ring whose first arc crosses a rise while its lanes move 8 m across it, one way and back.
-const ring = ringDocument(({ sections: [section] }) => {
+// A ring whose first arc crosses a rise while its lanes move 8 m across it, one way and back, and whose last straight
+// falls as far, so that its lap closes.
+const ring = ringDocument(({ sections: [section, , last] }) => {
   const on = (offset) => ({ joint: 'c0', offset });
   section.centerLateral = [
     { at: { joint: 's0', offset: 0 }, lateral: -2.5 },
@@ -24,6 +25,9 @@ const ring = ringDocument(({ sections: [section] }) => {
   ];
   section.profile.splice(1, 0, { at: on(0), y: 0, curveLength: 0 }, { at: on(150), y: 9, curveLength: 0 });
   section.profile.at(-1).y = 9;
+  const down = (offset) => ({ joint: 's2', offset });
+  last.profile.splice(1, 0, { at: down(50), y: 0, curveLength: 0 }, { at: down(150), y: -9, curveLength: 0 });
+  last.profile.at(-1).y = -9;
 });
 const content = withCourses(await readDeliveredContent(), { ring });
 const layout = layOutCourse(await loadDeliveredCourse(content, 'ring', await loadSurfaceMaterials(content)));
