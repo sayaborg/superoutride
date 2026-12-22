@@ -1221,11 +1221,6 @@ line until the cards are designed. What follows goes to K first:
 - **Defaults K is to confirm** (GD-5): a gamepad's RT confirms and LT goes back in menus, as the accelerator and
   brake. The card's y 32 is K's (2026-11-11), balanced by the path's row.
 
-## Stage AT — The third audit, by principles
-
-- AT-6, the screen and the sound hold what is now: the texts' characters and widths, what is removed, what is held, the
-  screens, the input and the sound.
-
 ## Stage 16 — Produce product courses
 
 Create the selected courses using the Strip schema and file/CLI authoring workflow. Review appearance, driving
