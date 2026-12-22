@@ -83,7 +83,7 @@ export class TouchInput {
     pointers.subscribe({
       begin: (pointer) => this.beginPointer(pointer),
       move: (pointer) => this.movePointer(pointer),
-      end: (pointerId) => this.releasePointer(pointerId),
+      end: ({ pointerId }) => this.releasePointer(pointerId),
     });
   }
 
