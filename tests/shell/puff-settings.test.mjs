@@ -65,16 +65,16 @@ const puffs = await loadPuffs(
 
 test("PUFFS: once every surface is hard, a surface turned soft takes the delivered first soft surface's mass", () => {
   const host = new Element('div');
-  const settings = mountPuffSettings(host, puffs, materials);
+  const settings = mountPuffSettings(host, puffs);
   const surface = host.find('PUFFS surface'),
     kind = host.find('Surface kind');
   for (const { value } of surface.options) {
     surface.choose(value);
-    kind.choose('hard');
+    kind.choose('');
   }
   const [first] = surface.options;
   surface.choose(first.value);
-  const soft = kind.options.find(({ value }) => value !== 'hard').value;
+  const soft = kind.options.find(({ value }) => value !== '').value;
   kind.choose(soft);
   const delivered = Object.values(puffs.source.surfaces).find((record) => record !== null);
   assert.deepEqual(settings.read().surfaces[first.value], {
@@ -82,5 +82,23 @@ test("PUFFS: once every surface is hard, a surface turned soft takes the deliver
     joulesPerPuff: puffs.source.sides.tire.joulesPerPuff,
     kilogramsPerPuff: delivered.kilogramsPerPuff,
   });
+  settings.dispose();
+});
+
+test('PUFFS: a kind named hard is chosen as any other, apart from the choice of no kind', () => {
+  const [ground] = Object.keys(puffs.source.kinds).filter((name) => puffs.source.kinds[name].color === undefined);
+  const named = {
+    source: { ...puffs.source, kinds: { ...puffs.source.kinds, hard: puffs.source.kinds[ground] } },
+  };
+  const host = new Element('div');
+  const settings = mountPuffSettings(host, named);
+  const id = host.find('PUFFS surface').value;
+  const kind = host.find('Surface kind');
+  const values = kind.options.map(({ value }) => value);
+  assert.equal(new Set(values).size, values.length);
+  kind.choose('hard');
+  assert.equal(settings.read().surfaces[id].kind, 'hard');
+  kind.choose(kind.options.find(({ text, value }) => text === 'hard' && value !== 'hard').value);
+  assert.equal(settings.read().surfaces[id], null);
   settings.dispose();
 });

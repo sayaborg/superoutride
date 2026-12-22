@@ -9,7 +9,7 @@ import { fly, type FlyingPoint } from '../core/flight.js';
 import { createPlanCoordinateSample, createPlanProjectionWorkspace } from '../course/geometry/plan-coordinate.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
-import { TREAD_TIRE_WIDTH, treadLayer, type SurfaceMaterial } from '../course/surface-material.js';
+import { TREAD_TIRE_WIDTH, type SurfaceMaterial } from '../course/surface-material.js';
 import type { CourseTread } from '../course/course-treads.js';
 import { puffPictures, type PuffPictureSize } from '../image/puff-pictures.js';
 import { createSpriteColors, type CourseImage } from '../image/sprite.js';
@@ -191,7 +191,7 @@ export function createPuffs(
       const patch = wearing(actor, scene, x, z, 'tire');
       if (!patch) continue;
       const rolling = patch.soft ? patch.material.rollingResistance * tire.load * Math.abs(tire.wheelSpeed) : 0;
-      const layer = patch.tread && patch.soft ? treadLayer(patch.material) : null;
+      const layer = patch.tread && patch.soft ? patch.material.tread : undefined;
       const pushed = layer ? layer.density * TREAD_TIRE_WIDTH * layer.depth * tireSpeed : 0;
       state.tires[i]! +=
         ((tire.slidingPower + rolling) * SIM_DT) / tires / patch.record.joulesPerPuff +

@@ -954,9 +954,7 @@ DEV's PUFFS group (`puff-settings`) changes the [puffs](puffs.md)' records for t
 ground's color goes toward white; a chosen kind's six motion values, its particles and dot size and, for a kind with one, its own color; a chosen surface's ground, hard or the kind its soft
 ground throws (a kind without a color of its own; a hard one turned soft starts from the tire's work per puff and the
 delivered document's first soft surface's mass, and with no soft surface delivered every surface stays hard), its work
-per puff and its mass per puff, and the depth its treads lie
-at (its material's layer's, [Treads](content-and-gameplay.md#treads), which the export does not save: a depth of 0
-or more, none for a material without a layer, kept until the reset or a reload); a chosen touching side's (tire or body) kind
+per puff and its mass per puff; a chosen touching side's (tire or body) kind
 (one with a color of its own) and work per puff; and the exhaust's kind. A kind's changed shape bakes its pictures
 anew. Each value is under the document's one check (`checkPuffNumber`, `checkPuffKind`); a value it refuses leaves the
 previous one. A change applies to the puffs thrown

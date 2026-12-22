@@ -33,19 +33,6 @@ export interface TreadLayer {
  */
 export const TREAD_TIRE_WIDTH = 0.25;
 
-// DEV's layers, by material ID; the others are the materials' own.
-let devLayers: ReadonlyMap<string, TreadLayer> = new Map();
-
-/** The layer a tread of `material` lies in now, or null: its own, or DEV's. */
-export function treadLayer(material: SurfaceMaterial): TreadLayer | null {
-  return devLayers.get(material.id) ?? material.tread ?? null;
-}
-
-/** DEV's layers, by material ID: a material without one lies in its own. */
-export function setTreadLayers(layers: ReadonlyMap<string, TreadLayer>): void {
-  devLayers = layers;
-}
-
 export interface SurfaceMaterialDocument {
   readonly format: 'superoutride.surface-materials';
   readonly version: 5;

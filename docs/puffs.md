@@ -166,8 +166,7 @@ step and draw them in the frames they render, checking the limit and that a repl
 ## DEV
 
 With `dev=1`, DEV's PUFFS group ([Browser](browser.md#dev-controls)) replaces the records new puffs are thrown with: how far
-flying ground's color goes toward white, a kind's six motion values, its `particles` and `dotTexels` and its color, a surface's hard or soft ground and its kind, work per puff and mass per puff and its treads' depth (its
-material's layer's, which DEV alone replaces), a side's kind
+flying ground's color goes toward white, a kind's six motion values, its `particles` and `dotTexels` and its color, a surface's hard or soft ground and its kind, work per puff and mass per puff, a side's kind
 and work per puff and the exhaust's kind, under the same checks as admission. A kind's pictures are baked anew as
 what shapes them changes, not its color. A puff keeps its kind's values as they
 were when it was thrown. The export saves the records as this document in the saved layout, to adopt as content.
