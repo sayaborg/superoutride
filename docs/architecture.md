@@ -292,8 +292,10 @@ rule picks one. The compiler clips the material's outer covered edge at the clea
 declaring no material beyond after the Section's own Strips; the domain and the course limits follow from the clipped
 edges as above, so the domain is one-to-one by construction. The clip line is a polyline through the clearance less the
 reach and `CLEARANCE_TOLERANCE_METERS` (1 cm), sampled at the plan's and the slabs' ends, at cells no longer than the
-extent asked for and turning at most five degrees, and halved wherever the clearance lies more than that tolerance below
-its chord; each sample's lateral is written to the micrometre (`FORMAT_STEP_METERS`), as the format writes laterals,
+extent asked for and turning at most five degrees, and split wherever the clearance lies more than that tolerance below
+its chord. That it does so nowhere in a cell is shown, not sampled: against each other segment the radius along a
+segment turns only at the feet of the other's ends and centre (on an arc, of its line too) and is 0 where the two cross,
+so between two of those stations the clearance is nowhere less than at both (`clearanceFeet`). Each sample's lateral is written to the micrometre (`FORMAT_STEP_METERS`), as the format writes laterals,
 so that an arc of a lane's least radius (`leastLaneRadius`) leaves its lane's edge on the line as written. The
 material's continuity is the document's, checked on its table before the clips: where the clip line crosses another
 edge, the two meet only to rounding. Colour is not clipped, so the picture does not change. Lanes are not clipped: a

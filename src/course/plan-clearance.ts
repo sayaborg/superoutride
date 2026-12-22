@@ -33,9 +33,7 @@ export const leastLaneRadius = (edge: number) => edge + MAXIMUM_VEHICLE_REACH + 
 const GRID_CELL_METERS = 64;
 /** A grid cell's key is its row times this plus its column: far more columns than any Section spans. */
 const GRID_ROW = 2 ** 24;
-/** Halvings of a sampled cell at most: a cell of metres halved this often is far below the tolerance's scale. */
-const MAXIMUM_HALVINGS = 24;
-
+const TAU = 2 * Math.PI;
 /**
  * The plan's clearance ([Architecture](../../docs/architecture.md#plan-authority)): at station `s` on side `side` (1
  * right, −1 left), up to `bound`, the radius of the largest circle tangent to the plan there on that side whose inside
@@ -125,6 +123,69 @@ function touching(segment: CompiledPlanSegment, px: number, pz: number, nx: numb
   return foot >= 0 && foot <= segment.sEnd - segment.sStart ? r : Infinity;
 }
 
+/**
+ * The stations at which the clearance can be least between its neighbours, in order, for clearances up to `bound`. On one
+ * segment, the circle tangent at `s` and held by another segment's end, or touching its line or circle, has a radius that
+ * turns only at the feet, near and far, of that end, of that circle's centre, or on an arc of the line (a parabola in `s`
+ * along a straight; along an arc, a ratio of terms linear in the cosine of the angle from the foot), and that is 0 where
+ * the two lines cross. The clearance is the least of these radii, so between two neighbours of these stations and the
+ * segments' ends it is nowhere less than at both.
+ */
+function clearanceFeet(path: PlanPath, bound: number): number[] {
+  const scratch: PlanPathSample = { x: 0, z: 0, s: 0, heading: 0, segmentIndex: 0 };
+  const marks = path.segments.map((segment) => {
+    const { start, curvature, sStart, sEnd } = segment;
+    const right = normalFromHeading(start.heading);
+    const centre = curvature === 0 ? null : { x: start.x + right.x / curvature, z: start.z + right.z / curvature };
+    const end = { ...samplePlanPath(path, sEnd, scratch) };
+    const middle = { ...samplePlanPath(path, (sStart + sEnd) / 2, scratch) };
+    return { segment, right, centre, radius: 1 / Math.abs(curvature), end, middle, half: (sEnd - sStart) / 2 };
+  });
+  const feet: number[] = [];
+  for (const own of marks) {
+    const { start, curvature, sStart, sEnd } = own.segment;
+    const tangent = tangentFromHeading(start.heading);
+    // Vector (x, z) in the frame of the segment's start: along its tangent and along its right normal.
+    const along = (x: number, z: number) => x * tangent.x + z * tangent.z,
+      across = (x: number, z: number) => x * own.right.x + z * own.right.z;
+    const add = (s: number) => {
+      if (s > sStart && s < sEnd) feet.push(s);
+    };
+    // On an arc: where it lies from its centre along (x, z), its opposite, and `angle` either way from it.
+    const turns = (x: number, z: number, angle = 0) => {
+      const foot = Math.atan2(along(x, z), -Math.sign(curvature) * across(x, z));
+      for (const turn of [foot, foot + Math.PI, foot + angle, foot - angle])
+        add(sStart + (((turn % TAU) + TAU) % TAU) * own.radius);
+    };
+    for (const other of marks) {
+      if (other === own) continue;
+      const apart = Math.hypot(other.middle.x - own.middle.x, other.middle.z - own.middle.z);
+      if (apart - own.half - other.half >= 2 * bound) continue;
+      const origin = own.centre ?? start;
+      for (const q of [other.segment.start, other.end])
+        if (own.centre) turns(q.x - origin.x, q.z - origin.z);
+        else add(sStart + along(q.x - origin.x, q.z - origin.z));
+      if (other.centre) {
+        const [x, z] = [other.centre.x - origin.x, other.centre.z - origin.z];
+        const square = x * x + z * z - other.radius * other.radius;
+        if (own.centre)
+          turns(x, z, Math.acos((square + own.radius * own.radius) / (2 * Math.hypot(x, z) * own.radius)));
+        else {
+          const foot = along(x, z);
+          const reach = Math.sqrt(foot * foot - square);
+          for (const u of [foot, foot - reach, foot + reach]) add(sStart + u);
+        }
+      } else {
+        const { x, z } = other.right;
+        const distance = (other.segment.start.x - origin.x) * x + (other.segment.start.z - origin.z) * z;
+        if (own.centre) turns(x, z, Math.acos(distance / own.radius));
+        else add(sStart + distance / along(x, z));
+      }
+    }
+  }
+  return feet.sort((a, b) => a - b);
+}
+
 /** One sample of the clearance on a side: its station, the clearance asked for there and the clearance up to it. */
 export interface ClearanceSample {
   readonly s: number;
@@ -135,8 +196,9 @@ export interface ClearanceSample {
 /**
  * The plan's clearance on side `side`, up to `asked(s)` at each station, sampled as a polyline that keeps within it:
  * at the `base` stations (sorted, the Section's ends among them), at cells no longer than the extent asked for nor
- * turning more than five degrees, and halved wherever the clearance lies more than `CLEARANCE_TOLERANCE_METERS` below
- * the line between its samples. Where `asked` is 0 nothing is asked and the sample's clearance is 0.
+ * turning more than five degrees, and split wherever the clearance lies more than `CLEARANCE_TOLERANCE_METERS` below
+ * the line between its samples: a cell is taken only once the clearance's least over each part of it (`clearanceFeet`)
+ * shows that it does so nowhere. Where `asked` is 0 nothing is asked and the sample's clearance is 0.
  */
 export function sampleClearance(
   path: PlanPath,
@@ -150,13 +212,38 @@ export function sampleClearance(
     return { s, bound, c: bound > 0 ? clearance(s, side, bound) : 0 };
   };
   const samples: ClearanceSample[] = [];
-  const refine = (a: ClearanceSample, b: ClearanceSample, depth: number) => {
-    const m = sample((a.s + b.s) / 2);
-    if (depth < MAXIMUM_HALVINGS && m.c < (a.c + b.c) / 2 - CLEARANCE_TOLERANCE_METERS) {
-      refine(a, m, depth + 1);
-      samples.push(m);
-      refine(m, b, depth + 1);
-    }
+  const feet = clearanceFeet(path, Math.max(...base.map(asked)));
+  // A station between samples `a` and `b` where the clearance lies more than the tolerance below their line; null when
+  // it lies so nowhere between them.
+  const below = (a: ClearanceSample, b: ClearanceSample): number | null => {
+    const top = Math.max(a.c, b.c);
+    if (!(top > 0)) return null;
+    const between = feet.filter((s) => s > a.s && s < b.s);
+    // The clearance up to the line's higher end, and the least the line allows there.
+    const point = (s: number) => ({
+      s,
+      c: clearance(s, side, top),
+      least: a.c + ((b.c - a.c) * (s - a.s)) / (b.s - a.s) - CLEARANCE_TOLERANCE_METERS,
+    });
+    const search = (from: ReturnType<typeof point>, to: ReturnType<typeof point>): number | null => {
+      const foot = between.find((s) => s > from.s && s < to.s);
+      // Between feet the clearance is nowhere less than at both ends.
+      if (foot === undefined && Math.min(from.c, to.c) >= Math.max(from.least, to.least)) return null;
+      if (to.s - from.s <= FORMAT_STEP_METERS) return null;
+      const middle = point((from.s + to.s) / 2);
+      if (middle.c < middle.least) return middle.s;
+      const at = foot === undefined ? middle : point(foot);
+      return at.c < at.least ? at.s : (search(from, at) ?? search(at, to));
+    };
+    return search(point(a.s), point(b.s));
+  };
+  const refine = (a: ClearanceSample, b: ClearanceSample) => {
+    const s = below(a, b);
+    if (s === null) return;
+    const m = sample(s);
+    refine(a, m);
+    samples.push(m);
+    refine(m, b);
   };
   let index = 0;
   for (let i = 0; i + 1 < base.length; i++) {
@@ -169,7 +256,7 @@ export function sampleClearance(
     if (i === 0) samples.push(a);
     for (let j = 1; j <= count; j++) {
       const b = sample(j === count ? to : from + ((to - from) * j) / count);
-      refine(a, b, 0);
+      refine(a, b);
       samples.push(b);
       a = b;
     }
