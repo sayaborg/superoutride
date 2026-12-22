@@ -2052,12 +2052,14 @@ third gear, the load it moves onto the rear raising their grip, and OUTRUN TRIAL
 
 A driver of the racing line, except a reference run, chooses its way among the others: where to be side to side, and
 when, over the next 7 seconds (`src/race/way.ts`, its values `WAY`). It is the way that comes soonest to where the
-driver looks. Following, passing on either side, going round a standing object, making room, letting a faster vehicle by
+driver looks, of those the choice below keeps. Following, passing on either side, going round a standing object, making room, letting a faster vehicle by
 and starting past a stopped one are all that one choice; no other rule says when to do them (Stage AW, K, 2026-12-23).
 
 **One speed plan.** The driver plans its speed along the line itself, never along a way: first without the others, then,
 where its way waits for someone, with that one as the plan's end. A way takes the first plan's speeds wherever it lies. Its stations lie a `stage` (1/3 s) apart at those speeds, at least `stageLeast` (5 m), `stages`
-(21) at most and within the resident Route. At each it takes one of the offsets from the line `column` (0.5 m) apart,
+(21) at most and as far as the plan reads, which for a driver that goes a way is the whole lookahead
+(`PLANNED_DRIVER.lookahead`); a drift driver's still reads only as far as its input needs, its last speed held beyond,
+until AW-3. At each it takes one of the offsets from the line `column` (0.5 m) apart,
 up to `reach` (40) of them either side.
 
 **The others.** Whoever is in the way covers a place for a time. A vehicle covers the offsets between its lateral at a
@@ -2076,16 +2078,20 @@ before it comes. On a circuit the others lie by their stations around the lap, w
 at least one column; over its first stage the vehicle stops going across as it does now. It comes to a place its stage's time after
 it left the last one, `offLine` longer (0.5 % for each metre off the line) and half as long again off the road
 (`offRoad`); a place covered then it comes to once it is left, so waiting behind a vehicle is part of a way's time. It pays besides,
-in seconds, for going across (`crossing`, 0.02 a metre), for ending off the line (`ending`, 0.004 a metre) and for a
-place someone stays in (`hit`, 10), which is so chosen only where every way leads into one. It keeps `edgeClearance`
+in seconds, for going across (`crossing`, 0.02 a metre) and for ending off the line (`ending`, 0.004 a metre). A place
+someone stays in it may run into. It keeps `edgeClearance`
 (0.3 m) inside the road's edges, or takes the ground inside the course limits as off the road; a driver farther out than
-that comes back from where it is. Of all ways, dynamic programming over the stations and offsets
-finds the one of least cost, in one pass; the times others read hold what it takes, not what it pays.
+that comes back from where it is. Of two ways the better runs into fewer of those that
+stay, station by station, and of as many costs less, so a way that runs into none is always taken before one that does.
+Dynamic programming over the stations and offsets keeps the best way to each place, in one pass: since waiting depends on
+when a way comes to a place and only one way is kept to each, the way found is a good one, not provably the soonest. The
+times others read hold what it takes, not what it pays.
 
-**Driving it.** Where the way first waits for someone ahead, that one is an end of the driver's plan (`PlanEnd`): the
-driver comes no nearer than `stopGap` (2 m) and `headway` of its speed, or, behind one that stays, than it takes to go
-aside at `slope`. Where it first waits for one alongside or from behind, it comes to that station no sooner than the way
-does. The driver steers for its way's offset `aimSeconds` (0.8 s, at least `aimLeast`, 4 m) of its
+**Driving it.** Each of those that hold the way somewhere (whom it runs into, and who is there while it waits) makes an
+end of the driver's plan (`PlanEnd`). Behind one ahead the driver comes no nearer than `stopGap` (2 m) and `headway` of
+its speed, or, behind one that stays, than it takes to go aside at `slope`; for one alongside or from behind it comes to
+that station no sooner than the way does. The plan keeps the strictest: the end before which the driver may drive slowest
+now, of equals the one whose rear is nearest. So nothing farther loosens what a nearer one asks. The driver steers for its way's offset `aimSeconds` (0.8 s, at least `aimLeast`, 4 m) of its
 speed ahead, by the arc there from where it is and heads, on top of the line's own curvature. A new way each plan is no
 new path to the driver: its plan's path stays the line.
 

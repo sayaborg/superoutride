@@ -25,15 +25,19 @@ const object = (s, l) => vehicle(s, l, 0, { length: 1, width: 1, standing: true 
  * The way the driver `self` finds among `others` between road `edges`: `at(s)`, its offset at station s, its timetable
  * `way`, and the end of its plan `behind` whom it waits for.
  */
-function find(others, { self = vehicle(0, 0, FREE), edges = 7, lapLength = null, speed = FREE } = {}) {
+function find(others, own = {}) {
+  const { self = vehicle(0, 0, FREE), edges = 7, ground = 15, lapLength = null, speed = FREE, until = Infinity } = own;
   const finder = createWayFinder({
     line: () => 0,
     roadEdges: () => ({ left: -edges, right: edges }),
-    groundEdges: () => ({ left: -15, right: 15 }),
+    groundEdges: () => ({ left: -ground, right: ground }),
     lapLength,
   });
   const way = createWay();
-  const end = finder.find(way, self, [self, ...others], () => speed, Infinity, 0);
+  // The speed a driver braking at 8 m/s² may have now before an end.
+  const allows = ({ s, clearance, gap, speed: kept }) =>
+    Math.sqrt(kept ** 2 + 16 * Math.max(0, s - clearance - gap - self.s));
+  const end = finder.find(way, self, [self, ...others], () => speed, until, 0, allows);
   return { way, at: (s) => wayOffset(way, s), behind: end && { ...end } };
 }
 // Beside a 2 m wide vehicle a 2 m wide driver keeps half the two widths plus `clearance`.
@@ -127,4 +131,63 @@ test('on a circuit a driver goes among the vehicles of other laps as among those
     const other = find([vehicle(40 + 1000 * laps, 0, 20)], { lapLength: 1000 });
     assert.deepEqual([...other.way.offsets], [...own.way.offsets]);
   }
+});
+
+// 14 m wide: beside it the road leaves no room, nor does the ground of `NARROW`.
+const WIDE = { width: 14 };
+const NARROW = { self: vehicle(0, 0, 30), speed: 30, ground: 7 };
+
+test('whom a driver waits for does not depend on the order it sees the others in', () => {
+  const orders = (list) =>
+    list.length < 2
+      ? [list]
+      : list.flatMap((one, i) => orders([...list.slice(0, i), ...list.slice(i + 1)]).map((rest) => [one, ...rest]));
+  const scenes = {
+    standing: [vehicle(60, 0, 0, { ...WIDE, length: 1, standing: true }), vehicle(62, 0, 0, WIDE)],
+    // The first two, abreast and equally fast, leave a place at once.
+    moving: [vehicle(40, -3, 15, { width: 5 }), vehicle(40, 2, 15, { width: 9 }), vehicle(47, 0, 15, WIDE)],
+    both: [vehicle(45, 0, 10, WIDE), vehicle(60, 0, 0, WIDE), vehicle(62, 0, 0, { ...WIDE, standing: true })],
+  };
+  for (const [name, others] of Object.entries(scenes)) {
+    const [first, ...rest] = orders(others).map((order) => {
+      const { way, behind } = find(order, NARROW);
+      return { offsets: [...way.offsets], times: [...way.times], behind };
+    });
+    assert.ok(first.behind, `${name}: it waits`);
+    for (const other of rest) assert.deepEqual(other, first, name);
+  }
+});
+
+test('nothing farther loosens the end a nearer one makes of the plan', () => {
+  const self = vehicle(0, 0, 60, { length: 2 });
+  const fixed = (s) => vehicle(s, 0, 0, { width: 3, length: 0, standing: true });
+  const own = { self, speed: 60, edges: 2, ground: 2 };
+  const alone = find([fixed(15)], own).behind;
+  assert.equal(alone.s, 15);
+  assert.deepEqual(find([fixed(15), fixed(41)], own).behind, alone);
+  // Nor one that leaves nearer the end of one that stays, and the other way about.
+  const slow = vehicle(20, 0, 5, WIDE),
+    stands = vehicle(60, 0, 0, WIDE);
+  assert.deepEqual(find([slow, stands], NARROW).behind, find([slow], NARROW).behind);
+});
+
+test('a driver waits for the one in its way however many others it sees', () => {
+  const beside = Array.from({ length: 2 ** 15 }, () => object(60, 100));
+  const alone = find([vehicle(60, 0, 0, WIDE)], NARROW).behind;
+  assert.equal(alone.s, 60);
+  assert.deepEqual(find([...beside, vehicle(60, 0, 0, WIDE)], NARROW).behind, alone);
+});
+
+test('a driver waits, however long, where another way leads into something that stays', () => {
+  const size = { width: 1, length: 1 };
+  const self = vehicle(0, 0, 5, size);
+  const slow = [-1.6, 1.6].map((l) => vehicle(0.1, l, 0.51, size));
+  const { way } = find([vehicle(5, 0, 0, { width: 0.2, length: 1, standing: true }), ...slow], {
+    self,
+    speed: 5,
+    until: 5,
+  });
+  assert.equal(way.count, 1);
+  assert.ok(Math.abs(way.offsets[1]) >= 1, `${way.offsets[1]} beside it`);
+  assert.ok(way.times[1] > 12, `${way.times[1]} s`);
 });

@@ -166,11 +166,11 @@ test('a rival outside the window runs as a point and drives its vehicle again on
   for (let i = 1; i < crossings.length; i++) assert.ok(crossings[i] > crossings[i - 1]);
 });
 
-test('a rival in the window behind the stopped player keeps clear of the traffic there and passes it', async () => {
+test('a rival coming from behind the stopped player keeps clear of the traffic there and passes it', async () => {
   const PLACED = 3000;
   let passed = 0,
     overlaps = 0,
-    behindSteps = 0;
+    steps = 0;
   const aheadOf = new Map();
   await run({
     rivals: 1,
@@ -200,8 +200,9 @@ test('a rival in the window behind the stopped player keeps clear of the traffic
         );
         return;
       }
-      if (tick < PLACED || rival.actor.vehicle.course.s >= p) return;
-      behindSteps++;
+      // From there to 200 m past the player: where on the way it passes depends on the corners it meets the traffic in.
+      if (tick < PLACED || rival.actor.vehicle.course.s >= p + 200) return;
+      steps++;
       for (const t of race.traffic) {
         if (footprintsOverlap(footprint(rival.actor), footprint(t))) overlaps++;
         const ahead = t.vehicle.course.s > rival.actor.vehicle.course.s;
@@ -210,7 +211,7 @@ test('a rival in the window behind the stopped player keeps clear of the traffic
       }
     },
   });
-  assert.ok(behindSteps > 0);
-  assert.equal(overlaps, 0, 'the rival ran into traffic behind the player');
-  assert.ok(passed > 0, 'the rival passed no traffic behind the player');
+  assert.ok(steps > 0);
+  assert.equal(overlaps, 0, 'the rival ran into traffic');
+  assert.ok(passed > 0, 'the rival passed no traffic');
 });

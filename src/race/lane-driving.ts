@@ -150,10 +150,22 @@ export function createLaneDriving(options: {
   const planWay = (driven: PresentVehicle, way: Way, domain: DrivingDomain): void => {
     const { driver, workspace } = driven.driving!;
     const { vehicle, sighting } = driven;
-    planDriving(road, vehicle, driver, laneField.lineL, workspace, domain, null, true);
+    // A way reads the plan as far as it goes, so the plan reads the whole lookahead. A drift driver's drives otherwise by
+    // how far it reads: until AW-3 replaces it, it reads as it does alone, and the speeds hold beyond.
+    const whole = driver.drift === null;
+    planDriving(road, vehicle, driver, laneField.lineL, workspace, domain, null, true, whole);
     node.node = 0;
-    const end = wayFinder.find(way, sighting, sightings, speedAt(workspace), route.end, now);
-    if (end) planDriving(road, vehicle, driver, laneField.lineL, workspace, domain, end, true);
+    const speed = Math.hypot(vehicle.longitudinalSpeed, vehicle.lateralSpeed);
+    const end = wayFinder.find(
+      way,
+      sighting,
+      sightings,
+      speedAt(workspace),
+      whole ? workspace.stations[workspace.count]! : route.end,
+      now,
+      (behind) => driver.terms.endSpeedSquared(driver, sighting.s, speed, behind),
+    );
+    if (end) planDriving(road, vehicle, driver, laneField.lineL, workspace, domain, end, true, whole);
   };
   const aimOf = ({ vehicle }: PresentVehicle, way: Way) => wayAim(way, vehicle.course.s, vehicle.speed);
   const driveWay = (driven: PresentVehicle, way: Way, domain: DrivingDomain): DrivingInput => {

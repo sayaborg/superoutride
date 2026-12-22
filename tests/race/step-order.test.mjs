@@ -161,7 +161,10 @@ test('drivers decide from the front of the road to the back, whatever their orde
     }
     race.advance(idle);
     return [front, back].map((index) => {
-      const { count, stations, times, offsets } = race.rivals[index].body.driving.way;
+      const { way, workspace } = race.rivals[index].body.driving;
+      const { count, stations, times, offsets } = way;
+      // Its times are at speeds its plan has read.
+      assert.ok(workspace.stations[workspace.count] >= stations[count]);
       return { count, stations: [...stations], times: [...times], offsets: [...offsets] };
     });
   };

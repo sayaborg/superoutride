@@ -8,7 +8,13 @@ import { createPlanCoordinateReader } from '../../src/course/geometry/plan-coord
 import { compilePlanPath } from '../../src/course/geometry/plan-path.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
 import { createVehicleLimits } from '../../src/vehicle/vehicle-limits.js';
-import { compilePlannedDriver, createPlannedDriverWorkspace, plannedSpeed } from '../../src/race/planned-driver.js';
+import {
+  compilePlannedDriver,
+  createPlannedDriverWorkspace,
+  planDriving,
+  plannedFreeSpeed,
+  plannedSpeed,
+} from '../../src/race/planned-driver.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 
 const content = await readDeliveredContent();
@@ -67,11 +73,44 @@ test('a driver of the least utilization still plans to drive and to brake', () =
   );
   const domain = { start: 0, end: 490, terminal: null };
   for (const utilization of [0.004, 0.005, 0.01]) {
-    const least = compilePlannedDriver(model, limits, utilization, 90, true, 'grip');
-    const hundredth = compilePlannedDriver(model, limits, 0.01, 90, true, 'grip');
+    const least = compilePlannedDriver(model, limits, utilization, 90, 'grip');
+    const hundredth = compilePlannedDriver(model, limits, 0.01, 90, 'grip');
     assert.equal(least.braking, hundredth.braking, `${utilization}`);
     const speed = plannedSpeed(road, 0, least, 0, domain);
     assert.ok(speed > 0, `${utilization}: ${speed} m/s`);
     assert.equal(speed, plannedSpeed(road, 0, hundredth, 0, domain), `${utilization}`);
   }
+});
+
+// A plan stops reading where nothing farther changes the driver's input now; whoever reads its speeds farther ahead, as
+// a way does, asks for the whole of it.
+test('a whole plan knows the end of the road, and a corner, beyond what the input now needs', () => {
+  const slow = compilePlannedDriver(model, limits, 1, 15, 'grip');
+  const flat = { sampleDifferential: (_s, out) => Object.assign(out, { y: 0, dYdS: 0 }) };
+  const material = Object.freeze({ id: 'ROAD', gripFactor: 1, rollingResistance: 0.01 });
+  const roadOf = (segments) => {
+    const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, segments);
+    const coordinates = createPlanCoordinateReader(plan.segments, plan.length, (_s, out) =>
+      Object.assign(out, { left: -8, right: 8 }),
+    );
+    return { coordinates, height: flat, surfaces: { sample: () => material, tread: () => null } };
+  };
+  const car = { course: { s: 0, l: 0 }, longitudinalSpeed: 15, lateralSpeed: 0 };
+  const speedAt = (road, domain, s, whole) => {
+    const ws = createPlannedDriverWorkspace();
+    planDriving(road, car, slow, 0, ws, domain, null, false, whole);
+    return plannedFreeSpeed(ws, s, { node: 0 });
+  };
+  const straight = roadOf([{ kind: 'straight', length: 600 }]);
+  const ending = { start: 0, end: 110, terminal: 110 };
+  assert.equal(speedAt(straight, ending, 105, true), 0);
+  assert.ok(speedAt(straight, ending, 105, false) > 14);
+  const bend = roadOf([
+    { kind: 'straight', length: 90 },
+    { kind: 'arc', radius: 5, turn: Math.PI },
+    { kind: 'straight', length: 500 },
+  ]);
+  const open = { start: 0, end: 600, terminal: null };
+  assert.ok(speedAt(bend, open, 100, true) < 12);
+  assert.ok(speedAt(bend, open, 100, false) > 14);
 });
