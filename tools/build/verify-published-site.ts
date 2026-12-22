@@ -112,12 +112,17 @@ let failure: unknown;
 for (let attempt = 1; attempt <= 10; attempt++) {
   let userDataDirectory: string | undefined;
   try {
-    const response: Response = await fetch(new URL(`version.txt?verify=${sha}`, root), {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(30000),
-    });
-    assert.equal(response.status, 200, 'Public version is unavailable');
-    assert.equal((await response.text()).trim(), sha, 'Public version has not propagated');
+    // Each page at the root opens this build and no other.
+    for (const page of ['index.html', 'course-viewer.html']) {
+      const response: Response = await fetch(new URL(`${page}?verify=${sha}`, root), {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(30000),
+      });
+      assert.equal(response.status, 200, `${page} is unavailable`);
+      const text = await response.text();
+      assert.ok(text.includes(`'./build/${sha}/`), `${page} does not open this build yet`);
+      assert.ok(!text.includes('./dist/'), `${page} opens dist`);
+    }
     const content = await loadContentManifest(new URL(`build/${sha}/delivery/`, root));
     userDataDirectory = await mkdtemp(path.join(tmpdir(), 'superoutride-startup-'));
     // A URL that names a course starts its run directly; the first indexed course is the default. DEV adds the

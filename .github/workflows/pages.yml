@@ -14,8 +14,9 @@ permissions:
   pages: write
   id-token: write
 
-# A push to main is the one run that publishes, each after the one before it; a pull request's newer run replaces its
-# older one. An edit that does not change the base runs alone, so it never cancels a run in progress.
+# A push to main is the one run that publishes, one at a time: a push waits for the run in progress and a newer push
+# takes its place, so what is published is the newest that passed, and a push between may never be. A pull request's
+# newer run replaces its older one. An edit that does not change the base runs alone, so it never cancels a run in progress.
 concurrency:
   group: pages-${{ github.event_name }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -58,15 +59,15 @@ jobs:
           BUILD_ID: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p "_site/build/${BUILD_ID}"
-          cp index.html course-viewer.html build-entry.js styles.css _site/
+          cp index.html course-viewer.html build-entry.js _site/
           cp styles.css "_site/build/${BUILD_ID}/styles.css"
-          sed -i "s|href=\"./styles.css\"|href=\"./build/${BUILD_ID}/styles.css\"|" _site/index.html
+          # Each page names this build: what it opens and its style sheet. The check below finds none that does not.
+          sed -i "s|\./dist/|./build/${BUILD_ID}/|g; s|\./styles.css|./build/${BUILD_ID}/styles.css|" _site/*.html
 
           # Commit-versioned build path is the browser authority. Because every relative
           # ESM import stays under this directory, a new deployment cannot mix old and
           # new cached modules.
           cp -R dist/. "_site/build/${BUILD_ID}/"
-          printf '%s\n' "${BUILD_ID}" > _site/version.txt
           touch _site/.nojekyll
 
       # The published startup check, against the staged site served locally, before anything is deployed: a build

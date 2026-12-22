@@ -211,14 +211,14 @@ The site serves two pages, the game and the [course viewer](#course-viewer); not
 its files under `content/` and the commands alone write. Run `npm run build`, then serve the repository root with
 `python3 -m http.server 8000`, and open `http://localhost:8000/course-viewer.html`.
 
-On Pages the same `tools/...` paths live beneath `build/<commit>/`, where `<commit>` is the published `version.txt`
-value. The viewer, its worker, chunk and stylesheet resolve within that one build.
+On Pages the same `tools/...` paths live beneath `build/<commit>/`. The viewer, its worker, chunk and stylesheet resolve
+within that one build.
 
-Both pages at the site's root, the game's `index.html` and `course-viewer.html`, find their build one way
-([`build-entry.js`](../build-entry.js), `buildUrl`): without `version.txt` (a 404) it is local development and opens
-`dist/`; with a commit in it, the published build `build/<commit>/`. A published page never opens `dist/`: when
-`version.txt` gives no answer, its text breaks off, another failure or no commit, or the build is not served, the page
-says why, with a retry.
+Both pages at the site's root, the game's `index.html` and `course-viewer.html`, name their build themselves: `dist/` in
+the source, and in its place `build/<commit>/` in a published page, written as the site is staged
+([Pages workflow](../.github/workflows/pages.yml)). They open it one way ([`build-entry.js`](../build-entry.js),
+`openBuild`): where the build cannot be read, as from a page kept from before a newer build took its place, the page says
+so, with a retry that asks for the page anew.
 
 ### Sprite command
 
@@ -264,9 +264,8 @@ its changes are made from, applies them, and closes it.
 ### Course viewer
 
 The course viewer shows a course in true perspective, from any angle, so its structure (a band repeating sideways, a
-picture folding at its anchor, a road coming near itself) can be judged; it edits nothing. It has one address, `course-viewer.html` at the site root (the game's DEV panel links to it as COURSE), which opens the course viewer of the build `version.txt` names,
-`build/<commit>/tools/course-viewer/course-viewer.html` (without `version.txt`,
-`dist/tools/course-viewer/course-viewer.html`). The address names the view's place, `?course=<id>&section=<id>&s=<m>` (the Section and station of its focus);
+picture folding at its anchor, a road coming near itself) can be judged; it edits nothing. It has one address, `course-viewer.html` at the site root (the game's DEV panel links to it as COURSE), which opens its build's course viewer,
+`build/<commit>/tools/course-viewer/course-viewer.html` (`dist/tools/course-viewer/course-viewer.html` in the source). The address names the view's place, `?course=<id>&section=<id>&s=<m>` (the Section and station of its focus);
 an address whose Section or station the course does not have opens the course at its start from above, and the page says so.
 
 The view offers every course its build's manifest delivers and loads only the chosen one, through the game's delivery
@@ -787,18 +786,17 @@ courses a class runs are timed, since only RACE has the clock. A saved product t
 input error of that document (`parse_failure` at its root), as for course documents. The build lays the returned files
 out with the delivery layout and writes them, the manifest last.
 
-| Output                        | Use                                                 |
-| ----------------------------- | --------------------------------------------------- |
-| `dist/delivery/manifest.json` | Delivery index and digest authority                 |
-| `dist/delivery/<path>`        | Each manifest entry above                           |
-| `_site/build/<commit>/`       | Complete commit-versioned Pages build               |
-| `_site/version.txt`           | Published build identifier                          |
-| `_site/build-entry.js`        | The root pages' one way to their build (`buildUrl`) |
+| Output                        | Use                                                  |
+| ----------------------------- | ---------------------------------------------------- |
+| `dist/delivery/manifest.json` | Delivery index and digest authority                  |
+| `dist/delivery/<path>`        | Each manifest entry above                            |
+| `_site/build/<commit>/`       | Complete commit-versioned Pages build                |
+| `_site/build-entry.js`        | The root pages' one way to their build (`openBuild`) |
 
 Dependencies, caches, dist, previews and Pages staging are generated rather than committed source.
 Pages serves one complete commit-versioned ESM build, including its relative module URLs.
-After `npm ci`, `node --import tsx tools/build/verify-published-site.ts <Pages URL> <commit>` checks the public version
-and starts the served game in headless Chrome with a URL naming the course index's first course, so its run starts
+After `npm ci`, `node --import tsx tools/build/verify-published-site.ts <Pages URL> <commit>` checks that the
+root's pages open this build and starts the served game in headless Chrome with a URL naming the course index's first course, so its run starts
 directly, and `dev=1`, whose performance HUD only rendered frames fill: the check passes once it has text, read over the
 DevTools protocol within 60 s of real time. It waits in real time, not on a virtual-time budget: Chrome advances virtual
 time to the next timer whenever the page waits on real I/O, so a budget's reach depends on the machine. The 60 s
@@ -807,7 +805,7 @@ killed if it has not exited by then. `CHROME_BIN` selects a local Chromium execu
 The Pages workflow runs it twice: every build, a pull request's included, stages the site under its exact source
 commit and checks it served locally (`http://127.0.0.1:8000/`) before anything is deployed, so a build whose site
 cannot start never reaches main; a push to main checks the deployed site again. The directory checked is the artifact
-uploaded, so the deployed site is asked only for its version and what a start reads: Pages refuses a client that reads
+uploaded, so the deployed site is asked only for its pages and what a start reads: Pages refuses a client that reads
 thousands of files at once (429).
 
 ## Vehicle validation
