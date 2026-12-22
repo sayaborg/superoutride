@@ -137,7 +137,7 @@ async function assembleRun(course, scenario, policy) {
   assert.ok(entry, `${scenario.name}: missing selected vehicle`);
   const runClass = classed
     ? scenarioClass(course, scenario)
-    : fieldClass(course, entry.compiledVehicle.id, { rivals: scenario.rivals ?? 0 });
+    : fieldClass(course, definitions.vehicles, entry.compiledVehicle.id, { rivals: scenario.rivals ?? 0 });
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const plan = requireLoaded(
     planRun(
