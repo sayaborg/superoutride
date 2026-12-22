@@ -11,10 +11,10 @@ import {
   itemRules,
   readObjectTemplates,
   readScaledX,
-  readScenery,
   readSceneryType,
-  readStartTemplates,
   takesScaledX,
+  type SceneryItem,
+  type StartTemplate,
 } from './enduro-racer-road.js';
 import type { EnduroRacerPrograms } from './enduro-racer-rom.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
@@ -44,6 +44,8 @@ export interface ObjectSpot {
   readonly onRoad: boolean;
   /** What the object is, for the report: its scenery type or `start`. */
   readonly what: string;
+  /** The tables' records it came from: its own, a thing of several pieces each piece's. */
+  readonly records: readonly (SceneryItem | StartTemplate)[];
 }
 
 /**
@@ -76,7 +78,11 @@ const DRAW_READ = 0x907e;
  * item (0xCC16), the scenery's at position 0 the first items at the first tick. The road position gains less than a
  * position a tick, so they pass a position at a time, those at one position in their order.
  */
-export function sceneryObjects({ main, mainInstructions: code }: EnduroRacerPrograms) {
+export function sceneryObjects(
+  { main, mainInstructions: code }: EnduroRacerPrograms,
+  items: readonly SceneryItem[],
+  templates: readonly StartTemplate[],
+) {
   instruction(
     code,
     OBJECTS_RUN,
@@ -93,7 +99,7 @@ export function sceneryObjects({ main, mainInstructions: code }: EnduroRacerProg
   instruction(code, START_ROUTINE, [0x2b7c, 0, PASSING], "the start's objects turning to scenery");
   instruction(code, DRAW_INSERT, [0xbe90, 0x6f08], "the draw list's insertion");
   instruction(code, DRAW_READ, [0x2a60], "the draw list's reading");
-  const starts = readStartTemplates(main).map((t) => t.address);
+  const starts = templates.map((t) => t.address);
   const held = readObjectTemplates(main).flatMap((template, object) => {
     const routine = long(main, template + 2);
     if (starts.includes(template) && routine !== START_ROUTINE)
@@ -102,7 +108,6 @@ export function sceneryObjects({ main, mainInstructions: code }: EnduroRacerProg
       ? [{ object, template, at: long(main, template + 0x10) }]
       : [];
   });
-  const items = readScenery(main);
   const shows: number[] = [];
   for (let road = 0; road < Infinity; road = Math.min(...held.map((o) => o.at))) {
     for (let passing = held.filter((o) => o.at <= road); passing.length; passing = held.filter((o) => o.at <= road))
@@ -169,19 +174,24 @@ export function acrossPixels(programs: EnduroRacerPrograms) {
 }
 
 /**
- * The objects at `unit` metres a lateral unit as they come out, their pictures not yet named: the scenery table's items
- * (a scaled item of types 0x48–0x4E its x from the scaled types' x, its height its own) and the start's templates at
+ * The objects at `unit` metres a lateral unit as they come out, their pictures not yet named: the scenery table's `items`
+ * (a scaled item of types 0x48–0x4E its x from the scaled types' x, its height its own) and the start's `templates` at
  * their position, each with the object that shows it (`sceneryObjects`).
  */
-export function enduroRacerObjects(programs: EnduroRacerPrograms, unit: number): ObjectPiece[] {
+export function enduroRacerObjects(
+  programs: EnduroRacerPrograms,
+  items: readonly SceneryItem[],
+  templates: readonly StartTemplate[],
+  unit: number,
+): ObjectPiece[] {
   const { main, mainInstructions } = programs;
   const { pixelUnits } = objectZoom(programs);
-  const objects = sceneryObjects(programs);
+  const objects = sceneryObjects(programs, items, templates);
   const pieces: ObjectPiece[] = [];
   const lift = (pixels: number) => pixels * pixelUnits * PIXEL_ASPECT * unit;
   const rules = itemRules(mainInstructions);
   const scaledX = readScaledX(main, rules.scaled);
-  readScenery(main).forEach((item, k) => {
+  items.forEach((item, k) => {
     if (item.anchor !== undefined && item.anchor !== BOTTOM_MIDDLE)
       throw romDiffers(`The scenery item at ${item.position} stands by placement ${item.anchor}`);
     const type = readSceneryType(main, item.type);
@@ -202,9 +212,10 @@ export function enduroRacerObjects(programs: EnduroRacerPrograms, unit: number):
       what: item.type.toString(16),
       object: objects.items[k]!,
       unit: `items at ${item.position}`,
+      records: [item],
     });
   });
-  for (const template of readStartTemplates(main)) {
+  for (const template of templates) {
     if (template.anchor !== BOTTOM_MIDDLE) throw romDiffers(`A start template stands by placement ${template.anchor}`);
     pieces.push({
       position: template.position,
@@ -222,6 +233,7 @@ export function enduroRacerObjects(programs: EnduroRacerPrograms, unit: number):
       what: 'start',
       object: objects.start(template.address),
       unit: 'start',
+      records: [template],
     });
   }
   return pieces;

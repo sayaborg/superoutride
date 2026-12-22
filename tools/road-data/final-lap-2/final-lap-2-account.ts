@@ -3,7 +3,14 @@
  * each table its display routines read, over the four courses, how many records the conversion placed.
  */
 import { instruction } from '../cpu/program-words.js';
-import { accountRow, readAccount, tally, type NotPlacedReason } from '../shared/read-account.js';
+import {
+  accountRow,
+  readAccount,
+  recordsRow,
+  tally,
+  wholeTable,
+  type NotPlacedReason,
+} from '../shared/read-account.js';
 import { paletteAddress } from '../namco-system-2/display.js';
 import { layerColors } from '../namco-system-2/tiles.js';
 import { COURSE_IDS } from './final-lap-2-constants.js';
@@ -16,10 +23,12 @@ const ROAD_GROUPS = 128;
 
 /** What the conversion placed, by the records it read. */
 export interface AccountCourses {
-  /** Each course's class 3 objects (the master's 0xD778) and whether each kind's picture shows (it is placed). */
+  /** The objects' records the courses' sprites came from, of either class. */
+  readonly placed: ReadonlySet<Scenery>;
+  /** Each course's class 3 objects (the master's 0xD778) and whether each kind's picture shows. */
   readonly scenery: readonly (readonly Scenery[])[];
   readonly shows: (kind: number) => boolean;
-  /** Each course's class 5 objects, the underpass, all placed where its picture is made. */
+  /** Each course's class 5 objects, the underpass, and whether its picture is made. */
   readonly underpasses: readonly (readonly Scenery[])[];
   readonly underpassPlaced: boolean;
   /**
@@ -136,27 +145,29 @@ export function finalLap2Account(p: FinalLap2, courses: AccountCourses) {
   // read into the course's surface.
   const [pictures] = instruction(p.slave, 0x141c, [0x41f9, 0x0000, null], 'the road pictures');
   for (const c of c4) inData(p, long(p.slave, pictures! + 4 * c) + ROAD_GROUPS - 1);
-  const groups = c4.length * ROAD_GROUPS;
   return readAccount([
-    accountRow({
+    recordsRow({
       table: 'objects (class 3)',
       read: 'M 0xD778',
-      ...tally(courses.scenery.flat(), (o) => (courses.shows(o.kind) ? 'placed' : 'empty')),
+      records: courses.scenery.flat(),
+      placed: courses.placed,
+      rest: (o) => (courses.shows(o.kind) ? 'unread' : 'empty'),
     }),
-    accountRow({
+    recordsRow({
       table: 'the underpass (class 5)',
       read: 'M 0xD778',
-      ...tally(courses.underpasses.flat(), () => (courses.underpassPlaced ? 'placed' : 'unread')),
+      records: courses.underpasses.flat(),
+      placed: courses.placed,
     }),
-    accountRow({ table: "face 0's first tiles", read: 'M 0x2EE0', records: c4.length, placed: c4.length }),
+    wholeTable("face 0's first tiles", 'M 0x2EE0', c4.length),
     accountRow({
       table: "the front's lists",
       read: 'S 0x2030',
       ...sum(courses.fronts.map((f) => f.words)),
     }),
-    accountRow({ table: "the front's sections", read: 'M 0x64E0', records: sectionChanges, placed: sectionChanges }),
+    wholeTable("the front's sections", 'M 0x64E0', sectionChanges),
     accountRow({ table: "the palette list, every set's", read: 'M 0x374A', ...common }),
     accountRow({ table: "the palette lists, the race's", read: 'M 0x374A', ...sum(courseLoads) }),
-    accountRow({ table: "the road's pictures", read: 'S 0x1400', records: groups, placed: groups }),
+    wholeTable("the road's pictures", 'S 0x1400', c4.length * ROAD_GROUPS),
   ]);
 }

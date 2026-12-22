@@ -2,7 +2,7 @@
  * OUTRUN's read account ([OUTRUN road data](../../../docs/outrun-road-data.md#outruns-read-account)): for each table its
  * display routines read, its records over the roads raised, those the outputs show and why the rest are not shown.
  */
-import { accountRow, readAccount, tally, type NotPlacedReason } from '../shared/read-account.js';
+import { accountRow, readAccount, tally, wholeTable, type NotPlacedReason } from '../shared/read-account.js';
 import { instruction } from '../cpu/program-words.js';
 import type { Colors } from '../out-run-hardware/road-tables.js';
 import { OUTRUN_ROUTES } from './outrun-constants.js';
@@ -79,7 +79,7 @@ export function outrunAccount(
       return colors.words.map((w, k) => (name !== 'centreLine' && k < 2) || w === shown.words[k % 2]);
     });
   const goals = [...inputs.goals].flatMap((g) => goalSceneReads(main, g));
-  const perStage = (table: string, read: string) => accountRow({ table, read, ...tally(stages, () => 'placed') });
+  const perStage = (table: string, read: string) => wholeTable(table, read, stages.length);
   return readAccount([
     accountRow({ table: "scenery types' entries", read: 'M 0x3CB2', ...tally(entries.values(), across) }),
     accountRow({

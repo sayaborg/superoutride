@@ -147,6 +147,7 @@ export function enduroRacerJoining(
       ),
       onRoad: false,
       what: members.map((m) => m.what).join('+'),
+      records: members.flatMap((m) => m.records),
       order: thingOrder(thing),
     };
   });

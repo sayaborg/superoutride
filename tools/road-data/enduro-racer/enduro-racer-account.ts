@@ -2,10 +2,10 @@
  * ENDURO RACER's read account ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-read-account)):
  * for each table its display routines read, over its five stages, how many records the conversion placed.
  */
-import { accountRow, readAccount, tally } from '../shared/read-account.js';
+import { accountRow, readAccount, recordsRow, tally, wholeTable } from '../shared/read-account.js';
 import type { EnduroRacerPrograms } from './enduro-racer-rom.js';
 import { readLayer, readTilePalettes, SOURCED_PALETTES } from './enduro-racer-backgrounds.js';
-import { readFords, readJumps, readScenery, readStartTemplates, readStripes } from './enduro-racer-road.js';
+import { readFords, readJumps, readStripes, type SceneryItem, type StartTemplate } from './enduro-racer-road.js';
 
 /** The words a stage's road and ground colors load: palette 0x38–0x3F and background colors 0x7D0–0x7D7. */
 const STAGE_COLORS = 8;
@@ -22,22 +22,22 @@ const GROUND_DRAWN = new Set([0, 1, 2, 3]);
 const STRIPE_STEP_BYTES = 16;
 
 /**
- * ENDURO RACER's account: the scenery table's items and the start's templates, all placed; the jumps, each placed where
- * a ramp's slope is laid (`slopes`); the layers' columns, the tile palettes a layer's tile word names, the skies and
+ * ENDURO RACER's account: the scenery table's items and the start's templates, `read`, each placed where an object laid
+ * came from it (`objects`); the jumps, each placed where a ramp's slope is laid (`slopes`); the layers' columns, the tile palettes a layer's tile word names, the skies and
  * the back layers' offsets; the road's and ground's colors, the words the course draws; the fords where water is laid
  * (`water`, positions); and the stripes' pattern's steps.
  */
 export function enduroRacerAccount(
   programs: EnduroRacerPrograms,
   stages: number,
+  read: { readonly scenery: readonly SceneryItem[]; readonly templates: readonly StartTemplate[] },
   placed: {
+    readonly objects: ReadonlySet<SceneryItem | StartTemplate>;
     readonly slopes: readonly { readonly mound: number }[];
     readonly water: readonly (readonly number[])[];
   },
 ) {
   const { main, sub } = programs;
-  const items = readScenery(main).length;
-  const templates = readStartTemplates(main).length;
   const sloped = new Set(placed.slopes.map((s) => s.mound));
   const stageList = Array.from({ length: stages }, (_, s) => s);
   const layers = (which: 'front' | 'back') =>
@@ -79,17 +79,17 @@ export function enduroRacerAccount(
   );
   const steps = readStripes(sub).length / STRIPE_STEP_BYTES;
   return readAccount([
-    accountRow({
+    recordsRow({
       table: 'scenery table',
       read: 'M 0xCC22',
-      records: items,
-      placed: items,
+      records: read.scenery,
+      placed: placed.objects,
     }),
-    accountRow({
+    recordsRow({
       table: "start's templates",
       read: 'M 0xCB5C',
-      records: templates,
-      placed: templates,
+      records: read.templates,
+      placed: placed.objects,
     }),
     accountRow({
       table: 'jumps',
@@ -99,11 +99,11 @@ export function enduroRacerAccount(
     accountRow({ table: 'front layers', read: 'M 0xD316', ...layers('front') }),
     accountRow({ table: 'back layers', read: 'M 0xD38A', ...layers('back') }),
     accountRow({ table: 'tile palettes', read: 'M 0x1C36', ...palettes }),
-    accountRow({ table: 'skies', read: 'M 0xD878', records: stages, placed: stages }),
-    accountRow({ table: "back layers' offsets", read: 'M 0xD05E', records: stages, placed: stages }),
+    wholeTable('skies', 'M 0xD878', stages),
+    wholeTable("back layers' offsets", 'M 0xD05E', stages),
     accountRow({ table: 'road colors', read: 'M 0xD8B2', ...road }),
     accountRow({ table: 'ground colors', read: 'M 0xD8A4', ...ground }),
     accountRow({ table: 'fords', read: 'M 0xD7E8', ...fords }),
-    accountRow({ table: 'stripes', read: 'S 0xC36', records: steps, placed: steps }),
+    wholeTable('stripes', 'S 0xC36', steps),
   ]);
 }
