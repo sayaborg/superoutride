@@ -1,4 +1,4 @@
-import { materialOuterEdges } from './course-coordinate-domain.js';
+import type { MaterialOuterEdges } from './course-coordinate-domain.js';
 import type { StripMaterial } from './strip-material.js';
 import type { SurfaceMaterial } from './surface-material.js';
 import type { CourseTread, CourseTreads } from './course-treads.js';
@@ -25,8 +25,11 @@ export interface CourseGround {
  * has one rule: beyond a limit the ground reads the material at the limit itself, the outermost covered material at
  * that station; inside the limits it is the material table, where material-free ground is a hole.
  */
-export function compileCourseGround(material: StripMaterial, treads: CourseTreads, path: string): CourseGround {
-  const edges = materialOuterEdges(material, path);
+export function compileCourseGround(
+  material: StripMaterial,
+  edges: MaterialOuterEdges,
+  treads: CourseTreads,
+): CourseGround {
   const limits = { left: 0, right: 0 };
   return Object.freeze({
     material,
