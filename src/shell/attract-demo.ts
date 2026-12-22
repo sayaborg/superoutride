@@ -232,7 +232,10 @@ export function createAttractDemo(
       // The film is drawn into the scene layer, which shows through the frame wherever it is left unwritten.
       const scene = sceneLayer();
       film.draw(scene);
-      if (left?.length !== scene.pixels.length) left = new Uint16Array(scene.pixels.length);
+      left ??= new Uint16Array(scene.pixels.length);
+      // A frame of another size is not thinned over: the change of picture under way ends there.
+      if (left.length !== scene.pixels.length)
+        [left, thinning] = [new Uint16Array(scene.pixels.length), THINNING_STEPS];
       if (thinning < THINNING_STEPS)
         thinLines(scene.pixels, left, scene.width, scene.height, (thinning + 1) / THINNING_STEPS, sceneFineness(scene));
       left.set(scene.pixels);

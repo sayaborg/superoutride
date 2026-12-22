@@ -19,8 +19,9 @@ scene layer's; line thinning, counted in logical lines, takes the lines not yet 
 frame last presented. The canvas is the scene layer's size, with image smoothing disabled. The player's RESOLUTION setting chooses `m`
 as `max(80, min(step's m, display's m))`: the steps `320x240` (`m` 80, as before), `640x480` (160), `960x720` (240), `1280x960` (320)
 and `MAX` (no bound), the display's `m` the greatest whose `4m × 3m` fits the canvas as shown times
-`devicePixelRatio`; a step finer than the display draws at the display's. It is taken anew from the next frame
-whenever that changes (a turn, full screen, a window's size). DEV overlays draw in logical pixels. A shared driving scene supplies the game and headless
+`devicePixelRatio`; a step finer than the display draws at the display's. Each frame takes it as it
+begins, before anything is drawn, so a turn, full screen or a window's size shows no frame but a whole one; while lines
+thin the frame keeps the held frame's size. DEV overlays draw in logical pixels. A shared driving scene supplies the game and headless
 previews. All selected course, image, ground and run inputs are ready before driving starts. A
 failed run assembly shows LOAD FAILED in the frame without reloading the page; an incomplete run stays inactive.
 
