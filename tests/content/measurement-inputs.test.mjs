@@ -103,8 +103,8 @@ test('what is measured again, and why: a color, a value, the course and the same
     [TIMES, 'measure', '/racingLinesSha256', all],
   ]);
   // Those lines solved again to the same shape: its reference times alone.
-  const solve = () => ({ ...lines, lengthWeight: lines.lengthWeight + 1 });
-  const solved = await planMeasurement(store(), heavier, { solve });
+  const reweighed = new Map([['tsukuba', { ...lines, lengthWeight: lines.lengthWeight + 1 }]]);
+  const solved = await planMeasurement(store(), heavier, { solved: reweighed });
   assert.deepEqual(solved.times.get('tsukuba').product.vehicles, ['GOLF_GTI_16V']);
   assert.equal(solved.times.get('tsukuba').product.at, `/vehicles/${row(times)}/vehicleSha256`);
   // Solved to another shape: every run that drives them.
@@ -112,7 +112,7 @@ test('what is measured again, and why: a color, a value, the course and the same
     ...lines,
     lines: lines.lines.map((line) => ({ ...line, laterals: line.laterals.map((l) => l + 0.2) })),
   };
-  const other = await planMeasurement(store(), heavier, { solve: () => moved });
+  const other = await planMeasurement(store(), heavier, { solved: new Map([['tsukuba', moved]]) });
   assert.deepEqual(other.times.get('tsukuba').product.vehicles, all);
   // Its engine's idle, where its torque curve begins: its loudness too.
   const idle = await golf('vehicle', (value) => {

@@ -11,7 +11,6 @@ import {
 import { racingLinesSha256, type RacingLineDocument } from '../../src/content/racing-line.js';
 import { createRunVehicle, runVehicleSha256, type RunVehicle } from '../../src/content/run-vehicle.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
-import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import type { CompiledContent } from './compile-content.js';
 import { MEASURED_PLACE } from './content-places.js';
 import type { ContentStore } from './content-store.js';
@@ -64,21 +63,21 @@ export interface PlanOptions {
   /** Take nothing saved as current. */
   readonly everything?: boolean;
   /**
-   * Solves a course's racing lines, which its reference runs drive. Without it the reference times of a course whose
-   * lines are to be solved are to be measured too; with it they are judged by the lines solved.
+   * The racing lines solved since for the courses whose saved ones are not current, by course ID, which their reference
+   * times are judged by. The reference times of a course whose lines are still to be solved are to be measured too.
    */
-  readonly solve?: (course: CompiledCourse, timing: readonly MeasuredVehicle[]) => RacingLineDocument;
+  readonly solved?: ReadonlyMap<string, RacingLineDocument>;
 }
 
 /**
  * Plan the measured products saved in `store` for `content`: every course's racing lines, the reference times of each
- * course a class with a clock runs, the engine loudness, and whatever else lies in their place. Only racing lines are
- * measured here, by `solve`; nothing saved, whatever it is, stops the plan.
+ * course a class with a clock runs, the engine loudness, and whatever else lies in their place. A plan reads and
+ * judges alone: it measures and writes nothing, and nothing saved, whatever it is, stops it.
  */
 export async function planMeasurement(
   store: ContentStore,
   content: MeasuredContent,
-  { everything = false, solve }: PlanOptions = {},
+  { everything = false, solved }: PlanOptions = {},
 ) {
   const { definitions } = content;
   const names = new Set(await store.paths(MEASURED_PLACE));
@@ -95,15 +94,15 @@ export async function planMeasurement(
 
   const lineSha256 = await procedureSha256(RACING_LINE_PROCEDURE),
     referenceSha256 = await procedureSha256(REFERENCE_RUN);
-  const lines = new Map<string, JudgedFile<RacingLineDocument>>(),
+  const lines = new Map<string, JudgedLines>(),
     times = new Map<string, JudgedEntries<SavedReferenceVehicle, SavedReferenceTimes>>();
   for (const course of content.courses) {
     const timing = identified(measuring.racingLines.get(course.id) ?? []);
     const line = judgeFile(racingLinePath(course.id), await saved(racingLinePath(course.id)), everything, (input) =>
       admitted(readSavedRacingLines(course, lineSha256, timing, input)),
     );
-    const document = line.document ?? solve?.(course, timing) ?? null;
-    lines.set(course.id, { ...line, document });
+    const document = line.document ?? solved?.get(course.id) ?? null;
+    lines.set(course.id, { ...line, document, timing });
 
     const candidates = measuring.referenceTimes.get(course.id);
     if (!candidates) continue;
@@ -198,8 +197,6 @@ export async function planMeasurement(
       })),
     ],
     vehicles,
-    /** The reference run procedure's identity, which its entries are measured under. */
-    referenceSha256,
     /** Each vehicle's identity of what its loudness is measured from. */
     loudnessInputs: sources,
     /** The racing lines, and the reference times of each course a class with a clock runs, by course ID. */
@@ -207,6 +204,34 @@ export async function planMeasurement(
     times,
     loudness,
   };
+}
+
+/**
+ * What a delivery takes of a plan: every product as the plan judged it, complete, or each that is not kept as saved,
+ * with its reason.
+ */
+export type DeliverableProducts =
+  | {
+      readonly ok: true;
+      readonly lines: ReadonlyMap<string, RacingLineDocument>;
+      /** Each course's reference times by vehicle ID. */
+      readonly times: ReadonlyMap<string, ReadonlyMap<string, SavedReferenceVehicle>>;
+      readonly loudness: EngineLoudnessDocument;
+    }
+  | { readonly ok: false; readonly stale: readonly PlannedProduct[] };
+
+export function deliverableProducts(plan: Awaited<ReturnType<typeof planMeasurement>>): DeliverableProducts {
+  const stale = plan.products.filter(({ decision }) => decision !== 'keep');
+  const lines = new Map<string, RacingLineDocument>();
+  for (const [id, { document }] of plan.lines) if (document) lines.set(id, document);
+  const times = new Map([...plan.times].map(([id, { kept }]) => [id, kept]));
+  const loudness = plan.loudness.document;
+  return stale.length || !loudness ? { ok: false, stale } : { ok: true, lines, times, loudness };
+}
+
+/** A course's racing lines judged, with the vehicles that time them. */
+interface JudgedLines extends JudgedFile<RacingLineDocument> {
+  readonly timing: readonly MeasuredVehicle[];
 }
 
 /** A saved file judged: its answer, its text as saved (null when absent), and its document while it is current. */
@@ -220,6 +245,8 @@ interface JudgedFile<D> {
 interface JudgedEntries<E, D> extends JudgedFile<D> {
   /** Each vehicle's saved entry that reads as one, current or not: what a new measurement is compared with. */
   readonly previous: ReadonlyMap<string, E>;
+  /** Each vehicle's saved entry that is current. */
+  readonly kept: ReadonlyMap<string, E>;
   /** The file of the entries kept and those `measured`, by vehicle ID. */
   complete(measured: ReadonlyMap<string, E>): D;
 }
@@ -284,20 +311,22 @@ function judgeEntries<F, E extends { readonly vehicleId: string }, D>({
     savedValue(text, everything);
     requireFile(admitted(form));
   });
+  const rowsOf = new Map<unknown, Row<E>[]>();
+  for (const row of form.ok ? form.value.vehicles : [])
+    rowsOf.set(row.vehicleId, [...(rowsOf.get(row.vehicleId) ?? []), row]);
   const kept = new Map<string, E>(),
     previous = new Map<string, E>(),
     due: string[] = [];
   let first: AdmissionResult<unknown> | null = null;
   for (const id of vehicles) {
-    const rows = form.ok ? form.value.vehicles.filter(({ vehicleId }) => vehicleId === id) : [];
-    const [row] = rows;
-    if (rows.length === 1 && row!.entry.ok) previous.set(id, row!.entry.value);
+    const [row, second] = rowsOf.get(id) ?? [];
+    if (row?.entry.ok && !second) previous.set(id, row.entry.value);
     const current = admit('', () => {
       admitted(file);
-      if (rows.length !== 1)
-        staleMeasurement('/vehicles', row ? `${id} has more than one entry` : `${id} has no entry`);
-      const entry = admitted(row!.entry);
-      requireEntry(entry, row!.at);
+      if (!row) return staleMeasurement('/vehicles', `${id} has no entry`);
+      if (second) return staleMeasurement('/vehicles', `${id} has more than one entry`);
+      const entry = admitted(row.entry);
+      requireEntry(entry, row.at);
       return entry;
     });
     if (current.ok) kept.set(id, current.value);
@@ -307,7 +336,7 @@ function judgeEntries<F, E extends { readonly vehicleId: string }, D>({
     }
   }
   const complete = completed(vehicles, kept, build);
-  const judged = { text, previous, complete };
+  const judged = { text, previous, kept, complete };
   if (first) return { product: { path, ...measureFor(first), vehicles: due }, ...judged, document: null };
   const document = complete(new Map());
   return { product: { ...KEPT, path, ...(formatSavedJson(document) === text ? {} : REBUILT) }, ...judged, document };

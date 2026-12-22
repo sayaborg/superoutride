@@ -64,8 +64,8 @@ import { readCourseImages } from './read-course-images.js';
 import { courseFileSha256 } from './course-file-id.js';
 import { readCourseTimeBudgets } from '../../src/content/course-time-budgets.js';
 import { courseReferenceTimesProduct } from './course-reference.js';
-import { MEASUREMENT_STALE, referenceTimes } from './measured-products.js';
-import { planMeasurement, type MeasuredContent } from './measurement-plan.js';
+import { MEASUREMENT_STALE } from './measured-products.js';
+import { deliverableProducts, planMeasurement, type MeasuredContent } from './measurement-plan.js';
 import type { ContentStore } from './content-store.js';
 import { parseJson } from './parse-json.js';
 import {
@@ -643,11 +643,10 @@ function planOfferedRuns(
  * plan's reason. A run applies its class's margin to the delivered times.
  */
 async function measuredFiles(store: ContentStore, content: MeasuredContent): Promise<DeliveredFile[]> {
-  const { products, vehicles, lines, times, loudness } = await planMeasurement(store, content);
-  const stale = products.filter(({ decision }) => decision !== 'keep');
-  if (stale.length)
+  const products = deliverableProducts(await planMeasurement(store, content));
+  if (!products.ok)
     throw new ContentLoadError(
-      stale.map(({ path, at, reason }) =>
+      products.stale.map(({ path, at, reason }) =>
         Object.freeze({
           kind: 'input' as const,
           code: MEASUREMENT_STALE,
@@ -657,17 +656,17 @@ async function measuredFiles(store: ContentStore, content: MeasuredContent): Pro
         }),
       ),
     );
-  const files = [deliveredFile('engine-loudness', ENGINE_LOUDNESS_ID, encodeContentJson(loudness.document))];
-  for (const [id, { document }] of lines) files.push(deliveredFile('racing-line', id, encodeContentJson(document)));
-  for (const [id, { vehicleSha256 }] of vehicles)
-    for (const [courseId, { document }] of times) {
-      const vehicle = document!.vehicles.find((candidate) => candidate.vehicleId === id);
-      if (!vehicle) continue;
-      const course = content.courses.find((candidate) => candidate.id === courseId)!;
-      const product = courseReferenceTimesProduct(course, vehicleSha256, referenceTimes(vehicle));
+  const files = [deliveredFile('engine-loudness', ENGINE_LOUDNESS_ID, encodeContentJson(products.loudness))];
+  for (const [id, document] of products.lines)
+    files.push(deliveredFile('racing-line', id, encodeContentJson(document)));
+  for (const course of content.courses)
+    for (const [id, saved] of products.times.get(course.id) ?? []) {
+      const product = courseReferenceTimesProduct(course, saved);
       // The delivered times admit as a run admits them, here with no margin.
-      requireLoaded(readCourseTimeBudgets(course, vehicleSha256, 1, product, `reference-times/${courseId}/${id}.json`));
-      files.push(deliveredFile('reference-times', `${courseId}/${id}`, encodeContentJson(product)));
+      requireLoaded(
+        readCourseTimeBudgets(course, saved.vehicleSha256, 1, product, `reference-times/${course.id}/${id}.json`),
+      );
+      files.push(deliveredFile('reference-times', `${course.id}/${id}`, encodeContentJson(product)));
     }
   return files;
 }

@@ -17,8 +17,7 @@ failure propagation belongs to the vehicle layer, not course/race input validati
 ### Content admission toolkit
 
 [`core/admission.ts`](../src/core/admission.ts) is the one admission toolkit for authored formats and for the
-generated products (the content manifest, racing lines and reference times the game reads, and the
-reference reports the tools read), which carry format/version headers and are admitted with the same rules, unknown
+generated products (the content manifest, racing lines and reference times), which carry format/version headers and are admitted with the same rules, unknown
 fields included.
 Its shape readers check a JSON value and throw one `AdmissionError` addressed by a JSON Pointer:
 `readDocument` (format, then version, then the exact field set), `readRecord` (a JSON object

@@ -1,6 +1,5 @@
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import type { SERIES_RACING_LINES } from '../../src/content/series-catalog.js';
-import { courseBudgetLandmarks } from '../../src/content/course-time-budgets.js';
 import {
   RACING_LINE_FORMAT,
   createRacingLines,
@@ -21,11 +20,10 @@ import {
   readNumber,
   readRecord,
   readString,
+  requireAdmission,
   type AdmissionResult,
 } from '../../src/core/admission.js';
 import { SHA256_TEXT } from '../../src/core/content-digest.js';
-import { readCourseReference, type CourseReferenceTimes } from './course-reference.js';
-import type { runCourseReference } from './reference-run.js';
 
 /**
  * The measured products saved under `content/`: each course's racing lines and, for each course a class runs, the
@@ -40,8 +38,6 @@ export const REFERENCE_TIMES_FORMAT = Object.freeze({ format: 'superoutride.refe
 export const referenceTimesPath = (courseId: string) => `${MEASURED_PLACE}/reference-times/${courseId}.json`;
 /** The saved racing lines of a course, under `content/`. */
 export const racingLinePath = (courseId: string) => `${MEASURED_PLACE}/racing-lines/${courseId}.json`;
-
-type ReferenceRun = ReturnType<typeof runCourseReference>;
 
 /** A class on a course, as the measured products read it. */
 interface MeasuredClass {
@@ -81,7 +77,7 @@ export function measuringVehicles(classes: readonly MeasuredClass[], catalog: re
 /**
  * A course's racing lines solved and timed (`solveRacingLines`), as their saved document: each timing vehicle's time is
  * its reference driver's plan along the lines (`plannedLineSeconds`). With no timing vehicle only the minimum-curvature
- * lines are solved, the choice the procedure's tie would make.
+ * lines are solved, the choice the procedure's tie would make. They are admitted as a saved document is.
  */
 export function measureRacingLines(
   course: CompiledCourse,
@@ -103,7 +99,7 @@ export function measureRacingLines(
       ),
     );
   });
-  return racingLineDocument(course, procedureSha256, {
+  const document = racingLineDocument(course, procedureSha256, {
     laterals: solution.laterals,
     lengthWeight: solution.lengthWeight,
     vehicles: vehicles.map(({ vehicleId, vehicleSha256 }, i) => ({
@@ -113,6 +109,27 @@ export function measureRacingLines(
       minimumCurvatureSeconds: solution.minimumCurvatureSeconds[i]!,
     })),
   });
+  requireRacingLines(course, document);
+  return document;
+}
+
+/**
+ * The one admission of a course's racing lines, just solved or saved: as a run admits them (`readRacingLines`), and
+ * passing through no fixed body of the course, read where it stands as a run reads them. Each sample takes the widest gap
+ * beside the bodies about it, so where bodies close together leave theirs on opposite sides the line between the samples
+ * crosses one.
+ */
+function requireRacingLines(course: CompiledCourse, input: unknown): void {
+  const lines = admitted(readRacingLines(course, input));
+  for (const section of course.sections)
+    for (const { s, l, width, movable } of section.objects)
+      requireAdmission(
+        !!movable || Math.abs(lines.lateral(section, s) - l) >= width / 2,
+        'line_through_body',
+        '/lines',
+        `The racing line of Section ${section.id} passes through the body at station ${s.toFixed(3)} m, ` +
+          `lateral ${l.toFixed(3)} m`,
+      );
 }
 
 /** One vehicle's reference times on a course, before any class margin. */
@@ -133,47 +150,6 @@ export interface SavedReferenceTimes {
   /** The identities of the vehicles the course's crossings drive (`crossingVehicleIds`), which its runs met. */
   readonly crossings: readonly VehicleIdentity[];
   readonly vehicles: readonly SavedReferenceVehicle[];
-}
-
-/**
- * One vehicle's saved reference times from its reference run: it is admitted as a reference report and reduced to
- * the longest intervals.
- */
-export function savedReferenceVehicle(
-  course: CompiledCourse,
-  vehicleId: string,
-  vehicleSha256: string,
-  procedureSha256: string,
-  run: ReferenceRun,
-): SavedReferenceVehicle {
-  const report = {
-    format: 'superoutride.course-reference',
-    version: 6,
-    courseBuildSha256: course.identity.buildSha256,
-    procedureSha256,
-    vehicles: [{ vehicleId, vehicleSha256, run }],
-  };
-  const read = readCourseReference(course, vehicleId, vehicleSha256, procedureSha256, report);
-  if (!read.ok) throw new Error(`Reference run of ${vehicleId} on ${course.id}: ${read.diagnostics[0]!.message}`);
-  const times = read.value;
-  return {
-    vehicleId,
-    vehicleSha256,
-    initialSeconds: times.initialSeconds,
-    after: courseBudgetLandmarks(course).map(({ gate, laps }) => [
-      gate.id,
-      Array.from({ length: laps }, (_, index) => times.after(gate, index + 1)),
-    ]),
-  };
-}
-
-/** A saved vehicle's reference times as the budget reader reads them. */
-export function referenceTimes(saved: SavedReferenceVehicle): CourseReferenceTimes {
-  const after = new Map(saved.after);
-  return Object.freeze({
-    initialSeconds: saved.initialSeconds,
-    after: (gate: { readonly id: string }, lap: number) => after.get(gate.id)![lap - 1]!,
-  });
 }
 
 /** The diagnostic code of a saved measured product that a build does not take as it is. */
@@ -273,7 +249,7 @@ export function readSavedRacingLines(
       staleMeasurement('/courseBuildSha256', 'The course changed since its racing lines were solved');
     if (readString(data.procedureSha256, '/procedureSha256', SHA256_TEXT) !== procedureSha256)
       staleMeasurement('/procedureSha256', 'The racing line procedure changed since they were solved');
-    admitted(readRacingLines(course, input));
+    requireRacingLines(course, input);
     if (!sameIdentities((input as RacingLineDocument).vehicles, vehicles))
       staleMeasurement(
         '/vehicles',
