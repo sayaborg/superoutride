@@ -20,8 +20,7 @@ import { cameraDistance } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
 import { createCourseRace } from '../../src/race/course-race.js';
-import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
-import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
+import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { fieldPlan } from '../race/field-class.mjs';
 import { placeStart, ringDocument, withCourses } from './ring-course.mjs';
 import { throughReady } from '../race/run-steps.mjs';
@@ -225,22 +224,7 @@ test('the Route start holds a vehicle rolling back past it, and the camera has r
   // 30 m after the Route's start, rolling backwards at 15 m/s out past it.
   const { vehicle, model } = race.player.actor;
   const s = route.start + 30;
-  const surface = supportedTargetSurface(scene.world, s, 0);
-  const height = model.compiledVehicle.desiredCgHeight;
-  Object.assign(vehicle, {
-    x: surface.point.x + surface.normal.x * height,
-    y: surface.point.y + surface.normal.y * height,
-    z: surface.point.z + surface.normal.z * height,
-    yaw: Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z),
-    pitch: surface.gradeAngle,
-    yawRate: 0,
-    pitchRate: 0,
-    velocityX: -surface.horizontalTangent.x * 15,
-    velocityY: 0,
-    velocityZ: -surface.horizontalTangent.z * 15,
-  });
-  vehicle.course = initializePlanCoordinateObservation(scene.world.coordinates, vehicle.x, vehicle.z, s);
-  publishVehicleRenderY(vehicle, model);
+  placeVehicle(scene.world, vehicle, model, { s, l: 0, turn: 0, speed: -15 });
   // The Route's start is a limit across the road: it pushes the vehicle back, which never passes it nor recovers.
   let nearest = Infinity;
   for (let i = 0; i < 10 * 60; i++) {

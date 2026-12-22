@@ -38,9 +38,6 @@ To do, in order:
 K's fourth audit (2026-12-23), in nine parts by their principles, elegance and simplicity first; each part keeps one
 line here until it is finished, and the last removes this section.
 
-- AX-1, what lies on the road: a Section's things (pictures, objects, treads, crossing cars) are placed once as it
-  comes onto the Route, each belonging to that passing of it, and the drawing, the contacts, the drivers and the puffs
-  read the same list.
 - AX-2, a race's step: a step's contacts are what touched in that step; one value says where a competitor stands, and it
   decides whether its time goes on and whether it touches anything.
 
