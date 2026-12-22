@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { PNG } from 'pngjs';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { measureRacingVehicle } from '../../tools/build/racing-vehicle-check.ts';
 import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
@@ -20,7 +18,7 @@ import { createLogicalFrame } from '../../src/view/display-scale.js';
 import { createTextLayer } from '../../src/view/text-layer.js';
 import { HUD_LAYOUT, writeHud } from '../../src/shell/run-hud.js';
 import { HUD_TILES } from '../../src/image/text-tiles.js';
-import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
+import { saveTestPicture } from '../saved-pictures.mjs';
 import { fieldPlan } from './field-class.mjs';
 import { holdToBound } from './tuning-allowances.mjs';
 import { throughReady } from './run-steps.mjs';
@@ -146,13 +144,7 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
         HUD_TILES[`DIGIT_${glyph}_${k}`],
       );
     text.draw(frame);
-    const png = new PNG({ width: frame.width, height: frame.height });
-    frame.pixels.forEach((pixel, i) => {
-      const c = unpackRgba(rgb555ToRgba(pixel));
-      png.data.set([c.r, c.g, c.b, 255], i * 4);
-    });
-    await mkdir(new URL('../../dist/vehicle-validation/', import.meta.url), { recursive: true });
-    await writeFile(new URL(`../../dist/vehicle-validation/${id}.png`, import.meta.url), PNG.sync.write(png));
+    await saveTestPicture('vehicles', id, frame);
     const resetScene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
     const reset = createCourseRace({ setup: prepared.resolve(0), runtime: resetScene.runtime });
     reset.start();

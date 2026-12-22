@@ -12,7 +12,8 @@ import { drawTilePictures } from '../graphics/screen-pictures.js';
 /**
  * The screen pictures command: draw every screen picture from its source and recipe (`content/screen-picture-sources/`)
  * and write it as a tile picture, `content/screen-pictures/<name>.json`, with a check sheet, `dist/screen-pictures/
- * <name>.png`: the picture over a grey ground, which nothing reads.
+ * <name>.png`: the picture over a grey ground, which nothing reads. The sheets are written first, so a command that fails
+ * changes nothing under `content/`.
  */
 const USAGE = 'Usage: npm run screen-pictures';
 
@@ -20,12 +21,6 @@ try {
   requireInput(process.argv.length === 2, '/arguments', USAGE);
   using content = await openContent('npm run screen-pictures', 'author');
   const drawn = await drawTilePictures(content.store, PNG);
-  await content.apply(
-    [...drawn].map(([name, document]) => ({
-      path: `${SCREEN_PICTURES_DIRECTORY}/${name}.json`,
-      bytes: new TextEncoder().encode(formatSavedJson(document)),
-    })),
-  );
   const directory = new URL('../../dist/screen-pictures/', import.meta.url);
   await mkdir(directory, { recursive: true });
   const pictures: string[] = [],
@@ -48,6 +43,12 @@ try {
     await writeFile(new URL(`${name}.png`, directory), PNG.sync.write(sheet));
     sheets.push(`dist/screen-pictures/${name}.png`);
   }
+  await content.apply(
+    [...drawn].map(([name, document]) => ({
+      path: `${SCREEN_PICTURES_DIRECTORY}/${name}.json`,
+      bytes: new TextEncoder().encode(formatSavedJson(document)),
+    })),
+  );
   console.log(JSON.stringify({ ok: true, pictures, sheets }));
 } catch (error) {
   reportError(

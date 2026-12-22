@@ -29,7 +29,8 @@ import { drawOrnateFonts } from '../graphics/hud-fonts.js';
  * The HUD tiles command: read the fonts and HUD parts from their design sources (`content/hud-design-sources/`), draw
  * the tachometer, the meters, the tire gauge and every HUD picture from its source and recipe (`content/hud-picture-sources/`) and write
  * them into the text tiles, `content/text-tiles/default.json`, with a check
- * sheet of each picture, `dist/hud-pictures/<name>.png`: its frames in order over a grey ground, which nothing reads.
+ * sheet of each picture, `dist/hud-pictures/<name>.png`: its frames in order over a grey ground, which nothing reads. The sheets are written first, so a command that fails
+ * changes nothing under `content/`.
  */
 const USAGE = 'Usage: npm run hud-tiles';
 const TEXT_TILES = 'text-tiles/default.json';
@@ -68,8 +69,6 @@ try {
     drawn,
   );
   requireLoaded(admit(`content/${TEXT_TILES}`, () => compileTextTiles(document)));
-  await content.apply([{ path: TEXT_TILES, bytes: new TextEncoder().encode(formatSavedJson(document)) }]);
-
   const directory = new URL('../../dist/hud-pictures/', import.meta.url);
   await mkdir(directory, { recursive: true });
   const size = HUD_PICTURE_TILES * TEXT_TILE_SIZE,
@@ -92,6 +91,7 @@ try {
     await writeFile(new URL(`${picture.name}.png`, directory), PNG.sync.write(sheet));
     sheets.push(`dist/hud-pictures/${picture.name}.png`);
   }
+  await content.apply([{ path: TEXT_TILES, bytes: new TextEncoder().encode(formatSavedJson(document)) }]);
   console.log(JSON.stringify({ ok: true, textTiles: `content/${TEXT_TILES}`, sheets }));
 } catch (error) {
   reportError(
