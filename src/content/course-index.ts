@@ -16,7 +16,6 @@ import { COURSE_FIGURES, createCourseFigures, type CourseFigures } from '../cour
 import { createCourseMap, type CourseMap, type MapPoint } from '../course/course-map.js';
 import { courseGridCapacity } from '../course/compiler/course-rules.js';
 import { SHA256_TEXT } from '../core/content-digest.js';
-import type { ContentManifest } from './content-manifest.js';
 import type { ContentDelivery } from './content-delivery.js';
 import { admitProduct } from './delivered-product.js';
 import { COURSE_TEXT_LIMITS } from '../course/course-limits.js';
@@ -43,7 +42,7 @@ export interface CourseIndexEntry {
 }
 export type CourseIndex = readonly CourseIndexEntry[];
 
-export const COURSE_INDEX_FORMAT = Object.freeze({ format: 'superoutride.course-index', version: 10 } as const);
+export const COURSE_INDEX_FORMAT = Object.freeze({ format: 'superoutride.course-index', version: 11 } as const);
 /** The course index's manifest ID. */
 export const COURSE_INDEX_ID = 'courses';
 const COURSE_TYPES: readonly CompiledCourse['type'][] = ['CIRCUIT', 'LINEAR'];
@@ -155,10 +154,9 @@ export const COURSE_INDEX_FIGURES = Object.freeze({
   turnDecimals: 3,
   turnRadians: 99999,
   partings: 999,
-  /** The road's width to a tenth of a metre, its lanes, and each surface's share to a thousandth. */
+  /** The road's width to a tenth of a metre, and its lanes. */
   widthMeters: 999.9,
   lanes: 99,
-  shareDecimals: 3,
 });
 
 /** A course's figures as the index delivers them ([course index](../../docs/content-and-gameplay.md#course-index)). */
@@ -178,10 +176,7 @@ function courseFiguresDocument(figures: CourseFigures) {
     road: {
       widthMeters: [figures.road.widthMeters.least, figures.road.widthMeters.most].map(height),
       lanes: [figures.road.lanes.least, figures.road.lanes.most],
-      // Each surface whose share shows at the delivered precision: one under half its last place is left out.
-      surfaces: figures.road.surfaces
-        .map(({ material, share }) => [material, fixed(share, COURSE_INDEX_FIGURES.shareDecimals)] as const)
-        .filter(([, share]) => share > 0),
+      surfaces: figures.road.surfaces.map(({ material, readings }) => [material, readings]),
     },
   };
 }
@@ -257,8 +252,7 @@ function readCourseFigures(value: unknown, at: string): CourseFigures {
 
 /**
  * Admit a delivered road: its least and most width, positive, and lanes, whole and at least one, each least first; and
- * its surfaces, at least one, each a material ID once with a share in (0, 1], the larger first, their shares summing
- * to 1 within their rounding.
+ * its surfaces, at least one, each a material ID once with how many readings found it, at least one, the most first.
  */
 function readRoad(value: unknown, at: string): CourseFigures['road'] {
   const road = readRecord(value, at, ['widthMeters', 'lanes', 'surfaces']);
@@ -277,36 +271,35 @@ function readRoad(value: unknown, at: string): CourseFigures['road'] {
     road.surfaces,
     `${at}/surfaces`,
     (item, path) => {
-      const [material, share] = readArray(item, path, (entry) => entry, { length: 2 });
+      const [material, readings] = readArray(item, path, (entry) => entry, { length: 2 });
       return Object.freeze({
         material: readString(material, `${path}/0`),
-        share: readNumber(share, `${path}/1`, { min: 0, exclusiveMin: true, max: 1 }),
+        readings: readNumber(readings, `${path}/1`, { min: 1, max: Number.MAX_SAFE_INTEGER, integer: true }),
       });
     },
     { min: 1 },
   );
   requireAdmission(
     new Set(surfaces.map((surface) => surface.material)).size === surfaces.length &&
-      surfaces.every((surface, i) => i === 0 || surface.share <= surfaces[i - 1]!.share) &&
-      Math.abs(surfaces.reduce((sum, surface) => sum + surface.share, 0) - 1) <=
-        surfaces.length * 10 ** -COURSE_INDEX_FIGURES.shareDecimals,
+      surfaces.every((surface, i) => i === 0 || surface.readings <= surfaces[i - 1]!.readings),
     'invalid_value',
     `${at}/surfaces`,
-    'Expected each material once, the larger share first, the shares summing to 1',
+    'Expected each material once, the most readings first',
   );
   return Object.freeze({ widthMeters, lanes, surfaces: Object.freeze(surfaces) });
 }
 
 /**
  * The delivered index of the compiled courses, in the order given (the course texts': K, 2026-11-11), each with its
- * course text, race tracks, map and figures.
+ * course text, race tracks, map and figures. It is made only where the game's own admission reads it: a course whose
+ * values the index has no room for is refused here, at its place in the index.
  */
-export function courseIndexDocument(
+export function compileCourseIndex(
   courses: readonly CompiledCourse[],
   texts: ReadonlyMap<string, CourseText>,
   raceTracks: ReadonlyMap<string, readonly string[]>,
 ) {
-  return {
+  const document = {
     ...COURSE_INDEX_FORMAT,
     courses: courses.map((course) => ({
       id: course.id,
@@ -321,11 +314,17 @@ export function courseIndexDocument(
       figures: courseFiguresDocument(createCourseFigures(course)),
     })),
   };
+  const admitted = readCourseIndex(
+    courses.map((course) => course.id),
+    document,
+    COURSE_INDEX_ID,
+  );
+  return admitted.ok ? Object.freeze({ ok: true as const, value: document }) : admitted;
 }
 
-/** Admit the course index: it lists every delivered course exactly once and nothing else. */
+/** Admit the course index: it lists every one of the `delivered` courses exactly once and nothing else. */
 export function readCourseIndex(
-  manifest: ContentManifest,
+  delivered: readonly string[],
   input: unknown,
   document = '',
 ): AdmissionResult<CourseIndex> {
@@ -336,7 +335,6 @@ export function readCourseIndex(
       COURSE_INDEX_FORMAT.format,
       COURSE_INDEX_FORMAT.version,
     );
-    const delivered = manifest.files.filter((file) => file.kind === 'course').map((file) => file.id);
     const courses = readIdentified(data.courses, '/courses', (value, at) => {
       const entry = readRecord(value, at, [
         'id',
@@ -396,6 +394,10 @@ export function readCourseIndex(
 /** Transport verifies the saved bytes before admission; each composition loads the index once. */
 export function loadCourseIndex(content: ContentDelivery): Promise<CourseIndex> {
   return admitProduct(content, 'course-index', COURSE_INDEX_ID, async (value, document) =>
-    readCourseIndex(content.manifest, value, document),
+    readCourseIndex(
+      content.manifest.files.filter((file) => file.kind === 'course').map((file) => file.id),
+      value,
+      document,
+    ),
   );
 }
