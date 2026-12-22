@@ -13,7 +13,18 @@ import { createRouteSkies } from '../../src/view/route-sky.js';
 import { newLineCount } from '../../src/view/line-thinning.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { expandRgb555Pixels } from '../../src/image/rgb555.js';
-import { createViewerGl, SHADOW_SIZE, type GpuMesh, type Light, type ViewParameters } from './viewer-gl.js';
+import {
+  createViewerGl,
+  SHADOW_SIZE,
+  type GpuBoards,
+  type GpuMesh,
+  type GpuSky,
+  type GpuTerrain,
+  type Light,
+  type SkyImage,
+  type ViewParameters,
+} from './viewer-gl.js';
+import type { GpuHoldings } from './gpu-holdings.js';
 import {
   attachFlyControls,
   cameraBasis,
@@ -267,21 +278,40 @@ interface Loaded {
   readonly layout: CourseLayout;
   /** The course's document as delivered, which is as written: for how its elements are written. */
   readonly document: CourseDocument;
-  ground: GpuMesh | null;
-  materialGround: GpuMesh | null;
-  unclear: GpuMesh | null;
-  clearance: GpuMesh | null;
-  boards: Record<keyof BoardMeshes, GpuMesh> | null;
-  records: BoardRecord[];
-  outlines: Record<PictureMesh, GpuMesh> | null;
-  anchors: GpuMesh | null;
-  lines: Map<LayerKey, { mesh: GpuMesh; labels: Label[] }>;
+  /** Everything of it on the GPU, by the part it is drawn as: what the fields below draw. */
+  readonly held: GpuHoldings;
+  ground: {
+    readonly colors: GpuMesh;
+    /** In its materials' colors, once shown. */
+    readonly materials: GpuMesh | null;
+    readonly unclear: GpuMesh;
+    readonly clearance: GpuMesh;
+  } | null;
+  boards: {
+    readonly meshes: Record<keyof BoardMeshes, GpuBoards>;
+    readonly outlines: Record<PictureMesh, GpuMesh>;
+    readonly anchors: GpuMesh;
+    readonly records: readonly BoardRecord[];
+  } | null;
+  readonly lines: Map<LayerKey, { mesh: GpuMesh; labels: Label[] }>;
   limits: GpuMesh | null;
-  /** The sky maps on the GPU, slot 0 the one in force and slot 1 the one a change replaces. */
-  /** Each slot's sky picture, or its one color. */
-  sky: [object | number | null, object | number | null];
+  /**
+   * The sky at the focus: the road's yaw, its maps (the one in force, then the one a change replaces), each its picture's
+   * or its one color's, and the share of lines already the first's.
+   */
+  sky: {
+    readonly road: number;
+    readonly maps: readonly {
+      readonly of: object | number;
+      readonly picture: GpuSky;
+      readonly yawX: number;
+      readonly horizonY: number;
+    }[];
+    readonly newLines: number;
+  } | null;
   /** Its map, solved or being solved for the page's settings; a solved one is kept while the page does not show it. */
   map: CourseMap | null;
+  terrain: GpuTerrain | null;
   /** The car the camera rides on, along the Route. */
   readonly drive: Drive;
   /** What the page last had to say of it, after its description: an export's result, an address it has no place for. */
@@ -564,28 +594,33 @@ async function exportPicture(course: Loaded) {
 
 /** The current view drawn and saved as `name` and its size; the file's name. */
 async function savePicture(name: string): Promise<string> {
-  const width = Math.min(exportSettings.width, gpu.largestOffscreen);
+  const { width } = exportSettings;
   const height = Math.max(1, Math.round((width * canvas.clientHeight) / canvas.clientWidth));
   const ratio = width / canvas.clientWidth;
   const hex = exportSettings.color;
   const color = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  let view: ViewParameters | null = null;
-  const pixels = gpu.renderOffscreen(width, height, () => {
-    // Its shadows as fine against its pixels as the screen's against the screen's, as far as the GPU holds them.
-    const shadowSize = Math.min(
-      gpu.largestTexture,
-      LARGEST_SHADOW_SIZE,
-      2 ** Math.ceil(Math.log2((SHADOW_SIZE * width) / Math.max(1, canvas.width))),
-    );
-    view = render(width, height, ratio, exportSettings.background, color, Math.max(SHADOW_SIZE, shadowSize));
-  });
+  let view!: ViewParameters;
+  let pixels: Uint8ClampedArray<ArrayBuffer>;
+  try {
+    pixels = gpu.renderOffscreen(width, height, () => {
+      // Its shadows as fine against its pixels as the screen's against the screen's, as far as the GPU holds them.
+      const shadowSize = Math.min(
+        gpu.largestTexture,
+        LARGEST_SHADOW_SIZE,
+        2 ** Math.ceil(Math.log2((SHADOW_SIZE * width) / Math.max(1, canvas.width))),
+      );
+      view = render(width, height, ratio, exportSettings.background, color, Math.max(SHADOW_SIZE, shadowSize));
+    });
+  } finally {
+    // However it went, the screen is drawn again, with shadow maps of its own size.
+    requestDraw();
+  }
   const picture = document.createElement('canvas');
   picture.width = width;
   picture.height = height;
   const context = picture.getContext('2d')!;
   context.putImageData(new ImageData(pixels, width, height), 0, 0);
-  drawLabels(context, view!, ratio);
-  requestDraw();
+  drawLabels(context, view, ratio);
   const blob = await new Promise<Blob | null>((resolve) => picture.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('The picture could not be made');
   const link = document.createElement('a');
@@ -611,19 +646,21 @@ function setMapMode(on: boolean) {
 function endMap(course: Loaded) {
   course.map?.end();
   course.map = null;
-  gpu.setTerrain(null, null);
+  course.held.end('terrain');
+  course.terrain = null;
 }
 
 /** The open course's map solved for the page's settings, if the page shows it. */
 function solveMap() {
   if (!loaded) return;
-  endMap(loaded);
+  const course = loaded;
+  endMap(course);
   if (mapMode)
-    loaded.map = solveCourseMap(
-      loaded.layout,
+    course.map = solveCourseMap(
+      course.layout,
       mapSettings,
       ({ grid, heights, walls, stripes, pairColors }) => {
-        gpu.setTerrain(grid, heights, walls, stripes, pairColors);
+        course.terrain = gpu.terrainFrom(course.held.renew('terrain'), grid, heights, walls, stripes, pairColors);
         requestDraw();
       },
       showStatus,
@@ -646,7 +683,7 @@ function showStatus() {
 
 function layersChanged(key: LayerKey) {
   if (key === 'outside') rebuildGround();
-  else if (key === 'materials' && loaded && !loaded.materialGround) rebuildGround();
+  else if (key === 'materials' && !loaded?.ground?.materials) rebuildGround();
   else ensureLayer(key);
   requestDraw();
 }
@@ -657,9 +694,10 @@ function ensureLayer(key: LayerKey) {
   const build = LINE_LAYERS[key];
   if (build && !loaded.lines.has(key)) {
     const layer = build(loaded.layout);
-    loaded.lines.set(key, { mesh: gpu.linesFrom(layer.lines), labels: layer.labels });
+    loaded.lines.set(key, { mesh: gpu.linesFrom(loaded.held.renew(key), layer.lines), labels: layer.labels });
   }
-  if (key === 'limits' && !loaded.limits) loaded.limits = gpu.meshFrom(buildLimitCurtains(loaded.layout));
+  if (key === 'limits' && !loaded.limits)
+    loaded.limits = gpu.meshFrom(loaded.held.renew(key), buildLimitCurtains(loaded.layout));
 }
 
 /** The drawn ground's width beyond each course limit: none in the course map, whose terrain lies beyond them. */
@@ -669,51 +707,48 @@ const drawnWidth = () => (!mapMode && shown.get('outside') ? displayWidth : 0);
 function rebuildGround() {
   if (!loaded) return;
   const width = drawnWidth();
-  for (const mesh of [loaded.ground, loaded.materialGround, loaded.unclear, loaded.clearance]) gpu.remove(mesh);
   const built = buildGround(loaded.layout, width, null);
-  loaded.ground = gpu.meshFrom(built.ground);
-  loaded.unclear = gpu.meshFrom(built.unclear);
-  loaded.clearance = gpu.linesFrom(built.clearance);
-  loaded.materialGround = shown.get('materials')
-    ? gpu.meshFrom(buildGround(loaded.layout, width, materialColors).ground)
-    : null;
+  const part = loaded.held.renew('ground');
+  loaded.ground = {
+    colors: gpu.meshFrom(part, built.ground),
+    materials: shown.get('materials')
+      ? gpu.meshFrom(part, buildGround(loaded.layout, width, materialColors).ground)
+      : null,
+    unclear: gpu.meshFrom(part, built.unclear),
+    clearance: gpu.linesFrom(part, built.clearance),
+  };
   rebuildBoards();
 }
 
 function rebuildBoards() {
   if (!loaded) return;
-  if (loaded.boards) for (const mesh of Object.values(loaded.boards)) gpu.remove(mesh);
-  if (loaded.outlines) for (const mesh of Object.values(loaded.outlines)) gpu.remove(mesh);
-  gpu.remove(loaded.anchors);
-  const built = buildBoards(loaded.layout, loaded.document, drawnWidth());
-  const { textures } = built;
-  gpu.setAtlas(textures.size, textures.pages, textures.frames, FRAME_TABLE_WIDTH, textures.palettes);
-  loaded.boards = Object.fromEntries(
-    Object.entries(built.meshes).map(([key, builder]) => [key, gpu.boardsFrom(builder)]),
-  ) as Record<keyof BoardMeshes, GpuMesh>;
-  loaded.records = built.records;
-  loaded.outlines = Object.fromEntries(
-    Object.entries(built.outlines).map(([key, builder]) => [key, gpu.linesFrom(builder)]),
-  ) as Record<PictureMesh, GpuMesh>;
-  loaded.anchors = gpu.linesFrom(built.anchors);
+  const { textures, meshes, outlines, anchors, records } = buildBoards(loaded.layout, loaded.document, drawnWidth());
+  const part = loaded.held.renew('boards');
+  const atlas = gpu.atlasFrom(
+    part,
+    textures.size,
+    textures.pages,
+    textures.frames,
+    FRAME_TABLE_WIDTH,
+    textures.palettes,
+  );
+  loaded.boards = {
+    meshes: Object.fromEntries(
+      Object.entries(meshes).map(([key, builder]) => [key, gpu.boardsFrom(part, builder, atlas)]),
+    ) as Record<keyof BoardMeshes, GpuBoards>,
+    outlines: Object.fromEntries(
+      Object.entries(outlines).map(([key, builder]) => [key, gpu.linesFrom(part, builder)]),
+    ) as Record<PictureMesh, GpuMesh>,
+    anchors: gpu.linesFrom(part, anchors),
+    records,
+  };
   requestDraw();
 }
 
-/** Free what a course holds: its map and its meshes. */
+/** Free what a course holds: its map's worker and everything of it on the GPU. */
 function release(course: Loaded) {
-  for (const mesh of [
-    course.ground,
-    course.materialGround,
-    course.unclear,
-    course.clearance,
-    course.anchors,
-    course.limits,
-  ])
-    gpu.remove(mesh);
-  for (const meshes of [course.boards, course.outlines])
-    if (meshes) for (const mesh of Object.values(meshes)) gpu.remove(mesh);
-  for (const layer of course.lines.values()) gpu.remove(layer.mesh);
   endMap(course);
+  course.held.end();
 }
 
 // A course's display name is the course index's.
@@ -743,18 +778,14 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
     loaded = {
       layout,
       document: written,
+      held: gpu.holdings(),
       ground: null,
-      materialGround: null,
-      unclear: null,
-      clearance: null,
       boards: null,
-      records: [],
-      outlines: null,
-      anchors: null,
       lines: new Map(),
       limits: null,
-      sky: [null, null],
+      sky: null,
       map: null,
+      terrain: null,
       drive: createDrive(course, layout.route),
       notice: '',
     };
@@ -809,45 +840,45 @@ function focusAt(s: number) {
  * (`createRouteSkies`), its maps by their yaw origins and, within a change, the share of lines already the new map's.
  */
 const readSkies = createRouteSkies();
-let skyPlacement: {
-  road: number;
-  maps: { readonly yawX: number; readonly horizonY: number }[];
-  newLines: number;
-} = { road: 0, maps: [], newLines: LOGICAL_HEIGHT };
 function updateSky() {
   if (!loaded || !focus) return;
-  const route = loaded.layout.route;
+  const course = loaded;
+  const route = course.layout.route;
   const skies = readSkies({ occurrences: route, start: route[0]!.start, at: (s) => routeOccurrenceAt(route, s) });
   const sky = skies.skyAt(focus.routeS);
-  const maps = sky.from ? [sky.to, sky.from] : [sky.to];
-  maps.forEach((background, slot) => {
-    const key = 'color' in background ? background.color : background.image;
-    if (loaded!.sky[slot] === key) return;
-    // The sky's pixels as the game presents them: RGB555 painted row by row, expanded to RGBA; one color is one pixel.
-    let pixels: Uint16Array, width: number, height: number;
-    if ('color' in background) [pixels, width, height] = [Uint16Array.of(background.color), 1, 1];
-    else {
-      const image = background.image;
-      [pixels, width, height] = [new Uint16Array(image.width * image.height), image.width, image.height];
-      for (let y = 0; y < height; y++) image.paintRow(pixels, y * width, 0, y, width);
-    }
-    const rgba = new Uint32Array(pixels.length);
-    expandRgb555Pixels(pixels, rgba);
-    gpu.setSky(slot as 0 | 1, { width, height, rgba: new Uint8Array(rgba.buffer) });
-    loaded!.sky[slot] = key;
-  });
-  skyPlacement = {
+  course.sky = {
     road: skies.skyYawAt(focus.routeS, sectionHeading(focus.placed, focus.s)),
-    maps: maps.map((background) =>
-      'color' in background
-        ? { yawX: 0, horizonY: 0 }
-        : {
-            yawX: backgroundYawX(background, 0, CAMERA_DEFINITION.focalLength) + CAMERA_DEFINITION.centerX,
-            horizonY: background.imageHorizonY,
-          },
-    ),
+    maps: (sky.from ? [sky.to, sky.from] : [sky.to]).map((background, slot) => {
+      const of = 'color' in background ? background.color : background.image;
+      const before = course.sky?.maps[slot];
+      return {
+        of,
+        picture:
+          before?.of === of ? before.picture : gpu.skyFrom(course.held.renew(`sky ${slot}`), skyImage(background)),
+        ...('color' in background
+          ? { yawX: 0, horizonY: 0 }
+          : {
+              yawX: backgroundYawX(background, 0, CAMERA_DEFINITION.focalLength) + CAMERA_DEFINITION.centerX,
+              horizonY: background.imageHorizonY,
+            }),
+      };
+    }),
     newLines: sky.from ? newLineCount(LOGICAL_HEIGHT, sky.p) : LOGICAL_HEIGHT,
   };
+}
+
+/** A sky's pixels as the game presents them: RGB555 painted row by row, expanded to RGBA; one color is one pixel. */
+function skyImage(background: ReturnType<ReturnType<typeof readSkies>['skyAt']>['to']): SkyImage {
+  let pixels: Uint16Array, width: number, height: number;
+  if ('color' in background) [pixels, width, height] = [Uint16Array.of(background.color), 1, 1];
+  else {
+    const image = background.image;
+    [pixels, width, height] = [new Uint16Array(image.width * image.height), image.width, image.height];
+    for (let y = 0; y < height; y++) image.paintRow(pixels, y * width, 0, y, width);
+  }
+  const rgba = new Uint32Array(pixels.length);
+  expandRgb555Pixels(pixels, rgba);
+  return { width, height, rgba: new Uint8Array(rgba.buffer) };
 }
 
 function setPerspective(perspective: boolean) {
@@ -1120,44 +1151,38 @@ function render(
   const light = frameLight();
   gpu.begin(view, background === 'transparent' ? [0, 0, 0, 0] : color, light);
   if (!loaded) return view;
-  if (background === 'sky' && shown.get('sky'))
-    gpu.drawSky(
-      view.rayFromScreen,
-      CAMERA_DEFINITION.focalLength,
-      skyPlacement.road,
-      skyPlacement.maps,
-      skyPlacement.newLines,
-    );
-  const ground = shown.get('materials') ? loaded.materialGround : loaded.ground;
-  const { boards, outlines } = loaded;
+  const { ground, boards, sky, terrain } = loaded;
+  if (!ground || !boards) return view;
+  if (background === 'sky' && shown.get('sky') && sky)
+    gpu.drawSky(view.rayFromScreen, CAMERA_DEFINITION.focalLength, sky.road, sky.maps, sky.newLines);
+  const surface = (shown.get('materials') && ground.materials) || ground.colors;
+  const mapped = mapMode ? terrain : null;
   const tint = shown.get('form') ? 0.6 : 0;
   if (light && lightSettings.cast) {
-    const standing = boards ? STANDING_MESHES.filter(boardShown).map((mesh) => boards[mesh]) : [];
-    const held = gpu.drawShadowMaps(view, [ground], mapMode, standing, shadowSize);
+    const standing = STANDING_MESHES.filter(boardShown).map((mesh) => boards.meshes[mesh]);
+    const held = gpu.drawShadowMaps(view, [surface], mapped, standing, shadowSize);
     if (held !== shadowsHeld) {
       shadowsHeld = held;
       showStatus();
     }
   }
-  gpu.drawMesh(ground, view, { ground: true, shade: true });
-  if (mapMode) gpu.drawTerrain(view, TERRAIN_COLOR, mapSettings.stripes);
-  if (boards) {
-    // What lies on the ground draws onto it: the shadows halve it first, then the lying rows cover it.
-    if (shown.get('shadows')) gpu.drawShadows(boards.shadows, view, view.eye);
-    for (const mesh of LYING_MESHES.filter(boardShown)) gpu.drawBoards(boards[mesh], view, view.eye, true, tint);
-  }
-  if (shown.get('unclear')) gpu.drawMesh(loaded.unclear, view, { translucent: true });
-  if (shown.get('clearance')) gpu.drawLines(loaded.clearance, view, LINE_WIDTH, true);
+  gpu.drawMesh(surface, view, 'ground');
+  if (mapped) gpu.drawTerrain(mapped, view, TERRAIN_COLOR, mapSettings.stripes);
+  // What lies on the ground draws onto it: the shadows halve it first, then the lying rows cover it.
+  if (shown.get('shadows')) gpu.drawShadows(boards.meshes.shadows, view, view.eye);
+  for (const mesh of LYING_MESHES.filter(boardShown)) gpu.drawBoards(boards.meshes[mesh], view, view.eye, true, tint);
+  if (shown.get('unclear')) gpu.drawMesh(ground.unclear, view, 'translucent');
+  if (shown.get('clearance')) gpu.drawLines(ground.clearance, view, LINE_WIDTH, true);
   for (const [key, layer] of loaded.lines)
     if (shown.get(key) && key !== 'objects') gpu.drawLines(layer.mesh, view, LINE_WIDTH, true);
-  if (boards)
-    for (const mesh of STANDING_MESHES.filter(boardShown)) gpu.drawBoards(boards[mesh], view, view.eye, false, tint);
+  for (const mesh of STANDING_MESHES.filter(boardShown))
+    gpu.drawBoards(boards.meshes[mesh], view, view.eye, false, tint);
   if (shown.get('objects')) gpu.drawLines(loaded.lines.get('objects')?.mesh ?? null, view, LINE_WIDTH, true);
-  if (outlines && shown.get('outlines'))
+  if (shown.get('outlines'))
     for (const mesh of [...LYING_MESHES, ...STANDING_MESHES].filter(boardShown))
-      gpu.drawLines(outlines[mesh], view, LINE_WIDTH / 2, true);
-  if (shown.get('anchors')) gpu.drawLines(loaded.anchors, view, LINE_WIDTH, true);
-  if (shown.get('limits')) gpu.drawMesh(loaded.limits, view, { translucent: true });
+      gpu.drawLines(boards.outlines[mesh], view, LINE_WIDTH / 2, true);
+  if (shown.get('anchors')) gpu.drawLines(boards.anchors, view, LINE_WIDTH, true);
+  if (shown.get('limits')) gpu.drawMesh(loaded.limits, view, 'translucent');
   return view;
 }
 
@@ -1277,7 +1302,9 @@ function attachPicking() {
       rect.height,
       viewFocal(rect.width, rect.height),
     );
-    const hit = pickBoard(loaded.records, ray.origin, ray.direction, heightScale(), (quad) => boardShown(quad.mesh));
+    const hit = pickBoard(loaded.boards?.records ?? [], ray.origin, ray.direction, heightScale(), (quad) =>
+      boardShown(quad.mesh),
+    );
     if (hit) showInfo(hit.record, hit.lying);
     else info.hidden = true;
   };

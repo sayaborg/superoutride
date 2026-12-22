@@ -430,7 +430,8 @@ into it. A point is moved a texel and a half along its facet's normal and compar
 the map over 3 by 3 texels, each a bilinear comparison; a cascade's last tenth blends into the next.
 
 **Export PNG** draws the current view again as a picture of its own, of the screen's shape and the width the page sets
-(4096 pixels at first, at most what the GPU draws), and saves it as a PNG file named by the course, the mode (view or
+(4096 pixels at first; a picture past what the GPU draws along either side or past 8192 × 8192 pixels in all is refused,
+and the page says so), and saves it as a PNG file named by the course, the mode (view or
 map) and the size drawn. It draws what the screen shows, by the
 same layers and settings, with the lines and labels as wide against the picture as on the screen, before the sky (where
 its layer is shown), a solid color or nothing (transparent), with shadow maps as fine against its pixels as the screen's
