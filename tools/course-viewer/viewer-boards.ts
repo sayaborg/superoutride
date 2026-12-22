@@ -43,7 +43,7 @@ export interface BoardRecord {
   readonly placed: PlacedSection;
   /** Its index among the Section's expanded sprites. */
   readonly index: number;
-  readonly leaf: CourseElementLeaf<SpriteDocument> | null;
+  readonly leaf: CourseElementLeaf<SpriteDocument>;
   readonly image: CourseImage;
   readonly palette: string;
   readonly s: number;
@@ -52,7 +52,7 @@ export interface BoardRecord {
   /** Its base point, relative to the layout's origin. */
   readonly base: readonly number[];
   readonly movable: boolean;
-  readonly form: BoardForm | null;
+  readonly form: BoardForm;
   /** The picture and its continuation's repetitions, the picture first: each its lateral offset and the columns it shows. */
   readonly copies: readonly { readonly offset: number; readonly u0: number; readonly u1: number }[];
   /** Each drawn quad: four corners (12 values), its master texels (8 values) and whether it lies. */
@@ -174,7 +174,7 @@ const planSample = createPlanCoordinateSample(),
 
 export function buildBoards(
   layout: CourseLayout,
-  document: CourseDocument | null,
+  document: CourseDocument,
   displayWidth: number,
 ): {
   meshes: BoardMeshes;
@@ -227,29 +227,25 @@ export function buildBoards(
   const up = [0, 1, 0];
   for (const placed of layout.sections) {
     const section = placed.section;
-    // How each placement is written, from the authored document: its leaf in the Section's expansion.
-    const leaves = document
-      ? [
-          ...courseElementLeaves(
-            document.sections[placed.index]!.sprites,
-            `/sections/${placed.index}/sprites`,
-            expansionWork(Infinity),
-          ),
-        ]
-      : [];
+    // How each placement is written, from the course's document: its leaf in the Section's expansion.
+    const leaves = [
+      ...courseElementLeaves(
+        document.sections[placed.index]!.sprites,
+        `/sections/${placed.index}/sprites`,
+        expansionWork(Infinity),
+      ),
+    ];
     section.appearance.sprites.forEach((sprite, index) => {
       const image = sprite.instance.asset.image;
       const frame = image.levels[0]!;
-      const leaf = leaves[index] ?? null;
-      const form: BoardForm | null = !leaf
-        ? null
-        : leaf.copies.length
-          ? leaf.copies.every((copy) => copy.index === 0)
-            ? 'original'
-            : 'copy'
-          : typeof leaf.element.lateral === 'number'
-            ? 'absolute'
-            : 'reference';
+      const leaf = leaves[index]!;
+      const form: BoardForm = leaf.copies.length
+        ? leaf.copies.every((copy) => copy.index === 0)
+          ? 'original'
+          : 'copy'
+        : typeof leaf.element.lateral === 'number'
+          ? 'absolute'
+          : 'reference';
       const movable = sprite.pieces !== null;
       const s = sprite.at.s,
         l = sprite.l;
@@ -265,7 +261,7 @@ export function buildBoards(
       const table = placeFrame(frame);
       const palette = paletteOf(image, sprite.instance.palette);
       const fold = frame.anchorY + 0.5;
-      const tint = form ? [...FORM_COLORS[form], 255] : [0, 0, 0, 0];
+      const tint = [...FORM_COLORS[form], 255];
       const planes = boardPlanes(placed, s);
       // Facing the coming cars: toward −s.
       const facing = [planes.across[2]!, 0, -planes.across[0]!];

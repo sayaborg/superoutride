@@ -208,7 +208,7 @@ test("a command writes its own writer's files alone", async () => {
   });
 });
 
-// The sprite import's one change set, which `--check` names and an import and apply-changes write (C06, C08).
+// The sprite import's one change set, which `--check` names and an import writes (C06, C08).
 test("a sprite source's changes are the images that differ, those missing and a reflection no longer made", async () => {
   const content = createNodeContentStore();
   const seen = (files) => createLayeredStore(content, new Map(files));

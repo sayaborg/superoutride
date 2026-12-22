@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildUrl } from '../../build-entry.js';
 
-const PUBLISHED = 'a'.repeat(40),
-  OLD = 'b'.repeat(40);
+const PUBLISHED = 'a'.repeat(40);
 
 // A page at `href` whose site answers `version.txt` by `version` and a build's HEAD by `head`; what it shows.
 function page(href, version, head = (build) => ({ ok: build === PUBLISHED, status: build === PUBLISHED ? 200 : 404 })) {
@@ -35,8 +34,6 @@ const refused = () => {
 };
 // A version answer whose text breaks off while it is read.
 const cutOff = () => ({ ok: true, status: 200, text: async () => refused() });
-// The address a shown message links to, the published build, if any.
-const linkOf = ([message]) => message.children.find((child) => child.tag === 'a')?.href ?? null;
 
 test('local development, without version.txt, opens dist', async () => {
   const shown = page('http://localhost:8000/', answer(404));
@@ -44,19 +41,11 @@ test('local development, without version.txt, opens dist', async () => {
   assert.deepEqual(shown, []);
 });
 
-test("a published site opens its version's build, or the asked one while it is served", async () => {
-  page('https://example.test/game/?course=tsukuba', answer(200, `${PUBLISHED}\n`), (build) => ({
-    ok: true,
-    status: 200,
-    build,
-  }));
+test("a published site opens its version's build", async () => {
+  page('https://example.test/game/?course=tsukuba', answer(200, `${PUBLISHED}\n`));
   assert.equal(
     (await buildUrl('shell/main-course.js')).href,
     `https://example.test/game/build/${PUBLISHED}/shell/main-course.js`,
-  );
-  assert.equal(
-    (await buildUrl('shell/main-course.js', OLD)).href,
-    `https://example.test/game/build/${OLD}/shell/main-course.js`,
   );
 });
 
@@ -73,11 +62,4 @@ for (const [name, version, head] of [
     const shown = page('https://example.test/game/', version, head);
     assert.equal(await buildUrl('shell/main-course.js'), null);
     assert.equal(shown.length, 1);
-    assert.equal(linkOf(shown), null);
   });
-
-test('an asked build no longer published links to the published one', async () => {
-  const shown = page(`https://example.test/game/?dev=1&workbench=${OLD}`, answer(200, PUBLISHED));
-  assert.equal(await buildUrl('shell/main-course.js', OLD), null);
-  assert.equal(linkOf(shown), 'https://example.test/game/?dev=1');
-});

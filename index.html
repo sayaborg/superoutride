@@ -102,9 +102,7 @@
               <span id="tuning-assist-label" class="selector-label">ASSISTS</span>
               <div id="tuning-assist-buttons" class="selector-buttons"></div>
             </section>
-            <section class="selector-group" aria-label="Editing pages">
-              <a class="selector-button" href="./workbench.html" target="_blank" rel="noopener">WORKBENCH</a>
-              <a class="selector-button" href="./sprite-editor.html" target="_blank" rel="noopener">SPRITE EDITOR</a>
+            <section class="selector-group" aria-label="Viewing pages">
               <a class="selector-button" href="./course-viewer.html" target="_blank" rel="noopener">COURSE</a>
             </section>
             <section class="selector-group selector-group-export" aria-labelledby="export-label">
@@ -146,11 +144,10 @@
     </main>
 
     <script type="module">
-      // One composition root creates the page and assembles its runs, from the build this site serves (build-entry.js):
-      // a page the workbench opens names the workbench's build, which runs its delivery.
+      // One composition root creates the page and assembles its runs, from the build this site serves (build-entry.js).
       // Lower engine layers receive only the ordinary runtime objects it selects.
       import { buildUrl } from './build-entry.js';
-      const entry = await buildUrl('shell/main-course.js', new URLSearchParams(location.search).get('workbench'));
+      const entry = await buildUrl('shell/main-course.js');
       if (entry) await import(entry.href);
     </script>
   </body>

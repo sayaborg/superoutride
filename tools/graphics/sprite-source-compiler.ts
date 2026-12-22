@@ -59,11 +59,11 @@ export function normalizeSpriteSource(
     'x',
     ...(isObject(settings.anchor) && Object.hasOwn(settings.anchor, 'y') ? ['y'] : []),
   ]);
-  const [anchorX, mappedY] = masterMapping({ crop: cropBox, widthMeters }, width).toMaster(
-    readNumber(anchor.x, '/anchor/x'),
-    anchor.y === undefined ? 0 : readNumber(anchor.y, '/anchor/y'),
-  );
-  const anchorY = anchor.y === undefined ? null : mappedY;
+  // A source pixel-centre coordinate as the master's texel-centre one, by pixel edges, so the point of the picture is kept.
+  const scale = width / cropWidth;
+  const toMaster = (at: number, origin: number) => (at + 0.5 - origin) * scale - 0.5;
+  const anchorX = toMaster(readNumber(anchor.x, '/anchor/x'), x);
+  const anchorY = anchor.y === undefined ? null : toMaster(readNumber(anchor.y, '/anchor/y'), y);
   requireAdmission(
     Number.isFinite(anchorX) && (anchorY === null || Number.isFinite(anchorY)),
     'invalid_numeric_domain',
@@ -92,68 +92,13 @@ function isObject(value: unknown): value is object {
 }
 
 /** The width in texels of a master `widthMeters` wide. */
-export function spriteMasterWidth(widthMeters: number): number {
+function spriteMasterWidth(widthMeters: number): number {
   return Math.round(widthMeters * SPRITE_SOURCE_TEXELS_PER_METER);
 }
 
-/** A recipe's crop and width: what places its master on its source. */
-interface MasterPlacing {
-  readonly crop: SpriteCrop;
-  readonly widthMeters: number;
-}
-
 /** The rows of a master `width` texels across made from `crop`: its aspect kept, a fractional last row padded. */
-export function spriteMasterHeight(crop: { readonly width: number; readonly height: number }, width: number): number {
+function spriteMasterHeight(crop: { readonly width: number; readonly height: number }, width: number): number {
   return Math.ceil((crop.height * width) / crop.width);
-}
-
-/**
- * The one map between a recipe's master and its source, which normalization, the editor's base point, registration,
- * baking and the comparison all use. The master is `width` texels across (`masterWidth`, 40 a metre by default) and
- * `height` rows (`spriteMasterHeight`); a master texel spans `texel` source pixels, and a source pixel `scale` texels.
- * Coordinates are by pixel edges, so the same point of the picture is kept: `toSource` takes a master texel-centre
- * coordinate to the source's pixel-edge one (pixel p spans p to p + 1), `toMaster` a source pixel-centre coordinate to
- * the master's texel-centre one, and `transform` takes a master edge coordinate m to the source's, crop + m · texel.
- */
-export function masterMapping(recipe: MasterPlacing, masterWidth = spriteMasterWidth(recipe.widthMeters)) {
-  const { crop } = recipe;
-  const texel = crop.width / masterWidth,
-    scale = masterWidth / crop.width;
-  return {
-    width: masterWidth,
-    height: spriteMasterHeight(crop, masterWidth),
-    texel,
-    scale,
-    toSource: (mx: number, my: number): readonly [number, number] => [
-      crop.x + (mx + 0.5) * texel,
-      crop.y + (my + 0.5) * texel,
-    ],
-    toMaster: (sx: number, sy: number): readonly [number, number] => [
-      (sx + 0.5 - crop.x) * scale - 0.5,
-      (sy + 0.5 - crop.y) * scale - 0.5,
-    ],
-    transform: { scale: texel, x: crop.x, y: crop.y },
-  };
-}
-
-/**
- * The base point in master texel-centre coordinates (`masterMapping`); without `anchor.y`, the master's last row,
- * where the picture stands on its crop's bottom edge.
- */
-export function masterAnchor(
-  recipe: MasterPlacing & { readonly anchor: { readonly x: number; readonly y?: number } },
-): { readonly anchorX: number; readonly anchorY: number } {
-  const mapping = masterMapping(recipe);
-  const { anchor } = recipe;
-  const [anchorX, anchorY] = mapping.toMaster(anchor.x, anchor.y ?? 0);
-  return { anchorX, anchorY: anchor.y === undefined ? mapping.height - 0.5 : anchorY };
-}
-
-/** The recipe with its base point at master texel-centre `(x, y)`, to a billionth of a source pixel. */
-export function withMasterAnchor<Recipe extends MasterPlacing>(recipe: Recipe, x: number, y: number): Recipe {
-  const [sx, sy] = masterMapping(recipe).toSource(x, y);
-  const fine = (value: number) => Math.round(value * 1e9) / 1e9;
-  return { ...recipe, anchor: { x: fine(sx - 0.5), y: fine(sy - 0.5) } };
 }
 
 /**
@@ -177,7 +122,7 @@ export function sampleSpriteCrop(image: SourceImage, crop: SpriteCrop, widthMete
 }
 
 /** The crop's linear-light area samples at `width` texels across, as `sampleSpriteCrop` takes them. */
-export function sampleCropAt(image: SourceImage, crop: SpriteCrop, width: number) {
+function sampleCropAt(image: SourceImage, crop: SpriteCrop, width: number) {
   if (
     ![crop.x, crop.y, crop.width, crop.height, width].every(Number.isSafeInteger) ||
     crop.x < 0 ||

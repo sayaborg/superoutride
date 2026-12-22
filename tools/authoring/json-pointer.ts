@@ -58,18 +58,6 @@ export function valueAt(root: Json, pointer: string): Json | undefined {
   return value;
 }
 
-/** The longest prefix of a pointer that names a value. */
-export function nearestPointer(root: Json, pointer: string): string {
-  let value: Json | undefined = root,
-    found = '';
-  for (const token of pointerTokens(pointer)) {
-    value = child(value, token);
-    if (value === undefined) break;
-    found = childPointer(found, token);
-  }
-  return found;
-}
-
 /** A copy of `root` with the value at an existing pointer replaced. */
 export function withValue(root: Json, pointer: string, value: Json): Json {
   const tokens = pointerTokens(pointer);

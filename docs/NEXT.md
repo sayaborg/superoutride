@@ -41,6 +41,8 @@ To do, in order:
 - AT-10, the ROM conversions of TAITO's and JALECO's originals and the research: what is read is checked once and handed
   on as values, a long solve's file is one whole generation, and no conversion reads the research.
 
+- AT-2: a browser gets the game and the course viewer alone; content is written by files and commands (K, 2026-12-23).
+
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,
@@ -585,323 +587,80 @@ TURBO OUTRUN's roads and series are not touched.
   - Bikes push traffic out of its lanes: up to 35 vehicles a run more than 1 m from their lane's centre, at most
     10.1 m (51 and 8.1 m in GR-2's runs).
 
-## Stage PS — Product pictures and courses (ENDURO RACER first)
+## Stage PS — Product pictures and courses
 
-K's decision of 2026-11-06: ENDURO RACER's product course (`enduro-racer-product`) was removed (NM-14), and no product
-course or picture is made until K starts them again. The tools (the sprite editor, the course editor and baking) and
-the product's words, rules and procedures stay as they are.
-
-K's instruction, 2026-10-29, replacing the public-picture trial that ChatGPT Work made in PS-0 to PS-5 (#1346, #1348,
-#1352 to #1356). This stage makes the place where product courses and pictures are made, and tries it on ENDURO RACER:
-its 50 unmirrored object pictures redrawn by K with generative AI, and its course mended by K. Far scenery is outside
-this stage. K's decision of 2026-10-30: the stage stays open, with no end such as "the product course uses no
-original picture", since other originals are redrawn after ENDURO RACER. It holds the product tools, procedures and
-picture rules; a picture rule a new course needs is added here as an item, and done items leave as now. Applying
-K's archives is ordinary work ([Product pictures, step by step](development.md#product-pictures-step-by-step)), not an
-item. It runs alongside the other stages, with the EX auditor's terms (2026-10-29):
-
-- The originals lie in `content/originals/` (with `courses/` and
-  `images/`); every PS read finds a name's path through `tools/authoring/content-places.ts` (`coursePathIn`,
-  `imagePathIn` and the rest), and writes (product pictures to `images/`) stay where they are. Road data's ROM reading
-  (`readZip`, `RomSet`, each original's `-rom` module, ENDURO RACER's `-sprites`) takes bytes and reaches no Node
-  module, which the dependency check keeps; the sprite editor's ROM extract imports it. Conversion outputs no command
-  writes are removed by the set of files the conversions write, so nothing of this stage's goes.
-- The vertical curves' rule applies to the original courses alone ([Courses of the
-  originals](#courses-of-the-originals)). This stage touches nothing of the originals' canon.
-- A PR that raises a format's version moves the documents people hold (TSUKUBA, and the product courses and pictures)
-  in the same PR; this is the main line's rule, and this stage does not write it again.
-- A PS PR that newly imports something of road data, or deletes a file that imports it, tells K. Nothing is added
-  inside road data except as agreed with the main line's auditor.
-
-K's decisions of 2026-10-29 on the first PRs: an original picture used only mirrored (`enduror-10bc2`, `111f8`,
-`1154a`) becomes a product picture in the course's orientation (PS-10a); while AU7 is awaited, the other groups
-below go first. K's decision of 2026-10-30: the review page (`review.ts`, `public-pictures.html`) went with the trial's
-parts in PS-10c; comparing came back in the sprite editor (PS-17b). K's decision of 2026-10-30: pictures the original
-splits into pieces (the gate banners and the like) can be baked into one product picture in the sprite editor, its
-pieces without bodies alone (Baking below).
+No product course or picture is in the repository, and none is made until K starts them again (K, 2026-11-06). The
+browser tools that made them are gone (K, 2026-12-23: the course viewer alone stays); how a product is made next is
+decided when K starts it, from files and commands. This stage keeps what a product is, its names and its picture rules.
+Far scenery is outside it.
 
 ### Words
 
-The stage's courses and pictures are of two kinds alone (K, 2026-10-29):
+The courses and pictures of the originals and their products are of two kinds alone (K, 2026-10-29):
 
-- An **original course** or **original picture** is one the road data tool raises uniquely from the ROMs: today's
-  courses of the originals (`enduro-racer.course.json` and the rest) and their pictures (`enduror-*` and the rest). It
-  is never edited by hand; only road data's rules change it. It is played in DEV alone and is in no series, to the end,
-  but for one exception: until POLE POSITION II's, ENDURO RACER's, SUPER HANG-ON's, OUTRUN's, TURBO OUTRUN's and FINAL
-  LAP 2's product courses are made, their ARCADE TRIBUTE
-  series run their original courses, so that K can try an ARCADE TRIBUTE's play for the card UI (K, 2026-11-09 and
-  2026-11-10); their classes move to the product courses when they are made.
-  AU7 moves the originals to a place of their own; product courses and pictures, and the other hand-made ones (TSUKUBA,
-  the signs), stay in `content/courses/`, `content/images/` and `content/sprite-sources/`, never mixed with them.
+- An **original course** or **original picture** is one the road data tool raises uniquely from the ROMs, in
+  `content/originals/`. It is never edited by hand; only road data's rules change it. It is played in DEV alone and is
+  in no series, to the end, but for one exception: until POLE POSITION II's, ENDURO RACER's, SUPER HANG-ON's, OUTRUN's,
+  TURBO OUTRUN's and FINAL LAP 2's product courses are made, their ARCADE TRIBUTE series run their original courses, so
+  that K can try an ARCADE TRIBUTE's play for the card UI (K, 2026-11-09 and 2026-11-10); their classes move to the
+  product courses when they are made. Hand-made courses and pictures stay in `content/courses/`, `content/images/` and
+  `content/sprite-sources/`, never mixed with them.
 - A **product course** or **product picture** is an original's pictures, course and placements mended by hand; the
   game ships these. Write the two words: alone, `product` keeps the compile's meaning (its products). A product course
   is `<original id>-product`, a product picture `product-<original picture name>`. A product course is in DEV alone
   until K puts it in a series.
 
-No other word (public, canonical, provisional, a copy of the original) is used; the trial's `public` names mean
-product and are renamed below. Nothing copies originals at will. The build and the products read no original: an
-original is read only by a product course's start K decides (none now: ENDURO RACER's, started by PS-10b, PS-24, PS-28
-and NM-13, was removed by NM-14), the sprite editor's comparisons (pictures 1 to 3)
-and the making of a product picture from it. In the end the repository holds the game,
-the product courses and pictures (K's PNGs, recipes and saved images) and four browser tools.
+No other word (public, canonical, provisional, a copy of the original) is used. Nothing copies originals at will, and
+the build and the products read no original: one is read only by the start of a product course and the making of a
+product picture from it. In the end the repository holds the game, the product courses and pictures (K's PNGs, recipes
+and saved images) and the course viewer.
 
-K generates every picture; the implementer generates none and calls no image-generation API. K decides each
-picture's scale, anchor (across and the ground row), collision width, shadow and dither in the sprite editor, and
-mends the course itself in the course editor. K's archive comes to the implementer or the auditor, who applies it as
-[Product pictures, step by step](development.md#product-pictures-step-by-step) says.
+K generates every picture; the implementer generates none and calls no image-generation API. K decides each picture's
+scale, anchor (across and the ground row), collision width and dither.
 
-### K's decisions kept from the trial
+### Rules
 
-- The originals (`enduror-*`, `enduro-racer.course.json`, road data's conversion and `--check`) are not touched.
+- The originals and road data's conversion and `--check` are not touched. The course command writes nothing in the
+  originals' place.
 - Sign lettering is redrawn with the rest. People and gates keep their scale; K corrects the others, whose scales the
   original itself does not keep consistent.
 - The anchor row is the ground, height 0; what is drawn below it lies on the nearer ground. Trees collide at their
   trunks, not their crowns.
-- A shadow is the picture taken as a zero-thickness board standing vertical at its anchor, cast on flat ground by one
-  game-wide light from the camera's upper left at elevation 45° and azimuth 45°. A picture has a shadow when its
-  original has one, unless K changes it. A mirrored picture reflects its picture and shadow together; the shadow's
-  reversed side is accepted.
-- Dither is none by default. A picture with alternate palettes gets them made again for its new colors; ENDURO RACER
-  has one, `enduror-10456` (`p028`, `p086`).
-
-### Product courses
-
-- No product course is in the repository now. PS-10b started `enduro-racer-product` (shown as
-  `ENDURO RACER PRODUCT`) with the original course's content, PS-28 and NM-13 made it again from the original
-  (versions 46 and 47), and NM-14 removed it (K, 2026-11-06). A product course is started from its original course's content when K decides,
-  and is then only mended: a later change of the original reaches it only when K takes it. DEV lists courses in the
-  order AU7 reads the two places in; this stage adds no ordering.
-- The course itself is mended in the course editor and by the course command. When the sprite editor first makes a
-  product picture, the same edit renames, at every placement of the chosen product course, the original picture it
-  replaces (with its `-mirrored` and a movable object's `knocked` pictures) to the product picture. A collision width K
-  sets in the sprite editor is written at every placement of that picture; a placement without a body gets none.
-  Widths per placement are the course editor's; where they differ the sprite editor says so, and a width K enters
-  there sets them all.
-- A changed product course has its racing lines measured again (`npm run measure`).
-
-### Product pictures
-
-- No product file is made before AU7 has moved the originals (PS-10a on).
-- K's first edit of an original picture in the sprite editor makes its product picture, looking as the original
-  does; until then the product course shows the original picture. Making all of an original's pictures products at
-  once would add about 200 MB. In the end a product course uses no original picture.
-- A product picture is a sprite source: `content/sprite-sources/product-<original name>.png` and `.json`, saved as
-  `content/images/product-<original name>.json` (and `-mirrored` where the course mirrors it). Sources not based on an
-  original (the signs and the rest) stay as they are, unmarked.
-- An original picture the course uses only mirrored is made a product in that orientation, named by the rule
-  (`product-enduror-111f8-mirrored`), without `mirror`; its piece's `image` is the `-mirrored` original, so its shadow
-  is cast the right way (its `transform` holds no reflection).
-- The recipe (version 6) and import are described in [Sprite operations](image-assets.md#sprite-operations). A picture with
-  alternate palettes has them made once by `alternateSpritePalettes` and written as named palettes, so importing again
-  reads no original. The build admits saved images as now and makes none.
-
-### Picture rules
-
-The rules are `tools/graphics`'s, which the editor and `apply-changes` call
-([Candidate palettes](image-assets.md#candidate-palettes), [Sprite operations](image-assets.md#sprite-operations),
-[board shadows](architecture.md#board-shadows)). The existing sources are imported by the color rule at their
-next import. The editor registers K's PNG to picture 3 (`registerSpriteSource`, never in the build, clipping nothing),
-saves it at `reduceSpriteSource`'s size, and asks for the original PNG again when K enlarges a picture beyond what its
-saved PNG holds (`sourceLowResolution`). The color rule is the sprite sources' alone: the HUD pictures keep their own
-k-means (PS-9d records it), and whether they share the rule is K's later decision.
-
-### Guarding the originals
-
-A file is an original by its place: the editing pages, the course command and `apply-changes` write nothing in the
-originals' place. This stage keeps no list of originals. The editors read courses and pictures through the reader AU7
-fits to the two places (which finds a name's place), never building a place themselves.
-
-### Four browser tools
-
-K's division, 2026-10-29. Each page has a root entry that, like `workbench.html` today, opens the current build's page;
-all four are on Pages and in `verify-published-site.ts`'s check (entries, pages and scripts delivered; the compile
-checked once as now); the game's DEV panel links to each. UI text is English; PC Chrome is the target; a page holding
-the PNG codec carries its license.
-
-| Page          | Entry                | Place                  | Holds                                                                    |
-| ------------- | -------------------- | ---------------------- | ------------------------------------------------------------------------ |
-| Course editor | in the course screen | `tools/course-editor/` | the workbench's Course module and course-\* screens; a Run of its course |
-| Sprite editor | `sprite-editor.html` | `tools/sprite-editor/` | product pictures and everything the Sprites module does                  |
-| Course viewer | `course-viewer.html` | `tools/course-viewer/` | the course screen: the current build, the editor's compile once editing  |
-| Workbench     | `workbench.html`     | `tools/workbench/`     | Documents, Changes, Run and Music                                        |
-
-**Shared parts.** What two or more pages use is in `tools/browser-shared/` once; each page holds only its screens:
-`published-store.ts`; the editing pages' frame (the part of `workbench.ts` that does not depend on a screen: the
-working state, the compile worker and its queries, saving and opening archives, the conflict prompt, undo and redo,
-the header, the diagnostics list, and the HTML and CSS of those shared screens), which a page starts with its modules
-and which shows no tabs for one module; `editor-context.ts` (`EditorContext`, `EditorModule`);
-`change-archive.ts`, `zip.ts`, `history.ts`, `pending-edit.ts`, `dom.ts`, `compile-worker.ts`, `compile-protocol.ts`,
-`worker-store.ts`; and the Run part that opens a game tab and hands it the compile. The measure worker and preview
-measurements stay the workbench's, and previews stay out of the working state. Worker URLs come from the build root,
-not `import.meta.url`, since a shared chunk need not lie beside its page. The archive format
-(`superoutride.workbench-changes` v1, `workbench-changes.json`) and the game's `workbench=<commit>` keep their names.
-
-**One working state per build** is [Workbench](development.md#workbench)'s, which every editing page shares.
-
-**Course editor.** The Course module and its screens move as they are; their layout is K's to change after use. Its
-Run is the workbench's Run part (FREE PLAY, and RACE and TIME ATTACK when the course is in a class and measured). A
-diagnostic or finding opens its document in the workbench's Documents module, in an open workbench or a new tab. The
-course screen (`course-viewer.html`) holds it and goes between it and the 3D view at one place. An
-original course is shown read-only.
-
-**Sprite editor.** It reads every picture and course from the working state. A chosen product course (a `-product`
-course, remembered by the browser; none now) heads it. One list shows the pictures that course
-uses (placements, `-mirrored`, a movable object's `knocked`; a mirror pair as one), another every other sprite source.
-A picture's kind is the data's, never its name's: an original is a course image in the originals' place, a product
-picture a sprite source with `basedOn`, any other sprite source general.
-
-- A general sprite source has everything the Sprites module does (new source; crop, hide, show and anchor tools;
-  width; Generate palette; Palette from each import; Clear mask; Write course image; the checks), through the moved
-  `sprite-source-view.ts` and `sprite-preview.ts`, and shows pictures 4 and 5.
-- An original or product picture shows five pictures at one scale with their anchors aligned: (1) the ROM extract, only
-  after K drops the ROM zips on the page (ENDURO RACER's `enduror` and `endurobl`), raised in the browser by road data's
-  ROM reading functions with the ROM's own pixels (pen 10 included) at the original's pixel size in the default palette,
-  sent nowhere and kept out of the working state;
-  (2) the original course image and its shadow; (3) the original body placed by the product recipe's scale and anchor
-  through `basedOn.transform`, with the collision lines and shadow, which is the product picture until it is redrawn;
-  (4) K's saved PNG; (5) the product master (15 colors, dither, board shadow).
-- The list shows a thumbnail, the name and `ORIGINAL` (the product course still uses the original) or `PRODUCT`
-  (`REDRAWN` too when the PNG's digest differs from `bodySha256`), marked `CHANGED` (differs from the build in the
-  working state), `STALE` (`bodySha256` differs from the current original), `LOW-RES` (the saved PNG is less than
-  twice the master) or `OUTLINE` (IoU of 3's and 5's outlines below 0.9); above it, how many placements still use an
-  original picture.
-- The first edit of an `ORIGINAL` picture first makes its product picture in the same edit: the original body as a PNG,
-  a recipe with the original's scale, anchor, palettes (named), `shadow: "board"` where the original has a shadow,
-  `mirror` where the course mirrors it and `basedOn`, and the course's renaming.
-- The middle shows the five side by side, and two chosen of them overlaid or toggled by click or Space, at whole-number
-  zoom over a checkerboard or the road's color, with the anchor, the ground line, the collision lines (two, symmetric
-  about the anchor) and the original's outline drawn over them.
-- The controls: height above the ground (m, with texels); the anchor's across and ground row (drag and number);
-  collision width (m, by dragging either line, and back to the original's ratio); shadow, dither and the palette shown;
-  make alternate palettes; register again; import the PNG again; arrow keys move the chosen line or point one texel.
-  Each change draws 3 and 5 again at once. Beside them: the picture on the road at sizes 0 to 3 with its shadow, drawn
-  as the build does, and the palettes and three dithers side by side.
-- K corrects 3 first, exports it as generation input, and imports the generated PNG. Export, one picture or all as a
-  zip, names files from the original's name: `<name>-input.png` (3's body enlarged by nearest neighbour to about 1024
-  px on its long side, transparent), `<name>-guide.png` (the input with the ground line, anchor and collision lines)
-  and `<name>-prompt.txt` (the prompt template and K's note). The template is today's `GENERATION_PROMPT` corrected:
-  it keeps every part already there, thin ones (flags, poles) included, changes no pose, draws no background, ground or
-  shadow, keeps the whole picture in frame on a transparent background, and says nothing that drops an existing part
-  ("add no hanging parts" goes). K may edit it on the page, and the browser keeps it.
-- PNGs, one or many, may be dropped on the page or on a list picture. A file name starting with the original's name
-  (`enduror-10398…` or `product-enduror-10398…`) chooses the picture; exported input and guide files are not taken.
-  The import registers the PNG to 3, writes the recipe's crop, `widthMeters` and anchor and `basedOn.transform`, and
-  keeps the PNG at the saved size.
-- Save is the frame's Save changes (the whole working state, the course editor's changes included). "Revert picture"
-  returns a picture's files to the build's (removing a product picture this working state made, and renaming the
-  course's placements back to the original, its collision widths left as they are and said so).
-- Every picture rule is a `tools/graphics` function and the ROM extract is AU7's ROM reading; the editor implements
-  none of them.
-
-### Baking
-
-K's rule, 2026-10-30. The original places some single things (a gate's banner) as several pieces, for the hardware's
-sake. The sprite editor bakes such pieces into one product picture placed once. Since K's decision of 2026-11-06 the
-originals' conversions bake such things themselves from the ROMs ([Things of several
-pieces](original-road-data.md#things-of-several-pieces)): an original course comes with them as one picture, or, where
-the original reuses a standing piece of them, as their pieces with one band baked of their banner or girder (NM-15c);
-baking stays for product pictures.
-
-- **A group** (first step alone): in the chosen product course, two or more pieces without a body (`body: null`) at the
-  same `at`, the same `unselectedLink` and the same kind of `lateral` (the same boundary or lane), siblings in one
-  element list (the same `repeat`'s). A piece with a body (a pole) is in no group and stays a picture of its own. In
-  ENDURO RACER's course, before NM-15b joined them: the start banner and the goal banner (3 pieces each, 3.37 m high,
-  their middle pieces differing) and the four checkpoints' banners (3 pieces, 2.74 to 2.84 m); SUPER HANG-ON's gates,
-  whose poles have no body either, were whole groups. Since NM-15c the gates' corners and banner come as one band over
-  their legs, and ENDURO RACER's banners and boards as one band over their posts.
-- **One entry per arrangement.** Groups with the same pieces at the same offsets (within 0.1 mm), wherever they lie,
-  are one entry with their count (ENDURO's checkpoints, ×4); groups whose pieces differ only in palette join it as
-  color variants.
-- **Before baking**, the entry draws the pieces together as they look now (each piece's current picture, original or
-  product, with its palette, offset and height), overlapping in the order the game draws things at one depth. Each
-  piece can be left in or out and moved by texels (dragging and arrow keys). The baked picture's anchor defaults to
-  the middle of the pieces' outer edges across and the lowest piece's anchor row (its height becomes the new
-  placement's `groundOffset`); its name to `product-<leftmost piece's original>-baked`. K may move the anchor and
-  change the name (starting `product-`, unused elsewhere).
-- **Baking** writes in one edit:
-  - A product picture (a sprite source) whose PNG is the composite's master pixels (40 texels/m, each piece's offset
-    rounded to a texel). Its recipe holds `widthMeters` and the anchor; palettes chosen once by the color rule and
-    written named, with a color variant for each combination of the pieces' palettes found, made by the alternate
-    palette rule extended to pieces and named from the combination (`p045+p046`); `shadow: "board"` when a piece
-    standing on the ground (`groundOffset` 0) has a shadow, else none, as K may change; and `basedOn` listing each
-    piece's original (a product piece's own original), `bodySha256` and `transform` from this PNG's pixels to that
-    original's body, with what restores the piece's placement (picture name, palette, offsets across and up from the
-    anchor, and K's move).
-  - The product course: at every site of the entry, the pieces' placements give way to one placement of the baked
-    picture, with the site's color variant as `palette`, the pieces' `at` and `unselectedLink`, the anchor's `lateral`
-    and `groundOffset`, and `body: null`.
-- A baked picture is listed, exported, imported and redrawn as any product picture (`PRODUCT` until redrawn). Its
-  pictures 2 and 3 are the pieces' originals composed through their `transform`s; it is `STALE` when any piece's
-  original changes.
-- **Revert picture** of a baked picture deletes its files and puts the pieces' placements back at every site from what
-  `basedOn` holds, after K confirms when the picture has been redrawn and the redrawing would go.
-- **Format and rules.** `basedOn` becomes a list of pieces (recipe version 6); a picture from one original lists one.
-  Composing pieces at their offsets and the alternate palettes of pieces are one `tools/graphics` function each, which
-  the editor alone calls: the build and `apply-changes` import the saved PNG as any other.
-- ENDURO RACER's banner pieces (`enduror-106e0`, `10712`, `10744`, `1170c`, `110a4`, `110d6` and `11108`) are gone:
-  NM-15c bakes its start's, goal's and checkpoints' banners and boards into one band each over their posts, which are
-  pieces again.
-
-### Order
-
-Each item is one PR with one purpose, released by AGENTS; the game stays playable after each. Topic documents describe
-what is implemented, so each PR updates what it changes there; the vocabulary entries for original course and picture,
-product course and product picture come with the PR that introduces each name. Each PR reports the repository's growth; a product
-picture or course PR lists the pictures and courses it changes. Large PNGs are not committed (the saved size above), no
-original picture is made a product before it is used, and the 23 MB already pushed stays in the history, which is not
-rewritten. ROM zips, dumps and extracts stay out of Git, PRs and Pages, the editor's extract in the browser alone. No
-test is added: checks run once, in admission and `apply-changes`.
-
-The groups go in this order, each when its condition holds; while none can start, ask K (K, 2026-10-30):
-
-1. Done: PS-6 to PS-10c, PS-11, PS-11b, PS-12, PS-12b, PS-13 to PS-14d, PS-15a to c, PS-16a to d, PS-17a to d,
-   PS-18a and b, PS-19, PS-19b, PS-21, PS-22a to d, PS-23a to d, PS-24, PS-25a1 to a3, PS-25b, PS-26a, b and d,
-   PS-26c1 to c5, PS-26e, PS-26f1 to f3, PS-26g, PS-26h, PS-28, PS-29, PS-30, PS-31a, PS-31b, PS-32a and PS-32b.
-2. Now: none, until K starts product courses and pictures again (K, 2026-11-06).
-
-A PR that leaves part of its item undone names what it left in the PR, the report and here.
-
-### Stops
-
-Stop for K: when `apply-changes` stops on a digest, an original, or an import or compile that fails;
-when the next group's condition does not hold and work would wait; before another original's products; before any
-waiting item below.
+- Dither is none by default. A picture with alternate palettes gets them made again for its new colors, written as named
+  palettes in its recipe, so importing again reads no original; ENDURO RACER has one, `enduror-10456` (`p028`, `p086`).
+- A product course is started from its original course's content when K decides, and is then only mended. A placement
+  shows the original picture until its product picture is made; in the end a product course uses no original picture.
+  A changed product course has its racing lines measured again (`npm run measure`).
+- A product picture is a sprite source: `content/sprite-sources/product-<original name>.png` and `.json`
+  ([Sprite operations](image-assets.md#sprite-operations)), saved as `content/images/product-<original name>.json` (and
+  `-mirrored` where the course mirrors it). An original picture the course uses only mirrored is made a product in that
+  orientation, named by the rule (`product-enduror-111f8-mirrored`), without `mirror`, so its shadow is cast the right
+  way.
+- Large PNGs are not committed: a source keeps twice its master's width at most. ROM zips, dumps and extracts stay out of
+  Git, PRs and Pages.
+- A PR that raises a format's version moves the documents people hold (TSUKUBA, and the product courses and pictures)
+  in the same PR.
+- When road data's rules change an original (K, 2026-11-01), K decides each time whether its product takes the change;
+  until then the product stays as it is. A product taking it keeps its mending and gets only what changed in the
+  original, and the PR names both.
 
 ### Waiting for K
 
 None starts before K decides:
 
-1. **Another original's products**, when K starts that original, made as K and the auditor then decide. OUTRUN's
-   six courses hold the same stages in separate files (about 32 MB, about 65 MB with RENDEZVOUS's six), so
-   how stages are held is decided first; check whether TURBO OUTRUN and the others do the same. An original whose ROM
-   extract the editor shows has its `-sprites` module added to the dependency check of ROM reading (no Node module), as agreed with the main line's auditor.
-   An original's things at one distance are drawn in the order its conversion writes them, and the originals change
-   only by their V (GR-5), so where a sign lies under a pole or building written after it (135 groups in TURBO
-   OUTRUN, 1 in ENDURO RACER, not all wrong; OUTRUN's 16, a board without a body written before a solid one it overlaps
-   at one station, are now in its sprite list's order, and ENDURO RACER's, its start's and checkpoints' right banners
-   before their poles, are now bands written in its draw list's order among their posts, NM-15c), how a product course
-   mends it (reordering in the course editor, an order baking chooses) is decided before that original's products
-   begin.
-   The course editor's findings take over 5 minutes on eleven OUTRUN and TURBO OUTRUN originals (`outrun-e` the
-   longest) after PS-31b and PS-32b; K's decision of 2026-11-03 stops the work towards a minute a course there, since
-   K mends the game's courses (TSUKUBA, about 20 s in the browser) and never the originals. How fast
-   they need to be is decided when that original's products begin: going on means following, for each candidate,
-   which Boundaries an element's reading looked at, and reusing the readings of the Boundaries it leaves.
+1. **An original's products**, when K starts that original, made as K and the auditor then decide. OUTRUN's six courses
+   hold the same stages in separate files (about 32 MB, about 65 MB with RENDEZVOUS's six), so how stages are held is
+   decided first; check whether TURBO OUTRUN and the others do the same. An original's things at one distance are drawn
+   in the order its conversion writes them, and the originals change only by their V (GR-5), so where a sign lies under
+   a pole or building written after it (135 groups in TURBO OUTRUN, 1 in ENDURO RACER, not all wrong), how a product
+   course mends it is decided before that original's products begin.
 2. **The very end**, after every product: the originals' courses, pictures and racing lines, road data and the other ROM
-   tools with their documents, the originals' place (whole), the recipes' `basedOn`, the sprite editor's pictures 1 to 3
-   and the refusal of the originals' place leave the repository, kept by K (under `reference-media/originals/`, say, as local originals are). First check that
-   no product course uses an original picture and that no product picture still holds original pixels. K decides then
-   what becomes of far scenery (an original too) and whether names drop `product`.
-3. **The working state in the course viewer**, as K decides after using the four tools.
-4. **Baking pieces with bodies**, if K decides it is wanted. A placement's body may now hold several parts (NM-15a, K,
-   2026-11-06), so a baked picture's placement can keep its pieces' bodies as its parts; no placement without a picture
-   is needed.
-5. **The HUD pictures' colors**: whether they take the sprite sources' color rule in place of their own k-means, as K
-   decides.
-6. **The compile worker's memory**: it keeps one compile's result (about 2.8 GB) and adds about 0.8 GB while the next
-   compiles (the course editor alone peaks at 4.4 GB, beside the sprite editor 7.8 GB). It is no leak; if K's PC
-   suffers (a tab lost), K and the auditor decide the mending.
-7. **Picture rules a new course needs**, added here when they arise.
+   tools with their documents, the originals' place (whole) and the refusal of it leave the repository, kept by K (under
+   `reference-media/originals/`, say, as local originals are). First check that no product course uses an original
+   picture and that no product picture still holds original pixels. K decides then what becomes of far scenery (an
+   original too) and whether names drop `product`.
+3. **The HUD pictures' colors**: whether they take the sprite sources' color rule in place of their own k-means.
+4. **Picture rules a new course needs**, added here when they arise.
 
 ## Originals with a sprite road surface
 
@@ -1466,17 +1225,12 @@ How the vehicles land from ENDURO RACER's jumps K decides later; until then no s
 - Decided (K, 2026-12-04, 2026-12-05): a sky the original draws column by column comes in as the heading turns, over
   the stretch its program's columns take where they are read (ENDURO RACER), else a screen's width of the layer
   ([Skies that come in as the road turns](original-road-data.md#skies-that-come-in-as-the-road-turns)).
-- K decides: the picture's height (720 rows, 90 tiles, proposed) and how it is made (a distant-view editor, or by hand
-  in a thread with small commands).
+- K decides: the picture's height (720 rows, 90 tiles, proposed) and how it is made (by hand in a thread with small commands).
 
 ### Inspection and art
 
-The course editor is the human inspection and adjustment view over the file/CLI workflow. Decide the default rounding
-steps and joining tolerances of its cleaning operations while producing the first product courses, and which findings
-become build rules once those defaults hold. The findings are worked out after every change, so their time is the
-author's wait (one worker, the default amounts): TSUKUBA 39 s (digits 0.2 s, unneeded knots 13 s, near and referable 27
-s, merge kinds 0.3 s). Show anchor displacement after geometry changes if producing courses needs it. It shows both a
-Section's edges as its document writes them and as the format clips them (the course limits). Before master-course
+The course viewer is the human inspection view over the file/CLI workflow. Decide the default rounding steps and joining tolerances of the course command's cleaning operations while producing the first product courses, and which findings
+become build rules once those defaults hold. Show anchor displacement after geometry changes if producing courses needs it. Before master-course
 production, document/compiler versions can advance without migration readers; replace development inputs with the
 corresponding version.
 
@@ -1488,9 +1242,6 @@ sampling, palettes and braking lamps on real devices. Preserve the authoring goa
 markings, boundary treatments and seeded visual variation through the Strip model; ground
 appearance and physical bindings stay independent. Saved generated artwork and recipes are inputs,
 with descriptive provenance and reproducible builds; an embedded image-generation service is optional.
-
-The workbench opens and saves a local checkout's `content/` folder directly where the browser allows it, once an author
-works from a checkout; until then its changes leave as an archive.
 
 ### Calibration and time margins
 
@@ -1651,7 +1402,7 @@ series.
 #### Reference data
 
 A real course's plan is traced over its own drawing where it has one, as TSUKUBA's, or else over an open orthophoto or
-the shading of an open elevation model, laid under the course editor; its heights come from an open elevation model,
+the shading of an open elevation model; its heights come from an open elevation model,
 as TSUKUBA's were scaled against the Geospatial Information Authority of Japan's; its widths, lengths and surfaces
 come from its own documents. The data below may be used (K, 2026-11-09); each licence is confirmed on its provider's
 page when the course is made, and the course's chapter names what it used, with its licence and attribution. Google's

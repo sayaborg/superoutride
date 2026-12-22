@@ -62,10 +62,3 @@ export function pixelFrom(texel: number, left: number, size: number, k: number, 
  * any vehicle's dimensions; the camera definition places the player at the depth where its focal length gives it.
  */
 export const PLAYER_DEPTH_PIXELS_PER_METER = 40;
-
-export function pixelsPerMeterAtDepth(focalLengthPixels: number, depthMeters: number): number {
-  if (!(depthMeters > 0) || !Number.isFinite(depthMeters)) {
-    throw new RangeError('depthMeters must be finite and > 0');
-  }
-  return focalLengthPixels / depthMeters;
-}

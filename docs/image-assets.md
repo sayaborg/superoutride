@@ -29,8 +29,7 @@ format; vehicle pictures use the [vehicle sprite sets](#vehicle-sprite-sets)'s.
 An image stands on its bottom edge: its anchor is `(anchorX, H − 0.5)`, the height following from `H` alone, unless it
 carries `anchorY` (texel centres, −0.5 ≤ anchorY ≤ H − 0.5), written only for a picture folding above its bottom edge:
 what lies on the ground at the original's anchor, a picture whose ground painted at its foot lies below its base, a
-roadside wall folding at the ground's row. A shadow keeps its own `anchorY`. The default anchor, which drawn pictures and new recipes
-take, is the middle of the bottom edge, `((W − 1)/2, H − 0.5)` (`defaultSpriteAnchor`). An image is its full size
+roadside wall folding at the ground's row. A shadow keeps its own `anchorY`. The default anchor, which drawn pictures take, is the middle of the bottom edge, `((W − 1)/2, H − 0.5)`. An image is its full size
 alone, `W` by `H` texels at 40 texels/m, which defines physical width; a course sprite's solid width is bounded by it,
 and its height at the same scale is the solid object's height. An image has at most 15 opaque colors, its slots 1
 through 15; equal colors can occupy distinct slots.
@@ -77,8 +76,7 @@ reads it by points ([Sprite read contract](architecture.md#sprite-read-contract)
 ## Sprite authoring and delivery
 
 Source normalization, candidate palettes and the sprite operations are authoring code under `tools/graphics`.
-`src/image` owns the shared image readers, saved formats, filters and codecs. The sprite editor, the sprite command and
-the build consume those same TypeScript implementations. Nothing is reduced from a course image: it is its full size
+`src/image` owns the shared image readers, saved formats, filters and codecs. The sprite command and the build consume those same TypeScript implementations. Nothing is reduced from a course image: it is its full size
 alone.
 
 The vehicle sprite set documents under `content/sprites/` hold every size of every picture; the build admits and
@@ -345,39 +343,24 @@ saved editable value; mask/crop edits leave it in place until explicit regenerat
 
 ## Sprite operations
 
-The sprite operations are functions over the content store, free of Node and the DOM; the sprite editor's Sprites
-module ([Development](development.md#sprite-editor)) and the sprite command (`npm run sprite`) call them. Each reads
-documents and returns new ones, which the caller saves as one edit. They make course images; vehicle pictures come from
+The sprite operations are functions over the content store, which the sprite command ([`npm run sprite`](development.md#sprite-command)) calls. Each reads documents and returns new ones, which the caller saves as one change set. They make course images; vehicle pictures come from
 their own generator ([Vehicle sprite sets](#vehicle-sprite-sets)).
 
 **Sources and recipes.** A source image and its recipe are production-only data: `content/sprite-sources/<name>.png`
-(the PNG's own bytes) and `content/sprite-sources/<name>.json`. The build delivers neither; the authored files are
-published with each build, so the sprite editor reopens them. The master's name is `<name>`. The recipe is
+(the PNG's own bytes) and `content/sprite-sources/<name>.json`. The build delivers neither. The master's name is `<name>`. The recipe is
 `superoutride.sprite-recipe` version 6:
 
 ```text
 {format, version, crop: {x,y,width,height}, widthMeters, anchor: {x, y?},
  mask: [{x,y,width,height,hidden}, ...], palettes: {name: [rgb555, ...], ...} | null,
- dither?: "none" | "ordered" | "diffusion", mirror?: true,
- basedOn?: [{image, bodySha256, transform: {scale, x, y},
-            placement?: {image, palette, across, up, moved: {x, y}}}, ...],
- bakedSha256?: "<hex>"}
+ dither?: "none" | "ordered" | "diffusion", mirror?: true}
 ```
 
 The fields marked `?` may be omitted, which means a recipe without them. `anchor.y` is the ground row in source
 texel-centre coordinates; `dither` chooses the nearest colors (`none`), an ordered 4×4 Bayer dither or error diffusion;
-`mirror: true` also writes `<name>-mirrored`, the picture reflected. `basedOn` lists the pieces a product picture is based on, at least one: a picture made from one
-original lists that one, a baked picture each piece. A piece names an original picture, the SHA-256 of its body PNG
-(its whole master) and the map of a source pixel p to the original body's `scale·p + (x, y)`. A
-baked piece also keeps `placement`, its placement before baking, which Revert picture puts back: the picture it showed
-(original or product), its palette, its lateral (`across`) and ground offset (`up`) from the baked placement's in
-metres, and how far K moved it in texels (`moved`). A baked recipe, and only one, names `bakedSha256`, the SHA-256 of
-the PNG baking wrote: a baked picture whose PNG has another digest has been redrawn. Import never reads `basedOn` or
-`bakedSha256`. `recipeOriginal` gives the one piece of
-a picture made from one original, and the helpers below that follow a picture to its original take that piece.
+`mirror: true` also writes `<name>-mirrored`, the picture reflected.
 
-A new recipe's anchor is the source's default, its middle, `(W − 1)/2` for a source `W` wide (`defaultSpriteAnchor`);
-the picture stands on its crop's bottom edge. `mask` rectangles are applied in order: a hidden pixel keeps its color and
+Without `anchor.y` the picture stands on its crop's bottom edge. `mask` rectangles are applied in order: a hidden pixel keeps its color and
 takes alpha zero, and a shown one gets its source alpha back. `palettes` names one or more palettes of 16 slots: the
 first is the default, which the source is normalized with, and the others color the same slots otherwise. Null
 chooses one, `original`, of 15 colors by the color rule ([Candidate palettes](#candidate-palettes)) on each import.
@@ -393,109 +376,15 @@ being the source's name, and with `mirror` also as `<name>-mirrored` (`mirrorSpr
 reflected); it replaces an image of that name, so every course naming it shows the
 new image. A source's name is letters, digits, `-` and `_`, from a letter or digit, and never ends in `-mirrored`,
 which names a reflection alone (`spriteSourceNameFault`): so each image has one source that writes it, and an import
-that no longer mirrors removes the reflection it made. Every way a source is made or imported (the editors, the
-sprite command, applying an archive) admits its name by that rule before anything is written. Naming it in a course is the course's edit. Every course image with a source under `sprite-sources/` is
+that no longer mirrors removes the reflection it made. The import admits its name by that rule before anything is written. Naming it in a course is the course's edit. Every course image with a source under `sprite-sources/` is
 that source's import, byte for byte: a change to the import or to a source imports its images again in the same
-change, and the sprite command's check ([Development](development.md#workbench)) fails naming each image that is not.
-
-**Product picture helpers.** Seven functions serve the making of a product picture; import calls none of them.
-
-- `registerSpriteSource` fits a PNG's outline (alpha 128 or more) to a reference frame's by translation and uniform
-  scale alone: from the opaque bounds it searches with decreasing steps (8 to 0.25 texels, the scale within 0.6 to 1.4
-  of the bounds' fit) for the greatest overlap, a heuristic rather than a proof of a global optimum. Its transform maps
-  a PNG pixel p to the frame's `scale·p + (x, y)`, as a piece's `transform` does. It measures the result by the
-  area-filtered coverage of the whole transformed PNG, pixels outside the frame included: the outline IoU (marked for
-  review below 0.9, `REGISTRATION_IOU_LIMIT`) and the displacement of the left, right and bottom edges in texels. It
-  clips nothing.
-- `alternateSpritePalettes` makes a product picture's palettes from its original's, under the original's names and the
-  default first. Each product texel centre finds its original body texel through the crop and its piece's `transform`
-  (`basedOnPosition`); each product slot takes the original slot most often under it (the lowest on a tie, slot 1 where
-  none is); an alternate color is the product color times that slot's default-to-alternate ratio in linear light per
-  channel, clamped before RGB555, or the original's alternate channel where its default channel is near black.
-- `reduceSpriteSource` keeps a PNG at its saved size: only the recipe's crop, reduced to twice its master's width
-  (`SAVED_SOURCE_TEXELS`, never enlarged) by the linear-light area mean of straight-alpha pixels, as normalization
-  samples. The recipe follows (its crop the whole reduced PNG, its anchor mapped by pixel edges, each piece's `transform`
-  composed with the reduction). Every change of a product picture's source moves its pieces' transforms by one rule,
-  `composePieceTransform`: the old map after the map of a new pixel to the old source's. A recipe with a mask is refused. `sourceLowResolution` says when a saved PNG holds
-  fewer than two pixels across each master texel.
-- `spriteLayers` gives a picture's body and its shadow frame. The body is the whole master, an original's as any other
-  picture's: road data keeps a body pixel within a ground shadow's rows in the body (and puts it in the shadow frame
-  too), and the game draws the shadow first and the body over it, so nothing the master holds is taken from it.
-- `spriteBodyPng` writes an original picture's body, its whole master (`spriteLayers`), in its default
-  palette as an 8-bit indexed PNG whose image data is in stored deflate blocks (`indexedPng`), so the same body gives
-  the same bytes in Node and the browser. A piece's `bodySha256` is that PNG's SHA-256, and a product picture whose saved
-  PNG has that digest is its original not yet redrawn.
-- A recipe places its master on its source by one map, `masterMapping` in `sprite-source-compiler.ts`: the master's
-  width (40 texels a metre) and rows (`spriteMasterHeight`, the crop's aspect kept, a fractional last row padded), the
-  source pixels across a texel, and, by pixel edges, a master texel's centre on the source, a source pixel's centre in
-  the master, and the affine map from master to source. Normalization's base point and extent, `masterAnchor` (the base
-  point in master texels; without `anchor.y`, the last row), `withMasterAnchor` (the recipe with its base point at a
-  master texel), registration, the pieces' positions, baking and the comparison all use it.
-- `placedOriginalBody` places an original body in a product master's frame: each master texel takes the body's slot
-  under its centre through its piece's `transform` after `masterMapping` (`piecePosition`'s map, worked out once for
-  each row and column), 0 outside the body. It is what the product shows at the recipe's scale
-  and anchor until it is redrawn. `placedOriginalPieces` does so for a baked picture's pieces, each through its own
-  `transform` (`piecePosition`), a later piece over an earlier one, and says each texel's piece and slot. `outlineIoU`
-  compares two frames of one extent: the texels opaque in both over those opaque in either.
-- `originalProductSource` makes the product picture first made from an original, looking as the original does: its
-  body PNG (`spriteBodyPng`) and a recipe importing the whole PNG at one texel a pixel with the original's anchor, its
-  palettes under their names (the default first), `mirror` when asked
-  and `basedOn` one piece, the original with the PNG's digest and the identity transform. Each of the 24 original pictures
-  ENDURO RACER's product course still used when it was removed (K, 2026-11-06) imported so to its original's body,
-  texel for texel and color for color.
-- `registeredProductSource` makes K's PNG a product picture's source. It registers the PNG to picture 3, the original
-  body (or a baked picture's pieces' bodies) as the recipe places it at the master's extent and base point. The recipe takes the crop of that extent in
-  the PNG (whole pixels about the registration, padded with transparency past the PNG), the master's width and base
-  point, `palettes: null` for the caller to choose once, and each piece's `transform` composed through the old recipe. The
-  source is kept at its saved size (`reduceSpriteSource`), and the base point is rounded to a billionth of a pixel
-  without leaving the master's frame. Re-registering the six redrawn samples' saved PNGs gives each master its size and
-  base point again, its outline IoU against the saved image from 0.907 to 1.000.
+change, and the sprite command's check ([Development](development.md#sprite-command)) fails naming each image that is not.
 
 **Generation input.** `generationInput` makes a picture's input and guide for K's generation: its frame in its colors
 enlarged by nearest neighbour by the whole factor nearest to 1024 px on its longer side (`GENERATION_INPUT_SIZE`), and
-the same with the ground row, the base point and the collision lines drawn over it. `GENERATION_PROMPT` is the default
-prompt: keep every existing part, thin ones included, and the pose; draw no background, ground or shadow; keep the
-whole object in frame on a transparent background. `generationPrompt` adds K's note. `encodeSpritePng` writes an
-image as an 8-bit RGBA PNG with the same pinned pngjs.
-
-**Baking rules.** Four functions serve baking pieces into one picture ([NEXT](NEXT.md)'s Baking); the editor alone
-calls them.
-
-- `composePieces` composes pieces as the product draws them at size 0 on a frame where the pieces' common reference
-  falls on a whole pixel. Each piece's frame goes at the pixel `drawScaledSprite` puts it on (its edge at
-  `ceil(edge − 0.5)`, its base point at its lateral, ground offset and K's move), in its palette's colors. A later
-  piece is drawn over an earlier one, as the renderer draws pictures at one depth. Each texel says which piece and slot
-  it shows. The base point is by default the middle of the outer edges across and the lowest piece's ground row, moved
-  by K's whole texels, and its lateral and ground offset are those at which the composition's texels fall where the
-  pieces' do.
-  ENDURO RACER's start, goal and checkpoint banners composed so equalled their three pieces drawn apart by
-  `drawScaledSprite`, pixel for pixel, while its course placed them as pieces (until NM-15b joined them).
-- `alignBakePieces` (`sprite-bake-align.ts`) moves pieces where their seams match best (K, 2026-11-03), from where the
-  original places them. The piece with the largest frame stays; its neighbours (frames overlapping, or within 4 texels
-  across or up of each other while overlapping the other way) are placed from it outward, each at the move within 4
-  texels across and up whose seams with the pieces placed already differ least; while that best position lies on the
-  search's edge the search widens a texel at a time, up to 8 (`ALIGN_MAX_REACH`), and a best still on the edge is said
-  so. A piece whose best position differs more than 0.4 (`ALIGN_MATCH_LIMIT`) has no matching seam and stays where
-  the original places it, as does a piece whose seams are never judged; the pieces placed after either compare against
-  it only when it is all they meet, and Align pieces names both. A seam is judged as it is drawn, a
-  later piece over an earlier one: the mean linear-light distance of the texels side by side or one above the other of
-  which one shows the one piece and the other the other, so a frame's clear margin and what a later piece covers are
-  not compared. A position judged by fewer than 10 such pairs is not chosen, and the smaller move wins a tie. A piece
-  no neighbour reaches does not move. On ENDURO RACER's banners, while its course placed them as pieces (their pieces'
-  pictures `enduror-110a4`, `11108`, `10744` and the others went with NM-15b), it moved the checkpoint banner's middle
-  piece 2 texels left and 2 up and its right piece 3 left and 1 down, and the start banner's middle piece 1 right and
-  its right piece 2; their seams differed 0.012 to 0.231 after aligning, and the goal's poles, 0.57 or more from its
-  banner wherever they stood, stayed.
-- `bakedPieceTransform` gives a baked piece's map from a composition pixel to its original's body: an original piece's
-  is its frame's offset; a product piece's goes on through its recipe's map to its one original; a product picture's
-  reflection reaches that original's reflection, an original of its own, through the reflected map.
-- `alternatePiecePalettes` makes a baked picture's palettes once from its master's colors, one for each combination of
-  the pieces' palettes, named by joining the pieces' palette names with `+` (`p045+p046`), the composed combination
-  first. No piece's palette name holds `+` (a placement so colored, a baked picture's combination, is no piece), so a name is
-  one combination of its pieces' palettes (`combinationName`, `combinationPalettes` in `course-bake.ts`). Each product slot takes the piece and slot most often under it, and another combination recolors it as that
-  slot's color in its piece's base palette becomes the combination's (`recolorSpriteColor`, the step
-  `alternateSpritePalettes` takes for one original). On a one-piece picture it gives what `alternateSpritePalettes`
-  gives.
+the same with the ground row, the base point and the collision lines drawn over it. `encodeSpritePng` writes an
+image as an 8-bit RGBA PNG with the pinned pngjs. K's redrawing work outside the repository calls both, and
+`sampleSpriteSource`.
 
 ## Course image sources
 

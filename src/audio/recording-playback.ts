@@ -8,13 +8,12 @@ export interface RecordingLoop {
 }
 
 /**
- * How a recording plays: at `volume` (0–1), once or looped, from `from` seconds, and from the beginning either at full
+ * How a recording plays: at `volume` (0–1), once or looped, from the beginning either at full
  * volume or rising linearly over `fadeInSeconds`.
  */
 export interface PlaybackOptions {
   readonly volume?: number;
   readonly loop?: RecordingLoop | null;
-  readonly from?: number;
   readonly fadeInSeconds?: number;
 }
 
@@ -33,11 +32,10 @@ export interface RecordingPlayback {
 }
 
 /**
- * Play `buffer` into `destination` at `volume` (0–1), once or looped, from `from` seconds (the beginning unless given).
+ * Play `buffer` into `destination` at `volume` (0–1), once or looped.
  * Each playback has its own source and gain, so playbacks of one recording overlap. A loop runs sample-accurately
- * between its points (the source's own loop). A playback starting from the beginning starts at full volume, or rises
- * over `fadeInSeconds` when given; one
- * starting elsewhere or continuing from a pause fades in over `fadeSeconds`, and pause and stop fade out with the
+ * between its points (the source's own loop). A playback starts at full volume, or rises over `fadeInSeconds`
+ * when given; one continuing from a pause fades in over `fadeSeconds`, and pause and stop fade out with the
  * silence fade, the source stopping once it is silent. A playback sounds one source at a time: playing again
  * before a paused source has stopped starts when it stops.
  */
@@ -46,7 +44,7 @@ export function createRecordingPlayback(
   destination: AudioNode,
   buffer: AudioBuffer,
   control: () => ControlSettings,
-  { volume = 1, loop = null, from = 0, fadeInSeconds = 0 }: PlaybackOptions = {},
+  { volume = 1, loop = null, fadeInSeconds = 0 }: PlaybackOptions = {},
 ): RecordingPlayback {
   const gain = context.createGain();
   gain.gain.value = 0;
@@ -55,7 +53,7 @@ export function createRecordingPlayback(
   // While playing: the context time the source starts and the position it starts from. A released source sounds
   // until `releasedUntil`.
   let startedAt = 0,
-    offset = from,
+    offset = 0,
     releasedUntil = 0,
     ended = false;
   const position = (): number => {

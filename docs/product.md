@@ -604,12 +604,9 @@ ground the ground itself flies, dust or spray in the ground's own color, while t
 exhaust throws a flame at each afterfire and as the fuel is cut. A puff is a cluster of dots that comes apart as it
 spreads, an opaque picture like the rest, hidden by what stands before it ([Puffs](puffs.md)). Courses and assets
 are saved files.
-Courses, images and definitions are saved documents. One authoring core compiles them for the build, the CLI and the
-workbench. The workbench is a browser page served with each build: it edits documents, authors sprites and palettes, and starts the game on its own build. Its changes leave as one
-archive of documents. [Development](development.md) owns the commands.
+Courses, images and definitions are saved documents. Files and commands alone write them, and one authoring core compiles them. Beside the game each build serves one page, the course viewer, which shows a course in true perspective and edits nothing. [Development](development.md) owns the commands.
 
-The workbench's course editor shows how a course is written as well as how it looks: repeats and single elements,
-references and absolute values, authored points and derived lines are drawn apart. Edits keep that form; changing it
+The course commands' edits keep how a course is written, its repeats and single elements, references and absolute values; changing it
 is always a named operation an author chooses. Cleaning operations and a list of findings keep course data tidy.
 
 ## 16. Ground

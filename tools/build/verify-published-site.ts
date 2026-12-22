@@ -1,8 +1,5 @@
 import { loadContentManifest } from '../../src/content/content-delivery.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
-import { deliverContent } from '../authoring/compile-content.js';
-import { openPublishedStore } from '../authoring/published-store.js';
-import { deliveryDifferences } from './delivery-differences.js';
 import { verifyPublishedFiles } from './published-files.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -138,24 +135,12 @@ for (let attempt = 1; attempt <= 10; attempt++) {
     // The performance HUD is filled by rendered frames of the shared scene, not static HTML.
     const status = await startedStatus(page, userDataDirectory);
     assert.ok(status, 'Published game did not reach its first rendered run frame');
-    // The build's published authored files compile over HTTP, as the pages that read them do, into exactly the published
-    // delivery, checked both ways.
-    const published = await openPublishedStore(new URL(`build/${sha}/authored/`, root));
-    assert.equal(published.index.commit, sha, 'Published authored files belong to another commit');
-    const compiled = await deliverContent(published.store);
-    assert.ok(
-      compiled.ok,
-      `Published authored files do not compile: ${JSON.stringify(!compiled.ok && compiled.diagnostics)}`,
-    );
-    const differences = await deliveryDifferences(compiled.value.files, content.manifest.files);
-    assert.ok(!differences.length, `The workbench's compile is not the delivery: ${differences.join('; ')}`);
     console.log(
       JSON.stringify({
         publishedCommit: sha,
         started: true,
         verifiedFiles,
         status,
-        workbenchFiles: published.index.files.length,
       }),
     );
     failure = null;

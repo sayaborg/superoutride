@@ -7,10 +7,7 @@ import test from 'node:test';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { compileContent } from '../../tools/authoring/compile-content.ts';
 import { requireKnownPlaces } from '../../tools/authoring/content-places.ts';
-import { namesIn } from '../../tools/authoring/content-store.ts';
 import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
-import { deliveryDifferences } from '../../tools/build/delivery-differences.ts';
-import { contentDigest } from '../../src/core/content-digest.ts';
 
 const bytes = (text) => new TextEncoder().encode(text);
 
@@ -62,14 +59,13 @@ test('a store seen through changes lists and reads as the store with those chang
       assert.deepEqual(await seen.paths(directory), await made.store.paths(directory), directory);
     assert.deepEqual(await seen.paths(''), ['extra.json', 'images/a.json', 'images/c.json', 'music.json']);
     await assert.rejects(seen.read('course-texts.json'));
-    assert.deepEqual(namesIn(['extra.json', 'images/a.json', 'images/deep/x.json'], ''), ['extra.json']);
   } finally {
     await rm(base.directory, { recursive: true, force: true });
     await rm(made.directory, { recursive: true, force: true });
   }
 });
 
-// A file where nothing reads, as an archive made before a place moved adds, ends the compile and is named.
+// A file where nothing reads ends the compile and is named.
 test('a file in no place of content is refused by its path, and the system files are none', async () => {
   const { directory, store } = await directoryOf([
     ['.DS_Store', ''],
@@ -89,36 +85,4 @@ test('a file in no place of content is refused by its path, and the system files
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
-});
-
-// The delivery is the compile's both ways: missing, extra, named twice and differing are each named (C09).
-test("a delivery's differences from its compile are found both ways", async () => {
-  const file = (kind, id, text) => ({ kind, id, bytes: bytes(text) });
-  const entry = async (kind, id, text) => ({
-    kind,
-    id,
-    path: `${kind}/${id}`,
-    sha256: await contentDigest(bytes(text)),
-  });
-  const compiled = [file('course', 'a', 'A'), file('course', 'b', 'B'), file('image', 'a', 'I')];
-  assert.deepEqual(
-    await deliveryDifferences(compiled, [
-      await entry('course', 'a', 'A'),
-      await entry('course', 'b', 'B'),
-      await entry('image', 'a', 'I'),
-    ]),
-    [],
-  );
-  assert.deepEqual(
-    await deliveryDifferences(
-      [...compiled, file('course', 'a', 'A')],
-      [await entry('course', 'a', 'A'), await entry('course', 'b', 'other'), await entry('music', 'x', 'X')],
-    ),
-    [
-      'course a is named twice by the compile',
-      'course b differs from its delivery',
-      'image a is compiled but not delivered',
-      'music x is delivered but not compiled',
-    ],
-  );
 });

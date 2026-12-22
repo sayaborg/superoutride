@@ -493,7 +493,7 @@ at the point the camera follows plus the camera's turn from the road within ±18
 as the camera turns, across the yaw's wrap, Section borders and a lap's line (a lap's turn drifts it by the picture's
 period, about 4 pixels). A still frame takes the same at its station, on the Route's first lap. The background is
 selected at the point the camera follows, the player's base point (`camera.follows`, `D_cam` ahead of `camera.s`; a
-still frame's and the workbench's too), so a course writes a background change where the drawn world changes it, and
+still frame's too), so a course writes a background change where the drawn world changes it, and
 a camera of another distance changes no course; distant sprites and ground rows do not change that selection.
 A change of background runs over its environment's `transition` by the road position alone, the frame's lines
 changing from one map to the other ([Image assets](image-assets.md#background-transitions)). A background of one
@@ -875,8 +875,7 @@ Product source has exactly these ten directories; startup files belong to shell.
 import follows the order and participates in the layer-cycle check, without product-layer exceptions.
 
 Tools use the compositions they share with the browser from race and view. From the shell, every tool may
-import only the DOM lookup (`src/shell/dom.ts`) and the reusable DOM controls under `src/shell/controls/`; the
-dependency check enforces this one rule.
+import only the DOM lookup (`src/shell/dom.ts`); the dependency check enforces this one rule.
 
 The authoring core in `tools/authoring` is one compile, in three steps, and one edit over a content store. A content store
 (`ContentStore`) reads, lists and writes the documents and files under `content/` by relative path; each platform
@@ -900,24 +899,16 @@ build and the CLI compile without `previous`. The core only reads: a store has n
 write, a command writes [what it opened](development.md#writing-content), and the edited store is compiled again. Every authored JSON document under
 `content/` is kept in the saved JSON layout (`formatSavedJson`), so a replacement changes only the edited values, except the image documents, which
 are named by their bytes' digest. Selection, undo and views belong to the
-callers. File I/O, workers and exit codes belong to the entries. Nothing the core reaches imports a Node module or the
-shell; the dependency check enforces this rule. The workbench (`tools/workbench`, its parts other pages may share in
-`tools/browser-shared`) is a browser page over the same core:
-a browser content store, a layered store for its changes (`createLayeredStore`) and a worker that runs
-`deliverContent`.
+callers. File I/O, workers and exit codes belong to the commands. A layered store (`createLayeredStore`) shows a store with changes over it, as a build with the [local originals](development.md#local-originals) reads it.
 
 There are no other dependency exceptions. Course commands belong to `tools/course` and reference production to the
 authoring core; the product retains shared course admission, live driving policy,
 and racing-line and time-budget readers.
 
-The tool directories are placed by where they run, and the dependency check holds each to the directories it may
-import. The core runs in Node and in the browser: `tools/authoring`, then `tools/graphics`. Node's side is
-`tools/node`, the I/O every command shares (the file-system content store, the commands' options, reading and
-atomic writing), and the commands over it (`tools/road-data`, `tools/course`, `tools/build`, `tools/race`); the
-browser's side is `tools/browser-shared`, the parts two pages share, and the pages (`tools/workbench`,
-`tools/course-editor`, `tools/course-viewer`, `tools/sprite-editor`). Neither side imports the other, and no command
-another, but the sprite editor reads ROMs in the browser through the road data tool's reading, which reaches no Node
-module. A cycle among files that share types alone is no layer's breach; no file depends at run time on one that
+The dependency check holds each tool directory to the directories it may import, none of them a command's:
+`tools/authoring`, the core; `tools/graphics` over it; `tools/node`, the I/O every command shares (the file-system
+content store, the commands' options, reading and atomic writing); the commands over those (`tools/road-data`,
+`tools/course`, `tools/build`, `tools/race`); and `tools/course-viewer`, the one browser tool, over the core alone. A cycle among files that share types alone is no layer's breach; no file depends at run time on one that
 depends on it. Sprite normalization, palette generation and the
 sprite operations belong to `tools/graphics`. Shared image formats, filters, codecs and product limits remain
 in `src/image`; authoring-only limits stay with the tools.

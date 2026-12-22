@@ -1,4 +1,4 @@
-import { crc32 } from '../../authoring/crc32.js';
+import { crc32, inflateRawSync } from 'node:zlib';
 import { AuthoringError, inputError, requireInput } from '../../authoring/authoring-error.js';
 
 /** A file of a zip archive: its name (without folders), its contents and their CRC-32. */
@@ -8,17 +8,9 @@ export interface ZipFile {
   readonly data: Uint8Array;
 }
 
-/** Deflated bytes inflated by the platform's `DecompressionStream`, in Node and the browser alike. */
-async function inflateRaw(bytes: Uint8Array): Promise<Uint8Array> {
-  const stream = new Blob([bytes as Uint8Array<ArrayBuffer>])
-    .stream()
-    .pipeThrough(new DecompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
 /**
  * The files of a zip archive's bytes, by name (without folders; a name held twice is refused): each stored or deflated
- * file inflated and checked against the CRC-32 its central directory records. It reads no file and needs no Node module. Bytes that are no zip it reads, broken or
+ * file inflated and checked against the CRC-32 its central directory records. It reads no file. Bytes that are no zip it reads, broken or
  * cut short, fail with a diagnostic at `where` (the zip's name) and the error that showed it.
  */
 export async function readZip(bytes: Uint8Array, where = 'zip'): Promise<Map<string, ZipFile>> {
@@ -65,7 +57,7 @@ async function zipFiles(bytes: Uint8Array, where: string): Promise<Map<string, Z
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
     const raw = bytes.subarray(start, start + compressed);
     requireInput(method === 0 || method === 8, `/${where}/${name}`, `Compression method ${method} is not read`);
-    const data = method === 0 ? raw : await inflateRaw(raw);
+    const data = method === 0 ? raw : new Uint8Array(inflateRawSync(raw));
     requireInput(
       data.length === size && crc32(data) === crc,
       `/${where}/${name}`,

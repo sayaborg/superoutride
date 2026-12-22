@@ -2,18 +2,6 @@ import { rgb555ToRgba, rgba } from '../../src/image/rgb555.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../src/image/sprite.js';
 import type { SourceImage } from './sprite-source-compiler.js';
 
-/**
- * The prompt a generation input goes out with, unless K edits it: it keeps every part already there, thin ones
- * included, changes no pose, draws no background, ground or shadow, and keeps the whole picture in frame on a
- * transparent background.
- */
-export const GENERATION_PROMPT =
-  'Redraw this exact 1980s arcade sprite as a finely detailed high-resolution painted game asset. Preserve the ' +
-  'silhouette, shape, proportions, pose, colors, light direction and every existing part, thin ones such as flags, ' +
-  'poles and wires included. Keep all of them and draw finer detail within them. Do not draw a background, ground ' +
-  'plane or cast shadow. Redraw lettering too. Keep the whole object inside the frame, on a transparent background. ' +
-  'Smooth high-resolution detail, not pixel art.';
-
 /** The longer side a generation input is enlarged to about, in pixels. */
 export const GENERATION_INPUT_SIZE = 1024;
 
@@ -24,11 +12,6 @@ export interface GenerationFrame {
   readonly anchorX: number;
   readonly anchorY: number;
   readonly indices: readonly number[];
-}
-
-/** The prompt file: the template, and K's note for the picture when there is one. */
-export function generationPrompt(template: string, note: string): string {
-  return `${template.trim()}\n${note.trim() ? `\n${note.trim()}\n` : ''}`;
 }
 
 /**

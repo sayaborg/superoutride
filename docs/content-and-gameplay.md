@@ -522,7 +522,7 @@ plan lays an arc and reads a point on it from the arc's start pose, never by sub
 These ceilings protect compiler resources; they are not rendering, resident-memory or device-performance budgets.
 `jsonBytes` measures a saved course document's raw bytes before UTF-8 decoding and JSON parsing
 (`readCourseDocumentBytes`, used by delivery, the build and authoring tools); an in-memory value given to
-`readCourseDocument`, such as a live editor draft, has no byte ceiling.
+`readCourseDocument` has no byte ceiling.
 
 Use 21 km as the planning envelope for the approximately 20.8 km Nordschleife, with a factor of two
 for longitudinal detail and length. One Section can therefore hold nearly the whole circuit; the
@@ -683,10 +683,8 @@ Links' composition; nothing compares a lap's end with its start.
 
 ## Course authoring operations
 
-The authoring core reads and edits course documents for the course editor and the course command alike,
-as functions from a document (and arguments) to a document or a result, free of Node and the DOM
-([`tools/authoring`](../tools/authoring)). The document stays the one source: the editor keeps no model of its own,
-and every result resolves through the course compiler's functions.
+The authoring core reads and edits course documents for the course command, as functions from a document (and arguments) to a document or a result, free of Node and the DOM
+([`tools/authoring`](../tools/authoring)). The document stays the one source: every result resolves through the course compiler's functions.
 
 **Form.** `readCourseStructure` lists every element of a course an author draws or edits, by Section: plan elements at
 their joints and the Section's end, PVIs and their vertical-curve ends, Boundaries (their written knots, and every
@@ -711,16 +709,8 @@ and each lateral's number, or a reference's `offset` (the reference stays); a re
 so moving any copy moves the original and every copy. A move can
 be limited to some fields (a gate's `at`, a Strip's `left`) and snapped: each changed value goes to the nearest
 multiple of a step, nothing else. Derived points do not move. Setting a plan element's `length` moves the joints after it, and what is measured from them, by the change; setting
-an arc's `radius` keeps its length, so what follows keeps its stations and turns. `setCoursePlanTurn` sets an arc's
-turn. `moveCourseJoint` moves the joint an element starts at along the Section, the element before it and the element
-taking up the move, so no other joint moves. `setCourseArcRadius` sets an arc's radius with its turning angle kept:
-its length scales, and the straight either side takes up the change of tangent length, so the arc's tangents meet at
-the same point and what follows stays where it was. It applies only to an arc of less than half a circle between
-straights (`arcKeepsTangentPoint`): without a straight before it the meeting point moves, and without one after it what
-follows does. Setting the `radius` value itself remains for every arc. `addCoursePlanElement` inserts a straight or arc with a new id; `removeCoursePlanElement` is refused
-while a Position in its Section measures from its joint. `splitCoursePlanElement` splits an element in two of its
-shape, the second with a new id; two straights or two like arcs in a row are a state between edits, which the course
-does not admit until one of them changes.
+an arc's `radius` keeps its length, so what follows keeps its stations and turns. `addCoursePlanElement` inserts a straight or arc with a new id; `removeCoursePlanElement` is refused
+while a Position in its Section measures from its joint.
 Lane edits ([`course-lane-edits.ts`](../tools/authoring/course-lane-edits.ts)) change a Section's lanes the same way: a
 lane's or median's width is set by number where a number is written, and each value of a width written at Positions
 moves and is set like any element; `taperCourseWidth` writes a width's values at two stations, from what it is at the
@@ -729,7 +719,7 @@ agree), and `removeCourseWidthKnot` removes a value between the first and the la
 a new id, or a median; `removeCourseLane` is refused while anything names the lane (a reference, a grid slot, an exit or
 `centerLane`); `moveCourseLane` moves a lane or median one place along the order. `setCourseCenterLane` chooses the
 centre lane; every absolute lateral keeps its number, so the lanes move across the centreline by the new centre lane's
-centre, which `centerLaneShift` reports, with the number of absolute laterals, before the edit is made.
+centre.
 `normalizeCoursePositions` measures every Position again from the joint nearest its station, the station kept and the
 offset written to 1e-9 m. Every edit, operation that changes form and applied cleaning ends with it over the Sections it changed, so a
 plan edit, whose joints move, and a move past a midpoint between joints leave each Position written the one way; the
@@ -831,14 +821,6 @@ Findings without an operation hold no candidate. A value off the step holds roun
 shift is measured by reading the value's Section again, and a course has thousands of such values, each measured after
 every change.
 
-**Underlay alignments** ([`course-underlays.ts`](../tools/authoring/course-underlays.ts)) are production-only numbers
-in `content/course-underlays/<course>.json`, which the core neither reads nor delivers:
-`{ "format": "superoutride.course-underlays", "version": 1, "sections": { "<Section id>": { image, sha256, scale, x, z,
-rotation } } }`. Each Section names the image it was aligned with (its file name and SHA-256; the image is never
-saved), and image pixel (u, v), v down, lies at (x, z) + R(rotation) · (scale · u, −scale · v): (x, z) is the image's
-top-left corner in metres, `scale` metres per pixel (positive) and `rotation` the counter-clockwise turn of the u axis
-from +x in degrees, from −360 to 360.
-
 ## Compiled identity and project publication
 
 CompiledCourse contains canonical Section, plan segment, Boundary, lane, Link,
@@ -857,7 +839,7 @@ materials (each surface material's values), barriers, ground and treads, solid o
 map's bearing, not its Sections' appearance (`appearance`, `color`, `colorFrom`, `under`), which no run reads, and not
 where it lays them in the plan (its plan segments' start poses, its cuts' poses and its Links' transforms), which follow
 from the geometry the identity holds by sine and cosine. An identity holds only numbers every engine computes alike, by
-exactly rounded arithmetic: a build and a browser, where the workbench measures, give one course and one vehicle one
+exactly rounded arithmetic: a build and a browser give one course and one vehicle one
 identity (tests round each approximated `Math` result another way and expect the same identities). So a
 change of a color, of a picture's pixels outside a tread's lying texels, or of anything only drawn leaves the identity,
 its measured products and its records as they are, and so does a picture only drawn placed among the others
@@ -935,8 +917,7 @@ zero width for none), and ends for it where it narrows below
 that; and a lane ends at a seam it does not continue across. Its driver merges toward the lane beside it that
 continues (below), crossing a median only then. The race carries each driver's lane to its station every step. The
 lane field's target (`targetL`) is the centre of the intent's lane, carried to the station. The racing line is one
-more lane of every road it lies on (`LINE`): its target is the course's racing line, or the centre lane's centre
-in a trial (`trialPlan`), which drives on no measured product; it never ends and is not carried across seams, and the lanes beside it are the nearest
+more lane of every road it lies on (`LINE`): its target is the course's racing line; it never ends and is not carried across seams, and the lanes beside it are the nearest
 lane on each side of it in the centre lane's road. A grid rival takes the racing line from its slot, its path offset
 starting as its slot's offset from the line ([Path offsets](#path-offsets)); the player's run driver (the attract demo
 and the takeover) takes the racing line from where the player is. The recovery lane (`recoveryL`) keeps its own rule
@@ -1513,8 +1494,7 @@ against the series, the screen pictures and the tracks, from the build's file or
 
 A run is planned once (`planRun`, [run plan](../src/race/run-plan.ts)): a choice, a class's offer on one course
 (`CourseOffer`), its session (RACE or TIME ATTACK) and the player's vehicle and color, becomes an immutable `RunPlan`,
-and nothing after it resolves the choice again. The build plans every choice the selection offers, and the browser,
-the workbench's Run, the driving scenarios and the tools plan theirs, with the same function, so each choice has one
+and nothing after it resolves the choice again. The build plans every choice the selection offers, and the browser, the driving scenarios and the tools plan theirs, with the same function, so each choice has one
 field, one grid and one set of diagnostics. A choice the class does not offer is a `RangeError`: a course it does not
 run, TIME ATTACK of a class of any course, a vehicle that is not its candidate, or a color its vehicle lacks. What the
 series writes wrong for the course is a diagnostic at the place its series document writes it (each entry and class
@@ -1538,8 +1518,7 @@ stage interval; one appearing on the road has no slot, and a CHASE rival passes 
 ATTACK stands the player alone in the first slot of the grid its vehicle starts from, without rivals, traffic, clock
 or rank limits: on a LINEAR course to the class's laps, on a CIRCUIT without a lap count (`laps` null), a run without a
 finish, whose finish lines count laps and never finish it ([race time and events](#race-time-and-events)); DEV's
-rebuilt run stands the player alone the same way, to the plan's laps (`alonePlan`). A trial (`trialPlan`) is the same start on no measured product, its drivers on the
-centre lane. A reference run stands the vehicle
+rebuilt run stands the player alone the same way, to the plan's laps (`alonePlan`). A reference run stands the vehicle
 alone in the grid's last slot, a plan of no class (`referencePlan`). The player's color, in every start, is its
 entry's when the class fixes colors, otherwise the player's chosen color (the player record's color for the vehicle
 when its sprite set declares it), otherwise the vehicle's default color.
@@ -1697,7 +1676,7 @@ them (`compileContent`), and a measurement job only what a run of its courses re
 very files the plan read: one changed since ends the measurement.
 
 Measurement is reproducible within one JavaScript engine. `Math.sin` and `Math.cos` differ between engines in their
-last bits, so the Node tool alone measures; an editing page measures nothing.
+last bits, so the Node tool alone measures.
 
 ### Racing lines
 
@@ -2485,10 +2464,8 @@ camera before rendering. Unrelated internal faults propagate.
 ## Product courses
 
 A product course, one the game ships, is made by hand in one of two ways (K, 2026-10-24): an original course, raised
-from its ROMs by the road data tool ([Original road data](original-road-data.md)), is mended in the course editor ([An
-original's product course](#an-originals-product-course)); a real course, a circuit or a stage, is made from its
-reference material, its maps and dimensions laid under the course editor, with the course editor and the course
-command, and from the open data that [Reference data](NEXT.md#reference-data) lists (K, 2026-11-09). K's videos
+from its ROMs by the road data tool ([Original road data](original-road-data.md)), is mended by hand ([An original's product course](#an-originals-product-course)); a real course, a circuit or a stage, is made from its
+reference material, its maps and dimensions, with the course command, and from the open data that [Reference data](NEXT.md#reference-data) lists (K, 2026-11-09). K's videos
 check how a course looks; no course's curves are taken from video.
 
 `tsukuba` (TSUKUBA) is the first product course: Tsukuba Circuit's four-wheel course, without the motorcycle chicane.
@@ -2515,11 +2492,9 @@ scenery, gates and skies. Their pictures are the ROMs', provisionally. A class t
 ### An original's product course
 
 A product course, `<original id>-product`, is a course document of its own (K, 2026-10-29): started once from its
-original course's content and mended by hand from then on, in the course editor and by the course command; a later
+original course's content and mended by hand from then on; a later
 change of the original reaches it only when K takes it. Nothing derives it. None is in the repository now (K,
-2026-11-06), and none is made until K starts product courses again. A product course's placements show the original pictures with the original's collision widths until K's first
-edit of a picture in the sprite editor makes its product picture ([Image assets](image-assets.md#sprite-operations),
-`product-<original name>`) and renames its placements. It is in DEV alone, among the courses in the order the two
+2026-11-06), and none is made until K starts product courses again. A product course's placements show the original pictures with the original's collision widths until a product picture (`product-<original name>`) takes a picture's place and its placements are renamed to it. It is in DEV alone, among the courses in the order the two
 places are read, and its racing lines are measured as any course's. The original course, pictures, converter and
 `--check` remain independent and unchanged; original far scenery is reused.
 

@@ -4,9 +4,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
-import type { ContentStore } from '../authoring/content-store.js';
+import { CONTENT_PATH, type ContentStore } from '../authoring/content-store.js';
 import { AuthoringError } from '../authoring/authoring-error.js';
-import { CONTENT_PATH } from '../authoring/authored-index.js';
 import { contentWriter, type ContentWriter } from '../authoring/content-places.js';
 
 /** The repository's `content/` directory. */
@@ -69,7 +68,7 @@ function directoryStore(root: URL): ContentStore {
         for (const entry of entries) {
           const found = path.posix.join(directory, entry.split(path.sep).join('/'));
           // A name starting with a dot is the system's or a change set's, never content (`CONTENT_PATH`).
-          if (CONTENT_PATH.pattern.test(found) && (await lstat(new URL(found, root))).isFile()) files.push(found);
+          if (CONTENT_PATH.test(found) && (await lstat(new URL(found, root))).isFile()) files.push(found);
         }
         return files.sort();
       } catch (error) {
@@ -183,7 +182,7 @@ export async function openContent(
     async apply(changes: readonly ContentChange[]) {
       if (!open) throw new Error(`${command} no longer has ${shown(directory)} open to write`);
       const refused = changes.flatMap(({ path: file }) => {
-        const message = !CONTENT_PATH.pattern.test(file)
+        const message = !CONTENT_PATH.test(file)
           ? `${file} is not a path under content/`
           : contentWriter(file) !== writer
             ? `${file} is written by the ${contentWriter(file)} alone, not by ${command}`

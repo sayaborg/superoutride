@@ -232,8 +232,7 @@ MIX's engine loudness target, the engine chain's gain for it is a finite single-
 ([`readEngineLoudnessEntry`](../src/content/engine-loudness.ts)).
 
 The game loads it once with the catalog (`loadEngineLoudness`), refusing a delivered one whose identities are not the
-delivered documents'. Each engine voice, the rival's included, takes the gain `engineGain` of its vehicle's loudness; the rival's inverse-distance gain follows the chain. A delivery without the engine loudness (the
-workbench's build while measurements are stale) gives every engine the gain 1, unlevelled. A changed gain (a DEV MIX
+delivered documents'. Each engine voice, the rival's included, takes the gain `engineGain` of its vehicle's loudness; the rival's inverse-distance gain follows the chain. A changed gain (a DEV MIX
 change, another rival vehicle) fades and replaces the kernel as any change does. DEV's ENGINE SOUNDS
 panel changes the engines at once, but the loudness stays the one measured for the delivered values: the DEV panel says
 so ([Browser](browser.md#sound-controls)) until the changed values are adopted and measured again.
@@ -278,8 +277,7 @@ Each track has a music document, `content/music/<id>.json`: one `superoutride.mu
 kind `music`, ID `<id>`, its file name without `.json`; the document carries none) with exactly `format`, `version`,
 `title` (the track's name, in characters the text tiles draw), `selectionOrder` (a positive integer, unique
 among tracks, ordering the list) and `loop` (`start` and `end` in seconds from the start of the decoded recording,
-`0 <= start < end`). [`compileMusicDocument`](../src/audio/music-document.ts) admits one document. Loop points are set
-by ear in the workbench's music module ([Development](development.md#workbench)).
+`0 <= start < end`). [`compileMusicDocument`](../src/audio/music-document.ts) admits one document. Loop points are set by ear.
 
 The content build ([recording catalog](../src/content/recording-catalog.ts)) admits the recordings and the music
 documents together; each failure is a diagnostic and nothing falls back. It reads each recording's MP4 boxes without a
@@ -299,10 +297,8 @@ impacts alike. The shell reads a recording's verified bytes from delivery and th
 (`decodeAudioData`), so the audio layer never reads delivery. A playback plays a decoded recording on a named bus at a
 volume from 0 to 1, once or looped; each playback has its own source and gain, so playbacks of one recording overlap.
 A playback starts at the recording's beginning, at full volume or rising linearly over a given fade-in (a title
-track's crossfade), unless it is given a start position (the workbench's music module
-starts a few seconds before `loop.end`); a looped playback, once it reaches `loop.end`, returns to `loop.start`
-sample-accurately (the source's own loop). A playback from the beginning starts at full volume, since recordings start
-at their first sample, and one from elsewhere fades in over `fadeSeconds`; pausing fades out with the silence fade and
+track's crossfade); a looped playback, once it reaches `loop.end`, returns to `loop.start`
+sample-accurately (the source's own loop). It needs no other fade, since recordings start at their first sample; pausing fades out with the silence fade and
 stops the source when it is silent, keeping the position, and
 playing again starts a new source from that position with the silence fade in. A playback sounds one source at a time: playing again before the paused source has stopped
 starts the new source when it stops. Stopping fades the same way and ends the playback; a fade-out ramps linearly to

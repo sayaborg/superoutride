@@ -5,7 +5,7 @@ import { requireInput } from '../authoring/authoring-error.js';
 import { spriteImportChanges, spriteSourceNameFault, SPRITE_SOURCES_DIRECTORY } from '../graphics/sprite-import.js';
 
 /**
- * The sprite command: the workbench's sprite operations over `content/`. `import` makes a course image master from a
+ * The sprite command: the sprite operations over `content/`. `import` makes a course image master from a
  * saved source and recipe (`content/sprite-sources/<name>.png` and `.json`), or from every source with `--all`, and
  * writes it as its named file, and its reflection as `<name>-mirrored` when the recipe mirrors it, removing a reflection
  * it no longer makes (`spriteImportChanges`); with `--check` it writes nothing and fails naming each of those changes.

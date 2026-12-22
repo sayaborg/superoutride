@@ -2,7 +2,6 @@ import type { SectionDocument } from '../../src/course/course-document.js';
 import { compileCourseGeometry, nearestCourseJoint, type CourseJoints } from '../../src/course/course-geometry.js';
 import type { CourseChange, CourseEditResult } from './course-edits.js';
 import { computedValue } from './course-joints.js';
-import { readCourseSection } from './course-structure.js';
 import { childPointer, valueAt, withValue, type Json } from './json-pointer.js';
 
 // Edits of a Section's lanes and medians, each one step that changes written values only: adding, removing and
@@ -107,33 +106,6 @@ export function moveCourseLane(document: Json, pointer: string, step: -1 | 1): C
       { pointer: `${found.section}/lanes/${other}`, before: found.list[other]!, after: list[other]! },
     ],
   };
-}
-
-/**
- * What choosing lane `id` as the centre lane moves: every absolute lateral keeps its number, and the new centre lane's
- * centre comes to the Section's `centerLateral`, so the lanes move across the centreline by that lateral less the new
- * centre lane's centre, read now, at the Section's start and end, with the count of absolute laterals that thereby
- * change meaning relative to the lanes. Null when the lanes do not resolve.
- */
-export function centerLaneShift(document: Json, section: string, id: string) {
-  const index = Number(/\/sections\/(\d+)$/.exec(section)?.[1]);
-  const read = readCourseSection(document, index);
-  const lane = read.structure.elements.find((e) => e.kind === 'lane' && e.values.id === id);
-  const centre = lane?.lines.lane;
-  const lateral = valueAt(document, `${section}/centerLateral`);
-  const at = (end: boolean) => {
-    if (typeof lateral === 'number') return lateral;
-    const knot = Array.isArray(lateral) ? (end ? lateral.at(-1) : lateral[0]) : undefined;
-    return isRecord(knot) && typeof knot.lateral === 'number' ? knot.lateral : null;
-  };
-  const start = at(false),
-    end = at(true);
-  if (!centre?.length || start === null || end === null) return null;
-  const absolutes = read.structure.elements.reduce(
-    (n, e) => n + Object.values(e.laterals).filter((l) => l.form === 'absolute').length,
-    0,
-  );
-  return { start: start - centre[0]!.l, end: end - centre.at(-1)!.l, absolutes };
 }
 
 /** Lane `id` the centre lane of its Section: its centre comes to `centerLateral` (see `centerLaneShift`). */

@@ -5,7 +5,6 @@ import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
 import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { moveCourseSection } from '../../tools/authoring/course-forms.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
@@ -65,23 +64,4 @@ test('a course is its Sections in order: each exits to the next, a circuit last 
   const onward = await compiled(linear, (d) => (d.sections.at(-1).exit = { lane: d.sections.at(-1).centerLane }));
   assert.equal(onward.ok, false);
   assert.equal(onward.diagnostic.path, `/sections/${road.value.sections.length - 1}/exit`);
-});
-
-test('moving a Section changes the road: the seams it removes and makes are named', async () => {
-  const document = JSON.parse(await readFile(new URL('courses/big-run-victory-run.course.json', place), 'utf8'));
-  const [a, b, c] = document.sections;
-  const moved = moveCourseSection(document, 2, 0);
-  assert.equal(moved.ok, true);
-  assert.deepEqual(
-    moved.document.sections.map((s) => s.id),
-    [c.id, a.id, b.id],
-  );
-  // The new last Section leaves by none, the former last by its centre lane; the others keep theirs.
-  assert.equal(moved.document.sections.at(-1).exit, null);
-  assert.deepEqual(moved.document.sections[0].exit, { lane: c.centerLane });
-  assert.deepEqual(moved.document.sections[1].exit, a.exit);
-  assert.deepEqual(moved.seams.removed, [`${b.id} → ${c.id} (lane ${b.exit.lane})`]);
-  assert.deepEqual(moved.seams.made, [`${c.id} → ${a.id} (lane ${c.centerLane})`]);
-  assert.equal(moveCourseSection(document, 0, 0).ok, false);
-  assert.equal(moveCourseSection(document, 0, 3).ok, false);
 });

@@ -7,31 +7,21 @@ rule; nothing here restates one. Everything made is under `content/`; what a com
 
 | Step                       | With                                                                                                                | What it tells                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 1. Write the original      | [The workbench](development.md#workbench) and its editors, or a file                                                | A document's place by its JSON Pointer, as it is written      |
-| 2. Check it                | The workbench's compile, or `npm run course -- compile <file>` for a course, `npm run build` for all                | Each fault's document, JSON Pointer, code and message         |
+| 1. Write the original      | A file, or [the course commands](development.md#course-commands)                                                    | A document's place by its JSON Pointer, as it is written      |
+| 2. Check it                | `npm run course -- compile <file>` for a course, `npm run build` for all                                            | Each fault's document, JSON Pointer, code and message         |
 | 3. Make what is made of it | `npm run pictures -- <ID>` (`replace` to write over a saved set) and `npm run sprite -- import <name>` for pictures | What was written, or the recipe's fault                       |
 | 4. Measure                 | `npm run measure -- generate`                                                                                       | Each saved product not current, why, and what is measured now |
 | 5. Check the whole         | `npm test`                                                                                                          | Everything the release needs, the driving scenarios included  |
 
-Changes made in the browser reach the repository as an archive ([Applying changes](development.md#applying-changes)),
-before step 4. A fault names the original to mend, never a file made from it: an entry expanded over several joinings
+A fault names the original to mend, never a file made from it: an entry expanded over several joinings
 is reported where the series writes it.
-
-### When two edits meet
-
-The editing pages of one build share one working state in the browser. An edit made from a file another page has
-written since is refused, naming the file: nothing of that edit is written, the other page's stays, and what is being
-typed stays in its field. A failed write keeps nothing of itself. Closing a page loses no confirmed edit; Discard and
-opening an archive replace the whole state after asking. Applying an archive writes all of it or none, and refuses a
-file the repository has changed since the archive's build ([Workbench](development.md#workbench)).
 
 ## A course
 
 A course made by hand is, as TSUKUBA is:
 
 1. **Its document**, `content/courses/<id>.course.json` ([CourseDocument](content-and-gameplay.md#coursedocument)): its
-   Sections in the order they are driven. [The course editor](development.md#course-editor) and
-   [the course commands](development.md#course-commands) make it; `npm run course -- findings <file>` lists what to
+   Sections in the order they are driven. [The course commands](development.md#course-commands) edit it and the [course viewer](development.md#course-viewer) shows it; `npm run course -- findings <file>` lists what to
    clean.
 2. **Its images**, under `content/images/`, imported from their sources and recipes under `content/sprite-sources/`
    ([Course image sources](image-assets.md#course-image-sources)).
@@ -73,10 +63,7 @@ A class offers it among its `vehicles`, drives it in its `entries`, or meets it 
 measured, and the racing lines and reference times of the classes that time with it; a color or a name moves none of
 them.
 
-**Where it can be driven.** A vehicle no longer and no wider than its form's grid body can be a class's, a trial
-included ([Run setup](content-and-gameplay.md#run-setup)); a larger one is traffic alone. The workbench's and the course
-editor's Run offer just the vehicles of the runs the compile planned. While a course's measured products are stale, Run
-is a trial: the player alone on the centre lane, without a clock.
+**Where it can be driven.** A vehicle no longer and no wider than its form's grid body can be a class's ([Run setup](content-and-gameplay.md#run-setup)); a larger one is traffic alone.
 
 ## A series
 
