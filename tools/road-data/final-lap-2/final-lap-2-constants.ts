@@ -6,10 +6,10 @@
 /** The conversion's course ids, by the programs' course numbers. */
 export const COURSE_IDS = ['final-lap-2-japan', 'final-lap-2-monaco', 'final-lap-2-italy', 'final-lap-2-usa'];
 /**
- * Each course's rings, by the programs' course numbers: a lap of each turns once round each ring, JAPAN's two, a figure
- * eight's, the rest's one (K, 2026-12-16). Its table cannot tell a figure eight.
+ * The courses' models (K, 2026-11-08), by the programs' course numbers: JAPAN on Suzuka from 1985 to 1987, MONACO on
+ * Monaco from 1986 to 1996 and ITALY on Monza from 1976 to 1993; USA, an oval, has none.
  */
-export const RINGS: readonly (1 | 2)[] = [2, 1, 1, 1];
+export const MODELS: readonly (string | null)[] = ['suzuka_1985_1987', 'monaco_1986_1996', 'monza_1976_1993', null];
 /** USA's course number: its road picture's first row sets the scale across (K, 2026-12-08). */
 export const USA = 3;
 /**

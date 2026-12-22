@@ -7,7 +7,6 @@ import { formatSavedJson } from '../../../src/content/saved-json.js';
 import { normalizeCoursePositions } from '../../authoring/course-joints.js';
 import type { Json } from '../../authoring/json-pointer.js';
 import { readCourseDocument, type CourseDocument } from '../../../src/course/course-document.js';
-import type { LapRing } from './curve-plan.js';
 import { planFidelity } from './heading-plan.js';
 import { profileOf, type Profile } from './road-profile.js';
 import { curved, laidProfile, type RoadHeights } from './vertical-curves.js';
@@ -182,10 +181,6 @@ export function curveReport(heights: RoadHeights) {
     },
   };
 }
-
-/** A lap's rings as the commands report them: each its start and end, metres from its table's start, and its scale. */
-export const ringsReport = (rings: readonly LapRing[]) =>
-  rings.map((r) => ({ from: round1(r.from), to: round1(r.to), valueCurvature: Number(r.scale.toPrecision(4)) }));
 
 /**
  * A plan's fidelity to its table (`planFidelity`), as the commands report it: its heading's most departure, in the

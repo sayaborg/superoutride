@@ -1,21 +1,12 @@
 /**
  * CONTINENTAL CIRCUS's courses ([CONTINENTAL CIRCUS road data](../../../docs/continental-circus-road-data.md)): each
- * course's stream of records in its sub program, its lap from its line and its clock, each found by the instructions
+ * course's stream of records in its sub program and its lap from its line, each found by the instructions
  * that read it.
  */
 import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { CurveInterval } from '../shared/curve-plan.js';
-import { metresAPosition } from '../shared/road-position.js';
-import { FRAMES_A_SECOND } from '../taito/z-system-display.js';
 import { CAR_DISTANCE } from './continental-circus-road-picture.js';
-
-/**
- * A road position, metres: the speedometer shows the frame's step itself as km/h (M 0x37F0, the sub program setting it
- * to the speed word shifted right 5 as it advances the road by it, S 0x670C to 0x6716), its tasks running once a frame
- * (S 0x73E, 0x538).
- */
-export const POSITION_METRES = metresAPosition(1, 1 / FRAMES_A_SECOND, 1);
 
 /** A record's commands (the jump table at S 0xC0C8). */
 export const COMMAND = Object.freeze({
