@@ -9,13 +9,27 @@ import { splitContentPath, type ContentStore } from './content-store.js';
  * Every other course and picture is made by hand and lies in `courses/` and `images/`.
  */
 export const ORIGINALS_PLACE = 'originals';
-/** Whether `path` under `content/` lies in the originals' place, which no page or command but road data writes. */
-export const inOriginalsPlace = (path: string) => path.startsWith(`${ORIGINALS_PLACE}/`);
 /**
  * The measured products' place under `content/`: the racing lines, the reference times and the engine loudness, which
  * `npm run measure` alone writes.
  */
 export const MEASURED_PLACE = 'measured';
+
+/**
+ * Who writes a file under `content/`: an author (by hand, or by a command that makes it from an author's sources), the
+ * road data tool from the ROMs, or the measurement.
+ */
+export type ContentWriter = 'author' | 'road data' | 'measurement';
+
+/** The one writer of `path` under `content/`, by its place: no command writes another's. */
+export const contentWriter = (path: string): ContentWriter =>
+  path.startsWith(`${ORIGINALS_PLACE}/`)
+    ? 'road data'
+    : path.startsWith(`${MEASURED_PLACE}/`)
+      ? 'measurement'
+      : 'author';
+/** Whether `path` under `content/` lies in the originals' place: whether what it holds is an original. */
+export const inOriginalsPlace = (path: string) => contentWriter(path) === 'road data';
 
 /** The files at the root of `content/`, and the directories there: everything saved lies in one of them. */
 const ROOT_FILES: readonly string[] = [COURSE_TEXTS_PATH];

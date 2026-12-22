@@ -2,15 +2,53 @@ import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { ContentStore } from '../authoring/content-store.js';
 import { AuthoringError } from '../authoring/authoring-error.js';
 import { CONTENT_PATH } from '../authoring/authored-index.js';
+import { contentWriter, type ContentWriter } from '../authoring/content-places.js';
 
 /** The repository's `content/` directory. */
 export const CONTENT_ROOT = new URL('../../content/', import.meta.url);
 
-/** The content store over a directory of the file system; a write is a change set of one file. */
+/**
+ * The content store over a directory of the file system, as a command that only reads takes it. While the record of a
+ * change set lies there (one being written, or stopped part way), every read is refused, saying so: reading mends
+ * nothing.
+ */
 export function createNodeContentStore(root: URL = CONTENT_ROOT): ContentStore {
+  const files = directoryStore(root);
+  let settled: Promise<void> | null = null;
+  const once = () => (settled ??= requireSettled(root));
+  return Object.freeze({
+    read: (path: string) => once().then(() => files.read(path)),
+    list: (directory: string) => once().then(() => files.list(directory)),
+    paths: (directory: string) => once().then(() => files.paths(directory)),
+  });
+}
+
+/** Refuse `root` while the record of a change set lies there. */
+export async function requireSettled(root: URL = CONTENT_ROOT): Promise<void> {
+  const journal = path.join(fileURLToPath(root), JOURNAL);
+  try {
+    await lstat(journal);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+    throw ioFailure(journal, 'read', error);
+  }
+  throw new AuthoringError([
+    {
+      kind: 'tool',
+      code: 'content_unsettled',
+      path: `/${path.relative(process.cwd(), journal)}`,
+      message: `A change of ${shown(fileURLToPath(root))} is being written or was stopped part way; the next command that writes it settles it first`,
+    },
+  ]);
+}
+
+/** The files of a directory, as they are. */
+function directoryStore(root: URL): ContentStore {
   return Object.freeze({
     read: async (path: string) => new Uint8Array(await readFile(new URL(path, root))),
     async list(directory: string) {
@@ -39,7 +77,6 @@ export function createNodeContentStore(root: URL = CONTENT_ROOT): ContentStore {
         throw error;
       }
     },
-    write: (path: string, bytes: Uint8Array<ArrayBuffer>) => applyContentChanges([{ path, bytes }], root),
   });
 }
 
@@ -103,33 +140,131 @@ export const ioFailure = (file: string, what: string, error: unknown) => {
   );
 };
 
+/** The lock a command writing `content/` holds (`holdWriting`), and the file naming the command that holds it. */
+const WRITER_LOCK = '.content-writer.lock';
+const WRITER_NAME = '.content-writer';
+
+/** `content/` opened to write (`openContent`), until it is disposed or the process ends. */
+export interface OpenContent extends Disposable {
+  /** The files as they are, no other command writing them. */
+  readonly store: ContentStore;
+  /** Apply a change set of the writer's own files: all of it, or, whatever fails or stops it, none. */
+  apply(changes: readonly ContentChange[]): Promise<void>;
+}
+
 /**
- * Apply a change set to the files under `root`: all of it, or, whatever fails or stops it, none. The file system does
- * not change several files at once, so the set keeps a record of itself (`.content-changes.json` in the root) and each
- * replaced or removed file as it was, until it is done:
+ * Open the files under `root` for `command` to write, as `writer`: the one way anything is written there. A command opens
+ * them before it reads what its changes are made from, so nothing another command writes comes between. One command
+ * writes at a time: while another has them open, this one is refused, naming it. A change set that one before left
+ * unfinished (its process ended while applying) is settled here, before anything is read: undone, or finished when it was
+ * marked applied.
+ */
+export async function openContent(
+  command: string,
+  writer: ContentWriter,
+  root: URL = CONTENT_ROOT,
+  files: ChangeFiles = nodeFiles,
+): Promise<OpenContent> {
+  const directory = fileURLToPath(root);
+  const release = holdWriting(directory, command);
+  let open = true;
+  const close = () => {
+    if (open) release();
+    open = false;
+  };
+  try {
+    await settleUnfinished(path.join(directory, JOURNAL), files);
+  } catch (error) {
+    close();
+    throw error;
+  }
+  return Object.freeze({
+    store: directoryStore(root),
+    async apply(changes: readonly ContentChange[]) {
+      if (!open) throw new Error(`${command} no longer has ${shown(directory)} open to write`);
+      const refused = changes.flatMap(({ path: file }) => {
+        const message = !CONTENT_PATH.pattern.test(file)
+          ? `${file} is not a path under content/`
+          : contentWriter(file) !== writer
+            ? `${file} is written by the ${contentWriter(file)} alone, not by ${command}`
+            : null;
+        return message === null ? [] : [{ kind: 'tool', code: 'invalid_input', path: `/${file}`, message }];
+      });
+      if (refused.length) throw new AuthoringError(refused);
+      await applyChanges(changes, directory, files).catch((error: unknown) => {
+        // What could not be undone or finished is settled by the next opening alone, so nothing is written over its record.
+        if (error instanceof UnsettledError) close();
+        throw error;
+      });
+    },
+    [Symbol.dispose]: close,
+  });
+}
+
+/**
+ * Hold the right to write `directory` for `command`, or refuse, naming the command that holds it. It is a lock of the
+ * operating system's (SQLite's, on a file kept for it), which goes with the process that took it however that ends, so
+ * none is ever left behind. Returns its release.
+ */
+function holdWriting(directory: string, command: string): () => void {
+  const name = path.join(directory, WRITER_NAME);
+  let lock: DatabaseSync | null = null;
+  try {
+    lock = new DatabaseSync(path.join(directory, WRITER_LOCK));
+    lock.exec('PRAGMA journal_mode = MEMORY; BEGIN IMMEDIATE');
+    writeFileSync(name, `${command} (process ${process.pid})`);
+  } catch (error) {
+    lock?.close();
+    if ((error as { errcode?: number }).errcode !== SQLITE_BUSY) throw ioFailure(directory, 'opened to write', error);
+    throw new AuthoringError([
+      {
+        kind: 'tool',
+        code: 'content_in_use',
+        path: `/${path.relative(process.cwd(), directory)}`,
+        message: `${holderIn(name)} has ${shown(directory)} open to write; run ${command} again when it is done`,
+      },
+    ]);
+  }
+  const held = lock;
+  return () => {
+    rmSync(name, { force: true });
+    held.close();
+  };
+}
+const SQLITE_BUSY = 5;
+
+/** Who the file `name` says holds the lock; it is not there for the moment between the lock and its writing. */
+function holderIn(name: string): string {
+  try {
+    return readFileSync(name, 'utf8');
+  } catch {
+    return 'Another command';
+  }
+}
+
+/** A directory as a message names it. */
+const shown = (directory: string) => path.relative(process.cwd(), directory) || '.';
+
+/** A change set whose record is still there: it could not be undone, or not finished. */
+class UnsettledError extends AuthoringError {}
+
+/**
+ * Apply a change set to the files under `directory`. The file system does not change several files at once, so the set
+ * keeps a record of itself (`.content-changes.json` there) and each replaced or removed file as it was, until it is done:
  *
- * 1. A set left unfinished before (a process ended while applying) is first undone, or finished when it was applied,
- *    its own files cleaned away.
- * 2. Every path is checked: named once, not inside another changed path, and each a file or nothing, under directories
+ * 1. Every path is checked: named once, not inside another changed path, and each a file or nothing, under directories
  *    or nothing. A failure writes nothing.
- * 3. The record is written, then each new file beside its place.
- * 4. Each file in turn is set aside and its new one takes its place, or for a removal is set aside alone.
- * 5. The record marks the set applied, and the files set aside go.
+ * 2. The record is written, then each new file beside its place.
+ * 3. Each file in turn is set aside and its new one takes its place, or for a removal is set aside alone.
+ * 4. The record marks the set applied, and the files set aside go.
  *
- * A failure in 3 or 4 undoes the set: every file set aside is put back, every new one removed, and the root is as it
- * was (but for directories made for new files).
+ * A failure in 2 or 3 undoes the set: every file set aside is put back, every new one removed, and the files are as they
+ * were (but for directories made for new files).
  *
  * Failures are diagnostics naming the file (`io_failed`, or `invalid_input` for a path that is not a file).
  */
-export async function applyContentChanges(
-  changes: readonly ContentChange[],
-  root: URL = CONTENT_ROOT,
-  files: ChangeFiles = nodeFiles,
-): Promise<void> {
-  const directory = fileURLToPath(root);
+async function applyChanges(changes: readonly ContentChange[], directory: string, files: ChangeFiles): Promise<void> {
   const journal = path.join(directory, JOURNAL);
-  await settleUnfinished(journal, files);
-
   const at = (file: string) => path.join(directory, file);
   const exists = async (file: string) => {
     try {
@@ -143,7 +278,7 @@ export async function applyContentChanges(
     new AuthoringError([
       { kind: 'tool', code: 'invalid_input', path: `/${file}`, message: `${file} is ${what}, not a file to change` },
     ]);
-  // 2. Each path once, none inside another, each a file or nothing under directories or nothing.
+  // 1. Each path once, none inside another, each a file or nothing under directories or nothing.
   const paths = changes.map((change) => change.path);
   for (const [i, file] of paths.entries()) {
     if (paths.indexOf(file) !== i) throw notAFile(file, 'named twice in one change set');
@@ -164,7 +299,7 @@ export async function applyContentChanges(
     entries.push({ file, staged: bytes ? `${file}.${id}.new` : null, kept: found ? `${file}.${id}.old` : null });
   }
 
-  // 3, 4. Under the record, the new files beside their places, then each file set aside and replaced.
+  // 2, 3. Under the record, the new files beside their places, then each file set aside and replaced.
   const bytesOf = new Map(changes.map((change) => [change.path, change.bytes]));
   try {
     await writeJournal(journal, { state: 'applying', entries }, files);
@@ -189,20 +324,27 @@ export async function applyContentChanges(
     }
     await writeJournal(journal, { state: 'applied', entries }, files);
   } catch (error) {
-    // Undone here; an undoing that fails too is left for the next change set to undo first, and said.
+    // Undone here; an undoing that fails too is left for the next opening to settle, and said.
     await undo(journal, entries, files).catch((undoing: unknown) => {
-      throw new AuthoringError(
+      throw new UnsettledError(
         [
           ...(error as AuthoringError).diagnostics,
-          ...ioFailure(journal, 'undone (the next change set undoes it first)', undoing).diagnostics,
+          ...ioFailure(journal, 'undone (the next command that writes undoes it first)', undoing).diagnostics,
         ],
         { cause: error },
       );
     });
     throw error;
   }
-  // 5. Applied: what was set aside goes.
-  await finish(journal, entries, files);
+  // 4. Applied: what was set aside goes.
+  await finish(journal, entries, files).catch((error: unknown) => {
+    throw new UnsettledError(
+      ioFailure(journal, 'finished (the next command that writes finishes it)', error).diagnostics,
+      {
+        cause: error,
+      },
+    );
+  });
 }
 
 async function writeJournal(file: string, journal: Journal, files: ChangeFiles) {
@@ -262,6 +404,6 @@ async function settleUnfinished(journal: string, files: ChangeFiles) {
     if (found.state === 'applied') await finish(journal, found.entries, files);
     else await undo(journal, found.entries, files);
   } catch (error) {
-    throw ioFailure(journal, `settled (a change set left unfinished)`, error);
+    throw ioFailure(journal, 'settled (a change set left unfinished)', error);
   }
 }

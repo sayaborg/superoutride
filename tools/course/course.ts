@@ -22,8 +22,8 @@ import {
   atomicWrite,
   reportError,
   jsonFile,
-  outsideOriginals,
-  writeEditedCourse,
+  outsideContent,
+  openCourseOutput,
 } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { readCourseStructure } from '../authoring/course-structure.js';
@@ -133,6 +133,7 @@ async function editVerb(file: string) {
     'remove-width': ['--element'],
   }[verb!]!;
   const opts = options(args, valueOptions([...flags, '--out']));
+  using output = await openCourseOutput(opts.get('--out'));
   const document = (await jsonFile(file)).value as Json;
   const number = (flag: string) => numberOption(opts, flag);
   let result: CourseEditResult;
@@ -198,7 +199,7 @@ async function editVerb(file: string) {
   else if (verb === 'remove-width') result = removeCourseWidthKnot(document, opts.get('--element') ?? '');
   else result = { ok: true, ...normalizeCoursePositions(document) };
   requireInput(result.ok, '/edit', result.ok ? '' : result.reason);
-  if (opts.has('--out')) await writeEditedCourse(opts.get('--out')!, result.document);
+  await output?.write(result.document);
   console.log(JSON.stringify({ ok: true, changes: result.changes }));
 }
 
@@ -214,6 +215,7 @@ async function formVerb(file: string) {
     unbind: ['--lateral'],
   }[verb!]!;
   const opts = options(args, valueOptions([...flags, '--out']));
+  using output = await openCourseOutput(opts.get('--out'));
   const document = (await jsonFile(file)).value as Json;
   const lateral = opts.get('--lateral') ?? '';
   const [element, field] = [lateral.slice(0, lateral.lastIndexOf('/')), lateral.slice(lateral.lastIndexOf('/') + 1)];
@@ -237,7 +239,7 @@ async function formVerb(file: string) {
             )
           : unbindCourseLateral(document, element, field);
   requireInput(result.ok, result.ok ? '/operation' : (result.pointer ?? '/operation'), result.ok ? '' : result.reason);
-  if (opts.has('--out')) await writeEditedCourse(opts.get('--out')!, result.document);
+  await output?.write(result.document);
   console.log(JSON.stringify({ ok: true, shift: result.shift, changes: result.changes }));
 }
 
@@ -249,6 +251,7 @@ async function formVerb(file: string) {
 async function cleaningVerb(file: string) {
   const own = { round: ['--step', '--values'], merge: ['--color-tolerance'], same: [] }[verb!] ?? ['--tolerance'];
   const opts = options(args, valueOptions([...own, '--section', '--elements', '--kinds', '--apply', '--out']));
+  using output = await openCourseOutput(opts.get('--out'));
   const document = (await jsonFile(file)).value as Json;
   const list = (flag: string) => (opts.has(flag) ? opts.get(flag)!.split(',') : undefined);
   const scope: CleaningScope = {
@@ -286,7 +289,7 @@ async function cleaningVerb(file: string) {
     verb === 'join' || verb === 'remove-knots' ? tolerance('--tolerance', verb === 'join' ? 0.1 : 0) : null,
   );
   requireInput(result.ok, '/apply', result.ok ? '' : result.reason);
-  if (opts.has('--out')) await writeEditedCourse(opts.get('--out')!, result.document);
+  await output?.write(result.document);
   console.log(
     JSON.stringify({
       ok: true,
@@ -368,7 +371,7 @@ async function compiledCourseVerb(file: string) {
     const renderer = createCourseFrameRenderer(content, course, section, {
       ...(opts.has('--vehicle') ? { vehicle: opts.get('--vehicle')! } : {}),
     });
-    const destination = await outsideOriginals(opts.get('--out') ?? (sequence ? 'frames' : 'frame.png'));
+    const destination = await outsideContent(opts.get('--out') ?? (sequence ? 'frames' : 'frame.png'));
     const frames: RenderFrame[] = [];
     for (const [i, s] of stations.entries()) {
       const frame = renderer.render(s, l);
@@ -392,7 +395,7 @@ async function compiledCourseVerb(file: string) {
     result.report = await writeCourseReport(
       course,
       section,
-      await outsideOriginals(opts.get('--out') ?? 'course-report'),
+      await outsideContent(opts.get('--out') ?? 'course-report'),
       numberOption(opts, '--step', { min: 0.01, max: 100000 }, 10),
     );
   }

@@ -1,13 +1,13 @@
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { compileContent, type CompiledContent } from '../authoring/compile-content.js';
-import { applyContentChanges, createNodeContentStore } from '../node/node-content-store.js';
+import { createNodeContentStore, openContent } from '../node/node-content-store.js';
 import { createRunVehicle, runVehicleSha256 } from '../../src/content/run-vehicle.js';
 import {
   atomicWrite,
   numberOption,
   options,
-  outsideOriginals,
+  outsideContent,
   reportError,
   requireCompiled,
   valueOptions,
@@ -28,7 +28,6 @@ import { planMeasurement, type MeasureJob, type MeasureResult } from '../authori
  */
 const USAGE =
   'Usage: npm run measure -- generate | regenerate | compare | trace --vehicle ID --course ID [--laps N] --out file';
-const store = createNodeContentStore();
 
 const [verb, ...args] = process.argv.slice(2);
 try {
@@ -43,11 +42,13 @@ try {
 
 async function measure(verb: 'generate' | 'regenerate' | 'compare') {
   const started = performance.now();
+  using writing = verb === 'compare' ? null : await openContent(`npm run measure -- ${verb}`, 'measurement');
+  const store = writing?.store ?? createNodeContentStore();
   // The compiled content serves the plan alone: the plan keeps plain values, so it is released before the jobs run.
   const plan = await planMeasurement(store, requireCompiled(await compileContent(store)), verb !== 'generate');
   const { changes, report } = plan.assemble(await runJobs(plan.jobs));
   const seconds = Math.round((performance.now() - started) / 100) / 10;
-  if (verb === 'compare') {
+  if (!writing) {
     const differences = changes.map((change) => change.path);
     console.log(
       JSON.stringify({ ok: !differences.length, seconds, differences, report: differences.length ? report : [] }),
@@ -55,7 +56,7 @@ async function measure(verb: 'generate' | 'regenerate' | 'compare') {
     if (differences.length) process.exitCode = 1;
     return;
   }
-  await applyContentChanges(
+  await writing.apply(
     changes.map(({ path: file, text }) => ({
       path: file,
       bytes: text === null ? null : new TextEncoder().encode(text),
@@ -113,8 +114,8 @@ async function runJobs(jobs: readonly MeasureJob[]): Promise<Map<string, Measure
 async function trace(args: readonly string[]) {
   const opts = options(args, valueOptions(['--vehicle', '--course', '--laps', '--out']));
   requireInput(opts.has('--vehicle') && opts.has('--course') && opts.has('--out'), '/arguments', USAGE);
-  const output = await outsideOriginals(opts.get('--out')!);
-  const content: CompiledContent = requireCompiled(await compileContent(store));
+  const output = await outsideContent(opts.get('--out')!);
+  const content: CompiledContent = requireCompiled(await compileContent(createNodeContentStore()));
   const entry = content.definitions.vehicles.find((e) => e.compiledVehicle.id === opts.get('--vehicle'));
   requireInput(entry, '/vehicle', 'Unknown catalog vehicle');
   const vehicle = createRunVehicle(entry, content.definitions.driving);

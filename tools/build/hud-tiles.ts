@@ -10,8 +10,8 @@ import {
   TEXT_TILE_SIZE,
   type TextTilesDocument,
 } from '../../src/image/text-tiles.js';
-import { replaceDocument } from '../authoring/content-store.js';
-import { createNodeContentStore } from '../node/node-content-store.js';
+import { formatSavedJson } from '../../src/content/saved-json.js';
+import { openContent } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { drawHudParts, drawTachometerPalettes, drawTireGaugePalettes } from '../graphics/hud-parts.js';
@@ -33,10 +33,11 @@ import { drawOrnateFonts } from '../graphics/hud-fonts.js';
  */
 const USAGE = 'Usage: npm run hud-tiles';
 const TEXT_TILES = 'text-tiles/default.json';
-const store = createNodeContentStore();
 
 try {
   requireInput(process.argv.length === 2, '/arguments', USAGE);
+  using content = await openContent('npm run hud-tiles', 'author');
+  const { store } = content;
   const drawn = await drawHudPictures(store, PNG);
   const saved = JSON.parse(new TextDecoder().decode(await store.read(TEXT_TILES))) as TextTilesDocument;
   const ornate = drawOrnateFonts(await readOrnateFonts(store)),
@@ -67,7 +68,7 @@ try {
     drawn,
   );
   requireLoaded(admit(`content/${TEXT_TILES}`, () => compileTextTiles(document)));
-  await replaceDocument(store, TEXT_TILES, document);
+  await content.apply([{ path: TEXT_TILES, bytes: new TextEncoder().encode(formatSavedJson(document)) }]);
 
   const directory = new URL('../../dist/hud-pictures/', import.meta.url);
   await mkdir(directory, { recursive: true });

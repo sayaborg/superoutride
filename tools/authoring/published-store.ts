@@ -5,7 +5,7 @@ import { readAuthoredIndex, type AuthoredIndex } from './authored-index.js';
 
 /**
  * The authored files a build published, read over HTTP from `root` (the build's `authored/` directory): `index.json`
- * lists them, each under `content/` there, and each file's bytes are verified against its digest before use. It reads only. A request that fails is
+ * lists them, each under `content/` there, and each file's bytes are verified against its digest before use. A request that fails is
  * not kept, so a later read can succeed.
  */
 export async function openPublishedStore(root: URL): Promise<{ index: AuthoredIndex; store: ContentStore }> {
@@ -43,7 +43,6 @@ export async function openPublishedStore(root: URL): Promise<{ index: AuthoredIn
     read,
     list: async (directory: string) => namesIn(digests.keys(), directory),
     paths: async (directory: string) => pathsUnder(digests.keys(), directory),
-    write: () => Promise.reject(new Error('A published build reads only')),
   });
   return { index, store };
 }

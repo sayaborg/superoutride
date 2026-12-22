@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
-import { createNodeContentStore } from '../node/node-content-store.js';
+import { openContent } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import {
@@ -27,7 +27,6 @@ import { VEHICLE_MODEL_RECIPE_FORMAT, type ModelSource } from '../graphics/vehic
  * reads.
  */
 const USAGE = 'Usage: npm run pictures -- <vehicle ID> [replace] [--model <file.glb>]';
-const store = createNodeContentStore();
 
 /** The model kept where its recipe says: its commit fetched from `origin` (once), its file read there. */
 async function keptModel({ commit, path }: ModelSource) {
@@ -49,6 +48,8 @@ try {
     '/arguments',
     USAGE,
   );
+  using content = await openContent('npm run pictures', 'author');
+  const { store } = content;
   const recipePath = vehiclePath(vehicle!, 'pictures.json'),
     recipeBytes = await readIfPresent(store, recipePath);
   requireInput(recipeBytes, '/arguments', `${vehicle} has no recipe of its own: content/${recipePath}`);
@@ -75,7 +76,7 @@ try {
       ? await generateShapeSpriteSet(store, vehicle, recipe, progress)
       : await generateVehicleSpriteSet(store, vehicle, recipe, PNG, progress);
   process.stderr.write('\n');
-  await store.write(path, bytes);
+  await content.apply([{ path, bytes }]);
 
   // The check sheet: eight directions a row, each cell holding the largest full-size picture and its shadow.
   const palette = [0, ...Object.values(document.palettes)[0]!, document.brakeLamp.off].map((color) =>

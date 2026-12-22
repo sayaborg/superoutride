@@ -1,8 +1,7 @@
-import { formatSavedJson } from '../../src/content/saved-json.js';
-
 /**
  * The authored documents and files under `content/`, addressed by paths relative to it (`courses/<id>.course.json`).
- * Each platform supplies one implementation; the authoring core reads and edits through this shape alone.
+ * Each platform supplies one implementation; the authoring core reads through this shape alone, and nothing writes
+ * through it: a command writes what it opened (`openContent`).
  */
 export interface ContentStore {
   /** The bytes saved at `path`; an absent file rejects with the platform's error. */
@@ -14,8 +13,6 @@ export interface ContentStore {
   list(directory: string): Promise<readonly string[]>;
   /** The paths of every file under `directory` (`''` the root), at any depth, sorted; none when it is absent. */
   paths(directory: string): Promise<readonly string[]>;
-  /** Save `bytes` at `path`, replacing any file there. */
-  write(path: string, bytes: Uint8Array<ArrayBuffer>): Promise<void>;
 }
 
 /**
@@ -49,11 +46,3 @@ export function namesIn(paths: Iterable<string>, directory: string): string[] {
 /** The paths of `paths` under `directory` (empty at the root), at any depth, sorted. */
 export const pathsUnder = (paths: Iterable<string>, directory: string): string[] =>
   [...paths].filter((path) => !directory || path.startsWith(`${directory}/`)).sort();
-
-/**
- * The one edit: replace the document at `path` with an admitted value, saved in the repository's JSON layout. The
- * authoring core compiles the edited store again; selection, undo and views belong to its callers.
- */
-export function replaceDocument(store: ContentStore, path: string, value: unknown): Promise<void> {
-  return store.write(path, new TextEncoder().encode(formatSavedJson(value)));
-}

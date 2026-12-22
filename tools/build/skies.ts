@@ -1,7 +1,7 @@
 import { PNG } from 'pngjs';
 import { compileTilePicture } from '../../src/image/tile-picture.js';
 import { SKY_TILE_ROWS } from '../../src/course/compiler/course-appearance.js';
-import { createNodeContentStore } from '../node/node-content-store.js';
+import { openContent, type ContentChange } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { drawTilePictures } from '../graphics/screen-pictures.js';
@@ -12,11 +12,12 @@ import { drawTilePictures } from '../graphics/screen-pictures.js';
  * a tile picture `SKY_TILE_ROWS` tiles high and opaque. Skies without a source are left as they are.
  */
 const USAGE = 'Usage: npm run skies';
-const store = createNodeContentStore();
 
 try {
   requireInput(process.argv.length === 2, '/arguments', USAGE);
-  const skies: string[] = [];
+  using content = await openContent('npm run skies', 'author');
+  const { store } = content;
+  const skies: ContentChange[] = [];
   // No sources, no recipes: nothing to draw.
   const sources = (await store.list('sky-sources')).includes('recipes.json')
     ? await drawTilePictures(store, PNG, 'sky-sources')
@@ -29,10 +30,10 @@ try {
       `A sky is an opaque tile picture ${SKY_TILE_ROWS} tiles high`,
     );
     // Course images are saved as their exact compact bytes.
-    await store.write(`images/${name}.json`, new TextEncoder().encode(JSON.stringify(document)));
-    skies.push(`content/images/${name}.json`);
+    skies.push({ path: `images/${name}.json`, bytes: new TextEncoder().encode(JSON.stringify(document)) });
   }
-  console.log(JSON.stringify({ ok: true, skies }));
+  await content.apply(skies);
+  console.log(JSON.stringify({ ok: true, skies: skies.map(({ path }) => `content/${path}`) }));
 } catch (error) {
   reportError(error);
 }

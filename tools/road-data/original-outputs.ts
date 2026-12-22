@@ -5,7 +5,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { applyContentChanges, createNodeContentStore, ioFailure } from '../node/node-content-store.js';
+import { createNodeContentStore, openContent, type OpenContent } from '../node/node-content-store.js';
+import type { ContentStore } from '../authoring/content-store.js';
 import { ORIGINALS_PLACE } from '../authoring/content-places.js';
 import type { RomSet, RomSource } from './shared/rom-set.js';
 import { command, readSource, zipOptions, type RoadDataCommand } from './road-data-commands.js';
@@ -20,6 +21,20 @@ import { spriteTable } from './shared/sprite-rules.js';
 
 /** The content of the working directory. */
 const contentRoot = () => pathToFileURL(`${path.resolve('content')}/`);
+
+/** The content a raise compares its outputs with, and, opened by a command that writes them (`openContent`), writes. */
+export interface OriginalsContent extends Disposable {
+  readonly store: ContentStore;
+  /** Null for a check, which writes nothing. */
+  readonly apply: OpenContent['apply'] | null;
+}
+
+/** The content for a raise by `command`: read alone for a check, else opened to write before anything is compared. */
+export async function originalsContent(command: string, check: boolean): Promise<OriginalsContent> {
+  return check
+    ? { store: createNodeContentStore(contentRoot()), apply: null, [Symbol.dispose]() {} }
+    : openContent(`npm run road-data -- ${command}`, 'road data', contentRoot());
+}
 
 /** The authored surface materials, which the courses' grids are read on (`clearGrids`). */
 async function authoredMaterials() {
@@ -61,22 +76,17 @@ const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every(
 
 /**
  * Every output compared with its committed file, naming every difference and every file not committed; it writes
- * nothing. A committed file that cannot be read (but missing) is a failure naming it, never taken as missing.
+ * nothing. A committed file that cannot be read is a failure, never taken as missing.
  */
-export async function settleOutputs(outputs: OriginalOutputs): Promise<OutputsSettled> {
+export async function settleOutputs(outputs: OriginalOutputs, store: ContentStore): Promise<OutputsSettled> {
+  const saved = new Set(await store.paths(ORIGINALS_PLACE));
   const changed: string[] = [],
     missing: string[] = [],
     writes = new Map<string, Uint8Array>();
   for (const place of outputs.paths) {
-    const file = originalFile(place),
+    const file = `${ORIGINALS_PLACE}/${place}`,
       bytes = outputs.bytes(place);
-    let committed: Uint8Array | null;
-    try {
-      committed = await readFile(file);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw ioFailure(file, 'read', error);
-      committed = null;
-    }
+    const committed = saved.has(file) ? await store.read(file) : null;
     if (committed && same(committed, bytes)) continue;
     (committed ? changed : missing).push(place);
     writes.set(place, bytes);
@@ -86,17 +96,17 @@ export async function settleOutputs(outputs: OriginalOutputs): Promise<OutputsSe
 
 /**
  * The originals' place made what every check found it should be: each file of `writes` written and each of `removals`
- * removed, as one change set (`applyContentChanges`), all or none.
+ * removed, as one change set, all or none.
  */
-export function writeOriginals(writes: ReadonlyMap<string, Uint8Array>, removals: readonly string[] = []) {
-  return applyContentChanges(
-    [
-      ...[...writes].map(([place, bytes]) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes })),
-      ...removals.map((place) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes: null })),
-    ],
-    // The `content/` the place was read from (`originalFile`).
-    contentRoot(),
-  );
+function writeOriginals(
+  apply: OpenContent['apply'],
+  writes: ReadonlyMap<string, Uint8Array>,
+  removals: readonly string[] = [],
+) {
+  return apply([
+    ...[...writes].map(([place, bytes]) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes })),
+    ...removals.map((place) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes: null })),
+  ]);
 }
 
 /** What a settlement tells: its counts and the files changed and missing, without their bytes. */
@@ -121,8 +131,8 @@ export function outputsDiagnostics(
 }
 
 /** Every file in the originals' place, by its path there; none where the place is not there yet. */
-async function placedOriginals(): Promise<string[]> {
-  const paths = await createNodeContentStore(contentRoot()).paths(ORIGINALS_PLACE);
+async function placedOriginals(store: ContentStore): Promise<string[]> {
+  const paths = await store.paths(ORIGINALS_PLACE);
   return paths.map((found) => found.slice(ORIGINALS_PLACE.length + 1));
 }
 
@@ -142,19 +152,20 @@ export interface Raised {
  * The originals raised, judged once ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)):
  * a raise is sound when every conversion ran, no two write one file and K's table (`judged`, its pictures' ids) judges
  * only pictures some original draws. What is not sound is a fault and nothing is written. A sound raise is written,
- * the place made exactly its outputs, a file no conversion writes removed; with `check`, nothing is written and it is
+ * the place made exactly its outputs, a file no conversion writes removed; for a check, nothing is written and it is
  * ok only where the place already is so, each file that differs, is missing or is extra named.
  */
 export async function concludeOriginals(
   raised: Raised,
-  check: boolean,
+  { store, apply }: Pick<OriginalsContent, 'store' | 'apply'>,
   judged: Iterable<string> = spriteTable().keys(),
 ) {
-  const { failed, writers, writes, drawn } = raised;
+  const { failed, writers, writes, drawn } = raised,
+    check = apply === null;
   const ran = failed.length === 0;
   const diagnostic = (path: string, message: string) => ({ kind: 'tool', code: 'invalid_input', path, message });
   // Which files no conversion writes, and which pictures none draws, can be told only once every conversion has run.
-  const extra = ran ? (await placedOriginals()).filter((place) => !writers.has(place)) : null;
+  const extra = ran ? (await placedOriginals(store)).filter((place) => !writers.has(place)) : null;
   const faults = [
     ...[...writers]
       .filter(([, names]) => names.length > 1)
@@ -171,7 +182,7 @@ export async function concludeOriginals(
   const sound = ran && faults.length === 0;
   const differences = check && extra ? outputsDiagnostics({ changed: [], missing: [] }, extra) : [];
   const written = sound && !check;
-  if (written) await writeOriginals(writes, extra!);
+  if (written) await writeOriginals(apply, writes, extra!);
   const diagnostics = [...faults, ...differences];
   return {
     ok: sound && (!check || (writes.size === 0 && differences.length === 0)),
@@ -188,17 +199,18 @@ export async function concludeOriginals(
  * compared, then those that differ written together (`writeOriginals`), or with `--check` none, and its report with what
  * changed; a check that differs fails naming every file.
  */
-export const conversionCommand = (conversion: Conversion, source: RomSource): RoadDataCommand =>
+export const conversionCommand = (name: string, conversion: Conversion, source: RomSource): RoadDataCommand =>
   command(
     { ...zipOptions(source), '--check': 'flag' },
     async function* (given) {
       const check = given.has('--check');
+      using content = await originalsContent(name, check);
       const { zips, set } = await readSource(source, given);
       const { outputs, report } = await raise(conversion, set);
-      const settled = await settleOutputs(outputs);
+      const settled = await settleOutputs(outputs, content.store);
       const diagnostics = check ? outputsDiagnostics(settled) : [];
       if (diagnostics.length) throw Object.assign(new Error('The conversion differs'), { diagnostics });
-      if (!check) await writeOriginals(settled.writes);
+      if (content.apply) await writeOriginals(content.apply, settled.writes);
       yield { ok: true, zips, ...report, checked: check, outputs: told(settled) };
     },
     [source],
