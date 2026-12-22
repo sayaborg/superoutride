@@ -59,6 +59,26 @@ test("a racing line's corridor tells a gap short of its clearance from one short
   assert.equal(relaxations.length, short.length + closed.length);
 });
 
+test('the corridor moves no farther than a body does: onto the road, or closing a gap to its margins', async () => {
+  const step = 0.05;
+  // A body beside the road's right edge (5 m) coming onto it, and one closing the left gap past its margins (2.8 m).
+  for (const [from, to, first] of [
+    [5, 7, 0.3],
+    [-2.2, 5, 0.15],
+  ]) {
+    let before = null;
+    for (let moved = first; moved >= -first; moved -= step) {
+      const { lower, upper } = await corridorOf([[60, from + moved, to + moved]]);
+      const bounds = [...lower, ...upper];
+      if (before) {
+        const most = Math.max(...bounds.map((bound, i) => Math.abs(bound - before[i])));
+        assert.ok(most <= step + 1e-3, `a body moved ${step} m at ${from + moved} m moved a bound ${most} m`);
+      }
+      before = bounds;
+    }
+  }
+});
+
 test('racing lines through a body between two samples are refused, solved or saved, and one side past them is taken', async () => {
   const solve = (course) =>
     measureRacingLines(course, { ...RACING_LINE_PROCEDURE, lengthWeights: [0] }, SHA256, [], []);

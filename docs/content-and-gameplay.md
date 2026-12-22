@@ -1720,12 +1720,12 @@ vehicle (K, 2026-10-23): its lines are the minimum-curvature lines, the only one
   chosen, the smaller on a tie.
 - **Bounds.** The lines are solved for a vehicle 2 m wide on every course (K's constant, 2026-10-26): a line keeps
   half of it plus 0.3 m (1.3 m) from the edges of the road it drives and half of it plus 0.5 m (1.5 m) from a fixed
-  body standing on that road, its footprint across the road. That road is the one the line's lane belongs to: the lane
+  body's footprint, on that road or beside it, so a body moved a little moves the bounds as little. That road is the one the line's lane belongs to: the lane
   its Link leaves by (the centre lane at a terminal), or the road nearest that lane's centre where the lane has no
   width.
   A line runs straight from one station to the next, so a body between two stations bounds both. The bodies there
   leave gaps across the road, between its edges and their footprints; the line keeps to the gap widest less its
-  margins, the leftmost of equals. A gap narrower than its two margins bounds the line to its middle; a road the bodies
+  margins, the leftmost of equals. A gap narrower than its two margins bounds the line to the middle between them; a road the bodies
   close fails the solve. A movable object is knocked aside and bounds no line.
 - **Continuity.** Every seam has one lateral that the lines ending there and the lines beginning there share, in each
   Link's frame (its cut lane's centre on the next Section's centre lane's centre), and a CIRCUIT closes on itself.
