@@ -853,7 +853,6 @@ incorporating Link recipe v4, physical recipe v9, image-source recipe v3 and app
 that changes what a run reads raises its version.
 
 Image inputs are explicit saved bytes, one per image the course names. [Image assets](image-assets.md#course-image-sources) owns source formats and diagnostics.
-Draft saving is independent of image-byte availability.
 
 `readCourseDocument` is the only course-document admission. Each caller that admits (delivery, the
 content build, authoring tools) supplies its document path once, and receives a detached, deeply frozen
