@@ -45,12 +45,13 @@ export interface ScreenDevices {
   /** Read the devices for this fixed step and return the menu commands since the last call. */
   menuCommands(): MenuCommand[];
   menuSound(response: MenuResponse): void;
-  /** The brightness the next frames are presented at, in eighths of full. */
-  setBrightness(eighths: number): void;
+  /**
+   * Begin a frame, before the screen draws it: its brightness, in eighths of full, and the share of lines, 0 to 1, it is
+   * presented on; the held frame shows on the rest.
+   */
+  beginFrame(brightness: number, thinning: number): void;
   /** Hold the frame presented last, which line thinning shows on the lines not yet the next frames'. */
   holdFrame(): void;
-  /** The share of lines, 0 to 1, the next frames are presented on; the held frame shows on the rest. */
-  setThinning(share: number): void;
 }
 
 /** Fixed steps the frame takes to darken to black, and the next screen to brighten from it. */
@@ -120,8 +121,7 @@ export function createScreenHost(
       update();
     },
     () => {
-      devices.setBrightness(brightness);
-      devices.setThinning(thinning === null ? 1 : thinning / THINNING_STEPS);
+      devices.beginFrame(brightness, thinning === null ? 1 : thinning / THINNING_STEPS);
       screen.render();
     },
   );

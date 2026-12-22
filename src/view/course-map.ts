@@ -43,7 +43,7 @@ const ARROW = Object.freeze({ along: 14, back: 2.5, front: 3.5, spread: 0.75, ou
  * Draw `map` into `frame`, scaled to fit the box at (`x`, `y`) of `width` × `height` pixels and centred in it: the
  * centreline 3 pixels wide in `line` with a 1-pixel `core`, a 1×9-pixel bar of `start` across the start line, a 3×3
  * dot of `checkpoint` at each checkpoint gate, and an arrowhead of `arrow` outlined in `outline` 14 pixels along the
- * path from the start, pointing the way the route runs (K's prototype of the cards, 2026-11-09).
+ * path from the start, pointing the way the route runs, all within the box (K's prototype of the cards, 2026-11-09).
  */
 export function drawCourseMap(
   frame: SoftwareSurface,
@@ -51,10 +51,11 @@ export function drawCourseMap(
   box: { readonly x: number; readonly y: number; readonly width: number; readonly height: number },
   colors: CourseMapColors,
 ) {
-  const east = map.centreline.map((p) => p.east),
-    north = map.centreline.map((p) => p.north);
-  const [west, eastmost] = [Math.min(...east), Math.max(...east)],
-    [south, northmost] = [Math.min(...north), Math.max(...north)];
+  let [west, eastmost, south, northmost] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const { east, north } of map.centreline) {
+    [west, eastmost] = [Math.min(west, east), Math.max(eastmost, east)];
+    [south, northmost] = [Math.min(south, north), Math.max(northmost, north)];
+  }
   // The line and the start bar reach beyond the path; the path fits inside that margin.
   const margin = START_REACH;
   const scale = Math.min(
@@ -68,7 +69,10 @@ export function drawCourseMap(
     const { x, y } = exact(p);
     return { x: Math.round(x), y: Math.round(y) };
   };
-  const set = (x: number, y: number, color: number) => frame.setPixel(x, y, color);
+  // Nothing is drawn beyond the box: an arrowhead near its edge is cut there.
+  const set = (x: number, y: number, color: number) => {
+    if (x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height) frame.setPixel(x, y, color);
+  };
   // Every pixel of the polyline, one segment after another.
   const path = (visit: (x: number, y: number) => void) => {
     for (let i = 1; i < map.centreline.length; i++) {
