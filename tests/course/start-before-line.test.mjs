@@ -7,7 +7,6 @@ import { createCourseRoute, gridRouteS } from '../../src/course/course-route.js'
 import { createCourseRouteReaders } from '../../src/course/course-route-readers.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
-import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts';
 import { runCourseReference } from '../../tools/authoring/reference-run.ts';
 import { plannedCrossings, plannedLineSeconds } from '../../tools/authoring/line-time.ts';
 import { layCourseRun } from '../../src/course/course-run.js';
@@ -24,6 +23,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
 import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
 import { fieldPlan } from '../race/field-class.mjs';
+import { placeStart, ringDocument, withCourses } from './ring-course.mjs';
 import { throughReady } from '../race/run-steps.mjs';
 
 const content = await readDeliveredContent();
@@ -31,115 +31,36 @@ const materials = await loadSurfaceMaterials(content);
 const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
 const catalog = { vehicles: definitions.vehicles };
 
-/** A sky the delivered content holds, for the synthetic circuit's one environment. */
-const SKY = 'tsukuba-sky';
-const LANE = 5;
-
 /**
- * A synthetic circuit: three Sections, each a 200 m straight and a 120° right arc of 80 m radius, two lanes; a
- * checkpoint ending the first two, the finish the third; the start gate in Section `start`, its 16 slots 6 m apart
- * from 150 m into it. The third Section climbs `climb` metres on its straight, and its Link to the entry carries it;
- * its arc turns `lastTurn` degrees, a lap not closing unless 120. Unless `closed`, the third Section ends the road: a
- * LINEAR course of one lap, its finish where the arc begins so the road runs on past it.
+ * The ring compiled as delivered content, its start gate in Section `start`. The third Section climbs `climb` metres on
+ * its straight, and its Link to the entry carries it; its arc turns `lastTurn` degrees, a lap not closing unless 120.
+ * Unless `closed`, the third Section ends the road: a LINEAR course of one lap, its finish where the arc begins so the
+ * road runs on past it.
  */
-function circuit(start, climb = 0, lastTurn = 120, closed = true) {
-  const id = (k) => `sector-${k + 1}`;
-  const document = {
-    format: 'superoutride.course',
-    version: 76,
-    kind: closed ? 'CIRCUIT' : 'LINEAR',
-    maxLaps: closed ? 3 : 1,
-    bearing: 0,
-    sections: [0, 1, 2].map((k) => ({
-      id: id(k),
-      plan: [
-        { kind: 'straight', id: `s${k}`, length: 200 },
-        {
-          kind: 'arc',
-          id: `c${k}`,
-          length: (80 * Math.PI * (k === 2 ? lastTurn : 120)) / 180,
-          radius: 80,
-          turn: 'right',
-        },
-      ],
-      profile:
-        k === 2 && climb !== 0
-          ? [
-              { at: { joint: `s${k}`, offset: 0 }, y: 0, curveLength: 0 },
-              { at: { joint: `s${k}`, offset: 60 }, y: 0, curveLength: 40 },
-              { at: { joint: `s${k}`, offset: 140 }, y: climb, curveLength: 40 },
-              { at: { joint: 'end', offset: 0 }, y: climb, curveLength: 0 },
-            ]
-          : [
-              { at: { joint: `s${k}`, offset: 0 }, y: 0, curveLength: 0 },
-              { at: { joint: 'end', offset: 0 }, y: 0, curveLength: 0 },
-            ],
-      lanes: [
-        { kind: 'lane', id: 'a', width: LANE },
-        { kind: 'lane', id: 'b', width: LANE },
-      ],
-      centerLane: 'a',
-      centerLateral: -LANE / 2,
-      boundaries: [],
-      strips: [
-        {
-          kind: 'strip',
-          start: { joint: `s${k}`, offset: 0 },
-          end: { joint: 'end', offset: 0 },
-          left: { lane: 'a', side: 'left', offset: -8 },
-          right: { lane: 'b', side: 'right', offset: 8 },
-          color: 12683,
-          material: 'ASPHALT',
-        },
-      ],
-      sprites: [],
-      crossings: [],
-      environments: [
-        {
-          at: { joint: `s${k}`, offset: 0 },
-          name: 'RING',
-          background: { image: SKY, horizonY: 320, yawOrigin: 0 },
-          window: null,
-          transition: 0,
-        },
-      ],
-      weather: [],
-      gates: [
-        ...(id(k) === start
-          ? [
-              {
-                kind: 'start',
-                grid: Array.from({ length: 16 }, (_, slot) => ({
-                  at: { joint: `s${k}`, offset: 150 - 6 * slot },
-                  lateral: { lane: slot % 2 ? 'b' : 'a', side: 'center', offset: 0 },
-                })),
-                bikeGrid: null,
-              },
-            ]
-          : []),
-        k === 2
-          ? { kind: 'finish', id: 'RING-FINISH', at: { joint: closed ? 'end' : `c${k}`, offset: 0 } }
-          : { kind: 'checkpoint', id: `RING-CP${k + 1}`, at: { joint: 'end', offset: 0 } },
-      ],
-      parting: null,
-      exit: closed || k < 2 ? { lane: 'a' } : null,
-    })),
-  };
-  return normalizeCoursePositions(document).document;
-}
-
-/** The synthetic circuit compiled as delivered content, its start gate in Section `start`. */
 async function startIn(start, climb = 0, lastTurn = 120, closed = true) {
-  const template = content.manifest.files.find((file) => file.kind === 'course' && file.id === 'tsukuba');
-  const delivered = {
-    ...content,
-    manifest: { ...content.manifest, files: [...content.manifest.files, { ...template, id: 'ring' }] },
-    bytes: async (kind, id) =>
-      kind === 'course' && id === 'ring'
-        ? new TextEncoder().encode(JSON.stringify(circuit(start, climb, lastTurn, closed)))
-        : content.bytes(kind, id),
-  };
-  return loadDeliveredCourse(delivered, 'ring', materials);
+  const ring = ringDocument((document) => {
+    const { sections } = document;
+    const last = sections[2];
+    placeStart(
+      document,
+      sections.findIndex((section) => section.id === start),
+    );
+    last.plan[1].length = (80 * Math.PI * lastTurn) / 180;
+    if (climb !== 0)
+      last.profile.splice(
+        1,
+        1,
+        { at: { joint: 's2', offset: 60 }, y: 0, curveLength: 40 },
+        { at: { joint: 's2', offset: 140 }, y: climb, curveLength: 40 },
+        { at: { joint: 'end', offset: 0 }, y: climb, curveLength: 0 },
+      );
+    if (!closed) {
+      Object.assign(document, { kind: 'LINEAR', maxLaps: 1 });
+      last.gates.at(-1).at = { joint: 'c2', offset: 0 };
+      last.exit = null;
+    }
+  });
+  return loadDeliveredCourse(withCourses(content, { ring }), 'ring', materials);
 }
 
 const pose = (section, s, transform) => {

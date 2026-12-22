@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
@@ -25,6 +24,7 @@ import { SIM_DT } from '../../src/race/fixed-step.js';
 import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
 import { CONDUCT } from '../../src/race/lane-following.js';
 import { fieldPlan } from './field-class.mjs';
+import { RING_LANE as LANE, RING_RUNOFF as RUNOFF, ringDocument, withCourses } from '../course/ring-course.mjs';
 import { brokenPieces } from '../../src/image/broken-pieces.js';
 import { readCourseImage } from '../../src/image/sprite.js';
 import { stepUntil, throughReady } from './run-steps.mjs';
@@ -39,8 +39,6 @@ const idle = { steering: 0, throttle: false, brake: false };
 const throttle = { ...idle, throttle: true };
 const braked = { ...idle, brake: true };
 
-const LANE = 5;
-const RUNOFF = 8;
 /**
  * Sector 2's hole in its right runoff, lanes keeping their material: none from 1 m to 7 m right of its right lane, from
  * 100 m to 104 m into its straight, opening from 4 m right of the lane 4 m before and closing 4 m after, since the
@@ -51,190 +49,87 @@ const HOLE = { open: 96, from: 100, to: 104, close: 108, near: 1, far: 7, middle
 const MOVABLE = 'movable-fixture';
 
 /**
- * A synthetic flat circuit of three Sections, each a 200 m straight and a 120° right arc of 80 m radius with two lanes
- * and 8 m of runoff each side. Sector 2 has a hole in its right runoff; Sector 3
- * is DIRT on its left half and SAND on its right. `objects` stand in Sector 2's straight, each a body at `offset`
- * metres into it and native lateral `l`, one part 1.5 m wide, movable (`true`, the number of its pieces, or `{ near }`
- * its start by itself) or fixed.
+ * The ring with Sector 2's hole in its right runoff, and Sector 3 DIRT on its left half and SAND on its right. `objects`
+ * stand in Sector 2's straight, each a body at `offset` metres into it and native lateral `l`, one part 1.5 m wide,
+ * movable (`true`, the number of its pieces, or `{ near }` its start by itself) or fixed; `crossings` cross it.
  */
-function ring(objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = []) {
-  const id = (k) => `sector-${k + 1}`;
-  const strip = (k, start, end, left, right, material = 'ASPHALT') => ({
-    kind: 'strip',
-    start: { joint: `s${k}`, offset: start },
-    end: end === null ? { joint: 'end', offset: 0 } : { joint: `s${k}`, offset: end },
-    left,
-    right,
-    color: 12683,
-    material,
+const ring = (objects = [], rightRunoff = [RUNOFF, RUNOFF, RUNOFF], crossings = []) =>
+  ringDocument((document) => {
+    const [, second, third] = document.sections;
+    document.sections.forEach((section, k) => (section.strips[0].right.offset = rightRunoff[k]));
+    second.boundaries = ['left', 'right'].map((side) => ({
+      id: `hole-${side}`,
+      knots: [
+        [HOLE.open, HOLE.middle],
+        [HOLE.from, side === 'left' ? HOLE.near : HOLE.far],
+        [HOLE.to, side === 'left' ? HOLE.near : HOLE.far],
+        [HOLE.close, HOLE.middle],
+      ].map(([offset, lateral]) => ({
+        at: { joint: 's1', offset },
+        lateral: { lane: 'b', side: 'right', offset: lateral },
+      })),
+    }));
+    const [ground] = second.strips;
+    const [open, close] = [HOLE.open, HOLE.close].map((offset) => ({ joint: 's1', offset }));
+    second.strips = [
+      { ...ground, end: open },
+      { ...ground, start: open, end: close, right: { boundary: 'hole-left', offset: 0 } },
+      { ...ground, start: open, end: close, left: { boundary: 'hole-right', offset: 0 } },
+      { ...ground, start: close },
+    ];
+    const [half] = third.strips;
+    third.strips = [
+      { ...half, right: { lane: 'a', side: 'right', offset: 0 }, material: 'DIRT' },
+      { ...half, left: { lane: 'b', side: 'left', offset: 0 }, material: 'SAND' },
+    ];
+    second.sprites = objects.map(({ offset, l, movable }) => ({
+      kind: 'sprite',
+      image: MOVABLE,
+      palette: 'p054',
+      at: { joint: 's1', offset },
+      lateral: l,
+      groundOffset: 0,
+      body: [{ across: 0, width: 1.5, movable: movable ? { launchDegrees: 30, near: movable.near ?? null } : null }],
+    }));
+    second.crossings = crossings.map(({ offset, lateral, to, near }) => ({
+      vehicle: 'CHEVROLET_NOVA_1975',
+      palette: 'red',
+      at: { joint: 's1', offset },
+      lateral,
+      to,
+      near,
+    }));
   });
-  const outerLeft = { lane: 'a', side: 'left', offset: -RUNOFF };
-  const outerRight = (k) => ({ lane: 'b', side: 'right', offset: rightRunoff[k] });
-  const document = {
-    format: 'superoutride.course',
-    version: 76,
-    kind: 'CIRCUIT',
-    maxLaps: 3,
-    bearing: 0,
-    sections: [0, 1, 2].map((k) => ({
-      id: id(k),
-      plan: [
-        { kind: 'straight', id: `s${k}`, length: 200 },
-        { kind: 'arc', id: `c${k}`, length: (80 * 2 * Math.PI) / 3, radius: 80, turn: 'right' },
-      ],
-      profile: [
-        { at: { joint: `s${k}`, offset: 0 }, y: 0, curveLength: 0 },
-        { at: { joint: 'end', offset: 0 }, y: 0, curveLength: 0 },
-      ],
-      lanes: [
-        { kind: 'lane', id: 'a', width: LANE },
-        { kind: 'lane', id: 'b', width: LANE },
-      ],
-      centerLane: 'a',
-      centerLateral: -LANE / 2,
-      boundaries:
-        k === 1
-          ? [
-              ...['left', 'right'].map((side) => ({
-                id: `hole-${side}`,
-                knots: [
-                  [HOLE.open, HOLE.middle],
-                  [HOLE.from, side === 'left' ? HOLE.near : HOLE.far],
-                  [HOLE.to, side === 'left' ? HOLE.near : HOLE.far],
-                  [HOLE.close, HOLE.middle],
-                ].map(([offset, lateral]) => ({
-                  at: { joint: 's1', offset },
-                  lateral: { lane: 'b', side: 'right', offset: lateral },
-                })),
-              })),
-            ]
-          : [],
-      strips:
-        k === 1
-          ? [
-              strip(k, 0, HOLE.open, outerLeft, outerRight(k)),
-              strip(k, HOLE.open, HOLE.close, outerLeft, { boundary: 'hole-left', offset: 0 }),
-              strip(k, HOLE.open, HOLE.close, { boundary: 'hole-right', offset: 0 }, outerRight(k)),
-              strip(k, HOLE.close, null, outerLeft, outerRight(k)),
-            ]
-          : k === 2
-            ? [
-                strip(k, 0, null, outerLeft, { lane: 'a', side: 'right', offset: 0 }, 'DIRT'),
-                strip(k, 0, null, { lane: 'b', side: 'left', offset: 0 }, outerRight(k), 'SAND'),
-              ]
-            : [strip(k, 0, null, outerLeft, outerRight(k))],
-      sprites:
-        k === 1
-          ? objects.map(({ offset, l, movable }) => ({
-              kind: 'sprite',
-              image: MOVABLE,
-              palette: 'p054',
-              at: { joint: 's1', offset },
-              lateral: l,
-              groundOffset: 0,
-              body: [
-                {
-                  across: 0,
-                  width: 1.5,
-                  movable: movable ? { launchDegrees: 30, near: movable.near ?? null } : null,
-                },
-              ],
-            }))
-          : [],
-      crossings:
-        k === 1
-          ? crossings.map(({ offset, lateral, to, near }) => ({
-              vehicle: 'CHEVROLET_NOVA_1975',
-              palette: 'red',
-              at: { joint: 's1', offset },
-              lateral,
-              to,
-              near,
-            }))
-          : [],
-      environments: [
-        {
-          at: { joint: `s${k}`, offset: 0 },
-          name: 'RING',
-          background: { image: 'tsukuba-sky', horizonY: 320, yawOrigin: 0 },
-          window: null,
-          transition: 0,
-        },
-      ],
-      weather: [],
-      gates: [
-        ...(k === 0
-          ? [
-              {
-                kind: 'start',
-                grid: Array.from({ length: 16 }, (_, slot) => ({
-                  at: { joint: `s${k}`, offset: 150 - 6 * slot },
-                  lateral: { lane: slot % 2 ? 'b' : 'a', side: 'center', offset: 0 },
-                })),
-                bikeGrid: null,
-              },
-            ]
-          : []),
-        k === 2
-          ? { kind: 'finish', id: 'RING-FINISH', at: { joint: 'end', offset: 0 } }
-          : { kind: 'checkpoint', id: `RING-CP${k + 1}`, at: { joint: 'end', offset: 0 } },
-      ],
-      parting: null,
-      exit: { lane: 'a' },
-    })),
-  };
-  return normalizeCoursePositions(document).document;
-}
 
 /**
  * A road with ends: the ring's first Section alone, a linear course, so its end is the Route's terminal; its finish
  * 30 m into its arc, the grid where the ring's is.
  */
-function line() {
-  const document = ring();
-  const [section] = document.sections;
-  return normalizeCoursePositions({
-    ...document,
-    kind: 'LINEAR',
-    maxLaps: 1,
-    sections: [
-      {
-        ...section,
-        gates: [section.gates[0], { kind: 'finish', id: 'LINE-FINISH', at: { joint: 'c0', offset: 30 } }],
-        exit: null,
-      },
-    ],
-  }).document;
-}
+const line = () =>
+  ringDocument((document) => {
+    const [section] = document.sections;
+    Object.assign(document, { kind: 'LINEAR', maxLaps: 1, sections: [section] });
+    section.gates[1] = { kind: 'finish', id: 'LINE-FINISH', at: { joint: 'c0', offset: 30 } };
+    section.exit = null;
+  });
 
-const template = content.manifest.files.find((file) => file.kind === 'course' && file.id === 'tsukuba');
-const { files } = content.manifest;
-const fixtures = { ring: () => ring(), line };
+const fixtures = { ring: ring(), line: line() };
 // A movable object's picture casts a shadow, as every standing picture does: an original's picture renamed.
 const pictureEntry = content.manifest.files.find((file) => file.kind === 'image' && file.id === 'outrun-015');
-const movableImage = async () => {
-  const image = JSON.parse(new TextDecoder().decode(await content.bytes('image', pictureEntry.id)));
-  return new TextEncoder().encode(JSON.stringify({ ...image, name: MOVABLE }));
-};
-const delivered = {
-  ...content,
-  get manifest() {
-    return {
-      ...content.manifest,
-      files: [...files, ...Object.keys(fixtures).map((id) => ({ ...template, id })), { ...pictureEntry, id: MOVABLE }],
-    };
+const picture = JSON.parse(new TextDecoder().decode(await content.bytes('image', pictureEntry.id)));
+const movableImage = new TextEncoder().encode(JSON.stringify({ ...picture, name: MOVABLE }));
+const delivered = withCourses(
+  {
+    ...content,
+    manifest: { ...content.manifest, files: [...content.manifest.files, { ...pictureEntry, id: MOVABLE }] },
+    bytes: async (kind, id) => (kind === 'image' && id === MOVABLE ? movableImage : content.bytes(kind, id)),
   },
-  bytes: async (kind, id) =>
-    kind === 'course' && id in fixtures
-      ? new TextEncoder().encode(JSON.stringify(fixtures[id]()))
-      : kind === 'image' && id === MOVABLE
-        ? movableImage()
-        : content.bytes(kind, id),
-};
+  fixtures,
+);
 /** The ring with `objects` standing in Sector 2's straight, delivered as a fixture of its own. */
 async function ringWith(objects, rightRunoff, crossings) {
   const id = `ring-${Object.keys(fixtures).length}`;
-  fixtures[id] = () => ring(objects, rightRunoff, crossings);
+  fixtures[id] = ring(objects, rightRunoff, crossings);
   return loadDeliveredCourse(delivered, id, materials);
 }
 const course = await loadDeliveredCourse(delivered, 'ring', materials);
@@ -688,7 +583,7 @@ test("a movable object hit turns as one body and flies as its picture's pieces, 
   const before = knocked.map(({ s, l, y }) => [s, l, y]);
   race.advance(idle);
   const moved = knocked.map(({ s, l, y }, k) => [s - before[k][0], l - before[k][1], y - before[k][2]]);
-  const pieces = brokenPieces(readCourseImage(JSON.parse(new TextDecoder().decode(await movableImage()))));
+  const pieces = brokenPieces(readCourseImage(JSON.parse(new TextDecoder().decode(movableImage))));
   assert.ok(pieces.length > 1, `${pieces.length} pieces`);
   assert.deepEqual(
     knocked.map((piece) => piece.piece),
