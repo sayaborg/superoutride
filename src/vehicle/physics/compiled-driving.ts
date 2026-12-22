@@ -38,7 +38,7 @@ export interface CompiledDriving {
    * in metres and response time constant in seconds, finite and positive.
    */
   readonly roles: DrivingDefinition['roles'];
-  /** The body contact spring-damper between vehicles, and against walls, course limits and objects. */
+  /** The body contact spring-damper between vehicles, and against course limits and objects. */
   readonly bodyContact: CompiledBodyContact;
 }
 

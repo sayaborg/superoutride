@@ -1,11 +1,9 @@
 # SUPER OUTRIDE
 
-A 320×240 raster pseudo-3D browser driving game. Cars and bikes share world coordinates, suspension
-contacts, tires and wheel mechanics. Saved CourseDocuments supply TSUKUBA and the
-courses raised from the originals' ROMs through one driving scene, with ordered Strip surfaces.
+A pseudo-3D driving game for the browser, drawn as an arcade board of the late 1980s might have drawn it. Cars and
+motorcycles drive on one physics, on courses raised from arcade originals and on courses made by hand.
 
 [Play the game](https://sayaborg.github.io/superoutride/).
-[Specifications](docs/README.md) identify each contract's owner; [NEXT](docs/NEXT.md) owns future work.
 
 ## Run
 
@@ -13,25 +11,28 @@ Use Node.js 24:
 
 ```sh
 npm ci
-npm test
+npm run build
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000/`. Build stages saved content, completed sprites and run data under
-`dist/delivery/`. Strip constructs compile to immutable color and material tables before driving starts.
-Every pixel of the ground and walls shows the point its centre meets, as [Architecture](docs/architecture.md#strip-rendering)
-defines.
+Open `http://localhost:8000/`. `npm test` runs every check and the build.
 
-## Controls and authoring
+## Play
 
-[Browser](docs/browser.md) defines keyboard/touch operation, run setup, URLs and DEV controls.
-[Development](docs/development.md) lists course compilation, PNG previews, reports and graphics tools. Authored content lives under `content/`; generated outputs are disposable.
+| Keys                  | On the road        | In the menus   |
+| --------------------- | ------------------ | -------------- |
+| LEFT / RIGHT          | Steer              | Choose         |
+| UP or Z / DOWN or X   | Accelerate / brake | Change         |
+| Z or ENTER / X or ESC |                    | Confirm / back |
+| SPACE                 | Handbrake          |                |
+| ESC                   | Pause              |                |
 
-## Structure
+Touch and gamepads drive it too ([Browser](docs/browser.md)).
 
-`src/` is the product root; `tools/` is the authoring/build root. TypeScript tools consume product source and share its strict type/lint checks. [Development](docs/development.md#typescript-tools)
-describes execution and browser-tool delivery.
+## Make
 
-[Architecture](docs/architecture.md#layer-boundaries) defines the product layer order, responsibilities and dependency rules.
+[Making courses, vehicles and series](docs/authoring.md) takes each from its original to the game. Its tools are in the
+[workbench](docs/development.md#workbench), `http://localhost:8000/workbench.html`.
 
-`src/shell/main-course.ts` is the one composition root: it creates the page and assembles its runs.
+The [specifications](docs/README.md) say how the game works, one document to a concept; [NEXT](docs/NEXT.md) holds the
+open work, and [AGENTS](AGENTS.md) how it is done.

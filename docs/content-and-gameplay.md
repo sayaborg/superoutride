@@ -859,7 +859,7 @@ identity (tests round each approximated `Math` result another way and expect the
 change of a color, of a picture's pixels outside a tread's lying texels, or of anything only drawn leaves the identity,
 its measured products and its records as they are, and so does a picture only drawn placed among the others
 (the run reads no picture's index); a change of the road, a material's values, a solid sprite's
-dimensions, a tread's lying texels, a wall's Boundary or the compiler changes it. The digest counts a compiled value's
+dimensions, a tread's lying texels, a course limit's Boundary or the compiler changes it. The digest counts a compiled value's
 data and leaves out its methods, so a reader whose answers runs read keeps what it reads as data beside its methods
 (a barrier its Boundary, the ground its material and treads, a tread its lying texels). `sourceSha256` is the delivered
 SHA-256 of the course document, the [document identity](#reference-times-and-clock) the catalog supplies; it names

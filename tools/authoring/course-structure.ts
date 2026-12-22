@@ -256,7 +256,7 @@ export function readCourseSection(value: unknown, index: number, memo: SectionRe
 }
 
 /** The Section's lists whose items read alone, each from itself and the Section's other fields. */
-const ITEM_LISTS: ReadonlySet<string> = new Set(['strips', 'walls', 'sprites', 'environments', 'weather', 'gates']);
+const ITEM_LISTS: ReadonlySet<string> = new Set(['strips', 'sprites', 'environments', 'weather', 'gates']);
 /**
  * The contexts a memo keeps besides those it keeps for good, the latest first used: a change of a Section's other
  * fields reads it whole again.

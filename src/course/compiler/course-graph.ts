@@ -27,7 +27,7 @@ export interface CompiledSection {
   /** The weather stretches, in order and apart; clear between them. */
   readonly weather: readonly CourseWeather[];
   readonly material: StripMaterial;
-  /** The lines vehicles cannot cross: solid walls and the course limits. */
+  /** The lines vehicles cannot cross: the course limits. */
   readonly barriers: readonly CourseBarrierLine[];
   /** The physical ground: the material, continued behind each closed course limit. */
   readonly ground: CourseGround;

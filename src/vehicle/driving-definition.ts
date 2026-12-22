@@ -49,8 +49,8 @@ export interface DrivingDefinition {
     traffic: Readonly<{ utilization: number }>;
   }>;
   /**
-   * The game-wide body contact spring-damper between vehicles, and against walls and course limits: natural frequency
-   * in hertz and damping ratio; `barrierFriction` scales a wall's push into the friction that slows a vehicle scraping
+   * The game-wide body contact spring-damper between vehicles, and against course limits: natural frequency
+   * in hertz and damping ratio; `barrierFriction` scales a limit's push into the friction that slows a vehicle scraping
    * along it.
    */
   readonly bodyContact: Readonly<{ frequencyHertz: number; dampingRatio: number; barrierFriction: number }>;

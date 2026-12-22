@@ -1,4 +1,4 @@
-/** What a contact's other side is: another vehicle, a wall or course limit, a fixed object or a movable one. */
+/** What a contact's other side is: another vehicle, a course limit (`wall`), a fixed object or a movable one. */
 export type ContactCounterpart = 'vehicle' | 'wall' | 'object' | 'movable';
 
 /** A contact of the player that began during one step: its counterpart and the work its damper term dissipated, J. */
