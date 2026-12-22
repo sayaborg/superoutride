@@ -22,18 +22,25 @@ export const pieceCount = (texels: number) =>
   Math.min(texels, MOST_PIECES, Math.max(1, Math.round(Math.sqrt(texels) / PIECE_SIDE_TEXELS)));
 
 /**
- * One piece: its picture (its own texels in its bounding box, in the picture's palettes, standing on its bottom edge
- * at the middle of its columns, casting its shadow as a board does), its share of the picture's opaque texels, where
- * its base point lies from the picture's (`across` right and `up`, metres) and where its centre (its texels' mean)
- * lies from the picture's centre (`centreAcross`, `centreUp`, metres).
+ * What a piece moves as: its share of the picture's opaque texels, where its base point lies from the picture's
+ * (`across` right and `up`, metres) and where its centre (its texels' mean) lies from the picture's centre
+ * (`centreAcross`, `centreUp`, metres).
  */
-export interface BrokenPiece {
-  readonly picture: CourseImage;
+export interface PieceBody {
   readonly share: number;
   readonly across: number;
   readonly up: number;
   readonly centreAcross: number;
   readonly centreUp: number;
+}
+
+/**
+ * One piece: the body it moves as and the picture it is drawn as (its own texels in its bounding box, in the picture's
+ * palettes, standing on its bottom edge at the middle of its columns, casting its shadow as a board does).
+ */
+export interface BrokenPiece {
+  readonly body: PieceBody;
+  readonly picture: CourseImage;
 }
 
 const cut = new WeakMap<CourseImage, readonly BrokenPiece[]>();
@@ -160,14 +167,14 @@ function cutPieces(image: CourseImage): readonly BrokenPiece[] {
           Object.freeze({ ...frame, paletteRgb555: base.paletteRgb555, shadow: castBoardShadow(frame) }),
         ]),
       });
-      return Object.freeze({
-        picture,
+      const body = Object.freeze({
         share: mine.length / opaque.length,
         across: (left + (w - 1) / 2 - base.anchorX) * metre,
         up: (base.anchorY - (top + h - 0.5)) * metre,
         centreAcross: (sumX / mine.length - meanX) * metre,
         centreUp: (meanY - sumY / mine.length) * metre,
       });
+      return Object.freeze({ body, picture });
     }),
   );
 }

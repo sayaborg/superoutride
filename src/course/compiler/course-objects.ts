@@ -139,7 +139,7 @@ export function compileCourseSpriteObjects(
             ? Object.freeze({
                 mass: MOVABLE_DENSITY * part.width * (top - bottom),
                 launchRadians: (part.movable.launchDegrees * Math.PI) / 180,
-                pieces: part.movable.near === null ? brokenPieces(image.image) : WHOLE,
+                pieces: part.movable.near === null ? brokenPieces(image.image).map(({ body }) => body) : WHOLE,
                 centreHeight: centreHeight(image.image),
                 near: part.movable.near
                   ? Object.freeze({

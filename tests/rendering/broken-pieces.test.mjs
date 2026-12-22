@@ -24,8 +24,8 @@ const picture = (width, height, opaque, slot = () => 1) =>
 const texelsOf = (image, piece) => {
   const { width, height, pattern } = piece.picture.levels[0];
   const metre = SPRITE_SOURCE_TEXELS_PER_METER;
-  const left = image.anchorX + piece.across * metre - (width - 1) / 2;
-  const top = image.anchorY - piece.up * metre - height + 0.5;
+  const left = image.anchorX + piece.body.across * metre - (width - 1) / 2;
+  const top = image.anchorY - piece.body.up * metre - height + 0.5;
   const texels = new Map();
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
@@ -62,8 +62,8 @@ test('a picture breaks into its count of pieces that hold each of its texels onc
   assert.ok(pieces.length > 1 && pieces.length <= MOST_PIECES);
   // The same picture breaks the same way.
   assert.deepEqual(
-    brokenPieces(picture(60, 50, (x, y) => all.has(`${x},${y}`))).map((p) => [p.share, p.across, p.up]),
-    pieces.map((p) => [p.share, p.across, p.up]),
+    brokenPieces(picture(60, 50, (x, y) => all.has(`${x},${y}`))).map((p) => [p.body.share, p.body.across, p.body.up]),
+    pieces.map((p) => [p.body.share, p.body.across, p.body.up]),
   );
 });
 
@@ -72,10 +72,10 @@ test("the pieces' shares sum to the whole and their centres, weighed by them, to
   const pieces = brokenPieces(image);
   assert.ok(pieces.length > 2);
   const sum = (f) => pieces.reduce((total, piece) => total + f(piece), 0);
-  assert.ok(Math.abs(sum((p) => p.share) - 1) < 1e-12);
+  assert.ok(Math.abs(sum((p) => p.body.share) - 1) < 1e-12);
   // So pieces moving apart by their centres' places keep the object's momentum.
-  assert.ok(Math.abs(sum((p) => p.share * p.centreAcross)) < 1e-12);
-  assert.ok(Math.abs(sum((p) => p.share * p.centreUp)) < 1e-12);
+  assert.ok(Math.abs(sum((p) => p.body.share * p.body.centreAcross)) < 1e-12);
+  assert.ok(Math.abs(sum((p) => p.body.share * p.body.centreUp)) < 1e-12);
 });
 
 test('a small picture breaks into fewer pieces, the smallest one whole', () => {

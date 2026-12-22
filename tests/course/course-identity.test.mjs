@@ -106,3 +106,29 @@ test("a course's identity holds no number an engine rounds: every one an ulp off
   const base = await identity();
   assert.deepEqual(await withOtherRoundings(identity), [base, base]);
 });
+
+test('a picture that breaks counts by the bodies of its pieces, not by its colors', async () => {
+  const breaks = (document) => {
+    for (const section of document.sections)
+      for (const sprite of section.sprites)
+        if (sprite.image === drawn)
+          sprite.body = [{ across: 0, width: 0.1, movable: { launchDegrees: 45, near: null } }];
+  };
+  const base = await identity(breaks);
+  assert.notEqual(base, await identity());
+  const other = (change) => identity(breaks, (image) => image.name === drawn && change(image));
+  assert.equal(
+    await other((image) => {
+      for (const palette of Object.values(image.palettes))
+        palette.colors = palette.colors.map((color, i) => (i ? color ^ 1 : color));
+    }),
+    base,
+  );
+  // Its upper half clear: its pieces' shares and centres change, its size does not.
+  assert.notEqual(
+    await other((image) => {
+      image.indices = image.indices.map((index, i) => (i < image.indices.length / 2 ? 0 : index));
+    }),
+    base,
+  );
+});
