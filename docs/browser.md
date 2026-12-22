@@ -866,7 +866,8 @@ definitions (`runVehicleSha256`), the identities time budgets carry; a record co
 the latter checked against the identity of `vehicleId` whichever vehicle the run drives. The player record publishes
 its records read-only down to every record and its splits, loaded or set alike.
 
-The records change in two ways only. A run offers a candidate record for its key with the generation it read when it
+The records change in two ways only, each reading and writing them within the site's one lock on them (Web Locks), so
+no page writes back records that another has cleared or beaten since it read them. A run offers a candidate record for its key with the generation it read when it
 was assembled (`offerTimeAttack`): against the latest stored records, the candidate becomes the record unless the
 records have been cleared since (another generation) or a current record at that key is as fast or faster. CLEAR
 RECORDS empties them and starts the next generation, so no run that read them before is recorded after. Another page
@@ -886,8 +887,9 @@ as it stood before the run. The judgement and the HUD's record belong to the run
 Reading admits each entry's own version (settings 1, records 2) with exactly these keys and value types. There are no
 migration readers (K, 2026-12-21: no compatibility with earlier records): an absent, unreadable, unparsable or
 other-version entry, or settings that are malformed, read as the defaults (no records, generation 0) and are replaced by
-the next save. A record whose key or value is malformed is dropped alone. Where localStorage is missing, or
-once it refuses a reading or a writing, the page has a record of its own until it is reloaded, starting from what the
+the next save. A record whose key or value is malformed is dropped alone: its times rise to the last, its own,
+at most 999'59"999, which every screen that shows a record has room for. Where localStorage or the locks are missing, or
+once they refuse, the page has a record of its own until it is reloaded, starting from what the
 storage still reads: it never writes to the shared entries again, so it undoes nothing other pages write there. The game
 continues, SETTINGS says `NOT SAVED: THIS PAGE ONLY` under its name and RESULT `NEW RECORD, NOT SAVED`. SETTINGS and the DEV
 volume stepper ([Sound controls](#sound-controls)) save volumes, SETTINGS saves the cameras, steering, SLOW DOWN, COURSE

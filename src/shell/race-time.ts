@@ -7,6 +7,9 @@ export function raceMilliseconds(seconds: number): number {
   return Math.floor(seconds * 1000 + TIMER_ROUNDING_TOLERANCE_MILLISECONDS);
 }
 
+/** The longest time a record holds, 999'59"999, which every screen that shows a record has room for. */
+export const LONGEST_RECORD_MILLISECONDS = 1000 * 60_000 - 1;
+
 /** The one time format: minutes ' seconds " thousandths, such as 1'23"456, of whole milliseconds. */
 export function formatRaceTime(seconds: number): string {
   return formatMilliseconds(raceMilliseconds(seconds));

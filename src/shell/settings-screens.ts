@@ -139,7 +139,7 @@ export function clearRecordCards(player: PlayerRecord, back: () => void): readon
       name: 'YES',
       line,
       confirm: () => {
-        player.clearRecords();
+        void player.clearRecords();
         back();
         return 'confirm' as const;
       },

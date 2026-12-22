@@ -1,6 +1,7 @@
 import type { CameraYawSource } from '../view/camera.js';
 import { COURSE_PICTURE_DRAWINGS, type CoursePictureDrawing } from '../view/course-sprite.js';
 import type { VehicleForm } from '../vehicle/definition-document.js';
+import { LONGEST_RECORD_MILLISECONDS } from './race-time.js';
 import { createSteeringRule, STEERING_REFERENCES, type SteeringRule } from '../vehicle/steering-rule.js';
 
 /**
@@ -65,7 +66,8 @@ export interface PlayerSettings {
 /**
  * The TIME ATTACK record of a class on a course, in milliseconds: on a CIRCUIT the fastest lap with its gate crossings
  * within that lap, else the fastest completion time with its race times at every gate. It keeps the vehicle it was set
- * with and the identities it was set against: the course build and that vehicle's delivered definitions.
+ * with and the identities it was set against: the course build and that vehicle's delivered definitions. Its times rise
+ * to the last, its own, which is at most `LONGEST_RECORD_MILLISECONDS`.
  */
 export interface TimeAttackRecord {
   readonly timeMs: number;
@@ -114,16 +116,16 @@ export interface PlayerRecord {
   /**
    * Offers `candidate` as the TIME ATTACK record at `key`, for a run that read the records' `generation`: against the
    * latest stored records, it becomes the record unless they have been cleared since that run read them or a current
-   * record there (`recordIsCurrent`) is as fast or faster. True when it became the record.
+   * record there (`recordIsCurrent`) is as fast or faster. Resolves to whether it became the record.
    */
   offerTimeAttack(
     key: string,
     candidate: TimeAttackRecord,
     generation: number,
     vehicleSha256: ReadonlyMap<string, string>,
-  ): boolean;
+  ): Promise<boolean>;
   /** Empties the records, starting their next generation; the settings are not touched. */
-  clearRecords(): void;
+  clearRecords(): Promise<void>;
 }
 
 const DEFAULT_SETTINGS = freezeSettings({
@@ -140,18 +142,29 @@ const DEFAULT_SETTINGS = freezeSettings({
 const NO_RECORDS = freezeRecords({ generation: 0, timeAttack: {} });
 
 /**
- * Opens the player record in `storage`, which other pages of the site share: each change reads the latest stored
- * entry, changes it and writes it back at once. An absent, unreadable or corrupt entry, or one of another version, reads
- * as the defaults (no records), and the next save replaces it; a malformed record alone is dropped. A page whose storage
- * is missing or refuses once has a record of its own from then on (`pageStorage`); none of these stops the game.
+ * Opens the player record in the storage every page of the site shares: each change reads the latest stored entry,
+ * changes it and writes it back at once, the records' within the site's one lock on them, so that no page writes back
+ * records another has cleared or beaten since it read them. An absent, unreadable or corrupt entry, or one of another version, reads
+ * as the defaults (no records), and the next save replaces it; a malformed record alone is dropped. A page whose storage or
+ * locks are missing or refuse once has a record of its own from then on (`pageStorage`); none of these stops the game.
  */
-export function openPlayerRecord(shared: Storage | null): PlayerRecord {
-  const storage = pageStorage(shared, [SETTINGS_ENTRY.key, RECORDS_ENTRY.key]),
+export function openPlayerRecord(site: SiteStorage | null): PlayerRecord {
+  const storage = pageStorage(site?.storage ?? null, [SETTINGS_ENTRY.key, RECORDS_ENTRY.key]),
     settingsEntry = storedEntry(storage, SETTINGS_ENTRY, admitSettings),
     recordsEntry = storedEntry(storage, RECORDS_ENTRY, admitRecords);
   const latestSettings = () => settingsEntry.read() ?? DEFAULT_SETTINGS,
     latestRecords = () => recordsEntry.read() ?? NO_RECORDS;
   let settings = latestSettings();
+  // `change` alone with the records: in the site's lock on them, or at once in a page that has its own.
+  const withRecords = async <T>(change: () => T): Promise<T> => {
+    if (storage.shared)
+      try {
+        return await site!.locks.request(RECORDS_ENTRY.key, change);
+      } catch {
+        storage.leave();
+      }
+    return change();
+  };
   return {
     get saved() {
       return storage.shared;
@@ -167,22 +180,33 @@ export function openPlayerRecord(shared: Storage | null): PlayerRecord {
       return latestRecords();
     },
     offerTimeAttack(key, candidate, generation, vehicleSha256) {
-      const latest = latestRecords();
-      const stored = latest.timeAttack[key];
-      if (latest.generation !== generation) return false;
-      if (stored && recordIsCurrent(stored, candidate.courseSha256, vehicleSha256) && candidate.timeMs >= stored.timeMs)
-        return false;
-      recordsEntry.write({ generation, timeAttack: { ...latest.timeAttack, [key]: candidate } });
-      return true;
+      return withRecords(() => {
+        const latest = latestRecords(),
+          stored = latest.timeAttack[key];
+        if (latest.generation !== generation || !admitTimeAttackRecord(candidate)) return false;
+        if (
+          stored &&
+          recordIsCurrent(stored, candidate.courseSha256, vehicleSha256) &&
+          candidate.timeMs >= stored.timeMs
+        )
+          return false;
+        recordsEntry.write({ generation, timeAttack: { ...latest.timeAttack, [key]: candidate } });
+        return true;
+      });
     },
     clearRecords() {
-      recordsEntry.write({ generation: latestRecords().generation + 1, timeAttack: {} });
+      return withRecords(() => recordsEntry.write({ generation: latestRecords().generation + 1, timeAttack: {} }));
     },
   };
 }
 
 /** What the entries are read from and written to. */
 type EntryStorage = Pick<Storage, 'getItem' | 'setItem'>;
+/** The storage and the locks the site's pages share. */
+export interface SiteStorage {
+  readonly storage: EntryStorage;
+  readonly locks: { request<T>(name: string, held: () => T): Promise<T> };
+}
 
 /**
  * The storage a page keeps `keys` in: the site's `shared` one until it is missing or once refuses a reading or a writing
@@ -191,11 +215,13 @@ type EntryStorage = Pick<Storage, 'getItem' | 'setItem'>;
  * written there since; a reload begins anew.
  */
 function pageStorage(
-  shared: Storage | null,
+  shared: EntryStorage | null,
   keys: readonly string[],
 ): EntryStorage & {
   /** Whether the site's storage is still used. */
   readonly shared: boolean;
+  /** Use the page's own from now on. */
+  leave(): void;
 } {
   let own: Map<string, string> | null = shared ? null : new Map();
   const leave = () => {
@@ -207,9 +233,9 @@ function pageStorage(
       } catch {
         // An entry that cannot be read is absent.
       }
-    return own;
   };
   return {
+    leave,
     get shared() {
       return own === null;
     },
@@ -259,10 +285,11 @@ function storedEntry<T extends object>(
   };
 }
 
-/** The page's localStorage, or null where reading it throws or it does not exist. */
-export function browserStorage(): Storage | null {
+/** The page's localStorage and locks, or null where reading them throws or either does not exist. */
+export function browserStorage(): SiteStorage | null {
   try {
-    return globalThis.localStorage ?? null;
+    const { localStorage: storage, navigator } = globalThis;
+    return storage && navigator.locks ? { storage, locks: navigator.locks } : null;
   } catch {
     return null;
   }
@@ -359,7 +386,9 @@ function isTimeAttackKey(key: string): boolean {
 function admitTimeAttackRecord(value: unknown): TimeAttackRecord | null {
   if (!hasExactKeys(value, ['timeMs', 'splitsMs', 'vehicleId', 'courseSha256', 'vehicleSha256'])) return null;
   const { timeMs, splitsMs, vehicleId, courseSha256, vehicleSha256 } = value;
-  if (!isNatural(timeMs) || !Array.isArray(splitsMs) || !splitsMs.every(isNatural)) return null;
+  if (!isNatural(timeMs) || timeMs > LONGEST_RECORD_MILLISECONDS) return null;
+  if (!Array.isArray(splitsMs) || splitsMs.at(-1) !== timeMs) return null;
+  if (!splitsMs.every((split, i) => isNatural(split) && split >= (splitsMs[i - 1] ?? 0))) return null;
   if (typeof vehicleId !== 'string' || !isSha256(courseSha256) || !isSha256(vehicleSha256)) return null;
   return { timeMs, splitsMs, vehicleId, courseSha256, vehicleSha256 };
 }

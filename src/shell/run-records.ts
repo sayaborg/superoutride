@@ -43,7 +43,8 @@ export interface RecordSplit {
  * what RESULT shows. It reads the player's crossings each step. On a CIRCUIT every completed lap is offered when it
  * completes, with its gate times within the lap; elsewhere the run is offered once, at its finish, with its gate times.
  * The stored records judge each offer as they stand then (`PlayerRecord.offerTimeAttack`): a record set meanwhile
- * elsewhere counts, and records cleared since the run read them take none of its offers. While driven, each crossing is
+ * elsewhere counts, and records cleared since the run read them take none of its offers. Their answer comes after the
+ * step, within a few. While driven, each crossing is
  * compared with the record run's crossing of the same index (within the lap on a CIRCUIT). What the run compares with is
  * its own: the record it read before it started, then the latest it set.
  */
@@ -62,7 +63,9 @@ export function createRunRecords(
   let lapStartSeconds = 0,
     split: RecordSplit | null = null;
   const crossings: number[] = [];
-  const offer = (timeMs: number): boolean => {
+  // Whether a lap has set a record that no step has told yet.
+  let lapRecord = false;
+  const offer = async (timeMs: number, lap: boolean) => {
     const record = {
       timeMs,
       splitsMs: [...crossings],
@@ -70,9 +73,9 @@ export function createRunRecords(
       courseSha256: selection.courseSha256,
       vehicleSha256: selection.vehicleSha256.get(selection.vehicleId)!,
     };
-    if (!player.offerTimeAttack(key, record, generation, selection.vehicleSha256)) return false;
+    if (!(await player.offerTimeAttack(key, record, generation, selection.vehicleSha256))) return;
     set = record;
-    return true;
+    lapRecord ||= lap;
   };
   return Object.freeze({
     /** The record READY shows, from before the run; null without one. */
@@ -82,11 +85,10 @@ export function createRunRecords(
       return split;
     },
     /**
-     * After each running step: the player's crossings among `events`. True when a lap of a CIRCUIT just set a record; a
-     * LINEAR record shows at RESULT.
+     * After each running step: the player's crossings among `events`. True when a lap of a CIRCUIT has set a record since
+     * the step before; a LINEAR record shows at RESULT.
      */
     step(events: readonly RaceEvent[], playerId: string): boolean {
-      let lapRecord = false;
       for (const event of events) {
         if (event.competitorId !== playerId) continue;
         const timeMs = raceMilliseconds(event.timeSeconds - lapStartSeconds);
@@ -94,12 +96,14 @@ export function createRunRecords(
         crossings.push(timeMs);
         if (recordMs !== undefined) split = { differenceMs: timeMs - recordMs, atSeconds: event.timeSeconds };
         if (selection.circuit && event.kind === 'finish') {
-          lapRecord = offer(timeMs) || lapRecord;
+          void offer(timeMs, true);
           lapStartSeconds = event.timeSeconds;
           crossings.length = 0;
-        } else if (event.finish) offer(timeMs);
+        } else if (event.finish) void offer(timeMs, false);
       }
-      return lapRecord;
+      const told = lapRecord;
+      lapRecord = false;
+      return told;
     },
     /** RESULT's record lines: the record before the run, and whether it fell. */
     outcome: (): RecordOutcome => ({ previous: shown, newRecord: set !== null, saved: player.saved }),

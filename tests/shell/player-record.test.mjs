@@ -9,8 +9,16 @@ const SETTINGS = 'super-outride-settings',
 /** A storage the site's pages share, holding `items`, as localStorage would. */
 function sharedStorage(items = {}) {
   const map = new Map(Object.entries(items));
-  return { items: map, getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, value) };
+  const storage = { getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, value) };
+  return { items: map, storage, locks: siteLocks() };
 }
+/** Locks as the site's pages share them: each held by one at a time, in the order asked. */
+function siteLocks() {
+  let last = Promise.resolve();
+  return { request: (_name, held) => (last = last.then(held)) };
+}
+// Every offer made so far has been answered.
+const answered = () => new Promise(setImmediate);
 const DEFAULT_SETTINGS = openPlayerRecord(null).settings;
 // A change that sets `values` and passes on the rest.
 const setting = (values) => (latest) => ({ ...latest, ...values });
@@ -26,7 +34,7 @@ const SELECTION = Object.freeze({
   circuit: false,
 });
 const KEY = timeAttackRecordKey('series', 'class', 'course');
-const finish = (run, seconds) =>
+const finish = async (run, seconds) => {
   run.step(
     [
       {
@@ -41,14 +49,16 @@ const finish = (run, seconds) =>
     ],
     'player',
   );
+  await answered();
+};
 // The stored record's time as a page opened now reads it; null without one.
 const storedMs = (storage) => openPlayerRecord(storage).records.timeAttack[KEY]?.timeMs ?? null;
 
-test('settings and records are read back as they were saved, each from its own entry', () => {
+test('settings and records are read back as they were saved, each from its own entry', async () => {
   const storage = sharedStorage();
   const player = openPlayerRecord(storage);
   player.updateSettings(setting({ slowDown: !DEFAULT_SETTINGS.slowDown, resolution: '640x480' }));
-  finish(createRunRecords(player, SELECTION), 60);
+  await finish(createRunRecords(player, SELECTION), 60);
   const read = openPlayerRecord(storage);
   assert.equal(read.settings.slowDown, !DEFAULT_SETTINGS.slowDown);
   assert.equal(read.settings.resolution, '640x480');
@@ -59,25 +69,25 @@ test('settings and records are read back as they were saved, each from its own e
 });
 
 // R04: pages of the site open at once (A, B, then E) race their records, CLEAR RECORDS and their settings.
-test('records are judged against the latest stored, and saving settings never writes records', () => {
+test('records are judged against the latest stored, and saving settings never writes records', async () => {
   const storage = sharedStorage();
   const a = openPlayerRecord(storage),
     b = openPlayerRecord(storage);
   const runA = createRunRecords(a, SELECTION),
     runB = createRunRecords(b, SELECTION);
-  finish(runA, 60);
+  await finish(runA, 60);
   assert.equal(storedMs(storage), 60_000);
   // B, opened and started before A's record, is slower: A's record stands.
-  finish(runB, 75);
+  await finish(runB, 75);
   assert.equal(storedMs(storage), 60_000);
   assert.equal(runB.outcome().newRecord, false);
-  a.clearRecords();
+  await a.clearRecords();
   assert.equal(storedMs(storage), null);
   // B's settings, read before the clear, bring no record back.
   b.updateSettings(setting({ slowDown: !b.settings.slowDown }));
   assert.equal(storedMs(storage), null);
   const e = openPlayerRecord(storage);
-  finish(createRunRecords(a, SELECTION), 55);
+  await finish(createRunRecords(a, SELECTION), 55);
   assert.equal(storedMs(storage), 55_000);
   e.updateSettings(setting({ coursePictures: 'NORMAL' }));
   assert.equal(storedMs(storage), 55_000);
@@ -85,27 +95,27 @@ test('records are judged against the latest stored, and saving settings never wr
   assert.equal(openPlayerRecord(storage).settings.slowDown, !DEFAULT_SETTINGS.slowDown);
 });
 
-test('a run that read the records before they were cleared records nothing after', () => {
+test('a run that read the records before they were cleared records nothing after', async () => {
   const storage = sharedStorage();
   const player = openPlayerRecord(storage);
   const before = createRunRecords(player, SELECTION);
-  player.clearRecords();
-  finish(before, 50);
+  await player.clearRecords();
+  await finish(before, 50);
   assert.equal(storedMs(storage), null);
   assert.equal(before.outcome().newRecord, false);
-  finish(createRunRecords(player, SELECTION), 70);
+  await finish(createRunRecords(player, SELECTION), 70);
   assert.equal(storedMs(storage), 70_000);
 });
 
-test("what a run compares with is what it read and what it set, not another page's later record", () => {
+test("what a run compares with is what it read and what it set, not another page's later record", async () => {
   const storage = sharedStorage();
   const a = openPlayerRecord(storage),
     b = openPlayerRecord(storage);
-  finish(createRunRecords(a, SELECTION), 60);
+  await finish(createRunRecords(a, SELECTION), 60);
   const run = createRunRecords(b, SELECTION);
-  finish(createRunRecords(a, SELECTION), 50);
+  await finish(createRunRecords(a, SELECTION), 50);
   assert.equal(run.shown.timeMs, 60_000);
-  finish(run, 55);
+  await finish(run, 55);
   // The split compares with the 60 s record the run read; the 50 s record stored meanwhile stands.
   assert.equal(run.split.differenceMs, -5_000);
   assert.equal(run.outcome().previous.timeMs, 60_000);
@@ -113,28 +123,33 @@ test("what a run compares with is what it read and what it set, not another page
   assert.equal(storedMs(storage), 50_000);
 });
 
-test("a CIRCUIT's laps are each compared with the record, then with the run's own, and the first record it met is shown", () => {
+test("a CIRCUIT's laps are each compared with the record, then with the run's own, and the first record it met is shown", async () => {
   const storage = sharedStorage();
   const player = openPlayerRecord(storage);
   const circuit = { ...SELECTION, circuit: true };
   // Each lap crosses a checkpoint halfway and the FINISH line, at race times from GO.
-  const laps = (run, seconds) => {
+  const laps = async (run, seconds) => {
     let start = 0;
-    return seconds.map((lap) => {
+    const told = [];
+    for (const lap of seconds) {
       const crossing = (kind, timeSeconds) => ({ competitorId: 'player', kind, finish: false, timeSeconds });
-      const set = run.step([crossing('checkpoint', start + lap / 2), crossing('finish', start + lap)], 'player');
+      run.step([crossing('checkpoint', start + lap / 2), crossing('finish', start + lap)], 'player');
       start += lap;
-      return [set, run.split?.differenceMs ?? null];
-    });
+      await answered();
+      // The step after tells it, once.
+      told.push([run.step([], 'player'), run.split?.differenceMs ?? null]);
+      assert.equal(run.step([], 'player'), false);
+    }
+    return told;
   };
   // Without a record the first lap sets one, which the next laps are compared with; a slower one sets none.
-  assert.deepEqual(laps(createRunRecords(player, circuit), [40, 38, 39]), [
+  assert.deepEqual(await laps(createRunRecords(player, circuit), [40, 38, 39]), [
     [true, null],
     [true, -2_000],
     [false, 1_000],
   ]);
   const run = createRunRecords(player, circuit);
-  assert.deepEqual(laps(run, [39, 36]), [
+  assert.deepEqual(await laps(run, [39, 36]), [
     [false, 1_000],
     [true, -2_000],
   ]);
@@ -142,7 +157,7 @@ test("a CIRCUIT's laps are each compared with the record, then with the run's ow
   assert.equal(storedMs(storage), 36_000);
 });
 
-test('any other version or any malformed value reads as the defaults, and the next save replaces it', () => {
+test('any other version or any malformed value reads as the defaults, and the next save replaces it', async () => {
   const settings = { ...DEFAULT_SETTINGS, slowDown: !DEFAULT_SETTINGS.slowDown };
   const saved = { version: 1, ...settings };
   const texts = [
@@ -177,28 +192,31 @@ test('any other version or any malformed value reads as the defaults, and the ne
   }
 });
 
-test('storage that refuses reading or writing leaves the record in memory', () => {
+test('storage that refuses reading or writing leaves the record in memory', async () => {
   const refusing = {
-    getItem() {
-      throw new DOMException('denied', 'SecurityError');
+    storage: {
+      getItem() {
+        throw new DOMException('denied', 'SecurityError');
+      },
+      setItem() {
+        throw new DOMException('full', 'QuotaExceededError');
+      },
     },
-    setItem() {
-      throw new DOMException('full', 'QuotaExceededError');
-    },
+    locks: siteLocks(),
   };
   for (const storage of [refusing, null]) {
     const player = openPlayerRecord(storage);
     assert.equal(player.settings.resolution, DEFAULT_SETTINGS.resolution);
     player.updateSettings(setting({ resolution: 'MAX' }));
     assert.equal(player.settings.resolution, 'MAX');
-    finish(createRunRecords(player, SELECTION), 60);
+    await finish(createRunRecords(player, SELECTION), 60);
     assert.equal(player.records.timeAttack[KEY].timeMs, 60_000);
-    player.clearRecords();
+    await player.clearRecords();
     assert.deepEqual(player.records.timeAttack, {});
   }
 });
 
-test('pages open at once change different keys of one setting and keep every change', () => {
+test('pages open at once change different keys of one setting and keep every change', async () => {
   const storage = sharedStorage();
   const pages = [openPlayerRecord(storage), openPlayerRecord(storage)];
   // Each page changes, through its own SETTINGS cards, every setting with a key of its own.
@@ -230,27 +248,80 @@ test('pages open at once change different keys of one setting and keep every cha
   assert.notEqual(read.steering.car.utilization, steering.car.utilization);
 });
 
-test('a page whose saving was refused once keeps its own record and never writes to the shared one again', () => {
+test('a page whose saving was refused once keeps its own record and never writes to the shared one again', async () => {
   const storage = sharedStorage();
-  const write = storage.setItem;
+  const write = storage.storage.setItem;
   const a = openPlayerRecord(storage),
     b = openPlayerRecord(storage);
   const before = createRunRecords(a, SELECTION);
   assert.ok(a.saved);
-  storage.setItem = () => {
+  storage.storage.setItem = () => {
     throw new DOMException('full', 'QuotaExceededError');
   };
-  finish(before, 60);
-  storage.setItem = write;
+  await finish(before, 60);
+  storage.storage.setItem = write;
   assert.ok(!a.saved && b.saved);
   assert.ok(!before.outcome().saved);
   // Another page clears the records and changes a setting; the storage takes writes again.
-  b.clearRecords();
+  await b.clearRecords();
   b.updateSettings(setting({ resolution: 'MAX' }));
   const texts = [...storage.items];
-  finish(createRunRecords(a, SELECTION), 55);
+  await finish(createRunRecords(a, SELECTION), 55);
   a.updateSettings(setting({ slowDown: false }));
   assert.equal(a.records.timeAttack[KEY].timeMs, 55_000);
   assert.deepEqual([...storage.items], texts);
   assert.equal(openPlayerRecord(storage).records.generation, 1);
+});
+
+test('a page clearing the records while another is writing its own leaves none of the generation it cleared', async () => {
+  // Two pages in processes of their own: between any page's reading and its writing the other may run.
+  const storage = sharedStorage();
+  const a = openPlayerRecord(storage),
+    b = openPlayerRecord(storage);
+  const run = createRunRecords(a, SELECTION);
+  // Another page's clearing asked as A's record is read, before it is written: it waits for the lock A holds.
+  const { getItem } = storage.storage;
+  let cleared = null;
+  storage.storage.getItem = (key) => {
+    const text = getItem(key);
+    if (key === RECORDS && !cleared) cleared = b.clearRecords();
+    return text;
+  };
+  await finish(run, 60);
+  await cleared;
+  const { generation, timeAttack } = openPlayerRecord(storage).records;
+  assert.equal(generation, 1);
+  assert.deepEqual(timeAttack, {});
+});
+
+test('a page without the locks, or refused them, keeps a record of its own', async () => {
+  const storage = sharedStorage();
+  storage.locks = { request: () => Promise.reject(new DOMException('denied', 'SecurityError')) };
+  const player = openPlayerRecord(storage);
+  await finish(createRunRecords(player, SELECTION), 60);
+  assert.equal(player.records.timeAttack[KEY].timeMs, 60_000);
+  assert.ok(!player.saved);
+  assert.equal(storage.items.has(RECORDS), false);
+});
+
+test('a stored record no run could have set, or no screen could write, is dropped alone', async () => {
+  const storage = sharedStorage();
+  await finish(createRunRecords(openPlayerRecord(storage), SELECTION), 60);
+  const saved = JSON.parse(storage.items.get(RECORDS)),
+    good = saved.timeAttack[KEY],
+    other = timeAttackRecordKey('series', 'class', 'other');
+  for (const [timeMs, splitsMs] of [
+    [Number.MAX_SAFE_INTEGER, [Number.MAX_SAFE_INTEGER]],
+    [60_000_000, [60_000_000]],
+    [60_000, []],
+    [60_000, [30_000]],
+    [60_000, [50_000, 40_000, 60_000]],
+  ]) {
+    saved.timeAttack = { [other]: { ...good, timeMs, splitsMs }, [KEY]: good };
+    storage.items.set(RECORDS, JSON.stringify(saved));
+    assert.deepEqual(Object.keys(openPlayerRecord(storage).records.timeAttack), [KEY], `${timeMs}: ${splitsMs}`);
+  }
+  saved.timeAttack[other] = { ...good, timeMs: 59_999_999, splitsMs: [0, 0, 59_999_999] };
+  storage.items.set(RECORDS, JSON.stringify(saved));
+  assert.equal(Object.keys(openPlayerRecord(storage).records.timeAttack).length, 2);
 });
