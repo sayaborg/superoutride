@@ -175,8 +175,8 @@ what BIG RUN's program breaks weighs 40 kg (K, 2026-12-19). Compilation rejects 
 world width (its master width at 40 texels/m) or whose middle lies outside the image's columns (`invalid_placement` at
 `/body/<i>/width` and `/body/<i>/across`): a board continuing sideways is solid within its own columns alone, its
 continuation for looks;
-the appearance compiler requires a movable body's image to cast a shadow (to stand: neither lying nor the ground's
-shape) and to stand on its bottom edge (`invalid_placement` at the image's pointer); the object and each of its pieces
+a movable body's image casts a shadow (it stands and shows something: neither lying, the ground's
+shape nor clear all over) and stands on its bottom edge (`invalid_placement` at the image's pointer); the object and each of its pieces
 cast the shadow ([Shadows](architecture.md#shadows)).
 
 **Broken pieces** (Stage MO-5, K 2026-12-19: one rule for every course). A picture breaks into `t^½ / 12` pieces of its
