@@ -163,8 +163,7 @@ player choosing the course after the class:
 
 Every class runs 3 laps, at most the course's most, and a course without laps once: laps are the class's, not the
 course's. Rivals and traffic are all the player's own vehicle, their colors drawn by the run's seed; the classes name
-no vehicle. Traffic is at 80 km/h (K, 2026-11-19), about as much in view as 5 vehicles a kilometre showed before the live
-window (Stage LW-2). There is no clock, and
+no vehicle. Traffic is at 80 km/h (K, 2026-11-19), as much in view as a series' ([Traffic](content-and-gameplay.md#traffic)). There is no clock, and
 FREE PLAY records nothing.
 
 ## 5. Series

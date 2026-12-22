@@ -1261,7 +1261,7 @@ demo shows only classes of their own course and vehicles. FREE PLAY's classes (`
 run 3 laps, SOLO and TRAFFIC one grid entry (`playerSlot: first`), RACE and RACE + TRAFFIC sixteen (`last`), and CHASE
 and CHASE + TRAFFIC two (`chase: { "seconds": 3 }`, the player's entry in the first slot); their traffic is on lanes at
 80 km/h (K, 2026-11-19), 11.6, 8.7 and 10.6 vehicles per kilometre for TRAFFIC, RACE + TRAFFIC and CHASE + TRAFFIC,
-as OUTRUN A shows them (Stage LW-2's rule, taken again on the ring).
+as OUTRUN A shows them.
 Admission checks each document once, from the build's files or the delivery manifest alike, against the delivered course
 IDs, the vehicle catalog, the screen pictures and the tracks. A course may be run by several classes of one or several
 series. A class is admitted against its compiled course: `laps` within `maxLaps`, every entry's slot within the slots
@@ -1292,8 +1292,7 @@ motorcycles, four each of the GSX-R750 of 1985, the GPZ900R, the GSX1100S KATANA
 VMAX1200 of 1985 left out), the four in turn from the front of the bike grid (`playerSlot: last`), each vehicle's
 entries in its sprite set's four colors in order; the player rides any of the four, taking the rearmost entry of its
 bike, in its own chosen color, and the other fifteen are its rivals. Its traffic is one group in the lanes, each road's own: its
-original's ARCADE TRIBUTE lane vehicles, of equal weight, at 6.5 to 20.9 a kilometre by road
-(Stage LW-2's rule, taken again on the ring) and up to 90 km/h; nothing drives the racing line. It
+original's ARCADE TRIBUTE lane vehicles, of equal weight, at 6.5 to 20.9 a kilometre by road and up to 90 km/h; nothing drives the racing line. It
 stands on its own picture (K, 2026-12-20) and plays TURBO OUTRUN's title track.
 The bikes and their numbers and the density are for now.
 
@@ -1305,7 +1304,7 @@ power to weight, the lowest in front (the curve's peak power over the mass: the 
 CORVETTE C4, 300ZX TURBO, SUPRA TURBO, CORVETTE C3, M3, TURBO ESPRIT, 928 S4, 911 TURBO, V8 VANTAGE, TESTAROSSA,
 959, COUNTACH 5000 QV, GTO and F40); the player drives any of the sixteen, taking its car's entry to the rearmost slot
 (`playerSlot: last`), and the other fifteen, in grid order, are its rivals. Its traffic is each road's ARCADE TRIBUTE
-lane group, its vehicles and 90 km/h, at 1.9 to 8.5 a kilometre by road (Stage LW-2's rule, taken again on the ring); its racing-line traffic is left out. It stands on a provisional
+lane group, its vehicles and 90 km/h, at 1.9 to 8.5 a kilometre by road; its racing-line traffic is left out. It stands on a provisional
 picture, TURBO OUTRUN's drawn again under its name, and plays TURBO OUTRUN's title track.
 
 SIDEWAYS (`sideways`) is the game's own series in which every car drifts: its one class, DRIFT SPEC (ID
@@ -1328,7 +1327,7 @@ courses POLE POSITION II FUJI and the others; K, 2026-11-11: names are written i
 SUZUKA and SEASIDE, in the reference game's order, 4 laps each (the original's factory setting) with a margin of 1.35,
 without rank limits. Its field is the original's eight, every car the McLaren M23 ARCADE SPEC (K, 2026-11-16): seven
 rivals driving the racing line in its four liveries in turn, ahead of the player, who starts last in its entry's
-WHITE/BLUE (`fixedColors`). The cars the player laps are traffic: M23 ARCADE SPECs at 1 to 2.9 a kilometre by course (Stage LW-2's rule, taken again on the ring), driving their lanes at up to 150 km/h and
+WHITE/BLUE (`fixedColors`). The cars the player laps are traffic: M23 ARCADE SPECs at 1 to 2.9 a kilometre by course, driving their lanes at up to 150 km/h and
 slowing for the corners as every driver does. Until POLE POSITION II's product courses are made, its classes run the
 original courses ([Words](NEXT.md#words)). Its title track is K's recording. The density and
 the margin are provisional, to be set by driving it.
@@ -1341,7 +1340,7 @@ motorcycles](road-bikes.md#honda-xr600r-of-1985-sources-versus-authored)): its f
 the bike grid, the player in the middle (`playerSlot: first`, the original's own place) in the machine's own RED/YELLOW
 (`fixedColors`) and four rivals on either side, in BLUE/WHITE, WHITE/RED, YELLOW/BLUE and BLACK/LIME from the grid's
 first slot. The riders and cars the player passes are traffic of two groups (K, 2026-12-01): Wranglers of 1987 in their
-lanes at 0.2 a kilometre, and XR600Rs driven hard on the racing line at 0.7 a kilometre (Stage LW-2), both at up to 100 km/h, the
+lanes at 0.2 a kilometre, and XR600Rs driven hard on the racing line at 0.7 a kilometre, both at up to 100 km/h, the
 former 2 a kilometre of XR600Rs and Wranglers weighing 3 and 1 in the same shares. The values are provisional.
 
 ARCADE TRIBUTE - SUPER HANG-ON is delivered on the same terms too (K, 2026-11-10), on its original courses: AFRICA,
@@ -1351,14 +1350,13 @@ field is the original's eight NSR500s, the player last, in the bike grid's rearm
 (`fixedColors`), with the original's seven rivals in front of it in its seven other liveries, YELLOW/BLACK,
 GREEN/YELLOW, BLACK/RED, SKY/PINK, NAVY/ORANGE, LIME/PURPLE and WHITE/GREEN from the front; and the riders the player
 passes are traffic of one group, NSR500s driven hard on the racing line (`path: line`) in any of its liveries, at 0.2
-to 2.1 a kilometre by course (Stage LW-2's rule, taken again on the ring) and up to 150 km/h (provisional). The original's turbo is not made.
+to 2.1 a kilometre by course and up to 150 km/h (provisional). The original's turbo is not made.
 
 ARCADE TRIBUTE - OUTRUN is delivered on the same terms (K, 2026-11-10), on its original roads A, B, C LEFT, C RIGHT, D
 and E, each one run. The player drives the TESTAROSSA alone, in ROSSO CORSA, from the grid's first slot (`own`), without
 rivals. Its traffic is of two groups, after the original's (K, 2026-12-01). In the lanes, seven vehicles of equal
 weight: the Beetle 1500 of 1968, the Corvette Stingray of 1970, the Cargo CF6000 of 1986, the 325i Convertible of 1987,
-the SJ 410 Pick-up of 1983, the 240D of 1977 and the Morris 850 of 1960, at 8.8 to 10.9 a kilometre by road (Stage
-LW-2's rule, taken again on the ring) and up to 90 km/h; on the racing line, European sports cars driven hard, the 911 Turbo 3.3 of 1986 and the M3 of
+the SJ 410 Pick-up of 1983, the 240D of 1977 and the Morris 850 of 1960, at 8.8 to 10.9 a kilometre by road and up to 90 km/h; on the racing line, European sports cars driven hard, the 911 Turbo 3.3 of 1986 and the M3 of
 1987 (K, 2026-12-03), of equal weight, at 0.5 to 2.3 a kilometre by road and up to 150 km/h. The
 GOLF GTI 16V, the F-150 of 1975, the Nova of 1975 and the Econoline E-150 of 1983 left it, and the 928 S of 1984 has
 gone from the catalog (K, 2026-11-24, 2026-11-30 and 2026-12-01). The densities and speeds are for now. B to E have a
@@ -1370,7 +1368,7 @@ without a clock. The player drives the RX-7 Turbo II of 1987 alone, in SUNRISE R
 first slot (`own`), without rivals; the original's nitro is not made. Its traffic is of two groups (K, 2026-12-01). In
 the lanes, US vehicles alone, seven of equal weight: the Nova of 1975, the F-150 of 1975, the Wrangler of 1987, the LTD
 Country Squire of 1979, the Econoline E-150 of 1983, the F-700 of 1980 and the Sedan deVille of 1980, at 13.3 to 14.1 a
-kilometre by road (Stage LW-2's rule, taken again on the ring) and up to 90 km/h; on the racing line, Japanese sports cars driven hard, the 300ZX Turbo
+kilometre by road and up to 90 km/h; on the racing line, Japanese sports cars driven hard, the 300ZX Turbo
 of 1984 and the Supra Turbo of 1987, of equal weight, at 1.5 to 2.3 a kilometre by road and up to 150 km/h. The 325i Convertible of 1987 and the 240D of 1977 left it
 (K, 2026-12-01). The densities and speeds are OUTRUN's, for now.
 
@@ -1384,7 +1382,7 @@ in H.Q. BLUE and the 928 S4 of 1987 in GUARDS RED (K, 2026-11-24: the player's o
 of the original). It is won by being ahead of the car at the goal. Its traffic is one group, in the lanes, for now six
 vehicles of equal weight: the F-150 of 1975, the Nova of 1975 (K, 2026-11-26 and 2026-11-28), the LTD Country Squire of
 1979, a woodgrain family wagon (K, 2026-11-30), the Econoline E-150 of 1983, the F-700 of 1980 and the Sedan deVille of
-1980 (K, 2026-12-01), at 9.4 to 12.4 a kilometre by stage (Stage LW-2's rule, taken again on the ring) and up to 90 km/h; none drives the racing line. The original's clock, its time
+1980 (K, 2026-12-01), at 9.4 to 12.4 a kilometre by stage and up to 90 km/h; none drives the racing line. The original's clock, its time
 extensions, turbo, beacon and siren, and stopping the car by ramming are not made.
 
 ARCADE TRIBUTE - TURBO OUTRUN is delivered on the same terms (K, 2026-11-10), on its original SECTION 1 to 4, each one
@@ -1392,7 +1390,7 @@ run with a margin of 1.35. The player drives the F40, in ROSSO CORSA, beside its
 GRAND PRIX WHITE (K's choice of the original's Porsche, 2026-11-19), both on the grid's first two slots (`own`). Its
 traffic is of two groups (K, 2026-12-01). In the lanes, seven vehicles of equal weight: the Nova of 1975, the Morris 850
 of 1960, the Wrangler of 1987, the 911 Turbo 3.3 of 1986, the Cargo CF6000 of 1986, the F-150 of 1975 and the Beetle
-1500 of 1968, at 9 to 11.4 a kilometre by section (Stage LW-2's rule, taken again on the ring) and up to 90 km/h; on the racing line, US sports
+1500 of 1968, at 9 to 11.4 a kilometre by section and up to 90 km/h; on the racing line, US sports
 cars driven hard, the Corvette C4 of 1984 (K, 2026-12-01) and the Firebird Trans Am of 1979, of equal weight, at 0.2 to
 1.2 a kilometre by section and up to 150 km/h. The
 densities and speeds are for now. The police Nova of 1975 is to chase the player (K, 2026-12-01); no vehicle chases the
@@ -1401,7 +1399,7 @@ player in main, and the rules of a chasing car are not designed. The F40's refer
 ARCADE TRIBUTE - FINAL LAP 2 is delivered on the same terms (K, 2026-11-10), on its original JAPAN, MONACO, ITALY and
 USA, 4 laps each with a margin of 1.35, without rank limits. The player drives the MP4/4, for now, from the last of
 eight slots, with seven rivals in front of it, FERRARI 640s and MP4/4s in turn; the cars the player laps are
-traffic LOTUS 79 ARCADE SPECs of `path: line`, at 2.1 to 3.9 a kilometre by course (Stage LW-2's rule, taken again on the ring) and up to 150 km/h
+traffic LOTUS 79 ARCADE SPECs of `path: line`, at 2.1 to 3.9 a kilometre by course and up to 150 km/h
 (provisional).
 
 ARCADE TRIBUTE - CISCO HEAT is not made yet; K's decisions of 2026-12-01 for it: the player drives the police 300ZX
@@ -1438,7 +1436,7 @@ quite enough, though." and "Impressive. Until next time."; the Countach "Ciao, b
 "Arrivederci! Don't miss me too much!" and "Mamma mia, you're fast! Arrivederci!"; the GTO, which drives on from its
 fork, "Some roads are too good to drive alone.", "Same way? Then follow me into the sun." and "Going my way? Lead on,
 I'm right behind.". At stage 5, which ends at the GOAL with no fork, the Countach's entry alone says one, as it joins,
-as ALL: "Miss us?". Its traffic is one group, in the lanes, at 10.7 to 13.2 a kilometre by road (Stage LW-2's rule, taken again on the ring) and up to
+as ALL: "Miss us?". Its traffic is one group, in the lanes, at 10.7 to 13.2 a kilometre by road and up to
 90 km/h: OUTRUN's seven cars weighing 3 each and, for European motorcycles on its roads (K, 2026-12-01), the PX 200 E
 Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F of 1981 weighing 1 each, one vehicle in eight a motorcycle; none
 drives the racing line. It stands on its own picture (K, 2026-12-20) and plays OUTRUN's title track for
@@ -2208,7 +2206,7 @@ each, the draw then the candidate's index). The first group's seed is the run se
 (`trafficGroupSeed`), so the two groups' offsets differ; the first group's vehicles are `TRAFFIC_0001`,
 `TRAFFIC_0002`, … by k = 0, 1, …, the second's `TRAFFIC_2_0001`, ….
 
-The live window (Stage LW) is the Route within `RUN_RULE_LIMITS.liveWindow` (300 m) of the player's route station
+The live window is the Route within `RUN_RULE_LIMITS.liveWindow` (300 m) of the player's route station
 either way; it holds everything a view shows ([Course loading](architecture.md#course-loading)). Traffic exists as
 vehicles only inside it. At GO each place appears at its station; then a traffic vehicle leaves once its
 own route station is outside the window, and its place waits to appear as a new position at the window's other end:
@@ -2224,6 +2222,8 @@ from the front end and leaves at the rear end; faster traffic, or any traffic pa
 the rear end and leaves at the front end, and rivals behind the player meet it as those ahead do. A group's places are
 its density times the window's length (GHOST RIDERS' 20.9 a kilometre on OUTRUN B, 13), however fast the player drives, and no other
 count bounds the traffic present.
+A series' densities keep the look its traffic had before the live window (K, 2026-12-16): the traffic each group showed
+within 200 m ahead of the player then, driven for 120 s by the run driver on seeds 1 to 3, over 0.2 km.
 The race publishes traffic observations in their own list. Records do not depend on traffic settings.
 
 ## Body contact
