@@ -70,19 +70,18 @@ export function createCourseRouteReaders(route: CourseRoute) {
     forwardEnd(start: number, end: number, yaw: number) {
       const first = lookup(start);
       if (!first) return start;
+      const way = end < start ? -1 : 1;
       const occurrences = route.occurrences;
-      for (let i = occurrences.indexOf(first); i < occurrences.length; i++) {
+      for (let i = occurrences.indexOf(first); i >= 0 && i < occurrences.length; i += way) {
         const occurrence = occurrences[i]!;
-        const a = Math.max(start, occurrence.start),
-          b = Math.min(end, occurrence.end);
-        if (b <= a) continue;
-        const nativeEnd = occurrence.section.coordinates.forwardEnd(
-          sectionPosition(occurrence, a, 0, at).s,
-          sectionPosition(occurrence, b, 0, at).s,
-          yaw - occurrence.rotation,
-        );
-        const result = routePosition(occurrence, nativeEnd, 0).s;
-        if (result < b) return result;
+        const from = sectionPosition(occurrence, Math.max(occurrence.start, Math.min(occurrence.end, start)), 0, at).s,
+          b = Math.max(occurrence.start, Math.min(occurrence.end, end)),
+          to = sectionPosition(occurrence, b, 0, at).s;
+        // An occurrence of no length ahead leaves its end to the next one.
+        if (from !== to) {
+          const native = occurrence.section.coordinates.forwardEnd(from, to, yaw - occurrence.rotation);
+          if (native !== to) return routePosition(occurrence, native, 0).s;
+        }
         if (b === end) break;
       }
       return end;

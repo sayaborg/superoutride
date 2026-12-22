@@ -39,17 +39,19 @@ export function createPlanCoordinateReader(
   const bounds = { left: 0, right: 0 };
   const reader: SectionPlanCoordinateReader = Object.freeze({
     forwardEnd(start: number, end: number, yaw: number) {
-      for (let i = planSegmentIndexAt(plan, start); i < segments.length; i++) {
+      // Walked against the ruler, the road heads half round and its curvature turns the other way.
+      const way = end < start ? -1 : 1;
+      for (let i = planSegmentIndexAt(plan, start); i >= 0 && i < segments.length; i += way) {
         const segment = segments[i]!;
-        const a = Math.max(start, segment.sStart);
-        const b = Math.min(end, segment.sEnd);
-        if (b <= a) continue;
-        const relative = wrapAngle(segment.start.heading + segment.curvature * (a - segment.sStart) - yaw);
+        const a = Math.max(segment.sStart, Math.min(segment.sEnd, start)),
+          b = Math.max(segment.sStart, Math.min(segment.sEnd, end));
+        const heading = segment.start.heading + segment.curvature * (a - segment.sStart);
+        const relative = wrapAngle(heading + (way < 0 ? Math.PI : 0) - yaw);
         if (Math.abs(relative) >= Math.PI / 2) return a;
-        if (segment.curvature !== 0) {
-          const boundary = (Math.sign(segment.curvature) * Math.PI) / 2;
-          const station = a + (boundary - relative) / segment.curvature;
-          if (station <= b) return station;
+        const turning = way * segment.curvature;
+        if (turning !== 0) {
+          const station = a + (way * ((Math.sign(turning) * Math.PI) / 2 - relative)) / turning;
+          if (way * (b - station) >= 0) return station;
         }
         if (b === end) break;
       }
