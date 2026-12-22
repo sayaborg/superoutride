@@ -14,8 +14,8 @@ import { croppedPieces, joinedColors, layPieces } from '../shared/joined-picture
 import { namedBoardMaster, paletteName, texelsAPixel } from '../shared/pixel-grid.js';
 import { partsOnGrid } from '../shared/sprite-rules.js';
 import { faceImage, facePieces } from '../shared/across-face.js';
-import { BIG_SPRITE, topSpeedBigSprite, topSpeedSpriteMap } from './top-speed-sprites.js';
-import { FIXED_WIDTH, SCREEN_WIDE, thingPalettes, topSpeedThing, type TopSpeedPiece } from './top-speed-things.js';
+import { BIG_SPRITE, topSpeedBigSprite, topSpeedSpriteMaps } from './top-speed-sprites.js';
+import { FIXED_WIDTH, SCREEN_WIDE, thingPalettes, topSpeedThings, type TopSpeedPiece } from './top-speed-things.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 
 /** Its screen's pixels are square (320 × 240 on a 4:3 screen), and a sprite's zoom one on both axes. */
@@ -24,41 +24,50 @@ const PIXEL_ASPECT = 1;
 /** A descriptor's image name: `topspeed-<its index, three decimal digits>`. */
 export const thingName = (index: number) => `topspeed-${String(index).padStart(3, '0')}`;
 
+/** A thing's piece with its picture's pens, row by row, as its thing draws it. */
+interface PicturedPiece extends TopSpeedPiece {
+  readonly pens: Uint8Array;
+}
+
 /**
- * The descriptors' pictures as boards, a pixel `pixel` metres across and down, from the main and the sub programs and
- * the sprites' tiles `gfx`: one a descriptor, standing on the ground at the thing's point, its pieces' sprites from the
- * sprite map as its load record leaves it (`topSpeedSpriteMap`). With its colored columns from its point (metres on its
- * image, right positive), its width, how many colors it drew and the share of its pixels whose color another took.
+ * What the things' pictures are drawn from, read once: each descriptor's thing (`topSpeedThings`), its pieces with
+ * their pens from the sprites' tiles `gfx` by the sprite map as its load record leaves it (`topSpeedSpriteMaps`), and
+ * the palettes (`thingPalettes`).
  */
-export function topSpeedBoards(
-  main: Uint8Array,
-  sub: Uint8Array,
-  gfx: Uint8Array,
-  indices: readonly number[],
-  pixel: number,
-) {
-  const palettes = thingPalettes(main);
+export function topSpeedArt(main: Uint8Array, sub: Uint8Array, gfx: Uint8Array) {
+  const thing = topSpeedThings(sub);
+  const mapOf = topSpeedSpriteMaps(main, sub);
+  return {
+    thing,
+    palettes: thingPalettes(main),
+    pieces(index: number): readonly PicturedPiece[] {
+      const { pieces, load } = thing(index);
+      const map = mapOf(load);
+      return pieces.map((p) => ({ ...p, pens: topSpeedBigSprite(gfx, map, p.sprite) }));
+    },
+  };
+}
+export type TopSpeedArt = ReturnType<typeof topSpeedArt>;
+
+/** Each piece's palettes, as `joinedColors` reads them: its own alone. */
+const pieceColors = ({ palettes }: TopSpeedArt, pieces: readonly TopSpeedPiece[]) =>
+  pieces.map((p) => [{ name: paletteName(p.palette), colors: palettes(p.palette) }]);
+
+/**
+ * The descriptors' pictures as boards, a pixel `pixel` metres across and down, from `art`: one a descriptor, standing
+ * on the ground at the thing's point. With its colored columns from its point (metres on its image, right positive),
+ * its width, how many colors it drew and the share of its pixels whose color another took.
+ */
+export function topSpeedBoards(art: TopSpeedArt, indices: readonly number[], pixel: number) {
   const texels = texelsAPixel(pixel, PIXEL_ASPECT);
   return [...new Set(indices)]
     .sort((a, b) => a - b)
     .map((index) => {
       const name = thingName(index);
-      const thing = topSpeedThing(sub, index);
-      const pieces = thing.pieces.filter((p) => p.type !== SCREEN_WIDE);
+      const pieces = art.pieces(index).filter((p) => p.type !== SCREEN_WIDE);
       if (!pieces.length) throw contractUnmet(`${name} has no piece but across the view`);
-      const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
-      const laid = croppedPieces(
-        laidPieces(
-          gfx,
-          name,
-          pieces.map((p) => ({ ...p, map })),
-          pixel,
-        ),
-      );
-      const joined = joinedColors(
-        laid,
-        pieces.map((p) => [{ name: paletteName(p.palette), colors: palettes(p.palette) }]),
-      );
+      const laid = croppedPieces(laidPieces(name, pieces, pixel));
+      const joined = joinedColors(laid, pieceColors(art, pieces));
       const source = joined.picture;
       const ground = Math.round(laid.top / (pixel * PIXEL_ASPECT)) - 1;
       const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, ground);
@@ -96,28 +105,19 @@ export function topSpeedBoards(
  * `apart` metres outward of the shore's inner edge.
  */
 export function topSpeedFlatBoards(
-  main: Uint8Array,
-  sub: Uint8Array,
-  gfx: Uint8Array,
+  art: TopSpeedArt,
   shown: readonly { readonly index: number; readonly side: number; readonly water?: boolean }[],
   pixel: number,
 ) {
-  const palettes = thingPalettes(main);
   const texels = texelsAPixel(pixel, PIXEL_ASPECT);
   return [...new Map(shown.map((s) => [`${s.index} ${s.side}`, s])).values()]
     .sort((a, b) => a.index - b.index || a.side - b.side)
     .map(({ index, side, water }) => {
       const stem = `${thingName(index)}-${side > 0 ? 'right' : 'left'}`;
-      const thing = topSpeedThing(sub, index);
-      const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
+      const all = art.pieces(index);
       // A picture `name` of `pieces`, repeating outward (`extend`) or drawn once.
-      const picture = (name: string, pieces: readonly TopSpeedPiece[], extend: boolean) => {
-        const laid = laidPieces(
-          gfx,
-          name,
-          pieces.map((p) => ({ ...p, map })),
-          pixel,
-        );
+      const picture = (name: string, pieces: readonly PicturedPiece[], extend: boolean) => {
+        const laid = laidPieces(name, pieces, pixel);
         const y0 = Math.floor(laid.owner.findIndex((k) => k >= 0) / laid.width);
         if (y0 < 0) throw contractUnmet(`${name} draws no pixel`);
         const rows = {
@@ -128,10 +128,7 @@ export function topSpeedFlatBoards(
           places: laid.places.map((p) => ({ ...p, y: p.y - y0 })),
           top: laid.top - y0 * laid.fine * laid.aspect,
         };
-        const joined = joinedColors(
-          rows,
-          pieces.map((p) => [{ name: paletteName(p.palette), colors: palettes(p.palette) }]),
-        );
+        const joined = joinedColors(rows, pieceColors(art, pieces));
         const source = joined.picture;
         const grid = partsOnGrid(source, source.pixels, texels.across, texels.down, source.height - 1);
         const anchor = { x: side > 0 ? -0.5 : grid.width - 0.5, y: grid.anchorY };
@@ -145,11 +142,11 @@ export function topSpeedFlatBoards(
         );
         return { name, palette: joined.palettes[0]!.name, image: courseImageFile(master) };
       };
-      if (!water) return { index, side, boards: [{ ...picture(stem, thing.pieces, true), apart: 0 }] };
+      if (!water) return { index, side, boards: [{ ...picture(stem, all, true), apart: 0 }] };
       // Its outermost piece, the farthest from the road on its side, and the rest, its shore, nearer.
       const outward = (p: TopSpeedPiece) => side * p.x;
-      const outer = thing.pieces.reduce((a, b) => (outward(b) > outward(a) ? b : a));
-      const shore = thing.pieces.filter((p) => p !== outer);
+      const outer = all.reduce((a, b) => (outward(b) > outward(a) ? b : a));
+      const shore = all.filter((p) => p !== outer);
       if (!shore.length) return { index, side, boards: [{ ...picture(`${stem}-water`, [outer], true), apart: 0 }] };
       // The water's inner edge outward of the shore's, pixels.
       const inner = (pieces: readonly TopSpeedPiece[]) =>
@@ -166,26 +163,19 @@ export function topSpeedFlatBoards(
 }
 
 /** A piece's pens as it is drawn, flipped as its flags say. */
-const piecePens = (gfx: Uint8Array, map: ReturnType<typeof topSpeedSpriteMap>, p: TopSpeedPiece) => {
-  const pens = topSpeedBigSprite(gfx, map, p.sprite);
-  return Uint8Array.from({ length: pens.length }, (_, at) => {
+const drawnPens = ({ pens, flipX, flipY }: PicturedPiece) =>
+  Uint8Array.from({ length: pens.length }, (_, at) => {
     const [x, y] = [at % BIG_SPRITE, Math.floor(at / BIG_SPRITE)];
-    return pens[(p.flipY ? BIG_SPRITE - 1 - y : y) * BIG_SPRITE + (p.flipX ? BIG_SPRITE - 1 - x : x)]!;
+    return pens[(flipY ? BIG_SPRITE - 1 - y : y) * BIG_SPRITE + (flipX ? BIG_SPRITE - 1 - x : x)]!;
   });
-};
 
-/** `pieces`, each with the sprite map it is read by, laid as one picture `name`, the first over the rest. */
-const laidPieces = (
-  gfx: Uint8Array,
-  name: string,
-  pieces: readonly (TopSpeedPiece & { readonly map: ReturnType<typeof topSpeedSpriteMap> })[],
-  pixel: number,
-) =>
+/** `pieces` laid as one picture `name`, the first over the rest. */
+const laidPieces = (name: string, pieces: readonly PicturedPiece[], pixel: number) =>
   layPieces(
     pieces.map((p, k) => ({
       unit: name,
       s: 0,
-      pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: piecePens(gfx, p.map, p) },
+      pixels: { width: BIG_SPRITE, height: BIG_SPRITE, pixels: drawnPens(p) },
       pixel,
       aspect: PIXEL_ASPECT,
       left: p.x * pixel,
@@ -215,14 +205,7 @@ export const mouthFaceName = (pair: MouthPair) =>
  * both ways by that piece (`faceImage`); its base point the middle between their points on the ground, its window its
  * opening there.
  */
-export function topSpeedMouthFaces(
-  main: Uint8Array,
-  sub: Uint8Array,
-  gfx: Uint8Array,
-  pairs: readonly MouthPair[],
-  pixel: number,
-) {
-  const palettes = thingPalettes(main);
+export function topSpeedMouthFaces(art: TopSpeedArt, pairs: readonly MouthPair[], pixel: number) {
   const texels = texelsAPixel(pixel, PIXEL_ASPECT);
   return pairs.map((pair) => {
     const name = mouthFaceName(pair);
@@ -230,9 +213,7 @@ export function topSpeedMouthFaces(
       { index: pair.left, x: 0 },
       { index: pair.right, x: pair.apart },
     ].flatMap(({ index, x }) => {
-      const thing = topSpeedThing(sub, index);
-      const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
-      return thing.pieces.map((p) => ({ ...p, x: p.x + x, map }));
+      return art.pieces(index).map((p) => ({ ...p, x: p.x + x }));
     });
     const { pieces, columns } = facePieces(
       own,
@@ -240,8 +221,8 @@ export function topSpeedMouthFaces(
       BIG_SPRITE,
       BIG_SPRITE,
     );
-    const laid = laidPieces(gfx, name, pieces, pixel);
-    const colors = pieces.map((p) => [{ name: paletteName(p.palette), colors: palettes(p.palette) }]);
+    const laid = laidPieces(name, pieces, pixel);
+    const colors = pieceColors(art, pieces);
     const middle = -laid.left / pixel + pair.apart / 2;
     const face = faceImage(
       name,
@@ -266,24 +247,19 @@ export function topSpeedMouthFaces(
  * own edges are ragged (`clear`: a cloud bank's) keeps its clear texels.
  */
 export function topSpeedBands(
-  main: Uint8Array,
-  sub: Uint8Array,
-  gfx: Uint8Array,
+  art: TopSpeedArt,
   indices: readonly number[],
   pixel: number,
   across: (piece: TopSpeedPiece) => boolean = (p) => p.type === SCREEN_WIDE,
   clear = false,
 ) {
-  const palettes = thingPalettes(main);
   const texels = texelsAPixel(pixel, PIXEL_ASPECT);
   return [...new Set(indices)]
     .sort((a, b) => a - b)
     .map((index) => {
       const name = `${thingName(index)}-across`;
-      const thing = topSpeedThing(sub, index);
-      const pieces = thing.pieces.filter(across);
+      const pieces = art.pieces(index).filter(across);
       if (!pieces.length) throw contractUnmet(`${name} has no piece across the view`);
-      const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
       // The pieces laid by their columns, and beyond the right edge its last column (every piece there, so every row),
       // their mirror left.
       const x0 = Math.min(...pieces.map((p) => p.x));
@@ -294,16 +270,8 @@ export function topSpeedBands(
       const lastColumn = last.map((p) => ({ ...p, x: width - BIG_SPRITE }));
       const mirrored = last.map((p) => ({ ...p, x: 0, flipX: !p.flipX }));
       const all = [...shifted, ...lastColumn, ...mirrored];
-      const laid = laidPieces(
-        gfx,
-        name,
-        all.map((p) => ({ ...p, map })),
-        pixel,
-      );
-      const joined = joinedColors(
-        laid,
-        all.map((p) => [{ name: paletteName(p.palette), colors: palettes(p.palette) }]),
-      );
+      const laid = laidPieces(name, all, pixel);
+      const joined = joinedColors(laid, pieceColors(art, all));
       const h = laid.height;
       const ground = Math.round(laid.top / (pixel * PIXEL_ASPECT)) - 1;
       const edges = [BIG_SPRITE, width - BIG_SPRITE] as const;
@@ -332,14 +300,11 @@ export function topSpeedBands(
  * Water's colors, RGB555: each of its descriptor's pieces' most frequent color, its shore's (its first piece) and its
  * water's (its next), as their palettes and its load record leave them.
  */
-export function waterColors(main: Uint8Array, sub: Uint8Array, gfx: Uint8Array, index: number): readonly number[] {
-  const palettes = thingPalettes(main);
-  const thing = topSpeedThing(sub, index);
-  const map = topSpeedSpriteMap(main, sub, thing.load ? [thing.load] : []);
-  return thing.pieces.map((p) => {
+export function waterColors(art: TopSpeedArt, index: number): readonly number[] {
+  return art.pieces(index).map((p) => {
     const counts = new Map<number, number>();
-    for (const pen of topSpeedBigSprite(gfx, map, p.sprite)) if (pen) counts.set(pen, (counts.get(pen) ?? 0) + 1);
+    for (const pen of p.pens) if (pen) counts.set(pen, (counts.get(pen) ?? 0) + 1);
     const pen = [...counts].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-    return palettes(p.palette)[pen]!;
+    return art.palettes(p.palette)[pen]!;
   });
 }
