@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readIfPresent } from '../../tools/authoring/content-store.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 
-/** A store whose files are `files`, of which those in `failing` are listed but fail to read. */
+/** A store whose files are `files`, of which those in `failing` are held but fail to read. */
 function storeOf(files, failing = new Set()) {
   return {
     async read(path) {
@@ -12,12 +12,7 @@ function storeOf(files, failing = new Set()) {
       if (!bytes) throw new Error(`Absent: ${path}`);
       return bytes;
     },
-    async list(directory) {
-      return [...files.keys()]
-        .filter((path) => path.startsWith(`${directory}/`) && !path.slice(directory.length + 1).includes('/'))
-        .map((path) => path.slice(directory.length + 1))
-        .sort();
-    },
+    holds: async (path) => files.has(path),
   };
 }
 

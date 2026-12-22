@@ -13,15 +13,16 @@ export interface ContentStore {
   list(directory: string): Promise<readonly string[]>;
   /** The paths of every file under `directory` (`''` the root), at any depth, sorted; none when it is absent. */
   paths(directory: string): Promise<readonly string[]>;
+  /** Whether a file is saved at `path`. */
+  holds(path: string): Promise<boolean>;
 }
 
 /**
- * The bytes saved at `path`, or null when the store holds no file there. Absence is read from the store's listing, so
+ * The bytes saved at `path`, or null when the store holds no file there. The store says which it is, so
  * a file that is there but cannot be read rejects: a failed read is never taken for an absent file.
  */
 export async function readIfPresent(store: ContentStore, path: string): Promise<Uint8Array<ArrayBuffer> | null> {
-  const { directory, name } = splitContentPath(path);
-  return (await store.list(directory)).includes(name) ? store.read(path) : null;
+  return (await store.holds(path)) ? store.read(path) : null;
 }
 
 /**

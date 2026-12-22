@@ -43,6 +43,7 @@ export async function openPublishedStore(root: URL): Promise<{ index: AuthoredIn
     read,
     list: async (directory: string) => namesIn(digests.keys(), directory),
     paths: async (directory: string) => pathsUnder(digests.keys(), directory),
+    holds: async (path: string) => digests.has(path),
   });
   return { index, store };
 }

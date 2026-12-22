@@ -19,7 +19,7 @@ try {
   const { store } = content;
   const skies: ContentChange[] = [];
   // No sources, no recipes: nothing to draw.
-  const sources = (await store.list('sky-sources')).includes('recipes.json')
+  const sources = (await store.holds('sky-sources/recipes.json'))
     ? await drawTilePictures(store, PNG, 'sky-sources')
     : new Map();
   for (const [name, document] of sources) {

@@ -25,6 +25,7 @@ export function createNodeContentStore(root: URL = CONTENT_ROOT): ContentStore {
     read: (path: string) => once().then(() => files.read(path)),
     list: (directory: string) => once().then(() => files.list(directory)),
     paths: (directory: string) => once().then(() => files.paths(directory)),
+    holds: (path: string) => once().then(() => files.holds(path)),
   });
 }
 
@@ -50,6 +51,14 @@ export async function requireSettled(root: URL = CONTENT_ROOT): Promise<void> {
 /** The files of a directory, as they are. */
 function directoryStore(root: URL): ContentStore {
   return Object.freeze({
+    async holds(path: string) {
+      try {
+        return (await lstat(new URL(path, root))).isFile();
+      } catch (error) {
+        if (['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code!)) return false;
+        throw error;
+      }
+    },
     read: async (path: string) => new Uint8Array(await readFile(new URL(path, root))),
     async list(directory: string) {
       try {

@@ -31,5 +31,9 @@ export function createLayeredStore(
         else paths.add(path);
       return pathsUnder(paths, directory);
     },
+    async holds(path: string) {
+      const changed = changes.get(path);
+      return changed === undefined ? base.holds(path) : changed !== null;
+    },
   });
 }

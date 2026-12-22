@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createStageRunner } from '../../tools/authoring/compile-stages.ts';
+import { createStageRunner, storeAsRecorded, storeRecord } from '../../tools/authoring/compile-stages.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 
 const bytes = (text) => new TextEncoder().encode(text);
@@ -19,6 +19,7 @@ function memoryStore(files) {
         .map((path) => path.slice(directory.length + 1))
         .sort();
     },
+    holds: async (path) => files.has(path),
     async write() {
       throw new Error('read only');
     },
@@ -97,6 +98,38 @@ test('a stage runs again exactly when something it read changed, and its result 
     // Mended, the content compiles as it did, whichever compile came before.
     const mended = await compile(base, incremental.stages, {});
     assert.equal(mended.value, first.value);
+  }
+});
+
+test('a file asked after alone is recorded alone, and answered again only as it was', async () => {
+  // As a stage finds a picture: `x`, else `y`. Nothing else in the directory is its concern.
+  const find = (from) => from.holds('images/x').then((held) => from.read(held ? 'images/x' : 'images/y').then(text));
+  const seen = (changes) => createLayeredStore(base, new Map(changes));
+  const without = [['images/x', null]];
+  for (const [first, found, record] of [
+    [[], 'X', 'held'],
+    [without, 'Y', 'absent'],
+  ]) {
+    const { run, stages } = createStageRunner(undefined, seen(first));
+    const stage = await run('find', find);
+    assert.equal(stage.value, found);
+    assert.deepEqual([stage.holds, stage.lists, stage.trees], [[['images/x', record]], [], []]);
+    const again = async (changes) => {
+      const runner = createStageRunner(stages(), seen([...first, ...changes]));
+      let ran = false;
+      await runner.run('find', (from) => ((ran = true), find(from)));
+      return ran;
+    };
+    assert.equal(await again([['images/other', bytes('Other')]]), false);
+    // As a measurement's worker reads it: the same content, with a file it never asked after added; and the file added
+    // or gone since the plan read it.
+    const recorded = storeRecord(stages());
+    const worker = (changes) => find(storeAsRecorded(seen([...first, ...changes]), recorded));
+    assert.equal(await worker([['images/other', bytes('Other')]]), found);
+    const turned = [['images/x', record === 'held' ? null : bytes('X')]];
+    assert.equal(await again(turned), true);
+    await assert.rejects(worker(turned), /images\/x is not what it was/);
+    await assert.rejects(storeAsRecorded(seen(first), recorded).holds('images/z'), /images\/z is not what it was/);
   }
 });
 

@@ -4,7 +4,7 @@ import type { ContentStore } from './content-store.js';
 
 /**
  * One completed stage: its value, and what it read to make it: each file's digest by path, each directory's listing,
- * and the keys of the earlier stages whose values it read. Its key names that record. Reading `value` while another
+ * whether each file it asked after is held, and the keys of the earlier stages whose values it read. Its key names that record. Reading `value` while another
  * stage runs records this stage among that one's uses; reading it outside any stage records nothing.
  */
 export interface CompileStage<T = unknown> {
@@ -17,6 +17,8 @@ export interface CompileStage<T = unknown> {
   readonly reads: readonly (readonly [string, string])[];
   readonly lists: readonly (readonly [string, string])[];
   readonly trees: readonly (readonly [string, string])[];
+  /** Each path it asked whether the store holds, `[path, 'held' or 'absent' or how asking failed]`, by path. */
+  readonly holds: readonly (readonly [string, string])[];
   /** Each earlier stage whose value it read, `[name, key]`, by name. */
   readonly uses: readonly (readonly [string, string])[];
 }
@@ -28,7 +30,7 @@ export type CompileStages = ReadonlyMap<string, CompileStage>;
  * The stages of one compile, run one at a time. A stage runs on a store that records what it reads, a read or listing
  * that fails included. The earlier stages whose values it reads are recorded as it reads them. Given
  * the stages of a `previous` compile, a stage takes its earlier value when everything that earlier stage read is
- * unchanged (each file's bytes or failure, each directory's names) and every stage it read is this compile's of the
+ * unchanged (each file's bytes or failure, each directory's names, each file held or absent) and every stage it read is this compile's of the
  * same key; otherwise it runs. So what a stage made is current by what it read, never by a list kept beside it. A stage
  * that fails is not kept.
  */
@@ -52,14 +54,15 @@ export function createStageRunner(previous: CompileStages | undefined, base: Con
       const earlier = previous?.get(name);
       if (earlier && (await unchanged(earlier, next, base))) {
         // Taken anew, so that reading its value records its use in this compile.
-        const { key, reads, lists, trees, uses } = earlier;
-        const stage = completed(name, { key, reads, lists, trees, uses }, earlier.value as T);
+        const { key, reads, lists, trees, holds, uses } = earlier;
+        const stage = completed(name, { key, reads, lists, trees, holds, uses }, earlier.value as T);
         next.set(name, stage);
         return stage;
       }
       const reads = new Map<string, string>(),
         lists = new Map<string, string>(),
-        trees = new Map<string, string>();
+        trees = new Map<string, string>(),
+        holds = new Map<string, string>();
       const recordListing = async (kind: 'list' | 'paths', directory: string, into: Map<string, string>) => {
         const { names, record, error } = await listing(base, kind, directory);
         into.set(directory, record);
@@ -75,12 +78,19 @@ export function createStageRunner(previous: CompileStages | undefined, base: Con
         },
         list: (directory: string) => recordListing('list', directory, lists),
         paths: (directory: string) => recordListing('paths', directory, trees),
+        async holds(path: string) {
+          const { held, record, error } = await holding(base, path);
+          holds.set(path, record);
+          if (held === null) throw error;
+          return held;
+        },
       });
       const value = await make(recording);
       const record = {
         reads: sortedPairs(reads),
         lists: sortedPairs(lists),
         trees: sortedPairs(trees),
+        holds: sortedPairs(holds),
         uses: sortedPairs(uses),
       };
       const key = await contentDigest(new TextEncoder().encode(JSON.stringify([name, record])));
@@ -95,7 +105,7 @@ export function createStageRunner(previous: CompileStages | undefined, base: Con
 }
 
 /** What a compile read, over all its stages: the content it was made from, by path (`CompileStage`). */
-export type StoreRecord = Readonly<Record<'reads' | 'lists' | 'trees', ReadonlyMap<string, string>>>;
+export type StoreRecord = Readonly<Record<'reads' | 'lists' | 'trees' | 'holds', ReadonlyMap<string, string>>>;
 
 /** The record of all `stages` read; a file or listing two stages read differently changed during the compile. */
 export function storeRecord(stages: CompileStages): StoreRecord {
@@ -108,10 +118,10 @@ export function storeRecord(stages: CompileStages): StoreRecord {
       }
     return found;
   };
-  return { reads: merged('reads'), lists: merged('lists'), trees: merged('trees') };
+  return { reads: merged('reads'), lists: merged('lists'), trees: merged('trees'), holds: merged('holds') };
 }
 
-/** `base` as it was `recorded`: a file or listing that is another now, or that the record lacks, is refused. */
+/** `base` as it was `recorded`: a file, a listing or a file's absence that is another now, or that the record lacks, is refused. */
 export function storeAsRecorded(base: ContentStore, recorded: StoreRecord): ContentStore {
   const listed = async (kind: 'list' | 'paths', directory: string, records: ReadonlyMap<string, string>) => {
     const { names, record, error } = await listing(base, kind, directory);
@@ -128,6 +138,12 @@ export function storeAsRecorded(base: ContentStore, recorded: StoreRecord): Cont
     },
     list: (directory: string) => listed('list', directory, recorded.lists),
     paths: (directory: string) => listed('paths', directory, recorded.trees),
+    async holds(path: string) {
+      const { held, record, error } = await holding(base, path);
+      if (record !== recorded.holds.get(path)) throw changed(path);
+      if (held === null) throw error;
+      return held;
+    },
   });
 }
 
@@ -160,9 +176,19 @@ async function listing(store: ContentStore, kind: 'list' | 'paths', directory: s
   }
 }
 
+/** Ask whether `store` holds `path`: the answer and its record, or the error and how it failed. */
+async function holding(store: ContentStore, path: string) {
+  try {
+    const held = await store.holds(path);
+    return { held, record: held ? 'held' : 'absent', error: null };
+  } catch (error) {
+    return { held: null, record: failure(error), error };
+  }
+}
+
 /**
- * Whether `stage` read the same in `store` as when it ran, each file's bytes or failure and each listing, and each stage
- * it read is among this compile's `done` stages with the same key.
+ * Whether `stage` read the same in `store` as when it ran, each file's bytes or failure, each listing and
+ * whether each file asked after is held, and each stage it read is among this compile's `done` stages with the same key.
  */
 async function unchanged(stage: CompileStage, done: CompileStages, store: ContentStore): Promise<boolean> {
   if (stage.uses.some(([name, key]) => done.get(name)?.key !== key)) return false;
@@ -172,6 +198,7 @@ async function unchanged(stage: CompileStage, done: CompileStages, store: Conten
   ] as const)
     for (const [directory, record] of listed)
       if ((await listing(store, kind, directory)).record !== record) return false;
+  for (const [path, record] of stage.holds) if ((await holding(store, path)).record !== record) return false;
   for (const [path, record] of stage.reads) if ((await reading(store, path)).record !== record) return false;
   return true;
 }

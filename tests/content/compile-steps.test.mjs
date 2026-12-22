@@ -5,6 +5,7 @@ import { storeAsRecorded, storeRecord } from '../../tools/authoring/compile-stag
 import { planMeasurement } from '../../tools/authoring/measurement-plan.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
+import { courseImageNames } from '../../src/course/course-document.js';
 import { COURSE_TEXTS_PATH } from '../../src/content/course-texts.js';
 import { runVehicleSha256, createRunVehicle } from '../../src/content/run-vehicle.js';
 
@@ -71,6 +72,39 @@ test('a reworded description compiles again only the course index, and delivers 
   assert.deepEqual(ours.filter((file, i) => Buffer.compare(file.bytes, theirs[i].bytes) !== 0).map(name), []);
 });
 
+test('a picture is read by the courses that name it alone, and a name in both places is refused', async () => {
+  const originals = await saved.list('originals/images');
+  const named = courseImageNames(await readJson(`originals/courses/${COURSE}.course.json`))
+    .map((name) => `${name}.json`)
+    .find((name) => originals.includes(name) && !name.includes('sky'));
+  const picture = await readJson(`originals/images/${named}`);
+  const edited = { ...picture, palettes: { ...picture.palettes, unused: Object.values(picture.palettes)[0] } };
+  const added = ['images/zz-unused.json', bytes({ ...picture, name: 'zz-unused' })];
+  for (const [changes, again] of [
+    [[], []],
+    [[added], ['places']],
+    [[[`originals/images/${named}`, bytes(edited)]], [`course:originals/courses/${COURSE}.course.json`]],
+  ]) {
+    const changed = await slice(changes);
+    const result = await deliverContent(changed, { previous: whole });
+    const ours = compiled(result).files,
+      stages = ran(result, whole);
+    // A picture a course names runs that course again, and what reads the course; one no document names, the check of
+    // every name alone.
+    assert.deepEqual(
+      stages.filter((stage) => stage.startsWith('course:') || stage === 'places' || stage === 'contact-explosion'),
+      again,
+    );
+    if (!again.some((stage) => stage.startsWith('course:'))) assert.deepEqual(stages, again);
+    const theirs = compiled(await deliverContent(changed)).files;
+    assert.equal(ours.length, theirs.length);
+    assert.ok(ours.every((file, i) => file.id === theirs[i].id && Buffer.compare(file.bytes, theirs[i].bytes) === 0));
+  }
+  const both = await slice([[`images/${named}`, bytes(picture)]]);
+  const refused = await deliverContent(both, { previous: whole });
+  assert.deepEqual([refused.ok, refused.diagnostics.map(({ code }) => code)], [false, ['duplicate_id']]);
+});
+
 test('the content is the delivery short of its measured products; a stale one ends the delivery and not the content', async () => {
   const { content, files } = compiled(whole);
   const measured = ['racing-line', 'reference-times', 'engine-loudness'];
@@ -123,6 +157,11 @@ test('a compile takes only the content it is recorded against', async () => {
   const recorded = storeRecord(whole.stages);
   // The same files: what a run of the course reads compiles, though one it does not read is another.
   compiled(await compileRunInputs(storeAsRecorded(await reworded(), recorded), [COURSE]));
+  // The pictures the course names are found as they were found; one gone since ends the compile.
+  const [named] = [...recorded.holds].find(([, answer]) => answer === 'held');
+  const gone = await slice([[named, null]]);
+  const seen = { ...gone, list: store.list, paths: store.paths };
+  await assert.rejects(compileRunInputs(storeAsRecorded(seen, recorded), [COURSE]), new RegExp(named));
   // A vehicle's settings changed since: the compile ends rather than measuring them.
   const path = 'driving/default.json';
   const edited = await slice([[path, bytes({ ...(await readJson(path)), notes: 'changed' })]]);

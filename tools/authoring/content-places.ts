@@ -119,9 +119,19 @@ export const imageNameOfPath = (path: string) => nameOfPath(path, IMAGE_DIRECTOR
 export const imagePath = (places: ContentPlaces, name: string) =>
   places.images.get(name) ?? `images/${name}${IMAGE_EXTENSION}`;
 
-/** The path of the course `id` under `content/`: its place's, or the hand-made place's where it lies in neither. */
+/**
+ * The file the image `name` is, as a stage finds it: the original where there is one, else the hand-made place's. The
+ * stage then depends on the images it names and no other; that no name lies in both is `readContentPlaces`'s to refuse.
+ */
+export async function findImage(from: ContentStore, name: string): Promise<string> {
+  const original = `${ORIGINALS_PLACE}/images/${name}${IMAGE_EXTENSION}`;
+  return (await from.holds(original)) ? original : `images/${name}${IMAGE_EXTENSION}`;
+}
+
 /** Where an original's explosion script lies under `content/` ([POLE POSITION II road data](../../docs/pole-position-ii-road-data.md#its-explosion)). */
 export const explosionPath = (name: string) => `${ORIGINALS_PLACE}/explosions/${name}.json`;
+
+/** The path of the course `id` under `content/`: its place's, or the hand-made place's where it lies in neither. */
 export const coursePath = (places: ContentPlaces, id: string) =>
   places.courses.get(id) ?? `courses/${id}${COURSE_EXTENSION}`;
 

@@ -57,6 +57,14 @@ test('a store seen through changes lists and reads as the store with those chang
         assert.deepEqual(await seen.read(file), await made.store.read(file), file);
       }
     }
+    // Each says of a file, a deleted one, a directory and one under a file whether it is there, as its listing does.
+    for (const [file, held] of [
+      ['images/c.json', true],
+      ['images/b.json', false],
+      ['images', false],
+      ['music.json/a.json', false],
+    ])
+      assert.deepEqual([await seen.holds(file), await made.store.holds(file)], [held, held], file);
     assert.deepEqual(await seen.list(''), ['extra.json', 'music.json']);
     for (const directory of ['', 'images', 'absent'])
       assert.deepEqual(await seen.paths(directory), await made.store.paths(directory), directory);

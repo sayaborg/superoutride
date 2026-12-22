@@ -180,6 +180,7 @@ async function start(
     read: (path: string) => view().read(path),
     list: (directory: string) => view().list(directory),
     paths: (directory: string) => view().paths(directory),
+    holds: (path: string) => view().holds(path),
   });
 
   // Compiles run one at a time off the page's thread; an older result never replaces a newer one. Only a visible page

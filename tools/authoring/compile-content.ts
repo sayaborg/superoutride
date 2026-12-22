@@ -67,13 +67,7 @@ import { courseReferenceTimesProduct } from './course-reference.js';
 import { MEASUREMENT_STALE, referenceTimes } from './measured-products.js';
 import { planMeasurement, type MeasuredContent } from './measurement-plan.js';
 import type { ContentStore } from './content-store.js';
-import {
-  explosionPath,
-  imagePath,
-  readContentPlaces,
-  requireKnownPlaces,
-  type ContentPlaces,
-} from './content-places.js';
+import { explosionPath, findImage, readContentPlaces, requireKnownPlaces } from './content-places.js';
 import { createStageRunner, type CompileStage, type CompileStages } from './compile-stages.js';
 
 /** One delivered file: its manifest kind and ID and its exact bytes, which callers read and never modify. */
@@ -301,8 +295,8 @@ const delivered = (kind: ContentKind, documents: readonly DocumentSource[]) =>
 
 /** What a run of the courses `only` (null: every course) reads, each a stage of its own. */
 async function runSteps(stage: Stage, only: readonly string[] | null) {
-  // Where each course and image lies: in its hand-made place or the originals', a stage of its own whose listings decide
-  // it; a stage that reads a course or an image at its place reads this stage.
+  // Each course's file, and that no course or image name lies in both the hand-made place and the originals': a check of
+  // every name at once, which no stage reads. A stage finds the images it names itself (`findImage`).
   const places = await stage('places', (from) => readContentPlaces(from));
 
   // The vehicle sprite sets, one document each, each admitted on its own and delivered as authored, and their facts
@@ -378,7 +372,7 @@ async function runSteps(stage: Stage, only: readonly string[] | null) {
 
   // Each course is its own stage: its document, the images it reads and the materials. A course and its images are
   // delivered only once the course compiles.
-  const courses: CompileStage<{ compiled: CompiledCourse; files: DeliveredFile[] }>[] = [];
+  const courses: CompileStage<{ path: string; compiled: CompiledCourse; files: DeliveredFile[] }>[] = [];
   for (const [id, file] of places.value.courses) {
     if (only && !only.includes(id)) continue;
     courses.push(
@@ -387,8 +381,8 @@ async function runSteps(stage: Stage, only: readonly string[] | null) {
         const document = requireLoaded(readCourseDocumentBytes(await from.read(file), path));
         const prepared = await compileCourseImages(
           document,
-          await readCourseImages(courseImageNames(document), (name) =>
-            from.read(imagePath(places.value, name.slice(0, -'.json'.length))),
+          await readCourseImages(courseImageNames(document), async (name) =>
+            from.read(await findImage(from, name.slice(0, -'.json'.length))),
           ),
         );
         const compiled = requireLoaded(
@@ -402,6 +396,7 @@ async function runSteps(stage: Stage, only: readonly string[] | null) {
           ),
         );
         return {
+          path,
           compiled,
           files: [
             deliveredFile('course', id, encodeContentJson(prepared.document)),
@@ -411,18 +406,14 @@ async function runSteps(stage: Stage, only: readonly string[] | null) {
       }),
     );
   }
-  return { places, sprites, materials, audio, sounds, definitions, courses };
+  return { sprites, materials, audio, sounds, definitions, courses };
 }
 
 /**
  * What the game shows and plays beside a run, admitted against the materials: the text tiles, the screen pictures,
  * the surface sounds, the puffs, the contact explosion, and the recordings and music.
  */
-async function presentationSteps(
-  stage: Stage,
-  places: CompileStage<ContentPlaces>,
-  materials: CompileStage<{ catalog: SurfaceMaterialCatalog }>,
-) {
+async function presentationSteps(stage: Stage, materials: CompileStage<{ catalog: SurfaceMaterialCatalog }>) {
   const materialIds = () => materials.value.catalog.source.materials.map((material) => material.id);
 
   // The text tiles are delivered as authored once admitted.
@@ -459,7 +450,7 @@ async function presentationSteps(
       script = requireLoaded(admit(`content/${scriptPath}`, () => readExplosionScript(scriptValue)));
     const files = [deliveredFile('explosion', CONTACT_EXPLOSION_SCRIPT, encodeContentJson(scriptValue))];
     for (const name of explosionPictureNames(script)) {
-      const path = imagePath(places.value, name),
+      const path = await findImage(from, name),
         value = parseJson(await from.read(path), `content/${path}`);
       requireLoaded(admit(`content/${path}`, () => readCourseImage(value)));
       files.push(deliveredFile('explosion-picture', name, encodeContentJson(value)));
@@ -499,7 +490,7 @@ async function presentationSteps(
  */
 async function selectionSteps(
   stage: Stage,
-  { places, definitions, courses }: Awaited<ReturnType<typeof runSteps>>,
+  { definitions, courses }: Awaited<ReturnType<typeof runSteps>>,
   { screenPictures, recordings }: Awaited<ReturnType<typeof presentationSteps>>,
 ) {
   // The compiled courses, read where they are used, so a stage that reads them records each.
@@ -564,8 +555,8 @@ async function selectionSteps(
     );
     const { vehicles } = definitions.value.definitions;
     // Every course is admitted against the vehicle catalog: its crossing cars' vehicles and colors.
-    for (const course of compiledCourses())
-      requireLoaded(admitCourseVehicles(course, vehicles, `content/${places.value.courses.get(course.id)!}`));
+    for (const course of courses)
+      requireLoaded(admitCourseVehicles(course.value.compiled, vehicles, course.value.path));
     // Every run the selection offers is planned as a run plans it (`planRun`): each class on each course it offers
     // (its own, or every course), with each vehicle it offers (`classVehicles`), in RACE and, on a class of its own
     // courses, TIME ATTACK. Each class on each course is published with what its RACE plans and the vehicles it offers.
@@ -616,7 +607,7 @@ async function selectionSteps(
 async function contentSteps(stage: Stage) {
   await stage('known-places', requireKnownPlaces);
   const run = await runSteps(stage, null);
-  const shown = await presentationSteps(stage, run.places, run.materials);
+  const shown = await presentationSteps(stage, run.materials);
   const offered = await selectionSteps(stage, run, shown);
   const content: CompiledContent = Object.freeze({
     files: eachOnce([

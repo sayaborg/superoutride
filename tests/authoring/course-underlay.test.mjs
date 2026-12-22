@@ -44,7 +44,7 @@ function controls(file = { bytes: underlays(7), revision: 1 }) {
     file,
     store: () => ({
       read: async (path) => (path === UNDERLAYS && host.file.bytes ? host.file.bytes : Promise.reject(new Error(path))),
-      list: async (directory) => (directory === 'course-underlays' && host.file.bytes ? ['c.json'] : []),
+      holds: async (path) => path === UNDERLAYS && !!host.file.bytes,
     }),
     revision: (path) => (path === UNDERLAYS ? host.file.revision : 0),
     course: () => 'c',

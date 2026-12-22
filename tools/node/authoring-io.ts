@@ -186,6 +186,7 @@ async function courseFileStore(file: string, imagesDirectory: string): Promise<C
       const paths = await content.paths(listed);
       return pathsUnder(paths.includes(target) ? paths : [...paths, target], listed);
     },
+    holds: async (wanted: string) => wanted === target || content.holds(wanted),
   });
 }
 
