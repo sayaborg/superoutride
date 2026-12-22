@@ -70,9 +70,9 @@ test("a tread is its picture's opaque lying texels, in its material, over the gr
   assert.equal(plainSection.ground.treadInChart(found.s, found.l, 0), null);
   // It lies no farther along than its picture's rows, where the picture camera, 6 m behind, saw them.
   let near = found.s;
-  while (compiledSection.ground.treadInChart(near - 0.01, found.l, 0)) near -= 0.01;
+  while (near > 0 && compiledSection.ground.treadInChart(near - 0.01, found.l, 0)) near -= 0.01;
   let far = found.s;
-  while (compiledSection.ground.treadInChart(far + 0.01, found.l, 0)) far += 0.01;
+  while (far < length && compiledSection.ground.treadInChart(far + 0.01, found.l, 0)) far += 0.01;
   assert.ok(far - near <= pictureDepthAt(-anchorY - 0.5, 6) - pictureDepthAt(height - anchorY - 0.5, 6) + 0.02);
 });
 

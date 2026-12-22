@@ -15,6 +15,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { READY_SECONDS } from '../../src/course/run-rules.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
+import { stepUntil } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
 const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
@@ -106,22 +107,30 @@ test('CHASE: the rival passes the held player at its top speed READY_SECONDS int
   assert.equal(run.opponent, null);
   const [rival] = run.rivals;
   // It comes at full throttle, no lamp lit and the player held where it stands, until it draws level.
-  let steps = 0;
-  while (at(rival) < at(run.player) || !rival.present) {
-    assert.ok(steps++ < 600, 'the rival passes within ten seconds');
-    assert.deepEqual([run.outcome.status, run.countdown.signalLamps, at(run.player)], ['READY', 0, from]);
-    assert.ok((run.opponent?.gap ?? run.approachGap) < 0);
-    run.advance(null);
-  }
+  const steps = stepUntil(
+    () => at(rival) >= at(run.player) && rival.present,
+    () => {
+      assert.deepEqual([run.outcome.status, run.countdown.signalLamps, at(run.player)], ['READY', 0, from]);
+      assert.ok((run.opponent?.gap ?? run.approachGap) < 0);
+      run.advance(null);
+    },
+    600,
+    'the rival passes',
+  );
   // It draws level when READY_SECONDS have passed, as near as its speed holds at full throttle.
   assert.ok(Math.abs(steps * SIM_DT - READY_SECONDS) < 0.1, `${steps * SIM_DT} s`);
   // From there READY counts its seconds, the lamps lit in the last READY_SECONDS, the player still held, to GO.
   const lamps = [];
-  while (run.outcome.status === 'READY') {
-    lamps.push(run.countdown.signalLamps);
-    assert.equal(at(run.player), from);
-    run.advance(null);
-  }
+  stepUntil(
+    () => run.outcome.status !== 'READY',
+    () => {
+      lamps.push(run.countdown.signalLamps);
+      assert.equal(at(run.player), from);
+      run.advance(null);
+    },
+    Math.ceil(seconds / SIM_DT),
+    'GO',
+  );
   // The step it drew level in counted the first of them.
   assert.equal(lamps.length + 1, Math.round(seconds / SIM_DT));
   assert.equal(lamps.filter((lit) => lit === 0).length + 1, Math.round((seconds - READY_SECONDS) / SIM_DT));
