@@ -24,6 +24,9 @@ export function flatWorld(shape = { length: 40000, curvature: 0 }) {
     extent: { start: coordinates.domain.start, end, terminal: end },
     coordinates,
     height,
-    surfaces: { sample: () => reference, tread: () => null },
+    surfaces: {
+      read: (_s, _l, out) => void Object.assign(out, { material: reference, tread: null }),
+      sample: () => reference,
+    },
   };
 }

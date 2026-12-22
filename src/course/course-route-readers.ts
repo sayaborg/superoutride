@@ -10,8 +10,8 @@ import {
 } from './geometry/plan-coordinate.js';
 import type { CompiledSection } from './compiler/course-graph.js';
 import { routePosition, sectionPosition, type RouteOccurrence, type CourseRoute } from './course-route.js';
-import type { SurfaceMaterial } from './surface-material.js';
-import type { CourseTread } from './course-treads.js';
+import { createTreadReader, type TreadReader } from './course-treads.js';
+import type { Footing, SurfaceMapReader } from './vehicle-world.js';
 
 /** An inverted closed interval represents the empty coordinate domain. */
 const EMPTY_ROUTE_DOMAIN = Object.freeze({ left: Infinity, right: -Infinity });
@@ -38,6 +38,7 @@ export function createCourseRouteReaders(route: CourseRoute) {
     readonly end: number;
     readonly native: ReturnType<CompiledSection['coordinates']['projectionCandidates']>[number];
   }[] = [];
+  let treads: TreadReader = createTreadReader([]);
   let heightKnots: readonly { readonly s: number; readonly y: number; readonly curveLength: number }[] = [];
   const sync = () => {
     if (indexed === route.occurrences) return;
@@ -52,6 +53,7 @@ export function createCourseRouteReaders(route: CourseRoute) {
           native: candidate,
         })),
     );
+    treads = createTreadReader(indexed);
     const profileKnots = indexed.flatMap((occurrence) =>
       occurrence.section.height.knots.map((knot) =>
         Object.freeze({ ...knot, s: routePosition(occurrence, knot.s, 0).s, y: knot.y + occurrence.heightOrigin }),
@@ -243,28 +245,32 @@ export function createCourseRouteReaders(route: CourseRoute) {
       return out;
     },
   });
-  // The route has no material outside its coordinate domain.
-  const material = Object.freeze({
-    sample(s: number, l: number): SurfaceMaterial | null {
+  // The route has no material, and nothing lies on it, outside its coordinate domain.
+  const footing: Writable<Footing> = { material: null, tread: null };
+  const surfaces: SurfaceMapReader = Object.freeze({
+    read(s: number, l: number, out: Writable<Footing>) {
+      out.material = out.tread = null;
       const occurrence = lookup(s);
-      if (!occurrence) return null;
+      if (!occurrence) return;
       sectionPosition(occurrence, s, l, at);
       occurrence.section.coordinates.domain.lateralAt(at.s, bounds);
-      if (at.l < bounds.left || at.l > bounds.right) return null;
-      return occurrence.section.ground.sampleInChart(at.s, l, occurrence.lateralOrigin);
+      if (at.l < bounds.left || at.l > bounds.right) return;
+      sync();
+      out.tread = treads.at(s, l);
+      out.material = out.tread
+        ? out.tread.tread.material
+        : occurrence.section.ground.sampleInChart(at.s, l, occurrence.lateralOrigin);
     },
-    tread(s: number, l: number): CourseTread | null {
-      const occurrence = lookup(s);
-      if (!occurrence) return null;
-      const nativeS = sectionPosition(occurrence, s, 0, at).s;
-      return occurrence.section.ground.treadInChart(nativeS, l, occurrence.lateralOrigin);
+    sample(s: number, l: number) {
+      surfaces.read(s, l, footing);
+      return footing.material;
     },
   });
   return Object.freeze({
     extent: route,
     coordinates,
     height,
-    surfaces: material,
+    surfaces,
     sync,
   });
 }

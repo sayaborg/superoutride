@@ -5,7 +5,6 @@ import { cameraRulerStation, pseudoDepth } from './projection.js';
 import { LOGICAL_HEIGHT } from './display-scale.js';
 import { RENDER_NEAR_DEPTH_METERS, RENDER_FAR_DEPTH_METERS } from './camera.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
-import type { CourseTread } from '../course/course-treads.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { cameraDistance, type CameraState } from './camera.js';
 import { CAMERA_DEFINITION } from './camera-definition.js';
@@ -126,8 +125,6 @@ export function createCourseScene(
       rendering.read().ground.sampleSpan(groundPixel, 0, 1, s, pointLaterals(l), 0, groundMetrics);
       return groundPixel[0] === NO_GROUND ? -1 : groundPixel[0]!;
     },
-    /** The color (RGB555) of `tread`, lying at route station `s`. */
-    treadColor: (tread: CourseTread, s: number) => runtime.route.at(s)!.section.appearance.treadColors[tread.order]!,
     render(
       target: Parameters<typeof renderDriving>[0],
       /**

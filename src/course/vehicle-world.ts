@@ -1,15 +1,19 @@
+import type { Writable } from '../core/writable.js';
 import type { PlanCoordinateReader } from './geometry/plan-coordinate.js';
 import type { ProfileReader } from './geometry/profile.js';
 import type { SurfaceMaterial } from './surface-material.js';
-import type { CourseTread } from './course-treads.js';
+import type { LyingTread } from './course-treads.js';
 
-/**
- * Minimal read-only physics contract: the material at (s,l), a tread's where one lies, or null where there is no
- * ground; and the tread lying there, or null.
- */
+/** What a point stands on: the tread lying there, or null, and its material, else the ground's; null where there is none. */
+export interface Footing {
+  readonly material: SurfaceMaterial | null;
+  readonly tread: LyingTread | null;
+}
+
+/** Minimal read-only physics contract: what a point (s, l) stands on, and its material alone. */
 export interface SurfaceMapReader {
+  read(s: number, l: number, out: Writable<Footing>): void;
   sample(s: number, l: number): SurfaceMaterial | null;
-  tread(s: number, l: number): CourseTread | null;
 }
 
 /** Active physical readers; content/chart selection is resolved by composition. */

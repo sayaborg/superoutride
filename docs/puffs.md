@@ -45,7 +45,7 @@ throw nothing and carry nothing.
 
 **What flies.** What flies is the rubbed face's (K, 2026-12-16). On hard ground the touching side wears: a tire throws
 smoke, the body sparks, the `sides` records. On soft ground the ground flies, whatever touches it: its own surface
-record. The ground is read at the contact's point on the Route (`locateLocal`, then the tread lying there, else the
+record. The ground is read at the contact's point on the Route (`locateLocal`, then what a point there stands on, a tread or the
 Route's material there); a point with no material throws nothing.
 
 **From lost work.** Every fixed step (`SIM_DT`) each throwing vehicle adds each rubbing contact's lost work over the

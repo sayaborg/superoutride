@@ -44,7 +44,7 @@ function repeatingRoad(rolling, rise) {
     },
   };
   const material = (s) => Object.freeze({ id: 'ROAD', gripFactor: 1, rollingResistance: rolling(s) });
-  return { coordinates, height, surfaces: { sample: (s) => material(s), tread: () => null } };
+  return { coordinates, height, surfaces: { sample: (s) => material(s) } };
 }
 
 // A plan's speed at a place is the same whatever its workspace read before: each of the cornering inputs the cache
@@ -92,7 +92,7 @@ test('a plan knows the end of the road, and a corner, beyond what the input now 
     const coordinates = createPlanCoordinateReader(plan.segments, plan.length, (_s, out) =>
       Object.assign(out, { left: -8, right: 8 }),
     );
-    return { coordinates, height: flat, surfaces: { sample: () => material, tread: () => null } };
+    return { coordinates, height: flat, surfaces: { sample: () => material } };
   };
   const car = { course: { s: 0, l: 0 }, longitudinalSpeed: 15, lateralSpeed: 0 };
   const speedAt = (road, domain, s) => {
