@@ -324,7 +324,7 @@ export function createCardFaces(tiles: TextTiles, style: () => PlainCardStyle) {
     const stripSurface = new SoftwareSurface(box.width, strip.length / box.width, strip);
     lines.forEach(([line, yellow], i) => {
       const palette = yellow ? TEXT_PALETTES.YELLOW : TEXT_PALETTES.WHITE;
-      if (small) drawSmallPrint(stripSurface, 0, i * TEXT_TILE_SIZE, line.toUpperCase(), tiles.mainColor(palette));
+      if (small) drawSmallPrint(stripSurface, 0, i * TEXT_TILE_SIZE, line, tiles.mainColor(palette));
       else paintText(strip, box.width, 0, i * TEXT_TILE_SIZE, line, 'normal', palette);
     });
     copy(pixels, WIDTH, HEIGHT, strip.subarray(0, box.width * box.height), box.width, box.x, box.y);
