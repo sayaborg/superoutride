@@ -2,7 +2,7 @@ import type { VehicleListingDocument } from '../vehicle/definition-document.js';
 import type { VehicleState } from '../vehicle/physics/vehicle-physics.js';
 import { resetDrivingActuatorState } from '../vehicle/physics/driving-actuator.js';
 import { resetVehicleControlObservation } from '../vehicle/physics/vehicle-state.js';
-import { mix } from './seed-mix.js';
+import { mix, vehicleWord } from './seed-mix.js';
 
 /**
  * Game timing from contact, POLE POSITION II's explosion's: its frames a second (its screen's, 24.576 MHz / 4 / 384 /
@@ -89,9 +89,10 @@ export function advanceContactResponse(state: ContactResponseState, dt: number, 
   return true;
 }
 
+/** The salt of a run seed's explosion draws. */
+const EXPLOSION_SALT = 0x5bd1e995;
+
 /** A vehicle `id`'s explosion's word, its `sequence`th, from the run's `seed`: integer arithmetic alone. */
 export function explosionSeed(seed: number, id: string, sequence: number): number {
-  let h = mix(seed ^ 0x5bd1e995);
-  for (let k = 0; k < id.length; k++) h = mix(h ^ id.charCodeAt(k));
-  return mix(h ^ sequence);
+  return mix(vehicleWord(seed, EXPLOSION_SALT, id) ^ sequence);
 }

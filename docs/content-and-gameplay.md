@@ -166,7 +166,7 @@ more, under 90; one `invalid_numeric_domain` outside), `near` null or `{meters, 
 `meters` (0 to `objectNearMeters`) or less before it along the Route sets it off whole at `along`, `across` (right
 positive) and `up` (0 or more) m/s, each within `objectSpeedMps` ([Points](puffs.md#points)), and, where it walks
 across, `between` `[from, to]`: the laterals it turns back at, metres right of where it stood (`from` at most 0, `to`
-at least 0, apart; `up` 0 and `across` not 0, `invalid_value` otherwise; the field is absent where it walks on, and a
+at least 0, a micrometre apart or more; `up` 0 and `across` not 0, `invalid_value` otherwise; the field is absent where it walks on, and a
 crossing car's `near` has none, `unsupported_feature`). A hit breaks every movable object into the pieces of its own
 picture (`brokenPieces`, one for a small one), in every original alike (K, 2026-12-19); one started moves whole (course
 format version 69). A movable object weighs `MOVABLE_DENSITY`, 1.5
