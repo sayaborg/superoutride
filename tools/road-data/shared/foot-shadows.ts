@@ -3,6 +3,7 @@
  * feet](../../../docs/original-road-data.md#shadows-at-the-feet), K, 2026-12-12): one rule over every standing
  * picture, K's table able to keep one or to take one the rule leaves.
  */
+import { reflectedOf, reflectionName } from '../../graphics/sprite-mirror.js';
 import type { CourseDocument } from '../../../src/course/course-document.js';
 import type { CourseImageDocument } from '../../../src/image/sprite.js';
 import { formatSavedJson } from '../../../src/content/saved-json.js';
@@ -164,11 +165,12 @@ export function withoutShadow(image: CourseImageDocument, pixels: ReadonlySet<nu
   return { ...rest, height: lowest + 1, indices: indices.slice(0, (lowest + 1) * image.width) };
 }
 
-/** The other name of a picture and its mirror image: `-mirrored` its first suffix. */
-const mirrorOf = (name: string) =>
-  name.match(/-mirrored(?=(-flipped)?(-unshaded)?$)/)
-    ? name.replace(/-mirrored(?=(-flipped)?(-unshaded)?$)/, '')
-    : name.replace(/(?=(-flipped)?(-unshaded)?$)/, '-mirrored');
+/** The other name of a picture and its mirror image, before what else its name ends in. */
+function mirrorOf(name: string) {
+  const [ending] = name.match(/(-flipped)?(-unshaded)?$/)!;
+  const picture = name.slice(0, name.length - ending.length);
+  return `${reflectedOf(picture) ?? reflectionName(picture)}${ending}`;
+}
 
 /** Each sprite a course places, with its group's elements' own. */
 function* placed(document: CourseDocument) {

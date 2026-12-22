@@ -4,6 +4,7 @@
  * data](../../../docs/outrun-road-data.md#things-of-several-pieces)): its placements' pieces joined into one picture
  * each, named as met across its roads, and the pictures built from the ROMs' pixels once every road is laid.
  */
+import { drawnName, reflectionName } from '../../graphics/sprite-mirror.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import {
@@ -146,12 +147,12 @@ export function outrunJoining(
       roads.map((placements) =>
         placements.map((o) => {
           const { piece, id } = placedPiece(o);
-          return { ...piece, id: `${id}${o.use.mirrored ? '-mirrored' : ''}` };
+          return { ...piece, id: drawnName(id, o.use.mirrored) };
         }),
       ),
     );
     const named = (placements: readonly ObjectPlacement[], thing: readonly number[]) =>
-      thing.map((k) => placedPiece(placements[k]!).id + (placements[k]!.use.mirrored ? '-mirrored' : ''));
+      thing.map((k) => drawnName(placedPiece(placements[k]!).id, placements[k]!.use.mirrored));
     return plans.map((p, r) => ({
       baked: p.baked.map((t) => named(roads[r]!, t)),
       bands: p.bands.map((t) => named(roads[r]!, t)),
@@ -183,7 +184,7 @@ export function outrunJoining(
           (a) => !a.mirrors && keyOf(pieces, laid, true) === mirrorKey(a),
         );
         const stem = `outrun-joined-${pieces[0]!.id}`;
-        let name = reflected ? `${reflected.name}-mirrored` : stem;
+        let name = reflected ? reflectionName(reflected.name) : stem;
         for (let n = 2; !reflected && named.has(name); n++) name = `${stem}-${n}`;
         named.add(name);
         arrangement = {

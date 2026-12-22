@@ -5,6 +5,7 @@
  * pen 10 a color, its base point the middle of its bottom edge. They are the original's pictures, provisional: the
  * product's are drawn again.
  */
+import { drawnName } from '../../graphics/sprite-mirror.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { boardColors, TRANSPARENT_PENS, boardMaster, texelsAPixel, turned } from '../shared/pixel-grid.js';
@@ -27,7 +28,7 @@ export function pictureName(main: Uint8Array, use: Pick<PictureUse, 'list' | 'mi
   let sprite = -1;
   for (let s = 0; s < SPRITE_COUNT && sprite < 0; s++) if (spriteList(main, s) === use.list) sprite = s;
   const shown = sprite >= 0 ? String(sprite).padStart(3, '0') : `frame-${use.list.toString(16)}`;
-  return `shangon-${shown}${use.mirrored ? '-mirrored' : ''}`;
+  return drawnName(`shangon-${shown}`, use.mirrored);
 }
 
 /**

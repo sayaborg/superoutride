@@ -6,6 +6,7 @@
  * pieces](../../../docs/original-road-data.md#things-of-several-pieces), the rest each its own picture, mirrored as its
  * piece is; each coloured by its pieces' colour codes at their times of day, pens 0 and 15 clear.
  */
+import { drawnName } from '../../graphics/sprite-mirror.js';
 import { createHash } from 'node:crypto';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
@@ -62,7 +63,7 @@ export interface Placement {
 
 /** A picture's name: `weclemana-<its three hex digits>`, `-mirrored` where drawn so. */
 export const pictureName = (n: number, mirrored: boolean) =>
-  `weclemana-${n.toString(16).padStart(3, '0')}${mirrored ? '-mirrored' : ''}`;
+  drawnName(`weclemana-${n.toString(16).padStart(3, '0')}`, mirrored);
 
 /**
  * The column of a picture's first size its base point stands on, from its left: the program draws a picture about its

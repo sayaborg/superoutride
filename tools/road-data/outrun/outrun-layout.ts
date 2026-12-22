@@ -6,6 +6,7 @@
  * road; each Section is written with its lanes, verges, strips (the roads' surfaces, lines and edges as the original
  * draws two roads), objects, gates and skies.
  */
+import { reflectedOf } from '../../graphics/sprite-mirror.js';
 import { GATE_ROOM, VERTICAL_RULES, VECTOR_RESOLUTION, VECTOR_UNIT } from '../shared/shared-constants.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -1229,7 +1230,7 @@ function sectionSprites(frame: SectionFrame) {
         lateral,
         groundOffset: o.y * UNIT_METRES * PIXEL_ASPECT,
         body: o.parts ?? (o.hit === null ? null : Math.min(o.hit * UNIT_METRES, section.options.colored.get(o.image)!)),
-        tread: TREADS.get(image.replace(/-mirrored$/, '')),
+        tread: TREADS.get(reflectedOf(image) ?? image),
       });
     }),
   ]);

@@ -4,6 +4,7 @@
  * it is shown in, on the texel grid by chosen lines, by the sprites' rules (scenery drawn with shadows allowed, its pen 10
  * clear). The pictures are the ROMs', provisional: the product draws its own.
  */
+import { drawnName } from '../../graphics/sprite-mirror.js';
 import { meanColor } from '../../../src/image/image-filter.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
@@ -29,7 +30,7 @@ export interface PictureUse {
 }
 /** A picture's image name: `enduror-<size set, five hex digits>`, then whether mirrored. */
 export const pictureName = (use: Pick<PictureUse, 'sizes' | 'mirrored'>) =>
-  `enduror-${use.sizes.toString(16).padStart(5, '0')}${use.mirrored ? '-mirrored' : ''}`;
+  drawnName(`enduror-${use.sizes.toString(16).padStart(5, '0')}`, use.mirrored);
 
 /**
  * The boards the uses need, at `unit` metres a lateral unit, with each one's colored width in metres: one a name,

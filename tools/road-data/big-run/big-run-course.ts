@@ -3,6 +3,7 @@
  * its stage from its start to as far past its goal as its objects are drawn, laid as the board's (`jaleco/board-course`), its heights,
  * pictures, colors, materials, skies and objects as its programs give them.
  */
+import { drawnName } from '../../graphics/sprite-mirror.js';
 import { instruction, word } from '../cpu/program-words.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { round1, round3, spread, OriginalOutputs, type Conversion } from '../shared/conversion.js';
@@ -289,7 +290,7 @@ export function bigRunCourses(set: RomSet) {
     return !z ? '' : z.across === z.down ? `-zoom${z.across}` : `-zoom${z.across}x${z.down}`;
   };
   const pictureOf = (o: BigRunObject) =>
-    `bigrun-${o.descriptor.toString(16).padStart(4, '0')}${zoomName(o)}${(o.flags & MIRRORED) !== 0 ? '-mirrored' : ''}`;
+    drawnName(`bigrun-${o.descriptor.toString(16).padStart(4, '0')}${zoomName(o)}`, (o.flags & MIRRORED) !== 0);
   const shading = shadingNames(laid.flat(), pictureOf, (o) => o.shadow);
   const unshaded = (o: BigRunObject) => (shading(pictureOf(o), o.shadow) === pictureOf(o) ? '' : '-unshaded');
   const boardOf = (o: BigRunObject) => {
@@ -356,9 +357,8 @@ export function bigRunCourses(set: RomSet) {
   const faceOf = (o: BigRunObject, height: number) => {
     const sprite = boardOf(o);
     const rows = sprite.down * SPRITE_TILE * unitMetres * SCREEN_PIXEL_HEIGHT;
-    const mirrored = sprite.mirrored ? '-mirrored' : '';
     const face = `bigrun-${o.descriptor.toString(16).padStart(4, '0')}${zoomName(o)}-face-${Math.round(height * 100)}cm`;
-    const name = `${face}${mirrored}${unshaded(o)}`;
+    const name = `${drawnName(face, sprite.mirrored)}${unshaded(o)}`;
     return { ...sprite, name, yScale: height / rows };
   };
   const starts = bigRunStarts(main);

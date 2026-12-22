@@ -4,6 +4,10 @@ import type { CourseImageDocument } from '../../src/image/sprite.js';
 export const REFLECTION = '-mirrored';
 /** The name of `name`'s reflection. */
 export const reflectionName = (name: string) => `${name}${REFLECTION}`;
+/** The name of the picture `name` is the reflection of, or null where it is none. */
+export const reflectedOf = (name: string) => (name.endsWith(REFLECTION) ? name.slice(0, -REFLECTION.length) : null);
+/** The name of the picture `name` as drawn, `mirrored` or not. */
+export const drawnName = (name: string, mirrored: boolean) => (mirrored ? reflectionName(name) : name);
 
 /** Reflect the completed master; the game casts the reflection's shadow from it. */
 export function mirrorSprite(master: CourseImageDocument): CourseImageDocument {

@@ -18,7 +18,7 @@ import type { ContentStore } from '../authoring/content-store.js';
 import { decodeSpritePng } from './sprite-png.js';
 import { readCourseImage, type CourseImageDocument } from '../../src/image/sprite.js';
 import { optimizeSpritePalette, quantizeSpriteSamples, SPRITE_DITHERS, type SpriteDither } from './sprite-colors.js';
-import { mirrorSprite, reflectionName, REFLECTION } from './sprite-mirror.js';
+import { mirrorSprite, reflectedOf, reflectionName } from './sprite-mirror.js';
 import {
   normalizeSpriteSource,
   sampleSpriteCrop,
@@ -43,8 +43,8 @@ export const SPRITE_SOURCES_DIRECTORY = 'sprite-sources';
  */
 export function spriteSourceNameFault(name: string): string | null {
   if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name)) return `${name} is not a source's name (letters, digits, - and _)`;
-  if (name.endsWith(REFLECTION))
-    return `${name} is not a source's name: it names the reflection of ${name.slice(0, -REFLECTION.length)}`;
+  const reflected = reflectedOf(name);
+  if (reflected !== null) return `${name} is not a source's name: it names the reflection of ${reflected}`;
   return null;
 }
 
