@@ -5,9 +5,11 @@ export interface CompiledBoundary {
   readonly vertices: readonly { readonly at: CompiledCoursePosition; readonly l: number }[];
 }
 
-/** Canonical resolved vertices are the authority; neither widths nor centers are independently stored. */
-// The index of the Boundary edge holding station s, by searching resolved positions directly.
-function boundaryEdgeAt(vertices: CompiledBoundary['vertices'], s: number): number {
+/**
+ * The index of the Boundary edge holding station s, by searching its resolved vertices, the authority: neither widths
+ * nor centers are independently stored.
+ */
+export function boundaryEdgeAt(vertices: CompiledBoundary['vertices'], s: number): number {
   let low = 0,
     high = vertices.length;
   while (low < high) {

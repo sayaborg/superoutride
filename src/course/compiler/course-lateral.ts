@@ -2,7 +2,7 @@ import type { StripEdgeLine } from '../strip-slabs.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import { type Lateral, type CoursePosition, type SectionDocument } from '../course-document.js';
 import type { CompiledCoursePosition } from '../course-geometry.js';
-import { courseBoundaryAt, type CompiledBoundary } from '../course-boundaries.js';
+import { boundaryEdgeAt, courseBoundaryAt, type CompiledBoundary } from '../course-boundaries.js';
 import { courseLineOf, type CompiledLanes, type CourseLines } from '../course-lanes.js';
 import { requireCourse } from '../course-diagnostics.js';
 
@@ -61,7 +61,19 @@ export function resolveCourseLateral(lateral: Lateral, s: number, lines: CourseL
   return checkedLateral(lateralAt(lateral, boundary, s), path);
 }
 
-/** Shared Boundary/Strip knot rule; references are sampled before the authored endpoint blend. */
+/** The stations of a Boundary's vertices inside an interval, from the edge holding its start on. */
+function stationsInside(boundary: CompiledBoundary | null, start: number, end: number): number[] {
+  const stations: number[] = [];
+  if (boundary === null) return stations;
+  for (let i = boundaryEdgeAt(boundary.vertices, start) + 1; boundary.vertices[i]!.at.s < end; i++)
+    stations.push(boundary.vertices[i]!.at.s);
+  return stations;
+}
+
+/**
+ * Shared Boundary/Strip knot rule; references are sampled before the authored endpoint blend. `lines` makes the
+ * interval's lines, one from each vertex to the next, which a Strip's edges alone read.
+ */
 export function resolveLateralInterval(
   a: Lateral,
   b: Lateral,
@@ -73,10 +85,7 @@ export function resolveLateralInterval(
 ) {
   const left = lateralBoundary(a, start, end, lookup, aPath);
   const right = lateralBoundary(b, start, end, lookup, bPath);
-  const stops = new Set([start, end]);
-  for (const boundary of [left, right])
-    for (const vertex of boundary?.vertices ?? []) if (vertex.at.s > start && vertex.at.s < end) stops.add(vertex.at.s);
-  const vertices = [...stops]
+  const vertices = [...new Set([start, ...stationsInside(left, start, end), ...stationsInside(right, start, end), end])]
     .sort((a, b) => a - b)
     .map((s) => {
       const av = lateralAt(a, left, s),
@@ -89,21 +98,23 @@ export function resolveLateralInterval(
             : checkedLateral(s === start ? av : av + (bv - av) * ((s - start) / (end - start)), aPath),
       });
     });
-  const lines = vertices.slice(0, -1).map((vertex, i): StripEdgeLine => {
-    if (typeof a !== 'number' && sameReference(a, b)) {
-      const index = left!.vertices.findIndex((point) => point.at.s > vertex.at.s) - 1;
-      const from = left!.vertices[index]!,
-        to = left!.vertices[index + 1]!;
+  const lines = (): StripEdgeLine[] => {
+    // Following one reference, the interval's inner vertices are the Boundary's own, and its lines the Boundary's edges.
+    const own = typeof a !== 'number' && sameReference(a, b) ? { offset: a.offset, vertices: left!.vertices } : null;
+    const first = own ? boundaryEdgeAt(own.vertices, start) : 0;
+    return vertices.slice(1).map((next, i) => {
+      if (!own) return Object.freeze({ start: vertices[i]!.at.s, end: next.at.s, from: vertices[i]!.l, to: next.l });
+      const from = own.vertices[first + i]!,
+        to = own.vertices[first + i + 1]!;
       return Object.freeze({
         start: from.at.s,
         end: to.at.s,
-        from: from.l + a.offset,
-        to: to.l + a.offset,
-        anchored: true,
+        from: from.l + own.offset,
+        to: to.l + own.offset,
+        anchored: true as const,
       });
-    }
-    return Object.freeze({ start: vertex.at.s, end: vertices[i + 1]!.at.s, from: vertex.l, to: vertices[i + 1]!.l });
-  });
+    });
+  };
   return { vertices, lines };
 }
 

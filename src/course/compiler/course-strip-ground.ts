@@ -188,12 +188,22 @@ async function expandCourseStrips(
       const stops = [
         ...new Set([a.s, b.s, ...[left, right].flatMap((e) => e?.vertices.map((k) => k.at.s) ?? [])]),
       ].sort((a, b) => a - b);
+      // An edge's line at each stop in turn, read on from the last.
+      const reader = (edge: typeof left) => {
+        const lines = edge?.lines();
+        let k = 0;
+        return (s: number) => {
+          if (!edge || !lines) return null;
+          while (edge.vertices[k + 1]!.at.s <= s) k++;
+          return lines[k]!;
+        };
+      };
+      const leftAt = reader(left),
+        rightAt = reader(right);
       for (let j = 1; j < stops.length; j++) {
         const start = stops[j - 1]!,
           end = stops[j]!;
-        const select = (edge: typeof left) =>
-          edge === null ? null : edge.lines[edge.vertices.findIndex((k) => k.at.s > start) - 1]!;
-        const shape = { start, end, left: select(left), right: select(right) };
+        const shape = { start, end, left: leftAt(start), right: rightAt(start) };
         if (color !== null) add({ ...shape, value: color === 'transparent' ? null : color });
         if (value !== null) {
           if (color === null) track(shape);
