@@ -36,10 +36,9 @@ import { compileCourseSpriteObjects, compileCourseSpritePlacements } from './cou
 import { compileCourseGates } from './course-rules.js';
 import type { SurfaceMaterialCatalog } from '../surface-material.js';
 
-/** A Section compiled but not yet closed: its exit and appearance come when every Section is compiled. */
-interface OpenSection extends Omit<CompiledSection, 'exit' | 'appearance'> {
+/** A Section compiled but for its exit, which is set once the Section it leads to is compiled. */
+interface OpenSection extends Omit<CompiledSection, 'exit'> {
   exit: CompiledSection['exit'];
-  appearance: CompiledSection['appearance'];
 }
 
 /** Upper-level immutable product. Consumers receive its ordinary reader/data facets, never this root. */
@@ -195,14 +194,7 @@ async function compileSection(
     objects,
     crossings,
     parting: section.parting && compileCourseParting(section.parting, boundaries, `${path}/parting`),
-    // Set by `compileAppearance`, once every Section is compiled and before anything reads it.
-    appearance: null as unknown as OpenSection['appearance'],
-    // Set once every Section is compiled: the Link to the next.
-    exit: null,
-  };
-  /** Appearance compiles once every Section is compiled. */
-  const compileAppearance = () => {
-    const appearance = compileCourseAppearance(
+    appearance: compileCourseAppearance(
       section,
       length,
       assets,
@@ -215,14 +207,11 @@ async function compileSection(
       lines,
       physical.weather,
       { color, colorFrom, under },
-    );
-    result.appearance = appearance;
+    ),
+    // Set once every Section is compiled: the Link to the next.
+    exit: null,
   };
-  return {
-    section: result,
-    joints,
-    compileAppearance,
-  };
+  return { section: result, joints };
 }
 
 /**
@@ -287,7 +276,6 @@ export async function compileCourseDocument(
         path,
       );
     });
-    await compileStage(opened, slices, (open) => open.compileAppearance());
     const gates = compileCourseGates(
       document,
       type,

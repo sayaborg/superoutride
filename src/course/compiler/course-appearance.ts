@@ -186,25 +186,9 @@ export function compileCourseAppearance(
   }
   const sprites = placements.map(({ source: placement, path: at, at: position, l, image: asset }) => {
     const instance = resource(asset, placement.palette, `${at}/palette`);
-    // A movable placement's pieces' pictures share its palette; its standing picture and its pieces' each cast a
-    // shadow, its pieces' as its own does.
-    const movable = placement.body?.[0]!.movable ?? null;
-    if (movable !== null)
-      requireCourse(
-        asset.image.levels[0]!.shadow !== null,
-        `${at}/image`,
-        "A movable object's pictures have shadows",
-        'invalid_placement',
-      );
     // A movable object flies as its own picture, or as the pieces it breaks into (`brokenPieces`), each a plate seen
-    // at its steps (`piecePlates`); it flies, so it stands on its bottom edge.
-    if (movable !== null)
-      requireCourse(
-        asset.image.anchorY === asset.image.height - 0.5,
-        `${at}/image`,
-        'A picture not anchored at its bottom edge stands at height 0',
-        'invalid_placement',
-      );
+    // at its steps (`piecePlates`), in its palette.
+    const movable = placement.body?.[0]!.movable ?? null;
     const pieces =
       movable === null
         ? null
