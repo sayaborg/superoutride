@@ -14,6 +14,7 @@ import { takeFootShadows } from './shared/foot-shadows.js';
 import { clearGrids } from './shared/clear-grids.js';
 import { compileSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { authoredDocumentSource } from '../../src/content/document-catalog.js';
+import { readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { spriteTable } from './shared/sprite-rules.js';
 
@@ -29,13 +30,20 @@ async function authoredMaterials() {
 
 /**
  * A conversion's outputs and report from `set`, the shadows at its standing pictures' feet taken ([Shadows at the
- * feet](../../docs/original-road-data.md#shadows-at-the-feet)) and told in its report (`footShadows`).
+ * feet](../../docs/original-road-data.md#shadows-at-the-feet)) and told in its report (`footShadows`), and its courses
+ * as they are written, each read as the program reads one, by its id.
  */
 export async function raise(conversion: Conversion, set: RomSet) {
   const { outputs, report } = conversion(set);
   const footShadows = takeFootShadows(outputs);
   await clearGrids(outputs, await authoredMaterials());
-  return { outputs, report: { ...report, footShadows } };
+  const courses = new Map(
+    outputs.courses.map(({ name }) => {
+      const place = `courses/${name}.course.json`;
+      return [name, requireLoaded(readCourseDocumentBytes(outputs.bytes(place), originalFile(place)))];
+    }),
+  );
+  return { outputs, courses, report: { ...report, footShadows } };
 }
 
 /**
