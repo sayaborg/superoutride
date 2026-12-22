@@ -1,3 +1,5 @@
+import type { CourseLayout } from './viewer-layout.js';
+
 /** Where the course viewer stands, which its address names: a course, a Section of it and a station s there. */
 export interface CoursePlace {
   readonly course: string;
@@ -5,12 +7,19 @@ export interface CoursePlace {
   readonly s: number;
 }
 
-/** The place an address names (`course`, `section`, `s`), or null without a course. */
+/** The place an address names (`course`, `section`, `s`), or null without a course; `stationOf` admits it. */
 export function placeOf(search: string): CoursePlace | null {
   const parameters = new URLSearchParams(search);
   const course = parameters.get('course');
-  const s = Number(parameters.get('s'));
-  return course ? { course, section: parameters.get('section'), s: Number.isFinite(s) && s > 0 ? s : 0 } : null;
+  return course ? { course, section: parameters.get('section'), s: Number(parameters.get('s')) } : null;
+}
+
+/** The route station of `place` on its course's layout, or null where the course has no such Section or station. */
+export function stationOf(layout: CourseLayout, place: CoursePlace): number | null {
+  const placed = layout.sections.find(({ section }) => section.id === place.section);
+  return placed && place.s >= 0 && place.s <= placed.section.coordinates.domain.end
+    ? placed.routeStart + place.s
+    : null;
 }
 
 /** The address's parameters for a place, its station to the decimetre before it, so never past its Section's end. */

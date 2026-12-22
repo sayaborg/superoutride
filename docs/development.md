@@ -266,7 +266,8 @@ its changes are made from, applies them, and closes it.
 The course viewer shows a course in true perspective, from any angle, so its structure (a band repeating sideways, a
 picture folding at its anchor, a road coming near itself) can be judged; it edits nothing. It has one address, `course-viewer.html` at the site root (the game's DEV panel links to it as COURSE), which opens the course viewer of the build `version.txt` names,
 `build/<commit>/tools/course-viewer/course-viewer.html` (without `version.txt`,
-`dist/tools/course-viewer/course-viewer.html`). The address names the view's place, `?course=<id>&section=<id>&s=<m>` (the Section and station of its focus).
+`dist/tools/course-viewer/course-viewer.html`). The address names the view's place, `?course=<id>&section=<id>&s=<m>` (the Section and station of its focus);
+an address whose Section or station the course does not have opens the course at its start from above, and the page says so.
 
 The view offers every course its build's manifest delivers and loads only the chosen one, through the game's delivery
 (`loadDeliveredCourse`); how a course's elements are written (a repeat's original and copies) it reads from the delivered course document, which is the authored one. It adds nothing to the delivery. It lays the course out as the course map does (`courseMapRoute`: from the entry, one lap of a circuit,
@@ -426,7 +427,8 @@ into it. A point is moved a texel and a half along its facet's normal and compar
 the map over 3 by 3 texels, each a bilinear comparison; a cascade's last tenth blends into the next.
 
 **Export PNG** draws the current view again as a picture of its own, of the screen's shape and the width the page sets
-(4096 pixels at first, at most what the GPU draws), and saves it as a PNG file. It draws what the screen shows, by the
+(4096 pixels at first, at most what the GPU draws), and saves it as a PNG file named by the course, the mode (view or
+map) and the size drawn. It draws what the screen shows, by the
 same layers and settings, with the lines and labels as wide against the picture as on the screen, before the sky (where
 its layer is shown), a solid color or nothing (transparent), with shadow maps as fine against its pixels as the screen's
 against the screen's (at most 4096 texels a side); the terrain may draw one cell for every two of its pixels. The same
@@ -443,7 +445,7 @@ marks (Section ends, start, checkpoints and finish, the grid), the sky, and the 
 ground, the boards, the shadow pictures and the sky.
 
 The camera is a first-person one: it has a place and a direction (yaw and pitch) and no point it turns about; its pitch
-stays within ±89° (straight down for Top), and it may go under the ground to see what is hidden. With a mouse, the first
+stays within ±90° (straight down, as Top looks), and it may go under the ground to see what is hidden. With a mouse, the first
 button's drag turns it where it stands (across for yaw, up and down for pitch), and a double click on the view holds the
 pointer, so the mouse turns it without a drag until Esc lets go; W and S move it along its view (rising or falling with
 it), A and D sideways, E and Q straight up and down, five times as fast while Shift is held; the wheel sets the speed
@@ -465,7 +467,8 @@ fixed to the body as in the game); and the projection is perspective or parallel
 
 **Drive** sends one car along a lane of the Route with the camera on it, where the camera stood relative to the car
 when it set out (the game's camera's place, D_cam behind and h above its base point, when it starts from the game's
-camera); the car keeps to its lane's centre, along it and pitched to the road's grade, with no spring, and the camera
+camera); the car keeps to its lane's centre, facing the way it goes (along it, or across to another) and pitched to the road's
+grade that way, with no spring, and the camera
 keeps its height above the road and its direction against the road. Its lane is one of those at the slider's station,
 numbered from the left (the one nearest the centreline that has room for a car 1.8 m wide at first), carried along the
 Route by the race's rule for a driver's lane (`createCourseLaneField`'s `carry` and `targetL`: across each seam the
@@ -473,7 +476,8 @@ lane continues); where its lane ends ahead (narrower than the
 car, or at a seam it does not continue across) it moves to the lane beside it that continues, as a driver's path
 offset moves, by a cosine blend over `max(30 m, speed × 1.5 s)` (`PATH_OFFSET`). Its speed is set in km/h (120 at
 first, 0 to 400). A circuit's car laps on, any other stops at the Route's end; the slider and its station follow the
-car. Looking round and moving by hand while it goes change the camera's place on the car, which it then keeps. In the
+car. Looking round and moving by hand while it goes change the camera's place on the car, which it then keeps; choosing a
+view or a place (the slider, Top, Side, the game's camera, "Look here") ends it. In the
 course map and under a height scale it rides the stretched road. A tap on a board shows its data (kind,
 position, height, image and palette, its placement and repeat, its Section), and "Look here" puts it at the middle of
 the view, the camera looking as it does, 20 m before it. The view is fitted to the game's 320 by 240 frame at its
