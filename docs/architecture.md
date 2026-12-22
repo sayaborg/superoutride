@@ -133,9 +133,9 @@ create a supporting surface. Contact and recovery rules are owned by
 drivers and race facts alike. Only the runtime's `refresh` moves the resident stretch on, as the loading coverage
 requires, letting go the occurrences behind it; neither of its ends moves back. What a run keeps of its road is thus
 that of its field's spread and the coverage, however many laps it drives. No actor creates a
-coordinate wrapper. The scene rebuilds its sprite list when the Route's occurrences change. A fact that outlives an
-occurrence is kept by what it is a fact of: a knocked object by its Section
-([Roadside objects](content-and-gameplay.md#roadside-objects)), a run's records by its lap.
+coordinate wrapper. The scene rebuilds its sprite list when the Route's occurrences change. What becomes of the
+things on an occurrence goes with it ([Roadside objects](content-and-gameplay.md#roadside-objects)); a run's records are
+kept by their lap.
 
 One loading coverage record (`resolveLoadingCoverage`) derives the stretch's forward and rear extents once from four
 inputs: the live window (`RUN_RULE_LIMITS.liveWindow`, 300 m of Route either way of the player, in which rivals and
@@ -937,7 +937,7 @@ and never vehicle state or a model. The race copies them at the end of every adv
 once at creation and after a manual recovery. They are borrowed: the race overwrites the same objects on the next
 advance, so consumers read them before then. Display, the camera and audio read only these observations. `observe()` returns the player's observation and those of rivals and,
 in a separate list, of traffic on the resident window, the one residency decision; displays draw and voice rivals and
-traffic by the same rules. `observe()` also lists the movable objects the race has knocked (Section, object index,
+traffic by the same rules. `observe()` also lists the movable objects the race has knocked (occurrence, object index,
 flying or landed, position and height); the course scene draws every other movable placement standing and each knocked
 one, by its Section's appearance's picture of the object (`objectPictures`), at its observed place in its flying or landed picture, so the race owns where an object is and view only how it
 looks. View owns rival sprite selection and assembly. Course owns VehicleWorld, surface

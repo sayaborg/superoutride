@@ -20,15 +20,18 @@ const body = (id, s, l, from = s) => ({
   contactForce: { x: 0, y: 0, z: 0 },
 });
 
-/** A straight road 100 m long whose Section holds `parts`, as its contacts read it. */
-function road(parts) {
+/** A straight road of `laps` laps of a Section 100 m long that holds `parts`, each 4 m up, as its contacts read it. */
+function road(parts, laps = 1) {
   const section = { id: 'road', coordinates: { domain: { start: 0, end: 100 } }, objects: [], crossings: [], ...parts };
-  const occurrence = { section, ordinal: 0, start: 0, end: 100, lateralOrigin: 0, heightOrigin: 0 };
+  const occurrences = Array.from({ length: laps }, (_, ordinal) => {
+    const start = 100 * ordinal;
+    return { section, ordinal, start, end: start + 100, lateralOrigin: 0, heightOrigin: 4 * ordinal };
+  });
   return {
-    route: { at: () => occurrence, occurrences: [occurrence] },
+    route: { occurrences },
     coordinates,
-    height: { sample: () => 0 },
-    extent: { start: 0, end: 100 },
+    height: { sample: (s) => 4 * Math.floor(s / 100) },
+    extent: { start: 0, end: 100 * laps },
     faces: createContactFaces(coordinates, RESPONSE),
     step: STEP,
     log: quiet,
@@ -79,6 +82,45 @@ test('a movable object two vehicles hit in one step takes both pushes', () => {
   );
   assert.ok(forces[0] !== 0 || forces[1] !== 0, 'the first is pushed');
   assert.ok(forces[2] !== 0 || forces[3] !== 0, 'the second is pushed');
+});
+
+test("what becomes of an object is its own lap's: the next lap meets it standing, and its pieces go with its lap", () => {
+  const pieces = [{ across: 0, up: 0, centreAcross: 0, centreUp: 0 }];
+  const movable = { mass: 10, launchRadians: 0.5, centreHeight: 0.5, pieces, near: null };
+  const near = { meters: 5, speedS: 0, speedL: 1, speedY: 1, between: null };
+  const objects = [
+    { s: 10, l: 0, width: 1, bottom: 0, top: 1, movable },
+    { s: 20, l: 5, width: 1, bottom: 0, top: 1, movable: { ...movable, near } },
+  ];
+  const laps = road({ objects }, 3);
+  const placed = createRoadsideObjects(laps);
+  const standing = () => {
+    const seen = [];
+    placed.sight(-Infinity, Infinity, (s) => seen.push(s));
+    return seen;
+  };
+  // Hit in the second lap, and come near enough there to start the other, while all three laps are held.
+  for (const s of [109.2, 116]) {
+    const one = body('one', s, 0.2, s - 0.1);
+    Object.assign(one.vehicle, { y: 4, velocityZ: 6 });
+    placed.contacts([one]);
+    placed.advance();
+  }
+  assert.deepEqual(standing(), [10, 20, 210, 220]);
+  assert.deepEqual(
+    placed.knocked.map(({ occurrence, object }) => [occurrence.ordinal, object]),
+    [
+      [1, 0],
+      [1, 1],
+    ],
+  );
+  for (let step = 0; step < 600; step++) placed.advance();
+  // Each has landed once, on its own lap's road.
+  assert.ok(placed.knocked.every(({ state, y }) => state === 'landed' && y === 4));
+  laps.route.occurrences.splice(0, 2);
+  placed.advance();
+  assert.equal(placed.knocked.length, 0);
+  assert.deepEqual(standing(), [210, 220]);
 });
 
 test('a contact begins with its first push', () => {

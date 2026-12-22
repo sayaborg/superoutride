@@ -361,9 +361,9 @@ collides. Vehicles meet standing objects as they meet each other
 expanded sprites, is its appearance's (`objectPictures`, in the objects' order), never the object's: a picture only
 drawn, placed anywhere among them, moves no object's data and no course [identity](#compiled-identity-and-project-publication).
 
-An object is identified by its Section and its index among that Section's solid objects: every occurrence of a Section
-holds the same objects, so a Section met again meets, and keeps knocked, the same ones. The race keeps the knocked
-movable objects by that identity; a standing object has no state. One search finds the standing objects near a stretch
+An object is identified by its occurrence and its index among that occurrence's Section's solid objects. Whatever
+becomes of it, knocked, started or landed, belongs to that passing of the Section: once the occurrence leaves the resident
+Route it is gone, and the next occurrence, the next lap's, meets the object standing. A standing object has no state. One search finds the standing objects near a stretch
 of Route: those of the resident occurrences whose route stations lie in it, across seams; drivers' sightings,
 placement and contacts all use it. In the step vehicles push a movable object it is knocked: it takes the opposite of
 the sum of its pushes on them as its horizontal force, and an upward force of that force times `tan(launchDegrees)`,
@@ -377,20 +377,17 @@ for its centre's place r from the object's: as the centres, each weighed by its 
 pieces' momenta sum to the object's, and every piece turns alike. Flying, each piece is a point the air never catches,
 under gravity alone (`VEHICLE_GRAVITY`), on its route position and height, stepped with the fixed step by the one
 flight every flying point takes ([Flight](puffs.md#flight)); limits and other objects do not act on it. In the step
-its height reaches the road height at its station it lands: it stays there, no longer solid, for the rest of the run,
+its height reaches the road height at its station it lands: it stays there, no longer solid, while its occurrence is held,
 outside the Route or off any material included; a plate lands lying face up (its turn π / 2) and turns no more. The
-race publishes each knocked object's pieces, each with its Section, object index, piece index, state (flying or
-landed), turn (null for an object started, whole) and place: its route position and height while flying, and once
-landed the Section and Section coordinates it lies at. The view draws a plate at the step nearest its turn less the
+race publishes each knocked object's pieces, each with its occurrence, object index, piece index, state (flying or
+landed), turn (null for an object started, whole), route position and height. The view draws a plate at the step nearest its turn less the
 camera's elevation over it: lying, the camera's elevation picks how flat it is seen.
 
 A movable object with a `near` start is also started: in the step a vehicle comes within `meters` before it along the
 Route (from where the vehicle was to `meters` past where it is), before any contact, it sets off whole, as its own
-picture, at its speeds along, across and up (walking, mirrored while it walks back the way it did not set off), and stands no more in that occurrence. Started upward, it flies and lands as
+picture, at its speeds along, across and up (walking, mirrored while it walks back the way it did not set off). Started upward, it flies and lands as
 a knocked piece; started level, it is carried at its speeds at its height over the road and never lands
-([Points](puffs.md#points)). The race keeps a started object by its occurrence, not its Section: once that occurrence
-leaves the resident Route the object is gone, and the next occurrence of its Section meets it standing. The race
-publishes it with the knocked pieces.
+([Points](puffs.md#points)). The race publishes it with the knocked pieces.
 
 ### Treads
 
