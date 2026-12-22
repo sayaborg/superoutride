@@ -4,6 +4,7 @@
  * is shown in, on the texel grid of its pixels at the road's scale, by the sprites' rules. The pictures are the ROMs',
  * provisional: the product draws its own.
  */
+import { drawnName } from '../../graphics/sprite-mirror.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
@@ -71,10 +72,9 @@ export interface PictureUse {
  */
 export function pictureName(use: Pick<PictureUse, 'sizes' | 'units' | 'mirrored' | 'strip'>) {
   const list = use.sizes.toString(16).padStart(5, '0');
-  const mirrored = use.mirrored ? '-mirrored' : '';
-  if (use.strip) return `toutrun-strip-${list}${mirrored}`;
+  if (use.strip) return drawnName(`toutrun-strip-${list}`, use.mirrored);
   const scale = use.units === 2 ? '' : `-u${Math.round(use.units * 1000)}`;
-  return `toutrun-${list}${scale}${mirrored}`;
+  return drawnName(`toutrun-${list}${scale}`, use.mirrored);
 }
 
 /** A picture's pixels: its largest size's, a strip's nearest size's (its edge nearest the road on the left). */

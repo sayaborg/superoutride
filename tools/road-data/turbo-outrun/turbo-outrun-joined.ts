@@ -4,6 +4,7 @@
  * data](../../../docs/turbo-outrun-road-data.md#things-of-several-pieces)): its placements' pieces joined into one picture
  * each, named as met across its legs, and the pictures built from the ROMs' pixels once every leg is laid.
  */
+import { drawnName, reflectionName } from '../../graphics/sprite-mirror.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import {
@@ -132,7 +133,7 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
 
   // The plan over every leg ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)),
   // a piece its size list, mirrored or not.
-  const planId = (p: Placed) => `${p.id}${p.placement.use.mirrored ? '-mirrored' : ''}`;
+  const planId = (p: Placed) => drawnName(p.id, p.placement.use.mirrored);
   let plans: RoadPlan[] = [];
   const plan = (legs: readonly (readonly PlacedObject[])[]) => {
     const placed = legs.map((placements) => placements.map(placedPiece));
@@ -174,7 +175,7 @@ export function turboOutrunJoining(main: Uint8Array, words: Uint32Array, metres:
           (a) => !a.mirrors && keyOf(members, laid, true) === mirrorKey(a),
         );
         const stem = `toutrun-joined-${members[0]!.id}`;
-        let name = reflected ? `${reflected.name}-mirrored` : stem;
+        let name = reflected ? reflectionName(reflected.name) : stem;
         for (let n = 2; !reflected && named.has(name); n++) name = `${stem}-${n}`;
         named.add(name);
         arrangement = {

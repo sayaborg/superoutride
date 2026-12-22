@@ -51,6 +51,8 @@ test('the course texts name every course once and admit only what the screens ca
   const product = admitted(document(entry('tsukuba'), entry('outrun-a')), ['tsukuba-product']);
   assert.equal(product.byCourse.get('tsukuba-product').name, 'TSUKUBA');
   assert.equal(product.unraised, 1);
+  // An entry a product course's id would name is never read, so it is refused.
+  assert.equal(admitted(document(entry('tsukuba-product')), ['tsukuba-product']).path, '/courses/0/id');
   // Each failure names what fails.
   assert.deepEqual(admitted(document(entry('tsukuba')), ['tsukuba', 'outrun-a']), {
     path: '/courses',
