@@ -95,6 +95,26 @@ test('what a run of a course reads is that course and the vehicles of the conten
   assert.deepEqual(await vehicles(inputs), await vehicles(content));
 });
 
+test('a course refused in the whole content is refused alike alone, at the same place', async () => {
+  const path = `originals/courses/${COURSE}.course.json`;
+  const car = { vehicle: 'NO_SUCH_CAR', palette: 'red', lateral: -10, to: 10 },
+    place = { at: { joint: 's0', offset: 200 }, near: { meters: 100, along: 0, across: 5, up: 0 } };
+  for (const [code, at, breakSection] of [
+    ['invalid_lane', '/sections/0/lanes', ({ plan }) => (plan.find(({ kind }) => kind === 'arc').radius = 5)],
+    ['asset_missing', undefined, ({ sprites }) => (sprites[0].image = 'no-such-image')],
+    ['unresolved_reference', '/sections/0/strips/0/material', ({ strips }) => (strips[0].material = 'no-such')],
+    ['unresolved_reference', '/sections/0/crossings', ({ crossings }) => crossings.push({ ...car, ...place })],
+  ]) {
+    const document = await readJson(path);
+    breakSection(document.sections[0]);
+    const broken = await slice([[path, bytes(document)]]);
+    const alone = await compileRunInputs(broken, [COURSE]);
+    assert.equal(alone.ok, false);
+    assert.deepEqual([alone.diagnostics[0].code, alone.diagnostics[0].path], [code, at]);
+    assert.deepEqual(alone, await compileContent(broken));
+  }
+});
+
 test('a compile takes only the content it is recorded against', async () => {
   // The same files: what a run of the course reads compiles, though one it does not read is another.
   compiled(await compileRunInputs(storeAsRecorded(await reworded(), recorded), [COURSE]));
