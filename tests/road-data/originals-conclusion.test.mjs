@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -27,7 +27,7 @@ async function place() {
           }),
       ),
     );
-  return { files };
+  return { root, files };
 }
 
 const raised = (overrides = {}) => ({
@@ -69,4 +69,14 @@ test('a sound raise is written whole, or with a check named where the place diff
   assert.deepEqual(await files(), { 'courses/a.course.json': 'new', 'images/x.json': 'x' });
   const again = await concludeOriginals(raised({ writes: new Map() }), true, ['x']);
   assert.deepEqual([again.ok, again.written], [true, false]);
+});
+
+test('a sound raise makes a place that is not there', async () => {
+  const { root, files } = await place();
+  await rm(path.join(root, 'content/originals'), { recursive: true });
+  const checked = await concludeOriginals(raised(), true, ['x']);
+  assert.deepEqual([checked.ok, checked.written, checked.extra], [false, false, []]);
+  const written = await concludeOriginals(raised(), false, ['x']);
+  assert.deepEqual([written.ok, written.written], [true, true]);
+  assert.deepEqual(await files(), { 'courses/a.course.json': 'new' });
 });

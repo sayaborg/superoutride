@@ -2,10 +2,10 @@
  * What a conversion writes ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)):
  * the files it raises from the ROMs, each by its path in the originals' place, saved or compared together.
  */
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { applyContentChanges, ioFailure } from '../node/node-content-store.js';
+import { applyContentChanges, createNodeContentStore, ioFailure } from '../node/node-content-store.js';
 import { ORIGINALS_PLACE } from '../authoring/content-places.js';
 import type { RomSet, RomSource } from './shared/rom-set.js';
 import { command, readSource, zipOptions, type RoadDataCommand } from './road-data-commands.js';
@@ -17,10 +17,9 @@ import { authoredDocumentSource } from '../../src/content/document-catalog.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
 import { spriteTable } from './shared/sprite-rules.js';
 
-/**
- * A conversion's outputs and report from `set`, the shadows at its standing pictures' feet taken ([Shadows at the
- * feet](../../docs/original-road-data.md#shadows-at-the-feet)) and told in its report (`footShadows`).
- */
+/** The content of the working directory. */
+const contentRoot = () => pathToFileURL(`${path.resolve('content')}/`);
+
 /** The authored surface materials, which the courses' grids are read on (`clearGrids`). */
 async function authoredMaterials() {
   const path = 'content/materials/surface.json';
@@ -28,6 +27,10 @@ async function authoredMaterials() {
   return requireLoaded(compileSurfaceMaterials([source]));
 }
 
+/**
+ * A conversion's outputs and report from `set`, the shadows at its standing pictures' feet taken ([Shadows at the
+ * feet](../../docs/original-road-data.md#shadows-at-the-feet)) and told in its report (`footShadows`).
+ */
 export async function raise(conversion: Conversion, set: RomSet) {
   const { outputs, report } = conversion(set);
   const footShadows = takeFootShadows(outputs);
@@ -84,7 +87,7 @@ export function writeOriginals(writes: ReadonlyMap<string, Uint8Array>, removals
       ...removals.map((place) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes: null })),
     ],
     // The `content/` the place was read from (`originalFile`).
-    pathToFileURL(`${path.resolve('content')}/`),
+    contentRoot(),
   );
 }
 
@@ -109,13 +112,10 @@ export function outputsDiagnostics(
   ];
 }
 
-/** Every file in the originals' place, by its path there. */
-export async function placedOriginals(): Promise<string[]> {
-  const root = originalFile('');
-  return (await readdir(root, { recursive: true, withFileTypes: true }))
-    .filter((entry) => entry.isFile())
-    .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
-    .sort();
+/** Every file in the originals' place, by its path there; none where the place is not there yet. */
+async function placedOriginals(): Promise<string[]> {
+  const paths = await createNodeContentStore(contentRoot()).paths(ORIGINALS_PLACE);
+  return paths.map((found) => found.slice(ORIGINALS_PLACE.length + 1));
 }
 
 /**
