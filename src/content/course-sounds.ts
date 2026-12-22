@@ -1,9 +1,9 @@
 import { readArray, readDocument, readString, requireAdmission } from '../core/admission.js';
-import { COURSE_DOCUMENT_LIMITS } from '../course/course-limits.js';
-import { courseTextId } from './course-texts.js';
+import { courseTextId, readCourseTextId } from './course-texts.js';
 
 /**
- * A course's sounds, kept outside its course document: the courses it serves (an original's courses share one) and the
+ * A course's sounds, kept outside its course document: the courses it serves (an original's courses share one, and a product course
+ * takes its original's) and the
  * race tracks they play, in order. The jingles are the game's effects until their fields are made.
  */
 export interface CourseSounds {
@@ -30,12 +30,7 @@ export function readCourseSounds(input: unknown, tracks: readonly string[]): Cou
     COURSE_SOUNDS_FORMAT.format,
     COURSE_SOUNDS_FORMAT.version,
   );
-  const courses = readArray(
-    data.courses,
-    '/courses',
-    (value, at) => readString(value, at, { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits }),
-    { min: 1 },
-  );
+  const courses = readArray(data.courses, '/courses', readCourseTextId, { min: 1 });
   unique(courses, '/courses', 'course');
   const race = readArray(
     data.race,

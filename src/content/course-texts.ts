@@ -35,15 +35,8 @@ export function readCourseTexts(input: unknown): readonly CourseText[] {
       '/courses',
       (value, at) => {
         const entry = readRecord(value, at, ['id', 'name', 'description']);
-        const id = readString(entry.id, `${at}/id`, { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits });
-        requireAdmission(
-          productOf(id) === null,
-          'invalid_value',
-          `${at}/id`,
-          "A product course takes its original's entry",
-        );
         return Object.freeze({
-          id,
+          id: readCourseTextId(entry.id, `${at}/id`),
           name: courseTextString(entry.name, `${at}/name`, COURSE_TEXT_LIMITS.nameCodeUnits),
           description: courseTextString(
             entry.description,
@@ -61,6 +54,12 @@ export function readCourseTexts(input: unknown): readonly CourseText[] {
 const PRODUCT = '-product';
 /** The id of the original the product course `courseId` is made from, or null where it is none. */
 const productOf = (courseId: string) => (courseId.endsWith(PRODUCT) ? courseId.slice(0, -PRODUCT.length) : null);
+/** The id of a course that text or sounds are written for: never a product course's, which takes its original's. */
+export function readCourseTextId(value: unknown, path: string): string {
+  const id = readString(value, path, { maxLength: COURSE_DOCUMENT_LIMITS.idCodeUnits });
+  requireAdmission(productOf(id) === null, 'invalid_value', path, "A product course takes its original's entry");
+  return id;
+}
 /** The course whose text and sounds `courseId` takes: a product course its original's. */
 export const courseTextId = (courseId: string) => productOf(courseId) ?? courseId;
 

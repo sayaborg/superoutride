@@ -5,6 +5,7 @@ import { compileCourseIndex, loadCourseIndex, readCourseIndex } from '../../src/
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts';
+import { withCourses } from './ring-course.mjs';
 import { COURSE_FIGURES, createCourseFigures } from '../../src/course/course-figures.js';
 
 const content = await readDeliveredContent();
@@ -39,12 +40,9 @@ test("a circuit's figures: its profile from its start, its climb over it, and it
   assert.deepEqual(entry.figures.road.lanes, road.lanes);
 });
 
-test('every delivered course has figures: a level road has no climb, and a road with bends a tightest radius', () => {
-  for (const { id, figures } of courses) {
-    assert.equal(figures.climbMeters === 0, figures.steepestGrade === 0, id);
+test('every delivered course has figures, and a road with bends has a tightest radius', () => {
+  for (const { id, figures } of courses)
     assert.equal(figures.tightestRadiusMeters === null, figures.corners.left + figures.corners.right === 0, id);
-    assert.equal(figures.climbMeters === 0, figures.ascentMeters + figures.descentMeters === 0, id);
-  }
   // OUTRUN's roads part on the way to their goals, and ENDURO RACER's runs mostly on dirt.
   const of = (id) => courses.find((course) => course.id === id).figures;
   assert.ok(of('outrun-a').partings > 0);
@@ -128,17 +126,37 @@ function bandedRing() {
   return normalizeCoursePositions(document).document;
 }
 
-test('an index is made only as it is read, however little of a road a surface covers', async () => {
-  const template = content.manifest.files.find((file) => file.kind === 'course' && file.id === 'tsukuba');
-  const delivered = {
-    ...content,
-    manifest: { ...content.manifest, files: [...content.manifest.files, { ...template, id: 'ring' }] },
-    bytes: async (kind, id) =>
-      kind === 'course' && id === 'ring'
-        ? new TextEncoder().encode(JSON.stringify(bandedRing()))
-        : content.bytes(kind, id),
+test('a road climbs where it has a grade, however little: the index rounds each by itself', async () => {
+  const ring = (rise) => {
+    const document = bandedRing();
+    // The first straight, level at its ends, rises by `rise` to its middle and falls again.
+    const [first] = document.sections;
+    const knot = (offset, y) => ({ at: { joint: 's0', offset }, y, curveLength: 20 });
+    first.profile.splice(1, 0, knot(1000, 0), knot(2400, rise), knot(3800, 0));
+    return normalizeCoursePositions(document).document;
   };
-  const course = await loadDeliveredCourse(delivered, 'ring', await loadSurfaceMaterials(content));
+  const materials = await loadSurfaceMaterials(content),
+    text = new Map([['ring', { name: 'RING', description: 'A ring.' }]]);
+  for (const [rise, delivered] of [
+    [0, 0],
+    [0.04, 0],
+    [40, 40],
+  ]) {
+    const course = await loadDeliveredCourse(withCourses(content, { ring: ring(rise) }), 'ring', materials);
+    const figures = createCourseFigures(course);
+    for (const value of [figures.climbMeters, figures.steepestGrade, figures.ascentMeters, figures.descentMeters])
+      assert.equal(value > 0, rise > 0, `${rise} m`);
+    const [entry] = compileCourseIndex([course], text, new Map([['ring', []]])).value.courses;
+    assert.ok(Math.abs(entry.figures.climbMeters - delivered) < 0.2, `${rise} m`);
+  }
+});
+
+test('an index is made only as it is read, however little of a road a surface covers', async () => {
+  const course = await loadDeliveredCourse(
+    withCourses(content, { ring: bandedRing() }),
+    'ring',
+    await loadSurfaceMaterials(content),
+  );
   const text = new Map([['ring', { name: 'RING', description: 'A ring.' }]]);
   const compiled = compileCourseIndex([course], text, new Map([['ring', []]]));
   assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));

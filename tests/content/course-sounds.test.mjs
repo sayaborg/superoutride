@@ -15,6 +15,9 @@ test('course sounds admit their courses and known race tracks, each once', () =>
     [['a'], ['one', 'one'], 'duplicate_id'],
     [['a', 'a'], ['one'], 'duplicate_id'],
     [['a'], [], 'invalid_shape'],
+    // A product course's own would never be played: it plays its original's.
+    [['a-product'], ['one'], 'invalid_value'],
+    [['a', 'a-product'], ['one'], 'invalid_value'],
   ])
     assert.throws(
       () => readCourseSounds(document(courses, race), tracks),
