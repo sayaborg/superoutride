@@ -8,6 +8,7 @@
 import { instruction, long, sword } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { TopSpeedRecord } from './top-speed-road.js';
+import { descriptorOfCode } from './top-speed-things.js';
 
 /** A lane's laterals. */
 const LANE = 0x4a0;
@@ -91,7 +92,6 @@ const longOf = ([high, low]: readonly number[]) => high! * 0x10000 + low!;
 function tables(sub: Uint8Array) {
   return {
     patterns: longOf(instruction(sub, 0x67fe, [0x267c, null, null], 'the patterns (movea.l)')),
-    indices: longOf(instruction(sub, 0x688e, [0x247c, null, null], "the codes' descriptors (movea.l)")),
     pushes: longOf(instruction(sub, 0x68a6, [0x247c, null, null], 'the pushes outward (movea.l)')),
     boxes: longOf(instruction(sub, 0x7652, [0x207c, null, null], 'the hit boxes (movea.l)')),
     bumps: longOf(instruction(sub, 0x7772, [0x227c, null, null], 'the things that only bump a car (movea.l)')),
@@ -166,7 +166,7 @@ export function topSpeedPlacements(sub: Uint8Array) {
   for (const at of [0x6a12, 0x6a5a, 0x6b12, 0x6b72, 0x6ba4])
     instruction(sub, at, [0x6100, 0x6bb0 - at - 2], "a record's bank, but a tunnel's (bsr)");
   const t = tables(sub);
-  const indexOf = (code: number) => sub[t.indices + (code & 0xfff)]!;
+  const indexOf = descriptorOfCode(sub);
   const box = (index: number) => {
     const b = long(sub, t.boxes + 4 * index);
     return { half: 0x100 + (b & 0xffff), depth: 0x100 + (b >>> 16) };
