@@ -274,9 +274,7 @@ lateral, stage and its road shown: no yaw, pitch, horizon or right angle's turn 
 Each road CPU draws its road's 92 rows up from the nearest at depths from its table (R1 0x3232, R2 0x3236; the `lea` at
 R1 0x2A66), each added to the car's position: the depth of the row k above the nearest is a pinhole's, behind × k ÷
 (rows − k), every one within its rounding (`depthPinhole`): its nearest row 92.70 rows below the horizon, the eye 374.5
-positions behind it. Its screen is read by a camera at this game's focal length where that pinhole lies, tilting with
-the road (`cisco-heat-camera`, [Cameras](original-road-data.md#profile-from-the-originals-screen)): 6.07 m behind the
-car and 2.51 m above the road, at 16.2 mm a position.
+positions behind it (`cisco-heat-camera`): 6.07 m behind the car at 16.2 mm a position.
 
 ## Its skies
 

@@ -805,7 +805,6 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
     height above the road at the bike ([ENDURO RACER's screen](enduro-racer-road-data.md#enduro-racers-screen)).
   - _FINAL LAP 2's_ at this game's focal length: level, at its pinhole, a line on its row by its height above the road
     at the position ([its heights](final-lap-2-road-data.md#its-heights)).
-  - _CISCO HEAT's_ at this game's focal length: tilting, where its pinhole lies, as its chapter gives it.
 - **Measure** (`screenMeasure`). Each frame, on the original's rows, each screen against its own level road, both ways:
   - _Row steps:_ the measure makes its choices (which whole row a line takes and whether it is seen, whether a frame
     shows a hill) on the original's exact values: its rows, whole steps of 1/8192 row (`ROW_STEPS`), and its lines'
