@@ -1,4 +1,4 @@
-import { admit, requireAdmission, type AdmissionResult } from '../core/admission.js';
+import { admit, AdmissionError, requireAdmission, type AdmissionResult } from '../core/admission.js';
 import type { TrafficSettings } from '../course/run-rules.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { courseStartGrid, type CompiledGridSlot } from '../course/compiler/course-rules.js';
@@ -56,20 +56,32 @@ export interface RunMessage {
   readonly text: string;
 }
 
+/** Where on the run's Route an entry appearing on the road appears (`appearancePlace`). */
+export interface PlannedAppearance {
+  /** Metres from the player along the road, ahead positive and behind negative. */
+  readonly offset: number;
+  /** Its lane's index in the Section that begins at route station `from`, and the station its place opens at. */
+  readonly lane: number;
+  readonly from: number;
+  readonly opening: number;
+}
+
 /** Where and when a competitor takes part in a run, as its plan settles it. */
 export interface EntryPart {
   /** Its run ID: `PLAYER`, or `RIVAL_nn` in field order; an entry coming in again is a new rival with its own ID. */
   readonly id: string;
   /** The grid slot of a competitor taking part from STAGE 1; null for one appearing on the road or a CHASE rival. */
   readonly slot: CompiledGridSlot | null;
-  readonly appears: RoadAppearance | null;
+  readonly appears: PlannedAppearance | null;
   /**
    * A CHASE rival's: the grid slot it passes the player in, the one after the player's (or, after the last, the one
    * before it); null for every other entry.
    */
   readonly beside: CompiledGridSlot | null;
   /** The stages the competitor takes part in; null for the whole run. */
-  readonly stages: StageInterval | null;
+  readonly stages: Pick<StageInterval, 'first' | 'last'> | null;
+  /** The route station of the parting it leaves the run at; null where it drives through its last stage. */
+  readonly leavesAt: number | null;
   /** What it says as it joins or parts from the run; null for nothing (the player's). */
   readonly messages: RunMessages | null;
 }
@@ -228,6 +240,9 @@ interface FieldEntry<V extends VehicleId | null = VehicleId> {
   readonly source: { readonly path: string; readonly joining: number | null };
 }
 
+/** A field entry with its appearance and its leaving placed on the run (`placeOnRun`). */
+type PlacedEntry = Omit<FieldEntry, 'stages' | 'appears'> & Pick<EntryPart, 'stages' | 'appears' | 'leavesAt'>;
+
 /** The sessions a class offers: RACE and, on a class of its own courses, TIME ATTACK. */
 export const classSessions = (runClass: SeriesClass): readonly Session[] =>
   runsAnyCourse(runClass) ? ['RACE'] : ['RACE', 'TIME_ATTACK'];
@@ -244,9 +259,8 @@ export const classSessions = (runClass: SeriesClass): readonly Session[] =>
  * entry naming none. Its run, laid once to its laps' finish (`layCourseRun`), places its stages, forks and appearances
  * as the race places them. Every grid entry's slot is in the grid it starts from, a CHASE rival has the slot beside the
  * player's, a bike candidate of a field not all bikes does not start on a course with a bike grid (whose reference run
- * starts from that grid), every entry's stages lie in the run and its fork in its last stage, every appearing entry has
- * its place in its first stage for its vehicle (`appearancePlace`), and each rank limit names a race gate with N below
- * the field size.
+ * starts from that grid), every entry's stages, appearance and leaving have their places on the run (`placeOnRun`), and
+ * each rank limit names a race gate with N below the field size.
  *
  * Three starts, each one rule: RACE starts the class's field as the class places it (`classGridSlots`); TIME ATTACK
  * starts the player alone in the first slot (`alonePlan`) without traffic, clock or rank limits; a reference run starts
@@ -289,10 +303,10 @@ export function planRun(
     const bikesOnly = authored.every((entry) => bike(entry.vehicle));
     const grid = courseStartGrid(course.gates, bikesOnly);
     // A class of any course runs the entries its grid holds on each course; a class of its own fits its grid.
-    const field = runsAnyCourse(runClass)
+    const entries = runsAnyCourse(runClass)
       ? authored.filter((entry) => entry.slot === null || entry.slot < grid.length)
       : authored;
-    for (const entry of field)
+    for (const entry of entries)
       requireAdmission(
         entry.slot === null || entry.slot < grid.length,
         'invalid_value',
@@ -315,7 +329,9 @@ export function planRun(
         `${candidate} starts from the bike grid of ${course.id}, where only a field of bikes starts`,
       ),
     );
-    admitStages(field, course, run, definitionOf);
+    const field = entries.map((entry) =>
+      placeOnRun(entry, course, run, definitionOf(entry.vehicle)!.compiledVehicle.footprint),
+    );
     const gates = new Set(
       course.gates.intervals
         .flatMap(({ checkpoints, finish }) => [...checkpoints, ...(finish ? [finish] : [])])
@@ -341,6 +357,7 @@ export function planRun(
       appears: null,
       beside: null,
       stages: null,
+      leavesAt: null,
       messages: null,
       source: slots.own.source,
     });
@@ -369,6 +386,7 @@ export function planRun(
             beside:
               slot === null && entry.appears === null ? (grid[slots.player + 1] ?? grid[slots.player - 1]!) : null,
             stages: entry.stages,
+            leavesAt: entry.leavesAt,
             messages: runMessages(entry.messages, definitionOf(entry.vehicle)!),
             source: entry.source,
           }),
@@ -460,6 +478,7 @@ export function referencePlan(
     appears: null,
     beside: null,
     stages: null,
+    leavesAt: null,
     messages: null,
     source: null,
   });
@@ -514,11 +533,7 @@ function ownRoadEntries(
           last,
           fork: parting
             ? route.occurrences.filter(
-                (o) =>
-                  o.start > coming.s &&
-                  o.start <= parting.start &&
-                  lines.stageAt(o.start) === last &&
-                  o.section.parting,
+                (o) => o.start <= parting.start && lines.stageAt(o.start) === last && o.section.parting,
               ).length
             : null,
         }),
@@ -540,52 +555,61 @@ function ownRoadEntries(
 }
 
 /**
- * Admit the field's stages on its run: each lies in the run, each fork in its last stage, and each appearing entry has
- * its place in its first stage for its vehicle; a diagnostic names the entry's place in its series document, and for
- * an entry coming in at a joining of its course, which joining.
+ * Place a field entry on its run, for its vehicle `width` wide: its stages lie in the run; an appearing entry has its
+ * place in its first stage (`appearancePlace`); and one leaving at a fork leaves at a parting of its last stage, beyond
+ * the place it appears at. The race reads the places alone, so where a competitor appears or leaves never depends on how
+ * the run went. A diagnostic names the entry's place in its series document, and for an entry coming in at a joining of
+ * its course, which joining.
  */
-function admitStages(
-  field: readonly FieldEntry[],
+function placeOnRun(
+  entry: FieldEntry,
   course: CompiledCourse,
   run: () => ReturnType<typeof layCourseRun>,
-  definitionOf: (id: string) => CompiledVehicleDefinition | undefined,
-): void {
-  for (const entry of field) {
-    if (entry.stages === null) continue;
-    const { source } = entry;
-    // An entry coming in at a joining has its stages from the course: the joining is what is wrong.
-    const at = (value: string) => (source.joining === null ? `${source.path}/${value}` : `${source.path}/course`);
-    const joining = source.joining === null ? '' : `joining ${source.joining + 1}: `;
-    const { route, lines } = run();
-    const stageCount = lines.count;
-    requireAdmission(
-      entry.stages.last <= stageCount,
-      'invalid_value',
-      at('stages/last'),
-      `${joining}Every run of ${course.id} has ${stageCount} stages`,
-    );
-    // An entry leaving at a fork leaves at one its last stage holds.
-    if (entry.stages.fork !== null) {
-      const { last } = entry.stages;
-      const forks = route.occurrences.filter((o) => o.section.parting && lines.stageAt(o.start) === last).length;
-      requireAdmission(
-        entry.stages.fork <= forks,
+  width: number,
+): PlacedEntry {
+  const { stages, appears, source } = entry;
+  // Only an entry of some stages appears on the road or leaves the run at a fork.
+  if (stages === null) return Object.freeze({ ...entry, stages, appears: null, leavesAt: null });
+  // An entry coming in at a joining has its stages from the course: the joining is what is wrong.
+  const at = (value: string) => (source.joining === null ? `${source.path}/${value}` : `${source.path}/course`);
+  const joining = source.joining === null ? '' : `joining ${source.joining + 1}: `;
+  const { route, lines } = run();
+  const { first, last, fork } = stages;
+  requireAdmission(
+    last <= lines.count,
+    'invalid_value',
+    at('stages/last'),
+    `${joining}Every run of ${course.id} has ${lines.count} stages`,
+  );
+  let placed: PlannedAppearance | null = null;
+  if (appears) {
+    const place = appearancePlace(route, lines, appears, first, width);
+    if ('field' in place)
+      throw new AdmissionError(
+        place.field === 'lane' ? 'unresolved_reference' : 'invalid_value',
+        at(`appears/${place.field}`),
+        `${joining}${course.id}: ${place.reason}`,
+      );
+    const { occurrence, lane, opening } = place;
+    placed = Object.freeze({ offset: appears.offset, lane, from: occurrence.start, opening });
+  }
+  let leavesAt: number | null = null;
+  if (fork !== null) {
+    const forks = route.occurrences.filter((o) => o.section.parting && lines.stageAt(o.start) === last);
+    const parting = forks[fork - 1];
+    if (!parting)
+      throw new AdmissionError(
         'invalid_value',
         at('stages/fork'),
-        `${joining}STAGE ${last} of ${course.id} holds ${forks} forks`,
+        `${joining}STAGE ${last} of ${course.id} holds ${forks.length} forks`,
       );
-    }
-    // An entry appearing on the road has its place in its first stage, for its vehicle.
-    if (entry.appears) {
-      const width = definitionOf(entry.vehicle)!.compiledVehicle.footprint;
-      const place = appearancePlace(route, lines, entry.appears, entry.stages.first, width);
-      if ('field' in place)
-        requireAdmission(
-          false,
-          place.field === 'lane' ? 'unresolved_reference' : 'invalid_value',
-          at(`appears/${place.field}`),
-          `${joining}${course.id}: ${place.reason}`,
-        );
-    }
+    leavesAt = parting.start;
+    requireAdmission(
+      placed === null || placed.opening < leavesAt,
+      'invalid_value',
+      at('stages/fork'),
+      `${joining}Fork ${fork} of STAGE ${last} of ${course.id} lies before the place the entry appears at`,
+    );
   }
+  return Object.freeze({ ...entry, stages: Object.freeze({ first, last }), appears: placed, leavesAt });
 }
