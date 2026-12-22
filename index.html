@@ -144,11 +144,10 @@
     </main>
 
     <script type="module">
-      // One composition root creates the page and assembles its runs, from the build this site serves (build-entry.js).
-      // Lower engine layers receive only the ordinary runtime objects it selects.
-      import { buildUrl } from './build-entry.js';
-      const entry = await buildUrl('shell/main-course.js');
-      if (entry) await import(entry.href);
+      // One composition root creates the page and assembles its runs. Lower engine layers receive only the ordinary
+      // runtime objects it selects. Publishing names the site's build in place of dist (build-entry.js).
+      import { openBuild } from './build-entry.js';
+      await openBuild(() => import('./dist/shell/main-course.js'));
     </script>
   </body>
 </html>

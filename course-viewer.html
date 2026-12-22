@@ -7,10 +7,15 @@
   <body>
     <p>Opening the current build's course viewer…</p>
     <script type="module">
-      // The one course viewer address: open the course viewer of the build this site serves (build-entry.js).
-      import { buildUrl } from './build-entry.js';
-      const page = await buildUrl('tools/course-viewer/course-viewer.html');
-      if (page) location.replace(page.href + location.search + location.hash);
+      // The one course viewer address: open the build's course viewer. Publishing names the site's build in place of
+      // dist (build-entry.js).
+      import { openBuild } from './build-entry.js';
+      await openBuild(async () => {
+        const page = './dist/tools/course-viewer/course-viewer.html';
+        const { ok, status } = await fetch(page, { method: 'HEAD', cache: 'no-store' });
+        if (!ok) throw new Error(`The course viewer is not served (${status})`);
+        location.replace(page + location.search + location.hash);
+      });
     </script>
   </body>
 </html>
