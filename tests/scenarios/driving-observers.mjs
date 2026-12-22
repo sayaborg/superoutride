@@ -334,7 +334,7 @@ export function runRules({ scenario, race, vehicle, competitors, setup, course, 
       let bestLapSeconds;
       if (scenario.endAfterLaps) {
         assert.equal(race.lapCount, null, 'a run without a finish has a lap count');
-        assert.equal(race.player.finishGateId, null, 'a run without a finish finished');
+        assert.equal(race.player.finishSeconds, null, 'a run without a finish finished');
         assert.equal(race.player.progress.acceptedFinishCount, scenario.endAfterLaps);
         assert.equal(race.lap, scenario.endAfterLaps + 1);
         assert.ok(race.player.bestLapSeconds !== null && race.player.bestLapSeconds <= race.player.lastLapSeconds);

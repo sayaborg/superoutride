@@ -12,18 +12,17 @@ function sharedStorage(items = {}) {
 }
 const DEFAULT_SETTINGS = openPlayerRecord(null).settings;
 
-// A TIME ATTACK class on a LINEAR course with one goal, and a run of it that reaches the goal in `seconds`.
+// A TIME ATTACK class on a LINEAR course, and a run of it that finishes in `seconds`.
 const SELECTION = Object.freeze({
   seriesId: 'series',
   classId: 'class',
   courseId: 'course',
   courseSha256: 'a'.repeat(64),
   vehicleSha256: new Map([['vehicle', 'b'.repeat(64)]]),
-  goals: ['goal'],
   vehicleId: 'vehicle',
   circuit: false,
 });
-const KEY = timeAttackRecordKey('series', 'class', 'course', 'goal');
+const KEY = timeAttackRecordKey('series', 'class', 'course');
 const finish = (run, seconds) =>
   run.step(
     [
@@ -38,7 +37,6 @@ const finish = (run, seconds) =>
       },
     ],
     'player',
-    () => 'goal',
   );
 // The stored record's time as a page opened now reads it; null without one.
 const storedMs = (storage) => openPlayerRecord(storage).records.timeAttack[KEY]?.timeMs ?? null;
@@ -112,6 +110,35 @@ test("what a run compares with is what it read and what it set, not another page
   assert.equal(storedMs(storage), 50_000);
 });
 
+test("a CIRCUIT's laps are each compared with the record, then with the run's own, and the first record it met is shown", () => {
+  const storage = sharedStorage();
+  const player = openPlayerRecord(storage);
+  const circuit = { ...SELECTION, circuit: true };
+  // Each lap crosses a checkpoint halfway and the FINISH line, at race times from GO.
+  const laps = (run, seconds) => {
+    let start = 0;
+    return seconds.map((lap) => {
+      const crossing = (kind, timeSeconds) => ({ competitorId: 'player', kind, finish: false, timeSeconds });
+      const set = run.step([crossing('checkpoint', start + lap / 2), crossing('finish', start + lap)], 'player');
+      start += lap;
+      return [set, run.split?.differenceMs ?? null];
+    });
+  };
+  // Without a record the first lap sets one, which the next laps are compared with; a slower one sets none.
+  assert.deepEqual(laps(createRunRecords(player, circuit), [40, 38, 39]), [
+    [true, null],
+    [true, -2_000],
+    [false, 1_000],
+  ]);
+  const run = createRunRecords(player, circuit);
+  assert.deepEqual(laps(run, [39, 36]), [
+    [false, 1_000],
+    [true, -2_000],
+  ]);
+  assert.deepEqual(run.outcome(), { previous: { timeMs: 38_000, vehicleId: 'vehicle' }, newRecord: true });
+  assert.equal(storedMs(storage), 36_000);
+});
+
 test('any other version or any malformed value reads as the defaults, and the next save replaces it', () => {
   const settings = { ...DEFAULT_SETTINGS, slowDown: !DEFAULT_SETTINGS.slowDown };
   const saved = { version: 1, ...settings };
@@ -137,10 +164,10 @@ test('any other version or any malformed value reads as the defaults, and the ne
     assert.equal(JSON.parse(storage.items.get(SETTINGS)).version, 1, text);
   }
   for (const records of [
-    { version: 2, generation: 0, timeAttack: {} },
-    { version: 1, generation: -1, timeAttack: {} },
-    { version: 1, generation: 0.5, timeAttack: {} },
-    { version: 1, timeAttack: {} },
+    { version: 1, generation: 1, timeAttack: {} },
+    { version: 2, generation: -1, timeAttack: {} },
+    { version: 2, generation: 0.5, timeAttack: {} },
+    { version: 2, timeAttack: {} },
   ]) {
     const storage = sharedStorage({ [RECORDS]: JSON.stringify(records) });
     assert.deepEqual(openPlayerRecord(storage).records, { generation: 0, timeAttack: {} });

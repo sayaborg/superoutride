@@ -8,7 +8,7 @@ import { createSteeringRule, STEERING_REFERENCES, type SteeringRule } from '../v
  * [Browser operation](../../docs/browser.md#player-record).
  */
 const SETTINGS_ENTRY = { key: 'super-outride-settings', version: 1 };
-const RECORDS_ENTRY = { key: 'super-outride-records', version: 1 };
+const RECORDS_ENTRY = { key: 'super-outride-records', version: 2 };
 export const VOLUME_NAMES = ['master', 'music', 'effects'] as const;
 export type VolumeName = (typeof VOLUME_NAMES)[number];
 const CAMERA_YAW_SOURCES: readonly CameraYawSource[] = ['FACING', 'MOVING'];
@@ -63,7 +63,7 @@ export interface PlayerSettings {
 }
 
 /**
- * A TIME ATTACK record of a class at one goal, in milliseconds: on a CIRCUIT the fastest lap with its gate crossings
+ * The TIME ATTACK record of a class on a course, in milliseconds: on a CIRCUIT the fastest lap with its gate crossings
  * within that lap, else the fastest completion time with its race times at every gate. It keeps the vehicle it was set
  * with and the identities it was set against: the course build and that vehicle's delivered definitions.
  */
@@ -82,12 +82,9 @@ export interface PlayerRecords {
   readonly timeAttack: Readonly<Record<string, TimeAttackRecord>>;
 }
 
-/**
- * A TIME ATTACK record's key: the series, the class, the course and the goal reached (its FINISH gate ID; a circuit has
- * one).
- */
-export function timeAttackRecordKey(seriesId: string, classId: string, courseId: string, goal: string): string {
-  return JSON.stringify([seriesId, classId, courseId, goal]);
+/** A TIME ATTACK record's key: the series, the class and the course. */
+export function timeAttackRecordKey(seriesId: string, classId: string, courseId: string): string {
+  return JSON.stringify([seriesId, classId, courseId]);
 }
 
 /**
@@ -310,9 +307,9 @@ function isTimeAttackKey(key: string): boolean {
   const parts = parseKey(key);
   return (
     parts !== null &&
-    parts.length === 4 &&
+    parts.length === 3 &&
     parts.every((part) => typeof part === 'string') &&
-    timeAttackRecordKey(...(parts as [string, string, string, string])) === key
+    timeAttackRecordKey(...(parts as [string, string, string])) === key
   );
 }
 

@@ -287,7 +287,6 @@ async function assembleCourseRun(
           courseId: course.id,
           courseSha256: course.identity.buildSha256,
           vehicleSha256: page.vehicleSha256,
-          goals: course.gates.intervals.flatMap((interval) => (interval.finish ? [interval.finish.id] : [])),
           vehicleId,
           circuit: course.type === 'CIRCUIT',
         }
@@ -355,9 +354,6 @@ async function assembleCourseRun(
   let afterEndingSteps = 0;
   const music = createRunMusic(shell, track);
   const effects = createRunEffects((effect) => shell.playRecording(`effects/${effect}`, 'effects'));
-  // The goal the course's road reaches: the FINISH of its last Section. The records read it when they need it.
-  const goal = course.gates.intervals.at(-1)!.finish!.id;
-  const routeGoal = (): string | null => goal;
   // The PRE-RACE card's facts: the field, the player's slot on its grid and the record READY shows.
   if (report) {
     const { entries } = active.setup;
@@ -394,7 +390,7 @@ async function assembleCourseRun(
     active.puffs.advance(stepVehicles, onlooker ?? lifecycle.camera, active.scene);
     active.weather.advance();
     // A lap that set a record sounds NEW RECORD as it completes.
-    if (active.records?.step(race.events, race.player.id, routeGoal)) effects.newRecord();
+    if (active.records?.step(race.events, race.player.id)) effects.newRecord();
     active.messages.step(race.presenceEvents);
     if (!watched) {
       effects.step(race, race, observed.player.contactResponse.sequence);

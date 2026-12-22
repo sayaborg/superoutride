@@ -1046,8 +1046,7 @@ the lap count and course type. One race function gives a competitor's clock:
 its finish time, else race time. The race also publishes the player's standing, its rank among the competitors
 present by `rankRaceProgress` and their count, which every display reads; the rank limit of the player's next race
 gate (null without one or after finishing); and, when the only present rival takes part in a stage interval holding
-the player's STAGE (one rival per stage), that rival's Route station less the player's, positive while it is ahead.
-The race also publishes the FINISH gate each competitor finished at. The race time of every race line crossed is its
+the player's STAGE (one rival per stage), that rival's Route station less the player's, positive while it is ahead. The race time of every race line crossed is its
 event's; a run's records keep the player's within its lap ([Browser](browser.md#player-record)).
 The run's other identities already exist: the compiled course's build identity and the run vehicle's identity
 (`runVehicleSha256`), which time budgets also carry. The race also counts simulation seconds, every advanced fixed step (READY and after the ending included), the time
