@@ -19,7 +19,7 @@ import {
 } from '../course-diagnostics.js';
 import { courseImageNames, type CourseDocument, type CourseRules, type SectionDocument } from '../course-document.js';
 import { compileCourseGeometry, resolveCoursePosition } from '../course-geometry.js';
-import { compileMaterialCoordinateDomain } from '../course-coordinate-domain.js';
+import { compileMaterialCoordinateDomain, materialOuterEdges } from '../course-coordinate-domain.js';
 import type { CompiledSection, CourseType } from './course-graph.js';
 import { COURSE_PHYSICAL_RECIPE, compileCoursePhysicalContent } from './course-physical-content.js';
 import { COURSE_LINK_RECIPE, compileCourseCut, entryCut, compileCourseLink } from './course-links.js';
@@ -159,7 +159,8 @@ async function compileSection(
     slices,
   );
   validateCourseLanes(lanes, strips.material, length, `${path}/lanes`);
-  const barriers = compileCourseBarriers(strips.material, length, path);
+  const edges = materialOuterEdges(strips.material, `${path}/strips`);
+  const barriers = compileCourseBarriers(edges, length);
   const physical = compileCoursePhysicalContent(section, length, resolve, path);
   // The Section's sprites expanded once: the placements, which its objects, treads and appearance share.
   const placements = compileCourseSpritePlacements(section, length, lines, assets, resolve, path);
@@ -180,7 +181,7 @@ async function compileSection(
       )
       .sort((a, b) => a.s - b.s),
   );
-  const lateralDomain = compileMaterialCoordinateDomain(strips.material, path);
+  const lateralDomain = compileMaterialCoordinateDomain(edges);
   const result: OpenSection = {
     id: section.id,
     segments,
@@ -190,7 +191,7 @@ async function compileSection(
     ...physical,
     ...strips,
     barriers,
-    ground: compileCourseGround(strips.material, compileCourseTreads(placements, materials), `${path}/strips`),
+    ground: compileCourseGround(strips.material, edges, compileCourseTreads(placements, materials)),
     objects,
     crossings,
     parting: section.parting && compileCourseParting(section.parting, boundaries, `${path}/parting`),
