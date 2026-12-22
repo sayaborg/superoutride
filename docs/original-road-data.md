@@ -1865,7 +1865,10 @@ A row is one table: its name as its original's chapter calls it (`table`), where
 writes it (`read`), its records over the range the program reads for the courses raised (`records`: to a stage's end,
 to the table's end, as the chapter states), how many of them appear in the outputs (`placed`), and how many do not, for
 each reason (`notPlaced`). A record is counted as the program reads it: the pieces of a thing joined into one picture
-are each placed. `accountRow` makes a row and refuses, as the conversion's fault (an `Error`), one whose `records` is not
+are each placed. Two shapes count what is placed from the outputs, never from what was read: `recordsRow`, the records
+the outputs' things came from, each carrying the record read, so that one that is in none shows and one in several counts
+once; and `wholeTable`, a table taken whole as one value (a road's picture, a stage's ramp), its row marked `whole`, no
+record of which can be left out alone. `accountRow` makes a row and refuses, as the conversion's fault (an `Error`), one whose `records` is not
 `placed` and its `notPlaced` together, or one with a reason not among these six, which every original shares:
 
 | Reason       | The records                                                                                                                    |

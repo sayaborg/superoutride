@@ -116,11 +116,15 @@ export function rivalAhead(main: Uint8Array, rules: ReturnType<typeof sceneryRul
   return rules.ahead(middle);
 }
 
-/** An object placed: its section (its place in the course, the goal after the last), its position there, its item. */
+/**
+ * An object placed: its section (its place in the course, the goal after the last), its position there, its item and the
+ * run of the point that brought it out.
+ */
 export interface ScenerySpot {
   readonly section: number;
   readonly position: number;
   readonly item: SceneryItem;
+  readonly run: PointRun;
 }
 
 /**
@@ -265,9 +269,10 @@ export function runCourseScenery(
     objects,
     control,
     stand: (k, position) => {
-      spots.push({ section, position, item: objects[k]!.item });
+      const run = origins[k]!;
+      spots.push({ section, position, item: objects[k]!.item, run });
       objects[k] = null;
-      origins[k]!.stood++;
+      run.stood++;
       origins[k] = undefined;
     },
     nextSection: () => {

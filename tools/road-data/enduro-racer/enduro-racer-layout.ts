@@ -151,6 +151,7 @@ interface Placed {
   readonly groundOffset: number;
   readonly order: number;
   readonly body: number | readonly { readonly across: number; readonly width: number }[] | null;
+  readonly records: ObjectSpot['records'];
 }
 
 /** What the course's parts are laid from: its inputs, and P's metres at a course position. */
@@ -356,12 +357,13 @@ function placeObjects({ inputs, along }: Laying, end: number) {
       groundOffset: spot.height,
       body,
       order: spot.order,
+      records: spot.records,
     });
   }
   requireInput(
-    placed.every((o) => o.s < end),
+    placed.every((o) => o.s >= 0 && o.s < end),
     `/${COURSE_ID}`,
-    "An object stands past the course's end",
+    'An object does not stand on the course',
   );
   return { placed, onRoad };
 }

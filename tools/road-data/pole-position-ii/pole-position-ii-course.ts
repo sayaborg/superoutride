@@ -14,7 +14,7 @@ import { PIXEL_ASPECT, SCREEN_COLUMNS } from '../pole-position-hardware/display.
 import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
-import { PANORAMA_COLUMNS, polePositionIISky } from './pole-position-ii-backgrounds.js';
+import { PANORAMA_COLUMNS, polePositionIISky, readPanoramaShapes } from './pole-position-ii-backgrounds.js';
 import { assemblePolePositionII, type PolePositionII } from './pole-position-ii-rom.js';
 import {
   BAND_UNITS,
@@ -59,6 +59,8 @@ import {
   readScenery,
   readSceneryReach,
   readView,
+  type ObjectPlace,
+  type SceneryPlace,
 } from './pole-position-ii-scenery.js';
 import {
   archSprites,
@@ -291,10 +293,14 @@ export function polePositionIICourses(set: RomSet) {
   const names = readNames(p);
   const palettes = readRoadPalettes(p);
   const startLine = readStartLine(p);
+  const shapes = readPanoramaShapes(p);
   const outputs = new OriginalOutputs();
   const skyBands = new SkyBandsReport();
   // The boards: their places, pictures and reach, a lateral unit and a source pixel in metres by the road's steps.
   const scenery = readScenery(p);
+  const specials = COURSE_IDS.map((_, c) => readObjects(p, c));
+  // The boards' and objects' records the courses' sprites came from.
+  const placedRecords = new Set<SceneryPlace | ObjectPlace>();
   const pictures = readBoardPictures(p);
   const reach = readSceneryReach(p);
   const projection = readProjection(p);
@@ -347,6 +353,7 @@ export function polePositionIICourses(set: RomSet) {
         image: board.name,
         palette: paletteName(picture.color),
         body: Math.min(board.colored, 2 * reach.across * lateralMetres),
+        record: place,
       };
     });
     // Each object at its curve table position (a puddle's 0x64 units nearer, as it is drawn) and its lateral, on the
@@ -360,7 +367,8 @@ export function polePositionIICourses(set: RomSet) {
       palette: string;
       body: readonly { across: number; width: number }[] | null;
       tread?: string;
-    }[] = readObjects(p, c).flatMap((place) =>
+      record?: ObjectPlace;
+    }[] = specials[c]!.flatMap((place) =>
       parts.get(place.kind)!.map((part) => {
         const metres = pixelMetres * scales.get(place.kind)!;
         return {
@@ -375,6 +383,7 @@ export function polePositionIICourses(set: RomSet) {
             : null,
           // A puddle is water a tire treads.
           ...(place.kind === PUDDLE && { tread: 'WATER' }),
+          record: place,
         };
       }),
     );
@@ -414,7 +423,7 @@ export function polePositionIICourses(set: RomSet) {
       };
     });
     const sky = `${id}-sky`;
-    skyBands.lay(sky, () => polePositionIISky(p, c), PIXEL_ASPECT);
+    skyBands.lay(sky, () => polePositionIISky(p, c, shapes), PIXEL_ASPECT);
     // The ground beyond the road's Strips: its picture's edge, step 0, in the course's first palette.
     const ground = bands[0]![0]!;
     const limits = {
@@ -455,6 +464,7 @@ export function polePositionIICourses(set: RomSet) {
       leastLaneRadius,
     });
     outputs.course(id, laid.document, ground);
+    for (const { record } of [...objects, ...placed]) if (record) placedRecords.add(record);
     const path = new CoursePath(pieces);
     const tightest = Math.min(...path.elements.filter((e) => e.turn !== 0).map((e) => e.length / Math.abs(e.turn)));
     if (tightest < leastLaneRadius) throw contractUnmet(`${name}'s tightest arc is tighter than its lanes keep`);
@@ -488,12 +498,13 @@ export function polePositionIICourses(set: RomSet) {
     };
   });
   // The read account: the special objects are the race's objects besides the gantry and the flagman.
-  const account = polePositionIIAccount(p, {
-    boards: scenery,
-    boardPlaced: (place) => boardOf.has(boardName(pictures[place.kind]!)),
-    specials: COURSE_IDS.map((_, c) => readObjects(p, c).filter((o) => o.kind === PUDDLE || o.kind === ARCH)),
-    objectPlaced: (place) => (parts.get(place.kind)?.length ?? 0) > 0,
+  const account = polePositionIIAccount({
+    boards: scenery.flat(),
+    specials: specials.flat().filter((o) => o.kind === PUDDLE || o.kind === ARCH),
+    placed: placedRecords,
     roadPalettes: palettes,
+    startLine,
+    shapes,
   });
   skyBands.write(outputs);
   return {

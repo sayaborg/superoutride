@@ -2,7 +2,7 @@
  * SUPER HANG-ON's read account ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md#super-hang-ons-read-account)):
  * for each table its display routines read, over the four courses' sections, how many records the conversion placed.
  */
-import { accountRow, readAccount, tally } from '../shared/read-account.js';
+import { accountRow, readAccount, recordsRow, tally, wholeTable } from '../shared/read-account.js';
 import type { SceneryPoint } from '../out-run-hardware/road-tables.js';
 import {
   backgroundMap,
@@ -13,16 +13,18 @@ import {
   readBands,
 } from './super-hang-on-backgrounds.js';
 import { readSceneryType, stripeCopy, type Section } from './super-hang-on-road.js';
-import type { CourseScenery } from './super-hang-on-scenery.js';
+import type { PointRun } from './super-hang-on-scenery.js';
 import type { GatePart, readGateBringOuts } from './super-hang-on-sprites.js';
 
 /** A section's road and ground colors: its block's four road pairs and its ground's pair. */
 const COLOR_PAIRS = 5;
 
-/** A course as the account counts it: its sections, their scenery's runs and the goal's scenery points. */
+/** A course as the account counts it: its sections, their scenery points' runs, those an object laid came from and the
+ * goal's scenery points. */
 export interface AccountCourse {
   readonly sections: readonly Section[];
-  readonly scenery: CourseScenery;
+  readonly runs: readonly PointRun[];
+  readonly placed: ReadonlySet<PointRun>;
   readonly goal: readonly SceneryPoint[];
 }
 
@@ -38,12 +40,6 @@ export function superHangOnAccount(
   bringOuts: ReturnType<typeof readGateBringOuts>,
 ) {
   const sections = courses.flatMap(({ sections }, c) => sections.map((section, order) => ({ c, order, section })));
-  // A point object 11 never takes lies past its section's last position (M 0x676E); one taken whose items, none
-  // standing, the original dropped with no object free draws nothing.
-  const points = tally(
-    courses.flatMap(({ scenery }) => scenery.runs.flat()),
-    (run) => (run.stood > 0 ? 'placed' : !run.taken ? 'off-course' : run.dropped > 0 ? 'empty' : 'unread'),
-  );
   const goal = tally(
     courses.flatMap(({ goal }) => goal),
     (point) => (readSceneryType(main, point.type).items.length > 0 ? 'placed' : 'empty'),
@@ -81,24 +77,22 @@ export function superHangOnAccount(
     (named) => (named ? 'placed' : 'empty'),
   );
   return readAccount([
-    accountRow({ table: 'scenery points', read: 'M 0x6AF0', ...points }),
+    recordsRow({
+      table: 'scenery points',
+      read: 'M 0x6AF0',
+      records: courses.flatMap(({ runs }) => runs),
+      placed: new Set(courses.flatMap(({ placed }) => [...placed])),
+      // A point object 11 never takes lies past its section's last position (M 0x676E); one taken whose items the
+      // original dropped with no object free, or draws as shadow alone, shows nothing.
+      rest: (run) => (!run.taken ? 'off-course' : run.dropped > 0 || run.stood > 0 ? 'empty' : 'unread'),
+    }),
     accountRow({ table: "the goal's scenery points", read: 'M 0x6816', ...goal }),
     accountRow({ table: "gates' parts", read: 'M 0x6E48', ...parts }),
-    accountRow({ table: 'skies', read: 'M 0x6900', records: sections.length, placed: sections.length }),
+    wholeTable('skies', 'M 0x6900', sections.length),
     accountRow({ table: "backgrounds' palettes", read: 'M 0x1DCC', ...palettes }),
     accountRow({ table: "backgrounds' tile maps", read: 'M 0x9CFA', ...drawn }),
-    accountRow({ table: 'background numbers', read: 'M 0x671E', records: sections.length, placed: sections.length }),
-    accountRow({
-      table: 'road and ground colors',
-      read: 'M 0x6900',
-      records: COLOR_PAIRS * sections.length,
-      placed: COLOR_PAIRS * sections.length,
-    }),
-    accountRow({
-      table: 'stripes',
-      read: 'M 0x16EA',
-      records: stripeCopy(main).phases,
-      placed: stripeCopy(main).phases,
-    }),
+    wholeTable('background numbers', 'M 0x671E', sections.length),
+    wholeTable('road and ground colors', 'M 0x6900', COLOR_PAIRS * sections.length),
+    wholeTable('stripes', 'M 0x16EA', stripeCopy(main).phases),
   ]);
 }
