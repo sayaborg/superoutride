@@ -16,6 +16,9 @@
 *.avi
 *.m4v
 
+# A command writing content/: its lock, its name and the record of its change set.
+/content/.content-*
+
 # Disposable authoring previews.
 /content/authoring/**/*.svg
 /content/authoring/**/*.png

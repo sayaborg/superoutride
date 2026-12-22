@@ -100,14 +100,6 @@ test('a stage runs again exactly when something it read changed, and its result 
   }
 });
 
-test('a stage only reads', async () => {
-  const { run } = createStageRunner(undefined, base);
-  await assert.rejects(
-    run('w', (from) => from.write('a.json', bytes('[]'))),
-    /only reads/,
-  );
-});
-
 test('stages run one at a time, and a value read outside every stage is no use', async () => {
   const { run, stages } = createStageRunner(undefined, base);
   await assert.rejects(

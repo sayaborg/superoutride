@@ -46,7 +46,7 @@ import {
   number,
   atomicWrite,
   reportError,
-  outsideOriginals,
+  outsideContent,
   valueOptions,
 } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
@@ -253,7 +253,7 @@ try {
   );
   const opts = options(args, valueOptions(['--out']));
   requireInput(opts.has('--out'), '/arguments/--out', 'Observation output is required');
-  const output = await outsideOriginals(opts.get('--out')!);
+  const output = await outsideContent(opts.get('--out')!);
   const request = (await jsonFile(file)).value as MeasurementRequest;
   requireInput(
     request.format === 'superoutride.frame-measurement' && request.version === 1,

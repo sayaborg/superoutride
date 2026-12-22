@@ -10,7 +10,7 @@ import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } fr
 import { readFile } from 'node:fs/promises';
 import { requireInput } from '../authoring/authoring-error.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
-import { atomicWrite, namedOption, outsideOriginals } from '../node/authoring-io.js';
+import { atomicWrite, namedOption, outsideContent } from '../node/authoring-io.js';
 import { positionMetres, type ProgramClock } from '../road-data/out-run-hardware/clock.js';
 import { assembleEnduroRacerPrograms, ENDURO_RACER_ROMS } from '../road-data/enduro-racer/enduro-racer-rom.js';
 import {
@@ -478,7 +478,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       // Each original's rule (`ruleOf`): with `--starts` every chosen piece solved from two starts.
       const starts = options.has('--starts');
       // With `--trace`, each piece solved leaves its traces in the directory, under its original's and its own name.
-      const traceDirectory = options.has('--trace') ? await outsideOriginals(options.get('--trace')!) : undefined;
+      const traceDirectory = options.has('--trace') ? await outsideContent(options.get('--trace')!) : undefined;
       const take = (
         original: string,
         head: Omit<KeptPiece, keyof WrittenPiece>,

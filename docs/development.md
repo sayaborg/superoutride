@@ -112,11 +112,12 @@ verification) read `dist/delivery` through `tools/node/read-content.ts`. Build c
 (`tools/build/build-browser-tools.ts`), then runs the content build (`tools/build/build-content.ts`).
 
 Every tool reads its arguments one way, through [`authoring-io`](../tools/node/authoring-io.ts) (`options`,
-`numberOption`, `namedOption`, `number`, `outsideOriginals`): an option the command does not take, one given twice and a value missing
+`numberOption`, `namedOption`, `number`, `outsideContent`): an option the command does not take, one given twice and a value missing
 are refused naming the argument; a number, an option's or a request's, is decimal (never `NaN`, `Infinity` or hex),
-finite and in the range its use names (whole where it counts); and an output (the course command's edited document,
-frames and report, `measure`'s observations and trace, a road data dump or trace) never lies in `content/originals/`,
-the originals' place, checked as the file system resolves the path, its symbolic links followed. Each is checked before
+finite and in the range its use names (whole where it counts); and an output (the course command's frames and report,
+`measure`'s observations and trace, a road data dump or trace) never lies in `content/`, checked as the file system
+resolves the path, its symbolic links followed. The course command's edited document alone may, as a change of
+[`content/`](#writing-content). Each is checked before
 the tool writes anything, so a refused argument changes nothing and the diagnostic names why.
 
 The build and the command-line tools end an expected content or input error by printing its diagnostics as JSON alone
@@ -417,27 +418,40 @@ npm run apply-changes -- changes.zip
 Everything is checked before anything is written, on the checkout seen through the archive; any failure writes
 nothing, so the same archive can be applied again once it is mended. It stops when a changed file's digest in the
 checkout is not the one the archive names (an added file must not exist), when a file would lie where nothing under `content/` reads
-(`requireKnownPlaces`, as a file an archive from before a place moved would add), when the archive changes a file in the
-originals' place, when a sprite source the archive adds or changes would write a picture of a name the originals'
+(`requireKnownPlaces`, as a file an archive from before a place moved would add), when the archive changes a file that
+is not an author's ([Writing `content/`](#writing-content)), when a sprite source the archive adds or changes would write a picture of a name the originals'
 place holds, when such a source does not import, or when the content would not compile. Every such source is imported
 again with Node, and its course images are the import's, never the archive's (the browser and Node may differ in a
 computation's last digit), the sprite command's change set over the checkout seen through the archive: `<name>`,
 `<name>-mirrored` when its recipe mirrors it, and a `<name>-mirrored` the import no longer makes is deleted. Then it
-writes and deletes the files under `content/` as one change set, all or none (`applyContentChanges`, below) and prints, on one line, what it wrote,
+writes and deletes the files under `content/` as one change set, all or none, and prints, on one line, what it wrote,
 deleted and imported and each picture whose bytes differ from the archive's (which the PR names); on a second line,
 the courses whose measured products are now stale and whether engine loudness is, found from the saved products'
 identities without solving a racing line or running anything (`staleMeasurements`). Then run
 `npm run measure -- generate` and `npm test`.
 
-Every command that writes several files under `content/` (applying changes, the sprite import, the measured products,
-the originals raised again) writes them as one **change set** (`applyContentChanges`), all of it or none. The file
-system changes one file at a time, so the set keeps a record of itself, `content/.content-changes.json`, from before
-its first file is written until it is done. It checks every path first (each named once, none inside another, each a
-file or nothing under directories or nothing; otherwise nothing is written), writes each new file beside its place,
-then sets each replaced or removed file aside as it takes its place, and marks the record applied before the files set
-aside go. A failure at any step puts back what was set aside and removes what was new. A process that ends part way
-leaves the record: the next change set first undoes it (finishes it, once marked applied), so a command run again
-starts from the files as they were. Directories made for new files may stay.
+### Writing `content/`
+
+Only commands write `content/`, and every one of them the same way (`openContent`,
+[`node-content-store.ts`](../tools/node/node-content-store.ts)): it opens `content/` to write, then reads and checks what
+its changes are made from, applies them, and closes it.
+
+- **One command at a time.** While another command has `content/` open, opening it is refused, naming that command; nothing
+  waits. The right to write is a lock of the operating system's, held on a file under `content/` that Git ignores, so it
+  goes with the process that held it however that ended.
+- **What a stopped command left is settled first.** Opening settles a change set left unfinished before anything is read,
+  so a command run again starts from the files as they were. A command that only reads settles nothing: while a change set
+  lies there unfinished it stops, saying so.
+- **Each file has one writer**, told by its place (`contentWriter`, `tools/authoring/content-places.ts`): the road data
+  tool writes `originals/`, `npm run measure` writes `measured/`, and every other file is an author's. A command opens
+  `content/` as one writer, and a change of another's file is refused.
+- **A change set is applied whole or not at all.** The file system changes one file at a time, so the set keeps a record
+  of itself, `content/.content-changes.json`, from before its first file is written until it is done. It checks every
+  path first (each named once, none inside another, each a file or nothing under directories or nothing; otherwise
+  nothing is written), writes each new file beside its place, then sets each replaced or removed file aside as it takes
+  its place, and marks the record applied before the files set aside go. A failure at any step puts back what was set
+  aside and removes what was new. A process that ends part way leaves the record, which the next opening undoes, or
+  finishes once it was marked applied. Directories made for new files may stay.
 
 ### Product pictures, step by step
 

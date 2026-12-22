@@ -12,7 +12,7 @@ import {
   numberListOption,
   numberOption,
   options,
-  outsideOriginals,
+  outsideContent,
   valueOptions,
 } from '../../tools/node/authoring-io.ts';
 
@@ -69,10 +69,10 @@ test('an option naming what a command checks names at least one of it, or is ref
     );
 });
 
-test("no tool's output lies in the originals' place, however it is named", async () => {
-  assert.equal(await outsideOriginals('/tmp/out.json'), '/tmp/out.json');
-  for (const file of ['content/originals/x.json', 'content/originals', 'content/sprites/../originals/a/b.png'])
-    await assert.rejects(outsideOriginals(file), refused('/arguments/--out', /originals' place/), file);
+test("no tool's output lies in content/, however it is named", async () => {
+  assert.equal(await outsideContent('/tmp/out.json'), '/tmp/out.json');
+  for (const file of ['content/originals/x.json', 'content/originals', 'content/sprites/../images/b.png'])
+    await assert.rejects(outsideContent(file), refused('/arguments/--out', /lies in content/), file);
 });
 
 /** A measurement request over two blank frames in `directory`, with `templates` as the HUD's digit templates. */

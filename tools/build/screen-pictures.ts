@@ -3,8 +3,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { compileTilePicture } from '../../src/image/tile-picture.js';
 import { SCREEN_PICTURES_DIRECTORY } from '../../src/content/screen-picture-catalog.js';
-import { replaceDocument } from '../authoring/content-store.js';
-import { createNodeContentStore } from '../node/node-content-store.js';
+import { formatSavedJson } from '../../src/content/saved-json.js';
+import { openContent } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { drawTilePictures } from '../graphics/screen-pictures.js';
@@ -15,17 +15,22 @@ import { drawTilePictures } from '../graphics/screen-pictures.js';
  * <name>.png`: the picture over a grey ground, which nothing reads.
  */
 const USAGE = 'Usage: npm run screen-pictures';
-const store = createNodeContentStore();
 
 try {
   requireInput(process.argv.length === 2, '/arguments', USAGE);
-  const drawn = await drawTilePictures(store, PNG);
+  using content = await openContent('npm run screen-pictures', 'author');
+  const drawn = await drawTilePictures(content.store, PNG);
+  await content.apply(
+    [...drawn].map(([name, document]) => ({
+      path: `${SCREEN_PICTURES_DIRECTORY}/${name}.json`,
+      bytes: new TextEncoder().encode(formatSavedJson(document)),
+    })),
+  );
   const directory = new URL('../../dist/screen-pictures/', import.meta.url);
   await mkdir(directory, { recursive: true });
   const pictures: string[] = [],
     sheets: string[] = [];
   for (const [name, document] of drawn) {
-    await replaceDocument(store, `${SCREEN_PICTURES_DIRECTORY}/${name}.json`, document);
     pictures.push(`content/${SCREEN_PICTURES_DIRECTORY}/${name}.json`);
     const picture = compileTilePicture(document);
     const frame = {

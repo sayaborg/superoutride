@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { concludeOriginals } from '../../tools/road-data/original-outputs.ts';
+import { concludeOriginals, originalsContent } from '../../tools/road-data/original-outputs.ts';
 
 // An isolated originals' place: a course whose new bytes differ from the committed ones, a picture as committed, and a
 // file no conversion writes.
@@ -30,6 +30,12 @@ async function place() {
   return { root, files };
 }
 
+/** A raise concluded as its command does: for a check read alone, else opened to write. */
+async function conclude(given, check, judged) {
+  using content = await originalsContent('originals', check);
+  return await concludeOriginals(given, content, judged);
+}
+
 const raised = (overrides = {}) => ({
   failed: [],
   writers: new Map([
@@ -52,7 +58,7 @@ test('a raise a check would fail on, but for what writing mends, writes nothing'
     ['a failure', raised({ failed: ['b-course'] }), ['x']],
   ])
     for (const check of [false, true]) {
-      const result = await concludeOriginals(given, check, judged);
+      const result = await conclude(given, check, judged);
       assert.equal(result.ok, false, `${fault}, check ${check}`);
       assert.equal(result.written, false, `${fault}, check ${check}`);
       assert.deepEqual(await files(), committed, `${fault}, check ${check}`);
@@ -61,22 +67,22 @@ test('a raise a check would fail on, but for what writing mends, writes nothing'
 
 test('a sound raise is written whole, or with a check named where the place differs', async () => {
   const { files } = await place();
-  const checked = await concludeOriginals(raised(), true, ['x']);
+  const checked = await conclude(raised(), true, ['x']);
   assert.deepEqual([checked.ok, checked.written, checked.extra], [false, false, ['images/gone.json']]);
   assert.deepEqual(await files(), committed);
-  const written = await concludeOriginals(raised(), false, ['x']);
+  const written = await conclude(raised(), false, ['x']);
   assert.deepEqual([written.ok, written.written], [true, true]);
   assert.deepEqual(await files(), { 'courses/a.course.json': 'new', 'images/x.json': 'x' });
-  const again = await concludeOriginals(raised({ writes: new Map() }), true, ['x']);
+  const again = await conclude(raised({ writes: new Map() }), true, ['x']);
   assert.deepEqual([again.ok, again.written], [true, false]);
 });
 
 test('a sound raise makes a place that is not there', async () => {
   const { root, files } = await place();
   await rm(path.join(root, 'content/originals'), { recursive: true });
-  const checked = await concludeOriginals(raised(), true, ['x']);
+  const checked = await conclude(raised(), true, ['x']);
   assert.deepEqual([checked.ok, checked.written, checked.extra], [false, false, []]);
-  const written = await concludeOriginals(raised(), false, ['x']);
+  const written = await conclude(raised(), false, ['x']);
   assert.deepEqual([written.ok, written.written], [true, true]);
   assert.deepEqual(await files(), { 'courses/a.course.json': 'new' });
 });

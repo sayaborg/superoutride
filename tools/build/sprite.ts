@@ -1,5 +1,5 @@
 import { PNG } from 'pngjs';
-import { applyContentChanges, createNodeContentStore } from '../node/node-content-store.js';
+import { createNodeContentStore, openContent } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { spriteImportChanges, spriteSourceNameFault, SPRITE_SOURCES_DIRECTORY } from '../graphics/sprite-import.js';
@@ -11,13 +11,14 @@ import { spriteImportChanges, spriteSourceNameFault, SPRITE_SOURCES_DIRECTORY } 
  * it no longer makes (`spriteImportChanges`); with `--check` it writes nothing and fails naming each of those changes.
  */
 const USAGE = 'Usage: npm run sprite -- import <name> | --all [--check]';
-const store = createNodeContentStore();
 
 const [verb, ...args] = process.argv.slice(2);
 try {
   const check = args.includes('--check');
   const subjects = args.filter((arg) => arg !== '--check');
   requireInput(verb === 'import' && subjects.length === 1 && args.length - subjects.length <= 1, '/arguments', USAGE);
+  using content = check ? null : await openContent('npm run sprite', 'author');
+  const store = content?.store ?? createNodeContentStore();
   const names =
     subjects[0] === '--all'
       ? (await store.list(SPRITE_SOURCES_DIRECTORY))
@@ -50,7 +51,7 @@ try {
       ],
     });
   }
-  if (!check) await applyContentChanges(changes);
+  await content?.apply(changes);
   console.log(JSON.stringify({ ok: true, checked: check, changed, missing, removed }));
 } catch (error) {
   // An operation's or the PNG decoder's refusal is the caller's input error.

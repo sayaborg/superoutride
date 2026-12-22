@@ -26,7 +26,7 @@ export type CompileStages = ReadonlyMap<string, CompileStage>;
 
 /**
  * The stages of one compile, run one at a time. A stage runs on a store that records what it reads, a read or listing
- * that fails included; it never writes. The earlier stages whose values it reads are recorded as it reads them. Given
+ * that fails included. The earlier stages whose values it reads are recorded as it reads them. Given
  * the stages of a `previous` compile, a stage takes its earlier value when everything that earlier stage read is
  * unchanged (each file's bytes or failure, each directory's names) and every stage it read is this compile's of the
  * same key; otherwise it runs. So what a stage made is current by what it read, never by a list kept beside it. A stage
@@ -75,9 +75,6 @@ export function createStageRunner(previous: CompileStages | undefined, base: Con
         },
         list: (directory: string) => recordListing('list', directory, lists),
         paths: (directory: string) => recordListing('paths', directory, trees),
-        write(): Promise<void> {
-          throw new Error(`Stage ${name} writes; a stage only reads`);
-        },
       });
       const value = await make(recording);
       const record = {

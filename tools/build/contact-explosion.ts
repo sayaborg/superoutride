@@ -1,14 +1,16 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { sequence } from '../../src/core/sequence.js';
+import { openContent } from '../node/node-content-store.js';
+import { reportError } from '../node/authoring-io.js';
 
 /**
  * Reproducible provisional game sound: a seeded 1.2 s synthesized AAC recording. The explosion's pictures are POLE
  * POSITION II's, which the road data tool writes.
  */
-const content = new URL('../../content/', import.meta.url);
+const SOUND = 'effects/explosion.m4a';
 
 const rate = 48000,
   count = Math.round(rate * 1.2);
@@ -37,7 +39,9 @@ for (let sample = 0; sample < count; sample++) {
 }
 const temporary = await mkdtemp(join(tmpdir(), 'superoutride-explosion-'));
 try {
-  const source = join(temporary, 'explosion.wav');
+  using content = await openContent('npm run contact-explosion', 'author');
+  const source = join(temporary, 'explosion.wav'),
+    encoded = join(temporary, 'explosion.m4a');
   await writeFile(source, wav);
   const result = spawnSync(
     'ffmpeg',
@@ -59,13 +63,16 @@ try {
       '+bitexact',
       '-movflags',
       '+faststart',
-      new URL('effects/explosion.m4a', content).pathname,
+      encoded,
     ],
     { encoding: 'utf8' },
   );
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`ffmpeg failed: ${result.stderr}`);
+  await content.apply([{ path: SOUND, bytes: await readFile(encoded) }]);
+  console.log(JSON.stringify({ audio: SOUND }));
+} catch (error) {
+  reportError(error);
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }
-console.log(JSON.stringify({ audio: 'effects/explosion.m4a' }));

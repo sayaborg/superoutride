@@ -2,8 +2,9 @@ import { readFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { contentDigest } from '../../src/core/content-digest.js';
 import { readChangeArchive } from '../authoring/change-archive.js';
-import { imagePath, inOriginalsPlace, readContentPlaces } from '../authoring/content-places.js';
+import { contentWriter, imagePath, inOriginalsPlace, readContentPlaces } from '../authoring/content-places.js';
 import { compileContent } from '../authoring/compile-content.js';
+import type { ContentStore } from '../authoring/content-store.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
 import { staleMeasurements } from '../authoring/measure.js';
 import {
@@ -15,13 +16,12 @@ import {
 import { reflectionName } from '../graphics/sprite-mirror.js';
 import { reportError } from '../node/authoring-io.js';
 import { AuthoringError, requireInput } from '../authoring/authoring-error.js';
-import { applyContentChanges, createNodeContentStore } from '../node/node-content-store.js';
+import { openContent } from '../node/node-content-store.js';
 
 /**
  * Apply an editing page's archive of changes to `content/` ([Development](../../docs/development.md#applying-changes)).
  * Everything is checked before anything is written, on the checkout seen through the archive: each changed file's
- * digest in the checkout is the one the archive names (an added file must not exist), no file in the originals' place
- * changes, every sprite source the archive adds or changes imports again here to course images whose names lie outside
+ * digest in the checkout is the one the archive names (an added file must not exist), every changed file is an author's, every sprite source the archive adds or changes imports again here to course images whose names lie outside
  * the originals' place, and the content compiles. Those images are this import's, never the archive's: `<name>` and,
  * with `mirror`, `<name>-mirrored`, a `-mirrored` the import no longer makes being deleted (`spriteImportChanges`, the
  * sprite command's own change set). Then it writes the one change set all or nothing, prints what it wrote, deleted and
@@ -29,7 +29,6 @@ import { applyContentChanges, createNodeContentStore } from '../node/node-conten
  * stale, found without solving or running anything.
  */
 const USAGE = 'Usage: npm run apply-changes -- <archive.zip>';
-const store = createNodeContentStore();
 
 const [file, ...args] = process.argv.slice(2);
 try {
@@ -37,12 +36,14 @@ try {
   const read = readChangeArchive(new Uint8Array(await readFile(file!)));
   requireInput(read.ok, '/archive', read.ok ? '' : read.diagnostics.map((d) => d.message).join('; '));
   const { commit, changes } = read.value;
+  using content = await openContent('npm run apply-changes', 'author');
+  const { store } = content;
 
-  const originals = changes.filter((change) => inOriginalsPlace(change.path)).map((change) => change.path);
-  requireInput(!originals.length, '/archive', `The archive changes originals, which nothing applies: ${originals}`);
+  const others = changes.filter((change) => contentWriter(change.path) !== 'author').map((change) => change.path);
+  requireInput(!others.length, '/archive', `The archive changes files that are not an author's: ${others}`);
   const moved: string[] = [];
   for (const change of changes) {
-    const found = await digestInCheckout(change.path);
+    const found = await digestInCheckout(store, change.path);
     if (found !== change.base)
       moved.push(`${change.path} (${change.base === null ? 'added, but it exists' : 'changed in the checkout since'})`);
   }
@@ -115,7 +116,7 @@ try {
 
   // Every target is checked above; the one change set is written all or nothing.
   const all = [...overlay].map(([path, bytes]) => ({ path, bytes }));
-  await applyContentChanges(all);
+  await content.apply(all);
   const written = all.filter((change) => change.bytes && !imported.includes(change.path)).map((change) => change.path),
     deleted = all.filter((change) => !change.bytes).map((change) => change.path);
   // Pictures this checkout's import makes otherwise than the archive's: name each in the PR.
@@ -127,7 +128,7 @@ try {
 }
 
 /** The digest of `path` in the checkout, or null without the file. */
-async function digestInCheckout(path: string): Promise<string | null> {
+async function digestInCheckout(store: ContentStore, path: string): Promise<string | null> {
   try {
     return await contentDigest(await store.read(path));
   } catch (error) {

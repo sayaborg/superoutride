@@ -11,6 +11,7 @@ import { command, readSource, type RoadDataCommands } from './road-data-commands
 import {
   concludeOriginals,
   conversionCommand,
+  originalsContent,
   outputsDiagnostics,
   raise,
   settleOutputs,
@@ -50,12 +51,16 @@ function changedCourses(outputs: OriginalOutputs, changed: ReadonlySet<string>):
  */
 export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
   ...Object.fromEntries(
-    ORIGINALS.map((original) => [conversionName(original), conversionCommand(original.conversion, original.source)]),
+    ORIGINALS.map((original) => {
+      const name = conversionName(original);
+      return [name, conversionCommand(name, original.conversion, original.source)];
+    }),
   ),
   originals: command({ '--check': 'flag' }, async function* (options) {
     // Every original's outputs from its zips, compared with the committed files: each conversion's result one line. A
     // conversion that fails is reported and the rest still run; the raise is then judged once (`concludeOriginals`).
     const check = options.has('--check');
+    using content = await originalsContent('originals', check);
     const failed: string[] = [],
       writers = new Map<string, string[]>(),
       writes = new Map<string, Uint8Array>(),
@@ -68,7 +73,7 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
       try {
         const { zips, set } = await readSource(source, new Map());
         const { outputs, report } = await raise(conversion, set);
-        const settled = await settleOutputs(outputs);
+        const settled = await settleOutputs(outputs, content.store);
         for (const place of outputs.paths) writers.set(place, [...(writers.get(place) ?? []), name]);
         // K's table judges pictures some original draws: an image written or a piece a joined one draws.
         for (const piece of [...outputs.paths.flatMap((place) => IMAGE.exec(place)?.[1] ?? []), ...outputs.pieces])
@@ -85,7 +90,7 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
         yield { ok: false, command: name, diagnostics: diagnosticsOf(namingSources(error, [source])) };
       }
     }
-    const concluded = await concludeOriginals({ failed, writers, writes, drawn }, check);
+    const concluded = await concludeOriginals({ failed, writers, writes, drawn }, content);
     yield {
       ...concluded,
       changedCourses: changed.sort(),

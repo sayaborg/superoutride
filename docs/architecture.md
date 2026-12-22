@@ -893,10 +893,9 @@ beside the code that reads them; where each course and image lies is a stage too
 stages), a stage whose every read is unchanged takes its earlier result instead of running again, so a changed course recompiles only that course,
 the course index, the series and the measured products, and the products equal those of a compile without
 `previous`. Reused products are shared between compilations; callers read delivered bytes and never modify them. The
-build and the CLI compile without `previous`. The one edit,
-`replaceDocument(store, path, value)`, replaces a document with an admitted value in the saved JSON layout
-(`formatSavedJson`); compiling the store again gives the edited products. Every authored JSON document under
-`content/` is kept in that layout, so a replacement changes only the edited values, except the image documents, which
+build and the CLI compile without `previous`. The core only reads: a store has no
+write, a command writes [what it opened](development.md#writing-content), and the edited store is compiled again. Every authored JSON document under
+`content/` is kept in the saved JSON layout (`formatSavedJson`), so a replacement changes only the edited values, except the image documents, which
 are named by their bytes' digest. Selection, undo and views belong to the
 callers. File I/O, workers and exit codes belong to the entries. Nothing the core reaches imports a Node module or the
 shell; the dependency check enforces this rule. The workbench (`tools/workbench`, its parts other pages may share in

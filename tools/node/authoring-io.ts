@@ -6,15 +6,15 @@ import { courseImageNames, readCourseDocumentBytes } from '../../src/course/cour
 import { compileContent, type Compilation } from '../authoring/compile-content.js';
 import { pathsUnder, splitContentPath, type ContentStore } from '../authoring/content-store.js';
 import {
+  contentWriter,
   coursePath,
   imageNameOfPath,
   imagePath,
-  ORIGINALS_PLACE,
   readContentPlaces,
 } from '../authoring/content-places.js';
 import { savedCourseDocument } from '../authoring/course-edits.js';
 import type { Json } from '../authoring/json-pointer.js';
-import { CONTENT_ROOT, createNodeContentStore } from './node-content-store.js';
+import { CONTENT_ROOT, createNodeContentStore, openContent, requireSettled } from './node-content-store.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { fileURLToPath } from 'node:url';
 import { readCourseImages } from '../authoring/read-course-images.js';
@@ -136,7 +136,9 @@ export function namedOption<T>(
   );
   return chosen;
 }
+/** An authoring JSON file; one under `content/` is not read while a change set lies there unsettled. */
 export async function jsonFile(file: string): Promise<{ bytes: Buffer; value: unknown }> {
+  if ((await pathInContent(file)) !== null) await requireSettled();
   const bytes = await readFile(file);
   requireInput(
     bytes.length <= COURSE_DOCUMENT_LIMITS.jsonBytes,
@@ -157,8 +159,7 @@ export function requireCompiled<T>(result: Compilation<T>): T {
 
 /**
  * The repository's content store with `file` as the course of its name, in the place a course of that name lies (the
- * hand-made one where none does), and, before either place's images, the saved images of `imagesDirectory`. It reads
- * only.
+ * hand-made one where none does), and, before either place's images, the saved images of `imagesDirectory`.
  */
 async function courseFileStore(file: string, imagesDirectory: string): Promise<ContentStore> {
   const content = createNodeContentStore(),
@@ -185,7 +186,6 @@ async function courseFileStore(file: string, imagesDirectory: string): Promise<C
       const paths = await content.paths(listed);
       return pathsUnder(paths.includes(target) ? paths : [...paths, target], listed);
     },
-    write: () => Promise.reject(new Error('The course file store reads only')),
   });
 }
 
@@ -212,30 +212,58 @@ export async function loadCourse(file: string, imagesDirectory?: string) {
     content,
   };
 }
-/**
- * Write an edited course document to `file` in the saved layout; a file in the originals' place under `content/`, which
- * the course command never writes, is refused.
- */
-export async function writeEditedCourse(file: string, document: Json) {
-  await atomicWrite(await outsideOriginals(file), formatSavedJson(savedCourseDocument(document)));
+/** Where the course command writes an edited document, open from before the document is read until it is disposed. */
+export interface CourseOutput extends Disposable {
+  write(document: Json): Promise<void>;
 }
 
 /**
- * A tool's output `file` (a file or a directory of files), resolved; refused when it lies in `content/originals/`, the
- * originals' place, which no tool's output is written to. Every tool resolves its output here before it does anything,
- * so a refused output changes nothing. The check is on the path the file system resolves to, its existing part's
- * symbolic links followed, so neither a name such as `..x` nor a link finds a way in.
+ * Open the course command's `--out`, before it reads the document it edits; none is null. A file under `content/` is a
+ * change of the content like any command's (`openContent`), so only an author's; any other file is written alone.
  */
-export async function outsideOriginals(file: string): Promise<string> {
-  const destination = path.resolve(file);
-  const originals = await realPath(fileURLToPath(new URL(`${ORIGINALS_PLACE}/`, CONTENT_ROOT)));
-  const within = path.relative(originals, await realPath(destination));
+export async function openCourseOutput(file: string | undefined): Promise<CourseOutput | null> {
+  if (file === undefined) return null;
+  const bytes = (document: Json) => new TextEncoder().encode(formatSavedJson(savedCourseDocument(document)));
+  const saved = await pathInContent(file);
+  if (saved === null)
+    return { write: (document) => atomicWrite(path.resolve(file), bytes(document)), [Symbol.dispose]() {} };
   requireInput(
-    within === '..' || within.startsWith(`..${path.sep}`) || path.isAbsolute(within),
+    contentWriter(saved) === 'author',
     '/arguments/--out',
-    `${destination} lies in content/${ORIGINALS_PLACE}/, the originals' place, which no tool's output is written to`,
+    `content/${saved} is written by the ${contentWriter(saved)} alone`,
+  );
+  const content = await openContent('npm run course', 'author');
+  return {
+    write: (document) => content.apply([{ path: saved, bytes: bytes(document) }]),
+    [Symbol.dispose]: () => content[Symbol.dispose](),
+  };
+}
+
+/**
+ * A tool's output `file` (a file or a directory of files), resolved; refused when it lies in `content/`, where only
+ * commands that open it write (`openContent`). Every tool resolves its output here before it does anything, so a refused
+ * output changes nothing.
+ */
+export async function outsideContent(file: string): Promise<string> {
+  const destination = path.resolve(file);
+  requireInput(
+    (await pathInContent(file)) === null,
+    '/arguments/--out',
+    `${destination} lies in content/, which no tool's output is written to`,
   );
   return destination;
+}
+
+/**
+ * The path of `file` under `content/` (empty for `content/` itself), or null where it lies outside. It is told by the
+ * path the file system resolves to, its existing part's symbolic links followed, so neither a name such as `..x` nor a
+ * link finds a way in.
+ */
+async function pathInContent(file: string): Promise<string | null> {
+  const within = path.relative(await realPath(fileURLToPath(CONTENT_ROOT)), await realPath(path.resolve(file)));
+  return within === '..' || within.startsWith(`..${path.sep}`) || path.isAbsolute(within)
+    ? null
+    : within.split(path.sep).join('/');
 }
 
 /** `file` with the symbolic links of its longest existing part followed, the rest as written. */
