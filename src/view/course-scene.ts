@@ -214,7 +214,7 @@ export function createCourseScene(
       if (camera.reversed) {
         reversedStatic ??= worldSprites.slice(0, staticSpriteCount).map((sprite) => view.picture(sprite, false));
         seen.length = 0;
-        seen.push(...reversedStatic);
+        for (const sprite of reversedStatic) seen.push(sprite);
         for (let i = staticSpriteCount; i < worldSprites.length; i++)
           seen.push(view.picture(worldSprites[i]!, i >= oriented));
         shown = seen;

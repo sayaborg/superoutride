@@ -3,6 +3,7 @@ import type { UnderlayAlignment } from '../authoring/course-underlays.js';
 import type { CourseElement, ResolvedLine, SectionPlan, SectionStructure } from '../authoring/course-structure.js';
 import { canvasPoint } from '../browser-shared/dom.js';
 import { pointerPress } from '../browser-shared/pending-edit.js';
+import { extentOf } from '../../src/core/math.js';
 
 /** Element layers an author shows or hides. */
 export const PLAN_LAYERS = [
@@ -157,9 +158,8 @@ export function createPlanView(
     if (!section) return;
     const points = section.elements.filter((e) => e.x !== null && e.z !== null);
     if (!points.length) return;
-    const xs = points.map((e) => e.x!),
-      zs = points.map((e) => e.z!);
-    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    const [x0, x1] = extentOf(points.map((e) => e.x!)),
+      [z0, z1] = extentOf(points.map((e) => e.z!));
     centre = { x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
     scale = Math.min(canvas.width / Math.max(1, x1 - x0 + 40), canvas.height / Math.max(1, z1 - z0 + 40));
   };

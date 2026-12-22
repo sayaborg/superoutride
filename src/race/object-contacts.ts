@@ -89,28 +89,25 @@ const FREE_FLIGHT = Object.freeze({ holdSeconds: Infinity, pullMps2: -VEHICLE_GR
 const objectKey = (section: CompiledSection, index: number) => `object ${section.id} ${index}`;
 const startKey = (occurrence: RouteOccurrence, index: number) => `start ${occurrence.ordinal} ${index}`;
 
-/** The farthest a vehicle starts one of a Section's objects from, m; -1 where none starts by itself. */
-const farthestStarts = new WeakMap<CompiledSection, number>();
-function farthestStart(section: CompiledSection): number {
-  let farthest = farthestStarts.get(section);
-  if (farthest === undefined)
-    farthestStarts.set(
-      section,
-      (farthest = Math.max(-1, ...section.objects.map((object) => object.movable?.near?.meters ?? -1))),
-    );
-  return farthest;
-}
-
 /** An object's extent along the road: a movable object's footprint is a square of its width; a fixed one has no depth. */
 export const objectDepth = (object: CourseObject) => (object.movable ? object.width : 0);
 
-/** The widest object of each Section: how far from a station an object's footprint can reach. */
-const widestObjects = new WeakMap<CompiledSection, number>();
-function widestObject(section: CompiledSection): number {
-  let widest = widestObjects.get(section);
-  if (widest === undefined)
-    widestObjects.set(section, (widest = Math.max(0, ...section.objects.map((object) => object.width))));
-  return widest;
+/**
+ * How far along the road a Section's objects reach, metres: `body` half the widest one's width, how far from its station
+ * a footprint can lie, and `start` the farthest a vehicle sets one off from, -1 where none starts by itself.
+ */
+const objectReaches = new WeakMap<CompiledSection, { readonly body: number; readonly start: number }>();
+function objectReachOf(section: CompiledSection) {
+  let reach = objectReaches.get(section);
+  if (!reach) {
+    let [body, start] = [0, -1];
+    for (const { width, movable } of section.objects) {
+      body = Math.max(body, width / 2);
+      start = Math.max(start, movable?.near?.meters ?? -1);
+    }
+    objectReaches.set(section, (reach = { body, start }));
+  }
+  return reach;
 }
 
 /**
@@ -197,7 +194,7 @@ export function createRoadsideObjects(options: {
   // How far from its station a resident object's footprint can reach along the road: half the widest one's width.
   const objectReach = () => {
     let reach = 0;
-    for (const occurrence of route.occurrences) reach = Math.max(reach, widestObject(occurrence.section) / 2);
+    for (const { section } of route.occurrences) reach = Math.max(reach, objectReachOf(section).body);
     return reach;
   };
   // Where an object's points set off: its place, from its foot or the road where its foot is below it.
@@ -206,7 +203,7 @@ export function createRoadsideObjects(options: {
   // The farthest a resident object is started from.
   const startReach = () => {
     let reach = -1;
-    for (const occurrence of route.occurrences) reach = Math.max(reach, farthestStart(occurrence.section));
+    for (const { section } of route.occurrences) reach = Math.max(reach, objectReachOf(section).start);
     return reach;
   };
   /*

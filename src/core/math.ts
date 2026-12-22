@@ -9,6 +9,16 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+/** The least and the greatest of `values`, read once, however many: Infinity and -Infinity of none. */
+export function extentOf(values: Iterable<number>): readonly [least: number, greatest: number] {
+  let [least, greatest] = [Infinity, -Infinity];
+  for (const value of values) {
+    least = Math.min(least, value);
+    greatest = Math.max(greatest, value);
+  }
+  return [least, greatest];
+}
+
 function wrapPositive(value: number, period: number): number {
   if (!(period > 0)) throw new RangeError('period must be > 0');
   const wrapped = value % period;

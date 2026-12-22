@@ -1,3 +1,4 @@
+import { extentOf } from '../core/math.js';
 import { meanColor } from '../image/image-filter.js';
 import { spriteLyingFrom, type CourseImage } from '../image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
@@ -125,7 +126,7 @@ export function compileCourseTreads(
   if (treads.length === 0) return NONE;
   treads.sort((a, b) => a.near - b.near);
   const nears = Float64Array.from(treads, (t) => t.near);
-  const reach = Math.max(...treads.map((t) => t.far - t.near));
+  const [, reach] = extentOf(treads.map((t) => t.far - t.near));
   return Object.freeze({
     placed: Object.freeze(treads),
     at(s: number, l: number): CourseTread | null {
