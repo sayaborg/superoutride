@@ -4,7 +4,7 @@
  * that does not loop one wide picture from its nearest and farther sizes to the scenery's reach.
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
-import type { CourseImageDocument } from '../../../src/image/sprite.js';
+import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
 import { boardMaster, turned } from '../shared/pixel-grid.js';
 import { micrometre } from '../shared/section-writing.js';
 import { anchorPoint, OUTRUN_SPRITES } from '../sega-16/sprite-pixels.js';
@@ -64,6 +64,12 @@ export interface StripUse {
   readonly mirrored: boolean;
   readonly anchor: number;
 }
+
+/** Where a standing picture `columns` texels wide reaches across from its base point, metres: half its width either side. */
+export const widthExtent = (columns: number): readonly [number, number] => {
+  const half = columns / SPRITE_SOURCE_TEXELS_PER_METER / 2;
+  return [-half, half];
+};
 
 /**
  * Where a strip shown as `use` reaches across from its edge nearest the road, metres: to its `nearest` size's last
