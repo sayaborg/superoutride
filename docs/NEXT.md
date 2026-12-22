@@ -32,6 +32,8 @@ To do, in order:
 ## Stage AT — The third audit, by principles
 
 - AT-3: a picture and the content read what they name alone, and what is taken in can be worked out.
+- AT-10, the ROM conversions of TAITO's and JALECO's originals and the research: what is read is checked once and handed
+  on as values, a long solve's file is one whole generation, and no conversion reads the research.
 
 ## Stage WR — Everything by the one straightened world
 

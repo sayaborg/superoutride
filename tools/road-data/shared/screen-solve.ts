@@ -54,35 +54,6 @@ const INNER_PER_CELL = {
   iterations: INNER_LEAST.iterations / INNER_CELLS,
   evaluations: INNER_LEAST.evaluations / INNER_CELLS,
 };
-/** A traced solve's line every this many inner iterations, besides each round's end. */
-const TRACE_EVERY = 100;
-
-/**
- * A stage of a solve as it leaves it, to watch it and to continue it: a line at each round's end and every
- * `TRACE_EVERY` inner iterations; its state at each round's end (`save`), from which it continues as it would have
- * gone on (`load`), as each round's inner solve starts afresh from its point.
- */
-export interface StageTrace {
-  readonly line: (entry: Readonly<Record<string, number>>) => void;
-  readonly load: () => RoundState | undefined;
-  readonly save: (state: RoundState) => void;
-}
-
-/**
- * A stage's state at a round's start: its round, its unknowns, its own values (multipliers, penalties, what the last
- * round left; none for an infinite or undefined one) and its bends' multipliers and penalty.
- */
-export interface RoundState {
-  readonly round: number;
-  readonly x: readonly number[];
-  readonly values: Readonly<Record<string, number | null>>;
-  readonly bends?: { readonly mu: readonly number[]; readonly rho: number };
-}
-
-/** A value as a state keeps it, and back: an infinite or undefined one as none. */
-const kept = (v: number) => (Number.isFinite(v) ? v : null);
-const unkept = (v: number | null | undefined, none: number) => (typeof v === 'number' ? v : none);
-
 /** How far apart two stretches' roads lie: the most their grades, and their heights along the stretch, differ. */
 export function apart(o: Float64Array, p: Float64Array, cell: number): { grade: number; height: number } {
   const [h, k] = [heightsOf(o, cell), heightsOf(p, cell)];
@@ -138,7 +109,6 @@ function inner(
   x: Float64Array,
   cells: number,
   bounds: Pick<BoxOptions, 'lower' | 'upper'>,
-  progress: BoxOptions['progress'],
   stage: string,
   round: number,
   left: (x: Float64Array) => Record<string, number>,
@@ -147,12 +117,7 @@ function inner(
     iterations: Math.max(INNER_LEAST.iterations, Math.ceil(INNER_PER_CELL.iterations * cells)),
     evaluations: Math.max(INNER_LEAST.evaluations, Math.ceil(INNER_PER_CELL.evaluations * cells)),
   };
-  const result = minimiseInBox(cost, x, {
-    ...INNER,
-    ...limits,
-    ...bounds,
-    ...(progress && { progress }),
-  });
+  const result = minimiseInBox(cost, x, { ...INNER, ...limits, ...bounds });
   if (!result.limited) return result.x;
   const at = left(result.x);
   throw new UnsettledSolve(
@@ -298,25 +263,14 @@ function bendBounds(rates: GradeRates, cells: number, cell: number, scale: numbe
     for (let k = 0; k < mu.length; k++) worst = Math.max(worst, -slack(o, k) / unit);
     return worst;
   };
-  const state = () => ({ mu: Array.from(mu), rho });
-  const restore = (s: { readonly mu: readonly number[]; readonly rho: number }) => {
-    mu.set(s.mu);
-    rho = s.rho;
-  };
-  return { term, update, violation, state, restore, grow: () => (rho *= GROWTH) };
+  return { term, update, violation, grow: () => (rho *= GROWTH) };
 }
 
 /**
  * The best look within the allowed roads (`allowed`) from `start` (level where none): the measure's whole cost least
  * within the box, the piece's ends and, its rates given, the bends' bounds; its grades and its look.
  */
-export function bestLook(
-  measure: Measure,
-  shape: PieceShape,
-  allowed: AllowedRoads,
-  start?: Float64Array,
-  trace?: StageTrace,
-) {
+export function bestLook(measure: Measure, shape: PieceShape, allowed: AllowedRoads, start?: Float64Array) {
   const { rates } = allowed;
   const u = unknowns(shape, measure.edges, allowed.limit);
   const { a, b } = shape;
@@ -333,7 +287,7 @@ export function bestLook(
     addOwn(all, ownGradient, u, shape, measure.edges);
     return { cost: cost + extra, gradient: all };
   };
-  // What a road leaves, as a trace's line and an unsettled solve have it.
+  // What a road leaves, as an unsettled solve has it.
   const left = (y: Float64Array) => {
     const g = u.toG(y);
     return {
@@ -342,36 +296,16 @@ export function bestLook(
       q: flatnessOf(u.own(g), cell).q,
     };
   };
-  let [x, first, last]: [Float64Array, number, number] = [start ? u.fromG(start) : new Float64Array(u.n), 0, Infinity];
-  const saved = trace?.load();
-  if (saved) {
-    [x, first, last] = [Float64Array.from(saved.x), saved.round, unkept(saved.values.last, Infinity)];
-    if (bends && saved.bends) bends.restore(saved.bends);
-  }
-  for (let round = first; round < ROUNDS; round++) {
+  let x: Float64Array = start ? u.fromG(start) : new Float64Array(u.n);
+  let last = Infinity;
+  for (let round = 0; round < ROUNDS; round++) {
     const before = u.toG(x);
-    x = inner(
-      cost,
-      x,
-      shape.b - shape.a,
-      u.bounds,
-      trace && { every: TRACE_EVERY, call: (y) => trace.line({ round, ...left(y) }) },
-      'The best look',
-      round,
-      left,
-    );
+    x = inner(cost, x, shape.b - shape.a, u.bounds, 'The best look', round, left);
     const g = u.toG(x);
     const violation = bends ? bends.update(u.own(g)) : 0;
-    trace?.line({ round, end: 1, ...left(x), bendViolation: violation });
     if (settled(measure, u.own, before, g, violation)) return { grades: g, look: measure.look(g) };
     if (bends && violation > BOUND_TOLERANCE && violation > last / 4) bends.grow();
     last = violation;
-    trace?.save({
-      round: round + 1,
-      x: Array.from(x),
-      values: { last: kept(last) },
-      ...(bends && { bends: bends.state() }),
-    });
   }
   throw new UnsettledSolve(`The best look has not settled within ${ROUNDS} rounds`, { round: ROUNDS, ...left(x) });
 }
@@ -412,7 +346,6 @@ export function flattestWithin(
   width: number,
   start: Float64Array,
   allowed: AllowedRoads,
-  trace?: StageTrace,
 ): Float64Array {
   const { rates } = allowed;
   const u = unknowns(shape, measure.edges, allowed.limit);
@@ -427,15 +360,7 @@ export function flattestWithin(
   const unit = (target * target * measure.lookAbove(g0, 0).cost) / measure.look(g0) ** 2;
   let [mu, rho] = [0, LOOK_PENALTY * scale];
   let [lastLook, lastBends] = [Infinity, Infinity];
-  let first = 0;
-  const saved = trace?.load();
-  if (saved) {
-    const v = saved.values;
-    [first, x, mu, rho] = [saved.round, Float64Array.from(saved.x), v.mu!, v.rho!];
-    [lastLook, lastBends] = [unkept(v.lastLook, Infinity), unkept(v.lastBends, Infinity)];
-    if (bends && saved.bends) bends.restore(saved.bends);
-  }
-  // What a road leaves, as a trace's line and an unsettled solve have it: the look's and the bends' violations and ∫ g².
+  // What a road leaves, as an unsettled solve has it: the look's and the bends' violations and ∫ g².
   const left = (y: Float64Array) => {
     const g = u.toG(y);
     const look = measure.look(g);
@@ -446,7 +371,7 @@ export function flattestWithin(
       q: flatnessOf(u.own(g), cell).q,
     };
   };
-  for (let round = first; round < ROUNDS; round++) {
+  for (let round = 0; round < ROUNDS; round++) {
     const before = u.toG(x);
     x = inner(
       (y) => {
@@ -463,7 +388,6 @@ export function flattestWithin(
       x,
       b - a,
       u.bounds,
-      trace && { every: TRACE_EVERY, call: (y) => trace.line({ round, ...left(y) }) },
       'The flattest road',
       round,
       left,
@@ -473,17 +397,10 @@ export function flattestWithin(
     mu = Math.max(0, mu + (rho * measure.lookAbove(g, target).cost) / unit);
     const bendViolation = bends ? bends.update(u.own(g)) : 0;
     const lookViolation = Math.max(0, look - target);
-    trace?.line({ round, end: 1, look, lookViolation, bendViolation, q: flatnessOf(u.own(g), cell).q });
     if (settled(measure, u.own, before, g, Math.max(lookViolation, bendViolation))) return g;
     if (lookViolation > BOUND_TOLERANCE && lookViolation > lastLook / 4) rho *= GROWTH;
     if (bends && bendViolation > BOUND_TOLERANCE && bendViolation > lastBends / 4) bends.grow();
     [lastLook, lastBends] = [lookViolation, bendViolation];
-    trace?.save({
-      round: round + 1,
-      x: Array.from(x),
-      values: { mu, rho, lastLook: kept(lastLook), lastBends: kept(lastBends) },
-      ...(bends && { bends: bends.state() }),
-    });
   }
   throw new UnsettledSolve(`The flattest road has not settled within ${ROUNDS} rounds`, { round: ROUNDS, ...left(x) });
 }
@@ -501,7 +418,6 @@ export function flattestRoad(
   shape: PieceShape,
   width: number,
   allowed: AllowedRoads,
-  trace?: (stage: string) => StageTrace,
 ): {
   readonly best: number;
   readonly road: Float64Array;
@@ -518,15 +434,15 @@ export function flattestRoad(
   };
   const level = new Float64Array(measure.edges + 1);
   const looks: Record<string, number> = {};
-  let chosen = named('the best look from level', () => bestLook(measure, shape, allowed, level, trace?.('best')));
+  let chosen = named('the best look from level', () => bestLook(measure, shape, allowed, level));
   looks['level'] = chosen.look;
   if (allowed.rates) {
     const free = named('the best look without vertical radii', () =>
-      bestLook(measure, shape, { limit: allowed.limit }, level, trace?.('best without radii')),
+      bestLook(measure, shape, { limit: allowed.limit }, level),
     );
     looks['without vertical radii (unbounded)'] = free.look;
     const fromFree = named('the best look from the road without vertical radii', () =>
-      bestLook(measure, shape, allowed, free.grades, trace?.('best from without radii')),
+      bestLook(measure, shape, allowed, free.grades),
     );
     looks['road without vertical radii'] = fromFree.look;
     if (fromFree.look < chosen.look) chosen = fromFree;
@@ -534,10 +450,10 @@ export function flattestRoad(
   let best = round(chosen.look, LOOK_PLACES);
   for (let k = 1; ; k++) {
     const grades = named(`the flattest road from level within L* ${best}`, () =>
-      flattestWithin(measure, shape, best, width, level, allowed, trace?.(`level within ${best}`)),
+      flattestWithin(measure, shape, best, width, level, allowed),
     );
     const again = named(`the best look from the flattest road within L* ${best}`, () =>
-      bestLook(measure, shape, allowed, grades, trace?.(`best from the flattest within ${best}`)),
+      bestLook(measure, shape, allowed, grades),
     );
     looks[`flattest road ${k}`] = again.look;
     if (round(again.look, LOOK_PLACES) >= best) return { best, road: chosen.grades, grades, looks };
