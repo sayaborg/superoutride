@@ -1,7 +1,7 @@
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileKnot, ProfileReader } from '../course/geometry/profile.js';
 import { horizonY, pseudoProject, type PseudoCamera } from './projection.js';
-import { pixelAt, pixelCentre, pixelsBefore } from './display-scale.js';
+import { pixelAt, pixelCentre } from './display-scale.js';
 
 interface TerrainLineGeometry {
   d: number;
@@ -65,10 +65,7 @@ export interface TerrainRenderParameters {
   dMax: number;
   /** The road's authoritative height on the ruler the camera reads ([Height and projection](../../docs/architecture.md#height-and-projection)). */
   height: GroundHeight;
-  /**
-   * Whether the ruler runs against the road (a camera looking back): a depth on the boundary of two intervals then
-   * belongs to the nearer, the one of the road's greater station.
-   */
+  /** Whether the ruler runs against the road (a camera looking back). */
   reversed: boolean;
 }
 
@@ -189,6 +186,30 @@ const tangentRow = (piece: GroundPiece, d: number, camera: PseudoCamera) =>
 /** The row at which `piece` draws depth `d`. */
 const pieceRow = (piece: GroundPiece, d: number) => piece.aY - piece.A * d + piece.bY / d;
 
+/** The depth within `[d0, d1]` at which `piece` is drawn on the row centred at `c`, where its ends lie either side of it. */
+function depthWithin(piece: GroundPiece, c: number, d0: number, d1: number, depths: number[]): number {
+  const clamp = (d: number) => Math.max(d0, Math.min(d1, d));
+  let nearest = d0,
+    off = Infinity;
+  for (const d of pieceDepths(piece, c, depths))
+    if (Math.abs(d - clamp(d)) < off) {
+      off = Math.abs(d - clamp(d));
+      nearest = clamp(d);
+    }
+  return nearest;
+}
+
+/**
+ * A point where a stretch of the drawn road ends and the next begins, both reading it: a visible end, a seam of the
+ * profile, or a crest's silhouette, where the road's tangent meets the eye and its rows turn back. `row` is where it is
+ * drawn, in display rows counted at their centres: the whole `row` is the display row whose centre line it lies on.
+ */
+interface GroundBoundary {
+  readonly s: number;
+  readonly d: number;
+  readonly row: number;
+}
+
 /** Reused by one renderer; outputs are borrowed until its next render. */
 export function createTerrainWorkspace() {
   const point = () => ({ x: 0, z: 0, y: 0, s: 0, l: 0, heading: 0, segmentIndex: -1 });
@@ -198,7 +219,6 @@ export function createTerrainWorkspace() {
     lines,
     frame: { lines, visible: null as ForwardVisibleInterval | null },
     pool: [] as TerrainLine[],
-    boundaries: [] as number[],
     depths: [] as number[],
     piece: { F: 0, alpha: 0, beta: 0, gamma: 0, A: 0, aY: 0, bY: 0 } as GroundPiece,
     visible: { dStart: 0, dEnd: 0 },
@@ -213,8 +233,8 @@ type TerrainWorkspace = ReturnType<typeof createTerrainWorkspace>;
 const painterOrder = (a: TerrainLine, b: TerrainLine) => b.d - a.d || a.y - b.y;
 
 /**
- * A frame's terrain rows at fineness `k`: one for each display row whose centre line meets an interval of the drawn
- * height, in Painter order.
+ * A frame's terrain rows at fineness `k`, in Painter order: one for each time a display row's centre line meets the drawn
+ * road, none missed and none twice where two stretches of it meet (`GroundBoundary`).
  */
 export function generateTerrainLines(
   plan: { readonly coordinates: Pick<PlanCoordinateReader, 'toWorld' | 'forwardEnd'> },
@@ -223,9 +243,8 @@ export function generateTerrainLines(
   k = 1,
   workspace = createTerrainWorkspace(),
 ): TerrainFrame {
-  const { lines, boundaries, frame } = workspace;
+  const { lines, frame, piece, depths } = workspace;
   lines.length = 0;
-  boundaries.length = 0;
   const visible = computeForwardVisibleInterval(
     plan,
     parameters.extent,
@@ -238,46 +257,39 @@ export function generateTerrainLines(
   frame.visible = visible;
   if (!visible) return frame;
 
-  const start = camera.s + visible.dStart;
-  const end = camera.s + visible.dEnd;
-  // The visible ends and the seams between them bound the pieces.
-  const seams = profileSeams(parameters.height.knots);
-  boundaries.push(start);
-  for (let i = seamsTo(seams, start); i < seams.length && seams[i]! < end; i++) boundaries.push(seams[i]!);
-  boundaries.push(end);
-  const { piece, depths } = workspace;
-  for (let index = 0; index + 1 < boundaries.length; index += 1) {
-    const local = boundaries[index]!;
-    const intervalEnd = boundaries[index + 1]!;
-    if (!(intervalEnd > local)) continue;
-    const d0 = local - camera.s;
-    const d1 = intervalEnd - camera.s;
-    readPiece(parameters.height, camera, local, intervalEnd, workspace.height, piece);
-    // The display rows whose centre line meets the piece: at each, its depths within it, a boundary depth the road's
-    // greater station's. The rows between the ends' projections and a crest's silhouette, where the road's tangent meets
-    // the eye, and one more each side, are tried.
-    let low = Math.min(pieceRow(piece, d0), pieceRow(piece, d1)),
-      high = Math.max(pieceRow(piece, d0), pieceRow(piece, d1));
-    if (piece.gamma !== 0) {
-      const silhouette = Math.sqrt((piece.alpha - camera.y) / piece.gamma);
-      if (silhouette > d0 && silhouette < d1) {
-        const row = pieceRow(piece, silhouette);
-        low = Math.min(low, row);
-        high = Math.max(high, row);
-      }
+  const { height } = parameters;
+  const rowOf = (y: number) => pixelAt(y, k) - 0.5;
+  const at = (s: number, d: number): GroundBoundary => {
+    const rise = height.sampleDifferential(s, workspace.height).y - camera.y;
+    return { s, d, row: rowOf(horizonY(camera) - (camera.focalLength * Math.cos(camera.pitch) * rise) / d) };
+  };
+  // Between two boundaries the drawn row only climbs or only falls, so each display row whose centre lies between them
+  // meets the road there once; a row whose centre lies on a boundary is the farther stretch's.
+  const last = parameters.screenHeight * k - 1;
+  const drawStretch = (near: GroundBoundary, far: GroundBoundary) => {
+    const end = Math.min(last, Math.floor(Math.max(near.row, far.row)));
+    for (let y = Math.max(0, Math.ceil(Math.min(near.row, far.row))); y <= end; y++) {
+      if (y === far.row && y !== near.row) continue;
+      const d = y === near.row ? near.d : depthWithin(piece, pixelCentre(y, k), near.d, far.d, depths);
+      const line = createTerrainLine(plan, camera, piece, y === near.row ? near.s : camera.s + d, d, y, workspace);
+      if (line) lines.push(line);
     }
-    const rowStart = Math.max(0, Math.floor(pixelAt(low, k) - 0.5) - 1);
-    const rowEnd = Math.min(parameters.screenHeight * k - 1, pixelsBefore(high, k) + 1);
-    for (let y = rowStart; y <= rowEnd; y += 1)
-      for (const d of pieceDepths(piece, pixelCentre(y, k), depths)) {
-        if (!(parameters.reversed ? d0 < d && d <= d1 : d0 <= d && d < d1)) continue;
-        const line = createTerrainLine(plan, camera, piece, d, y, workspace);
-        if (line) {
-          // The tangent's height at the camera, `α − γ·d²`, above the eye: the ground faces away.
-          line.away = tangentRow(piece, d, camera) < 0;
-          lines.push(line);
-        }
-      }
+  };
+  // The visible ends and the seams between them bound the pieces, a crest's silhouette a piece's two sides.
+  const seams = profileSeams(height.knots);
+  let near = at(camera.s + visible.dStart, visible.dStart);
+  const end = camera.s + visible.dEnd;
+  for (let i = seamsTo(seams, near.s); near.s < end; i++) {
+    const far = i < seams.length && seams[i]! < end ? at(seams[i]!, seams[i]! - camera.s) : at(end, visible.dEnd);
+    if (!(far.s > near.s)) continue;
+    readPiece(height, camera, near.s, far.s, workspace.height, piece);
+    const silhouette = Math.sqrt((piece.alpha - camera.y) / piece.gamma);
+    if (silhouette > near.d && silhouette < far.d) {
+      const turn = { s: camera.s + silhouette, d: silhouette, row: rowOf(pieceRow(piece, silhouette)) };
+      drawStretch(near, turn);
+      drawStretch(turn, far);
+    } else drawStretch(near, far);
+    near = far;
   }
 
   // Core Painter order. Hills/dips may produce multiple TerrainLines on the same output row.
@@ -307,6 +319,9 @@ function nearDepth(camera: PseudoCamera, parameters: TerrainRenderParameters, wo
     let reach = -Infinity;
     for (const d of pieceDepths(piece, screenHeight, depths)) if (d < far && d > reach) reach = d;
     if (reach >= near) return reach;
+    // Its near end at or below the edge, it reaches the edge, however its depth there rounds.
+    if (pieceRow(piece, near) >= screenHeight) return depthWithin(piece, screenHeight, near, far, depths);
+    if (!(near > 0)) return far;
     far = near;
   }
 }
@@ -315,11 +330,11 @@ function createTerrainLine(
   plan: { readonly coordinates: Pick<PlanCoordinateReader, 'toWorld'> },
   camera: PseudoCamera,
   piece: GroundPiece,
+  s: number,
   d: number,
   y: number,
   workspace: TerrainWorkspace,
 ): TerrainLine | null {
-  const s = camera.s + d;
   const groundY = piece.alpha + piece.beta * d + piece.gamma * d * d;
   plan.coordinates.toWorld(s, -1, workspace.left);
   plan.coordinates.toWorld(s, 1, workspace.right);
@@ -347,5 +362,7 @@ function createTerrainLine(
   line.y = y;
   line.xGroundL = projectedLeft.x;
   line.xGroundR = projectedRight.x;
+  // The tangent's height at the camera, `α − γ·d²`, above the eye: the ground faces away.
+  line.away = tangentRow(piece, d, camera) < 0;
   return line;
 }
