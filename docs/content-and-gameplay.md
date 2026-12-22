@@ -999,11 +999,12 @@ vehicle while its standard driver drives it (a step without the player's input),
 input revving the engine and nothing else, and its rival, which stands on no grid, comes from behind at its top speed
 (`RunMechanics.speedCap`, the steady speed on a level straight that its drivers' plans are capped at): READY's
 `READY_SECONDS` after READY begins it draws level with the player, on the racing line held at the offset that takes it
-through the grid slot beside the player's (the one after it, or before the last). Until then the rule places it at each
+through the middle of the wider part of the road free beside the player there; a run whose road has no room for it
+there is refused before it starts. Until then the rule places it at each
 step, at that speed along that line, from where it would be once the Route reaches so far back: on a road too short
 behind the player it appears at the Route's start as late as that needs, and its distance (`approachGap`) is where it
-would be. From the step it draws level its driver drives it from its top speed, with every contact of a moving field
-and nothing to keep it on the road at the first corner, and READY counts the class's `chase.seconds`, the lamps lit
+would be. From the step it draws level its driver drives it from its top speed, touching
+nothing before GO as no vehicle does, with nothing to keep it on the road at the first corner, and READY counts the class's `chase.seconds`, the lamps lit
 through their last `READY_SECONDS`. At GO the rival joins the race's progress from where it stands, as an entry
 appearing on the road does, its crossings before GO being outside race time, and every run starts at GO with the race
 clock. Traffic runs from GO: none is on the road before it, in a standing start or a CHASE. The run
@@ -1252,8 +1253,8 @@ it takes, is the rearmost grid entry of its vehicle either way. `chase` is a CHA
 the field together from the grid at GO: `{ "seconds": <n> }`, GO coming `n` seconds after its rival passes the player
 at its top speed, `n` at least `READY_SECONDS` (3) so that the lamps count ([race time and
 events](#race-time-and-events)). A `chase` class has two entries: the player's in a grid slot and its rival's, from
-STAGE 1 to the end, with no slot and no appearance on the road, as it stands on no grid; a course it runs has a grid
-slot beside the player's. Like any race it is won by being ahead at the goal. `rankLimits` maps a race gate ID to its rank limit N.
+STAGE 1 to the end, with no slot and no appearance on the road, as it stands on no grid; the road
+beside the player's slot has room for it. Like any race it is won by being ahead at the goal. `rankLimits` maps a race gate ID to its rank limit N.
 
 `courses` lists the courses the class runs, at least one and each once, in SELECT COURSE's order (K, 2026-12-19): each `{ "course": <ID> }`, a delivered course, which may also give, for its road alone,
 the three values a road decides: `entries` (its field, as a CHASE H.Q. stage's car to chase or a RENDEZVOUS stage's
@@ -1525,7 +1526,7 @@ Three starts, each one rule. RACE starts the class's field: the player takes the
 grid order; with `own` it stands in that entry's slot and every other grid entry in its own; with `last` it stands in
 the rearmost of the grid entries' slots and the other grid entries, in order, take the slots in front; with `first` it
 stands in the frontmost and they take the slots behind. Each other entry is a rival with its own vehicle, color and
-stage interval; one appearing on the road has no slot, and a CHASE rival passes in the slot beside the player's. TIME
+stage interval; one appearing on the road has no slot, and a CHASE rival passes on the road free beside the player's. TIME
 ATTACK stands the player alone in the first slot of the grid its vehicle starts from, without rivals, traffic, clock
 or rank limits: on a LINEAR course to the class's laps, on a CIRCUIT without a lap count (`laps` null), a run without a
 finish, whose finish lines count laps and never finish it ([race time and events](#race-time-and-events)); DEV's
@@ -2148,7 +2149,8 @@ race publishes traffic observations in their own list. Records do not depend on 
 
 The race computes body contact once per fixed step, from the state at the step's start, over the vehicles present
 in the run (the competitors in competitor order, then the traffic in order of appearance); the force on each holds through that step and enters its vehicle mechanics as
-the external force ([Vehicle physics](vehicle-physics.md#body-contact)). There is no contact during READY. A
+the external force ([Vehicle physics](vehicle-physics.md#body-contact)). There is no contact during READY,
+no explosion, and no object or crossing car moves: they meet the field from GO. A
 vehicle's contact shape is its footprint, the square of its overall width (`footprint`), laid along the road at its
 route position (s, l): it does not turn with the vehicle's yaw, since a long side would collide unintuitively once the
 vehicle is yawed. Its height range runs from its bottom, its world centre-of-mass height less `desiredCgHeight`, to its

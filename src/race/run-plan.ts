@@ -2,6 +2,7 @@ import { admit, AdmissionError, requireAdmission, type AdmissionResult } from '.
 import type { TrafficSettings } from '../course/run-rules.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { courseStartGrid, type CompiledGridSlot } from '../course/compiler/course-rules.js';
+import { courseRoadsAt } from '../course/course-lanes.js';
 import { routePosition } from '../course/course-route.js';
 import { appearancePlace, layCourseRun } from '../course/course-run.js';
 import {
@@ -74,11 +75,8 @@ export interface EntryPart {
   /** The grid slot of a competitor taking part from STAGE 1; null for one appearing on the road or a CHASE rival. */
   readonly slot: CompiledGridSlot | null;
   readonly appears: PlannedAppearance | null;
-  /**
-   * A CHASE rival's: the grid slot it passes the player in, the one after the player's (or, after the last, the one
-   * before it); null for every other entry.
-   */
-  readonly beside: CompiledGridSlot | null;
+  /** A CHASE rival's: the Section lateral it passes the player at (`passLateral`); null for every other entry. */
+  readonly passes: number | null;
   /** The stages the competitor takes part in; null for the whole run. */
   readonly stages: Pick<StageInterval, 'first' | 'last'> | null;
   /** The route station of the parting it leaves the run at; null where it drives through its last stage. */
@@ -251,7 +249,7 @@ export const classSessions = (runClass: SeriesClass): readonly Session[] =>
  * The class's field on the course: its entries, a class of any course's cut to the grid's slots, each running its own
  * course's road coming in at each joining that names that course (`ownRoadEntries`); the player's vehicle for every
  * entry naming none. Its run, laid once to its laps' finish (`layCourseRun`), places its stages, forks and appearances
- * as the race places them. Every grid entry's slot is in the grid it starts from, a CHASE rival has the slot beside the
+ * as the race places them. Every grid entry's slot is in the grid it starts from, a CHASE rival has room beside the
  * player's, a bike candidate of a field not all bikes does not start on a course with a bike grid (whose reference run
  * starts from that grid), every entry's stages, appearance and leaving have their places on the run (`placeOnRun`), and
  * each rank limit names a race gate with N below the field size.
@@ -306,13 +304,6 @@ export function planRun(
         `${entry.source.path}/slot`,
         `The grid of ${course.id} has no slot ${gridSlot(entry)}`,
       );
-    // A CHASE rival passes the player in the grid slot beside the player's.
-    requireAdmission(
-      runClass.chase === null || grid.length >= 2,
-      'invalid_value',
-      `${classAt}/chase`,
-      `The grid of ${course.id} has no slot beside the player's for a CHASE rival to pass in`,
-    );
     // A bike's reference run, alone, starts from the bike grid; its class's field must start there too.
     (runClass.vehicles ?? [vehicleId]).forEach((candidate, i) =>
       requireAdmission(
@@ -341,6 +332,18 @@ export function planRun(
       );
     }
     const slots = classGridSlots(field, runClass.playerSlot, vehicleId);
+    // A CHASE rival passes the player where the road beside it has room.
+    const passes = (rival: string) => {
+      const widthOf = (id: string) => definitionOf(id)!.compiledVehicle.footprint;
+      const l = passLateral(course, grid[slots.player]!, widthOf(vehicleId), widthOf(rival));
+      requireAdmission(
+        l !== null,
+        'invalid_value',
+        `${classAt}/chase`,
+        `The road of ${course.id} has no room beside the player's slot for a CHASE rival to pass`,
+      );
+      return l;
+    };
     const color = runPlayerColor({ entries: field, fixedColors: runClass.fixedColors }, player, choice.color);
     const playerEntry = Object.freeze({
       id: 'PLAYER',
@@ -348,7 +351,7 @@ export function planRun(
       color,
       slot: grid[slots.player]!,
       appears: null,
-      beside: null,
+      passes: null,
       stages: null,
       leavesAt: null,
       messages: null,
@@ -376,7 +379,7 @@ export function planRun(
             color: carColor(entry),
             slot: slot === null ? null : grid[slot]!,
             appears: entry.place.appears,
-            beside: entry.start.from === 'chase' ? (grid[slots.player + 1] ?? grid[slots.player - 1]!) : null,
+            passes: entry.start.from === 'chase' ? passes(vehicleOf(entry)) : null,
             stages: entry.place.stages,
             leavesAt: entry.place.leavesAt,
             messages: runMessages(entry.messages, definitionOf(vehicleOf(entry))!),
@@ -393,6 +396,20 @@ export function planRun(
     const attack = runLaps(runClass, session, { type: course.type, maxLaps: course.rules.maxLaps });
     return alone(course, playerEntry, 'first', { session, laps: attack, initialSpeed }, vehicles);
   });
+}
+
+/**
+ * The Section lateral at which a vehicle `rival` wide passes one `player` wide standing in `slot`: the middle of the
+ * wider part of the slot's road left free beside it there, the left on a tie; null where that has no room for the rival.
+ */
+function passLateral(course: CompiledCourse, slot: CompiledGridSlot, player: number, rival: number): number | null {
+  const { at, l } = slot;
+  const road = courseRoadsAt(course.gates.start.lanes, at.s).find(({ left, right }) => left <= l && l <= right);
+  if (!road) return null;
+  const left = l - player / 2 - road.left,
+    right = road.right - (l + player / 2);
+  if (Math.max(left, right) < rival) return null;
+  return left >= right ? road.left + left / 2 : road.right - right / 2;
 }
 
 /** A plan with its vehicles listed (`RunPlan.vehicleIds`), frozen. */
@@ -459,7 +476,7 @@ export function referencePlan(
     color: vehicle.listing.visuals.palette,
     slot: null,
     appears: null,
-    beside: null,
+    passes: null,
     stages: null,
     leavesAt: null,
     messages: null,
