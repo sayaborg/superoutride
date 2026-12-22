@@ -17,7 +17,7 @@ import { loadContactExplosion } from '../../src/content/contact-explosion-pictur
 import { explosionShowsVehicle } from '../../src/view/contact-explosion-sprites.js';
 import { createPuffs } from '../../src/view/puffs.js';
 import { loadPuffs } from '../../src/content/puff-catalog.js';
-import { SIM_DT } from '../../src/race/fixed-step.js';
+import { STEPS_PER_SECOND } from '../../src/race/fixed-step.js';
 import { READY_SECONDS } from '../../src/course/run-rules.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { readFileSync } from 'node:fs';
@@ -104,8 +104,7 @@ function scenarioClass(course, { class: classId }) {
  * its camera and puffs advanced and its frames rendered as the browser does; what it shows is its observers' (the
  * always-on ones, its policy's and its run rules'), each read after every step and judged at the end.
  */
-export async function runScenario({ course }, scenario) {
-  const policy = POLICIES[scenario.policy];
+export async function runScenario({ course }, scenario, policy = POLICIES[scenario.policy]) {
   assert.ok(policy, `${scenario.name}: no policy ${scenario.policy}`);
   const run = await assembleRun(course, scenario, policy);
   const observers = [
@@ -121,7 +120,7 @@ export async function runScenario({ course }, scenario) {
   policy.verdict?.(run, end);
   for (const observer of observers) observer.verdict?.(end);
   return Object.assign({ frames: end.frames }, ...observers.map((observer) => observer.evidence()), {
-    ticks: end.tick + 1,
+    ticks: end.ticks,
     finishes: run.competitors.map((c) => c.progress.acceptedFinishCount),
   });
 }
@@ -204,10 +203,13 @@ function drive(run, policy, observers) {
   // A policy that places the player does so before READY, which holds it there until GO.
   policy.place?.(run);
   // Scenario seconds count from GO; READY runs through the same product start first.
-  const maxTicks = Math.ceil((READY_SECONDS + scenario.seconds) / SIM_DT);
-  let tick = 0,
-    endedAt = null;
-  for (; tick < maxTicks; tick++) {
+  const maxTicks = Math.ceil((READY_SECONDS + scenario.seconds) * STEPS_PER_SECOND);
+  // The steps taken, and whether the run has reached its outcome and its seconds after it.
+  let ticks = 0,
+    endedAt = null,
+    reached = false;
+  while (ticks < maxTicks && !reached) {
+    const tick = ticks++;
     const previous = competitors.map((c) => ({
       actor: c.actor,
       s: c.actor.vehicle.course.s,
@@ -235,8 +237,7 @@ function drive(run, policy, observers) {
     if (first) endedAt = tick;
     for (const observer of observers) observer.step?.({ tick, step, held, shiftBefore, previous, camera, ended });
     if (tick % 60 === 0 || step.recovered || first || (!vehicle.course.inDomain && tick % 6 === 0)) render();
-    if (ended && tick - endedAt < (scenario.afterEndingSeconds ?? 0) / SIM_DT) continue;
-    if (ended) break;
+    reached = ended && tick - endedAt >= (scenario.afterEndingSeconds ?? 0) * STEPS_PER_SECOND;
   }
-  return { tick, frames, reached: tick < maxTicks };
+  return { ticks, frames, reached };
 }
