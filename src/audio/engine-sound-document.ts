@@ -37,7 +37,6 @@ export function compileEngineSoundDocument(
   value: unknown,
   id: string,
   path: string,
-  sha256: string,
 ): AdmissionResult<CompiledEngineSound> {
   return admit(path, () => {
     const v = readDocument(
@@ -70,6 +69,6 @@ export function compileEngineSoundDocument(
       },
     };
     const sound = admitDomain(() => compileEngineSound(definition));
-    return Object.freeze({ ...sound, id, sha256, metadata: deepFreeze(v.metadata) });
+    return Object.freeze({ ...sound, id, metadata: deepFreeze(v.metadata) });
   });
 }

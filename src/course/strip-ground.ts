@@ -72,8 +72,6 @@ function slabAt(packed: PackedSlabs, s: number): number {
 
 export interface StripGround {
   readonly length: number;
-  /** The least and greatest laterals its colored spans reach over its length (Infinity and -Infinity for none). */
-  readonly coverage: Readonly<{ left: number; right: number }>;
   readonly reader: StripSlabReader;
   readonly metrics: {
     readonly expandedStrips: number;
@@ -133,16 +131,6 @@ export async function compileStripGround(
     expandedStrips: pieces.length,
     maxActiveStrips: slabs.active.reduce((max, active) => Math.max(max, active), 0),
   });
-  let left = Infinity,
-    right = -Infinity;
-  for (let i = 0; i < slabs.count; i++)
-    for (let span = slabs.firstSpan[i]!; span < slabs.firstSpan[i + 1]!; span++)
-      if (slabs.colors[span]! >= 0)
-        for (const s of [slabs.stations[i]!, slabs.stations[i + 1]!]) {
-          left = Math.min(left, span === slabs.firstSpan[i] ? -Infinity : edgeAt(slabs, i, span, s));
-          right = Math.max(right, span + 1 === slabs.firstSpan[i + 1] ? Infinity : edgeAt(slabs, i, span + 1, s));
-        }
-  const coverage = Object.freeze({ left, right });
   const reader: StripSlabReader = Object.freeze({
     slabCount: slabs.count,
     readSlab(slab: number, target: StripSlabTarget) {
@@ -176,5 +164,5 @@ export async function compileStripGround(
       }
     },
   });
-  return Object.freeze({ length, coverage, metrics, reader });
+  return Object.freeze({ length, metrics, reader });
 }

@@ -15,7 +15,6 @@ import { LAYER_MIDDLE } from './constants.js';
  * The tile RAM: 16 pages, each 64 × 32 tiles of 8 × 8 pixels; the front layer has four pages (2048 pixels), the back
  * three (1536).
  */
-export const PAGES = 16;
 const PAGE_COLUMNS = 64;
 const PAGE_ROWS = 32;
 export const FRONT_PAGES = 4;

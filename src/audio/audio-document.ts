@@ -7,10 +7,6 @@ import { resolveUnifiedSettings } from './tire-unified-acoustics.js';
 import { resolveImpactSettings } from './impact-acoustics.js';
 import { DEFAULT_AUDIO_SETTINGS, type AudioSettings } from './audio-settings.js';
 
-export interface CompiledAudioSettings extends AudioSettings {
-  readonly sha256: string;
-}
-
 export const AUDIO_DOCUMENT_FORMAT = 'superoutride.audio';
 export const AUDIO_DOCUMENT_VERSION = 9;
 
@@ -52,11 +48,7 @@ export function audioSettingsDocument(settings: AudioSettings) {
  * numeric fields; each record's resolver alone validates its values, refusing at the field its rule reads, which becomes
  * an `invalid_value` diagnostic there (`/mix/engineDriveLufs`, `/unified/resonanceDampingPerSecond`).
  */
-export function compileAudioDocument(
-  value: unknown,
-  path: string,
-  sha256: string,
-): AdmissionResult<CompiledAudioSettings> {
+export function compileAudioDocument(value: unknown, path: string): AdmissionResult<AudioSettings> {
   return admit(path, () => {
     const v = readDocument(value, ['format', 'version', ...SECTIONS], AUDIO_DOCUMENT_FORMAT, AUDIO_DOCUMENT_VERSION);
     const read = <K extends Section>(section: K): AudioSettings[K] => {
@@ -75,7 +67,6 @@ export function compileAudioDocument(
       control: read('control'),
       rival: read('rival'),
       impact: read('impact'),
-      sha256,
     });
   });
 }

@@ -15,7 +15,7 @@ export const SURFACE_SOUNDS_ID = 'default';
 export function compileSurfaceSounds(sources: readonly DocumentSource[]): AdmissionResult<CompiledSurfaceSounds> {
   const single = admitSingleDocument(sources, SURFACE_SOUNDS_ID, 'surface sound document');
   if (!single.ok) return single;
-  return compileSurfaceSoundDocument(single.value.value, single.value.path, single.value.sha256);
+  return compileSurfaceSoundDocument(single.value.value, single.value.path);
 }
 
 /** Transport verifies the saved bytes before admission; each composition loads the document once. */

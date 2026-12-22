@@ -45,11 +45,3 @@ export function tangentFromHeading(heading: number): Vec2 {
 export function normalFromHeading(heading: number): Vec2 {
   return { x: Math.cos(heading), z: -Math.sin(heading) };
 }
-
-export function dot(a: Vec2, b: Vec2): number {
-  return a.x * b.x + a.z * b.z;
-}
-
-export function subtract(a: Vec2, b: Vec2): Vec2 {
-  return { x: a.x - b.x, z: a.z - b.z };
-}

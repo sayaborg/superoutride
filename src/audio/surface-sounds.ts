@@ -63,10 +63,9 @@ export function compileSurfaceSound(record: SurfaceSound): SurfaceSound {
   });
 }
 
-/** Admitted surface sounds by material ID, with the delivered document's SHA-256. */
+/** Admitted surface sounds by material ID. */
 export interface CompiledSurfaceSounds {
   readonly surfaces: Readonly<Record<string, SurfaceSound>>;
-  readonly sha256: string;
 }
 
 /**

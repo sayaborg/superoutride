@@ -43,10 +43,9 @@ export interface ExhaustTube {
 /** Validated acoustic values, as `compileEngineSound` returns them. */
 export type EngineSound = Readonly<EngineSoundDefinition>;
 
-/** A delivered engine sound: its values, its ID (the document's file name) and its delivered bytes' SHA-256. */
+/** A delivered engine sound: its values and its ID (the document's file name). */
 export interface CompiledEngineSound extends EngineSound {
   readonly id: string;
-  readonly sha256: string;
   /** The document's authoring notes as written: never read, kept for the DEV export. */
   readonly metadata: unknown;
 }

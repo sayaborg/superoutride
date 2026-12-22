@@ -14,7 +14,7 @@ export type { EngineSoundCatalog };
 export function compileEngineSounds(sources: readonly DocumentSource[]): AdmissionResult<EngineSoundCatalog> {
   const sounds: Record<string, CompiledEngineSound> = {};
   for (const source of sources) {
-    const sound = compileEngineSoundDocument(source.value, source.id, source.path, source.sha256);
+    const sound = compileEngineSoundDocument(source.value, source.id, source.path);
     if (!sound.ok) return sound;
     sounds[source.id] = sound.value;
   }

@@ -87,7 +87,7 @@ export function compileMusicCatalog(
       });
   }
   for (const source of sources) {
-    const track = compileMusicDocument(source.value, source.id, source.path, source.sha256);
+    const track = compileMusicDocument(source.value, source.id, source.path);
     if (!track.ok) return track;
     const checked = admit(source.path, () => {
       const { title, selectionOrder, loop } = track.value;

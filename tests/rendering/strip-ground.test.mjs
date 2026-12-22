@@ -40,7 +40,7 @@ test('ordered Strips preserve transparency, black, half-open edges, open sides a
   pieces[0].value = BLUE;
   assert.deepEqual(Array.from(row(whole(ground), options)), expected);
   assert.throws(() => {
-    ground.coverage.left = 0;
+    ground.metrics.maxActiveStrips = 0;
   }, TypeError);
   assert.deepEqual(Array.from(row(whole(ground), { ...options, l: -1e6, stepL: 2e6, count: 2 })), [RED, RED]);
   const active = Array.from({ length: STRIP_ACTIVE_LIMIT }, () => piece(0, 2, null, null, RED));

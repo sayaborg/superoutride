@@ -12,7 +12,7 @@ import { createCourseRoute } from '../../src/course/course-route.js';
 import { createCourseRouteReaders } from '../../src/course/course-route-readers.js';
 import { createCourseRouteVisualReaders } from '../../src/view/course-route-visual-readers.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
-import { drawSky } from '../../src/view/background-transition.js';
+import { skyPainter } from '../../src/view/background-transition.js';
 import { newLineCount } from '../../src/view/line-thinning.js';
 import { backgroundPan } from '../../src/view/tile-background.js';
 import { SoftwareSurface } from '../../src/view/software-surface.js';
@@ -93,7 +93,7 @@ test('a change of sky takes round(240p) lines, spread by their bits reversed, in
   const camera = { ...CAMERA_DEFINITION, x: 0, y: 2, z: 0, yaw: 0.3, pitch: 0, s: 0 };
   const frame = (sky) => {
     const surface = new SoftwareSurface(320, 240);
-    drawSky(surface, sky, camera, 0.3);
+    skyPainter(sky, camera, 0.3, 240)(surface, 0, 240, 0, 320);
     return surface.pixels;
   };
   const row = (pixels, y) => pixels.subarray(y * 320, (y + 1) * 320);
