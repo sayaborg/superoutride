@@ -7,7 +7,7 @@ import { instruction, shiftCount, sword } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { groundMaterial } from '../shared/ground-material.js';
 import { laneWidths, type MaskChange, type MaskLanes } from '../shared/lane-mask.js';
-import type { GroundAlong, ProgramLimits } from '../shared/program-limits.js';
+import type { GroundAlong } from '../shared/program-limits.js';
 import type { Band, Material } from '../shared/road-surface.js';
 import type { Lateral } from '../../../src/course/course-document.js';
 import { RECORD_METRES } from './chase-hq-plan.js';
@@ -108,35 +108,6 @@ export function limitCuts(main: Uint8Array, scale: ChaseHqScale, records: readon
   return limits.flatMap((l, i) =>
     i > 0 && (l[0] !== limits[i - 1]![0] || l[1] !== limits[i - 1]![1]) ? [i * RECORD_METRES] : [],
   );
-}
-
-/** A Section's limits from station `from` to `to`, its records' one pair of limits, held straight. */
-export function spanLimits(
-  main: Uint8Array,
-  scale: ChaseHqScale,
-  records: readonly ChaseHqRecord[],
-  from: number,
-  to: number,
-  ground: GroundAlong,
-): ProgramLimits {
-  const first = Math.floor(from / RECORD_METRES + 1e-9);
-  const [left, right] = recordLimits(main, scale, records[first]!);
-  for (let i = first; i * RECORD_METRES < to - 1e-9; i++) {
-    const l = recordLimits(main, scale, records[i]!);
-    if (l[0] !== left || l[1] !== right)
-      throw romDiffers(`The limits change within a Section at ${i * RECORD_METRES} m`);
-  }
-  return {
-    left: [
-      [from, left],
-      [to, left],
-    ],
-    right: [
-      [from, right],
-      [to, right],
-    ],
-    ground,
-  };
 }
 
 /** A record's road material: its dirt road's `PACKED_DIRT`, else `ASPHALT`. */
