@@ -1,4 +1,5 @@
 import type { RepeatElement } from './course-repeat.js';
+import { FORMAT_STEP_METERS } from './course-coordinate-domain.js';
 import { COURSE_DOCUMENT_LIMITS } from './course-limits.js';
 import { RUN_RULE_LIMITS } from './run-rules.js';
 import { CourseInputError, courseFailure, courseSuccess, type CourseResult } from './course-diagnostics.js';
@@ -731,7 +732,8 @@ function nearStart(value: unknown, path: string): NearStartDocument {
     up: readNumber(n.up, `${path}/up`, { min: 0, max: COURSE_DOCUMENT_LIMITS.objectSpeedMps }),
   };
   if (!walks) return Object.freeze(out);
-  // A level point walking across, turning back at `from` and `to`, metres right of where it stood.
+  // A level point walking across, turning back at `from` and `to`, metres right of where it stood: at least the format's
+  // step apart, the least two laterals it writes are.
   const bound = COURSE_DOCUMENT_LIMITS.lateralMeters;
   const [from, to] = readArray(
     n.between,
@@ -742,8 +744,12 @@ function nearStart(value: unknown, path: string): NearStartDocument {
       max: 2,
     },
   ) as [number, number];
-  if (from > 0 || to < 0 || from === to)
-    throw new CourseInputError('invalid_value', `${path}/between`, 'A walk runs from at most 0 to at least 0, apart');
+  if (from > 0 || to < 0 || to - from < FORMAT_STEP_METERS)
+    throw new CourseInputError(
+      'invalid_value',
+      `${path}/between`,
+      'A walk runs from at most 0 to at least 0, a format step apart or more',
+    );
   if (out.up !== 0 || out.across === 0)
     throw new CourseInputError('invalid_value', `${path}/across`, 'A walking point moves level and across');
   return Object.freeze({ ...out, between: Object.freeze([from, to] as const) });
