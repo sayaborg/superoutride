@@ -167,7 +167,7 @@ export const THROWN: readonly number[] = [3, 11, 12, 13, 14, 15, 16, 17];
 /** Class 12 is the snow (PITTSBURGH's and DENVER's alone): passed over, as what lies on the road is. */
 export const SNOW = 12;
 /**
- * The classes of what a tire treads (Stage TR), by what the player's handler throws from them (M 0x77E8, its table
+ * The classes of what a tire treads, by what the player's handler throws from them (M 0x77E8, its table
  * M 0x136E4): 5 sand, 6 a puddle, 7 snow, 8 small stones, 9 mud and 10 earth, and the snow of class 12; each its layer's
  * material. What of them lies on the road is a tread.
  */

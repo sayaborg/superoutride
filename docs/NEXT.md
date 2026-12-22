@@ -1,98 +1,41 @@
 # Next task checkpoint
 
-## Current state
+The open work, in the order it is taken up. What the game is now is each specification's ([index](README.md)); rationale
+and evidence are the PRs'; how work is done and released is [AGENTS](../AGENTS.md)'. Each stage first consolidates the
+structure its later PRs consume.
 
-Each line is one area as it stands, with the document that owns it.
+## Order
 
-- **Scene and runs.** One compiled graph scene serves TSUKUBA and the courses raised from the originals' ROMs with RACE,
-  TIME ATTACK and FREE PLAY's classes. Without DEV, FREE PLAY offers the courses a series runs (TSUKUBA, and for now the
-  originals of the ARCADE TRIBUTE series delivered and RENDEZVOUS's roads); the other originals' courses, in no series, are DEV's
-  ([Architecture](architecture.md), [Run setup](content-and-gameplay.md#run-setup)).
-- **Vehicles.** Fifty-nine catalog vehicles, each its definition, listing, engine sound and picture recipe
-  ([Vehicle physics](vehicle-physics.md), [Audio](audio.md), [Image assets](image-assets.md#vehicle-sprite-sets)); the
-  ledgers hold their sources and estimates ([Racing vehicles](racing-vehicles.md), [Road motorcycles](road-bikes.md),
-  [Arcade car selections](chase-turbo-vehicles.md)), and DRIFT SPEC's derivatives are
-  [Calibration](calibration.md)'s. Physics beyond vehicle content and the contact response needs K's prior
-  confirmation. What K has yet to see or decide is [below](#vehicles-what-k-has-yet-to-see-or-decide).
-- **Product.** TSUKUBA, the first product course, is timed by CLUBMAN, the first product series, with its
-  PRODUCTION 750, GTI CUP and 911 CUP classes; the [product specification](product.md) is Stage 16's target
-  ([Product courses](content-and-gameplay.md#product-courses),
-  [Series documents](content-and-gameplay.md#series-documents)).
-- **Courses of the originals.** OUTRUN's six roads (and RENDEZVOUS's six, raised from its stages), SUPER
-  HANG-ON's four courses, TURBO OUTRUN's, ENDURO RACER's, POLE POSITION II's four, FINAL LAP 2's four, CHASE H.Q.'s
-  five, TOP SPEED's four, CONTINENTAL CIRCUS's eight, BIG RUN's six and CISCO HEAT's five courses are raised from the ROMs by the road
-  data tool ([Original road data](original-road-data.md), [Courses of the originals](#courses-of-the-originals)). Stage
-  EX has put them on their road path P: their plans raised from the ROMs' heading tables, their widths unrounded and
-  straight between the originals' points, their material ended at the plan's clearance and their ground at each
-  original's own limit beside the road; OUTRUN's forks and goals are the original's, with partings, and the
-  lying pictures have no material. What remains is [Courses of the originals](#courses-of-the-originals)' list.
-- **Features no course uses.** Three of the format's general constructs, each part of a rule every course follows: `text` Strips, the road's
-  lettering, for the product courses to write; a Strip's `"transparent"` color, the colour rule's eraser of earlier
-  color; and the environments' `repeat`, the one repeat every element list takes.
-- **Course format.** A course is its Sections in order, each leaving by its `exit` for the next: plans of straights and
-  arcs, positions measured from joints, lanes, Lateral values, Strips, gates and images named by file; a circuit's last
-  Section leaves for its first, closed or not ([Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close))
-  ([CourseDocument](content-and-gameplay.md#coursedocument)).
-- **Drawing.** Strips author surface color and material; every pixel of the ground and pictures shows the
-  point its centre meets ([Strip rendering](architecture.md#strip-rendering),
-  [Sprite read contract](architecture.md#sprite-read-contract)); sprites are indexed;
-  every picture folds at its anchor, every picture with a shadow casts it, and shadows and lying images lie on the
-  ground that faces the camera about their anchors; BG is one infinite tiled
-  plane; the camera stands 6 m behind and 2 m above the player's base point
-  ([Architecture](architecture.md#sprites-and-painter), [Camera](architecture.md#camera-and-fixed-metric),
-  [Image assets](image-assets.md)).
-- **Pictures.** Each vehicle's set is made from its recipe by one command: GOLF GTI 16V's from four views, K's models
-  baked, nine from shapes; VFR750R's and the code-drawn sets are provisional
-  ([Vehicle sprite sets](image-assets.md#vehicle-sprite-sets)).
-- **Content and measured products.** One manifest verifies all delivered content; the build compiles it in one pass and
-  admits the measured racing lines, reference times and pace schedules, which `npm run measure` saves under `content/`
-  ([Build outputs](development.md#build-outputs), [Measured products](development.md#measured-products)).
-- **Race, drivers and traffic.** The race owns competitor mechanics in fixed steps and publishes facts; one planned
-  driver drives rivals, traffic, reference runs, the attract demo and the takeover; footprints contact vehicles,
-  limits and objects through one external force ([Drivers](content-and-gameplay.md#drivers),
-  [Traffic](content-and-gameplay.md#traffic), [Body contact](content-and-gameplay.md#body-contact)).
-- **Vehicle physics.** Five-point torque curves, fuel cut, the brush tire law (a tire's grip and stiffness, one
-  friction circle, the game-wide load sensitivity, a vehicle's grip balance between its axles), protection, steering
-  and recovery ([Vehicle physics](vehicle-physics.md)); the motorcycles' tuning remains
-  ([Stage TR](#stage-tr--the-brush-tire)).
-- **Audio.** The audio scene and sound graph, engine sounds by one exhaust kernel reading each vehicle's tubes and
-  spaces, its afterfires the powertrain's, a compressor before each vehicle's measured gain
-  ([The exhaust kernel](audio.md#the-exhaust-kernel)), tire audio (UNIFIED),
-  recordings and music, effects and contact sound; the recordings are placeholders until K's files replace them
-  ([Audio](audio.md), [Tire audio](tire-audio.md), [placeholder recordings](#placeholder-recordings)).
-- **Puffs.** From the rear alone: tire smoke, spray and dust, sparks and the exhaust's flame, by the work a contact loses
-  or one per event, of dots in the color of what wore ([Puffs](puffs.md)).
-- **Weather.** A state of a stretch of a Section, what falls and the wind; its particles drawn about the camera
-  ([Weather](content-and-gameplay.md#weather)). TURBO OUTRUN's rain, snow, blizzard and sand are its stretches.
-- **Front end and HUD.** TITLE to RESULT inside the frame, the selection's rows of cards ([Card UI](#card-ui)), the
-  HUD's fonts, the player record and `dev=1` ([Browser](browser.md),
-  [HUD design sources](image-assets.md#hud-design-sources)).
-- **Authoring.** One authoring core serves the build, the CLI and the workbench with its course editor; loading compiles
-  in slices ([Workbench](development.md#workbench),
-  [Course authoring operations](content-and-gameplay.md#course-authoring-operations),
-  [Course loading](architecture.md#course-loading)).
+Awaiting K's DEV check: [Stage WR](#stage-wr--everything-by-the-one-straightened-world),
+[Stage HP](#stage-hp--drawing-by-runs), [Stage HR](#stage-hr--the-display-resolution-mode),
+[Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups),
+[Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course),
+[Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows),
+[Stage JX-7](#stage-jx-7--the-jaleco-roads-past-the-goal-as-far-as-their-objects-are-drawn),
+[Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) and [Stage BX-4](#stage-bx-4--big-run-back-on-one-road).
 
-Next PR: [Stage WR](#stage-wr--everything-by-the-one-straightened-world) awaits K's DEV check; [Stage HP](#stage-hp--drawing-by-runs) awaits K's DEV check; [Stage HR](#stage-hr--the-display-resolution-mode) awaits K's DEV check; [Stage VR](#stage-vr--vertical-radii-and-grade-limits-in-three-groups) awaits K's DEV check; [Stage WX](#stage-wx--weather-a-state-of-a-stretch-of-the-course) awaits K's DEV check; [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check; [Stage JX-5](#stage-jx-5--the-jaleco-skies-at-their-scenes-own-rows) awaits K's DEV check; [Stage JX-7](#stage-jx-7--the-jaleco-roads-past-the-goal-as-far-as-their-objects-are-drawn) awaits K's DEV check; [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6j and OL-L, and K's DEV check; [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) awaits K's decision on main; [Stage FX](#stage-fx--what-flies-from-a-vehicles-rear) awaits K's DEV check; [Stage TR](#stage-tr--treads-things-lying-on-the-ground-that-a-tire-treads)'s TR-2, then K's DEV check;
-[Stage WE](#stage-we--wec-le-mans-24)'s WE-7, with Stage OL; [Stage BX-4](#stage-bx-4--big-run-back-on-one-road) awaits K's DEV check;
-[Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2 await K; [Stage RV](#stage-rv--rendezvous)'s RV-5 measured again;
-[Stage TR](#stage-tr--the-brush-tire)'s motorcycles' tuning; [Stage
-CS](#stage-cs--cisco-heat-from-the-roms)'s raising; [RD-6e](#courses-of-the-originals) once K's recordings come; then
-[Stage 16](#stage-16--produce-product-courses).
+Awaiting K's decision: [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) on main, and
+[Stage AP](#stage-ap--passing-and-braking-in-traffic)'s points left after AP-2.
 
-Implement the stages in order. Each PR's restart instructions supply its detailed requirements.
-Topic contracts belong to the topic specifications; development and release procedure belongs to AGENTS.
-PRs hold rationale and verification evidence. Each stage first consolidates the structure its later PRs consume.
+To do, in order:
+
+1. [Stage AS](#stage-as--the-second-audit-by-principles).
+2. [Stage BS](#stage-bs--board-shadows-by-one-light)'s BS-f, then K's DEV check.
+3. [Stage OL](#stage-ol--a-circuit-as-a-ring-that-need-not-close)'s OL-6j and OL-L, with
+   [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, then K's DEV check.
+4. [The treads](#treads-things-lying-on-the-ground-that-a-tire-treads) on the originals' courses, then K's DEV check.
+5. [Stage RV](#stage-rv--rendezvous)'s RV-5, measured again.
+6. [The brush tire](#stage-tr--the-brush-tire)'s motorcycles' tuning.
+7. [Stage CS](#stage-cs--cisco-heat-from-the-roms)'s raising.
+8. [RD-6e](#courses-of-the-originals), once K's recordings come.
+9. [Stage 16](#stage-16--produce-product-courses).
 
 ## Stage AS — The second audit, by principles
 
 K's second audit (2026-12-22) is mended part by part, each by one principle; each part keeps its one line here.
 
-- AS-10, judgement before calculation: the drift AI's phase decided before its controls (A5); the boundaries of the
-  racing line's corridor, weather, exhaust and the sound settings' types (B3–B6); shared bodies only where the meaning
-  is shared (B7); the driving harness's stepping apart from its observations (A9); tolerances by what they guarantee
-  (B8); expectations derived before a run is compared; C1 and C2.
-- AS-8, the run's one owner and the player's records: the records saved apart from the settings, each change one
-  read, compare and write in storage (R04); a run held by its requester until its screen takes it (A4).
+- AS-11, where things lie and what is written of them: left, a vehicle's originals in one folder and the measured
+  products in one place, then the whole checked together.
 
 ## Stage WR — Everything by the one straightened world
 
@@ -328,16 +271,16 @@ For K to look at in DEV: launch and spin smoke (the dots coming apart and fading
 color (OUT RUN's GATEWAY, COCONUT BEACH); ENDURO RACER's fords; bottoming sparks at CONTINENTAL CIRCUS GERMANY and
 COCONUT BEACH's end; the flames at the rev limit and throttle off; flames and sparks on night stages.
 
-## Stage TR — Treads: things lying on the ground that a tire treads
+## Treads: things lying on the ground that a tire treads
 
 K's decisions (2026-12-18): a puddle, a drift of sand or snow, stones or mud is a thing, a lying picture, never baked
 into the ground; it has a material and a depth, and a tire pushing its layer aside meets `½ρv²wd` and throws `ρwdv` a
 second, more than the ground's own; no shaking, no physics untrue ([Treads](content-and-gameplay.md#treads)). Each tire
 reads its own ground (the audit, 2026-12-18).
 
-- TR-1: the mechanism: a sprite's optional `tread`, its shape and color, each tire's ground, the push and its puffs, the
+- Made: the mechanism: a sprite's optional `tread`, its shape and color, each tire's ground, the push and its puffs, the
   materials' densities, `TREAD_DEPTH` and its DEV field. Every value is provisional ([Calibration](calibration.md#treads)).
-- TR-2: the treads on the originals' courses.
+- Left: the treads on the originals' courses.
 
 ## Stage MO — What moves beside the road: points or vehicles
 
@@ -354,6 +297,8 @@ ostriches (STARTING RUN, about 1,300 m), CISCO HEAT STAGE 1's balloons and its t
 OUTRUN's walker on NEW YORK's CHECK POINT gate.
 
 ## Vehicles: what K has yet to see or decide
+
+Physics beyond vehicle content and the contact response needs K's word first.
 
 Each vehicle's ledger section owns its sources, its estimates and what was not read
 ([Racing vehicles](racing-vehicles.md), [Road motorcycles](road-bikes.md),
@@ -651,7 +596,7 @@ picture rules; a picture rule a new course needs is added here as an item, and d
 K's archives is ordinary work ([Product pictures, step by step](development.md#product-pictures-step-by-step)), not an
 item. It runs alongside the other stages, with the EX auditor's terms (2026-10-29):
 
-- Stages TR and AU7 have closed (AU7 on 2026-11-02). The originals lie in `content/originals/` (with `courses/` and
+- The originals lie in `content/originals/` (with `courses/` and
   `images/`); every PS read finds a name's path through `tools/authoring/content-places.ts` (`coursePathIn`,
   `imagePathIn` and the rest), and writes (product pictures to `images/`) stay where they are. Road data's ROM reading
   (`readZip`, `RomSet`, each original's `-rom` module, ENDURO RACER's `-sprites`) takes bytes and reaches no Node
@@ -660,7 +605,7 @@ item. It runs alongside the other stages, with the EX auditor's terms (2026-10-2
 - The vertical curves' rule applies to the original courses alone ([Courses of the
   originals](#courses-of-the-originals)). This stage touches nothing of the originals' canon.
 - A PR that raises a format's version moves the documents people hold (TSUKUBA, and the product courses and pictures)
-  in the same PR, as TR-1 did TSUKUBA; this is the main line's rule, and this stage does not write it again.
+  in the same PR; this is the main line's rule, and this stage does not write it again.
 - A PS PR that newly imports something of road data, or deletes a file that imports it, tells K. Nothing is added
   inside road data except as agreed with the main line's auditor.
 
@@ -1284,19 +1229,6 @@ line until the cards are designed. What follows goes to K first:
 - **Defaults K is to confirm** (GD-5): a gamepad's RT confirms and LT goes back in menus, as the accelerator and
   brake. The card's y 32 is K's (2026-11-11), balanced by the path's row.
 
-## Audit 2 leftovers
-
-Requirements left from the second design audit, by when they are taken up:
-
-- **Not addressed, with reasons:**
-  - P7a-01 (content digest): `contentDigest` and `SHA256_TEXT` stay in core. The course layer, below content, derives
-    the course build identity and verifies its image digests while compiling; moving the digest to content needs those
-    two duties moved to content or the digest passed into the course compiler.
-  - D8e-05: the surface sounds and the material catalog must match exactly at startup too, as the documented contract
-    says.
-  - S12-02: pitch protection guarantees what its documentation states, excluding the road line's own acceleration,
-    bump-stop impulses and discretization error.
-
 ## Stage 16 — Produce product courses
 
 Create the selected courses using the Strip schema and file/CLI authoring workflow. Review appearance, driving
@@ -1320,6 +1252,8 @@ and authoring goals are collected from the topic specifications; their order wit
 - Circuit closure: a circuit written in round lengths does not close. Before the first product circuit, decide how
   the tool solves the closing elements (the last arc's length and the last two straights' lengths) so that authors do
   not write the residual.
+- Two constructs of the format no course uses, each part of a rule every course follows: `text` Strips, the road's
+  lettering, for the product courses to write, and the environments' `repeat`, the one repeat every element list takes.
 - Oncoming lanes: a lane direction, when oncoming traffic is decided.
 - Bike grids: every course has one (K, 2026-11-05), so `bikeGrid` could become required; that changes every course's
   identity and TSUKUBA's measured products, so it waits for a format change that does so anyway.

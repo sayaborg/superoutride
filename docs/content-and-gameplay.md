@@ -2069,7 +2069,7 @@ The avoiding rule then decides the target (K, 2026-12-02). On a circuit, station
    that competitor is heading for, at least half the two widths plus `clearance` (0.5 m) from it, until it has passed.
 2. Giving room: a vehicle alongside, its footprint overlapping the driver's lengthwise, that came alongside before the
    driver did (it was ahead when they came alongside, so the one that came alongside first keeps its line), and that
-   lies over the width the driver's path takes, nearer its path than half the two widths plus `clearance` (Stage TR-0):
+   lies over the width the driver's path takes, nearer its path than half the two widths plus `clearance`:
    the driver's path keeps at least that from that vehicle's lateral, moving away from it and never toward it. A
    vehicle alongside farther out takes nothing from the driver's way.
 

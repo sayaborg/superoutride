@@ -508,7 +508,7 @@ definition; sand's, dry sand's bulk density, about 1,400–1,700 kg/m³ in soil 
 earth's in the same tables, about 1,300–1,700; snow's, the middle of settled snow's 200–400 (W. S. B. Paterson, _The
 Physics of Glaciers_, Table 2.1: settled snow 200–300, wind-packed 350–400); oil's, a light mineral oil's, about 850–900.
 OIL is a tread's material only, no ground's: its grip, 0.35, is oiled pavement's as it is commonly given (0.25–0.35 to
-dry pavement's 0.8–1.0), provisional, and its rolling resistance pavement's (CISCO HEAT STAGE 5's oil, Stage TR). One tire in 1 cm of water at 30 m/s meets
+dry pavement's 0.8–1.0), provisional, and its rolling resistance pavement's (CISCO HEAT STAGE 5's oil). One tire in 1 cm of water at 30 m/s meets
 `½ × 1000 × 30² × 0.25 × 0.01` ≈ 1.1 kN and pushes aside 75 kg a second; a car's four tires there slow its 1.5 t by
 about 3 m/s² while they are on it.
 
