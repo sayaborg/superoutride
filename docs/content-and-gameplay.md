@@ -190,10 +190,10 @@ shadow as a board does; it flies and lies as that one picture. Its share of the 
 texels. The pieces are cut when the course is compiled, not saved.
 
 **Plates** (Stage MO-5b, K 2026-12-19). Each piece is a plate a texel thick: its face its picture, its edge the darkest
-colour it uses, its back its face upside down (`piecePlates`). It is seen at `PLATE_STEPS` (8) angles from face to back,
+colour it uses in its placement's palette, its back its face upside down (`piecePlates`). It is seen at `PLATE_STEPS` (8) angles from face to back,
 step k at k / 7 of a half turn θ: its face `|cos θ|` as high, each row the nearest of its own (no colours mixed), over
 its edge a texel high where `|sin θ|` is a half or more, its back where `cos θ` is below 0. Each step stands on its
-bottom edge and casts its shadow as a board does; none turns in the screen. The steps are baked once for each piece.
+bottom edge and casts its shadow as a board does; none turns in the screen. The steps are baked once for each piece in each palette.
 ([Shadows](architecture.md#shadows)).
 
 Section `environments` is an array at the same level as `strips` and `sprites`, with at least one element; every

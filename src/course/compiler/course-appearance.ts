@@ -196,7 +196,7 @@ export function compileCourseAppearance(
           ? Object.freeze(
               brokenPieces(asset.image).map(({ picture }) =>
                 Object.freeze(
-                  piecePlates(picture).map((image) =>
+                  piecePlates(picture, placement.palette).map((image) =>
                     resource({ kind: 'sprite' as const, image }, placement.palette, `${at}/palette`),
                   ),
                 ),

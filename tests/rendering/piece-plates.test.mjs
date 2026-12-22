@@ -13,7 +13,11 @@ const piece = readCourseImage({
   height: 4,
   anchorX: 1,
   defaultPalette: 'p',
-  palettes: { p: { colors: Array.from({ length: 16 }, (_, i) => i * 3) } },
+  palettes: {
+    p: { colors: Array.from({ length: 16 }, (_, i) => i * 3) },
+    // The same slots the other way about: slot 4 is the darkest.
+    turned: { colors: Array.from({ length: 16 }, (_, i) => (i ? 31 - i : 0)) },
+  },
   indices: Array.from({ length: 12 }, (_, i) => (i === 0 ? 0 : Math.floor(i / 3) + 1)),
 });
 const rowsOf = (image) => {
@@ -24,9 +28,9 @@ const rowsOf = (image) => {
 };
 
 test('a plate is seen at its steps: its face, shrinking over its edge, then its back', () => {
-  const steps = piecePlates(piece);
+  const steps = piecePlates(piece, 'p');
   assert.equal(steps.length, PLATE_STEPS);
-  assert.equal(piecePlates(piece), steps, 'baked once');
+  assert.equal(piecePlates(piece, 'p'), steps, 'baked once');
   // Face on: the piece itself.
   assert.deepEqual(rowsOf(steps[0]), rowsOf(piece));
   // Nearest edge on: a row of its face over its edge, a texel high, in the darkest colour it uses, under every column
@@ -49,6 +53,12 @@ test('a plate is seen at its steps: its face, shrinking over its edge, then its 
       `step ${k}`,
     );
   }
+});
+
+test("a plate's edge is the darkest colour it uses in its own palette, not in its picture's default one", () => {
+  const edge = (palette) => rowsOf(piecePlates(piece, palette).find((step) => step.height < piece.height)).at(-1);
+  assert.deepEqual(edge('p'), [1, 1, 1]);
+  assert.deepEqual(edge('turned'), [4, 4, 4]);
 });
 
 test('the step nearest an angle reads a turn either way, and whole turns', () => {
