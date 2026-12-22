@@ -1,10 +1,16 @@
 import { COURSE_DOCUMENT_LIMITS } from '../../src/course/course-limits.js';
-import { readFile, mkdir, writeFile, rename, rm, realpath } from 'node:fs/promises';
+import { readFile, readdir, mkdir, writeFile, rename, rm, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { compileRunInputs, type Compilation } from '../authoring/compile-content.js';
 import { pathsUnder, splitContentPath, type ContentStore } from '../authoring/content-store.js';
-import { contentWriter, coursePath, imageNameOfPath, readContentPlaces } from '../authoring/content-places.js';
+import {
+  contentWriter,
+  coursePath,
+  imageNameOfPath,
+  imagePath,
+  readContentPlaces,
+} from '../authoring/content-places.js';
 import { savedCourseDocument } from '../authoring/course-edits.js';
 import type { Json } from '../authoring/json-pointer.js';
 import { CONTENT_ROOT, createNodeContentStore, openContent, requireSettled } from './node-content-store.js';
@@ -149,15 +155,31 @@ export function requireCompiled<T>(result: Compilation<T>): T {
   return result.value;
 }
 
+/** The names in a directory; none when it is absent. */
+async function directoryNames(directory: string): Promise<readonly string[]> {
+  try {
+    return await readdir(directory);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
 /**
  * The repository's content store with `file` as the course of its name, in the place a course of that name lies (the
  * hand-made one where none does), and, before either place's images, the saved images of `imagesDirectory`.
  */
 async function courseFileStore(file: string, imagesDirectory: string): Promise<ContentStore> {
   const content = createNodeContentStore(),
-    id = courseFileId(file),
-    target = coursePath(await readContentPlaces(content), id),
-    { directory, name } = splitContentPath(target);
+    places = await readContentPlaces(content),
+    target = coursePath(places, courseFileId(file));
+  // An image of the directory that `content/` has not joins the hand-made place, where a name without a place lies.
+  const joined = [
+    target,
+    ...(await directoryNames(imagesDirectory))
+      .filter((name) => name.endsWith('.json'))
+      .map((name) => imagePath(places, name.slice(0, -'.json'.length))),
+  ];
   return Object.freeze({
     async read(wanted: string) {
       if (wanted === target) return new Uint8Array(await readFile(file));
@@ -171,13 +193,10 @@ async function courseFileStore(file: string, imagesDirectory: string): Promise<C
       return content.read(wanted);
     },
     list: async (listed: string) => {
-      const names = await content.list(listed);
-      return listed === directory && !names.includes(name) ? [...names, name].sort() : names;
+      const here = joined.map(splitContentPath).filter(({ directory }) => directory === listed);
+      return [...new Set([...(await content.list(listed)), ...here.map(({ name }) => name)])].sort();
     },
-    paths: async (listed: string) => {
-      const paths = await content.paths(listed);
-      return pathsUnder(paths.includes(target) ? paths : [...paths, target], listed);
-    },
+    paths: async (listed: string) => pathsUnder(new Set([...(await content.paths(listed)), ...joined]), listed),
   });
 }
 

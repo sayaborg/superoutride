@@ -508,11 +508,11 @@ async function courseStep(
 ) {
   const path = `content/${file}`;
   const document = requireLoaded(readCourseDocumentBytes(await from.read(file), path));
+  // An image saved nowhere is left out, and its admission names it.
+  const saved = courseImageNames(document).filter((name) => places.images.has(name));
   const prepared = await compileCourseImages(
     document,
-    await readCourseImages(courseImageNames(document), (name) =>
-      from.read(imagePath(places, name.slice(0, -'.json'.length))),
-    ),
+    await readCourseImages(saved, (name) => from.read(imagePath(places, name.slice(0, -'.json'.length)))),
   );
   const compiled = requireLoaded(
     await compileCourseDocument(
