@@ -13,12 +13,13 @@ import {
 } from '../../tools/road-data/outrun/outrun-road.ts';
 import {
   paletteRgb555,
-  pathOffset,
   pathTurn,
   readHeightTable,
   roadWidths,
 } from '../../tools/road-data/out-run-hardware/road-tables.ts';
 import { anchorPoint, OUTRUN_SPRITES, spritePixels, spriteWords } from '../../tools/road-data/sega-16/sprite-pixels.ts';
+import { driveTable } from '../../tools/road-data/out-run-hardware/height-procedure.ts';
+import { rowsOf } from '../../tools/road-data/out-run-hardware/hills.ts';
 import { centreLaneAt, drivenLanes, UNIT_METRES } from '../../tools/road-data/outrun/outrun-cross-section.ts';
 import { composite } from '../../tools/road-data/shared/two-roads.ts';
 import { stageSpan } from '../../tools/road-data/outrun/outrun-pieces.ts';
@@ -270,18 +271,21 @@ test("a stage's length is read from the program's comparison of the road positio
   assert.throws(() => stageLength(main), /does not compare/);
 });
 
-test('a path running ahead of its curves is found by the shift that matches their heading rates', () => {
-  const { main, sub } = programs();
-  const stage = readStage({ main, sub }, 0x3c);
-  // The hand-made path turns from 100, where the curves do: no offset.
-  assert.equal(pathOffset(stage.curves, stage.path, 1948, 40), 0);
-  // The same curves 20 positions later: the path runs 20 ahead.
-  const later = stage.curves.map((c) => (c.position ? { ...c, position: c.position + 20 } : c));
-  assert.equal(pathOffset(later, stage.path, 1948, 40), 20);
-});
+/** `table` run alone at 293 km/h from the level road, and the road's rows at each of `positions` past its start. */
+function drivenRows(table, positions) {
+  const { windows, ...run } = driveTable(
+    9,
+    () => table,
+    CLOCK,
+    () => 293,
+    CLOCK.heights.level,
+    positions,
+  );
+  return { ...run, rows: windows.map((w) => rowsOf(w, CLOCK.heights)) };
+}
 
 test("the original's hills: level road tops at row 151, a crest's window raises it, and holds count down by tick", async () => {
-  const { roadTop, hillsAlong, tableRuns } = await import('../../tools/road-data/out-run-hardware/hills.ts');
+  const { roadTop, tableRuns } = await import('../../tools/road-data/out-run-hardware/hills.ts');
   // Level: 223 − 512 × 576 × 16 / 65536.
   assert.equal(roadTop(CLOCK, CLOCK.heights.level, [], 0), 151);
   // A raised horizon of 864: 223 − 108.
@@ -301,7 +305,7 @@ test("the original's hills: level road tops at row 151, a crest's window raises 
     () => tableRuns([{ position: 1, kind: 0, value: 9, speed: 0 }], new Map([[9, valley]]), () => 1, CLOCK),
     RangeError,
   );
-  // A kind 0 table [0 ×6, 576, 576, −576 ×3, 0 ×6] from position 1: its crest at row 112.5 near 40; level after.
+  // A kind 0 table [0 ×6, 576, 576, −576 ×3, 0 ×6]: its crest at row 112.5 near 40 positions on; level after.
   const crest = {
     kind: 0,
     step: 3,
@@ -310,19 +314,13 @@ test("the original's hills: level road tops at row 151, a crest's window raises 
     entries: [0, 0, 0, 0, 0, 0, 576, 576, -576, -576, -576, 0, 0, 0, 0, 0, 0],
   };
   const positions = Array.from({ length: 800 }, (_, i) => i / 4);
-  const tops = hillsAlong(
-    [{ position: 1, kind: 0, value: 211, speed: 0 }],
-    new Map([[211, crest]]),
-    positions,
-    () => 293,
-    CLOCK,
-  );
+  const tops = drivenRows(crest, positions).rows.map((rows) => Math.min(...rows));
   const least = Math.min(...tops);
   assert.ok(Math.abs(least - 112.5) < 0.1);
-  assert.ok(Math.abs(positions[tops.indexOf(least)] - 40.5) <= 0.5);
+  assert.ok(Math.abs(positions[tops.indexOf(least)] - 39.5) <= 0.5);
   assert.equal(tops.at(-1), 151);
   // A point reached while a table runs is dropped, and one naming table 0 asks for nothing.
-  const dropped = hillsAlong(
+  const taken = tableRuns(
     [
       { position: 0.5, kind: 0, value: 0, speed: 0 },
       { position: 1, kind: 0, value: 211, speed: 0 },
@@ -332,27 +330,24 @@ test("the original's hills: level road tops at row 151, a crest's window raises 
       [211, crest],
       [1, valley],
     ]),
-    positions,
     () => 293,
     CLOCK,
   );
-  assert.deepEqual(dropped, tops);
+  assert.deepEqual(
+    taken.map(({ number, start }) => [number, start]),
+    [[211, 1]],
+  );
 });
 
 test("the hills' kinds 1 to 3 as the original's windows, each segment's slope held at one row a line", async () => {
-  const { roadTop, rowsAlong, tableRuns, SLOPE_LIMIT } =
-    await import('../../tools/road-data/out-run-hardware/hills.ts');
+  const { roadTop, SLOPE_LIMIT } = await import('../../tools/road-data/out-run-hardware/hills.ts');
   const { smooth } = await import('../../tools/road-data/out-run-hardware/height-procedure.ts');
   const positions = Array.from({ length: 1600 }, (_, i) => i / 4);
-  const along = (table) =>
-    rowsAlong([{ position: 1, kind: 0, value: 9, speed: 0 }], new Map([[9, table]]), positions, () => 293, CLOCK);
-  const run = (table) =>
-    tableRuns([{ position: 1, kind: 0, value: 9, speed: 0 }], new Map([[9, table]]), () => 293, CLOCK)[0];
   // A window's rows from its seven segments' slopes (16.16 rows a line), nearest first: each line's word the slopes
   // summed × 16 ÷ 65536, the words smoothed about 0x1FF and each segment whose slope is not the one before it (0x200
   // less the lines before it plus its number), its row 223 − the word ÷ 16. At the share 0x100 the segments are 255,
   // 128, 64, 32, 16, 8 and 9.
-  const rowsOf = (slopes, lengths = [255, 128, 64, 32, 16, 8, 9]) => {
+  const slopeRows = (slopes, lengths = [255, 128, 64, 32, 16, 8, 9]) => {
     const words = new Int16Array(512);
     const list = [0x1ff];
     let sum = 0,
@@ -366,35 +361,31 @@ test("the hills' kinds 1 to 3 as the original's windows, each segment's slope he
     });
     return Array.from(smooth(words, list), (w) => 223 - w / 16);
   };
-  const level = rowsOf(Array(7).fill(16 * CLOCK.heights.level));
+  const level = slopeRows(Array(7).fill(16 * CLOCK.heights.level));
   // Kind 3: its first six entries slid in, each its share run to 255 over 4 whatever its step, as a kind 0 table of
   // step 4 slides them: six × ceil((255 × 4 − 1) / 12) = 510 phase units; then its hold and return, then level.
   const entries = [16, -32, 48, -64, 80, -96, 112, 112, 112, 112, 112, 0, 112];
   const hill = { kind: 3, step: 20, value: 255, entries };
-  const rows = along(hill);
-  const slid = along({ kind: 0, step: 4, descent: 1, ascent: 1, entries: entries.slice(0, 12) });
-  const slide = 1 + 510 * phaseUnit(CLOCK);
-  const { end } = run(hill);
+  const { rows, end } = drivenRows(hill, positions);
+  const slid = drivenRows({ kind: 0, step: 4, descent: 1, ascent: 1, entries: entries.slice(0, 12) }, positions).rows;
+  const slide = 510 * phaseUnit(CLOCK);
   positions.forEach((p, n) => {
     if (p < slide) assert.deepEqual(rows[n], slid[n]);
     else if (p >= end) assert.deepEqual(Array.from(rows[n]), level);
   });
   // Kind 1 holding: its entry 1 × the full share ÷ 16 (96 × 255 >> 4 = 1530) added to every segment's slope in turn.
   const valley = { kind: 1, step: 20, wait: 255, entries: [-192, 96] };
-  const k1 = run(valley);
-  const holding = positions.findIndex((p) => p > k1.rise && p < k1.holdEnd);
+  const k1 = drivenRows(valley, positions);
+  const holding = positions.findIndex((p) => p > k1.holdStart && p < k1.holdEnd);
   assert.deepEqual(
-    Array.from(along(valley)[holding]),
-    rowsOf(Array.from({ length: 7 }, (_, k) => Math.min(16 * CLOCK.heights.level + 1530 * k, SLOPE_LIMIT))),
+    Array.from(k1.rows[holding]),
+    slopeRows(Array.from({ length: 7 }, (_, k) => Math.min(16 * CLOCK.heights.level + 1530 * k, SLOPE_LIMIT))),
   );
   // Kind 2 holding: segment 0's slope alone, carried on: the level road of a base raised by 1530 ÷ 16; it holds as kind
   // 1 does.
-  const k2 = run({ ...valley, kind: 2 });
-  assert.deepEqual(
-    Array.from(along({ ...valley, kind: 2 })[holding]),
-    rowsOf(Array(7).fill(16 * CLOCK.heights.level + 1530)),
-  );
-  assert.equal(k2.holdEnd - k2.rise, k1.holdEnd - k1.rise);
+  const k2 = drivenRows({ ...valley, kind: 2 }, positions);
+  assert.deepEqual(Array.from(k2.rows[holding]), slopeRows(Array(7).fill(16 * CLOCK.heights.level + 1530)));
+  assert.equal(k2.holdEnd - k2.holdStart, k1.holdEnd - k1.holdStart);
   // A segment's slope past one row a line is held there, the next increment added to it. A falling one is not held:
   // falling 1.5 rows a line over segment 0's 255 lines, the road climbs back at most a row a line over the other 257,
   // its top the nearest line's row (held at a row a line, it would end 2 rows above it).
