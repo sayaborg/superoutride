@@ -15,7 +15,7 @@ import { requireLoaded } from './content-load-error.js';
 
 /**
  * The explosion every vehicle whose contact response explodes plays: POLE POSITION II's player's car's, its script as
- * the road data tool writes it ([Authored contact response](../../docs/content-and-gameplay.md#authored-contact-response)).
+ * `npm run contact-explosion` writes it ([Authored contact response](../../docs/content-and-gameplay.md#authored-contact-response)).
  */
 export const CONTACT_EXPLOSION_SCRIPT = 'polepos2-explosion';
 

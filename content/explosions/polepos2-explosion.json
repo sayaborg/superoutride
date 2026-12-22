@@ -1,5 +1,5 @@
 {
-  "about": "POLE POSITION II's explosion of the player's car, read from its second program by `npm run road-data -- pole-position-ii-course` (POLE POSITION II road data, Its explosion): each frame's drawing from the contact, the frames a second, when the car is back, and its debris: when each two are thrown, when they are cleared, each piece's picture, a unit's metres and the original's rule in its integers.",
+  "about": "POLE POSITION II's explosion of the player's car, read from its second program by `npm run contact-explosion` (POLE POSITION II road data, Its explosion): each frame's drawing from the contact, the frames a second, when the car is back, and its debris: when each two are thrown, when they are cleared, each piece's picture, a unit's metres and the original's rule in its integers.",
   "framesASecond": 60.60606060606061,
   "frames": [
     "vehicle",

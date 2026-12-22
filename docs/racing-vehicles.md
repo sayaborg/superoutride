@@ -224,8 +224,8 @@ npm test
 The M23 ARCADE SPEC's set is not among them: it is baked from K's model, which is kept off main, by
 `npm run pictures -- MCLAREN_M23_PP_SPEC replace` ([Model solids](image-assets.md#model-solids)).
 
-`npm run contact-explosion` makes the explosion's sound alone; its pictures are POLE POSITION II's, which the road data
-tool writes ([Authored contact response](content-and-gameplay.md#authored-contact-response)).
+`npm run contact-explosion` makes the explosion whole, its script and pictures from POLE POSITION II's ROMs and its
+sound ([Authored contact response](content-and-gameplay.md#authored-contact-response)).
 
 Each set's recipe, its vehicle's `pictures.json` of the `formula-car` or `racing-bike` kind
 ([Shape solids](image-assets.md#shape-solids)), is the complete shape/color input; `tools/graphics/racing-vehicle-shapes.ts`

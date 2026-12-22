@@ -26,7 +26,7 @@
     "hud-tiles": "node --import tsx tools/build/hud-tiles.ts",
     "screen-pictures": "node --import tsx tools/build/screen-pictures.ts",
     "skies": "node --import tsx tools/build/skies.ts",
-    "contact-explosion": "node --import tsx tools/build/contact-explosion.ts",
+    "contact-explosion": "node --import tsx tools/road-data/road-data.ts contact-explosion",
     "check:dependencies": "node --test tests/infrastructure/layer-dependencies.test.mjs",
     "check:links": "node --import tsx tools/docs/check-links.ts",
     "check:sprites": "npm run sprite -- import --all --check",

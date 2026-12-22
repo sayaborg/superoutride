@@ -307,7 +307,9 @@ ahead of the grid's first slot, where a run alone starts: 62.0 m to 62.4 m from 
 ### Its explosion
 
 The player's car's explosion is read from the second program (`pole-position-ii-explosion`) as a script of frames, its
-fireball's and debris' pictures and the debris' rule (K, 2026-11-08):
+fireball's and debris' pictures and the debris' rule (K, 2026-11-08). It is every vehicle's in this game, so
+`npm run contact-explosion` writes it, not the courses' conversion ([Authored contact
+response](content-and-gameplay.md#authored-contact-response)):
 
 - **Its car.** A contact makes the car's object, $8C60, kind 4 and clears the frames' count $8C7C (0x2300 with a
   rival, 0x23C2 with a board, the first program's 0x1296), leaving $8C7E, the picture drawn, as it was. The car stands
@@ -323,7 +325,7 @@ fireball's and debris' pictures and the debris' rule (K, 2026-11-08):
   the original's leaves $8C7E as the last explosion left it). So the vehicle stands to frame 19, the fireball flickers
   with it from 20 to 33, grows to 127 (pictures 3 to 7 at sizes 45 to 61) and is hidden from 128; debris is thrown at
   frames 8, 13, 22 and 27 and cleared at 162 (command 5); command 6 is at 168 and the car is back at 174, 2.871 s at
-  `FRAMES_A_SECOND`. The script is written as `content/originals/explosions/polepos2-explosion.json`.
+  `FRAMES_A_SECOND`. The script is written as `content/explosions/polepos2-explosion.json`.
 - **Its fireball.** Picture f, 3 to 7, is two big sprites side by side, codes 0x18 + 2f and the next, in color 0x28
   (0x1104), standing on the car's road line about its middle (0x0FEE); at size h a picture's pixel is (h + 1) / 32
   screen pixels. Each of its 13 pictures and sizes is one image at its size, `polepos2-explosion-<f>-<h>`, its colored
