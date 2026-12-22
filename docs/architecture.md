@@ -826,7 +826,7 @@ alike from the period boards' scalers.
 
 ## Course frames
 
-The Link's named lane centre at `s=L` and the destination's centreline at `s=0` derive the upright transform `toFromFrom`, which maps the `from` Section's frame to the `to` Section's frame. With yaw
+The Link's named lane centre at `s=L` and the destination's centreline at `s=0` derive the upright transform (`linkFrame`), which maps the `from` Section's frame to the `to` Section's frame. With yaw
 rotation `R`:
 
 ```text

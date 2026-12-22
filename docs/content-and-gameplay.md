@@ -395,12 +395,12 @@ A tread is a thing lying on the ground that a tire treads: a puddle, a drift of 
 absent, the placement is no tread. A tread's picture lies: one with no lying row (neither `lies` nor folding) is
 `invalid_placement` at `/tread`, as is one whose lying rows are all transparent. Its shape is its picture's opaque lying
 texels as they lie on the ground, where the picture camera saw them, as the picture is drawn ([Pictures on the
-road](architecture.md#pictures-on-the-road)). Compilation publishes each Section's treads, kept as data (each tread's
-place and lying texels, which the course's [identity](#compiled-identity-and-project-publication) holds), with its
+road](architecture.md#pictures-on-the-road)). Compilation reads that shape once for each picture and publishes each Section's treads, kept as data (each tread's
+place, material and its picture's shape, which the course's [identity](#compiled-identity-and-project-publication) holds), with its
 ground: the ground reads a tread's material where one lies, else its own, so a tire's grip and rolling resistance on a
 tread are its material's (where treads overlap, the one drawn on top, [Pictures on the
 road](architecture.md#pictures-on-the-road): each tread keeps its place among its Section's treads as placed, so a picture
-without a tread changes no tread's order), and each tread's color, the linear-light mean of its lying texels in its placement's
+without a tread changes no tread's order), and, with the Section's appearance, each tread's color, the linear-light mean of its lying texels in its placement's
 palette, which is what it throws ([Puffs](puffs.md#color)).
 
 A tread lies in its material's layer (`tread` in the [material document](vehicle-physics.md#material-vehicle-and-driving-documents)),
@@ -420,7 +420,7 @@ and `palette` one of its sprite set's colors, `at` its Section position and `lat
 positive, within `lateralMeters`, as `to`); `near` is a movable object's start (`{meters, along, across, up}`,
 [Roadside objects](#roadside-objects)) with `up` 0 (`invalid_numeric_domain` at `/near/up`) and `across` not 0 and
 towards `to` (`invalid_value` at `/near/across`). Compilation publishes each Section's crossings in station order, each
-`{vehicle, palette, s, l, to, meters, speedS, speedL}`; its vehicle and palette are admitted against the vehicle
+`{vehicle, s, l, to, meters, speedS, speedL}`, and their palettes with its appearance; its vehicle and palette are admitted against the vehicle
 catalog with the course (`admitCourseVehicles`, [Compiled identity and project publication](#compiled-identity-and-project-publication)).
 
 The race keeps a car for each crossing of each resident occurrence, by that occurrence: it stands at its place, then
@@ -834,28 +834,29 @@ asset and landmark references plus immutable material tables. A circuit's cycle 
 Owned records and arrays are immutable, including nested image data. Live actor, route-lock and
 clock state belong to runs. Object identity is local to a compilation; cross-build identity uses digests.
 
-A course's identity is what runs read of it, taken from the compiled course itself, never from a list of its inputs.
+A compiled course is two things: what runs read of it (`SectionRunValues`, its rules, gates and exits) and what it
+looks like (each Section's `appearance`). Its identity is the digest of the first, handed over whole: neither a list of
+its inputs nor a list of what to leave out makes it.
 `dataDigest` (`src/core/data-digest.ts`) digests a value in its canonical form: arrays in order, an object's properties
 and a map's entries in the order of their names, and a value met twice as its value each time, so neither the order a
 document or compiler wrote its keys in nor whether two equal values are one object changes an identity; a value whose
 objects refer to each other names them (a Section met anywhere but in the course's list of Sections counts as its ID).
-`buildSha256` is the `dataDigest` of the compiled course with its compiler record: its type,
-rules, gates and Sections, in order, with everything they hold — exit Link, plan, lanes, Boundaries, heights, weather,
-materials (each surface material's values), barriers, ground and treads, solid objects and crossings — but not its
-map's bearing, not its Sections' appearance (`appearance`, `color`, `colorFrom`, `under`), which no run reads, and not
-where it lays them in the plan (its plan segments' start poses, its cuts' poses and its Links' transforms), which follow
-from the geometry the identity holds by sine and cosine. An identity holds only numbers every engine computes alike, by
-exactly rounded arithmetic: a build and a browser give one course and one vehicle one
-identity (tests round each approximated `Math` result another way and expect the same identities). So a
-change of a color, of a picture's pixels outside a tread's lying texels, or of anything only drawn leaves the identity,
+`buildSha256` is the `dataDigest` of what runs read with the compiler's record: the course's type,
+rules, gates and Sections, in order — plan, lanes, Boundaries, heights, weather,
+materials (each surface material's values), barriers, ground and treads, solid objects, crossings and parting — and
+their exit Links. Where the plan lays the road (its segments' start poses, its Links' frames) is worked out from these
+by sine and cosine and is none of them: an identity holds only numbers every engine computes alike, by
+exactly rounded arithmetic, so a build and a browser give one course and one vehicle one
+identity (tests round each approximated `Math` result another way and expect the same identities). A
+change of a color (a crossing car's and a tread's too), of a picture's pixels outside a tread's lying texels, or of anything only drawn leaves the identity,
 its measured products and its records as they are, and so does a picture only drawn placed among the others
 (the run reads no picture's index); a change of the road, a material's values, a solid sprite's
 dimensions, a tread's lying texels, a course limit's Boundary or the compiler changes it. The digest counts a compiled value's
 data and leaves out its methods, so a reader whose answers runs read keeps what it reads as data beside its methods
-(a barrier its Boundary, the ground its material and treads, a tread its lying texels). `sourceSha256` is the delivered
+(a barrier its Boundary, the ground its material and treads, a tread its picture's shape). `sourceSha256` is the delivered
 SHA-256 of the course document, the [document identity](#reference-times-and-clock) the catalog supplies; it names
 the source and identifies nothing a run reads. The compiler is `superoutride.course-compiler`,
-its record (`COURSE_COMPILER`) holding its Link, physical, image-source and appearance recipes; a compiler change
+its record (`COURSE_COMPILER`) holding its Link and physical recipes; a compiler change
 that changes what a run reads raises its version.
 
 `compileCourseDocument` receives the images the course names, admitted. [Image assets](image-assets.md#course-image-sources) owns source formats and diagnostics.

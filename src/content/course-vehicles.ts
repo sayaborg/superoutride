@@ -16,7 +16,8 @@ export function admitCourseVehicles(
 ): AdmissionResult<CompiledCourse> {
   return admit(document, () => {
     course.sections.forEach((section, i) => {
-      for (const crossing of section.crossings) {
+      for (const [j, crossing] of section.crossings.entries()) {
+        const palette = section.appearance.crossingPalettes[j]!;
         const at = `/sections/${i}/crossings`;
         const where = `The crossing car at ${crossing.s.toFixed(2)} m in ${section.id}`;
         const vehicle = vehicles.find((v) => v.compiledVehicle.id === crossing.vehicle);
@@ -27,10 +28,10 @@ export function admitCourseVehicles(
           `${where} drives no catalog vehicle ${crossing.vehicle}`,
         );
         requireAdmission(
-          spriteSetHasColor(vehicle.spriteSet, crossing.palette),
+          spriteSetHasColor(vehicle.spriteSet, palette),
           'unresolved_reference',
           at,
-          `${where}: ${crossing.vehicle} has no color ${crossing.palette}`,
+          `${where}: ${crossing.vehicle} has no color ${palette}`,
         );
       }
     });

@@ -71,6 +71,25 @@ test("a tread is its picture's opaque lying texels, in its material, over the gr
   assert.ok(far - near <= pictureDepthAt(-anchorY - 0.5, 6) - pictureDepthAt(height - anchorY - 0.5, 6) + 0.02);
 });
 
+test("a picture's treads share one shape, which no reader of theirs can write", async () => {
+  const { value } = (await compiled('polepos2-150a', { material: 'WATER' })).result;
+  const document = structuredClone(read.value);
+  for (const section of document.sections)
+    section.sprites = section.sprites.flatMap((e) =>
+      e.kind === 'sprite' && e.image === 'polepos2-150a' ? [e, { ...e, tread: { material: 'SNOW' } }] : [],
+    );
+  const admitted = readCourseDocument(document);
+  assert.ok(admitted.ok);
+  const twice = await compileCourseDocument(admitted.value, 'twice', '', images, materials);
+  assert.ok(twice.ok);
+  const placed = [value, twice.value].flatMap((course) => course.sections.flatMap((s) => s.ground.treads.placed));
+  assert.ok(placed.length > 2);
+  assert.equal(new Set(placed.map((tread) => tread.shape)).size, 1);
+  const { shape } = placed[0];
+  assert.ok(Object.isFrozen(shape) && Object.isFrozen(shape.rows));
+  assert.ok(shape.rows.every((row) => typeof row === 'string'));
+});
+
 test('a tread lies, and its material is known', async () => {
   const standing = read.value.sections
     .flatMap((s) => s.sprites)

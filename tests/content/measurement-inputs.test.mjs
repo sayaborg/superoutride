@@ -278,5 +278,5 @@ test('an identity is of the canonical value: shared or copied, in any order of k
   section.next = section;
   assert.throws(() => dataDigest(section), /holds itself/);
   const names = new Map([[section, 'A']]);
-  assert.equal(await dataDigest({ ...section }, { names }), await dataDigest({ next: section, id: 'A' }, { names }));
+  assert.equal(await dataDigest({ ...section }, names), await dataDigest({ next: section, id: 'A' }, names));
 });

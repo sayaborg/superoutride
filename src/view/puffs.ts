@@ -58,6 +58,8 @@ interface PuffScene {
   depth(camera: CameraState, s: number): number;
   /** The ground's drawn color at a route point (RGB555), -1 where it is transparent. */
   groundColor(s: number, l: number): number;
+  /** The color (RGB555) of `tread`, lying at route station `s`. */
+  treadColor(tread: CourseTread, s: number): number;
 }
 
 /**
@@ -161,7 +163,8 @@ export function createPuffs(
     const material = tread ? tread.material : inDomain ? scene.world.surfaces.sample(s, l) : null;
     if (!material) return null;
     const soft = document.surfaces[material.id] ?? null;
-    return { material, tread, soft: soft !== null, record: (soft ?? document.sides[side]) as PuffThrowRecord };
+    const color = tread && scene.treadColor(tread, s);
+    return { material, tread, color, soft: soft !== null, record: (soft ?? document.sides[side]) as PuffThrowRecord };
   };
 
   /** One vehicle's rubbing and its exhaust's `flames` over a step, at its rear. */
@@ -204,7 +207,7 @@ export function createPuffs(
       const along = tire.longitudinalVelocity - tire.wheelSpeed * Math.cos(release),
         across = tire.lateralVelocity;
       // What flies is the worn side's color, or the ground's: a tread's picture's where one lies.
-      const color = patch.soft ? (patch.tread?.color ?? null) : (kind.color ?? null);
+      const color = patch.soft ? patch.color : (kind.color ?? null);
       const thrown = throws(state.tires[i]!);
       state.tires[i]! %= 1;
       for (let k = thrown; k > 0; k--)

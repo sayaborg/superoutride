@@ -18,14 +18,14 @@ import {
   type CourseResult,
 } from '../course-diagnostics.js';
 import { type CourseDocument, type CourseRules, type SectionDocument } from '../course-document.js';
-import { compileCourseGeometry, resolveCoursePosition } from '../course-geometry.js';
+import { compileCourseGeometry, planStretch, resolveCoursePosition } from '../course-geometry.js';
 import { compileMaterialCoordinateDomain, materialOuterEdges } from '../course-coordinate-domain.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
-import type { CompiledSection, CourseType } from './course-graph.js';
+import type { CompiledSection, CourseType, SectionRunValues } from './course-graph.js';
 import { COURSE_PHYSICAL_RECIPE, compileCoursePhysicalContent } from './course-physical-content.js';
 import { COURSE_LINK_RECIPE, compileCourseCut, entryCut, compileCourseLink, requireClosedLap } from './course-links.js';
-import { COURSE_IMAGE_SOURCE_RECIPE, type CompiledCourseImageSource } from './course-image-source.js';
-import { COURSE_APPEARANCE_RECIPE, compileCourseAppearance, createCourseSpriteResources } from './course-appearance.js';
+import type { CompiledCourseImageSource } from './course-image-source.js';
+import { compileCourseAppearance, createCourseSpriteResources } from './course-appearance.js';
 import { compileCourseBoundaries } from './course-lateral.js';
 import { compileCourseBarriers } from './course-barriers.js';
 import { compileCourseSpriteObjects, compileCourseSpritePlacements } from './course-objects.js';
@@ -60,24 +60,10 @@ export interface CompiledCourse {
 
 const COURSE_COMPILER = Object.freeze({
   id: 'superoutride.course-compiler',
-  version: 56,
+  // Version 57: a course is what runs read and what it looks like, apart.
+  version: 57,
   links: COURSE_LINK_RECIPE,
   physical: COURSE_PHYSICAL_RECIPE,
-  images: COURSE_IMAGE_SOURCE_RECIPE,
-  appearance: COURSE_APPEARANCE_RECIPE,
-});
-
-/**
- * What no course identity holds, by the compiled value that holds it: a Section's appearance, which no run reads, and
- * where the compiler lays the course in the plan (its segments' start poses, its cuts' poses and its Links'
- * transforms), which follow from the geometry the identity holds by sine and cosine, which engines round differently:
- * a build and a browser give one course one identity.
- */
-const OUTSIDE_IDENTITY = Object.freeze({
-  section: new Set(['appearance']),
-  segment: new Set(['start']),
-  cut: new Set(['pose']),
-  link: new Set(['toFromFrom']),
 });
 
 function reference<T>(lookup: (id: string) => T | undefined, id: string, path: string): T {
@@ -143,7 +129,7 @@ async function compileSection(
     lanes,
   });
   const stripBudget = createStripBudget();
-  const { pairs, color, colorFrom, under, ...strips } = await compileCourseStrips(
+  const { pairs, color, colorFrom, under, material } = await compileCourseStrips(
     section.strips,
     { segments, length },
     `${path}/strips`,
@@ -153,43 +139,39 @@ async function compileSection(
     stripBudget,
     slices,
   );
-  validateCourseLanes(lanes, strips.material, length, `${path}/lanes`);
-  const edges = materialOuterEdges(strips.material, `${path}/strips`);
+  validateCourseLanes(lanes, material, length, `${path}/lanes`);
+  const edges = materialOuterEdges(material, `${path}/strips`);
   const barriers = compileCourseBarriers(edges, length);
   const physical = compileCoursePhysicalContent(section, length, resolve, path);
   // The Section's sprites expanded once: the placements, which its objects, treads and appearance share.
   const placements = compileCourseSpritePlacements(section, length, lines, assets, resolve, path);
   const { objects, pictures } = compileCourseSpriteObjects(placements, physical.height);
-  const crossings = Object.freeze(
-    section.crossings
-      .map((c, i) =>
-        Object.freeze({
-          vehicle: c.vehicle,
-          palette: c.palette,
-          s: resolve(c.at, `${path}/crossings/${i}/at`).s,
-          l: c.lateral,
-          to: c.to,
-          meters: c.near.meters,
-          speedS: c.near.along,
-          speedL: c.near.across,
-        }),
-      )
-      .sort((a, b) => a.s - b.s),
-  );
+  // The crossing cars in station order: what runs read of each, and its color.
+  const crossings = section.crossings
+    .map((c, i) => ({ source: c, s: resolve(c.at, `${path}/crossings/${i}/at`).s }))
+    .sort((a, b) => a.s - b.s);
   const lateralDomain = compileMaterialCoordinateDomain(edges);
-  const result: OpenSection = {
+  const run: SectionRunValues = {
     id: section.id,
-    segments,
-    coordinates: createPlanCoordinateReader(segments, length, lateralDomain.lateralAt),
+    plan: Object.freeze(section.plan.map((element) => Object.freeze(planStretch(element)))),
     boundaries: Object.freeze(boundaries),
     lanes,
     ...physical,
-    ...strips,
+    material,
     barriers,
-    ground: compileCourseGround(strips.material, edges, compileCourseTreads(placements, materials)),
+    ground: compileCourseGround(material, edges, compileCourseTreads(placements, materials)),
     objects,
-    crossings,
+    crossings: Object.freeze(
+      crossings.map(({ source: { vehicle, lateral, to, near }, s }) =>
+        Object.freeze({ vehicle, s, l: lateral, to, meters: near.meters, speedS: near.along, speedL: near.across }),
+      ),
+    ),
     parting: section.parting && compileCourseParting(section.parting, boundaries, `${path}/parting`),
+  };
+  const opened: OpenSection = {
+    ...run,
+    segments,
+    coordinates: createPlanCoordinateReader(segments, length, lateralDomain.lateralAt),
     appearance: compileCourseAppearance(
       section,
       length,
@@ -202,12 +184,13 @@ async function compileSection(
       pairs,
       lines,
       physical.weather,
+      Object.freeze(crossings.map(({ source }) => source.palette)),
       { color, colorFrom, under },
     ),
     // Set once every Section is compiled: the Link to the next.
     exit: null,
   };
-  return { section: result, joints };
+  return { run, section: opened, joints };
 }
 
 /**
@@ -287,28 +270,19 @@ export async function compileCourseDocument(
     );
     // Close a circuit's cycle before freezing/publication. No open Section or construction table escapes.
     for (const section of sections) Object.freeze(section);
-    // The course as runs read it: everything it holds but its map's bearing, its Sections' appearance and where it lays
-    // them in the plan, with the compiler that made it; each Section held in its list and met elsewhere by its ID
+    // The course as runs read it, with the compiler that made it, a Section met in it by reference counting as its ID
     // ([identity](../../../docs/content-and-gameplay.md#compiled-identity-and-project-publication)).
-    const held = sections.map((section) => ({ ...section }));
-    const outside = new Map<object, ReadonlySet<string>>(),
-      rules = Object.freeze({ maxLaps: document.maxLaps });
-    for (const section of held) {
-      outside.set(section, OUTSIDE_IDENTITY.section);
-      for (const segment of section.segments) outside.set(segment, OUTSIDE_IDENTITY.segment);
-    }
-    for (const { exit: link } of sections) {
-      if (!link) continue;
-      outside.set(link, OUTSIDE_IDENTITY.link);
-      outside.set(link.from, OUTSIDE_IDENTITY.cut);
-      outside.set(link.to, OUTSIDE_IDENTITY.cut);
-    }
+    const rules = Object.freeze({ maxLaps: document.maxLaps });
     const buildSha256 = await dataDigest(
-      { compiler: COURSE_COMPILER, type, rules, gates, sections: held },
       {
-        leave: (owner, key) => outside.get(owner)?.has(key) === true,
-        names: new Map(sections.map((section) => [section, section.id])),
+        compiler: COURSE_COMPILER,
+        type,
+        rules,
+        gates,
+        sections: opened.map((open) => open.run),
+        exits: sections.map((section) => section.exit),
       },
+      new Map(sections.map((section) => [section, section.id])),
     );
     return courseSuccess(
       Object.freeze({

@@ -1,6 +1,4 @@
-import { createPlanCoordinateSample } from '../geometry/plan-coordinate.js';
 import { laySections } from '../course-route.js';
-import { compilePlanarTransform } from '../../core/planar-transform.js';
 import { courseBoundaryAt } from '../course-boundaries.js';
 import { courseRoadOf, courseRoadsAt, type CompiledLane } from '../course-lanes.js';
 import { requireCourse } from '../course-diagnostics.js';
@@ -37,14 +35,7 @@ function roadOf(section: CompiledSection, lane: CompiledLane, s: number, path: s
 
 /** A cut across a Section at station `s` through lane `lane`'s centre: the frame a Link maps. */
 export function compileCourseCut(section: CompiledSection, lane: CompiledLane, s: number): CompiledCut {
-  const lateralOrigin = courseBoundaryAt(lane.center, s);
-  const { x, z, heading } = section.coordinates.toWorld(s, lateralOrigin, createPlanCoordinateSample());
-  return Object.freeze({
-    section,
-    lane,
-    lateralOrigin,
-    pose: Object.freeze({ x, z, heading }),
-  });
+  return Object.freeze({ section, lane, lateralOrigin: courseBoundaryAt(lane.center, s) });
 }
 
 /**
@@ -64,11 +55,10 @@ export function entryCut(section: CompiledSection, path: string): CompiledCut {
 /**
  * The Link from `from` to `to`, the next Section. The exit lane continues as the next Section's centre lane, and the
  * lanes either side of it, in order, as the lanes either side of that: the two roads have as many lanes, of the same
- * widths. The transform lays the exit lane's centre on the next Section's centre lane's centre; the Link carries the
+ * widths. The exit lane's centre meets the next Section's centre lane's centre (`linkFrame`); the Link carries the
  * height step (`rise`) and the grades agree at the seam.
  */
 export function compileCourseLink(from: CompiledCut, to: CompiledCut, path: string): CompiledLink {
-  const toFromFrom = compilePlanarTransform(from.pose, to.pose);
   const end = from.section.coordinates.domain.end;
   // The road does not part at a seam: the Section ends in the one road its exit lane is in.
   requireCourse(
@@ -102,7 +92,7 @@ export function compileCourseLink(from: CompiledCut, to: CompiledCut, path: stri
     'Grade disagrees at the exit',
     'seam_grade_mismatch',
   );
-  return Object.freeze({ from, to, toFromFrom, rise, limitSteps: limitSteps(from, to) });
+  return Object.freeze({ from, to, rise, limitSteps: limitSteps(from, to) });
 }
 
 /**

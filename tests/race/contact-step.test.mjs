@@ -23,6 +23,7 @@ const body = (id, s, l, from = s) => ({
 /** A straight road of `laps` laps of a Section 100 m long that holds `parts`, each 4 m up, as its contacts read it. */
 function road(parts, laps = 1) {
   const section = { id: 'road', coordinates: { domain: { start: 0, end: 100 } }, objects: [], crossings: [], ...parts };
+  section.appearance = { crossingPalettes: section.crossings.map(() => '') };
   const occurrences = Array.from({ length: laps }, (_, ordinal) => {
     const start = 100 * ordinal;
     return { section, ordinal, start, end: start + 100, lateralOrigin: 0, heightOrigin: 4 * ordinal };
@@ -50,7 +51,7 @@ function bothWays(make, run) {
 }
 
 test('a crossing car meets every vehicle as it sets off, whichever comes first', () => {
-  const crossing = { vehicle: 'car', palette: '', s: 10, l: 0, to: 50, meters: 0, speedS: 0, speedL: 1 };
+  const crossing = { vehicle: 'car', s: 10, l: 0, to: 50, meters: 0, speedS: 0, speedL: 1 };
   const run = (bodies) => {
     const cars = createCrossingCars({
       ...road({ crossings: [crossing] }),

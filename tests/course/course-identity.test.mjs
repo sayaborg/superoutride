@@ -74,6 +74,28 @@ test("a course's identity is what runs read of it: a tread's shape counts, a col
   );
 });
 
+test("what drives and treads counts, its color does not: a crossing car's and a tread's", async () => {
+  const crossing = (palette, meters) => (document) =>
+    document.sections[0].crossings.push({
+      vehicle: 'CHEVROLET_NOVA_1975',
+      palette,
+      at: { joint: document.sections[0].plan[0].id, offset: 1 },
+      lateral: 0,
+      to: 20,
+      near: { meters, along: 0, across: 5, up: 0 },
+    });
+  const red = await identity(crossing('red', 40));
+  assert.equal(await identity(crossing('blue', 40)), red);
+  assert.notEqual(await identity(crossing('red', 41)), red);
+  // The tread's picture in other colors, each texel as opaque as it was.
+  const recolored = (image) => {
+    if (image.name !== tread) return;
+    for (const palette of Object.values(image.palettes))
+      palette.colors = palette.colors.map((color, i) => (i ? color ^ 1 : color));
+  };
+  assert.equal(await identity(undefined, recolored), await identity());
+});
+
 test('a picture only drawn moves no identity wherever it is placed; the order of overlapping treads does', async () => {
   const base = await identity();
   const [index, section] = [...source.sections.entries()].find(([, s]) => s.sprites.length > 1);
