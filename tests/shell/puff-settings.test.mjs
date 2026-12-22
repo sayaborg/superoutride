@@ -65,7 +65,7 @@ const puffs = await loadPuffs(
 
 test("PUFFS: once every surface is hard, a surface turned soft takes the delivered first soft surface's mass", () => {
   const host = new Element('div');
-  const settings = mountPuffSettings(host, puffs);
+  const settings = mountPuffSettings(host, puffs, materials);
   const surface = host.find('PUFFS surface'),
     kind = host.find('Surface kind');
   for (const { value } of surface.options) {

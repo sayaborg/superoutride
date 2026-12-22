@@ -271,7 +271,7 @@ second, more than the ground's own; no shaking, no physics untrue ([Treads](cont
 reads its own ground (the audit, 2026-12-18).
 
 - Made: the mechanism: a sprite's optional `tread`, its shape and color, each tire's ground, the push and its puffs, the
-  materials' densities, `TREAD_DEPTH` and its DEV field. Every value is provisional ([Calibration](calibration.md#treads)).
+  materials' layers and their DEV field. Every value is provisional ([Calibration](calibration.md#treads)).
 - Left: the treads on the originals' courses.
 
 ## Stage MO — What moves beside the road: points or vehicles

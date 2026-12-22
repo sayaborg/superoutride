@@ -743,10 +743,11 @@ observations.
 ## Material, vehicle and driving documents
 
 This section owns the Surface Material format. `content/materials/surface.json` stores the single
-`superoutride.surface-materials` version 4 document: `format`, `version` and an ordered,
+`superoutride.surface-materials` version 5 document: `format`, `version` and an ordered,
 nonempty `materials` array. Each material has a filename-safe `id`
 (unique in the document), a nonnegative finite `gripFactor` and a nonnegative finite `rollingResistance`, and, for a
-material a tire pushes aside where it lies as a tread, a positive `density` (kg/m³, [Treads](content-and-gameplay.md#treads)).
+material a tire pushes aside where it lies as a tread, its layer `tread`: a positive `depth` (m) and a positive `density`
+(kg/m³, [Treads](content-and-gameplay.md#treads)).
 The material catalog is the only set of material IDs, and the set is open: IDs are content data, not a
 TypeScript enum, and adding one needs no course or physics code change; the
 [surface-sound document](tire-audio.md#surface-sounds) must also have the ID. No physics code or tool requires a particular ID.

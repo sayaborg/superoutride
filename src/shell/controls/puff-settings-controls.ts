@@ -15,7 +15,7 @@ import {
   type PuffThrowRecord,
 } from '../../content/puff-catalog.js';
 import { rgb555ToRgba, rgba, rgbaToRgb555, unpackRgba } from '../../image/rgb555.js';
-import { setTreadDepths, TREAD_DEPTH } from '../../course/surface-material.js';
+import { setTreadLayers, type SurfaceMaterialCatalog, type TreadLayer } from '../../course/surface-material.js';
 
 const KIND_FIELDS: readonly (readonly [label: string, key: keyof PuffMotion | keyof PuffLook, unit: string])[] = [
   ['Release', 'releaseDegrees', '°'],
@@ -45,15 +45,15 @@ const rgb555Of = (hex: string) => {
  * DEV's PUFFS group, the puff document's values as number fields, choices and a color: how far flying ground's color
  * goes toward white; a chosen kind's six motion
  * values, its particles and dot size and its own color (a kind without one takes the ground's); a chosen surface, hard
- * or the kind its soft ground throws, its work per puff and its mass per puff, and the depth its treads lie at (the
- * physics' tread depth, which a tire pushes aside); a chosen touching side's kind and work per puff; and the exhaust's
+ * or the kind its soft ground throws, its work per puff and its mass per puff, and the depth its treads lie at (its
+ * material's layer's, which a tire pushes aside; none for a material without a layer); a chosen touching side's kind and work per puff; and the exhaust's
  * kind. A changed kind's pictures are baked anew from it. `checkPuffTowardWhite`, `checkPuffMotion`,
  * `checkPuffLook`, `checkPuffWork` and `checkPuffMass` are the values' one check; the ground throws only kinds without a color of their
  * own and the sides and the exhaust only kinds with one; a value refused keeps the previous one. The group starts from,
  * and its reset returns to, the delivered document; `read` returns the same object until a value changes. A change
  * applies to the puffs thrown after it.
  */
-export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
+export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, materials: SurfaceMaterialCatalog) {
   const initial = puffs.source;
   let current: PuffDocument = initial;
   const kindNames = Object.keys(initial.kinds);
@@ -156,8 +156,9 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   const surface = thrower('Surface', soft ? [HARD, ...grounds] : [HARD]);
   const mass = input('Surface mass', 'number');
   const depth = input('Tread depth', 'number');
-  // The depths treads lie at, material by material: the physics' (TREAD_DEPTH), until changed here.
-  let depths: Readonly<Record<string, number>> = TREAD_DEPTH;
+  // The layers changed here, by material; a tread of another lies in its material's own.
+  const layers = new Map<string, TreadLayer>();
+  const layerOf = (id: string) => layers.get(id) ?? materials.get(id)!.tread;
   const setSurface = (record: PuffGroundRecord | null) => {
     current = { ...current, surfaces: { ...current.surfaces, [surfaceChoice.value]: record } };
   };
@@ -166,7 +167,9 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
     showThrower(record, surface);
     mass.disabled = record === null;
     mass.value = record === null ? '' : String(record.kilogramsPerPuff);
-    depth.value = String(depths[surfaceChoice.value] ?? 0);
+    const layer = layerOf(surfaceChoice.value);
+    depth.disabled = !layer;
+    depth.value = layer ? String(layer.depth) : '';
   };
   // A hard surface turned soft starts from the tire's touching work and the delivered first soft surface's mass.
   listen(surface.kind, 'change', () => {
@@ -201,8 +204,8 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   listen(depth, 'change', () => {
     const value = Number(depth.value);
     if (value >= 0 && Number.isFinite(value)) {
-      depths = { ...depths, [surfaceChoice.value]: value };
-      setTreadDepths(depths);
+      layers.set(surfaceChoice.value, { ...layerOf(surfaceChoice.value)!, depth: value });
+      setTreadLayers(layers);
     }
     showSurface();
   });
@@ -258,8 +261,7 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   };
   listen(reset, 'click', () => {
     current = initial;
-    depths = TREAD_DEPTH;
-    setTreadDepths(null);
+    layers.clear();
     showAll();
   });
   listen(kindChoice, 'change', showKind);
@@ -289,7 +291,7 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
     dispose(): void {
       for (const { element, type, listener } of listeners) element.removeEventListener(type, listener);
       for (const element of inputs) element.removeEventListener('keydown', key);
-      setTreadDepths(null);
+      layers.clear();
       host.replaceChildren();
     },
   };

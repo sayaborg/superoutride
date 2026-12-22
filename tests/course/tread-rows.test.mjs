@@ -5,7 +5,12 @@ import { readCourseImage } from '../../src/image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureTexelAcross } from '../../src/image/picture-camera.js';
 
 const D = PICTURE_CAMERA.distance;
-const water = Object.freeze({ id: 'WATER', gripFactor: 0.5, rollingResistance: 0.1, density: 1000 });
+const water = Object.freeze({
+  id: 'WATER',
+  gripFactor: 0.5,
+  rollingResistance: 0.1,
+  tread: { depth: 0.01, density: 1000 },
+});
 const materials = { get: (id) => (id === 'WATER' ? water : undefined) };
 
 /** A picture `width` by `height`, colored but for its corners, its anchor's height `anchorY` as the format writes it. */

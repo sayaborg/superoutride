@@ -14,22 +14,18 @@ export interface SurfaceMaterial {
   readonly id: string;
   readonly gripFactor: number;
   readonly rollingResistance: number;
-  /** The mass of a cubic metre of it, kg/m³, for a material a tire pushes aside where it lies as a tread; absent else. */
-  readonly density?: number;
+  /** The layer it lies in as a tread, for a material a tire pushes aside; absent else. */
+  readonly tread?: TreadLayer;
 }
 
 /**
- * The depth of the layer a tread of each material lies in, metres, which a tire pushes aside: provisional (K decides
- * them in DEV, [Calibration values](../../docs/calibration.md#treads)); a material not named lies at depth 0.
+ * The layer a tread lies in, which a tire pushes aside: its depth, metres, and its mass a cubic metre, kg/m³
+ * ([Calibration values](../../docs/calibration.md#treads)).
  */
-export const TREAD_DEPTH: Readonly<Record<string, number>> = Object.freeze({
-  WATER: 0.01,
-  SAND: 0.02,
-  SNOW: 0.05,
-  DIRT: 0.01,
-  OIL: 0.002,
-  GRASS: 0,
-});
+export interface TreadLayer {
+  readonly depth: number;
+  readonly density: number;
+}
 
 /**
  * The width a tire pushes a tread's layer aside over, metres, one value for every tire (the vehicles' data have no tire
@@ -37,22 +33,22 @@ export const TREAD_DEPTH: Readonly<Record<string, number>> = Object.freeze({
  */
 export const TREAD_TIRE_WIDTH = 0.25;
 
-// The depths treads lie at now: TREAD_DEPTH's, or DEV's.
-let treadDepths: Readonly<Record<string, number>> = TREAD_DEPTH;
+// DEV's layers, by material ID; the others are the materials' own.
+let devLayers: ReadonlyMap<string, TreadLayer> = new Map();
 
-/** The depth a tread of `material` lies at now, metres. */
-export function treadDepth(material: SurfaceMaterial): number {
-  return treadDepths[material.id] ?? 0;
+/** The layer a tread of `material` lies in now, or null: its own, or DEV's. */
+export function treadLayer(material: SurfaceMaterial): TreadLayer | null {
+  return devLayers.get(material.id) ?? material.tread ?? null;
 }
 
-/** DEV's depths, material by material (TREAD_DEPTH's again when `depths` is null). */
-export function setTreadDepths(depths: Readonly<Record<string, number>> | null): void {
-  treadDepths = depths ?? TREAD_DEPTH;
+/** DEV's layers, by material ID: a material without one lies in its own. */
+export function setTreadLayers(layers: ReadonlyMap<string, TreadLayer>): void {
+  devLayers = layers;
 }
 
 export interface SurfaceMaterialDocument {
   readonly format: 'superoutride.surface-materials';
-  readonly version: 4;
+  readonly version: 5;
   readonly materials: readonly SurfaceMaterial[];
 }
 
@@ -65,6 +61,14 @@ export interface SurfaceMaterialCatalog {
 
 const MATERIAL_ID = { pattern: /^[A-Za-z0-9_-]+$/, patternMessage: 'Expected a stable ID using A-Z, a-z, 0-9, _ or -' };
 
+function readTreadLayer(value: unknown, path: string): TreadLayer {
+  const layer = readRecord(value, path, ['depth', 'density']);
+  return Object.freeze({
+    depth: readNumber(layer.depth, `${path}/depth`, { min: 0, exclusiveMin: true }),
+    density: readNumber(layer.density, `${path}/density`, { min: 0, exclusiveMin: true }),
+  });
+}
+
 /** Compile one surface-material document into its immutable catalog. */
 export function compileSurfaceMaterialDocument(
   value: unknown,
@@ -72,7 +76,7 @@ export function compileSurfaceMaterialDocument(
   sha256: string,
 ): AdmissionResult<SurfaceMaterialCatalog> {
   return admit(document, () => {
-    const root = readDocument(value, ['format', 'version', 'materials'], 'superoutride.surface-materials', 4);
+    const root = readDocument(value, ['format', 'version', 'materials'], 'superoutride.surface-materials', 5);
     requireAdmission(
       Array.isArray(root.materials) && root.materials.length > 0,
       Array.isArray(root.materials) ? 'invalid_value' : 'invalid_shape',
@@ -84,20 +88,18 @@ export function compileSurfaceMaterialDocument(
         'id',
         'gripFactor',
         'rollingResistance',
-        ...(item !== null && typeof item === 'object' && 'density' in item ? ['density'] : []),
+        ...(item !== null && typeof item === 'object' && 'tread' in item ? ['tread'] : []),
       ]);
       return Object.freeze({
         id: readString(material.id, `${path}/id`, MATERIAL_ID),
         gripFactor: readNumber(material.gripFactor, `${path}/gripFactor`, { min: 0 }),
         rollingResistance: readNumber(material.rollingResistance, `${path}/rollingResistance`, { min: 0 }),
-        ...(material.density !== undefined && {
-          density: readNumber(material.density, `${path}/density`, { min: 0, exclusiveMin: true }),
-        }),
+        ...(material.tread !== undefined && { tread: readTreadLayer(material.tread, `${path}/tread`) }),
       });
     });
     const source = deepFreeze({
       format: 'superoutride.surface-materials' as const,
-      version: 4 as const,
+      version: 5 as const,
       materials,
     });
     const table = new Map(source.materials.map((material) => [material.id, material]));
