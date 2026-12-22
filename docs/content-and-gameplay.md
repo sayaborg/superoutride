@@ -364,25 +364,25 @@ drawn, placed anywhere among them, moves no object's data and no course [identit
 An object is identified by its Section and its index among that Section's solid objects: every occurrence of a Section
 holds the same objects, so a Section met again meets, and keeps knocked, the same ones. The race keeps the knocked
 movable objects by that identity; a standing object has no state. One search finds the standing objects near a stretch
-of Route: those of the resident occurrences whose route stations lie in it, across seams; drivers' sightings, placement
-and contacts all use it. In the step a vehicle pushes a movable object it is knocked: it takes the
-opposite of the push on the vehicle as its horizontal force, and an upward force of that force times
-`tan(launchDegrees)`, as the velocity change of that one step, and its contacts end. Its standing picture goes and it
-flies as its pieces ([Broken pieces](#sprites-and-environment), one a small object whole). Hit `HIT_HEIGHT` (0.5 m, a
-bumper's height) over its foot, it turns as one body about the level axis across the push, at `ω = 12 · (HIT_HEIGHT −
-c) · v / H²` for its level speed v, its height H and its centre's height c over its foot (the push's moment about its
-centre over a plate's `m H² / 12`): forward over its top where it is hit above its centre, back where below, a low
-object hardly at all. Each piece flies from its place in the picture at the object's velocity plus the turn's at its
-centre, `ω × r` for its centre's place r from the object's: as the centres, each weighed by its share of the mass, sum
-to 0, the pieces' momenta sum to the object's, and every piece turns alike. Flying, each piece is a point the air never
-catches, under gravity alone (`VEHICLE_GRAVITY`), on its route position and height, stepped with the fixed step by the
-one flight every flying point takes ([Flight](puffs.md#flight)); limits and other objects do not act on it. In the step its height reaches
-the road height at its station it lands: it stays there, no longer solid, for the rest of the run, outside the Route or
-off any material included; a plate lands lying face up (its turn π / 2) and turns no more. The race publishes each
-knocked object's pieces, each with its Section, object index, piece index, state (flying or landed), turn (null for
-an object started, whole) and place: its route position and height while flying, and once landed the Section and
-Section coordinates it lies at. The view draws a plate at the step nearest its turn less the camera's elevation over
-it: lying, the camera's elevation picks how flat it is seen.
+of Route: those of the resident occurrences whose route stations lie in it, across seams; drivers' sightings,
+placement and contacts all use it. In the step vehicles push a movable object it is knocked: it takes the opposite of
+the sum of its pushes on them as its horizontal force, and an upward force of that force times `tan(launchDegrees)`,
+as the velocity change of that one step, and its contacts end. Its standing picture goes and it flies as its pieces
+([Broken pieces](#sprites-and-environment), one a small object whole). Hit `HIT_HEIGHT` (0.5 m, a bumper's height)
+over its foot, it turns as one body about the level axis across the push, at `ω = 12 · (HIT_HEIGHT − c) · v / H²` for
+its level speed v, its height H and its centre's height c over its foot (the push's moment about its centre over a
+plate's `m H² / 12`): forward over its top where it is hit above its centre, back where below, a low object hardly at
+all. Each piece flies from its place in the picture at the object's velocity plus the turn's at its centre, `ω × r`
+for its centre's place r from the object's: as the centres, each weighed by its share of the mass, sum to 0, the
+pieces' momenta sum to the object's, and every piece turns alike. Flying, each piece is a point the air never catches,
+under gravity alone (`VEHICLE_GRAVITY`), on its route position and height, stepped with the fixed step by the one
+flight every flying point takes ([Flight](puffs.md#flight)); limits and other objects do not act on it. In the step
+its height reaches the road height at its station it lands: it stays there, no longer solid, for the rest of the run,
+outside the Route or off any material included; a plate lands lying face up (its turn π / 2) and turns no more. The
+race publishes each knocked object's pieces, each with its Section, object index, piece index, state (flying or
+landed), turn (null for an object started, whole) and place: its route position and height while flying, and once
+landed the Section and Section coordinates it lies at. The view draws a plate at the step nearest its turn less the
+camera's elevation over it: lying, the camera's elevation picks how flat it is seen.
 
 A movable object with a `near` start is also started: in the step a vehicle comes within `meters` before it along the
 Route (from where the vehicle was to `meters` past where it is), before any contact, it sets off whole, as its own
@@ -428,16 +428,17 @@ towards `to` (`invalid_value` at `/near/across`). Compilation publishes each Sec
 `{vehicle, palette, s, l, to, meters, speedS, speedL}`; its vehicle and palette are admitted against the vehicle
 catalog with the course (`admitCourseVehicles`, [Compiled identity and project publication](#compiled-identity-and-project-publication)).
 
-The race keeps a car for each crossing of each resident occurrence, by that occurrence: it stands at its place, then in
-the step a vehicle comes within `meters` before it along the Route (from where the vehicle was to `meters` past where it
-is) it sets off at its speeds along and across, and in the step its lateral passes `to` it is gone. It faces the way
-its start drives it, against the road's heading where it is. It has no driver and meets no limit, object or line;
-it meets every present vehicle as vehicles meet each other ([Body contact](#body-contact)): a body of its vehicle's
-footprint (a square), mass and overall height standing on the road, moving at its speeds, the vehicle taking the push
-as from a vehicle (its contact begins as a `vehicle` contact) and the car the opposite push, which changes its speeds.
-Once its occurrence leaves the resident Route it is gone, and the next occurrence of its Section meets it standing. The
-race publishes the standing and moving cars, each drawn as a vehicle is ([Browser](browser.md)); none is a competitor
-or traffic, and no driver sees one.
+The race keeps a car for each crossing of each resident occurrence, by that occurrence: it stands at its place, then
+in the step a vehicle comes within `meters` before it along the Route (from where the vehicle was to `meters` past
+where it is) it sets off at its speeds along and across, and in the step its lateral passes `to` it is gone. It faces
+the way its start drives it, against the road's heading where it is. It has no driver and meets no limit, object or
+line; it meets every present vehicle as vehicles meet each other ([Body contact](#body-contact)): a body of its
+vehicle's footprint (a square), mass and overall height standing on the road, moving at its speeds, the vehicle taking
+the push as from a vehicle (its contact begins as a `vehicle` contact) and the car the opposite push. Every vehicle
+meets the car as it is at the step's start, or as it sets off in it, and the sum of the pushes changes its speeds
+once, so the order the vehicles are held in changes nothing. Once its occurrence leaves the resident Route it is gone,
+and the next occurrence of its Section meets it standing. The race publishes the standing and moving cars, each drawn
+as a vehicle is ([Browser](browser.md)); none is a competitor or traffic, and no driver sees one.
 
 ### Section gates and run settings
 
@@ -2248,31 +2249,32 @@ overlapS = (F₁ + F₂)/2 − |Δs|     overlapL = (F₁ + F₂)/2 − |Δl|
 overlapH = min(B₁ + H₁, B₂ + H₂) − max(B₁, B₂)
 ```
 
-with footprints F and overall heights H. A contact begins when all three are positive, so a vehicle in the air passes
-over one below it. It also begins when the height overlap is positive and the relative position, moving linearly from
-(Δs⁻, Δl⁻) to (Δs, Δl), entered the overlap box during the step although the footprints are apart at both its ends:
-thin footprints closing fast pass through each other within one step (two motorcycles' overlap lasts about 1.4 m of
-relative travel, one step at 84 m/s), and they meet as if they had touched. A vehicle, competitor or traffic, that a
-recovery (its step's or a
-manual recovery) or an appearance placed since the previous step moved from where it was
-placed, so it sweeps nothing on its way there. Its face, an axis and a side, is decided once, as it begins, from the pair's route
-positions at the start of the previous step (Δs⁻, Δl⁻): the axis is ahead-behind when the vehicles were apart
-ahead-behind (`(F₁ + F₂)/2 − |Δs⁻| ≤ 0`) while overlapping side to side, and side to side in the opposite case. When
-they were apart on both axes, the axis is the one that began to overlap later within the step, moving each relative
-position linearly from Δ⁻ to Δ; ahead-behind when both began together. The side is the sign of that axis's relative
-position Δ⁻. A contact begins with both axes already overlapping when two footprints overlapped while their heights did
-not — a vehicle in the air above another vehicle or a standing object — and their heights come to overlap;
-recovery and appearance never place a vehicle on another's footprint or a standing object's, so no other contact begins
-overlapped. Such a contact's axis is the one with the smaller overlap in the step it begins, and its side the current
-relative position. The race keeps each pair's face, keyed by the two vehicles' ids, until their footprints separate: until the
-overlap along the face, `(F₁ + F₂)/2 − side × Δs` (or the lateral form), or the other axis's overlap is no longer
-positive. The overlap along the face grows on even if a vehicle passes the other's centre. Pairs no longer in contact,
-and those of vehicles gone from the run, are forgotten. The height overlap decides only whether the vehicles
-touch: while it is not positive there is no force, and a contact does not begin. The force acts along the
-horizontal world direction of the face's axis, the road's tangent or its right, read at the pair's midpoint, with
-equal magnitude and opposite sign on the two vehicles, on the overlap along the face; its approach speed is their
-relative world velocity along that direction. The spring-damper is the run's one `bodyContact`, read at run resolution from the run's driving definition
-(the player's), for every contact, course limit and object in the run.
+with footprints F and overall heights H. A contact is held from when all three are positive, so a vehicle in the air
+passes over one below it. It is also held when the height overlap is positive and the relative position, moving
+linearly from (Δs⁻, Δl⁻) to (Δs, Δl), entered the overlap box during the step although the footprints are apart at
+both its ends: thin footprints closing fast pass through each other within one step (two motorcycles' overlap lasts
+about 1.4 m of relative travel, one step at 84 m/s), and they meet as if they had touched. A vehicle, competitor or
+traffic, that a recovery (its step's or a manual recovery) or an appearance placed since the previous step moved from
+where it was placed, so it sweeps nothing on its way there. Its face, an axis and a side, is decided once, as it is
+first held, from the pair's route positions at the start of the previous step (Δs⁻, Δl⁻): the axis is ahead-behind
+when the vehicles were apart ahead-behind (`(F₁ + F₂)/2 − |Δs⁻| ≤ 0`) while overlapping side to side, and side to side
+in the opposite case. When they were apart on both axes, the axis is the one that began to overlap later within the
+step, moving each relative position linearly from Δ⁻ to Δ; ahead-behind when both began together. The side is the sign
+of that axis's relative position Δ⁻. A contact is first held with both axes already overlapping when two footprints
+overlapped while their heights did not — a vehicle in the air above another vehicle or a standing object — and their
+heights come to overlap; recovery and appearance never place a vehicle on another's footprint or a standing object's,
+so no other is first held overlapped. Such a contact's axis is the one with the smaller overlap in that step, and its
+side the current relative position. The race keeps each pair's face, keyed by the two vehicles' ids, until their
+footprints separate: until the overlap along the face, `(F₁ + F₂)/2 − side × Δs` (or the lateral form), or the other
+axis's overlap is no longer positive. The overlap along the face grows on even if a vehicle passes the other's centre.
+Pairs no longer in contact, and those of vehicles gone from the run, are forgotten. The height overlap decides only
+whether the vehicles touch: while it is not positive there is no force, and no contact is first held. A contact begins
+with its first push: two vehicles already parting faster than their overlap pushes, or whose heights come to overlap
+as their footprints part, have not met. The force acts along the horizontal world direction of the face's axis, the
+road's tangent or its right, read at the pair's midpoint, with equal magnitude and opposite sign on the two vehicles,
+on the overlap along the face; its approach speed is their relative world velocity along that direction. The
+spring-damper is the run's one `bodyContact`, read at run resolution from the run's driving definition (the player's),
+for every contact, course limit and object in the run.
 
 A standing object meets every vehicle present by the same rule, as a party of its footprint at its route position —
 a movable object's the square of its width, a fixed object's its width with no depth — with its height range, at rest: its position one step earlier is its position. A fixed object never moves, so
@@ -2320,7 +2322,7 @@ side limit, holds no vehicle against a corner (the implementer's choice: a Route
 side limit lines joined across it).
 
 The contact faces record every line a vehicle touches (overlap positive), course limits included, so a line's contact
-begins as a pair's does: in the step it overlaps after a step it did not.
+begins as a pair's does: with its first push since the vehicle last did not touch it.
 
 ### Player contact observations
 
@@ -2329,11 +2331,10 @@ the last step's only, with no sound values, and none of other vehicles' contacts
 with objects. It changes no mechanics; it reports quantities the contacts already compute.
 
 - **Starts:** each contact of the player that began this step: its counterpart (`vehicle`; `wall` for a course limit;
-  `object` for a fixed object; `movable` for a movable one) and the work the
-  spring-damper's damper term dissipated over the step, `m × 2ζω × v² × step` (J, never negative; `m` the mass the push
-  acts on, the reduced mass for two vehicles, `v` the approach speed; zero when the push is zero). The spring term
-  stores energy and is not included. A pair's and a line's contact begins as the contact faces say; a movable object's
-  contact is the step it is pushed and knocked.
+  `object` for a fixed object; `movable` for a movable one) and the work the spring-damper's damper term dissipated
+  over the step, `m × 2ζω × v² × step` (J, never negative; `m` the mass the push acts on, the reduced mass for two
+  vehicles, `v` the approach speed). The spring term stores energy and is not included. Every contact, a pair's or a
+  line's, begins with its first push, which knocks a movable object.
 
 Recovery and appearance place no vehicle on another present vehicle's footprint. The present vehicles are one list,
 which every placement updates at once, where it is made: a rival's appearance, a point's entering the live window and
