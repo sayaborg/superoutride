@@ -21,9 +21,16 @@ export interface CompiledPlanLateralDomain {
   lateralAt(s: number, out: Writable<{ left: number; right: number }>): { left: number; right: number };
 }
 
+/** Whether two edge lines are one line: both open, or the same affine line. */
+const sameLine = (a: StripEdgeLine | null, b: StripEdgeLine | null) =>
+  a === b || (a !== null && b !== null && a.start === b.start && a.end === b.end && a.from === b.from && a.to === b.to);
+
 /**
- * The outer edges of a Section's covered material: at each station its leftmost and rightmost finite covered edges, affine
- * within each material slab (`stations` are the slab ends).
+ * The outer edges of a Section's covered material, made once for its course limits, its ground beyond them and its
+ * lateral domain: at each station its leftmost and rightmost finite covered edges, affine within each material slab
+ * (`stations` are the slab ends). `changes` are the stations where an edge's line changes: the Section's ends, and each
+ * slab end where an outer edge's line differs, so a material that splits the table without moving an outer edge (a patch
+ * on the road, water out to the edge) adds none.
  */
 export function materialOuterEdges(material: StripMaterial, path: string) {
   const stations = [material.slabs[0]!.start, ...material.slabs.map((slab) => slab.end)];
@@ -37,8 +44,14 @@ export function materialOuterEdges(material: StripMaterial, path: string) {
       );
     return { left: spans[0]!, right: spans.at(-1)! };
   });
+  const changes = stations.filter((_, i) => {
+    if (i === 0 || i === edges.length) return true;
+    const [a, b] = [edges[i - 1]!, edges[i]!];
+    return !(sameLine(a.left.left, b.left.left) && sameLine(a.right.right, b.right.right));
+  });
   return Object.freeze({
     stations: Object.freeze(stations),
+    changes: Object.freeze(changes),
     at(s: number, out: Writable<{ left: number; right: number }>) {
       const edge = edges[stripSlabAt(material.slabs, s)]!;
       out.left = stripEdgeAt(edge.left, 'left', s);
@@ -57,32 +70,16 @@ export function materialOuterEdges(material: StripMaterial, path: string) {
   });
 }
 
-/** Whether two edge lines are one line: both open, or the same affine line. */
-const sameLine = (a: StripEdgeLine | null, b: StripEdgeLine | null) =>
-  a === b || (a !== null && b !== null && a.start === b.start && a.end === b.end && a.from === b.from && a.to === b.to);
+export type MaterialOuterEdges = ReturnType<typeof materialOuterEdges>;
 
 /**
  * A Section's lateral domain: its material's outer edges widened by `MAXIMUM_VEHICLE_REACH`, one-to-one because the
  * material ends within the plan's clearance less that reach (`clearanceClips`). Its stations are where those edges
- * change (the Section's ends, and each slab end where an outer edge's line differs), so a material that splits the
- * table without moving an outer edge (a patch on the road, water out to the edge) adds none.
+ * change.
  */
-export function compileMaterialCoordinateDomain(
-  material: StripMaterial,
-  sectionPath: string,
-): CompiledPlanLateralDomain {
-  const edges = materialOuterEdges(material, `${sectionPath}/strips`);
-  const outer = material.slabs.map((slab) => {
-    const spans = slab.spans.filter((span) => span.value !== null);
-    return { left: spans[0]!, right: spans.at(-1)! };
-  });
-  const changes = edges.stations.filter((_, i) => {
-    if (i === 0 || i === outer.length) return true;
-    const [a, b] = [outer[i - 1]!, outer[i]!];
-    return !(sameLine(a.left.left, b.left.left) && sameLine(a.right.right, b.right.right));
-  });
+export function compileMaterialCoordinateDomain(edges: MaterialOuterEdges): CompiledPlanLateralDomain {
   return Object.freeze({
-    stations: Object.freeze(changes),
+    stations: edges.changes,
     lateralAt(s: number, out: Writable<{ left: number; right: number }>) {
       edges.at(s, out);
       out.left -= MAXIMUM_VEHICLE_REACH;
