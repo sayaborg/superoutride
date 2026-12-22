@@ -28,6 +28,13 @@ export function compileCourseGeometry(section: SectionDocument, path: string) {
         i,
         'An arc cannot follow an arc of the same radius and turn',
       );
+    // Before anything samples an arc by its turn: a point about its centre has one place on it.
+    if (element.kind === 'arc')
+      check(
+        element.length / element.radius < 2 * Math.PI,
+        i,
+        `An arc turns less than once round, ${2 * Math.PI * element.radius} m at this radius`,
+      );
     geometry.push(
       element.kind === 'straight'
         ? { kind: 'straight', length: element.length }
