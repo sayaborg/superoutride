@@ -5,16 +5,17 @@ import test from 'node:test';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
-import { createVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+import { createVehicle, placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
 import { loadVehicleDefinitions, loadVehicleSpriteSets } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
+import { wrapAngle } from '../../src/core/math.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { createCameraRig, updateCamera } from '../../src/view/camera.js';
+import { createCameraRig, resetCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createRaceSprites } from '../../src/view/race-sprites.js';
 import { fieldPlan } from '../race/field-class.mjs';
@@ -40,29 +41,30 @@ async function setup() {
   return { course, materials, assets, scene, compiledVehicle };
 }
 
-test('shared route keeps vehicle and camera coordinates across forward and reverse seams', async () => {
+test('a vehicle and its camera cross a seam of the route, forward and back, as they move along any road', async () => {
   const { course, scene, compiledVehicle } = await setup();
-  // Route readers only, without a race: vehicles are placed directly at the seam.
+  const { runtime, world } = scene;
+  // Route readers only, without a race: the one vehicle is placed directly, 1 m before the seam and 1 m past it.
+  const seam = course.sections[0].exit.from.section.coordinates.domain.end;
   const model = createVehicleModel(compiledVehicle, SIM_DT);
-  const spawn = (s) => createVehicle(model, scene.world, { s, l: 0, initialSpeed: 0 });
-  const link = course.sections[0].exit;
-  const seam = link.from.section.coordinates.domain.end;
-  scene.runtime.refresh(0, seam + 100);
+  const vehicle = createVehicle(model, world, { s: seam - 1, l: 0, initialSpeed: 0 });
   const rig = createCameraRig();
-  rig.yaw = 0.7;
-  rig.initialized = true;
-  for (const [s, ordinal] of [
-    [seam + 1, 1],
-    [seam - 1, 0],
-  ]) {
-    const vehicle = spawn(s);
-    const before = { ...rig };
-    const pose = { x: vehicle.x, z: vehicle.z, yaw: vehicle.yaw, s: vehicle.course.s, l: vehicle.course.l };
-    scene.runtime.refresh(s, s);
-    assert.equal(scene.runtime.route.at(s).ordinal, ordinal);
-    assert.deepEqual(rig, before, 'race must not mutate an observer camera');
-    assert.deepEqual({ x: vehicle.x, z: vehicle.z, yaw: vehicle.yaw, s: vehicle.course.s, l: vehicle.course.l }, pose);
-  }
+  const at = (s) => {
+    placeVehicle(runtime.readers, vehicle, model, { s, l: 0, turn: 0, speed: 0 });
+    runtime.refresh(s, s);
+    resetCameraRig(rig);
+    const camera = updateCamera(rig, world, vehicle, CAMERA_DEFINITION, 'FACING');
+    return { ordinal: runtime.route.at(s).ordinal, x: vehicle.x, z: vehicle.z, camera };
+  };
+  const before = at(seam - 1),
+    past = at(seam + 1);
+  assert.deepEqual([before.ordinal, past.ordinal], [0, 1]);
+  const near = (value, expected, what) => assert.ok(Math.abs(value - expected) < 0.01, `${what}: ${value}`);
+  near(Math.hypot(past.x - before.x, past.z - before.z), 2, 'the vehicle moves');
+  near(Math.hypot(past.camera.x - before.camera.x, past.camera.z - before.camera.z), 2, 'the camera moves');
+  near(past.camera.s - before.camera.s, 2, "the camera's station moves");
+  near(wrapAngle(past.camera.yaw - before.camera.yaw), 0, 'the camera turns');
+  assert.deepEqual(at(seam - 1), before);
 });
 
 test('the view assembles fifteen rival sprites from race observations', async () => {
