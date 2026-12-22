@@ -5,7 +5,7 @@
  * centres (M 0x9170), or, for a record whose event places its own, that event's (M 0x9296); and what a car hits of each
  * (M 0x9C56).
  */
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, s8, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { ChaseHqRecord } from './chase-hq-road.js';
 
@@ -67,7 +67,6 @@ export interface ChaseHqPlacement {
   readonly table?: true;
 }
 
-const s8 = (v: number) => (v << 24) >> 24;
 const s16 = (v: number) => (v << 16) >> 16;
 const long = ([high, low]: readonly number[]) => high! * 0x10000 + low!;
 
@@ -225,7 +224,7 @@ export function chaseHqPlacements(main: Uint8Array) {
     const out: number[] = [];
     for (let at = t.places + pattern; main[at] !== PLACES_END; at++) {
       if (at >= main.length) throw romDiffers(`A places' pattern at 0x${pattern.toString(16)} has no end`);
-      out.push(s8(main[at]!) << 8);
+      out.push(s8(main, at) << 8);
     }
     return out;
   };

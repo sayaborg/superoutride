@@ -84,6 +84,9 @@ const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 /** The conversion's version: its outputs' format. */
 export const CISCO_HEAT_CONVERSION_VERSION = 36;
 
+/** The vehicle its taxis are and its color: K's 1975 Nova in GM's Bright Yellow (K, 2026-12-17). */
+const TAXI = Object.freeze({ vehicle: 'CHEVROLET_NOVA_1975', palette: 'bright-yellow' });
+
 /** The descriptors of the puddles, which lie (K's table) and a tire treads. */
 const PUDDLES: readonly number[] = [0x55b0, 0x55bc];
 
@@ -696,8 +699,8 @@ export function ciscoHeatCourses(set: RomSet) {
       // corner as it stands from the road's middle, on the course's road past the corner on the side it turns to and
       // on the street back on the other, across as the next object of its picture past it stands, none within the
       // course's limits.
-      // Each taxi a crossing car, its two halves (0x5A, 0x5B) one: K's 1975 Nova in GM's Bright Yellow (K,
-      // 2026-12-17), about the middle of its halves' pictures, from where its routine starts it, across at its speed
+      // Each taxi a crossing car (`TAXI`), its two halves (0x5A, 0x5B) one, about the middle of its halves' pictures,
+      // from where its routine starts it, across at its speed
       // over its span.
       crossings: ({ station, shown1, roads: on, bend }) => {
         const halves = new Map<number, CiscoHeatObject[]>();
@@ -713,8 +716,7 @@ export function ciscoHeatCourses(set: RomSet) {
           const middle = centre + (left + right) / 2;
           return {
             s: station(p),
-            vehicle: 'CHEVROLET_NOVA_1975',
-            palette: 'bright-yellow',
+            ...TAXI,
             lateral: round3(bend(p, middle) * ACROSS),
             to: round3(bend(p, middle + Math.sign(across) * span) * ACROSS),
             near: { meters: round3(from * ACROSS), along: 0, across: round3((across * ACROSS) / TICK_SECONDS), up: 0 },

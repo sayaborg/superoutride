@@ -4,7 +4,7 @@
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { SAMPLE, type BoardPlan } from './board-plan.js';
-import { LIMIT_UNITS, type BoardHeights, type BoardStage } from './board-stage.js';
+import { limitLateral, type BoardHeights, type BoardStage } from './board-stage.js';
 import type { BoardStreets } from './board-streets.js';
 import { byPaint, STRIPE_PART } from './picture-strips.js';
 import type { RoadNumber, RoadPlanRecord } from './road-tables.js';
@@ -69,12 +69,8 @@ export function boardPictures(stage: BoardStage, road: BoardPlan, heights: Board
   // the original's two roads part in height there.
   const pictured = (road: RoadNumber, p: number) =>
     drawn(road, p) && !(original(road, p) !== roads.course(p) && heights.parted.some((g) => g.from <= p && p < g.to));
-  // The course's limit on a side, LIMIT_UNITS beyond the outermost road's centre there, along its street where two
-  // cross.
-  const limit = (p: number, side: -1 | 1) => {
-    const c = [0, ...(p < leavesAt ? [lateral1.at(p)] : [])];
-    return bend(p, side < 0 ? Math.min(...c) - LIMIT_UNITS : Math.max(...c) + LIMIT_UNITS);
-  };
+  // The course's limit on a side (`limitLateral`), along its street where two cross.
+  const limit = (p: number, side: -1 | 1) => bend(p, limitLateral(side, p < leavesAt ? lateral1.at(p) : null));
   // No street, once clear of the course's limits beyond its corner, comes back within them: none meets the course's
   // road within its reach (none would end there in a T).
   for (const t of streets) {

@@ -8,7 +8,7 @@ import type { RoadSpan, SectionParts } from '../shared/road-layout.js';
 import { knotsWithin } from '../shared/slanted-lines.js';
 import type { BoardPictures } from './board-pictures.js';
 import type { BoardPlan } from './board-plan.js';
-import { LIMIT_UNITS, type BoardStage } from './board-stage.js';
+import { LIMIT_UNITS, limitLateral, type BoardStage } from './board-stage.js';
 import { LINE_TOLERANCE, type BoardStreets } from './board-streets.js';
 import { crossingMargin, roadLateral, type LaidBoard, type StreetReading } from './board-strips.js';
 import { byPaint } from './picture-strips.js';
@@ -37,8 +37,7 @@ export function limitStops(unit: number, { knots }: BoardPlan, { crossings, bend
 }
 
 /**
- * The limits of a Section ending at position `to`, at `stops`: `LIMIT_UNITS` beyond the outermost road's centre on each
- * side, road 1's held up to a jump back or to where it is the road not taken at the Section's end, as its picture is, so
+ * The limits of a Section ending at position `to`, at `stops`: on each side `limitLateral`, road 1's held up to a jump back or to where it is the road not taken at the Section's end, as its picture is, so
  * that they jump only at its ends.
  */
 export function limitsTo(
@@ -52,11 +51,11 @@ export function limitsTo(
       const atEnd = p >= to - 1e-6;
       const road1 =
         p < leavesAt
-          ? [jumpsBack.includes(p) && atEnd ? lateral1.at(p - 1) : lateral1.at(p)]
+          ? lateral1.at(jumpsBack.includes(p) && atEnd ? p - 1 : p)
           : p === leavesAt && atEnd
-            ? [plan.beside.lateralAt(p)]
-            : [];
-      return [station(p), bend(p, way * (Math.max(0, ...road1.map((c) => way * c)) + LIMIT_UNITS)) * unit];
+            ? plan.beside.lateralAt(p)
+            : null;
+      return [station(p), bend(p, limitLateral(way, road1)) * unit];
     });
     return [[0, knots[0]![1]], ...knots];
   };

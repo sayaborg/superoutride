@@ -13,6 +13,7 @@ import {
   readBands,
 } from './super-hang-on-backgrounds.js';
 import { readSceneryType, stripeCopy, type Section } from './super-hang-on-road.js';
+import { SHADOW_PALETTE } from './super-hang-on-constants.js';
 import type { PointRun } from './super-hang-on-scenery.js';
 import type { GatePart, readGateBringOuts } from './super-hang-on-sprites.js';
 
@@ -42,7 +43,8 @@ export function superHangOnAccount(
   const sections = courses.flatMap(({ sections }, c) => sections.map((section, order) => ({ c, order, section })));
   const goal = tally(
     courses.flatMap(({ goal }) => goal),
-    (point) => (readSceneryType(main, point.type).items.length > 0 ? 'placed' : 'empty'),
+    (point) =>
+      readSceneryType(main, point.type).items.some((item) => item.palette !== SHADOW_PALETTE) ? 'placed' : 'empty',
   );
   const shown = new Set([bringOuts.start, bringOuts.check, bringOuts.goal].flatMap((b) => b.parts));
   const parts = tally(gates.keys(), (k) => (shown.has(k) ? 'placed' : 'unread'));

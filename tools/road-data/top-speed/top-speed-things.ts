@@ -200,7 +200,7 @@ function curveRows(sub: Uint8Array, curve: number): number {
   );
   instruction(sub, 0x1666e, [0x1e36, 0x4000, 0x3c36, 0x4002], "a row's zoom and factor (move.b, move.w $2)");
   const table = high * 0x10000 + low;
-  return word(sub, table + 4 * curve) * 0x10000 + word(sub, table + 4 * curve + 2);
+  return long(sub, table + 4 * curve);
 }
 
 /** A size curve's rows, 4 bytes each, one each 64 positions of distance less than 0x8000 (S 0x16660 to 0x1666A). */

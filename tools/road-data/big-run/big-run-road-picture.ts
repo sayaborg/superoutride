@@ -128,11 +128,10 @@ export function stagePalettes(main: Uint8Array, stage: number, skySet = 0): read
       ? leaAt(main, 0xb93e, "STARTING RUN's entry 31")
       : (() => {
           const table = leaAt(main, 0xb8de, "the stages' entry 31");
-          const record = word(main, table + 4 * stage) * 0x10000 + word(main, table + 4 * stage + 2);
-          return word(main, record + 6) * 0x10000 + word(main, record + 8);
+          return long(main, long(main, table + 4 * stage) + 6);
         })();
   const skies = leaAt(main, 0xb97e, "the stages' skies");
-  const sky = word(main, skies + 8 * stage + 4) * 0x10000 + word(main, skies + 8 * stage + 6);
+  const sky = long(main, skies + 8 * stage + 4);
   const [first, last] = SKY_ENTRIES;
   const [ground, lastGround] = GROUND_ENTRIES;
   instruction(main, 0xb94a, [0x7005, 0x2750, 0x0800, 0x26d8], 'six entries of 14 pens, to both layers');
@@ -156,8 +155,7 @@ export function stagePalettes(main: Uint8Array, stage: number, skySet = 0): read
 /** How a run of a row's picture draws: as its road's surface, a line on it, its edge, the ground beside it, or clear. */
 /** The position from which a stage's sky fades from its first set to its last (M 0xB97E's table, its record's +0). */
 export function skyChangeAt(main: Uint8Array, stage: number): number {
-  const at = leaAt(main, 0xb97e, "the stages' skies") + 8 * stage;
-  return word(main, at) * 0x10000 + word(main, at + 2);
+  return long(main, leaAt(main, 0xb97e, "the stages' skies") + 8 * stage);
 }
 
 /** A step of a stage's road colors: from road position `at`, its two layers' palettes as its colour changes leave them. */

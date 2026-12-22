@@ -13,6 +13,7 @@ import {
   joinedColors,
   joinPlan,
   layPieces,
+  shownPaletteName,
   type JoinPiece,
 } from '../shared/joined-pictures.js';
 import {
@@ -171,7 +172,7 @@ export function superHangOnJoining(
         const stands = thing.some((k) => !pieces[k]!.floats);
         return {
           image: arrangement.name,
-          palette: [...new Set(palettes.map(paletteName))].join('+'),
+          palette: shownPaletteName(laid.owner, palettes.map(paletteName)),
           lateral: crop.left + (crop.width * crop.fine) / 2,
           height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
           order: thingOrder(thing),
