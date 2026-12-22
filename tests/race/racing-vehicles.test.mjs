@@ -23,6 +23,7 @@ import { HUD_TILES } from '../../src/image/text-tiles.js';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { fieldPlan } from './field-class.mjs';
 import { holdToBound } from './tuning-allowances.mjs';
+import { throughReady } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
@@ -96,7 +97,7 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
     const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
     const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
     race.start();
-    while (race.outcome.status === 'READY') race.advance(idle);
+    throughReady(race, idle);
     for (let tick = 0; tick < 120; tick++) race.advance({ ...idle, throttle: true });
     const player = race.observe().player;
     assert.ok(player.speed > 5);

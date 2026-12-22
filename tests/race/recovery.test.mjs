@@ -27,6 +27,7 @@ import { CONDUCT } from '../../src/race/lane-following.js';
 import { fieldPlan } from './field-class.mjs';
 import { brokenPieces } from '../../src/image/broken-pieces.js';
 import { readCourseImage } from '../../src/image/sprite.js';
+import { stepUntil, throughReady } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -253,7 +254,7 @@ async function run({ rivals = 0, entry = TESTAROSSA, ready = idle, on = course, 
   const prepared = await prepare(course, entry, { rivals });
   const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime, progressSeconds });
   race.start();
-  while (race.outcome.status === 'READY') race.advance(ready);
+  throughReady(race, ready);
   return { race, scene, actor: race.player.actor };
 }
 
@@ -477,18 +478,20 @@ test('an engine rising from idle, or too little throttle to rise, delivers no dr
   ]) {
     const { race, scene, actor } = await run({ entry: NSR500 });
     place(scene, race.player.body, sector3(scene, 100), l);
-    let rising = 0,
-      steps = 0;
-    while (speedOf(actor.vehicle) < RECOVERY_POLICY.stuckSpeed) {
-      assert.ok(steps < 60 * 60, `NSR500 on ${material}: below ${RECOVERY_POLICY.stuckSpeed} m/s after ${steps} steps`);
-      race.advance(throttle);
-      steps++;
-      const drives = actor.vehicle.control.driveTorque > 0;
-      if (!drives) rising++;
-      // A step without drive is never counted.
-      assert.ok(drives || actor.recovery.stuckSteps === 0, `${material}: step ${steps} counted without drive`);
-      assert.equal(actor.recovery.recoveries, 0, `${material}: recovered at step ${steps}`);
-    }
+    let rising = 0;
+    const steps = stepUntil(
+      () => speedOf(actor.vehicle) >= RECOVERY_POLICY.stuckSpeed,
+      () => {
+        race.advance(throttle);
+        const drives = actor.vehicle.control.driveTorque > 0;
+        if (!drives) rising++;
+        // A step without drive is never counted.
+        assert.ok(drives || actor.recovery.stuckSteps === 0, `${material}: a step counted without drive`);
+        assert.equal(actor.recovery.recoveries, 0, `${material}: recovered`);
+      },
+      60 * 60,
+      `NSR500 on ${material} at ${RECOVERY_POLICY.stuckSpeed} m/s`,
+    );
     t.diagnostic(`NSR500 on ${material}: ${steps} steps to ${RECOVERY_POLICY.stuckSpeed} m/s, ${rising} rising`);
   }
   // At 0.2 the opening stays below the idle-holding opening: the engine idles and nothing reaches the wheels.
@@ -508,12 +511,12 @@ test('READY does not count throttle, and the slowest vehicle starts from the gri
       const { race, actor } = await run({ entry, ready });
       assert.equal(actor.recovery.stuckSteps, 0, `${entry.compiledVehicle.id}: READY counted`);
       // From GO with the throttle open, it moves faster than the stuck speed before 44 steps below it pass.
-      let steps = 0;
-      while (speedOf(actor.vehicle) < RECOVERY_POLICY.stuckSpeed && actor.recovery.recoveries === 0) {
-        assert.ok(steps < 10 * 60, `${entry.compiledVehicle.id}: below the stuck speed ${steps} steps after GO`);
-        race.advance(throttle);
-        steps++;
-      }
+      const steps = stepUntil(
+        () => speedOf(actor.vehicle) >= RECOVERY_POLICY.stuckSpeed || actor.recovery.recoveries > 0,
+        () => race.advance(throttle),
+        10 * 60,
+        `${entry.compiledVehicle.id} at the stuck speed`,
+      );
       assert.equal(actor.recovery.recoveries, 0, `${entry.compiledVehicle.id} recovered at the start`);
       if (steps > slowest.steps) slowest = { id: entry.compiledVehicle.id, steps };
     }
@@ -651,10 +654,15 @@ async function approach(on, keepsLane) {
   const native = rival.body.driving.target(at) + scene.runtime.route.at(at).lateralOrigin;
   place(scene, rival.body, s, rival.body.driving.target(s), { speed: 25 });
   const trace = [];
-  while (rival.actor.vehicle.course.s < at - 10 && trace.length < 600) {
-    race.advance(idle);
-    trace.push([rival.actor.vehicle.speed, rival.body.driving.target(at)]);
-  }
+  stepUntil(
+    () => rival.actor.vehicle.course.s >= at - 10,
+    () => {
+      race.advance(idle);
+      trace.push([rival.actor.vehicle.speed, rival.body.driving.target(at)]);
+    },
+    600,
+    'the rival 10 m before the object',
+  );
   return { trace, native };
 }
 
@@ -854,6 +862,7 @@ test('a driver off the road takes a path around fixed objects back to the racing
   }
   const half = (TESTAROSSA.compiledVehicle.footprint + 1.5) / 2;
   assert.ok(cleared, 'its path cleared the fence');
+  assert.ok(Number.isFinite(nearest), 'it drove beside the fence');
   assert.ok(nearest > half, `${nearest} m from the fence`);
   assert.equal(rival.actor.recovery.recoveries, 0);
   // Back on the line.

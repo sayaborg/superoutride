@@ -22,6 +22,7 @@ import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { readFileSync } from 'node:fs';
+import { lapOccurrences, throughReady } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -234,14 +235,10 @@ test('no rival joins the run from its ending on', async () => {
   // very step, and in the one after it.
   const near = async (limitMs) => {
     const run = await raceOf('a', limitMs);
-    const { race, route, entries, scene } = run;
+    const { race, course, entries, scene } = run;
     const { section, at, offset } = entries[0].appears;
-    while (race.outcome.status === 'READY') race.advance(null);
-    let there;
-    for (let s = 0; !there; s += 500) {
-      scene.runtime.refresh(s, s);
-      there = route.occurrences.find((o) => o.section.id === section);
-    }
+    throughReady(race);
+    const there = lapOccurrences(scene.runtime, course).find((o) => o.section.id === section);
     const s = there.start + at - offset - 10;
     scene.runtime.refresh(s, s);
     placePlayer(run, s, 60);

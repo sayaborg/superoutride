@@ -23,6 +23,7 @@ import { writeHud } from '../../src/shell/run-hud.js';
 import { createVehicleAudioEmitter, readVehicleAudio } from '../../src/shell/vehicle-audio.js';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { fieldPlan } from './field-class.mjs';
+import { throughReady } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
@@ -82,7 +83,7 @@ for (const [id, gears] of identities) {
     const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
     const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
     race.start();
-    while (race.outcome.status === 'READY') race.advance(idle);
+    throughReady(race, idle);
     const emitter = createVehicleAudioEmitter();
     let firstRpm = null;
     for (let tick = 0; tick < 120; tick++) {

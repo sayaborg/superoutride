@@ -11,6 +11,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createRivalPace, rivalTargetUtilization } from '../../src/race/rival-pace.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
+import { throughReady } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -65,7 +66,7 @@ async function run(vehicleId, rivals, steps) {
   const setup = prepared.resolve(0);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
-  while (race.outcome.status === 'READY') race.advance(null);
+  throughReady(race);
   // Each rival's utilization replayed from its lead over the player, step by step.
   const replays = race.rivals.map(() => createRivalPace(role, SIM_DT));
   for (let i = 0; i < steps; i++) {

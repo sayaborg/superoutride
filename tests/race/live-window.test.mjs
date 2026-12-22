@@ -15,6 +15,7 @@ import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
 import { fieldPlan } from './field-class.mjs';
+import { throughReady } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -51,7 +52,7 @@ async function run({ rivals = 0, kmh, driveSeconds, seconds, seed = 3, each = ()
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
-  while (race.outcome.status === 'READY') race.advance(null);
+  throughReady(race);
   const digest = createHash('sha256');
   for (let tick = 0; tick * SIM_DT < seconds; tick++) {
     race.advance(tick * SIM_DT < driveSeconds ? null : brake);
