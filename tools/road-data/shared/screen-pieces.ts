@@ -11,7 +11,6 @@ import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { inputError, requireInput } from '../../authoring/authoring-error.js';
 import { contractUnmet } from './conversion-errors.js';
 import { VERTICAL_RULES } from './shared-constants.js';
-import { round } from './screen-solve.js';
 import type { Change, Profile } from './road-profile.js';
 
 /**
@@ -53,6 +52,22 @@ export const piecesDigest = (value: unknown) => createHash('sha256').update(JSON
  */
 export interface OriginalPieces {
   piece(name: string): (Piece & { readonly inputs: string; readonly cycles?: number }) | undefined;
+}
+
+/** `x` rounded to `places` decimals, half to even on the exact value. */
+export function round(x: number, places: number): number {
+  const exact = Math.abs(x).toFixed(100);
+  const point = exact.indexOf('.');
+  const kept = exact.slice(0, point + 1 + places),
+    rest = exact.slice(point + 1 + places);
+  const digits = BigInt(kept.replace('.', ''));
+  const half = rest[0]! > '5' || (rest[0] === '5' && /[1-9]/.test(rest.slice(1)));
+  const tie = rest[0] === '5' && !/[1-9]/.test(rest.slice(1));
+  const up = half || (tie && digits % 2n === 1n);
+  const n = digits + (up ? 1n : 0n);
+  const text = n.toString().padStart(places + 1, '0');
+  const value = Number(`${text.slice(0, text.length - places)}.${text.slice(text.length - places)}`);
+  return x < 0 ? -value : value;
 }
 
 /** The file's places: stations to the micrometre, grades to 1e-9. */

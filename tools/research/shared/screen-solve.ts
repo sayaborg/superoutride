@@ -3,24 +3,9 @@
  * Rule): a piece is the flattest road this game allows within its width of the best look (L*), L* and the road each
  * solved by rounds of an augmented Lagrangian over the box minimiser (`minimiseInBox`). */
 import { minimiseInBox, type BoxOptions, type CostWithGradient } from './box-minimiser.js';
-import { LOOK_PLACES, SAME_GRADE, SAME_HEIGHT } from './shared-constants.js';
+import { LOOK_PLACES, SAME_GRADE, SAME_HEIGHT } from '../../road-data/shared/shared-constants.js';
+import { round } from '../../road-data/shared/screen-pieces.js';
 import { heightsOf, type Measure } from './screen-measure.js';
-
-/** `x` rounded to `places` decimals, half to even on the exact value. */
-export function round(x: number, places: number): number {
-  const exact = Math.abs(x).toFixed(100);
-  const point = exact.indexOf('.');
-  const kept = exact.slice(0, point + 1 + places),
-    rest = exact.slice(point + 1 + places);
-  const digits = BigInt(kept.replace('.', ''));
-  const half = rest[0]! > '5' || (rest[0] === '5' && /[1-9]/.test(rest.slice(1)));
-  const tie = rest[0] === '5' && !/[1-9]/.test(rest.slice(1));
-  const up = half || (tie && digits % 2n === 1n);
-  const n = digits + (up ? 1n : 0n);
-  const text = n.toString().padStart(places + 1, '0');
-  const value = Number(`${text.slice(0, text.length - places)}.${text.slice(text.length - places)}`);
-  return x < 0 ? -value : value;
-}
 
 /**
  * The flattest road's solve's constants, each with its reason. A bound is met within `BOUND_TOLERANCE` of its unit (the

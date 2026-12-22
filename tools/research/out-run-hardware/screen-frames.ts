@@ -7,8 +7,7 @@ import { positionMetres, type ProgramClock } from '../../road-data/out-run-hardw
 import { driveTable, levelWords } from '../../road-data/out-run-hardware/height-procedure.js';
 import { rowsOf } from '../../road-data/out-run-hardware/hills.js';
 import type { HeightTable } from '../../road-data/out-run-hardware/road-tables.js';
-import { cellPositionsOf, cellsBefore, type PieceFrames } from '../../road-data/shared/screen-frames.js';
-import { GAME_CAMERA } from '../../road-data/shared/screen-measure.js';
+import { cellPositionsOf, cellsBefore, GAME_CAMERA, type PieceFrames } from '../../road-data/shared/screen-frames.js';
 import { SCREEN_ROWS } from '../../road-data/sega-16/display.js';
 
 /**
