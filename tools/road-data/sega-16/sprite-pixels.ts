@@ -52,38 +52,6 @@ export function spritePixels(words: Uint32Array, size: SpriteSize, hardware: Spr
   return out;
 }
 
-/** A size's outline, filled: its colored pixels, and every other pixel no path of transparent pixels joins to its edge. */
-export function outline(pixels: Uint8Array, width: number): Uint8Array {
-  const height = pixels.length / width;
-  const shape = pixels.map((v) => (v > 0 ? 1 : 0));
-  // The outside: transparent pixels reached from the edge.
-  const outside = new Uint8Array(shape.length);
-  const stack: number[] = [];
-  const reach = (i: number) => {
-    if (!shape[i] && !outside[i]) {
-      outside[i] = 1;
-      stack.push(i);
-    }
-  };
-  for (let x = 0; x < width; x++) {
-    reach(x);
-    reach((height - 1) * width + x);
-  }
-  for (let y = 0; y < height; y++) {
-    reach(y * width);
-    reach(y * width + width - 1);
-  }
-  while (stack.length) {
-    const i = stack.pop()!,
-      x = i % width;
-    if (x > 0) reach(i - 1);
-    if (x < width - 1) reach(i + 1);
-    if (i >= width) reach(i - width);
-    if (i + width < shape.length) reach(i + width);
-  }
-  return shape.map((_, i) => (outside[i] ? 0 : 1));
-}
-
 /** The anchor that puts a size's bottom edge at the object's y and its middle at its x: the other of 4 and 8. */
 export const bottomMiddle = (hardware: SpriteHardware) => 12 ^ hardware.topAnchor;
 
