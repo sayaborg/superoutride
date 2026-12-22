@@ -17,8 +17,9 @@ export interface FlyCamera {
   speed: number;
 }
 
-/** The steepest the eye may look up or down by hand (Top looks straight down). */
-export const PITCH_LIMIT = (89 * Math.PI) / 180;
+/** The steepest the eye looks up or down: straight, as Top does. */
+const PITCH_LIMIT = Math.PI / 2;
+export const clampPitch = (pitch: number) => Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch));
 /** Metres per second the eye moves at first, the step a wheel notch multiplies or divides it by, and Shift's factor. */
 export const INITIAL_SPEED = 30;
 const SPEED_STEP = 1.25;
@@ -148,7 +149,7 @@ export function moveCamera(camera: FlyCamera, motion: Motion) {
     camera.position[i] = camera.position[i]! + forward[i]! * motion.ahead + right[i]! * motion.aside;
   camera.position[1] += motion.rise;
   camera.yaw += motion.yaw;
-  camera.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, camera.pitch + motion.pitch));
+  camera.pitch = clampPitch(camera.pitch + motion.pitch);
 }
 
 /**
@@ -156,16 +157,24 @@ export function moveCamera(camera: FlyCamera, motion: Motion) {
  * lets it go) to look without dragging, W/S move along the view, A/D sideways, E/Q up and down, Shift five times as
  * fast, and the wheel sets the speed (or, in a parallel view, the scale). On a touch screen: one finger on the right
  * half looks round, one on the left half is a stick whose direction and distance from where it touched move the eye,
- * and two fingers moving up or down together raise or lower it. Every movement goes to `move`, which applies it.
+ * and two fingers moving up or down together raise or lower it. Every movement of the eye goes to `move`, which applies
+ * it; `wheeled` hears a speed or scale the wheel has set, which move nothing.
  */
-export function attachFlyControls(element: HTMLElement, camera: FlyCamera, move: (motion: Motion) => void) {
+export function attachFlyControls(
+  element: HTMLElement,
+  camera: FlyCamera,
+  move: (motion: Motion) => void,
+  wheeled: () => void,
+) {
   const keys = new Set<string>();
   const touches = new Map<number, { x: number; y: number; startX: number; startY: number; role: 'look' | 'stick' }>();
   let dragging: { x: number; y: number } | null = null;
   let last = 0;
   let running = false;
   const still = { ahead: 0, aside: 0, rise: 0, yaw: 0, pitch: 0 };
-  const turn = (dx: number, dy: number) => move({ ...still, yaw: dx * LOOK, pitch: dy * LOOK });
+  const turn = (dx: number, dy: number) => {
+    if (dx || dy) move({ ...still, yaw: dx * LOOK, pitch: dy * LOOK });
+  };
 
   // Each frame while a key is held or the stick is out: the movement over the time since the last.
   const sticks = () => [...touches.values()].filter((touch) => touch.role === 'stick');
@@ -258,7 +267,7 @@ export function attachFlyControls(element: HTMLElement, camera: FlyCamera, move:
       const notches = event.deltaY / (event.deltaMode === 1 ? 3 : 100);
       if (camera.perspective) camera.speed = Math.max(0.1, Math.min(10000, camera.speed * SPEED_STEP ** -notches));
       else camera.distance = Math.max(0.5, Math.min(2e5, camera.distance * SPEED_STEP ** notches));
-      move(still);
+      wheeled();
     },
     { passive: false },
   );

@@ -1,7 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { placeOf, placeParameters } from '../../tools/course-viewer/course-place.ts';
+import { placeOf, placeParameters, stationOf } from '../../tools/course-viewer/course-place.ts';
+import { cameraBasis, moveCamera } from '../../tools/course-viewer/viewer-camera.ts';
+import { createDrive } from '../../tools/course-viewer/viewer-drive.ts';
+import { layOutCourse } from '../../tools/course-viewer/viewer-layout.ts';
 import { pickBoard } from '../../tools/course-viewer/viewer-pick.ts';
+import { readDeliveredContent } from '../../tools/node/read-content.ts';
+import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
+import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
+import { ringDocument, withCourses } from '../course/ring-course.mjs';
+
+// A ring whose first arc crosses a rise while its lanes move 8 m across it, one way and back.
+const ring = ringDocument(({ sections: [section] }) => {
+  const on = (offset) => ({ joint: 'c0', offset });
+  section.centerLateral = [
+    { at: { joint: 's0', offset: 0 }, lateral: -2.5 },
+    { at: on(20), lateral: -2.5 },
+    { at: on(60), lateral: 5.5 },
+    { at: on(100), lateral: 5.5 },
+    { at: on(140), lateral: -2.5 },
+    { at: { joint: 'end', offset: 0 }, lateral: -2.5 },
+  ];
+  section.profile.splice(1, 0, { at: on(0), y: 0, curveLength: 0 }, { at: on(150), y: 9, curveLength: 0 });
+  section.profile.at(-1).y = 9;
+});
+const content = withCourses(await readDeliveredContent(), { ring });
+const layout = layOutCourse(await loadDeliveredCourse(content, 'ring', await loadSurfaceMaterials(content)));
 
 test('a board is picked where the height scale draws it: its road stretched, its own height kept', () => {
   // A picture 2 m wide and high, standing on a road 10 m up, 5 m before the eye, repeated once to its right.
@@ -35,4 +59,37 @@ test("an address names a station within its Section, never past the Section's en
     assert.ok(again <= s && s - again < 0.1 + 1e-9, `${s} → ${again}`);
     assert.equal(placeParameters({ course: 'c', section: 'a', s: again }).s, String(again));
   }
+});
+
+test('an address is admitted only at a station of its Section', () => {
+  const [, second] = layout.sections;
+  const { end } = second.section.coordinates.domain;
+  const at = (s, section = second.section.id) => stationOf(layout, placeOf(`?course=ring&section=${section}&s=${s}`));
+  assert.equal(at(0), second.routeStart);
+  assert.equal(at(end - 0.1), second.routeStart + end - 0.1);
+  assert.equal(at(end), second.routeStart + end);
+  for (const s of [end + 0.1, 1e15, -1, 'Infinity', 'x']) assert.equal(at(s), null, `${s}`);
+  assert.equal(at(0, 'nowhere'), null);
+});
+
+test("the drive's car faces and climbs the way it goes, its lanes moving across a curve or not", () => {
+  const drive = createDrive(layout.course, layout.route);
+  // No station is within the drive's heading step of a bend in the lanes.
+  const STEP = 0.1;
+  for (const lane of [0, 1])
+    for (let s = 150; s < 360; s += 7) {
+      const [a, b] = [s, s + STEP].map((at) => drive.pose(drive.car(at, lane)));
+      const [dx, dz] = [b.x - a.x, b.z - a.z];
+      const turn = Math.atan2(dx, dz) - a.heading;
+      assert.ok(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) < 2e-3, `lane ${lane} at ${s} m turns ${turn}`);
+      const climb = (b.y - a.y) / Math.hypot(dx, dz);
+      assert.ok(Math.abs(climb - a.grade) < 1e-3, `lane ${lane} at ${s} m climbs ${climb}, not ${a.grade}`);
+    }
+});
+
+test('moving the eye leaves it looking straight down, as Top does', () => {
+  const camera = { position: [0, 100, 0], yaw: 0, pitch: Math.PI / 2, perspective: true, distance: 1, speed: 1 };
+  moveCamera(camera, { ahead: 10, aside: 5, rise: 0, yaw: 0, pitch: 0 });
+  assert.equal(cameraBasis(camera).forward[1], -1);
+  assert.ok(camera.position.every((value, i) => Math.abs(value - [5, 90, 0][i]) < 1e-9));
 });

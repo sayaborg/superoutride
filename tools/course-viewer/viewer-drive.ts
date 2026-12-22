@@ -43,9 +43,9 @@ export interface CarPose {
   readonly x: number;
   readonly z: number;
   readonly y: number;
-  /** World yaw, along its lane. */
+  /** World yaw, the way it goes: along its lane, or across to another. */
   readonly heading: number;
-  /** dY/ds of the road there. */
+  /** The road's rise for each metre it goes. */
   readonly grade: number;
 }
 
@@ -63,6 +63,7 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
   const { route, hold } = createCourseRoute(course.sections[0]);
   const laneField = createCourseLaneField(route);
   const sample = createPlanCoordinateSample();
+  const metrics = { curvature: 0, offsetMetric: 1 };
   // The occurrence at route station s, and its native station, the Route held from there through `to`.
   const place = (s: number, to = s) => {
     hold(s, to);
@@ -126,8 +127,9 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
       const l = sectionPosition(driven, car.s, lateral(car, car.s)).l;
       const world = transformPlanarPoint(occurrence.worldFromSection, section.coordinates.toWorld(at, l, sample));
       const native = section.coordinates.toWorld(at, 0, sample).heading;
-      // Its heading turns from the road's by the slope of its lateral along it.
+      // A metre of s takes it `offsetMetric` metres along the road at its lateral, and `drift` metres across.
       const drift = (lateral(car, car.s + HEADING_STEP) - lateral(car, car.s)) / HEADING_STEP;
+      const { offsetMetric } = section.coordinates.metricsAt(at, l, metrics);
       return {
         occurrence,
         routeS: car.s - driven.start + occurrence.start,
@@ -136,8 +138,8 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
         x: world.x,
         z: world.z,
         y: section.height.sample(at) + occurrence.heightOrigin,
-        heading: native + occurrence.rotation + Math.atan(drift),
-        grade: section.height.sampleDifferential(at).dYdS,
+        heading: native + occurrence.rotation + Math.atan2(drift, offsetMetric),
+        grade: section.height.sampleDifferential(at).dYdS / Math.hypot(offsetMetric, drift),
       };
     },
   });

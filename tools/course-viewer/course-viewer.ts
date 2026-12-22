@@ -17,10 +17,10 @@ import { createViewerGl, SHADOW_SIZE, type GpuMesh, type Light, type ViewParamet
 import {
   attachFlyControls,
   cameraBasis,
+  clampPitch,
   focalPixels,
   INITIAL_SPEED,
   moveCamera,
-  PITCH_LIMIT,
   screenRay,
   viewParameters,
   type FlyCamera,
@@ -69,7 +69,7 @@ import { mapRibbons } from './map-grid.js';
 import { mapBands, type MapBands } from './map-bands.js';
 import type { MapGrid } from './map-terrain.js';
 import type { MapMessage, MapRequest } from './map-protocol.js';
-import { placeOf, placeParameters, type CoursePlace } from './course-place.js';
+import { placeOf, placeParameters, stationOf, type CoursePlace } from './course-place.js';
 
 /**
  * The course viewer: every course of the build's delivery, drawn in true perspective from the same functions the game
@@ -288,6 +288,8 @@ interface Loaded {
   terrain: { key: string; grid: MapGrid; seconds: number; low: number; high: number } | null;
   /** The car the camera rides on, along the Route. */
   readonly drive: Drive;
+  /** What the page last had to say of it, after its description: an export's result, an address it has no place for. */
+  notice: string;
 }
 let loaded: Loaded | null = null;
 
@@ -538,11 +540,7 @@ function buildExportSettings() {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = 'Export PNG';
-  // A picture the GPU cannot draw says so where the view's state is told.
-  button.addEventListener(
-    'click',
-    () => void exportPicture().catch((error: Error) => (status.textContent = error.message)),
-  );
+  button.addEventListener('click', () => void (loaded && exportPicture(loaded)));
   layersPanel.append(heading, width, background, button);
 }
 
@@ -551,10 +549,23 @@ const LARGEST_SHADOW_SIZE = 4096;
 
 /**
  * The current view drawn again as a picture `exportSettings.width` pixels wide, of the screen's shape, with its lines
- * and labels as wide against it as on the screen, saved as a PNG file.
+ * and labels as wide against it as on the screen, saved as a PNG file named by what is drawn. What came of it is told of
+ * the course drawn, whatever the page shows by then.
  */
-async function exportPicture() {
-  if (!loaded) return;
+async function exportPicture(course: Loaded) {
+  const tell = (notice: string) => {
+    course.notice = notice;
+    showStatus();
+  };
+  try {
+    tell(`exported ${await savePicture(`${course.layout.course.id}-${mapMode ? 'map' : 'view'}`)}`);
+  } catch (error) {
+    tell(error instanceof Error ? error.message : String(error));
+  }
+}
+
+/** The current view drawn and saved as `name` and its size; the file's name. */
+async function savePicture(name: string): Promise<string> {
   const width = Math.min(exportSettings.width, gpu.largestOffscreen);
   const height = Math.max(1, Math.round((width * canvas.clientHeight) / canvas.clientWidth));
   const ratio = width / canvas.clientWidth;
@@ -578,14 +589,13 @@ async function exportPicture() {
   drawLabels(context, view!, ratio);
   requestDraw();
   const blob = await new Promise<Blob | null>((resolve) => picture.toBlob(resolve, 'image/png'));
-  if (!blob) return void (status.textContent = 'The picture could not be made');
+  if (!blob) throw new Error('The picture could not be made');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `${courseSelect.value}-${mapMode ? 'map' : 'view'}-${width}x${height}.png`;
+  link.download = `${name}-${width}x${height}.png`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  showStatus();
-  status.textContent += `; exported ${width} × ${height}`;
+  return link.download;
 }
 
 /** The course map on or off: its ground ends at the course limits, where its terrain begins. */
@@ -679,11 +689,12 @@ const pairColors = (pairs: MapBands['pairs']) => Uint8Array.from(pairs.flatMap((
 let shadowsHeld = true;
 
 function showStatus() {
-  if (!loaded) return;
+  if (!loaded || opening) return;
   status.textContent =
     describe(loaded) +
     (mapMode ? `; course map: ${mapStatus}` : '') +
-    (shadowsHeld ? '' : '; no shadows: the GPU cannot hold their maps');
+    (shadowsHeld ? '' : '; no shadows: the GPU cannot hold their maps') +
+    (loaded.notice && `; ${loaded.notice}`);
 }
 
 function layersChanged(key: LayerKey) {
@@ -763,10 +774,11 @@ const nameOf = (id: string) => courseIndex.find((entry) => entry.id === id)!.nam
 const describe = (course: Loaded) =>
   `${nameOf(course.layout.course.id)} (${course.layout.course.type}), ${course.layout.sections.length} Sections`;
 
-let openings = 0;
-/** Open a course, the latest asked for alone: at `at`, in the game's camera there, or else at its start from above. */
+/** Whether a course is opening: the status line is its progress, and no other can be chosen. */
+let opening = false;
+/** Open a course: at `at`, in the game's camera there, or else at its start from above. */
 async function openCourse(id: string, at: CoursePlace | null = null) {
-  const opening = ++openings;
+  opening = true;
   status.textContent = `Opening ${id}…`;
   courseSelect.disabled = true;
   try {
@@ -776,7 +788,6 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
     const written = requireLoaded(readCourseDocumentBytes(await content.bytes('course', id)));
     status.textContent = `Laying out ${id}…`;
     await new Promise((resolve) => setTimeout(resolve));
-    if (opening !== openings) return;
     // A drive and a lane chosen belong to the course they were on.
     setDriving(false);
     driveSettings.lane = null;
@@ -798,6 +809,7 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
       sky: [null, null],
       terrain: null,
       drive: createDrive(course, layout.route),
+      notice: '',
     };
     info.hidden = true;
     rebuildGround();
@@ -805,20 +817,23 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
     const length = routeLength(layout.route);
     slider.max = String(length);
     slider.step = String(Math.max(0.1, length / 4000));
-    const placed = at && layout.sections.find((p) => p.section.id === at.section);
-    focusAt(placed ? placed.routeStart + at!.s : 0);
+    const station = at && stationOf(layout, at);
+    if (at?.section && station === null) loaded.notice = 'the address names no place on it';
+    focusAt(station ?? 0);
     refreshLanes();
-    if (placed) viewGame();
-    else viewTop();
-    showStatus();
-    solveMap();
+    if (station === null) viewTop();
+    else viewGame();
   } catch (error) {
-    if (opening !== openings) return;
+    // The course drawn, if any, stays, and stays the one chosen.
+    if (loaded) courseSelect.value = loaded.layout.course.id;
     status.textContent = `${id} did not open: ${error instanceof Error ? error.message : String(error)}`;
     throw error;
   } finally {
-    if (opening === openings) courseSelect.disabled = false;
+    opening = false;
+    courseSelect.disabled = false;
   }
+  showStatus();
+  solveMap();
 }
 
 /**
@@ -1063,15 +1078,16 @@ function ride(pose: CarPose, rig: Rig) {
     (i) => frame.origin[i]! + frame.axes.reduce((sum, axis, a) => sum + axis[i]! * rig.at[a]!, 0),
   ) as [number, number, number];
   camera.yaw = frame.heading + rig.yaw;
-  camera.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, rig.pitch - frame.pitch));
+  camera.pitch = clampPitch(rig.pitch - frame.pitch);
 }
 
-/** The drive under way: its car and the camera's rig on it. */
+/** The drive under way: its car and the camera's rig on it, which a hand moves; a view or place chosen (`look`) ends it. */
 let driving: { car: Car; rig: Rig; time: number } | null = null;
 
 function setDriving(on: boolean) {
   driveButton.setAttribute('aria-pressed', String(on));
   if (!on || !loaded || !focus) {
+    if (driving) refreshLanes();
     driving = null;
     return;
   }
@@ -1094,6 +1110,14 @@ function driveFrame(time: number) {
   focusAt(s);
   if (!going) setDriving(false);
   else requestAnimationFrame(driveFrame);
+}
+
+/** Every view or place chosen goes through here: `place` the camera, the drive under way ended. */
+function look(place: () => void) {
+  setDriving(false);
+  place();
+  showMotion();
+  requestDraw();
 }
 
 let drawPending = false;
@@ -1315,24 +1339,26 @@ function attachPicking() {
   canvas.addEventListener('lostpointercapture', end);
 }
 
-attachFlyControls(canvas, camera, (motion) => {
-  moveCamera(camera, motion);
-  // On the car, a move by hand is the camera's new place on it.
-  if (driving && loaded) driving.rig = rigOf(loaded.drive.pose(driving.car));
-  showMotion();
-  requestDraw();
-});
+attachFlyControls(
+  canvas,
+  camera,
+  (motion) => {
+    moveCamera(camera, motion);
+    // On the car, a move by hand is the camera's new place on it.
+    if (driving && loaded) driving.rig = rigOf(loaded.drive.pose(driving.car));
+    showMotion();
+    requestDraw();
+  },
+  () => {
+    showMotion();
+    requestDraw();
+  },
+);
 attachPicking();
 window.addEventListener('resize', requestDraw);
 courseSelect.addEventListener('change', () => void openCourse(courseSelect.value));
 slider.addEventListener('input', () => {
-  // On the car, the slider moves the car (the camera keeping its place on it); else the camera along the road.
-  if (driving && loaded) {
-    const s = Number(slider.value);
-    driving.car = loaded.drive.car(s, chosenLane());
-    focusAt(s);
-    ride(loaded.drive.pose(driving.car), driving.rig);
-  } else keepOnRoad(() => focusAt(Number(slider.value)));
+  look(() => keepOnRoad(() => focusAt(Number(slider.value))));
   refreshLanes();
 });
 driveButton.addEventListener('click', () => setDriving(!driving));
@@ -1341,9 +1367,9 @@ layersButton.addEventListener('click', () => {
   layersPanel.hidden = !open;
   layersButton.setAttribute('aria-expanded', String(open));
 });
-mustGet('view-top').addEventListener('click', viewTop);
-mustGet('view-side').addEventListener('click', viewSide);
-mustGet('view-game').addEventListener('click', viewGame);
+mustGet('view-top').addEventListener('click', () => look(viewTop));
+mustGet('view-side').addEventListener('click', () => look(viewSide));
+mustGet('view-game').addEventListener('click', () => look(viewGame));
 mapButton.addEventListener('click', () => setMapMode(!mapMode));
 projectionButton.addEventListener('click', () => {
   setPerspective(!camera.perspective);
@@ -1352,13 +1378,15 @@ projectionButton.addEventListener('click', () => {
 mustGet('info-close').addEventListener('click', () => (info.hidden = true));
 mustGet('info-focus').addEventListener('click', () => {
   if (!selected || !loaded) return;
-  const s = selected.placed.routeStart + selected.s;
-  focusAt(s);
-  // The picture at the middle of the view, the eye as it looks, 20 m before it.
-  const { forward } = cameraBasis(camera);
-  const base = [selected.base[0]!, selected.base[1]! + (heightScale() - 1) * selected.road, selected.base[2]!];
-  camera.position = [0, 1, 2].map((i) => base[i]! - forward[i]! * LOOK_HERE_METERS) as [number, number, number];
-  requestDraw();
+  const { placed, s, base, road } = selected;
+  look(() => {
+    focusAt(placed.routeStart + s);
+    // The picture at the middle of the view, the eye as it looks, 20 m before it.
+    const { forward } = cameraBasis(camera);
+    const at = [base[0]!, base[1]! + (heightScale() - 1) * road, base[2]!];
+    camera.position = [0, 1, 2].map((i) => at[i]! - forward[i]! * LOOK_HERE_METERS) as [number, number, number];
+  });
+  refreshLanes();
 });
 
 buildLayers();
