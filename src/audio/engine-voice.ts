@@ -15,8 +15,10 @@ import { watchProcessor } from './processor-failure.js';
 export const DOWNSHIFT_BLIP = Object.freeze({ opening: 1, decaySeconds: 0.25 });
 
 /**
- * One reusable exhaust worklet. A change of engine sound, gain or kernel control installs a new kernel after the same
- * fade. Settings are admitted ones, used as given, and `gain` is the engine's (`engineGain`).
+ * One reusable exhaust worklet, sounding one source at a time: a competitor's engine sound at its gain and kernel
+ * control. Whatever ends a source (`silence()`, or a change of its sound, gain or control) ends it whole: it fades to
+ * silence, what was scheduled of it is dropped, and the next one starts a new kernel once it is silent. Settings are
+ * admitted ones, used as given, and `gain` is the engine's (`engineGain`).
  */
 export function createEngineVoice(
   context: BaseAudioContext,
@@ -34,50 +36,53 @@ export function createEngineVoice(
   });
   exhaust.connect(output);
   const requireProcessor = watchProcessor(exhaust, 'engine sound');
-  let active: ExhaustConfiguration | null = null;
-  let pending: (ExhaustConfiguration & { at: number }) | null = null;
-  const same = (entry: ExhaustConfiguration | null, sound: VehicleEngineSound, gain: number) =>
-    entry?.sound === sound && entry.gain === gain && sameControlSettings(entry.control, control);
-  // The last shift and afterfire sequences heard; null until the first update after construction or silence.
-  let heardShift: number | null = null;
-  let heardAfterfire: number | null = null;
+  const parameter = (name: string) => exhaust.parameters.get(name)!;
+  // The source sounding, with the last shift and afterfire sequences heard of it, null before its first; and the time
+  // the one before it is silent.
+  let active: (ExhaustConfiguration & { shift: number | null; afterfire: number | null }) | null = null;
+  let silentAt = 0;
+  const end = () => {
+    if (!active) return;
+    active = null;
+    const now = context.currentTime,
+      blip = parameter('blip');
+    silentAt = fadeToSilence(output.gain, now, control.fadeSeconds);
+    blip.cancelScheduledValues(now);
+    blip.setValueAtTime(0, now);
+  };
   return {
     update(state: VehicleAudioObservation, sound: VehicleEngineSound, gain: number, distanceGain = 1): void {
       requireProcessor();
       const now = context.currentTime;
-      const changed = !same(active, sound, gain);
-      if (active && changed) {
-        if (!same(pending, sound, gain)) {
-          pending = { sound, gain, control, at: fadeToSilence(output.gain, now, control.fadeSeconds) };
-        }
-        if (pending && now < pending.at) return;
-      }
-      pending = null;
-      if (changed) {
-        active = { sound, gain, control };
-        exhaust.port.postMessage(active);
+      if (active && !(active.sound === sound && active.gain === gain && sameControlSettings(active.control, control)))
+        end();
+      if (!active) {
+        if (now < silentAt) return;
+        const configuration: ExhaustConfiguration = { sound, gain, control };
+        exhaust.port.postMessage(configuration);
+        active = { ...configuration, shift: null, afterfire: null };
       }
       const { shift, afterfire } = state;
       if (
-        heardShift !== null &&
-        shift.sequence !== heardShift &&
+        active.shift !== null &&
+        shift.sequence !== active.shift &&
         shift.direction === 'DOWN' &&
         shift.toRpm > shift.fromRpm
       ) {
-        const blip = exhaust.parameters.get('blip')!;
+        const blip = parameter('blip');
         blip.cancelScheduledValues(now);
         blip.setValueAtTime(DOWNSHIFT_BLIP.opening, now);
         blip.setTargetAtTime(0, now, DOWNSHIFT_BLIP.decaySeconds);
       }
-      heardShift = shift.sequence;
+      active.shift = shift.sequence;
       // Each afterfire not yet heard sends the kernel one.
-      if (heardAfterfire !== null)
-        for (let sequence = heardAfterfire; sequence < afterfire; sequence++) exhaust.port.postMessage('afterfire');
-      heardAfterfire = afterfire;
+      if (active.afterfire !== null)
+        for (let sequence = active.afterfire; sequence < afterfire; sequence++) exhaust.port.postMessage('afterfire');
+      active.afterfire = afterfire;
       // The kernel is the only smoothing authority for its observations.
-      exhaust.parameters.get('rpm')!.value = state.rpm;
-      exhaust.parameters.get('load')!.value = clamp(state.effectiveOpening, 0, 1);
-      exhaust.parameters.get('fuelCut')!.value = state.fuelCut ? 1 : 0;
+      parameter('rpm').value = state.rpm;
+      parameter('load').value = clamp(state.effectiveOpening, 0, 1);
+      parameter('fuelCut').value = state.fuelCut ? 1 : 0;
       follow(output.gain, clamp(distanceGain, 0, 1), now, control.gainSeconds);
     },
     setControl(value: ControlSettings): void {
@@ -92,12 +97,8 @@ export function createEngineVoice(
       exhaust.port.onmessage = listener && (({ data }) => listener(data as ProcessingReport));
       exhaust.port.postMessage({ measure: listener !== null });
     },
-    silence(): void {
-      // A newly assigned competitor's earlier shifts and afterfires must not sound.
-      heardShift = null;
-      heardAfterfire = null;
-      fadeToSilence(output.gain, context.currentTime, control.fadeSeconds);
-    },
+    /** The source ends; what the next one did before it is first heard does not sound. */
+    silence: end,
     dispose(): void {
       exhaust.port.postMessage('stop');
       exhaust.port.close();

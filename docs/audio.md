@@ -20,7 +20,7 @@ an opening peak of `DOWNSHIFT_BLIP.opening` (1), decaying exponentially with `DO
 combined with the effective opening by `max`; the two values are the owner's, chosen by listening, and the code keeps
 them ([engine voice](../src/audio/engine-voice.ts)). Each afterfire not yet heard sends the kernel one `afterfire()`, in
 the same form, and each takes a charge of its own: the kernel counts them, and the next charges, one each, leave
-unburned (two afterfires within one charge's time, about one in sixty at the fixed step's 1/60 chance, are two). The first sequence and count a voice reads, and the first after `silence()` (a rival reassignment), are
+unburned (two afterfires within one charge's time, about one in sixty at the fixed step's 1/60 chance, are two). The first sequence and count a voice reads of a source (below) are
 only recorded. The browser supplies them once per presented frame from the race's borrowed competitor observations,
 which are copied at the end of each fixed step; audio reads nothing else. When an engine afterfires is the game's to
 decide, not the sound's: the powertrain decides it for every vehicle, whether it sounds or not
@@ -313,7 +313,7 @@ audio initializes, or after a failure), or whose scene a retry replaced, sounds 
 next scene, paused if it is paused. A request made before the audio was ever started is silent, and a recording played
 once belongs to the scene it was asked of and is dropped with it. Decoded effects and impacts are kept;
 one music track is kept at a time, and a request for another releases the previous. Decodes belong to the scene they
-were made on: a new scene starts without them, and a request bound again takes only its latest binding's decode, so a
+were made on and go with it, at a failure or a retry: a new scene starts without them, and a request bound again takes only its latest binding's decode, so a
 decode that finishes after a newer request or scene makes nothing. A decoded stereo track takes
 `duration × sampleRate × 2 × 4` bytes (about 63 MB for three minutes at 44.1 kHz, 3.9 MB for an 11-second placeholder).
 A recording that cannot be read or decoded stays silent for the page's life: the reason goes to the console once and,
@@ -399,8 +399,9 @@ rivals and traffic vehicles the race observes on the resident Route. That cutoff
 inverse-distance law `referenceMeters/max(referenceMeters, distance)` over the 3D physical world distance, and the
 pan is lateral displacement in the player's yaw frame divided by `max(panMinimumMeters, distance)`. A change of rival ID silences the slot and waits the reassignment time before the new rival sounds. Each engine
 voice sounds the engine sound of its competitor's vehicle (the observation's vehicle ID, resolved through the
-vehicle catalog) at its gain; when a voice's sound or gain changes, it fades to silence and the new
-kernel starts once it is silent. ENG, TIRE and MASTER independently multiply their
+vehicle catalog) at its gain, one source at a time. A source ends when its slot is silenced or its sound, gain or control
+changes, and it ends whole: it fades to silence, the blip scheduled for it is dropped, and the next source starts a new
+kernel once it is silent, so nothing of one vehicle sounds in the next. ENG, TIRE and MASTER independently multiply their
 outputs. A new sound kind adds one bus and connects its voices to it. Component output switches leave synthesis
 state running.
 
@@ -415,8 +416,8 @@ that time, in silence. `transitionSeconds` is the time woken kernels follow the 
 opens. The main thread reads these values when it schedules each change; the kernel
 values (`observationSeconds`, `componentSeconds`) travel with the worklet's settings message, so a TIMING change
 replaces the kernels like a settings change. Engine sound, gain and control
-replacement fades to silence before installing a new kernel. New settings supersede pending values;
-returning to active values cancels pending replacement. Tire replacement is specified in
+replacement fades to silence before installing a new kernel. The values as they are once it is silent are
+installed. Tire replacement is specified in
 [Tire audio](tire-audio.md#settings-replacement).
 
 Construction leaves the AudioContext unopened. The first eligible gesture creates it: the CONFIRM on TITLE, or any
