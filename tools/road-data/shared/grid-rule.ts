@@ -195,11 +195,22 @@ export type RuleStartGate = StartGateDocument & {
   readonly rule: { readonly at: (s: number) => CoursePosition; readonly options: StartGrids };
 };
 
-/** A start gate by the rule: the cars' grid and the bikes' (`ruleGrid`), each slot at its station as written (`at`). */
-export function startGate(at: (s: number) => CoursePosition, options: StartGrids, clear?: GridClear): RuleStartGate {
-  const grid = (kind: GridKind) =>
-    ruleGrid(kind, options, clear).map((slot) => ({ at: at(slot.s), lateral: slot.lateral }));
-  return { kind: 'start', grid: grid('car'), bikeGrid: grid('bike'), rule: { at, options } };
+/** A start's grids by the rule (`ruleGrid`), the cars' and the bikes'. */
+export const ruleGrids = (options: StartGrids, clear?: GridClear): Record<GridKind, GridPlace[]> => ({
+  car: ruleGrid('car', options, clear),
+  bike: ruleGrid('bike', options, clear),
+});
+
+/** A start gate of its `grids` by the rule, each slot at its station as written (`at`). */
+export function startGate(
+  at: (s: number) => CoursePosition,
+  options: StartGrids,
+  grids = ruleGrids(options),
+): RuleStartGate {
+  const [grid, bikeGrid] = [grids.car, grids.bike].map((places) =>
+    places.map((slot) => ({ at: at(slot.s), lateral: slot.lateral })),
+  );
+  return { kind: 'start', grid: grid!, bikeGrid: bikeGrid!, rule: { at, options } };
 }
 
 /** Whether a gate is a start gate by the rule (`startGate`), which carries what it was laid from. */

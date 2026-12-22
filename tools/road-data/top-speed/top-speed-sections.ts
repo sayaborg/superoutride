@@ -63,11 +63,8 @@ export function topSpeedSections(
   const { edge, innerOut } = reads.across;
   const joinings = joiningsOf(road);
   const centreFrom = (from: number) => centreLaneFrom(run.name, road.lanes, ['d', 'c'], cuts, length, from);
-  /** The Sections laid so far: a joining names its parting's by where it starts. */
-  const laid: RoadSpan[] = [];
 
-  return (span: RoadSpan, positionAt: (s: number) => CoursePosition): SectionParts => {
-    laid.push(span);
+  return (span: RoadSpan, positionAt: (s: number) => CoursePosition, spans: readonly RoadSpan[]): SectionParts => {
     const steps = stepsOver(back, span.from, span.to);
     // Its lanes, at the heights' steps, where its cross-section's shift bends and at the lanes' points.
     const stations = withLanePoints(withBends(steps), road.lanes);
@@ -154,7 +151,7 @@ export function topSpeedSections(
           kind: 'joining' as const,
           at: positionAt(g.s),
           lane: g.lane,
-          parting: g.parting === null ? null : laid.find(({ from }) => Math.abs(from - g.parting!) < 1e-6)!.id,
+          parting: g.parting === null ? null : spans.find(({ from }) => Math.abs(from - g.parting!) < 1e-6)!.id,
           courses: g.courses,
         })),
       outermost: [

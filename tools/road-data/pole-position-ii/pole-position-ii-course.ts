@@ -514,7 +514,6 @@ export function polePositionIICourses(set: RomSet) {
         height: round3(o.height),
         body: o.body === null ? null : o.body.map((b) => ({ across: round3(b.across), width: round3(b.width) })),
       })),
-      gridFromLine: [laid.grid[0]!, laid.grid.at(-1)!].map((slot) => round3(length - slot.s)),
       craft: craftReport(path, laid.grid[0] as { s: number; lateral: number }, craftAt, lowest),
       limits: {
         left: round3(-carLimit),

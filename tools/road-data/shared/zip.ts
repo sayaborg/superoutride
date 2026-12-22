@@ -9,11 +9,11 @@ export interface ZipFile {
 }
 
 /**
- * The files of a zip archive's bytes, by name (without folders; a name held twice is refused): each stored or deflated
- * file inflated and checked against the CRC-32 its central directory records. It reads no file. Bytes that are no zip it reads, broken or
+ * The files of a zip archive's bytes, in its order (a ROM set finds each by its CRC-32): each stored or deflated file
+ * inflated and checked against the CRC-32 its central directory records. It reads no file. Bytes that are no zip it reads, broken or
  * cut short, fail with a diagnostic at `where` (the zip's name) and the error that showed it.
  */
-export async function readZip(bytes: Uint8Array, where = 'zip'): Promise<Map<string, ZipFile>> {
+export async function readZip(bytes: Uint8Array, where = 'zip'): Promise<ZipFile[]> {
   try {
     return await zipFiles(bytes, where.replace(/^\/+/, ''));
   } catch (error) {
@@ -22,7 +22,7 @@ export async function readZip(bytes: Uint8Array, where = 'zip'): Promise<Map<str
   }
 }
 
-async function zipFiles(bytes: Uint8Array, where: string): Promise<Map<string, ZipFile>> {
+async function zipFiles(bytes: Uint8Array, where: string): Promise<ZipFile[]> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   // The end of central directory record: the last of its signature, within its comment's reach of the end.
   let end = -1;
@@ -34,7 +34,7 @@ async function zipFiles(bytes: Uint8Array, where: string): Promise<Map<string, Z
   requireInput(end >= 0, `/${where}`, `${where} is not a zip archive`);
   const count = view.getUint16(end + 10, true);
   let at = view.getUint32(end + 16, true);
-  const files = new Map<string, ZipFile>();
+  const files: ZipFile[] = [];
   for (let i = 0; i < count; i++) {
     requireInput(view.getUint32(at, true) === 0x02014b50, `/${where}`, `${where} has a broken central directory`);
     const method = view.getUint16(at + 10, true),
@@ -63,9 +63,7 @@ async function zipFiles(bytes: Uint8Array, where: string): Promise<Map<string, Z
       `/${where}/${name}`,
       'The file does not match its CRC-32',
     );
-    // A ROM is found by its name and CRC-32 together: a zip naming a file twice (in two folders) says which it is not.
-    requireInput(!files.has(name), `/${where}/${name}`, `The zip archive holds ${name} twice`);
-    files.set(name, { name, crc, data });
+    files.push({ name, crc, data });
   }
   return files;
 }

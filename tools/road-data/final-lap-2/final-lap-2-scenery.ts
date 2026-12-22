@@ -3,10 +3,10 @@
  * objects the master places along each course, each kind's picture as the slave lays its sprites, its hit width as the
  * master tests it, and an object's lateral in metres; each table found by the instructions that read it.
  */
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
-import { long, STEP_UNITS } from './final-lap-2-road.js';
+import { STEP_UNITS } from './final-lap-2-road.js';
 
 /** An object along a course: its step (0x40 units from its table's start), its lateral and its kind. */
 export interface Scenery {

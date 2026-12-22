@@ -3,12 +3,12 @@
  * face 0's picture and ground as the master lays them, and its front, face 1's band, a section's columns as the slave
  * draws them, each in its course's colors, laid as a section's sky.
  */
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { TRANSPARENT, type SkyBands, type SkyLayer } from '../shared/sky-baking.js';
 import { HIDDEN, LAYER_TILE, layerColors, layerTilePixels } from '../namco-system-2/tiles.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
-import { inData, INTERVAL_UNITS, long, readPaletteLoad } from './final-lap-2-road.js';
+import { inData, INTERVAL_UNITS, readPaletteLoad } from './final-lap-2-road.js';
 import { BACK_REPEATS, BACK_ROWS, FRONT_ROWS } from './final-lap-2-constants.js';
 
 /** A layer's tile map: 64 tiles a row, 64 rows, a word a tile. */

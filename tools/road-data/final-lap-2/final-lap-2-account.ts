@@ -2,7 +2,7 @@
  * FINAL LAP 2's read account ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-read-account)): for
  * each table its display routines read, over the four courses, how many records the conversion placed.
  */
-import { instruction } from '../cpu/program-words.js';
+import { instruction, long } from '../cpu/program-words.js';
 import {
   accountRow,
   readAccount,
@@ -15,7 +15,7 @@ import { paletteAddress } from '../namco-system-2/display.js';
 import { layerColors } from '../namco-system-2/tiles.js';
 import { COURSE_IDS } from './final-lap-2-constants.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
-import { inData, long } from './final-lap-2-road.js';
+import { inData } from './final-lap-2-road.js';
 import { objectLayout, underpassLayout, type Scenery } from './final-lap-2-scenery.js';
 
 /** A course's road pictures' groups: its table's bytes, a group of 32 steps each (the slave's 0x1400, 4,096 a lap). */

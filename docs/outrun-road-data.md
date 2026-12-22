@@ -637,7 +637,8 @@ The roads are made of pieces, each one shape whatever comes before or after it (
   position − 63); once w is above 0x168 (360) the route is chosen and the next stage's background comes in
   (`cmpi.w #$168, d0` at 0x8832, then `ble`); once it is above 0x300 (768) the road not taken is no longer drawn and
   the width holds at that value (`cmpi.w #$300, $260314` at 0x8898, then `bgt`): 776 from w₀ = 0, 770 from 162 and 772
-  from 212; from 362, the second curve's end (its curves' last entry), the car is carried twice the width held across
+  from 212 (the taken road's centre is laid straight from its last change of width before 362 to where the closing
+  begins there, 2 to 4 units on, not the original's: the road must join itself across the cut); from 362, the second curve's end (its curves' last entry), the car is carried twice the width held across
   (0x890A) and the program keeps the width held shifted right by 3 (`asr.w #3, d0` at 0x893A), the width at each
   position after that less the positions since, shifted left by 3 again (`asl.w #3, d0` at 0x8982), down by 8 a
   position from 776 or 768, until it is 212 or less (`cmpi.w #$D4, d0` at 0x8984, then `ble`), where it is 212, the

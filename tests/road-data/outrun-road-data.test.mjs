@@ -105,26 +105,30 @@ test('a zip archive is read, stored and deflated, each file checked against its 
       { name: 'b.bin', data: b, deflate: true },
     ]),
   );
-  assert.deepEqual([...files.keys()], ['a.bin', 'b.bin']);
-  assert.deepEqual(files.get('a.bin').data, a);
-  assert.deepEqual(files.get('b.bin').data, b);
+  assert.deepEqual(
+    files.map(({ name, data }) => [name, data]),
+    [
+      ['a.bin', a],
+      ['b.bin', b],
+    ],
+  );
   const broken = zip([{ name: 'a.bin', data: a }]);
   broken[30 + 'a.bin'.length] ^= 0xff;
   await assert.rejects(() => readZip(broken), /CRC-32/);
-  // Two files of one name in two folders: which is the ROM is not said, so the zip is refused, not one taken.
+  // Two files of one name in two folders are both read: a ROM is found by its CRC-32, not its name.
   const twice = zip([
     { name: 'outrun/a.bin', data: a },
     { name: 'other/a.bin', data: b },
   ]);
-  await assert.rejects(
-    () => readZip(twice),
-    (error) => /a\.bin twice/.test(error.diagnostics[0].message),
+  assert.deepEqual(
+    (await readZip(twice)).map((f) => f.data),
+    [a, b],
   );
 });
 
 test('a program interleaves its even and odd ROMs, and a ROM set of other CRCs is refused', () => {
   assert.deepEqual(interleave(new Uint8Array([1, 3]), new Uint8Array([2, 4])), new Uint8Array([1, 2, 3, 4]));
-  const files = new Map([['epr-10380b.133', { name: 'epr-10380b.133', crc: 0, data: new Uint8Array(0x10000) }]]);
+  const files = [{ name: 'epr-10380b.133', crc: 0, data: new Uint8Array(0x10000) }];
   assert.throws(
     () => assemblePrograms(new RomSet('outrun', [files])),
     /The ROM set has no epr-10380b\.133 of MAME outrun \(CRC 1f6cadad, 65536 bytes\)/,

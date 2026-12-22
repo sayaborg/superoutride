@@ -21,7 +21,8 @@ interface Cell {
 /**
  * A face's pieces in its original's drawing order, cells `size` pixels square: its body's (its posts' and its arch's,
  * neither `filler` nor `ceiling`), its walls continued outward (`filler`), and its ceiling's rows laid across all of it
- * (each row its first piece repeated every `step` pixels from it, in the first ceiling piece's place in the order). Its
+ * (each row its last drawn piece, which the original shows on top, repeated every `step` pixels from it, in the first
+ * ceiling piece's place in the order). Its
  * columns, pixels from its point: its body's and a `step` beyond them each side, its outermost piece's.
  */
 export function facePieces<P extends Cell>(
@@ -35,10 +36,10 @@ export function facePieces<P extends Cell>(
   const columns = [Math.min(...body.map((p) => p.x)) - step, Math.max(...body.map((p) => p.x)) + size + step] as const;
   const ceiling = pieces.filter((p) => kind(p) === 'ceiling');
   const rows = [...new Map(ceiling.map((p) => [p.y, p])).values()];
-  const across = rows.flatMap((first) => {
-    const from = Math.floor((columns[0] - first.x) / step);
-    const to = Math.ceil((columns[1] - first.x) / step);
-    return Array.from({ length: to - from }, (_, k) => ({ ...first, x: first.x + (from + k) * step }));
+  const across = rows.flatMap((last) => {
+    const from = Math.floor((columns[0] - last.x) / step);
+    const to = Math.ceil((columns[1] - last.x) / step);
+    return Array.from({ length: to - from }, (_, k) => ({ ...last, x: last.x + (from + k) * step }));
   });
   const at = pieces.findIndex((p) => kind(p) === 'ceiling');
   const kept = pieces.filter((p) => kind(p) !== 'ceiling');

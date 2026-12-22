@@ -3,11 +3,10 @@
  * the courses' names, curve tables and road pictures, the lap and its line, the race's laps, the road's tiles and
  * colors, and an interval's length; each found by the instructions that read it.
  */
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { metresAPosition } from '../shared/road-position.js';
 import { FRAMES_A_SECOND, paletteAddress } from '../namco-system-2/display.js';
-import { ROAD_COLUMNS } from '../namco-system-2/road.js';
 import { DATA_BASE, type FinalLap2 } from './final-lap-2-rom.js';
 
 /** The courses, in the order the programs number them. */
@@ -21,8 +20,6 @@ export const INTERVALS = LAP_UNITS / INTERVAL_UNITS;
 export const STEP_UNITS = 0x40;
 export const ROW_UNITS = STEP_UNITS / 4;
 
-/** A long word at `at` of a program or the data. */
-export const long = (p: Uint8Array, at: number) => ((word(p, at) << 16) | word(p, at + 2)) >>> 0;
 /** A data address's place in the data. */
 export const inData = (p: FinalLap2, address: number) => {
   const at = address - DATA_BASE;
@@ -191,32 +188,48 @@ export function readRoadTiles(p: FinalLap2): Uint8Array {
   return tiles;
 }
 
-/**
- * Course c's road picture's row at step `step` (4,096 a lap), as the slave's 0x1400 streams it: the step's group of 32
- * takes a block from the course's table (the slave's table at 0x31C4), the block and the step a row of 0x220000's, the
- * row 16 words of 0x222000's, each a 4 × 4 tile block of 0x230000's (0 none).
- */
-export function readRoadRow(p: FinalLap2, course: number, step: number): number[] {
+/** A road picture's row: its 16 blocks (0 none), a step. */
+type RoadRow = readonly number[];
+
+/** The data address the courses' road pictures' table lies at, the slave's (its 0x141C). */
+export function roadPicturesTable(p: FinalLap2): number {
   const [pictures] = instruction(p.slave, 0x141c, [0x41f9, 0x0000, null], 'the road pictures');
-  instruction(p.slave, 0x1436, [0x43f9, 0x0022, 0x0000, 0x45f9, 0x0022, 0x2000], "the road picture's rows");
-  const blocks = inData(p, long(p.slave, pictures! + 4 * course));
-  const block = p.data[blocks + ((step >> 5) & 0x7f)]!;
-  const row = word(p.data, inData(p, 0x220000) + 2 * (((block << 5) & 0x1fe0) | (step & 0x1f)));
-  return Array.from({ length: 16 }, (_, k) => word(p.data, inData(p, 0x222000) + 32 * row + 2 * k));
+  return pictures!;
+}
+
+/** The courses' road pictures, read once. */
+export interface RoadPictures {
+  /** Each course's rows, a row a step (4,096 a lap). */
+  readonly rows: readonly (readonly RoadRow[])[];
+  /** A row's four rows of 64 tile words. */
+  readonly tileWords: (row: RoadRow) => readonly (readonly number[])[];
 }
 
 /**
- * Course c's road picture's step `step` as the slave's 0x1400 streams it, a step each 0x40 units: its four rows of 64
- * tile words, its row's 16 blocks (`readRoadRow`) each 4 × 4 tile words of 0x230000's.
+ * The courses' road pictures as the slave's 0x1400 streams them: a step's group of 32 takes a block from the course's
+ * table (the slave's table at 0x31C4), the block and the step a row of 0x220000's, the row 16 words of 0x222000's, each
+ * a 4 × 4 tile block of 0x230000's (0 none, its 0x149E).
  */
-export function readRoadStep(p: FinalLap2, course: number, step: number): number[][] {
+export function readRoadPictures(p: FinalLap2): RoadPictures {
+  const pictures = roadPicturesTable(p);
+  instruction(p.slave, 0x1436, [0x43f9, 0x0022, 0x0000, 0x45f9, 0x0022, 0x2000], "the road picture's rows");
   instruction(p.slave, 0x149e, [0x267c, 0x0023, 0x0000], "the road picture's blocks");
-  const words = Array.from({ length: 4 }, () => new Array<number>(ROAD_COLUMNS).fill(0));
-  readRoadRow(p, course, step).forEach((meta, k) => {
-    const at = inData(p, 0x230000) + ((meta << 5) & 0x7fe0);
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) words[r]![4 * k + c] = word(p.data, at + 8 * r + 2 * c);
+  const [numbers, words, tiles] = [inData(p, 0x220000), inData(p, 0x222000), inData(p, 0x230000)];
+  const rows = Array.from({ length: COURSES }, (_, course) => {
+    const blocks = inData(p, long(p.slave, pictures + 4 * course));
+    return Array.from({ length: LAP_UNITS / STEP_UNITS }, (_, step) => {
+      const block = p.data[blocks + (step >> 5)]!;
+      const row = word(p.data, numbers + 2 * (((block << 5) & 0x1fe0) | (step & 0x1f)));
+      return Array.from({ length: 16 }, (_, k) => word(p.data, words + 32 * row + 2 * k));
+    });
   });
-  return words;
+  const tileWords = (row: RoadRow) =>
+    Array.from({ length: 4 }, (_, r) =>
+      row.flatMap((meta) =>
+        Array.from({ length: 4 }, (_, c) => word(p.data, tiles + ((meta << 5) & 0x7fe0) + 8 * r + 2 * c)),
+      ),
+    );
+  return { rows, tileWords };
 }
 
 /**

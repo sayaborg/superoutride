@@ -12,13 +12,25 @@ import { GRID_BODIES } from '../../../src/course/run-rules.js';
 import type { SurfaceMaterialCatalog } from '../../../src/course/surface-material.js';
 import { requireLoaded } from '../../../src/content/content-load-error.js';
 import { courseImageReader } from '../../authoring/compile-course-images.js';
-import { originalFile, type OriginalOutputs } from './conversion.js';
-import { byRule, ruleGrid, startGate, type GridKind, type RuleStartGate } from './grid-rule.js';
+import { originalFile, round3, type OriginalOutputs } from './conversion.js';
+import {
+  byRule,
+  ruleGrid,
+  ruleGrids,
+  startGate,
+  type GridKind,
+  type GridPlace,
+  type RuleStartGate,
+} from './grid-rule.js';
 
-/** Each of the conversion's courses with a start gate by the rule, its gate laid again where its places are clear. */
+/**
+ * Each of the conversion's courses with a start gate by the rule, its gate laid again where its places are clear; and by
+ * its id how far behind its origin each grid's first and last places stand then, metres, for the report.
+ */
 export async function clearGrids(outputs: OriginalOutputs, materials: SurfaceMaterialCatalog) {
   // Their pictures are the conversion's own: it reads nothing but its ROMs and the repository's fixed tables.
   const imagesOf = courseImageReader(async (image) => outputs.bytes(`images/${image}.json`));
+  const stands: Record<string, Record<GridKind, number[]>> = {};
   for (const { name, document } of outputs.courses) {
     const sectionIndex = document.sections.findIndex((section) => section.gates.some(byRule));
     if (sectionIndex < 0) continue;
@@ -53,9 +65,14 @@ export async function clearGrids(outputs: OriginalOutputs, materials: SurfaceMat
       }
       return gridPlaceClear(start, s, l, GRID_BODIES[kind]);
     };
-    const relaid = startGate(at, options, clear);
+    const grids = ruleGrids(options, clear);
+    const ends = (places: readonly GridPlace[]) =>
+      [places[0]!, places.at(-1)!].map((slot) => round3(options.origin.s - slot.s));
+    stands[name] = { car: ends(grids.car), bike: ends(grids.bike) };
+    const relaid = startGate(at, options, grids);
     const gates = section.gates.map((g, k) => (k === gateIndex ? relaid : g));
     const sections = document.sections.map((s, k) => (k === sectionIndex ? { ...s, gates } : s));
     outputs.reviseCourse(name, { ...document, sections } as CourseDocument);
   }
+  return stands;
 }

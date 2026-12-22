@@ -126,36 +126,28 @@ export function spread(values: readonly number[]): number[] {
   return sorted.length ? [sorted[0]!, sorted[Math.floor(sorted.length / 2)]!, sorted.at(-1)!].map(round1) : [];
 }
 
+/** The stations of a road of `length` metres a report samples: every metre, and its end. */
+const reportStations = (length: number) => [...Array.from({ length: Math.ceil(length) }, (_, s) => s), length];
+
 /**
- * A road's grades as the commands report them, sampled every metre to its end: its profile's heights' range and its
- * end's, its steepest grade by its screen's `pieces` alone and with all else (jumps, dips), the pieces' `overlaps`, and
- * what its vertical curves do to it (`curveReport`).
+ * A road's heights as the commands report them: its highest and lowest and its end's, metres from its start's, its
+ * steepest grade (`steepestGrade`) with all it holds (jumps, dips) and, given its screen's `pieces`, theirs alone, the
+ * pieces' `overlaps`, and what its vertical curves do to it (`curveReport`).
  */
 export function gradeReport(
   heights: RoadHeights,
-  pieces: Profile,
+  pieces?: Profile,
   overlaps?: { readonly count: number; readonly metres: number },
 ) {
   const profile = laidProfile(heights);
-  const stations = Array.from({ length: Math.floor(heights.length) + 1 }, (_, s) => s);
-  const steepest = (p: Profile) => round3(Math.max(...stations.map((s) => Math.abs(p.grade(s)))));
+  const all = reportStations(heights.length).map(profile.height);
   return {
-    heights: [round1(Math.min(...stations.map(profile.height))), round1(Math.max(...stations.map(profile.height)))],
-    endHeight: round1(profile.height(heights.length)),
-    steepest: { pieces: steepest(pieces), course: steepest(profile) },
+    highest: round1(Math.max(...all)),
+    lowest: round1(Math.min(...all)),
+    endHeight: round3(profile.height(heights.length)),
+    steepest: { ...(pieces ? { pieces: round3(steepestGrade(pieces)) } : {}), course: round3(steepestGrade(profile)) },
     ...(overlaps ? { overlaps: { count: overlaps.count, metres: round1(overlaps.metres) } } : {}),
     ...curveReport(heights),
-  };
-}
-
-/** A lap's heights as the report gives them: its steepest grade, %, and its highest and lowest, metres from the line's. */
-export function heightsReport(profile: Profile, length: number) {
-  const heights = Array.from({ length: Math.ceil(length) + 1 }, (_, k) => profile.height(Math.min(k, length)));
-  return {
-    steepest: round1(100 * steepestGrade(profile)),
-    highest: round1(Math.max(...heights)),
-    lowest: round1(Math.min(...heights)),
-    closes: round3(profile.height(length)),
   };
 }
 
@@ -170,14 +162,14 @@ export function curveReport(heights: RoadHeights) {
   const { crest, dip } = heights.radii;
   const road = profileOf(heights.road.bends, [], heights.road.kinks);
   const laid = curved(road, heights);
-  const stations = Array.from({ length: Math.floor(heights.length) + 1 }, (_, s) => s);
+  const stations = reportStations(heights.length);
   const moved = stations.map((s) => Math.abs(laid.height(s) - road.height(s)));
   return {
     curves: {
       laid: laid === road ? 0 : laid.bends.filter((b) => b.curvature === -1 / crest || b.curvature === 1 / dip).length,
       most: round1(Math.max(...moved)),
       moved: round3(moved.filter((d) => d >= 0.5).length / stations.length),
-      steepest: round3(Math.max(...stations.map((s) => Math.abs(laid.grade(s))))),
+      steepest: round3(steepestGrade(laid)),
     },
   };
 }
