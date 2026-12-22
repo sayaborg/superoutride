@@ -51,10 +51,7 @@ export class MenuInput {
   private readonly queue: MenuCommand[] = [];
   // The controls each connected gamepad held at its last reading on this route.
   private held: ReadonlyMap<GamepadConnection, ReadonlySet<string>> = new Map();
-  private readonly touches = new Map<
-    number,
-    { readonly left: boolean; readonly x: number; readonly y: number; at: TouchPointer }
-  >();
+  private readonly touches = new Map<number, { readonly left: boolean; readonly from: TouchPointer }>();
 
   constructor(
     target: Window,
@@ -65,11 +62,8 @@ export class MenuInput {
     target.addEventListener('keydown', (event) => this.key(event));
     pointers.subscribe({
       begin: (pointer) => this.beginTouch(pointer),
-      move: (pointer) => {
-        const touch = this.touches.get(pointer.pointerId);
-        if (touch) touch.at = pointer;
-      },
-      end: (pointerId, lifted) => this.endTouch(pointerId, lifted),
+      move: () => {},
+      end: (pointer, lifted) => this.endTouch(pointer, lifted),
     });
   }
 
@@ -126,22 +120,17 @@ export class MenuInput {
   private beginTouch(pointer: TouchPointer): void {
     if (this.route !== 'menu') return;
     const area = this.touchArea();
-    this.touches.set(pointer.pointerId, {
-      left: pointer.x < area.left + area.width * 0.5,
-      x: pointer.x,
-      y: pointer.y,
-      at: pointer,
-    });
+    this.touches.set(pointer.pointerId, { left: pointer.x < area.left + area.width * 0.5, from: pointer });
   }
 
-  /** A lifted touch commands by its path; a cancelled one commands nothing. */
-  private endTouch(pointerId: number, lifted: boolean): void {
+  /** A lifted touch commands by where it ends from where it began; a cancelled one commands nothing. */
+  private endTouch({ pointerId, x, y }: TouchPointer, lifted: boolean): void {
     const touch = this.touches.get(pointerId);
     if (!touch) return;
     this.touches.delete(pointerId);
     if (!lifted) return;
-    const dx = touch.at.x - touch.x,
-      dy = touch.at.y - touch.y;
+    const dx = x - touch.from.x,
+      dy = y - touch.from.y;
     const flick = Math.max(Math.abs(dx), Math.abs(dy)) >= TOUCH_FLICK_DISTANCE_PX;
     if (touch.left && flick)
       this.accept(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'LEFT' : 'RIGHT') : dy < 0 ? 'UP' : 'DOWN');

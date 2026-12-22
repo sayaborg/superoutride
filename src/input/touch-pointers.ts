@@ -6,13 +6,13 @@ export interface TouchPointer {
 }
 
 /**
- * A consumer of touch pointers: a press, its moves, and its end. `lifted` is true when the finger left the screen and
- * false when the pointer was cancelled (by the browser, a lost capture, blur or a hidden page).
+ * A consumer of touch pointers: a press, its moves, and its end, at the last place known of it. `lifted` is true when the
+ * finger left the screen and false when the pointer was cancelled (by the browser, a lost capture, blur or a hidden page).
  */
 export interface TouchPointerListener {
   begin(pointer: TouchPointer): void;
   move(pointer: TouchPointer): void;
-  end(pointerId: number, lifted: boolean): void;
+  end(pointer: TouchPointer, lifted: boolean): void;
 }
 
 /** Browser gestures the page prevents outside UI-owned elements: selection, the long-press menu and pinch. */
@@ -42,7 +42,8 @@ function startsOnIgnored(event: Event): boolean {
  */
 export class TouchPointers {
   private readonly listeners: TouchPointerListener[] = [];
-  private readonly active = new Set<number>();
+  /** Each active pointer, at the last place an event gave it. */
+  private readonly active = new Map<number, TouchPointer>();
 
   constructor(target: Window) {
     const prevent = (event: Event) => {
@@ -52,7 +53,14 @@ export class TouchPointers {
       target.addEventListener(type, prevent, { capture: true, passive: false });
     target.addEventListener('pointerdown', (event) => this.begin(event), true);
     target.addEventListener('pointermove', (event) => this.move(event), true);
-    target.addEventListener('pointerup', (event) => this.end(event.pointerId, true), true);
+    target.addEventListener(
+      'pointerup',
+      (event) => {
+        this.move(event);
+        this.end(event.pointerId, true);
+      },
+      true,
+    );
     target.addEventListener('pointercancel', (event) => this.end(event.pointerId, false), true);
     target.addEventListener('lostpointercapture', (event) => this.end(event.pointerId, false), true);
     // No touch left: after a touchend every pointer was lifted, after a touchcancel every pointer was cancelled.
@@ -79,23 +87,26 @@ export class TouchPointers {
     } catch {
       // A pointer already released by the time its press is read cannot be captured; its end still arrives.
     }
-    this.active.add(event.pointerId);
     const pointer = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    this.active.set(event.pointerId, pointer);
     for (const listener of this.listeners) listener.begin(pointer);
   }
 
   private move(event: PointerEvent): void {
-    if (event.pointerType !== 'touch') return;
+    if (!this.active.has(event.pointerId)) return;
     const pointer = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    this.active.set(event.pointerId, pointer);
     for (const listener of this.listeners) listener.move(pointer);
   }
 
   private end(pointerId: number, lifted: boolean): void {
-    if (!this.active.delete(pointerId)) return;
-    for (const listener of this.listeners) listener.end(pointerId, lifted);
+    const pointer = this.active.get(pointerId);
+    if (!pointer) return;
+    this.active.delete(pointerId);
+    for (const listener of this.listeners) listener.end(pointer, lifted);
   }
 
   private endAll(lifted: boolean): void {
-    for (const pointerId of [...this.active]) this.end(pointerId, lifted);
+    for (const pointerId of [...this.active.keys()]) this.end(pointerId, lifted);
   }
 }

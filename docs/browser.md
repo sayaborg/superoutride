@@ -598,7 +598,8 @@ touch-pointer reader alone ends pointers, and every consumer (driving and menu t
 pointer. A pointer begins on its press with pointer capture (UI marked `ignore` takes none), so its `pointerup`
 (lifted) or `pointercancel` reaches the page; `lostpointercapture` also cancels it. Facts that do not depend on a lost
 event end every active pointer: a `touchend` whose `touches` is empty (lifted), and a `touchcancel` whose `touches` is
-empty, window blur and a hidden page (cancelled). A lifted menu touch commands by its path; a cancelled one commands nothing. Moves of
+empty, window blur and a hidden page (cancelled). A pointer ends at the last place known of it, its `pointerup`'s
+or else its last move's; a lifted menu touch commands by that place from where it began, and a cancelled one commands nothing. Moves of
 untracked pointers and a second finger on a role already held are ignored, as before.
 
 Horizontal displacement maps steering to `[-1,1]`. Upward displacement supplies throttle and downward

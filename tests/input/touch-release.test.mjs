@@ -61,3 +61,23 @@ test('a menu tap ended by touchcancel commands nothing; one ended by touchend co
   assert.equal(Number(input.sample().throttle), 0);
   assert.deepEqual(input.touch, { steering: null, pedal: null });
 });
+
+test('a menu touch is a flick or a tap by where it ends, whether or not a move came before its end', () => {
+  const at = (type, clientX) => fire(page, type, { pointerType: 'touch', pointerId: 1, clientX, clientY: 150 });
+  const page = fakePage();
+  const area = () => ({ left: 0, top: 0, width: 400, height: 300 });
+  const menu = new MenuInput(page, new TouchPointers(page), new GamepadReading(page), area);
+  menu.setRoute('menu');
+  for (const moved of [true, false])
+    for (const [from, to, commands] of [
+      [50, 120, ['RIGHT']],
+      [120, 50, ['LEFT']],
+      [300, 370, []],
+      [300, 300, ['CONFIRM']],
+    ]) {
+      at('pointerdown', from);
+      if (moved) at('pointermove', to);
+      at('pointerup', to);
+      assert.deepEqual(menu.poll(), commands, `${from} to ${to}, ${moved ? 'moved' : 'not moved'}`);
+    }
+});
