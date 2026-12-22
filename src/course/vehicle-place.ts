@@ -1,6 +1,7 @@
 import { courseRoadOf } from './course-lanes.js';
+import { layCourseLap, routePosition } from './course-route.js';
 import { PLACE_CLEAR_AHEAD } from './run-rules.js';
-import type { CompiledSection } from './compiler/course-graph.js';
+import type { CompiledCourse } from './compiler/compiled-course.js';
 
 /** A vehicle's body as a place makes room for it, metres along and across. */
 export interface PlaceBody {
@@ -40,10 +41,37 @@ export function placeClear(
   return true;
 }
 
-/** Whether a grid place on the start's Section `section` is clear (`placeClear`): on its centre lane's road. */
-export function gridPlaceClear(section: CompiledSection, s: number, l: number, body: PlaceBody): boolean {
-  const fixed = section.objects.filter((object) => object.movable === null);
-  return placeClear(courseRoadOf(section.lanes, section.lanes.center, s) ?? null, fixed, s, l, body);
+/**
+ * Whether a place of a course's grid, at station `s` and lateral `l` of the start's Section, is clear (`placeClear`): on
+ * its centre lane's road, the fixed objects read over the road as it runs, through the Sections before and after.
+ */
+export function gridPlaces({ sections, gates }: Pick<CompiledCourse, 'sections' | 'gates'>) {
+  const { start } = gates;
+  const lap = layCourseLap(sections[0]);
+  const ordinal = lap.sections.indexOf(start);
+  const occurrence = lap.occurrence(ordinal);
+  return (s: number, l: number, body: PlaceBody): boolean => {
+    const place = routePosition(occurrence, s, l);
+    const road = courseRoadOf(start.lanes, start.lanes.center, s);
+    let first = ordinal,
+      last = ordinal;
+    while (lap.has(first - 1) && lap.startOf(first) >= place.s - body.length / 2) first--;
+    while (lap.has(last + 1) && lap.startOf(last + 1) <= place.s + PLACE_CLEAR_AHEAD) last++;
+    const fixed: PlaceObject[] = [];
+    for (let at = first; at <= last; at++) {
+      const over = lap.occurrence(at);
+      for (const { s, l, width, movable } of over.section.objects)
+        if (movable === null) fixed.push({ ...routePosition(over, s, l), width });
+    }
+    const { lateralOrigin } = occurrence;
+    return placeClear(
+      road ? { left: road.left - lateralOrigin, right: road.right - lateralOrigin } : null,
+      fixed,
+      place.s,
+      place.l,
+      body,
+    );
+  };
 }
 
 /**

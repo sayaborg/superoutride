@@ -464,8 +464,8 @@ in order, then the player, in the first when it has no rivals; a RACE's grid ent
 them ([Run setup](#run-setup)). Each slot of either grid must be on supported material, at/after its Section's start and
 before the first checkpoint or finish gate there; a grid has at least one slot. Every delivered course's slots are
 clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](#recovery); a test holds it,
-`gridPlaceClear`): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object
-stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead of it. The originals' grids are laid so ([The
+`gridPlaces`): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object
+stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead of it, whichever Section of the road holds it. The originals' grids are laid so ([The
 grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero. At
 a checkpoint or finish there is a road, and every lane wider than zero there is supported across its edges. Runtime
 crossing width is the coordinate domain at the line. A checkpoint at a continuation seam belongs to the preceding

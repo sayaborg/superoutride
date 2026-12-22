@@ -1873,7 +1873,7 @@ longer or wider than its kind's stands on no grid: it runs in traffic and stands
 4. **Clear places**. A vehicle stands only where its kind's grid body lies whole on the road (the centre
    lane's road) and no fixed object stands across its column, from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead of it:
    a driver's steering reach from rest, within which a vehicle starting there could not steer around the object
-   (`gridPlaceClear`, which a test holds to every delivered course). An original's place that is not clear stands at
+   (`gridPlaces`, which a test holds to every delivered course). An original's place that is not clear stands at
    the nearest lateral, by centimetres, that is clear and keeps a body's width from the places beside it (the left on a
    tie; none within the course limits leaves it out): BIG RUN's outer cars stand half a metre in; a car row whose turn's lane is not clear stands its car in the other lane, and the next row keeps its own turn;
    a bike row stands only its clear places; and the general form goes on back, row after row, until the grid holds a

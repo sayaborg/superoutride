@@ -7,6 +7,8 @@ import { courseImageReader } from '../../tools/authoring/compile-course-images.t
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
+import { placeStart, ringDocument, withCourses } from './ring-course.mjs';
+import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 
 const places = ['../../content/courses/', '../../content/originals/courses/'].map((p) => new URL(p, import.meta.url));
@@ -72,21 +74,63 @@ test("every course's grid places are clear: each grid body on the road, nothing 
   const { loadDeliveredCourse } = await import('../../src/content/load-delivered-course.js');
   const { loadSurfaceMaterials } = await import('../../src/content/surface-material-catalog.js');
   const { courseStartGrid } = await import('../../src/course/compiler/course-rules.js');
-  const { gridPlaceClear } = await import('../../src/course/vehicle-place.js');
+  const { gridPlaces } = await import('../../src/course/vehicle-place.js');
   const { GRID_BODIES } = await import('../../src/course/run-rules.js');
   const content = await readDeliveredContent();
   const materials = await loadSurfaceMaterials(content);
   const blocked = [];
   for (const { id } of await loadCourseIndex(content)) {
-    const { gates } = await loadDeliveredCourse(content, id, materials);
+    const course = await loadDeliveredCourse(content, id, materials);
+    const clear = gridPlaces(course);
     for (const [kind, bikes] of [
       ['car', false],
       ['bike', true],
     ])
-      for (const [k, slot] of courseStartGrid(gates, bikes).entries())
-        if (!gridPlaceClear(gates.start, slot.at.s, slot.l, GRID_BODIES[kind])) blocked.push(`${id} ${kind} ${k}`);
+      for (const [k, slot] of courseStartGrid(course.gates, bikes).entries())
+        if (!clear(slot.at.s, slot.l, GRID_BODIES[kind])) blocked.push(`${id} ${kind} ${k}`);
   }
   assert.deepEqual(blocked, []);
+});
+
+test('a fixed object ahead of a grid place blocks it as far as a place is kept clear, in the next Section and past the line', async () => {
+  const { loadDeliveredCourse } = await import('../../src/content/load-delivered-course.js');
+  const { gridPlaces } = await import('../../src/course/vehicle-place.js');
+  const { PLACE_CLEAR_AHEAD } = await import('../../src/course/run-rules.js');
+  const content = await readDeliveredContent();
+  const materials = await loadSurfaceMaterials(content);
+  const body = { length: 4, width: 2 };
+  // The start in the ring's first Section, and in its last, before the line; the next Section's lateral 0 is elsewhere,
+  // and a post stands 3 m into it in its centre lane.
+  for (const k of [0, 2]) {
+    const ring = ringDocument((document) => {
+      placeStart(document, k);
+      const next = document.sections[(k + 1) % 3];
+      // The same road, its plan line 7 m further out of the turn.
+      const [, arc] = next.plan;
+      next.centerLateral += 7;
+      arc.length *= (arc.radius + 7) / arc.radius;
+      arc.radius += 7;
+      next.sprites = [
+        {
+          kind: 'sprite',
+          at: { joint: next.plan[0].id, offset: 3 },
+          lateral: next.centerLateral,
+          image: 'outrun-015',
+          palette: 'p054',
+          groundOffset: 0,
+          body: [{ across: 0, width: 1, movable: null }],
+        },
+      ];
+    });
+    const course = await loadDeliveredCourse(withCourses(content, { ring }), 'ring', materials);
+    const { start } = course.gates;
+    const clear = gridPlaces(course);
+    const reach = start.coordinates.domain.end + 3 - PLACE_CLEAR_AHEAD,
+      lane = courseBoundaryAt(start.lanes.center.center, reach);
+    assert.equal(clear(reach - 0.01, lane, body), true, `start ${k}: beyond what is kept clear`);
+    assert.equal(clear(reach + 0.01, lane, body), false, `start ${k}: within it`);
+    assert.equal(clear(reach + 0.01, lane + 5, body), true, `start ${k}: in the lane beside it`);
+  }
 });
 
 test('a grid keeps clear as far as a way from rest goes two lanes across', async () => {

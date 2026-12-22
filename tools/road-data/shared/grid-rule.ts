@@ -127,7 +127,7 @@ function gridStations(kind: GridKind, stand: GridStand) {
 
 /**
  * Whether a vehicle of a grid's kind may stand at a place ([Original road data](../../../docs/original-road-data.md#the-grid)):
- * its grid body on the road there and its column clear of fixed objects ahead (`gridPlaceClear`). The courses' grids
+ * its grid body on the road there and its column clear of fixed objects ahead (`gridPlaces`). The courses' grids
  * are laid without it first, then again with it once their roads and objects are written (`clearGrids`).
  */
 export type GridClear = (kind: GridKind, place: GridPlace) => boolean;
