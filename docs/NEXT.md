@@ -29,6 +29,10 @@ To do, in order:
 7. [RD-6e](#courses-of-the-originals), once K's recordings come.
 8. [Stage 16](#stage-16--produce-product-courses).
 
+## Stage AT — The third audit, by principles
+
+- AT-3: a picture and the content read what they name alone, and what is taken in can be worked out.
+
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,

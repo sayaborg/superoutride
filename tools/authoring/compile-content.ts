@@ -52,7 +52,7 @@ import { admit } from '../../src/core/admission.js';
 import { compileTextTiles } from '../../src/image/text-tiles.js';
 import { TEXT_TILES_ID } from '../../src/content/text-tiles-catalog.js';
 import { compileScreenPictures, SCREEN_PICTURES_DIRECTORY } from '../../src/content/screen-picture-catalog.js';
-import { COURSE_INDEX_ID, courseIndexDocument } from '../../src/content/course-index.js';
+import { COURSE_INDEX_ID, compileCourseIndex } from '../../src/content/course-index.js';
 import { VEHICLE_SPRITE_INDEX_ID, vehicleSpriteIndexDocument } from '../../src/content/vehicle-sprite-index.js';
 import { COURSE_TEXTS_PATH, courseTextsOf, readCourseTexts } from '../../src/content/course-texts.js';
 import { COURSE_SOUNDS_DIRECTORY, courseRaceTracks, readCourseSounds } from '../../src/content/course-sounds.js';
@@ -557,10 +557,12 @@ async function selectionSteps(
           'course-index',
           COURSE_INDEX_ID,
           encodeContentJson(
-            courseIndexDocument(
-              texts.ordered.map((id) => compiledCourses().find((course) => course.id === id)!),
-              texts.byCourse,
-              raceTracks,
+            requireLoaded(
+              compileCourseIndex(
+                texts.ordered.map((id) => compiledCourses().find((course) => course.id === id)!),
+                texts.byCourse,
+                raceTracks,
+              ),
             ),
           ),
         ),
