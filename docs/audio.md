@@ -224,10 +224,12 @@ version.
 values, its idle and redline engine speeds and the audio's observation window, and nothing else of the vehicle, its
 sound's document or the audio settings) and `lufs`, its one loudness (LUFS). The
 measurement tool writes it ([Development](development.md#measured-products)),
-measuring again each vehicle whose inputs differ, and every vehicle when the procedure does; a build admits it as a
-[measured product](content-and-gameplay.md#measured-products), refusing it as stale when any identity differs, and
-delivers it as saved (kind `engine-loudness`, ID `default`). [`readEngineLoudness`](../src/content/engine-loudness.ts)
-is its one reader; a vehicle whose `lufs` is not a number is refused at its `lufs`.
+measuring again each vehicle whose inputs differ, and every vehicle when the procedure does; a build delivers it as
+saved (kind `engine-loudness`, ID `default`) while it is a current
+[measured product](content-and-gameplay.md#measured-products). A `lufs` is a loudness engines can play at: over the whole range of the
+MIX's engine loudness target, the engine chain's gain for it is a finite single-precision number above 0
+(`playableLoudness`, of the gain playback itself takes). The tool and the game read an entry by the one reader
+([`readEngineLoudnessEntry`](../src/content/engine-loudness.ts)).
 
 The game loads it once with the catalog (`loadEngineLoudness`), refusing a delivered one whose identities are not the
 delivered documents'. Each engine voice, the rival's included, takes the gain `engineGain` of its vehicle's loudness; the rival's inverse-distance gain follows the chain. A delivery without the engine loudness (the

@@ -6,7 +6,7 @@ import { contentWriter, imagePath, inOriginalsPlace, readContentPlaces } from '.
 import { compileContent } from '../authoring/compile-content.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { createLayeredStore } from '../authoring/layered-store.js';
-import { staleMeasurements } from '../authoring/measure.js';
+import { planMeasurement } from '../authoring/measurement-plan.js';
 import {
   equalBytes,
   spriteImportChanges,
@@ -25,8 +25,8 @@ import { openContent } from '../node/node-content-store.js';
  * the originals' place, and the content compiles. Those images are this import's, never the archive's: `<name>` and,
  * with `mirror`, `<name>-mirrored`, a `-mirrored` the import no longer makes being deleted (`spriteImportChanges`, the
  * sprite command's own change set). Then it writes the one change set all or nothing, prints what it wrote, deleted and
- * imported and each picture whose bytes differ from the archive's, and last the courses whose measured products are
- * stale, found without solving or running anything.
+ * imported and each picture whose bytes differ from the archive's, and last each measured product no longer
+ * current, found without solving or running anything.
  */
 const USAGE = 'Usage: npm run apply-changes -- <archive.zip>';
 
@@ -121,8 +121,8 @@ try {
     deleted = all.filter((change) => !change.bytes).map((change) => change.path);
   // Pictures this checkout's import makes otherwise than the archive's: name each in the PR.
   console.log(JSON.stringify({ ok: true, build: commit, written, deleted, imported, differing }));
-  const stale = await staleMeasurements(store, compiled.value);
-  console.log(JSON.stringify({ measure: stale.courses, engineLoudness: stale.loudness, stale: stale.reasons }));
+  const { products } = await planMeasurement(store, compiled.value);
+  console.log(JSON.stringify({ measure: products.filter(({ decision }) => decision !== 'keep') }));
 } catch (error) {
   reportError(error);
 }

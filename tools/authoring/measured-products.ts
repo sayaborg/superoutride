@@ -21,7 +21,6 @@ import {
   readNumber,
   readRecord,
   readString,
-  requireAdmission,
   type AdmissionResult,
 } from '../../src/core/admission.js';
 import { SHA256_TEXT } from '../../src/core/content-digest.js';
@@ -44,44 +43,39 @@ export const racingLinePath = (courseId: string) => `${MEASURED_PLACE}/racing-li
 
 type ReferenceRun = ReturnType<typeof runCourseReference>;
 
-/**
- * The reference runs the classes need: each course some class runs, in the classes' order of first use, with every
- * vehicle a class runs there, in catalog order.
- */
-export function measuredCourses<Course extends { readonly id: string }>(
-  classes: readonly { readonly course: Course; readonly settings: { readonly vehicles: readonly string[] } }[],
-  catalog: readonly string[],
-): readonly { readonly course: Course; readonly vehicles: readonly string[] }[] {
-  const courses = new Map<string, { course: Course; vehicles: Set<string> }>();
-  for (const { course, settings } of classes) {
-    const entry = courses.get(course.id) ?? { course, vehicles: new Set<string>() };
-    for (const vehicle of settings.vehicles) entry.vehicles.add(vehicle);
-    courses.set(course.id, entry);
-  }
-  return [...courses.values()].map(({ course, vehicles }) => ({
-    course,
-    vehicles: catalog.filter((vehicle) => vehicles.has(vehicle)),
-  }));
+/** A class on a course, as the measured products read it. */
+interface MeasuredClass {
+  readonly course: { readonly id: string };
+  readonly settings: {
+    readonly vehicles: readonly string[];
+    readonly timeMargin: number | null;
+    readonly series: { readonly racingLines: (typeof SERIES_RACING_LINES)[number] };
+  };
 }
 
-/**
- * The vehicles that time a course's racing lines: every vehicle a class of a series with its own lines runs there, in
- * catalog order; none on a course no such class runs. A series that borrows its courses' lines times none (K,
- * 2026-12-02), so it never moves them.
- */
-export function racingLineVehicles(
-  courseId: string,
-  classes: readonly {
-    readonly course: { readonly id: string };
-    readonly settings: {
-      readonly vehicles: readonly string[];
-      readonly series: { readonly racingLines: (typeof SERIES_RACING_LINES)[number] };
-    };
-  }[],
-  catalog: readonly string[],
-): readonly string[] {
-  const timing = classes.filter(({ settings }) => settings.series.racingLines === 'own');
-  return measuredCourses(timing, catalog).find(({ course }) => course.id === courseId)?.vehicles ?? [];
+/** Which vehicles measure each course, by course ID, each list in catalog order. */
+export interface MeasuringVehicles {
+  /**
+   * The vehicles that time a course's racing lines: every vehicle a class of a series with its own lines runs there. A
+   * series that borrows its courses' lines times none (K, 2026-12-02), so it never moves them.
+   */
+  readonly racingLines: ReadonlyMap<string, readonly string[]>;
+  /** The vehicles whose reference runs a course needs: every vehicle a class with a clock runs there. */
+  readonly referenceTimes: ReadonlyMap<string, readonly string[]>;
+}
+
+/** The one table of which vehicle measures which course, of every class at once. */
+export function measuringVehicles(classes: readonly MeasuredClass[], catalog: readonly string[]): MeasuringVehicles {
+  const byCourse = (of: (settings: MeasuredClass['settings']) => boolean) => {
+    const courses = new Map<string, Set<string>>();
+    for (const { course, settings } of classes)
+      if (of(settings)) courses.set(course.id, new Set([...(courses.get(course.id) ?? []), ...settings.vehicles]));
+    return new Map([...courses].map(([id, runs]) => [id, catalog.filter((vehicle) => runs.has(vehicle))]));
+  };
+  return {
+    racingLines: byCourse(({ series }) => series.racingLines === 'own'),
+    referenceTimes: byCourse(({ timeMargin }) => timeMargin !== null),
+  };
 }
 
 /**
@@ -159,10 +153,9 @@ export function savedReferenceVehicle(
     procedureSha256,
     vehicles: [{ vehicleId, vehicleSha256, run }],
   };
-  const admitted = readCourseReference(course, vehicleId, vehicleSha256, procedureSha256, report);
-  if (!admitted.ok)
-    throw new Error(`Reference run of ${vehicleId} on ${course.id}: ${admitted.diagnostics[0]!.message}`);
-  const times = admitted.value;
+  const read = readCourseReference(course, vehicleId, vehicleSha256, procedureSha256, report);
+  if (!read.ok) throw new Error(`Reference run of ${vehicleId} on ${course.id}: ${read.diagnostics[0]!.message}`);
+  const times = read.value;
   return {
     vehicleId,
     vehicleSha256,
@@ -183,21 +176,19 @@ export function referenceTimes(saved: SavedReferenceVehicle): CourseReferenceTim
   });
 }
 
-/** The diagnostic code of a saved measured product that is stale, absent or not owned. */
+/** The diagnostic code of a saved measured product that a build does not take as it is. */
 export const MEASUREMENT_STALE = 'measurement_stale';
-/** The command that measures stale products again. */
-export const MEASURE_COMMAND = 'npm run measure -- generate';
 
-/** A stale, absent or unowned measured product: the reason and the command that measures again. */
+/** What a saved measured product was measured from is not what is there now: refused at the field that says so. */
 export function staleMeasurement(path: string, reason: string): never {
-  throw new AdmissionError(MEASUREMENT_STALE, path, `${reason}; run \`${MEASURE_COMMAND}\``);
+  throw new AdmissionError(MEASUREMENT_STALE, path, reason);
 }
 
-/** A reader's first diagnostic thrown again with its pointer under `base`. */
-function readUnder<T>(base: string, result: AdmissionResult<T>): T {
+/** What a reader admitted; its first diagnostic thrown again at the same field when it admitted nothing. */
+export function admitted<T>(result: AdmissionResult<T>): T {
   if (result.ok) return result.value;
-  const [diagnostic] = result.diagnostics;
-  throw new AdmissionError(diagnostic!.code, `${base}${diagnostic!.path}`, diagnostic!.message);
+  const { code, path, message } = result.diagnostics[0]!;
+  throw new AdmissionError(code, path, message);
 }
 
 /** A vehicle's identity, as a saved measurement records it. */
@@ -214,126 +205,64 @@ export const crossingVehicleIds = (course: CompiledCourse): readonly string[] =>
   ...new Set(course.sections.flatMap((section) => section.crossings.map((crossing) => crossing.vehicle))),
 ];
 
-/**
- * A course's saved reference times as delivery and the measurement plan both read them, against the compiled course,
- * the reference run's identity, the identity of the racing lines its runs drive (`racingLinesSha256`), the identities of
- * the vehicles the course's crossings drive (`crossings`) and the vehicles the classes run there with their identities
- * (`candidates`, in catalog order). `current` holds each entry
- * that admits on its own and is current: a candidate, once in the file, with its identity, a positive initial time and
- * a positive time for every budget landmark and lap; none when the file's own identities are not current. `whole`
- * admits the file as delivered: every candidate current, once each, in order, and nothing else.
- */
-export function readSavedReferenceTimes(
-  course: CompiledCourse,
-  procedureSha256: string,
-  racingLinesSha256: string,
-  crossings: readonly VehicleIdentity[],
-  candidates: readonly VehicleIdentity[],
-  input: unknown,
-  document = '',
-): {
-  readonly current: ReadonlyMap<string, SavedReferenceVehicle>;
-  readonly whole: AdmissionResult<SavedReferenceTimes>;
-} {
-  const landmarks = courseBudgetLandmarks(course),
-    seconds = { min: 0, exclusiveMin: true };
-  // The file's own identities first: when they are stale, nothing in it is current.
-  const file = admit(document, () => {
-    const data = readDocument(
-      input,
-      ['format', 'version', 'courseBuildSha256', 'procedureSha256', 'racingLinesSha256', 'crossings', 'vehicles'],
-      REFERENCE_TIMES_FORMAT.format,
-      REFERENCE_TIMES_FORMAT.version,
-    );
-    if (readString(data.courseBuildSha256, '/courseBuildSha256', SHA256_TEXT) !== course.identity.buildSha256)
-      staleMeasurement('/courseBuildSha256', 'The course changed since its reference times were measured');
-    if (readString(data.procedureSha256, '/procedureSha256', SHA256_TEXT) !== procedureSha256)
-      staleMeasurement('/procedureSha256', 'The reference run changed since the reference times were measured');
-    if (readString(data.racingLinesSha256, '/racingLinesSha256', SHA256_TEXT) !== racingLinesSha256)
-      staleMeasurement('/racingLinesSha256', 'The racing lines changed since the reference times were measured');
-    if (!sameIdentities(data.crossings, crossings))
-      staleMeasurement('/crossings', "The crossing cars' vehicles changed since the reference times were measured");
-    return readArray(data.vehicles, '/vehicles', (item) => item);
-  });
-  const current = new Map<string, SavedReferenceVehicle>(),
-    failed = new Map<string, AdmissionResult<SavedReferenceVehicle>>();
-  if (!file.ok) return { current, whole: file };
-  const entries = file.value,
-    ids = entries.map((item) => (item as { vehicleId?: unknown } | null)?.vehicleId);
-  entries.forEach((item, index) => {
-    const candidate = candidates.find((c) => c.vehicleId === ids[index]);
-    // An entry of a vehicle the file holds more than once is not current.
-    if (!candidate || ids.indexOf(ids[index]) !== ids.lastIndexOf(ids[index])) return;
-    const entry = admit('', () => readEntry(item, `/vehicles/${index}`, candidate));
-    if (entry.ok) current.set(candidate.vehicleId, entry.value);
-    else failed.set(candidate.vehicleId, entry);
-  });
-  const whole = admit(document, () => {
-    for (const { vehicleId } of candidates) if (failed.has(vehicleId)) readUnder('', failed.get(vehicleId)!);
-    if (
-      entries.length !== candidates.length ||
-      candidates.some((c, i) => ids[i] !== c.vehicleId || !current.has(c.vehicleId))
-    )
-      staleMeasurement(
-        '/vehicles',
-        `Expected the vehicles its classes run, each once with current times: ${candidates.map((c) => c.vehicleId).join(', ')}`,
-      );
-    return input as SavedReferenceTimes;
-  });
-  return { current, whole };
-
-  function readEntry(item: unknown, at: string, candidate: VehicleIdentity): SavedReferenceVehicle {
-    const entry = readRecord(item, at, ['vehicleId', 'vehicleSha256', 'initialSeconds', 'after']);
-    if (readString(entry.vehicleSha256, `${at}/vehicleSha256`, SHA256_TEXT) !== candidate.vehicleSha256)
-      staleMeasurement(`${at}/vehicleSha256`, 'The vehicle changed since it was measured');
-    readNumber(entry.initialSeconds, `${at}/initialSeconds`, seconds);
-    const after = readArray(
-      entry.after,
-      `${at}/after`,
-      (pair, pairAt) => ({ pairAt, pair: readArray(pair, pairAt, (value) => value, { length: 2 }) }),
-      { length: landmarks.length },
-    );
-    after.forEach(({ pairAt, pair }, landmark) => {
-      const { gate, laps } = landmarks[landmark]!;
-      requireAdmission(
-        readString(pair[0], `${pairAt}/0`) === gate.id,
-        'invalid_value',
-        `${pairAt}/0`,
-        `Expected ${gate.id}`,
-      );
-      readArray(pair[1], `${pairAt}/1`, (value, path) => readNumber(value, path, seconds), { length: laps });
-    });
-    return item as SavedReferenceVehicle;
-  }
-}
-
-/** Whether a saved list of vehicle identities is `expected`, in order. */
-function sameIdentities(saved: unknown, expected: readonly VehicleIdentity[]): boolean {
-  return (
-    Array.isArray(saved) &&
-    saved.length === expected.length &&
-    saved.every(
-      (item: unknown, i) =>
-        (item as VehicleIdentity | null)?.vehicleId === expected[i]!.vehicleId &&
-        (item as VehicleIdentity).vehicleSha256 === expected[i]!.vehicleSha256 &&
-        Object.keys(item as object).length === 2,
-    )
+/** A reference times file's form: its identities, and its entries as `readEntry` takes each. */
+export function readReferenceTimesForm<T>(input: unknown, readEntry: (item: unknown, at: string) => T) {
+  const data = readDocument(
+    input,
+    ['format', 'version', 'courseBuildSha256', 'procedureSha256', 'racingLinesSha256', 'crossings', 'vehicles'],
+    REFERENCE_TIMES_FORMAT.format,
+    REFERENCE_TIMES_FORMAT.version,
   );
+  return {
+    courseBuildSha256: readString(data.courseBuildSha256, '/courseBuildSha256', SHA256_TEXT),
+    procedureSha256: readString(data.procedureSha256, '/procedureSha256', SHA256_TEXT),
+    racingLinesSha256: readString(data.racingLinesSha256, '/racingLinesSha256', SHA256_TEXT),
+    crossings: readArray(data.crossings, '/crossings', (item, at): VehicleIdentity => {
+      const { vehicleId, vehicleSha256 } = readRecord(item, at, ['vehicleId', 'vehicleSha256']);
+      return {
+        vehicleId: readString(vehicleId, `${at}/vehicleId`),
+        vehicleSha256: readString(vehicleSha256, `${at}/vehicleSha256`, SHA256_TEXT),
+      };
+    }),
+    vehicles: readArray(data.vehicles, '/vehicles', readEntry),
+  };
 }
+
+/** One vehicle's entry of a reference times file: positive times, by gate. */
+export function readReferenceEntry(item: unknown, at: string): SavedReferenceVehicle {
+  const seconds = { min: 0, exclusiveMin: true };
+  const entry = readRecord(item, at, ['vehicleId', 'vehicleSha256', 'initialSeconds', 'after']);
+  return {
+    vehicleId: readString(entry.vehicleId, `${at}/vehicleId`),
+    vehicleSha256: readString(entry.vehicleSha256, `${at}/vehicleSha256`, SHA256_TEXT),
+    initialSeconds: readNumber(entry.initialSeconds, `${at}/initialSeconds`, seconds),
+    after: readArray(entry.after, `${at}/after`, (pair, pairAt) => {
+      const [gate, times] = readArray(pair, pairAt, (value) => value, { length: 2 });
+      return [
+        readString(gate, `${pairAt}/0`),
+        readArray(times, `${pairAt}/1`, (value, path) => readNumber(value, path, seconds)),
+      ] as const;
+    }),
+  };
+}
+
+/** Whether two lists of vehicle identities are the same, in order. */
+export const sameIdentities = (a: readonly VehicleIdentity[], b: readonly VehicleIdentity[]): boolean =>
+  a.length === b.length &&
+  a.every(({ vehicleId, vehicleSha256 }, i) => vehicleId === b[i]!.vehicleId && vehicleSha256 === b[i]!.vehicleSha256);
 
 /**
  * Admit a course's saved racing lines against the compiled course, the racing line procedure `procedureSha256` and
- * the vehicles that time them (`racingLineVehicles`, with their identities): every identity current, then the lines
+ * the vehicles that time them (`measuringVehicles`, with their identities): every identity current, then the lines
  * as delivery admits them.
  */
 export function readSavedRacingLines(
   course: CompiledCourse,
   procedureSha256: string,
-  vehicles: readonly { readonly vehicleId: string; readonly vehicleSha256: string }[],
+  vehicles: readonly VehicleIdentity[],
   input: unknown,
-  document = '',
 ): AdmissionResult<RacingLineDocument> {
-  return admit(document, () => {
+  return admit('', () => {
     const data = readDocument(
       input,
       ['format', 'version', 'courseBuildSha256', 'procedureSha256', 'spacing', 'lengthWeight', 'vehicles', 'lines'],
@@ -344,14 +273,8 @@ export function readSavedRacingLines(
       staleMeasurement('/courseBuildSha256', 'The course changed since its racing lines were solved');
     if (readString(data.procedureSha256, '/procedureSha256', SHA256_TEXT) !== procedureSha256)
       staleMeasurement('/procedureSha256', 'The racing line procedure changed since they were solved');
-    readUnder('', readRacingLines(course, input));
-    const timed = (input as RacingLineDocument).vehicles;
-    if (
-      timed.length !== vehicles.length ||
-      timed.some(
-        (entry, i) => entry.vehicleId !== vehicles[i]!.vehicleId || entry.vehicleSha256 !== vehicles[i]!.vehicleSha256,
-      )
-    )
+    admitted(readRacingLines(course, input));
+    if (!sameIdentities((input as RacingLineDocument).vehicles, vehicles))
       staleMeasurement(
         '/vehicles',
         'The vehicles that time the racing lines, or their definitions, changed since they were solved',

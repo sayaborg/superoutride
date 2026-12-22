@@ -47,6 +47,17 @@ export function engineGain(targetLufs: number, lufs: number | null): number {
 }
 
 /**
+ * Whether an engine measuring `lufs` plays at every target from `min` to `max`: its gain is a finite single-precision
+ * number above 0, as every sample the chain gives out is, at both ends, and so between them.
+ */
+export function playableLoudness(lufs: number, { min, max }: { readonly min: number; readonly max: number }): boolean {
+  return [min, max].every((target) => {
+    const gain = Math.fround(engineGain(target, lufs));
+    return Number.isFinite(gain) && gain > 0;
+  });
+}
+
+/**
  * The chain of one engine at the output's `rate`, from silence. `gain` is its vehicle's for the rate its kernel runs
  * at (`engineGain`).
  */

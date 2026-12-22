@@ -32,10 +32,7 @@ To do, in order:
 ## Stage AT — The third audit, by principles
 
 K's third audit (2026-12-22), mended by principles rather than item by item; the last part removes this section. Each
-part keeps its one line here and removes it when it is done:
-
-- AT-1, writes and measurements are one plan: opening `content/` to write, who writes each place, and the measurement
-  plan.
+part keeps its one line here and removes it when it is done.
 
 ## Stage WR — Everything by the one straightened world
 
@@ -1536,9 +1533,6 @@ and switching is a cut.
 - The McLaren M23 ARCADE SPEC (Stage M23, K, 2026-11-16): its tires, with the other F1 cars'
   ([Stage TR](#stage-tr--the-brush-tire)); it is every car of ARCADE TRIBUTE - POLE POSITION II (K, 2026-11-16);
   its own engine sound (it borrows the Lotus's DFV).
-
-- `npm run measure -- generate` runs out of memory in a 16 GB session: each of its workers compiles the whole content
-  again (about 6 GB). Not changed in Stage M23.
 
 - Vehicle sprite resolution: generated picture sets have 64 yaw images (5.625° apart; the provisional ones 48); the
   two-wheeler bank count (VFR750R's provisional set has 7) is still to decide before producing final bike art. The sprite set format

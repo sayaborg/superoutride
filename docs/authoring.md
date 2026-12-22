@@ -5,13 +5,13 @@ rule; nothing here restates one. Everything made is under `content/`; what a com
 
 ## The way every change goes
 
-| Step                       | With                                                                                                                | What it tells                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 1. Write the original      | [The workbench](development.md#workbench) and its editors, or a file                                                | A document's place by its JSON Pointer, as it is written                              |
-| 2. Check it                | The workbench's compile, or `npm run course -- compile <file>` for a course, `npm run build` for all                | Each fault's document, JSON Pointer, code and message                                 |
-| 3. Make what is made of it | `npm run pictures -- <ID>` (`replace` to write over a saved set) and `npm run sprite -- import <name>` for pictures | What was written, or the recipe's fault                                               |
-| 4. Measure                 | `npm run measure -- generate`                                                                                       | Each racing line, reference time and loudness that was stale, why, and what it is now |
-| 5. Check the whole         | `npm test`                                                                                                          | Everything the release needs, the driving scenarios included                          |
+| Step                       | With                                                                                                                | What it tells                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 1. Write the original      | [The workbench](development.md#workbench) and its editors, or a file                                                | A document's place by its JSON Pointer, as it is written      |
+| 2. Check it                | The workbench's compile, or `npm run course -- compile <file>` for a course, `npm run build` for all                | Each fault's document, JSON Pointer, code and message         |
+| 3. Make what is made of it | `npm run pictures -- <ID>` (`replace` to write over a saved set) and `npm run sprite -- import <name>` for pictures | What was written, or the recipe's fault                       |
+| 4. Measure                 | `npm run measure -- generate`                                                                                       | Each saved product not current, why, and what is measured now |
+| 5. Check the whole         | `npm test`                                                                                                          | Everything the release needs, the driving scenarios included  |
 
 Changes made in the browser reach the repository as an archive ([Applying changes](development.md#applying-changes)),
 before step 4. A fault names the original to mend, never a file made from it: an entry expanded over several joinings
