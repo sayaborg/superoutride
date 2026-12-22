@@ -22,6 +22,7 @@ import { createSlowDown, type SlowDownUtilizations } from './slow-down.js';
 import {
   advancePresentVehicle,
   createPresentVehicle,
+  createPresentVehicles,
   type PresentVehicle,
   type VehicleActor,
   type VehicleDriving,
@@ -310,25 +311,14 @@ export function createCourseRace(options: {
   /** Where a CHASE rival is, or would be on a road reaching so far back, at READY's present step. */
   const chaseS = () => chase!.passS - chase!.speed * (READY_SECONDS - chase!.readySteps * SIM_DT);
   const competitors = [player, ...rivals];
-  // The competitors present in the run, the player first, in competitor order, and their present vehicles.
-  let active = competitors.filter((c) => c.present);
   // The rivals going on along a road not taken (`leave`), each with its way there.
   const onWay = new Map<(typeof competitors)[number], WayOff>();
   // The rivals outside the live window, running as points (`runPoint`), each with its speed plan's workspace.
   const points = new Map<(typeof competitors)[number], ReturnType<typeof createPlannedDriverWorkspace>>();
-  let activeBodies = active.map((c) => c.body);
-  // Every vehicle present: the present competitors, then the traffic. Contacts, sightings and placement read it. Each
-  // change of who is present refreshes it at once, where the change is made, so a vehicle placed is seen by the next
-  // placement of the same update, a rival's, a point's entering or traffic's alike.
-  const bodies: PresentVehicle[] = [];
-  const refreshBodies = () => {
-    active = competitors.filter((c) => c.present);
-    activeBodies = active.map((c) => c.body);
-    bodies.length = 0;
-    // A rival going on along a road not taken, or running as a point, is out of contact and out of every
-    // driver's sight.
-    bodies.push(...active.filter((c) => !onWay.has(c) && !points.has(c)).map((c) => c.body), ...traffic);
-  };
+  // The vehicles on the road. A rival going on along a road not taken, or running as a point, is present but not on it:
+  // out of contact and out of every driver's sight.
+  const road = createPresentVehicles(competitors.map((c) => c.body));
+  for (const c of competitors) if (c.present) road.enter(c.body);
   // Body contacts push present vehicles apart, by one face rule for every pair (fixed objects included); the run's
   // driving definition holds the spring-damper.
   const contactFaces = createContactFaces(runtime.readers.coordinates, options.setup.bodyContact);
@@ -368,13 +358,13 @@ export function createCourseRace(options: {
     vehicleOf: options.setup.crossingVehicleOf,
   });
   // Placement and the drivers' lane decisions read the present vehicles.
-  const placement = createVehiclePlacement({ route: runtime.route, laneField, roadsideObjects, bodies });
+  const placement = createVehiclePlacement({ route: runtime.route, laneField, roadsideObjects, bodies: road.vehicles });
   const laneDriving = createLaneDriving({
     road: runtime.readers,
     route: runtime.route,
     laneField,
     roadsideObjects,
-    bodies,
+    bodies: road.vehicles,
     lapLength,
     takeLine,
     sightAhead: PLANNED_DRIVER.lookahead,
@@ -434,6 +424,7 @@ export function createCourseRace(options: {
     Object.assign(c.body.previous, { s: at.s, l: at.l });
     c.observer = createRouteProgress(lines, c.actor.vehicle.course, at.s);
     c.present = c.appeared = true;
+    road.enter(c.body);
     stepPresence.push(Object.freeze({ competitorId: c.id, kind: 'join' }));
   };
   const appear = () => {
@@ -470,7 +461,6 @@ export function createCourseRace(options: {
       c.body.driving = driving;
       if (keeps) joining.set(c, keeps);
       show(c, entry, { s, l, initialSpeed });
-      refreshBodies();
     }
   };
   // A rival keeping its lane on a road coming in takes the racing line from where it is once its lane is a lane of the
@@ -488,14 +478,15 @@ export function createCourseRace(options: {
       c.body.driving = line;
     }
   };
+  // A rival leaves the run, for good.
+  const quit = (c: (typeof rivals)[number]) => {
+    c.present = false;
+    road.leave(c.body);
+  };
   const depart = () => {
-    let departed = false;
-    for (const c of active) {
-      if (c.stages === null || playerGates < c.stages.last || !outOfView(c.actor.vehicle.course.s)) continue;
-      c.present = false;
-      departed = true;
-    }
-    if (departed) refreshBodies();
+    for (const c of rivals)
+      if (c.present && c.stages !== null && playerGates >= c.stages.last && outOfView(c.actor.vehicle.course.s))
+        quit(c);
   };
   // A rival with a last stage leaves at that stage's parting its stages name, the `fork`-th it reaches there,
   // whichever of it and the player passes there first (K, 2026-12-07 and 2026-12-20); one naming none drives through
@@ -559,7 +550,6 @@ export function createCourseRace(options: {
     };
   };
   const leave = () => {
-    let left = false;
     const playerS = player.actor.vehicle.course.s;
     for (const c of rivals) {
       if (!c.present || c.stages === null || onWay.has(c)) continue;
@@ -577,8 +567,7 @@ export function createCourseRace(options: {
         if (!ahead && leaves) {
           toParting.delete(c);
           joining.delete(c);
-          c.present = false;
-          left = true;
+          quit(c);
           continue;
         }
       }
@@ -621,24 +610,22 @@ export function createCourseRace(options: {
       const edges = laneField.roadEdges(s);
       const middle = (edges.left + edges.right) / 2;
       toParting.delete(c);
-      left = true;
       if (Math.sign(l - middle) !== parting.notTaken) {
-        c.present = false;
+        quit(c);
         continue;
       }
       // Its lateral off the road not taken's middle there closes evenly to none at that road's end.
       const at = s - parting.way.start;
       const off = l + parting.way.origin - roadNotTakenMiddle(parting.way.road, at);
       onWay.set(c, { ...parting.way, at, from: at, off, speed: c.actor.vehicle.speed });
+      road.leave(c.body);
     }
     // One gone on along a road not taken leaves at that road's end or out of view.
     for (const [c, way] of onWay)
       if (!c.present || way.at >= way.road.end || outOfView(c.actor.vehicle.course.s)) {
         onWay.delete(c);
-        c.present = false;
-        left = true;
+        quit(c);
       }
-    if (left) refreshBodies();
   };
   // One step along its way at its speed: the arc length moved in the Section's plan.
   const goOn = (c: (typeof competitors)[number], way: WayOff) => {
@@ -681,23 +668,21 @@ export function createCourseRace(options: {
   // drives its vehicle, its contacts sweeping nothing before it. Until it can enter it goes on as a point and tries again
   // at every step.
   const settlePoints = () => {
-    let changed = false;
     for (const c of points.keys()) if (!c.present) points.delete(c);
-    for (const c of active) {
-      if (c === player || onWay.has(c) || (c === chaser && !chase!.passed)) continue;
+    for (const c of rivals) {
+      if (!c.present || onWay.has(c) || (c === chaser && !chase!.passed)) continue;
       const outside = !live(c.actor.vehicle.course.s);
       if (outside) {
         if (!points.has(c)) {
           points.set(c, createPlannedDriverWorkspace());
-          changed = true;
+          road.leave(c.body);
         }
         continue;
       }
       if (!points.has(c) || !enter(c)) continue;
       points.delete(c);
-      refreshBodies();
+      road.enter(c.body);
     }
-    if (changed) refreshBodies();
   };
   // A point enters the window where it is, or waits: whether it entered.
   const enter = (c: (typeof competitors)[number]) => {
@@ -754,9 +739,8 @@ export function createCourseRace(options: {
     updateVehicle(runtime.readers, body.vehicle, body.model, input, steering, true);
   };
   const holdReady = (input: DrivingInput | null) => {
-    for (const body of activeBodies)
-      if (body === activeBodies[0]) hold(body, input ?? revving, playerOwnSteering);
-      else hold(body, revving, steeringOf(body));
+    hold(player.body, input ?? revving, playerOwnSteering);
+    for (const { body, present } of rivals) if (present) hold(body, revving, steeringOf(body));
     startPhase.advance();
   };
   // A CHASE start (K, 2026-11-20): READY holds the player alone. The rival comes along the road at its top speed, as
@@ -772,12 +756,12 @@ export function createCourseRace(options: {
       if (!c.appeared) {
         takeLine(intent, chase!.passS, chase!.entry.beside!.l, offset!);
         c.present = c.appeared = true;
+        road.enter(c.body);
       }
       const l = laneField.targetL(s, intent);
       c.body.actor = spawn(chase!.entry, { s, l, initialSpeed: chase!.speed });
       // It is where the rule places it: it moved from nowhere, so its contacts sweep nothing before it.
       Object.assign(c.body.previous, { s, l });
-      refreshBodies();
       if (s >= player.actor.vehicle.course.s) {
         chase!.passed = true;
         startPhase.release();
@@ -826,11 +810,10 @@ export function createCourseRace(options: {
     takeLine: (intent, s, l) => takeLine(intent, s, l),
     live: { center: () => player.actor.vehicle.course.s, meters: liveWindow },
     simulationSeconds,
-    presentChanged: () => refreshBodies(),
+    present: road,
   });
   // The traffic present, in order of appearance.
   const traffic: readonly TrafficMotion[] = trafficField.vehicles;
-  refreshBodies();
   // Borrowed competitor observations: every advance overwrites them at the end of its fixed step.
   const competitorObservations = entries.map(({ id, vehicle, color }) =>
     createCompetitorObservation(
@@ -970,48 +953,51 @@ export function createCourseRace(options: {
     const playerInput = held ? null : playerInputOf(input, stepStart !== null);
     let minS = Infinity,
       maxS = -Infinity;
-    for (const body of activeBodies) {
+    for (const { body, present } of competitors) {
+      if (!present) continue;
       minS = Math.min(minS, body.vehicle.course.s);
       maxS = Math.max(maxS, body.vehicle.course.s);
     }
     runtime.refresh(minS, maxS);
     // Contact forces come from the state at the step's start and hold through it.
     contactFaces.beginStep();
-    bodyContacts(bodies);
-    barrierContacts(bodies, (body) => {
+    bodyContacts(road.vehicles);
+    barrierContacts(road.vehicles, (body) => {
       if (!pushedIds.includes(body.id)) pushedIds.push(body.id);
     });
-    roadsideObjects.contacts(bodies);
-    crossingCars.contacts(bodies);
-    for (const body of bodies)
+    roadsideObjects.contacts(road.vehicles);
+    crossingCars.contacts(road.vehicles);
+    for (const body of road.vehicles)
       if (contactStarts.has(body.id))
         beginContactResponse(body.actor.contactResponse, body.vehicle, (sequence) =>
           explosionSeed(options.setup.seed, body.id, sequence),
         );
     contactStarts.clear();
-    if (playerInput === null) hold(activeBodies[0]!, input ?? revving, playerOwnSteering);
-    else move(activeBodies[0]!, playerInput, playerSteeringOf(input, stepStart !== null));
-    for (let i = 1; i < active.length; i += 1) {
-      const { body, pacing } = active[i]!;
+    if (playerInput === null) hold(player.body, input ?? revving, playerOwnSteering);
+    else move(player.body, playerInput, playerSteeringOf(input, stepStart !== null));
+    for (const c of rivals) {
+      if (!c.present) continue;
+      const { body, pacing } = c;
       if (pacing && stepStart !== null) {
-        pacing.pace.update(active[i]!.progress.s - player.progress.s);
+        pacing.pace.update(c.progress.s - player.progress.s);
         pacing.set(pacing.pace.utilization);
       }
       // A CHASE rival is where its rule places it until it draws level with the player.
-      if (active[i] === chaser && !chase!.passed) continue;
-      const way = onWay.get(active[i]!);
-      const point = points.get(active[i]!);
-      if (way) goOn(active[i]!, way);
-      else if (point) runPoint(active[i]!, point);
+      if (c === chaser && !chase!.passed) continue;
+      const way = onWay.get(c);
+      const point = points.get(c);
+      if (way) goOn(c, way);
+      else if (point) runPoint(c, point);
       else move(body, laneDriving.drive(body));
     }
     // Traffic drives as rivals do.
     trafficField.advance();
     // Only a running step counts: READY holds the field, and after the run ends nothing counts.
-    for (const body of bodies) safetyNet(body, stepStart !== null);
+    for (const body of road.vehicles) safetyNet(body, stepStart !== null);
     roadsideObjects.advance();
     crossingCars.advance();
-    for (const body of activeBodies) {
+    for (const { body, present } of competitors) {
+      if (!present) continue;
       minS = Math.min(minS, body.vehicle.course.s);
       maxS = Math.max(maxS, body.vehicle.course.s);
     }
@@ -1037,7 +1023,8 @@ export function createCourseRace(options: {
     // The step's crossing candidates of every competitor, in race-time order; a stable sort keeps competitor order
     // (player, then rivals) for equal times, and each competitor's own crossings stay in route order.
     candidates.length = 0;
-    for (const c of active) {
+    for (const c of competitors) {
+      if (!c.present) continue;
       const { body } = c;
       for (const crossing of c.observer.crossings(body.previous, body.vehicle.course, body.recovered))
         candidates.push({ c, crossing, timeSeconds: clock.secondsAt(crossing.u) });
@@ -1111,11 +1098,13 @@ export function createCourseRace(options: {
   // opponent read.
   const ranking = () =>
     rankRaceProgress(
-      [player, ...rivals.filter((c) => c.present)].map((c) => ({
-        competitorId: c.id,
-        s: c.progress.s,
-        finishSeconds: c.finishSeconds,
-      })),
+      competitors
+        .filter((c) => c.present)
+        .map((c) => ({
+          competitorId: c.id,
+          s: c.progress.s,
+          finishSeconds: c.finishSeconds,
+        })),
     );
 
   return Object.freeze({
