@@ -31,6 +31,7 @@ import {
   type VehicleSighting,
 } from './lane-following.js';
 import type { createRoadsideObjects } from './object-contacts.js';
+import { takeLine } from './taking-line.js';
 import { presentTarget, type PresentVehicle } from './present-vehicle.js';
 
 /**
@@ -47,12 +48,10 @@ export function createLaneDriving(options: {
   readonly bodies: readonly PresentVehicle[];
   /** A circuit's lap length, by which drivers tell a competitor's lead in laps; null on other courses. */
   readonly lapLength: number | null;
-  /** Takes the racing line at station s from lateral l into `offset`, as a driver on the grid does. */
-  readonly takeLine: (intent: LaneIntent, s: number, l: number, offset: PathOffset) => PathOffset;
   /** Metres: how far beyond the foremost present vehicle drivers see standing objects, the farthest any driver plans. */
   readonly sightAhead: number;
 }) {
-  const { road, route, laneField, roadsideObjects, bodies, lapLength, takeLine, sightAhead } = options;
+  const { road, route, laneField, roadsideObjects, bodies, lapLength, sightAhead } = options;
   // Drivers follow and change lanes over the race's sightings of the present vehicles.
   const following = createLaneFollowing(laneField, route);
   const sightings: VehicleSighting[] = [];
@@ -225,7 +224,7 @@ export function createLaneDriving(options: {
     const driving = driven.driving!;
     const { intent } = driving;
     const { s, l } = driven.vehicle.course;
-    if (driving.offset) takeLine(intent, s, l, driving.offset);
+    if (driving.offset) takeLine(laneField, intent, s, l, driving.offset);
     else {
       intent.lane = laneField.recoveryLane(s, l, intent.width);
       intent.at = s;

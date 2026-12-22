@@ -1,15 +1,15 @@
 import { AFTERFIRE_SALT, mix, vehicleWord } from './seed-mix.js';
 import type { ResolvedTraffic, TrafficCandidate } from './run-setup.js';
 import type { createCourseLaneField } from './course-lane-field.js';
-import { laneIntent, type LaneIntent, type PathOffset } from './lane-following.js';
+import { laneIntent } from './lane-following.js';
 import type { createLaneDriving } from './lane-driving.js';
+import { takeLine } from './taking-line.js';
 import type { createVehiclePlacement } from './vehicle-placement.js';
 import { createPlannedDriverWorkspace } from './planned-driver.js';
 import { createRecoveryState } from './recovery.js';
 import { createSafetyNet } from './safety-net.js';
 import { createContactResponse } from './contact-response.js';
 import {
-  advancePresentVehicle,
   createPresentVehicle,
   type createPresentVehicles,
   type PresentVehicle,
@@ -142,15 +142,13 @@ export function createTrafficField(options: {
   readonly modelOf: (vehicle: TrafficCandidate['vehicle']) => VehicleModel;
   readonly placement: ReturnType<typeof createVehiclePlacement>;
   readonly laneDriving: ReturnType<typeof createLaneDriving>;
-  /** Takes the racing line at station s from lateral l, as an appearing rival does: its intent and new path offset. */
-  readonly takeLine: (intent: LaneIntent, s: number, l: number) => PathOffset;
   /** The live window: the player's Route station and how far it reaches either way. */
   readonly live: { readonly center: () => number; readonly meters: number };
   readonly simulationSeconds: () => number;
   /** The vehicles on the road, which each traffic vehicle enters as it appears and leaves as it goes. */
   readonly present: ReturnType<typeof createPresentVehicles>;
 }) {
-  const { runtime, laneField, modelOf, placement, laneDriving, takeLine, live, present } = options;
+  const { runtime, laneField, modelOf, placement, laneDriving, live, present } = options;
   const outside = (s: number) => Math.abs(s - live.center()) > live.meters;
   const vehicles: TrafficVehicle[] = [];
   const slots: TrafficSlot[] = [];
@@ -189,7 +187,7 @@ export function createTrafficField(options: {
     const speed = laneDriving.appearanceSpeed(model, s, intent, candidate.driver);
     if (speed === null) return;
     // Traffic of the racing line takes it from its lane's centre where it appears, as an appearing rival does.
-    const offset = traffic.path === 'line' ? takeLine(intent, s, l) : null;
+    const offset = traffic.path === 'line' ? takeLine(laneField, intent, s, l) : null;
     if (offset) lane = (station: number) => laneField.targetL(station, intent);
     // The first group's IDs are TRAFFIC_0001, … for positions 0, 1, …; the second's TRAFFIC_2_0001, ….
     const number = String(position + 1).padStart(4, '0');
@@ -243,11 +241,6 @@ export function createTrafficField(options: {
   return Object.freeze({
     /** The traffic present, in order of appearance. */
     vehicles: vehicles as readonly TrafficMotion[],
-    /** One step of every traffic vehicle: its driver's input and ordinary mechanics with recovery. */
-    advance() {
-      for (const motion of vehicles)
-        advancePresentVehicle(runtime.readers, motion, laneDriving.drive(motion), motion.driving.driver.steering);
-    },
     /** Traffic outside the live window leaves, then the waiting places appear. */
     update() {
       if (slots.length === 0) return;

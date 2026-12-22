@@ -1,5 +1,5 @@
 import { SIM_DT } from '../race/fixed-step.js';
-import type { PresenceEvent } from '../race/course-race.js';
+import type { PresenceEvent } from '../race/race-field.js';
 import type { RunEntry } from '../race/run-setup.js';
 import type { RunMessage } from '../race/run-plan.js';
 import { HUD_DURATIONS } from './run-hud.js';
