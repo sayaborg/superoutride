@@ -1,4 +1,5 @@
 import type { CourseReport } from '../authoring/course-views.js';
+import { extentOf } from '../../src/core/math.js';
 /** Deterministic SVG plots from numeric compiled observations. No raster or Python dependency. */
 const escape = (value: unknown) =>
   String(value).replace(
@@ -11,8 +12,7 @@ const text = (x: number, y: number, value: unknown, attrs = '') =>
 const line = (x1: number, y1: number, x2: number, y2: number, stroke = '#dae1e7') =>
   `<path d="M${x1},${y1}L${x2},${y2}" fill="none" stroke="${stroke}"/>`;
 const range = (values: readonly number[]): [number, number] => {
-  let min = Math.min(...values),
-    max = Math.max(...values);
+  let [min, max] = extentOf(values);
   if (max === min) {
     min -= 0.5;
     max += 0.5;

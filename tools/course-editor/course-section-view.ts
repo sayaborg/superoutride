@@ -2,6 +2,7 @@ import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import type { CourseElement, ResolvedLine, SectionStructure } from '../authoring/course-structure.js';
 import { canvasPoint } from '../browser-shared/dom.js';
 import { stripColor } from './course-plan-view.js';
+import { extentOf } from '../../src/core/math.js';
 
 const MARGIN = { left: 12, right: 12, top: 16, bottom: 40 };
 const ROW = 12;
@@ -41,9 +42,11 @@ export function createSectionView(canvas: HTMLCanvasElement, events: { pick(elem
       const covers = (element.positions.start?.s ?? Infinity) <= s && s <= (element.positions.end?.s ?? -Infinity);
       return covers && left !== null && right !== null ? [{ element, left, right }] : [];
     });
-    const finite = [...boundaries.map((b) => b.l), ...strips.flatMap((p) => [p.left, p.right]).filter(Number.isFinite)];
-    const lo = Math.min(-10, ...finite) - 3,
-      hi = Math.max(10, ...finite) + 3;
+    const [least, greatest] = extentOf(
+      [...boundaries.map((b) => b.l), ...strips.flatMap((p) => [p.left, p.right])].filter(Number.isFinite),
+    );
+    const lo = Math.min(-10, least) - 3,
+      hi = Math.max(10, greatest) + 3;
     const x = (l: number) =>
       MARGIN.left + ((Math.max(lo, Math.min(hi, l)) - lo) / (hi - lo)) * (canvas.width - MARGIN.left - MARGIN.right);
     const [top, bottom] = [2, -0.5];
