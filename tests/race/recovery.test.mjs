@@ -868,8 +868,8 @@ test('a recovery whose backtrack lies behind the resident Route places the vehic
   // the resident Route's start.
   const { race, scene } = await run({ rivals: 1 });
   const rival = race.rivals[0];
-  place(scene, race.player.body, sector2(scene, 330), lane('a'));
-  place(scene, rival.body, sector2(scene, 340), lane('b'));
+  place(scene, race.player.body, sector2(scene, 366), lane('a'));
+  place(scene, rival.body, sector2(scene, 367), lane('b'));
   race.advance(braked);
   const start = scene.runtime.route.start;
   assert.equal(start, sector2(scene, 0));

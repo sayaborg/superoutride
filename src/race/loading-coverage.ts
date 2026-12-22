@@ -4,6 +4,7 @@ import { MAXIMUM_VEHICLE_SPEED } from '../vehicle/physics/vehicle-definitions.js
 import { PLANNED_DRIVER } from './planned-driver.js';
 import { SIM_DT } from './fixed-step.js';
 import { RECOVERY_POLICY } from './recovery.js';
+import { COURSE_DOCUMENT_LIMITS } from '../course/course-limits.js';
 import { RUN_RULE_LIMITS } from '../course/run-rules.js';
 
 /** The observer's loading window, supplied by the view that renders the course. */
@@ -27,8 +28,10 @@ export interface LoadingCoverage {
 }
 
 /**
- * The one loading coverage record, derived once from the live window (`RUN_RULE_LIMITS.liveWindow`), the driver
- * lookahead, recovery backtrack (with the projection window and contact reach) and one step at the speed bound. The
+ * The one loading coverage record: the road a vehicle standing at either end of the live window about the player
+ * (`RUN_RULE_LIMITS.liveWindow`) needs, so that whoever else is in the run changes nothing any of them meets: ahead, what
+ * its driver looks to and what it sets off (`objectNearMeters`); behind, a recovery's backtrack with the projection
+ * window and contact reach; and one step at the speed bound. The
  * live window holds all the camera window shows, ahead (`cameraDistance + far`) and behind (`behind`), so that nothing
  * appears, leaves or changes how it moves in view; a camera window beyond it is a `RangeError`.
  */
@@ -40,6 +43,8 @@ export function resolveLoadingCoverage(
   if (liveWindow < window.cameraDistance + window.far || liveWindow < window.behind)
     throw new RangeError(`The live window of ${liveWindow} m does not hold the camera window`);
   const maximumStepMeters = MAXIMUM_VEHICLE_SPEED * SIM_DT;
+  // What a vehicle at the live window's ends needs of the road beyond it.
+  const ahead = Math.max(PLANNED_DRIVER.lookahead, COURSE_DOCUMENT_LIMITS.objectNearMeters);
   const contactReachMeters = Math.ceil(
     Math.max(
       ...vehicles.flatMap(({ compiledVehicle }) =>
@@ -52,9 +57,12 @@ export function resolveLoadingCoverage(
   return Object.freeze({
     view: window,
     maximumStepMeters,
-    forwardMeters: Math.max(liveWindow, PLANNED_DRIVER.lookahead, PLAN_PROJECTION_WINDOW_METERS) + maximumStepMeters,
+    forwardMeters: liveWindow + ahead + maximumStepMeters,
     rearMeters:
-      Math.max(liveWindow, RECOVERY_POLICY.backtrackDistance + PLAN_PROJECTION_WINDOW_METERS + contactReachMeters) +
+      liveWindow +
+      RECOVERY_POLICY.backtrackDistance +
+      PLAN_PROJECTION_WINDOW_METERS +
+      contactReachMeters +
       maximumStepMeters,
   });
 }

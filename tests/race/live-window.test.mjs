@@ -10,6 +10,9 @@ import { prepareRun } from '../../src/race/run-preparation.js';
 import { placeSafetyNet } from '../../src/race/safety-net.ts';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
+import { COURSE_DOCUMENT_LIMITS } from '../../src/course/course-limits.js';
+import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
+import { RECOVERY_POLICY } from '../../src/race/recovery.js';
 import { resolveLoadingCoverage } from '../../src/race/loading-coverage.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { drivenLateral } from '../../src/race/vehicle-driving.js';
@@ -93,10 +96,12 @@ function trafficTrail() {
   return { trail, each };
 }
 
-test('the live window holds every view; a camera window beyond it is refused', () => {
+test('the held road reaches as far as a vehicle at either end of the live window needs; a camera window beyond it is refused', () => {
   const window = { cameraDistance: 6, near: 2.5, far: 200, behind: 200 };
   const coverage = resolveLoadingCoverage(window, definitions.vehicles);
-  assert.ok(coverage.rearMeters >= WINDOW && coverage.forwardMeters >= WINDOW);
+  for (const needed of [PLANNED_DRIVER.lookahead, COURSE_DOCUMENT_LIMITS.objectNearMeters])
+    assert.ok(coverage.forwardMeters >= WINDOW + needed, `${needed} m ahead`);
+  assert.ok(coverage.rearMeters >= WINDOW + RECOVERY_POLICY.backtrackDistance);
   assert.throws(() => resolveLoadingCoverage({ ...window, far: WINDOW }, definitions.vehicles), RangeError);
   assert.throws(() => resolveLoadingCoverage({ ...window, behind: WINDOW + 1 }, definitions.vehicles), RangeError);
 });
