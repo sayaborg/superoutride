@@ -60,7 +60,7 @@ function normalPoints(count: number, seed: number): (readonly [number, number])[
 
 /** The picture `name` of `diameter` metres: `points` `σ = diameter/4` from the centre, each a square `dot` texels wide. */
 function bakeDots(name: string, diameter: number, points: readonly (readonly [number, number])[], dot: number) {
-  const width = Math.max(1, Math.round(diameter * SPRITE_SOURCE_TEXELS_PER_METER));
+  const width = pictureWidth(diameter);
   const indices = new Uint8Array(width * width);
   const sigma = (diameter * SPRITE_SOURCE_TEXELS_PER_METER) / 4;
   for (const [x, y] of points) {
@@ -90,37 +90,46 @@ function bakeDots(name: string, diameter: number, points: readonly (readonly [nu
   }) satisfies CourseImage;
 }
 
-/** The ladder steps a kind's life passes through, from its start diameter to its last. */
-export function puffSizeSteps(kind: PuffPictureKind): number[] {
-  const first = ladderStep(kind.startDiameterMeters),
-    last = ladderStep(kind.startDiameterMeters + kind.growthMps * kind.lifeSeconds);
-  return Array.from({ length: last - first + 1 }, (_, k) => first + k);
+/** The first and last ladder steps a kind's life passes through, from its start diameter to its last. */
+function sizeSteps({ startDiameterMeters, growthMps, lifeSeconds }: PuffPictureKind): readonly [number, number] {
+  return [ladderStep(startDiameterMeters), ladderStep(startDiameterMeters + growthMps * lifeSeconds)];
+}
+const pictureWidth = (diameter: number) => Math.max(1, Math.round(diameter * SPRITE_SOURCE_TEXELS_PER_METER));
+/** The shapes of each size. */
+const SHAPES = ['a', 'b'] as const;
+
+/** The texels a kind's pictures hold in all, known before any is baked. */
+export function puffPictureTexels(kind: PuffPictureKind): number {
+  const [first, last] = sizeSteps(kind);
+  let texels = 0;
+  for (let step = first; step <= last; step++) texels += SHAPES.length * pictureWidth(ladderDiameter(step)) ** 2;
+  return texels;
 }
 
-/**
- * Bake the kind `name`'s pictures by size, smallest first, each size's two shapes `puff-<name>-<step>-a` and `-b` from
- * the kind's two seeds.
- */
-export function bakePuffPictures(name: string, kind: PuffPictureKind): readonly PuffPictureSize[] {
-  const shapes = [0, 1].map((shape) => normalPoints(kind.particles, seedOf(`${name} ${shape}`)));
+/** The kind `name`'s pictures by size, smallest first, each size's shapes from the kind's seeds: `puff-<name>-<step>-a`. */
+function bakePuffPictures(name: string, kind: PuffPictureKind): readonly PuffPictureSize[] {
+  const points = SHAPES.map((_, shape) => normalPoints(kind.particles, seedOf(`${name} ${shape}`)));
+  const [first, last] = sizeSteps(kind);
   return Object.freeze(
-    puffSizeSteps(kind).map((step) => {
-      const images = shapes.map((points, shape) =>
-        bakeDots(`puff-${name}-${step}-${'ab'[shape]}`, ladderDiameter(step), points, kind.dotTexels),
+    Array.from({ length: last - first + 1 }, (_, k) => {
+      const step = first + k;
+      const images = SHAPES.map((letter, shape) =>
+        bakeDots(`puff-${name}-${step}-${letter}`, ladderDiameter(step), points[shape]!, kind.dotTexels),
       );
       return Object.freeze({ diameterMeters: images[0]!.worldWidthMeters, shapes: Object.freeze(images) });
     }),
   );
 }
 
-// A kind's baked pictures, kept with the record they were baked from: a changed record is a new one, baked anew.
-const baked = new WeakMap<PuffPictureKind, { readonly name: string; readonly sizes: readonly PuffPictureSize[] }>();
+// Each kind's pictures as last baked, with the shape they were baked from. An older shape's go with the last puff in them.
+const baked = new Map<string, { readonly shape: string; readonly sizes: readonly PuffPictureSize[] }>();
 
-/** The kind `name`'s pictures by size, baked once per kind record. */
+/** The kind `name`'s pictures by size, baked again only as what shapes them changes, which its color does not. */
 export function puffPictures(name: string, kind: PuffPictureKind): readonly PuffPictureSize[] {
-  const known = baked.get(kind);
-  if (known?.name === name) return known.sizes;
+  const shape = [kind.particles, kind.dotTexels, ...sizeSteps(kind)].join();
+  const known = baked.get(name);
+  if (known?.shape === shape) return known.sizes;
   const sizes = bakePuffPictures(name, kind);
-  baked.set(kind, { name, sizes });
+  baked.set(name, { shape, sizes });
   return sizes;
 }

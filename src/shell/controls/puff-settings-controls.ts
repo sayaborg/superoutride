@@ -1,9 +1,6 @@
 import {
-  checkPuffLook,
-  checkPuffMass,
-  checkPuffMotion,
-  checkPuffTowardWhite,
-  checkPuffWork,
+  checkPuffKind,
+  checkPuffNumber,
   PUFF_SIDES,
   type CompiledPuffs,
   type PuffDocument,
@@ -46,9 +43,9 @@ const rgb555Of = (hex: string) => {
  * goes toward white; a chosen kind's six motion
  * values, its particles and dot size and its own color (a kind without one takes the ground's); a chosen surface, hard
  * or the kind its soft ground throws, its work per puff and its mass per puff, and the depth its treads lie at (its
- * material's layer's, which a tire pushes aside; none for a material without a layer); a chosen touching side's kind and work per puff; and the exhaust's
- * kind. A changed kind's pictures are baked anew from it. `checkPuffTowardWhite`, `checkPuffMotion`,
- * `checkPuffLook`, `checkPuffWork` and `checkPuffMass` are the values' one check; the ground throws only kinds without a color of their
+ * material's layer's, which a tire pushes aside; none for a material without a layer); a chosen touching side's kind and
+ * work per puff; and the exhaust's kind. A kind's changed shape bakes its pictures anew. `checkPuffNumber` and
+ * `checkPuffKind` are the values' one check; the ground throws only kinds without a color of their
  * own and the sides and the exhaust only kinds with one; a value refused keeps the previous one. The group starts from,
  * and its reset returns to, the delivered document; `read` returns the same object until a value changes. A change
  * applies to the puffs thrown after it.
@@ -107,8 +104,7 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
     listen(element, 'change', () => {
       const kind: PuffKindRecord = { ...current.kinds[kindChoice.value]!, [field]: Number(element.value) };
       try {
-        checkPuffMotion(kind);
-        checkPuffLook(kind);
+        checkPuffKind(kind);
       } catch {
         // The kind's value check refused it: keep the previous value.
         element.value = String(current.kinds[kindChoice.value]![field]);
@@ -142,7 +138,7 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
   // A work refused keeps the previous record.
   const checked = (record: PuffThrowRecord) => {
     try {
-      checkPuffWork(record);
+      checkPuffNumber('joulesPerPuff', record.joulesPerPuff);
       return true;
     } catch {
       return false;
@@ -193,7 +189,7 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
   listen(mass, 'change', () => {
     const record = { ...current.surfaces[surfaceChoice.value]!, kilogramsPerPuff: Number(mass.value) };
     try {
-      checkPuffMass(record);
+      checkPuffNumber('kilogramsPerPuff', record.kilogramsPerPuff);
       setSurface(record);
     } catch {
       // The mass check refused it: keep the previous record.
@@ -236,7 +232,7 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs, mater
   listen(white, 'change', () => {
     const value = Number(white.value);
     try {
-      checkPuffTowardWhite(value);
+      checkPuffNumber('groundTowardWhite', value);
     } catch {
       // The value check refused it: keep the previous value.
       white.value = String(current.groundTowardWhite);

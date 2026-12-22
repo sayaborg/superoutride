@@ -14,7 +14,7 @@ import {
   type AdmissionResult,
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
-import { puffPictures } from '../image/puff-pictures.js';
+import { puffPictures, puffPictureTexels } from '../image/puff-pictures.js';
 import type { ContentDelivery } from './content-delivery.js';
 import { UNSLICED, type WorkSlices } from '../core/work-slices.js';
 import { requireLoaded } from './content-load-error.js';
@@ -27,25 +27,24 @@ export const PUFFS_VERSION = 5;
 
 /** How every puff of a kind moves, grows and ends ([Puffs](../../docs/puffs.md#flight)). */
 export interface PuffMotion {
-  /** The angle the tread turns past the contact patch before a puff leaves it, in degrees: [0, 90). */
+  /** The angle the tread turns past the contact patch before a puff leaves it, in degrees. */
   readonly releaseDegrees: number;
-  /** The time constant of still air's hold on a puff, in seconds: positive. */
+  /** The time constant of still air's hold on a puff, in seconds. */
   readonly responseSeconds: number;
-  /** The vertical speed a puff settles to, up positive, in m/s: finite. */
+  /** The vertical speed a puff settles to, up positive, in m/s. */
   readonly riseMps: number;
-  /** A puff's diameter when it is thrown, in metres: positive. */
+  /** A puff's diameter when it is thrown, in metres. */
   readonly startDiameterMeters: number;
-  /** How fast a puff's diameter grows, in m/s: at least 0. */
+  /** How fast a puff's diameter grows, in m/s. */
   readonly growthMps: number;
-  /** A puff's life, in seconds: positive. */
+  /** A puff's life, in seconds. */
   readonly lifeSeconds: number;
 }
 
 /** How a kind's pictures are baked: how many particles one puff holds and each dot's side in texels. */
 export interface PuffLook {
-  /** Particles in one puff: a positive integer. */
   readonly particles: number;
-  /** A dot's side in texels at 40 texels per metre: a positive integer. */
+  /** A dot's side in texels at 40 texels per metre. */
   readonly dotTexels: number;
 }
 
@@ -105,63 +104,58 @@ export interface CompiledPuffs {
   readonly source: PuffDocument;
 }
 
-const MOTION_KEYS = [
+/**
+ * The range of each number of the document, both ends admitted: author's values about what a puff can be, within which
+ * its flight, what a contact carries and what its pictures take stay finite and small.
+ */
+export const PUFF_RANGES = Object.freeze({
+  groundTowardWhite: [0, 1],
+  releaseDegrees: [0, 89],
+  responseSeconds: [0.001, 60],
+  riseMps: [-50, 50],
+  startDiameterMeters: [0.05, 10],
+  growthMps: [0, 20],
+  lifeSeconds: [0.01, 60],
+  particles: [1, 1000],
+  dotTexels: [1, 16],
+  joulesPerPuff: [1, 1e9],
+  kilogramsPerPuff: [0.001, 1e6],
+} as const satisfies Record<string, readonly [least: number, most: number]>);
+type PuffNumber = keyof typeof PUFF_RANGES;
+const COUNTS: readonly PuffNumber[] = ['particles', 'dotTexels'];
+const KIND_NUMBERS = [
   'releaseDegrees',
   'responseSeconds',
   'riseMps',
   'startDiameterMeters',
   'growthMps',
   'lifeSeconds',
-] as const;
+  'particles',
+  'dotTexels',
+] as const satisfies readonly PuffNumber[];
+/** The most texels one kind's pictures hold in all: an author's value for memory and the time to bake them. */
+export const PUFF_KIND_TEXELS = 2 ** 22;
 
-/** The one check of a kind's motion values, which admission and DEV share. */
-export function checkPuffMotion(motion: PuffMotion): void {
-  const { releaseDegrees, responseSeconds, riseMps, startDiameterMeters, growthMps, lifeSeconds } = motion;
-  if (!(releaseDegrees >= 0 && releaseDegrees < 90))
-    throw new DefinitionDomainError('releaseDegrees', 'releaseDegrees must lie in [0, 90)');
-  for (const [field, value] of [
-    ['responseSeconds', responseSeconds],
-    ['startDiameterMeters', startDiameterMeters],
-    ['lifeSeconds', lifeSeconds],
-  ] as const)
-    if (!(value > 0 && Number.isFinite(value)))
-      throw new DefinitionDomainError(field, `${field} must be finite and > 0`);
-  if (!Number.isFinite(riseMps)) throw new DefinitionDomainError('riseMps', 'riseMps must be finite');
-  if (!(growthMps >= 0 && Number.isFinite(growthMps)))
-    throw new DefinitionDomainError('growthMps', 'growthMps must be finite and >= 0');
+/** The one check of the document's number `field`, which admission and DEV share: its range, and whole for a count. */
+export function checkPuffNumber(field: PuffNumber, value: number): void {
+  const [least, most] = PUFF_RANGES[field];
+  if (!(value >= least && value <= most))
+    throw new DefinitionDomainError(field, `${field} lies within [${least}, ${most}]`);
+  if (COUNTS.includes(field) && !Number.isInteger(value))
+    throw new DefinitionDomainError(field, `${field} is a whole number`);
 }
 
-/** The one check of a kind's look, which admission and DEV share: particles and dot size are positive integers. */
-export function checkPuffLook(look: PuffLook): void {
-  for (const field of ['particles', 'dotTexels'] as const)
-    if (!(Number.isSafeInteger(look[field]) && look[field] >= 1))
-      throw new DefinitionDomainError(field, `${field} must be an integer >= 1`);
-}
-
-/** The one check of how far flying ground's color goes toward white, which admission and DEV share: [0, 1]. */
-export function checkPuffTowardWhite(value: number): void {
-  if (!(value >= 0 && value <= 1))
-    throw new DefinitionDomainError('groundTowardWhite', 'groundTowardWhite must lie in [0, 1]');
-}
-
-/** The one check of a work per puff, which admission and DEV share: positive and finite. */
-export function checkPuffWork(record: Pick<PuffThrowRecord, 'joulesPerPuff'>): void {
-  const { joulesPerPuff } = record;
-  if (!(joulesPerPuff > 0 && Number.isFinite(joulesPerPuff)))
-    throw new DefinitionDomainError('joulesPerPuff', 'joulesPerPuff must be finite and > 0');
-}
-
-/** The one check of a mass per puff, which admission and DEV share: positive and finite. */
-export function checkPuffMass(record: Pick<PuffGroundRecord, 'kilogramsPerPuff'>): void {
-  const { kilogramsPerPuff } = record;
-  if (!(kilogramsPerPuff > 0 && Number.isFinite(kilogramsPerPuff)))
-    throw new DefinitionDomainError('kilogramsPerPuff', 'kilogramsPerPuff must be finite and > 0');
+/** The one check of a kind, which admission and DEV share: its numbers, and the texels its pictures would take. */
+export function checkPuffKind(kind: PuffKindRecord): void {
+  for (const field of KIND_NUMBERS) checkPuffNumber(field, kind[field]);
+  if (puffPictureTexels(kind) > PUFF_KIND_TEXELS)
+    throw new DefinitionDomainError('growthMps', `A kind's pictures hold at most ${PUFF_KIND_TEXELS} texels`);
 }
 
 /**
  * Admit the `superoutride.puffs` version 5 document against the material catalog's IDs: exactly one record per
  * material; every kind a surface names without a color of its own, and every kind a side or an event names with one.
- * `checkPuffMotion`, `checkPuffLook`, `checkPuffWork` and `checkPuffMass` alone validate the values.
+ * `checkPuffNumber` and `checkPuffKind` alone validate the values.
  */
 export function compilePuffDocument(
   value: unknown,
@@ -175,24 +169,26 @@ export function compilePuffDocument(
       PUFFS_FORMAT,
       PUFFS_VERSION,
     );
+    const numberAt = (record: Record<string, unknown>, field: PuffNumber, at: string) => {
+      const number = readNumber(record[field], `${at}/${field}`);
+      admitDomain(
+        () => checkPuffNumber(field, number),
+        () => relativePointer(field, at),
+      );
+      return number;
+    };
     const kinds = readDictionary(v.kinds, '/kinds', (entry, at) => {
       const colored = typeof entry === 'object' && entry !== null && Object.hasOwn(entry, 'color');
-      const record = readRecord(entry, at, [...MOTION_KEYS, 'particles', 'dotTexels', ...(colored ? ['color'] : [])]);
-      const motion = Object.fromEntries(MOTION_KEYS.map((key) => [key, readNumber(record[key], `${at}/${key}`)]));
+      const record = readRecord(entry, at, [...KIND_NUMBERS, ...(colored ? ['color'] : [])]);
+      const kind = {
+        ...Object.fromEntries(KIND_NUMBERS.map((key) => [key, readNumber(record[key], `${at}/${key}`)])),
+        ...(colored && { color: readRgb555(record.color, `${at}/color`) }),
+      } as unknown as PuffKindRecord;
       admitDomain(
-        () => checkPuffMotion(motion as unknown as PuffMotion),
+        () => checkPuffKind(kind),
         (field) => relativePointer(field, at),
       );
-      const look = {
-        particles: readNumber(record.particles, `${at}/particles`),
-        dotTexels: readNumber(record.dotTexels, `${at}/dotTexels`),
-      };
-      admitDomain(
-        () => checkPuffLook(look),
-        (field) => relativePointer(field, at),
-      );
-      const color = colored ? { color: readRgb555(record.color, `${at}/color`) } : {};
-      return { ...motion, ...look, ...color } as unknown as PuffKindRecord;
+      return kind;
     });
     // A kind named at `at`: one of the kinds, with a color of its own or without, as what throws it requires.
     const kindAt = (record: Record<string, unknown>, at: string, colored: boolean) => {
@@ -210,28 +206,18 @@ export function compilePuffDocument(
     // What wears and throws a kind at a work per puff.
     const thrower = (entry: unknown, at: string, colored: boolean): PuffThrowRecord => {
       const record = readRecord(entry, at, ['kind', 'joulesPerPuff']);
-      const result = {
+      return {
         kind: kindAt(record, at, colored),
-        joulesPerPuff: readNumber(record.joulesPerPuff, `${at}/joulesPerPuff`),
+        joulesPerPuff: numberAt(record, 'joulesPerPuff', at),
       };
-      admitDomain(
-        () => checkPuffWork(result),
-        (field) => relativePointer(field, at),
-      );
-      return result;
     };
     const surfaces = readDictionary(v.surfaces, '/surfaces', (entry, at): PuffGroundRecord | null => {
       if (entry === null) return null;
       const record = readRecord(entry, at, ['kind', 'joulesPerPuff', 'kilogramsPerPuff']);
-      const result = {
+      return {
         ...thrower({ kind: record.kind, joulesPerPuff: record.joulesPerPuff }, at, false),
-        kilogramsPerPuff: readNumber(record.kilogramsPerPuff, `${at}/kilogramsPerPuff`),
+        kilogramsPerPuff: numberAt(record, 'kilogramsPerPuff', at),
       };
-      admitDomain(
-        () => checkPuffMass(result),
-        (field) => relativePointer(field, at),
-      );
-      return result;
     });
     for (const id of Object.keys(surfaces))
       requireAdmission(materialIds.includes(id), 'unresolved_reference', `/surfaces/${id}`, `Unknown material: ${id}`);
@@ -248,8 +234,7 @@ export function compilePuffDocument(
         return [event, { kind: kindAt(readRecord(eventRecords[event], at, ['kind']), at, true) }];
       }),
     );
-    const groundTowardWhite = readNumber(v.groundTowardWhite, '/groundTowardWhite');
-    admitDomain(() => checkPuffTowardWhite(groundTowardWhite));
+    const groundTowardWhite = numberAt(v, 'groundTowardWhite', '');
     const source = deepFreeze({
       format: PUFFS_FORMAT,
       version: PUFFS_VERSION,

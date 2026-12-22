@@ -9,7 +9,10 @@ import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js'
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
 import { plan } from '../race/field-class.mjs';
-import { loadPuffs } from '../../src/content/puff-catalog.js';
+import { compilePuffDocument, loadPuffs, PUFF_KIND_TEXELS, PUFF_RANGES } from '../../src/content/puff-catalog.js';
+import { fly } from '../../src/core/flight.js';
+import { puffPictures, puffPictureTexels } from '../../src/image/puff-pictures.js';
+import { SIM_DT } from '../../src/race/fixed-step.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
@@ -22,13 +25,11 @@ import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
 const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
-const puffs = await loadPuffs(
-  content,
-  materials.source.materials.map((material) => material.id),
-);
+const materialIds = materials.source.materials.map((material) => material.id);
+const puffs = await loadPuffs(content, materialIds);
 
-// A step's puffs are bounded by what the live puffs hold, whatever the records ask: a joule of bottoming on the start's
-// asphalt throws 1e17 puffs at a body's `joulesPerPuff` of 1e-17, of which the step throws what fits, and lets the rest go.
+// A step's puffs are bounded by what the live puffs hold, whatever the records ask: a million joules of bottoming on the
+// start's asphalt at the least work per puff throw what fits, and let the rest go.
 test('a step throws no more puffs than the live puffs hold, however much its work carries', async () => {
   const series = await loadSeriesCatalog(
     content,
@@ -47,11 +48,59 @@ test('a step throws no more puffs than the live puffs hold, however much its wor
   const player = race.observe().player;
   const camera = updateCamera(createCameraRig(), scene.world, player, CAMERA_DEFINITION, DEFAULT_CAMERAS.car);
   const { source } = puffs;
-  const fine = { ...source, sides: { ...source.sides, body: { ...source.sides.body, joulesPerPuff: 1e-17 } } };
+  const fine = {
+    ...source,
+    sides: { ...source.sides, body: { ...source.sides.body, joulesPerPuff: PUFF_RANGES.joulesPerPuff[0] } },
+  };
   const thrown = createPuffs(puffs, definitions.vehicles, () => fine);
-  const rubbing = { ...player, rubs: { ...player.rubs, bottom: 1 } };
+  const rubbing = { ...player, rubs: { ...player.rubs, bottom: 1e6 } };
   for (let step = 0; step < 3; step++) {
     thrown.advance([rubbing], camera, scene);
     assert.ok(thrown.count > 0 && thrown.count <= PUFF_LIMIT, `${thrown.count} puffs`);
   }
+});
+
+test('a number beyond its range, or pictures beyond their texels, are refused before anything is baked', () => {
+  const { source } = puffs,
+    [name] = Object.keys(source.kinds);
+  // The document with one kind's values changed: null where admitted, else where it is refused.
+  const refused = (changes) => {
+    const result = compilePuffDocument(
+      { ...source, kinds: { ...source.kinds, [name]: { ...source.kinds[name], ...changes } } },
+      '',
+      materialIds,
+    );
+    return result.ok ? null : result.diagnostics[0].path;
+  };
+  const still = { growthMps: 0, startDiameterMeters: 1, lifeSeconds: 0.01 };
+  for (const field of Object.keys(source.kinds[name]).filter((key) => key !== 'color')) {
+    const [least, most] = PUFF_RANGES[field];
+    for (const value of [least, most]) assert.equal(refused({ ...still, [field]: value }), null, `${field} ${value}`);
+    for (const value of [least - 1e-6, most + 1e-6, 2 ** 32])
+      assert.equal(refused({ ...still, [field]: value }), `/kinds/${name}/${field}`, `${field} ${value}`);
+  }
+  assert.equal(refused({ particles: 1.5 }), `/kinds/${name}/particles`);
+  const grown = { startDiameterMeters: 10, growthMps: 20, lifeSeconds: 60 };
+  assert.ok(puffPictureTexels({ ...source.kinds[name], ...grown }) > PUFF_KIND_TEXELS);
+  assert.equal(refused(grown), `/kinds/${name}/growthMps`);
+});
+
+test('at either end of their ranges a puff flies to the end of its life with finite places and speeds', () => {
+  for (const holdSeconds of PUFF_RANGES.responseSeconds)
+    for (const rise of PUFF_RANGES.riseMps) {
+      const point = { s: 0, l: 0, y: 0, speedS: 100, speedL: 100, speedY: 100 };
+      const air = { holdSeconds, pullMps2: rise / holdSeconds };
+      for (let t = 0; t < PUFF_RANGES.lifeSeconds[1]; t += SIM_DT) fly(point, SIM_DT, air, () => -1e6);
+      for (const [key, value] of Object.entries(point)) assert.ok(Number.isFinite(value), `${key} ${value}`);
+    }
+});
+
+test("a kind's color bakes no pictures anew, and its shape does", () => {
+  const [name, kind] = Object.entries(puffs.source.kinds).find(([, { color }]) => color !== undefined);
+  const pictures = puffPictures(name, kind);
+  assert.equal(puffPictures(name, { ...kind, color: 1 }), pictures);
+  const other = puffPictures(name, { ...kind, particles: kind.particles + 1 });
+  assert.notEqual(other, pictures);
+  // One generation of a kind is kept: the one before is baked again.
+  assert.notEqual(puffPictures(name, kind), pictures);
 });
