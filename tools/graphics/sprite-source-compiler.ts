@@ -3,7 +3,7 @@ import { readDocument, readNumber, readRecord, readString, requireAdmission } fr
 import { readIndexedPalette } from '../../src/image/indexed-image.js';
 import { integrateImageBox } from '../../src/image/image-filter.js';
 import { createSpriteSlotChooser } from './sprite-area-filter.js';
-import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../src/image/sprite.js';
+import { groundLineY, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../src/image/sprite.js';
 
 /** Shared decoded-image admission, also checked by file adapters before allocation. */
 export const SPRITE_SOURCE_PIXEL_LIMIT = 16 * 1024 * 1024;
@@ -59,11 +59,12 @@ export function normalizeSpriteSource(
     'x',
     ...(isObject(settings.anchor) && Object.hasOwn(settings.anchor, 'y') ? ['y'] : []),
   ]);
-  // A source pixel-centre coordinate as the master's texel-centre one, by pixel edges, so the point of the picture is kept.
+  // A source pixel-centre coordinate as the master's texel-centre one, by pixel edges, so the point of the picture is
+  // kept; its height is then the ground line nearest it.
   const scale = width / cropWidth;
   const toMaster = (at: number, origin: number) => (at + 0.5 - origin) * scale - 0.5;
   const anchorX = toMaster(readNumber(anchor.x, '/anchor/x'), x);
-  const anchorY = anchor.y === undefined ? null : toMaster(readNumber(anchor.y, '/anchor/y'), y);
+  const anchorY = anchor.y === undefined ? null : groundLineY(toMaster(readNumber(anchor.y, '/anchor/y'), y));
   requireAdmission(
     Number.isFinite(anchorX) && (anchorY === null || Number.isFinite(anchorY)),
     'invalid_numeric_domain',
