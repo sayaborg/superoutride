@@ -1,3 +1,4 @@
+import type { PlanCoordinateProjection } from '../../course/geometry/plan-coordinate.js';
 import { createSurfaceGeometryWorkspace, sampleSurfaceGeometryAtCoordinate } from './vehicle-surface-sampling.js';
 import { createPlanProjectionWorkspace } from '../../course/geometry/plan-coordinate.js';
 import { type Writable } from '../../core/writable.js';
@@ -31,7 +32,6 @@ import type { VehicleWorld } from '../../course/vehicle-world.js';
 import {
   bodyFrameVelocity,
   createVehicleControlObservation,
-  initializePlanCoordinateObservation,
   refreshPlanCoordinateObservation,
   vehicleSpeed,
   type BodyKinematics,
@@ -46,7 +46,7 @@ import { applySuspensionBumpStops, createBumpStopWorkspace } from './suspension-
  * the front wheel turns at walking pace (docs/vehicle-physics.md).
  */
 const STEERING_LOW_SPEED_REGULARIZATION = 1.0;
-import { WORLD_UP, add3, cross3, dot3, normalize3, scale3, type Vec3 } from '../../core/vector3.js';
+import { WORLD_UP, cross3, dot3, normalize3, scale3, type Vec3 } from '../../core/vector3.js';
 import { drivenWheelOmega, rollingDrivenWheelOmega } from './vehicle-definitions.js';
 import {
   createDriveTorqueBounds,
@@ -95,22 +95,44 @@ interface VehicleSpawnOptions {
 }
 
 /**
- * The one check of a spawn or recovery target: (s, l) lies within the coordinate domain and on a surface
- * material. Targets are race-made, so a violation is an internal invariant failure.
+ * A vehicle standing on the road at (s, l): its centre of gravity over that point of the plan, its ride height from the
+ * ground there along the ground's normal, headed and pitched as the road is. What placed it at (s, l) finds it there:
+ * its route position is the place itself, on a slope too.
  */
-export function supportedTargetSurface({ coordinates, height, surfaces }: VehicleWorld, s: number, l: number) {
-  const bounds = coordinates.domain.lateralAt(s, { left: 0, right: 0 });
-  if (!(l >= bounds.left && l <= bounds.right))
-    throw new Error(`driving target (${s}, ${l}) lies outside the coordinate domain`);
+function standAt({ coordinates, height, surfaces }: VehicleWorld, model: VehicleModel, s: number, l: number) {
+  const course: PlanCoordinateProjection = { s, l, inDomain: true };
   const surface = sampleSurfaceGeometryAtCoordinate(
     coordinates,
     height,
     surfaces,
-    { s, l, inDomain: true },
+    course,
     createSurfaceGeometryWorkspace(),
   );
-  if (surface.material === null) throw new Error(`driving target (${s}, ${l}) has no surface material`);
-  return surface;
+  const { point, normal, horizontalTangent } = surface;
+  return {
+    surface,
+    course,
+    pose: {
+      x: point.x,
+      y: point.y + model.compiledVehicle.desiredCgHeight / normal.y,
+      z: point.z,
+      yaw: Math.atan2(horizontalTangent.x, horizontalTangent.z),
+      pitch: surface.gradeAngle,
+    },
+  };
+}
+
+/**
+ * `standAt` for a spawn or recovery target, with its one check: (s, l) lies within the coordinate domain and on a surface
+ * material. Targets are race-made, so a violation is an internal invariant failure.
+ */
+export function standSupported(world: VehicleWorld, model: VehicleModel, s: number, l: number) {
+  const bounds = world.coordinates.domain.lateralAt(s, { left: 0, right: 0 });
+  if (!(l >= bounds.left && l <= bounds.right))
+    throw new Error(`driving target (${s}, ${l}) lies outside the coordinate domain`);
+  const standing = standAt(world, model, s, l);
+  if (standing.surface.material === null) throw new Error(`driving target (${s}, ${l}) has no surface material`);
+  return standing;
 }
 
 export function createVehicle(
@@ -119,30 +141,22 @@ export function createVehicle(
   { s, l, initialSpeed, seed }: VehicleSpawnOptions,
 ): VehicleState {
   const { compiledVehicle } = model;
-  const { coordinates } = world;
-  const surface = supportedTargetSurface(world, s, l);
-  const yaw = Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z);
-  const pitch = surface.gradeAngle;
-  const position = add3(surface.point, scale3(surface.normal, compiledVehicle.desiredCgHeight));
+  const { surface, course, pose } = standSupported(world, model, s, l);
   const initialVelocity = scale3(surface.tangent, initialSpeed);
   const frontOmega = initialSpeed / compiledVehicle.frontStation.rollingRadius;
   const rearOmega = initialSpeed / compiledVehicle.rearStation.rollingRadius;
   const state = {
-    x: position.x,
-    y: position.y,
-    z: position.z,
+    ...pose,
     velocityX: initialVelocity.x,
     velocityY: initialVelocity.y,
     velocityZ: initialVelocity.z,
-    yaw,
-    pitch,
     yawRate: 0,
     pitchRate: 0,
     frontSteerAngle: 0,
     frontWheelOmega: frontOmega,
     rearWheelOmega: rearOmega,
     actuator: createDrivingActuatorState(),
-    course: initializePlanCoordinateObservation(coordinates, position.x, position.z, s),
+    course,
     longitudinalAcceleration: 0,
     lateralAcceleration: 0,
     control: createVehicleControlObservation(),
@@ -167,31 +181,21 @@ export function createVehicle(
  * no surface material.
  */
 export function placeVehicle(
-  { coordinates, height, surfaces }: VehicleWorld,
+  world: VehicleWorld,
   vehicle: VehicleState,
   model: VehicleModel,
   at: { readonly s: number; readonly l: number; readonly turn: number; readonly speed: number },
 ): void {
   const { s, l, turn, speed } = at;
-  const surface = sampleSurfaceGeometryAtCoordinate(
-    coordinates,
-    height,
-    surfaces,
-    { s, l, inDomain: true },
-    createSurfaceGeometryWorkspace(),
-  );
+  const { course, pose } = standAt(world, model, s, l);
   const { compiledVehicle } = model;
-  const position = add3(surface.point, scale3(surface.normal, compiledVehicle.desiredCgHeight));
-  const yaw = Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z) + turn;
+  const yaw = pose.yaw + turn;
   Object.assign(vehicle, {
-    x: position.x,
-    y: position.y,
-    z: position.z,
+    ...pose,
     velocityX: Math.sin(yaw) * speed,
     velocityY: 0,
     velocityZ: Math.cos(yaw) * speed,
     yaw,
-    pitch: surface.gradeAngle,
     yawRate: 0,
     pitchRate: 0,
     frontSteerAngle: 0,
@@ -202,7 +206,7 @@ export function placeVehicle(
     bumpStopWork: 0,
   });
   resetDrivingActuatorState(vehicle.actuator);
-  Object.assign(vehicle.course, { s, l, inDomain: true });
+  Object.assign(vehicle.course, course);
   publishVehicleRenderY(vehicle, model);
 }
 

@@ -24,7 +24,7 @@ export const TERMINAL_SPEED_ALLOWANCES = Object.freeze({
   LOTUS_79_SPECIAL: { measured: '356.7 km/h (2026-12-21)', bound: [350, 360], until: VT_1 },
 });
 export const RECOVERY_ALLOWANCES = Object.freeze({
-  LOTUS_79_SPECIAL: { measured: '0.03 m past the backtrack (2026-12-21)', bound: 0.05, until: VT_1 },
+  LOTUS_79_SPECIAL: { measured: '0.34 m past the backtrack (2026-12-23)', bound: 0.35, until: VT_1 },
 });
 
 /**

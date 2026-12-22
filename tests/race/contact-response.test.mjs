@@ -10,8 +10,7 @@ import { compileVehicleListingDocument } from '../../src/vehicle/definition-docu
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
-import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
-import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
+import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { sectionPosition } from '../../src/course/course-route.js';
 import { createContactLog } from '../../src/race/contact-log.js';
 import {
@@ -58,24 +57,7 @@ async function run(enabled = true, rivals = 0, source = original, catalog = defi
 
 function place(scene, actor, s, l, yawOffset = 0, speed = 0) {
   const { vehicle, model } = actor;
-  const surface = supportedTargetSurface(scene.world, s, l);
-  const height = model.compiledVehicle.desiredCgHeight;
-  Object.assign(vehicle, {
-    x: surface.point.x + surface.normal.x * height,
-    y: surface.point.y + surface.normal.y * height,
-    z: surface.point.z + surface.normal.z * height,
-    yaw: Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z) + yawOffset,
-    pitch: surface.gradeAngle,
-    yawRate: 0,
-    pitchRate: 0,
-    velocityX: surface.tangent.x * speed,
-    velocityY: surface.tangent.y * speed,
-    velocityZ: surface.tangent.z * speed,
-    frontWheelOmega: speed / model.compiledVehicle.frontStation.rollingRadius,
-    rearWheelOmega: speed / model.compiledVehicle.rearStation.rollingRadius,
-  });
-  vehicle.course = initializePlanCoordinateObservation(scene.world.coordinates, vehicle.x, vehicle.z, s);
-  publishVehicleRenderY(vehicle, model);
+  placeVehicle(scene.world, vehicle, model, { s, l, turn: yawOffset, speed });
 }
 
 function touchWall(scene, actor) {

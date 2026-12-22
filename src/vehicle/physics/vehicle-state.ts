@@ -1,5 +1,4 @@
 import {
-  createPlanProjectionWorkspace,
   type PlanCoordinateReader,
   type PlanCoordinateProjection,
   type PlanProjectionWorkspace,
@@ -92,14 +91,4 @@ export function refreshPlanCoordinateObservation(
   workspace: PlanProjectionWorkspace,
 ): void {
   vehicle.course = coordinates.locateLocal(vehicle, vehicle.course.s, vehicle.course, workspace);
-}
-
-/** Reproject the reconstructed CG near its known placement; overlapping charts are not interchangeable. */
-export function initializePlanCoordinateObservation(
-  coordinates: PlanCoordinateReader,
-  x: number,
-  z: number,
-  previousS: number,
-): PlanCoordinateProjection {
-  return coordinates.locateLocal({ x, z }, previousS, { s: 0, l: 0, inDomain: false }, createPlanProjectionWorkspace());
 }

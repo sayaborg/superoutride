@@ -4,7 +4,7 @@ import {
   vehicleBodyKinematics,
   createBodyKinematicsWorkspace,
   publishVehicleRenderY,
-  supportedTargetSurface,
+  standSupported,
   updateVehicle,
   type VehicleState,
 } from '../vehicle/physics/vehicle-physics.js';
@@ -13,16 +13,12 @@ import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
 import { createAutomaticPowertrainState } from '../vehicle/physics/automatic-powertrain.js';
 import { resetDrivingActuatorState } from '../vehicle/physics/driving-actuator.js';
 import type { VehicleWorld } from '../course/vehicle-world.js';
-import {
-  VEHICLE_GRAVITY,
-  initializePlanCoordinateObservation,
-  resetVehicleControlObservation,
-} from '../vehicle/physics/vehicle-state.js';
+import { VEHICLE_GRAVITY, resetVehicleControlObservation } from '../vehicle/physics/vehicle-state.js';
 import {
   sampleSurfaceGeometryAtCoordinate,
   createSurfaceGeometryWorkspace,
 } from '../vehicle/physics/vehicle-surface-sampling.js';
-import { add3, dot3, scale3, type Vec3 } from '../core/vector3.js';
+import { dot3, type Vec3 } from '../core/vector3.js';
 import { drivenWheelOmega } from '../vehicle/physics/vehicle-definitions.js';
 import { initializeVehicleTireObservation } from '../vehicle/physics/vehicle-tire-observation.js';
 
@@ -204,7 +200,7 @@ export function recoverVehicleToPlanCoordinate(
   model: VehicleModel,
   { state, target, reason }: { readonly state: RecoveryState; target: RecoveryTarget; reason: RecoveryReason },
 ): void {
-  const surface = supportedTargetSurface(world, target.s, target.l);
+  const { course, pose } = standSupported(world, model, target.s, target.l);
 
   // Every recovery is one, whatever its reason: at rest (K, 2026-11-12).
   vehicle.longitudinalAcceleration = 0;
@@ -212,13 +208,13 @@ export function recoverVehicleToPlanCoordinate(
   vehicle.bumpStopWork = 0;
   resetVehicleControlObservation(vehicle);
 
-  const yaw = Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z);
   vehicle.velocityX = 0;
   vehicle.velocityY = 0;
   vehicle.velocityZ = 0;
 
-  reconstructVehicle(vehicle, model, surface.point, surface.normal, yaw, surface.gradeAngle);
-  vehicle.course = initializePlanCoordinateObservation(world.coordinates, vehicle.x, vehicle.z, target.s);
+  Object.assign(vehicle, pose);
+  vehicle.course = course;
+  reconstructVehicle(vehicle, model);
 
   state.lastSafeS = target.s;
   state.stuckSteps = 0;
@@ -226,22 +222,10 @@ export function recoverVehicleToPlanCoordinate(
   state.lastReason = reason;
 }
 
-function reconstructVehicle(
-  vehicle: VehicleState,
-  model: VehicleModel,
-  surfacePoint: { readonly x: number; readonly y: number; readonly z: number },
-  surfaceNormal: { readonly x: number; readonly y: number; readonly z: number },
-  yaw: number,
-  pitch: number,
-): void {
+/** Everything of `vehicle` but its place: at rest on its wheels, its controls let go. */
+function reconstructVehicle(vehicle: VehicleState, model: VehicleModel): void {
   const p = model.compiledVehicle;
   const wheelbase = p.frontAxle + p.rearAxle;
-  const position = add3(surfacePoint, scale3(surfaceNormal, p.desiredCgHeight));
-  vehicle.x = position.x;
-  vehicle.y = position.y;
-  vehicle.z = position.z;
-  vehicle.yaw = yaw;
-  vehicle.pitch = pitch;
   vehicle.yawRate = 0;
   vehicle.pitchRate = 0;
   vehicle.frontSteerAngle = 0;

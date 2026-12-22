@@ -13,8 +13,8 @@ import { createCourseScene } from '../../src/view/course-scene.js';
 import { sectionPosition } from '../../src/course/course-route.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
-import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
-import { initializePlanCoordinateObservation, VEHICLE_GRAVITY } from '../../src/vehicle/physics/vehicle-state.js';
+import { placeVehicle, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
+import { VEHICLE_GRAVITY } from '../../src/vehicle/physics/vehicle-state.js';
 import { RECOVERY_POLICY, createRecoveryState } from '../../src/race/recovery.js';
 import { createVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { createBodyContacts, createContactFaces } from '../../src/race/body-contacts.js';
@@ -182,27 +182,15 @@ const lane = (name) => ({ a: -LANE / 2, b: LANE / 2 })[name];
  */
 function place(scene, body, s, l, { yawOffset = 0, pitch = 0, drop = 0, speed = 0, sideways = 0 } = {}) {
   const { vehicle, model } = body;
-  // The ring is flat at height 0: the road's direction from its lane, the point wherever it is, material or none.
-  const surface = supportedTargetSurface(scene.world, s, lane('a'));
-  const point = scene.world.coordinates.toWorld(s, l, createPlanCoordinateSample());
-  const height = model.compiledVehicle.desiredCgHeight - drop;
-  const yaw = Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z) + yawOffset;
-  const right = { x: Math.cos(yaw), z: -Math.sin(yaw) };
-  Object.assign(vehicle, {
-    x: point.x,
-    y: height,
-    z: point.z,
-    yaw,
-    pitch: surface.gradeAngle + pitch,
-    yawRate: 0,
-    pitchRate: 0,
-    velocityX: surface.horizontalTangent.x * speed + right.x * sideways,
-    velocityY: 0,
-    velocityZ: surface.horizontalTangent.z * speed + right.z * sideways,
-    frontWheelOmega: speed / model.compiledVehicle.frontStation.rollingRadius,
-    rearWheelOmega: speed / model.compiledVehicle.rearStation.rollingRadius,
-  });
-  vehicle.course = initializePlanCoordinateObservation(scene.world.coordinates, vehicle.x, vehicle.z, s);
+  placeVehicle(scene.world, vehicle, model, { s, l, turn: yawOffset, speed: 0 });
+  // The ring is flat at height 0.
+  const along = vehicle.yaw - yawOffset;
+  vehicle.y -= drop;
+  vehicle.pitch += pitch;
+  vehicle.velocityX = Math.sin(along) * speed + Math.cos(vehicle.yaw) * sideways;
+  vehicle.velocityZ = Math.cos(along) * speed - Math.sin(vehicle.yaw) * sideways;
+  vehicle.frontWheelOmega = speed / model.compiledVehicle.frontStation.rollingRadius;
+  vehicle.rearWheelOmega = speed / model.compiledVehicle.rearStation.rollingRadius;
   publishVehicleRenderY(vehicle, model);
   // Placed, it swept nothing to get there.
   body.previous.s = vehicle.course.s;
