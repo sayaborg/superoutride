@@ -20,7 +20,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
 import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
-import { holdToBound } from './tuning-allowances.mjs';
+import { RECOVERY_ALLOWANCES, tuningCheck } from './tuning-allowances.mjs';
 import { throughReady } from './run-steps.mjs';
 
 const definitionContent = await readDeliveredContent();
@@ -93,63 +93,70 @@ test('Run accepts a short terminal runout, including solo play; a loop is not a 
   assert.doesNotThrow(() => resolveRunSetup(alone(ringCourse), 0, vehicle));
 });
 
-test('the fastest vehicle over the end of the road at its top speed recovers at rest before it, once', async () => {
-  const course = await load('super-hang-on-africa');
-  // The catalog's fastest vehicle by its speed cap.
-  const fastest = definitions.vehicles
-    .map((v) => ({ v, cap: createRunMechanics(createRunVehicle(v, definitions.driving)).speedCap }))
-    .reduce((a, b) => (b.cap > a.cap ? b : a));
-  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
-  const prepared = await prepareRun(
-    definitionContent,
-    { vehicles: definitions.vehicles, driving: definitions.driving, materials },
-    fieldPlan(course, definitions.vehicles, fastest.v.compiledVehicle.id),
-  );
-  const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
-  const idle = { steering: 0, throttle: false, brake: false };
-  race.start();
-  throughReady(race, idle);
-  // The road's end loaded; the vehicle 60 m before it on P at its speed cap, full throttle.
-  scene.runtime.refresh(0, Infinity);
-  const end = scene.runtime.route.end;
-  const { vehicle, model } = race.player.actor;
-  const s = end - 60;
-  scene.runtime.refresh(s, s);
-  const surface = supportedTargetSurface(scene.world, s, 0);
-  const height = model.compiledVehicle.desiredCgHeight;
-  Object.assign(vehicle, {
-    x: surface.point.x + surface.normal.x * height,
-    y: surface.point.y + surface.normal.y * height,
-    z: surface.point.z + surface.normal.z * height,
-    yaw: Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z),
-    pitch: surface.gradeAngle,
-    yawRate: 0,
-    pitchRate: 0,
-    velocityX: surface.horizontalTangent.x * fastest.cap,
-    velocityY: 0,
-    velocityZ: surface.horizontalTangent.z * fastest.cap,
+// Over the end of the road: the catalog's fastest vehicle by its speed cap, and every one with a tuning allowance here,
+// the fastest or not.
+const speedCaps = new Map(
+  definitions.vehicles.map((v) => [
+    v.compiledVehicle.id,
+    createRunMechanics(createRunVehicle(v, definitions.driving)).speedCap,
+  ]),
+);
+const fastest = [...speedCaps.keys()].reduce((a, b) => (speedCaps.get(b) > speedCaps.get(a) ? b : a));
+const holdRecovery = tuningCheck(1e-6, RECOVERY_ALLOWANCES, [...speedCaps.keys()]);
+
+for (const id of new Set([fastest, ...Object.keys(RECOVERY_ALLOWANCES)]))
+  test(`${id} over the end of the road at its top speed recovers at rest before it, once`, async () => {
+    const course = await load('super-hang-on-africa');
+    const speed = speedCaps.get(id);
+    const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
+    const prepared = await prepareRun(
+      definitionContent,
+      { vehicles: definitions.vehicles, driving: definitions.driving, materials },
+      fieldPlan(course, definitions.vehicles, id),
+    );
+    const race = createCourseRace({ setup: prepared.resolve(0), runtime: scene.runtime });
+    const idle = { steering: 0, throttle: false, brake: false };
+    race.start();
+    throughReady(race, idle);
+    // The road's end loaded; the vehicle 60 m before it on P at its speed cap, full throttle.
+    scene.runtime.refresh(0, Infinity);
+    const end = scene.runtime.route.end;
+    const { vehicle, model } = race.player.actor;
+    const s = end - 60;
+    scene.runtime.refresh(s, s);
+    const surface = supportedTargetSurface(scene.world, s, 0);
+    const height = model.compiledVehicle.desiredCgHeight;
+    Object.assign(vehicle, {
+      x: surface.point.x + surface.normal.x * height,
+      y: surface.point.y + surface.normal.y * height,
+      z: surface.point.z + surface.normal.z * height,
+      yaw: Math.atan2(surface.horizontalTangent.x, surface.horizontalTangent.z),
+      pitch: surface.gradeAngle,
+      yawRate: 0,
+      pitchRate: 0,
+      velocityX: surface.horizontalTangent.x * speed,
+      velocityY: 0,
+      velocityZ: surface.horizontalTangent.z * speed,
+    });
+    vehicle.course = initializePlanCoordinateObservation(scene.world.coordinates, vehicle.x, vehicle.z, s);
+    publishVehicleRenderY(vehicle, model);
+    // Full throttle until it recovers: out past the end, it comes back at rest within the backtrack before the end.
+    let recovered = null;
+    for (let i = 0; i < 6 * 60 && recovered === null; i++) {
+      if (race.advance({ ...idle, throttle: true }).recovered)
+        recovered = { s: vehicle.course.s, speed: vehicle.longitudinalSpeed };
+    }
+    assert.ok(recovered, 'never recovered');
+    // At the 8 m backtrack, or past it by a tuning allowance.
+    assert.ok(recovered.s < end, `${recovered.s - end}`);
+    holdRecovery(
+      id,
+      (past) => recovered.s >= end - 8 - past,
+      `${id} recovered ${(recovered.s - end).toFixed(4)} m from the end`,
+    );
+    assert.ok(Math.abs(recovered.speed) < 1e-9, `${recovered.speed}`);
+    // At rest, it stays before the end.
+    for (let i = 0; i < 2 * 60; i++) {
+      assert.ok(!race.advance(idle).recovered && vehicle.course.inDomain && vehicle.course.s < end);
+    }
   });
-  vehicle.course = initializePlanCoordinateObservation(scene.world.coordinates, vehicle.x, vehicle.z, s);
-  publishVehicleRenderY(vehicle, model);
-  // Full throttle until it recovers: out past the end, it comes back at rest within the backtrack before the end.
-  let recovered = null;
-  for (let i = 0; i < 6 * 60 && recovered === null; i++) {
-    if (race.advance({ ...idle, throttle: true }).recovered)
-      recovered = { s: vehicle.course.s, speed: vehicle.longitudinalSpeed };
-  }
-  assert.ok(recovered, 'never recovered');
-  // At the 8 m backtrack, or past it by a tuning allowance.
-  assert.ok(recovered.s < end, `${recovered.s - end}`);
-  holdToBound(
-    'recovery past the end',
-    fastest.v.compiledVehicle.id,
-    1e-6,
-    (past) => recovered.s >= end - 8 - past,
-    `${fastest.v.compiledVehicle.id} recovered ${(recovered.s - end).toFixed(4)} m from the end`,
-  );
-  assert.ok(Math.abs(recovered.speed) < 1e-9, `${recovered.speed}`);
-  // At rest, it stays before the end.
-  for (let i = 0; i < 2 * 60; i++) {
-    assert.ok(!race.advance(idle).recovered && vehicle.course.inDomain && vehicle.course.s < end);
-  }
-});

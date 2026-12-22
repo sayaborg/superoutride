@@ -23,7 +23,7 @@ import {
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { wrapAngle } from '../../src/core/math.js';
 import { flatWorld } from '../vehicle/flat-world.mjs';
-import { holdToBound } from './tuning-allowances.mjs';
+import { BRAKING_ALLOWANCES, tuningCheck } from './tuning-allowances.mjs';
 
 // The plan's model against the mechanics, for each catalog vehicle on a flat reference surface of unit grip and no
 // rolling resistance: a steady 100 m circle at the plan's cornering speed, and a straight full stop from 30 m/s. Each
@@ -38,7 +38,7 @@ const UTILIZATION = 0.9,
 // every step once it has settled.
 const MODEL_TOLERANCE = 0.05;
 // What the plan's approximation keeps to: its braking distance, without the actuator's response or load transfer,
-// within 5 % of the mechanics'. A vehicle K is still tuning may miss it by its allowance (`TUNING_ALLOWANCES`).
+// within 5 % of the mechanics'. A vehicle K is still tuning may miss it by its allowance (`BRAKING_ALLOWANCES`).
 const PLAN_TOLERANCE = 0.05;
 
 const testarossa = definitions.vehicles.find((entry) => entry.compiledVehicle.id === 'TESTAROSSA');
@@ -56,6 +56,11 @@ const checked = [
     { ...testarossa, mechanics: balanced.value.source, compiledVehicle: balanced.value.compiledVehicle },
   ],
 ];
+const holdBraking = tuningCheck(
+  PLAN_TOLERANCE,
+  BRAKING_ALLOWANCES,
+  checked.map(([id]) => id),
+);
 
 for (const [id, entry] of checked) {
   const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
@@ -136,10 +141,8 @@ for (const [id, entry] of checked) {
     const dv = 0.01;
     for (let v = from; v > 0; v -= dv)
       plan += (v * dv * limits.inertia) / (limits.brakeLimit(1, 1, 1, 0) + limits.drag(v));
-    holdToBound(
-      'braking',
+    holdBraking(
       id,
-      PLAN_TOLERANCE,
       (tolerance) => Math.abs(distance / plan - 1) <= tolerance,
       `${id}: stopped in ${distance.toFixed(2)} m against the plan's ${plan.toFixed(2)} m`,
     );
