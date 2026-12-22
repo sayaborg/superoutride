@@ -3,111 +3,32 @@ import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts';
 import { RACING_LINE_PROCEDURE, racingLineCorridor } from '../../tools/authoring/racing-line.ts';
+import { ringDocument, withCourses } from '../course/ring-course.mjs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
-const LANE = 5;
 
 /**
- * A ring of three Sections, each a 200 m straight and a 120° right arc, two 5 m lanes (the road −5 to 5 m); on the
- * first's straight, `bodies` standing on the road: each `[station, from, to]`, its body across the road from `from` to
- * `to` metres.
+ * The corridor of the ring with `bodies` standing on its first straight's road (−5 to 5 m): each `[station, from, to]`,
+ * its body across the road from `from` to `to` metres.
  */
-function ring(bodies) {
-  const id = (k) => `sector-${k + 1}`;
-  return normalizeCoursePositions({
-    format: 'superoutride.course',
-    version: 76,
-    kind: 'CIRCUIT',
-    maxLaps: 3,
-    bearing: 0,
-    sections: [0, 1, 2].map((k) => ({
-      id: id(k),
-      plan: [
-        { kind: 'straight', id: `s${k}`, length: 200 },
-        { kind: 'arc', id: `c${k}`, length: (80 * Math.PI * 120) / 180, radius: 80, turn: 'right' },
-      ],
-      profile: [
-        { at: { joint: `s${k}`, offset: 0 }, y: 0, curveLength: 0 },
-        { at: { joint: 'end', offset: 0 }, y: 0, curveLength: 0 },
-      ],
-      lanes: [
-        { kind: 'lane', id: 'a', width: LANE },
-        { kind: 'lane', id: 'b', width: LANE },
-      ],
-      centerLane: 'a',
-      centerLateral: -LANE / 2,
-      boundaries: [],
-      strips: [
-        {
-          kind: 'strip',
-          start: { joint: `s${k}`, offset: 0 },
-          end: { joint: 'end', offset: 0 },
-          left: { lane: 'a', side: 'left', offset: -8 },
-          right: { lane: 'b', side: 'right', offset: 8 },
-          color: 12683,
-          material: 'ASPHALT',
-        },
-      ],
-      sprites:
-        k === 0
-          ? bodies.map(([station, from, to]) => ({
-              kind: 'sprite',
-              image: 'tsukuba-stand',
-              palette: 'original',
-              at: { joint: `s${k}`, offset: station },
-              lateral: (from + to) / 2,
-              groundOffset: 0,
-              body: [{ across: 0, width: to - from, movable: null }],
-            }))
-          : [],
-      crossings: [],
-      environments: [
-        {
-          at: { joint: `s${k}`, offset: 0 },
-          name: 'RING',
-          background: { image: 'tsukuba-sky', horizonY: 320, yawOrigin: 0 },
-          window: null,
-          transition: 0,
-        },
-      ],
-      weather: [],
-      gates: [
-        ...(k === 0
-          ? [
-              {
-                kind: 'start',
-                grid: Array.from({ length: 16 }, (_, slot) => ({
-                  at: { joint: `s${k}`, offset: 150 - 6 * slot },
-                  lateral: { lane: slot % 2 ? 'b' : 'a', side: 'center', offset: 0 },
-                })),
-                bikeGrid: null,
-              },
-            ]
-          : []),
-        k === 2
-          ? { kind: 'finish', id: 'RING-FINISH', at: { joint: 'end', offset: 0 } }
-          : { kind: 'checkpoint', id: `RING-CP${k + 1}`, at: { joint: 'end', offset: 0 } },
-      ],
-      parting: null,
-      exit: { lane: 'a' },
-    })),
-  }).document;
-}
-
 async function corridorOf(bodies) {
-  const template = content.manifest.files.find((file) => file.kind === 'course' && file.id === 'tsukuba');
-  const delivered = {
-    ...content,
-    manifest: { ...content.manifest, files: [...content.manifest.files, { ...template, id: 'ring' }] },
-    bytes: async (kind, id) =>
-      kind === 'course' && id === 'ring'
-        ? new TextEncoder().encode(JSON.stringify(ring(bodies)))
-        : content.bytes(kind, id),
-  };
-  return racingLineCorridor(await loadDeliveredCourse(delivered, 'ring', materials), RACING_LINE_PROCEDURE);
+  const ring = ringDocument(({ sections: [first] }) => {
+    first.sprites = bodies.map(([station, from, to]) => ({
+      kind: 'sprite',
+      image: 'tsukuba-stand',
+      palette: 'original',
+      at: { joint: 's0', offset: station },
+      lateral: (from + to) / 2,
+      groundOffset: 0,
+      body: [{ across: 0, width: to - from, movable: null }],
+    }));
+  });
+  return racingLineCorridor(
+    await loadDeliveredCourse(withCourses(content, { ring }), 'ring', materials),
+    RACING_LINE_PROCEDURE,
+  );
 }
 
 test("a racing line's corridor tells a gap short of its clearance from one short of the vehicle itself", async () => {
