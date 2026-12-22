@@ -36,7 +36,7 @@ export interface CourseReport {
   }[];
   sprites: { s: number; l: number; asset: string }[];
   environments: { s: number; name: string }[];
-  segments: { index: number; kind: string; start: number; end: number }[];
+  segments: { index: number; curvature: number; start: number; end: number }[];
 }
 
 /** Stations at most a report samples regularly. */
@@ -88,7 +88,7 @@ export function courseReport(course: CompiledCourse, section: CompiledSection, s
       asset: p.instance.asset.image.name,
     })),
     environments: section.appearance.environments.map((e) => ({ s: e.at.s, name: e.name })),
-    segments: section.segments.map((p) => ({ index: p.index, kind: p.geometry.kind, start: p.sStart, end: p.sEnd })),
+    segments: section.segments.map((p) => ({ index: p.index, curvature: p.curvature, start: p.sStart, end: p.sEnd })),
   };
 }
 

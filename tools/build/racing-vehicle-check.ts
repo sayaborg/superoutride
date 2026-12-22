@@ -13,7 +13,7 @@ import { SIM_DT } from '../../src/race/fixed-step.js';
 
 /** Flat 60 km, dry unit-grip asphalt, no wind, no other actors; ordinary product physics and controls. */
 export function racingValidationWorld() {
-  const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, [{ kind: 'straight', length: 60000 }]);
+  const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, [{ length: 60000, curvature: 0 }]);
   const coordinates = createPlanCoordinateReader(plan.segments, plan.length, (_s, out) => {
     out.left = -100;
     out.right = 100;

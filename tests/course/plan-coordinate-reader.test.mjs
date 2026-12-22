@@ -95,3 +95,37 @@ test('the end of view is where the road first turns 90° from it, walked either 
   assert.equal(reader.forwardEnd(0, plan.length, heading), plan.length);
   assert.equal(reader.forwardEnd(plan.length, 0, heading + Math.PI), 0);
 });
+
+test('one formula lays every curvature: a small radius, the largest finite one and a straight', () => {
+  const plan = (element) => compileCourseGeometry({ plan: [{ id: 'arc', length: 100, ...element }] }, '/sections/0');
+  const read = ({ segments, length }) =>
+    createPlanCoordinateReader(segments, length, (_s, out) => Object.assign(out, { left: -1, right: 1 }));
+  const straight = read(plan({ kind: 'straight' }));
+  for (const radius of [16, 1e3, 1e8, 1e17, 1e308, Number.MAX_VALUE])
+    for (const turn of ['left', 'right']) {
+      const reader = read(plan({ kind: 'arc', radius, turn }));
+      for (let s = 0; s <= 100; s += 10) {
+        const point = reader.toWorld(s, 0.5, createPlanCoordinateSample());
+        const projected = reader.locateLocal(
+          point,
+          s,
+          { s: 0, l: 0, inDomain: false },
+          createPlanProjectionWorkspace(),
+        );
+        near(projected.s, s);
+        near(projected.l, 0.5);
+        if (radius < 1e17) continue;
+        const on = straight.toWorld(s, 0.5, createPlanCoordinateSample());
+        near(point.x, on.x);
+        near(point.z, on.z);
+      }
+      // Before its start a point is off it, however large the circle: its foot is there, not once round.
+      const before = reader.locateLocal(
+        { x: 0, z: -1 },
+        0,
+        { s: 0, l: 0, inDomain: true },
+        createPlanProjectionWorkspace(),
+      );
+      assert.equal(before.inDomain, false);
+    }
+});

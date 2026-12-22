@@ -1596,7 +1596,7 @@
         { "kind": "arc", "id": "c31", "length": 11.733333333333121, "radius": 559.6029270171568, "turn": "right" },
         { "kind": "arc", "id": "c32", "length": 11.733333333333121, "radius": 839.4043905257355, "turn": "right" },
         { "kind": "arc", "id": "c33", "length": 11.733333333333121, "radius": 1678.808781051471, "turn": "right" },
-        { "kind": "straight", "id": "s34", "length": 122.7021447534853 }
+        { "kind": "straight", "id": "s34", "length": 122.70214475348484 }
       ],
       "profile": [
         {
@@ -1981,7 +1981,7 @@
     },
     {
       "id": "fuji-3",
-      "plan": [{ "kind": "straight", "id": "s0", "length": 252.7645219131814 }],
+      "plan": [{ "kind": "straight", "id": "s0", "length": 252.76452191318185 }],
       "profile": [
         {
           "at": { "joint": "s0", "offset": 0 },

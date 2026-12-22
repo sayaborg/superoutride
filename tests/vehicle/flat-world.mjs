@@ -8,7 +8,7 @@ const reference = Object.freeze({ id: 'REFERENCE', gripFactor: 1, rollingResista
  * The vehicle tests' one world: `shape` (a 40 km straight by default) laid flat at height 0, 5 km of ground on each side
  * of its centre line, and everywhere the reference surface, of unit grip and no rolling resistance.
  */
-export function flatWorld(shape = { kind: 'straight', length: 40000 }) {
+export function flatWorld(shape = { length: 40000, curvature: 0 }) {
   const plan = compilePlanPath({ x: 0, z: -20000, heading: 0 }, [shape]);
   const coordinates = createPlanCoordinateReader(plan.segments, plan.length, (_s, out) => {
     out.left = -5000;

@@ -109316,7 +109316,7 @@
               "width": 1.654054
             },
             {
-              "at": { "joint": "c2", "offset": 12.285403 },
+              "at": { "joint": "end", "offset": -12.285402999999995 },
               "width": 1.556757
             },
             {
@@ -138500,7 +138500,7 @@
           "kind": "sprite",
           "image": "topspeed-006",
           "palette": "p132",
-          "at": { "joint": "c2", "offset": 85.997823 },
+          "at": { "joint": "end", "offset": -85.997823 },
           "lateral": 6.066907,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 3.7, "movable": null }]

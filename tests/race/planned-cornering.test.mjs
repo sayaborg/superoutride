@@ -29,7 +29,7 @@ const driver = compilePlannedDriver(model, limits, 1, 90, 'grip');
 // resistance, `rolling`, may differ there.
 function repeatingRoad(rolling, rise) {
   const radius = 490 / (4 * Math.PI);
-  const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, [{ kind: 'arc', radius, turn: 4 * Math.PI }]);
+  const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, [{ length: 4 * Math.PI * radius, curvature: 1 / radius }]);
   const circle = createPlanCoordinateReader(plan.segments, plan.length, (_s, out) => {
     out.left = -50;
     out.right = 50;
@@ -101,14 +101,14 @@ test('a whole plan knows the end of the road, and a corner, beyond what the inpu
     planDriving(road, car, slow, 0, ws, domain, null, false, whole);
     return plannedFreeSpeed(ws, s, { node: 0 });
   };
-  const straight = roadOf([{ kind: 'straight', length: 600 }]);
+  const straight = roadOf([{ length: 600, curvature: 0 }]);
   const ending = { start: 0, end: 110, terminal: 110 };
   assert.equal(speedAt(straight, ending, 105, true), 0);
   assert.ok(speedAt(straight, ending, 105, false) > 14);
   const bend = roadOf([
-    { kind: 'straight', length: 90 },
-    { kind: 'arc', radius: 5, turn: Math.PI },
-    { kind: 'straight', length: 500 },
+    { length: 90, curvature: 0 },
+    { length: 5 * Math.PI, curvature: 1 / 5 },
+    { length: 500, curvature: 0 },
   ]);
   const open = { start: 0, end: 600, terminal: null };
   assert.ok(speedAt(bend, open, 100, true) < 12);

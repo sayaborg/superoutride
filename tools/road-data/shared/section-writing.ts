@@ -15,8 +15,8 @@ import {
   samplePlanPath,
   type PlanPathProjection,
   type PlanPathSample,
-  type PlanSegmentGeometry,
 } from '../../../src/course/geometry/plan-path.js';
+import { planStretch } from '../../../src/course/course-geometry.js';
 import { createPlanClearance } from '../../../src/course/plan-clearance.js';
 import { FORMAT_STEP_METERS } from '../../../src/course/course-coordinate-domain.js';
 import { stretchColor, type ColorStretch } from './color-stretches.js';
@@ -300,7 +300,7 @@ export function passagePairs(
 ): [number, number][] {
   const step = PASSAGE_STEP;
   const at = (s: number) => from + s;
-  const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, planGeometry(writtenPlan(path, { from, to })));
+  const plan = compilePlanPath({ x: 0, z: 0, heading: 0 }, writtenPlan(path, { from, to }).map(planStretch));
   const clearance = createPlanClearance(plan);
   const sample: PlanPathSample = { x: 0, z: 0, s: 0, heading: 0, segmentIndex: 0 };
   const scratch: PlanPathSample = { ...sample };
@@ -390,14 +390,6 @@ export function domainCuts(
     ...domainCuts(path, cut, to, need, gates, options),
   ];
 }
-
-/** A written plan's geometry in the course format's terms (arcs turn right positive). */
-export const planGeometry = (written: readonly PlanElement[]): PlanSegmentGeometry[] =>
-  written.map((e) =>
-    e.kind === 'straight'
-      ? { kind: 'straight', length: e.length }
-      : { kind: 'arc', radius: e.radius, turn: ((e.turn === 'left' ? -1 : 1) * e.length) / e.radius },
-  );
 
 /**
  * A piece's plan: P's elements over it, on the plane, its joints at their stations to the micrometre; or, `exact`, as
