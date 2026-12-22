@@ -312,20 +312,22 @@ function readHeader(record: Record<string, unknown>, format: string, version: nu
 const deeplyFrozen = new WeakSet<object>();
 
 /**
- * The one recursive freeze: a value and every object it owns. An object is recorded before its
- * children are visited, so a cycle ends where it began and a part frozen by an earlier call is not
- * walked again. Objects frozen only shallowly elsewhere are still walked. A Map, a Set and a typed
- * array cannot be frozen and are refused (`TypeError`): a Map is published through `readonlyMap`, a
- * typed array as its owner states.
+ * The one recursive freeze: a value and every object it owns, a cycle ending where it began. A part frozen by an
+ * earlier call is not walked again; objects frozen only shallowly elsewhere are. A Map, a Set and a typed array cannot
+ * be frozen, and a value that owns one is refused whole (`TypeError`), nothing of it frozen: a Map is published through
+ * `readonlyMap`, a typed array as its owner states.
  */
 export function deepFreeze<T>(value: T): T {
-  if (value !== null && typeof value === 'object' && !deeplyFrozen.has(value)) {
-    if (value instanceof Map || value instanceof Set || ArrayBuffer.isView(value))
-      throw new TypeError(`deepFreeze cannot freeze a ${value.constructor.name}`);
-    deeplyFrozen.add(value);
-    Object.freeze(value);
-    for (const child of Object.values(value)) deepFreeze(child);
-  }
+  const owned = new Set<object>();
+  const visit = (part: unknown): void => {
+    if (part === null || typeof part !== 'object' || deeplyFrozen.has(part) || owned.has(part)) return;
+    if (part instanceof Map || part instanceof Set || ArrayBuffer.isView(part))
+      throw new TypeError(`deepFreeze cannot freeze a ${part.constructor.name}`);
+    owned.add(part);
+    Object.values(part).forEach(visit);
+  };
+  visit(value);
+  for (const part of owned) deeplyFrozen.add(Object.freeze(part));
   return value;
 }
 

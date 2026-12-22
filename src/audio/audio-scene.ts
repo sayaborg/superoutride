@@ -1,3 +1,4 @@
+import { deepFreeze } from '../core/admission.js';
 import type { ProcessingReport } from './processing-meter.js';
 import { clamp } from '../core/math.js';
 import { follow } from './audio-parameter.js';
@@ -18,7 +19,7 @@ import { createRecordingPlayback, type RecordingPlayback, type PlaybackOptions }
 import type { SurfaceSound, TireSurfaceSounds } from './surface-sounds.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 import type { VehicleAudioObservation } from './vehicle-audio-observation.js';
-import { resolveRangedSettings } from './setting-ranges.js';
+import { resolveRangedSettings, type SettingRange } from './setting-ranges.js';
 
 /** Physical world position in meters. */
 export interface AudioPosition {
@@ -39,13 +40,12 @@ export interface VehicleAudioEmitter extends VehicleAudioObservation, AudioPose 
   readonly vehicleId: string;
 }
 
-export const RIVAL_SETTING_RANGES: Readonly<Record<keyof RivalSettings, { min: number; max: number; step: number }>> =
-  Object.freeze({
-    audibleMeters: Object.freeze({ min: 20, max: 300, step: 5 }),
-    referenceMeters: Object.freeze({ min: 1, max: 20, step: 0.5 }),
-    panMinimumMeters: Object.freeze({ min: 1, max: 20, step: 0.5 }),
-    reassignmentSeconds: Object.freeze({ min: 0.02, max: 0.5, step: 0.01 }),
-  });
+export const RIVAL_SETTING_RANGES: Readonly<Record<keyof RivalSettings, SettingRange>> = deepFreeze({
+  audibleMeters: { min: 20, max: 300, step: 5 },
+  referenceMeters: { min: 1, max: 20, step: 0.5 },
+  panMinimumMeters: { min: 1, max: 20, step: 0.5 },
+  reassignmentSeconds: { min: 0.02, max: 0.5, step: 0.01 },
+});
 
 export function resolveRivalSettings(overrides: Partial<RivalSettings> = {}): RivalSettings {
   return resolveRangedSettings(RIVAL_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.rival, overrides);

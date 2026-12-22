@@ -1,3 +1,4 @@
+import { deepFreeze } from '../core/admission.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { SIM_DT } from '../race/fixed-step.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
@@ -58,7 +59,7 @@ export const DEMO_SHOTS: readonly DemoShot[] = Object.freeze([
  * row; GOAL takes over once the shown vehicle has `goal.approach` to go to the line it finishes at, while its camera is
  * still `goal.clear` ahead of it.
  */
-export const DEMO_FILM = Object.freeze({
+export const DEMO_FILM = deepFreeze({
   intro: { speed: 100 / 3.6, height: 4 },
   cut: 15,
   away: 120,
