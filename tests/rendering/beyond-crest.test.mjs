@@ -167,7 +167,8 @@ test("beyond a valley a picture's rows lie as far as the far ground is seen, non
     const { row: rowOf } = await frame(valley(flatEnd), null);
     const crestRow = rowOf(95);
     let s = 96;
-    while (rowOf(s) > crestRow - 3) s += 0.25;
+    while (s < 300 && rowOf(s) > crestRow - 3) s += 0.25;
+    assert.ok(s < 300, 'the far ground is seen over the crest');
     const { lowest, row } = await shown(valley(flatEnd), s);
     assert.ok(lowest > Math.floor(row(s)), `level to ${flatEnd} m, at ${s} m: ${lowest} against ${row(s)}`);
     assert.ok(lowest < crestRow, `level to ${flatEnd} m, at ${s} m: ${lowest} against the crest's ${crestRow}`);
