@@ -9,9 +9,8 @@ import { fly, type FlyingPoint } from '../core/flight.js';
 import { createPlanCoordinateSample, createPlanProjectionWorkspace } from '../course/geometry/plan-coordinate.js';
 import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
-import { TREAD_TIRE_WIDTH } from '../course/surface-material.js';
-import type { Footing, SurfaceMapReader } from '../course/vehicle-world.js';
-import type { Writable } from '../core/writable.js';
+import type { SurfaceMaterial } from '../course/surface-material.js';
+import type { SurfaceMapReader } from '../course/vehicle-world.js';
 import { puffPictures, type PuffPictureSize } from '../image/puff-pictures.js';
 import { createSpriteColors, type CourseImage } from '../image/sprite.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
@@ -50,7 +49,7 @@ interface PuffScene {
   readonly world: {
     readonly coordinates: PlanCoordinateReader;
     readonly height: ProfileReader;
-    readonly surfaces: Pick<SurfaceMapReader, 'read'>;
+    readonly surfaces: Pick<SurfaceMapReader, 'sample'>;
   };
   readonly runtime: { readonly route: { at(s: number): unknown } };
   depth(camera: CameraState, s: number): number;
@@ -89,8 +88,7 @@ export function createPuffs(
   const projection = { s: 0, l: 0, inDomain: false },
     workspace = createPlanProjectionWorkspace(),
     sample = createPlanCoordinateSample(),
-    point = { x: 0, z: 0 },
-    footing: Writable<Footing> = { material: null, tread: null };
+    point = { x: 0, z: 0 };
   // Each picture in each color a puff took of it, made on first use and gone with the picture.
   const colored = new WeakMap<CourseImage, Map<number, CourseImage>>();
   const inColor = (asset: CourseImage, color: number) => {
@@ -148,21 +146,19 @@ export function createPuffs(
     live.push(puff);
   };
 
-  /**
-   * What wears where the ground at the route point nearest the world point (`x`, `z`) is, a tread's where one lies: its
-   * soft ground's record, the touching side's on hard ground, or null where there is no ground. `soft` tells which.
-   */
-  const wearing = (actor: CompetitorObservation, scene: PuffScene, x: number, z: number, side: 'tire' | 'body') => {
+  /** What wears where a `side` stands on `material`: its soft ground's record, or the touching side's on hard ground. */
+  const wearing = (material: SurfaceMaterial, side: 'tire' | 'body') => {
+    const soft: PuffGroundRecord | null = document.surfaces[material.id] ?? null;
+    const record: PuffThrowRecord = soft ?? document.sides[side];
+    return { soft, record };
+  };
+
+  /** The material the route point nearest the world point (`x`, `z`) stands on; null where there is none. */
+  const groundAt = (actor: CompetitorObservation, scene: PuffScene, x: number, z: number) => {
     point.x = x;
     point.z = z;
     const { s, l, inDomain } = scene.world.coordinates.locateLocal(point, actor.course.s, projection, workspace);
-    if (!inDomain) return null;
-    scene.world.surfaces.read(s, l, footing);
-    const { material, tread } = footing;
-    if (!material) return null;
-    const soft = document.surfaces[material.id] ?? null;
-    const color = tread && tread.section.appearance.treadColors[tread.tread.order]!;
-    return { material, tread, color, soft: soft !== null, record: (soft ?? document.sides[side]) as PuffThrowRecord };
+    return inDomain ? scene.world.surfaces.sample(s, l) : null;
   };
 
   /** One vehicle's rubbing and its exhaust's `flames` over a step, at its rear. */
@@ -179,24 +175,17 @@ export function createPuffs(
       rearZ = atZ(rearEnd, 0);
 
     // The rear tires, each at its place across the rear track, one alone for a single track: each its share of the
-    // rear's sliding work, and on soft ground of its rolling resistance's, and on a tread the layer it pushes aside, the
-    // mass `ρ w d v` a second.
+    // rear's sliding work, and on soft ground of its rolling resistance's and the layer it pushes aside, over the ground
+    // the physics stood it on.
     const tire = actor.tires.rear;
     const radius = vehicle.rearStation.rollingRadius;
-    const tires = vehicle.rearTrack > 0 ? 2 : 1;
-    const tireSpeed = Math.hypot(tire.longitudinalVelocity, tire.lateralVelocity);
-    for (let i = 0; i < tires; i++) {
-      const lateral = tires === 2 ? ((2 * i - 1) * vehicle.rearTrack) / 2 : 0;
-      const x = atX(-vehicle.rearAxle, lateral),
-        z = atZ(-vehicle.rearAxle, lateral);
-      const patch = wearing(actor, scene, x, z, 'tire');
-      if (!patch) continue;
-      const rolling = patch.soft ? patch.material.rollingResistance * tire.load * Math.abs(tire.wheelSpeed) : 0;
-      const layer = patch.tread && patch.soft ? patch.material.tread : undefined;
-      const pushed = layer ? layer.density * TREAD_TIRE_WIDTH * layer.depth * tireSpeed : 0;
+    for (const [i, { lateral, material, tread, pushedMass }] of tire.grounds.entries()) {
+      if (!material) continue;
+      const patch = wearing(material, 'tire');
+      const rolling = patch.soft ? material.rollingResistance * tire.load * Math.abs(tire.wheelSpeed) : 0;
       state.tires[i]! +=
-        ((tire.slidingPower + rolling) * SIM_DT) / tires / patch.record.joulesPerPuff +
-        (pushed > 0 ? (pushed * SIM_DT) / (patch.record as PuffGroundRecord).kilogramsPerPuff : 0);
+        ((tire.slidingPower + rolling) * SIM_DT) / tire.grounds.length / patch.record.joulesPerPuff +
+        (patch.soft ? (pushedMass * SIM_DT) / patch.soft.kilogramsPerPuff : 0);
       const kind = document.kinds[patch.record.kind]!;
       const release = (kind.releaseDegrees * Math.PI) / 180;
       // The tread leaves the patch turned `release` past it, behind the patch for a wheel turning forward, with its
@@ -205,7 +194,9 @@ export function createPuffs(
       const along = tire.longitudinalVelocity - tire.wheelSpeed * Math.cos(release),
         across = tire.lateralVelocity;
       // What flies is the worn side's color, or the ground's: a tread's picture's where one lies.
-      const color = patch.soft ? patch.color : (kind.color ?? null);
+      const color = patch.soft
+        ? tread && tread.section.appearance.treadColors[tread.tread.order]!
+        : (kind.color ?? null);
       const thrown = throws(state.tires[i]!);
       state.tires[i]! %= 1;
       for (let k = thrown; k > 0; k--)
@@ -214,7 +205,7 @@ export function createPuffs(
           scene,
           patch.record.kind,
           color,
-          patch.soft,
+          patch.soft !== null,
           atX(-vehicle.rearAxle + behind, lateral),
           atZ(-vehicle.rearAxle + behind, lateral),
           radius * (1 - Math.cos(release)),
@@ -225,8 +216,9 @@ export function createPuffs(
     }
     // The body: bottoming at its rear end's middle on the ground, thrown from the road's height with the body's velocity
     // over the ground, turned `releaseDegrees` up, as the tread's is. What flies is the ground's.
-    const face = wearing(actor, scene, rearX, rearZ, 'body');
-    if (face) {
+    const under = actor.rubs.bottom > 0 ? groundAt(actor, scene, rearX, rearZ) : null;
+    if (under) {
+      const face = wearing(under, 'body');
       state.bottom += actor.rubs.bottom / face.record.joulesPerPuff;
       const kind = document.kinds[face.record.kind]!;
       const color = face.soft ? null : (kind.color ?? null);
@@ -242,7 +234,7 @@ export function createPuffs(
           scene,
           face.record.kind,
           color,
-          face.soft,
+          face.soft !== null,
           rearX,
           rearZ,
           0,

@@ -1,5 +1,5 @@
 import type { WheelSolveResult } from './tire-wheel.js';
-import type { ContactObservation } from './vehicle-contact.js';
+import type { ContactObservation, TireGround } from './vehicle-contact.js';
 
 export interface TireObservation {
   readonly longitudinalVelocity: number;
@@ -26,6 +26,8 @@ export interface TireObservation {
   /** The part of the contact that slides: the slip over the peak slip `theta`, 1 at and past the peak. */
   readonly slidingFraction: number;
   readonly surface: string | null;
+  /** Each of its tires' ground, one or, with a track, left and right; empty while it transmits no force. */
+  readonly grounds: readonly TireGround[];
 }
 type MutableTire = { -readonly [Key in keyof TireObservation]: TireObservation[Key] };
 
@@ -34,6 +36,8 @@ export interface VehicleTireObservation {
   readonly front: TireObservation;
   readonly rear: TireObservation;
 }
+
+const NO_GROUNDS: readonly TireGround[] = Object.freeze([]);
 
 /** A tire at rest under `load`, N, on no surface: a new record, its owner's alone. */
 const tireAtRest = (load: number): MutableTire => ({
@@ -48,6 +52,7 @@ const tireAtRest = (load: number): MutableTire => ({
   utilization: 0,
   slidingFraction: 0,
   surface: null,
+  grounds: NO_GROUNDS,
 });
 
 /** The tires of one vehicle, or of one copy of its observations, at rest under no load. */
@@ -93,4 +98,6 @@ function record(result: MutableTire, contact: ContactObservation, wheel: WheelSo
   result.utilization = loaded && capacity > 0 ? Math.hypot(fx, fy) / capacity / fall : 0;
   result.slidingFraction = loaded && capacity > 0 ? Math.min(1, theta) : 0;
   result.surface = loaded ? (contact.surface.material?.id ?? null) : null;
+  // Copied: the contact writes its own again in the next substep.
+  result.grounds = loaded ? contact.tires.map((tire) => ({ ...tire })) : NO_GROUNDS;
 }
