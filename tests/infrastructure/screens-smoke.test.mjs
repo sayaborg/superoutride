@@ -153,9 +153,8 @@ test('the front end screens render from the delivered content', async () => {
       setRoute() {},
       menuCommands: () => [],
       menuSound() {},
-      setBrightness: (eighths) => brightness.push(eighths),
+      beginFrame: (eighths) => brightness.push(eighths),
       holdFrame() {},
-      setThinning() {},
     },
     screen,
   );
