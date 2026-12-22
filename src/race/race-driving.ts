@@ -12,8 +12,19 @@ import { createCrossingCars } from './crossing-cars.js';
 import { createLaneDriving } from './lane-driving.js';
 import { laneIntent } from './lane-following.js';
 import { createRoadsideObjects } from './object-contacts.js';
-import { createPlannedDriverWorkspace, drivingDomainBefore, PLANNED_DRIVER, plannedSpeed } from './planned-driver.js';
-import { advancePresentVehicle, type createPresentVehicles, type PresentVehicle } from './present-vehicle.js';
+import {
+  createPlannedDriverWorkspace,
+  drivingDomainBefore,
+  PLANNED_DRIVER,
+  plannedSpeed,
+  type DrivingDomain,
+} from './planned-driver.js';
+import {
+  advancePresentVehicle,
+  type createPresentVehicles,
+  type PresentVehicle,
+  type VehicleDriving,
+} from './present-vehicle.js';
 import type { Competitor } from './race-field.js';
 import type { RaceStatus } from './race-judgement.js';
 import { recoverVehicle } from './recovery.js';
@@ -42,7 +53,6 @@ export function createRaceDriving(options: {
   const { setup, runtime, laneField, lapLength, road, playerSteering, progressSeconds } = options;
   const playerEntry = setup.entries[0]!;
   const playerId = playerEntry.id;
-  const playerModel = setup.mechanicsOf(playerEntry.vehicle).model;
   // Body contacts push present vehicles apart, by one face rule for every pair (fixed objects included); the run's
   // driving definition holds the spring-damper.
   const contactFaces = createContactFaces(runtime.readers.coordinates, setup.bodyContact);
@@ -92,14 +102,17 @@ export function createRaceDriving(options: {
     lapLength,
     sightAhead: PLANNED_DRIVER.lookahead,
   });
+  // A vehicle moved outside the mechanics begins its step where it is, not recovered.
+  const beginStep = (body: PresentVehicle) => {
+    Object.assign(body.previous, { s: body.vehicle.course.s, l: body.vehicle.course.l });
+    body.recovered = false;
+  };
   // One step along its way at its speed: the arc length moved in the Section's plan.
   const goOn = (c: Competitor, way: WayOff) => {
     const { body } = c;
     const end = wayEnd(way);
     let { s } = body.vehicle.course;
-    body.previous.s = s;
-    body.previous.l = body.vehicle.course.l;
-    body.recovered = false;
+    beginStep(body);
     let step = way.speed * SIM_DT;
     const ds = 0.25;
     while (step > 0 && s < end) {
@@ -122,9 +135,7 @@ export function createRaceDriving(options: {
     const { body } = c;
     const driving = body.driving!;
     const { s } = body.vehicle.course;
-    body.previous.s = s;
-    body.previous.l = body.vehicle.course.l;
-    body.recovered = false;
+    beginStep(body);
     laneField.carry(driving.intent, s);
     const speed = plannedSpeed(
       runtime.readers,
@@ -146,13 +157,14 @@ export function createRaceDriving(options: {
     });
   };
   const revving: DrivingInput = Object.freeze({ steering: 0, throttle: true, brake: false });
-  // READY holds every vehicle in its update; race time and rival driving start at GO, where free updates restore
-  // the fixed clutch capacity. Every driver waits through READY at full throttle and leaves at full throttle on GO
-  // (K, 2026-11-12): the rivals, and the player's vehicle when no input of the player's reaches it (null).
-  const hold = (body: PresentVehicle, input: DrivingInput, steering: DriverSteering) => {
+  // READY holds the grid, the player and every rival with a slot: in their update they stay where they are; race time and
+  // rival driving start at GO, where free updates restore the fixed clutch capacity. Every driver waits through READY at
+  // full throttle and leaves at full throttle on GO (K, 2026-11-12): the rivals, and the player's vehicle when no input
+  // of the player's reaches it.
+  const hold = (body: PresentVehicle, input: DrivingInput) => {
+    beginStep(body);
     body.step.input = input;
-    body.step.steering = steering;
-    updateVehicle(runtime.readers, body.vehicle, body.model, input, steering, true);
+    updateVehicle(runtime.readers, body.vehicle, body.model, input, body.step.steering, true);
   };
   // The AI's safety net (`countSafetyNet`): a driver asks for the player's manual recovery; with no free place behind
   // its vehicle, it asks again the next step.
@@ -179,60 +191,38 @@ export function createRaceDriving(options: {
   // limit pushed, each once; the camera owner consumes it before the next advance.
   const pushedIds: string[] = [];
   const stepObservation = { recovered: false, barriers: pushedIds as readonly string[] };
-  // The player's driving after its finish: its vehicle's run driver on the racing line, taken from where the vehicle is
-  // at the end of the step it finished in, planning a stop its runout distance past that station, within any Route
-  // terminal.
-  const takeoverDriver = setup.driverOf(playerEntry.vehicle);
-  const takeoverWorkspace = createPlannedDriverWorkspace();
-  const playerWidth = playerModel.compiledVehicle.footprint;
-  const takeoverIntent = laneIntent(playerWidth, LINE, 0);
-  const takeoverDomain = { start: 0, end: 0, terminal: null as number | null };
-  let stopS = Infinity;
-  const takeOver = (player: Competitor) => {
-    const { s, l } = player.actor.vehicle.course;
-    const offset = takeLine(laneField, takeoverIntent, s, l);
-    stopS = s + takeoverDriver.speedCap ** 2 / (2 * takeoverDriver.braking);
-    // The takeover drives the player's vehicle as a driver does, seen through the player's sighting.
-    player.body.driving = {
-      driver: takeoverDriver,
-      intent: takeoverIntent,
-      offset,
-      workspace: takeoverWorkspace,
-      target: (station: number) => laneField.targetL(station, takeoverIntent),
+  // The player's run driver: it drives the player's vehicle, on the racing line from where the player is then, while the
+  // composition asks (an advance without input) and after GOAL or ENDED, when the player's input no longer reaches the
+  // vehicle. It then plans a stop its runout distance past where the run ended, within any Route terminal.
+  const runDriver = setup.driverOf(playerEntry.vehicle);
+  const runDriving = ({ vehicle, model }: PresentVehicle): VehicleDriving => {
+    const { s, l } = vehicle.course;
+    const intent = laneIntent(model.compiledVehicle.footprint, LINE, 0);
+    return {
+      driver: runDriver,
+      intent,
+      offset: takeLine(laneField, intent, s, l),
+      workspace: createPlannedDriverWorkspace(),
+      target: (station: number) => laneField.targetL(station, intent),
       net: createSafetyNet(),
     };
   };
-  // Before GOAL the player's run driver drives the player when the composition asks (an advance without input), as
-  // the takeover does after GOAL, on the racing line from where the player is at the time.
-  const playerIntent = laneIntent(playerWidth, LINE, 0);
-  const playerWorkspace = createPlannedDriverWorkspace();
-  const handOver = (player: Competitor, driven: boolean) => {
-    if (!driven) {
-      player.body.driving = null;
-      return;
-    }
-    if (player.body.driving) return;
-    const { s, l } = player.actor.vehicle.course;
-    const offset = takeLine(laneField, playerIntent, s, l);
-    player.body.driving = {
-      driver: takeoverDriver,
-      intent: playerIntent,
-      offset,
-      workspace: playerWorkspace,
-      target: (station: number) => laneField.targetL(station, playerIntent),
-      net: createSafetyNet(),
-    };
+  const stopDomain = { start: 0, end: 0, terminal: null as number | null };
+  let stopS: number | null = null;
+  const handOver = (body: PresentVehicle, own: DrivingInput | null) => {
+    if (own) body.driving = null;
+    else body.driving ??= runDriving(body);
   };
-  // The player's input this step: its own, or its driver's. After GOAL the takeover drives the player and its input no
-  // longer reaches the vehicle; after GAME OVER the throttle is released and the steering and brake still apply.
-  // The player's steering rule this step: its own while its own input reaches the vehicle (running, or after GAME OVER),
-  // else its driver's rule.
-  const playerSteeringOf = (input: DrivingInput | null, status: RaceStatus) =>
-    input !== null && (status === 'RUNNING' || status === 'GAME_OVER') ? playerSteering : takeoverDriver.steering;
-  const playerInputOf = (player: Competitor, input: DrivingInput | null, status: RaceStatus): DrivingInput => {
-    if (status === 'RUNNING') return input ?? laneDriving.drive(player.body);
-    if (status === 'GAME_OVER') return { ...(input ?? laneDriving.drive(player.body)), throttle: false };
-    return laneDriving.drive(player.body, drivingDomainBefore(runtime.route, stopS, takeoverDomain));
+  // The Route up to the stop, once the run has ended by its finish or by the player.
+  const playerDomain = ({ vehicle }: PresentVehicle, over: boolean): DrivingDomain => {
+    if (!over) return runtime.route;
+    stopS ??= vehicle.course.s + runDriver.speedCap ** 2 / (2 * runDriver.braking);
+    return drivingDomainBefore(runtime.route, stopS, stopDomain);
+  };
+  // Holds the road loaded about the competitors in the run.
+  const holdRoad = (competitors: readonly Competitor[]) => {
+    const stations = competitors.filter((c) => c.present).map((c) => c.actor.vehicle.course.s);
+    runtime.refresh(Math.min(...stations), Math.max(...stations));
   };
   return Object.freeze({
     placement,
@@ -245,24 +235,8 @@ export function createRaceDriving(options: {
     get playerContacts() {
       return playerContacts;
     },
-    /** Opens a step: the last one's recovery and pushes are over. */
-    begin() {
-      stepObservation.recovered = false;
-      pushedIds.length = 0;
-    },
-    /** Closes a step: its contacts of the player's vehicle are published. */
-    end() {
-      playerContacts = contactLog.publish();
-    },
-    /** A standing start's READY step: every competitor is held. */
-    hold([player, ...rivals]: readonly Competitor[], input: DrivingInput | null) {
-      hold(player!.body, input ?? revving, playerSteering);
-      for (const { body, present } of rivals) if (present) hold(body, revving, body.driving!.driver.steering);
-    },
-    /** The player has finished: from its next step its run driver drives it to a stop. */
-    takeOver,
     /**
-     * Moves everyone one step: the player by `input`, held in READY, each rival and the `traffic` by its driver, and the
+     * Moves everyone one step: the player by `input`, each rival and the `traffic` by its driver, and the
      * loaded road with them. A running step also paces the rivals by their lead over the player, the progress the
      * standing ranks by; after the run ends they hold their pace.
      */
@@ -272,21 +246,14 @@ export function createRaceDriving(options: {
       input: DrivingInput | null,
       status: RaceStatus,
     ) {
-      const player = competitors[0]!,
-        rivals = competitors.slice(1);
-      if (status !== 'READY' && status !== 'GOAL') handOver(player, input === null);
+      const [player, ...rivals] = competitors as readonly [Competitor, ...Competitor[]];
+      const over = status === 'GOAL' || status === 'ENDED';
+      const own = over ? null : input;
+      pushedIds.length = 0;
+      handOver(player.body, own);
       // Drivers see the present vehicles as they stand at the step's start.
       laneDriving.observe();
-      const held = status === 'READY';
-      const playerInput = held ? null : playerInputOf(player, input, status);
-      let minS = Infinity,
-        maxS = -Infinity;
-      for (const { body, present } of competitors) {
-        if (!present) continue;
-        minS = Math.min(minS, body.vehicle.course.s);
-        maxS = Math.max(maxS, body.vehicle.course.s);
-      }
-      runtime.refresh(minS, maxS);
+      holdRoad(competitors);
       // Contact forces come from the state at the step's start and hold through it.
       contactFaces.beginStep();
       bodyContacts(road.vehicles);
@@ -301,8 +268,13 @@ export function createRaceDriving(options: {
             explosionSeed(setup.seed, body.id, sequence),
           );
       contactStarts.clear();
-      if (playerInput === null) hold(player.body, input ?? revving, playerSteering);
-      else move(player.body, playerInput, playerSteeringOf(input, status));
+      if (status === 'READY') hold(player.body, own ?? revving);
+      else {
+        // After GAME OVER the player's throttle is released; its steering and brake still apply.
+        const asked = own ?? laneDriving.drive(player.body, playerDomain(player.body, over));
+        const given = status === 'GAME_OVER' ? { ...asked, throttle: false } : asked;
+        move(player.body, given, own ? playerSteering : runDriver.steering);
+      }
       for (const c of rivals) {
         if (!c.present) continue;
         const { body, pacing } = c;
@@ -313,7 +285,8 @@ export function createRaceDriving(options: {
         // An approaching rival is where its rule placed it (the field's `approach`).
         if (c.standing.kind === 'onWay') goOn(c, c.standing.way);
         else if (c.standing.kind === 'driving')
-          if (c.standing.point) runPoint(c);
+          if (status === 'READY' && c.entry.slot) hold(body, revving);
+          else if (c.standing.point) runPoint(c);
           else move(body, laneDriving.drive(body));
       }
       // Traffic drives as rivals do.
@@ -322,13 +295,9 @@ export function createRaceDriving(options: {
       for (const body of road.vehicles) safetyNet(body, status === 'RUNNING');
       roadsideObjects.advance();
       crossingCars.advance();
-      for (const { body, present } of competitors) {
-        if (!present) continue;
-        minS = Math.min(minS, body.vehicle.course.s);
-        maxS = Math.max(maxS, body.vehicle.course.s);
-      }
-      runtime.refresh(minS, maxS);
-      if (!held) stepObservation.recovered = player.body.recovered;
+      holdRoad(competitors);
+      stepObservation.recovered = player.body.recovered;
+      playerContacts = contactLog.publish();
     },
     /** The ordinary recovery of the player toward its lane, asked by hand; false when it has no place to go. */
     recoverPlayer({ body }: Competitor): boolean {
