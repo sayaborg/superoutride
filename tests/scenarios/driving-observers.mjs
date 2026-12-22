@@ -38,7 +38,9 @@ const routeFootprint = ({ vehicle, model }) => ({
 
 /**
  * The replay's trace: every step's puffs (places, shapes and colors), competitors' and traffic's state and progress,
- * and camera, excluding wall-clock performance metrics and pixels. A replay from the same inputs repeats it.
+ * who takes part, by ID, with their explosions, the crossing cars and knocked objects, the step's events in order (race
+ * lines crossed, rivals joining and forking, the player's contacts) and camera, excluding wall-clock performance metrics
+ * and pixels. A replay from the same inputs repeats it.
  */
 export function replayTrace({ race, scene, puffs, competitors }) {
   const digest = createHash('sha256');
@@ -61,6 +63,22 @@ export function replayTrace({ race, scene, puffs, competitors }) {
         );
       }
       for (const t of race.traffic) digest.update(JSON.stringify([t.id, t.vehicle, t.step.state]));
+      const { player, rivals, traffic, crossings, knocked } = race.observe();
+      digest.update(
+        JSON.stringify([
+          [player, ...rivals, ...traffic].map(({ id, contactResponse }) => [id, contactResponse]),
+          crossings.map(({ id, course, yaw }) => [id, course.s, course.l, yaw]),
+          knocked.map(({ section, object, piece, state, s, l, y }) => [section.id, object, piece, state, s, l, y]),
+          race.events.map(({ competitorId, landmark, lap, timeSeconds }) => [
+            competitorId,
+            landmark.id,
+            lap,
+            timeSeconds,
+          ]),
+          race.presenceEvents,
+          race.playerContacts.starts,
+        ]),
+      );
       digest.update(JSON.stringify(camera));
     },
     evidence: () => ({ digest: digest.digest('hex') }),
@@ -294,6 +312,8 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
 export function runRules({ scenario, race, vehicle, competitors, setup, course, entry, slot }) {
   let ending = null,
     result = null;
+  // Who is in the run, and the opponent the player is ranked against.
+  const field = () => [...competitors.filter((c) => c.present).map((c) => c.id), race.opponent?.id ?? null];
   return {
     step({ tick, ended }) {
       const counted = competitors.filter((c) => c.present);
@@ -305,6 +325,7 @@ export function runRules({ scenario, race, vehicle, competitors, setup, course, 
           tick,
           seconds: race.outcome.endSeconds,
           position: playerPosition(race),
+          field: field(),
           progress: competitors.map((c) => [c.progress.s, c.progress.acceptedFinishCount]),
           rivalS: race.rivals.map((c) => c.actor.vehicle.course.s),
         };
@@ -317,6 +338,7 @@ export function runRules({ scenario, race, vehicle, competitors, setup, course, 
         );
         assert.equal(race.events.length, 0, 'events after the ending');
         assert.equal(playerPosition(race), ending.position, 'position changed after the ending');
+        assert.deepEqual(field(), ending.field, 'the field changed after the ending');
       }
     },
     verdict() {
