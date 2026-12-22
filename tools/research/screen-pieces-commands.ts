@@ -1,16 +1,16 @@
 /**
  * The grades' pieces solved from the ROM zips ([Original road data](../../docs/original-road-data.md#profile-from-the-originals-screen),
- * The pieces kept): `screen-pieces` solves every piece the originals' courses run and writes `screen-pieces.json`, or
- * with `--check` compares what it solves with the file and writes nothing. Solving them all takes some hours.
+ * The pieces kept): `screen-pieces` solves every piece the originals' courses run, then writes `screen-pieces.json` once,
+ * so that the file is always one whole solve's; with `--check` it compares what it solves with the file and writes
+ * nothing.
  */
 import { contractUnmet } from '../road-data/shared/conversion-errors.js';
 import { GRADE_PLACES, piecesCamera, STATION_PLACES } from '../road-data/shared/screen-pieces.js';
 import { heldKind, tableInputs } from '../road-data/out-run-hardware/table-grades.js';
-import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { requireInput } from '../authoring/authoring-error.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
-import { atomicWrite, namedOption, outsideOriginals } from '../node/authoring-io.js';
+import { atomicWrite, namedOption } from '../node/authoring-io.js';
 import { positionMetres, type ProgramClock } from '../road-data/out-run-hardware/clock.js';
 import { assembleEnduroRacerPrograms, ENDURO_RACER_ROMS } from '../road-data/enduro-racer/enduro-racer-rom.js';
 import {
@@ -61,8 +61,6 @@ import {
   round,
   UnsettledSolve,
   type AllowedRoads,
-  type RoundState,
-  type StageTrace,
 } from '../road-data/shared/screen-solve.js';
 import {
   assembleTurboOutrunPrograms,
@@ -148,7 +146,6 @@ export function solveWritten(
   frames: PieceFrames,
   rule: SolveRule,
   name: string,
-  trace?: (stage: string) => StageTrace,
 ): {
   readonly piece: WrittenPiece;
   readonly looks?: Readonly<Record<string, number>>;
@@ -168,14 +165,14 @@ export function solveWritten(
       throw error;
     }
   };
-  const solved = settling('rule', () => flattestRoad(measure, frames, rule.width, rule.allowed, trace));
+  const solved = settling('rule', () => flattestRoad(measure, frames, rule.width, rule.allowed));
   const { best, road, grades: g, looks } = solved;
   const { a, b, cell } = frames;
   const stretch = g.slice(a, b + 1);
   let starts: { grade: number; height: number } | undefined;
   if (rule.twoStarts) {
     const other = settling('flattest road from its best look', () =>
-      flattestWithin(measure, frames, best, rule.width, road, rule.allowed, trace?.('first')),
+      flattestWithin(measure, frames, best, rule.width, road, rule.allowed),
     ).slice(a, b + 1);
     const { grade, height } = apart(stretch, other, cell);
     if (grade > SAME_GRADE || height > SAME_HEIGHT)
@@ -198,33 +195,6 @@ export function solveWritten(
     ...(frames.beneath ? { beneath: frames.beneath.map((c) => c.map((v) => round(v, GRADE_PLACES))) } : {}),
   };
   return { piece, looks, ...(starts ? { starts } : {}) };
-}
-
-/**
- * A piece's traces in `dir` (`--trace`): each stage's lines, with the time, in its `trace.log`, and its state at its
- * last round's end in `<stage>.json`, kept for what the piece is solved from and by (`key`); a state of anything else is
- * not taken.
- */
-function fileTraces(dir: string, key: string) {
-  mkdirSync(dir, { recursive: true });
-  return (stage: string): StageTrace => {
-    const file = `${dir}/${stage}.json`;
-    return {
-      line: (entry) => appendFileSync(`${dir}/trace.log`, `${JSON.stringify({ stage, at: Date.now(), ...entry })}\n`),
-      load: () => {
-        try {
-          const kept = JSON.parse(readFileSync(file, 'utf8')) as { key: string; state: RoundState };
-          return kept.key === key ? kept.state : undefined;
-        } catch {
-          return undefined;
-        }
-      },
-      save: (state) => {
-        writeFileSync(`${file}.next`, JSON.stringify({ key, state }));
-        renameSync(`${file}.next`, file);
-      },
-    };
-  };
 }
 
 /** `frames` with the original's rows each moved by `rows`. */
@@ -402,11 +372,11 @@ const ENDURO_RACER_ABOUT =
   "the cycle start at or before the hill's start; its length in cycles), read through its level camera at this game's " +
   "focal length. A stretch starts at the camera's station when the road position is the stretch's first.";
 
-/** The options naming pieces: a piece is solved where one names it, every piece where none is given. */
+/** The options naming pieces to check: a piece is solved where one names it, every piece where none is given. */
 const SELECTORS = ['--table', '--cycle', '--hill', '--laps', '--course', '--piece'] as const;
 
 /**
- * A piece of the file's, by its name: solved where chosen, kept otherwise. `names` holds what each option naming it
+ * A piece of the file's, by its name, and its solve. `names` holds what each option naming it
  * calls it (`--piece` its name; a flag `yes`).
  */
 interface NextPiece {
@@ -418,11 +388,13 @@ interface NextPiece {
 /**
  * Which pieces to solve: every one, or those `--table` (narrowed by `--kmh` for a held one), `--cycle`, `--hill`,
  * `--laps` (FINAL LAP 2's four), `--course` and `--piece` name, each option given naming at least one (`namedOption`).
+ * A part is checked alone: the file is written whole, never a part of it among pieces of another solve.
  */
 function chosenPieces(options: RoadDataOptions, pieces: readonly NextPiece[]): ReadonlySet<NextPiece> {
   const given = SELECTORS.filter((name) => options.has(name));
   requireInput(!options.has('--kmh') || options.has('--table'), '/arguments/--kmh', '--kmh narrows --table');
   if (!given.length) return new Set(pieces);
+  requireInput(options.has('--check'), `/arguments/${given[0]}`, 'The pieces are written whole: --check checks a part');
   const named = (name: (typeof SELECTORS)[number] | '--kmh', among: readonly NextPiece[]) =>
     namedOption(
       options,
@@ -447,7 +419,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       '--piece': 'value',
       '--sensitivity': 'flag',
       '--starts': 'flag',
-      '--trace': 'value',
       ...zipOptions(OUTRUN_ROMS, TURBO_OUTRUN_ROMS, ENDURO_RACER_ROMS, FINAL_LAP_2_ROMS),
     },
     async function* (options) {
@@ -470,17 +441,9 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       const search = options.has('--sensitivity');
       // A piece solved from its frames, compared with the one kept, and with `--sensitivity` solved again from them shifted.
       const kepts = new Map(kept.originals.flatMap((o) => o.pieces.map((p) => [`${o.original}/${p.piece}`, p])));
-      const keptPiece = (original: string, name: string) => {
-        const old = kepts.get(`${original}/${name}`);
-        requireInput(old, `/${FILE}`, `${name} has no piece kept`);
-        return old;
-      };
       // Each original's rule (`ruleOf`): with `--starts` every chosen piece solved from two starts.
       const starts = options.has('--starts');
-      // With `--trace`, each piece solved leaves its traces in the directory, under its original's and its own name.
-      const traceDirectory = options.has('--trace') ? await outsideOriginals(options.get('--trace')!) : undefined;
       const take = (
-        original: string,
         head: Omit<KeptPiece, keyof WrittenPiece>,
         frames: PieceFrames,
         old: KeptPiece | undefined,
@@ -488,10 +451,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       ) => {
         const name = head.piece;
         const began = performance.now();
-        const traces = traceDirectory
-          ? fileTraces(`${traceDirectory}/${original}/${name}`, JSON.stringify({ inputs: head.inputs, rule }))
-          : undefined;
-        const solvedPiece = solveWritten(frames, rule, name, traces);
+        const solvedPiece = solveWritten(frames, rule, name);
         const piece: KeptPiece = { ...head, ...solvedPiece.piece };
         seconds[name] = round((performance.now() - began) / 1000, 1);
         if (solvedPiece.starts) startsApart[name] = solvedPiece.starts;
@@ -521,7 +481,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             const beneath = beneathOf(t.places, read, t.clock);
             const frames = beneath ? { ...read, beneath } : read;
             return take(
-              'outrun',
               { piece: name, inputs },
               frames,
               kepts.get(`outrun/${name}`),
@@ -537,7 +496,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
         names: { '--piece': 'cycle', '--cycle': 'yes' },
         solve: () =>
           take(
-            'enduro-racer',
             { piece: 'cycle', inputs, cycles: 1 },
             enduroRacerCycleFrames(screen, metres),
             kepts.get('enduro-racer/cycle'),
@@ -553,7 +511,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             const frames = enduroRacerHillFrames(screen, i + 1, metres, readStages(er).positions);
             const cycles = ((frames.b - frames.a) * frames.cellPositions) / CYCLE;
             return take(
-              'enduro-racer',
               { piece: name, inputs, cycles },
               frames,
               kepts.get(`enduro-racer/${name}`),
@@ -570,7 +527,6 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
         names: { '--piece': name, '--course': name, '--laps': 'yes' },
         solve: () =>
           take(
-            'final-lap-2',
             { piece: name, inputs: finalLap2Inputs(projection, slopes[c]!, fl2Metres), cycles: 1 },
             finalLap2LapFrames(projection, slopes[c]!, fl2Metres),
             kepts.get(`final-lap-2/${name}`),
@@ -601,42 +557,24 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
           pieces: laps,
         },
       ];
-      // The file as its pieces stand: each one taken so far, the others as kept, those with none kept and an original
-      // with none left out.
-      const taken = new Map<string, KeptPiece>();
-      const fileNow = (): PiecesFile => ({
+      // The file of the pieces `of` holds, by their original and name; an original with none left out.
+      const file = (of: ReadonlyMap<string, KeptPiece>): PiecesFile => ({
         about: ABOUT,
         camera: piecesCamera(),
         originals: originals
           .map(({ pieces, ...o }) => ({
             ...o,
-            pieces: pieces.flatMap((p) => {
-              const key = `${o.original}/${p.piece}`;
-              return taken.get(key) ?? kepts.get(key) ?? [];
-            }),
+            pieces: pieces.flatMap((p) => of.get(`${o.original}/${p.piece}`) ?? []),
           }))
           .filter((o) => o.pieces.length > 0),
       });
       const every = originals.flatMap((o) => o.pieces);
       const chosen = chosenPieces(options, every);
-      // The file's settings, all but its pieces' solutions (its texts, the camera, each original's scales, its pieces
-      // and their order), as the ROMs give them now: a part is solved or checked only where they are the kept file's, so
-      // that no part mixes pieces of other settings; otherwise every piece is.
-      const settled = formatSavedJson(fileNow()) === formatSavedJson(kept);
-      requireInput(
-        settled || chosen.size === every.length,
-        `/${FILE}`,
-        "The pieces' settings (the camera, the scales, the pieces or their order) are not the file's: solve every piece",
-      );
+      const taken = new Map<string, KeptPiece>();
       for (const { original, pieces } of originals)
         for (const next of pieces) {
-          if (!chosen.has(next)) {
-            taken.set(`${original}/${next.piece}`, keptPiece(original, next.piece));
-            continue;
-          }
+          if (!chosen.has(next)) continue;
           taken.set(`${original}/${next.piece}`, next.solve());
-          // Written as each piece is solved, so that a solve stopped keeps the pieces it has solved.
-          if (!check) await atomicWrite(FILE, formatSavedJson(fileNow()));
           yield {
             piece: next.piece,
             cells: cells[next.piece],
@@ -645,7 +583,10 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             ...(startsApart[next.piece] ? { starts: startsApart[next.piece] } : {}),
           };
         }
-      if (check)
+      if (check) {
+        // The file's settings, all but its pieces' solutions (its texts, the camera, each original's scales, its pieces
+        // and their order), as the ROMs give them now.
+        const settled = formatSavedJson(file(kepts)) === formatSavedJson(kept);
         requireInput(
           differ.length === 0 && settled,
           `/${FILE}`,
@@ -657,7 +598,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
           ].join('; ') +
             (search ? `; ${moved.map((d) => `${d.piece} (${d.metres} m)`).join(', ') || 'none'} move` : ''),
         );
-      else await atomicWrite(FILE, formatSavedJson(fileNow()));
+      } else await atomicWrite(FILE, formatSavedJson(file(taken)));
       yield {
         ok: true,
         checked: check,
