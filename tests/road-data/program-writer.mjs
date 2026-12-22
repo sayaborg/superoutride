@@ -1,6 +1,11 @@
-/** Writes a program's big-endian words: `put` from an address, `long` one of 32 bits. */
+/**
+ * Writes a program's big-endian words: `put` from an address, `long` one of 32 bits. A word past the program's end is a
+ * mistake of the test's, never lost.
+ */
 export const writer = (bytes) => {
-  const put = (at, words) =>
-    words.forEach((w, i) => ((bytes[at + 2 * i] = (w >> 8) & 0xff), (bytes[at + 2 * i + 1] = w & 0xff)));
-  return { put, long: (at, v) => put(at, [(v >>> 16) & 0xffff, v & 0xffff]) };
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return {
+    put: (at, words) => words.forEach((word, i) => view.setUint16(at + 2 * i, word)),
+    long: (at, value) => view.setUint32(at, value),
+  };
 };

@@ -10,12 +10,12 @@ import {
   objectScales,
   spritePixelUnits,
 } from '../../tools/road-data/cisco-heat/cisco-heat-objects.ts';
+import { writer } from './program-writer.mjs';
 
 /** A main program with its objects' routines and tables at the addresses CISCO HEAT's has: stage 1's list given. */
 function program(records) {
   const main = new Uint8Array(0x130000);
-  const put = (at, words) => words.forEach((w, i) => ((main[at + 2 * i] = w >> 8), (main[at + 2 * i + 1] = w & 0xff)));
-  const long = (at, v) => put(at, [v >>> 16, v & 0xffff]);
+  const { put, long } = writer(main);
   put(0xdaf2, [0x41fa, 0xd000 - 0xdaf4]); // lea $d000(pc), a0
   put(0xddfe, [0x206e, 0x000c]); // movea.l $c(a6), a0
   put(0xe0f0, [0x3c28, 0x000c]); // move.w $c(a0), d6
@@ -99,7 +99,7 @@ test("an object stands on its picture's bottom edge, its height over its road, i
 
 test("a stage's sprite colors are its list's entries from 48, each 16 words into its table", () => {
   const main = new Uint8Array(0x30000);
-  const put = (at, words) => words.forEach((w, i) => ((main[at + 2 * i] = w >> 8), (main[at + 2 * i + 1] = w & 0xff)));
+  const { put } = writer(main);
   put(0xed5e, [0x41fa, (0xd738 - 0xed60) & 0xffff, 0x2070, 0x2000, 0x3018]);
   put(0xed68, [0x43f9, 0x000b, 0xd600, 0x45f9, 0x0001, 0xab3c, 0x3218]);
   put(0xd738 + 4, [0x0002, 0x0000]); // stage 2's list at 0x20000
@@ -118,7 +118,7 @@ test("a stage's sprite colors are its list's entries from 48, each 16 words into
 
 test("a car's width is its rear frame's colored columns over the road's pixels a unit where it is drawn at its own size", () => {
   const main = new Uint8Array(0x130000);
-  const put = (at, words) => words.forEach((w, i) => ((main[at + 2 * i] = w >> 8), (main[at + 2 * i + 1] = w & 0xff)));
+  const { put } = writer(main);
   put(0x5cdc, [0x2d7c, 0x0000, 0x8b28, 0x0040]); // move.l #$8b28, $40(a6)
   put(0xce52, [0x41fa, 0xcedc - 0xce54]); // lea $cedc(pc), a0
   put(0xcedc, [0x1c]); // the rear frame

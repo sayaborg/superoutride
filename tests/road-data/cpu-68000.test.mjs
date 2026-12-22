@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Cpu68000 } from '../../tools/road-data/cpu/cpu-68000.ts';
+import { writer } from './program-writer.mjs';
 
 const RAM = 0x10000;
 const X = 16,
@@ -12,10 +13,7 @@ const X = 16,
 /** A CPU over `words` from address 0, a 4 KiB RAM at 0x10000 and the `regions` beside it. */
 function cpuOf(words, regions = []) {
   const program = new Uint8Array(0x400);
-  words.forEach((w, i) => {
-    program[2 * i] = w >> 8;
-    program[2 * i + 1] = w & 0xff;
-  });
+  writer(program).put(0, words);
   return new Cpu68000(program, new Uint8Array(0x1000), RAM, regions);
 }
 

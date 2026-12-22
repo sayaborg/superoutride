@@ -9,26 +9,18 @@ import {
   stagePalettes,
 } from '../../tools/road-data/cisco-heat/cisco-heat-road-colours.ts';
 import { rgb555Of } from '../../tools/road-data/jaleco/palette.ts';
-
-/** Words `words` at `at` of `bytes`. */
-const put = (bytes, at, words) =>
-  words.forEach((w, i) => ((bytes[at + 2 * i] = (w >> 8) & 0xff), (bytes[at + 2 * i + 1] = w & 0xff)));
-const putLong = (bytes, at, v) => put(bytes, at, [v >>> 16, v & 0xffff]);
+import { writer } from './program-writer.mjs';
 
 /** A road CPU's program with its rows' stripes at the addresses CISCO HEAT's has, its table at 0x2000. */
 function roadProgram() {
   const road = new Uint8Array(0x4000);
-  put(road, 0x161e, [0x2003, 0x80fc, 0x01fe, 0x4840, 0x33c0, 0x000c, 0x0084]); // road 1's divu.w #$1fe
-  put(road, 0x160e, [0x2003, 0x80fc, 0x01fe, 0x4840, 0x33c0, 0x000c, 0x0084]); // road 2's
-  put(
-    road,
-    0x19ac,
-    [0x41f9, 0, 0x2000, 0x322a, 0x001a, 0xd279, 0x000c, 0x0084, 0x0281, 0x0000, 0xfffe, 0x3230, 0x1800],
-  );
-  put(road, 0x19c6, [0x302a, 0x0018, 0x0240, 0x00ff, 0xd041]);
+  const { put } = writer(road);
+  put(0x161e, [0x2003, 0x80fc, 0x01fe, 0x4840, 0x33c0, 0x000c, 0x0084]); // road 1's divu.w #$1fe
+  put(0x160e, [0x2003, 0x80fc, 0x01fe, 0x4840, 0x33c0, 0x000c, 0x0084]); // road 2's
+  put(0x19ac, [0x41f9, 0, 0x2000, 0x322a, 0x001a, 0xd279, 0x000c, 0x0084, 0x0281, 0x0000, 0xfffe, 0x3230, 0x1800]);
+  put(0x19c6, [0x302a, 0x0018, 0x0240, 0x00ff, 0xd041]);
   // The stripes: word k is k.
   put(
-    road,
     0x2000,
     Array.from({ length: 0x800 }, (_, k) => k & 0x1f),
   );
@@ -70,18 +62,19 @@ const raw = (where, entry, pen) => (((where & 7) << 11) | ((entry & 0x7f) << 4) 
 /** A main program with its road layers' palettes and its sky's fade where CISCO HEAT's main has them. */
 function mainProgram() {
   const main = new Uint8Array(0x20000);
-  put(main, 0x2730, [0x41f9, BASE >>> 16, BASE & 0xffff]);
-  put(main, 0x2736, [0x43f9, 0x000b, 0xb800, 0x45f9, 0x000b, 0xc800, 0x303c, 0x01ff, 0x22d0, 0x24d8]);
-  put(main, 0xedce, [0x41fa, LIST - 0xedd0]);
-  put(main, 0xedfa, [0x2070, 0x0000, 0x2050]);
-  put(main, 0xee00, [0x0c79, 0x0002, 0x000f, 0x011a]);
-  put(main, 0xee0e, [0x45f9, 0x000b, 0xbd60]);
-  put(main, 0xee3e, [0x41f9, THIRD >>> 16, THIRD & 0xffff]);
-  put(main, 0xee48, [0x45f9, 0x000b, 0xb820, 0x47f9, 0x000b, 0xc820]);
+  const { put, long } = writer(main);
+  put(0x2730, [0x41f9, BASE >>> 16, BASE & 0xffff]);
+  put(0x2736, [0x43f9, 0x000b, 0xb800, 0x45f9, 0x000b, 0xc800, 0x303c, 0x01ff, 0x22d0, 0x24d8]);
+  put(0xedce, [0x41fa, LIST - 0xedd0]);
+  put(0xedfa, [0x2070, 0x0000, 0x2050]);
+  put(0xee00, [0x0c79, 0x0002, 0x000f, 0x011a]);
+  put(0xee0e, [0x45f9, 0x000b, 0xbd60]);
+  put(0xee3e, [0x41f9, THIRD >>> 16, THIRD & 0xffff]);
+  put(0xee48, [0x45f9, 0x000b, 0xb820, 0x47f9, 0x000b, 0xc820]);
   const pair = [0x24d0, 0x26d8];
   const next = [0x584a, 0x584b];
-  put(main, 0xee54, [...Array(7).fill(pair).flat(), ...next]);
-  put(main, 0xee7c, [
+  put(0xee54, [...Array(7).fill(pair).flat(), ...next]);
+  put(0xee7c, [
     0x3028,
     0x000c,
     ...Array(4).fill(pair).flat(),
@@ -93,7 +86,7 @@ function mainProgram() {
     0x000a,
     ...next,
   ]);
-  put(main, 0xeeb8, [
+  put(0xeeb8, [
     0x3028,
     0x000c,
     ...pair,
@@ -108,45 +101,41 @@ function mainProgram() {
     ...Array(3).fill(pair).flat(),
     ...next,
   ]);
-  put(main, 0xed52, [0x41fa, SKIES - 0xed54]);
-  put(main, 0xeda2, [0x43f9, 0x000b, 0xbf20, 0x45f9, 0x000b, 0xcf20]);
-  put(main, 0xeefe, [...Array(8).fill([0x24d0, 0x22d8]).flat(), 0x4e75]);
-  put(main, 0xdb16, [0x41fa, STARTS - 0xdb18]);
-  put(main, 0xdb1c, [0x2d70, 0x0000, 0x005a]);
-  put(main, 0xef82, [0x3d7c, 0x0600, 0x0054]);
-  put(main, 0xef9c, [0x7403]);
-  put(main, 0xefa4, [0x0c79, 0x0004, 0x000f, 0x011a]);
-  put(main, 0xefe2, [0x046e, 0x0010, 0x0054]);
+  put(0xed52, [0x41fa, SKIES - 0xed54]);
+  put(0xeda2, [0x43f9, 0x000b, 0xbf20, 0x45f9, 0x000b, 0xcf20]);
+  put(0xeefe, [...Array(8).fill([0x24d0, 0x22d8]).flat(), 0x4e75]);
+  put(0xdb16, [0x41fa, STARTS - 0xdb18]);
+  put(0xdb1c, [0x2d70, 0x0000, 0x005a]);
+  put(0xef82, [0x3d7c, 0x0600, 0x0054]);
+  put(0xef9c, [0x7403]);
+  put(0xefa4, [0x0c79, 0x0004, 0x000f, 0x011a]);
+  put(0xefe2, [0x046e, 0x0010, 0x0054]);
   // The base: 64 entries of 16 pens; each stage's colors, 14 entries of 14 pens; STAGE 3's entries 1 to 42; nine sets of
   // the sky's six entries a stage; each stage's fade's start.
   for (let e = 0; e < 64; e++)
     put(
-      main,
       BASE + 32 * e,
       Array.from({ length: 16 }, (_, p) => raw(0, e, p)),
     );
   for (let s = 0; s < 5; s++) {
-    putLong(main, LIST + 4 * s, LIST + 0x100 + 4 * s);
-    putLong(main, LIST + 0x100 + 4 * s, COLORS + 0x200 * s);
+    long(LIST + 4 * s, LIST + 0x100 + 4 * s);
+    long(LIST + 0x100 + 4 * s, COLORS + 0x200 * s);
     for (let k = 0; k < 14; k++)
       put(
-        main,
         COLORS + 0x200 * s + 28 * k,
         Array.from({ length: 14 }, (_, p) => raw(1 + s, k, p)),
       );
-    putLong(main, SKIES + 4 * s, SKIES + 0x100 + 0x800 * s);
+    long(SKIES + 4 * s, SKIES + 0x100 + 0x800 * s);
     for (let set = 0; set <= 8; set++)
       for (let e = 0; e < 6; e++)
         put(
-          main,
           SKIES + 0x100 + 0x800 * s + 192 * set + 32 * e,
           Array.from({ length: 16 }, (_, p) => raw(6, 8 * set + e, p)),
         );
-    putLong(main, STARTS + 4 * s, 100000 * (s + 1));
+    long(STARTS + 4 * s, 100000 * (s + 1));
   }
   for (let k = 0; k < 14; k++)
     put(
-      main,
       THIRD + 28 * k,
       Array.from({ length: 14 }, (_, p) => raw(7, k, p)),
     );
@@ -197,6 +186,6 @@ test("a stage's sky fades from its position over 96 ticks, over layer 0 and in S
   assert.equal(shownSkyFade(main, 0, 200000), null);
   assert.deepEqual(shownSkyFade(main, 4, 600000), skyFade(main, 4));
   assert.equal(shownSkyFade(main, 4, 500000), null);
-  put(main, 0xef82, [0x3d7c, 0x0500, 0x0054]);
+  writer(main).put(0xef82, [0x3d7c, 0x0500, 0x0054]);
   assert.throws(() => skyFade(main, 0), /fade/);
 });
