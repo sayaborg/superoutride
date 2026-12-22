@@ -24,6 +24,7 @@ import {
 import { sceneryReach } from '../out-run-hardware/strips.js';
 import { positionMetres, stripePeriod, type ProgramClock } from '../out-run-hardware/clock.js';
 import { CoursePath, type Pose } from '../shared/course-path.js';
+import { straightThrough } from '../shared/piecewise-linear.js';
 import { headingPlan, planFidelity, type PlanElement } from '../shared/heading-plan.js';
 import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
 import {
@@ -372,17 +373,8 @@ function leavingRoad(span: Span, line: CoursePath): LaidLeaving | null {
     (p, i, all) => i === 0 || p > all[i - 1]!,
   );
   if (positions.length < 2) return null;
-  const edges = positions.map((p) =>
-    traces.map((trace) => {
-      const u = along(p);
-      const i = Math.max(
-        1,
-        trace.findIndex((f) => f.u >= u),
-      );
-      const [a, b] = [trace[i - 1]!, trace[i]!];
-      return (a.l + ((b.l - a.l) * (u - a.u)) / (b.u - a.u || 1)) / UNIT_METRES;
-    }),
-  );
+  const lines = traces.map((trace) => straightThrough(trace.map((f) => [f.u, f.l])));
+  const edges = positions.map((p) => lines.map((line) => line.at(along(p)) / UNIT_METRES));
   return { from: leaving.from, to, side: leaving.side, edges };
 }
 
@@ -825,17 +817,11 @@ function sectionLanes(
     atStation,
   );
   const knotLines = widths.map((w) => laneLinesOf(span, w));
-  const written = (p: number) => {
-    const i = Math.max(0, Math.min(knots.length - 2, knots.findIndex((k) => k > p) - 1));
-    const [a, b] = [knotLines[i]!, knotLines[i + 1] ?? knotLines[i]!];
-    const t = knots[i + 1] === undefined ? 0 : (p - knots[i]!) / (knots[i + 1]! - knots[i]!);
-    const lines = new Map<string, { left: number; right: number }>();
-    for (const [lane, l] of a) {
-      const m = b.get(lane)!;
-      lines.set(lane, { left: l.left + (m.left - l.left) * t, right: l.right + (m.right - l.right) * t });
-    }
-    return lines;
-  };
+  const edge = (name: string, side: 'left' | 'right') =>
+    straightThrough(knots.map((p, i) => [p, knotLines[i]!.get(name)![side]] as const));
+  const lines = span.order.map((name) => ({ name, left: edge(name, 'left'), right: edge(name, 'right') }));
+  const written = (p: number): LaneLines =>
+    new Map(lines.map(({ name, left, right }) => [name, { left: left.at(p), right: right.at(p) }]));
   return { present, lanes, centerLateral, written, knots };
 }
 

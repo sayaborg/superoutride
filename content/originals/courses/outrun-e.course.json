@@ -28647,7 +28647,7 @@
         {
           "kind": "strip",
           "start": { "joint": "c0", "offset": 92.123701 },
-          "end": { "joint": "c4", "offset": -49.972375 },
+          "end": { "joint": "end", "offset": 0 },
           "left": { "lane": "f", "side": "right", "offset": -11.712676 },
           "right": { "lane": "f", "side": "right", "offset": -11.15493 },
           "color": null,
@@ -36448,6 +36448,24 @@
           "end": { "joint": "c9", "offset": -30.028568 },
           "left": { "lane": "a", "side": "left", "offset": 11.15493 },
           "right": { "lane": "f", "side": "right", "offset": 0.152113 },
+          "color": null,
+          "material": "KERB"
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "c9", "offset": -11.064857 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": { "lane": "f", "side": "right", "offset": -11.712676 },
+          "right": { "lane": "a", "side": "left", "offset": -0.405634 },
+          "color": null,
+          "material": "KERB"
+        },
+        {
+          "kind": "strip",
+          "start": { "joint": "c9", "offset": -11.064857 },
+          "end": { "joint": "end", "offset": 0 },
+          "left": { "lane": "f", "side": "right", "offset": 0.405634 },
+          "right": { "lane": "a", "side": "left", "offset": 11.712676 },
           "color": null,
           "material": "KERB"
         }

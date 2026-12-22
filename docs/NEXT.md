@@ -39,8 +39,6 @@ To do, in order:
   pieces apart from their pictures, a Section's outer edges made once.
 - AT-5, a run's step: its result comes from the state at its start alone, not from the vehicles' order, an earlier
   calculation or the step's length, and a plan that cannot run is refused before it runs.
-- AT-9, the ROM conversions of SEGA's, NAMCO's and KONAMI's originals: what the ROMs hold is read and checked once and
-  handed on as values, and what is placed is counted from the outputs.
 
 ## Stage AX — The fourth audit, by principles
 
