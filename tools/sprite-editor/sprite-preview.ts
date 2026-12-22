@@ -3,7 +3,7 @@ import { createSpritePalette, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage }
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createLogicalFrame, pixelsPerMeterAtDepth } from '../../src/view/display-scale.js';
 import { drawScaledSprite, spriteSizeAt } from '../../src/view/sprite.js';
-import { groundShadowSpans, layOnGround, type GroundFrame } from '../../src/view/ground-pictures.js';
+import { groundShadowSpans, layOnGround, type GroundShadow } from '../../src/view/ground-pictures.js';
 import { make } from '../browser-shared/dom.js';
 
 /** The depths a preview offers, in metres. */
@@ -91,8 +91,7 @@ export function createRoadPreview() {
     centerX: frames[0]!.surface.width / 2,
     centerY: horizonRow,
   };
-  const shadows: GroundFrame[] = [],
-    pool: GroundFrame[] = [];
+  const shadows: GroundShadow[] = [];
   const spans: number[] = [];
   // The picture asked for, the one last drawn, and whether the frames are on the screen.
   type Wanted = { readonly asset: CourseImage; readonly palette: string };
@@ -140,8 +139,6 @@ export function createRoadPreview() {
         { sRender: depth, x: 0, y: 0, z: depth, asset: colored, shadow: { s: depth, l: 0, raise: 0 } },
         [],
         shadows,
-        pool,
-        0,
         camera,
         1,
         spriteSizeAt(colored, ppm),

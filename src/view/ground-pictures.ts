@@ -9,7 +9,13 @@ import {
   type SpriteExtend,
   type SpriteFrame,
 } from '../image/sprite.js';
-import { pictureCameraDistance, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
+import {
+  PICTURE_CAMERA,
+  pictureCameraDistance,
+  pictureDepthAt,
+  pictureRowsAt,
+  pictureTexelAcross,
+} from '../image/picture-camera.js';
 import type { SoftwareSurface } from './software-surface.js';
 import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
 import type { SpriteShadowPlace } from './course-sprite.js';
@@ -18,87 +24,65 @@ import { levelScale } from './sprite.js';
 
 export { GROUND_ROW_METERS_PER_TEXEL } from '../image/sprite.js';
 
-/**
- * A frame lying on the road of a ruler (Pictures on the road); rows `[rowFrom, rowTo)` of it lie, its texel (u, v)
- * counted from its top-left corner and its base point (u₀ + 0.5, v₀ + 0.5) at station `s` and lateral `l`.
- *
- * A frame the picture camera drew (`distance` > 0) lies where that camera saw it, the camera of its size `k` (`40 / 2^k`
- * texels per metre) `distance` = `6·2^k` m behind and `H` = 2 m above its base point, focal length `f` = 240 px: its
- * texel row `v` lies at depth `z(v) = f·H / (q + v − v₀ − 0.5)` from that camera, `q = f·H / distance`, station
- * `s + z(v) − distance`, a texel `z(v) / f` m across; rows at or above the camera's horizon do not lie.
- *
- * A shadow the game casts (`SpriteFrame.cast`, `distance` 0) lies on the road's own grid: its texel row `v` at station
- * `sTop − v × along`, a texel `1 / texelsPerMeter` across, `lLeft` its left edge.
- *
- * A shadow drawn with its picture (`screen`) lies on the screen as its picture stands: its texel row `v` on the display
- * rows from `top + v × scaleY`, its columns from `left`, `scaleX` a texel; it darkens only the ground rows of its own
- * road within its reach, `[sNear, sFar]`.
- *
- * A picture's (`palette`) is drawn in its colors, a shadow's (`palette` null) darkens what lies beneath it. It continues
- * sideways as its picture, `pictureWidth` texels wide, does (`extend`).
- */
-export interface GroundFrame {
-  frame: SpriteFrame;
-  palette: readonly number[] | null;
-  extend: SpriteExtend | null;
-  pictureWidth: number;
-  /** The picture camera's distance behind the base point, 0 for a frame on the road's grid. */
-  distance: number;
-  /** A shadow drawn with its picture: its frame's left and top edges on the screen and a texel's pixels across and down. */
-  screen: boolean;
-  left: number;
-  top: number;
-  scaleX: number;
-  scaleY: number;
-  /** The base point across and down, `u₀ + 0.5` and `v₀ + 0.5`, and its lateral. */
-  u: number;
-  v: number;
-  l: number;
-  /** On the road's grid: its texels per metre across, metres per texel row along, top edge's station, left edge. */
-  texelsPerMeter: number;
-  along: number;
-  sTop: number;
-  lLeft: number;
-  rowFrom: number;
-  rowTo: number;
-  /** The stations its lying rows span, `[sNear, sFar]`. */
-  sNear: number;
-  sFar: number;
-  /** Its base point's station. */
-  s: number;
-  /** Its picture's place among the Route's pictures: pictures lying on one ground row draw by it (`lyingOrder`). */
-  placement: number;
+/** What every frame lying on the road of a ruler (Pictures on the road) has, whatever its coordinates. */
+interface LyingFrame {
+  readonly frame: SpriteFrame;
+  /** How it continues sideways, as its picture does. */
+  readonly extend: SpriteExtend | null;
+  /** The stations it lies on, `[sNear, sFar]`. */
+  readonly sNear: number;
+  readonly sFar: number;
 }
 
-/** A ground frame to fill, reused frame to frame. */
-const createGroundFrame = (): GroundFrame => ({
-  frame: null!,
-  palette: null,
-  extend: null,
-  pictureWidth: 0,
-  distance: 0,
-  screen: false,
-  left: 0,
-  top: 0,
-  scaleX: 0,
-  scaleY: 0,
-  u: 0,
-  v: 0,
-  l: 0,
-  texelsPerMeter: 0,
-  along: 0,
-  sTop: 0,
-  lLeft: 0,
-  rowFrom: 0,
-  rowTo: 0,
-  sNear: 0,
-  sFar: 0,
-  s: 0,
-  placement: 0,
-});
+/**
+ * A picture's lying rows, from `rowFrom` down, where the picture camera saw them: the camera of a course image's one
+ * size, `PICTURE_CAMERA`, `D` behind and `H` above the base point, which is (u, v) counted from the frame's top-left
+ * corner, at station `s` and lateral `l`. Texel row `v'` lies at depth `z = f·H / (f·H / D + v' − v)` from that camera,
+ * station `s + z − D`, a texel `z / f` m across; rows at or above the camera's horizon do not lie. It is drawn in its
+ * colors.
+ */
+export interface LyingPicture extends LyingFrame {
+  readonly kind: 'picture';
+  readonly palette: readonly number[];
+  /** Its picture's place among the Route's pictures: pictures lying on one ground row draw by it (`lyingOrder`). */
+  readonly placement: number;
+  readonly s: number;
+  readonly l: number;
+  readonly u: number;
+  readonly v: number;
+  readonly rowFrom: number;
+}
 
-/** The ground beneath a picture's base point, projected; reused. */
-const beneath = { x: 0, y: 0, scale: 0, depth: 0, cameraRightDistance: 0 };
+/**
+ * A shadow the game cast (`SpriteFrame.cast`), on the road's own grid: its texel row `v` at station `sTop − v × along`,
+ * a texel `1 / texelsPerMeter` across from its left edge `lLeft`; its rows `[rowFrom, rowTo)` lie.
+ */
+interface CastShadow extends LyingFrame {
+  readonly kind: 'cast';
+  readonly pictureWidth: number;
+  readonly texelsPerMeter: number;
+  readonly along: number;
+  readonly sTop: number;
+  readonly lLeft: number;
+  readonly rowFrom: number;
+  readonly rowTo: number;
+}
+
+/**
+ * A shadow drawn with its picture, on the screen as its picture stands: its frame's left and top edges and a texel's
+ * pixels across and down. It darkens only the ground rows of its own road within its reach.
+ */
+interface DrawnShadow extends LyingFrame {
+  readonly kind: 'drawn';
+  readonly pictureWidth: number;
+  readonly left: number;
+  readonly top: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+}
+
+/** A shadow on the ground, darkening what lies beneath it. */
+export type GroundShadow = CastShadow | DrawnShadow;
 
 /**
  * A picture at station `sRender`; on the road, with its lateral `l` there, it lays its rows below its base point on it.
@@ -117,148 +101,138 @@ interface GroundPlaced {
   readonly shadow: SpriteShadowPlace | null;
 }
 
-/**
- * Fill `out` with `frame`, of size `level`, its base point (u₀, v₀) at station `s` and lateral `l`, its rows
- * `[rowFrom, rowTo)` lying; false when none of them can lie.
- */
-function fill(
-  out: GroundFrame,
-  frame: SpriteFrame,
-  level: number,
-  palette: readonly number[] | null,
-  asset: SpriteAsset,
-  s: number,
-  l: number,
-  u0: number,
-  v0: number,
-  rowFrom: number,
-  rowTo: number,
-): boolean {
-  const u = u0 + 0.5,
-    v = v0 + 0.5;
-  out.frame = frame;
-  out.palette = palette;
-  out.extend = asset.extend ?? null;
-  out.pictureWidth = asset.levels[level]!.width;
-  out.u = u;
-  out.v = v;
-  out.l = l;
-  out.rowFrom = rowFrom;
-  out.rowTo = rowTo;
-  out.s = s;
-  out.screen = false;
-  if (frame.cast) {
-    // The road's grid, coarser by 2^k at size k.
-    const along = GROUND_ROW_METERS_PER_TEXEL * 2 ** level;
-    out.distance = 0;
-    out.texelsPerMeter = SPRITE_SOURCE_TEXELS_PER_METER / 2 ** level;
-    out.along = along;
-    out.sTop = s + v * along;
-    out.lLeft = l - u / out.texelsPerMeter;
-    out.sFar = out.sTop - rowFrom * along;
-    out.sNear = out.sTop - rowTo * along;
-    return rowFrom < rowTo;
-  }
-  // The picture camera's distance, and the stations where it saw the frame's row edges.
-  const distance = pictureCameraDistance(level);
-  out.distance = distance;
-  out.sFar = s + pictureDepthAt(rowFrom - v, distance) - distance;
-  out.sNear = s + pictureDepthAt(rowTo - v, distance) - distance;
-  return rowFrom < rowTo && out.sNear < Infinity;
+/** The rows the picture `asset` lays on the road at station `s` and lateral `l`; null where none of them can lie. */
+function lyingPicture(asset: SpriteAsset, s: number, l: number, placement: number): LyingPicture | null {
+  const frame = asset.levels[0]!,
+    rowFrom = spriteLyingFrom(asset),
+    v = frame.anchorY + 0.5,
+    { distance } = PICTURE_CAMERA;
+  const sNear = s + pictureDepthAt(frame.height - v, distance) - distance;
+  if (!(rowFrom < frame.height && sNear < Infinity)) return null;
+  return {
+    kind: 'picture',
+    frame,
+    extend: asset.extend ?? null,
+    sNear,
+    sFar: s + pictureDepthAt(rowFrom - v, distance) - distance,
+    palette: frame.paletteRgb555,
+    placement,
+    s,
+    l,
+    u: frame.anchorX + 0.5,
+    v,
+    rowFrom,
+  };
 }
 
 /**
- * The frames `sprite` lays on the road, pushed to `pictures` and `shadows` from `pool`, `used` of it taken already;
- * returns how many are taken. A picture on the road lays its rows below its base point, every row of an image that all
- * lies, at its full size, where the picture camera saw them (`GroundFrame`). Every picture that casts a shadow lays its
- * size `shadowLevel`'s at its shadow place (`SpriteShadowPlace`), the way its shadow was made
- * ([Shadows](../../docs/architecture.md#shadows)):
- *
- * - A shadow drawn with its picture (a vehicle's, not `cast`), lit from straight above, lies as its picture stands seen
- *   by `camera`: at its picture's size and scale, its height drawn at `heightRatio`, its base point where the ground
- *   beneath its picture's base point, `raise` below it, is seen; it darkens the ground rows of its own road within its
- *   reach of its base point's station.
- * - A shadow the game cast from its picture (`castBoardShadow`) lies on the road's grid, moved by the road's light, its
- *   base point at `s₀ + raise·B` and `l₀ + raise·A`, `A` and `B` the light's shift across and along the road
- *   (`BOARD_SHADOW_SHIFT`); a sunk picture's shadow only its rows cast from above the ground. On a `reversed` ruler the
- *   shift is `−A` and `−B`, the road's light read the other way, and a course picture's shadow is its own turned half
- *   round (`turned`).
+ * The shadow `frame` the game cast from size `level` of `asset` at `place`, moved by the road's light, its base point at
+ * `s₀ + raise·B` and `l₀ + raise·A`, `A` and `B` the light's shift across and along the road (`BOARD_SHADOW_SHIFT`); a
+ * sunk picture's only its rows cast from above the ground, null where it has none. On a `reversed` ruler the shift is
+ * `−A` and `−B`, the road's light read the other way, and a course picture's shadow is its own turned half round
+ * (`turned`).
+ */
+function castShadow(
+  asset: SpriteAsset,
+  frame: SpriteFrame,
+  level: number,
+  place: SpriteShadowPlace,
+  reversed: boolean,
+): CastShadow | null {
+  // The road's grid, coarser by 2^k at size k.
+  const along = GROUND_ROW_METERS_PER_TEXEL * 2 ** level,
+    texelsPerMeter = SPRITE_SOURCE_TEXELS_PER_METER / 2 ** level;
+  const { raise } = place,
+    light = reversed ? -raise : raise,
+    shift = light * BOARD_SHADOW_SHIFT.along;
+  // A sunk picture's frame rows over the last `|shift|` metres of road toward its base point are cast from below the
+  // ground: none is drawn. They are the frame's bottom rows, or its top rows once turned on the reversed ruler.
+  const kept = raise < 0 ? Math.max(0, Math.ceil(frame.height - Math.abs(shift) / along - 1e-9)) : frame.height;
+  if (kept === 0) return null;
+  const rowFrom = reversed ? frame.height - kept : 0,
+    rowTo = reversed ? frame.height : kept,
+    sTop = place.s + shift + (frame.anchorY + 0.5) * along;
+  return {
+    kind: 'cast',
+    frame,
+    extend: asset.extend ?? null,
+    pictureWidth: asset.levels[level]!.width,
+    sNear: sTop - rowTo * along,
+    sFar: sTop - rowFrom * along,
+    texelsPerMeter,
+    along,
+    sTop,
+    lLeft: place.l + light * BOARD_SHADOW_SHIFT.across - (frame.anchorX + 0.5) / texelsPerMeter,
+    rowFrom,
+    rowTo,
+  };
+}
+
+/**
+ * The shadow `frame` drawn with size `level` of the picture `sprite` stands as, seen by `camera`: at its picture's size
+ * and scale, its height drawn at `heightRatio`, its base point where the ground beneath the picture's, `raise` below it,
+ * is seen; null behind the camera. It darkens the ground rows within its reach of its base point's station: the farthest
+ * ground the picture camera drew it on, its rows' along and its widest row's across.
+ */
+function drawnShadow(
+  sprite: GroundPlaced,
+  frame: SpriteFrame,
+  level: number,
+  place: SpriteShadowPlace,
+  camera: PseudoCamera,
+  heightRatio: number,
+): DrawnShadow | null {
+  if (!(pseudoDepth(place.s, camera.s) > 0)) return null;
+  const { asset } = sprite,
+    u = frame.anchorX + 0.5,
+    v = frame.anchorY + 0.5;
+  const at = pseudoProject({ x: sprite.x, y: sprite.y - place.raise, z: sprite.z, s: place.s }, camera);
+  const scaleX = levelScale(at.scale, level),
+    scaleY = scaleX * heightRatio;
+  const distance = pictureCameraDistance(level),
+    far = pictureDepthAt(-v, distance),
+    near = pictureDepthAt(frame.height - v, distance);
+  const across = Math.max(u, frame.width - u) * pictureTexelAcross(far),
+    reach = Math.hypot(Math.max(far - distance, distance - near), across);
+  return {
+    kind: 'drawn',
+    frame,
+    extend: asset.extend ?? null,
+    pictureWidth: asset.levels[level]!.width,
+    sNear: place.s - reach,
+    sFar: place.s + reach,
+    left: at.x - u * scaleX,
+    top: at.y - v * scaleY,
+    scaleX,
+    scaleY,
+  };
+}
+
+/**
+ * Lay what `sprite` lays on the road into `pictures` and `shadows`. A picture on the road lays its rows below its base
+ * point, every row of an image that all lies, at its full size. Every picture that casts a shadow lays its size
+ * `shadowLevel`'s at its shadow place (`SpriteShadowPlace`), the way its shadow was made
+ * ([Shadows](../../docs/architecture.md#shadows)): cast by the game on the road's grid, read on a `reversed` ruler or its
+ * own, or drawn with its picture, as that stands seen by `camera`, its height drawn at `heightRatio`.
  */
 export function layOnGround(
   sprite: GroundPlaced,
-  pictures: GroundFrame[],
-  shadows: GroundFrame[],
-  pool: GroundFrame[],
-  used: number,
+  pictures: LyingPicture[],
+  shadows: GroundShadow[],
   camera: PseudoCamera,
   heightRatio: number,
   shadowLevel = 0,
   reversed = false,
-): number {
-  const { asset, sRender: s, l } = sprite;
-  if (l !== undefined) {
-    const level = asset.levels[0]!;
-    const from = spriteLyingFrom(asset);
-    const out = (pool[used] ??= createGroundFrame());
-    if (fill(out, level, 0, level.paletteRgb555, asset, s, l, level.anchorX, level.anchorY, from, level.height)) {
-      out.placement = sprite.placement ?? 0;
-      pictures.push(out);
-      used++;
-    }
-  }
+): void {
+  const { asset, sRender, l, shadow: place } = sprite;
+  const picture = l === undefined ? null : lyingPicture(asset, sRender, l, sprite.placement ?? 0);
+  if (picture) pictures.push(picture);
   const frame = asset.levels[shadowLevel]!.shadow;
-  if (sprite.shadow && frame && !frame.cast) {
-    // Where its picture stands, a shadow drawn with it, seen beneath its base point: none behind the camera.
-    const place = sprite.shadow;
-    if (!(pseudoDepth(place.s, camera.s) > 0)) return used;
-    const out = (pool[used] ??= createGroundFrame());
-    fill(out, frame, shadowLevel, null, asset, place.s, place.l, frame.anchorX, frame.anchorY, 0, frame.height);
-    const at = pseudoProject({ x: sprite.x, y: sprite.y - place.raise, z: sprite.z, s: place.s }, camera, beneath);
-    out.screen = true;
-    out.scaleX = levelScale(at.scale, shadowLevel);
-    out.scaleY = out.scaleX * heightRatio;
-    out.left = at.x - out.u * out.scaleX;
-    out.top = at.y - out.v * out.scaleY;
-    // Its reach: the farthest ground the picture camera drew it on from its base point, its rows' along and its widest
-    // row's across.
-    const across = Math.max(out.u, frame.width - out.u) * pictureTexelAcross(out.sFar - place.s + out.distance),
-      reach = Math.hypot(Math.max(out.sFar - place.s, place.s - out.sNear), across);
-    out.sNear = place.s - reach;
-    out.sFar = place.s + reach;
-    shadows.push(out);
-    return used + 1;
-  }
-  if (sprite.shadow && frame) {
-    // The light is the road's: a ruler reading the road the other way reads its shift the other way too.
-    const raise = sprite.shadow.raise,
-      light = reversed ? -raise : raise,
-      across = light * BOARD_SHADOW_SHIFT.across,
-      along = light * BOARD_SHADOW_SHIFT.along,
-      row = GROUND_ROW_METERS_PER_TEXEL * 2 ** shadowLevel;
-    // A sunk picture's frame rows over the last `|along|` metres of road toward its base point are cast from below the
-    // ground: none is drawn. They are the frame's bottom rows, or its top rows once turned on the reversed ruler.
-    const kept = raise < 0 ? Math.max(0, Math.ceil(frame.height - Math.abs(along) / row - 1e-9)) : frame.height;
-    const out = (pool[used] ??= createGroundFrame());
-    if (
-      fill(
-        out,
-        frame,
-        shadowLevel,
-        null,
-        asset,
-        sprite.shadow.s + along,
-        sprite.shadow.l + across,
-        frame.anchorX,
-        frame.anchorY,
-        reversed ? frame.height - kept : 0,
-        reversed ? frame.height : kept,
-      )
-    ) {
-      shadows.push(out);
-      used++;
-    }
-  }
-  return used;
+  if (!place || !frame) return;
+  const shadow = frame.cast
+    ? castShadow(asset, frame, shadowLevel, place, reversed)
+    : drawnShadow(sprite, frame, shadowLevel, place, camera, heightRatio);
+  if (shadow) shadows.push(shadow);
 }
 
 /** A ground row: its route station, display row and its ground's two points one metre each side of its centre line. */
@@ -273,8 +247,8 @@ interface GroundLine {
 const across = { row: 0, left: 0, scaleX: 0 };
 
 /** Where `ground`'s texels meet `line`'s pixels at fineness `k`, in `across`; false where none of its rows is there. */
-function meet(ground: GroundFrame, line: GroundLine, k: number): boolean {
-  if (ground.screen) {
+function meet(ground: LyingPicture | GroundShadow, line: GroundLine, k: number): boolean {
+  if (ground.kind === 'drawn') {
     const v = (pixelCentre(line.y, k) - ground.top) / ground.scaleY;
     if (!(v >= 0 && v < ground.frame.height)) return false;
     across.row = Math.floor(v);
@@ -285,7 +259,7 @@ function meet(ground: GroundFrame, line: GroundLine, k: number): boolean {
   // The row's laterals run linearly from -1 at `xGroundL` to 1 at `xGroundR`.
   const half = (line.xGroundR - line.xGroundL) / 2,
     centre = (line.xGroundL + line.xGroundR) / 2;
-  if (ground.distance === 0) {
+  if (ground.kind === 'cast') {
     const v = (ground.sTop - line.s) / ground.along;
     if (!(v >= ground.rowFrom && v < ground.rowTo)) return false;
     across.row = Math.floor(v);
@@ -294,10 +268,11 @@ function meet(ground: GroundFrame, line: GroundLine, k: number): boolean {
     return true;
   }
   // The row's depth from the picture camera, and the frame's row that camera saw there.
-  const z = line.s - ground.s + ground.distance;
+  const { distance } = PICTURE_CAMERA,
+    z = line.s - ground.s + distance;
   if (!(z > 0)) return false;
-  const v = ground.v + pictureRowsAt(z, ground.distance);
-  if (!(v >= ground.rowFrom && v < ground.rowTo)) return false;
+  const v = ground.v + pictureRowsAt(z, distance);
+  if (!(v >= ground.rowFrom && v < ground.frame.height)) return false;
   const metres = pictureTexelAcross(z);
   across.row = Math.floor(v);
   across.left = centre + (ground.l - ground.u * metres) * half;
@@ -312,7 +287,7 @@ function meet(ground: GroundFrame, line: GroundLine, k: number): boolean {
  */
 export function groundShadowSpans(
   line: GroundLine,
-  shadows: readonly GroundFrame[],
+  shadows: readonly GroundShadow[],
   width: number,
   out: number[],
   k: number,
@@ -439,7 +414,7 @@ export function frameRowSpans(
 export function paintGroundPictures(
   target: SoftwareSurface,
   line: GroundLine,
-  pictures: readonly GroundFrame[],
+  pictures: readonly LyingPicture[],
   shade: readonly number[],
   k: number,
 ): number {
@@ -451,7 +426,7 @@ export function paintGroundPictures(
     const picture = pictures[i]!;
     if (!meet(picture, line, k)) continue;
     const { frame, extend } = picture;
-    const palette = picture.palette!,
+    const palette = picture.palette,
       { row, left, scaleX } = across,
       pattern = frame.pattern,
       base = row * frame.width;
