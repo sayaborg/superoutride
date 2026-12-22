@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compileContent, compileRunInputs, deliverContent } from '../../tools/authoring/compile-content.ts';
+import { planMeasurement } from '../../tools/authoring/measure.ts';
+import { ENGINE_LOUDNESS_PATH } from '../../tools/authoring/engine-loudness.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
 import { COURSE_TEXTS_PATH } from '../../src/content/course-texts.js';
@@ -104,4 +106,22 @@ test('what a run of a course reads is the course and the vehicles of the content
     [...run.stages.keys()].filter((name) => !name.startsWith('course:')),
     ['places', 'sprites', 'materials', 'audio', 'engine-sounds', 'definitions'],
   );
+});
+
+test('a vehicle removed leaves the measured products with nothing measured again', async () => {
+  const { content } = compiled(whole);
+  const loudness = await readJson(ENGINE_LOUDNESS_PATH);
+  const left = { ...loudness, vehicles: [...loudness.vehicles, { ...loudness.vehicles[0], vehicleId: 'REMOVED' }] };
+  // As it is saved nothing is to change; with an entry no vehicle has, that entry alone goes.
+  for (const [edits, changes] of [
+    [[], []],
+    [
+      [[ENGINE_LOUDNESS_PATH, bytes(left)]],
+      [{ path: ENGINE_LOUDNESS_PATH, text: new TextDecoder().decode(await saved.read(ENGINE_LOUDNESS_PATH)) }],
+    ],
+  ]) {
+    const plan = await planMeasurement(await slice(edits), content, false);
+    assert.deepEqual(plan.jobs, []);
+    assert.deepEqual(plan.assemble(new Map()).changes, changes);
+  }
 });
