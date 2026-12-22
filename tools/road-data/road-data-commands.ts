@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { ORIGINALS_ROOT } from '../node/originals.js';
 import { inputError, requireInput } from '../authoring/authoring-error.js';
-import { options, outsideOriginals, reportError, type OptionKinds } from '../node/authoring-io.js';
+import { options, outsideContent, reportError, type OptionKinds } from '../node/authoring-io.js';
 import { namingSources } from './shared/conversion-errors.js';
 import { RomSet, type RomSource } from './shared/rom-set.js';
 import { readZip } from './shared/zip.js';
@@ -41,7 +41,7 @@ export const romDirectory = (source: RomSource) => `reference-media/${source.ori
 export const dumpDirectory = (source: RomSource) => `reference-media/${source.original}/rom-data`;
 /** Where a command's dumps of `source` are written and read: `--out`'s directory, or the original's dump directory. */
 export const dumpOutput = (options: RoadDataOptions, source: RomSource) =>
-  outsideOriginals(options.get('--out') ?? dumpDirectory(source));
+  outsideContent(options.get('--out') ?? dumpDirectory(source));
 
 /**
  * Where the originals' assets lie, each in its published path: a local build may use them in place of the published

@@ -7,7 +7,7 @@ import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { requireInput } from '../../authoring/authoring-error.js';
-import { applyContentChanges } from '../../node/node-content-store.js';
+import { openContent } from '../../node/node-content-store.js';
 import { ORIGINALS_ROOT } from '../../node/originals.js';
 import { commandSample, OUTRUN_SOUNDS, PCM_OUTPUT_RATE, samplePcm } from './outrun-sounds.js';
 import { assembleSound, OUTRUN_ROMS } from './outrun-rom.js';
@@ -49,11 +49,12 @@ export async function writeSounds(
   sounds: Iterable<readonly [recording: string, pcm: Int16Array]>,
   encode: (recording: string, pcm: Int16Array) => Promise<Uint8Array>,
 ): Promise<string[]> {
+  await mkdir(root, { recursive: true });
+  using originals = await openContent('npm run road-data -- outrun-sounds', 'author', root);
   const changes = [];
   for (const [recording, pcm] of sounds)
     changes.push({ path: `${recording}.m4a`, bytes: await encode(recording, pcm) });
-  await mkdir(root, { recursive: true });
-  await applyContentChanges(changes, root);
+  await originals.apply(changes);
   return changes.map((change) => change.path);
 }
 

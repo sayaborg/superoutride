@@ -18,9 +18,6 @@ function storeOf(files, failing = new Set()) {
         .map((path) => path.slice(directory.length + 1))
         .sort();
     },
-    async write() {
-      throw new Error('Reads only');
-    },
   };
 }
 

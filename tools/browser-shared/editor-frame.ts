@@ -180,7 +180,6 @@ async function start(
     read: (path: string) => view().read(path),
     list: (directory: string) => view().list(directory),
     paths: (directory: string) => view().paths(directory),
-    write: () => Promise.reject(new Error('Edit through the page')),
   });
 
   // Compiles run one at a time off the page's thread; an older result never replaces a newer one. Only a visible page
