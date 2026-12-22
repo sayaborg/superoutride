@@ -1,0 +1,22 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 4,
+  "visuals": {
+    "spriteSet": "golf-gti-16v",
+    "palette": "red",
+    "steeringPicture": "mod02",
+    "colorNames": { "red": "TORNADO RED", "white": "ALPINE WHITE", "black": "BLACK", "silver": "SILVER" }
+  },
+  "metadata": {
+    "manufacturer": "Volkswagen",
+    "model": "Golf GTI 16V",
+    "period": "1986-1989",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "officialLabel": "Mk2",
+    "selectedSpecification": ["small bumpers"],
+    "physicsAnchor": { "modelYear": "1988", "market": "European/ROW" }
+  }
+}

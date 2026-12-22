@@ -1,0 +1,22 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "bike",
+  "selectionOrder": 9,
+  "visuals": {
+    "spriteSet": "r80-gs-paris-dakar",
+    "palette": "yellow",
+    "steeringPicture": "top-bridge",
+    "colorNames": { "yellow": "YELLOW", "white": "WHITE", "red": "RED", "blue": "BLUE" }
+  },
+  "metadata": {
+    "manufacturer": "BMW",
+    "model": "R 80 G/S Paris-Dakar",
+    "period": "1984-1987",
+    "engine": "F2",
+    "engineKind": "4-stroke",
+    "officialLabel": null,
+    "selectedSpecification": [],
+    "physicsAnchor": { "modelYear": "1985", "market": "European/ROW" }
+  }
+}

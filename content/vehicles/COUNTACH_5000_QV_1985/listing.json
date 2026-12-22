@@ -1,0 +1,27 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 34,
+  "visuals": {
+    "spriteSet": "countach-5000-qv-1985",
+    "palette": "giallo-fly",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "rosso-siviglia": "ROSSO SIVIGLIA",
+      "giallo-fly": "GIALLO FLY",
+      "bianco-polo-park": "BIANCO POLO PARK",
+      "nero-tenebre": "NERO TENEBRE"
+    }
+  },
+  "metadata": {
+    "manufacturer": "Lamborghini",
+    "model": "Countach 5000 QV",
+    "period": "1985",
+    "engine": "V12",
+    "engineKind": "4-stroke",
+    "officialLabel": "5000 QV",
+    "selectedSpecification": ["Europe carburettors", "rear wing", "5MT"],
+    "physicsAnchor": { "modelYear": "1985", "market": "Europe" }
+  }
+}

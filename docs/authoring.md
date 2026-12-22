@@ -9,7 +9,7 @@ rule; nothing here restates one. Everything made is under `content/`; what a com
 | -------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | 1. Write the original      | [The workbench](development.md#workbench) and its editors, or a file                                 | A document's place by its JSON Pointer, as it is written                              |
 | 2. Check it                | The workbench's compile, or `npm run course -- compile <file>` for a course, `npm run build` for all | Each fault's document, JSON Pointer, code and message                                 |
-| 3. Make what is made of it | `npm run pictures -- <set>` and `npm run sprite -- import <name>` for pictures                       | What was written, or the recipe's fault                                               |
+| 3. Make what is made of it | `npm run pictures -- <ID>` and `npm run sprite -- import <name>` for pictures                        | What was written, or the recipe's fault                                               |
 | 4. Measure                 | `npm run measure -- generate`                                                                        | Each racing line, reference time and loudness that was stale, why, and what it is now |
 | 5. Check the whole         | `npm test`                                                                                           | Everything the release needs, the driving scenarios included                          |
 
@@ -48,26 +48,22 @@ An original's course is never written by hand: its conversion [raises it again](
 
 ## A vehicle
 
-A vehicle is its listing, `content/vehicle-listings/<ID>.json`, with a `selectionOrder` of its own, which names all it
-is made of ([Material, vehicle and driving documents](vehicle-physics.md#material-vehicle-and-driving-documents)).
-Several listings may name one mechanics document, sprite set or engine sound; a new vehicle needs only what is new:
+A vehicle is one folder, `content/vehicles/<ID>/`
+([Material, vehicle and driving documents](vehicle-physics.md#material-vehicle-and-driving-documents)). It always holds
+`listing.json`, with a `selectionOrder` of its own; the rest only where it is the vehicle's own. What is another's the
+listing names by that vehicle's ID, and nothing is copied:
 
-| To make                                       | Write beside its listing                                                                                                              |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Another color of a vehicle                    | No listing: a livery (a palette, of shapes) in its set's recipe, and the color's name in its listing's `colorNames`                   |
-| The same car in another role, as a police car | A sprite set, if it looks otherwise; the listing names the car's own mechanics and sound                                              |
-| A tune, as a DRIFT SPEC                       | A tune in `content/vehicles/<ID>.json`: its `base` and only the values it changes ([Calibration](calibration.md) owns their meanings) |
-| A car or motorcycle of its own                | Its mechanics in `content/vehicles/<ID>.json`, its engine sound, its sprite set and its sources, below                                |
+| To make                                       | Its folder holds beside `listing.json`                                                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Another color of a vehicle                    | No folder: a livery (a palette, of shapes) in the vehicle's `pictures.json`, and the color's name in its listing's `colorNames` |
+| The same car in another role, as a police car | `pictures.json`, if it looks otherwise                                                                                          |
+| A tune, as a DRIFT SPEC                       | `mechanics.json`, a tune: its `base` and only the values it changes ([Calibration](calibration.md) owns their meanings)         |
+| A car or motorcycle of its own                | `mechanics.json`, `sound.json` and `pictures.json`                                                                              |
 
-- **Engine sound**: `content/engine-sounds/<ID>.json`, its exhaust by the rules of
-  [Exhaust topologies](calibration.md#exhaust-topologies)
-  ([Observations and engine sounds](audio.md#observations-and-engine-sounds)).
-- **Sprite set**: a recipe in `content/vehicle-picture-sources/<set>.json`, from which `npm run pictures -- <set>`
-  writes `content/sprites/<set>.json` and a check sheet ([Pictures command](development.md#pictures-command)). It is
-  drawn from one of three sources: K's model, at a fixed commit of its own branch
-  ([Model solids](image-assets.md#model-solids)); four views, front, side, rear and top, kept beside the recipe
-  ([Vehicle picture generator](image-assets.md#vehicle-picture-generator)); or shapes
-  ([Shape solids](image-assets.md#shape-solids)). A set without a recipe is an original itself
+- **`sound.json`**: its exhaust by the rules of [Exhaust topologies](calibration.md#exhaust-topologies).
+- **`pictures.json`**: the recipe from which `npm run pictures -- <ID>` writes the sprite set the listing names and a
+  check sheet ([Pictures command](development.md#pictures-command)): of K's model, at a fixed commit of its own branch;
+  of four views beside it, `pictures-front.png`, `-side`, `-rear` and `-top`; or of shapes
   ([What each set is made from](image-assets.md#what-each-set-is-made-from)).
 - **Sources**: its section in the ledger of its kind ([Racing vehicles](racing-vehicles.md),
   [Road motorcycles](road-bikes.md), [Arcade car selections](chase-turbo-vehicles.md)): the evidence read, the values
@@ -96,14 +92,14 @@ Classes with a clock need their courses' reference times, which `npm run measure
 
 ## Changing a name and removing
 
-A file's name is its ID, so a new name is a new file and a changed reference wherever the old one is named. Remove the
-references first, then the file; the build names each reference left without its document, at its place.
+A file's name, and a vehicle's folder's, is its ID, so a new name is a new file and a changed reference wherever the old
+one is named. Remove the references first, then the file or folder; the build names each reference left without its document, at its place.
 
-| Removing  | Its references                                                                         | What it leaves to remove                                                                                   |
-| --------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| A course  | The classes' `courses`, its course-sound document's `courses`, other courses' joinings | Its entry in the course texts, and its images and sources no other course places                           |
-| A vehicle | The classes' `vehicles`, `entries` and `traffic`, courses' crossing cars               | Its mechanics, unless another listing or a tune names it; its sound and set likewise; its ledger's section |
-| A series  | The front end selection                                                                | Its picture and its sources, and its track, where no other names them                                      |
+| Removing  | Its references                                                                                                | What it leaves to remove                                                         |
+| --------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| A course  | The classes' `courses`, its course-sound document's `courses`, other courses' joinings                        | Its entry in the course texts, and its images and sources no other course places |
+| A vehicle | The classes' `vehicles`, `entries` and `traffic`, courses' crossing cars, the listings and tunes that name it | Its sprite set, unless another listing names it; its ledger's section            |
+| A series  | The front end selection                                                                                       | Its picture and its sources, and its track, where no other names them            |
 
 `npm run measure -- generate` then removes the measured products nothing owns. Before removing a sprite set, see
 [what it is made from](image-assets.md#what-each-set-is-made-from): one without a recipe cannot be made again, nor one

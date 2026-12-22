@@ -10,7 +10,7 @@ The [game-wide driving definition](../content/driving/default.json) is the sole 
 for cars and bikes in browser, race and tools, except that a vehicle's mechanics document may give its own tire and
 `wheelSlip`. The table documents that definition; it does not supply another set of defaults. The immutable record contains only authored numbers and choices,
 stored as versioned JSON. Derived radians, actuator rates and tire coefficients belong to admission.
-[Vehicle mechanics documents](../content/vehicles/) contain the per-vehicle mechanical data.
+The [vehicles' mechanics documents](../content/vehicles/) contain the per-vehicle mechanical data.
 
 DEV tunes the author-facing values below in their saved units; each grid wraps at its ends. A grid only places
 steps and never rejects a driving definition.
@@ -86,7 +86,7 @@ saved layout of [`formatSavedJson`](../src/content/saved-json.ts), which Prettie
 order, two-space indentation, 120 columns, a below-root value on one line when it fits unless it is an object holding
 more than primitives or an array Prettier always breaks, otherwise one entry per line with an array of numbers filling
 each line, and JSON's own number and string spelling. The files in
-`content/driving/` and `content/vehicles/` are kept in that layout, so an untuned export is
+`content/driving/` and the vehicles' `mechanics.json` are kept in that layout, so an untuned export is
 byte-identical to its content file, a tune's excepted: its export is the complete document the build makes of it.
 To adopt tuned values, replace `content/driving/default.json` (or a mechanics file; a tune's, with the values it
 gives) with the export and rebuild; admission, identity and generated references follow
@@ -208,7 +208,7 @@ screen.
 
 ## Vehicle values
 
-The [vehicle mechanics documents](../content/vehicles/) and [vehicle listings](../content/vehicle-listings/) are the
+The mechanics documents and listings in [the vehicles' folders](../content/vehicles/) are the
 sole authority for per-vehicle values. A mechanics document may give the vehicle its own tire and `wheelSlip` in place
 of the game-wide defaults ([Vehicle settings](#vehicle-settings)). A DRIFT SPEC vehicle's mechanics are a tune of a
 vehicle's in the catalog ([Material, vehicle and driving documents](vehicle-physics.md#material-vehicle-and-driving-documents)),
@@ -293,7 +293,7 @@ ratio is the geometric ratio from references; physics does not read it, and the 
 
 ## Exhaust topologies
 
-[Engine-sound documents](../content/engine-sounds/) write each exhaust as the exhaust kernel reads it: one diameter, the
+The [vehicles' engine-sound documents](../content/vehicles/) write each exhaust as the exhaust kernel reads it: one diameter, the
 bore of the real headers, and tubes from the valves to the mouths that have only a length. Where each exhaust, its valve
 included, comes from is [Audio](audio.md#observations-and-engine-sounds)'s rule: each document's `metadata.note` names
 its first-written exhaust in `sayaborg/callcutter`, which keeps its references. DEV's ENGINE SOUNDS panel changes the

@@ -34,7 +34,7 @@ import { compileAudioSettings } from '../../src/content/audio-catalog.js';
 import type { CompiledAudioSettings } from '../../src/audio/audio-document.js';
 import { ENGINE_LOUDNESS_ID, engineLoudnessSources, readEngineLoudness } from '../../src/content/engine-loudness.js';
 import { ENGINE_LOUDNESS_PATH, engineLoudnessProcedureSha256 } from './engine-loudness.js';
-import { completeVehicleMechanics } from './vehicle-tunes.js';
+import { readVehicleCatalog, readVehicleDocuments } from './vehicle-folders.js';
 import { compilePuffs } from '../../src/content/puff-catalog.js';
 import { readCourseImage } from '../../src/image/sprite.js';
 import {
@@ -367,28 +367,27 @@ async function runSteps(stage: Stage, only: readonly string[] | null) {
   });
 
   const sounds = await stage('engine-sounds', async (from) => {
-    const read = await documents(from, 'engine-sounds');
+    const read = await readVehicleDocuments(from, 'sound', parseJson);
     return { catalog: requireLoaded(compileEngineSounds(read)), files: delivered('engine-sound', read) };
   });
 
   const definitions = await stage('definitions', async (from) => {
-    // A tune is made complete here: the catalog and delivery see complete mechanics alone.
-    const vehicles = requireLoaded(await completeVehicleMechanics(await documents(from, 'vehicles'))),
-      listings = await documents(from, 'vehicle-listings'),
+    // A tune, and what a listing leaves its own, is made complete here: the catalog and delivery see complete mechanics alone.
+    const { listings, mechanics } = await readVehicleCatalog(from, parseJson),
       driving = await documents(from, 'driving');
     const value = requireLoaded(
       compileVehicleDefinitions(
         spriteFactsOf(sprites.value.sprites.sets),
         sounds.value.catalog,
         driving,
-        vehicles,
+        mechanics,
         listings,
       ),
     );
     return {
       definitions: value,
       files: [
-        ...delivered('vehicle', vehicles),
+        ...delivered('vehicle', mechanics),
         ...delivered('vehicle-listing', listings),
         ...delivered('driving', driving),
       ],

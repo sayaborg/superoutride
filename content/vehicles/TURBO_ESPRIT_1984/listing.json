@@ -1,0 +1,27 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 33,
+  "visuals": {
+    "spriteSet": "turbo-esprit-1984",
+    "palette": "monaco-white",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "calypso-red": "CALYPSO RED",
+      "monaco-white": "MONACO WHITE",
+      "black": "BLACK",
+      "british-racing-green": "BRITISH RACING GREEN"
+    }
+  },
+  "metadata": {
+    "manufacturer": "Lotus",
+    "model": "Turbo Esprit",
+    "period": "1984",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "officialLabel": "Type 82",
+    "selectedSpecification": ["5MT"],
+    "physicsAnchor": { "modelYear": "1984", "market": "UK" }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "bike",
+  "selectionOrder": 8,
+  "visuals": {
+    "spriteSet": "vfr750r",
+    "palette": "tricolor",
+    "steeringPicture": "top-bridge",
+    "colorNames": { "tricolor": "TRICOLOR", "red": "RED", "blue": "BLUE", "black": "BLACK" }
+  },
+  "metadata": {
+    "manufacturer": "Honda",
+    "model": "VFR750R",
+    "period": "1987-1990",
+    "engine": "V4",
+    "engineKind": "4-stroke",
+    "officialLabel": "RC30",
+    "selectedSpecification": [],
+    "physicsAnchor": { "modelYear": "1988", "market": "ROW full-power" }
+  }
+}

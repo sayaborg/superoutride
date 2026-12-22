@@ -1,0 +1,28 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "car",
+  "selectionOrder": 40,
+  "visuals": {
+    "spriteSet": "porsche-959-1987",
+    "palette": "grand-prix-white",
+    "steeringPicture": "montecarlo",
+    "colorNames": {
+      "guards-red": "GUARDS RED",
+      "grand-prix-white": "GRAND PRIX WHITE",
+      "silver-metallic": "SILVER METALLIC",
+      "graphite-metallic": "GRAPHITE METALLIC"
+    },
+    "gearNames": ["G", "1", "2", "3", "4", "5"]
+  },
+  "metadata": {
+    "manufacturer": "Porsche",
+    "model": "959 Komfort",
+    "period": "1987",
+    "engine": "F6",
+    "engineKind": "4-stroke",
+    "officialLabel": "959",
+    "selectedSpecification": ["Komfort", "G+5", "fixed AWD split"],
+    "physicsAnchor": { "modelYear": "1987", "market": "Europe" }
+  }
+}

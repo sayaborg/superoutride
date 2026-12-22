@@ -193,7 +193,7 @@ angles at all seven banks, eight images per row. PNGs preserve native texels.
 | VMAX1200_1985 | [PNG](VMAX1200_1985.png) | [0](vmax1200-1985-lod0.png) · [1](vmax1200-1985-lod1.png) · [2](vmax1200-1985-lod2.png) · [3](vmax1200-1985-lod3.png) · [4](vmax1200-1985-lod4.png) · [5](vmax1200-1985-lod5.png) |
 
 ```sh
-for set in cb900f-1981 gsx1100sz gpz900r-a1 gsx-r750-1985 vmax1200-1985; do npm run pictures -- $set replace; done
+for id in CB900F_1981 GSX1100SZ GPZ900R_A1 GSX_R750_1985 VMAX1200_1985; do npm run pictures -- $id replace; done
 npm run vehicle-validation -- CB900F_1981 GSX1100SZ GPZ900R_A1 GSX_R750_1985 VMAX1200_1985
 npm run measure -- generate
 npm test

@@ -18,7 +18,7 @@ series](authoring.md) says which command follows which.
 | `npm run check:sprites`       | Check that course images are their sources' imports, byte for byte      |
 | `npm run build`               | Clear dist, check and bundle the game, build tools and generate content |
 | `npm test`                    | All checks, build, startup and screens smoke and driving scenarios      |
-| `npm run pictures -- <set>`   | Generate a vehicle sprite set from its recipe                           |
+| `npm run pictures -- <ID>`    | Generate a vehicle's sprite set from its recipe                         |
 | `npm run vehicle-validation`  | Measure catalog vehicles on a flat straight; alters no vehicle data     |
 | `npm run hud-tiles`           | Draw the HUD part tiles and pictures into the text tiles                |
 | `npm run skies`               | Draw the course skies that have sources into course images              |
@@ -1067,28 +1067,28 @@ focal length; touch selects no text and opens no menu.
 
 ### Pictures command
 
-The pictures command generates one vehicle sprite set by the
+The pictures command generates a vehicle's sprite set by the
 [vehicle picture generator](image-assets.md#vehicle-picture-generator), printing one JSON result (or the diagnostics,
 exiting 1):
 
 ```sh
-npm run pictures -- golf-gti-16v
+npm run pictures -- GOLF_GTI_16V
 ```
 
-It reads `content/vehicle-picture-sources/<set>.json` (with a four-view recipe, the four views beside it), the
-mechanics document the recipe names and the product camera definition, and writes `content/sprites/<set>.json`; a shape
+It reads `content/vehicles/<ID>/pictures.json` (with a four-view recipe, the four views beside it), the vehicle's
+mechanics document and the product camera definition, and writes the set its listing names, `content/sprites/<set>.json`; a shape
 recipe ([Shape solids](image-assets.md#shape-solids)) needs nothing more. A set made from a model
 ([Model solids](image-assets.md#model-solids)) takes its model from where its recipe says it is kept, a file at a fixed
 commit of K's branch, which the command fetches from `origin` (git, network); `--model` gives a model file instead:
 
 ```sh
-npm run pictures -- mclaren-m23-pp-spec replace
-npm run pictures -- mclaren-m23-pp-spec replace --model ../mclaren-m23-pp-spec.glb
+npm run pictures -- MCLAREN_M23_PP_SPEC replace
+npm run pictures -- MCLAREN_M23_PP_SPEC replace --model ../mclaren-m23-pp-spec.glb
 ```
 
 The command refuses a model whose SHA-256 is not the recipe's, and `--model` for a set not made from a model. A set already saved may be a finished
 one ([Image assets](image-assets.md#vehicle-picture-generator)), so the command refuses to replace it unless `replace`
-follows the set's name. It also writes a check
+follows the vehicle's ID. It also writes a check
 sheet, `dist/pictures/<set>.png`: every full-size picture over its shadow, eight directions a row, which nothing reads.
 The build admits the saved set and generates nothing.
 

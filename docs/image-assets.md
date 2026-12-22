@@ -613,10 +613,11 @@ sprite reader.
 
 ### What each set is made from
 
-Whether a set can be made again is whether its recipe, `content/vehicle-picture-sources/<set>.json`, is there. Any
-number of vehicles may name one set, made again or not.
+Whether a set can be made again is whether a vehicle that names it has its recipe,
+`content/vehicles/<ID>/pictures.json`. Any number of vehicles may name one set, made again or not; one of them alone has
+the recipe.
 
-- **A set with a recipe** is made by one command, `npm run pictures -- <set>` ([Development](development.md#pictures-command)),
+- **A set with a recipe** is made by one command, `npm run pictures -- <ID>` ([Development](development.md#pictures-command)),
   from the source its recipe names: a model, by its branch, commit and SHA-256 ([Model solids](#model-solids)), whose
   branch is an original and is never deleted; shapes the recipe holds ([Shape solids](#shape-solids)); or the four views
   beside it ([Vehicle picture generator](#vehicle-picture-generator)).
@@ -643,9 +644,9 @@ facts from the index; only what draws a vehicle reads the set.
 
 ## Vehicle picture generator
 
-A generated set is made from four views of the vehicle and a recipe, saved under `content/vehicle-picture-sources/`:
-`<set>.json` and the views `<set>-front.png`, `<set>-side.png`, `<set>-rear.png` and `<set>-top.png`. They are
-production-only data, which the build does not deliver. `npm run pictures -- <set>`
+A generated set is made from four views of the vehicle and a recipe, in the vehicle's folder: `pictures.json`
+and the views `pictures-front.png`, `pictures-side.png`, `pictures-rear.png` and `pictures-top.png`. They are
+production-only data, which the build does not deliver. `npm run pictures -- <ID>`
 ([Development](development.md#pictures-command)) writes the set, `content/sprites/<set>.json`; the same sources, vehicle
 mechanics document and camera definition always give the same file.
 
@@ -662,11 +663,11 @@ that is not background. A view taken against anything else is cut out before it 
 `white` view whose border shows no white. The views need not share a scale or agree exactly: the mechanics document is the one
 authority for the vehicle's dimensions, and each view is fitted to it.
 
-**Recipe.** `superoutride.vehicle-picture-recipe` version 1; rows and columns are pixel-centre coordinates of the named
+**Recipe.** `superoutride.vehicle-picture-recipe` version 2; rows and columns are pixel-centre coordinates of the named
 view, stations and heights are metres in vehicle coordinates (origin at the base point, z forward, y up):
 
 ```text
-{format, version, vehicle: "GOLF_GTI_16V", yawVariants: 64, background: "white" | "alpha",
+{format, version, yawVariants: 64, background: "white" | "alpha",
  side:  {road, roof, frontEnd, rearEnd, frontWheel, rearWheel, frontOverhangShare},
  top:   {centre, width, frontEnd, rearEnd, ties: [[sideColumn, topColumn], ...]},
  front: {centre, width, road, roof},
@@ -768,11 +769,11 @@ GOLF GTI 16V's saved set is the command's output for its recipe: red, white, bla
 ### Shape solids
 
 A set can be drawn from an authored shape, the second source beside four views and before models: a shape recipe,
-`superoutride.vehicle-shape-recipe` version 1, saved as `content/vehicle-picture-sources/<set>.json`, which
-`npm run pictures -- <set>` ([Development](development.md#pictures-command)) takes as it takes the others:
+`superoutride.vehicle-shape-recipe` version 2, saved as the vehicle's `pictures.json`, which
+`npm run pictures -- <ID>` ([Development](development.md#pictures-command)) takes as it takes the others:
 
 ```text
-{format, version, vehicle: "GSX_R750_1985", yawVariants: 64, spacing: 0.008, banks?: {count: 7, degrees: 45},
+{format, version, yawVariants: 64, spacing: 0.008, banks?: {count: 7, degrees: 45},
  shape: {kind: "road-bike" | "formula-car" | "racing-bike", ...},
  slots: {body, neutral, glass: 2, accent}, bodyKeys: [brightness, ...],
  palettes: {name: [[r, g, b] × 14], ...}, paint: {exposure}, glass: {glint}, brakeLamp: {off: [r, g, b], on: [r, g, b]}}
@@ -803,8 +804,8 @@ vehicle physics.
 A set can be made from a GLB model, the third source beside four views and procedural shapes. A set made from a GLB
 model keeps its recipe here and not its model (K, 2026-11-16): the model is kept off main, on K's branch
 `codex/<name>-glb-source` (a draft never merged, so no merge deletes it), and the recipe names it by its SHA-256 and its
-`source`, the branch, a fixed commit of it and the file's path there. `npm run pictures -- <set> [replace]`
-([Development](development.md#pictures-command)) takes this path when `<set>.json` is a model recipe: it fetches that
+`source`, the branch, a fixed commit of it and the file's path there. `npm run pictures -- <ID> [replace]`
+([Development](development.md#pictures-command)) takes this path when `pictures.json` is a model recipe: it fetches that
 commit from `origin` and reads the file, or takes the file `--model` gives, and refuses a model of another SHA-256.
 The saved set is the authority for its pictures; the build, the tests and CI never read a model.
 
@@ -824,12 +825,12 @@ the road. Its front axle is its front wheels' mean node origin (`frontWheels`), 
 point the recipe gives in the model's coordinates (`frontHub`). Its wheels are drawn as they stand, unless a recipe
 colored by paints spins them.
 
-**Recipe.** `superoutride.vehicle-model-recipe` version 2, saved as `content/vehicle-picture-sources/<set>.json`. A
+**Recipe.** `superoutride.vehicle-model-recipe` version 3, saved as the vehicle's `pictures.json`. A
 recipe colors its set by roles, or by paints when it gives `paints`; both give the model, its front axle and the
 spacing. By roles:
 
 ```text
-{format, version, vehicle: "MCLAREN_M23_PP_SPEC", yawVariants: 64,
+{format, version, yawVariants: 64,
  model: {sha256, source: {branch, commit, path}, right: "-x", up: "+y", forward: "+z",
         frontWheels: ["wheel_FL", "wheel_FR"]},
  spacing: 0.008, colors: [entry, ...], rest: entry, shade: entry, bright: 0.9, isolatedSizes: [0, 1],
@@ -847,7 +848,7 @@ term   = r | g | b | value | saturation | luma | g/r   (of the base color, each 
 By paints (the model's `frontHub` in place of `frontWheels` either way), with a plain finish:
 
 ```text
-{format, version, vehicle: "NSR500_1984", yawVariants: 64,
+{format, version, yawVariants: 64,
  model: {sha256, source: {branch, commit, path}, right: "-x", up: "+y", forward: "+z", frontHub: [x, y, z]},
  spacing: 0.008, banks?: {count: 7, degrees: 60},
  paints: {colors: [[r, g, b], ...], within, lamp: [r, g, b]},

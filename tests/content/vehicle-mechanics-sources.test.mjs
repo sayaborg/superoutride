@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readdir, readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { compileVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadVehicleSpriteFacts } from '../../src/content/vehicle-sprite-index.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { authoredDocumentSource } from '../../src/content/document-catalog.js';
 import { completeVehicleMechanics } from '../../tools/authoring/vehicle-tunes.ts';
+import { readVehicleDocuments } from '../../tools/authoring/vehicle-folders.ts';
+import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
 
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
@@ -56,16 +57,9 @@ test('a mechanics document no listing names is rejected', () => {
 });
 
 // A tune is its base with the values a tune may give of its own: the base's other values are the tune's.
-const authored = await Promise.all(
-  (await readdir(new URL('../../content/vehicles/', import.meta.url))).map(async (name) => {
-    const path = `content/vehicles/${name}`;
-    return authoredDocumentSource(
-      name.slice(0, -5),
-      path,
-      JSON.parse(await readFile(new URL(`../../${path}`, import.meta.url))),
-    );
-  }),
-);
+const store = createNodeContentStore();
+const parse = (bytes) => JSON.parse(new TextDecoder().decode(bytes));
+const authored = await readVehicleDocuments(store, 'mechanics', parse);
 const tune = authored.find((source) => source.value.format === 'superoutride.vehicle-tune');
 const base = authored.find((source) => source.id === tune.value.base);
 /** The sources with `id`'s value replaced by `change` of it. */

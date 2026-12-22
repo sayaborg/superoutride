@@ -1,0 +1,30 @@
+{
+  "format": "superoutride.vehicle-listing",
+  "version": 8,
+  "form": "bike",
+  "selectionOrder": 27,
+  "visuals": {
+    "spriteSet": "cb900f-1981",
+    "palette": "stock",
+    "steeringPicture": "top-bridge",
+    "colorNames": {
+      "stock": "BLACK/RED",
+      "red": "RED",
+      "blue": "BLUE",
+      "black": "BLACK"
+    }
+  },
+  "metadata": {
+    "manufacturer": "Honda",
+    "model": "CB900F Super Sport",
+    "period": "1981",
+    "engine": "I4",
+    "engineKind": "4-stroke",
+    "officialLabel": "CB900FB",
+    "selectedSpecification": ["AIR-COOLED / 5-SPEED"],
+    "physicsAnchor": {
+      "modelYear": "1981",
+      "market": "USA standard"
+    }
+  }
+}
