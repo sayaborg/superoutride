@@ -117,15 +117,15 @@ export function createPresentVehicle(
 }
 
 /**
- * The vehicles on the road, which contacts, sightings and placement read: the `competitors` there in their own order,
- * then the traffic in order of appearance. It changes only as a vehicle enters or leaves, so one that entered is seen by
+ * The vehicles on the road, which contacts, sightings and placement read: the competitors there in the order of
+ * `competitorIds`, then the traffic in order of appearance. It changes only as a vehicle enters or leaves, so one that entered is seen by
  * every placement after it, the same step's included.
  */
-export function createPresentVehicles(competitors: readonly PresentVehicle[]) {
+export function createPresentVehicles(competitorIds: readonly string[]) {
   const vehicles: PresentVehicle[] = [];
   const order = (body: PresentVehicle) => {
-    const at = competitors.indexOf(body);
-    return at < 0 ? competitors.length : at;
+    const at = competitorIds.indexOf(body.id);
+    return at < 0 ? competitorIds.length : at;
   };
   return Object.freeze({
     vehicles: vehicles as readonly PresentVehicle[],

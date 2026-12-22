@@ -11,7 +11,8 @@ import { courseOffer, compileSeriesCatalog, loadSeriesCatalog } from '../../src/
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { planRun } from '../../src/race/run-plan.js';
 import { plan, withOffer } from './field-class.mjs';
-import { APPEARANCE_CLOSING, createCourseRace } from '../../src/race/course-race.js';
+import { createCourseRace } from '../../src/race/course-race.js';
+import { APPEARANCE_CLOSING } from '../../src/race/race-field.js';
 import { createCourseLaneField } from '../../src/race/course-lane-field.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
