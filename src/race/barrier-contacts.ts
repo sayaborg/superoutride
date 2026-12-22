@@ -20,7 +20,7 @@ import type { ContactBody, createContactFaces } from './body-contacts.js';
  * the vehicle's speed along the road, at
  * `barrierFriction` times the push, never enough to reverse that speed within the step. Height is not compared. Each
  * body a line pushes is passed to `pushed`. Every line touch is recorded in the contact faces, so a line's contact begins
- * as a pair's does; `log` receives each begun contact (a `wall`, with its damper term's work over the step). A course
+ * as a pair's does, with its first push; `log` receives each begun contact (a `wall`, with its damper term's work over the step). A course
  * limit, a Route end or a seam's step is a line of the course's rules, which nothing rubs (K, 2026-12-16).
  *
  * The Route's ends are course limits across the road (K, 2026-11-12): its start (`origin`) keeps vehicles after it
@@ -50,7 +50,6 @@ export function createBarrierContacts(
     const { footprint, mass } = body.model.compiledVehicle;
     const overlap = footprint / 2 - keep * (vehicle.course.s - station);
     if (overlap <= 0) return;
-    const began = faces.touchLine(body.id, key, keep);
     const heading = coordinates.toWorld(vehicle.course.s, vehicle.course.l, sample).heading;
     // The unit axis away from the end (the road's tangent, signed by the kept side) and the road's right.
     const nx = keep * Math.sin(heading),
@@ -60,7 +59,8 @@ export function createBarrierContacts(
     const approach = -(vehicle.velocityX * nx + vehicle.velocityZ * nz);
     const across = vehicle.velocityX * rx + vehicle.velocityZ * rz;
     const push = bodyContactForce(contact, mass, overlap, approach);
-    if (began) log.start(body.id, 'wall', push > 0 ? bodyContactDampingPower(contact, mass, approach) * step : 0);
+    if (faces.touchLine(body.id, key, push > 0))
+      log.start(body.id, 'wall', bodyContactDampingPower(contact, mass, approach) * step);
     if (push === 0) return;
     const friction = Math.sign(across) * Math.min(contact.barrierFriction * push, (mass * Math.abs(across)) / step);
     body.contactForce.x += push * nx - friction * rx;
@@ -113,7 +113,6 @@ export function createBarrierContacts(
         const side = line.keep;
         const overlap = footprint / 2 - side * offset;
         if (overlap <= 0) return;
-        const began = faces.touchLine(body.id, key, side);
         if (Number.isNaN(heading)) heading = coordinates.toWorld(vehicle.course.s, vehicle.course.l, sample).heading;
         // The unit axis away from the line (the road's right, signed by the kept side) and the road's tangent.
         const nx = side * Math.cos(heading),
@@ -123,7 +122,8 @@ export function createBarrierContacts(
         const along = vehicle.velocityX * tx + vehicle.velocityZ * tz;
         const approach = side * line.slopeAt(s) * along - (vehicle.velocityX * nx + vehicle.velocityZ * nz);
         const push = bodyContactForce(contact, mass, overlap, approach);
-        if (began) log.start(body.id, 'wall', push > 0 ? bodyContactDampingPower(contact, mass, approach) * step : 0);
+        if (faces.touchLine(body.id, key, push > 0))
+          log.start(body.id, 'wall', bodyContactDampingPower(contact, mass, approach) * step);
         if (push === 0) return;
         const friction = Math.sign(along) * Math.min(contact.barrierFriction * push, (mass * Math.abs(along)) / step);
         body.contactForce.x += push * nx - friction * tx;
