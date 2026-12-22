@@ -134,8 +134,8 @@ const CORNER_FLAG = 0x4000;
 /**
  * The road the main program puts its car on along stage `stage` to `end` ([CISCO HEAT road
  * data](../../../docs/cisco-heat-road-data.md#the-road-its-car-is-on)): its car at its road's centre at `speed`
- * positions a tick, the two roads at one place over `together`. The player's +0x14 (`$f0218`, M 0x706A) is 1 on road 1
- * and 0 on road 2: at a race's start (`$f0022` not 0, M 0x5B8A) its place's on the starting grid, 1 where its +0xA is
+ * positions a tick, its right angles at `corners` (`ciscoHeatRightAngles`), the two roads at one place over `together`.
+ * The player's +0x14 (`$f0218`, M 0x706A) is 1 on road 1 and 0 on road 2: at a race's start (`$f0022` not 0, M 0x5B8A) its place's on the starting grid, 1 where its +0xA is
  * negative (M 0x5B94 to 0x5BC8), from the grid's first place (`GRID_PLACE`). Each tick
  * (M 0x5F50 to 0x5F68), after the car's lists move on (M 0x5DF8: its +0x54 to the record of road 2's plan starting
  * next), the road's rule (M 0x76EE to 0x77E0) runs where no corner is taken (`$f025e` 0) and its ticks are past
@@ -154,6 +154,7 @@ export function ciscoHeatCarRoads(
   stage: number,
   end: number,
   speed: number,
+  corners: readonly number[],
   together: readonly { readonly from: number; readonly to: number }[],
 ): readonly CarRoadStretch[] {
   if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))
@@ -180,19 +181,14 @@ export function ciscoHeatCarRoads(
   instruction(main, 0x6382, [0x3d7c, 0x0001, 0x0014, 0x4279, 0x000f, 0x025e], 'its turn ends on road 1');
   instruction(main, 0x6396, [0x33fc, CORNER_TICKS, 0x000f, 0x026e], "its rule's ticks after it");
   const table = 0x2210 + ((disp << 16) >> 16) + 16 * stage;
-  const lists = [0, 4, 8].map((k) => long(main, table + k));
-  // Road 1's plan list and road 2's: its starts and flags, each list to the next.
-  const [plan1, plan2] = ([0, 1] as const).map((k) => {
-    const out: { start: number; flags: number }[] = [];
-    for (let at = lists[k]!; at + PLAN_BYTES <= lists[k + 1]!; at += PLAN_BYTES)
-      out.push({ start: long(main, at + 4), flags: word(main, at + 10) });
-    return out;
-  }) as [{ start: number; flags: number }[], { start: number; flags: number }[]];
+  // Road 2's plan list: its starts and flags, to the next list.
+  const plan2: { start: number; flags: number }[] = [];
+  for (let at = long(main, table + 4); at + PLAN_BYTES <= long(main, table + 8); at += PLAN_BYTES)
+    plan2.push({ start: long(main, at + 4), flags: word(main, at + 10) });
   const held = ciscoHeatHeld(main, stage);
   const holds = (road: RoadNumber, p: number) => held.some((h) => h.road === road && h.from <= p && p < h.to);
   const atOne = (p: number) => together.some((t) => t.from <= p && p < t.to);
   const letsOnto2 = (p: number) => ((plan2.find((r) => r.start > p)?.flags ?? 0) & ONTO_FLAG) !== 0;
-  const corners = plan1.filter((r) => r.flags & CORNER_FLAG).map((r) => r.start);
   // Where what the rule reads may change: its holds, the roads' meeting and parting, road 2's records and the corners.
   const events = new Set([
     0,

@@ -448,11 +448,15 @@ export function ciscoHeatCourses(set: RomSet) {
   const taxi = ciscoHeatTaxi(main);
   const pictureOf = (o: CiscoHeatObject) =>
     drawnName(`ciscoheat-${o.descriptor.toString(16).padStart(4, '0')}-${o.scale * 8}`, o.mirrored);
-  // Each stage's objects before its end, and those standing, which its boards draw.
+  // Each stage's objects before its end, those standing, which its boards draw, and its sprites' colors.
   const objects = Array.from({ length: STAGES }, (_, stage) => {
     const end = stageEnd(main, stage);
     const all = ciscoHeatObjects(main, stage).filter((o) => o.position < end);
-    return { all, plain: all.filter((o) => motion(o) === 'standing' || starts(o)) };
+    return {
+      all,
+      plain: all.filter((o) => motion(o) === 'standing' || starts(o)),
+      colors: ciscoHeatSpritePalette(main, stage),
+    };
   });
   // A picture drawn with its pen 0 a shadow by one object and a color by another is two boards (`shadingNames`).
   const shading = shadingNames(
@@ -480,8 +484,7 @@ export function ciscoHeatCourses(set: RomSet) {
   const account: AccountRow[] = [
     accountRow({ table: "the sky's rows", read: 'R2 0x1B80', records: ramp, placed: ramp }),
   ];
-  objects.forEach(({ plain }, stage) => {
-    const colors = ciscoHeatSpritePalette(main, stage);
+  objects.forEach(({ plain, colors }, stage) => {
     for (const o of plain) {
       if (o.face) continue;
       const entry = colors[o.color];
@@ -539,12 +542,21 @@ export function ciscoHeatCourses(set: RomSet) {
       aspect: PIXEL_ASPECT,
     });
     // The road the original puts its car on, as its course's road: its car at its road's centre at its top speed.
-    const held = ciscoHeatCarRoads(main, stage, end, topSpeed(main), roadsTogether(roads[0].plan, roads[1].plan, end));
+    // A stage's right angles, to its tables' end: its colour changes count those past the course's.
+    const marks = ciscoHeatRightAngles(main, stage);
+    const held = ciscoHeatCarRoads(
+      main,
+      stage,
+      end,
+      topSpeed(main),
+      marks.map((a) => a.at),
+      roadsTogether(roads[0].plan, roads[1].plan, end),
+    );
     // Its own car on that road at its start, at the centre of the lane right of the road's middle.
     const grid = [{ lateral: lanes.lanes(0).e / 2, road: held[0]!.road, position: 0 }];
     // Its right angles, each with what the original stands across the street ahead of it: a corner whose row crosses
     // that street, with no arrow board, is a T, no street drawn ahead of it.
-    const angles = ciscoHeatRightAngles(main, stage).filter((a) => a.at < end);
+    const angles = marks.filter((a) => a.at < end);
     const widthOf = (o: CiscoHeatObject) => ciscoHeatPlace(main, o, pixel).width;
     const stands = angles.map((a, i) =>
       aheadOfCorner(objects[stage]!.plain, a.at, angles[i + 1]?.at ?? Infinity, widthOf, LIMIT_UNITS),
@@ -553,7 +565,7 @@ export function ciscoHeatCourses(set: RomSet) {
     const colours = colourSteps(
       main,
       stage,
-      ciscoHeatRightAngles(main, stage).map((a) => a.at),
+      marks.map((a) => a.at),
       topSpeed(main),
       end,
     );
@@ -835,7 +847,7 @@ export function ciscoHeatCourses(set: RomSet) {
           if (face.capped) capped.push(p);
           (face.hanging ? hanging : standing).push(height);
           const sprite = faceOf(o, height);
-          faceUses.add(sprite, stage, o.color, ciscoHeatSpritePalette(main, stage)[o.color]!);
+          faceUses.add(sprite, stage, o.color, objects[stage]!.colors[o.color]!);
           return {
             s: station(p),
             image: sprite.name,
@@ -993,7 +1005,7 @@ export function ciscoHeatCourses(set: RomSet) {
       // Its right angles' turns: where, to which side, at what angle, how long and of what radius, metres; and the
       // streets drawn where two cross, from where to where along the course, metres.
       corners: plan.p.turns.flatMap((t) => {
-        const corner = ciscoHeatRightAngles(main, stage).find((a) => t.from <= a.at && a.at <= t.to);
+        const corner = marks.find((a) => t.from <= a.at && a.at <= t.to);
         if (!corner) return [];
         const length = (t.to - t.from) * ACROSS;
         return [[corner.at, corner.side, round1(length), round1(length / Math.abs(t.turn))]];
