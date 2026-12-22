@@ -228,7 +228,7 @@ export function createProtectedWheelPairWorkspace(front: WheelSolveInput, rear: 
     first: candidate(),
     second: candidate(),
     coupled: { front, rear, inertia: 0, frontCopy: { ...front }, rearCopy: { ...rear } },
-    /** The last split-drive inertia torque solved, where the next solve starts. */
+    /** The last split-drive inertia torque solved this substep, where the next solve starts: 0 as a substep begins. */
     inertiaTorque: { value: 0 },
     pitch: createRoadPitch(),
     pitchScratch: { a: v(), b: v(), c: v() },
@@ -340,7 +340,7 @@ function coupledPair(
  * implicit step. With one driven wheel, coupledPair has already added it to that wheel's own. Otherwise the inertia
  * torque x is the root of `x - coupledInertia * (f*omegaDotF + (1-f)*omegaDotR)` at delivered drive
  * `engineTorque - x`, which increases with slope at least 1; solveIncreasingRoot finds it to the tolerance from the
- * last root solved, each trial running the unchanged wheel solves.
+ * last root solved in the substep, each trial running the unchanged wheel solves.
  */
 function evaluateEnginePair(
   compiledVehicle: CompiledVehicle,
@@ -492,6 +492,7 @@ export function solveDriveTorqueBounds(
   // Once per wheel and substep: every later trial reuses these requests with solver-chosen torques.
   validateWheelSolveInput(frontRequest);
   validateWheelSolveInput(rearRequest);
+  workspace.inertiaTorque.value = 0;
   const coupled = coupledPair(compiledVehicle, frontRequest, rearRequest, coupledInertia, workspace);
   frontRequest = coupled.front;
   rearRequest = coupled.rear;
