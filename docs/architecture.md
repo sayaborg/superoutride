@@ -377,14 +377,16 @@ The ground rows solve the authoritative profile. Its pieces meet at its seams, e
 PVI; with the visible ends they bound the intervals. On each, `Y = α + β·d + γ·d²` in the depth `d` (`γ = 0` on a
 tangent), so the row centred at `c` meets it where `F·γ·d² + (F·β + c − horizonY)·d + F·(α − Ycam) = 0`, `F = f·cos(phi)`:
 each root within the interval is a ground row, two over a crest (its near and far side), taken by the roots' product so
-that a slight curve keeps its digits. The rows tried are those between the interval's ends' projections and a crest's
-silhouette, where the road's tangent meets the eye. A row's ground faces away from the camera where the road's tangent
+that a slight curve keeps its digits. A crest's silhouette is where the road's
+tangent meets the eye. A row's ground faces away from the camera where the road's tangent
 there, carried to the camera, passes above the eye, `α − γ·d² > Ycam`.
 Forward visibility depends on road heading and camera direction. Terrain draws far to near, allowing
 hills to overdraw earlier rows. An interval's rows are those whose centre lines meet it ([point
-reads](#strip-rendering)); a depth on the boundary of two intervals belongs to the one of the road's greater station,
-the farther for a forward camera and the nearer for one looking back, and an interval thinner than a row may have
-none.
+reads](#strip-rendering)), and one thinner than a row may have none. Where the road's rows may part or turn back, at a
+visible end, a boundary of two intervals or a crest's silhouette, the row the boundary is drawn at is computed once and
+both sides read it: between two such boundaries the rows only climb or only fall, so each display row whose centre lies
+between them meets the road there once, and one whose centre lies on a boundary is the farther side's, whichever way
+the camera looks. No row is missed or drawn twice there.
 Ground rows begin at the near depth, 2.5 m, or nearer, where the road there lies above the frame's bottom edge while
 the camera stands above the road: then they begin where the road reaches that edge, found on the profile's pieces
 from the near depth toward the camera, the same equation solved with `c` the bottom edge (K, 2026-11-27: a level camera low over the road, or looking up a slope, shows
@@ -450,8 +452,7 @@ station s reversed, lateral l mirrored and the heading turned half round, world 
 and reads everything the renderer draws through it: the plan, drawn height, extent and ground follow the road,
 the sky stands where it stands and turns with the camera's yaw, and every picture stands at its reversed station ([Image
 assets](image-assets.md#picture-contract) for what a picture shows from behind). The renderer, ground and
-pictures have no direction of their own; the terrain's parameters say only that the ruler runs against the road, so a
-row on the boundary of two height intervals belongs to the road's greater station ([point reads](#strip-rendering)).
+pictures have no direction of their own.
 The reversed plan finds where the road turns from the camera's yaw by stepping the turned heading a metre at a time and
 bisecting the step that turns it, the plan's own scan running forward alone. Every rule is read on the reversed ruler:
 a picture's parts on the road lie at their places on it ([Pictures on the road](#pictures-on-the-road)), its image
