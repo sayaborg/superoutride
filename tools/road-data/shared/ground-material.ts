@@ -107,9 +107,6 @@ export function stageGround(
   return corrected?.material ?? groundMaterial(colors);
 }
 
-/** Every correction K's table holds, `original stage` its key: those a conversion never asks for are stale. */
-export const groundCorrections = () => [...groundTable().keys()];
-
 /** Two RGB555 colors are the same where each channel is within a step of the other's. */
 export const sameColor = (a: number, b: number) => channels(a).every((v, k) => Math.abs(v - channels(b)[k]!) <= 1);
 

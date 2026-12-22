@@ -129,11 +129,11 @@ tiles (1504 pixels), 359 degrees at the product's 240 px. Frame changes transfor
 
 ## Drawn pictures
 
-Drawn pictures come from a deterministic production-only program ([`tools/graphics/drawn/`](../tools/graphics/drawn)):
-outlined shapes in three tones of light, at most 15 colors a picture, at 40 texels per metre, standing on the middle of
-their bottom edge (the default anchor). Each picture is written as a source with its recipe,
-`content/sprite-sources/<name>.png` and `.json`, and imported as a course image; replacing a source with another image
-of the same name and size and running its command replaces the picture without touching a course.
+A drawn picture (a lamp post, a mast) is outlined shapes in three tones of light, at most 15 colors a picture, at 40
+texels per metre, standing on the middle of its bottom edge (the default anchor). Its original is its source with its
+recipe, `content/sprite-sources/<name>.png` and `.json`, imported as any other course image: nothing in the repository
+draws it again. Replacing a source with another image of the same name and size and running its command replaces the
+picture without touching a course.
 
 The [puffs](puffs.md#pictures)' pictures are not drawn here: the game bakes them in memory when it loads, from the
 puff document's values, in a look of their own: clusters of square dots of one color, with no outline, shading or

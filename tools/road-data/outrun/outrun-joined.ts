@@ -80,7 +80,7 @@ export function outrunJoining(
   const extents = new Map<string, readonly [number, number]>();
   const pieceNames = new Set<string>();
 
-  /** A placement's piece, as `layPieces` and `joinedThings` read it. */
+  /** A placement's piece, as `layPieces` and `touchingThings` read it. */
   const placedPiece = (o: ObjectPlacement): Placed => {
     const { use } = o;
     const pixelUnits = routinePixelUnits(main, use.routine);

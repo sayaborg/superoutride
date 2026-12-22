@@ -104,12 +104,3 @@ export function concatenated(set: RomSet, roms: readonly Rom[]): Uint8Array {
   }
   return out;
 }
-
-/** Every ROM BIG RUN's conversion reads, for its dump's record. */
-export const BIG_RUN_READ_ROMS: readonly Rom[] = Object.freeze([
-  ...[BIG_RUN_MAIN_ROMS, BIG_RUN_MAIN_HIGH_ROMS, ...BIG_RUN_ROAD_CPU_ROMS, BIG_RUN_SPRITE_ROMS].flatMap((pairs) =>
-    pairs.flatMap((p) => [p.even, p.odd]),
-  ),
-  ...BIG_RUN_TILE_ROMS.flat(),
-  ...BIG_RUN_ROAD_ROMS,
-]);

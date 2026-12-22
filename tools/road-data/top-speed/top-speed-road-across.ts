@@ -127,9 +127,6 @@ export function tunnelWalls(sub: Uint8Array): (record: TopSpeedRecord) => readon
   };
 }
 
-/** Whether a record is a tunnel's (its event 3), whose walls hold the car over all or half of it. */
-export const tunnelRecord = (r: TopSpeedRecord) => r.event === TUNNEL;
-
 /** A stretch of a course whose limits are one pair, metres right of P, from station `from` to `to`. */
 export interface LimitStretch {
   readonly from: number;
