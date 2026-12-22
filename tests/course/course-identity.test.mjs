@@ -11,11 +11,12 @@ import { withOtherRoundings } from '../content/inexact-math.mjs';
 
 const content = new URL('../../content/originals/', import.meta.url);
 const materials = await loadSurfaceMaterials(await readDeliveredContent());
-const source = JSON.parse(await readFile(new URL('courses/pole-position-ii-fuji.course.json', content), 'utf8'));
+const course = async (id) => JSON.parse(await readFile(new URL(`courses/${id}.course.json`, content), 'utf8'));
+const source = await course('pole-position-ii-fuji');
 
-/** POLE POSITION II FUJI's identity with `edit` applied to its document and `picture` to each image by name. */
-async function identity(edit = () => {}, picture = () => {}) {
-  const value = structuredClone(source);
+/** A course's identity (POLE POSITION II FUJI's) with `edit` applied to its document and `picture` to each image by name. */
+async function identity(edit = () => {}, picture = () => {}, document = source) {
+  const value = structuredClone(document);
   edit(value);
   const admitted = readCourseDocument(value);
   assert.ok(admitted.ok);
@@ -121,8 +122,11 @@ test('a picture only drawn moves no identity wherever it is placed; the order of
 });
 
 test("a course's identity holds no number an engine rounds: every one an ulp off either way gives the same", async () => {
-  const base = await identity();
-  assert.deepEqual(await withOtherRoundings(identity), [base, base]);
+  // TURBO OUTRUN 1's road comes near itself: its material ends on clip lines worked out from the plan.
+  for (const document of [source, await course('turbo-outrun-section-1')]) {
+    const base = await identity(undefined, undefined, document);
+    assert.deepEqual(await withOtherRoundings(() => identity(undefined, undefined, document)), [base, base]);
+  }
 });
 
 test('a picture that breaks counts by the bodies of its pieces, not by its colors', async () => {
