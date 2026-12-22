@@ -8,6 +8,7 @@ import {
 } from '../core/admission.js';
 import { IndexedPattern, readIndexedPalette, readPatternSymbols } from './indexed-image.js';
 import { castBoardShadow } from './board-shadow.js';
+import { COURSE_PICTURE_AREA, PictureArea } from './picture-area.js';
 import { PICTURE_CAMERA, PICTURE_GROUND_DEPTH_PER_HEIGHT } from './picture-camera.js';
 
 /**
@@ -133,8 +134,8 @@ function readFrameIndices(value: unknown, path: string, width: number, height: n
 
 const has = (value: unknown, key: string) => typeof value === 'object' && value !== null && Object.hasOwn(value, key);
 
-/** Completed-image admission. */
-export function readCourseImage(value: unknown): CourseImage {
+/** Completed-image admission, its picture's and its shadow's texels taken from `area`, a course's or its own. */
+export function readCourseImage(value: unknown, area = new PictureArea(COURSE_PICTURE_AREA)): CourseImage {
   const document = readDocument(
     value,
     [
@@ -160,7 +161,7 @@ export function readCourseImage(value: unknown): CourseImage {
   const extent = { min: 1, max: Number.MAX_SAFE_INTEGER, integer: true };
   const width = readNumber(document.width, '/width', extent);
   const height = readNumber(document.height, '/height', extent);
-  requireAdmission(Number.isSafeInteger(width * height), 'resource_limit', '/height', 'Sprite extent is too large');
+  area.take(width, height, '/height');
   const anchorX = readNumber(document.anchorX, '/anchorX');
   // A picture stands on its bottom edge unless its anchor's height is given, within the picture.
   const anchorY =
@@ -192,7 +193,7 @@ export function readCourseImage(value: unknown): CourseImage {
   const full = Object.freeze({
     ...picture,
     paletteRgb555: palettes[defaultPalette]!.colors,
-    shadow: document.lies || document.terrain ? null : castBoardShadow(picture),
+    shadow: document.lies || document.terrain ? null : castBoardShadow(picture, area),
   });
   return Object.freeze({
     name,

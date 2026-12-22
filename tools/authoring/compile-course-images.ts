@@ -1,7 +1,7 @@
 import type { CourseDocument } from '../../src/course/course-document.js';
 import { courseImageNames } from '../../src/course/course-document.js';
 import type { CourseImageBytes } from '../../src/course/compiler/course-image-source.js';
-import { readCourseImageSources } from '../../src/course/compiler/course-image-source.js';
+import { admitCourseImageSources } from '../../src/course/compiler/course-image-source.js';
 import { CourseAssetError, courseFailures } from '../../src/course/course-diagnostics.js';
 import { encodeContentJson } from '../../src/content/content-manifest.js';
 import { requireLoaded } from '../../src/content/content-load-error.js';
@@ -23,10 +23,11 @@ export async function compileCourseImages(document: CourseDocument, inputs: read
         reserved.map((name) => new CourseAssetError('asset_invalid_image', name, 'This image name is reserved')),
       ),
     );
-  const admitted = requireLoaded(await readCourseImageSources(names, inputs));
-  const images: CourseImageBytes[] = admitted.map((image) => ({
-    name: image.id,
-    bytes: encodeContentJson(image.document),
-  }));
+  const images: readonly CourseImageBytes[] = requireLoaded(
+    await admitCourseImageSources(names, inputs, ({ id }, document) => ({
+      name: id,
+      bytes: encodeContentJson(document),
+    })),
+  );
   return { document, images };
 }
