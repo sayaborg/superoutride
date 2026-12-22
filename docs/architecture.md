@@ -886,7 +886,7 @@ front end, and every delivered file short of the measured products), which tools
 or need none work on; `deliverContent(store)` admits the saved measured products last (`DeliveredContent`: that
 content and every delivered file, kind, ID and bytes). Each returns its product or the admission diagnostics and no
 product. Every compile reads the store and runs whole. The core only reads: a store has no
-write, a command writes [what it opened](development.md#writing-content), and the edited store is compiled again. Every authored JSON document under
+write, a command writes [what it opened](development.md#reading-and-writing-content), and the edited store is compiled again. Every authored JSON document under
 `content/` is kept in the saved JSON layout (`formatSavedJson`), so a replacement changes only the edited values, except the image documents, which
 are named by their bytes' digest. File I/O, workers and exit codes belong to the commands. A layered store (`createLayeredStore`) shows a store with changes over it, as a build with the [local originals](development.md#local-originals) reads it.
 

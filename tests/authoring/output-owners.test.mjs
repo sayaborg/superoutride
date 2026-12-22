@@ -3,11 +3,11 @@ import test from 'node:test';
 import { PNG } from 'pngjs';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { spriteImportChanges } from '../../tools/graphics/sprite-import.ts';
-import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
+import { openContentToRead } from '../../tools/node/node-content-store.ts';
 
 // `<name>-mirrored` is only ever `<name>`'s reflection: a source of that name imports nothing, naming both (L02).
 test('a sprite source named as a reflection is refused, naming the source it reflects', async () => {
-  const content = createNodeContentStore();
+  const content = openContentToRead('a test').store;
   const source = async (name) => [
     [`sprite-sources/${name}.png`, await content.read('sprite-sources/board-advan.png')],
     [`sprite-sources/${name}.json`, await content.read('sprite-sources/board-advan.json')],

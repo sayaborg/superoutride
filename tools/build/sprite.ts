@@ -1,5 +1,5 @@
 import { PNG } from 'pngjs';
-import { createNodeContentStore, openContent } from '../node/node-content-store.js';
+import { openContent, openContentToRead } from '../node/node-content-store.js';
 import { reportError } from '../node/authoring-io.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { spriteImportChanges, spriteSourceNameFault, SPRITE_SOURCES_DIRECTORY } from '../graphics/sprite-import.js';
@@ -17,8 +17,9 @@ try {
   const check = args.includes('--check');
   const subjects = args.filter((arg) => arg !== '--check');
   requireInput(verb === 'import' && subjects.length === 1 && args.length - subjects.length <= 1, '/arguments', USAGE);
-  using content = check ? null : await openContent('npm run sprite', 'author');
-  const store = content?.store ?? createNodeContentStore();
+  using writing = check ? null : await openContent('npm run sprite', 'author');
+  using reading = writing ? null : openContentToRead('npm run sprite');
+  const { store } = (writing ?? reading)!;
   const names =
     subjects[0] === '--all'
       ? (await store.list(SPRITE_SOURCES_DIRECTORY))
@@ -51,7 +52,7 @@ try {
       ],
     });
   }
-  await content?.apply(changes);
+  await writing?.apply(changes);
   console.log(JSON.stringify({ ok: true, checked: check, changed, missing, removed }));
 } catch (error) {
   // An operation's or the PNG decoder's refusal is the caller's input error.

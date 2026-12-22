@@ -1826,7 +1826,7 @@ compares the outputs. A conversion's outputs are the files it writes, whatever t
 pictures their objects show and its skies, each by its path in the originals' place, `content/originals/`
 (`conversion`); a course is the format's document, its Positions normalized, as the course format admits it. One part settles them all (`original-outputs`): it compares
 every output with its committed file and names every one that differs or is missing; only then are those that differ
-written, together, as every command writes `content/` ([Development](development.md#writing-content)), or with `--check`
+written, together, as every command writes `content/` ([Development](development.md#reading-and-writing-content)), or with `--check`
 none.
 Each conversion's command reports so in one form: its result with its outputs' count and the changed and missing ones.
 

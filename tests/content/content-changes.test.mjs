@@ -3,12 +3,14 @@ import { existsSync } from 'node:fs';
 import { lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { createInterface } from 'node:readline';
+import { setTimeout } from 'node:timers/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { PNG } from 'pngjs';
-import { createNodeContentStore, openContent } from '../../tools/node/node-content-store.ts';
+import { openContent, openContentToRead } from '../../tools/node/node-content-store.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { spriteImportChanges } from '../../tools/graphics/sprite-import.ts';
 
@@ -25,7 +27,7 @@ const tree = async (directory) =>
   Object.fromEntries(
     await Promise.all(
       (await readdir(directory, { recursive: true, withFileTypes: true }))
-        .filter((entry) => entry.isFile() && !entry.name.startsWith('.content-writer'))
+        .filter((entry) => entry.isFile() && !/^\.content-(lock|holder)/.test(entry.name))
         .map(async (entry) => {
           const file = path.join(entry.parentPath, entry.name);
           return [path.relative(directory, file), await readFile(file, 'utf8')];
@@ -131,11 +133,15 @@ test('a command stopped part way is settled before the next one reads, and a com
   await inDirectory(async (directory, root) => {
     await assert.rejects(applyOnce(set, root, failing('rename', 4, true)));
     const stopped = await tree(directory);
-    await assert.rejects(createNodeContentStore(root).read('a.json'), /stopped part way/);
+    assert.throws(() => openContentToRead('a reading', root), /stopped part way/);
     assert.deepEqual(await tree(directory), stopped);
-    using content = await openContent('a test', 'author', root);
-    assert.equal(new TextDecoder().decode(await content.store.read('a.json')), 'old a');
-    assert.equal(new TextDecoder().decode(await createNodeContentStore(root).read('gone.json')), 'old gone');
+    const text = async ({ store }, file) => new TextDecoder().decode(await store.read(file));
+    {
+      using content = await openContent('a test', 'author', root);
+      assert.equal(await text(content, 'a.json'), 'old a');
+    }
+    using content = openContentToRead('a reading', root);
+    assert.equal(await text(content, 'gone.json'), 'old gone');
   });
 });
 
@@ -167,27 +173,81 @@ test('while one command writes no other does, and one that is killed holds nothi
     assert.deepEqual(await tree(directory), { ...applied, 'b/second.json': 'second' });
   });
   await inDirectory(async (directory, root) => {
-    const store = new URL('../../tools/node/node-content-store.ts', import.meta.url).href;
-    const holder = spawn(
-      process.execPath,
-      [
-        ...['--import', 'tsx', '--input-type=module', '-e'],
-        `const { openContent } = await import(${JSON.stringify(store)});
-         await openContent('the holder', 'author', new URL(${JSON.stringify(root.href)}));
-         console.log('open');
-         setInterval(() => {}, 1000);`,
-      ],
-      { stdio: ['ignore', 'pipe', 'inherit'], cwd: fileURLToPath(new URL('../../', import.meta.url)) },
-    );
-    try {
-      await once(holder.stdout, 'data');
-      await assert.rejects(applyOnce(set, root), /the holder \(process \d+\) has .* open to write/);
-    } finally {
-      holder.kill('SIGKILL');
-      await once(holder, 'exit');
-    }
+    const holder = await commandHolding('write', root);
+    await assert.rejects(applyOnce(set, root), /the holder \(process \d+\) has .* open to write/);
+    assert.throws(() => openContentToRead('a reading', root), /the holder \(process \d+\) has .* open to write/);
+    await holder.kill();
     await applyOnce(set, root);
     assert.deepEqual(await tree(directory), applied);
+  });
+});
+
+/**
+ * Another process that has `root` open to read or to write, once it says so. One that ends first, or says nothing in 30
+ * seconds, fails the test.
+ */
+async function commandHolding(to, root) {
+  const module = new URL('../../tools/node/node-content-store.ts', import.meta.url).href;
+  const open =
+    to === 'read' ? "openContentToRead('the holder', root)" : "await openContent('the holder', 'author', root)";
+  const child = spawn(
+    process.execPath,
+    [
+      ...['--import', 'tsx', '--input-type=module', '-e'],
+      `const { openContent, openContentToRead } = await import(${JSON.stringify(module)});
+       const root = new URL(${JSON.stringify(root.href)});
+       ${open};
+       console.log('open');
+       setInterval(() => {}, 1000);`,
+    ],
+    { stdio: ['ignore', 'pipe', 'inherit'], cwd: fileURLToPath(new URL('../../', import.meta.url)) },
+  );
+  const exited = once(child, 'exit');
+  const kill = async () => {
+    child.kill('SIGKILL');
+    await exited;
+  };
+  const said = (async () => {
+    for await (const line of createInterface({ input: child.stdout })) if (line === 'open') return;
+    throw new Error(`The holder ended before it had ${root} open`);
+  })();
+  const deadline = new AbortController();
+  try {
+    await Promise.race([
+      said,
+      setTimeout(30_000, null, { signal: deadline.signal }).then(() => {
+        throw new Error('The holder did not open in 30 seconds');
+      }),
+    ]);
+  } catch (error) {
+    await kill();
+    throw error;
+  } finally {
+    deadline.abort();
+  }
+  return { kill };
+}
+
+// What a command reads is of one version: nothing writes between its first reading and its last (T34).
+test('any number of commands read at once, and none writes until the last of them is done or killed', async () => {
+  await inDirectory(async (directory, root) => {
+    const holder = await commandHolding('read', root);
+    {
+      using reading = openContentToRead('a reading', root);
+      assert.deepEqual(await reading.store.paths(''), ['a.json', 'gone.json']);
+      const refusal = await applyOnce(set, root).catch((error) => error.diagnostics[0].message);
+      assert.match(refusal, /the holder \(process \d+\) has .* open to read/);
+      assert.match(refusal, /a reading \(process \d+\) has .* open to read/);
+      // A command refused the right to write leaves the others reading, and new ones free to.
+      openContentToRead('another reading', root)[Symbol.dispose]();
+      assert.equal(new TextDecoder().decode(await reading.store.read('a.json')), 'old a');
+    }
+    await assert.rejects(applyOnce(set, root), (error) => !/a reading/.test(error.diagnostics[0].message));
+    await holder.kill();
+    await applyOnce(set, root);
+    assert.deepEqual(await tree(directory), applied);
+    // Nor is a name left of the one killed.
+    assert.deepEqual((await readdir(directory)).sort(), ['.content-lock', 'a.json', 'b', 'sub']);
   });
 });
 
@@ -210,7 +270,8 @@ test("a command writes its own writer's files alone", async () => {
 
 // The sprite import's one change set, which `--check` names and an import writes (C06, C08).
 test("a sprite source's changes are the images that differ, those missing and a reflection no longer made", async () => {
-  const content = createNodeContentStore();
+  using opened = openContentToRead('a test');
+  const content = opened.store;
   const seen = (files) => createLayeredStore(content, new Map(files));
   assert.ok(existsSync(new URL('../../content/sprite-sources/board-blank.png', import.meta.url)));
 

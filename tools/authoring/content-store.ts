@@ -1,7 +1,7 @@
 /**
  * The authored documents and files under `content/`, addressed by paths relative to it (`courses/<id>.course.json`).
  * Each platform supplies one implementation; the authoring core reads through this shape alone, and nothing writes
- * through it: a command writes what it opened (`openContent`).
+ * through it: a command writes what it opened to write (`openContent`).
  */
 export interface ContentStore {
   /** The bytes saved at `path`; an absent file rejects with the platform's error. */

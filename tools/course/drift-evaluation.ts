@@ -1,7 +1,6 @@
-import { readFile } from 'node:fs/promises';
 import { compileContent, type CompiledContent } from '../authoring/compile-content.js';
 import { requireInput } from '../authoring/authoring-error.js';
-import { createNodeContentStore, CONTENT_ROOT } from '../node/node-content-store.js';
+import { openContentToRead } from '../node/node-content-store.js';
 import {
   numberListOption,
   numberOption,
@@ -55,7 +54,8 @@ const ON_PATH = 0.5;
 /** Seconds of race time a drive may take per lap before it counts as unfinished. */
 const LAP_SECONDS = 1200;
 
-const store = createNodeContentStore();
+using opened = openContentToRead('the drift evaluation');
+const { store } = opened;
 try {
   await evaluate(process.argv.slice(2));
 } catch (error) {
@@ -101,7 +101,7 @@ async function drive(
   const lines = requireLoaded(
     readRacingLines(
       course,
-      JSON.parse(await readFile(new URL(racingLinePath(course.id), CONTENT_ROOT), 'utf8')) as unknown,
+      JSON.parse(new TextDecoder().decode(await store.read(racingLinePath(course.id)))) as unknown,
     ),
   );
   const vehicleConfiguration = createRunVehicle(entry, content.definitions.driving);

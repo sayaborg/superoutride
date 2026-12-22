@@ -1,7 +1,7 @@
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { compileContent, type CompiledContent } from '../authoring/compile-content.js';
-import { createNodeContentStore, openContent } from '../node/node-content-store.js';
+import { openContent, openContentToRead } from '../node/node-content-store.js';
 import { createRunVehicle, runVehicleSha256 } from '../../src/content/run-vehicle.js';
 import {
   atomicWrite,
@@ -46,8 +46,10 @@ try {
 
 async function measure(verb: 'generate' | 'regenerate' | 'compare') {
   const started = performance.now();
-  using writing = verb === 'compare' ? null : await openContent(`npm run measure -- ${verb}`, 'measurement');
-  const store = writing?.store ?? createNodeContentStore();
+  const named = `npm run measure -- ${verb}`;
+  using writing = verb === 'compare' ? null : await openContent(named, 'measurement');
+  using reading = writing ? null : openContentToRead(named);
+  const { store } = (writing ?? reading)!;
   const { products, jobs, assemble, read } = await prepare(store, verb !== 'generate');
   const { changes, report } = assemble(await runJobs(jobs, read));
   const seconds = Math.round((performance.now() - started) / 100) / 10;
@@ -139,7 +141,8 @@ async function trace(args: readonly string[]) {
   const opts = options(args, valueOptions(['--vehicle', '--course', '--laps', '--out']));
   requireInput(opts.has('--vehicle') && opts.has('--course') && opts.has('--out'), '/arguments', USAGE);
   const output = await outsideContent(opts.get('--out')!);
-  const content: CompiledContent = requireCompiled(await compileContent(createNodeContentStore()));
+  using opened = openContentToRead('npm run measure -- trace');
+  const content: CompiledContent = requireCompiled(await compileContent(opened.store));
   const entry = content.definitions.vehicles.find((e) => e.compiledVehicle.id === opts.get('--vehicle'));
   requireInput(entry, '/vehicle', 'Unknown catalog vehicle');
   const vehicle = createRunVehicle(entry, content.definitions.driving);

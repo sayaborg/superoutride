@@ -4,7 +4,7 @@ import { compileContent, compileRunInputs, deliverContent } from '../../tools/au
 import { recordingStore, storeAsRecorded } from '../../tools/authoring/recorded-store.ts';
 import { planMeasurement } from '../../tools/authoring/measurement-plan.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
-import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
+import { openContentToRead } from '../../tools/node/node-content-store.ts';
 import { COURSE_TEXTS_PATH } from '../../src/content/course-texts.js';
 import { runVehicleSha256, createRunVehicle } from '../../src/content/run-vehicle.js';
 
@@ -12,7 +12,7 @@ const COURSE = 'enduro-racer',
   SERIES = 'arcade-tribute-enduro-racer';
 const SELECTION_PATH = 'front-end/selection.json';
 
-const saved = createNodeContentStore();
+const saved = openContentToRead('a test').store;
 const readJson = async (path) => JSON.parse(new TextDecoder().decode(await saved.read(path)));
 const bytes = (value) => new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
 

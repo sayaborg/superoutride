@@ -7,7 +7,7 @@ import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { authoredDocumentSource } from '../../src/content/document-catalog.js';
 import { completeVehicleMechanics } from '../../tools/authoring/vehicle-tunes.ts';
 import { readVehicleDocuments } from '../../tools/authoring/vehicle-folders.ts';
-import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
+import { openContentToRead } from '../../tools/node/node-content-store.ts';
 
 const content = await readDeliveredContent();
 const sounds = await loadEngineSounds(content);
@@ -57,7 +57,7 @@ test('a mechanics document no listing names is rejected', () => {
 });
 
 // A tune is its base with the values a tune may give of its own: the base's other values are the tune's.
-const store = createNodeContentStore();
+const store = openContentToRead('a test').store;
 const authored = await readVehicleDocuments(store, 'mechanics');
 const tune = authored.find((source) => source.value.format === 'superoutride.vehicle-tune');
 const base = authored.find((source) => source.id === tune.value.base);

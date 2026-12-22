@@ -4,9 +4,9 @@ import { ContentLoadError } from '../../src/content/content-load-error.js';
 import { compileContent } from '../../tools/authoring/compile-content.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { readPictureParts, readVehicleCatalog } from '../../tools/authoring/vehicle-folders.ts';
-import { createNodeContentStore } from '../../tools/node/node-content-store.ts';
+import { openContentToRead } from '../../tools/node/node-content-store.ts';
 
-const store = createNodeContentStore();
+const store = openContentToRead('a test').store;
 const parse = (bytes) => JSON.parse(new TextDecoder().decode(bytes));
 const bytes = (value) => new TextEncoder().encode(JSON.stringify(value));
 const seen = (changes) => createLayeredStore(store, new Map(changes));

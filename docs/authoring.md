@@ -14,7 +14,7 @@ the document that owns its rule; nothing here restates one.
 
 | Step                              | With                                                                                                                                     | What it tells                                                                                                               |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| 1. Write the original             | A file under `content/` that is [an author's](development.md#writing-content), or a command that writes one                              | A document's place by its JSON Pointer, as a command writes it                                                              |
+| 1. Write the original             | A file under `content/` that is [an author's](development.md#reading-and-writing-content), or a command that writes one                  | A document's place by its JSON Pointer, as a command writes it                                                              |
 | 2. Make what is made of it        | [`npm run sprite`](development.md#sprite-command), [`npm run pictures`](development.md#pictures-command)                                 | What was written, or the recipe's fault                                                                                     |
 | 3. Check it and see what it moves | [`npm run course -- compile <file>`](development.md#course-commands) for a course in seconds; `npm run build` for all                    | Each fault's document, JSON Pointer, code and message; once there is none, each measured product no longer current, and why |
 | 4. Measure                        | [`npm run measure -- generate`](development.md#measured-products), where the build names a measured product                              | What was measured and what was written                                                                                      |
@@ -25,7 +25,7 @@ saved, and go in one change.
 
 **When a step is refused.** It has written nothing. A fault names the original to mend, never a file made from it: an
 entry expanded over several joinings is reported where the series writes it. Mend that and run the same step again. A
-command stopped part way is run again the same way ([Writing `content/`](development.md#writing-content)).
+command stopped part way is run again the same way ([Reading and writing `content/`](development.md#reading-and-writing-content)).
 
 ## A new course
 

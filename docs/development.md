@@ -117,7 +117,7 @@ are refused naming the argument; a number is decimal (never `NaN`, `Infinity` or
 finite and in the range its use names (whole where it counts); and an output (the course command's frames and report,
 `measure`'s trace, a road data dump or trace) never lies in `content/`, checked as the file system
 resolves the path, its symbolic links followed. The course command's edited document alone may, as a change of
-[`content/`](#writing-content). Each is checked before
+[`content/`](#reading-and-writing-content). Each is checked before
 the tool writes anything, so a refused argument changes nothing and the diagnostic names why.
 
 The build and the command-line tools end an expected content or input error by printing its diagnostics as JSON alone
@@ -238,18 +238,19 @@ reflections to remove (`removed`), which the result lists and an import writes a
 nothing and fails naming every change of that set: `npm run check:sprites`, which `check` and `npm test` run, holds
 [every course image with a source to its import](image-assets.md#sprite-operations).
 
-### Writing `content/`
+### Reading and writing `content/`
 
-Only commands write `content/`, and every one of them the same way (`openContent`,
-[`node-content-store.ts`](../tools/node/node-content-store.ts)): it opens `content/` to write, then reads and checks what
-its changes are made from, applies them, and closes it.
+Every command opens `content/` before it reads anything of it and closes it when it is done ([`node-content-store.ts`](../tools/node/node-content-store.ts)):
+to read (`openContentToRead`: a build, a compile, a check, a test), or to write (`openContent`), when it then reads and
+checks what its changes are made from and applies them.
 
-- **One command at a time.** While another command has `content/` open, opening it is refused, naming that command; nothing
-  waits. The right to write is a lock of the operating system's, held on a file under `content/` that Git ignores, so it
-  goes with the process that held it however that ended.
-- **What a stopped command left is settled first.** Opening settles a change set left unfinished before anything is read,
-  so a command run again starts from the files as they were. A command that only reads settles nothing: while a change set
-  lies there unfinished it stops, saying so.
+- **A command reads one version.** Any number of commands read at once; one that writes has `content/` alone. A command
+  that cannot have it is refused, naming those that have it open; nothing waits. Reading and writing hold one lock of the
+  operating system's, on a file under `content/` that Git ignores, so it goes with the process that held it however that
+  ended. It does not stop a hand edit: a long measurement checks that itself.
+- **What a stopped command left is settled first.** Opening to write settles a change set left unfinished before anything
+  is read, so a command run again starts from the files as they were. A command that only reads settles nothing: while a
+  change set lies there unfinished it is refused, saying so.
 - **Each file has one writer**, told by its place (`contentWriter`, `tools/authoring/content-places.ts`): the road data
   tool writes `originals/`, `npm run measure` writes `measured/`, and every other file is an author's. A command opens
   `content/` as one writer, and a change of another's file is refused.
