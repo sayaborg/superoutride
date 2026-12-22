@@ -20,6 +20,7 @@ import { pseudoProject } from '../../src/view/projection.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
 import { createVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
+import { IndexedPattern } from '../../src/image/indexed-image.js';
 
 const content = new URL('../../content/originals/', import.meta.url);
 const delivered = await readDeliveredContent();
@@ -71,9 +72,20 @@ const profile = (knots) => [
   { at: { joint: 'end', offset: 0 }, y: atEnd.y, curveLength: 0 },
 ];
 
+// A vehicle's picture with nothing in it but the shadow drawn with it, half of it above its base point and half below.
+const plain = (index) => ({
+  width: 32,
+  height: 60,
+  anchorX: 15.5,
+  anchorY: 29.5,
+  pattern: new IndexedPattern(32, 60, new Uint8Array(32 * 60).fill(index)),
+});
+const SHADOW_ALONE = { name: 'vehicle', levels: [{ ...plain(0), paletteRgb555: [0], shadow: plain(1) }] };
+
 /**
  * The frame seen from Section 0's station 60 m with no player, its profile through `knots` (as it is where null) and
- * the lying picture at station `s` (none where null), with the screen row of the road's middle at a station.
+ * the lying picture at station `s` (none where null), with the screen row of the road's middle at a station; and that
+ * frame again with a vehicle's shadow alone beneath the road's middle at a station.
  */
 async function frame(knots, s) {
   const document = structuredClone(prepared.document);
@@ -103,20 +115,27 @@ async function frame(knots, s) {
     const y = scene.world.height.sample(station);
     return pseudoProject({ x: point.x, y, z: point.z, s: station }, camera).y;
   };
-  return { target, row };
+  const shadowed = (station) => {
+    const { x, z } = scene.world.coordinates.toWorld(station, 0, sample);
+    const place = { s: station, l: 0, raise: 0 };
+    const vehicle = { name: 'vehicle', sRender: station, x, y: scene.world.height.sample(station), z };
+    const drawn = createLogicalFrame();
+    scene.render(drawn, null, camera, [{ ...vehicle, asset: SHADOW_ALONE, shadow: place }], [], []);
+    return drawn;
+  };
+  return { target, row, shadowed };
 }
 
-/** The lowest screen row where `a` and `b` differ, or -1. */
-function lowestDifference(a, b) {
-  for (let y = a.height - 1; y >= 0; y--)
-    for (let x = 0; x < a.width; x++) if (a.pixels[y * a.width + x] !== b.pixels[y * a.width + x]) return y;
-  return -1;
-}
+/** The screen rows where `a` and `b` differ, from the top. */
+const differingRows = (a, b) =>
+  Array.from({ length: a.height }, (_, y) => y).filter((y) =>
+    a.pixels.subarray(y * a.width, (y + 1) * a.width).some((pixel, x) => pixel !== b.pixels[y * a.width + x]),
+  );
 
 /** The lowest row the lying picture at `s` changes over the profile through `knots`, and that frame's rows. */
 async function shown(knots, s) {
   const [without, withPicture] = [await frame(knots, null), await frame(knots, s)];
-  return { lowest: lowestDifference(without.target, withPicture.target), row: withPicture.row };
+  return { lowest: differingRows(without.target, withPicture.target).at(-1) ?? -1, row: withPicture.row };
 }
 
 const CREST = [
@@ -178,4 +197,11 @@ test("beyond a valley a picture's rows lie as far as the far ground is seen, non
 test("beyond a low bump a picture lies over the bump's nearer side where its rows reach", async () => {
   const { lowest, row } = await shown(BUMP, 122);
   assert.ok(lowest >= 0 && lowest <= Math.ceil(row(122 - LENGTH)), `${lowest} against ${row(122 - LENGTH)}`);
+});
+
+test("a vehicle's shadow lies on the ground about it alone: none on the far ground seen just over its crest", async () => {
+  const { target, row, shadowed } = await frame(valley(110), null);
+  const rows = differingRows(target, shadowed(94));
+  assert.ok(rows.length > 0, 'the shadow is seen');
+  assert.ok(rows[0] >= Math.floor(row(95)), `row ${rows[0]} against the crest's ${row(95)}`);
 });
