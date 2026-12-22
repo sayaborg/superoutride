@@ -217,7 +217,7 @@ test('an entry still waiting as the parting it leaves at comes never joins', asy
   const { race, scene } = run;
   const [rival] = race.rivals;
   const { appears, leavesAt } = rival.entry;
-  while (race.outcome.status === 'READY') race.advance(null);
+  throughReady(race);
   const s = leavesAt - appears.offset + 1;
   scene.runtime.refresh(s, s);
   placePlayer(run, s, 30);

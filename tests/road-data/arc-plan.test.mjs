@@ -132,9 +132,8 @@ test("a heading's jump beside an arc is a turn added to it, over the fewest whol
   const plan = arcPlan(records, 4000, METRES, LEAST, LIMITS);
   // The arc's side keeps 10 m with the turn's curvature added to the arc's; the straight's with the turn's alone.
   const keeps = (n, curvature) => METRES / (jump / (2 * n) + curvature) >= 10;
-  let n = 1;
-  while (!(keeps(n, 1 / 3000) && keeps(n, 0))) n++;
-  assert.ok(!keeps(n - 1, 1 / 3000) && keeps(n - 1, 0), 'the arc decides the turn');
+  const n = Math.ceil(jump / (2 * (METRES / 10 - 1 / 3000)));
+  assert.ok(keeps(n, 1 / 3000) && !keeps(n - 1, 1 / 3000) && keeps(n - 1, 0), 'the arc decides the turn');
   assert.deepEqual([plan.turns[0].from, plan.turns[0].to], [2000 - n, 2000 + n]);
   assert.deepEqual(
     plan.elements.map((e) => [e.from, e.to]),
