@@ -16,7 +16,7 @@ import { instruction, sword, word } from '../road-data/cpu/program-words.js';
 import { romDiffers } from '../road-data/shared/conversion-errors.js';
 import { command, readSource, zipOptions, type RoadDataCommands } from '../road-data/road-data-commands.js';
 import { numberOption } from '../node/authoring-io.js';
-import { inputError } from '../authoring/authoring-error.js';
+import { inputError, requireInput } from '../authoring/authoring-error.js';
 import { arcRoad } from '../road-data/jaleco/road-heights.js';
 import { LINE_PIXELS } from '../road-data/jaleco/road-lines.js';
 import { roadTables, type RoadNumber, type RoadPlanRecord } from '../road-data/jaleco/road-tables.js';
@@ -293,12 +293,28 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
         ? numberOption(options, '--stage', { whole: true, min: 1, max: STAGES }, 1) - 1
         : null;
       const drawn = places(options.get('--draw'));
+      requireInput(
+        only === null || !drawn.length,
+        '/--draw',
+        'A place to draw names its own stage: --draw takes no --stage',
+      );
       const inputs = { step, kmh, lateral, yaw: 0, pitch: 0, horizon: 0, turn: 0, rightAngle: 0 };
+      // The places drawn, each run from a little before it: pictures alone, no check.
+      for (const { stage, position } of drawn) {
+        const roads = [roadCpu(images[0]), roadCpu(images[1])];
+        let shown: Row[][] = [];
+        for (let p = Math.max(0, position - LEAD_TICKS * step); ; p = Math.min(p + step, position)) {
+          shown = roads.map((r) => r.frame(stage, p, lateral).rows);
+          if (p >= position) break;
+        }
+        const file = path.join(PICTURES, `row-ticks-${stage + 1}-${position}.png`);
+        await writePicture(file, drawLayers(lines, shown, loadedPalettes(main, stage)));
+        yield { picture: file, stage: stage + 1, position };
+      }
+      if (drawn.length) return;
       let failed = false;
       for (let stage = 0; stage < STAGES; stage++) {
         if (only !== null && stage !== only) continue;
-        const ats = drawn.filter((d) => d.stage === stage);
-        if (drawn.length && !ats.length) continue;
         const end = stageEnd(main, stage);
         const tables = ([1, 2] as const).map((road) =>
           roadTables(cpus[road - 1]!, CISCO_HEAT_TABLES, road, stage, end + sight),
@@ -330,83 +346,72 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
           fixedRows: 0,
           farRows: 0,
         };
-        const runs = ats.length
-          ? ats.map((a) => ({ from: Math.max(0, a.position - LEAD_TICKS * step), to: a.position, draw: true }))
-          : [{ from: 0, to: end, draw: false }];
+        const roads = [roadCpu(images[0]), roadCpu(images[1])];
         let ticks = 0;
-        for (const run of runs) {
-          const roads = [roadCpu(images[0]), roadCpu(images[1])];
-          let shown: Row[][] = [];
-          for (let p = run.from, tick = 0; ; p = Math.min(p + step, run.to), tick++) {
-            const frames = roads.map((r) => r.frame(stage, p, lateral));
-            shown = frames.map((f) => f.rows);
-            ticks++;
-            // Its first frames hold what the frame before left (the pitch's and the rise's last values): not compared.
-            if (tick >= SETTLING)
-              frames.forEach((f, k) => {
-                const road = (k + 1) as RoadNumber;
-                const where = { stage: stage + 1, road, position: p, tick };
-                const record = recordAt(road, p);
-                if (f.nearest && f.nearest.line !== OFF_SCREEN) {
-                  compared.nearest++;
-                  const line = nearestLine(cpus[k]!, record.kind);
-                  if (f.nearest.line !== line)
-                    unlike.add('nearestLine', { ...where, kind: record.kind, code: f.nearest.line, read: line });
-                  const entry = rowEntry(cpus[k]!, road, record, p);
-                  if ((f.nearest.entry & ENTRY_BITS) !== entry && f.nearest.entry !== 0x500)
-                    unlike.add('nearestEntry', {
-                      ...where,
-                      variant: record.variant,
-                      code: f.nearest.entry & ENTRY_BITS,
-                      read: entry,
-                    });
+        for (let p = 0, tick = 0; ; p = Math.min(p + step, end), tick++) {
+          const frames = roads.map((r) => r.frame(stage, p, lateral));
+          ticks++;
+          // Its first frames hold what the frame before left (the pitch's and the rise's last values): not compared.
+          if (tick >= SETTLING)
+            frames.forEach((f, k) => {
+              const road = (k + 1) as RoadNumber;
+              const where = { stage: stage + 1, road, position: p, tick };
+              const record = recordAt(road, p);
+              if (f.nearest && f.nearest.line !== OFF_SCREEN) {
+                compared.nearest++;
+                const line = nearestLine(cpus[k]!, record.kind);
+                if (f.nearest.line !== line)
+                  unlike.add('nearestLine', { ...where, kind: record.kind, code: f.nearest.line, read: line });
+                const entry = rowEntry(cpus[k]!, road, record, p);
+                if ((f.nearest.entry & ENTRY_BITS) !== entry && f.nearest.entry !== 0x500)
+                  unlike.add('nearestEntry', {
+                    ...where,
+                    variant: record.variant,
+                    code: f.nearest.entry & ENTRY_BITS,
+                    read: entry,
+                  });
+              }
+              for (const e of f.entries) {
+                compared.entries++;
+                const at = p + e.depth;
+                const entry = drawnEntry(cpus[k]!, road, recordAt(road, at), at);
+                if (e.fixed) unread.fixedRows++;
+                if (e.depth >= DEPTH_WRAP) unread.farRows++;
+                if (e.entry !== entry)
+                  unlike.add(e.fixed ? 'entryFixed' : e.depth >= DEPTH_WRAP ? 'entryFar' : 'entry', {
+                    ...where,
+                    depth: e.depth,
+                    variant: recordAt(road, at).variant,
+                    code: e.entry,
+                    read: entry,
+                  });
+              }
+              for (const row of f.rows.slice(0, SHOWN)) {
+                if (row.line === 0 && row.scroll === 0 && row.attribute === 0) continue;
+                unread.scroll = [Math.min(unread.scroll[0]!, row.scroll), Math.max(unread.scroll[1]!, row.scroll)];
+                const priority = (row.attribute >> 8) & 7;
+                unread.priorities[priority] = (unread.priorities[priority] ?? 0) + 1;
+              }
+              // The second road's rows against `rowsAt`: the row k up from the nearest at its rise, its camera level
+              // where the car's profile record is marked level.
+              if (road === 2) {
+                const level = levelAt(p);
+                if (level) compared.levelRows++;
+                const rows = rowsAt(screen, second, p, level);
+                for (const [k, up] of f.rises) {
+                  // A row the original shows: its nearest row's, less its index and its rise, within its screen.
+                  if (!(SHOWN - 1 - k - up >= 0 && SHOWN - 1 - k - up < SHOWN)) continue;
+                  compared.rows++;
+                  const model = SCREEN_ROWS - 1 - k - rows[k - 1]!;
+                  if (up !== model)
+                    unlike.add(rowsBy(Math.abs(up - model)), { ...where, level, row: k, code: up, read: model });
                 }
-                for (const e of f.entries) {
-                  compared.entries++;
-                  const at = p + e.depth;
-                  const entry = drawnEntry(cpus[k]!, road, recordAt(road, at), at);
-                  if (e.fixed) unread.fixedRows++;
-                  if (e.depth >= DEPTH_WRAP) unread.farRows++;
-                  if (e.entry !== entry)
-                    unlike.add(e.fixed ? 'entryFixed' : e.depth >= DEPTH_WRAP ? 'entryFar' : 'entry', {
-                      ...where,
-                      depth: e.depth,
-                      variant: recordAt(road, at).variant,
-                      code: e.entry,
-                      read: entry,
-                    });
-                }
-                for (const row of f.rows.slice(0, SHOWN)) {
-                  if (row.line === 0 && row.scroll === 0 && row.attribute === 0) continue;
-                  unread.scroll = [Math.min(unread.scroll[0]!, row.scroll), Math.max(unread.scroll[1]!, row.scroll)];
-                  const priority = (row.attribute >> 8) & 7;
-                  unread.priorities[priority] = (unread.priorities[priority] ?? 0) + 1;
-                }
-                // The second road's rows against `rowsAt`: the row k up from the nearest at its rise, its camera level
-                // where the car's profile record is marked level.
-                if (road === 2) {
-                  const level = levelAt(p);
-                  if (level) compared.levelRows++;
-                  const rows = rowsAt(screen, second, p, level);
-                  for (const [k, up] of f.rises) {
-                    // A row the original shows: its nearest row's, less its index and its rise, within its screen.
-                    if (!(SHOWN - 1 - k - up >= 0 && SHOWN - 1 - k - up < SHOWN)) continue;
-                    compared.rows++;
-                    const model = SCREEN_ROWS - 1 - k - rows[k - 1]!;
-                    if (up !== model)
-                      unlike.add(rowsBy(Math.abs(up - model)), { ...where, level, row: k, code: up, read: model });
-                  }
-                }
-              });
-            if (p >= run.to) break;
-          }
-          if (run.draw) {
-            const file = path.join(PICTURES, `row-ticks-${stage + 1}-${run.to}.png`);
-            await writePicture(file, drawLayers(lines, shown, loaded));
-            yield { picture: file, stage: stage + 1, position: run.to };
-          }
+              }
+            });
+          if (p >= end) break;
         }
-        failed ||= !unlike.none;
+        // A run that met none of a kind of row checked none: that is no agreement (a stage may have no level rows).
+        failed ||= !unlike.none || !(compared.nearest && compared.rows && compared.entries);
         yield {
           stage: stage + 1,
           ticks,
