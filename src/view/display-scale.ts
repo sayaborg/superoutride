@@ -43,17 +43,19 @@ export const pixelAt = (c: number, k: number) => c * k;
 export const pixelsBefore = (c: number, k: number) => Math.ceil(pixelAt(c, k) - 0.5);
 
 /**
- * On a row of texels `size` logical pixels wide from logical `left`, where display pixel `i` meets texel
- * `floor((pixelCentre(i, k) − left) / size)`: the first pixel from `from` up to `end` (exclusive) meeting texel `texel`
- * or a greater one, or `end`. Found where the texel's edge lies and settled by that expression, so every pixel before it
- * meets a lesser texel, as the per-pixel rule gives.
+ * On a row of texels each `size` logical pixels wide from logical `left`, where display pixel `i` meets texel
+ * `floor((pixelCentre(i, k) − left) / size)`, a negative `size` running to the left: the first pixel from `from` up to
+ * `end` (exclusive) past the edge before texel `texel`, or `end`. Past it lie that texel and the greater ones, or on a
+ * row running to the left the lesser ones. Found where the edge lies and settled by that expression, as the per-pixel
+ * rule gives.
  */
 export function pixelFrom(texel: number, left: number, size: number, k: number, from: number, end: number): number {
+  const rising = size > 0;
   let at = pixelsBefore(left + texel * size, k);
   if (!(at > from)) at = from;
   else if (at > end) at = end;
-  while (at > from && Math.floor((pixelCentre(at - 1, k) - left) / size) >= texel) at--;
-  while (at < end && Math.floor((pixelCentre(at, k) - left) / size) < texel) at++;
+  while (at > from && Math.floor((pixelCentre(at - 1, k) - left) / size) >= texel === rising) at--;
+  while (at < end && Math.floor((pixelCentre(at, k) - left) / size) >= texel !== rising) at++;
   return at;
 }
 
