@@ -1013,7 +1013,7 @@ S 0x1A86), and the road's last row, 223, its rows' count less one as the program
 - **Points.** A height point asks for its table when the road position reaches it (`$66`), and the table starts the next
   tick. One reached while a table runs is dropped, and one naming table 0 asks for nothing: table 0 is the level table
   (kind 0, its entries all 0, in both originals) the procedure runs between tables.
-- **Along the road** (`driveTable`, `tableRuns`, `rowsAlong`, `hillsAlong`). A table runs from its point in the limit of
+- **Along the road** (`driveTable`, `tableRuns`; the research tools' `rowsAlong`, `hillsAlong`). A table runs from its point in the limit of
   a speed falling to 0 ([Time made into position](#time-made-into-position)): between one phase unit and the next its
   ticks gain nothing and its state settles; then a tick gains one unit, a phase unit of road (`phaseUnit`). Each table
   counts its units from its start. Its hold is counted at the original's top speed instead (at a speed falling to 0 it

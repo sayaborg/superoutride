@@ -13,12 +13,12 @@ import {
 } from '../../tools/road-data/outrun/outrun-road.ts';
 import {
   paletteRgb555,
-  pathOffset,
   pathTurn,
   readHeightTable,
   roadWidths,
 } from '../../tools/road-data/out-run-hardware/road-tables.ts';
 import { anchorPoint, OUTRUN_SPRITES, spritePixels, spriteWords } from '../../tools/road-data/sega-16/sprite-pixels.ts';
+import { hillsAlong, pathOffset, rowsAlong } from '../../tools/research/out-run-hardware/stage-readings.ts';
 import { centreLaneAt, drivenLanes, UNIT_METRES } from '../../tools/road-data/outrun/outrun-cross-section.ts';
 import { composite } from '../../tools/road-data/shared/two-roads.ts';
 import { stageSpan } from '../../tools/road-data/outrun/outrun-pieces.ts';
@@ -281,7 +281,7 @@ test('a path running ahead of its curves is found by the shift that matches thei
 });
 
 test("the original's hills: level road tops at row 151, a crest's window raises it, and holds count down by tick", async () => {
-  const { roadTop, hillsAlong, tableRuns } = await import('../../tools/road-data/out-run-hardware/hills.ts');
+  const { roadTop, tableRuns } = await import('../../tools/road-data/out-run-hardware/hills.ts');
   // Level: 223 − 512 × 576 × 16 / 65536.
   assert.equal(roadTop(CLOCK, CLOCK.heights.level, [], 0), 151);
   // A raised horizon of 864: 223 − 108.
@@ -340,8 +340,7 @@ test("the original's hills: level road tops at row 151, a crest's window raises 
 });
 
 test("the hills' kinds 1 to 3 as the original's windows, each segment's slope held at one row a line", async () => {
-  const { roadTop, rowsAlong, tableRuns, SLOPE_LIMIT } =
-    await import('../../tools/road-data/out-run-hardware/hills.ts');
+  const { roadTop, tableRuns, SLOPE_LIMIT } = await import('../../tools/road-data/out-run-hardware/hills.ts');
   const { smooth } = await import('../../tools/road-data/out-run-hardware/height-procedure.ts');
   const positions = Array.from({ length: 1600 }, (_, i) => i / 4);
   const along = (table) =>
