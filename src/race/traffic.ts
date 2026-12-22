@@ -11,6 +11,7 @@ import { createContactResponse } from './contact-response.js';
 import {
   advancePresentVehicle,
   createPresentVehicle,
+  type createPresentVehicles,
   type PresentVehicle,
   type VehicleDriving,
 } from './present-vehicle.js';
@@ -121,9 +122,8 @@ interface TrafficGroup {
  * run begins, from its drawn offset (`trafficOffset`) on, and keeps that many places for the whole run. A vehicle
  * outside the window leaves, and its place waits to appear at the window's other end as a new position: one left behind
  * appears at the front end, one gone ahead at the rear end. A waiting place tries every update, in Route order across
- * the groups, and a vehicle is present, occupying its place for every placement after it, from the moment it appears
- * (`presentChanged`). Traffic drives as
- * rivals do; it shares the Route, the vehicle models, placement and the drivers' lane decisions with the competitors,
+ * the groups, and a vehicle occupies its place for every placement after it from the moment it appears (`present`).
+ * Traffic drives as rivals do; it shares the Route, the vehicle models, placement and the drivers' lane decisions with the competitors,
  * and reads the live window (`live`).
  */
 export function createTrafficField(options: {
@@ -147,10 +147,10 @@ export function createTrafficField(options: {
   /** The live window: the player's Route station and how far it reaches either way. */
   readonly live: { readonly center: () => number; readonly meters: number };
   readonly simulationSeconds: () => number;
-  /** Called at once whenever a traffic vehicle appears or leaves, so the race's present vehicles stay current. */
-  readonly presentChanged: () => void;
+  /** The vehicles on the road, which each traffic vehicle enters as it appears and leaves as it goes. */
+  readonly present: ReturnType<typeof createPresentVehicles>;
 }) {
-  const { runtime, laneField, modelOf, placement, laneDriving, takeLine, live } = options;
+  const { runtime, laneField, modelOf, placement, laneDriving, takeLine, live, present } = options;
   const outside = (s: number) => Math.abs(s - live.center()) > live.meters;
   const vehicles: TrafficVehicle[] = [];
   const slots: TrafficSlot[] = [];
@@ -237,7 +237,7 @@ export function createTrafficField(options: {
     );
     slot.motion = motion;
     vehicles.push(motion);
-    options.presentChanged();
+    present.enter(motion);
     writeCompetitorObservation(motion.observation, vehicle, motion.step.input, options.simulationSeconds());
   };
   return Object.freeze({
@@ -251,17 +251,16 @@ export function createTrafficField(options: {
     /** Traffic outside the live window leaves, then the waiting places appear. */
     update() {
       if (slots.length === 0) return;
-      const before = vehicles.length;
       const center = live.center();
       for (const slot of slots) {
         const s = slot.motion?.vehicle.course.s;
         if (s === undefined || !outside(s)) continue;
         vehicles.splice(vehicles.indexOf(slot.motion!), 1);
+        present.leave(slot.motion!);
         slot.motion = null;
         slot.position = slot.group.next++;
         slot.at = { end: s < center ? 1 : -1 };
       }
-      if (vehicles.length !== before) options.presentChanged();
       visits.length = 0;
       for (const slot of slots)
         if (!slot.motion) visits.push({ slot, s: 's' in slot.at ? slot.at.s : center + slot.at.end * live.meters });

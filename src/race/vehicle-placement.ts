@@ -10,8 +10,8 @@ import type { PresentVehicle } from './present-vehicle.js';
 import { RECOVERY_POLICY, type RecoveryTarget } from './recovery.js';
 
 /**
- * Where the race places vehicles: whether a place is free and where recovery backs a vehicle to. It reads the present
- * vehicles (`bodies`, which the race keeps current) and the standing roadside objects; it moves no vehicle.
+ * Where the race places vehicles: whether a place is free and where recovery backs a vehicle to. It reads the
+ * vehicles on the road (`bodies`) and the standing roadside objects; it moves no vehicle.
  */
 export function createVehiclePlacement(options: {
   readonly route: Pick<CourseRoute, 'start'>;
@@ -62,7 +62,7 @@ export function createVehiclePlacement(options: {
   return Object.freeze({
     /**
      * Whether a footprint of `model` at (s, l) would overlap a present vehicle or a standing fixed object. The present
-     * vehicles are those placed so far, the race keeping `bodies` current at every placement.
+     * vehicles are those placed so far, the same step's included.
      */
     occupied: (model: VehicleModel, s: number, l: number) => occupant(model, s, l) !== null,
     /**

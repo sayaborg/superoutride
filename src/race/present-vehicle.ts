@@ -117,6 +117,31 @@ export function createPresentVehicle(
 }
 
 /**
+ * The vehicles on the road, which contacts, sightings and placement read: the `competitors` there in their own order,
+ * then the traffic in order of appearance. It changes only as a vehicle enters or leaves, so one that entered is seen by
+ * every placement after it, the same step's included.
+ */
+export function createPresentVehicles(competitors: readonly PresentVehicle[]) {
+  const vehicles: PresentVehicle[] = [];
+  const order = (body: PresentVehicle) => {
+    const at = competitors.indexOf(body);
+    return at < 0 ? competitors.length : at;
+  };
+  return Object.freeze({
+    vehicles: vehicles as readonly PresentVehicle[],
+    enter(body: PresentVehicle) {
+      const after = vehicles.findIndex((other) => order(other) > order(body));
+      vehicles.splice(after < 0 ? vehicles.length : after, 0, body);
+    },
+    /** Takes `body` off the road; one not on it stays so. */
+    leave(body: PresentVehicle) {
+      const at = vehicles.indexOf(body);
+      if (at >= 0) vehicles.splice(at, 1);
+    },
+  });
+}
+
+/**
  * The lateral a present vehicle is heading for at its station: its driver's target lateral, or its own lateral while
  * no driver drives it.
  */

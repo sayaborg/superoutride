@@ -36,7 +36,7 @@ import { presentTarget, type PresentVehicle } from './present-vehicle.js';
 /**
  * The drivers' lane decisions over the sightings: which lane a driver drives, merging where its lane ends, avoiding or
  * following a slower vehicle, and the input that follows; and how fast an appearing vehicle enters. `observe` writes how
- * drivers see the present vehicles (`bodies`, which the race keeps current) and the standing objects ahead; `drive`
+ * drivers see the vehicles on the road (`bodies`) and the standing objects ahead; `drive`
  * decides one driver's input from them and `appearanceSpeed` one appearance.
  */
 export function createLaneDriving(options: {
