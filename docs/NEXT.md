@@ -731,7 +731,8 @@ Left by the stages that raised them, beside what follows:
   walls and, under an overpass, the road alone dark; a run of both programs through a tunnel and under an overpass
   would confirm them ([its chapter](top-speed-road-data.md#top-speeds-conversion)). K adjusts its scale (a lane of
   3.6 m) by driving in DEV; its grades are its original's (−21 % to +30 %), a rise table having no grade limit.
-- SUPER HANG-ON: its ARCADE TRIBUTE series runs its originals for now, with VFR750Rs until the GP machines are made
+- SUPER HANG-ON: its clock, a margin of 1.35, comes back once the grades or the motorcycles are mended and its reference
+  runs no longer fall. Its ARCADE TRIBUTE series runs its originals for now, with VFR750Rs until the GP machines are made
   (K, 2026-11-10); its product courses, its vehicles, the turbo, sounds and race music, the mini ride-on cabinets'
   courses (their programs are encrypted), the ending's motion (its last frame alone stands; when the motion is made,
   `ENDING` is read again from the program's run), and the product's pictures drawn again.
