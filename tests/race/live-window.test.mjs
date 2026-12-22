@@ -45,10 +45,10 @@ const footprint = ({ vehicle, model }) => ({
 
 /**
  * A RACE on TSUKUBA in the TESTAROSSA with `rivals` rivals ahead of the player and one lane group of GOLF GTI 16Vs at
- * 10 a kilometre and `kmh`: the run driver drives the player for `driveSeconds` from GO, then it brakes to a stop and
+ * 10 a kilometre and `kmh` (null for none), over `laps` laps: the run driver drives the player for `driveSeconds` from GO, then it brakes to a stop and
  * stands, for `seconds` in all. `each` sees the race and its scene after every step from GO.
  */
-async function run({ rivals = 0, kmh, driveSeconds, seconds, seed = 3, each = () => {} }) {
+async function run({ rivals = 0, laps = 9, kmh = null, driveSeconds, seconds, seed = 3, each = () => {} }) {
   const traffic = [
     {
       density: 10,
@@ -57,7 +57,11 @@ async function run({ rivals = 0, kmh, driveSeconds, seconds, seed = 3, each = ()
       speedKilometersPerHour: kmh,
     },
   ];
-  const plan = fieldPlan(course, catalog.vehicles, 'TESTAROSSA', { rivals, laps: 9, traffic });
+  const plan = fieldPlan(course, catalog.vehicles, 'TESTAROSSA', {
+    rivals,
+    laps,
+    traffic: kmh === null ? null : traffic,
+  });
   const setup = (await prepareRun(content, catalog, plan)).resolve(seed);
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
@@ -215,6 +219,36 @@ test("a rival's explosion and its driver's memory end at the window's end, and i
     },
   });
   assert.ok(backs > 0, 'it came back');
+});
+
+test('a rival that has finished leaves the run outside the window, its rank kept, and holds no road', async () => {
+  let finished = null,
+    left = null;
+  await run({
+    rivals: 1,
+    laps: 1,
+    driveSeconds: 0,
+    seconds: 100,
+    each: (race, tick) => {
+      const [rival] = race.rivals;
+      assert.equal(race.standing.count, 2);
+      if (rival.tally.finishSeconds === null) return;
+      finished ??= rival.tally.finishSeconds;
+      assert.deepEqual([rival.tally.finishSeconds, race.standing.rank], [finished, 2]);
+      const off = Math.abs(around(rival.actor.vehicle.course.s, race.player.actor.vehicle.course.s));
+      if (rival.present) {
+        assert.ok(off <= WINDOW + 2, `present ${off} m off`);
+        assert.equal(race.opponent.id, rival.id);
+        return;
+      }
+      left ??= { tick, s: rival.actor.vehicle.course.s };
+      // It moves no more, and the road held is the player's own.
+      assert.equal(rival.actor.vehicle.course.s, left.s);
+      assert.equal(race.opponent, null);
+      assert.equal(race.observe().rivals.length, 0);
+    },
+  });
+  assert.ok(left !== null, 'it never left');
 });
 
 test('a rival coming from behind the stopped player keeps clear of the traffic there and passes it', async () => {

@@ -377,7 +377,8 @@ does, from its top speed, so it may not make the first corner (K: part of the fu
 the rival at the goal; nothing stops a rival by contact.
 
 When the player finishes, the driver takes over the player's vehicle and brakes it to a stop on the
-runout while the rest of the field keeps driving; RESULT follows after 3 seconds. The player's rank is
+runout while the rest of the field keeps driving; RESULT follows after 3 seconds. A rival that finishes first drives
+on out of view and is then gone, its place kept. The player's rank is
 fixed at the finish: competitors unfinished at that moment rank behind. After GAME OVER the player's
 throttle is released and the vehicle coasts, still answering the player's steering and
 brake; RESULT follows after the same delay. A TIME ATTACK on a CIRCUIT has no finish and no takeover: it ends only

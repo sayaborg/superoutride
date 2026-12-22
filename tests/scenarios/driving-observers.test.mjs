@@ -44,12 +44,16 @@ test('traffic of every group leaves the view: one group leaving does not stand f
   assert.doesNotThrow(verdictAfter([first, second], [second], []));
 });
 
-/** A made race of the player and two rivals, of which `present` are in it, its `events` those of the step. */
-function madeRace(present, events = []) {
+/**
+ * A made race of the player and two rivals, of which `present` are in it and `finished` have finished, its `events` those
+ * of the step.
+ */
+function madeRace(present, { events = [], finished = ['PLAYER'] } = {}) {
   const observed = (id) => ({ id, contactResponse: { phase: 'driving', sequence: 0 } });
   const competitors = ['PLAYER', 'RIVAL_01', 'RIVAL_02'].map((id) => ({
     id,
     present: present.includes(id),
+    tally: { finishSeconds: finished.includes(id) ? 9 : null },
     progress: { s: 100, acceptedFinishCount: 0, next: null, status: 'FINISHED' },
     actor: { vehicle: { course: { s: 100 } }, recovery: {} },
   }));
@@ -57,8 +61,8 @@ function madeRace(present, events = []) {
   const race = {
     outcome: { status: 'GOAL', endSeconds: 10 },
     clock: { elapsedSeconds: 10 },
-    standing: { rank: 1, count: present.length },
-    opponent: { id: rivals[0] },
+    standing: { rank: 1, count: competitors.filter((c) => c.present || c.tally.finishSeconds !== null).length },
+    opponent: rivals.length ? { id: rivals[0] } : null,
     rivals: competitors.slice(1),
     traffic: [],
     events,
@@ -75,25 +79,35 @@ function madeRace(present, events = []) {
   return { race, competitors };
 }
 
-test('after the ending one rival standing in for another is a changed field, their count the same', () => {
-  const after = (present) => {
-    const { race, competitors } = madeRace(['PLAYER', 'RIVAL_01']);
+test('after the ending nobody joins, only a finished rival leaves, and the opponent changes only as it leaves', () => {
+  const after = (before, present, finished, opponent) => {
+    const { race, competitors } = madeRace(before, { finished });
     const observer = runRules({ race, competitors });
     observer.step({ tick: 0, ended: true });
-    const next = madeRace(present);
-    Object.assign(race, next.race);
+    const next = madeRace(present, { finished });
+    Object.assign(race, next.race, opponent && { opponent: { id: opponent } });
     competitors.splice(0, 3, ...next.competitors);
     return () => observer.step({ tick: 1, ended: true });
   };
-  assert.doesNotThrow(after(['PLAYER', 'RIVAL_01']));
-  assert.throws(after(['PLAYER', 'RIVAL_02']), /the field changed after the ending/);
+  const all = ['PLAYER', 'RIVAL_01', 'RIVAL_02'];
+  const changed = /the field changed after the ending/;
+  assert.doesNotThrow(after(all, all, ['PLAYER']));
+  // RIVAL_01, the opponent, finished before the ending and leaves: the opponent is another.
+  assert.doesNotThrow(after(all, ['PLAYER', 'RIVAL_02'], ['PLAYER', 'RIVAL_01']));
+  // One that has not finished leaves; one joins, finished or not; one stands in for another, their count the same.
+  assert.throws(after(all, ['PLAYER', 'RIVAL_02'], ['PLAYER']), changed);
+  assert.throws(after(['PLAYER', 'RIVAL_01'], all, ['PLAYER']), changed);
+  assert.throws(after(['PLAYER', 'RIVAL_01'], all, all), changed);
+  assert.throws(after(['PLAYER', 'RIVAL_01'], ['PLAYER', 'RIVAL_02'], ['PLAYER']), changed);
+  // The opponent is another while it is still in the run.
+  assert.throws(after(all, all, ['PLAYER'], 'RIVAL_02'), /the opponent changed after the ending/);
 });
 
 test('a replay with one rival standing in for another, or its events in another order, is another trace', () => {
   const event = (competitorId) => ({ competitorId, landmark: { id: 'CP1' }, lap: 0, timeSeconds: 1 });
-  const digest = (...run) => {
+  const digest = (present, events) => {
     const observer = replayTrace({
-      ...madeRace(...run),
+      ...madeRace(present, { events }),
       scene: { world: {} },
       puffs: { sprites: () => [] },
     });

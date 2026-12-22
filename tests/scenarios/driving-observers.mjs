@@ -304,21 +304,26 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
 }
 
 /**
- * Run rules, for a RACE or TIME ATTACK scenario that runs to its ending: the position counts the competitors present; at
- * the ending the race time stops, and after it race time, progress, events, presence and the position hold while the
- * field moves. The ending is the scenario's expected one; TIME ATTACK runs alone from the first slot without a clock; a
+ * Run rules, for a RACE or TIME ATTACK scenario that runs to its ending: the position counts the competitors present and
+ * those finished; at the ending the race time stops, and after it race time, progress, events and the position hold while
+ * the field moves. After it nobody joins and only a finished rival leaves, the opponent changing only as it leaves. The
+ * ending is the scenario's expected one; TIME ATTACK runs alone from the first slot without a clock; a
  * run without a finish laps on; the takeover stops the finished player on its runout while the field drives.
  */
 export function runRules({ scenario, race, vehicle, competitors, setup, course, entry, slot }) {
   let ending = null,
     result = null;
   // Who is in the run, and the opponent the player is ranked against.
-  const field = () => [...competitors.filter((c) => c.present).map((c) => c.id), race.opponent?.id ?? null];
+  const field = () => ({
+    present: competitors.filter((c) => c.present).map((c) => c.id),
+    opponent: race.opponent?.id ?? null,
+  });
+  const finished = (c) => c.tally.finishSeconds !== null;
   return {
     step({ tick, ended }) {
-      const counted = competitors.filter((c) => c.present);
+      const counted = competitors.filter((c) => c.present || finished(c));
       if (race.outcome.status === 'RUNNING' || ended)
-        assert.equal(race.standing.count, counted.length, 'position counts absent competitors');
+        assert.equal(race.standing.count, counted.length, 'position counts others than those present or finished');
       if (ended && !ending) {
         assert.equal(race.outcome.endSeconds, race.clock.elapsedSeconds, 'race time did not stop at the ending');
         ending = {
@@ -337,8 +342,13 @@ export function runRules({ scenario, race, vehicle, competitors, setup, course, 
           'progress moved after the ending',
         );
         assert.equal(race.events.length, 0, 'events after the ending');
+        const { present, opponent } = field();
+        const stays = (id) => present.includes(id) || !finished(competitors.find((c) => c.id === id));
+        assert.deepEqual(present, ending.field.present.filter(stays), 'the field changed after the ending');
+        if (opponent !== ending.field.opponent)
+          assert.ok(!present.includes(ending.field.opponent), 'the opponent changed after the ending');
+        ending.field = { present, opponent };
         assert.equal(playerPosition(race), ending.position, 'position changed after the ending');
-        assert.deepEqual(field(), ending.field, 'the field changed after the ending');
       }
     },
     verdict() {

@@ -218,13 +218,13 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
       else if (status() === 'RUNNING') judge(competitors);
     },
     /**
-     * The competitors present in the run, ranked (`rankRaceProgress`), the player first among equals: the one ranking
-     * POS and the opponent read.
+     * The competitors present in the run and those who left it finished, ranked (`rankRaceProgress`), the player first
+     * among equals: the one ranking POS and the opponent read.
      */
     ranking: (competitors: readonly Competitor[]) =>
       rankRaceProgress(
         competitors
-          .filter((c) => c.present)
+          .filter((c) => c.present || c.tally.finishSeconds !== null)
           .map((c) => ({ competitorId: c.id, s: c.tally.observer.state.s, finishSeconds: c.tally.finishSeconds })),
       ),
   });
