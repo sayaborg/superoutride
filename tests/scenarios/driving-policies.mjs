@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { courseRoadsAt } from '../../src/course/course-lanes.js';
 import { routeSectionS } from '../../src/course/course-route.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
+import { fieldDrives } from './driving-observers.mjs';
 import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
 
 /*
@@ -150,9 +151,10 @@ function airborneShifts({ vehicle, actor }) {
 }
 
 export const POLICIES = Object.freeze({
-  // The player's run driver drives to the outcome, which an unbounded scenario must reach in its time.
+  // The player's run driver drives, as the field does, to the outcome, which an unbounded scenario must reach in its time.
   finish: {
     input: () => null,
+    observers: [fieldDrives],
     verdict({ scenario, race, setup }, { reached }) {
       if (scenario.bounded) return;
       assert.ok(reached, `${scenario.name}: did not reach its outcome`);

@@ -11,8 +11,8 @@ import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
  * scenario, scene, race, setup, the player's entry, actor and vehicle, and the competitors) and reads every
  * fixed step once it has been taken (`step(at)`: the tick, the race's step, whether READY held it, the player's shift
  * sequence and each competitor's actor, route station and recoveries before it, the camera, whether the run has
- * ended); `verdict(end)` asserts what the run must have shown once it is over (`end`: the last tick and whether the run
- * reached its outcome); `evidence()` is what the scenario's result reports. A new check is one more observer.
+ * ended); `verdict(end)` asserts what the run must have shown once it is over (`end`: the steps taken, the frames drawn and
+ * whether the run reached its outcome); `evidence()` is what the scenario's result reports. A new check is one more observer.
  */
 
 /** Every numeric leaf in live state, including nested wheel/control telemetry and derived getters. */
@@ -181,13 +181,42 @@ export function courseLimits({ race, vehicle, competitors }, policy) {
   };
 }
 
+/** The least mean speed from GO of a competitor that drives, m/s: a crawl for any vehicle, out of reach of one held. */
+const DRIVING_SPEED = 10;
+
+/**
+ * The field drives: the scenario's rivals are there, and every competitor on the grid travels from GO to the ending, or
+ * to the scenario's end, at `DRIVING_SPEED` or more in the mean.
+ */
+export function fieldDrives({ scenario, race, competitors }) {
+  const field = competitors.filter((c) => c.present).map((c) => ({ c, from: null, to: null }));
+  return {
+    step({ held, ended }) {
+      if (held) return;
+      for (const entry of field) {
+        const { s } = entry.c.actor.vehicle.course;
+        entry.from ??= s;
+        if (!ended) entry.to = s;
+      }
+    },
+    verdict() {
+      assert.equal(field.length, 1 + (scenario.rivals ?? race.rivals.length), 'a rival is missing from the grid');
+      for (const { c, from, to } of field) {
+        const speed = (to - from) / race.clock.elapsedSeconds;
+        assert.ok(speed >= DRIVING_SPEED, `${c.id} did not drive: ${speed} m/s in the mean`);
+      }
+    },
+    evidence: () => ({}),
+  };
+}
+
 /**
  * Traffic: each vehicle's appearance, where none appears on another's footprint and a lane's traffic in a lane no
- * narrower than its vehicle; departures and the most present at once. A scenario that expects traffic sees both its
- * groups' vehicles appear and leave, each its group's own on its group's path.
+ * narrower than its vehicle; departures and the most present at once. A scenario that expects traffic sees vehicles of
+ * each of its groups appear and leave, each its group's own on its group's path.
  */
 export function trafficPresence({ scenario, scene, race, setup, vehicle, competitors }) {
-  const traffic = { appeared: [], departed: 0, maxPresent: 0 };
+  const traffic = { appeared: [], departed: new Set(), maxPresent: 0 };
   let ids = new Set();
   const laneWidth = (s, lane) => {
     const occurrence = scene.runtime.route.at(s);
@@ -224,14 +253,13 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
             `${t.id} appeared in a lane narrower than its vehicle`,
           );
       }
-      for (const id of ids) if (!present.has(id)) traffic.departed++;
+      for (const id of ids) if (!present.has(id)) traffic.departed.add(id);
       ids = present;
       traffic.maxPresent = Math.max(traffic.maxPresent, present.size);
     },
     verdict() {
       if (!expected) return;
       assert.ok(traffic.appeared.length > 0, 'no traffic appeared');
-      assert.ok(traffic.departed > 0, 'no traffic left the view');
       // The first group's IDs TRAFFIC_0001, … and TRAFFIC_-0001, …, the second's TRAFFIC_2_0001, ….
       groups = setup.plan.traffic.map((group, index) =>
         traffic.appeared.filter((t) =>
@@ -245,6 +273,10 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
       );
       setup.plan.traffic.forEach((group, index) => {
         assert.ok(groups[index].length > 0, `no traffic of group ${index + 1} appeared`);
+        assert.ok(
+          groups[index].some((t) => traffic.departed.has(t.id)),
+          `no traffic of group ${index + 1} left the view`,
+        );
         for (const t of groups[index]) {
           assert.ok(group.vehicles.includes(t.vehicle), `${t.id} is ${t.vehicle}, not of its group`);
           assert.equal(t.line, group.path === 'line', `${t.id} does not drive its group's path`);
@@ -257,7 +289,7 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
             traffic: {
               appeared: traffic.appeared.length,
               groups: groups.map((appeared) => appeared.length),
-              departed: traffic.departed,
+              departed: traffic.departed.size,
               maxPresent: traffic.maxPresent,
               first: traffic.appeared[0],
             },
