@@ -218,8 +218,6 @@ export function createCourseRace(options: {
       bestLapSeconds: null as number | null,
       /** On a CIRCUIT, its latest complete lap in seconds; null until it completes one, and on other course types. */
       lastLapSeconds: null as number | null,
-      /** The ID of the FINISH gate it finished at; null until it finishes. */
-      finishGateId: null as string | null,
       /** Race time of its finish; null until it finishes. */
       finishSeconds: null as number | null,
     };
@@ -1078,7 +1076,6 @@ export function createCourseRace(options: {
       }
       if (c === player) playerGates += 1;
       if (finished) {
-        c.finishGateId = crossing.landmark.id;
         c.finishSeconds = timeSeconds;
       }
       if (judge.observe([event]) !== null) {
