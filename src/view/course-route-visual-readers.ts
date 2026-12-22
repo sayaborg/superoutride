@@ -114,11 +114,9 @@ export function createCourseRouteVisualReaders(route: CourseRoute) {
       ground,
       windows: Object.freeze(windows),
       worldSprites: Object.freeze(placements.filter((p) => !p.movable).map((p) => p.sprite)),
-      // Movable placements stand until the race knocks them; the scene shows each by its Section and placement index.
+      // Movable placements stand until the race knocks them; the scene shows each by its occurrence and placement index.
       movableSprites: Object.freeze(
-        placements
-          .filter((p) => p.movable)
-          .map((p) => ({ section: p.occurrence.section, index: p.index, sprite: p.sprite })),
+        placements.filter((p) => p.movable).map(({ occurrence, index, sprite }) => ({ occurrence, index, sprite })),
       ),
       /** A movable placement's pieces' pictures, flying and landed, each by its plate steps, by its Section and placement index. */
       piecePictures(section: CompiledSection, index: number) {

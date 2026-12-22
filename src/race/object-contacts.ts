@@ -1,4 +1,4 @@
-import { routePosition, sectionPosition, type RouteOccurrence, type CourseRoute } from '../course/course-route.js';
+import { routePosition, type RouteOccurrence, type CourseRoute } from '../course/course-route.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { CourseObject } from '../course/course-objects.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
@@ -28,19 +28,18 @@ export function firstObjectFrom(objects: readonly CourseObject[], s: number): nu
 }
 
 /**
- * A knocked movable object's piece as the race publishes it: its Section and its index among the Section's objects
- * (`object`), its index among the object's pieces (`piece`), whether it is flying or has landed, and where. While it flies, `s` and `l` are its route position and `y` its height; once landed, `at`
- * holds its place in the Section it landed in (Section station and lateral), where it lies for the rest of the run.
+ * A knocked or started movable object's piece as the race publishes it: the occurrence it stood in and its index among
+ * the Section's objects (`object`), its index among the object's pieces (`piece`), whether it is flying or has landed,
+ * and its route position and height, where a landed one lies.
  */
 export interface KnockedObjectObservation {
-  readonly section: CompiledSection;
+  readonly occurrence: RouteOccurrence;
   readonly object: number;
   readonly piece: number;
   readonly state: 'airborne' | 'landed';
   readonly s: number;
   readonly l: number;
   readonly y: number;
-  readonly at: { readonly section: CompiledSection; readonly s: number; readonly l: number } | null;
   /** A walking point walking back, the way it did not set off, drawn mirrored. */
   readonly mirrored: boolean;
   /**
@@ -51,11 +50,10 @@ export interface KnockedObjectObservation {
 }
 
 interface KnockedObject {
-  section: CompiledSection;
-  object: number;
-  piece: number;
+  readonly occurrence: RouteOccurrence;
+  readonly object: number;
+  readonly piece: number;
   state: 'airborne' | 'landed';
-  occurrence: RouteOccurrence;
   s: number;
   l: number;
   y: number;
@@ -63,15 +61,12 @@ interface KnockedObject {
   speedS: number;
   speedL: number;
   speedY: number;
-  at: { section: CompiledSection; s: number; l: number } | null;
   /** A point started level, which goes on at its speeds; null for one in flight. */
   walk: Walk | null;
   mirrored: boolean;
   turn: number | null;
   /** Its turn's rate, radians per second, while it flies. */
   spin: number;
-  /** A started object's key, by its occurrence: it stands again in the next one; null for one knocked. */
-  started: string | null;
 }
 
 /** Where a point started level set off, the laterals from there it turns back at, if any, and its steps since. */
@@ -92,18 +87,14 @@ interface Hit {
   readonly force: { x: number; z: number };
 }
 
-/**
- * A roadside object's identity: its Section and its index among the Section's objects. Every occurrence of a Section
- * holds the same objects, so a Section met again meets, and shows knocked, the same ones.
- */
 /** How high over its foot a vehicle hits a movable object, metres: a bumper's height. */
 export const HIT_HEIGHT = 0.5;
 
 /** A knocked object's air: none catches it, and gravity alone pulls it. */
 const FREE_FLIGHT = Object.freeze({ holdSeconds: Infinity, pullMps2: -VEHICLE_GRAVITY });
 
-const objectKey = (section: CompiledSection, index: number) => `object ${section.id} ${index}`;
-const startKey = (occurrence: RouteOccurrence, index: number) => `start ${occurrence.ordinal} ${index}`;
+/** A roadside object's identity: its occurrence and its index among the Section's objects. */
+const objectKey = (occurrence: RouteOccurrence, index: number) => `object ${occurrence.ordinal} ${index}`;
 
 /** An object's extent along the road: a movable object's footprint is a square of its width; a fixed one has no depth. */
 export const objectDepth = (object: CourseObject) => (object.movable ? object.width : 0);
@@ -135,7 +126,7 @@ const placed = { s: 0, l: 0 };
  */
 function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, index: number): ContactParty {
   const object = occurrence.section.objects[index]!;
-  party.key = objectKey(occurrence.section, index);
+  party.key = objectKey(occurrence, index);
   const { s, l } = routePosition(occurrence, object.s, object.l, placed);
   party.s = party.previousS = s;
   party.l = party.previousL = l;
@@ -155,14 +146,14 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
  * pushed it is knocked: it receives the opposite of every vehicle's push and an upward force of their sum times
  * `tan(launch)`, as the velocity change of one step, and contacts end. Knocked, it flies as its pieces, each from its
  * place in it, the object turning as one body hit `HIT_HEIGHT` over its foot and each piece moving with it, each a point the air never catches (`fly`, under gravity alone), on route coordinates, until its height reaches the road height at its station, where it
- * lands and stays. Lines and limits do not act on it. An object is identified by its Section and index (`objectKey`), so a
- * Section met again keeps its objects knocked. Each step a vehicle meets every standing object whose footprint its own
+ * lands and stays. Lines and limits do not act on it. An object belongs to its occurrence (`objectKey`), and all that
+ * became of it goes with that: where the Route meets the Section again, it stands. Each step a vehicle meets every standing object whose footprint its own
  * footprint could have reached over the step, from its station one step earlier to its station now, across occurrences
  * (`sight`); the contact faces hold which pairs are in contact. `log` receives each contact that begins, with its damper
  * term's work over the step: a fixed object's (`object`) or a movable one's (`movable`), which its first push knocks.
  */
 export function createRoadsideObjects(options: {
-  readonly route: Pick<CourseRoute, 'at' | 'occurrences'>;
+  readonly route: Pick<CourseRoute, 'occurrences'>;
   readonly coordinates: PlanCoordinateReader;
   readonly height: ProfileReader;
   readonly extent: { readonly start: number; readonly end: number };
@@ -175,17 +166,15 @@ export function createRoadsideObjects(options: {
     object = createContactParty(),
     force = createContactPush(),
     sample = createPlanCoordinateSample();
-  // The keys of the knocked objects, and of the started ones by their occurrences.
-  const knocked = new Set<string>();
-  const started = new Set<string>();
+  // The keys of the resident occurrences' objects that no longer stand.
+  const moved = new Set<string>();
   // The road height at a station, within the Route's extent.
   const ground = (s: number) => height.sample(Math.min(extent.end, Math.max(extent.start, s)));
   const observations: KnockedObject[] = [];
   // The movable objects pushed this step, by key.
   const hits = new Map<string, Hit>();
   /** Whether the object at `index` of an occurrence still stands. */
-  const standing = (occurrence: RouteOccurrence, index: number) =>
-    !knocked.has(objectKey(occurrence.section, index)) && !started.has(startKey(occurrence, index));
+  const standing = (occurrence: RouteOccurrence, index: number) => !moved.has(objectKey(occurrence, index));
   /*
    * Visit the standing objects of the resident occurrences whose route stations lie from `start` through `end`, in
    * occurrence and station order, each read from its Section's station-ordered list, never by scanning.
@@ -223,7 +212,7 @@ export function createRoadsideObjects(options: {
   };
   /*
    * Start an object by itself: it sets off whole, as its first piece, at its start's speeds; started upward it flies
-   * under gravity and lands, started level it keeps its height over the road. It stands again in the next occurrence.
+   * under gravity and lands, started level it keeps its height over the road.
    */
   const start = (
     occurrence: RouteOccurrence,
@@ -231,27 +220,23 @@ export function createRoadsideObjects(options: {
     near: NonNullable<NonNullable<CourseObject['movable']>['near']>,
   ) => {
     writeObjectParty(object, occurrence, index);
-    const key = startKey(occurrence, index);
-    started.add(key);
+    moved.add(object.key);
     const y = footOf(occurrence, index);
     observations.push({
-      section: occurrence.section,
+      occurrence,
       object: index,
       piece: 0,
       state: 'airborne',
-      occurrence,
       s: object.s,
       l: object.l,
       y,
       speedS: near.speedS,
       speedL: near.speedL,
       speedY: near.speedY,
-      at: null,
       walk:
         near.speedY > 0
           ? null
           : { s: object.s, l: object.l, height: y - ground(object.s), between: near.between, steps: 0 },
-      started: key,
       mirrored: false,
       turn: null,
       spin: 0,
@@ -267,7 +252,7 @@ export function createRoadsideObjects(options: {
     const speedS = ((force.x * Math.sin(heading) + force.z * Math.cos(heading)) * step) / mass;
     const speedL = ((force.x * Math.cos(heading) - force.z * Math.sin(heading)) * step) / mass;
     const speedY = (push * Math.tan(launchRadians) * step) / mass;
-    knocked.add(objectKey(occurrence.section, index));
+    moved.add(object.key);
     // Hit `HIT_HEIGHT` over its foot, the object turns as one body about the level axis across the push: the push's
     // moment about its centre over its moment of inertia, a plate's `m H² / 12` for its height H, forward over its top
     // where it is hit above its centre. Its pieces fly from their places in it at its velocity and its turn's at their
@@ -280,20 +265,17 @@ export function createRoadsideObjects(options: {
     const plate = movable.near === null;
     pieces.forEach((piece, k) => {
       observations.push({
-        section: occurrence.section,
+        occurrence,
         object: index,
         piece: k,
         state: 'airborne',
-        occurrence,
         s: object.s,
         l: object.l + piece.across,
         y: y + piece.up,
         speedS: speedS + spin * alongS * piece.centreUp,
         speedL: speedL + spin * alongL * piece.centreUp,
         speedY: speedY - spin * alongL * piece.centreAcross,
-        at: null,
         walk: null,
-        started: null,
         mirrored: false,
         turn: plate ? 0 : null,
         spin: plate ? spin : 0,
@@ -387,18 +369,15 @@ export function createRoadsideObjects(options: {
     },
     /**
      * One step of every moving object: a level started one carried on at its speeds at its height over the road, every
-     * other's flight under gravity alone, and its landing. A started object whose occurrence has left the resident
-     * window is gone, to stand again where the Route meets its Section anew.
+     * other's flight under gravity alone, and its landing. What became of an object whose occurrence has left the
+     * resident window is gone with it.
      */
     advance() {
       const first = route.occurrences[0]!.ordinal;
       let kept = 0;
       for (const record of observations) {
-        if (record.started !== null && record.occurrence.ordinal < first) {
-          started.delete(record.started);
-          continue;
-        }
-        observations[kept++] = record;
+        if (record.occurrence.ordinal < first) moved.delete(objectKey(record.occurrence, record.object));
+        else observations[kept++] = record;
       }
       observations.length = kept;
       for (const record of observations) {
@@ -413,8 +392,6 @@ export function createRoadsideObjects(options: {
         // A plate lands lying face up and turns no more.
         if (record.turn !== null) record.turn = Math.PI / 2;
         record.spin = 0;
-        const landing = route.at(record.s) ?? record.occurrence;
-        record.at = { section: landing.section, ...sectionPosition(landing, record.s, record.l) };
       }
     },
   });

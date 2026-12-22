@@ -547,8 +547,8 @@ itself. Solid objects are never damaged.
 
 A movable object such as a cone or a barricade has a mass. A vehicle that hits one knocks it away and
 loses speed in proportion to that mass: a cone costs almost nothing, a heavy barricade is felt. A knocked
-object shows one picture while it flies and another once it has landed, lies where it fell for the rest of
-the run and is no longer solid.
+object shows one picture while it flies and another once it has landed, lies where it fell and
+is no longer solid. On the next lap it stands again.
 
 ## 13. Music and sound effects
 
