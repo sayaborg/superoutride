@@ -1,16 +1,11 @@
-import { AdmissionError, deepFreeze } from '../../core/admission.js';
+import { AdmissionError } from '../../core/admission.js';
 import { contentDigest } from '../../core/content-digest.js';
 import { UNSLICED, type WorkSlices } from '../../core/work-slices.js';
 import { CourseAssetError, courseFailures, courseSuccess, type CourseResult } from '../course-diagnostics.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
-import {
-  compileTilePicture,
-  TILE_PICTURE_FORMAT,
-  TILE_PICTURE_TILE_SIZE,
-  type TilePictureDocument,
-  type TilePicture,
-} from '../../image/tile-picture.js';
-import { readCourseImage, type CourseImage, type CourseImageDocument } from '../../image/sprite.js';
+import { compileTilePicture, TILE_PICTURE_FORMAT, type TilePicture } from '../../image/tile-picture.js';
+import { COURSE_PICTURE_AREA, PictureArea } from '../../image/picture-area.js';
+import { readCourseImage, type CourseImage } from '../../image/sprite.js';
 
 /** Offline source admission bounds, not resident image/device budgets or art-quality settings. */
 export const COURSE_IMAGE_SOURCE_RECIPE = Object.freeze({
@@ -24,10 +19,6 @@ export interface CourseImageBytes {
   readonly bytes: Uint8Array;
 }
 
-type AdmittedImage =
-  | { readonly kind: 'sprite'; readonly image: CourseImage; readonly document: CourseImageDocument }
-  | { readonly kind: 'background'; readonly image: TilePicture; readonly document: TilePictureDocument };
-
 /**
  * An image as the course uses it: its name (`id`), the SHA-256 of its saved bytes, worked out from the bytes, and the
  * immutable reader decoded once at admission; consumers borrow it.
@@ -37,51 +28,26 @@ export type CompiledCourseImageSource = { readonly id: string; readonly sha256: 
   | { readonly kind: 'background'; readonly image: TilePicture }
 );
 
-/** An admitted image with the frozen saved document it was decoded from, which the build delivers as saved. */
-export type AdmittedCourseImage = { readonly id: string; readonly sha256: string } & AdmittedImage;
-
 /** Compile the images a course names into their decoded readers, pausing between images when `slices` is due. */
-export async function compileCourseImageSources(
+export function compileCourseImageSources(
   names: readonly string[],
   inputs: readonly CourseImageBytes[],
   slices: WorkSlices = UNSLICED,
 ): Promise<CourseResult<readonly CompiledCourseImageSource[]>> {
-  const admitted = await admitCourseImageSources(names, inputs, false, slices);
-  if (!admitted.ok) return admitted;
-  return courseSuccess(
-    Object.freeze(
-      admitted.value.map(({ id, sha256, ...image }) =>
-        Object.freeze(
-          image.kind === 'sprite'
-            ? { id, sha256, kind: image.kind, image: image.image }
-            : { id, sha256, kind: image.kind, image: image.image },
-        ),
-      ),
-    ),
-  );
+  return admitCourseImageSources(names, inputs, (image) => image, slices);
 }
 
 /**
- * Admit the saved bytes of the images a course names, each name once and decoded once. The names have passed
- * document admission; all caller bytes are owned before the first await.
+ * Admit the saved bytes of the images a course names, each name once, one after another: `keep` gives what is kept of
+ * each image and its parsed document, and nothing else holds the document. The names have passed document admission; all
+ * caller bytes are owned before the first await.
  */
-export function readCourseImageSources(
+export async function admitCourseImageSources<T>(
   names: readonly string[],
   inputs: readonly CourseImageBytes[],
-): Promise<CourseResult<readonly AdmittedCourseImage[]>> {
-  return admitCourseImageSources(names, inputs, true, UNSLICED);
-}
-
-/**
- * The admission of `readCourseImageSources`. The saved documents are frozen and kept only when `documents` asks for
- * them; otherwise each parsed document is dropped once decoded, and nothing holds it.
- */
-async function admitCourseImageSources(
-  names: readonly string[],
-  inputs: readonly CourseImageBytes[],
-  documents: boolean,
-  slices: WorkSlices,
-): Promise<CourseResult<readonly AdmittedCourseImage[]>> {
+  keep: (image: CompiledCourseImageSource, document: unknown) => T,
+  slices: WorkSlices = UNSLICED,
+): Promise<CourseResult<readonly T[]>> {
   if (!Array.isArray(inputs)) throw new TypeError('Image inputs must be an array');
   const required = new Set(names);
   const errors: CourseAssetError[] = [];
@@ -118,8 +84,8 @@ async function admitCourseImageSources(
     const input = supplied.get(name)!;
     return { name, inputIndex: input.inputIndex, bytes: new Uint8Array(input.bytes) };
   });
-  const images = new Map<string, AdmittedCourseImage>();
-  let totalTexels = 0;
+  const kept: T[] = [];
+  const area = new PictureArea(COURSE_PICTURE_AREA);
   for (const { name, inputIndex, bytes } of owned) {
     if (slices.due()) await slices.pause();
     const sha256 = await contentDigest(bytes);
@@ -131,68 +97,19 @@ async function admitCourseImageSources(
       error('asset_parse_failure', name, 'Saved image must be UTF-8 JSON', inputIndex);
       continue;
     }
-    // Bound the image reader's transient decoded allocation before format validation.
-    const candidate = value as { readonly format?: unknown } | null;
-    const texels = pictureTexels([value as Partial<CourseImageDocument> | null]);
-    if (texels === null) {
-      error('resource_limit', name, 'Image master exceeds source texel admission', inputIndex);
-      continue;
-    }
-    if (totalTexels + texels > COURSE_DOCUMENT_LIMITS.imageTotalTexels) {
-      error('resource_limit', name, 'Unique saved images exceed total texel admission', inputIndex);
-      continue;
-    }
-    totalTexels += texels;
-    let admitted: AdmittedImage;
+    const format = (value as { readonly format?: unknown } | null)?.format;
     try {
-      if (candidate?.format === TILE_PICTURE_FORMAT) {
-        const background = value as TilePictureDocument;
-        if (
-          Array.isArray(background.patterns) &&
-          background.patterns.length * TILE_PICTURE_TILE_SIZE ** 2 + totalTexels >
-            COURSE_DOCUMENT_LIMITS.imageTotalTexels
-        ) {
-          error('resource_limit', name, 'Background patterns exceed source texel admission', inputIndex);
-          continue;
-        }
-        const image = compileTilePicture(value);
-        totalTexels += background.patterns.length * TILE_PICTURE_TILE_SIZE ** 2;
-        admitted = { kind: 'background', image, document: background };
-      } else {
-        // Course image admission establishes the saved document's shape.
-        admitted = { kind: 'sprite', image: readCourseImage(value), document: value as CourseImageDocument };
-      }
+      const image: CompiledCourseImageSource =
+        format === TILE_PICTURE_FORMAT
+          ? { id: name, sha256, kind: 'background', image: compileTilePicture(value, area) }
+          : { id: name, sha256, kind: 'sprite', image: readCourseImage(value, area) };
+      kept.push(keep(Object.freeze(image), value));
     } catch (cause) {
       if (!(cause instanceof AdmissionError)) throw cause;
-      error('asset_invalid_image', name, cause.message, inputIndex, cause.path);
-      continue;
+      const code = cause.code === 'resource_limit' ? cause.code : 'asset_invalid_image';
+      error(code, name, cause.message, inputIndex, cause.path);
     }
-    // JSON ownership is established at admission, including nested tile bindings.
-    if (documents) deepFreeze(admitted.document);
-    images.set(name, Object.freeze({ id: name, sha256, ...admitted }));
   }
   if (errors.length) return courseFailures(errors);
-  return courseSuccess(Object.freeze([...required].map((name) => images.get(name)!)));
-}
-
-/**
- * The texels of a saved image's pictures as their documents declare them, or null when one exceeds source texel
- * admission. A picture without a valid extent or indices adds none: its reader refuses it.
- */
-function pictureTexels(pictures: readonly (Partial<CourseImageDocument> | null | undefined)[]): number | null {
-  let count = 0;
-  for (const picture of pictures) {
-    if (
-      !picture ||
-      typeof picture.width !== 'number' ||
-      typeof picture.height !== 'number' ||
-      !(picture.width > 0 && picture.height > 0) ||
-      !Number.isSafeInteger(picture.width) ||
-      !Number.isSafeInteger(picture.height)
-    )
-      continue;
-    if (picture.width * picture.height > COURSE_DOCUMENT_LIMITS.imageMasterTexels) return null;
-    if (Array.isArray(picture.indices)) count += picture.width * picture.height;
-  }
-  return count;
+  return courseSuccess(Object.freeze(kept));
 }

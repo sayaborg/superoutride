@@ -6,11 +6,13 @@ import {
   readDocument,
   readNumber,
   readRecord,
+  readString,
   requireAdmission,
   throughSteps,
 } from '../core/admission.js';
 import { readRgb555 } from '../image/rgb555.js';
 import { IndexedPattern } from '../image/indexed-image.js';
+import { PictureArea, VEHICLE_PICTURE_AREA } from '../image/picture-area.js';
 import type { SpriteFrame } from '../image/sprite.js';
 import type { VehiclePicture, VehiclePictureSize, VehicleSpriteSet } from './vehicle-sprite-set.js';
 
@@ -64,31 +66,37 @@ export const VEHICLE_SPRITE_SET_FIELDS = Object.freeze([
   'pictures',
 ] as const);
 
-const EXTENT = { min: 1, max: 1 << 16, integer: true };
+const EXTENT = { min: 1, max: VEHICLE_PICTURE_AREA.each, integer: true };
 
-/** A frame of `extra` fields besides its own, with its rows as a pattern. */
-function readFrame(value: unknown, path: string, extra: readonly string[] = []) {
+/** A frame of `extra` fields besides its own, with its rows as a pattern, its texels taken from `area`. */
+function readFrame(value: unknown, path: string, area: PictureArea, extra: readonly string[] = []) {
   const frame = readRecord(value, path, ['width', 'height', 'anchorX', 'anchorY', 'rows', ...extra]);
   const width = readNumber(frame.width, `${path}/width`, EXTENT);
   const height = readNumber(frame.height, `${path}/height`, EXTENT);
-  // Each row's hexadecimal digits, read straight into the pattern's symbols.
-  const indices = new Uint8Array(width * height);
-  let offset = 0;
-  readArray(
+  area.take(width, height, `${path}/height`);
+  const rows = readArray(
     frame.rows,
     `${path}/rows`,
     (row, at) => {
-      let valid = typeof row === 'string' && row.length === width;
-      for (let x = 0; valid && x < width; x++) {
-        const code = (row as string).charCodeAt(x);
-        // `0`–`9` and `a`–`f`.
-        valid = (code >= 48 && code <= 57) || (code >= 97 && code <= 102);
-        indices[offset++] = code <= 57 ? code - 48 : code - 87;
-      }
-      requireAdmission(valid, 'invalid_value', at, `Expected ${width} hexadecimal digits`);
+      const text = readString(row, at);
+      requireAdmission(text.length === width, 'invalid_value', at, `Expected ${width} hexadecimal digits`);
+      return text;
     },
     { length: height },
   );
+  // Each row's hexadecimal digits, read straight into the pattern's symbols.
+  const indices = new Uint8Array(width * height);
+  let offset = 0;
+  rows.forEach((row, y) => {
+    let valid = true;
+    for (let x = 0; valid && x < width; x++) {
+      const code = row.charCodeAt(x);
+      // `0`–`9` and `a`–`f`.
+      valid = (code >= 48 && code <= 57) || (code >= 97 && code <= 102);
+      indices[offset++] = code <= 57 ? code - 48 : code - 87;
+    }
+    requireAdmission(valid, 'invalid_value', `${path}/rows/${y}`, `Expected ${width} hexadecimal digits`);
+  });
   const read: SpriteFrame = Object.freeze({
     width,
     height,
@@ -143,6 +151,13 @@ function* vehicleSpriteSetSteps(value: unknown, name: string): Generator<void, V
     off: readRgb555(lamp.off, '/brakeLamp/off'),
     on: readRgb555(lamp.on, '/brakeLamp/on'),
   });
+  requireAdmission(
+    bankDegrees === null || (bankDegrees * Math.PI) / 180 > 0,
+    'invalid_value',
+    '/bankDegrees',
+    'Expected a lean that is more than 0 in radians',
+  );
+  const area = new PictureArea(VEHICLE_PICTURE_AREA);
   const pictures = yield* readArraySteps(
     set.pictures,
     '/pictures',
@@ -151,8 +166,8 @@ function* vehicleSpriteSetSteps(value: unknown, name: string): Generator<void, V
         readRecord(value, path, ['sizes']).sizes,
         `${path}/sizes`,
         (value, at): VehiclePictureSize => {
-          const { frame, read } = readFrame(value, at, ['shadow']);
-          const shadow = readFrame(frame.shadow, `${at}/shadow`).read;
+          const { frame, read } = readFrame(value, at, area, ['shadow']);
+          const shadow = readFrame(frame.shadow, `${at}/shadow`, area).read;
           requireAdmission(
             Number.isInteger(read.anchorX - shadow.anchorX) && Number.isInteger(read.anchorY - shadow.anchorY),
             'invalid_value',
