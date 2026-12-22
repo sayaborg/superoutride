@@ -84,6 +84,7 @@ import { assembleTopSpeedMain, assembleTopSpeedSub, assembleTopSpeedTiles } from
 import {
   mouthFaceName,
   topSpeedBands,
+  topSpeedArt,
   topSpeedBoards,
   topSpeedFlatBoards,
   topSpeedMouthFaces,
@@ -93,14 +94,7 @@ import {
 import { branchRecords, OVERPASS, stagePast, topSpeedPlacements, type TopSpeedHit } from './top-speed-objects.js';
 import { accountRow, readAccount, tally, type NotPlacedReason } from '../shared/read-account.js';
 import { assembleTopSpeedSprites, BIG_SPRITE } from './top-speed-sprites.js';
-import {
-  FIXED_WIDTH,
-  pixelLaterals,
-  SCREEN_WIDE,
-  thingSight,
-  topHeldHeight,
-  topSpeedThing,
-} from './top-speed-things.js';
+import { FIXED_WIDTH, pixelLaterals, SCREEN_WIDE, thingSight, topHeldHeight } from './top-speed-things.js';
 import {
   POSITION_METRES,
   readStages,
@@ -196,7 +190,7 @@ export function topSpeedCourses(set: RomSet) {
   // Its things: each course's placements, their pictures drawn once for all its courses, a pixel the standing things'
   // size curve's at its full size.
   const place = topSpeedPlacements(sub);
-  const sprites = assembleTopSpeedSprites(set);
+  const art = topSpeedArt(main, sub, assembleTopSpeedSprites(set));
   const metresAcross = lateralMetres(sub);
   const pixel = pixelLaterals(sub, STANDING_CURVE) * metresAcross;
   // The records past the goal, the block after the fifth stage's: as far as a thing is drawn from the goal, where
@@ -222,8 +216,8 @@ export function topSpeedCourses(set: RomSet) {
   });
   // A thing's picture: the next descriptor's where it stands left of P and has one (S 0x16634 to 0x1664A).
   const picturedOf = <T extends { readonly index: number; readonly lateral: number }>(p: T) => {
-    const shown = topSpeedThing(sub, p.index).leftVariant && p.lateral < P ? p.index + 1 : p.index;
-    return { ...p, shown, described: topSpeedThing(sub, shown) };
+    const shown = art.thing(p.index).leftVariant && p.lateral < P ? p.index + 1 : p.index;
+    return { ...p, shown, described: art.thing(shown) };
   };
   const placed = spawned.map((things) => {
     const pictured = things.flatMap((p) => (p.water ? [] : [picturedOf(p)]));
@@ -278,7 +272,7 @@ export function topSpeedCourses(set: RomSet) {
   const waters = new Map(
     [...new Set([...spawned.flat(), ...besideBranches.flat(2)].flatMap((p) => (p.water ? [p.index] : [])))].map((i) => [
       i,
-      waterColors(main, sub, sprites, i),
+      waterColors(art, i),
     ]),
   );
   // Its ground patches, the flat things its roadside bytes place but water: their colors, each piece's most frequent,
@@ -288,10 +282,10 @@ export function topSpeedCourses(set: RomSet) {
     [
       ...new Set([...spawned.flat().map(picturedOf), ...besideBranches.flat(2)].filter(isPatch).map((p) => p.shown)),
     ].map((i) => {
-      const thing = topSpeedThing(sub, i);
+      const thing = art.thing(i);
       if (thing.curve !== FLAT_CURVE || !thing.pieces.length || thing.pieces.some((x) => x.type !== FIXED_WIDTH))
         throw contractUnmet(`TOP SPEED's flat thing ${i} is not pieces of a fixed width on the flat things' curve`);
-      return [i, waterColors(main, sub, sprites, i)] as const;
+      return [i, waterColors(art, i)] as const;
     }),
   );
   // A flat thing as it is laid: its side of the road, its pieces' colors outward from its inner edge, and whether
@@ -332,7 +326,7 @@ export function topSpeedCourses(set: RomSet) {
   // A flat thing's inner edge, metres outward from its lateral on side `side`: its pieces lie from its head's point,
   // which its anchor moves (S 0x166BA to 0x16792), a left variant's a piece outward, each then at its pixels.
   const flatInner = (shown: number, side: number) => {
-    const xs = topSpeedThing(sub, shown).pieces.map((piece) => piece.x);
+    const xs = art.thing(shown).pieces.map((piece) => piece.x);
     return (side > 0 ? Math.min(...xs) : -(Math.max(...xs) + BIG_SPRITE)) * flatPixel;
   };
   // A ground patch's or water's side of the road: water's its event's, a patch's its lateral's.
@@ -343,9 +337,7 @@ export function topSpeedCourses(set: RomSet) {
   // outward, water's shore drawn once and its water repeating beyond it.
   const flatBoards = new Map(
     topSpeedFlatBoards(
-      main,
-      sub,
-      sprites,
+      art,
       [...spawned.flat().map(picturedOf), ...besideBranches.flat(2)]
         .filter(isFlat)
         .map((p) => ({ index: p.shown, side: flatSide(p), water: !!p.water })),
@@ -374,23 +366,19 @@ export function topSpeedCourses(set: RomSet) {
     ...new Set(
       [...placed.flat().filter((t) => !t.mouth), ...standingBeside.flat(2)]
         .map((t) => t.shown)
-        .filter((i) => pick(topSpeedThing(sub, i).pieces.map((p) => p.type))),
+        .filter((i) => pick(art.thing(i).pieces.map((p) => p.type))),
     ),
   ];
   const boards = new Map(
     topSpeedBoards(
-      main,
-      sub,
-      sprites,
+      art,
       shownOf((types) => types.some((t) => t !== SCREEN_WIDE)),
       pixel,
     ).map((b) => [b.index, b]),
   );
   const bands = new Map(
     topSpeedBands(
-      main,
-      sub,
-      sprites,
+      art,
       shownOf((types) => types.includes(SCREEN_WIDE)),
       pixel,
     ).map((b) => [b.index, b]),
@@ -400,17 +388,12 @@ export function topSpeedCourses(set: RomSet) {
   // kept, held over the road where the original holds its bottom as it first draws it at its full size.
   const bankBands = new Map(
     topSpeedBands(
-      main,
-      sub,
-      sprites,
+      art,
       [...new Set(spawned.flat().flatMap((p) => (p.bank ? [p.index] : [])))],
       pixel,
       (p) => p.type === FIXED_WIDTH,
       true,
-    ).map((b) => [
-      b.index,
-      { ...b, held: topHeldHeight(main, sub, topSpeedThing(sub, b.index).curve, STANDING_CURVE) * pixel },
-    ]),
+    ).map((b) => [b.index, { ...b, held: topHeldHeight(main, sub, art.thing(b.index).curve, STANDING_CURVE) * pixel }]),
   );
   for (const b of bankBands.values()) outputs.file(b.image.path, b.image.bytes);
   for (const b of boards.values()) outputs.file(b.image.path, b.image.bytes);
@@ -428,9 +411,7 @@ export function topSpeedCourses(set: RomSet) {
   );
   const faces = new Map(
     topSpeedMouthFaces(
-      main,
-      sub,
-      sprites,
+      art,
       [...new Map(mouthsOf.flat().map((m) => [mouthFaceName(m.pair), m.pair])).values()],
       pixel,
     ).map((f) => [f.name, f]),
@@ -775,7 +756,7 @@ export function topSpeedCourses(set: RomSet) {
     // Under an overpass the road is dark too, from its near deck, whose line begins the dark road, to its far
     // deck, whose line ends it (S 0x1689E, M 0x3A0C); the sky is not (an estimate, not confirmed).
     const lines = placed[course]!.flatMap((t) => {
-      const line = topSpeedThing(sub, t.index).line;
+      const line = art.thing(t.index).line;
       return line && t.lateral === P ? [{ s: back + t.record * RECORD_METRES + t.ahead * POSITION_METRES, line }] : [];
     }).sort((a, b) => a.s - b.s);
     const under = lines.flatMap((l, k) =>

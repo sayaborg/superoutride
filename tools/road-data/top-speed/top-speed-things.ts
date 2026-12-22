@@ -6,7 +6,7 @@
  * from it, up and right, by its offsets (S 0x168D0 to 0x16944, the table at S 0x1B44A of k × (zoom + 1) for a word of
  * 2k, at the full size k × 128 pixels).
  */
-import { instruction, sword, word } from '../cpu/program-words.js';
+import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { rgb555Of } from '../taito/palette.js';
 import { BIG_SPRITE } from './top-speed-sprites.js';
@@ -48,10 +48,25 @@ export interface TopSpeedThing {
   readonly line: number;
 }
 
-/** The tables a code's descriptor is found by: its index's bytes by code (S 0x165A6) and the descriptors' longs (S 0x1662A). */
-function tables(sub: Uint8Array) {
+/**
+ * A code's descriptor's index, a byte by its low 12 bits in the one table the routine that puts a thing out reads
+ * (S 0x688E) and the one that draws it (S 0x165A6).
+ */
+export function descriptorOfCode(sub: Uint8Array): (code: number) => number {
   instruction(sub, 0x165a2, [0x0244, 0x0fff], "a code's low 12 bits (andi.w #$fff)");
-  const [ih, il] = instruction(sub, 0x165a6, [0x47f9, null, null, 0x1833, 0x4000], "the codes' indices (lea, move.b)");
+  const [high, low] = instruction(
+    sub,
+    0x165a6,
+    [0x47f9, null, null, 0x1833, 0x4000],
+    "the codes' indices (lea, move.b)",
+  );
+  instruction(sub, 0x688e, [0x247c, high, low], "the codes' indices as a thing is put out (movea.l)");
+  const table = high * 0x10000 + low;
+  return (code) => sub[table + (code & 0xfff)]!;
+}
+
+/** Where the descriptors' longs are (S 0x1662A), the routine that draws a thing read as `topSpeedThings` reads it. */
+function descriptorsTable(sub: Uint8Array): number {
   instruction(sub, 0x16622, [0xe544, 0x0284, 0x0000, 0x03fc], 'an index, a long each (asl.w #2, andi.l #$3fc)');
   const [dh, dl] = instruction(sub, 0x1662a, [0x47f9, null, null, 0x2673, 0x4000], 'the descriptors (lea, movea.l)');
   instruction(sub, 0x16634, [0x082b, 0x0007, 0x0006], "a left variant's flag (btst #7, $6(a3))");
@@ -73,18 +88,22 @@ function tables(sub: Uint8Array) {
     'half its zoom lower, less a pixel (lsr.w, subq)',
   );
   instruction(sub, 0x16a3a, [0x3a2b, 0x0008, 0x0245, 0x0180], "a fixed width's step (move.w $8, andi.w #$180)");
-  return { indices: ih * 0x10000 + il, descriptors: dh * 0x10000 + dl };
+  return dh * 0x10000 + dl;
 }
 
 /**
- * The thing of descriptor `index`: its head (word 0 its pieces, word 2 its sprite and palette, 0 none, word 4 its
+ * Each descriptor's thing by its index: its head (word 0 its pieces, word 2 its sprite and palette, 0 none, word 4 its
  * anchor, byte 6 bit 7 a left variant after it, byte 7 bit 6 its flip across, byte 8 bit 7 its flip down, byte 9 bits 4
  * to 2 its size curve, long 0xA its load record) and its parts (word 0 its sprite and palette, words 2 and 4 its
  * offsets up and right, byte 6 bits 4 to 2 its type, bytes 7 and 8 its flips).
  */
-export function topSpeedThing(sub: Uint8Array, index: number): TopSpeedThing {
-  const at =
-    word(sub, tables(sub).descriptors + 4 * index) * 0x10000 + word(sub, tables(sub).descriptors + 4 * index + 2);
+export function topSpeedThings(sub: Uint8Array): (index: number) => TopSpeedThing {
+  const descriptors = descriptorsTable(sub);
+  return (index) => thingAt(sub, long(sub, descriptors + 4 * index), index);
+}
+
+/** The thing of descriptor `index`, which lies at `at`. */
+function thingAt(sub: Uint8Array, at: number, index: number): TopSpeedThing {
   if (at === 0 || at + HEAD_BYTES > sub.length)
     throw romDiffers(`TOP SPEED's descriptor ${index} lies past its program`);
   const count = word(sub, at);
@@ -126,7 +145,7 @@ export function topSpeedThing(sub: Uint8Array, index: number): TopSpeedThing {
     index,
     pieces,
     curve: (sub[at + 9]! >> 2) & 7,
-    load: word(sub, at + 0xa) * 0x10000 + word(sub, at + 0xc),
+    load: long(sub, at + 0xa),
     leftVariant: !!(sub[at + 6]! & 0x80),
     line: sub[at + 6]! & 3,
   };
