@@ -611,22 +611,25 @@ before, against the [vehicle sprite index](#vehicle-sprite-index). The vehicle d
 once and draws every picture with it, and it selects yaw/bank pictures. The image domain supplies only the generic
 sprite reader.
 
-A generated set is made from its recipe, `content/vehicle-picture-sources/<set>.json`, by one command: `golf-gti-16v`
-from four views ([Vehicle picture generator](#vehicle-picture-generator)), `testarossa`, `rx-7-turbo-ii-1987`, `porsche-959-1987`, `porsche-928-s4-1987`, `911-turbo-3-3-1986`, `ferrari-f40-1988`, `turbo-esprit-1984`, `countach-5000-qv-1985`, `ferrari-gto-1984`, `volkswagen-beetle-1500-1968`, `ford-f-150-1975`, `corvette-c3-1970`, `ford-f-700-1980`, `chevrolet-nova-1975`, `chevrolet-nova-police-1975`, `bmw-325i-convertible-1987`, `nissan-300zx-turbo-1984`, `nissan-300zx-turbo-police-1984`, `ford-econoline-e-150-1983`, `morris-850-1960`, `ford-cargo-cf-6000-1986`, `suzuki-sj-410-pick-up-1983`, `mercedes-benz-240d-1977`, `jeep-wrangler-1987`, `ford-ltd-country-squire-1979`, `toyota-supra-turbo-1987`, `cadillac-sedan-deville-1980`, `cadillac-sedan-deville-police-1980`, `pontiac-firebird-trans-am-1979`, `corvette-c4-1984`, `bmw-m3-1987`, `aston-martin-v8-vantage-1987`, `mclaren-m23-pp-spec`, `nsr500-1984` and
-`xr600r-1985` from models
-([Model solids](#model-solids)), and `cb900f-1981`, `gsx1100sz`, `gpz900r-a1`, `gsx-r750-1985`, `vmax1200-1985`,
-`yzr500-0w98`, `mclaren-mp4-4`, `ferrari-640` and `lotus-79-special` from shapes ([Shape solids](#shape-solids)). The
-other sets are provisional, made once outside the generator from nothing the repository keeps, and stand until
-generated sets replace them: `vfr750r`, rendered from a 3D model of the machine with its rider
-([Vehicle picture generator](#vehicle-picture-generator) describes it), and the rest, one per vehicle, named by its id in
-lower case with `_` as `-` (`px200e-arcobaleno`): drawn by code, original, for an earlier camera, and converted
-mechanically. These last sets' size `k` is the reduction at
-octave `k` of a full-size picture whose anchor sits at the vehicle's base point (where a camera 1.75 m up and 6 m
-behind its ground line sees half the vehicle's width behind it), each reduced texel taking the set slot nearest its
-mixture's color in every color and lamp state; their shadows are the vehicle's overall length by width rectangle seen
-by each size's contract camera. Cars have 48 yaw images (7.5° apart); motorcycles 48 yaw by 5 bank images
-(`bankDegrees` 60). Their body is slots 1–3, one color from the highlight to the shade, which each color replaces; the
-brake lamp's off and on colors are 13379 and 31974.
+### What each set is made from
+
+Whether a set can be made again is whether its recipe, `content/vehicle-picture-sources/<set>.json`, is there. Any
+number of vehicles may name one set, made again or not.
+
+- **A set with a recipe** is made by one command, `npm run pictures -- <set>` ([Development](development.md#pictures-command)),
+  from the source its recipe names: a model, by its branch, commit and SHA-256 ([Model solids](#model-solids)), whose
+  branch is an original and is never deleted; shapes the recipe holds ([Shape solids](#shape-solids)); or the four views
+  beside it ([Vehicle picture generator](#vehicle-picture-generator)).
+- **A set without a recipe** is an original itself: nothing in the repository makes it again, so it is not removed or
+  written over until a recipe's set takes its place. They are four, all provisional. `vfr750r` was rendered from a 3D
+  model of the machine with its rider ([Vehicle picture generator](#vehicle-picture-generator) describes it).
+  `fxrt-sport-glide`, `px200e-arcobaleno` and `r80-gs-paris-dakar` were drawn by code for an earlier camera and converted
+  mechanically: their size `k` is the reduction at octave `k` of a full-size picture whose anchor sits at the vehicle's
+  base point (where a camera 1.75 m up and 6 m behind its ground line sees half the vehicle's width behind it), each
+  reduced texel taking the set slot nearest its mixture's color in every color and lamp state; their shadows are the
+  vehicle's overall length by width rectangle seen by each size's contract camera. They have 48 yaw by 5 bank images
+  (`bankDegrees` 60). Their body is slots 1–3, one color from the highlight to the shade, which each color replaces; the
+  brake lamp's off and on colors are 13379 and 31974.
 
 ### Vehicle sprite index
 
