@@ -800,8 +800,10 @@ root's pages open this build and starts the served game in headless Chrome with 
 directly, and `dev=1`, whose performance HUD only rendered frames fill: the check passes once it has text, read over the
 DevTools protocol within 60 s of real time. It waits in real time, not on a virtual-time budget: Chrome advances virtual
 time to the next timer whenever the page waits on real I/O, so a budget's reach depends on the machine. The 60 s
-deadline ends every wait of the attempt: a protocol call Chrome does not answer fails it, and Chrome, asked to exit, is
-killed if it has not exited by then. `CHROME_BIN` selects a local Chromium executable.
+deadline ends every wait of the start: a protocol call Chrome does not answer fails it, and Chrome, asked to exit, is
+killed, with every process of its own, if it has not ended by then. What the check itself reads of the site, its two pages, the manifest and the course
+index, has 30 s in all, and is cancelled then: an attempt begins only once the one before it has ended. `CHROME_BIN`
+selects a local Chromium executable.
 The Pages workflow runs it twice: every build, a pull request's included, stages the site under its exact source
 commit and checks it served locally (`http://127.0.0.1:8000/`) before anything is deployed, so a build whose site
 cannot start never reaches main; a push to main checks the deployed site again. The directory checked is the artifact

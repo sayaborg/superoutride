@@ -1,4 +1,4 @@
-import { loadContentManifest } from '../../src/content/content-delivery.js';
+import { fetchContentBytes, loadContentManifest } from '../../src/content/content-delivery.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -14,13 +14,15 @@ const root = new URL(site.endsWith('/') ? site : `${site}/`);
 assert.ok(['http:', 'https:'].includes(root.protocol), 'Expected an HTTP site');
 /** How long, in real time, the game has to start in headless Chrome. */
 const STARTUP_MILLISECONDS = 60000;
+/** How long all the files an attempt reads of the site have to arrive. */
+const READING_MILLISECONDS = 30000;
 
 /**
  * Open `page` in headless Chrome and return the course performance HUD's text once a rendered frame fills it, polled
  * over the DevTools protocol (on Chrome's pipe) in real time, or null if none has after `STARTUP_MILLISECONDS`. Real
  * time, not a virtual-time budget: Chrome advances virtual time to the next timer whenever the page waits on real I/O,
  * so a budget's reach would depend on the machine. The deadline ends every wait: a call Chrome does not answer, and
- * Chrome's exit, which is forced once the deadline has passed.
+ * Chrome's exit, which is forced once the deadline has passed. Every process of Chrome has ended when this returns.
  */
 async function startedStatus(page: URL, userDataDirectory: string): Promise<string | null> {
   const chrome = spawn(
@@ -33,10 +35,13 @@ async function startedStatus(page: URL, userDataDirectory: string): Promise<stri
       '--window-size=1280,800',
       '--remote-debugging-pipe',
     ],
-    { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] },
+    // Its own process group, which its helper processes join, and an error output they all hold: that closes only once
+    // the last of them has ended.
+    { detached: true, stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] },
   );
   const toChrome = chrome.stdio[3] as Writable,
     fromChrome = chrome.stdio[4] as Readable;
+  chrome.stderr!.resume();
   // Calls awaiting their answers; all of them fail once Chrome cannot answer.
   const pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
   let lost: Error | null = null;
@@ -47,10 +52,12 @@ async function startedStatus(page: URL, userDataDirectory: string): Promise<stri
   };
   toChrome.on('error', fail);
   fromChrome.on('error', fail);
-  const exited = new Promise<void>((resolve) => {
+  let ended = false;
+  const end = new Promise<void>((resolve) => {
     chrome.once('error', (error) => (fail(error), resolve()));
     chrome.once('close', () => (fail(new Error('Chrome exited')), resolve()));
   });
+  end.then(() => (ended = true));
   // The one deadline: when it passes, every call still waiting fails and every wait below ends.
   let expired = false;
   let expire!: () => void;
@@ -103,32 +110,42 @@ async function startedStatus(page: URL, userDataDirectory: string): Promise<stri
     throw error;
   } finally {
     chrome.kill();
-    await Promise.race([exited, deadline]);
-    if (chrome.exitCode === null && chrome.signalCode === null) chrome.kill('SIGKILL');
+    await Promise.race([end, deadline]);
+    if (!ended) killGroup(chrome.pid!);
+    await end;
     clearTimeout(timer);
   }
 }
+
+/** End every process of the group `id`, if any still runs. */
+function killGroup(id: number) {
+  try {
+    process.kill(-id, 'SIGKILL');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error;
+  }
+}
+
 let failure: unknown;
 for (let attempt = 1; attempt <= 10; attempt++) {
   let userDataDirectory: string | undefined;
   try {
+    // The attempt's one deadline ends whatever it still reads, so nothing of it runs on into the next.
+    const signal = AbortSignal.timeout(READING_MILLISECONDS);
+    const read = (url: URL) => fetchContentBytes(url, { cache: 'no-store', signal });
     // Each page at the root opens this build and no other.
     for (const page of ['index.html', 'course-viewer.html']) {
-      const response: Response = await fetch(new URL(`${page}?verify=${sha}`, root), {
-        cache: 'no-store',
-        signal: AbortSignal.timeout(30000),
-      });
-      assert.equal(response.status, 200, `${page} is unavailable`);
-      const text = await response.text();
+      const text = new TextDecoder().decode(await read(new URL(`${page}?verify=${sha}`, root)));
       assert.ok(text.includes(`'./build/${sha}/`), `${page} does not open this build yet`);
       assert.ok(!text.includes('./dist/'), `${page} opens dist`);
     }
-    const content = await loadContentManifest(new URL(`build/${sha}/delivery/`, root));
+    const content = await loadContentManifest(new URL(`build/${sha}/delivery/`, root), read);
+    const courses = await loadCourseIndex(content);
     userDataDirectory = await mkdtemp(path.join(tmpdir(), 'superoutride-startup-'));
     // A URL that names a course starts its run directly; the first indexed course is the default. DEV adds the
     // performance HUD, which only rendered frames fill.
     const page = new URL(root);
-    page.searchParams.set('course', (await loadCourseIndex(content))[0]!.id);
+    page.searchParams.set('course', courses[0]!.id);
     page.searchParams.set('dev', '1');
     page.searchParams.set('verify', sha);
     // The performance HUD is filled by rendered frames of the shared scene, not static HTML.
