@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { groundMaterial } from '../../tools/road-data/shared/ground-material.ts';
-import { nextSections, sectionRecords } from '../../tools/road-data/taito/course-records.ts';
+import { nextSections, sectionRecords, stepHeights } from '../../tools/road-data/taito/course-records.ts';
 import { rgb555Of } from '../../tools/road-data/taito/palette.ts';
 
 /** A palette word of the Z system's chip: red in bits 0–4, green in 5–9, blue in 10–14. */
@@ -26,4 +26,9 @@ test("a section is 32 records of 8 bytes, and its next sections two bytes, the l
   assert.deepEqual(records[1], [8, 9, 10, 11, 12, 13, 14, 15]);
   assert.deepEqual(records[31], [248, 249, 250, 251, 252, 253, 254, 255]);
   assert.deepEqual(nextSections(p, 0x100), [3, 4]);
+});
+
+test("a road's height adds each step whole and its own in part, the last grade held past them, in any order asked", () => {
+  const height = stepHeights([0.5, -0.25, 1], 2);
+  assert.deepEqual([9, 0, 1, 2, 3, 4, 5, 6, -1].map(height), [5.5, 0, 0.5, 1, 0.75, 0.5, 1.5, 2.5, 0]);
 });
