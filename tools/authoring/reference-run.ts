@@ -1,4 +1,4 @@
-import { routeSectionS } from '../../src/course/course-route.js';
+import { sectionPosition } from '../../src/course/course-route.js';
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
 import { createRunVehicle, type RunVehicle } from '../../src/content/run-vehicle.js';
@@ -122,8 +122,7 @@ export function runCourseReference(
   // Center following is verified against pavement; telemetry is descriptive, not force authority.
   const finalOccurrence = scene.runtime.route.at(vehicle.course.s)!;
   const finalSection = finalOccurrence.section;
-  const finalS = routeSectionS(finalOccurrence, vehicle.course.s);
-  const finalL = vehicle.course.l + finalOccurrence.lateralOrigin;
+  const { s: finalS, l: finalL } = sectionPosition(finalOccurrence, vehicle.course.s, vehicle.course.l);
   const lateralBounds = courseRoadsAt(finalSection.lanes, finalS).map((road) => [road.left, road.right] as const);
   if (!lateralBounds.some(([left, right]) => finalL >= left && finalL < right))
     throw new RangeError('Reference FINISH lies outside pavement');

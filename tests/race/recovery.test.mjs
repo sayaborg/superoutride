@@ -9,7 +9,7 @@ import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
-import { routeSectionS } from '../../src/course/course-route.js';
+import { sectionPosition } from '../../src/course/course-route.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
@@ -199,7 +199,7 @@ const speedOf = (vehicle) => Math.hypot(vehicle.longitudinalSpeed, vehicle.later
 /** The lane centres of the ring's two lanes, route laterals at route station `s` (lateral origin included). */
 function laneCentres(scene, s) {
   const occurrence = scene.runtime.route.at(s);
-  const at = routeSectionS(occurrence, s);
+  const at = sectionPosition(occurrence, s, 0).s;
   return occurrence.section.lanes.elements
     .filter((element) => element.kind === 'lane')
     .map(({ lane }) => courseBoundaryAt(lane.center, at) - occurrence.lateralOrigin);

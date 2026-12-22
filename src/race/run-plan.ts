@@ -2,6 +2,7 @@ import { admit, AdmissionError, requireAdmission, type AdmissionResult } from '.
 import type { TrafficSettings } from '../course/run-rules.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { courseStartGrid, type CompiledGridSlot } from '../course/compiler/course-rules.js';
+import { routePosition } from '../course/course-route.js';
 import { appearancePlace, layCourseRun } from '../course/course-run.js';
 import {
   courseOffer,
@@ -506,7 +507,7 @@ function ownRoadEntries(
     const intervalOf = (o: (typeof route.occurrences)[number]) =>
       course.gates.intervals.find((i) => i.section === o.section)!;
     const joinings = route.occurrences.flatMap((o) =>
-      intervalOf(o).joinings.map((j) => ({ o, j, s: o.start + j.at.s })),
+      intervalOf(o).joinings.map((j) => ({ o, j, s: routePosition(o, j.at.s, 0).s })),
     );
     const own = joinings.filter(({ j }) => j.courses.includes(entry.course!));
     requireAdmission(

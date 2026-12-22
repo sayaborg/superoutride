@@ -32,6 +32,8 @@ To do, in order:
 ## Stage AT — The third audit, by principles
 
 - AT-3: a picture and the content read what they name alone, and what is taken in can be worked out.
+- AT-4, a course position is one pair of coordinates: the treads' rows, arcs of less than a turn, breaking objects'
+  pieces apart from their pictures, a Section's outer edges made once.
 - AT-5, a run's step: its result comes from the state at its start alone, not from the vehicles' order, an earlier
   calculation or the step's length, and a plan that cannot run is refused before it runs.
 - AT-9, the ROM conversions of SEGA's, NAMCO's and KONAMI's originals: what the ROMs hold is read and checked once and

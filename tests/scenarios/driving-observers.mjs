@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { PUFF_LIMIT } from '../../src/view/puffs.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
-import { routeSectionS } from '../../src/course/course-route.js';
+import { sectionPosition } from '../../src/course/course-route.js';
 import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
 
@@ -210,7 +210,7 @@ export function trafficPresence({ scenario, scene, race, setup, vehicle, competi
     const lanes = occurrence.section.lanes.elements.flatMap((element) =>
       element.kind === 'lane' ? [element.lane] : [],
     );
-    return courseBoundaryAt(lanes[lane].width, routeSectionS(occurrence, s));
+    return courseBoundaryAt(lanes[lane].width, sectionPosition(occurrence, s, 0).s);
   };
   const expected = scenario.expect?.traffic === true;
   let groups = [];

@@ -1,4 +1,4 @@
-import { routeS, type RouteOccurrence, type CourseRoute } from '../course/course-route.js';
+import { routePosition, sectionPosition, type RouteOccurrence, type CourseRoute } from '../course/course-route.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
 import type { CourseObject } from '../course/course-objects.js';
 import type { ProfileReader } from '../course/geometry/profile.js';
@@ -126,6 +126,9 @@ function objectReachOf(section: CompiledSection) {
   return reach;
 }
 
+// An object's place on the Route, read as it is converted.
+const placed = { s: 0, l: 0 };
+
 /**
  * A standing object of a Route occurrence as a contact party: its footprint (a movable object's square of its width, a
  * fixed object's width with no depth) and height range, at rest.
@@ -133,8 +136,9 @@ function objectReachOf(section: CompiledSection) {
 function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, index: number): ContactParty {
   const object = occurrence.section.objects[index]!;
   party.key = objectKey(occurrence.section, index);
-  party.s = party.previousS = routeS(occurrence, object.s);
-  party.l = party.previousL = object.l - occurrence.lateralOrigin;
+  const { s, l } = routePosition(occurrence, object.s, object.l, placed);
+  party.s = party.previousS = s;
+  party.l = party.previousL = l;
   party.length = objectDepth(object);
   party.width = object.width;
   party.bottom = object.bottom + occurrence.heightOrigin;
@@ -196,16 +200,9 @@ export function createRoadsideObjects(options: {
       const objects = occurrence.section.objects;
       for (let i = firstObjectFrom(objects, start - occurrence.start); i < objects.length; i++) {
         const object = objects[i]!;
-        if (occurrence.start + object.s > end) break;
-        if (standing(occurrence, i))
-          visit(
-            occurrence,
-            i,
-            occurrence.start + object.s,
-            object.l - occurrence.lateralOrigin,
-            object.width,
-            objectDepth(object),
-          );
+        const { s, l } = routePosition(occurrence, object.s, object.l, placed);
+        if (s > end) break;
+        if (standing(occurrence, i)) visit(occurrence, i, s, l, object.width, objectDepth(object));
       }
     }
   };
@@ -417,11 +414,7 @@ export function createRoadsideObjects(options: {
         if (record.turn !== null) record.turn = Math.PI / 2;
         record.spin = 0;
         const landing = route.at(record.s) ?? record.occurrence;
-        record.at = {
-          section: landing.section,
-          s: record.s - landing.start,
-          l: record.l + landing.lateralOrigin,
-        };
+        record.at = { section: landing.section, ...sectionPosition(landing, record.s, record.l) };
       }
     },
   });

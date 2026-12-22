@@ -1,7 +1,8 @@
 import { courseBoundaryAt } from '../course/course-boundaries.js';
 import { roomy } from '../course/course-lanes.js';
 import { roadNotTakenMiddle } from '../course/course-parting.js';
-import { gridRouteS } from '../course/course-route.js';
+import { routePosition } from '../course/course-route.js';
+import type { CompiledGridSlot } from '../course/compiler/course-rules.js';
 import type { createRouteCrossSections } from '../course/route-cross-sections.js';
 import { READY_SECONDS, RUN_RULE_LIMITS } from '../course/run-rules.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
@@ -131,10 +132,11 @@ export function createRaceField(options: {
   };
   const [playerEntry, ...rivalEntries] = setup.entries;
   const playerSlot = playerEntry!.slot!;
+  /** A grid slot's place on the Route, which begins with the grid's Section. */
+  const slotPosition = ({ at, l }: CompiledGridSlot) => routePosition(runtime.route.beginning, at.s, l);
   const gridPlace = ({ slot }: RunEntry) => {
     // Until it appears, an entry on no grid waits unmoved at the player's slot; nothing reads it.
-    const at = slot ?? playerSlot;
-    return { s: gridRouteS(runtime.route, at), l: at.l, initialSpeed };
+    return { ...slotPosition(slot ?? playerSlot), initialSpeed };
   };
   const player = competitor(playerEntry!, spawn(playerEntry!, gridPlace(playerEntry!)), null, null);
   // Every rival drives its own driver at the utilization its pace sets, at its vehicle's whole speed (K, 2026-11-12).
@@ -454,7 +456,7 @@ export function createRaceField(options: {
       const { body, entry } = chaser;
       const { intent, offset } = body.driving!;
       if (chaser.standing.kind === 'waiting') {
-        takeLine(laneField, intent, chase.passS, entry.beside!.l, offset!);
+        takeLine(laneField, intent, chase.passS, slotPosition(entry.beside!).l, offset!);
         chaser.standing = { kind: 'approaching' };
         road.enter(body);
       }

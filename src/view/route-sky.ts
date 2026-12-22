@@ -1,5 +1,5 @@
 import type { RouteOccurrence, CourseRoute } from '../course/course-route.js';
-import { routeS, routeSectionS, sectionTurn } from '../course/course-route.js';
+import { routePosition, sectionPosition, sectionTurn } from '../course/course-route.js';
 import { wrapAngle } from '../core/math.js';
 import { stationIndexAt } from '../course/geometry/station-sequence.js';
 import type { RouteEnvironment, RouteSky } from './background-transition.js';
@@ -56,7 +56,7 @@ export function createRouteSkies() {
                   imageHorizonY: b.horizonY,
                   yawOriginRadians: b.yawOriginRadians + turn,
                 });
-          const start = routeS(occurrence, e.at.s);
+          const start = routePosition(occurrence, e.at.s, 0).s;
           const before = state.inForce;
           if (before && !sameBackground(before, background)) begun.push({ start, length: e.transition, from: before });
           state = { inForce: background, change: begun.at(-1) ?? state.change };
@@ -88,7 +88,7 @@ export function createRouteSkies() {
         stationIndexAt(
           occurrence.section.appearance.environments.map((e) => ({ s: e.at.s })),
           's',
-          routeSectionS(occurrence, s),
+          sectionPosition(occurrence, s, 0).s,
         )
       ]!;
     };
@@ -118,7 +118,7 @@ export function createRouteSkies() {
        */
       skyYawAt(s: number, yaw: number): number {
         const occurrence = occurrenceAt(s);
-        const u = Math.min(Math.max(routeSectionS(occurrence, s), 0), occurrence.section.coordinates.domain.end);
+        const u = Math.min(Math.max(sectionPosition(occurrence, s, 0).s, 0), occurrence.section.coordinates.domain.end);
         const road = occurrence.heading + sectionTurn(occurrence.section, u);
         return road + wrapAngle(yaw - road);
       },

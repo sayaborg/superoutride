@@ -1,5 +1,6 @@
 import type { CourseTimeBudgets } from '../content/course-time-budgets.js';
-import type { createRouteCrossSections, RoutePosition } from '../course/route-cross-sections.js';
+import type { RoadPosition } from '../course/course-route.js';
+import type { createRouteCrossSections } from '../course/route-cross-sections.js';
 import { createCheckpointClock } from './checkpoint-clock.js';
 import type { PresentVehicle } from './present-vehicle.js';
 import { rankRaceProgress } from './race-ranking.js';
@@ -47,7 +48,7 @@ export interface RaceTally {
  * The tally of a competitor from `at`, whose current lap began at race time `lapStartSeconds`: 0 on the road at GO, null
  * for one appearing after it.
  */
-export function createRaceTally(lines: RaceLines, at: RoutePosition, lapStartSeconds: number | null): RaceTally {
+export function createRaceTally(lines: RaceLines, at: RoadPosition, lapStartSeconds: number | null): RaceTally {
   return {
     observer: createRouteProgress(lines, at),
     lapStartSeconds,

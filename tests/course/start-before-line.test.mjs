@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { createCourseRoute, gridRouteS } from '../../src/course/course-route.js';
+import { createCourseRoute, routePosition } from '../../src/course/course-route.js';
 import { createCourseRouteReaders } from '../../src/course/course-route-readers.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
@@ -35,12 +35,13 @@ const catalog = { vehicles: definitions.vehicles };
  * The ring compiled as delivered content, its start gate in Section `start`. The third Section climbs `climb` metres on
  * its straight, and its Link to the entry carries it; its arc turns `lastTurn` degrees, a lap not closing unless 120.
  * Unless `closed`, the third Section ends the road: a LINEAR course of one lap, its finish where the arc begins so the
- * road runs on past it.
+ * road runs on past it. The third Section's lanes lie `aside` metres right of its plan line, further than the others'.
  */
-async function startIn(start, climb = 0, lastTurn = 120, closed = true) {
+async function startIn(start, climb = 0, lastTurn = 120, closed = true, aside = 0) {
   const ring = ringDocument((document) => {
     const { sections } = document;
     const last = sections[2];
+    last.centerLateral += aside;
     placeStart(
       document,
       sections.findIndex((section) => section.id === start),
@@ -86,7 +87,7 @@ test("a circuit's Route begins before its line, in the Section returning to its 
   const end = pose(last, length, before.worldFromSection),
     origin = pose(course.sections[0], 0, entry.worldFromSection);
   assert.ok(Math.hypot(end.x - origin.x, end.z - origin.z) < 1e-6);
-  builder.hold(route.origin, 3 * length);
+  builder.hold(route.beginning.start, 3 * length);
   const again = route.occurrences.find((o) => o.ordinal > 0 && o.section === last);
   assert.ok(Math.abs(Math.abs(again.heading - before.heading) - 2 * Math.PI) < 1e-9);
   assert.equal(again.lapHeading, before.lapHeading);
@@ -199,7 +200,9 @@ test('the Route start holds a vehicle rolling back past it, and the camera has r
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const { route } = scene.runtime;
   const rearmost = courseStartGrid(course.gates, false).at(-1);
-  assert.ok(gridRouteS(route, rearmost) - cameraDistance(CAMERA_DEFINITION) >= route.start);
+  assert.ok(
+    routePosition(route.beginning, rearmost.at.s, rearmost.l).s - cameraDistance(CAMERA_DEFINITION) >= route.start,
+  );
   const entry = definitions.vehicles[0];
   const plan = fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id);
   const setup = resolveRunSetup(plan, 0, createRunVehicle(entry, definitions.driving));
@@ -234,4 +237,41 @@ test('the Route start holds a vehicle rolling back past it, and the camera has r
   }
   assert.ok(nearest > route.start, `${nearest - route.start}`);
   assert.equal(race.player.actor.recovery.recoveries, 0);
+});
+
+test("a grid stands where its slots lie in their Section, the start's lanes aside of the entry's or not", async () => {
+  const entry = definitions.vehicles[0];
+  const vehicleId = entry.compiledVehicle.id;
+  const runVehicle = createRunVehicle(entry, definitions.driving);
+  for (const start of ['sector-1', 'sector-3']) {
+    const course = await startIn(start, 0, 120, true, 10);
+    const grid = courseStartGrid(course.gates, false);
+    const raceOf = (options) => {
+      const plan = fieldPlan(course, catalog.vehicles, vehicleId, options);
+      const setup = resolveRunSetup(plan, 0, runVehicle, null, { vehicleOf: () => ({ vehicle: runVehicle }) });
+      const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
+      return { scene, race: createCourseRace({ setup, runtime: scene.runtime }) };
+    };
+    // A vehicle at a slot stands at the slot's own point of its Section.
+    const standsIn = ({ route }, actor, slot) => {
+      const { beginning } = route;
+      assert.equal(beginning.section, course.gates.start);
+      const own = beginning.section.coordinates.toWorld(slot.at.s, slot.l, createPlanCoordinateSample());
+      const point = transformPlanarPoint(beginning.worldFromSection, { x: own.x, z: own.z });
+      assert.ok(Math.hypot(actor.vehicle.x - point.x, actor.vehicle.z - point.z) < 1e-6, `${start} ${slot.at.s}`);
+    };
+    const field = raceOf({ rivals: 3 });
+    [...field.race.rivals, field.race.player].forEach((c, i) => standsIn(field.scene.runtime, c.actor, grid[i]));
+    // A CHASE rival draws level with the player on the lateral of the slot beside the player's.
+    const chase = raceOf({ playerSlot: 'first', chase: { seconds: 5 }, slots: [0, null] });
+    const { player, rivals } = chase.race;
+    chase.race.start();
+    for (let step = 0; !rivals[0].present || rivals[0].actor.vehicle.course.s < player.actor.vehicle.course.s; step++) {
+      assert.ok(step < 600, 'the rival passes within ten seconds');
+      chase.race.advance(null);
+    }
+    const { beginning } = chase.scene.runtime.route;
+    const beside = routePosition(beginning, grid[1].at.s, grid[1].l).l;
+    assert.ok(Math.abs(rivals[0].actor.vehicle.course.l - beside) < 0.05, `${start}: ${beside}`);
+  }
 });

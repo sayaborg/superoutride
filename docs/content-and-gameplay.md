@@ -919,9 +919,9 @@ the shared sequence changes. All actors retain their route coordinates at a seam
 A driving scene requires run settings and compiled start gates, and checks the rearmost slot a run can start from
 (the first sixteen of either grid, `courseStartGrid`) against the camera's distance behind the player (`D_cam`, 6 m
 with the product camera): it must be at least that far from its Section's start, where the Route begins. A linear
-course therefore lays at least that much road before its rearmost slot. A grid's slots stand at their route stations
-in the Route's first occurrence (`gridRouteS`). The road's beginning (`origin`) is a course limit across the road
-([Barrier lines](#barrier-lines)). Recovery preserves
+course therefore lays at least that much road before its rearmost slot. A grid's slots stand in the
+occurrence the Route begins with (`beginning`), at their route positions there. The road's beginning is a course limit
+across the road ([Barrier lines](#barrier-lines)). Recovery preserves
 accepted cross sections and laps and suppresses crossing credit for that step.
 
 ## Lanes and the racing line

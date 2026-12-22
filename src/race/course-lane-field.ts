@@ -1,6 +1,6 @@
 import type { Writable } from '../core/writable.js';
 import type { CompiledSection } from '../course/compiler/course-graph.js';
-import { routeSectionS, type RouteOccurrence } from '../course/course-route.js';
+import { routePosition, sectionPosition, type RouteOccurrence } from '../course/course-route.js';
 import { courseBoundaryAt, type CompiledBoundary } from '../course/course-boundaries.js';
 import { courseRoadOf, roomy, type CompiledLane, type CourseRoad } from '../course/course-lanes.js';
 import type { CourseRoute } from '../course/course-route.js';
@@ -83,7 +83,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
   const place = latest((s: number) => {
     const occurrence = route.at(Math.min(route.end, Math.max(route.start, s)))!;
     const domain = occurrence.section.coordinates.domain;
-    return { occurrence, at: Math.min(domain.end, Math.max(domain.start, routeSectionS(occurrence, s))) };
+    return { occurrence, at: Math.min(domain.end, Math.max(domain.start, sectionPosition(occurrence, s, 0).s)) };
   });
   // A lane index across the seam into `next` (its incoming Link), forward or backward; null when it does not continue.
   const across = (next: RouteOccurrence, lane: number, forward: boolean): number | null => {
@@ -244,15 +244,15 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
         const found = endIn(
           occurrence,
           lane,
-          Math.max(0, routeSectionS(occurrence, s)),
-          Math.min(occurrence.end - occurrence.start, routeSectionS(occurrence, end)),
+          Math.max(0, sectionPosition(occurrence, s, 0).s),
+          Math.min(occurrence.end - occurrence.start, sectionPosition(occurrence, end, 0).s),
           intent.width,
         );
         if (!found) continue;
         // The merge lane is the ending occurrence's index; the side it lies on is the same at s.
         const beside = found.merge === null ? null : here + Math.sign(found.merge - lane);
         const merge = beside !== null && lanesOf(place(s).occurrence.section)[beside] ? beside : null;
-        return { s: occurrence.start + found.at, merge };
+        return { s: routePosition(occurrence, found.at, 0).s, merge };
       }
       return null;
     },

@@ -1,6 +1,6 @@
 import type { CompiledCourse } from './compiler/compiled-course.js';
 import { laneOpening } from './course-lanes.js';
-import { createCourseRoute, type CourseRoute, type RouteOccurrence } from './course-route.js';
+import { createCourseRoute, routePosition, type CourseRoute, type RouteOccurrence } from './course-route.js';
 import { createRouteCrossSections } from './route-cross-sections.js';
 
 /**
@@ -18,7 +18,7 @@ export function layCourseRun(course: CompiledCourse, laps: number) {
   const lines = createRouteCrossSections(course, laps);
   const race = Object.freeze(Array.from({ length: lines.count }, (_, i) => lines.line(i)!));
   const { route, hold } = createCourseRoute(course.sections[0], course.gates.start);
-  hold(route.origin, race.find((line) => line.finish)?.s ?? Infinity);
+  hold(route.beginning.start, race.find((line) => line.finish)?.s ?? Infinity);
   return Object.freeze({ route, lines, race });
 }
 
@@ -71,7 +71,7 @@ export function appearancePlace(
       field: 'at',
       reason: `Lane ${appearance.lane} of ${section} has no room for a vehicle ${width} m wide from ${at} m on`,
     };
-  const opening = occurrence.start + native;
+  const opening = routePosition(occurrence, native, 0).s;
   const next = lines.after(occurrence.start);
   if (next && opening >= next.s)
     return {

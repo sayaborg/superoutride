@@ -4,7 +4,7 @@ import type { CompiledVehicleDefinition } from '../vehicle/definition-document.j
 import { courseStartGrid } from '../course/compiler/course-rules.js';
 import { resolveLoadingCoverage, type CourseLoadingWindow } from './loading-coverage.js';
 import { createRouteRuntime } from './route-runtime.js';
-import { gridRouteS } from '../course/course-route.js';
+import { routePosition } from '../course/course-route.js';
 
 /**
  * One graph assembly for driving every course, including a single Section without Links: the
@@ -24,7 +24,7 @@ export function createCourseWorld(
   const coverage = resolveLoadingCoverage(window, vehicles);
   // A run's Route starts in the start's Section: the entry, or a circuit's Section returning to it (`layCourseRun`).
   const runtime = createRouteRuntime(section, gates.start, coverage);
-  const stations = slots.map((slot) => gridRouteS(runtime.route, slot));
+  const stations = slots.map((slot) => routePosition(runtime.route.beginning, slot.at.s, slot.l).s);
   runtime.refresh(Math.min(...stations), Math.max(...stations));
   return runtime;
 }

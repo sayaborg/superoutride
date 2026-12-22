@@ -11,7 +11,7 @@ import { createLogicalFrame } from '../../src/view/display-scale.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createRaceSprites } from '../../src/view/race-sprites.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
-import { gridRouteS } from '../../src/course/course-route.js';
+import { routePosition } from '../../src/course/course-route.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import {
   createCourseFilm,
@@ -41,7 +41,7 @@ async function film(id, { speed, finish, steps }) {
   // The scene a watched run has: its onlooker looks back too.
   const scene = createCourseScene(course.sections[0], course.gates, vehicles, true);
   const slot = courseStartGrid(course.gates, false).at(-1);
-  const start = gridRouteS(scene.runtime.route, slot);
+  const start = routePosition(scene.runtime.route.beginning, slot.at.s, slot.l);
   const vehicle = vehicles[0];
   const sprites = createRaceSprites(
     vehicles,
@@ -54,7 +54,7 @@ async function film(id, { speed, finish, steps }) {
     id: 'PLAYER',
     vehicleId: vehicle.compiledVehicle.id,
     color: Object.keys(vehicle.listing.visuals.colorNames)[0],
-    course: { s: start, l: slot.l },
+    course: { ...start },
     renderY: 0,
     yaw: 0,
     brakeLampOn: false,
@@ -93,7 +93,7 @@ async function film(id, { speed, finish, steps }) {
       director.step({
         status: ready ? 'READY' : 'RUNNING',
         shown,
-        next: { s: start + finish, finish: true },
+        next: { s: start.s + finish, finish: true },
         rearmost: shown.course.s,
         world: scene.world,
         retainedFrom: scene.runtime.route.occurrences[0].start,

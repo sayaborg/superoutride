@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { courseRoadsAt } from '../../src/course/course-lanes.js';
-import { routeSectionS } from '../../src/course/course-route.js';
+import { sectionPosition } from '../../src/course/course-route.js';
 import { supportedTargetSurface, publishVehicleRenderY } from '../../src/vehicle/physics/vehicle-physics.js';
 import { fieldDrives } from './driving-observers.mjs';
 import { initializePlanCoordinateObservation } from '../../src/vehicle/physics/vehicle-state.js';
@@ -20,7 +20,7 @@ const idle = { steering: 0, throttle: false, brake: false };
 function closedLimitsAt(scene, s) {
   const occurrence = scene.runtime.route.at(s);
   if (!occurrence) return { left: null, right: null };
-  const nativeS = routeSectionS(occurrence, s);
+  const nativeS = sectionPosition(occurrence, s, 0).s;
   const at = (keep) => {
     const line = occurrence.section.barriers.find((b) => b.keep === keep && nativeS >= b.start && nativeS <= b.end);
     return line ? line.lateralAt(nativeS) - occurrence.lateralOrigin : null;
@@ -31,7 +31,7 @@ function closedLimitsAt(scene, s) {
 function pavementBounds(scene, vehicle) {
   const occurrence = scene.runtime.route.at(vehicle.course.s);
   if (!occurrence) return null;
-  const s = routeSectionS(occurrence, vehicle.course.s);
+  const s = sectionPosition(occurrence, vehicle.course.s, 0).s;
   const roads = courseRoadsAt(occurrence.section.lanes, s);
   if (!roads.length) return null;
   return {

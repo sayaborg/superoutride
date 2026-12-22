@@ -1,7 +1,7 @@
+import type { RoadPosition } from '../course/course-route.js';
 import {
   routeCrossingFraction,
   type createRouteCrossSections,
-  type RoutePosition,
   type RouteRaceLine,
 } from '../course/route-cross-sections.js';
 
@@ -17,7 +17,7 @@ export interface RouteRaceEvent {
  * lines after the place it begins at (`initial`), its grid slot or where it appears on the road. Each step proposes the lines its motion crossed, in route
  * order, and accepts none: its owner accepts them one at a time, in that order, for as long as the race runs.
  */
-export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSections>, initial: RoutePosition) {
+export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSections>, initial: RoadPosition) {
   const state = {
     /** The line it must cross next, wherever it is: one missed stays required. */
     next: lines.after(initial.s),
@@ -32,7 +32,7 @@ export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSec
   return Object.freeze({
     state,
     /** The step from `previous` to `current`: the lines it crossed, in route order, as candidates. */
-    crossings(previous: RoutePosition, current: RoutePosition, recovered: boolean): readonly RouteRaceEvent[] {
+    crossings(previous: RoadPosition, current: RoadPosition, recovered: boolean): readonly RouteRaceEvent[] {
       candidates.length = crossed.length = accepted = 0;
       if (state.status === 'FINISHED') return candidates;
       state.s = current.s;
@@ -60,7 +60,7 @@ export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSec
       state.next = null;
       return true;
     },
-    resync(current: RoutePosition) {
+    resync(current: RoadPosition) {
       if (state.status === 'RUNNING') state.s = current.s;
     },
   });

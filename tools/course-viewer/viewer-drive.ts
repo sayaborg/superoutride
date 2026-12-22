@@ -2,7 +2,7 @@ import type { CompiledCourse } from '../../src/course/compiler/compiled-course.j
 import type { CompiledSection } from '../../src/course/compiler/course-graph.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import type { CompiledLane } from '../../src/course/course-lanes.js';
-import { createCourseRoute, routeSectionS, type RouteOccurrence } from '../../src/course/course-route.js';
+import { createCourseRoute, sectionPosition, type RouteOccurrence } from '../../src/course/course-route.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { createCourseLaneField } from '../../src/race/course-lane-field.js';
@@ -67,7 +67,10 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
   const place = (s: number, to = s) => {
     hold(s, to);
     const occurrence = route.at(Math.min(route.end, Math.max(0, s)))!;
-    return { occurrence, at: Math.min(occurrence.end - occurrence.start, Math.max(0, routeSectionS(occurrence, s))) };
+    return {
+      occurrence,
+      at: Math.min(occurrence.end - occurrence.start, Math.max(0, sectionPosition(occurrence, s, 0).s)),
+    };
   };
   // The car's route lateral at route station s.
   const lateral = (car: Car, s: number) =>
@@ -121,7 +124,7 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
       const { occurrence: driven, at } = place(car.s, car.s + HEADING_STEP);
       const section = driven.section;
       const occurrence = drawn.find((o) => o.section === section) ?? driven;
-      const l = lateral(car, car.s) + driven.lateralOrigin;
+      const l = sectionPosition(driven, car.s, lateral(car, car.s)).l;
       const world = transformPlanarPoint(occurrence.worldFromSection, section.coordinates.toWorld(at, l, sample));
       const native = section.coordinates.toWorld(at, 0, sample).heading;
       // Its heading turns from the road's by the slope of its lateral along it.

@@ -9,7 +9,7 @@ import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
-import { routeS } from '../../src/course/course-route.js';
+import { routePosition } from '../../src/course/course-route.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { routeCamera } from '../../src/view/route-camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
@@ -103,7 +103,7 @@ test('of two pictures lying over each other, the one placed later is drawn on to
   assert.deepEqual({ a: both?.a, b: both?.b }, { a: 'SAND', b: 'WATER' });
   // Placed later, the green puddle shows more of itself, from ahead and from behind alike.
   const [[aheadOnTop, behindOnTop], [aheadUnder, behindUnder]] = placed.map(({ scene, occurrence }) => {
-    const at = routeS(occurrence, both.s);
+    const at = routePosition(occurrence, both.s, 0).s;
     scene.runtime.refresh(at - 20, at + 20);
     return [greens(scene, at, false), greens(scene, at, true)];
   });
