@@ -153,7 +153,7 @@
       "playerSlot": "last",
       "chase": null,
       "rankLimits": {},
-      "timeMargin": 1.35,
+      "timeMargin": null,
       "fixedColors": true
     }
   ]
