@@ -253,14 +253,13 @@ A sampling tolerance changes neither point ownership nor earned progress.
 ## Plan authority
 
 The ordered plan elements are the segments, laid in order from the origin facing +Z. An arc of length `L` and radius
-`R` turns `delta = L/R` radians, positive to the right. Compiled segments keep internal geometry, exact s interval,
-starting pose and signed curvature. A straight has `kappa=0`. An arc has `kappa=sign(delta)/R`.
+`R` turns `delta = L/R` radians, positive to the right. Compiled segments keep their exact s interval,
+starting pose and signed curvature `k`, `±1/R`, a straight's 0: one formula lays both.
 The temporary joint station table (each element's start, and `"end"`) resolves positions, including run
 landmarks, and is discarded before publication.
-Section projection onto a straight or circular arc uses closed-form geometry. An arc's points, and a point's sweep and
-distance about it, are found in its start pose's frame (`R sin φ` along the tangent, `2R sin²(φ/2)` toward the centre;
-the sweep `atan2(kΔu, 1 − kΔv)`), never by subtracting its centre, so an arc of any finite radius keeps the start's
-precision and a near-straight run is an arc, not a straight. The projection window `W = 50 m` is measured in chainage in
+Section projection uses closed-form geometry. A segment's points, and a point's foot on it, are found in its start
+pose's frame (the chord `Δs · sinc(kΔs/2)` at the heading `kΔs/2` past the start's; the foot `atan2(kΔu, 1 − kΔv)/k`,
+a straight's `Δu`), never from its radius or centre, so an arc of any finite radius keeps the start's precision and a near-straight run is an arc, not a straight. The projection window `W = 50 m` is measured in chainage in
 both native and mapped Readers. At the fixed frame step and twelve vehicle substeps, longitudinal travel is a few metres
 even at the provisional vehicles' highest speeds. Fifty metres also covers front/rear contact offsets and amplified
 chainage motion near a small positive `J`; grade-separated passages must be authored more than 50 m apart on the route

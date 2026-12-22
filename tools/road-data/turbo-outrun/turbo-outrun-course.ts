@@ -104,7 +104,7 @@ import {
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */
-export const TURBO_OUTRUN_CONVERSION_VERSION = 78;
+export const TURBO_OUTRUN_CONVERSION_VERSION = 79;
 
 /** Leg `leg`'s course's id (0 to 3); its name is its course text's. */
 export const courseId = (leg: number) => `turbo-outrun-section-${leg + 1}`;

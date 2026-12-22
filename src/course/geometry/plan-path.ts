@@ -1,14 +1,13 @@
 import { clamp, normalFromHeading, tangentFromHeading, wrapAngle, type Vec2 } from '../../core/math.js';
 import type { Writable } from '../../core/writable.js';
-/** Derived geometry only; never part of the saved course schema. */
-export type PlanSegmentGeometry =
-  | { readonly kind: 'straight'; readonly length: number }
-  | {
-      readonly kind: 'arc';
-      readonly radius: number;
-      /** Signed deflection in radians. */
-      readonly turn: number;
-    };
+/**
+ * One stretch of a plan: its length and its curvature, metres and 1/metres, turning right where positive. A straight's
+ * curvature is 0; no reader of a stretch asks which it is. Derived geometry only; never part of the saved course schema.
+ */
+export interface PlanStretch {
+  readonly length: number;
+  readonly curvature: number;
+}
 
 const TAU = Math.PI * 2;
 // Metres: plan evaluation/endpoint arithmetic budget, about 1,370 ulps at a Section's 43,000 m native extent.
@@ -19,7 +18,6 @@ const ARC_CENTER_TOLERANCE_METERS = 1e-9;
 
 export interface CompiledPlanSegment {
   readonly index: number;
-  readonly geometry: PlanSegmentGeometry;
   readonly sStart: number;
   readonly sEnd: number;
   readonly start: Readonly<{ x: number; z: number; heading: number }>;
@@ -47,62 +45,32 @@ export interface PlanPathProjection {
 }
 
 /**
- * The plan path of `geometry` laid from `start`: each segment's chainage, start pose, curvature and arc center. A trusted
+ * The plan path of `stretches` laid from `start`: each segment's chainage, start pose and curvature. A trusted
  * transform that checks nothing itself. Its caller owns admission: course plans are admitted once by the course
- * compiler (`compileCourseGeometry`), which checks the PIs before this call (distinct points, radii, deflections,
- * non-overlapping tangents) and the result after it (every segment of positive representable length and finite
- * curvature, the ruler within the document limit). Other callers pass constant geometry.
+ * compiler (`compileCourseGeometry`), which checks the elements before this call (each arc less than once round) and
+ * the result after it (every segment of positive representable length and finite curvature, the ruler within the
+ * document limit). Other callers pass constant stretches.
  */
 export function compilePlanPath(
   start: Readonly<{ x: number; z: number; heading: number }>,
-  geometry: readonly PlanSegmentGeometry[],
+  stretches: readonly PlanStretch[],
 ): PlanPath {
-  let x = start.x;
-  let z = start.z;
-  let heading = wrapAngle(start.heading);
   let s = 0;
-  const segments = geometry.map((shape, index): CompiledPlanSegment => {
-    const segmentStart = Object.freeze({ x, z, heading });
-    let length: number;
-    let curvature = 0;
-    if (shape.kind === 'straight') {
-      length = shape.length;
-      const tangent = tangentFromHeading(heading);
-      x += tangent.x * length;
-      z += tangent.z * length;
-    } else {
-      length = shape.radius * Math.abs(shape.turn);
-      curvature = Math.sign(shape.turn) / shape.radius;
-      const end = arcPoint(segmentStart, shape.radius, shape.turn, 1);
-      [x, z] = [end.x, end.z];
-      heading = wrapAngle(heading + shape.turn);
-    }
+  const end = { x: start.x, z: start.z, s, heading: wrapAngle(start.heading), segmentIndex: 0 };
+  const segments = stretches.map(({ length, curvature }, index): CompiledPlanSegment => {
     const sStart = s;
     s += length;
-    return Object.freeze({
+    const segment = Object.freeze({
       index,
-      geometry: Object.freeze({ ...shape }),
       sStart,
       sEnd: s,
-      start: segmentStart,
+      start: Object.freeze({ x: end.x, z: end.z, heading: end.heading }),
       curvature,
     });
+    samplePlanSegment(segment, s, end);
+    return segment;
   });
   return Object.freeze({ segments: Object.freeze(segments), length: s });
-}
-
-/**
- * The point a fraction `q` along an arc of `radius` turning `turn` from pose `start`, from the start alone: `R sin φ`
- * along the start's tangent and `2R sin²(φ/2)` toward its centre for the swept `φ`. No term subtracts the centre, so a
- * radius of any finite size keeps its points to the start's own precision.
- */
-function arcPoint(start: Readonly<{ x: number; z: number; heading: number }>, radius: number, turn: number, q: number) {
-  const tangent = tangentFromHeading(start.heading);
-  const normal = normalFromHeading(start.heading);
-  const swept = Math.abs(turn) * q;
-  const along = radius * Math.sin(swept);
-  const inward = Math.sign(turn) * 2 * radius * Math.sin(swept / 2) ** 2;
-  return { x: start.x + tangent.x * along + normal.x * inward, z: start.z + tangent.z * along + normal.z * inward };
 }
 
 function normalizePlanChainage(path: PlanPath, s: number): number {
@@ -125,24 +93,22 @@ export function planSegmentIndexAt(path: PlanPath, s: number): number {
   return path.segments.length - 1;
 }
 
+/**
+ * The pose at `s` on `segment`, from its start alone: the chord to it, `ds · sinc(φ/2)` for the turn `φ = k · ds`, lies at
+ * the heading `φ/2` past the start's. A straight is its `k` = 0, and no term holds the radius, so one of any finite size
+ * keeps its points to the start's own precision.
+ */
 function samplePlanSegment(segment: CompiledPlanSegment, s: number, out: Writable<PlanPathSample>): PlanPathSample {
+  const { start, curvature } = segment;
   const clamped = clamp(s, segment.sStart, segment.sEnd);
   const ds = clamped - segment.sStart;
-  let heading = segment.start.heading;
-  if (segment.geometry.kind === 'straight') {
-    const tangent = tangentFromHeading(heading);
-    out.x = segment.start.x + tangent.x * ds;
-    out.z = segment.start.z + tangent.z * ds;
-  } else {
-    const turn = segment.geometry.turn;
-    const q = ds / (segment.sEnd - segment.sStart);
-    heading = wrapAngle(heading + turn * q);
-    const point = arcPoint(segment.start, segment.geometry.radius, turn, q);
-    out.x = point.x;
-    out.z = point.z;
-  }
+  const half = (curvature * ds) / 2;
+  const chord = half === 0 ? ds : (ds * Math.sin(half)) / half;
+  const toward = tangentFromHeading(start.heading + half);
+  out.x = start.x + toward.x * chord;
+  out.z = start.z + toward.z * chord;
   out.s = clamped;
-  out.heading = heading;
+  out.heading = wrapAngle(start.heading + curvature * ds);
   out.segmentIndex = segment.index;
   return out;
 }
@@ -152,13 +118,20 @@ export function samplePlanPath(path: PlanPath, s: number, out: Writable<PlanPath
   return samplePlanSegment(path.segments[planSegmentIndexAt(path, checked)]!, checked, out);
 }
 
-/** Of the swept angles `φ` and `φ − 2π` (φ in [0, 2π)), the one nearer the arc's sweep `[0, extent]`. */
-function nearestSweep(swept: number, extent: number): number {
-  const primary = swept < 0 ? swept + TAU : swept;
-  const alternate = primary - TAU;
-  const primaryError = Math.abs(primary - clamp(primary, 0, extent));
-  const alternateError = Math.abs(alternate - clamp(alternate, 0, extent));
-  return alternateError < primaryError ? alternate : primary;
+/**
+ * How far along `segment`'s line or circle from its start the foot of a point lies, the point in the start's frame:
+ * `along` its tangent and `right` along its normal. On a circle, whose every foot comes again once round, the one nearer
+ * the segment.
+ */
+export function planSegmentFoot(segment: CompiledPlanSegment, along: number, right: number): number {
+  const k = segment.curvature;
+  if (k === 0) return along;
+  const length = segment.sEnd - segment.sStart;
+  const round = TAU / Math.abs(k);
+  // The turn from the start to the point about the centre, k·ds, within half a circle.
+  const foot = Math.atan2(k * along, 1 - k * right) / k;
+  const [ahead, behind] = foot < 0 ? [foot + round, foot] : [foot, foot - round];
+  return -behind < ahead - length ? behind : ahead;
 }
 
 export function projectPlanSegmentInterval(
@@ -169,29 +142,15 @@ export function projectPlanSegmentInterval(
   out: Writable<PlanPathProjection>,
   sample: Writable<PlanPathSample>,
 ): PlanPathProjection {
-  let rawS: number;
-  if (segment.geometry.kind === 'straight') {
-    const tangent = tangentFromHeading(segment.start.heading);
-    const along = (world.x - segment.start.x) * tangent.x + (world.z - segment.start.z) * tangent.z;
-    rawS = segment.sStart + along;
-  } else {
-    // The point in the start's frame, `along` its tangent and `inward` toward the centre, scaled by the curvature: its
-    // sweep about the centre is atan2(k·along, 1 − k·inward), and its distance from the centre R·hypot of the two.
-    const tangent = tangentFromHeading(segment.start.heading);
-    const normal = normalFromHeading(segment.start.heading);
-    const [dx, dz] = [world.x - segment.start.x, world.z - segment.start.z];
-    const k = 1 / segment.geometry.radius;
-    const along = k * (dx * tangent.x + dz * tangent.z);
-    const inward = 1 - k * Math.sign(segment.geometry.turn) * (dx * normal.x + dz * normal.z);
-    let q: number;
-    if (Math.hypot(along, inward) * segment.geometry.radius < ARC_CENTER_TOLERANCE_METERS) {
-      q = ((start + end) * 0.5 - segment.sStart) / (segment.sEnd - segment.sStart);
-    } else {
-      const extent = Math.abs(segment.geometry.turn);
-      q = nearestSweep(Math.atan2(along, inward), extent) / extent;
-    }
-    rawS = segment.sStart + q * (segment.sEnd - segment.sStart);
-  }
+  // The point in the start's frame, along its tangent and its normal.
+  const { start: from, curvature } = segment;
+  const tangent = tangentFromHeading(from.heading);
+  const right = normalFromHeading(from.heading);
+  const [px, pz] = [world.x - from.x, world.z - from.z];
+  const u = px * tangent.x + pz * tangent.z;
+  const v = px * right.x + pz * right.z;
+  const atCentre = Math.hypot(curvature * u, 1 - curvature * v) < ARC_CENTER_TOLERANCE_METERS * Math.abs(curvature);
+  const rawS = atCentre ? (start + end) / 2 : segment.sStart + planSegmentFoot(segment, u, v);
 
   const s = clamp(rawS, start, end);
   samplePlanSegment(segment, s, sample);
