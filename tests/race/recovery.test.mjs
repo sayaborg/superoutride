@@ -556,6 +556,8 @@ async function approach(on, keepsLane) {
   const rival = race.rivals[0];
   const s = sector2(scene, 20),
     at = sector2(scene, OBJECT_AT);
+  // The player stands behind it, so that all of its way lies in the live window.
+  place(scene, race.player.body, s - 15, lane('b'));
   if (keepsLane) keepLaneA(race, rival, s);
   const native = drivenLateral(rival.body.driving, at) + scene.runtime.route.at(at).lateralOrigin;
   place(scene, rival.body, s, drivenLateral(rival.body.driving, s), { speed: 25 });

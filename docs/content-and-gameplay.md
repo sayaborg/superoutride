@@ -1098,12 +1098,14 @@ outside it, or any in a Section of no length, has no place and is refused.
 A rival drives its vehicle only inside the live window ([Traffic](#traffic)), as far from the player as around the lap
 on a circuit, as drivers see it (K, 2026-12-16). Outside it, at the start of a step, it runs as a point: in each step it
 moves along the Route at the speed its driver's plan asks for where it is (its pace's utilization, its speed cap, no
-acceleration limit), on its own path's lateral, placed as one going on along a road not taken's picture is
+acceleration limit), on its driver's line, placed as one going on along a road not taken's picture is
 (`placeVehicle`), out of contact and of every driver's sight, with no recovery or safety net. Its progress, crossings,
 rank, pace, forks and leaving read its route station as ever. Inside the window it enters as it goes, at the point's
-place, lateral, heading and speed, its controls let go, unless that overlaps another vehicle's footprint, one on its way
-holds its plan back or a driver behind could not keep behind it; then it drives its vehicle, its contacts sweeping
-nothing before it. Until it can enter it goes on as a point and tries again at every step; it never leaves for it. One
+place, lateral and speed, unless that overlaps another vehicle's footprint, one on its way
+holds its plan back or a driver behind could not keep behind it; then it drives its vehicle. Until it can enter it
+goes on as a point and tries again at every step; it never leaves for it. Over the window's end, either way, it is made
+anew from its place and speed, as traffic is where it appears (`createVehicleActor`), its driver with it: an explosion,
+its protection, a gear or a driver's memory ends there, and the point goes along its driver's line. One
 going on along a picture, and a CHASE rival until it draws level with the player, keep their own placing. A competitor
 that is not present is not moved, ranked, judged by rank limits, observed, drawn or voiced; the race exposes each
 competitor's presence and the player's STAGE. A competitor appearing on the road (K, 2026-12-07: where a road comes in;
