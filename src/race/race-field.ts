@@ -176,10 +176,10 @@ export function createRaceField(options: {
     live: { center: () => player.actor.vehicle.course.s, meters: liveWindow },
     present: road,
   });
-  // A CHASE rival (K, 2026-11-20) stands on no grid: it passes the player in the slot beside the player's at its top
+  // A CHASE rival (K, 2026-11-20) stands on no grid: it passes the player on the road free beside it at its top
   // speed READY_SECONDS after READY begins, coming along the road at that speed from where it puts it then, or from the
   // Route's start as late as the road behind the player needs. Until it appears it is absent.
-  const chaser = rivals.find((c) => c.entry.beside !== null) ?? null;
+  const chaser = rivals.find((c) => c.entry.passes !== null) ?? null;
   const chase = chaser && {
     /** Where it passes the player: the player's station, held through READY. */
     passS: player.actor.vehicle.course.s,
@@ -393,7 +393,7 @@ export function createRaceField(options: {
     },
     /**
      * One step of a CHASE rival's coming, if the run has one, which its rule places: from where it is once the Route
-     * reaches so far back, on the racing line at the offset that takes it through the slot beside the player's. From
+     * reaches so far back, on the racing line at the offset that takes it past the player (`EntryPart.passes`). From
      * the step it draws level with the player it drives, from its top speed: true at that step.
      */
     approach(): boolean {
@@ -404,7 +404,12 @@ export function createRaceField(options: {
       if (s < runtime.route.start) return false;
       const { body, entry } = chaser;
       if (chaser.standing.kind === 'waiting') {
-        takeLine(body.driving!, laneField.racingLine, chase.passS, slotPosition(entry.beside!).l);
+        takeLine(
+          body.driving!,
+          laneField.racingLine,
+          chase.passS,
+          slotPosition({ at: playerSlot.at, l: entry.passes! }).l,
+        );
         chaser.standing = { kind: 'approaching' };
         road.enter(body);
       }
