@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { admitModels } from '../../tools/road-data/shared/course-models.ts';
 import { profileOf } from '../../tools/road-data/shared/road-profile.ts';
 import { lapHeights } from '../../tools/road-data/final-lap-2/final-lap-2-course.ts';
 import { INTERVAL_UNITS, INTERVALS, LAP_UNITS } from '../../tools/road-data/final-lap-2/final-lap-2-road.ts';
@@ -32,7 +33,7 @@ const piece = (grade, changes) => ({
   changes: changes.map(([a, b, change]) => ({ from: a * CELL * METRES, to: b * CELL * METRES, change })),
 });
 
-test('a lap of runs laid at different lengths keeps its grade where they meet', () => {
+test('a lap of runs laid at different lengths keeps its grade where they meet, and closes', () => {
   const { length, fromStart } = laidLap();
   // The line a third of the way into an interval, so that the lap is cut there too.
   const line = 37 * INTERVAL_UNITS + 85;
@@ -65,4 +66,47 @@ test('a lap of runs laid at different lengths keeps its grade where they meet', 
     most = Math.max(most, Math.abs(road.grade(p.from) + p.curvature * (p.to - p.from) - road.grade(q.from)));
   }
   assert.ok(most <= 1e-12, `the grade steps by ${most}`);
+  assert.ok(Math.abs(road.height(length)) <= 1e-9, `the lap ends ${road.height(length)} m up`);
+  assert.ok(Math.abs(road.grade(length) - road.grade(0)) <= 1e-9, "the lap's grade does not close");
+});
+
+/** A circle 50 m about its centre, two half-circles from its start line: a segment from `from` to `to` (radians). */
+const half = (from, to, s) => ({
+  type: 'arc',
+  start_xy_m: [50 * Math.cos(from), 50 * Math.sin(from)],
+  end_xy_m: [50 * Math.cos(to), 50 * Math.sin(to)],
+  center_xy_m: [0, 0],
+  radius_m: 50,
+  sweep_rad: Math.PI,
+  length_m: 50 * Math.PI,
+  s_start_m: s,
+  s_end_m: s + 50 * Math.PI,
+});
+
+/** A layout's document (schema 3.0) of the circle, its start line at its origin, with `extra` fields. */
+const circle = (extra) => [
+  {
+    name: 'circle',
+    source: 'tracks/circle.json',
+    document: {
+      schema_version: '3.0',
+      id: 'circle',
+      game: 'AN ORIGINAL',
+      game_course: 'A CIRCLE',
+      geometric_length_2d_m: 100 * Math.PI,
+      start_pose: { x_m: 0, y_m: 0, heading_rad: Math.PI / 2 },
+      ...extra,
+      segments: [half(0, Math.PI, 0), half(Math.PI, 2 * Math.PI, 50 * Math.PI)].map((s) => ({
+        ...s,
+        start_xy_m: [s.start_xy_m[0] - 50, s.start_xy_m[1]],
+        end_xy_m: [s.end_xy_m[0] - 50, s.end_xy_m[1]],
+        center_xy_m: [-50, 0],
+      })),
+    },
+  },
+];
+
+test("a model's course is read from its layout", () => {
+  const model = admitModels(circle({})).get('circle');
+  assert.equal(model.course, 'AN ORIGINAL A CIRCLE');
 });
