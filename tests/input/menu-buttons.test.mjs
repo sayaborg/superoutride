@@ -9,16 +9,13 @@ const page = Object.assign(new EventTarget(), {
 });
 const held = new Set();
 const gamepads = {
-  get gamepads() {
-    return [
-      {
-        index: 0,
-        id: 'pad',
-        axes: [0, 0],
-        buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: held.has(i) })),
+  connections: [
+    {
+      get gamepad() {
+        return { axes: [0, 0], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: held.has(i) })) };
       },
-    ];
-  },
+    },
+  ],
 };
 const RT = 7,
   LT = 6;

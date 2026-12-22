@@ -42,7 +42,7 @@ export class InputManager {
     };
     new KeyboardInput(target, publisher);
     this.touchInput = new TouchInput(pointers, publisher, touchArea);
-    this.gamepadInput = new GamepadInput(target, gamepads, publisher);
+    this.gamepadInput = new GamepadInput(gamepads, publisher);
     // Blur is not a run-state fact; the run state suspends input for pause, hiding and finish.
     target.addEventListener('blur', () => this.reset());
   }
