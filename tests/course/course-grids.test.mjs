@@ -3,12 +3,11 @@ import test from 'node:test';
 import { readdir, readFile } from 'node:fs/promises';
 import { GRID_BODIES, RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
-import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 
 const places = ['../../content/courses/', '../../content/originals/courses/'].map((p) => new URL(p, import.meta.url));
 
@@ -39,25 +38,15 @@ test('two slots of a grid whose bodies overlap are refused, naming both', async 
     new Uint8Array(await readFile(new URL('courses/pole-position-ii-fuji.course.json', place))),
     'pole-position-ii-fuji.course.json',
   );
-  const prepared = await compileCourseImages(
-    read.value,
-    await readCourseImages(
-      courseImageNames(read.value),
-      async (name) => new Uint8Array(await readFile(new URL(`images/${name}`, place))),
-    ),
-  );
+  const { images } = await courseImageReader(
+    async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, place))),
+  )(read.value);
   const compiled = async (grid) => {
-    const document = structuredClone(prepared.document);
+    const document = structuredClone(read.value);
     const start = document.sections.flatMap((s) => s.gates).find((g) => g.kind === 'start');
     start.grid = grid(start.grid);
     const admitted = readCourseDocument(document);
-    return compileCourseDocument(
-      admitted.value,
-      'grid',
-      await courseFileSha256(admitted.value),
-      prepared.images,
-      materials,
-    );
+    return compileCourseDocument(admitted.value, 'grid', await courseFileSha256(admitted.value), images, materials);
   };
   assert.equal((await compiled((grid) => grid)).ok, true);
   // Two slots beside each other, then one behind the other: refused when nearer than a car's body by more than the

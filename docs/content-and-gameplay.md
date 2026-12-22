@@ -861,13 +861,13 @@ the source and identifies nothing a run reads. The compiler is `superoutride.cou
 incorporating Link recipe v4, physical recipe v9, image-source recipe v3 and appearance recipe v15; a compiler change
 that changes what a run reads raises its version.
 
-Image inputs are explicit saved bytes, one per image the course names. [Image assets](image-assets.md#course-image-sources) owns source formats and diagnostics.
+`compileCourseDocument` receives the images the course names, admitted. [Image assets](image-assets.md#course-image-sources) owns source formats and diagnostics.
 
 `readCourseDocument` is the only course-document admission. Each caller that admits (delivery, the
 content build, authoring tools) supplies its document path once, and receives a detached, deeply frozen
 `CourseDocument`. `compileCourseDocument` receives that admitted value and does not admit it again.
-Build image compilation delivers, under each name, every sprite master the course names (its
-placements' images) as saved, and each background as its compact JSON; the delivered course document is the admitted one. Results and input diagnostics follow the shared
+The build delivers, under its name, each image the course names as its saved document's compact JSON; the delivered
+course document is the admitted one. Results and input diagnostics follow the shared
 [admission contract](architecture.md#content-admission-toolkit); clients use code and path.
 `invalid_gate` identifies gate-specific rules: gate kind, gate ID uniqueness,
 counts, ordering, lane support, grid and circuit finish conditions.

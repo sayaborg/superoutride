@@ -4,19 +4,21 @@
  * read on the course as written, its roads and its fixed objects (`gridPlaceClear`).
  */
 import type { CourseDocument } from '../../../src/course/course-document.js';
-import { courseImageNames, readCourseDocumentBytes } from '../../../src/course/course-document.js';
+import { readCourseDocumentBytes } from '../../../src/course/course-document.js';
 import { compileCourseDocument } from '../../../src/course/compiler/compiled-course.js';
 import { resolveCourseLateral } from '../../../src/course/compiler/course-lateral.js';
 import { gridPlaceClear } from '../../../src/course/vehicle-place.js';
 import { GRID_BODIES } from '../../../src/course/run-rules.js';
 import type { SurfaceMaterialCatalog } from '../../../src/course/surface-material.js';
 import { requireLoaded } from '../../../src/content/content-load-error.js';
-import { compileCourseImages } from '../../authoring/compile-course-images.js';
+import { courseImageReader } from '../../authoring/compile-course-images.js';
 import { originalFile, type OriginalOutputs } from './conversion.js';
 import { byRule, ruleGrid, startGate, type GridKind, type RuleStartGate } from './grid-rule.js';
 
 /** Each of the conversion's courses with a start gate by the rule, its gate laid again where its places are clear. */
 export async function clearGrids(outputs: OriginalOutputs, materials: SurfaceMaterialCatalog) {
+  // Their pictures are the conversion's own: it reads nothing but its ROMs and the repository's fixed tables.
+  const imagesOf = courseImageReader(async (image) => outputs.bytes(`images/${image}.json`));
   for (const { name, document } of outputs.courses) {
     const sectionIndex = document.sections.findIndex((section) => section.gates.some(byRule));
     if (sectionIndex < 0) continue;
@@ -25,14 +27,9 @@ export async function clearGrids(outputs: OriginalOutputs, materials: SurfaceMat
     const gate = section.gates[gateIndex] as RuleStartGate;
     const place = `courses/${name}.course.json`;
     const written = requireLoaded(readCourseDocumentBytes(outputs.bytes(place), originalFile(place)));
-    // Its pictures are the conversion's own: it reads nothing but its ROMs and the repository's fixed tables.
-    const images = courseImageNames(written).map((image) => ({
-      name: image,
-      bytes: outputs.bytes(`images/${image}.json`),
-    }));
-    const prepared = await compileCourseImages(written, images);
+    const { images } = await imagesOf(written);
     const compiled = requireLoaded(
-      await compileCourseDocument(prepared.document, name, '0'.repeat(64), prepared.images, materials, place),
+      await compileCourseDocument(written, name, '0'.repeat(64), images, materials, place),
     );
     const start = compiled.gates.start;
     const lines = { boundaries: new Map(start.boundaries.map((b) => [b.id, b])), lanes: start.lanes };

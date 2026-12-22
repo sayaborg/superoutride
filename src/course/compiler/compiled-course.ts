@@ -17,18 +17,13 @@ import {
   requireCourse,
   type CourseResult,
 } from '../course-diagnostics.js';
-import { courseImageNames, type CourseDocument, type CourseRules, type SectionDocument } from '../course-document.js';
+import { type CourseDocument, type CourseRules, type SectionDocument } from '../course-document.js';
 import { compileCourseGeometry, resolveCoursePosition } from '../course-geometry.js';
 import { compileMaterialCoordinateDomain, materialOuterEdges } from '../course-coordinate-domain.js';
 import type { CompiledSection, CourseType } from './course-graph.js';
 import { COURSE_PHYSICAL_RECIPE, compileCoursePhysicalContent } from './course-physical-content.js';
 import { COURSE_LINK_RECIPE, compileCourseCut, entryCut, compileCourseLink, requireClosedLap } from './course-links.js';
-import {
-  COURSE_IMAGE_SOURCE_RECIPE,
-  compileCourseImageSources,
-  type CourseImageBytes,
-  type CompiledCourseImageSource,
-} from './course-image-source.js';
+import { COURSE_IMAGE_SOURCE_RECIPE, type CompiledCourseImageSource } from './course-image-source.js';
 import { COURSE_APPEARANCE_RECIPE, compileCourseAppearance, createCourseSpriteResources } from './course-appearance.js';
 import { compileCourseBoundaries } from './course-lateral.js';
 import { compileCourseBarriers } from './course-barriers.js';
@@ -218,23 +213,22 @@ async function compileSection(
  * Compile an admitted course document. `readCourseDocument` is the only admission; its deeply frozen
  * value cannot change across awaits. Publish only a fully validated graph, never the construction tables.
  * The catalog supplies the course's identifier (its file name stem and manifest ID) and the SHA-256
- * of its delivered document. The work pauses between its units (an image, a Section's stage, an expanded Strip, a
+ * of its delivered document; `images` are the images it names, admitted (`compileCourseImageSources`), which courses
+ * compiled together share. The work pauses between its units (a Section's stage, an expanded Strip, a
  * Strip slab) when its slice is due, and reports each compiled Section.
  */
 export async function compileCourseDocument(
   document: CourseDocument,
   id: string,
   sha256: string,
-  assetSources: readonly CourseImageBytes[],
+  images: readonly CompiledCourseImageSource[],
   materials: SurfaceMaterialCatalog,
   documentPath = '',
   work: CourseCompileWork = {},
 ): Promise<CourseResult<CompiledCourse>> {
   const slices = work.slices ?? UNSLICED;
   try {
-    const images = await compileCourseImageSources(courseImageNames(document), assetSources, slices);
-    if (!images.ok) return images;
-    const assets = new Map(images.value.map((asset) => [asset.id, asset]));
+    const assets = new Map(images.map((image) => [image.id, image]));
     const resources = createCourseSpriteResources();
     const opened = await compileStage(document.sections, slices, async (section, index) => {
       const open = await compileSection(section, assets, resources, materials, `/sections/${index}`, slices);

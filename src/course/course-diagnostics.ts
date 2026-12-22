@@ -32,16 +32,9 @@ type InputDiagnostic = AdmissionDiagnostic<CourseDiagnosticCode>;
 
 interface AssetDiagnostic {
   readonly kind: 'asset';
-  readonly code:
-    | 'asset_missing'
-    | 'asset_duplicate'
-    | 'asset_unreferenced'
-    | 'asset_parse_failure'
-    | 'asset_invalid_image'
-    | 'resource_limit';
+  readonly code: 'asset_missing' | 'asset_parse_failure' | 'asset_invalid_image' | 'resource_limit';
   /** The image's name, as the course document names it. */
   readonly image: string;
-  readonly inputIndex?: number;
   /** JSON Pointer into the image source, for `asset_invalid_image`. */
   readonly path?: string;
   readonly message: string;
@@ -53,14 +46,13 @@ export type CourseDiagnostic = InputDiagnostic | AssetDiagnostic;
 export class CourseAssetError extends Error {
   readonly diagnostic: AssetDiagnostic;
 
-  constructor(code: AssetDiagnostic['code'], image: string, message: string, inputIndex?: number, path?: string) {
+  constructor(code: AssetDiagnostic['code'], image: string, message: string, path?: string) {
     super(message);
     this.diagnostic = Object.freeze({
       kind: 'asset',
       code,
       image,
       message,
-      ...(inputIndex === undefined ? {} : { inputIndex }),
       ...(path === undefined ? {} : { path }),
     });
   }

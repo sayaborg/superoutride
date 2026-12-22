@@ -2,15 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
-import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
@@ -28,18 +27,16 @@ const read = await readCourseDocumentBytes(
   'super-hang-on-africa.course.json',
 );
 assert.ok(read.ok);
-const images = await readCourseImages(
-  courseImageNames(read.value),
-  async (name) => new Uint8Array(await readFile(new URL(`images/${name}`, content))),
-);
-const prepared = await compileCourseImages(read.value, images);
+const { images } = await courseImageReader(
+  async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
+)(read.value);
 
 /**
  * The frame seen from the entry Section's station 60 m with no player, `sprites` added to the Section's and, where
  * `transparent`, every Strip's color taken away.
  */
 async function frame(sprites, transparent) {
-  const document = structuredClone(prepared.document);
+  const document = structuredClone(read.value);
   const section = document.sections[0];
   section.sprites = [...section.sprites, ...sprites];
   // As in the Strip ground test: only the material Strips stay, colorless, so no ground is drawn.
@@ -53,7 +50,7 @@ async function frame(sprites, transparent) {
     admitted.value,
     'below-ground',
     await courseFileSha256(admitted.value),
-    prepared.images,
+    images,
     materials,
   );
   assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));

@@ -1,6 +1,7 @@
 import type { ContentDelivery } from './content-delivery.js';
 import { courseImageNames, readCourseDocumentBytes } from '../course/course-document.js';
 import { compileCourseDocument, type CourseCompileWork } from '../course/compiler/compiled-course.js';
+import { compileCourseImageSource, compileCourseImageSources } from '../course/compiler/course-image-source.js';
 import type { SurfaceMaterialCatalog } from '../course/surface-material.js';
 import { missingContent, requireLoaded } from './content-load-error.js';
 
@@ -34,5 +35,15 @@ export async function loadDeliveredCourse(
       return { name: entry.id, bytes };
     }),
   );
-  return requireLoaded(await compileCourseDocument(source, id, file.sha256, images, materials, file.path, work));
+  const sources = requireLoaded(
+    await compileCourseImageSources(
+      [...names],
+      (name) => {
+        const image = images.find((delivered) => delivered.name === name);
+        return image ? compileCourseImageSource(image).source : null;
+      },
+      work?.slices,
+    ),
+  );
+  return requireLoaded(await compileCourseDocument(source, id, file.sha256, sources, materials, file.path, work));
 }

@@ -24,7 +24,7 @@ import {
 import { admitCourseVehicles } from '../../src/content/course-vehicles.js';
 import { classSessions, planRun, type Session } from '../../src/race/run-plan.js';
 import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
-import { courseImageNames, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { CourseAssetError, courseFailures } from '../../src/course/course-diagnostics.js';
 import type { SurfaceMaterialCatalog } from '../../src/course/surface-material.js';
 import { compileSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
@@ -59,8 +59,7 @@ import { compileFrontEndSelectionSources, FRONT_END_DIRECTORY } from '../../src/
 import { RECORDING_GROUPS, recordingId } from '../../src/audio/recordings.js';
 import { compileMusicCatalog, compileRecordings, type RecordingSource } from '../../src/content/recording-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
-import { compileCourseImages } from './compile-course-images.js';
-import { readCourseImages } from './read-course-images.js';
+import { courseImageReader } from './compile-course-images.js';
 import { courseFileSha256 } from './course-file-id.js';
 import { readCourseTimeBudgets } from '../../src/content/course-time-budgets.js';
 import { courseReferenceTimesProduct } from './course-reference.js';
@@ -498,37 +497,25 @@ async function frontEndStep(
   return { files: delivered('front-end', read) };
 }
 
-/** One course and the images it reads, delivered only once the course compiles. */
+/** One course and the images it names (`imagesOf`), delivered only once the course compiles. */
 async function courseStep(
   from: ContentStore,
   id: string,
   file: string,
-  places: ContentPlaces,
+  imagesOf: ReturnType<typeof courseImageReader>,
   materials: SurfaceMaterialCatalog,
 ) {
   const path = `content/${file}`;
   const document = requireLoaded(readCourseDocumentBytes(await from.read(file), path));
-  // An image saved nowhere is left out, and its admission names it.
-  const saved = courseImageNames(document).filter((name) => places.images.has(name));
-  const prepared = await compileCourseImages(
-    document,
-    await readCourseImages(saved, (name) => from.read(imagePath(places, name.slice(0, -'.json'.length)))),
-  );
+  const { images, files } = await imagesOf(document);
   const compiled = requireLoaded(
-    await compileCourseDocument(
-      prepared.document,
-      id,
-      await courseFileSha256(prepared.document),
-      prepared.images,
-      materials,
-      path,
-    ),
+    await compileCourseDocument(document, id, await courseFileSha256(document), images, materials, path),
   );
   return {
     compiled,
     files: [
-      deliveredFile('course', id, encodeContentJson(prepared.document)),
-      ...prepared.images.map((image) => deliveredFile('image', image.name, new Uint8Array(image.bytes))),
+      deliveredFile('course', id, encodeContentJson(document)),
+      ...files.map(({ name, bytes }) => deliveredFile('image', name, bytes)),
     ],
   };
 }
@@ -541,10 +528,11 @@ async function runSteps(from: ContentStore, only: readonly string[] | null) {
   const audio = await audioStep(from);
   const sounds = await engineSoundStep(from);
   const definitions = await definitionStep(from, sprites, sounds);
+  const imagesOf = courseImageReader((name) => (places.images.has(name) ? from.read(imagePath(places, name)) : null));
   const courses = [];
   for (const [id, file] of places.courses) {
     if (only && !only.includes(id)) continue;
-    const course = await courseStep(from, id, file, places, materials.catalog);
+    const course = await courseStep(from, id, file, imagesOf, materials.catalog);
     // Its crossing cars' vehicles and colors, against the vehicle catalog.
     requireLoaded(admitCourseVehicles(course.compiled, definitions.definitions.vehicles, `content/${file}`));
     courses.push(course);

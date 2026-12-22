@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { routePosition } from '../../src/course/course-route.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { routeCamera } from '../../src/view/route-camera.js';
@@ -29,14 +29,14 @@ assert.ok(document.ok);
 // POLE POSITION II's puddle, lying, with a second palette whose every opaque color is one green.
 const PUDDLE = 'polepos2-150a',
   GREEN = 0x03e0;
-const images = await readCourseImages(courseImageNames(document.value), async (name) => {
-  const bytes = await readFile(new URL(`images/${name}`, content));
-  if (name !== `${PUDDLE}.json`) return new Uint8Array(bytes);
+const { images } = await courseImageReader(async (name) => {
+  const bytes = await readFile(new URL(`images/${name}.json`, content));
+  if (name !== PUDDLE) return new Uint8Array(bytes);
   const image = JSON.parse(bytes.toString('utf8'));
   const colors = image.palettes[image.defaultPalette].colors;
   image.palettes.green = { colors: colors.map((color, index) => (index === 0 ? color : GREEN)) };
   return new Uint8Array(Buffer.from(JSON.stringify(image)));
-});
+})(document.value);
 
 /**
  * The course with the puddle placed twice, overlapping: a WATER one where it lies and a green SAND one 1.5 m farther

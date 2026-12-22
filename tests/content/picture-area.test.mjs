@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { admitCourseImageSources } from '../../src/course/compiler/course-image-source.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { readCourseImage } from '../../src/image/sprite.ts';
-import { PictureArea } from '../../src/image/picture-area.ts';
+import { COURSE_PICTURE_AREA, PictureArea } from '../../src/image/picture-area.ts';
 import { readVehicleSpriteSet } from '../../src/vehicle/vehicle-sprite-library.ts';
 import { selectVehicleSprite, createVehiclePaletteVariant } from '../../src/vehicle/vehicle-sprite-set.ts';
 
@@ -72,15 +72,54 @@ test('every lean a set is admitted with selects a picture', () => {
   );
 });
 
-test('a course’s images are kept in its order, and their documents only by one who asks', async () => {
-  const names = ['b', 'a'];
-  const inputs = ['a', 'b'].map((name) => ({
-    name,
-    bytes: new TextEncoder().encode(JSON.stringify(board(name, 2, 2))),
-  }));
-  const kept = await admitCourseImageSources(names, inputs, (image, document) => [image.id, document.name]);
-  assert.deepEqual(kept.value, [
-    ['b', 'b'],
-    ['a', 'a'],
+/** A course document as far as its images are read: one that places `names`. */
+const naming = (...names) => ({
+  sections: [{ environments: [], weather: [], sprites: names.map((image) => ({ kind: 'sprite', image })) }],
+});
+
+test('the courses of one compile share their images: each is read and admitted once, and kept in each one’s order', async () => {
+  const reads = [];
+  const imagesOf = courseImageReader(async (name) => {
+    reads.push(name);
+    return new TextEncoder().encode(JSON.stringify(board(name, 2, 2)));
+  });
+  const first = await imagesOf(naming('b', 'a')),
+    second = await imagesOf(naming('a', 'c', 'b'));
+  assert.deepEqual(reads, ['b', 'a', 'c']);
+  assert.deepEqual(
+    [first, second].map(({ images }) => images.map(({ id }) => id)),
+    [
+      ['b', 'a'],
+      ['a', 'c', 'b'],
+    ],
+  );
+  assert.equal(first.images[0], second.images[2]);
+  assert.equal(first.files[0].bytes, second.files[2].bytes);
+});
+
+test('each course is admitted by its own images together, and is told every one it cannot have', async () => {
+  // Four boards and their shadows hold more than a course may, two courses of two each do not.
+  const side = 1 << 10,
+    big = new TextEncoder().encode(JSON.stringify(board('big', 2 * side, side)));
+  const imagesOf = courseImageReader((name) =>
+    name.startsWith('big') ? Promise.resolve(big) : name === 'broken' ? Promise.resolve(new Uint8Array([1])) : null,
+  );
+  const codes = async (...names) => {
+    try {
+      await imagesOf(naming(...names));
+      return [];
+    } catch (error) {
+      return error.diagnostics.map(({ code, image }) => [code, image]);
+    }
+  };
+  assert.deepEqual(await codes('none', 'broken', 'text-tiles'), [
+    ['asset_missing', 'none'],
+    ['asset_parse_failure', 'broken'],
+    ['asset_invalid_image', 'text-tiles'],
   ]);
+  const { images } = await imagesOf(naming('big'));
+  const most = Math.floor(COURSE_PICTURE_AREA.total / images[0].texels);
+  const names = Array.from({ length: most + 1 }, (_, i) => `big${i || ''}`);
+  assert.deepEqual(await codes(...names.slice(1)), []);
+  assert.deepEqual(await codes(...names), [['resource_limit', names.at(-1)]]);
 });

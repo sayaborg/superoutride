@@ -2,12 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { readCourseImages } from '../../tools/authoring/read-course-images.ts';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { compileCourseImages } from '../../tools/authoring/compile-course-images.ts';
+import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
 import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { courseImageNames, readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { createCourseRoute } from '../../src/course/course-route.js';
 import { createCourseRouteReaders } from '../../src/course/course-route-readers.js';
 import { createCourseRouteVisualReaders } from '../../src/view/course-route-visual-readers.js';
@@ -57,16 +56,14 @@ async function compileChanging(pair = [100, 400]) {
   });
   const admitted = readCourseDocument(document);
   assert.ok(admitted.ok, JSON.stringify(admitted.diagnostics ?? admitted.error ?? admitted));
-  const images = await readCourseImages(
-    courseImageNames(admitted.value),
-    async (name) => new Uint8Array(await readFile(new URL(`images/${name}`, content))),
-  );
-  const prepared = await compileCourseImages(admitted.value, images);
+  const { images } = await courseImageReader(
+    async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
+  )(admitted.value);
   return compileCourseDocument(
-    prepared.document,
+    admitted.value,
     'outrun-a',
-    await courseFileSha256(prepared.document),
-    prepared.images,
+    await courseFileSha256(admitted.value),
+    images,
     await loadSurfaceMaterials(await readDeliveredContent()),
   );
 }
