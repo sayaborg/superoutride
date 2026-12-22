@@ -1,6 +1,5 @@
 import { loadContentManifest } from '../../src/content/content-delivery.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
-import { verifyPublishedFiles } from './published-files.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import type { Readable, Writable } from 'node:stream';
@@ -119,11 +118,6 @@ for (let attempt = 1; attempt <= 10; attempt++) {
     });
     assert.equal(response.status, 200, 'Public version is unavailable');
     assert.equal((await response.text()).trim(), sha, 'Public version has not propagated');
-    // Everything the staging put on the site is served: each page, script, worker, delivered and authored file.
-    const ask = (url: URL) => fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(30000) });
-    const list = await ask(new URL(`build/${sha}/files.sha256`, root));
-    assert.equal(list.status, 200, "The site's file list is unavailable");
-    const verifiedFiles = await verifyPublishedFiles(root, await list.text(), `verify=${sha}`, ask);
     const content = await loadContentManifest(new URL(`build/${sha}/delivery/`, root));
     userDataDirectory = await mkdtemp(path.join(tmpdir(), 'superoutride-startup-'));
     // A URL that names a course starts its run directly; the first indexed course is the default. DEV adds the
@@ -139,7 +133,6 @@ for (let attempt = 1; attempt <= 10; attempt++) {
       JSON.stringify({
         publishedCommit: sha,
         started: true,
-        verifiedFiles,
         status,
       }),
     );

@@ -68,16 +68,9 @@ jobs:
           cp -R dist/. "_site/build/${BUILD_ID}/"
           printf '%s\n' "${BUILD_ID}" > _site/version.txt
           touch _site/.nojekyll
-          # Every file staged, with its digest: what the check below, and the one of the deployed site, find served.
-          # Pages' artifact carries no hidden file.
-          (
-            cd _site
-            find . -type f ! -name '.*' ! -name files.sha256 -print0 | sort -z | xargs -0 sha256sum \
-              > "build/${BUILD_ID}/files.sha256"
-          )
 
       # The published startup check, against the staged site served locally, before anything is deployed: a build
-      # whose site cannot start never reaches main.
+      # whose site cannot start never reaches main. The directory checked is the one uploaded below, unchanged.
       - name: Verify staged site startup
         env:
           BUILD_ID: ${{ github.event.pull_request.head.sha || github.sha }}

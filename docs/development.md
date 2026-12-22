@@ -792,18 +792,18 @@ out with the delivery layout and writes them, the manifest last.
 
 Dependencies, caches, dist, previews and Pages staging are generated rather than committed source.
 Pages serves one complete commit-versioned ESM build, including its relative module URLs.
-After `npm ci`, `node --import tsx tools/build/verify-published-site.ts <Pages URL> <commit>` checks the public version,
-reads every file the staging listed (`build/<commit>/files.sha256`: each page, script, worker, stylesheet and delivered
-file with its SHA-256) and refuses one that is absent or other than staged, and starts the served game in
-headless Chrome with a URL naming the course index's first course, so its run starts directly, and `dev=1`, whose
-performance HUD only rendered frames fill: the check passes once it has text, read over the DevTools protocol within 60
-s of real time. It waits in real time, not on a virtual-time budget: Chrome advances virtual time to the next timer
-whenever the page waits on real I/O, so a budget's reach depends on the machine. The 60 s deadline ends every wait of
-the attempt: a protocol call Chrome does not answer fails it, and Chrome, asked to exit, is killed if it has not exited
-by then. `CHROME_BIN` selects a local Chromium executable.
+After `npm ci`, `node --import tsx tools/build/verify-published-site.ts <Pages URL> <commit>` checks the public version
+and starts the served game in headless Chrome with a URL naming the course index's first course, so its run starts
+directly, and `dev=1`, whose performance HUD only rendered frames fill: the check passes once it has text, read over the
+DevTools protocol within 60 s of real time. It waits in real time, not on a virtual-time budget: Chrome advances virtual
+time to the next timer whenever the page waits on real I/O, so a budget's reach depends on the machine. The 60 s
+deadline ends every wait of the attempt: a protocol call Chrome does not answer fails it, and Chrome, asked to exit, is
+killed if it has not exited by then. `CHROME_BIN` selects a local Chromium executable.
 The Pages workflow runs it twice: every build, a pull request's included, stages the site under its exact source
 commit and checks it served locally (`http://127.0.0.1:8000/`) before anything is deployed, so a build whose site
-cannot start never reaches main; a push to main checks the deployed site again.
+cannot start never reaches main; a push to main checks the deployed site again. The directory checked is the artifact
+uploaded, so the deployed site is asked only for its version and what a start reads: Pages refuses a client that reads
+thousands of files at once (429).
 
 ## Vehicle validation
 
