@@ -31,6 +31,8 @@ const negligible = (change: number, radii: VerticalRadii) =>
 const met = (length: number) => 1e-15 * (1 + length);
 /** A grade this near the limit, rounding's size, is at it: the conversion's grades are computed to about 10⁻¹⁶. */
 const AT_LIMIT = 1e-9;
+/** Heights this near are one, metres. */
+const LEVEL = 1e-6;
 /** How far apart the stations the stretches are found on lie at most, metres: no part of the answer. */
 const STEP = 0.5;
 
@@ -494,22 +496,37 @@ function doubtful(
 }
 
 /**
- * Whether a chain leaves the road on the wrong side somewhere (a crest's laid road above it, a dip's below, from the
- * stretch's start, by more than a micrometre), so that it is no nearest road.
+ * How far over `[a, b]`, a stretch the laid road bends all along at one rate, it lies at most on the wrong side of the
+ * road, the two level at `a`: above it on a crest (`falls`), below it in a dip. Their difference is quadratic between
+ * the road's own nodes, so its most lies at a node or where their grades meet between two.
  */
+function strays(road: Profile, laid: Pick<Profile, 'height' | 'grade'>, a: number, b: number, falls: boolean): number {
+  const nodes = [a, ...road.bends.flatMap((r) => [r.from, r.to]), ...road.kinks.map((k) => k.at), b]
+    .filter((s) => s >= a && s <= b)
+    .sort((x, y) => x - y);
+  const steeper = (s: number) => laid.grade(s) - road.grade(s);
+  const meets = nodes.slice(1).flatMap((q, i) => {
+    const p = nodes[i]!;
+    const [x, y] = [p + (q - p) / 4, q - (q - p) / 4];
+    const at = x + ((y - x) * steeper(x)) / (steeper(x) - steeper(y));
+    return at > p && at < q ? [at] : [];
+  });
+  const above = (s: number) => laid.height(s) - laid.height(a) - (road.height(s) - road.height(a));
+  return Math.max(...[...nodes, ...meets].map((s) => (falls ? above(s) : -above(s))));
+}
+
+/** Whether a chain lies on the road's wrong side somewhere (`strays`), so that it is no nearest road. */
 function wrongSide(road: Profile, held: Profile, chain: Chain): boolean {
   let v = chain.start ?? held.grade(chain.ends[0]!);
-  for (let j = 0; j < chain.rates.length; j++) {
-    const [a, b, rate] = [chain.ends[j]!, chain.ends[j + 1]!, chain.rates[j]!];
-    const n = Math.max(2, Math.ceil((b - a) / (STEP / 4)));
-    for (let i = 1; i < n; i++) {
-      const x = a + ((b - a) * i) / n;
-      const d = v * (x - a) + (rate * (x - a) ** 2) / 2 - (road.height(x) - road.height(a));
-      if (rate < 0 ? d > 1e-6 : d < -1e-6) return true;
-    }
+  return chain.rates.some((rate, j) => {
+    const [a, b, start] = [chain.ends[j]!, chain.ends[j + 1]!, v];
     v += rate * (b - a);
-  }
-  return false;
+    const laid = {
+      height: (s: number) => start * (s - a) + (rate * (s - a) ** 2) / 2,
+      grade: (s: number) => start + rate * (s - a),
+    };
+    return strays(road, laid, a, b, rate < 0) > LEVEL;
+  });
 }
 
 /**
@@ -758,19 +775,15 @@ function certify(
   }
   // The laid road above the held one: what the chains so far have added.
   let offset = 0;
-  const moved = (s: number) => Math.abs(laid.height(s) - held.height(s) - offset) > 1e-6;
+  const moved = (s: number) => Math.abs(laid.height(s) - held.height(s) - offset) > LEVEL;
   for (const c of chains) {
     if (moved(c.ends[0]!)) throw contractUnmet(`The vertical curves' rule moved the road's height at ${c.ends[0]} m`);
     c.rates.forEach((rate, j) => {
       const [a, b] = [c.ends[j]!, c.ends[j + 1]!];
-      const above = (s: number) => laid.height(s) - laid.height(a) - (road.height(s) - road.height(a));
-      if (Math.abs(above(b)) > 1e-6) throw contractUnmet(`The vertical curves' rule moved the road's height at ${b} m`);
-      const n = Math.max(2, Math.ceil((b - a) / (STEP / 4)));
-      for (let i = 1; i < n; i++) {
-        const s = a + ((b - a) * i) / n;
-        if (rate < 0 ? above(s) > 1e-6 : above(s) < -1e-6)
-          throw contractUnmet(`The vertical curves' rule is not the nearest about ${Math.round(s)} m`);
-      }
+      if (Math.abs(laid.height(b) - laid.height(a) - (road.height(b) - road.height(a))) > LEVEL)
+        throw contractUnmet(`The vertical curves' rule moved the road's height at ${b} m`);
+      if (strays(road, laid, a, b, rate < 0) > LEVEL)
+        throw contractUnmet(`The vertical curves' rule is not the nearest from ${Math.round(a)} to ${Math.round(b)} m`);
     });
     const [a, b] = [c.ends[0]!, c.ends.at(-1)!];
     offset += road.height(b) - road.height(a) - (held.height(b) - held.height(a));
