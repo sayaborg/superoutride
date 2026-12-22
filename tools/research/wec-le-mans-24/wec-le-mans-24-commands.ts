@@ -64,7 +64,14 @@ export const WEC_LE_MANS_24_COMMANDS: RoadDataCommands = Object.freeze({
             rgb,
           );
       }
-      yield { pictures: PICTURES, outside, colour: code, time, drawn: options.has('--draw') ? DRAWN : null };
+      yield {
+        ok: outside.length === 0,
+        pictures: PICTURES,
+        outside,
+        colour: code,
+        time,
+        drawn: options.has('--draw') ? DRAWN : null,
+      };
     },
   ),
 });
