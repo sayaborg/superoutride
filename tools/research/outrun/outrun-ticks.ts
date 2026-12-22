@@ -4,18 +4,10 @@
  * objects its scenery points bring out and the objects at the game's start, each where the car passes it at `kmh`. It
  * places nothing in a course; `positions-at-speed` compares it with `roadObjects`, the speed-0 limit.
  */
-import { boardShapes } from '../../road-data/outrun/outrun-boards.js';
-import { readStartWidth } from '../../road-data/outrun/outrun-cross-section.js';
 import {
-  readStages,
-  readForkStretch,
-  readGoalStretches,
-  goalNumber,
   lineDistances,
   farColors,
   stripeStart,
-  readClock,
-  readStage,
   readStageChangeFrames,
   readTopKmh,
   type Stage,
@@ -26,19 +18,21 @@ import { lineAhead } from '../../road-data/out-run-hardware/object-approach.js';
 import { tickAdvance, phaseUnit } from '../../road-data/out-run-hardware/clock.js';
 import {
   type ObjectPlacement,
+  readScenery,
   roadObjects,
   runRoadObjects,
+  type SceneryReads,
   type RoadObjectsOptions,
 } from '../../road-data/outrun/outrun-scenery.js';
 import { startObjects } from '../../road-data/outrun/outrun-sprites.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
-import { outrunSceneryUses, skyName, slug } from '../../road-data/outrun/outrun-course.js';
+import { outrunRouteInputs, sceneryTypes, skyName } from '../../road-data/outrun/outrun-course.js';
 import { OUTRUN_NAMES, OUTRUN_ROUTES } from '../../road-data/outrun/outrun-constants.js';
 import { outrunRoad, routeSpans } from '../../road-data/outrun/outrun-layout.js';
 import { SKY_HORIZON } from '../../road-data/shared/sky-baking.js';
-import { assemblePrograms, assembleSprites } from '../../road-data/outrun/outrun-rom.js';
+import { assemblePrograms } from '../../road-data/outrun/outrun-rom.js';
 import { belowMostAdvance } from '../out-run-hardware/ticks.js';
 import { round3, compareStandings, type Standing } from '../../road-data/shared/conversion.js';
 import type { RomSet } from '../../road-data/shared/rom-set.js';
@@ -58,7 +52,7 @@ import type { RomSet } from '../../road-data/shared/rom-set.js';
  * 4. Each object's depth gains the table's step at 0x28000 for its line and the advance (half for the clouds); where it
  *    reaches line 512 it passes the car, and stands at that tick's road position.
  *
- * The objects at the game's start (`starts`) fill slots from GO at their lines and stand where they pass the car or, nearer, where
+ * The objects at the game's start fill slots from GO at their lines and stand where they pass the car or, nearer, where
  * they stand as the original projects them at their line (`ahead`, positions ahead of the car at GO), across from the grid's
  * road (`startRoad`) as from COCONUT BEACH's left road at the game's start's width (450). A point is taken by
  * its whole-road position, and its stretch is the one its position lies in. `width(p)` is the road width (units) at
@@ -66,14 +60,14 @@ import type { RomSet } from '../../road-data/shared/rom-set.js';
  * are apart for an object, where it was wider than 280 as it appeared.
  */
 export function roadObjectsAtSpeed(
-  main: Uint8Array,
+  scenery: SceneryReads,
   points: readonly SceneryPoint[],
   options: RoadObjectsOptions & { readonly kmh: number },
 ) {
   const step = options.kmh * options.clock.step;
   let remainder = 0;
   return runRoadObjects(
-    main,
+    scenery,
     points,
     ({ switchPast, control, approach }) => {
       for (let tick = 1; ; tick++) {
@@ -104,10 +98,8 @@ const outrunStanding = (o: ObjectPlacement): Standing => ({
 /** OUTRUN's roads' objects in the limit and by the ticks at `kmh`, compared road by road. */
 export function outrunAtSpeed(set: RomSet, kmh: number) {
   const programs = assemblePrograms(set);
-  const rows = readStages(programs.main);
-  const stages = new Map(rows.flat().map((number) => [number, readStage(programs, number)]));
-  const fork = readForkStretch(programs);
-  const goals = readGoalStretches(programs);
+  const inputs = outrunRouteInputs(programs);
+  const { stages, fork, goals, clock } = inputs;
   const names = new Set(
     [...stages.values(), fork, ...goals.stretches].flatMap((s) =>
       s.widthsHeights.filter((p) => p.kind === 0).map((p) => p.value),
@@ -115,25 +107,13 @@ export function outrunAtSpeed(set: RomSet, kmh: number) {
   );
   const tables = new Map([...names].map((n) => [n, readHeightTable(programs.sub, n, OUTRUN_HEIGHT_TABLES)]));
   const nameOf = (stage: Stage) => OUTRUN_NAMES.get(stage.number)!;
-  const clock = readClock(programs);
   const distances = lineDistances(programs, clock);
   requireInput(
     kmh < belowMostAdvance(clock),
     '/arguments/--kmh',
     `--kmh is below ${belowMostAdvance(clock).toFixed(1)} km/h, where a tick's advance stays within the program's most`,
   );
-  const inputs = {
-    rows,
-    stages,
-    fork,
-    goals,
-    goalOf: (row: number, column: number) => goalNumber(programs.main, row, column),
-    idOf: (stage: Stage) => slug(nameOf(stage)),
-    startWidth: readStartWidth(programs.main),
-    clock,
-  };
-  const { colored, extents } = boardShapes(programs.main, assembleSprites(set), outrunSceneryUses(programs).uses);
-  const starts = startObjects(programs.main);
+  const scenery = readScenery(programs.main, sceneryTypes(programs, inputs), startObjects(programs.main));
   // A tick at `kmh` advances the road this many positions, and the limit's units of advance come this far apart.
   const tolerance = (kmh * clock.step) / 65536 + phaseUnit(clock);
   const roads = [];
@@ -152,12 +132,10 @@ export function outrunAtSpeed(set: RomSet, kmh: number) {
       cameraDistance: cameraDistance(CAMERA_DEFINITION),
       stageName: nameOf,
       sky: (stage) => ({ image: skyName(stage.number), horizonY: SKY_HORIZON }),
-      extents,
-      colored,
       objects: (points, road) => {
-        const options = { ...road, ahead: (line: number) => lineAhead(distances, line), starts, clock };
-        const limit = roadObjects(programs.main, points, options);
-        const ticks = roadObjectsAtSpeed(programs.main, points, { ...options, kmh });
+        const options = { ...road, ahead: (line: number) => lineAhead(distances, line), clock };
+        const limit = roadObjects(scenery, points, options);
+        const ticks = roadObjectsAtSpeed(scenery, points, { ...options, kmh });
         compared = compareStandings(
           limit.placements.map(outrunStanding),
           ticks.placements.map(outrunStanding),

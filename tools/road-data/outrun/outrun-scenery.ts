@@ -18,18 +18,13 @@ import { routineRuns } from '../cpu/routine-paths.js';
 import {
   APPROACH,
   hitExtents,
-  routinePixelUnits,
-  grantsTime,
-  halvesApproach,
-  middleEdge,
-  passingLine,
-  routineHits,
-  keepsLeftWhenApart,
   objectAside,
+  type ObjectReads,
   objectSize,
-  type StartObject,
+  passingLine,
+  readObjects,
   sceneryRoutine,
-  readDrawings,
+  type StartObject,
 } from './outrun-sprites.js';
 
 /**
@@ -38,11 +33,10 @@ import {
  * object slots are the word at 0xF204 (79, objects 3 to 81; `move.w $F204.l, d1` at 0x3CC2). An object appears at the
  * road's first line, the first of a tick's two turns a 1/64 line nearer (`move.l #$10400, d7` at 0x3C76 and
  * `move.l #$10000, d7` at 0x3CA2), and passes the car where its depth reaches the line each drawing's routine compares
- * (`passingLine`). Each drawing's routine on the ground
- * (`readDrawings`) approaches by the step `move.l (a0, d0.w), d0` reads before it adds it (`add.l d0, $24(a5)`), halved
- * where `asr.l #1, d0` comes between (`halvesApproach`, the clouds').
+ * (`passingLine`). Each drawing's routine on the ground approaches by the step `move.l (a0, d0.w), d0` reads before it adds it (`add.l d0, $24(a5)`), halved
+ * where `asr.l #1, d0` comes between (`halves`, the clouds').
  */
-export function sceneryWords(main: Uint8Array) {
+function sceneryWords({ main, drawings, routine: read }: ObjectReads) {
   instruction(main, 0x3d7a, [0xb079, 0x0000, 0xe308], 'the roads apart');
   instruction(main, 0x3cc2, [0x3239, 0x0000, 0xf204], "the scenery's slots");
   const appears = [0x3c76, 0x3ca2].map((at) => {
@@ -50,8 +44,8 @@ export function sceneryWords(main: Uint8Array) {
     return high! * 0x10000 + low!;
   });
   const halved = new Set<number>();
-  readDrawings(main).forEach(({ ground: routine }, drawing) => {
-    if (halvesApproach(main, routine)) halved.add(drawing);
+  drawings.forEach(({ ground: routine }, drawing) => {
+    if (read(routine).halves) halved.add(drawing);
     else if (!routineRuns(main, routine, [0x2030, 0x0000, 0xd1ad, 0x0024]))
       throw romDiffers(`Drawing ${drawing}'s routine at 0x${routine.toString(16)} has no approach read`);
   });
@@ -61,6 +55,37 @@ export function sceneryWords(main: Uint8Array) {
     appears,
     passes: passingLine(main),
     halved,
+  };
+}
+
+/** OUTRUN's scenery as its program holds it, read once for every road. */
+export interface SceneryReads {
+  readonly objects: ObjectReads;
+  readonly words: ReturnType<typeof sceneryWords>;
+  /** The scenery types the roads' points name, by number. */
+  readonly types: ReadonlyMap<number, ReturnType<typeof readSceneryType>>;
+  /** The objects standing at the game's start, and the road's width there. */
+  readonly starts: readonly StartObject[];
+  readonly startWidth: number;
+}
+
+/** The scenery of the types `types`, the start's objects `starts`, and the routines `figures` run by, read. */
+export function readScenery(
+  main: Uint8Array,
+  types: readonly number[],
+  starts: readonly StartObject[],
+  figures: readonly { readonly routine: number }[] = [],
+): SceneryReads {
+  const objects = readObjects(
+    main,
+    [...starts, ...figures].map((o) => o.routine),
+  );
+  return {
+    objects,
+    words: sceneryWords(objects),
+    types: new Map(types.map((type) => [type, readSceneryType(main, type)])),
+    starts,
+    startWidth: readStartWidth(main),
   };
 }
 
@@ -122,7 +147,6 @@ export interface RoadObjectsOptions {
   /** The centre of the road the grid stands on at GO, units from the middle (COCONUT BEACH's left road, −450). */
   readonly startRoad: number;
   readonly ahead: (line: number) => number;
-  readonly starts: readonly StartObject[];
   readonly clock: ProgramClock;
 }
 
@@ -154,17 +178,17 @@ export interface RoadObjectsRun {
  *    of 1 (half for the clouds), after that tick's control; where it reaches line 512 it passes the car, and stands
  *    there.
  *
- * The objects at the game's start (`starts`) fill slots (but one of its own) from GO at their lines and stand where
+ * The objects at the game's start fill slots (but one of its own) from GO at their lines and stand where
  * they pass the car or, nearer, where they stand as the original projects them at their line (`ahead`, positions ahead
  * of the car at GO), across from the grid's road (`startRoad`) as from COCONUT BEACH's left road at the game's start's
  * width (450). A point is taken by its whole-road position, and its stretch is the one its position lies in. `width(p)`
  * is the road width (units) at road position p, straight between the original's points, which an object's lateral
  * follows and by which the roads are apart for an object, where it was wider than 280 as it appeared.
  */
-export function roadObjects(main: Uint8Array, points: readonly SceneryPoint[], options: RoadObjectsOptions) {
+export function roadObjects(scenery: SceneryReads, points: readonly SceneryPoint[], options: RoadObjectsOptions) {
   const unit = phaseUnit(options.clock);
   return runRoadObjects(
-    main,
+    scenery,
     points,
     ({ switchPast, control, approach, events }) => {
       // GO's ticks, then the road position's next event after `road`: its next unit of advance, the next point, or the
@@ -193,7 +217,7 @@ export function roadObjects(main: Uint8Array, points: readonly SceneryPoint[], o
 
 /** The objects a road shows as `roadObjects` and its tick versions run them, whatever their `stepping`. */
 export function runRoadObjects(
-  main: Uint8Array,
+  scenery: SceneryReads,
   points: readonly SceneryPoint[],
   stepping: (run: RoadObjectsRun) => void,
   options: RoadObjectsOptions,
@@ -203,7 +227,7 @@ export function runRoadObjects(
   checkpoints: number[];
   /** Each scenery entry brought out into a slot, and how it ended. */
   entries: EntryRead[];
-  /** How each of `starts` ended, in their order. */
+  /** How each of the start's objects ended, in their order. */
   startReads: ReadOutcome[];
   /** The objects brought out while every slot was taken, which the original never shows. */
   dropped: number;
@@ -212,12 +236,13 @@ export function runRoadObjects(
   /** How many of the start's objects stand where they pass the car, and how many where they look as large. */
   start: { passing: number; sized: number };
 } {
-  const { rightFromLeftWidth, slots, appears, passes, halved } = sceneryWords(main);
-  const startWidth = readStartWidth(main);
+  const { objects, starts, startWidth, types } = scenery;
+  const { main } = objects;
+  const { rightFromLeftWidth, slots, appears, passes, halved } = scenery.words;
   const placements: ObjectPlacement[] = [];
   const checkpoints: number[] = [];
   const entries: EntryRead[] = [];
-  const startReads: ReadOutcome[] = options.starts.map(() => 'beyond');
+  const startReads: ReadOutcome[] = starts.map(() => 'beyond');
   // The start's objects stand by the grid's road as COCONUT BEACH's by its left road, at the game's start's width.
   const startShift = options.startRoad + startWidth;
   const place = (
@@ -230,10 +255,10 @@ export function runRoadObjects(
     apart: boolean,
     start = false,
   ): ReadOutcome => {
-    const pixelUnits = routinePixelUnits(main, use.routine);
-    if (grantsTime(main, use.routine)) checkpoints.push(position);
+    const { pixelUnits, edge, hits, keepsLeft, grantsTime } = objects.routine(use.routine);
+    if (grantsTime) checkpoints.push(position);
     if (position >= options.end) return 'beyond';
-    const size = objectSize(main, use);
+    const size = objectSize(objects, use);
     // What lies wholly below the ground is never seen: not placed.
     if (liesBelowGround(y, size.height * pixelUnits)) return 'below';
     const width = size.width * pixelUnits;
@@ -244,24 +269,23 @@ export function runRoadObjects(
     // that far.
     const across = use.anchor & 3;
     const road = start ? startWidth : options.width(position);
-    const edge = middleEdge(main, use.routine);
     const lateral =
       (start ? startShift : 0) +
       (edge !== undefined
         ? (across === 1 ? -1 : 1) * edge * pixelUnits
-        : (x >= 0 && !(apart && keepsLeftWhenApart(main, use.routine)) ? road + x : x - road) +
-          (standsByEdge(main, use)
+        : (x >= 0 && !(apart && keepsLeft) ? road + x : x - road) +
+          (standsByEdge(objects, use)
             ? 0
-            : (across === 1 ? width / 2 : across === 2 ? -width / 2 : 0) + objectAside(main, use)));
+            : (across === 1 ? width / 2 : across === 2 ? -width / 2 : 0) + objectAside(objects, use)));
     const [left, right] = hitExtents(main, use.sprite);
     const lift = edge !== undefined ? farUp(options.clock) : y;
     placements.push({
       position,
       x: lateral,
       y: lift,
-      image: boardName(main, use),
+      image: boardName(objects, use),
       palette: paletteName(use.palette),
-      hit: routineHits(main, use.routine) && !y && right > left ? Math.min(width, right - left) : null,
+      hit: hits && !y && right > left ? Math.min(width, right - left) : null,
       width,
       shades: use.shadows,
       use,
@@ -289,7 +313,7 @@ export function runRoadObjects(
   const sorted = (line: number, slot: number) => [line * 1024 + slot, slot] as const;
   const ended = { objects: 0, solid: 0 };
   const start = { passing: 0, sized: 0 };
-  for (const [k, o] of options.starts.entries()) {
+  for (const [k, o] of starts.entries()) {
     const use = {
       sprite: o.sprite,
       ...(o.frame !== undefined ? { frame: o.frame } : {}),
@@ -353,10 +377,10 @@ export function runRoadObjects(
       count--;
       entry = entry - 8 < 0 ? running.entries.last : entry - 8;
       const e = running.entries.entries[entry / 8]!;
-      const shown = sceneryRoutine(main, e.flags, e.y);
+      const shown = sceneryRoutine(objects, e.flags, e.y);
       const [left, right] = hitExtents(main, e.sprite);
       ended.objects++;
-      if (shown && routineHits(main, shown.routine) && !e.y && right > left) ended.solid++;
+      if (shown && objects.routine(shown.routine).hits && !e.y && right > left) ended.solid++;
     }
     running = null;
   };
@@ -366,7 +390,7 @@ export function runRoadObjects(
     while (next < taken.length && stretchOf(taken[next]!.position) < stretch) next++;
     const point = taken[next];
     if (point && stretchOf(point.position) === stretch && point.position <= road) {
-      const entries = readSceneryType(main, point.type);
+      const entries = types.get(point.type)!;
       running = {
         point,
         cursor: point.position - stretchStart(stretch),
@@ -393,7 +417,7 @@ export function runRoadObjects(
           continue;
         }
         const drawing = e.flags >> 4;
-        const shown = sceneryRoutine(main, e.flags, e.y);
+        const shown = sceneryRoutine(objects, e.flags, e.y);
         const slot = freeSlot();
         held.add(slot);
         const order = sorted(depth >>> 8, slot);
