@@ -1,302 +1,302 @@
 {
   "format": "superoutride.engine-loudness",
   "version": 7,
-  "procedureSha256": "20dd2694b198a6218ca1c513542f896e56107b95750d921f349d5a80521cf0c6",
+  "procedureSha256": "461e2ca385666295cb8fbc519e827be8029ed2a0f56d2f594e6f2e55fce37f24",
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "inputsSha256": "48585ad1e294e8c57af666fda2479e84c45cc94d5ca726e9581d287f58158371",
-      "lufs": -41.04361359073057
+      "lufs": -36.77353792529366
     },
     {
       "vehicleId": "911_TURBO_3_3_1986",
       "inputsSha256": "5c38a9573a1b27bc7c7fd9236161faa744cf7392fec0583b682fd04e0f0bd271",
-      "lufs": -39.408335387630636
+      "lufs": -34.962584890351586
     },
     {
       "vehicleId": "GOLF_GTI_16V",
       "inputsSha256": "d1e86eeb14237b36dbfdd81c4eeed37ce1aa15854f3d9713f8606b4138f43d9b",
-      "lufs": -40.234797445543556
+      "lufs": -35.73712687491908
     },
     {
       "vehicleId": "FC3S_DRIFT_TUNED",
       "inputsSha256": "585c4e21668d237edd09dd13db06dabd3b039e3c0dcdfd7021f90f3ce972fd6a",
-      "lufs": -37.30683226943159
+      "lufs": -33.085181009304634
     },
     {
       "vehicleId": "Z31_DRIFT_TUNED",
       "inputsSha256": "a50ca2dc2ac365ae800230da06cfbf3ef30c98b48df5cf9dbb97e4d2b2a417ce",
-      "lufs": -40.377241755170154
+      "lufs": -35.862800063922506
     },
     {
       "vehicleId": "A70_DRIFT_TUNED",
       "inputsSha256": "ffea86954fc311a32a8e057bae26c4f248dddb67f57cbb60a7eaa2ebc88a3b10",
-      "lufs": -41.123386024530596
+      "lufs": -36.66171417680747
     },
     {
       "vehicleId": "VFR750R",
       "inputsSha256": "ddc400a7f44307e7535b1b5712c9be77fc2fdba7ded5c4963b0ec332044acd37",
-      "lufs": -39.07086880336598
+      "lufs": -34.76598757625666
     },
     {
       "vehicleId": "R80_GS_PARIS_DAKAR",
       "inputsSha256": "4052db91698df3ee8d3a314210652b485e813fd8cb215e0c49bf592a93cda0f3",
-      "lufs": -42.264613057646535
+      "lufs": -37.89884573598462
     },
     {
       "vehicleId": "FXRT_SPORT_GLIDE",
       "inputsSha256": "cd7f1b689c9afba067219b71d1305871a1ce7b59a6fd99fa7de45bdc83761603",
-      "lufs": -37.99746968266285
+      "lufs": -33.82020361587581
     },
     {
       "vehicleId": "PX200E_ARCOBALENO",
       "inputsSha256": "a0c1bd79748d2453622a06a9100f386d5cf77680ad494110b26ad091ecfa2fbf",
-      "lufs": -39.6109739851284
+      "lufs": -35.50585770500059
     },
     {
       "vehicleId": "XR600R_1985",
       "inputsSha256": "f0cae1e75a1fb027c05a8045a97ef65d729005d3d44cc2adf3f244d61b88980a",
-      "lufs": -39.27556329127257
+      "lufs": -35.24005013305117
     },
     {
       "vehicleId": "BEETLE_DRIFT_TUNED",
       "inputsSha256": "4cbb8f15918b9cb68802ed6d51b0129d31705b0296cf2112e1ae0e433cc76aee",
-      "lufs": -39.801913918702375
+      "lufs": -35.82961117017309
     },
     {
       "vehicleId": "C3_DRIFT_TUNED",
       "inputsSha256": "b97eccdeb2fb70f6ac2ea501b130c7e795d260a7955457e13bb0a9161f5a9a57",
-      "lufs": -42.030109109452965
+      "lufs": -37.69550151163667
     },
     {
       "vehicleId": "CARGO_DRIFT_TUNED",
       "inputsSha256": "69c880ad44c967b3d528e7d49c2a9a0ac9df80694d5eb426b4ef44c295571abf",
-      "lufs": -43.92831049266587
+      "lufs": -39.65125683401009
     },
     {
       "vehicleId": "E30_DRIFT_TUNED",
       "inputsSha256": "e3151d1c9baaea3408bdf273829137206201daed405314778e7b192a26e17551",
-      "lufs": -40.386146934181575
+      "lufs": -35.92400760882368
     },
     {
       "vehicleId": "SJ410_DRIFT_TUNED",
       "inputsSha256": "4692b79ba3997f343d7c7b7ea20e8ada1c3df7fb8034db88f7fc964a982abc50",
-      "lufs": -44.4870182646863
+      "lufs": -40.05938034045407
     },
     {
       "vehicleId": "W123_DRIFT_TUNED",
       "inputsSha256": "16f3574a83057c99ef2f9fe0e3def370689af7d10d8a7ed87240f1e4a73c70c1",
-      "lufs": -43.03347876825639
+      "lufs": -38.586260227048136
     },
     {
       "vehicleId": "MORRIS_DRIFT_TUNED",
       "inputsSha256": "3d627561db95a40a4b5dca941c079567b767bd3e57b45441b1c0393b2be154ce",
-      "lufs": -43.73059230858227
+      "lufs": -39.325855781309045
     },
     {
       "vehicleId": "NSR500_1984",
       "inputsSha256": "ce52c10d131e0ffeae7295e875c2f17c719ec718189430de5a8442623fd05d9f",
-      "lufs": -35.24217922749993
+      "lufs": -31.28290051644527
     },
     {
       "vehicleId": "YZR500_0W98",
       "inputsSha256": "944c06260f7b3fb85556571e557478fe1109890597df258cafe4b93fecb41058",
-      "lufs": -35.20124659711117
+      "lufs": -31.19199723579471
     },
     {
       "vehicleId": "MCLAREN_MP4_4",
       "inputsSha256": "9ab7982e7c2e87b089249f7bb987623c0f20afc20d5be11b069b804a6b1ba7de",
-      "lufs": -36.05492137557864
+      "lufs": -31.800001293843188
     },
     {
       "vehicleId": "FERRARI_640",
       "inputsSha256": "11d0df88634c4bd33dc219d9c5e5491524f27d8dc903979b1baa25acb792263c",
-      "lufs": -36.10254181256889
+      "lufs": -31.903618311248447
     },
     {
       "vehicleId": "LOTUS_79_SPECIAL",
       "inputsSha256": "d028e79db0bddee512f89dece9581cf22bbfb54e86ca89151737c83e115f7773",
-      "lufs": -37.48579563433363
+      "lufs": -33.38230702960268
     },
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
       "inputsSha256": "9953e4c6c88869b7f4ce71543cef2d89f4d81c8bd85d2847020e931f677cfea6",
-      "lufs": -37.4032004616937
+      "lufs": -33.40819204528417
     },
     {
       "vehicleId": "CB900F_1981",
       "inputsSha256": "641b542b77941d51e5c22ea08baa21998430df83d45c10bd384157c5de37d9f1",
-      "lufs": -40.43259209513462
+      "lufs": -36.07487887931897
     },
     {
       "vehicleId": "GSX1100SZ",
       "inputsSha256": "766e35f7ddf2178070c227b2de75c97834149f70d9b20d19ff3ae8a9f9f144bd",
-      "lufs": -39.873921066961294
+      "lufs": -35.52855577254779
     },
     {
       "vehicleId": "GPZ900R_A1",
       "inputsSha256": "b8271926cff79b84c0b4cd75015fbe187e521106909de1016017fc97e6c03f91",
-      "lufs": -38.84179339299081
+      "lufs": -34.54436669855045
     },
     {
       "vehicleId": "GSX_R750_1985",
       "inputsSha256": "4eaebd6f6f33352ee934b0b96e03b76e44414cab509ae1136a0cf9e8f978822c",
-      "lufs": -40.90578879969485
+      "lufs": -36.60297917384757
     },
     {
       "vehicleId": "VMAX1200_1985",
       "inputsSha256": "a6920ec22c61b672ea0b08d87694d6b5bfb4d792b50eabbd6d80752d1f5dcb70",
-      "lufs": -37.63774194753113
+      "lufs": -33.301482052010634
     },
     {
       "vehicleId": "PORSCHE_928_S4_1987",
       "inputsSha256": "616895db80da86386569daf13e527b77613047b6435eb57b80e5b99588546c16",
-      "lufs": -38.981931616598146
+      "lufs": -34.49490968513575
     },
     {
       "vehicleId": "TURBO_ESPRIT_1984",
       "inputsSha256": "f6982f7830d301fa6b2f81659d0576e391111e43a02e9f86afba6fe90844b401",
-      "lufs": -39.22389886776965
+      "lufs": -34.836213061153
     },
     {
       "vehicleId": "COUNTACH_5000_QV_1985",
       "inputsSha256": "183c1166f9acd42386693f79236c9f437cb52886a64907553a93ce01c3fb0a59",
-      "lufs": -37.3030337882006
+      "lufs": -33.09565365028749
     },
     {
       "vehicleId": "FERRARI_GTO_1984",
       "inputsSha256": "c5b58be7039870a0ebeb0d132b8000cc8b8cb37b515caaaa4eac373356866e4b",
-      "lufs": -39.80902223143214
+      "lufs": -35.461732929159
     },
     {
       "vehicleId": "FERRARI_F40_1988",
       "inputsSha256": "16ce6895e5487fcfcd19199af794eabc43c680c38d3d292ab2f2b29142bffeb3",
-      "lufs": -39.791967600419895
+      "lufs": -35.34882224762747
     },
     {
       "vehicleId": "PORSCHE_959_1987",
       "inputsSha256": "ddb752f313bb7f6e762db47678fefe762f34ff98078097c3450c640db6af0404",
-      "lufs": -37.5146086765156
+      "lufs": -33.13282495517728
     },
     {
       "vehicleId": "CORVETTE_C4_1984",
       "inputsSha256": "8fc3c84384fe26db0eb0d9e0549012988b6a8ae43acc659758b1f1f9734a0cd4",
-      "lufs": -41.00049929188157
+      "lufs": -36.844910130376306
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
       "inputsSha256": "2d27afead203ac5c8540a9bd6071bd43fa4f8d57919a908fdf27d8c01ea03d31",
-      "lufs": -41.92063770324772
+      "lufs": -37.33458494447476
     },
     {
       "vehicleId": "CHEVROLET_NOVA_POLICE_1975",
       "inputsSha256": "2d27afead203ac5c8540a9bd6071bd43fa4f8d57919a908fdf27d8c01ea03d31",
-      "lufs": -41.92063770324772
+      "lufs": -37.33458494447476
     },
     {
       "vehicleId": "RX_7_TURBO_II_1987",
       "inputsSha256": "585c4e21668d237edd09dd13db06dabd3b039e3c0dcdfd7021f90f3ce972fd6a",
-      "lufs": -37.30683226943159
+      "lufs": -33.085181009304634
     },
     {
       "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
       "inputsSha256": "4cbb8f15918b9cb68802ed6d51b0129d31705b0296cf2112e1ae0e433cc76aee",
-      "lufs": -39.801913918702375
+      "lufs": -35.82961117017309
     },
     {
       "vehicleId": "FORD_F_150_1975",
       "inputsSha256": "203f0ebf8c702c7847cd7cc03911f2945ee8ac00c763e7b5fc066e206afd8bc8",
-      "lufs": -44.00340953121188
+      "lufs": -39.58087519390605
     },
     {
       "vehicleId": "CORVETTE_C3_1970",
       "inputsSha256": "b97eccdeb2fb70f6ac2ea501b130c7e795d260a7955457e13bb0a9161f5a9a57",
-      "lufs": -42.030109109452965
+      "lufs": -37.69550151163667
     },
     {
       "vehicleId": "FORD_F_700_1980",
       "inputsSha256": "16d13417f35fb0ad2156a578da4167f3cab483c148a5d85ad0e29739e7864ff6",
-      "lufs": -42.33698377741239
+      "lufs": -37.86027763620591
     },
     {
       "vehicleId": "BMW_325I_CONVERTIBLE_1987",
       "inputsSha256": "e3151d1c9baaea3408bdf273829137206201daed405314778e7b192a26e17551",
-      "lufs": -40.386146934181575
+      "lufs": -35.92400760882368
     },
     {
       "vehicleId": "NISSAN_300ZX_TURBO_1986",
       "inputsSha256": "a50ca2dc2ac365ae800230da06cfbf3ef30c98b48df5cf9dbb97e4d2b2a417ce",
-      "lufs": -40.377241755170154
+      "lufs": -35.862800063922506
     },
     {
       "vehicleId": "NISSAN_300ZX_TURBO_POLICE_1986",
       "inputsSha256": "a50ca2dc2ac365ae800230da06cfbf3ef30c98b48df5cf9dbb97e4d2b2a417ce",
-      "lufs": -40.377241755170154
+      "lufs": -35.862800063922506
     },
     {
       "vehicleId": "FORD_ECONOLINE_E_150_1983",
       "inputsSha256": "a67606c8005d515fdd819ee53464013a1bb40c52b65f867357dd31c6cceb80b4",
-      "lufs": -44.40119155009101
+      "lufs": -39.95585532361658
     },
     {
       "vehicleId": "MORRIS_850_1960",
       "inputsSha256": "3d627561db95a40a4b5dca941c079567b767bd3e57b45441b1c0393b2be154ce",
-      "lufs": -43.73059230858227
+      "lufs": -39.325855781309045
     },
     {
       "vehicleId": "FORD_CARGO_CF_6000_1986",
       "inputsSha256": "69c880ad44c967b3d528e7d49c2a9a0ac9df80694d5eb426b4ef44c295571abf",
-      "lufs": -43.92831049266587
+      "lufs": -39.65125683401009
     },
     {
       "vehicleId": "SUZUKI_SJ410_PICKUP_1983",
       "inputsSha256": "4692b79ba3997f343d7c7b7ea20e8ada1c3df7fb8034db88f7fc964a982abc50",
-      "lufs": -44.4870182646863
+      "lufs": -40.05938034045407
     },
     {
       "vehicleId": "MERCEDES_BENZ_240D_1977",
       "inputsSha256": "16f3574a83057c99ef2f9fe0e3def370689af7d10d8a7ed87240f1e4a73c70c1",
-      "lufs": -43.03347876825639
+      "lufs": -38.586260227048136
     },
     {
       "vehicleId": "JEEP_WRANGLER_1987",
       "inputsSha256": "711a5772f522fffc6f1f7bc3bea3a87f4de93fa0fc36280c023ca289c397750b",
-      "lufs": -42.035233708767045
+      "lufs": -37.73046043355639
     },
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
       "inputsSha256": "d3a85f67a5e80ae12a212f0640c18639f5687d63082a5dd5d9f645c87b79ea5b",
-      "lufs": -43.39838188056658
+      "lufs": -38.895633545938914
     },
     {
       "vehicleId": "TOYOTA_SUPRA_TURBO_1987",
       "inputsSha256": "ffea86954fc311a32a8e057bae26c4f248dddb67f57cbb60a7eaa2ebc88a3b10",
-      "lufs": -41.123386024530596
+      "lufs": -36.66171417680747
     },
     {
       "vehicleId": "CADILLAC_SEDAN_DEVILLE_1980",
       "inputsSha256": "40fd42d1e63ee9888bbec81083be80548d5c919ca8716ba15c200071c77baa94",
-      "lufs": -42.70355445991693
+      "lufs": -38.18355424696743
     },
     {
       "vehicleId": "CADILLAC_SEDAN_DEVILLE_POLICE_1980",
       "inputsSha256": "40fd42d1e63ee9888bbec81083be80548d5c919ca8716ba15c200071c77baa94",
-      "lufs": -42.70355445991693
+      "lufs": -38.18355424696743
     },
     {
       "vehicleId": "PONTIAC_FIREBIRD_TRANS_AM_1979",
       "inputsSha256": "94c0fe16eac5241ff025090f8126c9ff801a3aebc85295ac887b8bf50b7a89aa",
-      "lufs": -39.392512362777545
+      "lufs": -34.873568880598434
     },
     {
       "vehicleId": "BMW_M3_1987",
       "inputsSha256": "f871ff9a279f56189d8658cb07879f45bdad4a739cc5b02373bac075be59dd91",
-      "lufs": -38.496210984473564
+      "lufs": -34.1668957786695
     },
     {
       "vehicleId": "ASTON_MARTIN_V8_VANTAGE_1987",
       "inputsSha256": "8d7c042eafe0770896850cc106157a377ba55024a3022fd4902dc7e42cdfade9",
-      "lufs": -40.31128649808933
+      "lufs": -36.02843942662338
     }
   ]
 }

@@ -1,8 +1,8 @@
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 
 /**
- * The exhaust kernel's gas: burned gas everywhere, a perfect gas. Assumptions, none chosen by listening; the speed of
- * the tubes' waves makes a centimetre of tube a sample at 48 kHz, and stands for gas at about 330 C.
+ * The exhaust kernel's gas: burned gas everywhere within, a perfect gas. Assumptions, none chosen by listening; the
+ * speed of the tubes' waves makes a centimetre of tube a sample at 48 kHz, and stands for gas at about 330 C.
  */
 const GAS = Object.freeze({
   /** The ratio of specific heats. */
@@ -21,6 +21,13 @@ const GAS = Object.freeze({
 });
 /** The temperature of the gas in the tubes, from the speed of their waves. */
 const TUBE_KELVIN = GAS.waveSpeed ** 2 / (GAS.gamma * GAS.gasConstant);
+/** The outside, into which the mouths breathe: still air at the charge's temperature. */
+const AIR = Object.freeze({
+  /** The speed of sound, m/s. */
+  waveSpeed: Math.sqrt(1.4 * GAS.gasConstant * GAS.intakeKelvin),
+  /** The density, over the tubes' gas's. */
+  density: TUBE_KELVIN / GAS.intakeKelvin,
+});
 /** The flow of a throat at the speed of sound, over its still gas's density times its speed of sound. */
 const CHOKED = (2 / (GAS.gamma + 1)) ** ((GAS.gamma + 1) / (2 * (GAS.gamma - 1)));
 
@@ -105,9 +112,10 @@ const shelfPoles = (rate: number): number[] =>
  *     a loss that grows as the root of the frequency (`WALL`).
  *   A junction is one pressure where its n tubes meet, and keeps no gas: p = (2 / n) sum(arriving), and each tube's
  *     wave leaves as p - arriving.
- *   A mouth is a sphere of the bore's area breathing into the open, its pressure what its flow's changes raise and
- *     what fades from it at twice c / radius (p' + (2 c / a) p = m'); a flow drawn in loses its head, m^2 / 2. Far away
- *     is heard the sphere's pressure, times its diameter: all that leaves the tubes and does not return.
+ *   A mouth is a sphere of the bore's area breathing into the outside's air (`AIR`): its flow's changes raise its
+ *     pressure by the air's density over the gas's, and it fades at twice the air's c / radius
+ *     (p' + (2 c / a) p = density m'); a flow drawn in loses its head, density m^2 / 2. Far away is heard the sphere's
+ *     pressure, times its diameter: all that leaves the tubes and does not return.
  *   A valve is a throat, a of the bore, between its tube and a cylinder: a still space that holds its gas at
  *     (gas / volume)^gamma while its piston moves its volume. The gas speeds up into the throat without thinning, and
  *     its jet's head is lost beyond it, but not its heat: what leaves the cylinder is as hot outside as within it, and
@@ -228,7 +236,7 @@ export class Exhaust {
     this.pressure = new Float64Array(junctions);
     this.kept = new Float64Array(tubes.length);
     // Half of 2 c / radius over a sample, as the bilinear rule takes it: exact in what it returns and radiates together.
-    this.mouth = (2 * GAS.waveSpeed) / (diameter * rate);
+    this.mouth = (2 * AIR.waveSpeed) / (diameter * rate);
     this.clearance = sound.sweptVolume / (sound.compressionRatio - 1);
     this.centre = sound.cycleRevolutions === 2 ? 1.5 * Math.PI : Math.PI;
     this.turn = sound.cycleRevolutions * 2 * Math.PI;
@@ -406,7 +414,7 @@ export class Exhaust {
     const { pressure, arriving, leaving, kept, mouth } = this;
     const up = tubes.length;
     // The sphere's pressure is give (m + kept), so it gives way to its flow by `give`, the tube by 1.
-    const give = 1 / (1 + mouth);
+    const give = AIR.density / (1 + mouth);
     let heard = 0;
     for (let t = 0; t < up; t++) {
       const { from, to } = tubes[t]!;
@@ -416,9 +424,9 @@ export class Exhaust {
         continue;
       }
       const d = 2 * arriving[t]! - give * kept[t]!;
-      const m = d > 0 ? d / (1 + give) : -through(-d, 1, 1 + give);
+      const m = d > 0 ? d / (1 + give) : -through(-d, AIR.density, 1 + give);
       const sphere = give * (m + kept[t]!);
-      kept[t] = (1 - mouth) * sphere - m;
+      kept[t] = ((1 - mouth) * sphere) / AIR.density - m;
       leaving[up + t] = arriving[t]! - m;
       heard += sphere;
     }

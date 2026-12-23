@@ -14,22 +14,22 @@ const vehicle = (id) => vehicles.find(({ compiledVehicle }) => compiledVehicle.i
 const rate = 48000;
 
 /**
- * The settled eleven sounds' values, taken from the kernel once its valve and mouth kept their energy (2026-12-24): at
+ * The settled eleven sounds' values, taken from the kernel once its mouths breathed into air (2026-12-24): at
  * 90 % of the redline, burning, the kernel's own sound over its second and third seconds, rendered 480 samples at a
  * time: fully open, its level and its peak over its level, and fully closed, its level (dB).
  */
 const SETTLED = {
-  FERRARI_F40_1988: [-74.75, 9.47, -71.5],
-  PORSCHE_959_1987: [-68.82, 8.48, -82.33],
-  RX_7_TURBO_II_1987: [-69.24, 8.25, -71.47],
-  PORSCHE_928_S4_1987: [-73.55, 8.18, -81.44],
-  XR600R_1985: [-68.84, 8.96, -74.22],
-  TESTAROSSA: [-78.3, 7.54, -87.35],
-  NSR500_1984: [-65.71, 8.76, -71.09],
-  TURBO_ESPRIT_1984: [-74.14, 8.18, -69.21],
-  COUNTACH_5000_QV_1985: [-68.77, 9.19, -71.45],
-  '911_TURBO_3_3_1986': [-75.72, 7.73, -80.79],
-  FERRARI_GTO_1984: [-71, 7.06, -65.11],
+  FERRARI_F40_1988: [-65.96, 9.13, -62.91],
+  PORSCHE_959_1987: [-60.28, 8.47, -73.68],
+  RX_7_TURBO_II_1987: [-60.28, 7.51, -62.77],
+  PORSCHE_928_S4_1987: [-64.8, 8.02, -72.61],
+  XR600R_1985: [-60.71, 9.27, -66.59],
+  TESTAROSSA: [-70.41, 7.34, -79.12],
+  NSR500_1984: [-57.41, 8.26, -63.11],
+  TURBO_ESPRIT_1984: [-65.34, 7.72, -60.82],
+  COUNTACH_5000_QV_1985: [-60.47, 9.45, -62.75],
+  '911_TURBO_3_3_1986': [-67.6, 7.64, -71.87],
+  FERRARI_GTO_1984: [-62.82, 7.77, -57.3],
 };
 
 /**
