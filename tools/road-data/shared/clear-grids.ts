@@ -4,6 +4,7 @@
  * read on the course as written, its roads and its fixed objects (`gridPlaces`).
  */
 import type { CourseDocument } from '../../../src/course/course-document.js';
+import { CourseInputError } from '../../../src/course/course-diagnostics.js';
 import { readCourseDocumentBytes } from '../../../src/course/course-document.js';
 import { compileCourseDocument } from '../../../src/course/compiler/compiled-course.js';
 import { resolveCourseLateral } from '../../../src/course/compiler/course-lateral.js';
@@ -61,8 +62,9 @@ export async function clearGrids(outputs: OriginalOutputs, materials: SurfaceMat
       let l: number;
       try {
         l = resolveCourseLateral(at.lateral, s, lines, `/grid`);
-      } catch {
-        return false;
+      } catch (error) {
+        if (error instanceof CourseInputError && error.code === 'invalid_boundary') return false;
+        throw error;
       }
       return placeIsClear(s, l, GRID_BODIES[kind]);
     };
