@@ -1,0 +1,55 @@
+file,field,classification,source,basis
+mechanics.json,overallLength,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,overallWidth,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,overallHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontTrack,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,rearTrack,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,mass,calculated,,Qualified ready mass + 75 kg driver; dry-to-ready calculation only for GTO/F40; see mass table.
+mechanics.json,yawInertia,calculated,,"Uniform box: mass*(length^2+width^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,pitchInertia,calculated,,"Uniform box: mass*(length^2+height^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,frontAxle,calculated,,Wheelbase * estimated rear weight fraction; see adopted-parameters.csv.
+mechanics.json,rearAxle,calculated,,Wheelbase * (1 - estimated rear weight fraction); see adopted-parameters.csv.
+mechanics.json,desiredCgHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,rearWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontWheelInertia,calculated,,"25 * front rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,rearWheelInertia,calculated,,"27 * rear rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,frontDriveTorqueFraction,source verified,https://en.wikipedia.org/wiki/Porsche_930,Chosen front/rear drive layout; YJ explicitly in 2H.
+mechanics.json,frontBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,quadraticDrag,calculated,,0.5 * 1.225 kg/m^3 * estimated CdA; see adopted-parameters.csv.
+mechanics.json,powertrain.displacementCc,source verified,https://en.wikipedia.org/wiki/Porsche_930,Secondary US 1986 reintroduction section
+mechanics.json,powertrain.cycle,source verified,https://en.wikipedia.org/wiki/Porsche_930,Secondary US 1986 reintroduction section; four-stroke family identity
+mechanics.json,powertrain.compressionRatio,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.idleRpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.redlineRpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.finalDriveRatio,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.gearRatios.0,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.gearRatios.1,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.gearRatios.2,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.gearRatios.3,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.torqueCurve.0.rpm,engineering estimate,,"Estimated: the earlier curve's share, 120.64 x 430 / 377."
+mechanics.json,powertrain.torqueCurve.0.torqueNewtonMeters,engineering estimate,,"Estimated: the earlier curve's share, 120.64 x 430 / 377."
+mechanics.json,powertrain.torqueCurve.1.rpm,engineering estimate,,"Estimated, at the end of the boost's rise (owners' boost figures; no curve found): the US 282 hp car's about 300 N m at 3,000 rpm times 430 / 377."
+mechanics.json,powertrain.torqueCurve.1.torqueNewtonMeters,engineering estimate,,"Estimated, at the end of the boost's rise (owners' boost figures; no curve found): the US 282 hp car's about 300 N m at 3,000 rpm times 430 / 377."
+mechanics.json,powertrain.torqueCurve.2.rpm,source (auditor),https://www.auto-data.net/en/porsche-911-coupe-type-930-3.3-turbo-300hp-manual-5-speed-6654,"930/66 European: 430 N m at 4,000 rpm."
+mechanics.json,powertrain.torqueCurve.2.torqueNewtonMeters,source (auditor),https://www.auto-data.net/en/porsche-911-coupe-type-930-3.3-turbo-300hp-manual-5-speed-6654,"930/66 European: 430 N m at 4,000 rpm."
+mechanics.json,powertrain.torqueCurve.3.rpm,calculated,https://www.auto-data.net/en/porsche-911-coupe-type-930-3.3-turbo-300hp-manual-5-speed-6654,"930/66 European: 300 PS (220.649625 kW) at 5,500 rpm; torque = power / angular speed."
+mechanics.json,powertrain.torqueCurve.3.torqueNewtonMeters,calculated,https://www.auto-data.net/en/porsche-911-coupe-type-930-3.3-turbo-300hp-manual-5-speed-6654,"930/66 European: 300 PS (220.649625 kW) at 5,500 rpm; torque = power / angular speed."
+mechanics.json,powertrain.torqueCurve.4.rpm,engineering estimate,,"Estimated: the earlier curve's share, 383.099766 x 271.507957 / 365.1085."
+mechanics.json,powertrain.torqueCurve.4.torqueNewtonMeters,engineering estimate,,"Estimated: the earlier curve's share, 383.099766 x 271.507957 / 365.1085."
+sound.json,cycleRevolutions,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.0,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.1,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.2,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.3,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.4,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.5,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,exhaust.valve.diameter,calculated,,"41.5 mm (replacement listings) at 10 mm lift (estimate): min(pi d lift, pi d^2/4) as a circle."
+sound.json,exhaust.valve.open,calculated,,About 280 deg (estimate from 50 BBDC / 18 ATDC at 1 mm) over 720 deg.

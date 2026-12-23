@@ -18,8 +18,8 @@ They are game outcomes from provisional vehicle data, not measured performance o
 
 All ten stopped both after the acceleration run and from a fresh rolling 100 km/h state, restarted, and produced lateral acceleration in both directions without non-finite state. Reaction time is excluded.
 
-The C4's fifth gear is its fourth with overdrive, `o`, which in the car does not engage at full throttle; see the [owning ledger](../chase-turbo-vehicles.md).
+The C4's fifth gear is its fourth with overdrive, `o`, which in the car does not engage at full throttle; see [its page](../../CORVETTE_C4_1984.md).
 
 Acceleration differs from period road tests because mass, curve shape, tires and drag are partly estimated and the game uses shared launch assistance and instantaneous shifts. Published 0–100 times were not used to tune hidden per-car multipliers.
 
-Reproduction commands and source limitations are in the [owning ledger](../chase-turbo-vehicles.md).
+Each car's sources and their limits are on [its page](../../README.md).

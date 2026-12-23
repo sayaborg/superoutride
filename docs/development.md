@@ -827,7 +827,6 @@ thousands of files at once (429).
 alone, through the ordinary solver on a flat 60 km dry straight: 240 s of full throttle from rest, the final speed range
 and whether it has settled, the shifts, braking to a stop, an eight-second restart, a steering transient, the gearing at
 the redline and a separate stop from exactly 100 km/h. It writes the conditions and each vehicle's traces to
-`dist/vehicle-validation/measurements.json` and alters no vehicle data; a ledger's validation record is what it gave
-then ([Racing vehicles](racing-vehicles.md), [Road motorcycles](road-bikes.md),
-[Arcade car selections](chase-turbo-vehicles.md)). The racing vehicles' and road motorcycles' tests save game frames
+`dist/vehicle-validation/measurements.json` and alters no vehicle data; a validation record is what it gave
+then ([The vehicles](vehicles/README.md#validation)). The racing vehicles' and road motorcycles' tests save game frames
 to `.test-assets/vehicles/`.

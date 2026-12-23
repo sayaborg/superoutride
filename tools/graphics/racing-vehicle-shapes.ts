@@ -5,7 +5,7 @@ import type { Point3, ProceduralVehicleSolid, SurfaceColor } from './procedural-
 
 /**
  * The racing shapes, original provisional geometry whose every fraction is an author estimate (documented in
- * racing-vehicles.md): a formula car, its proportions those of the mechanics document's length, width and height, and
+ * their vehicles' pages): a formula car, its proportions those of the mechanics document's length, width and height, and
  * a racing motorcycle with a tucked rider. What one car has that another has not is its recipe's `shape`
  * ([Shape solids](../../docs/image-assets.md#shape-solids)); the rest is the shape's own.
  */

@@ -1,0 +1,58 @@
+file,field,classification,source,basis
+mechanics.json,overallLength,source (auditor),,"The owner's manual (Cat. 345/85; K's note, 2026-11-22): 4,225 mm, K's choice; FIA B-273 4,280, Ferrari's present page 4,290."
+mechanics.json,overallWidth,source (auditor),,"The owner's manual (Cat. 345/85; K's note, 2026-11-22) and FIA B-273: 1,850 mm (read earlier here as 1,880, not checked again); Ferrari's present page 1,910."
+mechanics.json,overallHeight,source (auditor),,"The owner's manual (Cat. 345/85; K's note, 2026-11-22): 1,150 mm; Ferrari's present page 1,120."
+mechanics.json,frontTrack,calculated,https://www.ferrari.com/en-EN/auto/gto,Ferrari model specification; source dimensions converted to metres / rounded as listed.
+mechanics.json,rearTrack,calculated,https://www.ferrari.com/en-EN/auto/gto,Ferrari model specification; source dimensions converted to metres / rounded as listed.
+mechanics.json,mass,calculated,,Qualified ready mass + 75 kg driver; dry-to-ready calculation only for GTO/F40; see mass table.
+mechanics.json,yawInertia,calculated,,mass x (length^2 + width^2) / 12 = 2375.5.
+mechanics.json,pitchInertia,calculated,,mass x (length^2 + height^2) / 12 = 2141.0.
+mechanics.json,frontAxle,calculated,,Wheelbase * estimated rear weight fraction; see adopted-parameters.csv.
+mechanics.json,rearAxle,calculated,,Wheelbase * (1 - estimated rear weight fraction); see adopted-parameters.csv.
+mechanics.json,desiredCgHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,rearWheelRadius,calculated,,"The owner's manual (Cat. 345/85; K's note, 2026-11-22): 255/50 VR16 (Goodyear), 661.4 mm outside, times the ledger's share 0.324 / 0.3357."
+mechanics.json,frontWheelInertia,calculated,,"25 * front rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,rearWheelInertia,calculated,,27 x rear radius^2.
+mechanics.json,frontDriveTorqueFraction,source verified,https://www.ferrari.com/en-EN/auto/gto,Chosen front/rear drive layout; YJ explicitly in 2H.
+mechanics.json,frontBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearBrakeTorqueMax,game design,,"mass x 11.5 x 0.35 x rear radius = 1720.5, to 25 N m."
+mechanics.json,quadraticDrag,calculated,,0.5 * 1.225 kg/m^3 * estimated CdA; see adopted-parameters.csv.
+mechanics.json,powertrain.displacementCc,source verified,https://www.ferrari.com/en-EN/auto/gto,Ferrari model specification
+mechanics.json,powertrain.cycle,source verified,https://www.ferrari.com/en-EN/auto/gto,Ferrari model specification; four-stroke family identity
+mechanics.json,powertrain.compressionRatio,source verified,https://www.ferrari.com/en-EN/auto/gto,Ferrari model specification
+mechanics.json,powertrain.idleRpm,source (auditor),,"The owner's manual (Cat. 345/85; K's note, 2026-11-22): 950 +- 50 rpm warm."
+mechanics.json,powertrain.redlineRpm,source verified,https://www.ferrari.com/en-EN/auto/gto,Ferrari model specification
+mechanics.json,powertrain.finalDriveRatio,source verified,https://manualzz.com/doc/html/5370470/ferrari-288-gto-owners-manual,Manual p13: ratios include transfer gears; final 29/10. No second transfer multiplication.
+mechanics.json,powertrain.gearRatios.0,source verified,https://manualzz.com/doc/html/5370470/ferrari-288-gto-owners-manual,Manual p13: ratios include transfer gears; final 29/10. No second transfer multiplication.
+mechanics.json,powertrain.gearRatios.1,source verified,https://manualzz.com/doc/html/5370470/ferrari-288-gto-owners-manual,Manual p13: ratios include transfer gears; final 29/10. No second transfer multiplication.
+mechanics.json,powertrain.gearRatios.2,source verified,https://manualzz.com/doc/html/5370470/ferrari-288-gto-owners-manual,Manual p13: ratios include transfer gears; final 29/10. No second transfer multiplication.
+mechanics.json,powertrain.gearRatios.3,source verified,https://manualzz.com/doc/html/5370470/ferrari-288-gto-owners-manual,Manual p13: ratios include transfer gears; final 29/10. No second transfer multiplication.
+mechanics.json,powertrain.gearRatios.4,source verified,https://manualzz.com/doc/html/5370470/ferrari-288-gto-owners-manual,Manual p13: ratios include transfer gears; final 29/10. No second transfer multiplication.
+mechanics.json,powertrain.torqueCurve.0.rpm,engineering estimate,,"Estimated, at the idle (unchanged torque)."
+mechanics.json,powertrain.torqueCurve.0.torqueNewtonMeters,engineering estimate,,"Estimated, at the idle (unchanged torque)."
+mechanics.json,powertrain.torqueCurve.1.rpm,engineering estimate,,"Estimated at the end of the boost's rise, as the other turbocharged cars' (no curve found)."
+mechanics.json,powertrain.torqueCurve.1.torqueNewtonMeters,engineering estimate,,"Estimated at the end of the boost's rise, as the other turbocharged cars' (no curve found)."
+mechanics.json,powertrain.torqueCurve.2.rpm,source verified,https://www.ferrari.com/en-EN/auto/gto,"496 N m at 3,800 rpm."
+mechanics.json,powertrain.torqueCurve.2.torqueNewtonMeters,source verified,https://www.ferrari.com/en-EN/auto/gto,"496 N m at 3,800 rpm."
+mechanics.json,powertrain.torqueCurve.3.rpm,calculated,https://www.ferrari.com/en-EN/auto/gto,"400 CV (294.1995 kW) at 7,000 rpm; torque = power / angular speed."
+mechanics.json,powertrain.torqueCurve.3.torqueNewtonMeters,calculated,https://www.ferrari.com/en-EN/auto/gto,"400 CV (294.1995 kW) at 7,000 rpm; torque = power / angular speed."
+mechanics.json,powertrain.torqueCurve.4.rpm,engineering estimate,,"Estimated: 0.82 of the power point's torque, as before."
+mechanics.json,powertrain.torqueCurve.4.torqueNewtonMeters,engineering estimate,,"Estimated: 0.82 of the power point's torque, as before."
+sound.json,cycleRevolutions,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.0,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.1,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.2,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.3,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.4,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.5,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.6,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.7,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,exhaust.valve.diameter,calculated,,The F40's: two 26 mm exhaust valves as one of their combined area (no GTO source found).
+sound.json,exhaust.valve.open,calculated,https://www.ferrarichat.com/forum/threads/288-and-f40-cam-specs.473123/,"The F40's, about 280 deg over 720 deg."

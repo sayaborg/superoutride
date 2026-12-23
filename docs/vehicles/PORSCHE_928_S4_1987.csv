@@ -1,0 +1,58 @@
+file,field,classification,source,basis
+mechanics.json,overallLength,calculated,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs7.htm,"1987 US dimension column, mm converted to m."
+mechanics.json,overallWidth,calculated,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs7.htm,"1987 US dimension column, mm converted to m."
+mechanics.json,overallHeight,calculated,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs7.htm,"1987 US dimension column, mm converted to m."
+mechanics.json,frontTrack,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US owner's manual transcription, 1,549 mm (a specification list gives 1,551 mm)."
+mechanics.json,rearTrack,calculated,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs7.htm,"1987 US dimension column, mm converted to m."
+mechanics.json,mass,calculated,,Qualified ready mass + 75 kg driver; dry-to-ready calculation only for GTO/F40; see mass table.
+mechanics.json,yawInertia,calculated,,"Uniform box: mass*(length^2+width^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,pitchInertia,calculated,,"Uniform box: mass*(length^2+height^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,frontAxle,calculated,,Wheelbase * estimated rear weight fraction; see adopted-parameters.csv.
+mechanics.json,rearAxle,calculated,,Wheelbase * (1 - estimated rear weight fraction); see adopted-parameters.csv.
+mechanics.json,desiredCgHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,rearWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontWheelInertia,calculated,,"25 * front rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,rearWheelInertia,calculated,,"27 * rear rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,frontDriveTorqueFraction,source verified,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,Chosen front/rear drive layout; YJ explicitly in 2H.
+mechanics.json,frontBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,quadraticDrag,calculated,,0.5 * 1.225 kg/m^3 * estimated CdA; see adopted-parameters.csv.
+mechanics.json,powertrain.displacementCc,source verified,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,"Factory-table transcription, 1987 US M28.41"
+mechanics.json,powertrain.cycle,source verified,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,"Factory-table transcription, 1987 US M28.41; four-stroke family identity"
+mechanics.json,powertrain.compressionRatio,source verified,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,"Factory-table transcription, 1987 US M28.41"
+mechanics.json,powertrain.idleRpm,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 675 +/- 25 rpm in the owner's manual and Porsche's specification booklet transcription."
+mechanics.json,powertrain.redlineRpm,source verified,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,"Factory-table transcription, 1987 US M28.41"
+mechanics.json,powertrain.finalDriveRatio,source verified,https://www.928gt.com/t-928trans.aspx,US manual final drive for the selected model year; does not verify individual gear ratios.
+mechanics.json,powertrain.gearRatios.0,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US G28/13 ratios in the owner's manual; they already include the 33/21 countershaft pair."
+mechanics.json,powertrain.gearRatios.1,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US G28/13 ratios in the owner's manual; they already include the 33/21 countershaft pair."
+mechanics.json,powertrain.gearRatios.2,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US G28/13 ratios in the owner's manual; they already include the 33/21 countershaft pair."
+mechanics.json,powertrain.gearRatios.3,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US G28/13 ratios in the owner's manual; they already include the 33/21 countershaft pair."
+mechanics.json,powertrain.gearRatios.4,source (auditor),https://members.rennlist.com/pirtle/87man22.htm,"Stage auditor's reading (2026-11-20), not read in P928-1: 1987 US G28/13 ratios in the owner's manual; they already include the 33/21 countershaft pair."
+mechanics.json,powertrain.torqueCurve.0.rpm,calculated,,The idle speed: the curve runs from idleRpm to redlineRpm.
+mechanics.json,powertrain.torqueCurve.0.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
+mechanics.json,powertrain.torqueCurve.1.rpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.torqueCurve.1.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
+mechanics.json,powertrain.torqueCurve.2.rpm,source verified,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,"Factory-table transcription, 1987 US M28.41"
+mechanics.json,powertrain.torqueCurve.2.torqueNewtonMeters,source verified,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,"Factory-table transcription, 1987 US M28.41"
+mechanics.json,powertrain.torqueCurve.3.rpm,source verified,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,"Factory-table transcription, 1987 US M28.41"
+mechanics.json,powertrain.torqueCurve.3.torqueNewtonMeters,calculated,https://www.jenniskens.eu/Technical/TechSpecs/TechSpecs1.htm,"Factory-table transcription, 1987 US M28.41; torque = adopted kW*1000/(power rpm*2*pi/60); source power/application may be provisional."
+mechanics.json,powertrain.torqueCurve.4.rpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.torqueCurve.4.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
+sound.json,cycleRevolutions,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.0,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.1,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.2,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.3,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.4,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.5,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.6,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.7,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,exhaust.valve.diameter,calculated,,"Two 33 mm exhaust valves (a parts vendor, stage auditor's reading 2026-11-20) as one of their combined area: 33 * sqrt 2."
+sound.json,exhaust.valve.open,source (auditor),,About 240 deg seat to seat over 720 deg (a cam regrinder's figure quoted on a forum); Porsche's 195 deg at 1 mm lift excludes the ramps.

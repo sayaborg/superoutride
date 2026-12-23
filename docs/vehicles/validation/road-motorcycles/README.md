@@ -1,9 +1,8 @@
 # Road-bike validation
 
 A record, not a current figure: the five motorcycles' measurements when they were added, through the solver of that
-time; the tire law and suspensions have changed since ([Vehicle physics](../vehicle-physics.md)).
-`npm run vehicle-validation` measures them today into `dist/vehicle-validation/`. The [source
-ledger](../road-bikes.md) owns the specification choices and uncertainties. These are shared-game-solver results, not
+time; the tire law and suspensions have changed since ([Vehicle physics](../../../vehicle-physics.md)).
+`npm run vehicle-validation` measures them today into `dist/vehicle-validation/`. [Each motorcycle's page](../../README.md) owns its specification choices and uncertainties. These are shared-game-solver results, not
 real motorcycle performance claims. [Full measurements](measurements.json) include 240 one-second acceleration samples
 per bike, every braking step, shift-event RPM and conditions. No values were changed to enforce a performance order.
 
@@ -11,7 +10,7 @@ per bike, every braking step, shift-event RPM and conditions. No values were cha
 
 Each bike starts from rest at s=100 m
 on a 60 km straight, flat, windless ASPHALT, grip factor 1 and rolling resistance 0.014, alone.
-Fixed mass includes 75 kg rider, 5 kg equipment and 10 L fuel; the individual fluid adjustments are in the ledger.
+Fixed mass includes 75 kg rider, 5 kg equipment and 10 L fuel; the individual fluid adjustments are on its page.
 Full throttle is requested for 240 s, with the existing input actuator rates, automatic shifts, launch assistance,
 wheel-slip and pitch protections. Simulation uses 1/60 s steps and 12 vehicle substeps.
 
