@@ -41,8 +41,8 @@ export const RACING_LINE_PROCEDURE = Object.freeze({
   bodyClearance: 0.5,
   /**
    * Linearisations of the objective at most, each solved to completion; the laterals move toward each solution by
-   * the longest step of 1, 1/2, 1/4, … (at most `halvings` halvings) that lowers the objective, and the passes stop
-   * once one moves no lateral by more than the saved `resolution`, or no step lowers it.
+   * the longest step of 1, 1/2, 1/4, … (at most `halvings` halvings) that lowers the objective, and the passes have
+   * converged once one moves no lateral by more than the saved `resolution`, or no step lowers it.
    */
   passes: 50,
   halvings: 20,
@@ -107,6 +107,11 @@ export interface RacingLineSolution {
   readonly minimumCurvatureSeconds: readonly number[];
   /** Where the corridor the lines were solved in was widened past its margins (`racingLineCorridor`). */
   readonly relaxations: readonly CorridorRelaxation[];
+  /**
+   * The length weights whose passes, or the iterations of one of them, came to the procedure's most before they
+   * converged: their lines are the best found, not the least.
+   */
+  readonly limited: readonly number[];
 }
 
 /**
@@ -114,10 +119,10 @@ export interface RacingLineSolution {
  * least width about a middle. Its kind says why:
  * - `clearance`: the gap fits the procedure's vehicle, but not with its clearance from the edges or bodies beside it;
  *   the line runs closer than its room, as intended where a road narrows.
- * - `vehicle`: the gap is narrower than the vehicle itself (a road ending in no width, or bodies close together); no
+ * - `vehicle`: the gap is narrower than the vehicle itself (a road ending in almost no width, or bodies close together); no
  *   line through it keeps the vehicle on the road.
- * - `seam`: the corridors of the lines meeting at a seam do not overlap there (its bounds reversed); the seam's one
- *   lateral takes the middle between them.
+ * - `seam`: the corridors of the lines meeting at a seam overlap there by less than the least width, or not at all (its
+ *   bounds reversed); the seam's one lateral takes the middle between them.
  */
 export interface CorridorRelaxation {
   readonly kind: 'clearance' | 'vehicle' | 'seam';
@@ -128,7 +133,7 @@ export interface CorridorRelaxation {
   readonly constraint: 'edges' | 'body' | 'seam';
   /** Metres: the gap's width (for a seam, the overlap of its lines' corridors, negative: how far apart they are). */
   readonly width: number;
-  /** Metres: how much narrower than the margins (or the least width) the gap is: what was given up. */
+  /** Metres: how much narrower the gap (or the overlap) is than its margins and the least width: what was given up. */
   readonly relaxed: number;
 }
 
@@ -153,6 +158,9 @@ export interface RacingLineCorridor {
  * to second order), solves the box-constrained quadratic by a primal–dual interior-point method and steps toward its
  * solution as far as lowers the objective; each Newton step eliminates every line's inner samples, a banded system
  * per line, leaving a small dense system over the samples at and beside seams.
+ *
+ * Lines that cannot be solved throw, naming the weight and the pass: two samples of a line standing at one point, where
+ * the path has no heading, or a system whose matrix is not positive and finite, whose solution means nothing.
  */
 export function solveRacingLines(
   course: CompiledCourse,
@@ -170,27 +178,40 @@ export function solveRacingLines(
     trial = new Float64Array(count),
     linear = new Float64Array(count);
   for (let v = 0; v < count; v++) x[v] = (lower[v]! + upper[v]!) / 2;
-  // Minimise the objective at length weight `weight` from the current laterals.
-  const minimise = (weight: number) => {
+  // Minimise the objective at length weight `weight` from the current laterals; whether it converged.
+  const minimise = (weight: number): boolean => {
+    const unsolved = (pass: number, why: string): never => {
+      throw new AdmissionError(
+        'line_unsolved',
+        '/lines',
+        `The racing lines cannot be solved at length weight ${weight}, pass ${pass + 1}: ${why}`,
+      );
+    };
+    let complete = true;
     const objective = (at: Float64Array) =>
       linearise(curvatures, at) + weight * lineariseChords(chords, weight, at, linear);
     let total = objective(x);
+    if (!Number.isFinite(total)) unsolved(0, 'two samples of a line stand at one point');
     for (let pass = 0; pass < procedure.passes; pass++) {
       solution.set(x);
-      interiorPoint(system, terms, linear, solution, lower, upper, procedure);
-      // The longest step toward the solution that lowers the total; the bounds are a box, so every step keeps them.
+      const end = interiorPoint(system, terms, linear, solution, lower, upper, procedure);
+      if (end === 'unsolvable') unsolved(pass, 'the matrix of its equations is not positive and finite');
+      if (end === 'limit') complete = false;
+      // The longest step toward the solution that lowers the total (one with no total lowers none); the bounds are a
+      // box, so every step keeps them.
       let next = Infinity;
       for (let halving = 0, step = 1; halving <= procedure.halvings && !(next < total); halving++, step /= 2) {
         for (let v = 0; v < count; v++) trial[v] = x[v]! + step * (solution[v]! - x[v]!);
         next = objective(trial);
       }
-      if (!(next < total)) break;
+      if (!(next < total)) return complete;
       let moved = 0;
       for (let v = 0; v < count; v++) moved = Math.max(moved, Math.abs(trial[v]! - x[v]!));
       x.set(trial);
       total = next;
-      if (moved <= procedure.resolution) break;
+      if (moved <= procedure.resolution) return complete;
     }
+    return false;
   };
   const scale = 1 / procedure.resolution;
   const lateralsOf = (): RacingLineLaterals => {
@@ -203,16 +224,17 @@ export function solveRacingLines(
     return sections;
   };
   const sum = (seconds: readonly number[]) => seconds.reduce((total, value) => total + value, 0);
-  let chosen: Omit<RacingLineSolution, 'minimumCurvatureSeconds' | 'relaxations'> | null = null,
+  let chosen: Pick<RacingLineSolution, 'laterals' | 'lengthWeight' | 'seconds'> | null = null,
     minimumCurvatureSeconds: readonly number[] = [];
+  const limited: number[] = [];
   for (const lengthWeight of procedure.lengthWeights) {
-    minimise(lengthWeight);
+    if (!minimise(lengthWeight)) limited.push(lengthWeight);
     const laterals = lateralsOf();
     const seconds = time(laterals);
     if (lengthWeight === 0) minimumCurvatureSeconds = seconds;
     if (!chosen || sum(seconds) < sum(chosen.seconds)) chosen = { laterals, lengthWeight, seconds };
   }
-  return { ...chosen!, minimumCurvatureSeconds, relaxations };
+  return { ...chosen!, minimumCurvatureSeconds, relaxations, limited };
 }
 
 /**
@@ -247,8 +269,8 @@ function layoutLines(course: CompiledCourse): { lines: Line[]; count: number } {
 /**
  * The corridor the racing lines of `course` keep to, decided before they are solved: at each sample the widest room the
  * fixed bodies leave on the road its line drives, within its margins (`lineBounds`); at a seam the overlap of every
- * line's meeting there. Where the margins leave less than the procedure's least width, or a seam's lines do not
- * overlap, the bounds are the least width about the middle, and the place is a relaxation.
+ * line's meeting there. Where the margins leave less than the procedure's least width, or a seam's lines overlap by
+ * less, the bounds are the least width about the middle, and the place is a relaxation.
  */
 export function racingLineCorridor(course: CompiledCourse, procedure: RacingLineProcedure): RacingLineCorridor {
   const { lines, count } = layoutLines(course);
@@ -261,24 +283,29 @@ function corridorOf(lines: readonly Line[], count: number, procedure: RacingLine
   const relaxations: CorridorRelaxation[] = [];
   // Where each variable was first bounded, to name a seam's place by.
   const places: ({ section: string; station: number } | undefined)[] = [];
+  // The variables a line's own relaxation bounds to the least width already.
+  const relaxed = new Set<number>();
   for (const line of lines) {
     const bodies = sampleBodies(line);
     line.stations.forEach((s, i) => {
       const bound = lineBounds(line, s, bodies[i]!, procedure);
-      if (bound.relaxation) relaxations.push(bound.relaxation);
       const v = line.variables[i]!,
         offset = line.offsets[i]!;
+      if (bound.relaxation) {
+        relaxations.push(bound.relaxation);
+        relaxed.add(v);
+      }
       places[v] ??= { section: line.section.id, station: s };
       lower[v] = Math.max(lower[v]!, bound.lower - offset);
       upper[v] = Math.min(upper[v]!, bound.upper - offset);
     });
   }
-  // Bounds narrower than the least width take it about their middle; a seam's whose lines' corridors do not overlap
-  // there (its bounds reversed) is a relaxation.
+  // Bounds narrower than the least width take it about their middle. No line's own are, but by the rounding of the least
+  // width, so it is a seam's, whose lines' corridors overlap by less there: a relaxation.
   for (let v = 0; v < count; v++) {
     const width = upper[v]! - lower[v]!;
     if (width >= procedure.leastWidth) continue;
-    if (width < 0)
+    if (width < 0 || !relaxed.has(v))
       relaxations.push({
         kind: 'seam',
         ...places[v]!,
@@ -314,7 +341,7 @@ function sampleBodies(line: Line): CourseObject[][] {
  * The bounds of `line` at station `s`: the widest room that the edges of the road it drives and `bodies` leave the
  * middle of the procedure's vehicle, half its width plus their clearance from each. A body keeps its clearance wherever
  * it stands, on the road or beside it, so the bounds move no farther than it does. A gap narrower than its margins bounds
- * the line to the least width about their middle, a relaxation; a road the bodies close throws.
+ * the line to the least width about their middle, a relaxation; a road of no width throws, and one the bodies close.
  */
 function lineBounds(
   line: Line,
@@ -323,6 +350,9 @@ function lineBounds(
   procedure: RacingLineProcedure,
 ): { lower: number; upper: number; relaxation: CorridorRelaxation | null } {
   const [left, right] = roadAt(line, s);
+  const closed = (why: string) =>
+    new AdmissionError('road_closed', `/sections/${line.section.id}`, `${why} at station ${s.toFixed(3)} m`);
+  if (!(right > left)) throw closed('The road has no width');
   const body = procedure.vehicleWidth / 2 + procedure.bodyClearance;
   const least = left + procedure.vehicleWidth / 2 + procedure.edgeClearance,
     most = right - procedure.vehicleWidth / 2 - procedure.edgeClearance;
@@ -341,13 +371,9 @@ function lineBounds(
   }
   gap(right, most);
   const chosen = best as Gap | null;
-  if (!chosen)
-    throw new AdmissionError(
-      'road_closed',
-      `/sections/${line.section.id}`,
-      `Bodies close the road at station ${s.toFixed(3)} m`,
-    );
-  if (chosen.upper >= chosen.lower) return { lower: chosen.lower, upper: chosen.upper, relaxation: null };
+  if (!chosen) throw closed('Bodies close the road');
+  if (chosen.upper - chosen.lower >= procedure.leastWidth)
+    return { lower: chosen.lower, upper: chosen.upper, relaxation: null };
   const middle = (chosen.lower + chosen.upper) / 2;
   return {
     lower: middle - procedure.leastWidth / 2,
@@ -358,7 +384,7 @@ function lineBounds(
       station: s,
       constraint: chosen.lower > least || chosen.upper < most ? 'body' : 'edges',
       width: chosen.width,
-      relaxed: chosen.lower - chosen.upper,
+      relaxed: procedure.leastWidth - (chosen.upper - chosen.lower),
     },
   };
 }
@@ -514,6 +540,7 @@ function chordTerms(lines: readonly Line[]): Term[] {
  * chord `d` between points that move along their plan normals `N` lengthens by `±(d · N)/|d|` per metre of either end's
  * lateral, which `linear` collects as the model's constant gradient, and its length's curvature is `(t · ΔN)²/|d|`
  * along the unit normal `t` of `d`, which the chord's residual carries: `√(weight/(2|d|)) t · (N_b Δl_b − N_a Δl_a)`.
+ * Where a chord's ends stand at one point it has no direction, and the length returned is no number.
  */
 function lineariseChords(chords: readonly Term[], weight: number, x: Float64Array, linear: Float64Array): number {
   const sample = createPlanCoordinateSample();
@@ -542,7 +569,7 @@ function lineariseChords(chords: readonly Term[], weight: number, x: Float64Arra
     chord.coefficients[1] = scale * (uz * nbx - ux * nbz);
     chord.constant =
       -chord.coefficients[0]! * x[chord.variables[0]!]! - chord.coefficients[1]! * x[chord.variables[1]!]!;
-    total += length;
+    total += length > 0 ? length : NaN;
   }
   return total;
 }
@@ -612,6 +639,7 @@ type RacingLineSystem = ReturnType<typeof createSystem>;
 /**
  * Minimise the linearised objective, the terms' squared residuals plus `linear · x`, within `lower ≤ x ≤ upper` from
  * `x`, writing the minimiser to `x`: a primal–dual interior-point method on the bound slacks, with a fixed centring.
+ * Returns how it ended: converged, at the procedure's most iterations, or at a system that cannot be solved.
  */
 function interiorPoint(
   system: RacingLineSystem,
@@ -621,7 +649,7 @@ function interiorPoint(
   lower: Float64Array,
   upper: Float64Array,
   procedure: RacingLineProcedure,
-) {
+): 'converged' | 'limit' | 'unsolvable' {
   const n = system.count;
   // Start strictly inside the bounds.
   for (let v = 0; v < n; v++) {
@@ -647,7 +675,7 @@ function interiorPoint(
     let gap = 0;
     for (let v = 0; v < n; v++) gap += (x[v]! - lower[v]!) * zLower[v]! + (upper[v]! - x[v]!) * zUpper[v]!;
     const mu = gap / (2 * n);
-    if (mu < procedure.complementarity) break;
+    if (mu < procedure.complementarity) return 'converged';
     const target = procedure.centring * mu;
     for (let v = 0; v < n; v++) {
       const s1 = x[v]! - lower[v]!,
@@ -655,7 +683,7 @@ function interiorPoint(
       diagonal[v] = zLower[v]! / s1 + zUpper[v]! / s2;
       rhs[v] = -gradient[v]! + target / s1 - target / s2;
     }
-    solveNewton(system, terms, diagonal, rhs, step);
+    if (!solveNewton(system, terms, diagonal, rhs, step)) return 'unsolvable';
     // The longest steps keeping the slacks and duals positive, shortened to stay inside.
     let primal = 1,
       dual = 1;
@@ -676,12 +704,16 @@ function interiorPoint(
       zUpper[v]! += dual * dzUpper[v]!;
     }
   }
+  return 'limit';
 }
+
+/** Whether a factorisation's pivot is one of a positive finite matrix. */
+const isPivot = (value: number) => value > 0 && value < Infinity;
 
 /**
  * Solve `(H + diag(diagonal)) step = rhs` for the Hessian H of the terms: each block's inner variables are eliminated
  * by its banded factorisation, the border variables solved densely from their Schur complement, then the inner
- * variables substituted back.
+ * variables substituted back. False where the matrix is not positive and finite: then `step` holds no solution.
  */
 function solveNewton(
   system: RacingLineSystem,
@@ -689,7 +721,7 @@ function solveNewton(
   diagonal: Float64Array,
   rhs: Float64Array,
   step: Float64Array,
-) {
+): boolean {
   const { border, borderOf, innerOf, blockOf, blocks } = system;
   const size = border.length;
   const schur = new Float64Array(size * size),
@@ -708,7 +740,8 @@ function solveNewton(
         if (q >= 0) schur[p * size + q]! += 2 * coefficient(term, j) * coefficient(term, k);
       }
     }
-  const eliminated = blocks.map((block) => {
+  const eliminated: { inner: Float64Array; solved: Map<number, Float64Array> }[] = [];
+  for (const block of blocks) {
     const m = block.variables.length;
     const d0 = Float64Array.from(block.variables, (v) => diagonal[v]!),
       d1 = new Float64Array(m),
@@ -732,7 +765,7 @@ function solveNewton(
           }
         }
       }
-    factorBand(d0, d1, d2);
+    if (!factorBand(d0, d1, d2)) return false;
     const inner = Float64Array.from(block.variables, (v) => rhs[v]!);
     solveBand(d0, d1, d2, inner);
     const solved = new Map<number, Float64Array>();
@@ -752,22 +785,23 @@ function solveNewton(
       for (let i = 0; i < m; i++) dot += column[i]! * inner[i]!;
       reduced[p]! -= dot;
     }
-    return { inner, solved };
-  });
-  choleskySolve(schur, reduced, size);
+    eliminated.push({ inner, solved });
+  }
+  if (!choleskySolve(schur, reduced, size)) return false;
   border.forEach((v, p) => (step[v] = reduced[p]!));
   blocks.forEach((block, b) => {
     const { inner, solved } = eliminated[b]!;
     for (const [p, y] of solved) for (let i = 0; i < inner.length; i++) inner[i]! -= y[i]! * reduced[p]!;
     block.variables.forEach((v, i) => (step[v] = inner[i]!));
   });
+  return true;
 }
 
 /**
  * Factor a symmetric positive band of width two in place as `LDLᵀ`: D on the diagonal `d0`, L's first and second
- * sub-diagonals over the band's `d1` and `d2` (entry `i` below row `i`).
+ * sub-diagonals over the band's `d1` and `d2` (entry `i` below row `i`). False where it is not positive and finite.
  */
-function factorBand(d0: Float64Array, d1: Float64Array, d2: Float64Array) {
+function factorBand(d0: Float64Array, d1: Float64Array, d2: Float64Array): boolean {
   const m = d0.length;
   for (let i = 0; i < m; i++) {
     // A's (i, i−2) and (i, i−1) entries are d2[i−2] and d1[i−1], which L's overwrite.
@@ -776,7 +810,9 @@ function factorBand(d0: Float64Array, d1: Float64Array, d2: Float64Array) {
     if (i >= 2) d2[i - 2] = l2;
     if (i >= 1) d1[i - 1] = l1;
     d0[i] = d0[i]! - l1 * l1 * (i >= 1 ? d0[i - 1]! : 0) - l2 * l2 * (i >= 2 ? d0[i - 2]! : 0);
+    if (!isPivot(d0[i]!)) return false;
   }
+  return true;
 }
 
 /** Solve with a factored band, in place. */
@@ -789,11 +825,15 @@ function solveBand(d0: Float64Array, l1: Float64Array, l2: Float64Array, r: Floa
     r[i] = r[i]! - (i + 1 < m ? l1[i]! * r[i + 1]! : 0) - (i + 2 < m ? l2[i]! * r[i + 2]! : 0);
 }
 
-/** Solve a dense symmetric positive system in place by its Cholesky factorisation. */
-function choleskySolve(a: Float64Array, b: Float64Array, n: number) {
+/**
+ * Solve a dense symmetric positive system in place by its Cholesky factorisation; false where it is not positive and
+ * finite.
+ */
+function choleskySolve(a: Float64Array, b: Float64Array, n: number): boolean {
   for (let j = 0; j < n; j++) {
     let d = a[j * n + j]!;
     for (let k = 0; k < j; k++) d -= a[j * n + k]! * a[j * n + k]!;
+    if (!isPivot(d)) return false;
     d = Math.sqrt(d);
     a[j * n + j] = d;
     for (let i = j + 1; i < n; i++) {
@@ -812,4 +852,5 @@ function choleskySolve(a: Float64Array, b: Float64Array, n: number) {
     for (let k = i + 1; k < n; k++) s -= a[k * n + i]! * b[k]!;
     b[i] = s / a[i * n + i]!;
   }
+  return true;
 }

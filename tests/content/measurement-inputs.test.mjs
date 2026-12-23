@@ -212,6 +212,25 @@ test('current values saved otherwise are rebuilt with nothing measured, and then
   assert.deepEqual(await planned(after), []);
 });
 
+test('the same values in other bytes, whichever product holds them, are rebuilt as they are written (T22)', async () => {
+  const swapped = ([[first, a], [second, b], ...rest]) => Object.fromEntries([[second, b], [first, a], ...rest]);
+  for (const [path, product] of [[LINES, lines], ...products]) {
+    assert.deepEqual(JSON.parse(saved[path]), product);
+    const inner = { ...product, vehicles: product.vehicles.map((entry) => swapped(Object.entries(entry))) };
+    const others = [swapped(Object.entries(product)), inner].map(formatSavedJson);
+    for (const text of [...others, `\uFEFF${saved[path]}`]) {
+      assert.notEqual(text, saved[path]);
+      const { products: decided, jobs, assemble } = await prepareMeasurement(store({ [path]: text }), current, false);
+      assert.deepEqual(jobs, []);
+      assert.deepEqual(
+        decided.filter(({ decision }) => decision !== 'keep').map((product) => [product.path, product.decision]),
+        [[path, 'rebuild']],
+      );
+      assert.deepEqual(assemble(new Map()).changes, [{ path, text: saved[path] }]);
+    }
+  }
+});
+
 test('a measurement reads and parses each saved file once, whatever it measures again (T17)', async (t) => {
   const stale = formatSavedJson({ ...lines, procedureSha256: '0'.repeat(64) });
   for (const files of [{}, { [LINES]: stale }]) {
