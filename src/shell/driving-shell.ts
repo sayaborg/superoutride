@@ -57,7 +57,7 @@ export interface BrowserDrivingShell extends Omit<BrowserDevices, 'joinAudio'> {
   /** A player contact that began: its counterpart's impact at a volume from its work (J). */
   playImpact(counterpart: ImpactRecording, work: number): void;
   /** Play the delivered recording `id` on `bus`; it sounds once decoded. */
-  playRecording(id: string, bus: SoundBus, options?: Omit<PlaybackOptions, 'from'>): RecordingHandle;
+  playRecording(id: string, bus: SoundBus, options?: PlaybackOptions): RecordingHandle;
   /** DEV only: the audio timing HUD's source. */
   readonly audioTiming: AudioTimingSource;
 }

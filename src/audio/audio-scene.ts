@@ -185,7 +185,7 @@ export async function createAudioScene(
       return context.decodeAudioData(bytes.slice().buffer);
     },
     /** A playback of a decoded recording on `bus`, not yet playing. */
-    createPlayback(buffer: AudioBuffer, bus: SoundBus, options?: Omit<PlaybackOptions, 'from'>): RecordingPlayback {
+    createPlayback(buffer: AudioBuffer, bus: SoundBus, options?: PlaybackOptions): RecordingPlayback {
       return createRecordingPlayback(context, graph.input(bus), buffer, () => settings.control, options);
     },
     /** DEV: report each worklet's processing to `listener`, or stop with null. */

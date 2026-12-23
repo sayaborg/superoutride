@@ -295,13 +295,13 @@ recording is known only when it decodes it. The game admits delivered music docu
 [Recording playback](../src/audio/recording-playback.ts) is the one player of recordings, for music, effects and
 impacts alike. The shell reads a recording's verified bytes from delivery and the scene decodes them
 (`decodeAudioData`), so the audio layer never reads delivery. A playback plays a decoded recording on a named bus at a
-volume from 0 to 1, once or looped; each playback has its own source and gain, so playbacks of one recording overlap.
+volume from 0 to 1, once or looped; playbacks of one recording overlap.
 A playback starts at the recording's beginning, at full volume or rising linearly over a given fade-in (a title
 track's crossfade); a looped playback, once it reaches `loop.end`, returns to `loop.start`
 sample-accurately (the source's own loop). It needs no other fade, since recordings start at their first sample; pausing fades out with the silence fade and
 stops the source when it is silent, keeping the position, and
-playing again starts a new source from that position with the silence fade in. A playback sounds one source at a time: playing again before the paused source has stopped
-starts the new source when it stops. Stopping fades the same way and ends the playback; a fade-out ramps linearly to
+playing again starts a new source from that position with the silence fade in. Each source has its own gain and is
+disconnected with it when that source ends, so the end of one never cuts another. Stopping fades the same way and ends the playback; a fade-out ramps linearly to
 zero over a given time and ends it.
 
 The shell's [recording player](../src/shell/recording-player.ts) decodes off the frame and menu path: a request returns

@@ -27,7 +27,7 @@ interface SceneDecodes {
 interface Request {
   readonly id: string;
   readonly bus: SoundBus;
-  readonly options: Omit<PlaybackOptions, 'from'> | undefined;
+  readonly options: PlaybackOptions | undefined;
   state: 'playing' | 'paused' | 'ended';
   playback: RecordingPlayback | null;
   /** Its latest binding to a scene: only that binding's decode makes its playback. */
@@ -107,7 +107,7 @@ export function createRecordingPlayer(
       if (current) void decode(id, current);
     },
     /** Play the recording `id` on `bus` from its start, once or looped, at `volume` (0–1). */
-    play(id: string, bus: SoundBus, options?: Omit<PlaybackOptions, 'from'>): RecordingHandle {
+    play(id: string, bus: SoundBus, options?: PlaybackOptions): RecordingHandle {
       const loop = (options?.loop ?? null) !== null;
       if (!current && !(loop && begun)) return SILENT;
       const request: Request = { id, bus, options, state: 'playing', playback: null, binding: 0 };
