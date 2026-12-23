@@ -99,7 +99,8 @@ Over the picture it writes `LOADING <n>%` centred in YELLOW on row 29, the last 
 free (K, 2026-11-13: its own row, not PRESS START's 28, which the picture's divider reaches), and nothing else,
 without blinking: `<n>` is the share of the startup's bytes read
 ([Display and scheduling](#display-and-scheduling)), whole and never falling. It has no minimum time. While it stands,
-menu commands do nothing and nothing sounds. Once it has drawn 100% it gives way by line thinning to TITLE, or to the
+menu commands do nothing and nothing sounds. Like every screen it draws its whole frame each frame, so one that takes
+another size meanwhile shows it whole. Once it has drawn 100% it gives way by line thinning to TITLE, or to the
 PRE-RACE card of a run the URL names. A startup that fails once the frame can write text shows LOAD FAILED in the frame,
 its RETRY and BACK reloading the page; its reason goes to the console.
 
@@ -150,7 +151,7 @@ or finished (the run reached RESULT). The run runs only while neither holds: pau
 and driving input and sound stop, so no touch indicator is drawn. Every
 frame still draws the scene. While paused, the PAUSE menu is drawn over the stopped frame, which is first halved to
 half brightness while the text layer, the HUD included, stays at full brightness: the title `PAUSED` and
-RESUME, RETRY and QUIT. RESUME, BACK and PAUSE resume; RETRY requests the same run again, which passes the PRE-RACE card with a
+RESUME, RETRY and QUIT, starting on RESUME at every PAUSE. RESUME, BACK and PAUSE resume; RETRY requests the same run again, which passes the PRE-RACE card with a
 new seed; QUIT ends a running run without a finish (the race's `endable`), which shows RESULT at once, and otherwise
 ends the run and shows TITLE.
 
@@ -364,7 +365,7 @@ the demo K saw, "for now"):
 
 Positions in motion are rounded to whole pixels. A command during a motion waits, the last one alone, and acts when the
 motion ends. The attract demo runs from TITLE until a run starts (K, 2026-11-08) and pauses while a series' picture
-covers the frame. Its one line of text, written on TITLE alone, is its ticker on row 27 (below; K, 2026-11-14: no fixed
+covers the frame. It is drawn once a frame, however many rows stand on it. Its one line of text, written on TITLE alone, is its ticker on row 27 (below; K, 2026-11-14: no fixed
 text).
 
 The [attract demo](../src/shell/attract-demo.ts) is the one owner of the demo runs and their turns. It runs the RACE

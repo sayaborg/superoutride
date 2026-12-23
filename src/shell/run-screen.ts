@@ -20,7 +20,8 @@ export interface RunFacts {
  */
 export function createRunScreenState(observe: (facts: RunFacts) => void) {
   let paused = false,
-    finished = false;
+    finished = false,
+    stop: object | null = null;
   const state = {
     get paused() {
       return paused;
@@ -29,7 +30,11 @@ export function createRunScreenState(observe: (facts: RunFacts) => void) {
       return finished;
     },
     get live() {
-      return !paused && !finished;
+      return stop === null;
+    },
+    /** The stop the run stands in, by which what lasts as long as it is held: another each time; null while it runs. */
+    get stop() {
+      return stop;
     },
     setPaused(value: boolean) {
       update(value, finished);
@@ -46,6 +51,7 @@ export function createRunScreenState(observe: (facts: RunFacts) => void) {
     if (nextPaused === paused && nextFinished === finished) return;
     paused = nextPaused;
     finished = nextFinished;
+    stop = paused || finished ? {} : null;
     observe(state);
   }
   return state;
@@ -143,16 +149,17 @@ export function createRunScreen(
     { label: 'RETRY', confirm: () => actions.retry() },
     { label: 'QUIT', confirm: () => (run.end() ? state.finish() : actions.title()) },
   ]);
-  const pauseMenu = () => createMenu({ title: 'PAUSED', items: () => pauseItems, back: resume });
-  // The menu over the stopped frame: PAUSE's while paused, RESULT's once finished.
-  let menu: Menu | null = null,
-    menuFinished = false;
+  // The menu over the stopped frame, RESULT's once finished, else PAUSE's: it goes, and its choice with it, when the
+  // stop it stands for ends.
+  let held: { readonly stop: object | null; readonly menu: Menu } | null = null;
   const current = () => {
-    if (!menu || menuFinished !== state.finished) {
-      menuFinished = state.finished;
-      menu = menuFinished ? createMenu(resultMenu(run, actions)) : pauseMenu();
+    if (held?.stop !== state.stop) {
+      const menu = state.finished
+        ? resultMenu(run, actions)
+        : { title: 'PAUSED', items: () => pauseItems, back: resume };
+      held = { stop: state.stop, menu: createMenu(menu) };
     }
-    return menu;
+    return held.menu;
   };
   return {
     get live() {
@@ -177,8 +184,7 @@ export function createRunScreen(
       const drawn = run.draw(!state.live);
       text.clear();
       drawn.writeHud(text, !state.live);
-      if (state.live) menu = null;
-      else current().write(text);
+      if (!state.live) current().write(text);
       text.draw(frame);
       drawn.present();
     },

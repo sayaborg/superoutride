@@ -41,9 +41,7 @@ export function createLoadingScreen(
   present: () => void,
   picture: TilePicture,
 ) {
-  let percent = 0,
-    // The percentage drawn last: the canvas keeps the frame presented, so an unchanged one is not drawn again.
-    drawn: number | null = null;
+  let percent = 0;
   // Resolved once a frame showing 100% has been drawn, so the page leaves LOADING only from it.
   let complete = () => {};
   const completed = new Promise<void>((resolve) => (complete = resolve));
@@ -53,8 +51,6 @@ export function createLoadingScreen(
     tick() {},
     command() {},
     render() {
-      if (percent === drawn) return;
-      drawn = percent;
       frame.clear(0);
       picture.draw(frame, 0, 0);
       text.clear();

@@ -12,6 +12,10 @@ export function createMenuMusic(shell: Pick<BrowserDrivingShell, 'playRecording'
   let track: MusicTrack | null = null,
     handle: RecordingHandle | null = null;
   return {
+    /** Whether a track plays. */
+    get playing(): boolean {
+      return track !== null;
+    },
     /**
      * Play `next` from its start unless it already plays, crossfading from the current track over `crossfadeSeconds`
      * when given; null stops the music.

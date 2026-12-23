@@ -1,3 +1,4 @@
+import type { createMenuMusic } from './menu-music.js';
 import type { CourseIndex, CourseIndexEntry } from '../content/course-index.js';
 import {
   courseOffer,
@@ -85,7 +86,7 @@ export interface SelectionDevices {
   /** Play `track` from its start as an audition; the returned function stops it. */
   audition(track: MusicTrack): () => void;
   /** The rows' music: a title track from its start unless it already plays, or none; or a fade out over a time. */
-  readonly music: { play(track: MusicTrack | null): void; fadeOut(seconds: number): void };
+  readonly music: ReturnType<typeof createMenuMusic>;
 }
 
 /**
@@ -130,21 +131,7 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
     vehicleId: string | null = null;
   // The chosen colors of the vehicles shown, by vehicle, until the run is requested.
   const colors = new Map<string, string>();
-  // The rows' music, and whether a track plays: SETTINGS' audition is the track that plays, else one of its own.
-  let playing: MusicTrack | null = null;
-  const music = Object.freeze({
-    get playing() {
-      return playing !== null;
-    },
-    play(track: MusicTrack | null) {
-      playing = track;
-      devices.music.play(track);
-    },
-    fadeOut(seconds: number) {
-      playing = null;
-      devices.music.fadeOut(seconds);
-    },
-  });
+  const { music } = devices;
 
   const at = <T>(items: readonly T[], found: (item: T) => boolean) => Math.max(0, items.findIndex(found));
   const row = (fields: Omit<CardRow, 'initial'> & { readonly initial?: number }): CardRow =>
@@ -315,7 +302,11 @@ export function createSelectionFlow(catalog: SelectionCatalog, devices: Selectio
               }));
             vehicleId = id;
             remember('vehicle', id);
-            devices.run(request(id, color), () => enter(vehicleRow()));
+            // A run may have faded the series' track out before it failed.
+            devices.run(request(id, color), () => {
+              music.play(trackOf(seriesChoice!));
+              enter(vehicleRow());
+            });
             return 'entry';
           },
         };

@@ -9,7 +9,7 @@ import { isFixedClass, type FixedClass, type SeriesClass } from '../content/seri
 import { runPlayerColor } from '../race/run-plan.js';
 import type { CompiledVehicleDefinition } from '../vehicle/definition-document.js';
 import type { TextLayer } from '../view/text-layer.js';
-import { UNWRITTEN, type SoftwareSurface } from '../view/software-surface.js';
+import type { SoftwareSurface } from '../view/software-surface.js';
 import { sceneFineness } from '../view/display-scale.js';
 import type { RunRequest } from './run-request.js';
 import type { MainWorld } from './card-rows.js';
@@ -73,8 +73,8 @@ export function createDemoRandom(seed: number): () => number {
  * director](./demo-director.ts)): its course's and then its race's (K, 2026-11-12), each stepped in the race's fixed
  * step only while it is shown. A turn shows its films in order until the last ends (its run's GOAL or GAME OVER and its
  * RESULT delay), or `ATTRACT_SECONDS`, with no HUD and no sound. Every change of picture, a turn's, a film's or a
- * cut's, thins in over the frame drawn before it, and the first over black. Its one line of text, on TITLE alone (when
- * `draw` is given the text layer), is the ticker, which runs the shown film's subjects in turn, each to its end. When a
+ * cut's, thins in over the frame drawn before it, and the first over black. Its one line of text, on TITLE alone
+ * (`write`), is the ticker, which runs the shown film's subjects in turn, each to its end. When a
  * turn ends its reel is released; each turn has the next series' reel loaded, its run standing in READY, so only the
  * first turn waits on a load; one series loads at a time, and only the next series, as it stands then, takes its load. A series whose class cannot load is passed over. `steer` takes TITLE's LEFT and RIGHT to
  * the shown film (the race film cuts to the shot before or after) and UP and DOWN to the next series: the series before
@@ -232,7 +232,7 @@ export function createAttractDemo(
       turn.steps++;
       if (turn.steps >= showSteps || (turn.film + 1 === films.length && film.ended)) end();
     },
-    draw(frame: SoftwareSurface, text: TextLayer | null) {
+    draw() {
       if (!turn) return false;
       const film = turn.shown.reel!.films[turn.film]!;
       // The film is drawn into the scene layer, which shows through the frame wherever it is left unwritten.
@@ -245,17 +245,17 @@ export function createAttractDemo(
       if (thinning < THINNING_STEPS)
         thinLines(scene.pixels, left, scene.width, scene.height, (thinning + 1) / THINNING_STEPS, sceneFineness(scene));
       left.set(scene.pixels);
-      frame.pixels.fill(UNWRITTEN);
-      if (text) {
-        // The ticker: the shown subject from the right edge, a character every few steps.
-        const shown = film.subjects[turn.subject]!,
-          at = DEMO_TICKER.columns - Math.floor((turn.steps - turn.subjectFrom) / DEMO_TICKER.stepsPerColumn);
-        for (let column = Math.max(0, at); column < DEMO_TICKER.columns; column++) {
-          const character = shown[column - at];
-          if (character && character !== ' ') text.write(column, DEMO_TICKER.row, character, TEXT_PALETTES.WHITE);
-        }
-      }
       return true;
+    },
+    write(text: TextLayer) {
+      if (!turn) return;
+      // The ticker: the shown subject from the right edge, a character every few steps.
+      const shown = turn.shown.reel!.films[turn.film]!.subjects[turn.subject]!,
+        at = DEMO_TICKER.columns - Math.floor((turn.steps - turn.subjectFrom) / DEMO_TICKER.stepsPerColumn);
+      for (let column = Math.max(0, at); column < DEMO_TICKER.columns; column++) {
+        const character = shown[column - at];
+        if (character && character !== ' ') text.write(column, DEMO_TICKER.row, character, TEXT_PALETTES.WHITE);
+      }
     },
     dispose() {
       disposed = true;

@@ -200,23 +200,20 @@ test('a turn thins in over the turn before, and the ticker runs the course, then
   await settled();
   const written = [];
   const text = { write: (column, row, line) => written.push([column, row, line]) };
-  const frame = { width: 4, height: 4, pixels: new Uint16Array(16) };
-  // The first turn thins in over black.
-  demo.draw(frame, text);
   // The ticker's row: one character entering at the right edge after its first steps.
   const tickerOf = () => written.filter(([, row]) => row === 27);
   steps(demo, 3);
   written.length = 0;
-  demo.draw(frame, text);
+  demo.write(text);
   assert.deepEqual(tickerOf(), [[39, 27, 'C']]);
   // When the course film ends the ticker runs the series, and once it has run to its end, the machine.
   steps(demo, 40);
   written.length = 0;
-  demo.draw(frame, text);
+  demo.write(text);
   assert.deepEqual(tickerOf(), [[39, 27, 'S']]);
   steps(demo, ('SERIES A  THE SERIES'.length + 40) * 3);
   written.length = 0;
-  demo.draw(frame, text);
+  demo.write(text);
   assert.deepEqual(tickerOf(), [[39, 27, 'M']]);
 });
 

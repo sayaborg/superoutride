@@ -3,7 +3,7 @@ import type { TilePicture } from '../image/tile-picture.js';
 import type { MenuCommand } from '../input/menu-input.js';
 import { THINNING_STEPS, thinLines } from '../view/line-thinning.js';
 import { drawPlaneRow, fixedPoint, type PlaneRow } from '../view/scaled-plane.js';
-import type { SoftwareSurface } from '../view/software-surface.js';
+import { UNWRITTEN, type SoftwareSurface } from '../view/software-surface.js';
 import type { TextLayer } from '../view/text-layer.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import { CARD, type CardFaces, type CardPage } from './card-face.js';
@@ -122,8 +122,10 @@ export interface CardRow {
  * (`mainPicture`).
  */
 export interface MainWorld {
-  /** Draw the demo into the frame, its lines into `lines` when given; false leaves the frame black. */
-  draw(frame: SoftwareSurface, lines: TextLayer | null): boolean;
+  /** Draw the demo once a frame into the scene layer, under the logical one; false when there is none to show. */
+  draw(): boolean;
+  /** Write the demo's line, on TITLE alone. */
+  write(text: TextLayer): void;
   /** TITLE's LEFT, RIGHT, UP or DOWN, which the demo takes in silence. */
   steer(command: 'LEFT' | 'RIGHT' | 'UP' | 'DOWN'): void;
   tick(): void;
@@ -289,12 +291,11 @@ export function createCardRows(
   // A world that is a series' picture.
   const pictured = (at: World): at is TilePicture => at !== null && at !== DEMO;
   // The world behind the rows: the series' picture, or the attract demo, with the main picture over it in the main world.
-  const drawWorld = (target: SoftwareSurface, at: World, lines: boolean) => {
+  // The demo itself lies in the scene layer, which shows wherever `ground` leaves the frame unwritten.
+  const drawWorld = (target: SoftwareSurface, at: World, ground: number) => {
     if (pictured(at)) return at.draw(target, 0, 0);
-    text.clear();
-    if (!main.draw(target, lines ? text : null)) target.clear(SCREEN_BACKGROUND);
+    target.clear(ground);
     if (at === null) main.picture.draw(target, 0, 0);
-    if (lines) text.draw(target);
   };
   // The world a row shown in a motion stands on: its own, or the screen's while none is shown.
   const under = (shown: View) => (shown ? shown.row.world : world);
@@ -318,6 +319,7 @@ export function createCardRows(
     const { row, index } = shown;
     if (row.kind === 'title') {
       text.clear();
+      main.write(text);
       if (blink % (BLINK.on + BLINK.off) < BLINK.on)
         writeCentred(text, PRESS_START_ROW, 'PRESS START', TEXT_PALETTES.YELLOW);
       return text.draw(target);
@@ -442,22 +444,25 @@ export function createCardRows(
       return null;
     },
     render() {
+      // The demo is drawn once, whatever stands on it this frame.
+      const worlds: readonly World[] =
+        motion?.kind === 'zoom' ? [DEMO] : [under(view), ...(motion?.kind === 'thin' ? [under(motion.from)] : [])];
+      const ground = !worlds.every(pictured) && main.draw() ? UNWRITTEN : SCREEN_BACKGROUND;
       if (motion?.kind === 'zoom') {
-        drawWorld(frame, DEMO, false);
+        drawWorld(frame, DEMO, ground);
         const t = easeInOut(motion.steps / CARD_STEPS.zoom),
           scale = motion.to === 1 ? SERIES_SCALE + (1 - SERIES_SCALE) * t : 1 - (1 - SERIES_SCALE) * t;
         drawPlaneRow(frame, planeRow(motion.row), motion.index, scale, ZOOM_CENTRE, 0);
         drawPath(frame, { row: motion.row, index: motion.index, item: 0 });
       } else if (motion?.kind === 'thin') {
-        const title = (shown: View) => shown?.row.kind === 'title';
-        drawWorld(frame, under(motion.from), title(motion.from));
+        drawWorld(frame, under(motion.from), ground);
         drawRow(frame, motion.from, null);
         scratch.set(frame.pixels);
-        drawWorld(frame, under(view), title(view));
+        drawWorld(frame, under(view), ground);
         drawRow(frame, view, null);
         thinLines(frame.pixels, scratch, frame.width, frame.height, motion.steps / CARD_STEPS.thin);
       } else {
-        drawWorld(frame, under(view), view?.row.kind === 'title');
+        drawWorld(frame, under(view), ground);
         drawRow(frame, view, motion);
       }
       present();
