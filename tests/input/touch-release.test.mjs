@@ -81,3 +81,23 @@ test('a menu touch is a flick or a tap by where it ends, whether or not a move c
       assert.deepEqual(menu.poll(), commands, `${from} to ${to}, ${moved ? 'moved' : 'not moved'}`);
     }
 });
+
+test('a key pressed after a steering touch keeps steering however the touch ends', () => {
+  const touch = { pointerType: 'touch', pointerId: 1, clientX: 60, clientY: 150 };
+  for (const [type, fields] of [
+    ['pointerup', touch],
+    ['pointerup', { ...touch, clientX: 20 }],
+    ['touchend', { touches: [] }],
+    ['pointercancel', touch],
+    ['touchcancel', { touches: [] }],
+  ]) {
+    const page = fakePage();
+    const area = () => ({ left: 0, top: 0, width: 400, height: 300 });
+    const input = new InputManager(page, new TouchPointers(page), new GamepadReading(page), area);
+    fire(page, 'pointerdown', touch);
+    fire(page, 'keydown', { code: 'ArrowRight', repeat: false });
+    fire(page, type, fields);
+    assert.equal(input.sample().steering, 1, type);
+    assert.equal(input.touch.steering, null);
+  }
+});

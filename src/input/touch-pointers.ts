@@ -26,6 +26,12 @@ function startsOnIgnored(event: Event): boolean {
   );
 }
 
+const touchPointer = ({ pointerId, clientX, clientY }: PointerEvent): TouchPointer => ({
+  pointerId,
+  x: clientX,
+  y: clientY,
+});
+
 /**
  * The page's one reader of touch pointers: it listens to the window's pointer events once and passes touch pointers to
  * its listeners. A press on an element marked `data-driving-input="ignore"` (UI-owned gestures such as scrolling,
@@ -53,14 +59,8 @@ export class TouchPointers {
       target.addEventListener(type, prevent, { capture: true, passive: false });
     target.addEventListener('pointerdown', (event) => this.begin(event), true);
     target.addEventListener('pointermove', (event) => this.move(event), true);
-    target.addEventListener(
-      'pointerup',
-      (event) => {
-        this.move(event);
-        this.end(event.pointerId, true);
-      },
-      true,
-    );
+    // Where the finger lifted is told with the end alone: a move is a new request, and a lift asks for nothing.
+    target.addEventListener('pointerup', (event) => this.end(event.pointerId, true, touchPointer(event)), true);
     target.addEventListener('pointercancel', (event) => this.end(event.pointerId, false), true);
     target.addEventListener('lostpointercapture', (event) => this.end(event.pointerId, false), true);
     // No touch left: after a touchend every pointer was lifted, after a touchcancel every pointer was cancelled.
@@ -87,22 +87,20 @@ export class TouchPointers {
     } catch {
       // A pointer already released by the time its press is read cannot be captured; its end still arrives.
     }
-    const pointer = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    const pointer = touchPointer(event);
     this.active.set(event.pointerId, pointer);
     for (const listener of this.listeners) listener.begin(pointer);
   }
 
   private move(event: PointerEvent): void {
     if (!this.active.has(event.pointerId)) return;
-    const pointer = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    const pointer = touchPointer(event);
     this.active.set(event.pointerId, pointer);
     for (const listener of this.listeners) listener.move(pointer);
   }
 
-  private end(pointerId: number, lifted: boolean): void {
-    const pointer = this.active.get(pointerId);
-    if (!pointer) return;
-    this.active.delete(pointerId);
+  private end(pointerId: number, lifted: boolean, pointer = this.active.get(pointerId)): void {
+    if (!this.active.delete(pointerId) || !pointer) return;
     for (const listener of this.listeners) listener.end(pointer, lifted);
   }
 
