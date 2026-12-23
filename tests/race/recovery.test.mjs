@@ -6,7 +6,6 @@ import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { standsOnGrid } from '../../src/content/series-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
-import { racingLineDocument, racingLineStations } from '../../src/content/racing-line.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
@@ -27,7 +26,13 @@ import { READY_SECONDS } from '../../src/course/run-rules.js';
 import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
 import { drivenLateral, laneLineOf, takeLine } from '../../src/race/vehicle-driving.js';
 import { fieldPlan } from './field-class.mjs';
-import { RING_LANE as LANE, RING_RUNOFF as RUNOFF, ringDocument, withCourses } from '../course/ring-course.mjs';
+import {
+  RING_LANE as LANE,
+  RING_RUNOFF as RUNOFF,
+  ringDocument,
+  withCentreLine,
+  withCourses,
+} from '../course/ring-course.mjs';
 import { brokenPieces } from '../../src/image/broken-pieces.js';
 import { readCourseImage } from '../../src/image/sprite.js';
 import { stepUntil, throughReady } from './run-steps.mjs';
@@ -139,25 +144,12 @@ const course = await loadDeliveredCourse(delivered, 'ring', materials);
 const lineCourse = await loadDeliveredCourse(delivered, 'line', materials);
 
 /** Prepare `entry`'s run on a fixture, whose racing line is its centre line, since nothing measures one. */
-function prepare(course, entry, options) {
-  const line = racingLineDocument(course, '0'.repeat(64), {
-    laterals: new Map(
-      course.sections.map((section) => [
-        section.id,
-        racingLineStations(section).map((s) => courseBoundaryAt(section.lanes.center.center, s)),
-      ]),
-    ),
-    lengthWeight: 0,
-    vehicles: [],
-  });
-  const lineEntry = { ...pictureEntry, kind: 'racing-line', id: course.id };
-  const content = {
-    ...delivered,
-    files: { ...delivered.files, 'racing-line': new Map([[course.id, lineEntry]]) },
-    json: (kind, id) => (kind === 'racing-line' ? line : delivered.json(kind, id)),
-  };
-  return prepareRun(content, catalog, fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id, options));
-}
+const prepare = (course, entry, options) =>
+  prepareRun(
+    withCentreLine(delivered, course),
+    catalog,
+    fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id, options),
+  );
 
 /** A run on the ring (or `on`) in a class of its own (`fieldPlan`) with `rivals` rivals, through READY to GO unless `held`. */
 async function run({ held = false, rivals = 0, entry = TESTAROSSA, ready = idle, on = course, progressSeconds } = {}) {

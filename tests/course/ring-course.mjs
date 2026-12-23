@@ -1,4 +1,6 @@
 import { normalizeCoursePositions } from '../../tools/authoring/course-joints.ts';
+import { racingLineDocument, racingLineStations } from '../../src/content/racing-line.js';
+import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { COURSE_DOCUMENT_VERSION } from '../../src/course/course-document.js';
 
 /** The ring's lanes' width and its ground's beside them. */
@@ -95,5 +97,29 @@ export function withCourses(content, documents) {
       kind === 'course' && Object.hasOwn(documents, id)
         ? new TextEncoder().encode(JSON.stringify(documents[id]))
         : content.bytes(kind, id),
+  };
+}
+
+/**
+ * `content` delivering a racing line of `course`, a made course, which nothing measures one for: its centre lane's
+ * centre.
+ */
+export function withCentreLine(content, course) {
+  const line = racingLineDocument(course, '0'.repeat(64), {
+    laterals: new Map(
+      course.sections.map((section) => [
+        section.id,
+        racingLineStations(section).map((s) => courseBoundaryAt(section.lanes.center.center, s)),
+      ]),
+    ),
+    lengthWeight: 0,
+    vehicles: [],
+  });
+  const lines = content.files['racing-line'];
+  const entry = { ...lines.values().next().value, id: course.id };
+  return {
+    ...content,
+    files: { ...content.files, 'racing-line': new Map([...lines, [course.id, entry]]) },
+    json: (kind, id) => (kind === 'racing-line' && id === course.id ? line : content.json(kind, id)),
   };
 }

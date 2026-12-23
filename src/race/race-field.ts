@@ -6,7 +6,7 @@ import type { CompiledGridSlot } from '../course/compiler/course-rules.js';
 import type { createRouteCrossSections } from '../course/route-cross-sections.js';
 import { READY_SECONDS, RUN_RULE_LIMITS } from '../course/run-rules.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
-import { drivingFrom, inRun, wayEnd, type CompetitorStanding } from './competitor-standing.js';
+import { drivingFrom, inRun, wayEnd, type CompetitorStanding, type DrivingStanding } from './competitor-standing.js';
 import type { createCourseLaneField, DrivingLine } from './course-lane-field.js';
 import { SIM_DT } from './fixed-step.js';
 import type { createLaneDriving } from './lane-driving.js';
@@ -184,174 +184,129 @@ export function createRaceField(options: {
   const noPresence: readonly PresenceEvent[] = Object.freeze([]);
   let presence = noPresence;
   const happened = (event: PresenceEvent) => (presence = Object.freeze([...presence, Object.freeze(event)]));
-  // Whether the lane of the lane line `own` at route station s is a lane of the road drivers drive there.
+  // Whether the lane a rival's lane line `own` keeps at route station `s` is a lane of the road drivers drive there.
   const onRoad = (c: Competitor, own: DrivingLine, s: number) =>
     laneField.roadLanes(s, c.actor.model.compiledVehicle.footprint).includes(own.lane!(s));
-  // An entry appearing on the road (K, 2026-12-07 and 2026-12-21) appears from its first stage on at its planned place
-  // (`PlannedAppearance`): once the player is `offset` metres behind that place, it appears `offset` metres from the
-  // player, at the player's speed then and `APPEARANCE_CLOSING` more, its progress counting the gates after that
-  // station. On a road coming in, the place is where the road's lane first holds it. It waits for a later step while
-  // its lane there has no room for it, its place lies on another vehicle's footprint, or a driver behind could not keep
-  // behind it; then it drives from its lane's centre: on the road drivers drive it takes the racing line from there; on
-  // another road (a road coming in) it keeps its lane as traffic does until that lane is a lane of the road drivers
-  // drive (`join`).
-  const appear = (stage: number) => {
-    const playerS = player.actor.vehicle.course.s;
-    for (const c of rivals) {
-      const { appears, stages } = c.entry;
-      if (c.standing.kind !== 'waiting' || !appears) continue;
-      const s = playerS + appears.offset;
-      if (stage < stages!.first || s < appears.opening) continue;
-      const { model } = c.actor,
-        { driver } = c.body.driving!;
-      // While it waits its lane goes on with the player.
-      const own = c.standing.lane ?? laneLineOf(laneField, driver, appears.lane, appears.from);
-      c.standing = { kind: 'waiting', lane: own };
-      const l = own.at(s);
-      if (!laneField.roomy(s, own.lane!(s), model.compiledVehicle.footprint) || !placement.open(model, s, l)) continue;
-      const joins = !onRoad(c, own, s),
-        line = joins ? own : laneField.racingLine;
-      const speed = player.actor.vehicle.speed + APPEARANCE_CLOSING;
-      const initialSpeed = laneDriving.appearanceSpeed(model, s, l, line, driver, speed);
-      if (initialSpeed === null) continue;
-      setOut(c, line, s, l, initialSpeed);
-      c.tally = createRaceTally(lines, c.actor.vehicle.course, null);
-      c.standing = drivingFrom(s, joins);
-      road.enter(c.body);
-      happened({ competitorId: c.id, kind: 'join' });
-    }
-  };
-  // A rival keeping its lane on a road coming in takes the racing line from where it is once its lane is a lane of the
-  // road drivers drive.
-  const join = () => {
-    for (const c of rivals) {
-      const { standing } = c;
-      if (standing.kind !== 'driving' || !standing.joins) continue;
-      const driving = c.body.driving!;
-      const { s, l } = c.actor.vehicle.course;
-      if (!onRoad(c, driving.line, s)) continue;
-      takeLine(driving, laneField.racingLine, s, l);
-      c.standing = { ...standing, joins: false };
-    }
-  };
   // A rival leaves the run, for good.
   const quit = (c: Competitor) => {
     c.standing = { kind: 'left' };
     road.leave(c.body);
   };
-  // A rival whose last stage the player has passed leaves out of view. One still waiting to appear never comes once its
-  // stages are over or the player, or the place it would appear at, is past the parting it leaves at.
-  const depart = (stage: number) => {
-    const playerS = player.actor.vehicle.course.s;
-    for (const c of rivals) {
-      const { stages, appears, leavesAt } = c.entry;
-      if (!stages) continue;
-      const over = stage > stages.last;
-      if (c.standing.kind === 'waiting') {
-        if (over || (leavesAt !== null && playerS + Math.max(0, appears!.offset) >= leavesAt)) quit(c);
-      } else if (over && c.present && outOfView(c.actor.vehicle.course.s)) quit(c);
-    }
-  };
-  // A rival with stages reaches each fork, a parting ahead of it on the Route as far as it is laid, once, as it or the
-  // player first passes there (K, 2026-12-08), and leaves at the parting its plan names (`leavesAt`, K, 2026-12-07 and
-  // 2026-12-20); one naming none drives through its last stage. The player first, it leaves at once wherever it is. It
-  // first, it leaves by the road not taken (K, 2026-12-02): with the parting within its driver's lookahead it keeps the
-  // lane where that road begins, held to the parting. There it leaves if it is still on the side of the road's middle
-  // taken, and otherwise goes on along the road not taken (`onWay`) at the speed it had, out of contact, until that road
-  // ends or it is out of view.
-  const partingAfter = (s: number) =>
-    runtime.route.occurrences.find((o) => o.start > s && o.section.parting)?.start ?? null;
-  // The parting at the end of the occurrence at route station `s`, within `lookahead`, with its road not taken.
-  const partingAhead = (s: number, lookahead: number) => {
-    const here = runtime.route.at(s);
-    const next = here && runtime.route.numbered(here.ordinal + 1);
-    if (!next || next.start > s + lookahead) return null;
-    const { parting } = next.section;
-    if (!parting) return null;
-    const notTaken: 1 | -1 = parting.side === 'left' ? 1 : -1;
+  // The parting at route station `fork`: the Section before it, the road not taken there and the side it lies on.
+  const partingAt = (fork: number) => {
+    const next = runtime.route.at(fork)!;
+    const { side, roadNotTaken } = next.section.parting!;
     return {
-      here,
-      s: next.start,
-      way: { road: parting.roadNotTaken, start: next.start, origin: next.lateralOrigin },
-      notTaken,
+      before: runtime.route.numbered(next.ordinal - 1)!,
+      way: { road: roadNotTaken, start: fork, origin: next.lateralOrigin },
+      notTaken: side === 'left' ? 1 : -1,
     };
   };
-  // A rival heads for lane `index` of the Section it is in, held to route station `until`, from where it is.
-  const keepLane = (c: Competitor, index: number, until: number) => {
-    const { s, l } = c.actor.vehicle.course;
-    const driving = c.body.driving!;
-    takeLine(driving, laneLineOf(laneField, driving.driver, index, s, until), s, l);
+  // A rival coming first to the parting it leaves at has gone by the road not taken (K, 2026-12-02): off the side of the
+  // road's middle taken, it goes on along that road (`onWay`) at the speed it had, out of contact; still on it, it leaves
+  // the run there.
+  const part = (c: Competitor, fork: number) => {
+    const { speed, course } = c.actor.vehicle;
+    const { s, l } = course;
+    const { way, notTaken } = partingAt(fork);
+    const edges = laneField.roadEdges(s);
+    if (Math.sign(l - (edges.left + edges.right) / 2) !== notTaken) return quit(c);
+    // Its lateral off the road not taken's middle there closes evenly to none at that road's end.
+    const off = l + way.origin - roadNotTakenMiddle(way.road, s - way.start);
+    c.standing = { kind: 'onWay', way: { ...way, from: s, off, speed } };
+    road.leave(c.body);
   };
-  const leave = () => {
+  // The lane a rival at route station `s` keeps to the parting it leaves at, once in the Section that ends there with the
+  // parting within its driver's lookahead: where the road not taken's middle begins, of the lanes at the Section's end
+  // there for its vehicle (`roomy`) on the side not taken of their middle, the nearest to it. Null for none, or no such
+  // parting so near.
+  const exitLane = (c: Competitor, s: number): number | null => {
+    const { leavesAt } = c.entry;
+    if (leavesAt === null || leavesAt - s > PLANNED_DRIVER.lookahead) return null;
+    const { before, way, notTaken } = partingAt(leavesAt);
+    if (s < before.start) return null;
+    const end = before.section.coordinates.domain.end;
+    const begin = roadNotTakenMiddle(way.road, 0) - way.origin + before.lateralOrigin;
+    const lanes = before.section.lanes.elements.flatMap((e) => (e.kind === 'lane' ? [e.lane] : []));
+    const centres = lanes.map((lane) => courseBoundaryAt(lane.center, end));
+    const outer = lanes.flatMap((lane) => [courseBoundaryAt(lane.left, end), courseBoundaryAt(lane.right, end)]);
+    const half = (Math.min(...outer) + Math.max(...outer)) / 2;
+    let nearest: number | null = null;
+    lanes.forEach((lane, i) => {
+      const width = c.actor.model.compiledVehicle.footprint;
+      if (!roomy(courseBoundaryAt(lane.width, end), width) || (centres[i]! - half) * notTaken <= 0) return;
+      if (nearest === null || Math.abs(centres[i]! - begin) < Math.abs(centres[nearest]! - begin)) nearest = i;
+    });
+    return nearest;
+  };
+  // The line a rival takes where it is: on a road drivers do not drive, a road coming in, it keeps its lane; else the
+  // lane to the parting it leaves at, held to just short of it, the seam it ends at, which the lane need not cross; else
+  // the racing line.
+  const head = (c: Competitor) => {
+    const driving = c.body.driving!;
+    const { line, driver } = driving;
+    const { s, l } = c.actor.vehicle.course;
+    if (line.lane && !onRoad(c, line, s)) return;
+    const exit = exitLane(c, s);
+    if (exit === null) {
+      if (line.lane) takeLine(driving, laneField.racingLine, s, l);
+    } else if (line.lane?.(s) !== exit)
+      takeLine(driving, laneLineOf(laneField, driver, exit, s, c.entry.leavesAt! - 0.01), s, l);
+  };
+  // A rival with stages reaches each fork, a parting ahead of it on the Route, once, as it or the player first passes
+  // there (K, 2026-12-08): what it has passed since the step before alone decides it, whatever it had prepared. At the
+  // parting its plan names (`leavesAt`, K, 2026-12-07 and 2026-12-20) it leaves in that very step: the player first, at
+  // once wherever it is, else by the road not taken (`part`). One naming none drives through its last stage, and once the
+  // player has passed that it leaves out of view.
+  const driveOn = (c: Competitor, standing: DrivingStanding, stage: number) => {
+    const { stages, leavesAt } = c.entry;
+    if (!stages) return;
     const playerS = player.actor.vehicle.course.s;
-    for (const c of rivals) {
-      const { stages, leavesAt } = c.entry;
-      if (c.standing.kind !== 'driving' || !stages) continue;
-      let standing = c.standing;
-      const { s, l } = c.actor.vehicle.course;
-      const fork = partingAfter(standing.forkAfter);
-      const leaves = fork !== null && fork === leavesAt;
+    const { s } = c.actor.vehicle.course;
+    const reached = Math.max(s, playerS);
+    if (stage > stages.last && outOfView(s)) return quit(c);
+    for (const { start: fork, section } of runtime.route.occurrences) {
+      if (!section.parting || fork <= standing.forkAfter || fork > reached) continue;
       // A fork counts in the stage it lies in, wherever the rival is.
-      if (fork !== null && lines.stageAt(fork) <= stages.last && (s >= fork || playerS >= fork)) {
-        const ahead = s >= fork && (playerS < fork || s >= playerS);
-        happened({ competitorId: c.id, kind: 'fork', ahead, leaves });
-        if (!ahead && leaves) {
-          quit(c);
-          continue;
-        }
-        c.standing = standing = { ...standing, forkAfter: fork };
-      }
-      if (standing.joins) continue;
-      const { parting } = standing;
-      if (!parting) {
-        // The fork it leaves at, once within the lookahead.
-        if (!leaves || standing.forkAfter === fork) continue;
-        const ahead = partingAhead(s, PLANNED_DRIVER.lookahead);
-        if (!ahead || ahead.s !== fork) continue;
-        // The lane of its Section where the road not taken's middle begins: of the lanes at the Section's end there for its
-        // vehicle (`roomy`) on the side not taken of their middle, the nearest to it.
-        const { here, way, notTaken } = ahead;
-        const end = here.section.coordinates.domain.end;
-        const begin = roadNotTakenMiddle(way.road, 0) - way.origin + here.lateralOrigin;
-        const lanes = here.section.lanes.elements.flatMap((e) => (e.kind === 'lane' ? [e.lane] : []));
-        const centres = lanes.map((lane) => courseBoundaryAt(lane.center, end));
-        const outer = lanes.flatMap((lane) => [courseBoundaryAt(lane.left, end), courseBoundaryAt(lane.right, end)]);
-        const half = (Math.min(...outer) + Math.max(...outer)) / 2;
-        let nearest = -1;
-        lanes.forEach((lane, i) => {
-          const width = c.actor.model.compiledVehicle.footprint;
-          if (!roomy(courseBoundaryAt(lane.width, end), width) || (centres[i]! - half) * notTaken <= 0) return;
-          if (nearest < 0 || Math.abs(centres[i]! - begin) < Math.abs(centres[nearest]! - begin)) nearest = i;
-        });
-        const lane = nearest < 0 ? null : { section: here.section.id, index: nearest };
-        c.standing = { ...standing, parting: { s: ahead.s, way, notTaken, lane } };
-        // Held to just short of the parting, the seam it ends at, which the lane need not cross.
-        if (lane) keepLane(c, nearest, ahead.s - 0.01);
-        continue;
-      }
-      // A recovery before the parting puts it in the lane it recovers to: it heads for its lane again.
-      const kept = parting.lane;
-      if (kept && runtime.route.at(s)?.section.id === kept.section && c.body.driving!.line.lane?.(s) !== kept.index)
-        keepLane(c, kept.index, parting.s - 0.01);
-      if (s < parting.s) continue;
-      // At the parting: on the side of the road's middle taken it leaves the run there; else it goes on.
-      const edges = laneField.roadEdges(s);
-      const middle = (edges.left + edges.right) / 2;
-      if (Math.sign(l - middle) !== parting.notTaken) {
-        quit(c);
-        continue;
-      }
-      // Its lateral off the road not taken's middle there closes evenly to none at that road's end.
-      const { way } = parting;
-      const off = l + way.origin - roadNotTakenMiddle(way.road, s - way.start);
-      c.standing = { kind: 'onWay', way: { ...way, from: s, off, speed: c.actor.vehicle.speed } };
-      road.leave(c.body);
+      if (lines.stageAt(fork) > stages.last) break;
+      const ahead = s >= fork && (playerS < fork || s >= playerS),
+        leaves = fork === leavesAt;
+      happened({ competitorId: c.id, kind: 'fork', ahead, leaves });
+      if (leaves) return ahead ? part(c, fork) : quit(c);
+      c.standing = { ...standing, forkAfter: fork };
     }
-    // One gone on along a road not taken leaves at that road's end or out of view.
-    for (const c of rivals) {
-      const { s } = c.actor.vehicle.course;
-      if (c.standing.kind === 'onWay' && (s >= wayEnd(c.standing.way) || outOfView(s))) quit(c);
-    }
+    head(c);
+  };
+  // An entry appearing on the road (K, 2026-12-07 and 2026-12-21) appears from its first stage on at its planned place
+  // (`PlannedAppearance`): once the player is `offset` metres behind that place, it appears `offset` metres from the
+  // player, at the player's speed then and `APPEARANCE_CLOSING` more, its progress counting the gates after that
+  // station. On a road coming in, the place is where the road's lane first holds it. It drives from its lane's centre,
+  // the racing line where drivers drive that road, else that lane (`head`). It waits for a later step while its lane
+  // there has no room for it or is on the way over to another, its place lies on another vehicle's footprint, or a driver
+  // behind could not keep behind it. Once the player or its place is past where its part ends, it never comes.
+  const appear = (c: Competitor, lane: DrivingLine | null, stage: number) => {
+    const { appears, stages } = c.entry;
+    if (!appears) return;
+    const playerS = player.actor.vehicle.course.s;
+    const s = playerS + appears.offset;
+    if (Math.max(playerS, s) >= appears.closing) return quit(c);
+    if (stage < stages!.first || s < appears.opening) return;
+    const { model } = c.actor,
+      { driver } = c.body.driving!;
+    // While it waits its lane goes on with the player.
+    const own = lane ?? laneLineOf(laneField, driver, appears.lane, appears.from);
+    c.standing = { kind: 'waiting', lane: own };
+    const l = laneField.laneCentre(s, own.lane!(s), model.compiledVehicle.footprint);
+    if (l === null || own.at(s) !== l || !placement.open(model, s, l)) return;
+    const line = onRoad(c, own, s) ? laneField.racingLine : own;
+    const speed = player.actor.vehicle.speed + APPEARANCE_CLOSING;
+    const initialSpeed = laneDriving.appearanceSpeed(model, s, l, line, driver, speed);
+    if (initialSpeed === null) return;
+    setOut(c, line, s, l, initialSpeed);
+    c.tally = createRaceTally(lines, c.actor.vehicle.course, null);
+    c.standing = drivingFrom(s);
+    road.enter(c.body);
+    happened({ competitorId: c.id, kind: 'join' });
   };
   // Whether a point has room to enter the window where it is.
   const mayEnter = ({ body }: Competitor) => {
@@ -433,17 +388,23 @@ export function createRaceField(options: {
     },
     /**
      * Who joins and leaves at a step's end, the run standing at `status` and the player in STAGE `stage`. From GO, traffic
-     * outside the live window leaves and the waiting places appear. While the run goes on, rivals leave, part and take
-     * the racing line, then new ones appear; from the ending none does.
+     * outside the live window leaves and the waiting places appear. While the run goes on, each rival in the run goes on,
+     * parts or leaves by where it and the player were and are, then the waiting ones appear; from the ending none does.
      */
     renew(status: RaceStatus, stage: number) {
       presence = noPresence;
       if (status !== 'READY') traffic.update();
       if (status !== 'RUNNING') return;
-      depart(stage);
-      leave();
-      join();
-      appear(stage);
+      for (const c of rivals) {
+        const { standing } = c;
+        if (standing.kind === 'driving') driveOn(c, standing, stage);
+        else if (standing.kind === 'onWay') {
+          // One gone on along a road not taken leaves at that road's end or out of view.
+          const { s } = c.actor.vehicle.course;
+          if (s >= wayEnd(standing.way) || outOfView(s)) quit(c);
+        }
+      }
+      for (const c of rivals) if (c.standing.kind === 'waiting') appear(c, c.standing.lane, stage);
     },
   });
 }

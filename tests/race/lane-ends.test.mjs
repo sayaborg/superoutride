@@ -43,7 +43,7 @@ test("a lane's line keeps to lanes with room for the vehicle, moving onto the ne
   let moved = 0;
   for (let from = route.start; from < route.end - 1; from += 200)
     for (const [lane] of lanesAt(route, from).entries()) {
-      if (!field.roomy(from, lane, WIDTH)) continue;
+      if (field.laneCentre(from, lane, WIDTH) === null) continue;
       const line = field.laneLine(lane, from, WIDTH, moveLength);
       let before = line.at(from),
         off = false;
