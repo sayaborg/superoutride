@@ -22,12 +22,12 @@ export interface FlightAir {
 }
 
 /**
- * The one flight ([Flight](../../docs/puffs.md#flight)): `point` moved `seconds` through `air`, solved exactly, so it
- * is stable however short the hold. With `x = seconds/τ` the air keeps `e^(-x)` of the speed, the speed at the start
- * carries for `τ(1 - e^(-x))` seconds and the pull for `τ(seconds - that)` seconds squared; a point the air never
- * catches (`x = 0`) takes their limits, `seconds` and `seconds²/2`, its parabola under the pull alone. The point lands
- * when its height reaches `ground(s)` at its new route position: it is set on it, its speeds 0, and the call returns
- * true.
+ * The one flight ([Flight](../../docs/specifications/puffs.md#flight)): `point` moved `seconds` through `air`, solved
+ * exactly, so it is stable however short the hold. With `x = seconds/τ` the air keeps `e^(-x)` of the speed, the speed
+ * at the start carries for `τ(1 - e^(-x))` seconds and the pull for `τ(seconds - that)` seconds squared; a point the
+ * air never catches (`x = 0`) takes their limits, `seconds` and `seconds²/2`, its parabola under the pull alone. The
+ * point lands when its height reaches `ground(s)` at its new route position: it is set on it, its speeds 0, and the
+ * call returns true.
  */
 export function fly(point: FlyingPoint, seconds: number, air: FlightAir, ground: (s: number) => number): boolean {
   const { holdSeconds, pullMps2 } = air;

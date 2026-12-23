@@ -237,46 +237,47 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   `-unshaded` (STARTING RUN's 0x13A4). The flags are the record's +C, loaded once (M 0xAB12, M 0xAB3E) and not changed
   after by its kind or its priority; neither bit 9 nor bit 10 is a hit.
 - **Which objects stand** is how the program draws each (`objectDrawing`, [its objects](#its-objects)), CISCO HEAT's
-  rule: what the program draws where its record puts it stands there, as its first picture. Placed: a record of +6 0
-  or without its flags' bit 11; a piece seen near (bit 6, +6 the zoom it is drawn nearer than); a picture its kind's
+  rule: what the program draws where its record puts it stands there, as its first picture. Placed: a record of +6 0 or
+  without its flags' bit 11; a piece seen near (bit 6, +6 the zoom it is drawn nearer than); a picture its kind's
   routine picks by the clock (+6 0x24 to 0x3B), its record's descriptor the first; one that breaks where the car meets
   it (+6 0x4C to 0x77 but 0x5C and 0x60), as it stands until then; and +6 0x78 or more. One with bit 15 takes its
   lateral as the program draws it where the car meets it: +6, the part not shrunk by its distance, is a pixel a unit
   there, so the whole lateral (+8) is shrunk with the road's, as its height is. Not placed: the picture seen far in
   place of the pieces near at its place (bit 11, +6 below 0x24), a screen effect (`effect`), each paired with pieces
   placed. The kinds the program moves as the car nears (+6 0x3C to 0x4B, its dust; 0x5C, its ostriches; 0x60) are
-  movable bodies as wide as their pictures that a vehicle starts (`bigRunStarts`, [Points](../../puffs.md#points)): from
-  their distances 0x1F40, 0x2328 and 0x1B58 (M 0xAFF2, 0xAD6E, 0xAE02), placed at their routines' starts across (their
-  tables, indexed by their laterals, M 0xAFE6, 0xAD5A, 0xADF0, added to their laterals), level, across at their
-  routines' speeds: their laterals' bits 0 to 4 plus 0x40, 0x18 or 0x10 units a tick, less across (right to left),
-  over the ground (a sum in memory for each lateral, no car speed in it), a tick 1/30 s (`TICK_SECONDS`; their routine
-  is called once an object a pass of the objects, M 0x9EF2, whose call from the main loop is not traced). The ostriches'
-  hop and pictures by the clock are not taken; the dust, which the program sends back to cross again once 0x600 units
-  across (M 0xB00A), crosses once.
-- **What the car meets** is its descriptor's, from the original's two tables (K, 2026-12-12; [research](research.md#what-the-car-meets)):
-  its states (`$f0416`, M 0x420A to 0x42BE) and its box (M 0x4776 to 0x493C). An object is fixed, with a body, where one
-  of its six states stops the car (its routine clears its speed or hands it to one that does: states 1 to 6, 10, 11,
-  29, 32, 34 and 36). One whose states slow the car to a stop but none stops it (closing its throttle, its target speed
-  0: 9, 12, 19 to 21, 30, 31 and 33; its rocks, stone arches and cliffs) breaks where the car meets it, as what its
-  program breaks does (K, 2026-12-19): a movable body on its lateral, as wide as its box across. The original breaks
-  none of them: its car only slows to a stop, the picture whole; a solid body would close SPECIAL STAGE 2's road where
-  its rocks 0x1E3C stand across it with gaps narrower than the car. One whose states only shake the car at its speed
-  (7, 8, 13 to 18, 22, 23, 28 and 35) the original's car drives through: it is passable and has no body (K,
-  2026-11-13: an object is passable or fixed), as is one whose states are all 0 and a picture between the roads that
-  only slows it. One that breaks where the car meets it (+6 0x4C to 0x77 but 0x5C and 0x60) is a movable body on its
-  lateral, as wide as its box across (its picture's where its box is 0 wide), whatever its states. What breaks flies as
-  the pieces of its own picture, as everything broken on every course does ([Roadside
-  objects](../../content-and-gameplay.md#roadside-objects), Stage MO-5, K 2026-12-19), not as the six pieces its program
-  throws (M 0xAE3A to 0xAEE6), which are not read. A fixed object's body is its box across, picture pixels times its picture's scale across (the pixel its
-  board's, `unitMetres` times its descriptor's zoom across ÷ 128): from its picture's left edge (its right edge's,
-  mirrored) by the box's first word, its width the box's second. None has a body where its box is 0 wide, where its box
-  down does not reach the car's point (its picture's top row 12 screen pixels down, a screen pixel 2 units at the car's
-  distance; met below the box's bottom and less than 0x24 screen pixels above its top, at the object's height), or where
-  the program does not meet it on the road the course takes: descriptor 0xFA8, while the car is on road 2 (its priority
-  0x300 there, which no object always has, takes no body away). Its depth (0xA0 positions ahead of the car, every object's) is not part of its body. A picture between the
-  roads (below) is met as its box across says. Fixed bodies: STARTING RUN 320, SPECIAL STAGE 1 372, SPECIAL STAGE 2
-  230, SPECIAL STAGE 3 229, SPECIAL STAGE 4 789, VICTORY RUN 441; what slows the car and breaks (`objects.slowing`):
-  309, 511, 624, 1,118, 291 and 129; the conversion's report counts the others by why (`objects.unmet`).
+  movable bodies as wide as their pictures that a vehicle starts (`bigRunStarts`,
+  [Points](../../specifications/puffs.md#points)): from their distances 0x1F40, 0x2328 and 0x1B58 (M 0xAFF2, 0xAD6E,
+  0xAE02), placed at their routines' starts across (their tables, indexed by their laterals, M 0xAFE6, 0xAD5A, 0xADF0,
+  added to their laterals), level, across at their routines' speeds: their laterals' bits 0 to 4 plus 0x40, 0x18 or 0x10
+  units a tick, less across (right to left), over the ground (a sum in memory for each lateral, no car speed in it), a
+  tick 1/30 s (`TICK_SECONDS`; their routine is called once an object a pass of the objects, M 0x9EF2, whose call from
+  the main loop is not traced). The ostriches' hop and pictures by the clock are not taken; the dust, which the program
+  sends back to cross again once 0x600 units across (M 0xB00A), crosses once.
+- **What the car meets** is its descriptor's, from the original's two tables (K, 2026-12-12;
+  [research](research.md#what-the-car-meets)): its states (`$f0416`, M 0x420A to 0x42BE) and its box (M 0x4776 to
+  0x493C). An object is fixed, with a body, where one of its six states stops the car (its routine clears its speed or
+  hands it to one that does: states 1 to 6, 10, 11, 29, 32, 34 and 36). One whose states slow the car to a stop but none
+  stops it (closing its throttle, its target speed 0: 9, 12, 19 to 21, 30, 31 and 33; its rocks, stone arches and
+  cliffs) breaks where the car meets it, as what its program breaks does (K, 2026-12-19): a movable body on its lateral,
+  as wide as its box across. The original breaks none of them: its car only slows to a stop, the picture whole; a solid
+  body would close SPECIAL STAGE 2's road where its rocks 0x1E3C stand across it with gaps narrower than the car. One
+  whose states only shake the car at its speed (7, 8, 13 to 18, 22, 23, 28 and 35) the original's car drives through: it
+  is passable and has no body (K, 2026-11-13: an object is passable or fixed), as is one whose states are all 0 and a
+  picture between the roads that only slows it. One that breaks where the car meets it (+6 0x4C to 0x77 but 0x5C and
+  0x60) is a movable body on its lateral, as wide as its box across (its picture's where its box is 0 wide), whatever
+  its states. What breaks flies as the pieces of its own picture, as everything broken on every course does ([Roadside
+  objects](../../specifications/content-and-gameplay.md#roadside-objects), Stage MO-5, K 2026-12-19), not as the six
+  pieces its program throws (M 0xAE3A to 0xAEE6), which are not read. A fixed object's body is its box across, picture
+  pixels times its picture's scale across (the pixel its board's, `unitMetres` times its descriptor's zoom across ÷
+  128): from its picture's left edge (its right edge's, mirrored) by the box's first word, its width the box's second.
+  None has a body where its box is 0 wide, where its box down does not reach the car's point (its picture's top row 12
+  screen pixels down, a screen pixel 2 units at the car's distance; met below the box's bottom and less than 0x24 screen
+  pixels above its top, at the object's height), or where the program does not meet it on the road the course takes:
+  descriptor 0xFA8, while the car is on road 2 (its priority 0x300 there, which no object always has, takes no body
+  away). Its depth (0xA0 positions ahead of the car, every object's) is not part of its body. A picture between the
+  roads (below) is met as its box across says. Fixed bodies: STARTING RUN 320, SPECIAL STAGE 1 372, SPECIAL STAGE 2 230,
+  SPECIAL STAGE 3 229, SPECIAL STAGE 4 789, VICTORY RUN 441; what slows the car and breaks (`objects.slowing`): 309,
+  511, 624, 1,118, 291 and 129; the conversion's report counts the others by why (`objects.unmet`).
 - **Its pictures between the roads** (flags' bit 14 on road 2: STARTING RUN's 45, SPECIAL STAGE 1's 250 and SPECIAL
   STAGE 2's 80) stand where their records put them, each a board of its descriptor's sprite at its own scale across,
   stretched down to the two roads' height difference there (f times their tables'), without mixing colors, as chosen

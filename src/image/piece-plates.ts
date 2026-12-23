@@ -4,12 +4,12 @@ import type { CourseImage } from './sprite.js';
 import { oncePer } from '../core/once-per.js';
 
 /**
- * A broken piece as a plate ([Roadside objects](../../docs/content-and-gameplay.md#roadside-objects), Stage MO-5, K
- * 2026-12-19): its picture its face, a texel thick, its edge in the darkest of the colors it uses in its palette, its
- * back its face upside down. It is seen at `PLATE_STEPS` angles from its face to its back, step k at `k / (PLATE_STEPS − 1)` of a half
- * turn: its face drawn `|cos θ|` as high (each row the nearest of its own, no colors mixed) over its edge, a texel high
- * where `|sin θ|` is a half or more, and its back where `cos θ` is below 0. Each stands on its bottom edge at the middle
- * of its columns and casts its shadow as a board does.
+ * A broken piece as a plate ([Roadside objects](../../docs/specifications/content-and-gameplay.md#roadside-objects),
+ * Stage MO-5, K 2026-12-19): its picture its face, a texel thick, its edge in the darkest of the colors it uses in its
+ * palette, its back its face upside down. It is seen at `PLATE_STEPS` angles from its face to its back, step k at `k /
+ * (PLATE_STEPS − 1)` of a half turn: its face drawn `|cos θ|` as high (each row the nearest of its own, no colors
+ * mixed) over its edge, a texel high where `|sin θ|` is a half or more, and its back where `cos θ` is below 0. Each
+ * stands on its bottom edge at the middle of its columns and casts its shadow as a board does.
  */
 
 /** The angles a plate is seen at, from its face to its back. */

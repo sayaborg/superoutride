@@ -7,16 +7,17 @@ import type { Rgb } from './vehicle-picture-recipe.js';
 import type { VehicleSolid } from './vehicle-solid.js';
 
 /**
- * A model's sprite set by roles: the pictures of the [picture contract](../../docs/image-assets.md#picture-contract),
- * drawn by the shared baker's cameras, sizes and shadows, whose texels take colors by role instead of the baker's
- * palette quantization and are lit by a brightness of their own (`TexelRoles`). Each surface point takes the first role
- * its base color passes; a texel takes the role most of its points have, and the role's color, or the shade color where
- * its brightness (that of its role's points) is below the role's `dark` share of the role's bright texels (the recipe's
- * quantile of that role's texels over every direction at size 0). On the steps' sizes a texel whose role's points lie
- * in step cells for at least the steps' share of them is drawn in the shade color too. On the recipe's isolated sizes a
- * texel none of whose eight neighbours shares its color then takes the color most of them have. Up to the kept role's
- * last size, a picture showing that role in no texel, while one texel's points are at least `shows` of that role, draws
- * its fullest such texel in the role's color. No color between two is made.
+ * A model's sprite set by roles: the pictures of the [picture
+ * contract](../../docs/specifications/image-assets.md#picture-contract), drawn by the shared baker's cameras, sizes and
+ * shadows, whose texels take colors by role instead of the baker's palette quantization and are lit by a brightness of
+ * their own (`TexelRoles`). Each surface point takes the first role its base color passes; a texel takes the role most
+ * of its points have, and the role's color, or the shade color where its brightness (that of its role's points) is
+ * below the role's `dark` share of the role's bright texels (the recipe's quantile of that role's texels over every
+ * direction at size 0). On the steps' sizes a texel whose role's points lie in step cells for at least the steps' share
+ * of them is drawn in the shade color too. On the recipe's isolated sizes a texel none of whose eight neighbours shares
+ * its color then takes the color most of them have. Up to the kept role's last size, a picture showing that role in no
+ * texel, while one texel's points are at least `shows` of that role, draws its fullest such texel in the role's color.
+ * No color between two is made.
  */
 export function drawModelSpriteSet(
   solid: VehicleSolid,

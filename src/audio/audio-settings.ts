@@ -121,7 +121,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = Object.freeze({
     ratio: 12,
     attackSeconds: 0.003,
     releaseSeconds: 0.12,
-    // The loudness the engines' gains bring their compressed sound to (docs/calibration.md).
+    // The loudness the engines' gains bring their compressed sound to (docs/specifications/calibration.md).
     engineDriveLufs: -24,
   }),
   control: Object.freeze<ControlSettings>({

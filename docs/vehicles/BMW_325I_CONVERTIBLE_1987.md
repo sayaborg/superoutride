@@ -37,8 +37,8 @@ for the M20 B 25 and a specification site (**S**), not read for the PR that wrot
 
 - Its five forward gears are shifted by the existing automatic shifts, as every car's; its tire is the default tire.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): the two pipes from the converter to the rear silencer are two
-  tubes between the same two junctions, the first exhaust so written; every length is an estimate.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): the two pipes from the converter to the rear
+  silencer are two tubes between the same two junctions, the first exhaust so written; every length is an estimate.
 - Its pictures are baked from K's model in eight BMW colors, ALPINE WHITE the default, at a spacing of 0.004 m. Its
   height is the catalogue's with the top raised, 1.369 m; the pictures show the top folded, the windscreen's frame at
   1.366 m.

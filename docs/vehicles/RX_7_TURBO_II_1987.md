@@ -36,8 +36,9 @@ and length, and the power and torque anchors.
 
 - K adopted this representation, the redline and the eight paints (K, 2026-11-20): no engine kind is added.
 - An engine's `cycle` is 2 or 4, and friction is FMEP × displacement over 2π × the cycle's revolutions ([Vehicle
-  physics](../vehicle-physics.md)). The 13B's two rotors burn twice in each output-shaft revolution and together
-  discharge 1,308 cc in it, the same as a 1,308 cc two-stroke, so it is written as `cycle` 2; no third cycle is added.
+  physics](../specifications/vehicle-physics.md)). The 13B's two rotors burn twice in each output-shaft revolution and
+  together discharge 1,308 cc in it, the same as a 1,308 cc two-stroke, so it is written as `cycle` 2; no third cycle is
+  added.
 - The sound fires twice in one revolution (`cycleRevolutions` 1, `firingPhases` [0, 0.5]), the interval of a
   four-stroke four; a rotor's three chambers firing over three revolutions are not represented. Each rotor's port is
   open 75 + 270 + 48 = 393 output-shaft degrees, more than the revolution, so `valve.open` is 0.95, near the format's

@@ -60,7 +60,7 @@ export const spriteElement = (sprite: {
     readonly up: number;
     readonly between?: readonly [number, number];
   };
-  /** A lying thing a tire treads: its layer's material ([Treads](../../../docs/content-and-gameplay.md#treads)). */
+  /** A lying thing a tire treads: its layer's material ([Treads](../../../docs/specifications/content-and-gameplay.md#treads)). */
   readonly tread?: string;
 }): SpriteDocument => ({
   kind: 'sprite',
@@ -286,10 +286,12 @@ export function stripePainters(atStation: (s: number) => CoursePosition, period:
 
 /**
  * Where P's road over `[from, to]` (metres), written as one Section, comes near itself: each pair of P's metres, the
- * earlier and the later, where the Section's plan clearance on a side ([Architecture](../../../docs/architecture.md#plan-authority))
- * falls short of `need(u, side)`, the least radius its lanes there keep (`leastLaneRadius`), the two to the micrometre
- * as the format writes lengths, sampled every `PASSAGE_STEP` metres. The clearance falls short because another passage of the Section comes within twice the need,
- * the passage the clearance's circle touches; a curve keeps its lanes' need by its plan (`headingPlan`).
+ * earlier and the later, where the Section's plan clearance on a side
+ * ([Architecture](../../../docs/specifications/architecture.md#plan-authority)) falls short of `need(u, side)`, the
+ * least radius its lanes there keep (`leastLaneRadius`), the two to the micrometre as the format writes lengths,
+ * sampled every `PASSAGE_STEP` metres. The clearance falls short because another passage of the Section comes within
+ * twice the need, the passage the clearance's circle touches; a curve keeps its lanes' need by its plan
+ * (`headingPlan`).
  */
 export function passagePairs(
   path: CoursePath,
@@ -344,7 +346,7 @@ export interface Stretch {
  * straight there (lengths to the micrometre, of equal ones the earliest), else of the longest such stretch, clear of
  * the gates (metres along P) by `GATE_ROOM`, else on from that stretch's middle by half metres until clear. Where the
  * ground beyond the road stops being one-to-one is the course format's
- * ([Architecture](../../../docs/architecture.md#plan-authority)).
+ * ([Architecture](../../../docs/specifications/architecture.md#plan-authority)).
  */
 export function domainCuts(
   path: CoursePath,

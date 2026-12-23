@@ -17,7 +17,7 @@ The browser supplies completed physical observations: signed longitudinal/latera
 wheel peripheral/angular velocity, normal load, longitudinal/lateral dissipated power and surface.
 One tire worklet receives independent k-rate parameter sets and seeded histories for both axles.
 
-The voice's `tireSoundParameters` ([observation domains](../src/audio/tire-sound-transport.ts)) is the one
+The voice's `tireSoundParameters` ([observation domains](../../src/audio/tire-sound-transport.ts)) is the one
 validation: it rejects values the transport's float32 cannot carry finitely, negative load or power and unknown
 surfaces with `RangeError`, and bounds nothing else: every rolling input saturates (`x / (x + reference)`), and the
 friction synthesis reads the friction power per load and the square root of the load, returning a finite value for any
@@ -33,11 +33,11 @@ tails decay, and subsequent input naming a record restores excitation.
 Surface sounds are content: `content/surface-sounds/default.json` is the one `superoutride.surface-sounds`
 document (manifest kind `surface-sound`, ID `default`). Its `surfaces` object holds one record per
 material ID: `rolling` (`low`, `high`, `textureLengthMeters`, `textureDepth`) is the rolling palette and
-`friction` (`roughness`, `susceptibility`) the [friction input](#work-and-slip-mapping). [`compileSurfaceSound`](../src/audio/surface-sounds.ts)
+`friction` (`roughness`, `susceptibility`) the [friction input](#work-and-slip-mapping). [`compileSurfaceSound`](../../src/audio/surface-sounds.ts)
 is the one value check (every number finite and at least 0, `textureLengthMeters` above 0, the friction input within
 [0, 1], and the rolling palette within `ROLLING_PALETTE_LIMITS`: `textureDepth` at most 1, so the texture modulation
 `1 + depth·u` stays in [0, 2], and `low` and `high` at most 1 / (2 × the largest rolling `gain`), 3.125, so every band
-excitation stays within the noise band's [0, 1] for every admitted rolling setting); [`compileSurfaceSoundDocument`](../src/audio/surface-sound-document.ts) checks format, version and shapes and
+excitation stays within the noise band's [0, 1] for every admitted rolling setting); [`compileSurfaceSoundDocument`](../../src/audio/surface-sound-document.ts) checks format, version and shapes and
 calls it. `resolveSurfaceSoundRecords` numbers the records in material catalog order and rejects, with
 `RangeError` and no fallback, a catalog material without a surface sound, a surface sound for an unknown
 material and more than `SURFACE_SOUND_LIMIT` (256, the `surfaceIndex` transport range; an author value, since the
@@ -50,10 +50,10 @@ kernels read them by number. DEV's SURFACES panel
 
 ## Rolling synthesis
 
-[Rolling synthesis](../src/audio/tire-rolling-model.ts) uses wheel angular velocity for noise-band
+[Rolling synthesis](../../src/audio/tire-rolling-model.ts) uses wheel angular velocity for noise-band
 centres and peripheral velocity for texture rate and level. Normal load scales supported rolling.
 Two finite-width noise bands and smooth random texture feed DC removal and a low-pass output.
-[Rolling acoustics](../src/audio/tire-rolling-acoustics.ts) owns the `RollingSettings`
+[Rolling acoustics](../../src/audio/tire-rolling-acoustics.ts) owns the `RollingSettings`
 (orders, band shape, response rates, texture, gain and output filters); the [surface record](#surface-sounds) supplies band levels and texture.
 The first material touched is heard as it is from that contact, and a later one is moved to over `toneSeconds`; the
 catalog's order and materials never touched are not heard.
@@ -62,9 +62,9 @@ at zero friction work.
 
 ## Friction synthesis
 
-The [friction synthesis](../src/audio/friction-synthesis.ts) is one friction system, which
-[UNIFIED synthesis](../src/audio/tire-unified-model.ts) uses as its Q beside rolling R. It drives two passive vibration
-resonances ([friction resonator](../src/audio/friction-resonator.ts)) through one scalar nonlinear friction input. With `x_i=omega_i*q_i`, modal velocity `v_i` and participation
+The [friction synthesis](../../src/audio/friction-synthesis.ts) is one friction system, which
+[UNIFIED synthesis](../../src/audio/tire-unified-model.ts) uses as its Q beside rolling R. It drives two passive vibration
+resonances ([friction resonator](../../src/audio/friction-resonator.ts)) through one scalar nonlinear friction input. With `x_i=omega_i*q_i`, modal velocity `v_i` and participation
 normalized to `sum(b_i²)=1`:
 
 ```text
@@ -119,15 +119,15 @@ and susceptibility controls feedback at the same friction input. Equal slip, pow
 equal Q, including supported stationary wheelspin.
 
 `sigma`, `a`, `s` and the pickup's `sqrt(N / 1 kN)` follow continuously within the kernel
-([`observationSeconds`](../src/audio/audio-settings.ts)); `s` starts from its observation the first time the
+([`observationSeconds`](../../src/audio/audio-settings.ts)); `s` starts from its observation the first time the
 contact is excited, not from 0. Zero slip, power or load, and a released axle, immediately set `sigma` and `a` to 0;
 `s` and the pickup's gain hold, and stored vibration and the output filters decay. Colored-noise history continues. R
 follows its separate rotation/support inputs.
 
 ### Numerical domain
 
-The [friction resonator](../src/audio/friction-resonator.ts) and the noise bands accept the synthesis's sample rates,
-`SYNTHESIS_RATE_DOMAIN` ([noise](../src/audio/noise.ts)): integers from 44100 through 192000 Hz, author values (the
+The [friction resonator](../../src/audio/friction-resonator.ts) and the noise bands accept the synthesis's sample rates,
+`SYNTHESIS_RATE_DOMAIN` ([noise](../../src/audio/noise.ts)): integers from 44100 through 192000 Hz, author values (the
 range the numerics are checked over), whose one owner the audio lifetime also reads ([Audio](audio.md#mix-and-lifetime)). Resonances have positive frequency below one quarter of the rate and positive
 underdamped loss: `0 < d_i/2 < omega_i`. Participation has positive squared norm.
 Feedback maximum is positive; `feedbackMaximumPerSecond/rate < 1`. Feedback lies in `[0, feedbackMaximumPerSecond]`,

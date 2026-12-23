@@ -22,9 +22,9 @@ export const fixedPoint = (at: number, rest: number) => at / (1 - rest);
 
 /**
  * Draw `row` at `scale` with the picture `focus` in focus, shifted `shift` whole pixels to the right
- * ([Browser](../../docs/browser.md#card-rows)): the plane is scaled about the fixed point `centre` (in frame pixels,
- * the focus picture's top-left corner at the plane's origin at scale 1), each frame pixel taking the plane's point
- * nearest its centre; the gaps and the ends beyond an unwrapped row leave the target. No color is mixed.
+ * ([Browser](../../docs/specifications/browser.md#card-rows)): the plane is scaled about the fixed point `centre` (in
+ * frame pixels, the focus picture's top-left corner at the plane's origin at scale 1), each frame pixel taking the
+ * plane's point nearest its centre; the gaps and the ends beyond an unwrapped row leave the target. No color is mixed.
  */
 export function drawPlaneRow(
   target: SoftwareSurface,

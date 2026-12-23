@@ -100,5 +100,5 @@ on K's branch `codex/chevrolet-nova-1975-glb-source`, never on main; it has no w
 ## Evidence
 
 Its source record is the [numeric ledger](CHEVROLET_NOVA_1975.csv): for each numerical mechanics and sound input but the
-exhaust's diameter and tubes ([Audio](../audio.md#observations-and-engine-sounds)), its classification, source and
-basis.
+exhaust's diameter and tubes ([Audio](../specifications/audio.md#observations-and-engine-sounds)), its classification,
+source and basis.

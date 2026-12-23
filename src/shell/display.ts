@@ -3,7 +3,7 @@ import type { SoftwareSurface } from '../view/software-surface.js';
 import { createFramePresentation } from './frame-presentation.js';
 import { RESOLUTIONS, type Resolution } from './player-record.js';
 
-/** The page's canvas and the two layers each frame is drawn into ([Browser](../../docs/browser.md#display-and-scheduling)). */
+/** The page's canvas and the two layers each frame is drawn into ([Browser](../../docs/specifications/browser.md#display-and-scheduling)). */
 export interface Display {
   /**
    * The logical layer, 320×240: text, HUD, menus and cards. A pixel left `UNWRITTEN` shows the scene layer's beneath.

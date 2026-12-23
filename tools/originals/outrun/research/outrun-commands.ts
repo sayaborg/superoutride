@@ -1,6 +1,6 @@
 /**
- * OUTRUN's research commands ([Development](../../../../docs/development.md#research-tools)): each prints one JSON
- * result, or its diagnostics and exits 1.
+ * OUTRUN's research commands ([Development](../../../../docs/guide/development.md#research-tools)): each prints one
+ * JSON result, or its diagnostics and exits 1.
  */
 import path from 'node:path';
 import { atomicWrite, namedOption, numberOption } from '../../../node/authoring-io.js';

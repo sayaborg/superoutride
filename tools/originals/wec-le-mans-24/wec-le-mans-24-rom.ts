@@ -9,7 +9,7 @@ import { gx602SpritePens } from '../konami/gx602-sprites.js';
 import { gx602TilePens } from '../konami/gx602-tiles.js';
 import { gx602RoadLines } from '../konami/gx602-road.js';
 
-/** Where WEC LE MANS 24's ROMs come from: MAME's `weclemana` ([Development](../../../docs/development.md#road-data-commands)). */
+/** Where WEC LE MANS 24's ROMs come from: MAME's `weclemana` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const WEC_LE_MANS_24_ROMS: RomSource = Object.freeze({
   original: 'wec-le-mans-24',
   sets: Object.freeze(['weclemana']),

@@ -79,7 +79,7 @@ export function createRaceObservation(options: {
     /**
      * The SLOW DOWN stage (0 when it does not show): while the player's own input drives it in a running run and it is
      * not in flight, the highest stage whose plan along its lateral its speed exceeds half a second ahead, held for a
-     * blink period before it falls ([SLOW DOWN](../../docs/browser.md#slow-down)).
+     * blink period before it falls ([SLOW DOWN](../../docs/specifications/browser.md#slow-down)).
      */
     get slowDown() {
       return slowDown.stage;

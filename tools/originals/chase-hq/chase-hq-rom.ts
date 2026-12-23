@@ -3,7 +3,7 @@ import { tileGraphics } from '../taito/tc0100scn.js';
 import { zSpriteGraphics, type ChunkRows } from '../taito/z-sprites.js';
 import type { RomSet, RomSource } from '../shared/rom-set.js';
 
-/** Where CHASE H.Q.'s ROMs come from: MAME's `chasehq` ([Development](../../../docs/development.md#road-data-commands)). */
+/** Where CHASE H.Q.'s ROMs come from: MAME's `chasehq` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const CHASE_HQ_ROMS: RomSource = Object.freeze({ original: 'chase-hq', sets: Object.freeze(['chasehq']) });
 
 const ROM_SIZE = 0x20000;

@@ -1,7 +1,8 @@
 /**
- * The camera every picture is drawn for, the [Picture contract](../../docs/image-assets.md#picture-contract)'s: focal
- * length 240 px, `distance` 6 m behind the base point and `height` 2 m above it. The picture scale, the game's one camera
- * and the depth of the ground a picture lays on the road all derive from it.
+ * The camera every picture is drawn for, the [Picture
+ * contract](../../docs/specifications/image-assets.md#picture-contract)'s: focal length 240 px, `distance` 6 m behind
+ * the base point and `height` 2 m above it. The picture scale, the game's one camera and the depth of the ground a
+ * picture lays on the road all derive from it.
  */
 export const PICTURE_CAMERA = Object.freeze({ focalLength: 240, distance: 6, height: 2 });
 

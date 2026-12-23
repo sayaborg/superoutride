@@ -6,7 +6,7 @@
 import { programImage } from '../cpu/program-words.js';
 import type { Rom, RomSet, RomSource } from '../shared/rom-set.js';
 
-/** Where BIG RUN's ROMs come from: MAME's `bigrun` ([Development](../../../docs/development.md#road-data-commands)). */
+/** Where BIG RUN's ROMs come from: MAME's `bigrun` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const BIG_RUN_ROMS: RomSource = Object.freeze({ original: 'big-run', sets: Object.freeze(['bigrun']) });
 
 /** The main program's first set of ROMs: one pair of 256 KiB ROMs, its even and its odd bytes from 0. */

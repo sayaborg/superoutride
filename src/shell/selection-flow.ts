@@ -90,14 +90,15 @@ export interface SelectionDevices {
 }
 
 /**
- * The selection from TITLE to a run request ([product](../../docs/product.md#6-flow-and-screens)), its rows of cards on
- * one screen, one path from PRESS START (K, 2026-11-19): SELECT SERIES, whose last card is FREE PLAY, then in the
- * series' world SELECT CLASS (its classes' cards), SELECT COURSE (the class's courses, a class of one course its course
- * to confirm, or for a class of any course every offered course, apart from any series) and SELECT VEHICLE (the class's vehicles, or every vehicle that
- * stands on a grid). PAUSE opens SETTINGS, one list card, from any row, standing in that row's world, and BACK or PAUSE
- * returns to the row it was opened from. Every row is shown, even with one card, and BACK returns to the row before.
- * SELECT VEHICLE's CONFIRM requests the class's RACE, which plays its course's first race track, if it has one (K,
- * 2026-11-11). Each row starts from the current choice, else the player record's latest, else its first.
+ * The selection from TITLE to a run request ([product](../../docs/specifications/product.md#6-flow-and-screens)), its
+ * rows of cards on one screen, one path from PRESS START (K, 2026-11-19): SELECT SERIES, whose last card is FREE PLAY,
+ * then in the series' world SELECT CLASS (its classes' cards), SELECT COURSE (the class's courses, a class of one
+ * course its course to confirm, or for a class of any course every offered course, apart from any series) and SELECT
+ * VEHICLE (the class's vehicles, or every vehicle that stands on a grid). PAUSE opens SETTINGS, one list card, from any
+ * row, standing in that row's world, and BACK or PAUSE returns to the row it was opened from. Every row is shown, even
+ * with one card, and BACK returns to the row before. SELECT VEHICLE's CONFIRM requests the class's RACE, which plays
+ * its course's first race track, if it has one (K, 2026-11-11). Each row starts from the current choice, else the
+ * player record's latest, else its first.
  */
 export function createSelectionFlow(catalog: SelectionCatalog, devices: SelectionDevices) {
   const { courses, vehicles, player, dev, frontEnd } = catalog;

@@ -271,8 +271,8 @@ interface HudElement {
 }
 
 /**
- * The product HUD's elements ([product](../../docs/product.md#9-hud)). Each reads one observation, and this table alone
- * decides which show.
+ * The product HUD's elements ([product](../../docs/specifications/product.md#9-hud)). Each reads one observation, and
+ * this table alone decides which show.
  */
 const HUD_ELEMENTS: readonly HudElement[] = [
   {

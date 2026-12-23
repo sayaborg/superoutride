@@ -2,7 +2,7 @@ import { instruction, interleave, programImage } from '../cpu/program-words.js';
 import { spriteWordSets, tilePlanes } from '../sega-16/rom-images.js';
 import { romRecords, type RomSet, type RomSource } from '../shared/rom-set.js';
 
-/** Where ENDURO RACER's ROMs come from: MAME's `enduror`, `endurobl` ([Development](../../../docs/development.md#road-data-commands)). */
+/** Where ENDURO RACER's ROMs come from: MAME's `enduror`, `endurobl` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const ENDURO_RACER_ROMS: RomSource = Object.freeze({
   original: 'enduro-racer',
   sets: Object.freeze(['enduror', 'endurobl']),

@@ -2,10 +2,10 @@ import { IndexedPattern } from './indexed-image.js';
 import type { CourseImage, SpriteAsset } from './sprite.js';
 
 /**
- * A face's opening ([Tunnels](../../docs/content-and-gameplay.md#tunnels)): the clear texels of its full size joined to
- * its base point's texel on the ground (the row whose bottom edge is its ground line), side to side and up, that row and
- * those above it, each 1 in a picture of the face's size, the others 0; null where the base point's texel is colored or
- * the opening reaches the picture's left, right or top edge, as colored texels must close it there.
+ * A face's opening ([Tunnels](../../docs/specifications/content-and-gameplay.md#tunnels)): the clear texels of its full
+ * size joined to its base point's texel on the ground (the row whose bottom edge is its ground line), side to side and
+ * up, that row and those above it, each 1 in a picture of the face's size, the others 0; null where the base point's
+ * texel is colored or the opening reaches the picture's left, right or top edge, as colored texels must close it there.
  */
 export function faceOpening(face: CourseImage): Uint8Array | null {
   const { width, height, pattern, anchorX, anchorY } = face.levels[0]!;
@@ -34,9 +34,10 @@ export function faceOpening(face: CourseImage): Uint8Array | null {
 const OPENING_COLORS: readonly number[] = Object.freeze([0, ...Array<number>(15).fill(0x7fff)]);
 
 /**
- * A face's opening as a picture the renderer reads ([Tunnels](../../docs/content-and-gameplay.md#tunnels)): the face's
- * opening (`faceOpening`, not null) cropped to the columns and rows it spans, its texels colored (white, which
- * no one sees), the face's base point its own; it stands where the face does.
+ * A face's opening as a picture the renderer reads
+ * ([Tunnels](../../docs/specifications/content-and-gameplay.md#tunnels)): the face's opening (`faceOpening`, not null)
+ * cropped to the columns and rows it spans, its texels colored (white, which no one sees), the face's base point its
+ * own; it stands where the face does.
  */
 export function openingPicture(face: CourseImage, open: Uint8Array): SpriteAsset {
   const full = face.levels[0]!;

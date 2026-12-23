@@ -177,8 +177,8 @@ says what it holds and links the section here that states its rule; this is thei
   share (`road-data-commands`), a conversion's outputs (`original-outputs`), each conversion's command, every original
   raised at once and the read accounts (`originals-commands`), and OUTRUN's local originals
   (`outrun/outrun-sounds-commands`).
-- **The research** (each `research/`), which the [research tool](../development.md#research-tools) runs and the road data
-  tool does not: its entry (`tools/originals/research/research`), each original's dump and checks (in its own
+- **The research** (each `research/`), which the [research tool](../guide/development.md#research-tools) runs and the
+  road data tool does not: its entry (`tools/originals/research/research`), each original's dump and checks (in its own
   `research/`, its `-dump`, `-ticks` and `-commands` modules), the ticks at one speed and the grades' frames on the Out
   Run hardware (`out-run-hardware/research/`: `ticks`, `screen-frames`), the grades' pieces solved
   (`screen-pieces-commands`) by their measure and solve (`shared/`: `screen-measure`, `screen-solve`, `box-minimiser`),
@@ -327,12 +327,12 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   backgrounds too, laid into skies by [Sky baking](#sky-baking); the sprites' and backgrounds' pictures converted from
   the ROMs are committed and shown on Pages provisionally, drawn again for the product. The vehicles are this game's,
   baked from 3D models, so the originals' are not converted. Sounds are local originals alone
-  ([Local originals](../development.md#local-originals)).
-- **Pictures.** How a picture meets the ground in the drawing is
-  [Sprites and Painter](../architecture.md#sprites-and-painter)'s. A rule either makes the extract, taking what the ROMs
-  hold and the original draws as it is, or is this game's way of showing every picture alike (standing, folding,
-  drawing order, shadows), [Architecture](../architecture.md)'s; a rule that changes a picture for one original is made
-  one of these or kept as K's decision with its reason. The conversions place them so:
+  ([Local originals](../guide/development.md#local-originals)).
+- **Pictures.** How a picture meets the ground in the drawing is [Sprites and
+  Painter](../specifications/architecture.md#sprites-and-painter)'s. A rule either makes the extract, taking what the
+  ROMs hold and the original draws as it is, or is this game's way of showing every picture alike (standing, folding,
+  drawing order, shadows), [Architecture](../specifications/architecture.md)'s; a rule that changes a picture for one
+  original is made one of these or kept as K's decision with its reason. The conversions place them so:
   - A background's picture is one board. An anchor is at the bottom edge and at height 0 by default; a picture at
     height 0 anchored elsewhere folds there: above, it stands up from the ground; below, it lies on the nearer ground.
   - A standing thing stands on its base, what floats at its height ([Pictures from the extract](#pictures-from-the-extract)).
@@ -344,11 +344,12 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
     ground is never seen and is not placed.
   - A strip the original draws on outward is a board of its nearest size ([Strips](#strips)); the road's surface
     itself is Strips.
-  - A lying picture a tire treads is a tread ([Treads](../content-and-gameplay.md#treads), K, 2026-12-18): OUTRUN's
-    water (drawing 3) WATER, its sand strip (10) SAND, its stones (11) and the road's litter (13) DIRT; TURBO OUTRUN's
-    lying classes 6 WATER, 5 SAND, 7 and 12 SNOW, 8, 9 and 10 DIRT; POLE POSITION II's puddles WATER, and CISCO HEAT's
-    (0x55B0, 0x55BC) by their palette: p122's WATER, STAGE 5's p103 OIL. Any other lying picture has no material, and the road's Strips decide it. TOP SPEED's
-    ground strips stand, and BIG RUN has no lying picture, so they have none.
+  - A lying picture a tire treads is a tread ([Treads](../specifications/content-and-gameplay.md#treads), K,
+    2026-12-18): OUTRUN's water (drawing 3) WATER, its sand strip (10) SAND, its stones (11) and the road's litter (13)
+    DIRT; TURBO OUTRUN's lying classes 6 WATER, 5 SAND, 7 and 12 SNOW, 8, 9 and 10 DIRT; POLE POSITION II's puddles
+    WATER, and CISCO HEAT's (0x55B0, 0x55BC) by their palette: p122's WATER, STAGE 5's p103 OIL. Any other lying picture
+    has no material, and the road's Strips decide it. TOP SPEED's ground strips stand, and BIG RUN has no lying picture,
+    so they have none.
   - Only vehicles have pictures by angle.
 
 ### Shared constants
@@ -558,12 +559,12 @@ their components' rounding (K, 2026-10-24).
 - **The lanes' least radius.** No element turns tighter than the least radius the course format lets the lanes on its
   inside keep there (`leastLaneRadius`: the distance from P to the farthest lane edge on that side, the vehicles' reach
   and the clip's tolerance, the most over the element's positions; a tighter curve leaves a lane without material,
-  [Architecture](../architecture.md#plan-authority)). A turn tighter than that takes one more step on each side from the
-  runs beside it, a round, every such turn at once, the fewest that keep it; a turn that takes a run's whole arc, or
-  meets or overlaps the next turn, joins it, and turns between the runs beyond; a run whose own arc would be tighter is
-  taken into the turns either side of it, as one. This is the one place where the plan departs from its table's headings
-  by more than the resolution: a heading table that turns by several degrees in one position (TURBO OUTRUN's, at four
-  places) asks for a curve its road cannot take.
+  [Architecture](../specifications/architecture.md#plan-authority)). A turn tighter than that takes one more step on
+  each side from the runs beside it, a round, every such turn at once, the fewest that keep it; a turn that takes a
+  run's whole arc, or meets or overlaps the next turn, joins it, and turns between the runs beyond; a run whose own arc
+  would be tighter is taken into the turns either side of it, as one. This is the one place where the plan departs from
+  its table's headings by more than the resolution: a heading table that turns by several degrees in one position (TURBO
+  OUTRUN's, at four places) asks for a curve its road cannot take.
 - **Headings.** Each element turns from the heading the plan has reached to its end's on the lines: an arc's on its
   run's line, a turn's on the next run's; straights one after another are one.
 
@@ -664,7 +665,7 @@ SHA-256 of what it was solved from: its curve table's bytes, its model's geometr
 radius and the procedure's numbers, the distance's unit among them (`lapDigest`), so that an answer solved by another
 rule or procedure is stale. A conversion takes a course's answer only where its own inputs and the procedure give that
 digest, and otherwise stops, naming the command that solves it again (`model-laps`,
-[Development](../development.md#research-tools)); it checks each time that the answer closes, keeps off itself and
+[Development](../guide/development.md#research-tools)); it checks each time that the answer closes, keeps off itself and
 crosses as the rule says, which is quick. So `originals --check` finds a stale answer without solving; `model-laps
 --check` solves every lap again and compares the answers byte for byte, on Node 24, by which they are solved: another
 Node's mathematics may reach the same lap some centimetres apart where a pair of its passages is held at its road width.
@@ -783,11 +784,11 @@ it closes in height (K, 2026-11-06). What repeats along the road (stripes, kerbs
 of it is the lap's mean interval, the lap's length over its table's intervals, laid from the course's start line, so
 that a lap holds its intervals exactly.
 
-Every object stands where its original puts it, one over another passage's road in the plan too: a course's
-passages are not drawn to each other, a depth being chainage
-([Height and projection](../architecture.md#height-and-projection)), nor do they meet, an object being met at its
-route position ([Body contact](../content-and-gameplay.md#body-contact)). The course viewer, drawing the plan in true
-3D, shows such an object over the other road as it shows crossing roads meeting (K, 2026-12-09).
+Every object stands where its original puts it, one over another passage's road in the plan too: a course's passages are
+not drawn to each other, a depth being chainage ([Height and
+projection](../specifications/architecture.md#height-and-projection)), nor do they meet, an object being met at its
+route position ([Body contact](../specifications/content-and-gameplay.md#body-contact)). The course viewer, drawing the
+plan in true 3D, shows such an object over the other road as it shows crossing roads meeting (K, 2026-12-09).
 
 ## The road's profile
 
@@ -1132,8 +1133,8 @@ S 0x1A86), and the road's last row, 223, its rows' count less one as the program
 
 Kinds 0 and 1 are checked on OUTRUN's `k1` ([Checks on `k1`](outrun/road-data.md#checks-on-k1)). The procedure is
 checked against the original's own code run tick by tick (`height-ticks`, [Road data
-commands](../development.md#road-data-commands)): every tick's 512 line words equal once smoothed, for every table the
-courses name at each original's top speed. Under kind 4's raised base a table may put the road's top at or above the
+commands](../guide/development.md#road-data-commands)): every tick's 512 line words equal once smoothed, for every table
+the courses name at each original's top speed. Under kind 4's raised base a table may put the road's top at or above the
 screen's top ([OUTRUN's](outrun/road-data.md#dump)).
 
 ### Profile from a rise table
@@ -1362,7 +1363,8 @@ vehicle's body meets them, so its centre stops half its width inside the origina
 reaches from a Section's outermost lanes, zero-wide ones counted, so its edge moves with them and jumps only at a Link;
 on [a road laid out](#a-road-laid-out), where a limit lies within the road (a tunnel's wall), no ground lies on its
 side; a road's material lies within it, and a road beyond it (OUTRUN's road not taken) is its colors alone. The course
-format ends the ground where the plan stops being one-to-one ([Architecture](../architecture.md#plan-authority)).
+format ends the ground where the plan stops being one-to-one
+([Architecture](../specifications/architecture.md#plan-authority)).
 
 The materials are two sets (K, 2026-12-16): a road's, `ASPHALT`, `PACKED_DIRT` (a dirt road, packed and levelled for
 driving) and `KERB`; and the ground's, `GRASS`, `DIRT` (loose rough earth off the road), `SAND`, `WATER` and `SNOW`.
@@ -1407,13 +1409,13 @@ of a row) below the horizon, the 32 lines 4.5 rows.
 
 The conversion reads them so (`readFarColors`): the farthest lines whose index is the same at every phase, each run of
 lines in one index a far color, its word from the stage's ground. A run begins where its nearest line's row lies below
-the horizon on the level road, seen by this game's camera as the grades are read ([Cameras](#profile-from-the-originals-screen):
-`GAME_CAMERA` on the original's rows): its distance ahead the camera's focal length × its eye ÷ the rows in this
-game's rows. They begin at 99.6, 113.8, 132.7, 143.4, 159.3, 174.8, 199.1, 224.0, 265.5, 311.7, 398.2, 512.0, 796.4
-and 1,433.6 m, words 13 down to 0; the nearest seven are within this game's ground's reach (200 m). Both halves of the
-stripes take them, as the original's far lines draw no stripe ([Strips](../content-and-gameplay.md#strips), colors by
-distance); a stage's change mixes them as it mixes the stripes. On hills the original's lines move with the road; the
-conversion holds the level road's distances.
+the horizon on the level road, seen by this game's camera as the grades are read
+([Cameras](#profile-from-the-originals-screen): `GAME_CAMERA` on the original's rows): its distance ahead the camera's
+focal length × its eye ÷ the rows in this game's rows. They begin at 99.6, 113.8, 132.7, 143.4, 159.3, 174.8, 199.1,
+224.0, 265.5, 311.7, 398.2, 512.0, 796.4 and 1,433.6 m, words 13 down to 0; the nearest seven are within this game's
+ground's reach (200 m). Both halves of the stripes take them, as the original's far lines draw no stripe
+([Strips](../specifications/content-and-gameplay.md#strips), colors by distance); a stage's change mixes them as it
+mixes the stripes. On hills the original's lines move with the road; the conversion holds the level road's distances.
 
 ### Strips
 
@@ -1491,23 +1493,24 @@ it a course image, the originals differing only by their flags and K's table. It
   alone, its pen 15 a color (`boardColors`).
 - **No shadow.** An original's picture carries no shadow (K, 2026-12-11). In the Sega originals' pictures pen 10 is
   transparent in a use its ROM draws with shadows allowed and a color in any other, that flag alone deciding
-  (`pictureBody`; SUPER HANG-ON's has no such flag, its pen 10 always a color and its shadow palette's uses not placed); a picture shown by uses of both kinds is two images, the colored one's `-unshaded` after its name.
-  A shadow picture an original draws apart (OUTRUN's, TURBO OUTRUN's) is not drawn. JALECO's pen 0 is transparent where
-  its use draws it as a shadow ([CISCO HEAT's objects](cisco-heat/road-data.md#its-objects)). KONAMI's sprite hardware
-  draws pen 10 as a shadow in a sprite whose attribute asks for it (its word 4's bit 14, MAME's description), which its
-  object's byte 0x0B's bit 6 sets (M 0x8374); no start routine of WEC LE MANS 24's roadside types sets it, so their pen
-  10 is a color. The other originals' sprite hardware draws no shadow and their programs draw none apart. A shadow
-  painted at a standing picture's feet is taken ([Shadows at the feet](#shadows-at-the-feet)). The game casts every
-  standing picture's shadow by one light ([Board shadows](../architecture.md#board-shadows)); a picture between two roads,
-  the ground's own shape, is marked `terrain` and casts none.
+  (`pictureBody`; SUPER HANG-ON's has no such flag, its pen 10 always a color and its shadow palette's uses not placed);
+  a picture shown by uses of both kinds is two images, the colored one's `-unshaded` after its name. A shadow picture an
+  original draws apart (OUTRUN's, TURBO OUTRUN's) is not drawn. JALECO's pen 0 is transparent where its use draws it as
+  a shadow ([CISCO HEAT's objects](cisco-heat/road-data.md#its-objects)). KONAMI's sprite hardware draws pen 10 as a
+  shadow in a sprite whose attribute asks for it (its word 4's bit 14, MAME's description), which its object's byte
+  0x0B's bit 6 sets (M 0x8374); no start routine of WEC LE MANS 24's roadside types sets it, so their pen 10 is a color.
+  The other originals' sprite hardware draws no shadow and their programs draw none apart. A shadow painted at a
+  standing picture's feet is taken ([Shadows at the feet](#shadows-at-the-feet)). The game casts every standing
+  picture's shadow by one light ([Board shadows](../specifications/architecture.md#board-shadows)); a picture between
+  two roads, the ground's own shape, is marked `terrain` and casts none.
 - **Base.** A picture's base point is its original's: OUTRUN's and TURBO OUTRUN's the anchor its routine draws it at
   (its bottom edge, its middle row, H/2 − 0.5, or its top edge; `anchorPoint`), SUPER HANG-ON's and ENDURO RACER's its
   bottom edge, the other originals' the row their chapters name, their ROM's bottom row where it draws a picture from
-  there (`partsOnGrid` has no default row). A middle between two edges of the image's rows is written
-  at the nearest edge, the lower of two as near (`namedBoardMaster`). Its image keeps the original's rows, its bottom edge the
+  there (`partsOnGrid` has no default row). A middle between two edges of the image's rows is written at the nearest
+  edge, the lower of two as near (`namedBoardMaster`). Its image keeps the original's rows, its bottom edge the
   original's, so that what lies below the base point folds onto the nearer ground ([Sprites and
-  Painter](../architecture.md#sprites-and-painter)) and the rest stands (`partsOnGrid`). A picture sunk into the ground
-  keeps its height, and one wholly below it is not placed (`liesBelowGround`).
+  Painter](../specifications/architecture.md#sprites-and-painter)) and the rest stands (`partsOnGrid`). A picture sunk
+  into the ground keeps its height, and one wholly below it is not placed (`liesBelowGround`).
 - **Lying.** A picture lies on the ground about its base point (`lies`, [Lying boards](#lying-boards)) where its
   original's routine puts it on the road (each chapter's) or K's table lays it, in its colors.
 - **K's table** (`sprite-table.json`) holds K's judgements, each where K draws a picture otherwise than its ROM, with
@@ -1576,9 +1579,9 @@ One thing an original draws in pieces (a gate, an arch, a banner, a board, the a
 conversion, built again from the ROMs' pixels as the original draws it, never from its pieces' converted pictures,
 unless the original reuses a standing piece of it: then its pieces stay the original's pieces, and only what is one
 picture cut apart, a banner or a girder, is baked (K, 2026-11-06). A baked thing's pieces' bodies are its body's parts
-([the format](../content-and-gameplay.md#sprites-and-environment)). POLE POSITION II's, OUTRUN's, SUPER HANG-ON's,
-ENDURO RACER's and TURBO OUTRUN's things are raised so; FINAL LAP 2's and CHASE H.Q.'s are each one picture already,
-a kind's pieces drawn as one unit at one point, its base point the original's point.
+([the format](../specifications/content-and-gameplay.md#sprites-and-environment)). POLE POSITION II's, OUTRUN's, SUPER
+HANG-ON's, ENDURO RACER's and TURBO OUTRUN's things are raised so; FINAL LAP 2's and CHASE H.Q.'s are each one picture
+already, a kind's pieces drawn as one unit at one point, its base point the original's point.
 
 Why bake: a picture is drawn whole at its base point's scale f/d, d its distance along the road, and placed across at
 its base point's distance right of the camera's axis × f/d (`pseudoProject`). Where the camera turns θ from the road,
@@ -1644,9 +1647,9 @@ used nowhere else is one design, and is baked (POLE POSITION II's gantry).
 
 ### Tunnels
 
-An original's tunnel is two knots with windows ([Tunnels](../content-and-gameplay.md#tunnels); K, 2026-12-04), at its near
-mouth and at the far mouth after it, each mouth placed once as the thing it is; a near mouth with no far mouth after it
-stops the conversion (`contractUnmet`).
+An original's tunnel is two knots with windows ([Tunnels](../specifications/content-and-gameplay.md#tunnels); K,
+2026-12-04), at its near mouth and at the far mouth after it, each mouth placed once as the thing it is; a near mouth
+with no far mouth after it stops the conversion (`contractUnmet`).
 
 - **The face** (K, 2026-12-20). A mouth is one image across the road (`faceImage`, `across-face.ts`): its pieces laid
   as one at their full size, each row of pieces the original draws screen-wide (a ceiling) repeated across all of it,
@@ -1670,18 +1673,19 @@ stops the conversion (`contractUnmet`).
 
 What lies on the ground is a board at the original's anchor (the middle of its picture, H/2 − 0.5, for OUTRUN's and
 TURBO OUTRUN's; a strip's as [Strips](#strips) makes it), at height 0: its shape decided by the drawing routine, its hit
-by the ROM class (K, 2026-12-11), a body where its class hits and none where it does not or K's table holds `noBody`. A picture of [the sprites' rules](#pictures-from-the-extract)
-is a lying image (`lies`), all of it on the ground about its anchor; any other folds there, its rows below the anchor
-lying on the nearer ground as every picture's do ([Sprites and Painter](../architecture.md#sprites-and-painter)). It has
-no material: what lies under
-it is the material around it, the road's Strips alone deciding it (K, 2026-10-25).
+by the ROM class (K, 2026-12-11), a body where its class hits and none where it does not or K's table holds `noBody`. A
+picture of [the sprites' rules](#pictures-from-the-extract) is a lying image (`lies`), all of it on the ground about its
+anchor; any other folds there, its rows below the anchor lying on the nearer ground as every picture's do ([Sprites and
+Painter](../specifications/architecture.md#sprites-and-painter)). It has no material: what lies under it is the material
+around it, the road's Strips alone deciding it (K, 2026-10-25).
 
 ### Weather
 
-Weather is a state of a stretch of the course, what falls and the wind ([Weather](../content-and-gameplay.md#weather);
-K, 2026-12-16). An original gives where it falls, what falls and its particle's pictures and colors; how the particles
-move (their fall, their drift, how many) is the weather's own, by physics, not the original's, as the far view's
-turning is. Of the originals, only TURBO OUTRUN and CONTINENTAL CIRCUS have anything fall (the ROMs read, 2026-12-16):
+Weather is a state of a stretch of the course, what falls and the wind
+([Weather](../specifications/content-and-gameplay.md#weather); K, 2026-12-16). An original gives where it falls, what
+falls and its particle's pictures and colors; how the particles move (their fall, their drift, how many) is the
+weather's own, by physics, not the original's, as the far view's turning is. Of the originals, only TURBO OUTRUN and
+CONTINENTAL CIRCUS have anything fall (the ROMs read, 2026-12-16):
 
 - **TURBO OUTRUN**: by place, its items of what falls made into stretches ([TURBO OUTRUN's
   weather](turbo-outrun/road-data.md#weather)). It changes neither the driving nor the sky's and the ground's colors,
@@ -1817,18 +1821,19 @@ A stage's change, its sky and its road's and ground's colors, runs over the stre
 changes them (K, 2026-10-29): from where the original begins changing its sky, road or ground to where it has changed
 them all, a part it changes over time taken as the distance its top speed covers in that time (each chapter's top speed,
 tick and metres a position), a change made at once of length 0. Where a change begins before the one before it has
-ended, the two are one, from the earliest start to the latest end, mixing from the set before the first to the set
-after the last, the sets between not shown (`joinedChanges`). WEC LE MANS 24's changes each run over the whole stretch
-from the gate its program steps its time at to the next, which its original's take almost throughout (K, 2026-12-12,
-2026-12-14, [its times of day on its race](wec-le-mans-24/road-data.md#its-times-of-day-on-its-race)). The environment's knot starts the stretch and its
-`transition` is its length; the sky changes by lines and the colors by color pairs over it ([Image
-assets](../image-assets.md#background-transitions)). Each set of the road's and the ground's colors runs from one change of
-the sky to the next, a change's own stretch mixing from the set before it (`colorStretches`, `stretchColor`). A color
-pair is the old and the new colors of the change in force where it lies. Each chapter gives its program's addresses. The
-sets are the original's stages' road and ground colors; a place's color (K, 2026-10-21, 2026-10-27, 2026-10-29) is not
-one of them: it keeps its own ends and changes at once. While the original's background fades from one to another, the brighter one's sky shows; a dark sky shows only
-where the original's background is wholly dark (K, 2026-10-27). FINAL LAP 2's changes of its front by sections along a
-lap are laid as its sky's changes ([its skies](final-lap-2/road-data.md#its-skies)).
+ended, the two are one, from the earliest start to the latest end, mixing from the set before the first to the set after
+the last, the sets between not shown (`joinedChanges`). WEC LE MANS 24's changes each run over the whole stretch from
+the gate its program steps its time at to the next, which its original's take almost throughout (K, 2026-12-12,
+2026-12-14, [its times of day on its race](wec-le-mans-24/road-data.md#its-times-of-day-on-its-race)). The environment's
+knot starts the stretch and its `transition` is its length; the sky changes by lines and the colors by color pairs over
+it ([Image assets](../specifications/image-assets.md#background-transitions)). Each set of the road's and the ground's
+colors runs from one change of the sky to the next, a change's own stretch mixing from the set before it
+(`colorStretches`, `stretchColor`). A color pair is the old and the new colors of the change in force where it lies.
+Each chapter gives its program's addresses. The sets are the original's stages' road and ground colors; a place's color
+(K, 2026-10-21, 2026-10-27, 2026-10-29) is not one of them: it keeps its own ends and changes at once. While the
+original's background fades from one to another, the brighter one's sky shows; a dark sky shows only where the
+original's background is wholly dark (K, 2026-10-27). FINAL LAP 2's changes of its front by sections along a lap are
+laid as its sky's changes ([its skies](final-lap-2/road-data.md#its-skies)).
 
 ### Skies that come in as the road turns
 
@@ -1847,12 +1852,12 @@ Every original's course has a car grid (`grid`) and a bike grid (`bikeGrid`), th
 as many slots as a run's competitors, listed from the start line back (K, 2026-10-25 and 2026-11-05; `ruleGrid`, the
 start gate of both grids by it `startGate`, which every original's conversion uses). FREE PLAY and TIME ATTACK fill a
 grid from the front, the rivals first and the player behind them; a RACE's entries take the slots its class gives
-them ([Run setup](../content-and-gameplay.md#run-setup)).
+them ([Run setup](../specifications/content-and-gameplay.md#run-setup)).
 
 A kind's grid body, which the rules below make room for, is a constant of the run rules (`GRID_BODIES`, K,
 2026-12-02): a car 6 m long and 2.15 m wide, a bike 2.4 × 0.9 m. It is not read from the vehicle catalog. A vehicle
 longer or wider than its kind's stands on no grid: it runs in traffic and stands parked, but no class runs it
-([Run setup](../content-and-gameplay.md#run-setup)).
+([Run setup](../specifications/content-and-gameplay.md#run-setup)).
 
 1. **The start line.** On a circuit, its line: a grid's front slot stands where its original's front place does, but
    never nearer the line than half its kind's grid body, so that no body crosses the line at GO; an original's grid
@@ -1902,7 +1907,7 @@ before the finish (the format keeps it in the course's last Section), at the mid
 longer than 4 m (twice `GATE_ROOM`), else of the longest such stretch (their lengths to the micrometre, as the format writes them; of equal ones the
 earliest), its middle more than 2 m from a gate; failing that, on from that stretch's middle by half metres until it is.
 The format refuses a Section whose ground beyond the road stops being one-to-one
-([Architecture](../architecture.md#plan-authority)).
+([Architecture](../specifications/architecture.md#plan-authority)).
 
 ## The canon and its check
 
@@ -1916,16 +1921,17 @@ set and the repository's fixed tables (`tools/originals/shared/`'s `ground-table
 empty place it writes the committed files. The zips are [the
 originals'](#the-originals), MAME's sets, whose ROMs and CRC-32s are each original's ROM set section's.
 
-`npm run road-data -- originals` ([Development](../development.md#road-data-commands)) runs every original's conversion in
-the register's order, each finding its zips in its ROM directory. A conversion takes its original's ROM set alone
-and gives its outputs and its report (`Conversion`); its command reads the zips, which its report names, and compares
-the outputs. A conversion's outputs are the files it writes, whatever their names: its courses, the boards and
+`npm run road-data -- originals` ([Development](../guide/development.md#road-data-commands)) runs every original's
+conversion in the register's order, each finding its zips in its ROM directory. A conversion takes its original's ROM
+set alone and gives its outputs and its report (`Conversion`); its command reads the zips, which its report names, and
+compares the outputs. A conversion's outputs are the files it writes, whatever their names: its courses, the boards and
 pictures their objects show and its skies, each by its path in the originals' place, `content/originals/`
-(`conversion`); a course is the format's document, its Positions normalized, as the course format admits it. One part settles them all (`original-outputs`): it compares
-every output with its committed file and names every one that differs or is missing. An original's own command writes
-nothing: it fails where one does. `originals` alone writes, once every original is raised, those that differ,
-together, as every command writes `content/` ([Development](../development.md#reading-and-writing-content)), or with
-`--check` none. Both report a conversion in one form: its result with its outputs' count and the changed and missing ones.
+(`conversion`); a course is the format's document, its Positions normalized, as the course format admits it. One part
+settles them all (`original-outputs`): it compares every output with its committed file and names every one that differs
+or is missing. An original's own command writes nothing: it fails where one does. `originals` alone writes, once every
+original is raised, those that differ, together, as every command writes `content/`
+([Development](../guide/development.md#reading-and-writing-content)), or with `--check` none. Both report a conversion
+in one form: its result with its outputs' count and the changed and missing ones.
 
 `originals` judges the raise once (`concludeOriginals`): it is sound when every conversion has run, none has failed,
 no two write one file (each such file is named with both) and K's table judges only pictures some original draws (each
@@ -1936,13 +1942,13 @@ removed, or with `--check` named. Each conversion's result is one line of JSON; 
 differing) is reported on its line and the rest still run, and the command then ends with a failure. The last line
 says whether it wrote, and names the files no conversion writes and the courses whose document or pictures changed,
 whose identities may change with them: their measured products are made again with `npm run measure -- generate`
-([Measured products](../development.md#measured-products)).
+([Measured products](../guide/development.md#measured-products)).
 
 The grades' pieces are the repository's (`tools/originals/shared/screen-pieces.json`): the commands read them and do not
 solve them ([Profile from the original's screen](#profile-from-the-originals-screen)).
 
-The local originals of the recordings are not raised by it: `outrun-sounds` writes them, with ffmpeg
-([Local originals](../development.md#local-originals)). The dumps (`<original>-read`) are research's, not the courses'.
+The local originals of the recordings are not raised by it: `outrun-sounds` writes them, with ffmpeg ([Local
+originals](../guide/development.md#local-originals)). The dumps (`<original>-read`) are research's, not the courses'.
 Neither the research tools nor K's local kit (its harnesses and decrypting code) is needed to raise the courses.
 
 ### The read account

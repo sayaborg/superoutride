@@ -41,15 +41,16 @@ records the cycle.
 
 ## Pictures
 
-Drawn from its shape recipe ([Shape solids](../image-assets.md#shape-solids)), provisional: the shape is a visual
-estimate, not a dimensioned historic drawing ([pictures of the racing vehicles](README.md#racing-vehicles)).
+Drawn from its shape recipe ([Shape solids](../specifications/image-assets.md#shape-solids)), provisional: the shape is
+a visual estimate, not a dimensioned historic drawing ([pictures of the racing vehicles](README.md#racing-vehicles)).
 
 ## Evidence
 
 Its source record is the [numeric ledger](MCLAREN_MP4_4.csv): for each numeric mechanics and sound field but the
-exhaust's diameter and tubes ([Audio](../audio.md#observations-and-engine-sounds)), its original value and unit, source
-section, selected condition, conversion, confidence and uncertainty. Read on 2026-10-22, but for Honda's WGP, RACERS,
-MP4/4 and RA168E pages, which returned HTTP 403, were **not read** and are not counted as confirmation:
+exhaust's diameter and tubes ([Audio](../specifications/audio.md#observations-and-engine-sounds)), its original value
+and unit, source section, selected condition, conversion, confidence and uncertainty. Read on 2026-10-22, but for
+Honda's WGP, RACERS, MP4/4 and RA168E pages, which returned HTTP 403, were **not read** and are not counted as
+confirmation:
 
 | Reference                                                                                                                                                                                | Observed evidence and limit                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

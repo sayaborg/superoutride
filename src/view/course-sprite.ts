@@ -13,10 +13,10 @@ interface CourseSpriteAuthoring {
 
 /**
  * Where a picture's shadow lies on the road: its base point's station and lateral on the ruler the picture is read by,
- * where its shadow's base point lies ([Shadows](../../docs/architecture.md#shadows)), and how far the picture's base
- * point is raised above the ground there (`raise`, negative sunk into it): a fixed object's `groundOffset`, a flying
- * object's height, a vehicle's underside's. A shadow lies on the ground whatever `raise`: the road's light moves a cast
- * shadow by it, and a shadow drawn with its picture lies beneath its base point.
+ * where its shadow's base point lies ([Shadows](../../docs/specifications/architecture.md#shadows)), and how far the
+ * picture's base point is raised above the ground there (`raise`, negative sunk into it): a fixed object's
+ * `groundOffset`, a flying object's height, a vehicle's underside's. A shadow lies on the ground whatever `raise`: the
+ * road's light moves a cast shadow by it, and a shadow drawn with its picture lies beneath its base point.
  */
 export interface SpriteShadowPlace {
   readonly s: number;
@@ -41,8 +41,9 @@ interface CourseSpritePlace {
   heading?: number;
   /**
    * A course picture's lateral on its ruler, with its road heading: it stands to its base point and lays its rows below
-   * it and an image that all lies on the road there ([Pictures on the road](../../docs/architecture.md#pictures-on-the-road),
-   * `layOnGround`). A picture without one folds at its base point.
+   * it and an image that all lies on the road there ([Pictures on the
+   * road](../../docs/specifications/architecture.md#pictures-on-the-road), `layOnGround`). A picture without one folds
+   * at its base point.
    */
   l?: number;
   /** A course picture's place among the Route's pictures, by which the pictures lying on the ground lie (`lyingOrder`). */

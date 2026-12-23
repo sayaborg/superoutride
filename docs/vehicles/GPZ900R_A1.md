@@ -121,11 +121,11 @@ through the solver of that time:
 
 ## Pictures
 
-Drawn from its shape recipe ([Shape solids](../image-assets.md#shape-solids)), provisional ([pictures of the road
-motorcycles](README.md#road-motorcycles)). It has a red/gray full fairing and rectangular light, the visual single-shock
-layout and two stock-style silencers. Its front and rear brake discs use the provisional 280/270 mm secondary-source
-diameters, and it retains the provisional 38 mm fork diameter despite conflicting secondary 39 mm reports: a visual
-authoring choice, not a suspension-data change.
+Drawn from its shape recipe ([Shape solids](../specifications/image-assets.md#shape-solids)), provisional ([pictures of
+the road motorcycles](README.md#road-motorcycles)). It has a red/gray full fairing and rectangular light, the visual
+single-shock layout and two stock-style silencers. Its front and rear brake discs use the provisional 280/270 mm
+secondary-source diameters, and it retains the provisional 38 mm fork diameter despite conflicting secondary 39 mm
+reports: a visual authoring choice, not a suspension-data change.
 
 Source image actually inspected: Kawasaki ZX900-A1 manufacturer manual model-identification left/right views, printed
 1-5, PDF page 12 in `https://manualplace.com/lib/kawasaki-gpz900r-1984-1990-workshop-manual-sample.pdf`.
@@ -133,7 +133,8 @@ Source image actually inspected: Kawasaki ZX900-A1 manufacturer manual model-ide
 ## Evidence
 
 Its source record is the [numeric ledger](GPZ900R_A1.csv): for each numeric mechanics and sound field but the exhaust's
-diameter and tubes ([Audio](../audio.md#observations-and-engine-sounds)), its original value, source and conversion.
+diameter and tubes ([Audio](../specifications/audio.md#observations-and-engine-sounds)), its original value, source and
+conversion.
 
 | Source                                                                                                                                                | Pages or section read                                                       | What it establishes and limits                                                                                                                                                                                                                                                 |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

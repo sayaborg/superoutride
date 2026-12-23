@@ -6,7 +6,7 @@
 import { programImage } from '../cpu/program-words.js';
 import type { RomSet, RomSource } from '../shared/rom-set.js';
 
-/** Where POLE POSITION II's ROMs come from: MAME's `polepos2` ([Development](../../../docs/development.md#road-data-commands)). */
+/** Where POLE POSITION II's ROMs come from: MAME's `polepos2` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const POLE_POSITION_II_ROMS: RomSource = Object.freeze({
   original: 'pole-position-ii',
   sets: Object.freeze(['polepos2']),

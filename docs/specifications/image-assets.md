@@ -167,7 +167,7 @@ row's own station, so a color is fixed to its place on the road and moves with i
 a pair that changes keeps a second, its pairs at their old colors, and a row within a change mixes the two before it rounds a pixel.
 
 A knot whose map is the same picture as the one in force changes nothing. The
-[course scene](../src/view/course-scene.ts) draws the sky from the readers' `skyAt` at the point the camera follows.
+[course scene](../../src/view/course-scene.ts) draws the sky from the readers' `skyAt` at the point the camera follows.
 
 ## Text tiles
 
@@ -206,11 +206,11 @@ the space, must have only index 0: it is the empty tile.
 | 660–665  | `TIRES_BIKE_0`…`_5`                            | The same for a bike                                                                                                          |
 
 The fonts, the signal lamp, the segment digits and the road arrow are the [HUD design sources](#hud-design-sources)'. The other part tiles
-are drawn by the HUD tiles command ([Development](development.md#hud-tiles-command)), which writes them in place:
+are drawn by the HUD tiles command ([Development](../guide/development.md#hud-tiles-command)), which writes them in place:
 
 - A meter cell is 4 pixels high with 2 pixels clear above and below; `METER_a_b` serves a meter filled from the left
   with its cut part (slot 4) at the fill's end, and `METER_RIGHT_k` a meter filled from the right.
-- The tachometer ([tachometer](../src/image/tachometer.ts)) is 26 italic bars over 10×3 tiles (80×24 pixels),
+- The tachometer ([tachometer](../../src/image/tachometer.ts)) is 26 italic bars over 10×3 tiles (80×24 pixels),
   standing on the bottom row: bar `i` (0–25) is `h(i) = 4 + round(20*(i/25)^2)` pixels high, and its pixel at height
   `k` (0 at the bottom) occupies columns `3i + floor(k/8)` and `3i + 1 + floor(k/8)`, a lean of one pixel per 8 rows
   whose right edge reaches pixel 79. A tile holds at most two colors, the first in slots 1–7 and the second in 8–14:
@@ -220,7 +220,7 @@ are drawn by the HUD tiles command ([Development](development.md#hud-tiles-comma
   the 30 tiles that hold part of a bar have patterns: one for each state they reach (the number of their bars lit and
   where the color split falls among them, with fuel cut latched or not), identical patterns saved once, tile by tile
   in order of first use, so the HUD finds a state's pattern by the same rule.
-- The tire gauge ([tire gauge](../src/image/tire-gauge.ts)) is 16×24 pixels over 2×3 tiles, the author's figure of
+- The tire gauge ([tire gauge](../../src/image/tire-gauge.ts)) is 16×24 pixels over 2×3 tiles, the author's figure of
   the axles from above by the vehicle's form: tires 4×6 pixels in slot 2 and lines 2 pixels wide in slot 3, every
   other pixel beside one of them, diagonals included, the slot 1 outline. A car's tires stand at pixel columns 1–4 and
   11–14, the front at rows 1–6 and the rear at 17–22, each axle a line in columns 6–9 between its tires (rows 3–4 and
@@ -337,7 +337,7 @@ saved editable value; mask/crop edits leave it in place until explicit regenerat
 
 ## Sprite operations
 
-The sprite operations are functions over the content store, which the sprite command ([`npm run sprite`](development.md#sprite-command)) calls. Each reads documents and returns new ones, which the caller saves as one change set. They make course images; vehicle pictures come from
+The sprite operations are functions over the content store, which the sprite command ([`npm run sprite`](../guide/development.md#sprite-command)) calls. Each reads documents and returns new ones, which the caller saves as one change set. They make course images; vehicle pictures come from
 their own generator ([Vehicle sprite sets](#vehicle-sprite-sets)).
 
 **Sources and recipes.** A source image and its recipe are production-only data: `content/sprite-sources/<name>.png`
@@ -373,7 +373,7 @@ new image. A source's name is letters, digits, `-` and `_`, from a letter or dig
 which names a reflection alone (`spriteSourceNameFault`): so each image has one source that writes it, and an import
 that no longer mirrors removes the reflection it made. The import admits its name by that rule before anything is written. Naming it in a course is the course's edit. Every course image with a source under `sprite-sources/` is
 that source's import, byte for byte: a change to the import or to a source imports its images again in the same
-change, and the sprite command's check ([Development](development.md#sprite-command)) fails naming each image that is not.
+change, and the sprite command's check ([Development](../guide/development.md#sprite-command)) fails naming each image that is not.
 
 **Generation input.** `generationInput` makes a picture's input and guide for K's generation: its frame in its colors
 enlarged by nearest neighbour by the whole factor nearest to 1024 px on its longer side (`GENERATION_INPUT_SIZE`), and
@@ -482,7 +482,7 @@ bottom, each `width` lowercase hexadecimal digits, one index per texel: `0` tran
 image: the lean from vertical, in degrees in (0, 90], of the rider-and-machine centre-of-mass line that its outermost
 bank images depict. Bank selection divides the vehicle's displayed lean by it.
 
-Admission ([`vehicle-sprite-library.ts`](../src/vehicle/vehicle-sprite-library.ts)) checks each set once, by its own
+Admission ([`vehicle-sprite-library.ts`](../../src/vehicle/vehicle-sprite-library.ts)) checks each set once, by its own
 rules: its format and version; 1 to 8 palettes of 14 colors and both lamp colors; every picture has every size; every
 size has its shadow, whose anchor differs from the picture's by whole texels; and every grid cell names a picture, every
 picture filling one. No rule spans two sets. Vehicle admission checks form-specific bank dimensions and default-color
@@ -501,12 +501,12 @@ Whether a set can be made again is whether a vehicle that names it has its recip
 `content/vehicles/<ID>/pictures.json`. Any number of vehicles may name one set, made again or not; one of them alone has
 the recipe, which the build checks.
 
-- **A set with a recipe** is made by one command, `npm run pictures -- <ID>` ([Development](development.md#pictures-command)),
+- **A set with a recipe** is made by one command, `npm run pictures -- <ID>` ([Development](../guide/development.md#pictures-command)),
   from the source its recipe names: a model, by its branch, commit and SHA-256 ([Model solids](#model-solids)), whose
   branch is an original and is never deleted (`npm run check:models` checks that all are there); or shapes the recipe holds ([Shape solids](#shape-solids)).
 - **A set without a recipe** is an original itself: nothing in the repository makes it again, so it is not removed or
   written over until a recipe's set takes its place. They are five: `golf-gti-16v`, from [four
-  drawings](vehicles/GOLF_GTI_16V.md#pictures); `vfr750r`, from [a 3D model](vehicles/VFR750R.md#pictures); and three
+  drawings](../vehicles/GOLF_GTI_16V.md#pictures); `vfr750r`, from [a 3D model](../vehicles/VFR750R.md#pictures); and three
   provisional ones, `fxrt-sport-glide`, `px200e-arcobaleno` and `r80-gs-paris-dakar`, drawn by code for an earlier
   camera and converted mechanically: their size `k` is the reduction at octave `k` of a full-size picture whose anchor
   sits at the vehicle's base point (where a camera 1.75 m up and 6 m behind its ground line sees half the vehicle's
@@ -521,7 +521,7 @@ The content build derives one vehicle sprite index from the sets it has admitted
 `sprites`, `superoutride.vehicle-sprite-index`): `{format, version, sets: [{id, colors, bankVariants}]}`, each
 set's facts (`VehicleSpriteSetFacts`) in the order the build read them: its name, its color names in declaration order
 and its bank count. The sets are its only source, so a set and its entry always agree. Admission
-([`vehicle-sprite-index.ts`](../src/content/vehicle-sprite-index.ts)) requires every delivered set indexed once and no
+([`vehicle-sprite-index.ts`](../../src/content/vehicle-sprite-index.ts)) requires every delivered set indexed once and no
 other, 1 to 8 colors, each named once, and a whole bank count of at least 1. Vehicles, series and runs read a set's
 facts from the index; only what draws a vehicle reads the set.
 
@@ -529,7 +529,7 @@ facts from the index; only what draws a vehicle reads the set.
 
 A generated set is made from a vehicle's solid, the surface points of its shapes or its model, by a recipe in the
 vehicle's folder, `pictures.json`: production-only data, which the build does not deliver. `npm run pictures -- <ID>`
-([Development](development.md#pictures-command)) writes the set, `content/sprites/<set>.json`; the same recipe, model,
+([Development](../guide/development.md#pictures-command)) writes the set, `content/sprites/<set>.json`; the same recipe, model,
 vehicle mechanics document and camera definition always give the same file. A saved set is the authority for its
 vehicle's pictures, and the command replaces a saved set only when told to.
 
@@ -554,7 +554,7 @@ farthest as much farther: its top is where the solid's top shows highest, at its
 than the camera and at its nearest when it is taller, so that no picture is cut; the frame's empty edges are trimmed.
 
 The generator's fixed values are author values, neither derived from a model nor recipe fields: a lamp shows when it fills at least 2 % of a texel (`LAMP_SHOWS`); and the light's sun
-direction, gloss and sky values ([`vehicle-pictures.ts`](../tools/graphics/vehicle-pictures.ts)).
+direction, gloss and sky values ([`vehicle-pictures.ts`](../../tools/graphics/vehicle-pictures.ts)).
 
 **Palette.** The 14 slots are, in order, `slots.body` body colors from the highlight to the darkest, `slots.neutral`
 neutrals from dark to light, the dark and the light glass color, and `slots.accent` accents. A paint texel takes the
@@ -571,7 +571,7 @@ rule, sizes 1 to 4 turn each lamp's fullest texel into a lamp texel when no texe
 
 A set can be drawn from an authored shape: a shape recipe,
 `superoutride.vehicle-shape-recipe`, saved as the vehicle's `pictures.json`, which
-`npm run pictures -- <ID>` ([Development](development.md#pictures-command)) takes as it takes a model's:
+`npm run pictures -- <ID>` ([Development](../guide/development.md#pictures-command)) takes as it takes a model's:
 
 ```text
 {format, version, yawVariants: 64, spacing: 0.008, banks?: {count: 7, degrees: 45},
@@ -581,8 +581,8 @@ A set can be drawn from an authored shape: a shape recipe,
 ```
 
 A shape is one of three kinds, each drawn by its own maker of surfaces
-([`road-bike-shapes.ts`](../tools/graphics/road-bike-shapes.ts),
-[`racing-vehicle-shapes.ts`](../tools/graphics/racing-vehicle-shapes.ts)) about the mechanics document's axles, wheel
+([`road-bike-shapes.ts`](../../tools/graphics/road-bike-shapes.ts),
+[`racing-vehicle-shapes.ts`](../../tools/graphics/racing-vehicle-shapes.ts)) about the mechanics document's axles, wheel
 radii, tracks, overall width and, for a formula car, its length and height: a period road motorcycle with an
 anonymous rider, a formula car, and a racing motorcycle with a tucked rider. Every part in which one vehicle of a kind
 differs from another is a field of its `shape`, by name, and the maker branches on those fields alone, never on which
@@ -590,7 +590,7 @@ vehicle it draws; materials are named from the kind's own set (`black`, `dark`, 
 `paint`, the body, which each color replaces). The shapes are original provisional geometry, visual estimates rather
 than measured drawings.
 
-The surfaces are deterministic samples ([`procedural-vehicle-solid.ts`](../tools/graphics/procedural-vehicle-solid.ts))
+The surfaces are deterministic samples ([`procedural-vehicle-solid.ts`](../../tools/graphics/procedural-vehicle-solid.ts))
 of boxes, ellipsoids, capped cylinders and wheels, a `spacing` apart, in metres about the base point, each with its
 color and outward normal and classified as paint, glass, brake lamp or neither for the palette and lamp rules above. With `banks`, the
 shape is banked into `count` images (odd) evenly over ±`degrees`, from leaning left to leaning right, about its
@@ -606,11 +606,11 @@ A set can be made from a GLB model. A set made from a GLB
 model keeps its recipe here and not its model (K, 2026-11-16): the model is kept off main, on K's branch
 `codex/<name>-glb-source` (a draft never merged, so no merge deletes it), and the recipe names it by its SHA-256 and its
 `source`, the branch, a fixed commit of it and the file's path there. `npm run pictures -- <ID> [replace]`
-([Development](development.md#pictures-command)) takes this path when `pictures.json` is a model recipe: it fetches that
+([Development](../guide/development.md#pictures-command)) takes this path when `pictures.json` is a model recipe: it fetches that
 commit from `origin` and reads the file, or takes the file `--model` gives, and refuses a model of another SHA-256.
 The saved set is the authority for its pictures; the build, the tests and CI never read a model.
 
-The model ([`glb-model.ts`](../tools/graphics/glb-model.ts)) is read as glTF 2.0 binary: its default scene's triangle
+The model ([`glb-model.ts`](../../tools/graphics/glb-model.ts)) is read as glTF 2.0 binary: its default scene's triangle
 primitives through their nodes' transforms, each material's base color texture (PNG) and factor, and for a recipe with a
 glossy finish (below) its roughness (the metallic-roughness texture's green times `roughnessFactor`) and
 occlusion (the occlusion texture's red, the share of its surroundings a point sees, brought towards 1 by its
@@ -762,14 +762,14 @@ the base point, half the square's side) is a step cell, and a texel whose role's
 `steps.share` of them is drawn in the shade color. The picture's outline gets no such line: cells outside the vehicle
 count for nothing. The order is the roles, the shade shares, the step lines, the isolated texels, the kept role.
 
-Each vehicle's page ([The vehicles](vehicles/README.md)) holds its model, paints, wheels, light and liveries.
+Each vehicle's page ([The vehicles](../vehicles/README.md)) holds its model, paints, wheels, light and liveries.
 
 ## HUD picture generator
 
 The HUD pictures are drawn from sources saved under `content/hud-picture-sources/`: `recipes.json` and one source
 `<name>.png` for each picture it names. They are production-only data, which the build does not deliver; the sources
 are pictures K generated and holds the rights to. `npm run hud-tiles`
-([Development](development.md#hud-tiles-command)) draws every picture and writes them into the
+([Development](../guide/development.md#hud-tiles-command)) draws every picture and writes them into the
 [text tiles](#text-tiles) in place of those they held; the same sources and recipes always give the same pictures.
 
 **Recipes.** `superoutride.hud-picture-recipes`:
@@ -816,7 +816,7 @@ used here.
 ## HUD design sources
 
 The fonts' and HUD parts' drawn pixels are saved as given under `content/hud-design-sources/`. They are
-production-only data, which the build does not deliver; the [HUD tiles command](development.md#hud-tiles-command)
+production-only data, which the build does not deliver; the [HUD tiles command](../guide/development.md#hud-tiles-command)
 admits them and writes them into the [text tiles](#text-tiles) in place. Each JSON source names its characters or
 parts and holds 64 palette slots per 8×8 tile, row by row; a character list must name the text tiles' characters in
 their order, and a slot outside a source's slots does not admit. A source palette holds 16 RGB555 colors, as the text tiles save them. The
@@ -852,7 +852,7 @@ demo shows (K, 2026-11-09); until it is made, the title logo placed in a picture
 clear elsewhere, stands for it. Like a series image, it is FREE PLAY's card on the scaled plane, over the demo alone
 on SELECT SERIES (K, 2026-11-19).
 
-**Generator.** `npm run screen-pictures` ([Development](development.md#screen-pictures-command)) draws every screen
+**Generator.** `npm run screen-pictures` ([Development](../guide/development.md#screen-pictures-command)) draws every screen
 picture from production-only sources that the build does not deliver: `content/screen-picture-sources/recipes.json`
 and one `<name>.png` for each picture it names. K generated the sources and holds the rights to them. The same sources
 and recipes always give the same pictures.

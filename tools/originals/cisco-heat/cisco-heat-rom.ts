@@ -6,7 +6,7 @@
 import { programImage } from '../cpu/program-words.js';
 import type { Rom, RomSet, RomSource } from '../shared/rom-set.js';
 
-/** Where CISCO HEAT's ROMs come from: MAME's `cischeat` ([Development](../../../docs/development.md#road-data-commands)). */
+/** Where CISCO HEAT's ROMs come from: MAME's `cischeat` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const CISCO_HEAT_ROMS: RomSource = Object.freeze({ original: 'cisco-heat', sets: Object.freeze(['cischeat']) });
 
 /** The main program's first set of ROMs: one pair of 256 KiB ROMs, its even and its odd bytes from 0. */

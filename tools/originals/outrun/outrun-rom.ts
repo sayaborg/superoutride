@@ -2,7 +2,7 @@ import { programImage } from '../cpu/program-words.js';
 import { spriteWordSets, tilePlanes } from '../sega-16/rom-images.js';
 import type { Rom, RomSet, RomSource } from '../shared/rom-set.js';
 
-/** Where OUTRUN's ROMs come from: MAME's `outrun` ([Development](../../../docs/development.md#road-data-commands)). */
+/** Where OUTRUN's ROMs come from: MAME's `outrun` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const OUTRUN_ROMS: RomSource = Object.freeze({ original: 'outrun', sets: Object.freeze(['outrun']) });
 
 /** The ROMs' sizes: a program's half, a tile ROM, a sprite ROM, the road ROM, a sound ROM. */

@@ -18,11 +18,11 @@ import type { VehiclePicture, VehiclePictureSize, VehicleSpriteSet } from './veh
 
 /**
  * The sizes every vehicle picture has: size `k` from 0 (full size) to 5, the size the farthest rendered depth selects
- * ([Image assets](../../docs/image-assets.md#picture-contract)).
+ * ([Image assets](../../docs/specifications/image-assets.md#picture-contract)).
  */
 export const VEHICLE_PICTURE_SIZES = 6;
 
-/** The most colors a vehicle sprite set declares ([Image assets](../../docs/image-assets.md#vehicle-sprite-sets)). */
+/** The most colors a vehicle sprite set declares ([Image assets](../../docs/specifications/image-assets.md#vehicle-sprite-sets)). */
 export const MOST_VEHICLE_COLORS = 8;
 
 /** One frame as saved: its extent, its anchor and its rows, top first, one hexadecimal digit (`0`–`f`) per index. */

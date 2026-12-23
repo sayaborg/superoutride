@@ -6,7 +6,7 @@ import { createSteeringRule, STEERING_REFERENCES, type SteeringRule } from '../v
 
 /**
  * The browser's player record: its settings and its records, each a versioned storage entry of its own; see
- * [Browser operation](../../docs/browser.md#player-record).
+ * [Browser operation](../../docs/specifications/browser.md#player-record).
  */
 const SETTINGS_ENTRY = { key: 'super-outride-settings', version: 1 };
 const RECORDS_ENTRY = { key: 'super-outride-time-attack', version: 1 };
@@ -15,8 +15,8 @@ export type VolumeName = (typeof VOLUME_NAMES)[number];
 const CAMERA_YAW_SOURCES: readonly CameraYawSource[] = ['FACING', 'MOVING'];
 const VEHICLE_FORMS: readonly VehicleForm[] = ['car', 'bike'];
 /**
- * How finely the scene is drawn ([Browser](../../docs/browser.md#display-and-scheduling)): each step's `m`, the scene
- * frame being 4m × 3m pixels, no finer than the display shows; `MAX` the display's own pixels.
+ * How finely the scene is drawn ([Browser](../../docs/specifications/browser.md#display-and-scheduling)): each step's
+ * `m`, the scene frame being 4m × 3m pixels, no finer than the display shows; `MAX` the display's own pixels.
  */
 export const RESOLUTIONS = Object.freeze({
   '320x240': 80,

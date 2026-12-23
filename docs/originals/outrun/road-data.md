@@ -503,8 +503,8 @@ Each course's backgrounds keep their image, horizon row (320, the sky picture's)
 
 ## Voices and effects
 
-`npm run road-data -- outrun-sounds` writes the original's PCM voices and effects as the
-[local originals](../../development.md#local-originals) of this game's recordings (AAC-LC, 44.1 kHz, mono, by ffmpeg,
+`npm run road-data -- outrun-sounds` writes the original's PCM voices and effects as the [local
+originals](../../guide/development.md#local-originals) of this game's recordings (AAC-LC, 44.1 kHz, mono, by ffmpeg,
 bit-exact for one version of it):
 
 - **Commands.** The main program sends sound commands through 0x56D4. A command from 0x81 starts the sequence its
@@ -538,22 +538,22 @@ game's.
 
 ## Dump
 
-`npm run research -- outrun-read` ([Development](../../development.md#road-data-commands)) checks and reads the ROM zip and
-writes `superoutride.outrun-road-data`, `outrun.json` in the dump directory: the ROMs' names and CRCs; every
+`npm run research -- outrun-read` ([Development](../../guide/development.md#road-data-commands)) checks and reads the
+ROM zip and writes `superoutride.outrun-road-data`, `outrun.json` in the dump directory: the ROMs' names and CRCs; every
 stage (number, block, colors as words and RGB555, its sky's and ground's numbers, curves, widths and heights, scenery,
 road path); the fork stretch and the goal stretches with their paths; the height tables and scenery types their points
 name. It refuses a stage whose path does not turn 0° or ±360° over its length, and prints each stage's counts, points
 past its end, its path's offset against its curves, and each curve's radius against the one its aligned path measures,
 positions over its heading change two positions in from either end (a join spreads its turn over a position or two).
-`npm run research -- outrun-hills` writes each stage's road top by the [hills](../README.md#hills) at every
-quarter position, `hills-<stage>.json` beside the dump, the holds counted at `--kmh` (the top speed unless told), and
-prints each height point's highest and lowest top: under kind 4's raised base some of stage 0x3B's tables put the
-road's top at or above the screen's top. It is OUTRUN's alone: TURBO OUTRUN draws its hills by the same
-procedure, which its conversion runs from its ROMs as OUTRUN's does, without a dump.
+`npm run research -- outrun-hills` writes each stage's road top by the [hills](../README.md#hills) at every quarter
+position, `hills-<stage>.json` beside the dump, the holds counted at `--kmh` (the top speed unless told), and prints
+each height point's highest and lowest top: under kind 4's raised base some of stage 0x3B's tables put the road's top at
+or above the screen's top. It is OUTRUN's alone: TURBO OUTRUN draws its hills by the same procedure, which its
+conversion runs from its ROMs as OUTRUN's does, without a dump.
 
 ## Course documents
 
-The conversion ([Development](../../development.md#road-data-commands)) reads the ROM set above and makes
+The conversion ([Development](../../guide/development.md#road-data-commands)) reads the ROM set above and makes
 [OUTRUN's roads](#outruns-roads) in `content/originals/courses/`. CI holds no ROM, so the documents are committed; edit the conversion, not the documents.
 
 The conversion (its version `CONVERSION_VERSION`) fits nothing to footage. Its road is a public road whose middle lies
@@ -609,17 +609,16 @@ width](../README.md#the-ground-beside-the-road): each stretch's by its ground's 
 LAKESIDE and DESOLATION HILL `SAND` by K's table. An edge band beyond the lanes is `KERB` on the stages whose edge
 stripes are two colors, neither the surface's ([Kerbs](../README.md#kerbs)): DEVIL'S CANYON and AUTOBAHN.
 
-The lanes driven (`drivenLanes`) are the lanes over two roads' rule ([Two roads](../README.md#two-roads)) from
-this road's picture: its lane lines' middle 71, its outer lanes' outer edge the outer lines' middle at 212 and its half
-width 250. a and f are always an outer lane, 141 units (3.575 m), and b and e, where both a road's lane lines show, its
-middle lane, 142 (3.6 m); where the roads part, the road taken's lanes and the road coming in's widen to those, its
-middle lane 142 and the others 141. So at 212 the lanes are the two roads' own, and at w = 72, where four lanes show for
-kilometres (SEASIDE TOWN, OLD CAPITAL), c and d are 1 unit (2.5 cm) wide, between the middle line's sides, as every lane
-is measured between its lines' middles; a lane narrower than a vehicle is not there for it ([Lanes and the racing
-line](../../content-and-gameplay.md#lanes-and-the-racing-line)). The visible lines come from the two roads' picture, not the
-lanes. A lane or median 0 throughout a Section is
-left out. Each width, and the centre lane's centre, is written at the road width's corners and wherever its rule
-changes slope, as its rule gives it, knots in line dropped.
+The lanes driven (`drivenLanes`) are the lanes over two roads' rule ([Two roads](../README.md#two-roads)) from this
+road's picture: its lane lines' middle 71, its outer lanes' outer edge the outer lines' middle at 212 and its half width 250. a and f are always an outer lane, 141 units (3.575 m), and b and e, where both a road's lane lines show, its middle
+lane, 142 (3.6 m); where the roads part, the road taken's lanes and the road coming in's widen to those, its middle lane
+142 and the others 141. So at 212 the lanes are the two roads' own, and at w = 72, where four lanes show for kilometres
+(SEASIDE TOWN, OLD CAPITAL), c and d are 1 unit (2.5 cm) wide, between the middle line's sides, as every lane is
+measured between its lines' middles; a lane narrower than a vehicle is not there for it ([Lanes and the racing
+line](../../specifications/content-and-gameplay.md#lanes-and-the-racing-line)). The visible lines come from the two
+roads' picture, not the lanes. A lane or median 0 throughout a Section is left out. Each width, and the centre lane's
+centre, is written at the road width's corners and wherever its rule changes slope, as its rule gives it, knots in line
+dropped.
 
 ### Pieces
 

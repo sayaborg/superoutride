@@ -189,32 +189,32 @@ drawn: unavoidable replacements, the dirt road one color still. A Section writes
 ### Its skies
 
 Each course's skies are its tile layers' three bands ([research notes](research.md#the-sky)), baked by [Sky
-baking](../README.md#sky-baking): each band 768 pixels, two copies a turn, at 0.979 its size across and down,
-its column 175 at the screen's middle where the road vanishes at the start, the far band's read and the nearer bands'
-taken as the far band's (their scrolls 0 there, as the far band's; not read). The far band faces the sky. Where no band lies, black, the
-palette's entry 0, above the horizon, and the [farthest ground's color](../README.md#the-color-below-a-skys-horizon)
-below it. At this game's camera on level road 120 of the sky's rows show, the original's 123. A Section takes the sky its record's far
-set, background mode and scene give: mode 4 set 1, any other the stage's own set where the original picks one at random,
-0 in stages 1, 3 and 5 and 2 in 2 and 4 (K, 2026-11-06, 2026-11-08): 37 skies. Its sky, its road's colors and its
-ground's change together, at the start of each record whose far set, background mode, scene or road palette entry
-differs from the one before (`skyChanges`), over the longer of the ticks the scene's fade takes (20) and those the road
-palette's steps take (4 a step of its largest channel's change), at top speed without the turbo (1.48 m a tick), else at
-once: 4 to 12 changes a course after its start, 14 of the 41 longer than the scene's 29.6 m, the longest 118.5 m (stage
-4, at 2,668 m). Each is an environment knot, 9 of them of the same picture as the sky before, where the road's and the
-ground's colors alone change ([Image assets](../../image-assets.md#background-transitions)). Where a change begins before the
-one before it has ended, the two are one change, from where the original begins the first to where it has made the
-second ([Sky baking](../README.md#sky-baking), `joinedChanges`): stage 1 right's at 3,110 m (94.8 m) and at
-3,184 m (47.4 m, its colors alone) are one of 121.1 m, its colors mixed from the set before the first to the set after
-the second, the set between not shown. The road's bands and the ground beyond them take each change's colors in pairs
-over it (`colorStretches`, `stretchColor`), each place's colors its stretch's whatever the Section's or the bands' cuts.
-The original's screen stays a step short of each road color it steps to, its step written only while short of the
-target (M 0xF80); the course takes the table's colors.
-The original's bands' scrolls go back to 0 where a record sets a background again: the sky faces so, its column 175
-ahead, from the start of each change of its far band's picture (its far set's, and mode 4's rows under it:
-`farPicture`), the nearer bands', the scene's and the road palette's changes aside, and goes on where a record sets the
-same far picture again ([Sky baking](../README.md#sky-baking), rule 4). The
-nearer bands turn with the far one, as one picture, where the original turns them faster. A course reads 5 to 9 skies,
-4.0 to 8.2 MB, stage 2 left the most.
+baking](../README.md#sky-baking): each band 768 pixels, two copies a turn, at 0.979 its size across and down, its column
+175 at the screen's middle where the road vanishes at the start, the far band's read and the nearer bands' taken as the
+far band's (their scrolls 0 there, as the far band's; not read). The far band faces the sky. Where no band lies, black,
+the palette's entry 0, above the horizon, and the [farthest ground's color](../README.md#the-color-below-a-skys-horizon)
+below it. At this game's camera on level road 120 of the sky's rows show, the original's 123. A Section takes the sky
+its record's far set, background mode and scene give: mode 4 set 1, any other the stage's own set where the original
+picks one at random, 0 in stages 1, 3 and 5 and 2 in 2 and 4 (K, 2026-11-06, 2026-11-08): 37 skies. Its sky, its road's
+colors and its ground's change together, at the start of each record whose far set, background mode, scene or road
+palette entry differs from the one before (`skyChanges`), over the longer of the ticks the scene's fade takes (20) and
+those the road palette's steps take (4 a step of its largest channel's change), at top speed without the turbo (1.48 m a
+tick), else at once: 4 to 12 changes a course after its start, 14 of the 41 longer than the scene's 29.6 m, the longest
+118.5 m (stage 4, at 2,668 m). Each is an environment knot, 9 of them of the same picture as the sky before, where the
+road's and the ground's colors alone change ([Image
+assets](../../specifications/image-assets.md#background-transitions)). Where a change begins before the one before it
+has ended, the two are one change, from where the original begins the first to where it has made the second ([Sky
+baking](../README.md#sky-baking), `joinedChanges`): stage 1 right's at 3,110 m (94.8 m) and at 3,184 m (47.4 m, its
+colors alone) are one of 121.1 m, its colors mixed from the set before the first to the set after the second, the set
+between not shown. The road's bands and the ground beyond them take each change's colors in pairs over it
+(`colorStretches`, `stretchColor`), each place's colors its stretch's whatever the Section's or the bands' cuts. The
+original's screen stays a step short of each road color it steps to, its step written only while short of the target (M
+0xF80); the course takes the table's colors. The original's bands' scrolls go back to 0 where a record sets a background
+again: the sky faces so, its column 175 ahead, from the start of each change of its far band's picture (its far set's,
+and mode 4's rows under it: `farPicture`), the nearer bands', the scene's and the road palette's changes aside, and goes
+on where a record sets the same far picture again ([Sky baking](../README.md#sky-baking), rule 4). The nearer bands turn
+with the far one, as one picture, where the original turns them faster. A course reads 5 to 9 skies, 4.0 to 8.2 MB,
+stage 2 left the most.
 
 ### Its start
 
@@ -307,7 +307,7 @@ Each course's things stand where its main program places them (`chase-hq-objects
   is a movable body on its point, as wide as its hit (at most its picture's colored columns), thrown at the originals'
   elevation (`THROWN`, [Shared constants](../README.md#shared-constants)) and breaking into the pieces of its
   own picture, as everything knocked on every course does (Stage MO-5, [Roadside
-  objects](../../content-and-gameplay.md#roadside-objects)).
+  objects](../../specifications/content-and-gameplay.md#roadside-objects)).
 - **Tunnels and gates.** A tunnel's record (M 0x92F0) lays its walls where its parameter's top bit is set: kind 0x4C0 +
   its bit 0 left where its bit 2 is set, 0x4E0 + its bit 0 right where its bit 1 is, each 0x600 laterals (4.59 m) beyond
   its outer lane's centre (M 0x9280, 0x926A), at 0, 0xB00 and 0x1600 positions into the record, hit by nothing (the

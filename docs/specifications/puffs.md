@@ -142,7 +142,7 @@ look paler than the ground they leave, so dust over grass stays seen. Each RGB55
 (31 − c) m)`: the hue stays, the color grows lighter and paler. The ground's color is the one it is drawn in there, read
 as the ground sampler reads its Strips at the camera's own depth, so a ground darkening far away gives its near color;
 where the ground is transparent nothing is thrown. Smoke, sparks and a flame take their kind's own `color`. A material
-comes from the ground's color ([The ground beside the road](originals/README.md#the-ground-beside-the-road)), so a color
+comes from the ground's color ([The ground beside the road](../originals/README.md#the-ground-beside-the-road)), so a color
 gives a material, which gives what flies and its color.
 
 A picture has one color: its palette is the transparent slot and that color, and each picture is resolved in a color

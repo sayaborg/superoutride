@@ -1,8 +1,8 @@
 # Lotus 79 ARCADE SPEC
 
 `LOTUS_79_SPECIAL` is the Lotus 79 of 1978 uprated for the game, with two forward gears and the contact explosion
-([Contact](../content-and-gameplay.md#authored-contact-response)): the owner's game design, not a claim that POLE
-POSITION I/II depicts a Lotus 79 or that its displayed speed equals real road speed. The [racing vehicles'
+([Contact](../specifications/content-and-gameplay.md#authored-contact-response)): the owner's game design, not a claim
+that POLE POSITION I/II depicts a Lotus 79 or that its displayed speed equals real road speed. The [racing vehicles'
 conventions](README.md#racing-vehicles) hold for it.
 
 | Identity                            |                                                                                                                                       |
@@ -63,14 +63,14 @@ Its row predates the brush tire; it then reached 353.318 km/h, 0–100 / 0–200
 
 ## Pictures
 
-Drawn from its shape recipe ([Shape solids](../image-assets.md#shape-solids)), provisional: the shape is a visual
-estimate, not a dimensioned historic drawing ([pictures of the racing vehicles](README.md#racing-vehicles)).
+Drawn from its shape recipe ([Shape solids](../specifications/image-assets.md#shape-solids)), provisional: the shape is
+a visual estimate, not a dimensioned historic drawing ([pictures of the racing vehicles](README.md#racing-vehicles)).
 
 ## Evidence
 
 Its source record is the [numeric ledger](LOTUS_79_SPECIAL.csv): for each numeric mechanics and sound field but the
-exhaust's diameter and tubes ([Audio](../audio.md#observations-and-engine-sounds)), its original value and unit, source
-section, selected condition, conversion, confidence and uncertainty. Read on 2026-10-22:
+exhaust's diameter and tubes ([Audio](../specifications/audio.md#observations-and-engine-sounds)), its original value
+and unit, source section, selected condition, conversion, confidence and uncertainty. Read on 2026-10-22:
 
 | Reference                                                                                                                                                                                | Observed evidence and limit                                                                                                                                                                                                                                                                                                                                                                              |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

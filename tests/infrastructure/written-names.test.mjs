@@ -38,7 +38,7 @@ test('a command named in a document or a comment is a script of the package, and
     named.filter(({ name }) => !(name in scripts)),
     [],
   );
-  const guide = readFileSync('docs/development.md', 'utf8');
+  const guide = readFileSync('docs/guide/development.md', 'utf8');
   const listed = guide.slice(guide.indexOf('\n## Commands'), guide.indexOf('\n### Driving scenarios'));
   assert.deepEqual(
     Object.keys(scripts).filter((name) => !new RegExp(`\`npm (run )?${name}[ \`]`).test(listed)),

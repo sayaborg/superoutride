@@ -6,11 +6,11 @@ These tables describe the authored settings. [Vehicle physics](vehicle-physics.m
 
 ## Vehicle settings
 
-The [game-wide driving definition](../content/driving/default.json) is the sole value authority
+The [game-wide driving definition](../../content/driving/default.json) is the sole value authority
 for cars and bikes in browser, race and tools, except that a vehicle's mechanics document may give its own tire and
 `wheelSlip`. The table documents that definition; it does not supply another set of defaults. The immutable record contains only authored numbers and choices,
 stored as versioned JSON. Derived radians, actuator rates and tire coefficients belong to admission.
-The [vehicles' mechanics documents](../content/vehicles/) contain the per-vehicle mechanical data.
+The [vehicles' mechanics documents](../../content/vehicles/) contain the per-vehicle mechanical data.
 
 DEV tunes the author-facing values below in their saved units; each grid wraps at its ends. A grid only places
 steps and never rejects a driving definition.
@@ -65,7 +65,7 @@ bound at its static load on the material under the front wheel (at X = 100%, the
 bound at its load now (K, 2026-11-16), measured from the front wheel's travel
 direction turned back by the steering rule's lever times the yaw rate's departure from the steady turn asked for. The
 travel direction has the rest of the rack, `M` minus that slip angle ([Vehicle physics](vehicle-physics.md#actuators-and-steering)); neither angle is an
-authored value. The [DEV tuning registry](../src/shell/driving-tuning.ts) owns only these choices and
+authored value. The [DEV tuning registry](../../src/shell/driving-tuning.ts) owns only these choices and
 step positions. From any finite value, + moves to the smallest grid value above it and − to the largest below
 it, wrapping from the last grid value to the first and back, also from outside the range; values off the grid are
 shown exactly. A DEV adjustment steps the
@@ -77,7 +77,7 @@ around a run vehicle of the tuned documents ([Browser](browser.md#dev-controls))
 Tuned values reach the product only through the definition files. DEV EXPORT downloads the tuned
 driving source document as `default.json` and the selected vehicle's tuned mechanics source document as
 `<vehicle id>.json`, written from the admitted documents, never from runtime values. Both use the
-saved layout of [`formatSavedJson`](../src/content/saved-json.ts), which Prettier leaves unchanged: admission's field
+saved layout of [`formatSavedJson`](../../src/content/saved-json.ts), which Prettier leaves unchanged: admission's field
 order, two-space indentation, 120 columns, a below-root value on one line when it fits unless it is an object holding
 more than primitives or an array Prettier always breaks, otherwise one entry per line with an array of numbers filling
 each line, and JSON's own number and string spelling. The files in
@@ -140,11 +140,11 @@ A driver stops 2 m before a terminal (`PLANNED_DRIVER.terminalClearance`).
 
 A driver's rules are two. The driving rule is how a vehicle drives by itself: planning, pedals, steering, stopping, the
 safety net and replanning. `PLANNED_DRIVER` holds its values and nothing else. Its way is how it drives with the others
-([The way](content-and-gameplay.md#the-way)), whose values are [`WAY`](../src/race/way.ts); it hands the driver an end
+([The way](content-and-gameplay.md#the-way)), whose values are [`WAY`](../../src/race/way.ts); it hands the driver an end
 of its plan.
 
 `DRIFT_DRIVER.version` identifies the drift style ([Drift style](content-and-gameplay.md#drift-style)): its values
-([`DRIFT_DRIVER`](../src/race/drift-driving.ts)) and the drift law that reads them, apart from the planned driver's,
+([`DRIFT_DRIVER`](../../src/race/drift-driving.ts)) and the drift law that reads them, apart from the planned driver's,
 whose plan and path following it shares. It rises by one with every change that alters a drift driver's input for the
 same vehicle state and observations, and with every field added to or removed from the record. It is 9: two forces solved every step in place of phases (Stage AW-3). No reference run drives the drift style. Its values are author values, each one's meaning written beside
 it.
@@ -171,8 +171,8 @@ The driving rule is the vehicle's: a vehicle is driven by one driving rule only.
 drives (DRIFT SPEC, for its drift driver) are kept out of every AI-driven measurement, so `PLANNED_DRIVER` remains the
 one driving rule in measured identity (K, 2026-12-02).
 
-The driving rule's other values ([`PLANNED_DRIVER`](../src/race/planned-driver.ts)) and the way's
-([`WAY`](../src/race/way.ts)) are author values: chosen by the implementer, neither derived from a
+The driving rule's other values ([`PLANNED_DRIVER`](../../src/race/planned-driver.ts)) and the way's
+([`WAY`](../../src/race/way.ts)) are author values: chosen by the implementer, neither derived from a
 model nor DEV settings; each one's meaning is written beside it. Among them are the path-following error's natural
 frequency, 1.2 rad/s, and damping ratio, 0.8; the pedals' speed-closing time, 0.5 s, and the stopping response time,
 0.45 s; the step the plan reads utilization in, 0.01; and the steps from one plan to the next, 3 (K, 2026-11-13); and
@@ -180,7 +180,7 @@ among the rules', an offset change's least blend distance, 30 m, and the offset'
 
 ## Camera settings
 
-The [camera definition](../src/view/camera-definition.ts) holds the camera's values; DEV camera controls replace
+The [camera definition](../../src/view/camera-definition.ts) holds the camera's values; DEV camera controls replace
 the camera height, the horizon row and the height frequency for the session without saving, and a reload restores them.
 The focal length (240 px), the critically damped height spring and the yaw limit (45° about the road heading at the car, taken at once) are fixed; what the yaw follows is the
 player's setting ([Architecture](architecture.md#camera-and-fixed-metric)). The camera height is measured above the
@@ -197,10 +197,10 @@ screen.
 
 ## Vehicle values
 
-The mechanics documents and listings in [the vehicles' folders](../content/vehicles/) are the
+The mechanics documents and listings in [the vehicles' folders](../../content/vehicles/) are the
 sole authority for per-vehicle values. A mechanics document may give the vehicle its own tire and `wheelSlip` in place
 of the game-wide defaults ([Vehicle settings](#vehicle-settings)). A DRIFT SPEC vehicle's mechanics are a tune of a
-vehicle's in the catalog; [The DRIFT SPECs](vehicles/DRIFT_SPECS.md) gives their values and reasons.
+vehicle's in the catalog; [The DRIFT SPECs](../vehicles/DRIFT_SPECS.md) gives their values and reasons.
 Production gameplay tuning edits those
 documents directly. [Vehicle physics](vehicle-physics.md) owns document admission and structural/domain validation.
 
@@ -210,7 +210,7 @@ same rigid body. Car CG heights are provisional estimates. These values are game
 not claims of measured physical specifications.
 Overall length, width and height are the real vehicle's body dimensions (mirrors excluded), not tuning values; the
 width is also the side of the vehicle's square footprint ([Vehicle physics](vehicle-physics.md)).
-The front and rear tracks are published figures, their sources on [each vehicle's page](vehicles/README.md). A
+The front and rear tracks are published figures, their sources on [each vehicle's page](../vehicles/README.md). A
 two-wheeler's tracks are 0, its wheels in one line. Physics does not read them.
 
 Each torque curve has five points of RPM and torque in N m, joined linearly: A at idle; B, the knee between A and
@@ -227,7 +227,7 @@ ratio is the geometric ratio from references; physics does not read it, and the 
 
 ## Exhaust topologies
 
-The [vehicles' engine-sound documents](../content/vehicles/) write each exhaust as the exhaust kernel reads it: one diameter, the
+The [vehicles' engine-sound documents](../../content/vehicles/) write each exhaust as the exhaust kernel reads it: one diameter, the
 bore of the real headers, and tubes from the valves to the mouths that have only a length. Where each exhaust, its valve
 included, comes from is [Audio](audio.md#observations-and-engine-sounds)'s rule: each document's `metadata.note` names
 its first-written exhaust in `sayaborg/callcutter`, which keeps its references. DEV's ENGINE SOUNDS panel changes the
@@ -256,7 +256,7 @@ The engines play the exhaust kernel at the output's rate, the one engine sound (
 
 ## UNIFIED tire settings
 
-[UNIFIED acoustics](../src/audio/tire-unified-acoustics.ts) supplies these friction-model listening settings, for the
+[UNIFIED acoustics](../../src/audio/tire-unified-acoustics.ts) supplies these friction-model listening settings, for the
 mapping in [Tire audio](tire-audio.md#work-and-slip-mapping). `noiseForcePerSecond` and `outputGainPerSecond` are the
 values of the mapping K chose by listening (TN-1): they match the level of the sound before it in an ordinary corner (rear
 tire, 1.25 m/s, 15 kW, 10 kN) and its share of squeal in a large slide (12 m/s, 150 kW, 10 kN: about 76 % of the
@@ -283,7 +283,7 @@ the DEV slider keeps its previous value when a change would break it. Control fo
 
 ## IMPACT settings
 
-[Impact acoustics](../src/audio/impact-acoustics.ts) supplies each counterpart's impact reference work
+[Impact acoustics](../../src/audio/impact-acoustics.ts) supplies each counterpart's impact reference work
 (`ImpactSettings`): an impact sounds at `W / (W + reference)`. Ranges are about a quarter to four times each default.
 The defaults are the implementer's, not chosen by listening: about a 10 m/s closing of two cars (about 45 kJ), a hard
 hit of a wall or object (wall starts measured on departures from a road ran from about 300 J to 1.6 MJ) and a cone at race
@@ -298,7 +298,7 @@ speed (about 7 kJ).
 
 ## ROLLING tire settings
 
-[Rolling acoustics](../src/audio/tire-rolling-acoustics.ts) supplies the rolling-model listening settings
+[Rolling acoustics](../../src/audio/tire-rolling-acoustics.ts) supplies the rolling-model listening settings
 (`RollingSettings`); ranges are about a quarter to four times each default. The orders are integers. The band
 width is kept inside the noise band's numerical domain.
 
@@ -320,7 +320,7 @@ width is kept inside the noise band's numerical domain.
 | `outputHz`            | Rolling output low-pass cutoff        | 900 Hz  | 225–3600 Hz / 25     |
 | `dcHz`                | Rolling output DC removal             | 18 Hz   | 5–60 Hz / 1          |
 
-The [surface-sound document](../content/surface-sounds/default.json) holds these values, which DEV's SURFACES panel
+The [surface-sound document](../../content/surface-sounds/default.json) holds these values, which DEV's SURFACES panel
 changes ([Browser](browser.md#sound-controls)). Friction roughness and susceptibility are the
 [friction input](tire-audio.md#work-and-slip-mapping)'s fractions in [0, 1].
 
@@ -359,7 +359,7 @@ synthesis's sample rates (`SYNTHESIS_RATE_DOMAIN`, 44100 to 192000 Hz, author va
 
 ## Puffs
 
-The [puff document](../content/puffs/default.json) holds the [puffs](puffs.md)' values. None has a measured
+The [puff document](../../content/puffs/default.json) holds the [puffs](puffs.md)' values. None has a measured
 basis: they are the implementer's provisional values, for K to set with DEV's PUFFS group and adopt by its export
 (仮の値、K が DEV の PUFFS で決める). Flying ground goes halfway toward white, `groundTowardWhite` 0.5: dust over grass
 then reads as a pale green against the grass, its hue kept. Per kind (a color as `0xRRGGBB` before its RGB555
@@ -424,7 +424,7 @@ rolling throws (about 10 a tire), as a tread should (K, 2026-12-18: more than th
 ## Treads
 
 A tread's layer ([Treads](content-and-gameplay.md#treads)) is its material's (`tread` in the
-[material catalog](../content/materials/surface.json)), one per material; every depth is provisional, for K to set
+[material catalog](../../content/materials/surface.json)), one per material; every depth is provisional, for K to set
 with DEV's PUFFS group (仮の値、K が DEV で決める), and a material not listed has no layer. The width a tire pushes it
 aside over is one value for every tire, `TREAD_TIRE_WIDTH` 0.25 m (the vehicles' data have no tire width), provisional.
 
@@ -448,7 +448,7 @@ about 3 m/s² while they are on it.
 ## Weather
 
 The [weather](content-and-gameplay.md#weather)'s particles move by these values (`WEATHER_MOTION`, `WEATHER_VOLUME`,
-`PER_THOUSAND_CUBIC_METRES` in [weather.ts](../src/view/weather.ts)), one set for every course; no original's or stage's own. A fall speed with a
+`PER_THOUSAND_CUBIC_METRES` in [weather.ts](../../src/view/weather.ts)), one set for every course; no original's or stage's own. A fall speed with a
 source is physics; how many, how near and how fast across are the original's; the rest is provisional, for K to set in
 DEV.
 
@@ -472,14 +472,14 @@ has, is provisional.
 across and 7 m up (rain starts at height 0xDC, about 7.3 m; snow at 300 units, about 7.4 m), about 11 a thousand
 cubic metres; none behind the car; driven across at 0x48 a tick (M 0x6ACA), about 27 to
 32 m/s. The volume runs from the camera to 45 m beyond the player's place, the camera's distance ahead of the camera
-([`cameraDistance`](../src/view/camera.ts)): weather does not stop between the camera and the car (K, 2026-12-18).
+([`cameraDistance`](../../src/view/camera.ts)): weather does not stop between the camera and the car (K, 2026-12-18).
 
 A particle is one picture of the original's, a cloud of drops, flakes or grains some metres across, so its density is
 of pictures, not of drops. Rain's landing frames are its splash's, each shown for the landing frame.
 
 ## Surface materials
 
-The [material catalog](../content/materials/surface.json) holds each surface's grip factor (its scale on the tire
+The [material catalog](../../content/materials/surface.json) holds each surface's grip factor (its scale on the tire
 law's friction) and rolling resistance coefficient.
 
 | Material    | Grip factor | Rolling resistance |
@@ -497,7 +497,7 @@ law's friction) and rolling resistance coefficient.
 Materials a tire pushes aside where they lie as a tread also have a layer, its depth and density ([Treads](#treads)).
 
 PACKED_DIRT is a dirt road, packed and levelled for driving (ENDURO RACER's, CHASE H.Q.'s and BIG RUN's desert): the
-loose dirt's earlier values, unchanged. KERB is a kerb outside a road's lanes ([Kerbs](originals/README.md#kerbs)): a
+loose dirt's earlier values, unchanged. KERB is a kerb outside a road's lanes ([Kerbs](../originals/README.md#kerbs)): a
 provisional value, K to decide; K's only rule is that it grips less than asphalt, and its rolling resistance is
 asphalt's. Of sources, one is read: a painted road marking's British pendulum number is 84–88 dry and 48–65 wet
 (Nassiri et al., _Wet Pavement Markings_, WSDOT/TRAC), which says only that a dry painted surface is near the
@@ -520,7 +520,7 @@ under the tire. Both are document values with no DEV control.
 
 ## MIX settings
 
-[Sound graph](../src/audio/sound-graph.ts) supplies the master compressor settings and the loudness the engines' gains
+[Sound graph](../../src/audio/sound-graph.ts) supplies the master compressor settings and the loudness the engines' gains
 bring their compressed sound to (`MixSettings`). `engineDriveLufs`'s default, −24 LUFS, is the owner's (EX-10); each
 vehicle's gain brings its [measured](audio.md#engine-loudness) compressed sound there, before the soft
 clip of ceiling 2. An engine's sound exceeds 1, up to 2; the mix after it is K's to decide separately (2026-11-21).
@@ -536,7 +536,7 @@ clip of ceiling 2. An engine's sound exceeds 1, up to 2; the mix after it is K's
 
 ## TIMING settings
 
-[Audio control](../src/audio/audio-control-policy.ts) supplies the control time constants (`ControlSettings`);
+[Audio control](../../src/audio/audio-control-policy.ts) supplies the control time constants (`ControlSettings`);
 each range is about a quarter to four times its default, with step 0.001 s (0.1 s for `musicFadeSeconds`, the
 implementer's value, not chosen by listening).
 
@@ -553,7 +553,7 @@ implementer's value, not chosen by listening).
 
 ## RIVAL settings
 
-[Audio scene](../src/audio/audio-scene.ts) supplies the rival settings (`RivalSettings`). The gain is the derived
+[Audio scene](../../src/audio/audio-scene.ts) supplies the rival settings (`RivalSettings`). The gain is the derived
 inverse-distance law `referenceMeters/max(referenceMeters, distance)`; the audible cutoff is game policy.
 
 | Key                | Meaning                   | Default | Range / step |

@@ -43,9 +43,9 @@ net power of GM's 1971 catalogue (K's copy).
   basic engine (8.5:1), 210 hp net to 270 hp gross, is laid on the 1970 gross power and torque at GM's speeds: 233.3 hp
   (174.0 kW) at 4,800 rpm and 295.6 lb-ft (400.7 N m) at 3,200 rpm. It is an estimate.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): two banks apart (GM: dual, without a crossover), no expansion
-  chamber, each bank's centre-outlet manifold's four tubes and the run after it one tube; the run within the
-  reverse-flow silencer is counted in its length, as for the Beetle (K).
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): two banks apart (GM: dual, without a crossover),
+  no expansion chamber, each bank's centre-outlet manifold's four tubes and the run after it one tube; the run within
+  the reverse-flow silencer is counted in its length, as for the Beetle (K).
 - Its pictures are baked from K's model in eight 1970 colors, MONZA RED the default; its wheels are drawn at the radius
   its driving uses, 0.332 m.
 

@@ -1,7 +1,7 @@
 import { programImage } from '../cpu/program-words.js';
 import type { RomSet, RomSource } from '../shared/rom-set.js';
 
-/** Where TOP SPEED's ROMs come from: MAME's `topspeed` ([Development](../../../docs/development.md#road-data-commands)). */
+/** Where TOP SPEED's ROMs come from: MAME's `topspeed` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const TOP_SPEED_ROMS: RomSource = Object.freeze({ original: 'top-speed', sets: Object.freeze(['topspeed']) });
 
 /** The main CPU's program ROMs of MAME's `topspeed` (World): one pair of 64 KiB ROMs, its even and its odd bytes from 0. */

@@ -1,6 +1,6 @@
 /**
- * OUTRUN's local originals ([Local originals](../../../docs/development.md#local-originals)): the original's voices and
- * effects written from its PCM ROMs as the local originals of this game's recordings.
+ * OUTRUN's local originals ([Local originals](../../../docs/guide/development.md#local-originals)): the original's
+ * voices and effects written from its PCM ROMs as the local originals of this game's recordings.
  */
 import path from 'node:path';
 import { mkdir } from 'node:fs/promises';

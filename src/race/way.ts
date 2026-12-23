@@ -4,8 +4,8 @@ import type { DrivingLine } from './course-lane-field.js';
 import type { Aim, FreePlan, PlanEnd } from './planned-driver.js';
 
 /**
- * The way's values ([Content and gameplay](../../docs/content-and-gameplay.md#the-way)): how a driver goes
- * among the others along its line. Author values, which no measured product reads.
+ * The way's values ([Content and gameplay](../../docs/specifications/content-and-gameplay.md#the-way)): how a driver
+ * goes among the others along its line. Author values, which no measured product reads.
  */
 export const WAY = Object.freeze({
   /** Metres: how far apart side to side the offsets a way takes lie. */

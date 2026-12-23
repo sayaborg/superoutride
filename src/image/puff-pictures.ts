@@ -3,14 +3,14 @@ import { IndexedPattern } from './indexed-image.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage } from './sprite.js';
 
 /**
- * The puffs' pictures ([Puffs](../../docs/puffs.md#pictures)), baked when the game loads from a kind's values
- * and drawn as any course image is. One puff is a cluster of particles released at once, which neither multiply nor
- * vanish and spread in a bell (a normal distribution). Each kind draws its particles once, `particles` points of a unit
- * two-dimensional normal distribution from its own seed, and its size of diameter `d` places the same points `σ = d/4`
- * from the centre: the same particles drift apart from size to size. Each particle is a square dot `dotTexels` wide;
- * overlapping dots are one, so a small size has a solid core and a large one is sparse. No outline, shading or shadow:
- * a puff casts none. A picture is `d × 40` texels square, stands on the middle of its bottom edge and has one color,
- * slot 1 of its one palette, `dot`, which the game replaces with the color a puff takes.
+ * The puffs' pictures ([Puffs](../../docs/specifications/puffs.md#pictures)), baked when the game loads from a kind's
+ * values and drawn as any course image is. One puff is a cluster of particles released at once, which neither multiply
+ * nor vanish and spread in a bell (a normal distribution). Each kind draws its particles once, `particles` points of a
+ * unit two-dimensional normal distribution from its own seed, and its size of diameter `d` places the same points `σ =
+ * d/4` from the centre: the same particles drift apart from size to size. Each particle is a square dot `dotTexels`
+ * wide; overlapping dots are one, so a small size has a solid core and a large one is sparse. No outline, shading or
+ * shadow: a puff casts none. A picture is `d × 40` texels square, stands on the middle of its bottom edge and has one
+ * color, slot 1 of its one palette, `dot`, which the game replaces with the color a puff takes.
  */
 
 /** The ladder of sizes, in metres: 0.25 m and every step of `PUFF_SIZE_RATIO`, the fourth root of 2, above it. */

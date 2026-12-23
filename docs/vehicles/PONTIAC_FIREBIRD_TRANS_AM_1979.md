@@ -49,9 +49,9 @@ Its reach, half the diagonal of its length and width, is 2.68 m, under the 4 m l
 - Its four forward gears are shifted by the existing automatic shifts, as every car's; its tire is the default tire.
 - Its driving and its pictures keep the same tyre size: the rolling radius, 0.348 m, is the 225/70R15's nominal.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): the Nova of 1975's form, the left bank's pipe crossing to the
-  right's, one tube through the converter, then two to the tails, every length an estimate. The loudness measurement
-  runs it to −41.0 LUFS, not heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): the Nova of 1975's form, the left bank's pipe
+  crossing to the right's, one tube through the converter, then two to the tails, every length an estimate. The loudness
+  measurement runs it to −41.0 LUFS, not heard.
 - Its pictures are baked from K's model in eight Pontiac colors, the bird and TRANS AM gold in all, STARLIGHT BLACK the
   default, at a spacing of 0.004 m.
 

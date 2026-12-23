@@ -42,9 +42,9 @@ Its reach, half the diagonal of its length and width, is 2.33 m, under the 4 m l
 - Its five forward gears are shifted by the existing automatic shifts, as every car's; its turbocharger is not
   represented apart from the published torque curve; its tire is the default tire.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): the left bank's pipe crossing to the right's, where the
-  turbocharger stands, one tube to the muffler, then two tails; the turbine is not modelled, and every length is an
-  estimate. The loudness measurement runs it to −42.0 LUFS, not heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): the left bank's pipe crossing to the right's,
+  where the turbocharger stands, one tube to the muffler, then two tails; the turbine is not modelled, and every length
+  is an estimate. The loudness measurement runs it to −42.0 LUFS, not heard.
 - Its pictures are still the 1984 car's, `nissan-300zx-turbo-1984`, baked from K's earlier model on P215/60R15 tyres in
   eight colors of 1984, REGATTA RED the default, until the 1986 model is baked
   ([NEXT](../NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)).

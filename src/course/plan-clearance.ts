@@ -35,13 +35,13 @@ const GRID_CELL_METERS = 64;
 const GRID_ROW = 2 ** 24;
 const TAU = 2 * Math.PI;
 /**
- * The plan's clearance ([Architecture](../../docs/architecture.md#plan-authority)): at station `s` on side `side` (1
- * right, −1 left), up to `bound`, the radius of the largest circle tangent to the plan there on that side whose inside
- * holds no point of the Section's plan, its distance to the plan's medial axis there. The segment through `s`, and one
- * ending within `CLEARANCE_TOLERANCE_METERS` of it, limits it to its own radius on a curve's inside: as `s` nears a
- * joint, the neighbour's limit nears its radius, and its end and touch would divide vanishing lengths. Every other
- * segment limits it exactly: the circles grow nested from the tangent point, so one first meets a segment at an end or
- * where it touches the segment's line or circle.
+ * The plan's clearance ([Architecture](../../docs/specifications/architecture.md#plan-authority)): at station `s` on
+ * side `side` (1 right, −1 left), up to `bound`, the radius of the largest circle tangent to the plan there on that
+ * side whose inside holds no point of the Section's plan, its distance to the plan's medial axis there. The segment
+ * through `s`, and one ending within `CLEARANCE_TOLERANCE_METERS` of it, limits it to its own radius on a curve's
+ * inside: as `s` nears a joint, the neighbour's limit nears its radius, and its end and touch would divide vanishing
+ * lengths. Every other segment limits it exactly: the circles grow nested from the tangent point, so one first meets a
+ * segment at an end or where it touches the segment's line or circle.
  */
 export function createPlanClearance(path: PlanPath): (s: number, side: 1 | -1, bound: number) => number {
   const scratch: PlanPathSample = { x: 0, z: 0, s: 0, heading: 0, segmentIndex: 0 };
@@ -292,10 +292,10 @@ export function sampleClearance(
 }
 
 /**
- * The material table's clips ([Architecture](../../docs/architecture.md#plan-authority)): on each side, where the
- * plan's clearance falls short of the outer covered edge plus `MAXIMUM_VEHICLE_REACH`, a piece of no material beyond the
- * clip line, declared after the Section's material so that it overrides it. The line is a polyline through the
- * clearance less the reach and `CLEARANCE_TOLERANCE_METERS`, sampled by `sampleClearance` at the segments' and the
+ * The material table's clips ([Architecture](../../docs/specifications/architecture.md#plan-authority)): on each side,
+ * where the plan's clearance falls short of the outer covered edge plus `MAXIMUM_VEHICLE_REACH`, a piece of no material
+ * beyond the clip line, declared after the Section's material so that it overrides it. The line is a polyline through
+ * the clearance less the reach and `CLEARANCE_TOLERANCE_METERS`, sampled by `sampleClearance` at the segments' and the
  * slabs' ends, each sample's lateral written to the micrometre; so it keeps within the clearance less the reach, and a
  * lane edge that lies where `leastLaneRadius` puts it meets it as written. Each clip begins and ends on the edge it
  * crosses.

@@ -4,7 +4,7 @@ import type { RomSet, RomSource } from '../shared/rom-set.js';
 
 /**
  * Where CONTINENTAL CIRCUS's ROMs come from: MAME's `contcirc`
- * ([Development](../../../docs/development.md#road-data-commands)).
+ * ([Development](../../../docs/guide/development.md#road-data-commands)).
  */
 export const CONTINENTAL_CIRCUS_ROMS: RomSource = Object.freeze({
   original: 'continental-circus',

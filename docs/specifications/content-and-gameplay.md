@@ -26,7 +26,7 @@ The saved format is compact UTF-8 JSON. All declared fields are required; explic
 absent optional content. Unknown fields fail. Arrays preserve saved order; object-property order and
 whitespace do not affect identity. Normalized records use schema field order and convert negative zero to zero; the
 authoring core and its tools save a course document that admits in that order. The format's `version` is written once,
-as `COURSE_DOCUMENT_VERSION` ([course-document.ts](../src/course/course-document.ts)); a reader admits that version
+as `COURSE_DOCUMENT_VERSION` ([course-document.ts](../../src/course/course-document.ts)); a reader admits that version
 alone.
 
 ```text
@@ -59,7 +59,7 @@ Section {
 
 Courses and their images lie in two places under `content/`: the originals' place, `content/originals/`, holds the
 original courses and pictures, which the road data tool raises from the ROMs alone and no person edits (what a person
-may touch of an original's course is [Original road data](originals/README.md#rules-of-the-originals)'s Ownership's);
+may touch of an original's course is [Original road data](../originals/README.md#rules-of-the-originals)'s Ownership's);
 every other course lies in `content/courses/` and every other image in `content/images/`. The build reads both,
 `content/courses/` first, and refuses a course ID or an image name found in both (`readContentPlaces`). A course names
 its images: each name is the file `<name>.json` in either place's `images/` (the image's file name without `.json`). The
@@ -67,7 +67,7 @@ build works out each image's identity from its bytes; the delivery manifest's `i
 checked against its digest. A course's images are exactly those it names, at most `images` of them; `text-tiles` is the
 delivered text tiles and names no course image. What of an image a course's identity holds is what runs read of it, as
 the [identity](#compiled-identity-and-project-publication) rule says: a solid sprite's dimensions and a tread's lying
-texels count, any other pixel or color does not. [Development](development.md#build-outputs) owns the index and output
+texels count, any other pixel or color does not. [Development](../guide/development.md#build-outputs) owns the index and output
 layout.
 
 A course's display name and description are its [course texts](#course-texts), outside the course document, which
@@ -158,7 +158,7 @@ index is its identity; the solid objects and the appearance are both compiled fr
 `{across, width, movable}` (K, 2026-11-06): one body however many parts stand beside its placement, as a gate's two
 legs or a row of buildings under one board; an original's thing of several pieces baked whole is one placement whose
 body's parts are its pieces' bodies, and one whose reused standing pieces stay pieces keeps each piece's own body
-([Things of several pieces](originals/README.md#things-of-several-pieces)).
+([Things of several pieces](../originals/README.md#things-of-several-pieces)).
 `across` is the part's middle, metres from the placement's lateral in its
 direction, `width` a positive width in metres, and `movable` null for a fixed part or `{launchDegrees, near}`
 for a movable one ([Roadside objects](#roadside-objects)), which only a body of one part with
@@ -233,10 +233,10 @@ in its pictures and by its motion, so that a stretch's particles come and go as 
 come from ahead the faster the car drives. A particle's place is a function of its place in the volume's cells, its
 number and the run's time alone, from a fixed seed: the same run draws the same particles. How they move and how many
 there are is one table for every course ([Calibration](calibration.md#weather)); an original gives where and what
-falls and its pictures, never its motion ([Weather](originals/README.md#weather)).
+falls and its pictures, never its motion ([Weather](../originals/README.md#weather)).
 
 The road under a stretch of rain is wet (`isWet`); snow and sand leave it dry, and the ground's snow is the ground's
-color, not the weather's. A wet road's grip, sound and puffs are not made yet ([NEXT](NEXT.md#stage-wx--weather-a-state-of-a-stretch-of-the-course)). Weather changes neither the sky nor the
+color, not the weather's. A wet road's grip, sound and puffs are not made yet ([NEXT](../NEXT.md#stage-wx--weather-a-state-of-a-stretch-of-the-course)). Weather changes neither the sky nor the
 ground's colors.
 
 ### Shared repeat
@@ -469,7 +469,7 @@ before the first checkpoint or finish gate there; a grid has at least one slot. 
 clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](#recovery); a test holds it,
 `gridPlaces`): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object
 stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead of it, whichever Section of the road holds it. The originals' grids are laid so ([The
-grid](originals/README.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero. At
+grid](../originals/README.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero. At
 a checkpoint or finish there is a road, and every lane wider than zero there is supported across its edges. Runtime
 crossing width is the coordinate domain at the line. A checkpoint at a continuation seam belongs to the preceding
 Section, while the runtime bounds use the successor's domain at that station. A circuit has exactly one finish; other
@@ -490,7 +490,7 @@ least, at most sixteen, by ID); and `parting`, the ID of the Section beginning a
 course's road, the fork the merge mirrors, or null where they were never on it. Compiled `gates` keep each
 Section's joinings in order, each with its lane, its parting's Section and its courses; a rival running its own course
 reads them ([Series documents](#series-documents)). TOP SPEED REJOINED alone has them ([TOP SPEED
-REJOINED](originals/top-speed/road-data.md#top-speed-rejoined)).
+REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined)).
 
 `kind` is `CIRCUIT` or `LINEAR`: what comes after the last Section, the first or nothing. A run enters the first
 Section. `maxLaps` is a position-free setting: an integer from 1 through 99;
@@ -691,12 +691,12 @@ A circuit closes (K, 2026-12-23): its Links, one after another from the first Se
 height and lateral that Section began at, each within a seam's own tolerance above (1e-7 m, 1e-10 rad, 1e-8 m and
 1e-7 m), so that every lap lies where the first does. One that does not is refused (`open_circuit`, at `/sections`,
 with what it misses by). A race whose laps do not lie on one another is a LINEAR course, its laps laid end to end ([WEC
-LE MANS 24's](originals/wec-le-mans-24/road-data.md)).
+LE MANS 24's](../originals/wec-le-mans-24/road-data.md)).
 
 ## Course authoring operations
 
 The authoring core reads and edits course documents for the course command, as functions from a document (and arguments) to a document or a result, free of Node and the DOM
-([`tools/authoring`](../tools/authoring)). The document stays the one source: every result resolves through the course compiler's functions.
+([`tools/authoring`](../../tools/authoring)). The document stays the one source: every result resolves through the course compiler's functions.
 
 **Form.** `readCourseStructure` lists every element of a course an author draws or edits, by Section: plan elements at
 their joints and the Section's end, PVIs and their vertical-curve ends, Boundaries (their written knots, and every
@@ -712,7 +712,7 @@ Boundaries and Strip edges. Repetitions expand with `expandCourseElements`, Posi
 `resolveLateralInterval`. A document admission rejects is read as far as it goes: the result keeps admission's first
 diagnostic, and each element that does not resolve carries its problem (code, message and Pointer).
 
-**Edits that keep form** ([`course-edits.ts`](../tools/authoring/course-edits.ts)) change written numbers and nothing
+**Edits that keep form** ([`course-edits.ts`](../../tools/authoring/course-edits.ts)) change written numbers and nothing
 else, returning the new document with each changed value's Pointer, before and after, or the reason the edit cannot
 be made, leaving the document unchanged. `setCourseNumbers` sets values where a number is written (a plan element's `length`
 or `radius`, a PVI's `y` or `curveLength`, a repeat's `every` or `count`), refusing a Pointer that holds anything else.
@@ -723,7 +723,7 @@ be limited to some fields (a gate's `at`, a Strip's `left`) and snapped: each ch
 multiple of a step, nothing else. Derived points do not move. Setting a plan element's `length` moves the joints after it, and what is measured from them, by the change; setting
 an arc's `radius` keeps its length, so what follows keeps its stations and turns. `addCoursePlanElement` inserts a straight or arc with a new id; `removeCoursePlanElement` is refused
 while a Position in its Section measures from its joint.
-Lane edits ([`course-lane-edits.ts`](../tools/authoring/course-lane-edits.ts)) change a Section's lanes the same way: a
+Lane edits ([`course-lane-edits.ts`](../../tools/authoring/course-lane-edits.ts)) change a Section's lanes the same way: a
 lane's or median's width is set by number where a number is written, and each value of a width written at Positions
 moves and is set like any element; `taperCourseWidth` writes a width's values at two stations, from what it is at the
 first to a chosen width at the second, removing those between and keeping those after (one number when they are all
@@ -739,7 +739,7 @@ plan edit, whose joints move, and a move past a midpoint between joints leave ea
 rewritten Positions are among the changes. An edit may produce a document admission rejects; the compile's
 diagnostics then say why.
 
-**Operations that change form** ([`course-forms.ts`](../tools/authoring/course-forms.ts)) are made only when an author
+**Operations that change form** ([`course-forms.ts`](../../tools/authoring/course-forms.ts)) are made only when an author
 chooses them. Each returns the new document, each changed value's Pointer, before and after, and the shift: the largest
 move, in metres, of anything the Section resolves (plan points, stations, heights and lines, paired in order with the
 repeats expanded); or the reason it cannot be made, leaving the document unchanged. A move that is not known, as when
@@ -768,7 +768,7 @@ resolved values are written to 1e-9 m, which drops floating-point noise.
   number it resolves to at the element's station; between knots the line then runs straight. A Boundary cannot refer
   to itself, and a lateral the format writes as a number alone (`centerLateral`'s, a crossing's) is never a reference.
 
-**Cleaning operations** ([`course-cleaning.ts`](../tools/authoring/course-cleaning.ts)) work in two phases over a scope
+**Cleaning operations** ([`course-cleaning.ts`](../../tools/authoring/course-cleaning.ts)) work in two phases over a scope
 (the course, a Section, chosen elements and what they hold, or element kinds), and every operation resolves that scope
 the same way and changes nothing outside it: a run combines only list items in scope, never a sibling outside it, and
 colours merge only among those written in the scope. A Section or an element is its Pointer, and holds every value at
@@ -825,7 +825,7 @@ when the shift is not 0.
   `sameValueGroups` shows, without changing anything, the colours with their uses, the references to a line (a Boundary or a lane's) at
   one offset and the absolute laterals of one value, each with its count.
 
-**Findings** ([`course-findings.ts`](../tools/authoring/course-findings.ts)) list what in a course is worth tidying,
+**Findings** ([`course-findings.ts`](../../tools/authoring/course-findings.ts)) list what in a course is worth tidying,
 apart from diagnostics and without changing anything; a course with findings builds and runs as any other, and the
 build does not read them. Findings are looked for over the whole course. `courseFindings` takes a step, a distance
 tolerance and a colour tolerance, and returns each finding's kind, Pointer, description, the cleaning operation that
@@ -1279,7 +1279,7 @@ first and `behind` where the player does, each null for nothing and one at least
 has `onward`, and only one whose `stages` name a fork has `fork`. A message is `{ "speaker": <name>, "text": <line>
 }`: the speaker, or null for the entry's vehicle by its listing's manufacturer and model (`LOTUS TURBO ESPRIT`), is at
 most 39 of the text tiles' characters, which every vehicle's name is too, so that the line it stands on with its colon
-after fits the text grid's 40 columns ([`TEXT_FIELDS`](../src/image/text-fields.ts)); the text, written as it shows, is at most 40. The run shows them as the HUD [shows
+after fits the text grid's 40 columns ([`TEXT_FIELDS`](../../src/image/text-fields.ts)); the text, written as it shows, is at most 40. The run shows them as the HUD [shows
 messages](browser.md#hud); a player's entry says nothing. Every candidate vehicle of the class has at least one grid
 entry, which the player can take; an entry whose `vehicle` and `color` are null is the player's own vehicle, whichever
 candidate it chooses, in its own color, and so a grid entry of every candidate (SUNDAY DRIVERS' player alone).
@@ -1381,14 +1381,14 @@ without rank limits. Its field is the original's eight, every car the McLaren M2
 rivals driving the racing line in its four liveries in turn, ahead of the player, who starts last in its entry's
 WHITE/BLUE (`fixedColors`). The cars the player laps are traffic: M23 ARCADE SPECs at 1 to 2.9 a kilometre by course, driving their lanes at up to 150 km/h and
 slowing for the corners as every driver does. Until POLE POSITION II's product courses are made, its classes run the
-original courses ([Words](NEXT.md#words)). Its title track is K's recording. The density and
+original courses ([Words](../NEXT.md#words)). Its title track is K's recording. The density and
 the margin are provisional, to be set by driving it.
 
 ARCADE TRIBUTE - ENDURO RACER is delivered on the same terms (K, 2026-11-10), on its original course until its product
 course is made. Its one class, ENDURO RACER, is one run of the five stages without a clock (`timeMargin: null`), since
 the drivers do not avoid the rocks and logs on the road and its reference run is recovered from them. It is ridden on
 the Honda XR600R of 1985 (K, 2026-11-18; [Road
-motorcycles](vehicles/XR600R_1985.md)): its field is the original's five XR600Rs on
+motorcycles](../vehicles/XR600R_1985.md)): its field is the original's five XR600Rs on
 the bike grid, the player in the middle (`playerSlot: first`, the original's own place) in the machine's own RED/YELLOW
 (`fixedColors`) and four rivals on either side, in BLUE/WHITE, WHITE/RED, YELLOW/BLUE and BLACK/LIME from the grid's
 first slot. The riders and cars the player passes are traffic of two groups (K, 2026-12-01): Wranglers of 1987 in their
@@ -1397,7 +1397,7 @@ former 2 a kilometre of XR600Rs and Wranglers weighing 3 and 1 in the same share
 
 ARCADE TRIBUTE - SUPER HANG-ON is delivered on the same terms too (K, 2026-11-10), on its original courses: AFRICA,
 ASIA, AMERICA and EUROPE, in the original's order, each one run of its stages with a margin of 1.35, without rank
-limits. It is a one-make of the Honda NSR500 of 1984 (K, 2026-11-18; [its page](vehicles/NSR500_1984.md)): its
+limits. It is a one-make of the Honda NSR500 of 1984 (K, 2026-11-18; [its page](../vehicles/NSR500_1984.md)): its
 field is the original's eight NSR500s, the player last, in the bike grid's rearmost slot, in the machine's own RED/BLUE
 (`fixedColors`), with the original's seven rivals in front of it in its seven other liveries, YELLOW/BLACK,
 GREEN/YELLOW, BLACK/RED, SKY/PINK, NAVY/ORANGE, LIME/PURPLE and WHITE/GREEN from the front; and the riders the player
@@ -1412,7 +1412,7 @@ the SJ 410 Pick-up of 1983, the 240D of 1977 and the Morris 850 of 1960, at 8.8 
 1987 (K, 2026-12-03), of equal weight, at 0.5 to 2.3 a kilometre by road and up to 150 km/h. The
 GOLF GTI 16V, the F-150 of 1975, the Nova of 1975 and the Econoline E-150 of 1983 left it, and the 928 S of 1984 has
 gone from the catalog (K, 2026-11-24, 2026-11-30 and 2026-12-01). The densities and speeds are for now. B to E have a
-margin of 1.35; A has no clock for now ([open](NEXT.md#courses-of-the-originals)). The reference runs recover 9 to 16 times a road, so the clocks are generous until the driving is
+margin of 1.35; A has no clock for now ([open](../NEXT.md#courses-of-the-originals)). The reference runs recover 9 to 16 times a road, so the clocks are generous until the driving is
 mended.
 
 ARCADE TRIBUTE - TOP SPEED is delivered on OUTRUN's terms (K, 2026-11-27), on its original roads A to D, each one run
@@ -1462,7 +1462,7 @@ deVille of 1980. Nothing places a parked car yet, and its rules are not designed
 
 RENDEZVOUS (`rendezvous`) is the game's own series, no ARCADE TRIBUTE: roads fork and join without end, a rival met
 where two roads join drives with the player until a fork parts them, and all of them drive the last stage together. Its
-one class, SUPERCARS (ID `outrun`), runs [OUTRUN's six roads](originals/outrun/road-data.md#outruns-roads) themselves,
+one class, SUPERCARS (ID `outrun`), runs [OUTRUN's six roads](../originals/outrun/road-data.md#outruns-roads) themselves,
 on their racing lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E
 with a margin of 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot
 (`own`). Each of stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984,
@@ -1494,7 +1494,7 @@ vehicle in eight a motorcycle; none drives the racing line. It stands on its own
 OUTRUN's title track for now.
 
 Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs [TOP SPEED A to D
-REJOINED](originals/top-speed/road-data.md#top-speed-rejoined), whose four roads meet just after GO, part at each fork
+REJOINED](../originals/top-speed/road-data.md#top-speed-rejoined), whose four roads meet just after GO, part at each fork
 and merge again before each CHECK POINT, with no clock, by one rule (K, 2026-12-21: at a fork always goodbye, at a merge
 always hello): four cars drive A to D, one each, every rival running its own course's road ([Series
 documents](#series-documents)). The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUNRISE RED from the grid's first
@@ -1540,7 +1540,7 @@ against the series, the screen pictures and the tracks, from the build's file or
 
 ### Run setup
 
-A run is planned once (`planRun`, [run plan](../src/race/run-plan.ts)): a choice, a class's offer on one course
+A run is planned once (`planRun`, [run plan](../../src/race/run-plan.ts)): a choice, a class's offer on one course
 (`CourseOffer`), its session (RACE or TIME ATTACK) and the player's vehicle and color, becomes an immutable `RunPlan`,
 and nothing after it resolves the choice again. The build plans every choice the selection offers, and the browser, the driving scenarios and the tools plan theirs, with the same function, so each choice has one
 field, one grid and one set of diagnostics. A choice the class does not offer is a `RangeError`: a course it does not
@@ -1571,7 +1571,7 @@ alone in the grid's last slot, a plan of no class (`referencePlan`). The player'
 entry's when the class fixes colors, otherwise the player's chosen color (the player record's color for the vehicle
 when its sprite set declares it), otherwise the vehicle's default color.
 Only a vehicle that stands on a grid, no longer and no wider than its form's grid body (`GRID_BODIES`: a car
-6 × 2.15 m, a bike 2.4 × 0.9 m, K, 2026-12-02; [the grid](originals/README.md#the-grid)), is a class's: series
+6 × 2.15 m, a bike 2.4 × 0.9 m, K, 2026-12-02; [the grid](../originals/README.md#the-grid)), is a class's: series
 admission refuses a class whose candidates or entries name another (its traffic may), FREE PLAY's SELECT VEHICLE offers
 no other, and a plan of a class of any vehicle in another (a URL's) is refused. The F-700 of 1980 and the Cargo CF6000
 of 1986 stand on no grid. RACE takes its offer's traffic, and the other starts have none.
@@ -1614,7 +1614,7 @@ Recovery consumes simulation time and grants no crossing credit. Results are run
 ### Reference times and clock
 
 The authoring core owns reference generation, its policy and report-to-budget admission
-([`reference-run.ts`](../tools/authoring/reference-run.ts), [`procedure.ts`](../tools/authoring/procedure.ts)); `npm run measure` runs it. The product
+([`reference-run.ts`](../../tools/authoring/reference-run.ts), [`procedure.ts`](../../tools/authoring/procedure.ts)); `npm run measure` runs it. The product
 reads completed racing lines and time budgets and owns live run driving policy.
 The measurement tool's continuous reference runs are each a RACE of a class of its own, the vehicle alone without
 rivals, traffic or clock, from the last slot of the grid its vehicle starts from: product physics and finite routes/laps, with the
@@ -1639,7 +1639,7 @@ definition is not delivered and has no identity, so a run rebuilt by DEV tuning 
 budgets ([Browser](browser.md#dev-controls)). This digest is saved with each measured product and is independently
 recomputed by build and browser budget admission; both reject products carrying an old digest.
 Each procedure that produces a measured product has one record, its name, version and the values that decide its
-results, and one identity: the SHA-256 of the record's JSON ([procedure](../tools/authoring/procedure.ts)), as the course
+results, and one identity: the SHA-256 of the record's JSON ([procedure](../../tools/authoring/procedure.ts)), as the course
 compiler's record is part of a course build identity. A code change that changes a procedure's results raises that
 procedure's version. The reference run (`REFERENCE_RUN`,
 `superoutride.reference-driving`) records the race's fixed step, the run seed and the driver policy
@@ -1671,7 +1671,7 @@ run; a valid checkpoint or FINISH wins an exact expiry tie ([race time and event
 
 ### Measured products
 
-The measurement tool (`npm run measure`, [Development](development.md#course-commands)) saves the measured products
+The measurement tool (`npm run measure`, [Development](../guide/development.md#course-commands)) saves the measured products
 under `content/measured/` in the saved JSON layout; nothing else writes them, and they hold no run traces. Each course a class with a clock
 runs has `content/measured/reference-times/<course>.json`, and every course has its [racing lines](#racing-lines), `content/measured/racing-lines/<course>.json`.
 The catalog's engine loudness, `content/measured/engine-loudness/default.json`, is the one measured product of no course; its
@@ -1683,7 +1683,7 @@ vehicle share one measurement. It starts, alone, from the last slot of the grid 
 the course's bike grid, when it has one. A class whose player could start from the other grid (a bike candidate in a
 field with a car, on a course with a bike grid) would need a second measurement, so series admission refuses it and the
 grid needs no place in the identities. A class whose player starts from another slot shares that measurement until a
-reference run starts from its class's player's slot ([Series values](NEXT.md#series-values)). Reference times
+reference run starts from its class's player's slot ([Series values](../NEXT.md#series-values)). Reference times
 (`superoutride.reference-times`) have `courseBuildSha256`, `procedureSha256` (the reference run's identity),
 `racingLinesSha256` (the identity of the racing lines its runs drove: the `dataDigest` of the saved lines' `spacing`
 and `lines`, each Section's laterals, and not of their timing vehicles' seconds or chosen weight, so lines of another
@@ -1700,7 +1700,7 @@ procedure, the racing lines their runs drove, the crossing cars' vehicles and ea
 procedure and each vehicle's inputs ([Audio](audio.md#engine-loudness)). A record compares a course's and a vehicle's
 run identities, and a build its files' digests: three questions, each answered by its own identities.
 
-One plan ([`planMeasurement`](../tools/authoring/measurement-plan.ts)) gives each saved file one answer with its reason,
+One plan ([`planMeasurement`](../../tools/authoring/measurement-plan.ts)) gives each saved file one answer with its reason,
 the first field that is not current:
 
 | Answer    | When                                                                                                      |
@@ -1718,7 +1718,7 @@ again their times are to be measured until the lines are solved. A plan writes n
 the measurement tool gives it what solves the lines, which it calls where it measures them, so one plan, reading each
 saved file once, answers for every product.
 
-Builds take only what the plan keeps (`deliverableProducts`, [`deliverContent`](../tools/authoring/compile-content.ts)) and derive the
+Builds take only what the plan keeps (`deliverableProducts`, [`deliverContent`](../../tools/authoring/compile-content.ts)) and derive the
 delivered racing lines, reference times and schedules from it, each once; every other saved product fails the build
 with a `measurement_stale` diagnostic of the plan's field and reason, naming `npm run measure -- generate`. Changing a class's `timeMargin` changes only the series document
 and needs no measurement. Tools that produce the measured products, or need none, compile the content short of
@@ -1730,7 +1730,7 @@ last bits, so the Node tool alone measures.
 
 ### Racing lines
 
-A course's racing lines are a lateral `l(s)` for each Section, over the whole Section ([`racing-line.ts`](../tools/authoring/racing-line.ts)). Every vehicle drives the same lines. They depend on the
+A course's racing lines are a lateral `l(s)` for each Section, over the whole Section ([`racing-line.ts`](../../tools/authoring/racing-line.ts)). Every vehicle drives the same lines. They depend on the
 course and on the vehicles that time them, every vehicle a class of a series with its own lines (`racingLines: own`)
 runs on the course (`measuringVehicles`). A series that borrows them times none (K, 2026-12-02): its vehicles'
 reference runs drive the lines the course's own series time. A course no class of such a series runs is timed by no
@@ -1849,7 +1849,7 @@ limits, a utilization, a speed cap and its driving style, grip or drift; the uti
 next. Its style is its vehicle's (`vehicleDrivingStyle`): the drift style ([Drift style](#drift-style)) on a DRIFT SPEC
 vehicle, the one whose tire's force falls past its peak (a sliding ratio below 1), and the grip style on every other, so
 a drift driver drives only DRIFT SPEC vehicles and a grip driver none (K, 2026-12-02). DRIFT EVALUATION
-([Development](development.md#commands)) may drive either style on any vehicle. A grip driver steers by one rule,
+([Development](../guide/development.md#commands)) may drive either style on any vehicle. A grip driver steers by one rule,
 `PLANNED_DRIVER.steering`: the centre reference with full input reaching the front tire's whole lateral force bound
 (CENTER, 100 %). It also drives with wheel slip protection on both sides (TCS and MSR, and ABS), whatever its vehicle's
 `wheelSlip`, which holds only while the player's input reaches the vehicle. A steering rule and wheel slip protection
@@ -2165,7 +2165,7 @@ utilization.
 
 The same driver serves reference runs and live rivals. Generated runs contain precise landmark times
 and optional 10 Hz position/speed/utilization traces. The browser loads generated racing lines and compact
-integer-millisecond budgets. [Development](development.md#build-outputs) owns generated file locations.
+integer-millisecond budgets. [Development](../guide/development.md#build-outputs) owns generated file locations.
 
 ## Traffic
 
@@ -2334,8 +2334,8 @@ whose place is occupied, waits: the vehicle does not recover that step, and the 
 
 A vehicle listing may add `contactResponse: "explode"`. With the field absent, contacts keep their existing physical
 response. Only this authored policy enables the game sequence; vehicle identifiers do not choose it. It applies equally
-to the player, rivals and traffic. Two listings give it, the [LOTUS 79 ARCADE SPEC](vehicles/LOTUS_79_SPECIAL.md)'s and
-the [McLaren M23 ARCADE SPEC](vehicles/MCLAREN_M23_PP_SPEC.md)'s; both have two gears, which the M23's listing names `L`
+to the player, rivals and traffic. Two listings give it, the [LOTUS 79 ARCADE SPEC](../vehicles/LOTUS_79_SPECIAL.md)'s and
+the [McLaren M23 ARCADE SPEC](../vehicles/MCLAREN_M23_PP_SPEC.md)'s; both have two gears, which the M23's listing names `L`
 and `H` (`gearNames`, [Vehicle physics](vehicle-physics.md#material-vehicle-and-driving-documents)), so the HUD shows
 its gear by that letter.
 
@@ -2363,7 +2363,7 @@ at sequence zero. Explosion affects no other vehicle beyond the ordinary contact
 These durations, the braked slide and protection are game design, not claims about a real vehicle's fuel or safety.
 
 From the contact the explosion draws by POLE POSITION II's player's car's script ([its
-explosion](originals/pole-position-ii/road-data.md#its-explosion)), its frame the seconds since contact times the frames
+explosion](../originals/pole-position-ii/road-data.md#its-explosion)), its frame the seconds since contact times the frames
 a second: on the frames the original draws its own car breaking up (pictures 0 to 2) the vehicle itself, sliding (K,
 2026-11-08), and on its pictures 3 to 7 the fireball at their size, at its common base point as it moves, in place of
 the vehicle, the two taking turns from frame 20 to 33; from frame 128 neither. Its debris, eight pieces, two thrown at
@@ -2455,10 +2455,10 @@ step begins and how far it has come thus read the one place.
 ## Product courses
 
 A product course, one the game ships, is made by hand in one of two ways (K, 2026-10-24): an original course, raised
-from its ROMs by the road data tool ([Original road data](originals/README.md)), is mended by hand ([An original's
+from its ROMs by the road data tool ([Original road data](../originals/README.md)), is mended by hand ([An original's
 product course](#an-originals-product-course)); a real course, a circuit or a stage, is made from its reference
 material, its maps and dimensions, with the course command, and from the open data that [Reference
-data](NEXT.md#reference-data) lists (K, 2026-11-09). K's videos check how a course looks; no course's curves are taken
+data](../NEXT.md#reference-data) lists (K, 2026-11-09). K's videos check how a course looks; no course's curves are taken
 from video.
 
 `tsukuba` (TSUKUBA) is the first product course: Tsukuba Circuit's four-wheel course, without the motorcycle chicane.
@@ -2478,7 +2478,7 @@ recording's frames, lamp posts and masts are drawn for the course, and barriers,
 course limits at the verges' outer edges keep vehicles in. CLUBMAN times it.
 
 The other courses are the originals', written by the road data tool from their ROMs ([the
-originals](originals/README.md#the-originals)); each original's document owns their plan, lanes, Strips, profile,
+originals](../originals/README.md#the-originals)); each original's document owns their plan, lanes, Strips, profile,
 scenery, gates and skies. Their pictures are the ROMs', provisionally. A class times one where a series' class runs it
 ([Series documents](#series-documents)); FREE PLAY drives any of them untimed.
 
@@ -2503,7 +2503,7 @@ document; a document may name a course not yet raised. The build admits them and
 carries each course's race tracks, none for a course no document names. A run requested from the selection screens
 plays its course's first race track ([run music](#run-setup)): from GO, after the signal (K, 2026-11-11), looped, pausing while the run is not live,
 fading out at GOAL or GAME OVER. The jingles (signal lamp, GO, checkpoint, extension, lap, final lap, GOAL, GAME OVER,
-new record) are the game's effects until their fields are made ([NEXT](NEXT.md#music-and-jingles-with-the-course)).
+new record) are the game's effects until their fields are made ([NEXT](../NEXT.md#music-and-jingles-with-the-course)).
 SUPER HANG-ON's four courses play K's recordings, stand-ins until the internal sound source plays them (K,
 2026-11-11): AFRICA OUTRIDE A CRISIS, ASIA SPRINTER, AMERICA WINNING RUN and EUROPE HARD ROAD. So do OUTRUN's six,
 A MAGICAL SOUND SHOWER, B PASSING BREEZE, C LEFT SPLASH WAVE, C RIGHT CRUISING LINE, D CAMINO A MI AMOR and E STEP ON
@@ -2532,7 +2532,7 @@ course after its original (K, 2026-11-11: FREE PLAY lists the courses in it), as
 (`CIRCUIT` or `LINEAR`), the document's `rules.maxLaps` and the number of grid slots of its start gate
 that every run can use: the fewer of its grids' slots in use, 1 to 16 (`courseGridCapacity`), the compiled
 course's build identity, against which records are kept, its map and its figures. Every other value comes from
-the course document and its compilation. The map ([course map](../src/course/course-map.ts)) is the route's centreline,
+the course document and its compilation. The map ([course map](../../src/course/course-map.ts)) is the route's centreline,
 its centre lane's centre, from the entry, one lap on a circuit, north up by the course's bearing, sampled every
 4 m, at its corners and at its gates, so that each checkpoint is a point of it: `{centreline, start: {point, direction}, checkpoints, lengthMeters}`, points as `[east, north]` in metres from the
 entry Section's origin, the start line's point and the road's unit direction there, the checkpoint gates on the route
@@ -2540,7 +2540,7 @@ and the route's length. The index cuts the centreline to samples of it that pass
 its extent, the larger of its spans east and north, of them all (Douglas–Peucker), a fraction of a pixel at any size a
 screen draws it, and then writes points in whole metres, each moved by up to half a metre east and north, the length to 0.1 m and the direction to four decimals
 (`COURSE_INDEX_MAP`).
-The figures ([course figures](../src/course/course-figures.ts)) are what the road measures along the same route, for
+The figures ([course figures](../../src/course/course-figures.ts)) are what the road measures along the same route, for
 the cards: `{profile, climbMeters, steepestGrade, corners, longestStraightMeters, tightestRadiusMeters, ascentMeters,
 descentMeters, turnRadians, partings, road}`. `profile` is
 the road's height above its start at 129 even stations from the route's start to its end; heights and grades are read

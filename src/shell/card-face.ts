@@ -119,14 +119,13 @@ export const FACE_TURN = Object.freeze({ steps: 360, thin: 16 });
 const THIN_RANK = lineThinningRanks(HEIGHT);
 
 /**
- * The card faces, each painted into its own 224×168 pixels from the text tiles and the small print,
- * and painted again only as it changes. A card holds the one face it shows, and a page its own, so the pictures go with
- * the row that holds the cards. A name card: the name in the large ornate font and the line in the
- * normal font's WHITE, both centred; a list card's name and entries ([browser](../../docs/browser.md#card-rows)). A page
- * card: what its page paints. A dimmed card is
- * painted at half brightness, as by palettes at half brightness. Nothing is written beyond its card: text that would be
- * is a `RangeError`. `draw` copies a face to any position, clipped to the target; after `steps` at rest in focus a page
- * shows the face `FACE_TURN` gives and what moves on it.
+ * The card faces, each painted into its own 224×168 pixels from the text tiles and the small print, and painted again
+ * only as it changes. A card holds the one face it shows, and a page its own, so the pictures go with the row that
+ * holds the cards. A name card: the name in the large ornate font and the line in the normal font's WHITE, both
+ * centred; a list card's name and entries ([browser](../../docs/specifications/browser.md#card-rows)). A page card:
+ * what its page paints. A dimmed card is painted at half brightness, as by palettes at half brightness. Nothing is
+ * written beyond its card: text that would be is a `RangeError`. `draw` copies a face to any position, clipped to the
+ * target; after `steps` at rest in focus a page shows the face `FACE_TURN` gives and what moves on it.
  */
 export function createCardFaces(tiles: TextTiles) {
   const faces = new WeakMap<object, { readonly key: string; readonly pixels: Uint16Array }>();

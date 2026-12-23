@@ -367,9 +367,10 @@ function prepareFrame(
   );
   indexRows(terrain, height, workspace);
 
-  // The windows in view, far to near ([Ground and background](../../docs/architecture.md#ground-and-background)): the
-  // frame begins with the farthest one's background; each repaints all outside its opening, at its depth, with the
-  // background before its knot, the nearest with the frame's sky, before the pictures at its knot and all nearer.
+  // The windows in view, far to near ([Ground and
+  // background](../../docs/specifications/architecture.md#ground-and-background)): the frame begins with the farthest
+  // one's background; each repaints all outside its opening, at its depth, with the background before its knot, the
+  // nearest with the frame's sky, before the pictures at its knot and all nearer.
   const painterOf = (of: RouteSky) => skyPainter(of, camera, skyYaw, height, k);
   const depthOf = (window: CourseWindow) => pseudoDepth(window.picture.sRender, camera.s);
   const inView = visible

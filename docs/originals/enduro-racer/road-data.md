@@ -207,17 +207,17 @@ at 16 positions and hill 1 at every position from 1530 to 1959.
 
 ## ENDURO RACER's dump
 
-`npm run research -- enduro-racer-read` ([Development](../../development.md#road-data-commands)) reads both zips and writes
-`superoutride.enduro-racer-road-data`, `enduro-racer.json` in `reference-media/enduro-racer/rom-data/`: the
-ROMs' names and CRCs; the bike's place; where and how each stage's background comes in; the stages' ends; the road paths; each
-stage's road and ground colors; the fords; the stripes' pattern; the scenery table, its types and the scaled
+`npm run research -- enduro-racer-read` ([Development](../../guide/development.md#road-data-commands)) reads both zips
+and writes `superoutride.enduro-racer-road-data`, `enduro-racer.json` in `reference-media/enduro-racer/rom-data/`: the
+ROMs' names and CRCs; the bike's place; where and how each stage's background comes in; the stages' ends; the road
+paths; each stage's road and ground colors; the fords; the stripes' pattern; the scenery table, its types and the scaled
 x; the jumps and their kinds; the start's templates; the size sets these name, each with its undrawn row's colored
-pixels; their palettes; each stage's layers (records, columns' tables, tile words), back layer's offset and sky; and
-the tile palettes.
+pixels; their palettes; each stage's layers (records, columns' tables, tile words), back layer's offset and sky; and the
+tile palettes.
 
 ## ENDURO RACER's course
 
-The conversion ([Development](../../development.md#road-data-commands)) makes the LINEAR course
+The conversion ([Development](../../guide/development.md#road-data-commands)) makes the LINEAR course
 `enduro-racer` (ENDURO RACER), at its conversion version (`ENDURO_RACER_CONVERSION_VERSION`), the pictures its
 objects show and its skies; it reports the metres a position and a unit, the cross-section, its runs, elements, plan's
 distance from its table's line (`positionDrift`) and turn, the tightest arc, the checkpoints, the finish, the road past it,
@@ -305,42 +305,41 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   baking](../README.md#sky-baking)): its back and front layers ([ENDURO RACER's
   backgrounds](#enduro-racers-backgrounds)), each column's tiles in its palettes, both layers' bottom row the first
   below the horizon but stage 5's back layer's, 4 rows lower (where it rests after rising; its rise is not made); the
-  each layer's middle its column where the road vanishes (`backgroundScroll`, below); the ramp's 48
-  rows by its bits and the top color above; below the horizon the [farthest ground's color](../README.md#the-color-below-a-skys-horizon). Stage 5's sea
-  glitter stands at its first step, the palette as loaded; below its horizon no row takes the ground's change colors.
-  A Section starts with the sky in force there. Where a stage's background comes in, and how, is the program's
-  (`readBackgroundChanges`): at each stage's start (its position mod 2048 below 2) M 0xD71E sets the background object's
-  $3a, and at two hills of the hills' table (0xDE9C) M 0xDE12 (stage 4's start, hill 0x20's start, 6144) and M 0xDE2C
-  (stage 3's, hill 0x18's hold end, 4068) set $42C16. Where $42C16 is set, as it counts down from M 0xD41A, 0xFE clears
-  both layers' rows (M 0xD4B0, the stage's backgrounds, stage 2 for the running stage 1 at M 0xD4DE), 0xFD draws the
-  front layer's 64 columns (M 0xD582) and 0xFC the back layer (M 0xD5CA), one a tick: stage 3's and 4's come in at once
-  (`transition` 0, [Sky baking](../README.md#sky-baking)). Elsewhere stage 2's and 5's come in column by column,
-  as the program draws its columns (`columnsComing`), from the stage's start, where its Section begins: the scrolls,
-  their first (0x64) where the background was last drawn whole (the race's start, or the last change at once), follow
-  the camera's heading word (S 0x0A90: the path's four heading vectors from the position, 0x800 a turn clockwise by
-  its slope in each eighth), the front's the word's turn (M 0xCF24), the back's three quarters of its opposite (M
-  0xCF5E), each by the position alone (the program's quarter a tick to what is left is not followed); each time a
-  layer's scroll passes a column, 64 of its pixels (its units ÷ 64, the front's 32 columns, the back's 24), the
-  column it brings in (M 0xD0FC front, 0xD150 back, direction 0 where the number rises, 4 where it falls) lands at its
-  place in the layer's picture (its table's pointer among the layer's columns) and is, in the program's order: while
-  $3a is set, the front's the empty column 0xD3CA, $3b then set (M 0xD2E2, 0xD2EC), until its number is 7 (direction
-  0) or 0x1B (direction 4), where $3a is cleared and the front takes the new stage's table (0xD668); while $3b is set,
-  the back's numbered 5 to 0x14 the empty column (M 0xD34E, 0xD35C), until its number is 0xB (direction 0) or 0xE
-  (direction 4), where the back takes the new stage's table (0xD67C); otherwise its table's. Stages 3 and 4 do not
-  (M 0xD2C2, 0xD2CE). The screen shows 320 pixels about each layer's middle (below); no column is drawn where the
-  screen shows it. The change's `transition` runs from the stage's start to where every column both layers show is
-  the new stage's, on across the Sections that begin with its sky ([Image
-  assets](../../image-assets.md#background-transitions)); where they are not by its stage's end, to its Section's end. The
-  sky changes from the last stage's to the new by lines over it; the empty columns' picture is not made: they are a
-  screen effect the program makes (`effect`), as are stage 2's mountains fading. The road's and the ground's colors
-  still change at the stage's start. The conversion's report lists each such change (`backgroundColumns`): each
-  layer's column number and first direction at the start, and the positions where its first empty and first new
-  column come in and where it shows only the new.
-  At a stage's start heading,
-  every stage's the same, both layers' scrolls start at 0x64 (M 0xD4B0 and 0xD4C0), and the hardware shows a layer's
-  pixel 1893.5 − its scroll at the screen's middle (`LAYER_MIDDLE`, [`layerMiddles`](../README.md#sky-baking)),
-  so the original's road vanishes at its back layer's pixel 1281.5 of 1536, here 1281.5 × 1504 / 1536 of the sky's 1504:
-  the course's yaw origin is 97.69° ([Sky baking](../README.md#sky-baking)).
+  each layer's middle its column where the road vanishes (`backgroundScroll`, below); the ramp's 48 rows by its bits and
+  the top color above; below the horizon the [farthest ground's color](../README.md#the-color-below-a-skys-horizon).
+  Stage 5's sea glitter stands at its first step, the palette as loaded; below its horizon no row takes the ground's
+  change colors. A Section starts with the sky in force there. Where a stage's background comes in, and how, is the
+  program's (`readBackgroundChanges`): at each stage's start (its position mod 2048 below 2) M 0xD71E sets the
+  background object's $3a, and at two hills of the hills' table (0xDE9C) M 0xDE12 (stage 4's start, hill 0x20's start,
+  6144) and M 0xDE2C (stage 3's, hill 0x18's hold end, 4068) set $42C16. Where $42C16 is set, as it counts down from M
+  0xD41A, 0xFE clears both layers' rows (M 0xD4B0, the stage's backgrounds, stage 2 for the running stage 1 at M
+  0xD4DE), 0xFD draws the front layer's 64 columns (M 0xD582) and 0xFC the back layer (M 0xD5CA), one a tick: stage 3's
+  and 4's come in at once (`transition` 0, [Sky baking](../README.md#sky-baking)). Elsewhere stage 2's and 5's come in
+  column by column, as the program draws its columns (`columnsComing`), from the stage's start, where its Section
+  begins: the scrolls, their first (0x64) where the background was last drawn whole (the race's start, or the last
+  change at once), follow the camera's heading word (S 0x0A90: the path's four heading vectors from the position, 0x800
+  a turn clockwise by its slope in each eighth), the front's the word's turn (M 0xCF24), the back's three quarters of
+  its opposite (M 0xCF5E), each by the position alone (the program's quarter a tick to what is left is not followed);
+  each time a layer's scroll passes a column, 64 of its pixels (its units ÷ 64, the front's 32 columns, the back's 24),
+  the column it brings in (M 0xD0FC front, 0xD150 back, direction 0 where the number rises, 4 where it falls) lands at
+  its place in the layer's picture (its table's pointer among the layer's columns) and is, in the program's order: while
+  $3a is set, the front's the empty column 0xD3CA, $3b then set (M 0xD2E2, 0xD2EC), until its number is 7 (direction 0)
+  or 0x1B (direction 4), where $3a is cleared and the front takes the new stage's table (0xD668); while $3b is set, the
+  back's numbered 5 to 0x14 the empty column (M 0xD34E, 0xD35C), until its number is 0xB (direction 0) or 0xE (direction
+  4), where the back takes the new stage's table (0xD67C); otherwise its table's. Stages 3 and 4 do not (M 0xD2C2,
+  0xD2CE). The screen shows 320 pixels about each layer's middle (below); no column is drawn where the screen shows it.
+  The change's `transition` runs from the stage's start to where every column both layers show is the new stage's, on
+  across the Sections that begin with its sky ([Image
+  assets](../../specifications/image-assets.md#background-transitions)); where they are not by its stage's end, to its
+  Section's end. The sky changes from the last stage's to the new by lines over it; the empty columns' picture is not
+  made: they are a screen effect the program makes (`effect`), as are stage 2's mountains fading. The road's and the
+  ground's colors still change at the stage's start. The conversion's report lists each such change
+  (`backgroundColumns`): each layer's column number and first direction at the start, and the positions where its first
+  empty and first new column come in and where it shows only the new. At a stage's start heading, every stage's the
+  same, both layers' scrolls start at 0x64 (M 0xD4B0 and 0xD4C0), and the hardware shows a layer's pixel 1893.5 − its
+  scroll at the screen's middle (`LAYER_MIDDLE`, [`layerMiddles`](../README.md#sky-baking)), so the original's road
+  vanishes at its back layer's pixel 1281.5 of 1536, here 1281.5 × 1504 / 1536 of the sky's 1504: the course's yaw
+  origin is 97.69° ([Sky baking](../README.md#sky-baking)).
 - **Profile.** The screen's pieces ([Profile](../README.md#profile)), cycle by cycle (256 positions) from
   position 0: stage 3 level (its words the level road's, `inStage3`), the seven hills' stretches (1536–2048, 2560–3072, 3328–3840, 3840–4096, 6144–6400, 7424–7936 and 8960–9472)
   their pieces, each from the last cycle start at or before its hill's start in the hills' table, every other cycle the
@@ -386,12 +385,12 @@ original's hit narrows. Every object stands, one over another passage's road in 
   and `cmpi.w #$B4, d2` at 0x8408, `hitWidth`), so a body is 2 × 0x5A units wide or the object's colored
   pixels wide, whichever is narrower ([Chosen lines](../README.md#chosen-lines)). The wide tree (0x13), the
   farmhouse (0x40), the mud house (0x3B), the fallen tree (0x38) and the ruin (0x39) are narrowed to it.
-- **On the road.** The original marks an item as on the road where its x × 8 + 0xF0 is below 0x1E1 unsigned
-  (`addi.w #$F0, d0` and `cmpi.w #$1E1, d0` at 0xCC9A): within 30 of the road's centre (in 8 units), but for types
-  0x48–0x4E, and only those can hit its bike, which it keeps on the road. Those with the hit mark (rocks, rock pillars,
-  dead trees and jeeps) have bodies as off the road (K,
-  2026-10-26): the racing lines keep clear of them ([Racing lines](../../content-and-gameplay.md#racing-lines), Bounds) and a
-  driver passes only where its offset clears them.
+- **On the road.** The original marks an item as on the road where its x × 8 + 0xF0 is below 0x1E1 unsigned (`addi.w
+#$F0, d0` and `cmpi.w #$1E1, d0` at 0xCC9A): within 30 of the road's centre (in 8 units), but for types 0x48–0x4E, and
+  only those can hit its bike, which it keeps on the road. Those with the hit mark (rocks, rock pillars, dead trees and
+  jeeps) have bodies as off the road (K, 2026-10-26): the racing lines keep clear of them ([Racing
+  lines](../../specifications/content-and-gameplay.md#racing-lines), Bounds) and a driver passes only where its offset
+  clears them.
 - **Pictures.** `enduror-<size set, five hex digits>` (and `-mirrored`): the unscaled size's drawn
   rows (0 to height − 2) on the texel grid by [chosen lines](../README.md#chosen-lines), a pixel 128/125
   lateral units across and 15/14 times that down, chosen once with pixel 10 among the colors, by [the sprites'

@@ -221,8 +221,9 @@ function drawnShadow(
  * Lay what `sprite` lays on the road into `pictures` and `shadows`. A picture on the road lays its rows below its base
  * point, every row of an image that all lies, at its full size. Every picture that casts a shadow lays its size
  * `shadowLevel`'s at its shadow place (`SpriteShadowPlace`), the way its shadow was made
- * ([Shadows](../../docs/architecture.md#shadows)): cast by the game on the road's grid, or drawn with its picture, as that
- * stands seen by `camera`, its height drawn at `heightRatio`. `sprite` is placed on the route's own ruler.
+ * ([Shadows](../../docs/specifications/architecture.md#shadows)): cast by the game on the road's grid, or drawn with
+ * its picture, as that stands seen by `camera`, its height drawn at `heightRatio`. `sprite` is placed on the route's
+ * own ruler.
  */
 export function layOnGround(
   sprite: GroundPlaced,

@@ -57,7 +57,7 @@ import {
 
 /**
  * m/s: smooth the travel-direction steering angle at standstill. A value the author chose, not derived: it decides how
- * the front wheel turns at walking pace (docs/vehicle-physics.md).
+ * the front wheel turns at walking pace (docs/specifications/vehicle-physics.md).
  */
 const STEERING_LOW_SPEED_REGULARIZATION = 1.0;
 

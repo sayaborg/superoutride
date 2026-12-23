@@ -158,14 +158,14 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
- * The selection's one screen ([Browser](../../docs/browser.md#card-rows)): every row of cards, from TITLE to SELECT
- * VEHICLE, in its world. LEFT and RIGHT choose a card, a row of three or more wrapping and one of one or two shaking at
- * its ends; UP and DOWN change the focus card's value; CONFIRM and BACK do the card's and the row's actions. A row
- * gives way to the next in its world by line thinning, the background transitions' one rule; only entering or leaving
- * a series zooms its picture on the one scaled plane, between 0.7 and 1. While a motion runs, the last command waits
- * and acts when it ends. The main world draws the attract demo, advanced while it shows, behind the main picture; on
- * SELECT SERIES, and while a series is zoomed into or out of, the main picture is FREE PLAY's card on the scaled plane
- * and the demo shows behind the plane at 1:1, as a board's layers stand (K, 2026-11-19).
+ * The selection's one screen ([Browser](../../docs/specifications/browser.md#card-rows)): every row of cards, from
+ * TITLE to SELECT VEHICLE, in its world. LEFT and RIGHT choose a card, a row of three or more wrapping and one of one
+ * or two shaking at its ends; UP and DOWN change the focus card's value; CONFIRM and BACK do the card's and the row's
+ * actions. A row gives way to the next in its world by line thinning, the background transitions' one rule; only
+ * entering or leaving a series zooms its picture on the one scaled plane, between 0.7 and 1. While a motion runs, the
+ * last command waits and acts when it ends. The main world draws the attract demo, advanced while it shows, behind the
+ * main picture; on SELECT SERIES, and while a series is zoomed into or out of, the main picture is FREE PLAY's card on
+ * the scaled plane and the demo shows behind the plane at 1:1, as a board's layers stand (K, 2026-11-19).
  */
 export function createCardRows(
   frame: SoftwareSurface,

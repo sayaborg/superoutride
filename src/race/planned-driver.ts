@@ -23,9 +23,10 @@ import {
 } from './drift-driving.js';
 
 /**
- * The planned driver's policy values ([Content and gameplay](../../docs/content-and-gameplay.md#drivers)). `version`
- * identifies the driver policy, these values and the driving law that reads them; it rises with any change that alters a
- * driver's input for the same state and observations ([Calibration](../../docs/calibration.md)).
+ * The planned driver's policy values ([Content and
+ * gameplay](../../docs/specifications/content-and-gameplay.md#drivers)). `version` identifies the driver policy, these
+ * values and the driving law that reads them; it rises with any change that alters a driver's input for the same state
+ * and observations ([Calibration](../../docs/specifications/calibration.md)).
  */
 export const PLANNED_DRIVER = Object.freeze({
   version: 14,

@@ -1,6 +1,6 @@
 /**
- * WEC LE MANS 24's research commands ([Development](../../../../docs/development.md#research-tools)): each prints one
- * JSON result, or its diagnostics and exits 1.
+ * WEC LE MANS 24's research commands ([Development](../../../../docs/guide/development.md#research-tools)): each prints
+ * one JSON result, or its diagnostics and exits 1.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';

@@ -101,7 +101,8 @@ export interface StripDocument {
 export type StripColor = number | StripColorPair;
 /**
  * A Strip's color through a change of sky: `from` where the change begins, mixed toward `to` in linear light by the
- * change's share at each station, and `to` outside a change ([Strips](../../docs/content-and-gameplay.md#strips)).
+ * change's share at each station, and `to` outside a change
+ * ([Strips](../../docs/specifications/content-and-gameplay.md#strips)).
  */
 export interface StripColorPair {
   readonly from: number;
@@ -109,7 +110,7 @@ export interface StripColorPair {
 }
 /**
  * A Strip's colors by distance ahead of the camera: `near`, and each `far` color from its `beyond` (metres, strictly
- * increasing) to the next ([Strips](../../docs/content-and-gameplay.md#strips)).
+ * increasing) to the next ([Strips](../../docs/specifications/content-and-gameplay.md#strips)).
  */
 export interface StripDepthColors {
   readonly near: StripColor;
@@ -131,8 +132,8 @@ export type StripElementDocument = RepeatElement<
 export type BackgroundDocument =
   { readonly image: string; readonly horizonY: number; readonly yawOrigin: number } | { readonly color: number };
 /**
- * An environment's window ([Tunnels](../../docs/content-and-gameplay.md#tunnels)): a picture standing across the road at
- * its knot, its colored texels the opening through which the environment and all beyond it are seen.
+ * An environment's window ([Tunnels](../../docs/specifications/content-and-gameplay.md#tunnels)): a picture standing
+ * across the road at its knot, its colored texels the opening through which the environment and all beyond it are seen.
  */
 export interface WindowDocument {
   readonly image: string;
@@ -148,7 +149,7 @@ export interface EnvironmentDocument {
   /** Metres from the knot over which its background replaces the one before it; 0 at once, as a window's must be. */
   readonly transition: number;
 }
-/** What falls in a weather stretch ([Weather](../../docs/content-and-gameplay.md#weather)). */
+/** What falls in a weather stretch ([Weather](../../docs/specifications/content-and-gameplay.md#weather)). */
 export const WEATHER_FALLING = Object.freeze(['rain', 'snow', 'sand'] as const);
 export type WeatherFalling = (typeof WEATHER_FALLING)[number];
 /** The wind in a weather stretch: none, or across the road from its left to its right. */
@@ -208,11 +209,12 @@ export interface MovableBodyDocument {
 }
 
 /**
- * A movable body's start by itself: when a vehicle comes `meters` or less before it along the Route, it sets off at
- * the speeds `along` the road, `across` it (in the lateral's direction) and `up`, m/s. Started upward, it flies
- * under gravity and lands; started level, it keeps its height over the road ([Points](../../docs/puffs.md#points)).
- * A level one moving across may walk `between` two laterals, metres right of where it stood (`from` at most 0, `to`
- * at least 0): it turns back at each, mirrored while it moves right; the field is absent where it walks on.
+ * A movable body's start by itself: when a vehicle comes `meters` or less before it along the Route, it sets off at the
+ * speeds `along` the road, `across` it (in the lateral's direction) and `up`, m/s. Started upward, it flies under
+ * gravity and lands; started level, it keeps its height over the road
+ * ([Points](../../docs/specifications/puffs.md#points)). A level one moving across may walk `between` two laterals,
+ * metres right of where it stood (`from` at most 0, `to` at least 0): it turns back at each, mirrored while it moves
+ * right; the field is absent where it walks on.
  */
 export interface NearStartDocument {
   readonly meters: number;
@@ -249,7 +251,7 @@ export interface SectionDocument {
   readonly boundaries: readonly BoundaryDocument[];
   readonly strips: readonly StripElementDocument[];
   readonly sprites: readonly RepeatElement<SpriteDocument>[];
-  /** The vehicles that cross the Section's road by themselves ([Crossing cars](../../docs/content-and-gameplay.md#crossing-cars)). */
+  /** The vehicles that cross the Section's road by themselves ([Crossing cars](../../docs/specifications/content-and-gameplay.md#crossing-cars)). */
   readonly crossings: readonly CrossingDocument[];
   readonly environments: readonly RepeatElement<EnvironmentDocument>[];
   /** The Section's weather stretches, in order and apart; where none lies the weather is clear. */

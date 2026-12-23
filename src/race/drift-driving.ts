@@ -14,10 +14,10 @@ import { createSteeringRule } from '../vehicle/steering-rule.js';
 const DEGREE = Math.PI / 180;
 
 /**
- * The drift style's values ([Content and gameplay](../../docs/content-and-gameplay.md#drift-style)), apart from
- * `PLANNED_DRIVER`'s, whose plan and path following it shares. `version` identifies these values and the drift law that
- * reads them; it rises with any change that alters a drift driver's input for the same state and observations
- * ([Calibration](../../docs/calibration.md)).
+ * The drift style's values ([Content and gameplay](../../docs/specifications/content-and-gameplay.md#drift-style)),
+ * apart from `PLANNED_DRIVER`'s, whose plan and path following it shares. `version` identifies these values and the
+ * drift law that reads them; it rises with any change that alters a drift driver's input for the same state and
+ * observations ([Calibration](../../docs/specifications/calibration.md)).
  */
 export const DRIFT_DRIVER = Object.freeze({
   version: 9,

@@ -21,7 +21,7 @@ const course = (...args) =>
 const COMPILED = ['compile', 'render', 'report'];
 
 test("the guide's course examples run on the course they name, and write no course the game ships (T14)", async (t) => {
-  const guide = await readFile(new URL('../../docs/development.md', import.meta.url), 'utf8');
+  const guide = await readFile(new URL('../../docs/guide/development.md', import.meta.url), 'utf8');
   const examples = [...guide.matchAll(/^npm run course -- (.+)$/gm)].map((match) => match[1].split(' '));
   const run = examples.filter(([verb]) => !COMPILED.includes(verb));
   assert.ok(run.length > 0);

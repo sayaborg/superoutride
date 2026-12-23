@@ -42,8 +42,9 @@ m.
 - Its five forward gears are shifted by the existing automatic shifts, as every car's; its tire is the default tire.
   OUT RUN's traffic at 90 km/h runs it in fifth at about 2,390 rpm.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): it sounds as a petrol inline six; the kernel has no form for a
-  diesel's combustion or a turbine, and none is added. The loudness measurement runs it to −45.6 LUFS, not heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): it sounds as a petrol inline six; the kernel has
+  no form for a diesel's combustion or a turbine, and none is added. The loudness measurement runs it to −45.6 LUFS, not
+  heard.
 - Its pictures are baked from K's model in the F-700's eight colors, WHITE the default, the SUPER OUTRIDE logo in the
   keys' colors, at a spacing of 0.004 m.
 

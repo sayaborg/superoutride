@@ -1,17 +1,17 @@
 # Raising an original from its ROMs
 
-How [the originals](README.md#the-originals) were raised, as steps and checks: the record of a finished
-work, for no original is waiting. Each original's tables and rules are in its own road data document. Research (reading the program, emulating it,
-deciding) is done on K's machine with the research tools ([Development](../development.md#research-tools)) and K's local
-kit (its harnesses and decrypting code); the road data tool reads the ROMs' tables and instructions and writes the
-courses.
+How [the originals](README.md#the-originals) were raised, as steps and checks: the record of a finished work, for no
+original is waiting. Each original's tables and rules are in its own road data document. Research (reading the program,
+emulating it, deciding) is done on K's machine with the research tools
+([Development](../guide/development.md#research-tools)) and K's local kit (its harnesses and decrypting code); the road
+data tool reads the ROMs' tables and instructions and writes the courses.
 
 Besides what its conversion writes, a raised original holds these in the repository (K, 2026-10-23):
 
 - its directory of modules, `tools/originals/<original>/` ([the map](README.md#the-tools-layers)): its
   ROM set's source (`<original>-rom`, its `RomSource`), its readers and conversion, and, in its `research/`, its research commands, if any (`<original>-commands`);
-- its conversion command, `<original>-course`, which compares its files ([Road data commands](../development.md#road-data-commands)),
-  which its entry in the register makes;
+- its conversion command, `<original>-course`, which compares its files ([Road data
+  commands](../guide/development.md#road-data-commands)), which its entry in the register makes;
 - its chapter, `docs/originals/<original>/road-data.md`, naming its ROM set, whose ROMs' CRC-32s and conversion's version its
   modules hold;
 - its research note, `research.md` beside it;
@@ -90,7 +90,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 ## 6. Objects
 
 - Pictures follow the picture rule of the [rules of the originals](README.md#rules-of-the-originals) and the [picture
-  contract](../image-assets.md#picture-contract).
+  contract](../specifications/image-assets.md#picture-contract).
 - Place each object at its station and lateral as the original's routine places it (on a curve table's course, at its
   curve table position, [Places and patterns](README.md#places-and-patterns)), with its picture's bottom edge at
   the height the original draws it, its mirroring and palette; spawn and approach rules decide where it stands (simulate
@@ -103,7 +103,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 
 - Bake the background into one sky by [Sky baking](README.md#sky-baking);
   background changes (stages, tunnels, weather) become sky changes at the original's positions, which the renderer
-  reaches with the point its camera follows ([Architecture](../architecture.md#ground-and-background)).
+  reaches with the point its camera follows ([Architecture](../specifications/architecture.md#ground-and-background)).
 
 ## 8. The original's camera
 
@@ -118,7 +118,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 
 - Cut Sections where the original changes stage or sector, and again where its road comes near itself (within its lanes'
   least radius) or its boards pass the format's sprite element bound; check every bound in [Numeric and resource
-  domains](../content-and-gameplay.md#numeric-and-resource-domains).
+  domains](../specifications/content-and-gameplay.md#numeric-and-resource-domains).
 - Gates: the grids by [The grid](README.md#the-grid); checkpoints, the finish or goal, as the original places them.
 - Write the document by the course format's types, every original's by one part (`course-writing`).
 
@@ -131,6 +131,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 
 ## 11. Identity and checks
 
-- A course's identity is [Content and gameplay](../content-and-gameplay.md#compiled-identity-and-project-publication)'s;
-  the checks before handing over are [AGENTS](../../AGENTS.md)'s and the [rules of the originals](README.md#rules-of-the-originals)'
+- A course's identity is [Content and
+  gameplay](../specifications/content-and-gameplay.md#compiled-identity-and-project-publication)'s; the checks before
+  handing over are [AGENTS](../../AGENTS.md)'s and the [rules of the originals](README.md#rules-of-the-originals)'
   (`originals --check`).

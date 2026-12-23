@@ -67,12 +67,13 @@ const DRIVING: ContactResponseObservation = Object.freeze({
 });
 
 /**
- * The race's crossing cars for fixed steps of `step` seconds ([Crossing cars](../../docs/content-and-gameplay.md#crossing-cars)).
- * Each crossing of a resident occurrence is a car: it stands at its place until a vehicle comes its `meters` or less
- * before it or pushes it, then drives on at its speeds, facing the way they point across the road, as far as its end, where it is
- * gone once it has met what it met on the way there. It has no driver and meets no wall, object or line: it meets every vehicle as vehicles meet
- * each other (`createContactFaces`), a body of its vehicle's footprint, height and mass on the road, and a push changes
- * its speeds. A car is keyed by its occurrence, so it stands again where the Route meets its Section anew; one whose
+ * The race's crossing cars for fixed steps of `step` seconds ([Crossing
+ * cars](../../docs/specifications/content-and-gameplay.md#crossing-cars)). Each crossing of a resident occurrence is a
+ * car: it stands at its place until a vehicle comes its `meters` or less before it or pushes it, then drives on at its
+ * speeds, facing the way they point across the road, as far as its end, where it is gone once it has met what it met on
+ * the way there. It has no driver and meets no wall, object or line: it meets every vehicle as vehicles meet each other
+ * (`createContactFaces`), a body of its vehicle's footprint, height and mass on the road, and a push changes its
+ * speeds. A car is keyed by its occurrence, so it stands again where the Route meets its Section anew; one whose
  * occurrence has left the resident window is gone. `log` receives each contact that begins, as a vehicle's.
  */
 export function createCrossingCars(options: {

@@ -200,12 +200,12 @@ may differ from the Suzuka Circuit and from POLE POSITION II's SUZUKA (K, 2026-1
 | ITALY  | 0.655 (0.0002511 rad/m)               | −458.7 m | 0.105; 0.765                          | 19.5 m, 47.2 m                          | 0; 333.6 m              | +4.2 % (−37.3 % to +16.3 %)              | −0.8 % (−12.8 % to +20.8 %)                | 78.1 m       | 67; 2            | 0.870, 0.870, 0.870           | 94 s      |
 
 Distances are of the lap's points from its model's as far along, the lap laid where their mean is least; a length's
-change is its run's against its table's at the mean interval. Each lap is the least of the valleys its procedure's
-three starts reach that meets the rule, its starts' sums in order of their departures; JAPAN's two other starts, whose
-turn scales fell to the least the procedure solves, reach no lap that closes. JAPAN crosses itself where its model does
-(at 2,644 m and 4,993 m, about 115° apart): the passage crossed
-is not drawn from the other, the route drawing its own Sections in turn, and vehicles on the two passages do not touch,
-for vehicles meet by their stations along the route ([Body contact](../../content-and-gameplay.md#body-contact)).
+change is its run's against its table's at the mean interval. Each lap is the least of the valleys its procedure's three
+starts reach that meets the rule, its starts' sums in order of their departures; JAPAN's two other starts, whose turn
+scales fell to the least the procedure solves, reach no lap that closes. JAPAN crosses itself where its model does (at
+2,644 m and 4,993 m, about 115° apart): the passage crossed is not drawn from the other, the route drawing its own
+Sections in turn, and vehicles on the two passages do not touch, for vehicles meet by their stations along the route
+([Body contact](../../specifications/content-and-gameplay.md#body-contact)).
 
 ### Its models
 

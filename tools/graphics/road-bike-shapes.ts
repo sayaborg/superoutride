@@ -6,8 +6,8 @@ import type { Point3, ProceduralVehicleSolid } from './procedural-vehicle-solid.
 /**
  * The road bike shape: a period road motorcycle with an anonymous rider, drawn from boxes, ellipsoids, cylinders and
  * wheels about its axles. What one machine has that another has not, and every size that differs, is its recipe's
- * (`shape` of a [shape recipe](../../docs/image-assets.md#shape-solids)); the rest is the shape's own. Details and
- * rider poses are visual estimates, not measured drawings.
+ * (`shape` of a [shape recipe](../../docs/specifications/image-assets.md#shape-solids)); the rest is the shape's own.
+ * Details and rider poses are visual estimates, not measured drawings.
  */
 
 /** The shape's materials, by the names a recipe gives them; `paint` is the body, which each color replaces. */

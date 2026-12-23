@@ -61,9 +61,9 @@ async function compared(
 }
 
 /**
- * The originals' commands ([Road data commands](../../docs/development.md#road-data-commands)): each conversion's own,
- * `<original>-course`, from the register, comparing its outputs alone; `originals`, raising them all, the one that writes
- * them; and `account`.
+ * The originals' commands ([Road data commands](../../docs/guide/development.md#road-data-commands)): each conversion's
+ * own, `<original>-course`, from the register, comparing its outputs alone; `originals`, raising them all, the one that
+ * writes them; and `account`.
  */
 export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
   ...Object.fromEntries(

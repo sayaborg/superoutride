@@ -12,8 +12,9 @@ import { lineThinningRanks, newLineCount } from './line-thinning.js';
 import { pixelCentre } from './display-scale.js';
 
 /**
- * A window on a ruler ([Tunnels](../../docs/content-and-gameplay.md#tunnels)): its picture at its environment's knot,
- * whose colored texels are the opening, the background beyond it and the one in force before its knot.
+ * A window on a ruler ([Tunnels](../../docs/specifications/content-and-gameplay.md#tunnels)): its picture at its
+ * environment's knot, whose colored texels are the opening, the background beyond it and the one in force before its
+ * knot.
  */
 export interface CourseWindow {
   readonly picture: CourseSprite;
@@ -35,10 +36,11 @@ export interface RouteSky {
 export type SkyPainter = (target: SoftwareSurface, top: number, bottom: number, left: number, right: number) => void;
 
 /**
- * The painter of `sky` for `camera` at the sky's yaw `yaw` ([Image assets](../../docs/image-assets.md#background-transitions))
- * into a frame of `height` display rows at fineness `k`: every line from one map, each by its own scroll, by line
- * thinning counted in the frame's `height / k` logical lines: the display rows whose centres lie in the logical lines
- * ranked below `newLineCount` from `to` and the rest from `from`. No palette is rewritten and no color mixed.
+ * The painter of `sky` for `camera` at the sky's yaw `yaw` ([Image
+ * assets](../../docs/specifications/image-assets.md#background-transitions)) into a frame of `height` display rows at
+ * fineness `k`: every line from one map, each by its own scroll, by line thinning counted in the frame's `height / k`
+ * logical lines: the display rows whose centres lie in the logical lines ranked below `newLineCount` from `to` and the
+ * rest from `from`. No palette is rewritten and no color mixed.
  */
 export function skyPainter(sky: RouteSky, camera: PseudoCamera, yaw: number, height: number, k = 1): SkyPainter {
   const yH = backgroundHorizon(camera);

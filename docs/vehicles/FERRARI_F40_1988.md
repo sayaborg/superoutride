@@ -100,7 +100,7 @@ table of the 1988 car (cars-data).
 
 Read on 2026-10-23 but where an item says otherwise. Its source record is the [numeric ledger](FERRARI_F40_1988.csv):
 for each numerical mechanics and sound input but the exhaust's diameter and tubes
-([Audio](../audio.md#observations-and-engine-sounds)), its classification, source and basis.
+([Audio](../specifications/audio.md#observations-and-engine-sounds)), its classification, source and basis.
 
 - **Ferrari official model specification**, [F40](https://www.ferrari.com/en-EN/auto/f40): 351.5 kW at 7000, 577 Nm at
   4000, 2936.25 cc, 7.7:1, 1100 kg dry, with dimensions, tracks, wheelbase, tires and a 120 L tank. Unread F40 racing

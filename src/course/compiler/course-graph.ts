@@ -16,8 +16,8 @@ export type CourseType = 'CIRCUIT' | 'LINEAR';
 
 /**
  * What runs read of a Section: with its exit, all of it that the course's
- * [identity](../../../docs/content-and-gameplay.md#compiled-identity-and-project-publication) holds, every number as
- * any engine computes it.
+ * [identity](../../../docs/specifications/content-and-gameplay.md#compiled-identity-and-project-publication) holds,
+ * every number as any engine computes it.
  */
 export interface SectionRunValues {
   readonly id: string;

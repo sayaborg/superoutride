@@ -16,8 +16,8 @@ export interface AutomaticPowertrainDefinition {
   /** Strokes: 2 or 4. */
   readonly cycle: number;
   /**
-   * Geometric compression ratio; the engine sound's blowdown reads it ([Audio](../../../docs/audio.md)), physics
-   * does not.
+   * Geometric compression ratio; the engine sound's blowdown reads it ([Audio](../../../docs/specifications/audio.md)),
+   * physics does not.
    */
   readonly compressionRatio: number;
   /** Engine speed held by idle-holding torque, and the torque-sampling floor. */
@@ -112,8 +112,8 @@ export interface PowertrainAfterfireObservation {
 
 /**
  * The engine facts' domain, one for the mechanics and the sound: over it the powertrain and the exhaust kernel of every
- * admitted engine sound stay finite ([Audio](../../../docs/audio.md#derived-values)): a displacement of 10 cc to 100 L
- * and a compression ratio of at most 50. Author values, wide of every real engine.
+ * admitted engine sound stay finite ([Audio](../../../docs/specifications/audio.md#derived-values)): a displacement of
+ * 10 cc to 100 L and a compression ratio of at most 50. Author values, wide of every real engine.
  */
 export const ENGINE_FACT_LIMITS = Object.freeze({
   displacementCc: Object.freeze({ least: 10, most: 100_000 }),

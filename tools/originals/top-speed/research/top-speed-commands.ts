@@ -1,5 +1,5 @@
 /**
- * TOP SPEED's research commands ([Development](../../../../docs/development.md#research-tools)): each prints one
+ * TOP SPEED's research commands ([Development](../../../../docs/guide/development.md#research-tools)): each prints one
  * JSON result, or its diagnostics and exits 1.
  */
 import path from 'node:path';

@@ -6,12 +6,12 @@ import { loadCourseIndex } from '../../src/content/course-index.js';
 import type { FieldRunJob, runField } from './field-run.js';
 
 /**
- * The field runs ([Development](../../docs/development.md#field-runs)): FREE PLAY's RACE on every delivered course (or
- * `--course`'s), the player driven by its run driver with `--rivals` rivals (11) and `--traffic` (ON, its RACE +
- * TRAFFIC; OFF), for
- * `--seconds` from GO (300), seed `--seed` (0), `--vehicle` the player's (TESTAROSSA); up to three courses at once, each
- * on a worker. It prints one JSON result: each course's run, and the courses whose race threw or whose vehicles' state
- * held a number not finite, and exits 1 when there are any. It reads the build's delivered content (`npm run build`).
+ * The field runs ([Development](../../docs/guide/development.md#field-runs)): FREE PLAY's RACE on every delivered
+ * course (or `--course`'s), the player driven by its run driver with `--rivals` rivals (11) and `--traffic` (ON, its
+ * RACE + TRAFFIC; OFF), for `--seconds` from GO (300), seed `--seed` (0), `--vehicle` the player's (TESTAROSSA); up to
+ * three courses at once, each on a worker. It prints one JSON result: each course's run, and the courses whose race
+ * threw or whose vehicles' state held a number not finite, and exits 1 when there are any. It reads the build's
+ * delivered content (`npm run build`).
  */
 /** Courses run at once: each holds a whole race and its scene. */
 const WORKERS = 3;

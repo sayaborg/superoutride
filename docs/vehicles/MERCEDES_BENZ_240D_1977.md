@@ -54,9 +54,9 @@ Its reach, half the diagonal of its length and width, is 2.58 m, under the 4 m l
 - Its driving and its pictures keep the same tyre size: the rolling radius, 0.321 m, is the tyre's nominal half
   diameter, and its pictures draw 0.3213 m.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): every exhaust value an estimate, the silencers counted in the
-  4.0 m pipe. Nothing of a diesel's own sound is made (as the Cargo CF6000's). The loudness measurement runs it to
-  −44.6 LUFS, not heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): every exhaust value an estimate, the silencers
+  counted in the 4.0 m pipe. Nothing of a diesel's own sound is made (as the Cargo CF6000's). The loudness measurement
+  runs it to −44.6 LUFS, not heard.
 - Its pictures are baked from K's model in eight Mercedes-Benz colors, SIGNAL RED the default, at a spacing of 0.004 m.
 
 ## On the flat

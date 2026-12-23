@@ -41,7 +41,7 @@ Loading never stops the frame loop: a run's course compiles in [slices](architec
 work (`LOADING_SLICE_MILLISECONDS`), each followed by a yield to the event loop through a message channel, so the frame
 loop and input run between them and TITLE, the attract demo and the PRE-RACE card keep drawing while a course loads. The
 page's own startup reads once the files decided from the manifest before reading starts
-([startup content](../src/shell/startup-content.ts)): the text tiles, then every file of the kinds the page reads whole
+([startup content](../../src/shell/startup-content.ts)): the text tiles, then every file of the kinds the page reads whole
 (materials, engine sounds, the vehicle sprite index, vehicle and driving documents, the course index, screen pictures, music
 documents, series, FREE PLAY rules, the front end, the contact explosion and the puffs, audio
 settings, surface sounds and engine loudness); courses, their products, the vehicle sprite sets and recordings are read
@@ -69,7 +69,7 @@ The page is loaded once. A URL that names a course, the selection screens and RE
 passes the one assembly, after which the run starts once the PRE-RACE card leaves; a DEV tuning rebuild replaces the run inside its run. Assembly is
 asynchronous and one runs at a time: a request made during an assembly is ignored. The page holds one course: a
 request first disposes of the current run, removing the listeners and DOM it added, then loads the next. A run has one
-owner at a time ([run owner](../src/shell/run-owner.ts)): its request holds it while it loads and until its run screen
+owner at a time ([run owner](../../src/shell/run-owner.ts)): its request holds it while it loads and until its run screen
 takes it, and only then does the page; whatever fails on the way (the assembly, the PRE-RACE card's hand-over, the run
 screen) disposes of what was made before LOAD FAILED shows, so RETRY, BACK and leaving a run each find nothing held but
 the run the page shows. A run is assembled for its use, played (`assemblePlayedRun`) or watched (`assembleWatchedRun`),
@@ -82,7 +82,7 @@ the console and, with `dev=1`, outside the frame with Retry.
 ### Vehicle sprite sets
 
 The page reads a vehicle sprite set when it first draws it, and holds it for the page's life
-([page sprite sets](../src/shell/page-sprite-sets.ts)); startup reads none. Each set is read in 8 ms slices of its own,
+([page sprite sets](../../src/shell/page-sprite-sets.ts)); startup reads none. Each set is read in 8 ms slices of its own,
 its admission pausing between its pictures, so the frame loop runs while it is read. A run's assembly reads the sets of
 every vehicle the run may drive (its plan's `vehicleIds`) before it builds the run, as part of its
 loading; the attract demo's runs are assembled the same way. A card that draws vehicles, a vehicle's or a class's, is
@@ -145,7 +145,7 @@ reason is not drawn, since it may hold characters without text tiles: it goes to
 status element outside the frame, which also shows `Loading course…` while a run loads. Without `dev=1` nothing shows
 outside the frame, except when the page cannot start before the frame can write text (its manifest or text tiles
 cannot be read): the page says from the start, by itself, that it is opening, with a Retry that reloads it
-([Browser tool](development.md#browser-tool)); the game takes that away once the frame can write text, and puts the
+([Browser tool](../guide/development.md#browser-tool)); the game takes that away once the frame can write text, and puts the
 reason in its place when it cannot. The run screen holds the run and its state: running, paused (manual PAUSE)
 or finished (the run reached RESULT). The run runs only while neither holds: paused and finished advance no race,
 and driving input and sound stop, so no touch indicator is drawn. Every
@@ -170,18 +170,18 @@ the route is the menu's, and menu commands are dropped. A fixed step gives its m
 screen current at its start, and nothing more once a command has changed the screen or begun to: a screen left or
 being left receives nothing. The screen host owns the transition and the shell presents each
 frame at the host's brightness and share of lines; the lines' order and their merging are
-[line thinning's](../src/view/line-thinning.ts), which the rows and every other change by thinning use. A screen declares the wallpaper it
+[line thinning's](../../src/view/line-thinning.ts), which the rows and every other change by thinning use. A screen declares the wallpaper it
 stands on (a series' picture: the rows of a series' world and the PRE-RACE card); a change between two screens standing
 on the same wallpaper, asked for while no transition runs, is immediate, and the next frame draws the next screen at
 full brightness. So a series' SELECT VEHICLE gives way to its PRE-RACE card at once, while FREE PLAY's SELECT VEHICLE →
 PRE-RACE card, the PRE-RACE card → READY and RESULT → a row go through black, until they are redesigned (K,
-2026-11-08: line thinning alone; [NEXT](NEXT.md#card-ui)).
+2026-11-08: line thinning alone; [NEXT](../NEXT.md#card-ui)).
 
 ### Card rows
 
 The selection is rows of cards on one screen ([product](product.md#6-flow-and-screens);
-[card rows](../src/shell/card-rows.ts)), which owns every change between rows; the screen host's black serves only
-the changes outside them. The rows ([selection flow](../src/shell/selection-flow.ts)):
+[card rows](../../src/shell/card-rows.ts)), which owns every change between rows; the screen host's black serves only
+the changes outside them. The rows ([selection flow](../../src/shell/selection-flow.ts)):
 
 - **TITLE:** `PRESS START` blinks in YELLOW, centred on row 28 (shown 32 fixed steps, hidden 16). CONFIRM goes to SELECT
   SERIES (K, 2026-11-19); the first is the user gesture that enables sound and requests fullscreen of the page where the
@@ -194,7 +194,7 @@ the changes outside them. The rows ([selection flow](../src/shell/selection-flow
   FREE PLAY's world is the main world, and its classes are of any course and any vehicle (K, 2026-11-19): its SELECT
   COURSE shows every course offered in the [course index's](content-and-gameplay.md#course-index) order, as courses
   apart from any series (K, 2026-11-11), and its SELECT VEHICLE every catalog vehicle that stands on a
-  [grid](originals/README.md#the-grid) (K, 2026-12-02).
+  [grid](../originals/README.md#the-grid) (K, 2026-12-02).
 - **SETTINGS:** out of the path (K, 2026-11-19): PAUSE opens it from any row, TITLE included, standing in that row's
   world, and BACK or PAUSE on it, or PAUSE on CONTROLS or its CLEAR RECORDS? row, returns to that row with its card
   and entry in focus as they were. It is one list card of the settings (below); CONTROLS shows the
@@ -228,10 +228,10 @@ either end, LEFT and RIGHT change its value (RIGHT the next or more), CONFIRM do
 card's, and BACK the row's; the chosen entry, not the card, rests in focus, and its path names it.
 
 A page card is read before it is chosen: a class on SELECT CLASS (K, 2026-11-19), a course on SELECT COURSE, a vehicle
-on SELECT VEHICLE (K, 2026-11-11: the card UI as before; [card face](../src/shell/card-face.ts)). It is packed with what it is about and
+on SELECT VEHICLE (K, 2026-11-11: the card UI as before; [card face](../../src/shell/card-face.ts)). It is packed with what it is about and
 draws no box around its parts (K, 2026-11-12), and it says its subject alone: a course's card and a vehicle's card are
 the same card in every series and in FREE PLAY, with nothing of a series' rules, its laps, field, traffic, clock or
-vehicles (K, 2026-11-12). What a page writes ([page sheet](../src/shell/page-sheet.ts)) has no count of facts (K,
+vehicles (K, 2026-11-12). What a page writes ([page sheet](../../src/shell/page-sheet.ts)) has no count of facts (K,
 2026-11-20: no decorated part, as much as the card holds): a title, facts along the line under it, and columns of facts,
 each in the order of what matters most, wherever the page places them clear of its picture and chart. A fact is a label, a value with its unit and a note, made once from one source.
 
@@ -241,11 +241,11 @@ or in the small print in its color where that font cannot hold it. A page's main
 else in the small print; a value too long for its room goes on in the rows under it, broken at spaces. Nothing is
 left out: what a column's rows cannot hold goes on on the page's next faces, and the columns, pictures and chart that
 need no other face stay. The small print ([small
-print](../src/shell/small-print.ts)) is 3×5 glyphs in a 4×8 cell, two to a tile's width: every character the text tiles
+print](../../src/shell/small-print.ts)) is 3×5 glyphs in a 4×8 cell, two to a tile's width: every character the text tiles
 draw, a small letter as its capital (K, 2026-11-12: a 4×8 font, drawn here). It is painted as pixels for now and is to
-become a text-tile font ([NEXT](NEXT.md#card-ui)).
+become a text-tile font ([NEXT](../NEXT.md#card-ui)).
 
-A class's page ([class page](../src/shell/class-page.ts)) says the class's rules, which no course's or vehicle's card
+A class's page ([class page](../../src/shell/class-page.ts)) says the class's rules, which no course's or vehicle's card
 does, and never a record (K, 2026-11-19); so classes on one course are told apart by their cards:
 
 - **The picture:** the starting grid, its front to the right, as the class's RACE starts its field with the player in
@@ -263,7 +263,7 @@ does, and never a record (K, 2026-11-19); so classes on one course are told apar
   limits (`TOP <n> AT <gate>` for each); and `CLOCK` (`OFF`, or `ON` with its margin over the reference times). A list
   too long for its row goes on in the rows under it.
 
-A course's page ([course page](../src/shell/course-page.ts)), from the [course
+A course's page ([course page](../../src/shell/course-page.ts)), from the [course
 index](content-and-gameplay.md#course-index):
 
 - **The picture:** its map, drawn as the PRE-RACE card draws it, its arrowhead outlined in the ground.
@@ -280,7 +280,7 @@ index](content-and-gameplay.md#course-index):
   tenth below. The original
   game's name, maker and year are in no course data and are not on it.
 
-A vehicle's page ([vehicle card](../src/shell/vehicle-card.ts)):
+A vehicle's page ([vehicle card](../../src/shell/vehicle-card.ts)):
 
 - **The choice:** `COLOR` with the color's name in YELLOW, between WHITE `▲` and `▼` where UP and DOWN change it: in
   the normal font when the line then ends a tile inside the card, else in the small print, which holds the longest
@@ -346,7 +346,7 @@ the main world). SETTINGS stands on the world of the row it was opened from, whi
 brings the picture to 1:1, where it is the main world's own over the demo, which never moved. A series' world is its
 picture, at 1:1 on the scaled plane: its SELECT CLASS and SELECT VEHICLE stand in it. Within a world one row gives way
 to the next by line thinning, the [background transitions'](image-assets.md#background-transitions) one rule and one
-implementation ([line thinning](../src/view/line-thinning.ts)): at share p, round(240p) of the 240 lines show the next
+implementation ([line thinning](../../src/view/line-thinning.ts)): at share p, round(240p) of the 240 lines show the next
 row, taken in the order of their numbers' 8 bits reversed. Choosing a series zooms its picture on the scaled plane from
 0.7 to 1, about the one fixed point that keeps it on the card's place at 0.7 and on the frame at 1 (x 160, y 106⅔), then
 shows the picture alone, then thins in SELECT CLASS; BACK from SELECT CLASS thins it away to the picture, which shrinks
@@ -368,9 +368,9 @@ motion ends. The attract demo runs from TITLE until a run starts (K, 2026-11-08)
 covers the frame. It is drawn once a frame, however many rows stand on it. Its one line of text, written on TITLE alone, is its ticker on row 27 (below; K, 2026-11-14: no fixed
 text).
 
-The [attract demo](../src/shell/attract-demo.ts) is the one owner of the demo runs and their turns. It runs the RACE
+The [attract demo](../../src/shell/attract-demo.ts) is the one owner of the demo runs and their turns. It runs the RACE
 sessions of the product series (never DEV ones), a turn each, every turn's series drawn at random other than the one
-before (K, 2026-12-16; it was the class, K, 2026-11-14). A turn shows a reel of [films](../src/shell/demo-director.ts) in order (K, 2026-11-12): the
+before (K, 2026-12-16; it was the class, K, 2026-11-14). A turn shows a reel of [films](../../src/shell/demo-director.ts) in order (K, 2026-11-12): the
 course film, a camera travelling the course with no vehicle on it, then the race film, a watched run seen through its
 director's shots. A film steps, draws through its camera, says when it has ended and gives the words the ticker runs
 over it; the demo only turns them. It holds at most two reels, the shown series' and the next series'. Each reel's run
@@ -432,7 +432,7 @@ The race film opens on START, through READY and GO, until the shown vehicle has 
 on the shown vehicle follow, each drawn other than the one before among those whose camera can stand, each 15 s; GOAL
 takes any of them over once the shown vehicle has 150 m to go to the line it finishes at, while GOAL's camera is still
 20 m ahead of it, and lasts to the turn's end. A camera of the demo's stands on the route by itself ([route
-camera](../src/view/route-camera.ts)): over the road's height at its station, level, looking at the road 40 m ahead
+camera](../../src/view/route-camera.ts)): over the road's height at its station, level, looking at the road 40 m ahead
 along its line, within 45° of the road's heading where it stands; its sky is its own place's; one that looks back is
 that camera on the road read the other way ([Architecture](architecture.md#a-camera-looking-back)). A camera stands only
 while the run's resident route holds what it sees, from its station on along the way it looks (a camera looking back, to
@@ -510,7 +510,7 @@ The composition root reads the delivered [course index](content-and-gameplay.md#
 [front end selection](content-and-gameplay.md#front-end-selection-document) once and passes them to the rows, the
 index with its display names.
 
-A run is requested as a typed run request ([`run-request.ts`](../src/shell/run-request.ts)): a class run names a series,
+A run is requested as a typed run request ([`run-request.ts`](../../src/shell/run-request.ts)): a class run names a series,
 one of its classes and its session (RACE from the rows, TIME ATTACK only from a URL; K, 2026-11-09), and the class
 names the course, or the request does for a class of any course, and gives the laps, field and traffic. It carries the
 vehicle,
@@ -623,7 +623,7 @@ to 0..1, keeping the stick's sign. Gamepad owners publish only on change, since 
 wins: a button sets when pressed and releases when released; an analog control sets when it leaves rest,
 sets again only when its rescaled value differs from its last publication, and releases at rest. After a
 manager reset or a new connection, each control publishes nothing until it has been seen at rest, as a held
-key is ignored until pressed again. The one gamepad reading ([`gamepads.ts`](../src/input/gamepads.ts)) says where a
+key is ignored until pressed again. The one gamepad reading ([`gamepads.ts`](../../src/input/gamepads.ts)) says where a
 connection ends, for driving and menus alike: at the browser's `gamepaddisconnected`, even when the same gamepad is back
 before the next reading, and when a reading lacks it or finds another in its place. A connection ended releases all its
 owners. Without the Gamepad API, polling does nothing; one the browser refuses (a permissions policy's
@@ -713,7 +713,7 @@ The opponent ([product](product.md#9-hud); `opponent`: of the competitors presen
 player, or second when the player leads; K, 2026-12-07) has its distance under POS's value, its route station less
 the player's rounded to the metre, signed `+` ahead and `-` behind; STAGE leaves the row of POS no room for it. A
 CHASE's rival has its distance (`approachGap`) from READY's beginning, before it appears where it would be (K,
-2026-11-20). The opponent has its marker once drawn ([rival marker](../src/view/rival-marker.ts)). The renderer
+2026-11-20). The opponent has its marker once drawn ([rival marker](../../src/view/rival-marker.ts)). The renderer
 finds where the frame still shows any pixel of the opponent's picture (`ShownPicture`: the picture is drawn with
 every color marked by bit 15, which no RGB555 color sets, and shows where a pixel still holds the mark, whatever its
 color; the marks are then taken off) once what lies between has been drawn, the nearer ground
@@ -786,7 +786,7 @@ These lengths sit in one constant.
 
 ### SLOW DOWN
 
-The race publishes `slowDown`, a stage from 0 to 3 ([`src/race/slow-down.ts`](../src/race/slow-down.ts)): the
+The race publishes `slowDown`, a stage from 0 to 3 ([`src/race/slow-down.ts`](../../src/race/slow-down.ts)): the
 player's vehicle planned as a driver ([Drivers](content-and-gameplay.md#drivers)) at three utilizations, 0.85, 0.90
 and 0.95 (`SLOW_DOWN.utilizations`), with its own mechanics, without a vehicle ahead, along the
 path that keeps its route lateral. After each step its raw stage is the highest whose plan's speed at the station `0.5 s
@@ -828,7 +828,7 @@ interval is elapsed time between completed frames. FPS and frame/step/interval m
 reporting window.
 
 With `dev=1` a second line under the performance line at the top of the page, the audio timing HUD
-([`audio-timing-hud.ts`](../src/shell/audio-timing-hud.ts)), shows the AudioContext's timing every half second, to
+([`audio-timing-hud.ts`](../../src/shell/audio-timing-hud.ts)), shows the AudioContext's timing every half second, to
 find when engine sound starts to lag: its state and sample rate, `baseLatency`, `outputLatency`, the stamp lag
 (`currentTime` less `getOutputTimestamp().contextTime`), the stamp's age, the clock deficit (wall time less context
 time since the context last started running), the state changes to suspended and to running it has seen, and the
@@ -839,7 +839,7 @@ blocks only after this HUD asks them to ([Audio](audio.md#mix-and-lifetime)). Th
 
 ## Player record
 
-[`src/shell/player-record.ts`](../src/shell/player-record.ts) owns the browser's one player record: its settings and its
+[`src/shell/player-record.ts`](../../src/shell/player-record.ts) owns the browser's one player record: its settings and its
 records, two localStorage entries that every page of the site shares, `super-outride-settings` holding
 `{ "version": …, …settings }` and `super-outride-time-attack` holding `{ "version": …, "generation": …, "timeAttack": { … } }`.
 The composition root opens it once at page load; shell controls read the admitted settings and records and change them
@@ -880,7 +880,7 @@ records have been cleared since (another generation) or the record there is as f
 RECORDS empties them and starts the next generation, so no run that read them before is recorded after. Another page
 of the site, open meanwhile, is judged against what this one stored, never against what it read when it opened.
 
-[`src/shell/run-records.ts`](../src/shell/run-records.ts) alone decides what a run compares with and offers. Only a TIME
+[`src/shell/run-records.ts`](../../src/shell/run-records.ts) alone decides what a run compares with and offers. Only a TIME
 ATTACK run records (`createRunRecords`); RACE, FREE PLAY, the attract demo and a DEV-tuned rebuilt Run record and
 compare nothing, and a run requested by URL records as one requested from the menus. On a CIRCUIT each completed lap is
 offered when it completes, with its gate times within the lap, and `new-record` sounds when it becomes the record, so
@@ -983,7 +983,7 @@ A zero gain silences that output while DSP continues. R and Q buttons (`tire-com
 and friction output for both axles. Their labels and pressed states show ON/OFF, and unavailable audio
 disables them. [Tire audio](tire-audio.md#settings-replacement) owns faded output and replacement semantics.
 
-The shell's reusable DOM controls ([`src/shell/controls/`](../src/shell/controls/)) build these sound controls
+The shell's reusable DOM controls ([`src/shell/controls/`](../../src/shell/controls/)) build these sound controls
 (`mountSoundControls`); the audio lifecycle only syncs their values to the scene and owns the AudioContext.
 DEV sound settings come in groups, each with its own reset to the delivered document's values (the audio document's,
 or for SURFACES and ENGINE SOUNDS the surface-sound and engine-sound documents'); a page reload restores those values and new
