@@ -1,6 +1,5 @@
 import type { CourseGateDocument, CoursePosition, Lateral } from '../../../src/course/course-document.js';
 import { GRID_BODIES, gridBodiesOverlap, RUN_RULE_LIMITS, type GridBody } from '../../../src/course/run-rules.js';
-import { nearestClear } from '../../../src/course/vehicle-place.js';
 import { laneCentre, micrometre } from './section-writing.js';
 import { GRID_FORMS } from './shared-constants.js';
 
@@ -131,6 +130,15 @@ function gridStations(kind: GridKind, stand: GridStand) {
  * are laid without it first, then again with it once their roads and objects are written (`clearGrids`).
  */
 export type GridClear = (kind: GridKind, place: GridPlace) => boolean;
+
+/**
+ * The nearest offset, by centimetres, at which `clear` holds, the negative first on a tie; null when none does within
+ * `reach` metres either side. A place that is not clear moves by it to the nearest that is.
+ */
+function nearestClear(reach: number, clear: (offset: number) => boolean): number | null {
+  for (let cm = 0; cm <= reach * 100; cm++) for (const d of cm ? [-cm, cm] : [0]) if (clear(d / 100)) return d / 100;
+  return null;
+}
 
 /**
  * A start's grid of kind `kind` by the rule ([Original road data](../../../docs/original-road-data.md#the-grid)), front

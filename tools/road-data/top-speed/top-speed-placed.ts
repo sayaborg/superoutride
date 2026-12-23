@@ -58,7 +58,7 @@ const hitAcross = (hit: TopSpeedHit, lateral: number, metres: number) =>
 /**
  * The course's own things: each at its station, its water and patches' runs joined where the next record's goes on
  * alike. On a road beside its own that cars drive (K, 2026-12-21) no thing of its own stands, as no car is set down on a
- * thing (`placeClear`): one whose feet lie across one of them as it is drawn, from its P outward over its lanes and its
+ * thing (`placeTaken`): one whose feet lie across one of them as it is drawn, from its P outward over its lanes and its
  * edge, is left out (`off`).
  */
 function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSpeedRoad, things: SpawnedRun['own']) {
