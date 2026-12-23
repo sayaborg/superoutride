@@ -1,16 +1,8 @@
 import { SoftwareSurface } from './software-surface.js';
-import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
-import {
-  extendedColumn,
-  extendedRow,
-  extendedTexelEnd,
-  SPRITE_SOURCE_TEXELS_PER_METER,
-  type SpriteAsset,
-} from '../image/sprite.js';
+import { pixelCentre, pixelFrom } from './display-scale.js';
+import { extendedRow, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteAsset } from '../image/sprite.js';
+import { drawTexelRow, NO_SHADE, texelRowPixels } from './texel-row.js';
 import { selectVehiclePictureSize } from '../vehicle/vehicle-sprite-set.js';
-
-// Palette index 0 is transparent in every sprite image.
-const SPRITE_TRANSPARENT_INDEX = 0;
 
 interface SpriteDrawStats {
   outputSamples: number;
@@ -43,14 +35,21 @@ export function scaledSpriteBounds(
   widthRatio = 1,
   heightRatio = 1,
 ): { left: number; top: number; right: number; bottom: number } {
-  const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
-  const level = asset.levels[levelIndex]!;
-  const scale = levelScale(pixelsPerMeter, levelIndex),
+  const { level, sx, sy, left, top } = drawnSize(asset, pixelsPerMeter, widthRatio, heightRatio);
+  return { left, top, right: left + sx * level.width, bottom: top + sy * level.height };
+}
+
+/**
+ * The size of an image drawn at `pixelsPerMeter`, a texel's logical pixels across and down, `sx` and `sy`, and the
+ * edges of its frame from its anchor.
+ */
+function drawnSize(asset: SpriteAsset, pixelsPerMeter: number, widthRatio: number, heightRatio: number) {
+  const size = spriteSizeAt(asset, pixelsPerMeter),
+    level = asset.levels[size]!,
+    scale = levelScale(pixelsPerMeter, size),
     sx = scale * widthRatio,
     sy = scale * heightRatio;
-  const left = -sx * (level.anchorX + 0.5),
-    top = -sy * (level.anchorY + 0.5);
-  return { left, top, right: left + sx * level.width, bottom: top + sy * level.height };
+  return { level, sx, sy, left: -sx * (level.anchorX + 0.5), top: -sy * (level.anchorY + 0.5) };
 }
 
 /**
@@ -76,59 +75,23 @@ export function drawScaledSprite(
   heightRatio = 1,
   k = 1,
 ): SpriteDrawStats {
-  const levelIndex = spriteSizeAt(asset, pixelsPerMeter);
-  const level = asset.levels[levelIndex]!;
-  const texel = levelScale(pixelsPerMeter, levelIndex),
-    scaleX = texel * widthRatio,
-    scale = texel * heightRatio;
-  if (!(scale > 0) || !Number.isFinite(scale) || !(scaleX > 0)) return { outputSamples: 0, writtenPixels: 0 };
-
-  const left = xAnchor - scaleX * (level.anchorX + 0.5);
-  const top = yAnchor - scale * (level.anchorY + 0.5);
-  const extend = asset.extend;
-  const up = extend?.up ?? 0;
-  const y0 = Math.max(0, rowStart, up ? 0 : Math.floor(pixelAt(top, k) - 0.5) - 1);
-  const y1 = Math.min(target.height - 1, rowEnd - 1, Math.ceil(pixelAt(top + scale * level.height, k)) + 1);
-
-  const { pattern, paletteRgb555: palette, width } = level,
-    { pixels } = target;
-  // The pixels meeting the row's texels, as far as it continues: those whose centres it may hold, one more each side,
-  // settled by each pixel's point (`pixelFrom`).
-  const x0 = Math.min(target.width, Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1)),
-    x1 = Math.min(target.width, Math.ceil(pixelAt(left + scaleX * width, k)) + 2);
-  const rowFrom = extend?.left ? 0 : pixelFrom(0, left, scaleX, k, x0, x1),
-    rowTo = extend?.right ? target.width : pixelFrom(width, left, scaleX, k, rowFrom, x1);
-  const wide = scaleX * k >= 2;
-  let outputSamples = 0;
-  let writtenPixels = 0;
-  for (let y = y0; y <= y1; y += 1) {
-    const cy = pixelCentre(y, k);
-    const sy = extendedRow(Math.floor((cy - top) / scale), level.height, up);
-    if (sy < 0) continue;
-    const targetRow = y * target.width;
-    const patternRow = sy * width;
-    outputSamples += rowTo - rowFrom;
-    // Its opaque runs alone are drawn, a run's pixels from the first meeting its first texel; a picture that
-    // continues, whose runs may repeat, draws its row as one and passes over its transparent texels.
-    const firstRun = extend ? 0 : pattern.firstRun(sy),
-      lastRun = extend ? 1 : pattern.firstRun(sy + 1);
-    for (let r = firstRun; r < lastRun; r++) {
-      const from = extend ? rowFrom : pixelFrom(pattern.runStart(r), left, scaleX, k, rowFrom, rowTo),
-        to = extend ? rowTo : pixelFrom(pattern.runEnd(r), left, scaleX, k, from, rowTo);
-      // Each texel's pixels from the first meeting it.
-      for (let x = from; x < to;) {
-        const column = Math.floor((pixelCentre(x, k) - left) / scaleX);
-        const after = extend ? extendedTexelEnd(column, width, extend) : column + 1;
-        const next = wide || after > column + 1 ? pixelFrom(after, left, scaleX, k, x + 1, to) : x + 1;
-        const index = pattern.indexAt(patternRow + (extend ? extendedColumn(column, width, extend) : column));
-        if (index !== SPRITE_TRANSPARENT_INDEX) {
-          const color = palette[index]!;
-          for (let i = targetRow + x; i < targetRow + next; i++) pixels[i] = color;
-          writtenPixels += next - x;
-        }
-        x = next;
-      }
-    }
+  const drawn = { outputSamples: 0, writtenPixels: 0 };
+  const { level, sx, sy, ...frame } = drawnSize(asset, pixelsPerMeter, widthRatio, heightRatio);
+  if (!(sx > 0 && sy > 0 && sy < Infinity)) return drawn;
+  const left = xAnchor + frame.left,
+    top = yAnchor + frame.top,
+    extend = asset.extend ?? null,
+    up = extend?.up ?? 0;
+  const { pixels, width } = target;
+  const [from, to] = texelRowPixels(level.width, extend, left, sx, k, width);
+  const first = Math.max(0, rowStart),
+    last = Math.min(target.height, rowEnd);
+  const y0 = up ? first : pixelFrom(0, top, sy, k, first, last),
+    y1 = pixelFrom(level.height, top, sy, k, y0, last);
+  for (let y = y0; y < y1; y++) {
+    const row = extendedRow(Math.floor((pixelCentre(y, k) - top) / sy), level.height, up);
+    drawn.outputSamples += to - from;
+    drawn.writtenPixels += drawTexelRow(pixels, y * width, level, row, extend, left, sx, k, from, to, NO_SHADE);
   }
-  return { outputSamples, writtenPixels };
+  return drawn;
 }
