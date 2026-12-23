@@ -128,9 +128,10 @@ export function ruleOf(original: keyof typeof VERTICAL_RULES, width: number, two
 
 /**
  * A piece solved from its frames by the flattest road's rule (`flattestRoad`) and written: level where its original's
- * screen shows no hill; each start's best look (`looks`). From two starts (level and the best look's road) the two
- * flattest roads must be one, or the solve stops naming `name`; how far apart they lie (`starts`: the most their grades
- * and their heights along the stretch differ, metres).
+ * screen shows no hill; each start's best look (`looks`), and the stages of its rule that settled on a stuck solve
+ * (`stuck`). From two starts (level and the best look's road) the two flattest roads must be one, or the solve stops
+ * naming `name`; how far apart they lie (`starts`: the most their grades and their heights along the stretch differ,
+ * metres).
  */
 export function solveWritten(
   frames: PieceFrames,
@@ -139,6 +140,7 @@ export function solveWritten(
 ): {
   readonly piece: WrittenPiece;
   readonly looks?: Readonly<Record<string, number>>;
+  readonly stuck?: readonly string[];
   readonly starts?: { readonly grade: number; readonly height: number };
 } {
   const measure = screenMeasure(frames.frames, frames.camera, frames.cell);
@@ -156,14 +158,14 @@ export function solveWritten(
     }
   };
   const solved = settling('rule', () => flattestRoad(measure, frames, rule.width, rule.allowed));
-  const { best, road, grades: g, looks } = solved;
+  const { best, road, grades: g, looks, stuck } = solved;
   const { a, b, cell } = frames;
   const stretch = g.slice(a, b + 1);
   let starts: { grade: number; height: number } | undefined;
   if (rule.twoStarts) {
     const other = settling('flattest road from its best look', () =>
       flattestWithin(measure, frames, best, rule.width, road, rule.allowed),
-    ).slice(a, b + 1);
+    ).grades.slice(a, b + 1);
     const { grade, height } = apart(stretch, other, cell);
     if (grade > SAME_GRADE || height > SAME_HEIGHT)
       throw contractUnmet(
@@ -184,7 +186,7 @@ export function solveWritten(
     steepest: round(100 * Math.max(...stretch.map(Math.abs)), STEEPEST_PLACES),
     ...(frames.beneath ? { beneath: frames.beneath.map((c) => c.map((v) => round(v, GRADE_PLACES))) } : {}),
   };
-  return { piece, looks, ...(starts ? { starts } : {}) };
+  return { piece, looks, ...(stuck.length ? { stuck } : {}), ...(starts ? { starts } : {}) };
 }
 
 /** How far a piece's heights lie from the one kept, metres: everywhere where none is kept or it is of other cells. */
@@ -403,8 +405,9 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
       const cells: Record<string, number> = {};
       // How far apart each piece's two starts' roads lie, where solved from two.
       const startsApart: Record<string, { grade: number; height: number }> = {};
-      // Each piece's best look from each start.
+      // Each piece's best look from each start, and its stages settled on a stuck solve.
       const looksOf: Record<string, Readonly<Record<string, number>>> = {};
+      const stuckOf: Record<string, readonly string[]> = {};
       const differ: { piece: string; metres: number }[] = [];
       const kepts = new Map(kept?.originals.flatMap((o) => o.pieces.map((p) => [`${o.original}/${p.piece}`, p])));
       // Each original's rule (`ruleOf`): with `--starts` every chosen piece solved from two starts.
@@ -422,6 +425,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
         seconds[name] = round((performance.now() - began) / 1000, 1);
         if (solvedPiece.starts) startsApart[name] = solvedPiece.starts;
         if (solvedPiece.looks) looksOf[name] = solvedPiece.looks;
+        if (solvedPiece.stuck) stuckOf[name] = solvedPiece.stuck;
         cells[name] = frames.b - frames.a;
         solved.push(name);
         if (check && JSON.stringify(piece) !== JSON.stringify(old))
@@ -552,6 +556,7 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
             cells: cells[next.piece],
             seconds: seconds[next.piece],
             ...(looksOf[next.piece] ? { looks: looksOf[next.piece] } : {}),
+            ...(stuckOf[next.piece] ? { stuck: stuckOf[next.piece] } : {}),
             ...(startsApart[next.piece] ? { starts: startsApart[next.piece] } : {}),
           };
         }

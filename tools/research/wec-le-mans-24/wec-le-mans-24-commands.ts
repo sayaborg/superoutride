@@ -5,6 +5,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PNG } from 'pngjs';
+import { rgb555ToRgba, unpackRgba } from '../../../src/image/rgb555.js';
 import { command, readSource, zipOptions, type RoadDataCommands } from '../../road-data/road-data-commands.js';
 import { numberOption } from '../../node/authoring-io.js';
 import { ADDRESS_PENS, drawnPen } from '../../road-data/konami/gx602-sprites.js';
@@ -30,8 +31,8 @@ async function draw(file: string, pens: Uint8Array, width: number, height: numbe
   const png = new PNG({ width, height });
   pens.forEach((pen, at) => {
     if (!drawnPen(pen)) return;
-    const c = rgb[pen - 1]!;
-    png.data.set([((c >> 10) & 31) * 8.25, ((c >> 5) & 31) * 8.25, (c & 31) * 8.25, 255], 4 * at);
+    const { r, g, b, a } = unpackRgba(rgb555ToRgba(rgb[pen - 1]!));
+    png.data.set([r, g, b, a], 4 * at);
   });
   await writeFile(file, PNG.sync.write(png));
 }

@@ -11,6 +11,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PNG } from 'pngjs';
+import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { Cpu68000 } from '../road-data/cpu/cpu-68000.js';
 import { instruction, sword, word } from '../road-data/cpu/program-words.js';
 import { romDiffers } from '../road-data/shared/conversion-errors.js';
@@ -240,8 +241,8 @@ function drawLayers(lines: Uint8Array, rows: readonly (readonly Row[])[], palett
         const pen = px & 1 ? byte & 15 : byte >> 4;
         // MAME's description: the first layer's far rows are drawn opaque, all else with pen 15 clear.
         if (pen === CLEAR && !(layer === 0 && ((row.attribute >> 8) & 7) >= FAR_PRIORITY)) continue;
-        const c = palettes[layer]![row.attribute & ENTRY_BITS]![pen]!;
-        color = [(c >> 10) & 31, (c >> 5) & 31, c & 31].map((v) => Math.round((v * 255) / 31));
+        const { r, g, b } = unpackRgba(rgb555ToRgba(palettes[layer]![row.attribute & ENTRY_BITS]![pen]!));
+        color = [r, g, b];
       }
       out.set(color, 3 * (y * width + x));
     }

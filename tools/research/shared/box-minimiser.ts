@@ -6,17 +6,20 @@
  * the others by the quasi-Newton direction the remembered corrections give and the held ones by the steepest descent,
  * and halves the step along the projection arc until the cost falls enough (Armijo's rule): from the unit step where
  * remembered corrections scale the direction, and where none do (the first iteration, or after a direction that did not
- * descend) from the step that moves no variable farther than the box is wide. It stops by its tests (the cost falls too
- * little, the projected gradient is small, or no halving lowers the cost) or at its limits, which it reports.
+ * descend) from the step that moves no variable farther than the box is wide. It says how it ended (`BoxResult`).
  */
 
 /** The cost and its gradient at x. */
 export type CostWithGradient = (x: Float64Array) => { readonly cost: number; readonly gradient: Float64Array };
 
-/** The point the minimiser leaves, and whether it stopped at its iterations' or evaluations' limit, not by its tests. */
+/**
+ * The point the minimiser leaves, and how it ended: `settled` by its tests (the cost falls too little, or the projected
+ * gradient is small), `stuck` where no halving of its step lowers the cost, which does not tell that none would, or at
+ * its iterations' or evaluations' `limit`.
+ */
 export interface BoxResult {
   readonly x: Float64Array;
-  readonly limited: boolean;
+  readonly ended: 'settled' | 'stuck' | 'limit';
 }
 
 /** When the minimiser stops and how much it remembers. */
@@ -101,7 +104,7 @@ export function minimiseInBox(cost: CostWithGradient, x0: Float64Array, options:
     // The projected gradient step's size, and the held set within ε of it.
     let size = 0;
     for (let i = 0; i < x.length; i++) size = Math.max(size, Math.abs(clamp(x[i]! - g[i]!, i) - x[i]!));
-    if (size <= options.gradientTolerance) return { x, limited: false };
+    if (size <= options.gradientTolerance) return { x, ended: 'settled' };
     const near = Math.min(NEAR, size);
     const free = Uint8Array.from(x, (v, i) =>
       (v - lower[i]! <= near && g[i]! > 0) || (upper[i]! - v <= near && g[i]! < 0) ? 0 : 1,
@@ -134,7 +137,7 @@ export function minimiseInBox(cost: CostWithGradient, x0: Float64Array, options:
         break;
       }
     }
-    if (!next || !nextAt) return { x, limited: evaluations >= options.evaluations };
+    if (!next || !nextAt) return { x, ended: evaluations >= options.evaluations ? 'limit' : 'stuck' };
     const fell = at.cost - nextAt.cost;
     const s = Float64Array.from(next, (v, i) => v - x[i]!);
     const y = Float64Array.from(nextAt.gradient, (v, i) => v - g[i]!);
@@ -147,7 +150,7 @@ export function minimiseInBox(cost: CostWithGradient, x0: Float64Array, options:
       }
     }
     [x, at] = [next, nextAt];
-    if (fell <= options.costTolerance * Math.max(Math.abs(at.cost), 1)) return { x, limited: false };
+    if (fell <= options.costTolerance * Math.max(Math.abs(at.cost), 1)) return { x, ended: 'settled' };
   }
-  return { x, limited: true };
+  return { x, ended: 'limit' };
 }

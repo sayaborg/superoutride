@@ -75,13 +75,16 @@ export const MODEL_LAPS_COMMANDS: RoadDataCommands = Object.freeze({
           turnScale: lap.turnScale,
           start: lap.start,
           sum: best.measure.sum,
-          starts: starts.map(({ measure, solved, rounds, steps, fit }) => ({
-            sum: measure.sum,
-            meets: measure.meets,
-            solved,
-            rounds,
-            steps,
+          starts: starts.map(({ fit, lap }) => ({
             fitSteps: fit.steps,
+            fitLimited: fit.limited,
+            ...(lap && {
+              sum: lap.measure.sum,
+              meets: lap.measure.meets,
+              solved: lap.solved,
+              rounds: lap.rounds,
+              steps: lap.steps,
+            }),
           })),
         };
       }

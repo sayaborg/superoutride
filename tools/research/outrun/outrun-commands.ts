@@ -42,8 +42,10 @@ export const OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
       const degrees = (radians: number) => Math.round(((radians * 180) / Math.PI) * 100) / 100;
       const summary = stages.map((stage) => {
         const starts = stage.curves.map((c) => c.position);
-        // The path aligned with the curves: a stage's path may run ahead of them.
-        const offset = pathOffset(stage.curves, stage.path, length),
+        // The path aligned with the curves: a stage's path may run ahead of them; taken as level with them where that
+        // cannot be told (null).
+        const measured = pathOffset(stage.curves, stage.path, length),
+          offset = measured ?? 0,
           last = stage.path.x.length - 1;
         return {
           number: `0x${stage.number.toString(16)}`,
@@ -52,7 +54,7 @@ export const OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
           heights: stage.widthsHeights.filter((p) => p.kind === 0).length,
           scenery: stage.scenery.length,
           beyond: [...stage.curves, ...stage.widthsHeights, ...stage.scenery].filter((p) => p.position >= length),
-          pathOffset: offset,
+          pathOffset: measured,
           turn: degrees(pathTurn(stage.path, 0, length)),
           segments: stage.curves.map((c, i) => {
             const end = Math.min(starts[i + 1] ?? length, length);
