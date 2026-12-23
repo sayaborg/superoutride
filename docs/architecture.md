@@ -983,7 +983,7 @@ Four modules own a step's parts, and `createCourseRace` composes them and holds 
    (`CompetitorStanding`); one waiting or gone has no vehicle, its mechanics and its driver's workspace made as it comes
    on the road; the one list of the vehicles on the road changes only as a vehicle enters or leaves, so one
    placed is seen by the next placement of the same step.
-2. The driving (`race-driving.ts`), which alone moves vehicles, takes the contact forces from the state at the step's
+2. The driving (`race-driving.ts`), which alone moves vehicles but for a CHASE rival coming, takes the contact forces from the state at the step's
    start, then moves each vehicle with its recovery, then the standing objects. The player's input drives its vehicle
    while the run goes on and after GAME OVER; without it, and after GOAL or ENDED, its run driver does.
 3. The judgement (`race-judgement.ts`) counts READY, or takes the step's crossings in the order of their race time up to

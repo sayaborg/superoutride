@@ -182,8 +182,8 @@ export function createVehicle(
 
 /**
  * Places a vehicle with none of its physics (K, 2026-12-02: a rival going on along the road not taken's picture): on
- * the course's plan and profile at (s, l), its heading `turn` off the plan's heading there, moving that way at `speed`,
- * its wheels rolling at it and its controls let go. No tire, contact, recovery or powertrain law runs, and (s, l) needs
+ * the course's plan and profile at (s, l), its heading `turn` off the plan's heading there, moving that way along the
+ * ground at `speed`, its wheels rolling at it and its controls let go. No tire, contact, recovery or powertrain law runs, and (s, l) needs
  * no surface material.
  */
 export function placeVehicle(
@@ -193,14 +193,20 @@ export function placeVehicle(
   at: { readonly s: number; readonly l: number; readonly turn: number; readonly speed: number },
 ): void {
   const { s, l, turn, speed } = at;
-  const { course, pose } = standAt(world, model, s, l);
+  const { surface, course, pose } = standAt(world, model, s, l);
   const { compiledVehicle } = model;
   const yaw = pose.yaw + turn;
+  // The way it heads, laid along the ground.
+  const { normal } = surface,
+    x = Math.sin(yaw),
+    z = Math.cos(yaw),
+    rise = -(normal.x * x + normal.z * z) / normal.y;
+  const level = speed / Math.hypot(1, rise);
   Object.assign(vehicle, {
     ...pose,
-    velocityX: Math.sin(yaw) * speed,
-    velocityY: 0,
-    velocityZ: Math.cos(yaw) * speed,
+    velocityX: x * level,
+    velocityY: rise * level,
+    velocityZ: z * level,
     yaw,
     yawRate: 0,
     pitchRate: 0,
