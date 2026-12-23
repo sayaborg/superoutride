@@ -103,8 +103,8 @@ test('what is measured again, and why: a color, a value, the course and the same
     [TIMES, 'measure', '/racingLinesSha256', all],
   ]);
   // Those lines solved again to the same shape: its reference times alone.
-  const reweighed = new Map([['tsukuba', { ...lines, lengthWeight: lines.lengthWeight + 1 }]]);
-  const solved = await planMeasurement(store(), heavier, { solved: reweighed });
+  const reweighed = { ...lines, lengthWeight: lines.lengthWeight + 1 };
+  const solved = await planMeasurement(store(), heavier, { solve: () => reweighed });
   assert.deepEqual(solved.times.get('tsukuba').product.vehicles, ['GOLF_GTI_16V']);
   assert.equal(solved.times.get('tsukuba').product.at, `/vehicles/${row(times)}/vehicleSha256`);
   // Solved to another shape: every run that drives them.
@@ -112,7 +112,7 @@ test('what is measured again, and why: a color, a value, the course and the same
     ...lines,
     lines: lines.lines.map((line) => ({ ...line, laterals: line.laterals.map((l) => l + 0.2) })),
   };
-  const other = await planMeasurement(store(), heavier, { solved: new Map([['tsukuba', moved]]) });
+  const other = await planMeasurement(store(), heavier, { solve: () => moved });
   assert.deepEqual(other.times.get('tsukuba').product.vehicles, all);
   // Its engine's idle, where its torque curve begins: its loudness too.
   const idle = await golf('vehicle', (value) => {
@@ -210,6 +210,21 @@ test('current values saved otherwise are rebuilt with nothing measured, and then
   assert.deepEqual(Object.fromEntries(changes.map(({ path, text }) => [path, text])), { ...saved, [removed]: null });
   const after = Object.fromEntries(changes.map(({ path, text }) => [path, text]));
   assert.deepEqual(await planned(after), []);
+});
+
+test('a measurement reads and parses each saved file once, whatever it measures again (T17)', async (t) => {
+  const stale = formatSavedJson({ ...lines, procedureSha256: '0'.repeat(64) });
+  for (const files of [{}, { [LINES]: stale }]) {
+    const from = store(files);
+    const reads = t.mock.method(from, 'read'),
+      parses = t.mock.method(JSON, 'parse');
+    await planMeasurement(from, current, { solve: () => lines });
+    const texts = Object.entries({ ...saved, ...files });
+    assert.deepEqual(reads.mock.calls.map((call) => call.arguments[0]).sort(), texts.map(([path]) => path).sort());
+    for (const [path, text] of texts)
+      assert.equal(parses.mock.calls.filter((call) => call.arguments[0] === text).length, 1, path);
+    parses.mock.restore();
+  }
 });
 
 test('whatever is saved, a measurement is planned and assembled, compared with what reads as an entry alone', async () => {

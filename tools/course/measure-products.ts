@@ -1,5 +1,3 @@
-import { Worker } from 'node:worker_threads';
-import { availableParallelism } from 'node:os';
 import { compileContent, type CompiledContent } from '../authoring/compile-content.js';
 import { openContent, openContentToRead } from '../node/node-content-store.js';
 import { createRunVehicle, runVehicleSha256 } from '../../src/content/run-vehicle.js';
@@ -12,6 +10,7 @@ import {
   requireCompiled,
   valueOptions,
 } from '../node/authoring-io.js';
+import { runOnWorkers } from '../node/worker-pool.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { procedureSha256 } from '../authoring/procedure.js';
 import { REFERENCE_RUN, runCourseReference } from '../authoring/reference-run.js';
@@ -106,34 +105,13 @@ async function prepare(store: ContentStore, everything: boolean) {
 
 /** Run the jobs on up to four workers, each on the content the plan read; each result by vehicle. */
 async function runJobs(jobs: readonly MeasureJob[], read: StoreRecord): Promise<Map<string, MeasureResult>> {
-  const results = new Map<string, MeasureResult>(),
-    running = new Set<Worker>();
-  let next = 0;
-  const run = (job: MeasureJob) =>
-    new Promise<MeasureResult>((resolve, reject) => {
-      const worker = new Worker(new URL('./measure-worker.ts', import.meta.url), {
-        workerData: { job, read } satisfies MeasureWork,
-      });
-      running.add(worker);
-      worker.once('message', resolve);
-      worker.once('error', reject);
-      worker.once('exit', (code) => {
-        running.delete(worker);
-        if (code !== 0) reject(new Error(`Measurement worker ${job.vehicleId} exited with ${code}`));
-      });
-    });
-  const consume = async () => {
-    while (next < jobs.length) {
-      const job = jobs[next++]!;
-      results.set(job.vehicleId, await run(job));
-    }
-  };
-  try {
-    await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, consume));
-  } finally {
-    await Promise.all([...running].map((worker) => worker.terminate()));
-  }
-  return results;
+  const results = await runOnWorkers<MeasureWork, MeasureResult>(
+    new URL('./measure-worker.ts', import.meta.url),
+    jobs.map((job) => ({ job, read })),
+    4,
+    ({ job }) => `Measurement of ${job.vehicleId}`,
+  );
+  return new Map(results.map((result) => [result.vehicleId, result]));
 }
 
 /** One complete reference run of a course a class runs, in a disposable file. */

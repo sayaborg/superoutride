@@ -19,11 +19,9 @@ import {
   compileSeriesCatalog,
   runsAnyCourse,
   type CompiledSeries,
-  type SeriesClass,
 } from '../../src/content/series-catalog.js';
 import { admitCourseVehicles } from '../../src/content/course-vehicles.js';
-import { classSessions, planRun, type Session } from '../../src/race/run-plan.js';
-import type { CompiledVehicleDefinition } from '../../src/vehicle/definition-document.js';
+import { classSessions, planRun, type RunPlan, type Session } from '../../src/race/run-plan.js';
 import { readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { CourseAssetError, courseFailures } from '../../src/course/course-diagnostics.js';
 import type { SurfaceMaterialCatalog } from '../../src/course/surface-material.js';
@@ -465,18 +463,36 @@ async function seriesStep(
   const seriesClasses = catalog.series.flatMap((series) => {
     const source = documents.find((s) => s.id === series.id)!;
     return series.classes.flatMap((named) => {
+      const offered = classVehicles(named, vehicles).map((vehicle) => vehicle.compiledVehicle.id),
+        sessions = classSessions(named);
       const roads = runsAnyCourse(named)
         ? compiledCourses
         : named.courses.map((road) => compiledCourses.find((c) => c.id === road.course)!);
       return roads.map((course) => {
-        const offered = classVehicles(named, vehicles).map((vehicle) => vehicle.compiledVehicle.id);
-        const [plan] = offered.map((vehicleId) => planOfferedRuns(named, course, vehicleId, vehicles, source.path));
+        let race: RunPlan | null = null;
+        for (const vehicleId of offered)
+          for (const session of sessions) {
+            // The run's own color: the player's is a choice of its vehicle's colors, which no plan reads otherwise.
+            const choice = { runClass: named, session, vehicleId, color: null };
+            const plan = requireLoaded(planRun(choice, course, vehicles, source.path));
+            if (session === 'RACE') race ??= plan;
+          }
+        if (!race)
+          throw new ContentLoadError([
+            {
+              kind: 'input',
+              code: 'invalid_value',
+              document: source.path,
+              path: named.source,
+              message: `No vehicle races ${course.id} in this class`,
+            },
+          ]);
         const settings: OfferedRuns = Object.freeze({
           series,
           classId: named.id,
-          sessions: classSessions(named),
-          laps: plan!.laps!,
-          timeMargin: plan!.timeMargin,
+          sessions,
+          laps: race.laps!,
+          timeMargin: race.timeMargin,
           vehicles: Object.freeze(offered),
         });
         return Object.freeze({ course, settings });
@@ -604,24 +620,6 @@ async function contentSteps(from: ContentStore): Promise<CompiledContent> {
     unraisedCourseTexts: offered.courseIndex.unraised,
     seriesClasses: offered.series.seriesClasses,
   });
-}
-
-/**
- * The runs of class `named` on `course` in `vehicleId` (`planRun`), in RACE and, on a class of its own courses, TIME
- * ATTACK, each in the run's own color: the player's color is a choice of the run's vehicle's colors, which no plan
- * reads otherwise. Its RACE plan.
- */
-function planOfferedRuns(
-  named: SeriesClass,
-  course: CompiledCourse,
-  vehicleId: string,
-  vehicles: readonly CompiledVehicleDefinition[],
-  document: string,
-) {
-  const [race] = classSessions(named).map((session) =>
-    requireLoaded(planRun({ runClass: named, session, vehicleId, color: null }, course, vehicles, document)),
-  );
-  return race!;
 }
 
 /**

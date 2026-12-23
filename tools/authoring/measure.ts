@@ -88,8 +88,8 @@ export function runMeasureJob(content: RunInputs, job: MeasureJob): MeasureResul
 }
 
 /**
- * Prepare the measurement of what the products saved in `store` lack for `content`, or of `everything`: plan it, solve
- * the racing lines the plan measures, and plan again with them, since the reference runs drive them.
+ * Prepare the measurement of what the products saved in `store` lack for `content`, or of `everything`: plan it, the
+ * racing lines it measures solved as it reaches them, since the reference runs drive them.
  */
 export async function prepareMeasurement(
   store: ContentStore,
@@ -97,17 +97,11 @@ export async function prepareMeasurement(
   everything: boolean,
 ): Promise<Measurement> {
   const lineSha256 = await procedureSha256(RACING_LINE_PROCEDURE);
-  const { lines } = await planMeasurement(store, content, { everything });
-  const solved = new Map<string, RacingLineDocument>();
-  for (const course of content.courses) {
-    const line = lines.get(course.id);
-    if (line?.product.decision === 'measure')
-      solved.set(
-        course.id,
-        measureRacingLines(course, RACING_LINE_PROCEDURE, lineSha256, line.timing, content.definitions.vehicles),
-      );
-  }
-  const plan = await planMeasurement(store, content, { everything, solved });
+  const plan = await planMeasurement(store, content, {
+    everything,
+    solve: (course, timing) =>
+      measureRacingLines(course, RACING_LINE_PROCEDURE, lineSha256, timing, content.definitions.vehicles),
+  });
   const jobs = [...plan.vehicles.values()].flatMap(({ vehicleId, vehicleSha256 }): MeasureJob[] => {
     const courses = [...plan.times].filter(([, { product }]) => product.vehicles.includes(vehicleId)).map(([id]) => id);
     const loudness = plan.loudness.product.vehicles.includes(vehicleId);

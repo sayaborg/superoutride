@@ -1,6 +1,5 @@
-import { Worker } from 'node:worker_threads';
-import { availableParallelism } from 'node:os';
 import { namedOption, numberOption, options, reportError, valueOptions } from '../node/authoring-io.js';
+import { runOnWorkers } from '../node/worker-pool.js';
 import { requireInput } from '../authoring/authoring-error.js';
 import { readDeliveredContent } from '../node/read-content.js';
 import { loadCourseIndex } from '../../src/content/course-index.js';
@@ -18,16 +17,6 @@ import type { FieldRunJob, runField } from './field-run.js';
 const WORKERS = 3;
 
 type FieldRun = Awaited<ReturnType<typeof runField>>;
-
-const run = (job: FieldRunJob) =>
-  new Promise<FieldRun>((resolve, reject) => {
-    const worker = new Worker(new URL('./field-run-worker.ts', import.meta.url), { workerData: job });
-    worker.once('message', resolve);
-    worker.once('error', reject);
-    worker.once('exit', (code) => {
-      if (code !== 0) reject(new Error(`Field run ${job.course} exited with ${code}`));
-    });
-  });
 
 try {
   const opts = options(
@@ -51,13 +40,12 @@ try {
     seconds: whole('--seconds', 300, 1),
     seed: whole('--seed', 0, 0),
   };
-  const runs: FieldRun[] = [];
-  let next = 0;
-  const consume = async () => {
-    while (next < courses.length) runs.push(await run({ ...base, course: courses[next++]! }));
-  };
-  await Promise.all(Array.from({ length: Math.min(WORKERS, availableParallelism(), courses.length) }, consume));
-  runs.sort((a, b) => courses.indexOf(a.course) - courses.indexOf(b.course));
+  const runs = await runOnWorkers<FieldRunJob, FieldRun>(
+    new URL('./field-run-worker.ts', import.meta.url),
+    courses.map((course) => ({ ...base, course })),
+    WORKERS,
+    ({ course }) => `Field run ${course}`,
+  );
   const faults = runs.filter((r) => r.stopped || r.nonFinite).map((r) => r.course);
   console.log(JSON.stringify({ ok: faults.length === 0, ...base, faults, runs }));
   if (faults.length) process.exitCode = 1;
