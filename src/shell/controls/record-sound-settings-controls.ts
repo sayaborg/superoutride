@@ -1,6 +1,6 @@
 import { compileEngineSound, type CompiledEngineSound } from '../../audio/engine-sound.js';
 import { compileSurfaceSound, type SurfaceSound } from '../../audio/surface-sounds.js';
-import { takeNumber } from './number-field.js';
+import { takeNumber } from '../dom.js';
 
 type Path = readonly (string | number)[];
 /** A record's number at `path`, with its label and unit. */

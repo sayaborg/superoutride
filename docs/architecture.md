@@ -900,7 +900,7 @@ Product source has exactly these ten directories; startup files belong to shell.
 import follows the order and participates in the layer-cycle check, without product-layer exceptions.
 
 Tools use the compositions they share with the browser from race and view. From the shell, every tool may
-import only the DOM lookup (`src/shell/dom.ts`); the dependency check enforces this one rule.
+import only the DOM helpers (`src/shell/dom.ts`); the dependency check enforces this one rule.
 
 The authoring core in `tools/authoring` is one compile, in three steps, over a content store. A content store
 (`ContentStore`) reads and lists the documents and files under `content/` by relative path; each platform
