@@ -845,6 +845,16 @@ Vehicle numerical domains and cross-field relationships are those of vehicle, su
 powertrain compilation: positive mass/inertia/geometry, finite nonnegative brakes/drag/damping,
 front drive fraction in [0,1], feasible static suspension compression, a vehicle that stands on its springs, and ordered gear/torque data, with 1 to 9 forward
 gears, each one digit on the HUD.
+
+Each is checked once, where what it reads is first known, and nothing later checks it again:
+
+| Checked                                       | What is held                                                                                                                                                                                                    | Where                                          |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| The mechanics document                        | Each field's domain; stations inside the body; [it stands on its springs](#suspension); its top gear's speed and its reach within the product's bounds; its [powertrain](#wheel-and-powertrain)'s own relations | `compileVehicle`                               |
+| The listing with the mechanics and the images | Gear names, the engine kind's `cycle`, the sprite set, its colors and its banks                                                                                                                                 | `compileVehicleDefinitions`, listing admission |
+| The vehicle at the race's fixed step          | [Suspension stability](#suspension-stability)                                                                                                                                                                   | `createVehicleModel`                           |
+| The driving definition at that step           | [Body contact stability](#body-contact-stability)                                                                                                                                                               | Run resolution                                 |
+
 A vehicle's top-gear redline road speed, `redlineRpm * 2π/60 / (top gear ratio * finalDriveRatio)` times the
 larger rolling radius among its driven wheels (front when the front drive fraction is above 0, rear when it is
 below 1), must not exceed the product's vehicle speed bound `MAXIMUM_VEHICLE_SPEED`, 240 m/s; a violation

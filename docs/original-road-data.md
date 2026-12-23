@@ -672,7 +672,8 @@ Node's mathematics may reach the same lap some centimetres apart where a pair of
 Where K changes an original's road width, its courses with a model are solved again and their answers replaced.
 
 **The models.** The models are K's course sources (2026-11-08, `tools/road-data/shared/course-sources/`, read by
-`course-models`), saved as K gave them: their notes (`COURSES.md`) and a layout a file (`tracks/<id>.json`, schema 3.0),
+`course-models`), saved as K gave them: their notes, in Japanese
+([COURSES.md](../tools/road-data/shared/course-sources/COURSES.md)), and a layout a file (`tracks/<id>.json`, schema 3.0),
 fourteen layouts, one a lap. Each layout is a circuit's centreline over the years its original took it as lines and arcs
 at real size in metres, x east and y south, an arc's positive sweep turning right, from its start line (K's estimate,
 its file's `start_finish_basis`), its segments joined end to start within 10 nm, the last to the first, with its

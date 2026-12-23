@@ -2,7 +2,8 @@
 
 How OUTRUN's ROMs are read (the ROM set, its programs, the tables' format and addresses, the dump the road data tool
 writes, and how the tables become course documents). The rules every original is raised by and the parts the originals
-share are [Original road data](original-road-data.md)'s.
+share are [Original road data](original-road-data.md)'s; its programs' routines, RAM, scale's evidence and what is open
+are its [research notes](research/outrun.md)'.
 
 ## ROM set
 

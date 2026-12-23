@@ -1108,6 +1108,17 @@ away, so one a lap ahead or behind is seen, avoided, hit and drawn as any other;
 its progress alone (route s), by which it is ranked, paced and timed. A circuit's lap is no shorter than the live
 window (`COURSE_DOCUMENT_LIMITS.lapMeters`), so only one running as a point is ever moved to another lap.
 
+At every step a rival stands in one of these ways; what follows and what is above say when it goes on:
+
+| It stands          | Its vehicle                                       | It goes on to                                                                                                     |
+| ------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Waiting            | None                                              | Driving, where it appears; gone, once it or the player has come to where its part ends; a CHASE rival, coming     |
+| Coming (CHASE)     | Placed along the road                             | Driving, in the step it draws level with the player                                                               |
+| Driving, a vehicle | Its own mechanics and driver                      | A point, outside the live window; the road not taken or gone, at its fork; gone, out of view after its last stage |
+| Driving, a point   | Placed on its line; no contact, no driver's sight | A vehicle, inside the live window with room for it; gone, once finished; the road not taken or gone, as a vehicle |
+| Road not taken     | Placed on that road; the same                     | Gone, at that road's end or out of view                                                                           |
+| Gone               | None                                              | Nothing: it is final                                                                                              |
+
 A rival drives its vehicle only inside the live window ([Traffic](#traffic); K, 2026-12-16). Outside it, at the start of a step, it runs as a point: in each step it
 moves along the Route at the speed its driver's plan asks for where it is (its pace's utilization, its speed cap, no
 acceleration limit), on its driver's line, placed as one going on along a road not taken's picture is
@@ -1401,7 +1412,7 @@ first slot (`own`), without rivals; the original's nitro is not made. Its traffi
 the lanes, US vehicles alone, seven of equal weight: the Nova of 1975, the F-150 of 1975, the Wrangler of 1987, the LTD
 Country Squire of 1979, the Econoline E-150 of 1983, the F-700 of 1980 and the Sedan deVille of 1980, at 13.3 to 14.1 a
 kilometre by road and up to 90 km/h; on the racing line, Japanese sports cars driven hard, the 300ZX Turbo
-of 1984 and the Supra Turbo of 1987, of equal weight, at 1.5 to 2.3 a kilometre by road and up to 150 km/h. The 325i Convertible of 1987 and the 240D of 1977 left it
+of 1986 and the Supra Turbo of 1987, of equal weight, at 1.5 to 2.3 a kilometre by road and up to 150 km/h. The 325i Convertible of 1987 and the 240D of 1977 left it
 (K, 2026-12-01). The densities and speeds are OUTRUN's, for now.
 
 ARCADE TRIBUTE - CHASE H.Q. is made for now, provisional (K, 2026-11-27 and 2026-11-28), of CHASE classes alone and
@@ -1435,7 +1446,7 @@ traffic LOTUS 79 ARCADE SPECs of `path: line`, at 2.1 to 3.9 a kilometre by cour
 (provisional).
 
 ARCADE TRIBUTE - CISCO HEAT is not made yet; K's decisions of 2026-12-01 for it: the player drives the police 300ZX
-Turbo of 1984 or the police Sedan deVille of 1980, its rivals are police cars of the same two, and so is its traffic,
+Turbo of 1986 or the police Sedan deVille of 1980, its rivals are police cars of the same two, and so is its traffic,
 of one group, on the racing line; no traffic drives the lanes. Cars stand parked on its streets: the Firebird Trans Am
 of 1979, the LTD Country Squire of 1979, the Econoline E-150 of 1983, the F-700 of 1980, the 240D of 1977 and the Sedan
 deVille of 1980. Nothing places a parked car yet, and its rules are not designed.
@@ -2162,7 +2173,8 @@ weigh 1 each, the draw then the candidate's index). The first group's seed is th
 
 The live window is the Route within `RUN_RULE_LIMITS.liveWindow` (300 m) of the player's route station either way; it
 holds everything a view shows ([Course loading](architecture.md#course-loading)). Traffic exists as vehicles only inside
-it. At GO each place appears at its station; then a traffic vehicle leaves once its own route station is outside the
+it. At GO each place appears at its station, behind the player as ahead wherever there is road: a circuit's goes on
+behind its start onto the lap before, a LINEAR course's begins at its first Section; then a traffic vehicle leaves once its own route station is outside the
 window, and its place waits to appear as a new position at the window's other end: at the front end once its vehicle was
 left behind, at the rear end once it went ahead. A waiting place tries every step, every group's in Route order, at its
 lane's centre and its driver's planned speed on its way there, the same appearance as a later stage's entry; one the run

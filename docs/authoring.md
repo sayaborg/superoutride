@@ -11,7 +11,7 @@ the document that owns its rule; nothing here restates one.
 | Measure again                      | `npm run build` names what is out of date, `npm run measure -- generate` measures that alone                                                        |
 | Check or make an original's course | [A conversion checked again](#a-conversion-checked-again)                                                                                           |
 
-A step refused has written nothing: [go back](#every-change) to the original its message names.
+A step refused has written nothing under `content/`: [go back](#every-change) to the original its message names.
 
 - [Every change](#every-change): the five steps they all take
 - [A new course](#a-new-course)
@@ -34,7 +34,8 @@ A step refused has written nothing: [go back](#every-change) to the original its
 `git status` after a step shows every file it wrote: an original, what is made of it, and what is measured are all
 saved, and go in one change.
 
-**When a step is refused.** It has written nothing. A fault names the original to mend, never a file made from it: an
+**When a step is refused.** It has written nothing under `content/`; what it left in `dist/`, a check sheet or a part
+of a build, the next run makes again. A fault names the original to mend, never a file made from it: an
 entry expanded over several joinings is reported where the series writes it. Mend that and run the same step again. A
 command stopped part way is run again the same way ([Reading and writing `content/`](development.md#reading-and-writing-content)).
 

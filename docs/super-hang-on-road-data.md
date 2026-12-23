@@ -1,7 +1,8 @@
 # SUPER HANG-ON road data
 
 How SUPER HANG-ON's ROMs are read (its ROM set, programs, tables, dump and conversion). The rules every original is
-raised by and the parts the originals share are [Original road data](original-road-data.md)'s.
+raised by and the parts the originals share are [Original road data](original-road-data.md)'s; its programs' routines,
+RAM, checkpoints, other sets and what is open are its [research notes](research/super-hang-on.md)'.
 
 SUPER HANG-ON's courses are raised from MAME's `shangon`, the export sitdown/upright set (unprotected): the cabinets'
 courses differ, and K chose this one. Its ROM set, programs and tables are described here as
