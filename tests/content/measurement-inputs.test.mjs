@@ -273,6 +273,21 @@ test('an identity is of the canonical value: shared or copied, in any order of k
     ),
   );
   assert.notEqual(await dataDigest([1, 2]), await dataDigest([2, 1]));
+  // Which part is where counts, not only which parts there are.
+  assert.notEqual(await dataDigest([[1], [2], [1]]), await dataDigest([[1], [2], [2]]));
+  assert.notEqual(await dataDigest([[1], '@0']), await dataDigest([[1], [1]]));
+  // A value is written once however often it is held: written at each place, this one would be 2^60 times as long.
+  const doubled = (depth, copy) => {
+    let value = { rows: [1, 2] };
+    for (let i = 0; i < depth; i++) value = [value, copy(value)];
+    return value;
+  };
+  await dataDigest(doubled(60, (value) => value));
+  assert.equal(await dataDigest(doubled(8, (value) => value)), await dataDigest(doubled(8, structuredClone)));
+  // The order a map was filled in counts for none of the numbers its values are written by.
+  const filled = (keys) => new Map(keys.map((key) => [key, [key]]));
+  assert.equal(await dataDigest(filled(['a', 'b', 'c'])), await dataDigest(filled(['c', 'a', 'b'])));
+  assert.throws(() => dataDigest(new Map([[{}, 1]])), /unnamed object/);
   // A value holding itself names what it refers to.
   const section = { id: 'A', next: null };
   section.next = section;
