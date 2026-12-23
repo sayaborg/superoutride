@@ -19,7 +19,7 @@ import { TEXT_FIELDS } from '../../src/image/text-fields.js';
 import { TEXT_CHARACTER_ORDER, TEXT_CHARACTERS } from '../../src/image/text-tiles.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { spriteSetColors } from '../../src/vehicle/vehicle-sprite-set.js';
-import { SoftwareSurface } from '../../src/view/software-surface.js';
+import { SoftwareSurface, UNWRITTEN } from '../../src/view/software-surface.js';
 
 const content = await readDeliveredContent();
 const tiles = await loadTextTiles(content);
@@ -32,17 +32,16 @@ const series = await loadSeriesCatalog(
   await loadScreenPictures(content),
   await loadMusic(content, 40),
 );
-const BEHIND = 0x1234;
 
-// A card's face drawn at rest after `steps` over a frame of one color, which it must not leave.
+// A card's face drawn at rest after `steps` over a frame no drawing wrote: it writes every pixel of its card, and none beyond.
 function draw(faces, face, steps) {
   const frame = new SoftwareSurface(320, 240);
-  frame.clear(BEHIND);
+  frame.clear(UNWRITTEN);
   faces.draw(frame, face, face, CARD.x, CARD.y, steps);
   for (let y = 0; y < frame.height; y++)
     for (let x = 0; x < frame.width; x++) {
       const within = x >= CARD.x && x < CARD.x + CARD.columns * 8 && y >= CARD.y && y < CARD.y + CARD.rows * 8;
-      assert.equal(frame.pixels[y * frame.width + x] === BEHIND, !within, `(${x}, ${y}) of the frame`);
+      assert.equal(frame.pixels[y * frame.width + x] === UNWRITTEN, !within, `(${x}, ${y}) of the frame`);
     }
   return frame;
 }
@@ -176,7 +175,7 @@ const longestCourse = (course, i) => {
 function textsOf(name, page, face) {
   const texts = [],
     surface = new SoftwareSurface(CARD.columns * 8, CARD.rows * 8);
-  surface.clear(BEHIND);
+  surface.clear(UNWRITTEN);
   const place = (width, height) => (x, y, line) => {
     if (line.trim() === '') return;
     const box = { x, y, width: width * line.length - 1, height, line };
@@ -204,7 +203,7 @@ function textsOf(name, page, face) {
   for (const text of texts) {
     for (let y = text.y; y < text.y + text.height; y++)
       for (let x = text.x; x < text.x + text.width; x++)
-        assert.equal(surface.pixels[y * surface.width + x], BEHIND, `${name}: a picture over ${text.line}`);
+        assert.equal(surface.pixels[y * surface.width + x], UNWRITTEN, `${name}: a picture over ${text.line}`);
   }
   return texts.map(({ line }) => line);
 }
