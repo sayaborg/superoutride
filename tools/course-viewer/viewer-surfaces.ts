@@ -6,15 +6,8 @@ import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
 import { LineBuilder, MeshBuilder } from './viewer-gl.js';
 import { createPlanClearance, sampleClearance } from '../../src/course/plan-clearance.js';
-import {
-  limitReach,
-  routeOccurrenceAt,
-  sectionStations,
-  type CourseLayout,
-  type PlacedSection,
-} from './viewer-layout.js';
+import { limitReach, sectionStations, type CourseLayout, type PlacedSection } from './viewer-layout.js';
 import { routePosition } from '../../src/course/course-route.js';
-import { createRouteSkies } from '../../src/view/route-sky.js';
 import { createRouteGroundSampler } from '../../src/view/course-route-visual-readers.js';
 import { createStripRenderMetrics, pointLaterals } from '../../src/view/strip-ground-sampler.js';
 
@@ -117,28 +110,21 @@ const MIX_STEP = 1;
 
 /**
  * The ground's color pairs mixed along the Route as the game mixes them, and a Section's Strips over its ground beneath
- * (`CompiledSection.under`, its colors nearest the camera): within a change of sky (`createRouteSkies`), or over a
+ * (`CompiledSection.under`, its colors nearest the camera): within a change of sky (`createRoadSky`), or over a
  * ground beneath, a piece divided at the edges of both its new colors and its old and of the ground beneath, each part
  * in the colors the game's ground (`createRouteGroundSampler`) gives at its middle with the share at the middle of its
  * step.
  */
 function routeMix(layout: CourseLayout) {
-  const route = layout.route;
-  const skies = createRouteSkies()({
-    occurrences: route,
-    start: route[0]!.start,
-    at: (s) => routeOccurrenceAt(route, s),
-  });
+  const { route, sky } = layout;
   /** Route station `s`, or within a change the middle of its step. */
   const stepMiddle = (s: number) => {
-    let i = skies.changes.length - 1;
-    while (i >= 0 && skies.changes[i]!.start > s) i--;
-    const change = skies.changes[i];
+    const change = sky.changeAt(s);
     if (!change || !(s < change.start + change.length)) return s;
     const from = change.start + Math.floor((s - change.start) / MIX_STEP) * MIX_STEP;
     return from + Math.min(MIX_STEP, change.start + change.length - from) / 2;
   };
-  const sampler = createRouteGroundSampler(route, (s) => skies.shareAt(stepMiddle(s)));
+  const sampler = createRouteGroundSampler(route, (s) => sky.shareAt(stepMiddle(s)));
   const pixel = new Uint16Array(1),
     stats = createStripRenderMetrics();
   const cached = new Map<StripGround, Slab[]>();
@@ -162,7 +148,7 @@ function routeMix(layout: CourseLayout) {
   /** The slabs laid over each other at station `s` of `placed`: its own, its old colors' within a change, those beneath. */
   const layers = (placed: PlacedSection, slab: Slab, s: number) => {
     const mixing =
-      placed.section.appearance.colorFrom !== null && skies.shareAt(routePosition(placed.occurrence, s, 0).s) !== 1;
+      placed.section.appearance.colorFrom !== null && sky.shareAt(routePosition(placed.occurrence, s, 0).s) !== 1;
     return [slab, ...[...(mixing ? [old(placed)] : []), ...beneath(placed)].map((slabs) => slabAt(slabs, s))];
   };
   return {
@@ -175,7 +161,7 @@ function routeMix(layout: CourseLayout) {
       const start = placed.occurrence.start,
         length = placed.section.coordinates.domain.end;
       const out = beneath(placed).flatMap((slabs) => slabs.map((slab) => slab.start));
-      for (const change of placed.section.appearance.colorFrom ? skies.changes : []) {
+      for (const change of placed.section.appearance.colorFrom ? sky.changes(start, placed.occurrence.end) : []) {
         if (change.length === 0) continue;
         const a = change.start - start,
           b = a + change.length;
