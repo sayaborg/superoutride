@@ -1,0 +1,57 @@
+file,field,classification,source,basis
+mechanics.json,overallLength,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,overallWidth,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,overallHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontTrack,source (auditor),,"Specification tables, 1504 mm; stage auditor's reading, not read for the PR; see the owning ledger's Porsche 959 of 1987 section."
+mechanics.json,rearTrack,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,mass,calculated,,K's 1600 kg (Porsche's nominal 1450 + 150) + 75 kg driver; see the owning ledger's Porsche 959 of 1987 section.
+mechanics.json,yawInertia,calculated,,"Uniform box: mass*(length^2+width^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,pitchInertia,calculated,,"Uniform box: mass*(length^2+height^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,frontAxle,calculated,,"Wheelbase 2.272 * rear mass fraction 0.60 (secondary, auditor's reading); see the owning ledger's Porsche 959 of 1987 section."
+mechanics.json,rearAxle,calculated,,"Wheelbase 2.272 * front mass fraction 0.40 (secondary, auditor's reading); see the owning ledger's Porsche 959 of 1987 section."
+mechanics.json,desiredCgHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,rearWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontWheelInertia,calculated,,"25 * front rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,rearWheelInertia,calculated,,"27 * rear rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,frontDriveTorqueFraction,game design,https://en.wikipedia.org/wiki/Porsche_959,Fixed 40:60 AWD approximation; PSK not modelled.
+mechanics.json,frontBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,quadraticDrag,calculated,,0.5 * 1.225 kg/m^3 * cW 0.31 (Porsche) * 1.92 m^2 (secondary); auditor's reading; see the owning ledger's Porsche 959 of 1987 section.
+mechanics.json,powertrain.displacementCc,source verified,https://en.wikipedia.org/wiki/Porsche_959,Secondary Komfort baseline
+mechanics.json,powertrain.cycle,source verified,https://en.wikipedia.org/wiki/Porsche_959,Secondary Komfort baseline; four-stroke family identity
+mechanics.json,powertrain.compressionRatio,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.idleRpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.redlineRpm,source (auditor),,Tachometer red from 7300 rpm (evo article); auditor's reading; see the owning ledger's Porsche 959 of 1987 section.
+mechanics.json,powertrain.finalDriveRatio,source (auditor),,33/8 (Porsche 959 parts catalogue 1987-88); auditor's reading; see the owning ledger's Porsche 959 of 1987 section.
+mechanics.json,powertrain.gearRatios.0,calculated,,"G 42/12, G59.01 tooth counts (Porsche 959 parts catalogue 1987-88); auditor's reading; see the owning ledger's Porsche 959 of 1987 section."
+mechanics.json,powertrain.gearRatios.1,calculated,,"1st 35/17, G59.01 tooth counts (Porsche 959 parts catalogue 1987-88); auditor's reading; see the owning ledger's Porsche 959 of 1987 section."
+mechanics.json,powertrain.gearRatios.2,calculated,,"2nd 31/22, G59.01 tooth counts (Porsche 959 parts catalogue 1987-88); auditor's reading; see the owning ledger's Porsche 959 of 1987 section."
+mechanics.json,powertrain.gearRatios.3,calculated,,"3rd 29/28, G59.01 tooth counts (Porsche 959 parts catalogue 1987-88); auditor's reading; see the owning ledger's Porsche 959 of 1987 section."
+mechanics.json,powertrain.gearRatios.4,calculated,,"4th 26/32, G59.01 tooth counts (Porsche 959 parts catalogue 1987-88); auditor's reading; see the owning ledger's Porsche 959 of 1987 section."
+mechanics.json,powertrain.gearRatios.5,calculated,,"5th 23/36, G59.01 tooth counts (Porsche 959 parts catalogue 1987-88); auditor's reading; see the owning ledger's Porsche 959 of 1987 section."
+mechanics.json,powertrain.torqueCurve.0.rpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.torqueCurve.0.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
+mechanics.json,powertrain.torqueCurve.1.rpm,source (auditor),,Article value said to be read from Porsche's 1987 curve; auditor's reading; see the owning ledger's Porsche 959 of 1987 section.
+mechanics.json,powertrain.torqueCurve.1.torqueNewtonMeters,source (auditor),,About 401 Nm at 2500 rpm (article); auditor's reading; see the owning ledger's Porsche 959 of 1987 section.
+mechanics.json,powertrain.torqueCurve.2.rpm,source (auditor),,500 Nm at 5500 rpm (German sources); auditor's reading; see the owning ledger's Porsche 959 of 1987 section.
+mechanics.json,powertrain.torqueCurve.2.torqueNewtonMeters,source (auditor),,500 Nm at 5500 rpm (German sources); auditor's reading; see the owning ledger's Porsche 959 of 1987 section.
+mechanics.json,powertrain.torqueCurve.3.rpm,source verified,https://en.wikipedia.org/wiki/Porsche_959,Secondary Komfort baseline
+mechanics.json,powertrain.torqueCurve.3.torqueNewtonMeters,calculated,https://en.wikipedia.org/wiki/Porsche_959,Secondary Komfort baseline; torque = adopted kW*1000/(power rpm*2*pi/60); source power/application may be provisional.
+mechanics.json,powertrain.torqueCurve.4.rpm,game design,,"At the redline, 7300 rpm."
+mechanics.json,powertrain.torqueCurve.4.torqueNewtonMeters,engineering estimate,,0.82 * point 3 torque; upper segment keeps peak power at point 3. Not a measured torque sample.
+sound.json,cycleRevolutions,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.0,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.1,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.2,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.3,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.4,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.5,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,exhaust.valve.diameter,calculated,,"Two exhaust valves of 33 mm (estimate, the 928 four-valve head's) as one valve of their combined area; see the owning ledger's Porsche 959 of 1987 section."
+sound.json,exhaust.valve.open,engineering estimate,,Estimated acoustic dimension; no measured exhaust dimensions claimed; see the owning ledger's Porsche 959 of 1987 section.

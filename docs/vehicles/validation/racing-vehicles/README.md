@@ -1,10 +1,10 @@
 # Racing vehicle validation
 
-A record, not a current figure: each row as it was measured, the YZR500, MP4/4, 640 and Lotus 79 when they were added (Stage RV-4), the M23 and the NSR500 of 1984 after the brush tire, every one before the common tire and suspension values (Stage VT-1), through the solver of its time ([Vehicle physics](../vehicle-physics.md)). `npm run vehicle-validation` measures the vehicles of today into `dist/vehicle-validation/`. [Machine-readable summary](measurements.json) and [all 1-second samples](measured-samples.csv) keep that record's unrounded output.
+A record, not a current figure: each row as it was measured, the YZR500, MP4/4, 640 and Lotus 79 when they were added (Stage RV-4), the M23 and the NSR500 of 1984 after the brush tire, every one before the common tire and suspension values (Stage VT-1), through the solver of its time ([Vehicle physics](../../../vehicle-physics.md)). `npm run vehicle-validation` measures the vehicles of today into `dist/vehicle-validation/`. [Machine-readable summary](measurements.json) and [all 1-second samples](measured-samples.csv) keep that record's unrounded output.
 
 ## Conditions
 
-Flat 60,000 m straight, starting from rest at s=100 m; 240 seconds at full throttle; no other actors, wind, drafting or slope. Dry ASPHALT: grip factor 1, rolling resistance 0.014. Fixed fuel/person masses from the [ledger](../racing-vehicles.md). The ordinary 1/60 s update uses 12 physics substeps (1/720 s); existing launch assistance, wheel-slip/pitch protection, 0.9 driveline efficiency and instantaneous automatic shifts remain active. There is no downforce, new clutch model or vehicle-specific speed correction.
+Flat 60,000 m straight, starting from rest at s=100 m; 240 seconds at full throttle; no other actors, wind, drafting or slope. Dry ASPHALT: grip factor 1, rolling resistance 0.014. Fixed fuel/person masses from [each vehicle's page](../../README.md). The ordinary 1/60 s update uses 12 physics substeps (1/720 s); existing launch assistance, wheel-slip/pitch protection, 0.9 driveline efficiency and instantaneous automatic shifts remain active. There is no downforce, new clutch model or vehicle-specific speed correction.
 
 ## Acceleration, all gears and stopping
 
@@ -20,7 +20,7 @@ Terminal range is the minimum/maximum road speed during the final 10 seconds. Br
 | `NSR500_1984`         |         285.488 |         6 / 12480.8 |   2.950 / 6.900 |                       5.683 / 216.60 |       215.71 |
 
 MP4/4 is limited by top-gear fuel-cut cycling: its instantaneous final acceleration is not zero, and the range above records the cycle. The other four reach steady power/resistance balance. These are **simulation results**, not manufacturer acceleration or speed claims. The M23's and the NSR500 of 1984's rows were measured after Stage TR's brush tire (the NSR500's on the default tire
-and its 0.414 m CG); the other rows predate it and are not measured again here (the Lotus now reaches 353.318 km/h, 0–100 / 0–200 in 3.317 / 6.567 s). Every row predates the common tire and suspension values of 2026-11-29 ([ledger](../racing-vehicles.md#engine-and-chassis-assumptions)) and is not measured again. All ordinary cars reach all six/seven gears; Lotus makes exactly one upshift.
+and its 0.414 m CG); the other rows predate it and are not measured again here (the Lotus now reaches 353.318 km/h, 0–100 / 0–200 in 3.317 / 6.567 s). Every row predates the common tire and suspension values of 2026-11-29 ([ledger](../../README.md#racing-vehicles)) and is not measured again. All ordinary cars reach all six/seven gears; Lotus makes exactly one upshift.
 
 | Vehicle               | Actual ratios                                                  | Compiled rear rolling radius (m) | Nominal redline speeds, km/h, all gears                |
 | --------------------- | -------------------------------------------------------------- | -------------------------------: | ------------------------------------------------------ |

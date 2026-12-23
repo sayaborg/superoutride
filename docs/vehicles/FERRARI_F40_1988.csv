@@ -1,0 +1,58 @@
+file,field,classification,source,basis
+mechanics.json,overallLength,calculated,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified; source dimensions converted to metres / rounded as listed.
+mechanics.json,overallWidth,calculated,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified; source dimensions converted to metres / rounded as listed.
+mechanics.json,overallHeight,calculated,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified; source dimensions converted to metres / rounded as listed.
+mechanics.json,frontTrack,calculated,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified; source dimensions converted to metres / rounded as listed.
+mechanics.json,rearTrack,calculated,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified; source dimensions converted to metres / rounded as listed.
+mechanics.json,mass,calculated,,"K's 1235 kg base for the 1988 European car (K, 2026-11-19; a secondary table's figure, not a primary source) + 75 kg driver; Ferrari's 1100 kg dry is not used."
+mechanics.json,yawInertia,calculated,,"Uniform box: mass*(length^2+width^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,pitchInertia,calculated,,"Uniform box: mass*(length^2+height^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,frontAxle,calculated,,Wheelbase * estimated rear weight fraction; see adopted-parameters.csv.
+mechanics.json,rearAxle,calculated,,Wheelbase * (1 - estimated rear weight fraction); see adopted-parameters.csv.
+mechanics.json,desiredCgHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontWheelRadius,calculated,,"Nominal radius of 245/40 ZR17: (2*98 + 431.8) mm / 2, rounded; not a measured rolling radius."
+mechanics.json,rearWheelRadius,calculated,,"Nominal radius of 335/35 ZR17: (2*117.25 + 431.8) mm / 2, rounded; not a measured rolling radius."
+mechanics.json,frontWheelInertia,calculated,,"25 * front rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,rearWheelInertia,calculated,,"27 * rear rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,frontDriveTorqueFraction,source verified,https://www.ferrari.com/en-EN/auto/f40,Chosen front/rear drive layout; YJ explicitly in 2H.
+mechanics.json,frontBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,quadraticDrag,calculated,,0.5 * 1.225 kg/m^3 * estimated CdA; see adopted-parameters.csv.
+mechanics.json,powertrain.displacementCc,source verified,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified
+mechanics.json,powertrain.cycle,source verified,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified; four-stroke family identity
+mechanics.json,powertrain.compressionRatio,source verified,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified
+mechanics.json,powertrain.idleRpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.redlineRpm,source (auditor),,A secondary description gives the tachometer's red from 7750 rpm (auditor's reading); not a primary source.
+mechanics.json,powertrain.finalDriveRatio,calculated,,"European differential 30/11 times constant pair 28/21 (FIA form B-293's standard set and a US/European comparison table, the stage auditor's reading); see owning ledger."
+mechanics.json,powertrain.gearRatios.0,calculated,,"Gear pair from FIA form B-293's standard set (36/13, 31/18, 27/22, 26/27, 23/30; the stage auditor's reading); see owning ledger."
+mechanics.json,powertrain.gearRatios.1,calculated,,"Gear pair from FIA form B-293's standard set (36/13, 31/18, 27/22, 26/27, 23/30; the stage auditor's reading); see owning ledger."
+mechanics.json,powertrain.gearRatios.2,calculated,,"Gear pair from FIA form B-293's standard set (36/13, 31/18, 27/22, 26/27, 23/30; the stage auditor's reading); see owning ledger."
+mechanics.json,powertrain.gearRatios.3,calculated,,"Gear pair from FIA form B-293's standard set (36/13, 31/18, 27/22, 26/27, 23/30; the stage auditor's reading); see owning ledger."
+mechanics.json,powertrain.gearRatios.4,calculated,,"Gear pair from FIA form B-293's standard set (36/13, 31/18, 27/22, 26/27, 23/30; the stage auditor's reading); see owning ledger."
+mechanics.json,powertrain.torqueCurve.0.rpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.torqueCurve.0.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
+mechanics.json,powertrain.torqueCurve.1.rpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.torqueCurve.1.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
+mechanics.json,powertrain.torqueCurve.2.rpm,source verified,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified
+mechanics.json,powertrain.torqueCurve.2.torqueNewtonMeters,source verified,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified
+mechanics.json,powertrain.torqueCurve.3.rpm,source verified,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified
+mechanics.json,powertrain.torqueCurve.3.torqueNewtonMeters,calculated,https://www.ferrari.com/en-EN/auto/f40,Ferrari model specification; exact selected-year configuration remains qualified; torque = adopted kW*1000/(power rpm*2*pi/60); source power/application may be provisional.
+mechanics.json,powertrain.torqueCurve.4.rpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.torqueCurve.4.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
+sound.json,cycleRevolutions,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.0,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.1,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.2,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.3,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.4,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.5,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.6,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.7,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,exhaust.valve.diameter,calculated,https://historicdb.fia.com/sites/default/files/car_attachment/1601077201/homologation_form_number_293_group_b.pdf,"Two 26 mm exhaust valves (FIA form B-293, auditor's reading); equal-area diameter of 2 x pi*d^2/4, lift taken as at least 6.5 mm (lift not known)."
+sound.json,exhaust.valve.open,calculated,,"About 280 deg seat to seat of 720, from 54 BBDC / 10 ATDC at 0.5 mm (owner's manual quoted on a forum, auditor's reading), read as the Testarossa's."

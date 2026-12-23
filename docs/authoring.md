@@ -91,9 +91,8 @@ change measures a tune again too. A color, a name or a picture measures nothing.
 
 ### Sources of a vehicle
 
-Its section in the ledger of its kind ([Racing vehicles](racing-vehicles.md), [Road motorcycles](road-bikes.md),
-[Arcade car selections](chase-turbo-vehicles.md)) holds the evidence read, the values adopted and why, and the
-estimates; the mechanics document alone holds the values.
+Its page, `docs/vehicles/<ID>.md` ([The vehicles](vehicles/README.md)), holds the evidence read, the values adopted and
+why, and the estimates; the mechanics document alone holds the values.
 
 ## Changing a shared picture and putting it back
 
@@ -140,7 +139,7 @@ without its document, at its place.
 | Removing  | Its references                                                                                                | What it leaves to remove                                                         |
 | --------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | A course  | The classes' `courses`, its course-sound document's `courses`, other courses' joinings                        | Its entry in the course texts, and its images and sources no other course places |
-| A vehicle | The classes' `vehicles`, `entries` and `traffic`, courses' crossing cars, the listings and tunes that name it | Its sprite set, unless another listing names it; its ledger's section            |
+| A vehicle | The classes' `vehicles`, `entries` and `traffic`, courses' crossing cars, the listings and tunes that name it | Its sprite set, unless another listing names it; its page in `docs/vehicles/`    |
 | A series  | The front end selection                                                                                       | Its picture and its sources, and its track, where no other names them            |
 
 `npm run measure -- generate` then removes the measured products nothing owns. A picture that

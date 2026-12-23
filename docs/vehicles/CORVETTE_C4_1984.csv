@@ -1,0 +1,58 @@
+file,field,classification,source,basis
+mechanics.json,overallLength,source verified,https://xr793.com/wp-content/uploads/2017/07/1984-Chevrolet-Corvette.pdf,"Chevrolet's 1984 Corvette catalogue, p. 17: 176.5 in, converted to metres"
+mechanics.json,overallWidth,source verified,https://xr793.com/wp-content/uploads/2017/07/1984-Chevrolet-Corvette.pdf,"Chevrolet's 1984 Corvette catalogue, p. 17: 71.0 in, converted to metres"
+mechanics.json,overallHeight,source verified,https://xr793.com/wp-content/uploads/2017/07/1984-Chevrolet-Corvette.pdf,"Chevrolet's 1984 Corvette catalogue, p. 17: 46.7 in, converted to metres"
+mechanics.json,frontTrack,source verified,https://xr793.com/wp-content/uploads/2017/07/1984-Chevrolet-Corvette.pdf,"Chevrolet's 1984 Corvette catalogue, p. 17: 59.6 in, converted to metres"
+mechanics.json,rearTrack,source verified,https://xr793.com/wp-content/uploads/2017/07/1984-Chevrolet-Corvette.pdf,"Chevrolet's 1984 Corvette catalogue, p. 17: 60.4 in, converted to metres"
+mechanics.json,mass,calculated,https://xr793.com/wp-content/uploads/2017/07/1984-Chevrolet-Corvette.pdf,"Chevrolet's 1984 Corvette catalogue, p. 17: 3,164 lb (1,435 kg) with the manual, + 75 kg driver."
+mechanics.json,yawInertia,calculated,,"Uniform box: mass*(length^2+width^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,pitchInertia,calculated,,"Uniform box: mass*(length^2+height^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,frontAxle,calculated,,Wheelbase * estimated rear weight fraction; see adopted-parameters.csv.
+mechanics.json,rearAxle,calculated,,Wheelbase * (1 - estimated rear weight fraction); see adopted-parameters.csv.
+mechanics.json,desiredCgHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontWheelRadius,engineering estimate,,"Half the P215/65R15's nominal 660.5 mm (the catalogue, p. 2); no rolling radius read."
+mechanics.json,rearWheelRadius,engineering estimate,,"Half the P215/65R15's nominal 660.5 mm (the catalogue, p. 2); no rolling radius read."
+mechanics.json,frontWheelInertia,calculated,,"25 * front rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,rearWheelInertia,calculated,,"27 * rear rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,frontDriveTorqueFraction,source verified,https://www.corvsport.com/1984-corvette-specifications/,Chosen front/rear drive layout; YJ explicitly in 2H.
+mechanics.json,frontBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,quadraticDrag,calculated,,0.5 * 1.225 kg/m^3 * estimated CdA; see adopted-parameters.csv.
+mechanics.json,powertrain.displacementCc,source verified,https://www.corvsport.com/1984-corvette-specifications/,Secondary 1984 L83 specification
+mechanics.json,powertrain.cycle,source verified,https://www.corvsport.com/1984-corvette-specifications/,Secondary 1984 L83 specification; four-stroke family identity
+mechanics.json,powertrain.compressionRatio,source verified,https://www.corvsport.com/1984-corvette-specifications/,Secondary 1984 L83 specification
+mechanics.json,powertrain.idleRpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.redlineRpm,engineering estimate,,Estimate: the curve's check ((1 - 0.82) * 4300 / (5000 - 4300) = 1.11 >= 1) holds; 5200 did not.
+mechanics.json,powertrain.finalDriveRatio,source verified,https://xr793.com/wp-content/uploads/2017/07/1984-Chevrolet-Corvette.pdf,"Chevrolet's 1984 Corvette catalogue, p. 16"
+mechanics.json,powertrain.gearRatios.0,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.gearRatios.1,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.gearRatios.2,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.gearRatios.3,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.gearRatios.4,source verified,https://www.corvetteactioncenter.com/specs/c4/1984/84specs.html,"Secondary 1984 specification: fourth with overdrive 0.67 (also https://corvettestory.com/specs/1984-Corvette-specs-options.php); a fifth gear the driver chooses, named o, by K's game choice (2026-12-02)."
+mechanics.json,powertrain.torqueCurve.0.rpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.torqueCurve.0.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
+mechanics.json,powertrain.torqueCurve.1.rpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.torqueCurve.1.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
+mechanics.json,powertrain.torqueCurve.2.rpm,source verified,https://www.corvsport.com/1984-corvette-specifications/,Secondary 1984 L83 specification
+mechanics.json,powertrain.torqueCurve.2.torqueNewtonMeters,calculated,https://www.corvsport.com/1984-corvette-specifications/,Secondary 1984 L83 specification; lb-ft * 1.355817948.
+mechanics.json,powertrain.torqueCurve.3.rpm,source verified,https://www.corvsport.com/1984-corvette-specifications/,Secondary 1984 L83 specification
+mechanics.json,powertrain.torqueCurve.3.torqueNewtonMeters,calculated,https://www.corvsport.com/1984-corvette-specifications/,Secondary 1984 L83 specification; torque = adopted kW*1000/(power rpm*2*pi/60); source power/application may be provisional.
+mechanics.json,powertrain.torqueCurve.4.rpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.torqueCurve.4.torqueNewtonMeters,engineering estimate,,Estimated envelope point; upper segment keeps peak power at point 3. Not a measured torque sample.
+sound.json,cycleRevolutions,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.0,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.1,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.2,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.3,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.4,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.5,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.6,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.7,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,exhaust.valve.diameter,engineering estimate,,Estimated valve opening or acoustic pipe dimension; no measured exhaust dimensions claimed.
+sound.json,exhaust.valve.open,engineering estimate,,Estimated valve opening or acoustic pipe dimension; no measured exhaust dimensions claimed.

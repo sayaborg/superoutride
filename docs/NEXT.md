@@ -220,17 +220,16 @@ OUTRUN's walker on NEW YORK's CHECK POINT gate.
 
 Physics beyond vehicle content and the contact response needs K's word first.
 
-Each vehicle's ledger section owns its sources, its estimates and what was not read
-([Racing vehicles](racing-vehicles.md), [Road motorcycles](road-bikes.md),
-[Arcade car selections](chase-turbo-vehicles.md)); its pictures' notes are its [Model solids](image-assets.md#model-solids)
-paragraph. What K has not chosen (the IDs and set names, the colors, their base colors and order, the default, the
-estimates, an exhaust's form) is the stage auditor's and stands until K changes it.
+[Each vehicle's page](vehicles/README.md) owns its sources, its estimates, its pictures' notes and what was not read.
+What K has not chosen (the IDs and set names, the colors, their base colors and order, the default, the estimates, an
+exhaust's form) is the stage auditor's and stands until K changes it.
 
 Across vehicles, for K:
 
 - **Wheel radii.** TESTAROSSA, the RX-7 Turbo II and the F40 drive on their tyres' nominal radii; the 959, the 928 S4,
-  the 911 Turbo 3.3, the GTO, the Turbo Esprit and the Countach on the ledger's, 2 to 7 % under, while their pictures
-  draw the nominal. Whether to make one rule.
+  the 911 Turbo 3.3, the GTO, the Turbo Esprit and the Countach on the [road cars'
+  conventions](vehicles/README.md#road-cars), 2 to 7 % under, while their pictures draw the nominal. Whether to make one
+  rule.
 - **Two-wheelers' center of gravity.** 0.30 of the wheelbase high for now (K, 2026-11-18). The NSR500 of 1984 with its
   rider is estimated at 0.66 m (0.48 of the wheelbase), where a lifted wheel holds at 15° and the bike brakes and
   launches at about half the planned rate; to be settled for every two-wheeler together (the estimate and its
@@ -251,6 +250,7 @@ Across vehicles, for K:
   between the manifolds are in the cars and not written. The engine sound's load on real devices is not yet seen.
 - **CHASE H.Q.'s cars** (the 928 S4, the Turbo Esprit, the Countach, the 911 Turbo 3.3, the GTO): its turbo and beacon,
   the cars' own tire values and their steering pictures. TURBO OUTRUN's turbo button is likewise the series'.
+  The unidentified box truck of the two games' vehicle report is deferred.
 
 To look at in DEV, by vehicle (each with its SELECT VEHICLE colors and default, its sound revving and driving, and how
 it reads small and far away):
@@ -484,12 +484,12 @@ model needs and how to start it are in [The sprite-road model](sprite-road-model
 
 ## Stage VT — Vehicle values by kind
 
-VT-1 (K, 2026-11-29): the four-wheel racing vehicles share one tire and one suspension, and the two-wheelers the
-road cars' suspension and the default tire ([Racing vehicles](racing-vehicles.md)); K tunes them while playing.
-Four driving checks are provisional until K's tuning ends: MP4/4's and Ferrari 640's stops against the braking plan,
-the Lotus's top speed and its recovery before the road's end. Each is one tuning allowance, what the
-check measures of the vehicle as it is tuned (`tests/race/tuning-allowances.mjs`); an allowance fails once the check
-measures anything else, and is removed or decided again then.
+VT-1 (K, 2026-11-29): the four-wheel racing vehicles share one tire and one suspension, and the two-wheelers the road
+cars' suspension and the default tire ([Racing vehicles](vehicles/README.md#racing-vehicles)); K tunes them while
+playing. Four driving checks are provisional until K's tuning ends: MP4/4's and Ferrari 640's stops against the braking
+plan, the Lotus's top speed and its recovery before the road's end. Each is one tuning allowance, what the check
+measures of the vehicle as it is tuned (`tests/race/tuning-allowances.mjs`); an allowance fails once the check measures
+anything else, and is removed or decided again then.
 
 ## Stage TR — The brush tire
 
@@ -499,8 +499,8 @@ for K in DEV:
 - The motorcycles' tuning (K, 2026-12-16).
 - The DRIFT SPEC vehicles' tires (G, C, SR) and grip balance ([Calibration](calibration.md#vehicle-values)).
 - The tires of the four F1 cars and the two GP motorcycles, each vehicle's own values (for now the F1 cars share one
-  tire and the GP motorcycles run on the default, K, 2026-11-29, [Racing vehicles](racing-vehicles.md)), their grip
-  balance and how downforce is treated.
+  tire and the GP motorcycles run on the default, K, 2026-11-29, [Racing vehicles](vehicles/README.md#racing-vehicles)),
+  their grip balance and how downforce is treated.
 - Each production vehicle's grip balance; BAL stays in DEV until the motorcycles' tuning ends, when K decides it. At
   balance 0 the rear steps out when the throttle is lifted at full steering input (TESTAROSSA at 160 km/h: a body slip
   angle of 8.4°) and settles without weaving; at 0.10 it reaches 4.8°.
@@ -709,7 +709,7 @@ Left by the stages that raised them, beside what follows:
 - TOP SPEED: its ARCADE TRIBUTE series runs the RX-7 Turbo II of 1987 alone, without its nitro, which is not made (K,
   2026-11-27), through four traffic vehicles for now; the Econoline E-150 of 1983 joins its traffic in its van's place
   in the van's own stage. Not decided: the RX-7's own tire values and steering picture
-  ([its section](chase-turbo-vehicles.md#mazda-rx-7-turbo-ii-of-1987-sources-versus-authored)). Not
+  ([its page](vehicles/RX_7_TURBO_II_1987.md)). Not
   drawn as the original draws them: its cloud banks' rows and size by their distance (each is a band across the road
   of one height and one size; the original lays it on the screen by its own curve, behind the ground), which needs a
   picture laid on the screen by its distance to a station ([Its cloud banks](top-speed-road-data.md#its-things)); the

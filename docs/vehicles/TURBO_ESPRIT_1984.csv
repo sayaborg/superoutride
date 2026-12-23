@@ -1,0 +1,54 @@
+file,field,classification,source,basis
+mechanics.json,overallLength,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,overallWidth,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,overallHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontTrack,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,rearTrack,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,mass,calculated,,Qualified ready mass + 75 kg driver; dry-to-ready calculation only for GTO/F40; see mass table.
+mechanics.json,yawInertia,calculated,,"Uniform box: mass*(length^2+width^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,pitchInertia,calculated,,"Uniform box: mass*(length^2+height^2)/12, rounded; geometry and distribution uncertain."
+mechanics.json,frontAxle,calculated,,Wheelbase * estimated rear weight fraction; see adopted-parameters.csv.
+mechanics.json,rearAxle,calculated,,Wheelbase * (1 - estimated rear weight fraction); see adopted-parameters.csv.
+mechanics.json,desiredCgHeight,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearRideFrequency,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearDampingRatio,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearQTravel,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,frontWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,rearWheelRadius,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,frontWheelInertia,calculated,,"25 * front rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,rearWheelInertia,calculated,,"27 * rear rolling radius^2, rounded; assumed rotating assembly."
+mechanics.json,frontDriveTorqueFraction,source verified,https://en.wikipedia.org/wiki/Lotus_Esprit,Chosen front/rear drive layout; YJ explicitly in 2H.
+mechanics.json,frontBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,rearBrakeTorqueMax,game design,,"Existing provisional suspension values; brake force 11.5 m/s^2 * mass, split .65/.35, times radius, rounded to 25 Nm."
+mechanics.json,quadraticDrag,calculated,,0.5 * 1.225 kg/m^3 * estimated CdA; see adopted-parameters.csv.
+mechanics.json,powertrain.displacementCc,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.cycle,source verified,https://en.wikipedia.org/wiki/Lotus_Esprit,Secondary LC 910 family; exact 1984 UK application provisional; four-stroke family identity
+mechanics.json,powertrain.compressionRatio,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.idleRpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.redlineRpm,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.finalDriveRatio,engineering estimate,,Provisional authored input; exact-year measurement not established. See owning ledger.
+mechanics.json,powertrain.gearRatios.0,source (auditor),https://www.lotusespritturbo.com/Lotus_Turbo_Esprit_HC_Road_Test.htm,"Autocar's Turbo HC table (2.92/1.94/1.32/0.97/0.76, the same Citroen box; fifth's 22.7 mph/1000 rpm agrees with Autocar's 1984 UK test); digits from the same box's 1983 listing."
+mechanics.json,powertrain.gearRatios.1,source (auditor),https://www.lotusespritturbo.com/Lotus_Turbo_Esprit_HC_Road_Test.htm,"Autocar's Turbo HC table (2.92/1.94/1.32/0.97/0.76, the same Citroen box; fifth's 22.7 mph/1000 rpm agrees with Autocar's 1984 UK test); digits from the same box's 1983 listing."
+mechanics.json,powertrain.gearRatios.2,source (auditor),https://www.lotusespritturbo.com/Lotus_Turbo_Esprit_HC_Road_Test.htm,"Autocar's Turbo HC table (2.92/1.94/1.32/0.97/0.76, the same Citroen box; fifth's 22.7 mph/1000 rpm agrees with Autocar's 1984 UK test); digits from the same box's 1983 listing."
+mechanics.json,powertrain.gearRatios.3,source (auditor),https://www.lotusespritturbo.com/Lotus_Turbo_Esprit_HC_Road_Test.htm,"Autocar's Turbo HC table (2.92/1.94/1.32/0.97/0.76, the same Citroen box; fifth's 22.7 mph/1000 rpm agrees with Autocar's 1984 UK test); digits from the same box's 1983 listing."
+mechanics.json,powertrain.gearRatios.4,source (auditor),https://www.lotusespritturbo.com/Lotus_Turbo_Esprit_HC_Road_Test.htm,"Autocar's Turbo HC table (2.92/1.94/1.32/0.97/0.76, the same Citroen box; fifth's 22.7 mph/1000 rpm agrees with Autocar's 1984 UK test); digits from the same box's 1983 listing."
+mechanics.json,powertrain.torqueCurve.0.rpm,engineering estimate,,"Estimated envelope point, unchanged. Not a measured torque sample."
+mechanics.json,powertrain.torqueCurve.0.torqueNewtonMeters,engineering estimate,,"Estimated envelope point, unchanged. Not a measured torque sample."
+mechanics.json,powertrain.torqueCurve.1.rpm,source (auditor),https://www.motorsportmagazine.com/archive/article/september-1981/48/lotus-esprit-turbo/,"Motor Sport, September 1981: over 140 lb-ft (189.8 N m) at 2,500 rpm, the end of the boost's rise; at 2,000 rpm the line gives about 157 N m against about 136 (100 lb-ft) reported."
+mechanics.json,powertrain.torqueCurve.1.torqueNewtonMeters,source (auditor),https://www.motorsportmagazine.com/archive/article/september-1981/48/lotus-esprit-turbo/,"Motor Sport, September 1981: over 140 lb-ft (189.8 N m) at 2,500 rpm, the end of the boost's rise; at 2,000 rpm the line gives about 157 N m against about 136 (100 lb-ft) reported."
+mechanics.json,powertrain.torqueCurve.2.rpm,source (auditor),https://www.lotusespritturbo.com/Lotus_Turbo_Esprit_Road_Test_1984.htm,"Autocar, December 1984 (UK): 200 lb-ft at 4,500 rpm x 1.355817948."
+mechanics.json,powertrain.torqueCurve.2.torqueNewtonMeters,source (auditor),https://www.lotusespritturbo.com/Lotus_Turbo_Esprit_Road_Test_1984.htm,"Autocar, December 1984 (UK): 200 lb-ft at 4,500 rpm x 1.355817948."
+mechanics.json,powertrain.torqueCurve.3.rpm,source (auditor),https://www.lotusespritturbo.com/Lotus_Turbo_Esprit_Road_Test_1984.htm,"Autocar, December 1984 (UK): 210 bhp at 6,250 rpm; torque = power / angular speed."
+mechanics.json,powertrain.torqueCurve.3.torqueNewtonMeters,source (auditor),https://www.lotusespritturbo.com/Lotus_Turbo_Esprit_Road_Test_1984.htm,"Autocar, December 1984 (UK): 210 bhp at 6,250 rpm; torque = power / angular speed."
+mechanics.json,powertrain.torqueCurve.4.rpm,engineering estimate,,"Estimated envelope point, unchanged. Not a measured torque sample."
+mechanics.json,powertrain.torqueCurve.4.torqueNewtonMeters,engineering estimate,,"Estimated envelope point, unchanged. Not a measured torque sample."
+sound.json,cycleRevolutions,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.0,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.1,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.2,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,firingPhases.3,calculated,,Four-stroke cycle and equal firing intervals from cylinder count; see source identity.
+sound.json,exhaust.valve.diameter,calculated,https://lotusmarques.com/parts/datasheets/841-lotus-esprit-turbo-exhaust-valves,Two exhaust valves of 30.87 mm head (part B910E1383F) as one of their combined area: 30.87 * sqrt 2.
+sound.json,exhaust.valve.open,calculated,https://users.ox.ac.uk/~ohare/engine.htm,"The 910's 107 cam, 252 deg (Tim Engel's table), over 720 deg."

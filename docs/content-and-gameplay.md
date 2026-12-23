@@ -1387,7 +1387,7 @@ ARCADE TRIBUTE - ENDURO RACER is delivered on the same terms (K, 2026-11-10), on
 course is made. Its one class, ENDURO RACER, is one run of the five stages without a clock (`timeMargin: null`), since
 the drivers do not avoid the rocks and logs on the road and its reference run is recovered from them. It is ridden on
 the Honda XR600R of 1985 (K, 2026-11-18; [Road
-motorcycles](road-bikes.md#honda-xr600r-of-1985-sources-versus-authored)): its field is the original's five XR600Rs on
+motorcycles](vehicles/XR600R_1985.md)): its field is the original's five XR600Rs on
 the bike grid, the player in the middle (`playerSlot: first`, the original's own place) in the machine's own RED/YELLOW
 (`fixedColors`) and four rivals on either side, in BLUE/WHITE, WHITE/RED, YELLOW/BLUE and BLACK/LIME from the grid's
 first slot. The riders and cars the player passes are traffic of two groups (K, 2026-12-01): Wranglers of 1987 in their
@@ -1396,7 +1396,7 @@ former 2 a kilometre of XR600Rs and Wranglers weighing 3 and 1 in the same share
 
 ARCADE TRIBUTE - SUPER HANG-ON is delivered on the same terms too (K, 2026-11-10), on its original courses: AFRICA,
 ASIA, AMERICA and EUROPE, in the original's order, each one run of its stages with a margin of 1.35, without rank
-limits. It is a one-make of the Honda NSR500 of 1984 (K, 2026-11-18; [Racing vehicles](racing-vehicles.md)): its
+limits. It is a one-make of the Honda NSR500 of 1984 (K, 2026-11-18; [its page](vehicles/NSR500_1984.md)): its
 field is the original's eight NSR500s, the player last, in the bike grid's rearmost slot, in the machine's own RED/BLUE
 (`fixedColors`), with the original's seven rivals in front of it in its seven other liveries, YELLOW/BLACK,
 GREEN/YELLOW, BLACK/RED, SKY/PINK, NAVY/ORANGE, LIME/PURPLE and WHITE/GREEN from the front; and the riders the player
@@ -2333,13 +2333,12 @@ whose place is occupied, waits: the vehicle does not recover that step, and the 
 
 ### Authored contact response
 
-A vehicle listing may add `contactResponse: "explode"`. With the field
-absent, contacts keep their existing physical response. Only this authored policy enables the game sequence;
-vehicle identifiers do not choose it. It applies equally to the player, rivals and traffic. Two listings give it, the
-LOTUS 79 ARCADE SPEC's and the McLaren M23 ARCADE SPEC's ([Racing vehicles](racing-vehicles.md)); both have two gears, which
-the M23's listing names `L` and `H` (`gearNames`,
-[Vehicle physics](vehicle-physics.md#material-vehicle-and-driving-documents)), so the HUD shows its gear by that
-letter.
+A vehicle listing may add `contactResponse: "explode"`. With the field absent, contacts keep their existing physical
+response. Only this authored policy enables the game sequence; vehicle identifiers do not choose it. It applies equally
+to the player, rivals and traffic. Two listings give it, the [LOTUS 79 ARCADE SPEC](vehicles/LOTUS_79_SPECIAL.md)'s and
+the [McLaren M23 ARCADE SPEC](vehicles/MCLAREN_M23_PP_SPEC.md)'s; both have two gears, which the M23's listing names `L`
+and `H` (`gearNames`, [Vehicle physics](vehicle-physics.md#material-vehicle-and-driving-documents)), so the HUD shows
+its gear by that letter.
 
 A new contact with another vehicle, a course limit, a fixed collision object or a movable collision
 object starts the sequence at any speed, including rest. Tire support, painted lines, visual scenery and timing gates
