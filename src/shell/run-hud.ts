@@ -19,7 +19,7 @@ import type { RaceFacts } from '../race/course-race.js';
 import type { GameOverCause } from '../race/run-outcome.js';
 import type { CompetitorObservation } from '../race/competitor-observation.js';
 import { TEXT_COLUMNS, type TextLayer } from '../view/text-layer.js';
-import { formatMilliseconds, formatRaceTime, formatTimeDifference } from './race-time.js';
+import { formatMilliseconds, formatRaceTime, formatTimeDifference, raceMilliseconds } from './race-time.js';
 import { shownStanding } from './run-result.js';
 import type { RecordSplit } from './run-records.js';
 import type { RunMessage } from '../race/run-plan.js';
@@ -205,6 +205,8 @@ const writeDigit = (text: TextLayer, column: number, row: number, glyph: string 
       palette,
     );
 };
+/** TIME's digits, right-aligned beside its label; the time left is held at 9999 s. */
+const TIME_DIGITS = 4;
 /** The speed's digits, right-aligned; the speed is held at 999 km/h. */
 const SPEED_DIGITS = 3;
 /** A tachometer tile's palette by its first and second colors. */
@@ -283,18 +285,18 @@ const HUD_ELEMENTS: readonly HudElement[] = [
     },
   },
   {
-    // Seconds remaining, rounded up, in the ornate large font: WHITE, RED under ten seconds and SUNSET (the yellow) for
+    // Seconds remaining, rounded up from the whole milliseconds every time is shown in, in the ornate large font: WHITE, RED under ten seconds and SUNSET (the yellow) for
     // two seconds after an extension.
     draw({ race }, text) {
       const { deadlineSeconds, elapsedSeconds } = race.clock;
       if (deadlineSeconds === null) return;
-      const remaining = Math.max(0, deadlineSeconds - elapsedSeconds);
+      const remaining = Math.max(0, raceMilliseconds(deadlineSeconds) - raceMilliseconds(elapsedSeconds));
       write(text, 'timeLabel', 'TIME', large('WHITE'));
       writeRight(
         text,
         'timeValue',
-        String(Math.ceil(remaining)),
-        large(freshExtension(race) ? 'SUNSET' : remaining < 10 ? 'RED' : 'WHITE'),
+        String(Math.min(10 ** TIME_DIGITS - 1, Math.ceil(remaining / 1000))),
+        large(freshExtension(race) ? 'SUNSET' : remaining < 10_000 ? 'RED' : 'WHITE'),
       );
     },
   },
