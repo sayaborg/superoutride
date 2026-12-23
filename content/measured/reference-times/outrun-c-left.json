@@ -1,14 +1,14 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "7998d0e392d17ffd844879341d86322d40eed4176623374e3e2d7e8f0dcb7d8a",
-  "procedureSha256": "602a42d365e38daa52e56153d3f728b4bab4941a7fc8cde95402a7c54a82ac20",
-  "racingLinesSha256": "b8a3b44676e6123e2e33806a390a87be2d98035c0fc57e270a7960089a3246f0",
+  "courseBuildSha256": "ae6d3ffbc36eedb9e629a2e3949dfa3cea10c2012850a38b868cd88f3af857ea",
+  "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
+  "racingLinesSha256": "cf673374875c35fa25dee53eedc984cf2194249de25fe62505b6df7ccdcf9bb7",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
-      "vehicleSha256": "ad6c27204d18136c611c96533d3d4827b81cd640020460a31e16854a5a76227b",
+      "vehicleSha256": "d5ebdd86c07c7d765f2c5987d090d3fb7c83f54d522e8c1622a34f7deb251a2f",
       "initialSeconds": 98.00452162990995,
       "after": [
         ["GATEWAY-CP", [94.07115694395868]],
@@ -19,7 +19,7 @@
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
-      "vehicleSha256": "a80547c1a90a793da51ed4a658040632ab1abcb152c1d187c3b7e79bd5945052",
+      "vehicleSha256": "c0b5b44a12c7c2db27410224eeee8765c03f6c2259c9440edd6c82ef56fbf342",
       "initialSeconds": 120.87308182445041,
       "after": [
         ["GATEWAY-CP", [128.79986728361786]],
@@ -30,7 +30,7 @@
     },
     {
       "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
-      "vehicleSha256": "04f7640505950ab0c966d63c8c8cf8b85e65737afb5e123fea5fe8fe10155691",
+      "vehicleSha256": "adb1761ee4351ff17b7c0285f63126b545f5376dd4b6e063d0f330f58d2d5cff",
       "initialSeconds": 159.92802300815598,
       "after": [
         ["GATEWAY-CP", [208.8493930680107]],
@@ -41,7 +41,7 @@
     },
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
-      "vehicleSha256": "1fbc9a2756c2d7e8a2d9a571dd8b9c40c83579c898ee5e5f15695bdc058cf993",
+      "vehicleSha256": "5861d9d75255016f9397cbb4eb17ea341cecb1007bbec39dac0967ebebe8aa4e",
       "initialSeconds": 135.36713106841145,
       "after": [
         ["GATEWAY-CP", [155.12889422269942]],
