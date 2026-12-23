@@ -967,8 +967,8 @@ them.
 
 A mouse press, touch/pen release, touchend or eligible keyboard gesture resumes sound, and starts it during a run the
 URL started ([Audio](audio.md#mix-and-lifetime)).
-Touch pointerdown alone does not activate it. SOUND START starts or resumes; SOUND ON/OFF then mutes
-or unmutes. SOUND RETRY offers a new initialization after failure. SOUND UNAVAILABLE indicates that
+Touch pointerdown alone does not activate it. SOUND START starts or resumes, on any screen; SOUND ON/OFF then
+mutes or unmutes. SOUND RETRY offers a new initialization after failure. SOUND UNAVAILABLE indicates that
 the browser lacks the required audio support, or its output rate is outside the synthesis's, while gameplay remains
 usable.
 

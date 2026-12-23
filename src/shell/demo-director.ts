@@ -270,7 +270,8 @@ export function createDemoDirector(definition: CameraDefinition, random: () => n
       if (asked !== 0) advance(sight, asked);
       asked = 0;
       let row = DEMO_SHOTS[index]!;
-      if (row.speed > 0) place = { ...placeOf(row, sight), s: place.s + row.speed * moved };
+      // A shot cut to this step stands where it was placed, from where the vehicle is now.
+      if (row.speed > 0 && !cutNow) place = { ...placeOf(row, sight), s: place.s + row.speed * moved };
       // The vehicle has left the picture: away ahead of a camera looking forward, at a camera looking back.
       const gone = s - place.s >= (place.back ? 0 : DEMO_FILM.away) || !stands(place, sight);
       const { next } = sight;

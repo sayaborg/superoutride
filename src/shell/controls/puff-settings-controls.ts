@@ -12,6 +12,7 @@ import {
   type PuffThrowRecord,
 } from '../../content/puff-catalog.js';
 import { rgb555ToRgba, rgba, rgbaToRgb555, unpackRgba } from '../../image/rgb555.js';
+import { takeNumber } from './number-field.js';
 
 const KIND_FIELDS: readonly (readonly [label: string, key: keyof PuffMotion | keyof PuffLook, unit: string])[] = [
   ['Release', 'releaseDegrees', '°'],
@@ -43,9 +44,9 @@ const rgb555Of = (hex: string) => {
  * one takes the ground's); a chosen surface, hard or the kind its soft ground throws, its work per puff and its mass per
  * puff; a chosen touching side's kind and work per puff; and the exhaust's kind. A kind's changed shape bakes its
  * pictures anew. `checkPuffNumber` and `checkPuffKind` are the values' one check; the ground throws only kinds without a
- * color of their own and the sides and the exhaust only kinds with one; a value refused keeps the previous one. The
- * group starts from, and its reset returns to, the delivered document; `read` returns the same object until a value
- * changes. A change applies to the puffs thrown after it.
+ * color of their own and the sides and the exhaust only kinds with one; an empty field and a value refused keep the
+ * previous one (`takeNumber`). The group starts from, and its reset returns to, the delivered document; `read` returns
+ * the same object until a value changes. A change applies to the puffs thrown after it.
  */
 export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   const initial = puffs.source;
@@ -99,17 +100,17 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   };
   const kindInputs = KIND_FIELDS.map(([label, field, unit]) => {
     const element = input(label, 'number');
-    listen(element, 'change', () => {
-      const kind: PuffKindRecord = { ...current.kinds[kindChoice.value]!, [field]: Number(element.value) };
-      try {
-        checkPuffKind(kind);
-      } catch {
-        // The kind's value check refused it: keep the previous value.
-        element.value = String(current.kinds[kindChoice.value]![field]);
-        return;
-      }
-      setKind(kind);
-    });
+    listen(element, 'change', () =>
+      takeNumber(
+        element,
+        (value) => {
+          const kind: PuffKindRecord = { ...current.kinds[kindChoice.value]!, [field]: value };
+          checkPuffKind(kind);
+          setKind(kind);
+        },
+        showKind,
+      ),
+    );
     return { element, field, row: labelled(label, element, unit) };
   });
   const color = input('Color', 'color');
@@ -132,15 +133,6 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
     fields.kind.value = record?.kind ?? HARD.value;
     fields.work.disabled = record === null;
     fields.work.value = record === null ? '' : String(record.joulesPerPuff);
-  };
-  // A work refused keeps the previous record.
-  const checked = (record: PuffThrowRecord) => {
-    try {
-      checkPuffNumber('joulesPerPuff', record.joulesPerPuff);
-      return true;
-    } catch {
-      return false;
-    }
   };
 
   const surfaceChoice = select('PUFFS surface', Object.keys(initial.surfaces));
@@ -172,21 +164,12 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
     );
     showSurface();
   });
-  listen(surface.work, 'change', () => {
-    const record = { ...current.surfaces[surfaceChoice.value]!, joulesPerPuff: Number(surface.work.value) };
-    if (checked(record)) setSurface(record);
-    showSurface();
-  });
-  listen(mass, 'change', () => {
-    const record = { ...current.surfaces[surfaceChoice.value]!, kilogramsPerPuff: Number(mass.value) };
-    try {
-      checkPuffNumber('kilogramsPerPuff', record.kilogramsPerPuff);
-      setSurface(record);
-    } catch {
-      // The mass check refused it: keep the previous record.
-    }
-    showSurface();
-  });
+  const setSurfaceNumber = (field: 'joulesPerPuff' | 'kilogramsPerPuff') => (value: number) => {
+    checkPuffNumber(field, value);
+    setSurface({ ...current.surfaces[surfaceChoice.value]!, [field]: value });
+  };
+  listen(surface.work, 'change', () => takeNumber(surface.work, setSurfaceNumber('joulesPerPuff'), showSurface));
+  listen(mass, 'change', () => takeNumber(mass, setSurfaceNumber('kilogramsPerPuff'), showSurface));
 
   const sideChoice = select('PUFFS side', PUFF_SIDES);
   const side = thrower('Side', colored);
@@ -195,11 +178,16 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   };
   const showSide = () => showThrower(current.sides[sideChoice.value as PuffSide], side);
   listen(side.kind, 'change', () => setSide({ ...current.sides[sideChoice.value as PuffSide], kind: side.kind.value }));
-  listen(side.work, 'change', () => {
-    const record = { ...current.sides[sideChoice.value as PuffSide], joulesPerPuff: Number(side.work.value) };
-    if (checked(record)) setSide(record);
-    showSide();
-  });
+  listen(side.work, 'change', () =>
+    takeNumber(
+      side.work,
+      (value) => {
+        checkPuffNumber('joulesPerPuff', value);
+        setSide({ ...current.sides[sideChoice.value as PuffSide], joulesPerPuff: value });
+      },
+      showSide,
+    ),
+  );
 
   const exhaust = select('Exhaust kind', colored);
   listen(exhaust, 'change', () => {
@@ -211,17 +199,16 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
 
   // How far flying ground's color goes toward white.
   const white = input('Ground toward white', 'number');
-  listen(white, 'change', () => {
-    const value = Number(white.value);
-    try {
-      checkPuffNumber('groundTowardWhite', value);
-    } catch {
-      // The value check refused it: keep the previous value.
-      white.value = String(current.groundTowardWhite);
-      return;
-    }
-    current = { ...current, groundTowardWhite: value };
-  });
+  listen(white, 'change', () =>
+    takeNumber(
+      white,
+      (value) => {
+        checkPuffNumber('groundTowardWhite', value);
+        current = { ...current, groundTowardWhite: value };
+      },
+      showWhite,
+    ),
+  );
   const showWhite = () => {
     white.value = String(current.groundTowardWhite);
   };
