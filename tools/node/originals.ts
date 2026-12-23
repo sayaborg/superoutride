@@ -19,18 +19,18 @@ export function originalsRequested(): boolean {
   return true;
 }
 
-/** Every file under `directory` of the originals' root, its path from the root. */
-async function filesUnder(directory: string): Promise<string[]> {
+/** Every file under `directory` of the originals' `root`, its path from the root. */
+async function filesUnder(root: URL, directory: string): Promise<string[]> {
   let entries;
   try {
-    entries = await readdir(new URL(directory, ORIGINALS_ROOT), { withFileTypes: true });
+    entries = await readdir(new URL(directory, root), { withFileTypes: true });
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw error;
   }
   const nested = await Promise.all(
     entries.map((entry) =>
-      entry.isDirectory() ? filesUnder(`${directory}${entry.name}/`) : [`${directory}${entry.name}`],
+      entry.isDirectory() ? filesUnder(root, `${directory}${entry.name}/`) : [`${directory}${entry.name}`],
     ),
   );
   return nested.flat().sort();
@@ -38,16 +38,15 @@ async function filesUnder(directory: string): Promise<string[]> {
 
 /**
  * The originals that replace published files: each file under the originals' root whose path `published` holds, by
- * that path. A file with no published counterpart is left out: the originals replace, they add nothing.
+ * that path, told by its listing alone. A file with no published counterpart is left out: the originals replace, they add nothing.
  */
-export async function readOriginals(published: ContentStore): Promise<Map<string, Uint8Array<ArrayBuffer>>> {
+export async function readOriginals(
+  published: ContentStore,
+  root: URL = ORIGINALS_ROOT,
+): Promise<Map<string, Uint8Array<ArrayBuffer>>> {
   const originals = new Map<string, Uint8Array<ArrayBuffer>>();
-  for (const path of await filesUnder('')) {
-    const exists = await published.read(path).then(
-      () => true,
-      () => false,
-    );
-    if (exists) originals.set(path, new Uint8Array(await readFile(new URL(path, ORIGINALS_ROOT))));
-  }
+  const replaceable = new Set(await published.paths(''));
+  for (const path of await filesUnder(root, ''))
+    if (replaceable.has(path)) originals.set(path, new Uint8Array(await readFile(new URL(path, root))));
   return originals;
 }

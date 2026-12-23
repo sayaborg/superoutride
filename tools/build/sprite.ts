@@ -29,9 +29,9 @@ try {
   const misnamed = names.map(spriteSourceNameFault).filter((fault) => fault !== null);
   requireInput(!misnamed.length, '/arguments', misnamed.join('; '));
   // The one change set, which `--check` reports and an import applies.
+  const saved = new Set(await store.paths('images'));
   const changes: Awaited<ReturnType<typeof spriteImportChanges>> = [];
-  for (const name of names) changes.push(...(await spriteImportChanges(store, name, PNG)));
-  const saved = new Set((await store.list('images')).map((file) => `images/${file}`));
+  for (const name of names) changes.push(...(await spriteImportChanges(store, saved, name, PNG)));
   const named = (kept: (change: (typeof changes)[number]) => boolean) =>
     changes.filter(kept).map((change) => `content/${change.path}`);
   const changed = named((change) => change.bytes !== null && saved.has(change.path)),

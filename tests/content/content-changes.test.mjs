@@ -282,23 +282,57 @@ test("a command writes its own writer's files alone", async () => {
   });
 });
 
+test('a holder whose name cannot be removed still gives its lock up, and writes no more (T37)', async () => {
+  await inDirectory(async (directory, root) => {
+    const listeners = process.listenerCount('exit');
+    const content = await openContent('a test', 'author', root);
+    const [name] = (await readdir(directory)).filter((entry) => entry.startsWith('.content-holder'));
+    // A directory in its place is no name that can be removed.
+    await rm(path.join(directory, name));
+    await mkdir(path.join(directory, name));
+    assert.throws(() => content[Symbol.dispose]());
+    assert.equal(process.listenerCount('exit'), listeners);
+    await assert.rejects(content.apply(set), /no longer has/);
+    await rm(path.join(directory, name), { recursive: true });
+    await applyOnce(set, root);
+    assert.deepEqual(await tree(directory), applied);
+  });
+});
+
+test('a path inside another of its change set is refused whichever comes first, and each directory is looked at once (T38)', async () => {
+  await inDirectory(async (directory, root) => {
+    const pair = ['x/y', 'x/y/z/c.json'].map((file) => ({ path: file, bytes: bytes('') }));
+    for (const changes of [pair, pair.toReversed()])
+      await assert.rejects(applyOnce(changes, root), (error) => /the directory of/.test(error.diagnostics[0].message));
+    assert.deepEqual(await tree(directory), before);
+    const looked = [];
+    const files = { ...failing(''), lstat: (file) => (looked.push(path.relative(directory, file)), lstat(file)) };
+    // A name that only begins as another does is not inside it.
+    const names = ['d/e/a.json', 'd/e/b.json', 'd/e-2/c.json', 'd/e.json'];
+    await applyOnce(
+      names.map((file) => ({ path: file, bytes: bytes(file) })),
+      root,
+      files,
+    );
+    assert.deepEqual(looked.toSorted(), ['d', 'd/e', 'd/e-2', ...names].toSorted());
+  });
+});
+
 // The sprite import's one change set, which `--check` names and an import writes (C06, C08).
 test("a sprite source's changes are the images that differ, those missing and a reflection no longer made", async () => {
   using opened = openContentToRead('a test');
   const content = opened.store;
   const seen = (files) => createLayeredStore(content, new Map(files));
+  const changesIn = async (store) =>
+    spriteImportChanges(store, new Set(await store.paths('images')), 'board-blank', PNG);
   assert.ok(existsSync(new URL('../../content/sprite-sources/board-blank.png', import.meta.url)));
 
-  assert.deepEqual(await spriteImportChanges(content, 'board-blank', PNG), []);
+  assert.deepEqual(await changesIn(content), []);
 
-  const stale = await spriteImportChanges(
-    seen([['images/board-blank-mirrored.json', bytes('{}')]]),
-    'board-blank',
-    PNG,
-  );
+  const stale = await changesIn(seen([['images/board-blank-mirrored.json', bytes('{}')]]));
   assert.deepEqual(stale, [{ path: 'images/board-blank-mirrored.json', bytes: null }]);
 
-  const changed = await spriteImportChanges(seen([['images/board-blank.json', bytes('{}')]]), 'board-blank', PNG);
+  const changed = await changesIn(seen([['images/board-blank.json', bytes('{}')]]));
   assert.deepEqual(
     changed.map((change) => change.path),
     ['images/board-blank.json'],
@@ -306,10 +340,8 @@ test("a sprite source's changes are the images that differ, those missing and a 
   assert.deepEqual(changed[0].bytes, await content.read('images/board-blank.json'));
 
   const recipe = JSON.parse(new TextDecoder().decode(await content.read('sprite-sources/board-blank.json')));
-  const mirrored = await spriteImportChanges(
+  const mirrored = await changesIn(
     seen([['sprite-sources/board-blank.json', bytes(JSON.stringify({ ...recipe, mirror: true }))]]),
-    'board-blank',
-    PNG,
   );
   assert.deepEqual(
     mirrored.map((change) => change.path),

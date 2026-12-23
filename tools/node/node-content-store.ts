@@ -157,8 +157,8 @@ export async function openContent(
   const release = hold(directory, command, 'write');
   let open = true;
   const close = () => {
-    release();
     open = false;
+    release();
   };
   try {
     await settleUnfinished(path.join(directory, JOURNAL), files);
@@ -201,10 +201,15 @@ function hold(directory: string, command: string, to: 'read' | 'write'): () => v
   let lock: DatabaseSync | null = null;
   const release = () => {
     if (!lock) return;
-    process.off('exit', release);
-    rmSync(name, { force: true });
-    lock.close();
+    const held = lock;
     lock = null;
+    process.off('exit', release);
+    // The lock goes whether or not the name does.
+    try {
+      rmSync(name, { force: true });
+    } finally {
+      held.close();
+    }
   };
   try {
     lock = new DatabaseSync(path.join(directory, LOCK), { timeout: to === 'read' ? 500 : 0 });
@@ -294,16 +299,20 @@ async function applyChanges(changes: readonly ContentChange[], directory: string
       { kind: 'tool', code: 'invalid_input', path: `/${file}`, message: `${file} is ${what}, not a file to change` },
     ]);
   // 1. Each path once, none inside another, each a file or nothing under directories or nothing.
-  const paths = changes.map((change) => change.path);
-  for (const [i, file] of paths.entries()) {
-    if (paths.indexOf(file) !== i) throw notAFile(file, 'named twice in one change set');
-    const inside = paths.find((other) => file.startsWith(`${other}/`));
-    if (inside) throw notAFile(inside, `the directory of ${file} in the same change set`);
+  const paths = new Set<string>();
+  for (const { path: file } of changes) {
+    if (paths.has(file)) throw notAFile(file, 'named twice in one change set');
+    paths.add(file);
   }
+  const directories = new Set<string>();
   const entries: JournalEntry[] = [];
   for (const { path: file, bytes } of changes) {
     const target = at(file);
-    for (let parent = path.dirname(file); parent !== '.'; parent = path.dirname(parent)) {
+    // A directory seen before was checked with all above it.
+    for (let parent = path.posix.dirname(file); parent !== '.'; parent = path.posix.dirname(parent)) {
+      if (paths.has(parent)) throw notAFile(parent, `the directory of ${file} in the same change set`);
+      if (directories.has(parent)) break;
+      directories.add(parent);
       const found = await exists(at(parent));
       if (found && !found.isDirectory()) throw notAFile(parent, `the directory of ${file}`);
     }
