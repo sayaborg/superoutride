@@ -14,7 +14,7 @@ import type { ControlSettings } from '../../src/audio/audio-settings.js';
  */
 export const ENGINE_LOUDNESS_PROCEDURE = Object.freeze({
   name: 'superoutride.engine-loudness',
-  version: 9,
+  version: 10,
   sampleRate: 48000,
   measured: 'compressed',
   drive: Object.freeze([

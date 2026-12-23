@@ -105,15 +105,18 @@ const shelfPoles = (rate: number): number[] =>
  *     a loss that grows as the root of the frequency (`WALL`).
  *   A junction is one pressure where its n tubes meet, and keeps no gas: p = (2 / n) sum(arriving), and each tube's
  *     wave leaves as p - arriving.
- *   A mouth is a sphere of the bore's area breathing into the open: the wave returns turned over through a low-pass at
- *     ka = 1, and far away is heard the sphere's pressure, which is what did not return, times its diameter.
+ *   A mouth is a sphere of the bore's area breathing into the open, its pressure what its flow's changes raise and
+ *     what fades from it at twice c / radius (p' + (2 c / a) p = m'); a flow drawn in loses its head, m^2 / 2. Far away
+ *     is heard the sphere's pressure, times its diameter: all that leaves the tubes and does not return.
  *   A valve is a throat, a of the bore, between its tube and a cylinder: a still space that holds its gas at
  *     (gas / volume)^gamma while its piston moves its volume. The gas speeds up into the throat without thinning, and
- *     its jet's head is lost beyond it. With d the tube's stopped pressure above the cylinder's and m the flow from
- *     the tube into the cylinder,
- *       g m + K m^2 / 2 = |d|,  K = 1 / a^2 - 1 into the cylinder, (1 + (1 / a - 1)^2) density / fill out of it,
- *     with g the tube's giving way, 1, and the cylinder's, its pressure's move to a flow of one in a sample; and no
- *     faster than sound in the throat (`CHOKED`). Shut, the valve is its tube's closed end.
+ *     its jet's head is lost beyond it, but not its heat: what leaves the cylinder is as hot outside as within it, and
+ *     the cylinder's pressure times its volume falls by gamma times the volume let out (enthalpy). With d the tube's
+ *     stopped pressure above the cylinder's and m the flow from the tube into the cylinder,
+ *       g m + K m^2 / 2 = |d|,  K = 1 / a^2 - 1 into the cylinder, (1 + (1 / a - 1)^2) let out / within out of it,
+ *     the gas's densities let out and within, with g the tube's giving way, 1, and the cylinder's, its pressure's move
+ *     to a flow of one in a sample; and no faster than sound in the throat (`CHOKED`). Shut, the valve is its tube's
+ *     closed end.
  *   A tube's flow rubs on its wall, FRICTION (length / diameter) m |m| / 2 of pressure, all of it taken at the tube's
  *     middle: the valve's law again, between the tube's two halves, each giving way by 1,
  *       2 m + K m^2 / 2 = |d|,  K = FRICTION length / diameter,  d twice the down wave less the up wave there.
@@ -149,8 +152,9 @@ export class Exhaust {
   private readonly portStart: Int32Array;
   private readonly portLine: Int32Array;
   private readonly pressure: Float64Array;
-  // Mouths: each tube's returned wave, and the low-pass's coefficient.
-  private readonly returned: Float64Array;
+  // Mouths: what each keeps of its sphere's pressure and flow from the sample before, and how much of a pressure fades
+  // in a sample.
+  private readonly kept: Float64Array;
   private readonly mouth: number;
   // Cylinders: the gas each holds (its volume at the outside's pressure) and that gas's density there over the tubes'.
   private readonly gas: Float64Array;
@@ -222,9 +226,9 @@ export class Exhaust {
     for (let j = 0; j < junctions; j++) this.portStart[j + 1]! += this.portStart[j]!;
     this.portLine = Int32Array.from(ports, ({ line }) => line);
     this.pressure = new Float64Array(junctions);
-    this.returned = new Float64Array(tubes.length);
-    // ka = 1: the angular frequency c / radius.
-    this.mouth = 1 - Math.exp((-2 * GAS.waveSpeed) / (diameter * rate));
+    this.kept = new Float64Array(tubes.length);
+    // Half of 2 c / radius over a sample, as the bilinear rule takes it: exact in what it returns and radiates together.
+    this.mouth = (2 * GAS.waveSpeed) / (diameter * rate);
     this.clearance = sound.sweptVolume / (sound.compressionRatio - 1);
     this.centre = sound.cycleRevolutions === 2 ? 1.5 * Math.PI : Math.PI;
     this.turn = sound.cycleRevolutions * 2 * Math.PI;
@@ -374,17 +378,17 @@ export class Exhaust {
           const full = fill * root;
           const d = 2 * back - (full - 1) / GAS.gamma;
           const size = Math.abs(d);
-          const K = d > 0 ? 1 / (throat * throat) - 1 : ((1 + (1 / throat - 1) ** 2) * density[i]!) / fill;
-          const g = 1 + (perSample * root) / volume;
-          const most = d > 0 ? CHOKED * throat : CHOKED * throat * Math.sqrt((fill * full) / density[i]!);
+          // The cylinder's gas once let out, its heat kept, `full` times thinner than within.
+          const letOut = density[i]! / root;
+          const K = d > 0 ? 1 / (throat * throat) - 1 : ((1 + (1 / throat - 1) ** 2) * letOut) / full;
+          const g = 1 + perSample / volume;
+          const most = d > 0 ? CHOKED * throat : (CHOKED * throat * full) / Math.sqrt(letOut);
           const m = size === 0 ? 0 : Math.min(through(size, K, g), most);
           flow = d > 0 ? m : -m;
-          // A cylinder lets out no more in a sample than it holds.
-          if (perSample * -flow < gas[i]!) gas[i]! += perSample * flow;
-          else {
-            flow = -gas[i]! / perSample;
-            gas[i] = 0;
-          }
+          // Its pressure moves by gamma times the flow's share of its volume; it lets out no more in a sample than it holds.
+          const left = full + (GAS.gamma * perSample * flow) / volume;
+          if (left <= 0) flow = (-full * volume) / (GAS.gamma * perSample);
+          gas[i] = left > 0 ? volume * left ** (1 / GAS.gamma) : 0;
         }
       }
       if (burning[i]! > 0) {
@@ -396,11 +400,13 @@ export class Exhaust {
     }
   }
 
-  /** Junctions' tubes take their junction's pressure, and mouths return their wave: what the mouths are heard to say. */
+  /** Junctions' tubes take their junction's pressure, and mouths breathe: the sum of their spheres' pressures. */
   private leave(): number {
     const { tubes } = this.sound.exhaust;
-    const { pressure, arriving, leaving, returned, mouth } = this;
+    const { pressure, arriving, leaving, kept, mouth } = this;
     const up = tubes.length;
+    // The sphere's pressure is give (m + kept), so it gives way to its flow by `give`, the tube by 1.
+    const give = 1 / (1 + mouth);
     let heard = 0;
     for (let t = 0; t < up; t++) {
       const { from, to } = tubes[t]!;
@@ -409,9 +415,12 @@ export class Exhaust {
         leaving[up + t] = pressure[to]! - arriving[t]!;
         continue;
       }
-      returned[t]! += mouth * (arriving[t]! - returned[t]!);
-      leaving[up + t] = -returned[t]!;
-      heard += arriving[t]! - returned[t]!;
+      const d = 2 * arriving[t]! - give * kept[t]!;
+      const m = d > 0 ? d / (1 + give) : -through(-d, 1, 1 + give);
+      const sphere = give * (m + kept[t]!);
+      kept[t] = (1 - mouth) * sphere - m;
+      leaving[up + t] = arriving[t]! - m;
+      heard += sphere;
     }
     return heard;
   }
