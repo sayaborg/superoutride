@@ -1,7 +1,7 @@
 import type { PlanCoordinateProjection } from '../../course/geometry/plan-coordinate.js';
 import { createSurfaceGeometryWorkspace, sampleSurfaceGeometryAtCoordinate } from './vehicle-surface-sampling.js';
 import { createPlanProjectionWorkspace } from '../../course/geometry/plan-coordinate.js';
-import { type Writable } from '../../core/writable.js';
+import type { Writable } from '../../core/writable.js';
 import {
   createVehicleTireObservation,
   recordVehicleTireObservation,

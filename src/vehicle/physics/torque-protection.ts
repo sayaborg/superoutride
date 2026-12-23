@@ -1,6 +1,6 @@
 import { TIRE_LOW_SPEED_REGULARIZATION } from './tire-wheel.js';
 import { tirePeakSlip } from './tire-friction-calibration.js';
-import { type Writable } from '../../core/writable.js';
+import type { Writable } from '../../core/writable.js';
 const PITCH_BISECTION_ITERATIONS = 12;
 // Rad/s: critically damped response of the pitch barrier; sets how early protection anticipates the limit. A value the
 // author chose, not derived (docs/vehicle-physics.md).

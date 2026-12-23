@@ -9,6 +9,8 @@ export default [
     files,
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true, ignoreUsingDeclarations: true }],
+      // An import of types alone says so itself, or its module is still loaded.
+      '@typescript-eslint/no-import-type-side-effects': 'error',
       'prefer-const': ['error', { ignoreReadBeforeAssign: true }],
       'no-constant-binary-expression': 'error',
       'no-unsafe-optional-chaining': 'error',

@@ -17,7 +17,7 @@ import {
   requireCourse,
   type CourseResult,
 } from '../course-diagnostics.js';
-import { type CourseDocument, type CourseRules, type SectionDocument } from '../course-document.js';
+import type { CourseDocument, CourseRules, SectionDocument } from '../course-document.js';
 import { compileCourseGeometry, planStretch, resolveCoursePosition } from '../course-geometry.js';
 import { compileMaterialCoordinateDomain, materialOuterEdges } from '../course-coordinate-domain.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';

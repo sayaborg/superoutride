@@ -1,7 +1,7 @@
 import { oncePer } from '../../core/once-per.js';
 import { expandCourseElements, expansionWork, shiftedCoursePosition } from '../course-repeat.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
-import { type CoursePosition, type SectionDocument } from '../course-document.js';
+import type { CoursePosition, SectionDocument } from '../course-document.js';
 import type { CompiledCoursePosition } from '../course-geometry.js';
 import { CourseInputError, requireCourse } from '../course-diagnostics.js';
 import type { CourseAppearance, CourseSpriteImage, CourseSpriteResource } from '../course-appearance.js';

@@ -37,11 +37,7 @@ import { isKerb, stageGround } from '../shared/ground-material.js';
 import { colorStretches, stretchColor, type ColorStretch } from '../shared/color-stretches.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
 import { courseDocument, type SectionBody } from '../shared/course-writing.js';
-import {
-  type StripElementDocument,
-  type CourseGateDocument,
-  type LaneDocument,
-} from '../../../src/course/course-document.js';
+import type { StripElementDocument, CourseGateDocument, LaneDocument } from '../../../src/course/course-document.js';
 
 /** A picture as placed: its image's and its palette's names. */
 interface NamedPicture {

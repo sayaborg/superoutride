@@ -10,7 +10,7 @@ import { romDiffers } from '../shared/conversion-errors.js';
 import { entries, instruction, long, sword, u8, word, shiftCount, s8 } from '../cpu/program-words.js';
 import { readColors } from '../out-run-hardware/road-tables.js';
 import { metresAPosition } from '../shared/road-position.js';
-import { type EnduroRacerPrograms } from './enduro-racer-rom.js';
+import type { EnduroRacerPrograms } from './enduro-racer-rom.js';
 import { FRAMES_A_SECOND } from '../sega-16/display.js';
 
 /** Main CPU (its data image). */

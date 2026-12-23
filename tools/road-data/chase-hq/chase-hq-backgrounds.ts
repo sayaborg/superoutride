@@ -7,7 +7,7 @@
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
-import { type SkyBand, type SkyBands } from '../shared/sky-baking.js';
+import type { SkyBand, SkyBands } from '../shared/sky-baking.js';
 import { rgb555Of } from '../taito/palette.js';
 import { bottomLayer, TILE, tilePen, TRANSPARENT_PEN } from '../taito/tc0100scn.js';
 import type { ChaseHqRecord } from './chase-hq-road.js';

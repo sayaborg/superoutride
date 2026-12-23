@@ -1,7 +1,7 @@
-import {
-  type PlanCoordinateReader,
-  type PlanCoordinateProjection,
-  type PlanProjectionWorkspace,
+import type {
+  PlanCoordinateReader,
+  PlanCoordinateProjection,
+  PlanProjectionWorkspace,
 } from '../../course/geometry/plan-coordinate.js';
 import type { AutomaticPowertrainState } from './automatic-powertrain.js';
 import { dot3, type Vec3 } from '../../core/vector3.js';

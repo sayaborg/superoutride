@@ -80,30 +80,11 @@ function roadDataLayer(relative) {
   return rank >= 0 ? { rank } : { rank: roadDataLayers.length, original: directory };
 }
 
-/** Whether an import or export declaration brings types alone, which leave nothing at run time. */
-function typeOnly(node) {
-  if (ts.isImportDeclaration(node)) {
-    const clause = node.importClause;
-    if (!clause) return false;
-    if (clause.isTypeOnly) return true;
-    const named = clause.namedBindings;
-    return (
-      !clause.name &&
-      named !== undefined &&
-      ts.isNamedImports(named) &&
-      named.elements.length > 0 &&
-      named.elements.every((element) => element.isTypeOnly)
-    );
-  }
-  const clause = node.exportClause;
-  return (
-    node.isTypeOnly ||
-    (clause !== undefined &&
-      ts.isNamedExports(clause) &&
-      clause.elements.length > 0 &&
-      clause.elements.every((element) => element.isTypeOnly))
-  );
-}
+/**
+ * Whether an import or export declaration leaves nothing at run time: it says `type` itself. One whose names alone say
+ * it still loads its module.
+ */
+const typeOnly = (node) => (ts.isImportDeclaration(node) ? Boolean(node.importClause?.isTypeOnly) : node.isTypeOnly);
 
 /** A Node module's name with its prefix, whether or not it is imported by it. */
 const nodeModule = (ref) => `node:${ref.replace(/^node:/, '')}`;
@@ -229,7 +210,7 @@ test('module discovery includes type imports, re-exports, dynamic imports and wo
   assert.deepEqual(['fs', 'node:fs', 'fs/promises'].map(nodeModule), ['node:fs', 'node:fs', 'node:fs/promises']);
 });
 
-test('run-time references leave out what brings types alone and worker entries', () => {
+test('run-time references leave out type declarations and worker entries, as the compiled module does', () => {
   const text = `
     import type { A } from './a.js';
     import { type B, type C } from './b.js';
@@ -240,7 +221,7 @@ test('run-time references leave out what brings types alone and worker entries',
     const i = import('./i.js');
     new Worker(new URL('./worker.ts', import.meta.url));
   `;
-  assert.deepEqual(moduleReferences('fixture.ts', text, { runtime: true }), ['./d.js', './g.js', './i.js']);
+  assert.deepEqual(moduleReferences('fixture.ts', text, { runtime: true }), ['./b.js', './d.js', './g.js', './i.js']);
 });
 
 test('HTML tool scripts include inline imports, module sources and worklet entries', () => {
