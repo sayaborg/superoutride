@@ -75,7 +75,7 @@ and its front hub is (0, 0.3157, 1.225).
 
 Read on 2026-10-23 but where an item says otherwise. Its source record is the [numeric ledger](FERRARI_GTO_1984.csv):
 for each numerical mechanics and sound input but the exhaust's diameter and tubes
-([Audio](../audio.md#observations-and-engine-sounds)), its classification, source and basis.
+([Audio](../specifications/audio.md#observations-and-engine-sounds)), its classification, source and basis.
 
 - **Ferrari official model specification**, [GTO](https://www.ferrari.com/en-EN/auto/gto): 294 kW at 7000, 496 Nm at
   3800, 2855.08 cc, 7.6:1, 1160 kg dry, with dimensions, tracks, wheelbase, tires and a 120 L tank. The dimensions are

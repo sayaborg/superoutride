@@ -2,9 +2,9 @@ import { readdir, readFile } from 'node:fs/promises';
 import type { ContentStore } from '../authoring/content-store.js';
 
 /**
- * Local originals ([Development](../../docs/development.md#local-originals)): assets converted from an original's ROMs,
- * each under `reference-media/originals/` at the path of the published file it replaces in a local build. Git ignores
- * the directory, so they never reach Git, a PR or Pages.
+ * Local originals ([Development](../../docs/guide/development.md#local-originals)): assets converted from an original's
+ * ROMs, each under `reference-media/originals/` at the path of the published file it replaces in a local build. Git
+ * ignores the directory, so they never reach Git, a PR or Pages.
  */
 export const ORIGINALS_ROOT = new URL('../../reference-media/originals/', import.meta.url);
 /** The environment variable `npm run build:originals` sets for the build's steps. */

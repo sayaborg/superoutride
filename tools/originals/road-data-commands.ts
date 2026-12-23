@@ -1,5 +1,5 @@
 /**
- * What the road data tool's commands share ([Development](../../docs/development.md#road-data-commands)): their
+ * What the road data tool's commands share ([Development](../../docs/guide/development.md#road-data-commands)): their
  * options, where each original's ROM zips and dumps lie, the ROM zips and sets they read, and a course saved or
  * checked.
  */
@@ -101,10 +101,10 @@ function meets(version: string, range: string): boolean {
 
 /**
  * A tool of `commands` run on the process's arguments, its command first ([Road data
- * commands](../../docs/development.md#road-data-commands)): each result printed as one JSON line, a result whose `ok` is
- * false or an error ending it with 1, its diagnostics naming the originals whose ROMs it read. It runs on the Node
- * version package.json's `engines` names alone: another may differ in a last digit (`Math.pow`) and fail a check as if
- * the ROMs differed.
+ * commands](../../docs/guide/development.md#road-data-commands)): each result printed as one JSON line, a result whose
+ * `ok` is false or an error ending it with 1, its diagnostics naming the originals whose ROMs it read. It runs on the
+ * Node version package.json's `engines` names alone: another may differ in a last digit (`Math.pow`) and fail a check
+ * as if the ROMs differed.
  */
 export async function runCommands(commands: RoadDataCommands) {
   const [name, ...rest] = process.argv.slice(2);

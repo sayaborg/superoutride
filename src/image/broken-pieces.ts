@@ -4,13 +4,14 @@ import { castBoardShadow } from './board-shadow.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage, type SpriteLevel } from './sprite.js';
 
 /**
- * The pieces a picture breaks into ([Roadside objects](../../docs/content-and-gameplay.md#roadside-objects), Stage
- * MO-5): its opaque texels cut into `pieceCount` pieces of about equal size, the same pieces every time. Seeds are
- * chosen farthest first (the first opaque texel in reading order, then each the texel farthest from those chosen, the
- * first of equals); from them the pieces grow over the picture's whole grid, clear texels too, one texel at a time, the
- * smallest growing piece by its opaque texels (the first of equals) until it is larger than the next smallest, each
- * from its oldest texel to its four neighbours: so each piece is one region, and a part of the picture apart from the
- * rest joins the piece that reaches it first.
+ * The pieces a picture breaks into ([Roadside
+ * objects](../../docs/specifications/content-and-gameplay.md#roadside-objects), Stage MO-5): its opaque texels cut into
+ * `pieceCount` pieces of about equal size, the same pieces every time. Seeds are chosen farthest first (the first
+ * opaque texel in reading order, then each the texel farthest from those chosen, the first of equals); from them the
+ * pieces grow over the picture's whole grid, clear texels too, one texel at a time, the smallest growing piece by its
+ * opaque texels (the first of equals) until it is larger than the next smallest, each from its oldest texel to its four
+ * neighbours: so each piece is one region, and a part of the picture apart from the rest joins the piece that reaches
+ * it first.
  */
 
 /** Texels per piece's side: a picture of `t` opaque texels breaks into `t^½ / PIECE_SIDE_TEXELS` pieces, 1 to 8. */

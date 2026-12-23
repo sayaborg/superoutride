@@ -216,8 +216,8 @@ export function createCourseRace(options: {
     laneField,
     /**
      * One fixed step of SIM_DT; the race takes no step length. `input` is the player's; null hands the player to its
-     * Run driver for the step (the player's own input resumes when one is given).
-     * The order of its parts and what each reads: [the fixed step](../../docs/architecture.md#a-races-fixed-step).
+     * Run driver for the step (the player's own input resumes when one is given). The order of its parts and what each
+     * reads: [the fixed step](../../docs/specifications/architecture.md#a-races-fixed-step).
      */
     advance(input: DrivingInput | null) {
       if (judgement.status !== 'WAITING') {

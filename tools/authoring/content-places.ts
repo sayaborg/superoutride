@@ -120,7 +120,7 @@ export function imageNameOfPath(path: string): string | null {
 export const imagePath = (places: ContentPlaces, name: string) =>
   places.images.get(name) ?? `images/${name}${IMAGE_EXTENSION}`;
 
-/** Where an explosion's script lies under `content/` ([Authored contact response](../../docs/content-and-gameplay.md#authored-contact-response)). */
+/** Where an explosion's script lies under `content/` ([Authored contact response](../../docs/specifications/content-and-gameplay.md#authored-contact-response)). */
 export const explosionPath = (name: string) => `explosions/${name}.json`;
 /** The path of the course `id` under `content/`: its place's, or the hand-made place's where it lies in neither. */
 export const coursePath = (places: ContentPlaces, id: string) =>

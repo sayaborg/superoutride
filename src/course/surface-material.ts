@@ -20,7 +20,7 @@ export interface SurfaceMaterial {
 
 /**
  * The layer a tread lies in, which a tire pushes aside: its depth, metres, and its mass a cubic metre, kg/m³
- * ([Calibration values](../../docs/calibration.md#treads)).
+ * ([Calibration values](../../docs/specifications/calibration.md#treads)).
  */
 export interface TreadLayer {
   readonly depth: number;
@@ -29,7 +29,7 @@ export interface TreadLayer {
 
 /**
  * The width a tire pushes a tread's layer aside over, metres, one value for every tire (the vehicles' data have no tire
- * width): provisional ([Calibration values](../../docs/calibration.md#treads)).
+ * width): provisional ([Calibration values](../../docs/specifications/calibration.md#treads)).
  */
 export const TREAD_TIRE_WIDTH = 0.25;
 

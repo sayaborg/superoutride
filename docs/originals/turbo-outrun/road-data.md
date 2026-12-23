@@ -150,17 +150,17 @@ and with no object wanting.
 
 ## TURBO OUTRUN's dump
 
-`npm run research -- turbo-outrun-read` ([Development](../../development.md#road-data-commands)) checks and reads the ROM
-zip and writes `superoutride.turbo-outrun-road-data`, `turbo-outrun.json` in its dump directory: the ROMs'
-names and CRCs; the constants; the legs; the name records; every stage (block, colors, sky ramp, ground, curves, widths
-and heights, scenery, road path); the height tables its points name; the scenery types, the kinds their items and the
-start objects name, the size lists, the shadow's largest size and the palettes; the start objects and figures; each background's layers and each stage's tile palettes with the patches; and
-the comparison with OUTRUN's tables. It refuses a ROM set, order, name, path, gate or table that differs from the
-values the tool holds.
+`npm run research -- turbo-outrun-read` ([Development](../../guide/development.md#road-data-commands)) checks and reads
+the ROM zip and writes `superoutride.turbo-outrun-road-data`, `turbo-outrun.json` in its dump directory: the ROMs' names
+and CRCs; the constants; the legs; the name records; every stage (block, colors, sky ramp, ground, curves, widths and
+heights, scenery, road path); the height tables its points name; the scenery types, the kinds their items and the start
+objects name, the size lists, the shadow's largest size and the palettes; the start objects and figures; each
+background's layers and each stage's tile palettes with the patches; and the comparison with OUTRUN's tables. It refuses
+a ROM set, order, name, path, gate or table that differs from the values the tool holds.
 
 ## TURBO OUTRUN's courses
 
-The conversion ([Development](../../development.md#road-data-commands)) makes a LINEAR course for
+The conversion ([Development](../../guide/development.md#road-data-commands)) makes a LINEAR course for
 each of the original's four legs, the stages between the stops where it halts the car and goes through another screen
 (K, 2026-10-26): `turbo-outrun-section-1` (NEW YORK, WASHINGTON D.C, PITTSBURGH, INDIANAPOLIS),
 `turbo-outrun-section-2` (CHICAGO, ST. LOUIS, MEMPHIS, ATLANTA), `turbo-outrun-section-3` (MIAMI, NEW ORLEANS, SAN
@@ -349,18 +349,18 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
 ### Weather
 
 What falls is no object (K, 2026-12-16): the items of routines 0x58 (snow), 0x5C (what the wind drives across the road)
-and 0x60 (rain) make stretches of [weather](../../content-and-gameplay.md#weather) (`turboOutrunPlacements`,
-`turbo-outrun-weather`), placed in the [read account](#turbo-outruns-read-account) as stretches. Each kind's items,
-where they come to the car as any object's do, make one stretch from the first to the last, two where they lie more
-than 100 m apart (`WEATHER_GAP`); where two overlap, the shorter holds its positions and the longer is cut about it; where two lie
-less than 100 m apart, the longer reaches to the shorter, so that no clear sky lies between; and a stretch is cut at
-its Sections' ends. 0x58 is snow and 0x60 rain without wind; 0x5C's wind is across the road, and
-whether it drives snow or sand is K's table's, the audit's reading of the palettes for K to confirm in DEV (kind 278,
-palette 349: snow; kind 277, palette 239: sand). A particle
-shows its kind's picture, the size list 0x260EE, in its kind's palette, standing on its bottom edge; rain, as a drop
-lands, the four frames of its splash at 0x92E4 (a long each, a size: 0x25194, 0x2518A, 0x25180, 0x25176), which the
-original shows within 0x20 of the ground. Where and what falls is the original's; how the particles move is the
-weather's own ([Weather](../../content-and-gameplay.md#weather)).
+and 0x60 (rain) make stretches of [weather](../../specifications/content-and-gameplay.md#weather)
+(`turboOutrunPlacements`, `turbo-outrun-weather`), placed in the [read account](#turbo-outruns-read-account) as
+stretches. Each kind's items, where they come to the car as any object's do, make one stretch from the first to the
+last, two where they lie more than 100 m apart (`WEATHER_GAP`); where two overlap, the shorter holds its positions and
+the longer is cut about it; where two lie less than 100 m apart, the longer reaches to the shorter, so that no clear sky
+lies between; and a stretch is cut at its Sections' ends. 0x58 is snow and 0x60 rain without wind; 0x5C's wind is across
+the road, and whether it drives snow or sand is K's table's, the audit's reading of the palettes for K to confirm in DEV
+(kind 278, palette 349: snow; kind 277, palette 239: sand). A particle shows its kind's picture, the size list 0x260EE,
+in its kind's palette, standing on its bottom edge; rain, as a drop lands, the four frames of its splash at 0x92E4 (a
+long each, a size: 0x25194, 0x2518A, 0x25180, 0x25176), which the original shows within 0x20 of the ground. Where and
+what falls is the original's; how the particles move is the weather's own
+([Weather](../../specifications/content-and-gameplay.md#weather)).
 
 | Stage                      | Stretch (m into the stage) | Falls | Wind   | Kind | Items |
 | -------------------------- | -------------------------- | ----- | ------ | ---- | ----- |

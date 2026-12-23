@@ -46,9 +46,9 @@ Its reach, half the diagonal of its length and width, is 2.97 m, under the 4 m l
 - Its driving and its pictures keep the same tyre size: the rolling radius, 0.35175 m, is half the P215/75R15's 703.5
   mm.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): the LTD Country Squire's form, the left bank's pipe crossing to
-  the right's, then one pipe to the mouth behind the rear axle on the right, every value an estimate. The loudness
-  measurement runs it to −44.4 LUFS, not heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): the LTD Country Squire's form, the left bank's
+  pipe crossing to the right's, then one pipe to the mouth behind the rear axle on the right, every value an estimate.
+  The loudness measurement runs it to −44.4 LUFS, not heard.
 - Its pictures are baked from K's model in eight Cadillac colors of body and roof, BORDEAUX RED the default, at a
   spacing of 0.004 m.
 

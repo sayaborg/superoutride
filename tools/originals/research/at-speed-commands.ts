@@ -1,8 +1,8 @@
 /**
  * The check of [Time made into position](../../../docs/originals/README.md#time-made-into-position) against the
- * originals' own ticks ([Development](../../../docs/development.md#research-tools)): each original's objects run tick
- * by tick at one low speed, as the conversion ran them before the rule, compared with where the conversion places them
- * in the limit of a speed falling to 0. It writes nothing.
+ * originals' own ticks ([Development](../../../docs/guide/development.md#research-tools)): each original's objects run
+ * tick by tick at one low speed, as the conversion ran them before the rule, compared with where the conversion places
+ * them in the limit of a speed falling to 0. It writes nothing.
  */
 import { OUTRUN_ROMS } from '../outrun/outrun-rom.js';
 import { outrunAtSpeed } from '../outrun/research/outrun-ticks.js';

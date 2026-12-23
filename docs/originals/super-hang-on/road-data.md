@@ -157,14 +157,13 @@ in screen order:
 
 ## SUPER HANG-ON's dump
 
-`npm run research -- super-hang-on-read` ([Development](../../development.md#road-data-commands)) checks and reads the ROM
-zip and writes `superoutride.super-hang-on-road-data`, `super-hang-on.json` in its dump directory (or
-`--out`): the ROMs'
-names and CRCs; the sections' positions; the courses; every section (number, block, sky, colors as words and RGB555,
-curves, heights, scenery, road path); the goal; the height tables and scenery types the points name; the stripes; the
-sprites the scenery shows (size list, sizes, hit width); the gates' parts with their sizes and how each comes out; the
-palettes these use; the grids; and each section's background (number, palettes, tile map). It refuses a section that
-runs in more than one course and a sprite past the table.
+`npm run research -- super-hang-on-read` ([Development](../../guide/development.md#road-data-commands)) checks and reads
+the ROM zip and writes `superoutride.super-hang-on-road-data`, `super-hang-on.json` in its dump directory (or `--out`):
+the ROMs' names and CRCs; the sections' positions; the courses; every section (number, block, sky, colors as words and
+RGB555, curves, heights, scenery, road path); the goal; the height tables and scenery types the points name; the
+stripes; the sprites the scenery shows (size list, sizes, hit width); the gates' parts with their sizes and how each
+comes out; the palettes these use; the grids; and each section's background (number, palettes, tile map). It refuses a
+section that runs in more than one course and a sprite past the table.
 
 ## SUPER HANG-ON's plan
 
@@ -237,7 +236,7 @@ objects (160 found no free object), ASIA 1619 (346), AMERICA 2253 (329) and EURO
 
 ## SUPER HANG-ON's courses
 
-The conversion ([Development](../../development.md#road-data-commands)) makes the four LINEAR
+The conversion ([Development](../../guide/development.md#road-data-commands)) makes the four LINEAR
 courses, `super-hang-on-africa` (AFRICA), `super-hang-on-asia` (ASIA), `super-hang-on-america` (AMERICA) and
 `super-hang-on-europe` (EUROPE), at its conversion version (`SUPER_HANG_ON_CONVERSION_VERSION`), the pictures their
 objects show and their skies; it reports the metres a position and a unit

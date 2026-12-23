@@ -13,8 +13,8 @@ import type { CourseSprite } from './course-sprite.js';
 import { cameraRulerStation } from './projection.js';
 
 /**
- * How a weather's particles move ([Calibration](../../docs/calibration.md#weather)): the speed they fall at and are
- * driven across the road at (m/s).
+ * How a weather's particles move ([Calibration](../../docs/specifications/calibration.md#weather)): the speed they fall
+ * at and are driven across the road at (m/s).
  */
 interface WeatherMotion {
   readonly fallMps: number;
@@ -146,12 +146,12 @@ function stretchesWithin(occurrences: readonly RouteOccurrence[], from: number, 
 }
 
 /**
- * The weather's particles ([Weather](../../docs/content-and-gameplay.md#weather)), owned by the observer like its puffs.
- * Particles fill the volume about the camera everywhere, each fixed in the world but for its fall and the wind, and
- * are drawn where they lie in a weather stretch, in its pictures and by its motion: so a stretch's particles come and go
- * as the volume enters and leaves it, and come from ahead as the car drives on. Each fixed step `advance` moves time on;
- * `sprites` gives the frame's particles: those of each stretch the camera sees, cell by cell (`weatherParticle`). The
- * same run draws the same particles.
+ * The weather's particles ([Weather](../../docs/specifications/content-and-gameplay.md#weather)), owned by the observer
+ * like its puffs. Particles fill the volume about the camera everywhere, each fixed in the world but for its fall and
+ * the wind, and are drawn where they lie in a weather stretch, in its pictures and by its motion: so a stretch's
+ * particles come and go as the volume enters and leaves it, and come from ahead as the car drives on. Each fixed step
+ * `advance` moves time on; `sprites` gives the frame's particles: those of each stretch the camera sees, cell by cell
+ * (`weatherParticle`). The same run draws the same particles.
  */
 export function createWeather() {
   let time = 0;

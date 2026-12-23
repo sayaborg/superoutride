@@ -532,45 +532,45 @@ zoomed sprites (`jaleco/zoom-sprites`) from four pairs of sprite ROMs (`ch9072.r
   2,045 in STAGE 5; no picture is drawn both ways. Each picture is a board with pen 0 transparent where its objects
   shade and its palette's color 0 where they do not (`jaleco/zoom-boards`), two boards, the latter's `-unshaded`,
   where they did both (`shadingNames`).
-- **Their kinds.** An object whose flags' bit 15 is set runs its kind's routine each frame (M 0xE110 calls M
-  0x28A84; the routines' table at M 0x28C2C, a long a kind, `objectMotion`). A routine picks the object's frame, its
-  record's descriptor or one 12 bytes on (M 0x28BB6), and may write offsets across, up and along ($f6024, $f6026,
-  $f6028), which the draw adds to its place (M 0xE130; across M 0xE5FA, up M 0xE754, along M 0xE216). An object stays
-  where its record puts it unless it moves over the ground: its routine, read along the paths it can run, writes its
-  offset across or along from other than a table by its frame (M 0x28DF8 and its like: 16 units across on a frame, to
-  keep the frame's picture in place), and does not wait for the car to meet it (it reads no `$f0612`, the position of
-the record the car last met, M 0xE9BE). So an object that only rises or sinks, one whose routine returns before its
-writes, and one that stands until the car meets it stay; each is placed at its first frame. An object whose bit 15 is
-clear runs none and stays. Of the records with bit 15 before each stage's end, those moving are the balloons of kinds
-0x38, 0x6A and 0x6B (along) and the taxis crossing of kinds 0x5A and 0x5B (across, from 0x2000 positions before the
-car): 29 in STAGE 1 and 10 in STAGE 3 ([research](research.md#its-objects)). What sets off by itself
-(`ciscoHeatStarts`) is a movable body as wide as its picture that a vehicle starts ([Points](../../puffs.md#points)): the
-balloons, from where the program draws them (20,000 positions ahead, M 0xDE0A), level towards the car at their
-routine's speed, their zoom's low byte over 4 positions a tick (M 0x2978A) taken at the zoom that draws them their
-own size, 128: 32 positions a tick; the runners (kinds 0x1C and 0x1D, M 0x296F4), as the car meets their record,
-2 units a tick away from the road's centre (M 0x29748), their frames not taken. A tick is 1/30 s (`TICK_SECONDS`). A
-  speed along is taken at its speed's reading of a position, 16.2 mm, as its car's own, not at its one scale; where they
-  start, at it.
+- **Their kinds.** An object whose flags' bit 15 is set runs its kind's routine each frame (M 0xE110 calls M 0x28A84;
+  the routines' table at M 0x28C2C, a long a kind, `objectMotion`). A routine picks the object's frame, its record's
+  descriptor or one 12 bytes on (M 0x28BB6), and may write offsets across, up and along ($f6024, $f6026, $f6028), which
+  the draw adds to its place (M 0xE130; across M 0xE5FA, up M 0xE754, along M 0xE216). An object stays where its record
+  puts it unless it moves over the ground: its routine, read along the paths it can run, writes its offset across or
+  along from other than a table by its frame (M 0x28DF8 and its like: 16 units across on a frame, to keep the frame's
+  picture in place), and does not wait for the car to meet it (it reads no `$f0612`, the position of the record the car
+last met, M 0xE9BE). So an object that only rises or sinks, one whose routine returns before its writes, and one that
+stands until the car meets it stay; each is placed at its first frame. An object whose bit 15 is clear runs none and
+stays. Of the records with bit 15 before each stage's end, those moving are the balloons of kinds 0x38, 0x6A and 0x6B
+(along) and the taxis crossing of kinds 0x5A and 0x5B (across, from 0x2000 positions before the car): 29 in STAGE 1
+and 10 in STAGE 3 ([research](research.md#its-objects)). What sets off by itself (`ciscoHeatStarts`) is a movable body
+as wide as its picture that a vehicle starts ([Points](../../specifications/puffs.md#points)): the balloons, from
+where the program draws them (20,000 positions ahead, M 0xDE0A), level towards the car at their routine's speed, their
+zoom's low byte over 4 positions a tick (M 0x2978A) taken at the zoom that draws them their own size, 128: 32
+positions a tick; the runners (kinds 0x1C and 0x1D, M 0x296F4), as the car meets their record, 2 units a tick away
+from the road's centre (M 0x29748), their frames not taken. A tick is 1/30 s (`TICK_SECONDS`). A speed along is taken
+  at its speed's reading of a position, 16.2 mm, as its car's own, not at its one scale; where they start, at it.
 - **Its taxis.** A taxi's two records, kinds 0x5A and 0x5B at one position (its front and back halves, descriptors
-  0x56B8 and 0x56C4), are one [crossing car](../../content-and-gameplay.md#crossing-cars) (`ciscoHeatTaxi`, Stage MO-3): K's
-  1975 Nova in GM's Bright Yellow (`CHEVROLET_NOVA_1975`, `bright-yellow`; K, 2026-12-17: the Nova as a yellow taxi,
-  no model of its own), standing about the middle of its two halves' pictures. Its routine (M 0x295BA) waits until the
-  car's position passes its record's less 0x2000 (`subi.l`, `cmp.l $f3190`), then adds 6 to its offset a tick, kept
-  within 0x3FF, drawn across towards the road's centre (less where its record's lateral is not negative): so it
-  starts 0x2000 positions before the car, crosses at 6 units a tick and is gone 0x3FF units across, where the
-  original's offset wraps back to where it set off. Three: STAGE 1's at 244,500 and STAGE 3's at 243,500 and 263,000.
+  0x56B8 and 0x56C4), are one [crossing car](../../specifications/content-and-gameplay.md#crossing-cars)
+  (`ciscoHeatTaxi`, Stage MO-3): K's 1975 Nova in GM's Bright Yellow (`CHEVROLET_NOVA_1975`, `bright-yellow`; K,
+  2026-12-17: the Nova as a yellow taxi, no model of its own), standing about the middle of its two halves' pictures.
+  Its routine (M 0x295BA) waits until the car's position passes its record's less 0x2000 (`subi.l`, `cmp.l $f3190`),
+  then adds 6 to its offset a tick, kept within 0x3FF, drawn across towards the road's centre (less where its record's
+  lateral is not negative): so it starts 0x2000 positions before the car, crosses at 6 units a tick and is gone 0x3FF
+  units across, where the original's offset wraps back to where it set off. Three: STAGE 1's at 244,500 and STAGE 3's at
+  243,500 and 263,000.
 - **Their hits.** The program meets the car with an object at height 0, of either road where it draws it, between its
   descriptor's columns +0 and +2 at its drawn size, mirrored with its picture, unless its descriptor's +8 is 0 or its
   +0 is its +2 (M 0xE8AE to 0xE964); only the car's road's where STAGE 5's two roads lie apart in height (M 0xE7EE, M
   0xE83C: [research](research.md#its-objects)): 83 to 96 % of each stage's objects of kind 0. How it meets them is not read.
-- **Its puddles.** Descriptors 0x55B0 and 0x55BC, puddles on the road of STAGES 1, 4 and 5, stand on their bottom
-  edge and meet the car in the original; by K's table they lie on the ground where the original puts them, with no
-  body, so that the car passes over them (K, 2026-12-11; [Pictures from the
-  extract](../README.md#pictures-from-the-extract)). They are treads ([Treads](../../content-and-gameplay.md#treads)):
-  STAGES 1's and 4's pale ones (p122) WATER, STAGE 5's dark olive ones (p103) OIL. The original meets both
-  alike (M 0x70C6, the table at 0x1305CC + 0x19C0, the car's state $28 = 0x20, M 0x18E48): the tire's squeal (0x300) and
-  0x30E, the car drawn sliding, and a push of 32 units over 4 frames toward the road's middle, its speed unchanged. The
-  push is a script, not copied; the slide comes of the oil's low grip.
+- **Its puddles.** Descriptors 0x55B0 and 0x55BC, puddles on the road of STAGES 1, 4 and 5, stand on their bottom edge
+  and meet the car in the original; by K's table they lie on the ground where the original puts them, with no body, so
+  that the car passes over them (K, 2026-12-11; [Pictures from the extract](../README.md#pictures-from-the-extract)).
+  They are treads ([Treads](../../specifications/content-and-gameplay.md#treads)): STAGES 1's and 4's pale ones (p122)
+  WATER, STAGE 5's dark olive ones (p103) OIL. The original meets both alike (M 0x70C6, the table at 0x1305CC + 0x19C0,
+  the car's state $28 = 0x20, M 0x18E48): the tire's squeal (0x300) and 0x30E, the car drawn sliding, and a push of 32
+  units over 4 frames toward the road's middle, its speed unchanged. The push is a script, not copied; the slide comes
+  of the oil's low grip.
 - **Shadows at their feet.** The shadows painted at 2 standing pictures' feet are kept, their bodies showing that
   color beside them ([Shadows at the feet](../README.md#shadows-at-the-feet)).
 

@@ -50,7 +50,8 @@ vehicles' [common values](README.md#racing-vehicles); yaw and pitch inertias sca
 is the Lotus's 42.6 %, and its brake torques are the Lotus's scaled by its wheel radii (1,900 / 1,950 N m).
 
 Whether McLaren's 587 kg is dry is not stated; adding the Lotus's allowances to it is an **assumption**. Its listing
-opts into the contact explosion, as the Lotus's ([Contact](../content-and-gameplay.md#authored-contact-response)).
+opts into the contact explosion, as the Lotus's
+([Contact](../specifications/content-and-gameplay.md#authored-contact-response)).
 
 ## On the flat
 
@@ -91,8 +92,8 @@ engine behind showed few cyan points. The helmet is kept to size 4 at 0.02. The 
 ## Evidence
 
 Its source record is the [numeric ledger](MCLAREN_M23_PP_SPEC.csv): for each numeric mechanics and sound field but the
-exhaust's diameter and tubes ([Audio](../audio.md#observations-and-engine-sounds)), its original value and unit, source
-section, selected condition, conversion, confidence and uncertainty. Read on 2026-10-22:
+exhaust's diameter and tubes ([Audio](../specifications/audio.md#observations-and-engine-sounds)), its original value
+and unit, source section, selected condition, conversion, confidence and uncertainty. Read on 2026-10-22:
 
 | Reference                                                                                                                   | Observed evidence and limit                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

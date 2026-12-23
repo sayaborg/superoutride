@@ -22,9 +22,9 @@ const shareOf = (change: SkyChange | null, s: number) =>
   change && change.length > 0 ? Math.min(1, Math.max(0, (s - change.start) / change.length)) : 1;
 
 /**
- * The sky along the road of `lap` ([Image assets](../../docs/image-assets.md#background-transitions)), the game's and
- * the course viewer's alike: made once from the lap, so it is a function of the route station alone, the same on every
- * lap, whatever part of the road is held.
+ * The sky along the road of `lap` ([Image assets](../../docs/specifications/image-assets.md#background-transitions)),
+ * the game's and the course viewer's alike: made once from the lap, so it is a function of the route station alone, the
+ * same on every lap, whatever part of the road is held.
  */
 export function createRoadSky(lap: CourseLap) {
   // The lap's environments, every Section beginning with one, are the road's knots: numbered along it from the entry's

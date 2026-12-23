@@ -70,9 +70,9 @@ function vehiclePictureExponent(rho: number): number {
 }
 
 /**
- * The size a vehicle picture is drawn at ([Architecture](../../docs/architecture.md#vehicle-picture-size-selection)):
- * one size per octave, `scale` (1/rho) destination pixels per texel of size 0; geometric-mean equality selects the
- * coarser size.
+ * The size a vehicle picture is drawn at
+ * ([Architecture](../../docs/specifications/architecture.md#vehicle-picture-size-selection)): one size per octave,
+ * `scale` (1/rho) destination pixels per texel of size 0; geometric-mean equality selects the coarser size.
  */
 export function selectVehiclePictureSize(scale: number, maxSize: number): number {
   if (!(scale > 0) || !Number.isFinite(scale)) throw new RangeError('image scale must be finite and positive');

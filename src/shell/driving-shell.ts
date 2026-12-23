@@ -17,7 +17,7 @@ import type { EffectRecording, ImpactRecording } from '../audio/recordings.js';
 
 /**
  * The page's display and input, which stand before its audio: the frame is presented and the input routed as soon as the
- * text tiles are read ([Browser](../../docs/browser.md#display-and-scheduling)).
+ * text tiles are read ([Browser](../../docs/specifications/browser.md#display-and-scheduling)).
  */
 export interface BrowserDevices extends Display {
   readonly inputManager: InputManager;

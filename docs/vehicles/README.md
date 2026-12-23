@@ -2,7 +2,7 @@
 
 One page holds one vehicle: what the car is, the evidence read, the values adopted and why, the estimates, what it
 measured and how its pictures are made. The values themselves are the vehicle's documents' alone, in
-`content/vehicles/<ID>/`; the [specifications](../README.md) hold the rules every vehicle follows. `<ID>.csv` beside a
+`content/vehicles/<ID>/`; the [specifications](../specifications/) hold the rules every vehicle follows. `<ID>.csv` beside a
 page is that vehicle's numeric ledger, the source record of each number, for the vehicles that have one. A precise
 decimal is not measurement precision. A DRIFT SPEC is a tune of one of these, and the tunes share [one
 page](DRIFT_SPECS.md).
@@ -72,8 +72,8 @@ source verification. A modern archive or museum caption is not a second independ
 photograph, ROM image or downloaded manual image is redistributed.
 
 The exhausts are written as the exhaust kernel reads them: one diameter and tubes that have only a length
-([Audio](../audio.md#observations-and-engine-sounds)). The exhausts as first written, and their sources, are in
-`sayaborg/callcutter`, with the ledgers as they stood at `f196885` (`origin/docs/`). Every sound is a synthesized
+([Audio](../specifications/audio.md#observations-and-engine-sounds)). The exhausts as first written, and their sources,
+are in `sayaborg/callcutter`, with the ledgers as they stood at `f196885` (`origin/docs/`). Every sound is a synthesized
 approximation, not a recording.
 
 ## Every vehicle
@@ -84,9 +84,9 @@ torque envelopes. Boost transients, downforce, clutch heat and wear, timed shift
 consumption and tire temperature are not represented; wings and spoilers are visual geometry only. Fuel and occupants
 stay fixed in a run.
 
-[Calibration](../calibration.md#vehicle-values) defines each torque curve's five points. Torque at rated power is
-`kW * 1000 / (rpm * 2*pi/60)`; the runtime interpolates torque linearly, so the power's greatest point within a segment
-is checked too. Mechanical horsepower uses 0.7457 kW/hp, metric horsepower 0.73549875 kW/PS, pound-foot
+[Calibration](../specifications/calibration.md#vehicle-values) defines each torque curve's five points. Torque at rated
+power is `kW * 1000 / (rpm * 2*pi/60)`; the runtime interpolates torque linearly, so the power's greatest point within a
+segment is checked too. Mechanical horsepower uses 0.7457 kW/hp, metric horsepower 0.73549875 kW/PS, pound-foot
 1.355817948 Nm/lb-ft. `frontAxle + rearAxle` is the wheelbase, and the static front fraction is `rearAxle / wheelbase`.
 Drag is `quadraticDrag = 0.5*1.225*CdA`.
 
@@ -137,7 +137,7 @@ establish inaccessible GP-specific gear sheets or wing angles.
   0.3 m. These are **game calibration**, one value per kind of vehicle until each is set again.
 - **Brakes.** Steel and carbon identities are body and setup annotations; the game uses authored torque capacities.
 - **Contact.** The Lotus and the M23 alone opt into `contactResponse: "explode"` ([Authored contact
-  response](../content-and-gameplay.md#authored-contact-response)).
+  response](../specifications/content-and-gameplay.md#authored-contact-response)).
 - **Pictures drawn from a shape** (the YZR500, MP4/4, 640 and Lotus). The recipe is the complete shape and color input;
   its fractions, tube radii, number glyphs and palette channels are game design and visual estimates. They have 64 yaw
   directions, by 7 banks over ±60° on the bike, each rendered and none mirrored, in six sizes. Their four palettes are
@@ -179,8 +179,8 @@ referenceRadius)`, rounded to 50 Nm, keeps each station's nominal brake force pe
 
 ## Validation
 
-`npm run vehicle-validation` ([Development](../development.md#vehicle-validation)) measures every vehicle on a flat,
-dry, windless 60 km straight. What it gave when vehicles were added is kept as three records, which are not current
-figures: of the [road cars](validation/road-cars/README.md), the [racing vehicles](validation/racing-vehicles/README.md)
-and the [road motorcycles](validation/road-motorcycles/README.md), each with its raw measurements and its review of the
-pictures. No figure was used to tune a hidden per-vehicle multiplier.
+`npm run vehicle-validation` ([Development](../guide/development.md#vehicle-validation)) measures every vehicle on a
+flat, dry, windless 60 km straight. What it gave when vehicles were added is kept as three records, which are not
+current figures: of the [road cars](validation/road-cars/README.md), the [racing
+vehicles](validation/racing-vehicles/README.md) and the [road motorcycles](validation/road-motorcycles/README.md), each
+with its raw measurements and its review of the pictures. No figure was used to tune a hidden per-vehicle multiplier.

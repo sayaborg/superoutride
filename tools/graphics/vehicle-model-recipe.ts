@@ -207,9 +207,9 @@ export interface ModelReflection {
 }
 
 /**
- * A glossy finish ([Model solids](../../docs/image-assets.md#model-solids)): glass told from the other samples by its
- * color and roughness, a light of ambient, sky, main and fill fixed to the picture and darkened by each sample's
- * occlusion, the sky and road mirrored by the paints and greys and by the glass, and the sun's glare.
+ * A glossy finish ([Model solids](../../docs/specifications/image-assets.md#model-solids)): glass told from the other
+ * samples by its color and roughness, a light of ambient, sky, main and fill fixed to the picture and darkened by each
+ * sample's occlusion, the sky and road mirrored by the paints and greys and by the glass, and the sun's glare.
  */
 export interface GlossyFinish {
   readonly kind: 'glossy';

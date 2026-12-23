@@ -1,42 +1,42 @@
 # Development commands and build outputs
 
-Use Node.js 24. [AGENTS](../AGENTS.md) owns checks and release procedure; [Making courses, vehicles and
+Use Node.js 24. [AGENTS](../../AGENTS.md) owns checks and release procedure; [Making courses, vehicles and
 series](authoring.md) says which command follows which.
 
 ## Commands
 
 The commands stand in four works, as `package.json` lists them.
 
-| Work                    | Command                          | Purpose                                                                                               |
-| ----------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Making and looking      | `npm run course -- <command>`    | [Check, draw and edit one course](#course-commands)                                                   |
-|                         | `npm run measure -- <command>`   | [Measure what a course or a vehicle leaves out of date](#measured-products)                           |
-|                         | `npm run sprite -- <command>`    | [Make course images from their sources](#sprite-command)                                              |
-|                         | `npm run pictures -- <ID>`       | [Make a vehicle's sprite set from its recipe](#pictures-command)                                      |
-|                         | `npm run hud-tiles`              | [Draw the HUD part tiles and pictures into the text tiles](#hud-tiles-command)                        |
-|                         | `npm run screen-pictures`        | [Draw the series' and the front end's pictures](#screen-pictures-command)                             |
-|                         | `npm run skies`                  | [Draw the course skies that have sources into course images](#skies-command)                          |
-|                         | `npm run field-runs`             | [Drive a field on every course](#field-runs); CI does not run it                                      |
-|                         | `npm run drift-evaluation`       | Drive the drift style alone on a course's line; CI does not run it                                    |
-|                         | `npm run vehicle-validation`     | [Measure catalog vehicles on a flat straight](#vehicle-validation); alters no vehicle data            |
-|                         | `npm run check:models`           | [Check that every model a recipe names is still kept](#pictures-command); CI does not run it          |
-|                         | `python3 -m http.server 8000`    | Serve the checkout: the game and the [course viewer](#course-viewer)                                  |
-| Building and publishing | `npm ci`                         | Install locked dependencies                                                                           |
-|                         | `npm run build`                  | Clear dist, check and bundle the game, build tools and generate content                               |
-|                         | `npm test`                       | All checks, build, startup and screens smoke and driving scenarios                                    |
-|                         | `npm run test:scenarios`         | The [driving scenarios](#driving-scenarios) alone, after a build                                      |
-|                         | `npm run check`                  | Lint, format, strict type checks, dependencies, links and sprites                                     |
-|                         | `npm run check:static`           | `check` without the product type check, which `npm test`'s build does                                 |
-|                         | `npm run lint`                   | Lint source, tests and tools                                                                          |
-|                         | `npm run format`                 | Format maintained files                                                                               |
-|                         | `npm run format:check`           | Check formatting; `content/` JSON has its own layout owner                                            |
-|                         | `npm run check:dependencies`     | Check the layers' and the tool directories' [boundaries](architecture.md#layer-boundaries)            |
-|                         | `npm run check:links`            | Check the Markdown's relative links and their headings' fragments                                     |
-|                         | `npm run check:sprites`          | Check that course images are their sources' imports, byte for byte                                    |
-| Keeping the originals   | `npm run road-data -- <command>` | [Raise the originals' courses again from their ROMs, or check them](#road-data-commands)              |
-|                         | `npm run contact-explosion`      | [Make the contact explosion from its original](#road-data-commands)                                   |
-|                         | `npm run build:originals`        | [Build with an original's own voices and effects](#local-originals)                                   |
-| Research                | `npm run research -- <command>`  | [Read an original's ROMs for what is not yet known](#research-tools); nothing the game ships needs it |
+| Work                    | Command                          | Purpose                                                                                                      |
+| ----------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Making and looking      | `npm run course -- <command>`    | [Check, draw and edit one course](#course-commands)                                                          |
+|                         | `npm run measure -- <command>`   | [Measure what a course or a vehicle leaves out of date](#measured-products)                                  |
+|                         | `npm run sprite -- <command>`    | [Make course images from their sources](#sprite-command)                                                     |
+|                         | `npm run pictures -- <ID>`       | [Make a vehicle's sprite set from its recipe](#pictures-command)                                             |
+|                         | `npm run hud-tiles`              | [Draw the HUD part tiles and pictures into the text tiles](#hud-tiles-command)                               |
+|                         | `npm run screen-pictures`        | [Draw the series' and the front end's pictures](#screen-pictures-command)                                    |
+|                         | `npm run skies`                  | [Draw the course skies that have sources into course images](#skies-command)                                 |
+|                         | `npm run field-runs`             | [Drive a field on every course](#field-runs); CI does not run it                                             |
+|                         | `npm run drift-evaluation`       | Drive the drift style alone on a course's line; CI does not run it                                           |
+|                         | `npm run vehicle-validation`     | [Measure catalog vehicles on a flat straight](#vehicle-validation); alters no vehicle data                   |
+|                         | `npm run check:models`           | [Check that every model a recipe names is still kept](#pictures-command); CI does not run it                 |
+|                         | `python3 -m http.server 8000`    | Serve the checkout: the game and the [course viewer](#course-viewer)                                         |
+| Building and publishing | `npm ci`                         | Install locked dependencies                                                                                  |
+|                         | `npm run build`                  | Clear dist, check and bundle the game, build tools and generate content                                      |
+|                         | `npm test`                       | All checks, build, startup and screens smoke and driving scenarios                                           |
+|                         | `npm run test:scenarios`         | The [driving scenarios](#driving-scenarios) alone, after a build                                             |
+|                         | `npm run check`                  | Lint, format, strict type checks, dependencies, links and sprites                                            |
+|                         | `npm run check:static`           | `check` without the product type check, which `npm test`'s build does                                        |
+|                         | `npm run lint`                   | Lint source, tests and tools                                                                                 |
+|                         | `npm run format`                 | Format maintained files                                                                                      |
+|                         | `npm run format:check`           | Check formatting; `content/` JSON has its own layout owner                                                   |
+|                         | `npm run check:dependencies`     | Check the layers' and the tool directories' [boundaries](../specifications/architecture.md#layer-boundaries) |
+|                         | `npm run check:links`            | Check the Markdown's relative links and their headings' fragments                                            |
+|                         | `npm run check:sprites`          | Check that course images are their sources' imports, byte for byte                                           |
+| Keeping the originals   | `npm run road-data -- <command>` | [Raise the originals' courses again from their ROMs, or check them](#road-data-commands)                     |
+|                         | `npm run contact-explosion`      | [Make the contact explosion from its original](#road-data-commands)                                          |
+|                         | `npm run build:originals`        | [Build with an original's own voices and effects](#local-originals)                                          |
+| Research                | `npm run research -- <command>`  | [Read an original's ROMs for what is not yet known](#research-tools); nothing the game ships needs it        |
 
 ### Driving scenarios
 
@@ -45,7 +45,7 @@ TSUKUBA; `driving-harness.mjs` assembles the same scene, race,
 vehicle physics, route readers, camera and rival sprite rendering as the browser, and prepares each run from a request
 through the browser's path (`prepareRun`: the run admission, the products it needs from delivery, and resolution).
 The player is driven by the product's driver: an advance without input hands the player to its run driver, the standard
-driver ([Driver roles](content-and-gameplay.md#driver-roles)), which plans and goes its way by the drivers'
+driver ([Driver roles](../specifications/content-and-gameplay.md#driver-roles)), which plans and goes its way by the drivers'
 rules. Policies that need other inputs script them: the course limit and broadside policies hold pedals and steering.
 The harness drives a run alone; what a run shows is its observers' (`driving-observers.mjs`, and a policy's own in
 `driving-policies.mjs`), each reading every step and judging the run at its end, so a new check is one more observer.
@@ -111,9 +111,9 @@ every course.
 Product and tool checking share `tsconfig.base.json`; `tsconfig.json` checks the browser product without
 Node globals, and `tsconfig.tools.json` checks TypeScript tools with Node types and no emitted files.
 Both roots use the same lint rules. `npm run check:dependencies` checks the boundaries described in
-[Architecture](architecture.md#layer-boundaries); `check` and `npm test` run it once. `npm test` type checks the product
+[Architecture](../specifications/architecture.md#layer-boundaries); `check` and `npm test` run it once. `npm test` type checks the product
 once, in the build's compile, and runs every other check of `check` (`check:static`) before it. Saved JSON under
-`content/` has one layout owner, [`formatSavedJson`](../src/content/saved-json.ts), through which every tool writes
+`content/` has one layout owner, [`formatSavedJson`](../../src/content/saved-json.ts), through which every tool writes
 it, so Prettier does not check it again; `npm run format` leaves it alone too.
 
 Run a TypeScript tool with `node --import tsx tools/<domain>/<name>.ts`. The pinned loader resolves the
@@ -125,7 +125,7 @@ only checks of delivered results (startup smoke, driving scenarios, delivered-pr
 verification) read `dist/delivery` through `tools/node/read-content.ts`. Build clears `dist`, compiles the product, runs the browser-tools build
 (`tools/build/build-browser-tools.ts`), then runs the content build (`tools/build/build-content.ts`).
 
-Every tool reads its arguments one way, through [`authoring-io`](../tools/node/authoring-io.ts) (`options`,
+Every tool reads its arguments one way, through [`authoring-io`](../../tools/node/authoring-io.ts) (`options`,
 `numberOption`, `namedOption`, `outsideContent`): an option the command does not take, one given twice and a value missing
 are refused naming the argument; a number is decimal (never `NaN`, `Infinity` or hex),
 finite and in the range its use names (whole where it counts); and an output (the course command's frames and report,
@@ -146,7 +146,7 @@ The course commands read a course document through the authoring core and need n
 they answer in seconds and check that course alone; the build checks what names it. The document stands in for the
 content course of its file name in the place that course lies (or joins the content under `content/courses/`), and its
 images are read from `--images` (by default the `images` directory beside its directory), then from the place each lies
-in ([Geometry and reference records](content-and-gameplay.md#geometry-and-reference-records)).
+in ([Geometry and reference records](../specifications/content-and-gameplay.md#geometry-and-reference-records)).
 
 ```sh
 npm run course -- compile content/courses/tsukuba.course.json
@@ -161,10 +161,10 @@ npm run course -- remove-knots content/courses/tsukuba.course.json --section sec
 
 `compile` reports the compiled course: its identity, type, entry Section, Sections and ground metrics.
 `structure` prints the document's form as JSON
-([Course authoring operations](content-and-gameplay.md#course-authoring-operations)), read alone without compiling
+([Course authoring operations](../specifications/content-and-gameplay.md#course-authoring-operations)), read alone without compiling
 the content, so a document that does not compile still shows; `--section` keeps one Section.
 `set`, `move`, `add-plan`, `remove-plan` and `normalize` make the
-[edits that keep form](content-and-gameplay.md#course-authoring-operations) on the document as saved (`--values` takes
+[edits that keep form](../specifications/content-and-gameplay.md#course-authoring-operations) on the document as saved (`--values` takes
 `/pointer=number` pairs, `--element` an element's Pointer, `--section` a Section's; `add-plan` takes `--index`,
 `--kind` straight or arc, `--length` and an arc's `--radius` and `--turn`), and the lane edits `add-lane` (`--section`,
 `--index`, `--kind` lane or median, `--width`), `remove-lane` and `remove-width` (`--element`), `move-lane`
@@ -174,19 +174,19 @@ at, as above, or to the course itself. A Pointer that is not one (its first `/` 
 read into it.
 `explode` (`--repeat`), `combine` (`--elements` as comma-separated Pointers, `--tolerance`), `bind`
 (`--lateral` as the lateral's Pointer, `--boundary`, or `--lane` and `--side` for a lane's line), and `unbind` (`--lateral`) make
-the [operations that change form](content-and-gameplay.md#course-authoring-operations), printing the shift with the
+the [operations that change form](../specifications/content-and-gameplay.md#course-authoring-operations), printing the shift with the
 changed values.
 `round` (`--step`, `--values` from `length,radius,offset,lateral,width,height,curveLength,every`), `remove-knots`
-(`--tolerance`, default 0), `join` (`--tolerance`, default 0.1 m) and `merge` (`--color-tolerance`, default 0) run the [cleaning operations](content-and-gameplay.md#course-authoring-operations) over the course or
+(`--tolerance`, default 0), `join` (`--tolerance`, default 0.1 m) and `merge` (`--color-tolerance`, default 0) run the [cleaning operations](../specifications/content-and-gameplay.md#course-authoring-operations) over the course or
 a scope (`--section` id or `--elements` Pointers, and `--kinds`): they print the candidates, and `--apply all` or
 `--apply id,...` applies the chosen ones as one edit, printing the shift, whether it is exact or measured at points
 (`exact`), and each changed Section's centreline shift and length change. An id that is no candidate applies nothing.
 `same` prints the colours, reference groups and absolute values written alike, with their counts.
-`findings` prints the course's [findings](content-and-gameplay.md#course-authoring-operations) and their counts by
+`findings` prints the course's [findings](../specifications/content-and-gameplay.md#course-authoring-operations) and their counts by
 kind (`--step`, default 0.001 m; `--tolerance`, default 0.1 m; `--color-tolerance`, default 1); findings never make
 it fail.
 `report` and `render` write what two core functions in
-[`course-views.ts`](../tools/authoring/course-views.ts) return from the compiled course: `courseReport` (a Section's
+[`course-views.ts`](../../tools/authoring/course-views.ts) return from the compiled course: `courseReport` (a Section's
 plan position, curvature, height and Boundary positions at regular (`regularStations`, as a sequence of frames) and knot stations, its sprites, environments and
 plan segments) and `createCourseFrameRenderer` (the game's logical frame in RGB555 through the shared product scene,
 a vehicle at rest at `s` and `l`). The commands add the JSON, text and SVG files and the PNG, a sequence's frames numbered from `0000.png` in a directory
@@ -195,7 +195,7 @@ images are disposable outputs.
 
 ### Measured products
 
-The measurement tool writes the [measured products](content-and-gameplay.md#measured-products) under `content/measured/`
+The measurement tool writes the [measured products](../specifications/content-and-gameplay.md#measured-products) under `content/measured/`
 from the content compiled by the authoring core; it never reads `dist/`:
 
 ```sh
@@ -205,7 +205,7 @@ npm run measure -- compare
 npm run measure -- trace --course tsukuba --vehicle TESTAROSSA --out /tmp/reference.json
 ```
 
-`generate` does what the [measurement plan](content-and-gameplay.md#measured-products) says of each saved file: it
+`generate` does what the [measurement plan](../specifications/content-and-gameplay.md#measured-products) says of each saved file: it
 solves the racing lines to be solved first, since the reference runs drive them, then measures the reference times and
 engine loudness due, rebuilds the files whose current values are saved otherwise, and removes those nothing owns. It
 prints what it measured and what it wrote, counted apart (`summary`: a file may be rewritten with nothing measured), each
@@ -215,8 +215,8 @@ measures everything, writes nothing, and fails listing the files that would chan
 one reference run of a course a class runs (route index and laps optional; laps default to
 the course's most, as the measured runs') to a disposable file. Vehicles are measured in parallel on up to four workers, each vehicle's reference runs and
 engine loudness on one. The measurement itself
-is free of Node: the plan in [`tools/authoring/measurement-plan.ts`](../tools/authoring/measurement-plan.ts), the jobs
-and the files they make in [`tools/authoring/measure.ts`](../tools/authoring/measure.ts); the tool starts the
+is free of Node: the plan in [`tools/authoring/measurement-plan.ts`](../../tools/authoring/measurement-plan.ts), the jobs
+and the files they make in [`tools/authoring/measure.ts`](../../tools/authoring/measure.ts); the tool starts the
 workers and writes the files. A worker compiles from the files the plan read and stops when one has changed
 since (`storeAsRecorded`), so one run measures one content.
 
@@ -231,14 +231,14 @@ within that one build.
 
 Both pages at the site's root, the game's `index.html` and `course-viewer.html`, name their build themselves: `dist/` in
 the source, and in its place `build/<commit>/` in a published page, written as the site is staged
-([Pages workflow](../.github/workflows/pages.yml)). What a page says before its build is read is in the page itself: the
+([Pages workflow](../../.github/workflows/pages.yml)). What a page says before its build is read is in the page itself: the
 game's, that it is opening, with a Retry that asks for the page anew, until the game takes it away; the viewer's, the
 link to it, which it follows at once with the address's query and fragment. So a page kept from before a newer build took
 its place, or a build a file of which is not read, still says so and offers its Retry or its link.
 
 ### Sprite command
 
-The sprite command runs the [sprite operations](image-assets.md#sprite-operations) on `content/`, printing one JSON
+The sprite command runs the [sprite operations](../specifications/image-assets.md#sprite-operations) on `content/`, printing one JSON
 result (or the diagnostics, exiting 1):
 
 ```sh
@@ -252,11 +252,11 @@ recipe has `mirror`, and removes a `-mirrored` the recipe no longer makes. Those
 (`spriteImportChanges`): the images that differ from the saved ones (`changed`), those not saved (`missing`) and the
 reflections to remove (`removed`), which the result lists and an import writes all or nothing. With `--check` it writes
 nothing and fails naming every change of that set: `npm run check:sprites`, which `check` and `npm test` run, holds
-[every course image with a source to its import](image-assets.md#sprite-operations).
+[every course image with a source to its import](../specifications/image-assets.md#sprite-operations).
 
 ### Reading and writing `content/`
 
-Every command opens `content/` before it reads anything of it and closes it when it is done ([`node-content-store.ts`](../tools/node/node-content-store.ts)):
+Every command opens `content/` before it reads anything of it and closes it when it is done ([`node-content-store.ts`](../../tools/node/node-content-store.ts)):
 to read (`openContentToRead`: a build, a compile, a check, a test), or to write (`openContent`), when it then reads and
 checks what its changes are made from and applies them.
 
@@ -334,7 +334,7 @@ one flat board that does not bend:
   Where ground from two parts of the course lies at one place and one height, the ground nearer its own course limit
   shows.
 - **Color pairs.** Within a change of sky, the ground's color pairs are mixed as the game mixes them
-  ([Image assets](image-assets.md#background-transitions)): a Section with pairs is cut every metre along s from the
+  ([Image assets](../specifications/image-assets.md#background-transitions)): a Section with pairs is cut every metre along s from the
   change's knot and wherever an edge of its new colors crosses one of its old, and across at the edges of both, and each part takes the color the game's
   ground (`createRouteGroundSampler`) gives at its middle, with the share at the middle of its metre. The course map's
   terrain takes the pairs' new colors.
@@ -345,7 +345,7 @@ one flat board that does not bend:
   `imageHorizonY − f · tan e`, edge rows repeating, at the camera definition's focal length `f`. The sky is the game's
   at the point of interest, as the game's is the one at the point its camera follows (`createRoadSky`): ψ continued
   from the road's heading there within half a turn, each map at its own yaw origin, and within a change the frame's
-  lines, as 240, by the game's ranks and share ([Image assets](image-assets.md#background-transitions)).
+  lines, as 240, by the game's ranks and share ([Image assets](../specifications/image-assets.md#background-transitions)).
 
 The **course map** (the Map button) draws the whole course on the land around it, a picture the game does not use.
 Each placed Section is a ribbon: its road and ground out to its course limits, at its profile's height Y(s), level
@@ -510,7 +510,7 @@ is fitted to the game's 320 by 240 frame at its focal length; touch selects no t
 ### Pictures command
 
 The pictures command generates a vehicle's sprite set by the
-[vehicle picture generator](image-assets.md#vehicle-picture-generator), printing one JSON result (or the diagnostics,
+[vehicle picture generator](../specifications/image-assets.md#vehicle-picture-generator), printing one JSON result (or the diagnostics,
 exiting 1):
 
 ```sh
@@ -520,8 +520,8 @@ npm run pictures -- GSX_R750_1985
 It reads what the vehicle names and no other vehicle's files: its listing, its recipe `content/vehicles/<ID>/pictures.json`,
 the mechanics document the listing names (a tune's base too) and the product camera definition, and writes the set its
 listing names, `content/sprites/<set>.json`. A file it shares with another vehicle that is refused is named with the
-files it was reached by. A shape recipe ([Shape solids](image-assets.md#shape-solids)) needs nothing more. A set made from a model
-([Model solids](image-assets.md#model-solids)) takes its model from where its recipe says it is kept, a file at a fixed
+files it was reached by. A shape recipe ([Shape solids](../specifications/image-assets.md#shape-solids)) needs nothing more. A set made from a model
+([Model solids](../specifications/image-assets.md#model-solids)) takes its model from where its recipe says it is kept, a file at a fixed
 commit of K's branch, which the command fetches from `origin` (git, network); `--model` gives a model file instead:
 
 ```sh
@@ -530,7 +530,7 @@ npm run pictures -- MCLAREN_M23_PP_SPEC replace --model ../mclaren-m23-pp-spec.g
 ```
 
 The command refuses a model whose SHA-256 is not the recipe's, and `--model` for a set not made from a model. A set already saved may be a finished
-one ([Image assets](image-assets.md#vehicle-picture-generator)), so the command refuses to replace it unless `replace`
+one ([Image assets](../specifications/image-assets.md#vehicle-picture-generator)), so the command refuses to replace it unless `replace`
 follows the vehicle's ID. It also writes a check
 sheet, `dist/pictures/<set>.png`: every full-size picture over its shadow, eight directions a row, which nothing reads.
 The build admits the saved set and generates nothing.
@@ -542,15 +542,15 @@ lost and why. Run it before a branch is deleted and after a model is changed.
 
 ### HUD tiles command
 
-The HUD tiles command writes the fonts, draws the HUD's drawn part tiles ([Image assets](image-assets.md#text-tiles)) and every HUD
-picture by the [HUD picture generator](image-assets.md#hud-picture-generator), printing one JSON result (or the
+The HUD tiles command writes the fonts, draws the HUD's drawn part tiles ([Image assets](../specifications/image-assets.md#text-tiles)) and every HUD
+picture by the [HUD picture generator](../specifications/image-assets.md#hud-picture-generator), printing one JSON result (or the
 diagnostics, exiting 1):
 
 ```sh
 npm run hud-tiles
 ```
 
-It reads the [HUD design sources](image-assets.md#hud-design-sources) and `content/hud-picture-sources/recipes.json`
+It reads the [HUD design sources](../specifications/image-assets.md#hud-design-sources) and `content/hud-picture-sources/recipes.json`
 with the sources beside it, writes the fonts, the part tiles (the tachometer's and the tire gauge's by their rules), the drawn named palettes, the pictures and their
 palettes into `content/text-tiles/default.json`, keeping its authored named palettes, and
 writes a check sheet of each
@@ -559,7 +559,7 @@ the saved text tiles and draws nothing.
 
 ### Screen pictures command
 
-The screen pictures command draws every [screen picture](image-assets.md#screen-pictures) from its source and recipe,
+The screen pictures command draws every [screen picture](../specifications/image-assets.md#screen-pictures) from its source and recipe,
 printing one JSON result (or the diagnostics, exiting 1):
 
 ```sh
@@ -572,7 +572,7 @@ which nothing reads. The build admits the saved pictures and draws nothing.
 
 ### Road data commands
 
-The road data tool raises the originals' courses from their program ROMs ([Original road data](originals/README.md)).
+The road data tool raises the originals' courses from their program ROMs ([Original road data](../originals/README.md)).
 It runs as `npm run road-data -- <command>`: each conversion's command, `<original>-course`, made from the register of
 the originals (`originals-register`, each original's ROM source and conversion), `originals` and `account`
 (`originals-commands`), OUTRUN's local originals (`outrun-sounds`) and the contact explosion (`contact-explosion`,
@@ -582,13 +582,13 @@ as `npm run contact-explosion`); what its commands share is
 both: another version may differ in a result's last digit and fail a check as if the ROMs differed. Each original's
 `-rom` module names where its ROMs come from once (`RomSource`): MAME's sets it is read from and its directory under
 `reference-media/`. One rule finds every zip: a set's zip is `reference-media/<original>/rom/<set>.zip` ([the
-originals](originals/README.md#the-originals)), unless its option, `--<set>-zip`, names another file, in every command
+originals](../originals/README.md#the-originals)), unless its option, `--<set>-zip`, names another file, in every command
 that reads that set
 (`readSource`). A zip missing, unreadable or broken is refused naming the original, the set and the file. The tool
 writes dumps under `rom-data/` beside the zips, which Git ignores, and what it raises from the ROMs under the
-originals' place, `content/originals/` ([Geometry and reference records](content-and-gameplay.md#geometry-and-reference-records)).
+originals' place, `content/originals/` ([Geometry and reference records](../specifications/content-and-gameplay.md#geometry-and-reference-records)).
 Every command finds each ROM of a set by its CRC-32 and size, whatever the zip names it,
-and refuses a set missing one ([Rules of the originals](originals/README.md#rules-of-the-originals)). The ROM
+and refuses a set missing one ([Rules of the originals](../originals/README.md#rules-of-the-originals)). The ROM
 reading takes bytes and reads no file: a zip's files (`readZip`, inflated by the platform's `DecompressionStream`, checked
 by the one CRC-32), a set from its zips (`RomSet`), each original's programs and images (its `-rom` module) and
 ENDURO RACER's sprite sizes and palettes (`enduro-racer-sprites`). The commands alone read the zips' files (`readSource`). Each command
@@ -605,12 +605,12 @@ them, a table, an instruction or a picture unlike its description, with `rom_dif
 conversion that cannot meet its contract for them with `contract_unmet` (kind `conversion`); the command names the
 originals and sets whose ROMs it read on the last two. A broken internal invariant alone is an `Error`:
 
-| Command             | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<original>-course` | Raise one original's courses, the pictures their objects show and their skies from its zips, write nothing, and fail naming every file of `content/originals/` that differs or is missing                                                                                                                                                                                                                                                                                        |
-| `outrun-sounds`     | Write the local originals of the recordings the original plays from its PCM ROMs, from its zip, with ffmpeg                                                                                                                                                                                                                                                                                                                                                                      |
-| `originals`         | Raise every original again from its zips in its ROM directory, one line of JSON each, and once all have run unfailed write what differs and remove what no conversion writes from `content/originals/`, or with `--check` compare them all, name every file that differs, is missing or is written by none, and write nothing; a failure is reported, the rest still run and nothing is written ([Raising the originals again](originals/README.md#raising-the-originals-again)) |
-| `account`           | Print every original's [read account](originals/README.md#the-read-account), raised from its zips, a line of JSON a table with its original named; a line with records `unread` is not ok, so the command fails while any is                                                                                                                                                                                                                                                     |
+| Command             | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<original>-course` | Raise one original's courses, the pictures their objects show and their skies from its zips, write nothing, and fail naming every file of `content/originals/` that differs or is missing                                                                                                                                                                                                                                                                                           |
+| `outrun-sounds`     | Write the local originals of the recordings the original plays from its PCM ROMs, from its zip, with ffmpeg                                                                                                                                                                                                                                                                                                                                                                         |
+| `originals`         | Raise every original again from its zips in its ROM directory, one line of JSON each, and once all have run unfailed write what differs and remove what no conversion writes from `content/originals/`, or with `--check` compare them all, name every file that differs, is missing or is written by none, and write nothing; a failure is reported, the rest still run and nothing is written ([Raising the originals again](../originals/README.md#raising-the-originals-again)) |
+| `account`           | Print every original's [read account](../originals/README.md#the-read-account), raised from its zips, a line of JSON a table with its original named; a line with records `unread` is not ok, so the command fails while any is                                                                                                                                                                                                                                                     |
 
 ### Local originals
 
@@ -623,7 +623,7 @@ recordings. They are for K's own runs only: they never reach Git, a PR or Pages.
   reads changes and the measured products saved for the published content stay valid.
 - **Conversion.** `npm run road-data -- outrun-sounds` writes the originals of the recordings the original plays from
   its PCM ROMs, with ffmpeg, all of them once all are made, or none ([Voices and
-  effects](originals/outrun/road-data.md#voices-and-effects)). Their PCM is the ROMs' alone, the same everywhere; the
+  effects](../originals/outrun/road-data.md#voices-and-effects)). Their PCM is the ROMs' alone, the same everywhere; the
   files are the same for the same ffmpeg, whose version the command tells.
 - **Build.** `npm run build:originals` runs `npm run build` with the originals in place of the published files of their
   paths. It writes `dist/originals.json` listing them, and DEV's toggle reads `LOCAL ORIGINALS`. A build with `CI` set refuses it, so CI and Pages never use them.
@@ -642,9 +642,9 @@ pieces and the laps on their models solved, their results one JSON line each, wh
 a check that compared nothing fails, and what only measures or draws says no `ok`. They are not authoring
 implementations: the build, the tests and CI never read them (the dependency check holds it), and of what they write
 only the grades' pieces (`screen-pieces`) and the laps' answers (`model-laps`) are tables the road data tool reads. What
-they print or write is research output under the [rules of the originals](originals/README.md#rules-of-the-originals):
+they print or write is research output under the [rules of the originals](../originals/README.md#rules-of-the-originals):
 it never enters Git, a PR body or a PR image. None of them decrypts or lists a program. The procedure they serve is
-[Raising an original from its ROMs](originals/raising-an-original.md).
+[Raising an original from its ROMs](../originals/raising-an-original.md).
 
 | Command                   | Use                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -656,8 +656,8 @@ it never enters Git, a PR body or a PR image. None of them decrypts or lists a p
 | `pole-position-ii-read`   | Read POLE POSITION II's zip, and write its names, curve tables, road palettes and lap's interval to its dump (`--out`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `final-lap-2-read`        | Read FINAL LAP 2's zip, and write its names, curve tables, line, laps, GO and interval to its dump (`--out`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `screen-pieces`           | Solve the grades' pieces from the ROM zips and write `tools/originals/shared/screen-pieces.json` once all are solved; with `--check` solve all, or those `--table`, `--kmh`, `--cycle`, `--hill`, `--laps`, `--course` and `--piece` name, and fail naming each that differs and by how much; `--starts` solves each from two starts and stops where they differ; it prints each piece's cells, seconds, each start's best look and its two starts' differences; about 45 minutes                                                                                                                                                                                                                                                                                      |
-| `model-laps`              | Solve the laps on their models (every course with a model) from the ROM zips and, once all are solved, write `tools/originals/shared/model-laps.json`; or with `--check` write nothing and fail naming each that differs, of every course or the one `--course` names, or where the file holds other laps than these courses' ([A lap on its model](originals/README.md#a-lap-on-its-model)); each start's sum, rounds and steps printed, and whether it is solved; one to 13 minutes a course. Another machine's processor may round to an answer a little apart (FINAL LAP 2 JAPAN's start by 0.041 m), so a difference alone is no fault of the saved answers                                                                                                       |
-| `positions-at-speed`      | Run OUTRUN's, TURBO OUTRUN's and SUPER HANG-ON's objects tick by tick at `--kmh` (15) as their programs do and compare each with the speed-0 limit ([Time made into position](originals/README.md#time-made-into-position)): by road, stage or course, the pairs within a tick's advance, the most apart, the unpaired; it writes nothing                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `model-laps`              | Solve the laps on their models (every course with a model) from the ROM zips and, once all are solved, write `tools/originals/shared/model-laps.json`; or with `--check` write nothing and fail naming each that differs, of every course or the one `--course` names, or where the file holds other laps than these courses' ([A lap on its model](../originals/README.md#a-lap-on-its-model)); each start's sum, rounds and steps printed, and whether it is solved; one to 13 minutes a course. Another machine's processor may round to an answer a little apart (FINAL LAP 2 JAPAN's start by 0.041 m), so a difference alone is no fault of the saved answers                                                                                                    |
+| `positions-at-speed`      | Run OUTRUN's, TURBO OUTRUN's and SUPER HANG-ON's objects tick by tick at `--kmh` (15) as their programs do and compare each with the speed-0 limit ([Time made into position](../originals/README.md#time-made-into-position)): by road, stage or course, the pairs within a tick's advance, the most apart, the unpaired; it writes nothing                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `height-ticks`            | Check the heights' procedure (`procedureTick`, its window smoothed) against each original's sub program run tick by tick by `cpu-68000`, from the ROM zips: every table the courses name at the original's top speed (or `--kmh`; `--table` one), failing at each table's first tick and line whose word differs; writes nothing                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `chase-hq-read`           | Read CHASE H.Q.'s zip, and write its roads' records and next sections, the courses' sections, the road palettes its records name and its far sky layer's turn to its dump (`--out`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `top-speed-read`          | Read TOP SPEED's zip, and write its stages' sections, goal sections and paths and its courses' sections and skies to its dump (`--out`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -690,17 +690,17 @@ over it) and `clear-records`. A single file runs after `npm run build` with
 
 ### Listening on devices
 
-Sound settings are tuned by ear with `dev=1` in the game ([Browser](browser.md#sound-controls)).
+Sound settings are tuned by ear with `dev=1` in the game ([Browser](../specifications/browser.md#sound-controls)).
 On a device, check media volume and silent mode, then use SOUND START. Browser context state and audible
 speaker output are separate observations. Record device/browser, scenario, settings and listening
-findings with the change. [NEXT](NEXT.md) owns outstanding tuning and device work.
+findings with the change. [NEXT](../NEXT.md) owns outstanding tuning and device work.
 
 ## Source-file conventions
 
 Authored CourseDocuments and independent game assets live under `content/`. Reference videos,
 extracted frames and pixel-bearing reference data stay in ignored `reference-media/` directories or
 outside the checkout. Git ignores the name `reference-media` whatever it is, and the repository tracks no symbolic
-link ([its check](../tests/infrastructure/tracked-files.test.mjs)): a link that shares `reference-media/` between
+link ([its check](../../tests/infrastructure/tracked-files.test.mjs)): a link that shares `reference-media/` between
 working trees stays uncommitted, so that a checkout never replaces the directory and its ignored files. This includes pixel arrays, masks and crops stored in JSON or other containers.
 Only numbers and source/edition descriptions are committed as reference evidence. Product-renderer previews and reports are generated outputs.
 
@@ -708,7 +708,7 @@ Only numbers and source/edition descriptions are committed as reference evidence
 
 `dist/` contains the bundled game and the bundled course viewer, not Node build-script output.
 `dist/delivery/` contains every delivered file listed below and the content manifest. The game build
-([`build-game.ts`](../tools/build/build-game.ts)) bundles with esbuild, after `tsc --noEmit` has checked the sources,
+([`build-game.ts`](../../tools/build/build-game.ts)) bundles with esbuild, after `tsc --noEmit` has checked the sources,
 two ESM files: `dist/shell/main-course.js`, the composition root with every module it imports, and
 `dist/audio/vehicle-processor.js`, the AudioWorklet's module graph. The browser fetches these two however deep the
 imports run. Each lies one directory under the build's root, as every module did before bundling, so `../delivery/` and
@@ -729,38 +729,38 @@ encoding, so the build knows their delivered digests before staging them. Record
 as the exact bytes its author placed under `content/`. Entries contain no payload
 format/version. The compile delivers each kind and ID once: an image two courses show is one file, and a name compiled
 twice with different bytes fails the compile. The delivery layout (`layoutDelivery` in
-[`delivery-layout.ts`](../tools/authoring/delivery-layout.ts)) is the only authority for these kinds, IDs and paths under
+[`delivery-layout.ts`](../../tools/authoring/delivery-layout.ts)) is the only authority for these kinds, IDs and paths under
 `dist/delivery/`:
 
-| Kind                   | ID                                                                   | Path                                      | Content                                                                                                                         |
-| ---------------------- | -------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `course-index`         | `courses`                                                            | `course-index.json`                       | Course index ([Content and gameplay](content-and-gameplay.md#course-index))                                                     |
-| `series`               | Series file name stem                                                | `series/<id>.series.json`                 | Series document ([Content and gameplay](content-and-gameplay.md#series-documents))                                              |
-| `screen-picture`       | Screen picture name                                                  | `screen-pictures/<id>.json`               | Screen picture, a tile picture ([Image assets](image-assets.md#screen-pictures))                                                |
-| `image`                | Course image name, or `text-tiles` for the text tiles                | `images/<sha256>.json`                    | Compiled course images and the text tiles                                                                                       |
-| `vehicle-sprite-set`   | Sprite set name                                                      | `sprites/<id>.json`                       | One vehicle sprite set as authored ([Image assets](image-assets.md#vehicle-sprite-sets))                                        |
-| `vehicle-sprite-index` | `sprites`                                                            | `vehicle-sprite-index.json`               | Every sprite set's facts ([Image assets](image-assets.md#vehicle-sprite-index))                                                 |
-| `vehicle`              | Mechanics ID                                                         | `vehicles/<id>.json`                      | Vehicle mechanics document                                                                                                      |
-| `vehicle-listing`      | Vehicle ID                                                           | `vehicle-listings/<id>.json`              | Vehicle listing document                                                                                                        |
-| `driving`              | `default`                                                            | `driving/<id>.json`                       | Game-wide driving definition                                                                                                    |
-| `material`             | `surface`                                                            | `materials/<id>.json`                     | Surface-material document                                                                                                       |
-| `engine-sound`         | Sound ID                                                             | `engine-sounds/<id>.json`                 | Engine-sound document ([Audio](audio.md#observations-and-engine-sounds))                                                        |
-| `surface-sound`        | `default`                                                            | `surface-sounds/<id>.json`                | Surface-sound document ([Tire audio](tire-audio.md#surface-sounds))                                                             |
-| `audio`                | `default`                                                            | `audio/<id>.json`                         | Game-wide sound settings ([Audio](audio.md#audio-document))                                                                     |
-| `front-end`            | `selection`                                                          | `front-end/<id>.json`                     | Front end selection ([Content and gameplay](content-and-gameplay.md#front-end-selection-document))                              |
-| `puffs`                | `default`                                                            | `puffs/<id>.json`                         | Puff document ([Puffs](puffs.md#puff-document)); the game bakes its pictures                                                    |
-| `explosion`            | `polepos2-explosion`                                                 | `explosions/<id>.json`                    | The contact explosion's script ([Content and gameplay](content-and-gameplay.md#body-contact))                                   |
-| `explosion-picture`    | Picture name                                                         | `explosion-pictures/<id>.json`            | A picture the explosion script names, as saved                                                                                  |
-| `recording`            | `<group>/<name>`: `music/<id>`, `effects/<name>` or `impacts/<name>` | `recordings/<id>.m4a`                     | Recording, AAC-LC in MP4 ([Audio](audio.md#recordings-and-music-documents))                                                     |
-| `music`                | Track ID                                                             | `music/<id>.json`                         | Music document ([Audio](audio.md#recordings-and-music-documents))                                                               |
-| `reference-times`      | `<course>/<vehicle>`                                                 | `reference-times/<course>/<vehicle>.json` | Reference times before the series margin, from which a timed run derives its budgets (`superoutride.course-reference-times` v1) |
-| `racing-line`          | Course ID                                                            | `racing-lines/<id>.json`                  | The course's racing lines (`superoutride.racing-line` v2)                                                                       |
-| `engine-loudness`      | `default`                                                            | `engine-loudness/<id>.json`               | Each vehicle's engine loudness, as saved (`superoutride.engine-loudness` v6, [Audio](audio.md#engine-loudness))                 |
+| Kind                   | ID                                                                   | Path                                      | Content                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `course-index`         | `courses`                                                            | `course-index.json`                       | Course index ([Content and gameplay](../specifications/content-and-gameplay.md#course-index))                                     |
+| `series`               | Series file name stem                                                | `series/<id>.series.json`                 | Series document ([Content and gameplay](../specifications/content-and-gameplay.md#series-documents))                              |
+| `screen-picture`       | Screen picture name                                                  | `screen-pictures/<id>.json`               | Screen picture, a tile picture ([Image assets](../specifications/image-assets.md#screen-pictures))                                |
+| `image`                | Course image name, or `text-tiles` for the text tiles                | `images/<sha256>.json`                    | Compiled course images and the text tiles                                                                                         |
+| `vehicle-sprite-set`   | Sprite set name                                                      | `sprites/<id>.json`                       | One vehicle sprite set as authored ([Image assets](../specifications/image-assets.md#vehicle-sprite-sets))                        |
+| `vehicle-sprite-index` | `sprites`                                                            | `vehicle-sprite-index.json`               | Every sprite set's facts ([Image assets](../specifications/image-assets.md#vehicle-sprite-index))                                 |
+| `vehicle`              | Mechanics ID                                                         | `vehicles/<id>.json`                      | Vehicle mechanics document                                                                                                        |
+| `vehicle-listing`      | Vehicle ID                                                           | `vehicle-listings/<id>.json`              | Vehicle listing document                                                                                                          |
+| `driving`              | `default`                                                            | `driving/<id>.json`                       | Game-wide driving definition                                                                                                      |
+| `material`             | `surface`                                                            | `materials/<id>.json`                     | Surface-material document                                                                                                         |
+| `engine-sound`         | Sound ID                                                             | `engine-sounds/<id>.json`                 | Engine-sound document ([Audio](../specifications/audio.md#observations-and-engine-sounds))                                        |
+| `surface-sound`        | `default`                                                            | `surface-sounds/<id>.json`                | Surface-sound document ([Tire audio](../specifications/tire-audio.md#surface-sounds))                                             |
+| `audio`                | `default`                                                            | `audio/<id>.json`                         | Game-wide sound settings ([Audio](../specifications/audio.md#audio-document))                                                     |
+| `front-end`            | `selection`                                                          | `front-end/<id>.json`                     | Front end selection ([Content and gameplay](../specifications/content-and-gameplay.md#front-end-selection-document))              |
+| `puffs`                | `default`                                                            | `puffs/<id>.json`                         | Puff document ([Puffs](../specifications/puffs.md#puff-document)); the game bakes its pictures                                    |
+| `explosion`            | `polepos2-explosion`                                                 | `explosions/<id>.json`                    | The contact explosion's script ([Content and gameplay](../specifications/content-and-gameplay.md#body-contact))                   |
+| `explosion-picture`    | Picture name                                                         | `explosion-pictures/<id>.json`            | A picture the explosion script names, as saved                                                                                    |
+| `recording`            | `<group>/<name>`: `music/<id>`, `effects/<name>` or `impacts/<name>` | `recordings/<id>.m4a`                     | Recording, AAC-LC in MP4 ([Audio](../specifications/audio.md#recordings-and-music-documents))                                     |
+| `music`                | Track ID                                                             | `music/<id>.json`                         | Music document ([Audio](../specifications/audio.md#recordings-and-music-documents))                                               |
+| `reference-times`      | `<course>/<vehicle>`                                                 | `reference-times/<course>/<vehicle>.json` | Reference times before the series margin, from which a timed run derives its budgets (`superoutride.course-reference-times` v1)   |
+| `racing-line`          | Course ID                                                            | `racing-lines/<id>.json`                  | The course's racing lines (`superoutride.racing-line` v2)                                                                         |
+| `engine-loudness`      | `default`                                                            | `engine-loudness/<id>.json`               | Each vehicle's engine loudness, as saved (`superoutride.engine-loudness` v6, [Audio](../specifications/audio.md#engine-loudness)) |
 
-The manifest format ([`content-manifest.ts`](../src/content/content-manifest.ts)) admits the index through the
+The manifest format ([`content-manifest.ts`](../../src/content/content-manifest.ts)) admits the index through the
 admission toolkit as document `manifest.json` (format and version first, exact fields, unique kind/id identities and
 paths) and owns the delivered JSON encoding; it knows no transport. Delivery
-([`content-delivery.ts`](../src/content/content-delivery.ts)) reads the index through it, resolves each logical
+([`content-delivery.ts`](../../src/content/content-delivery.ts)) reads the index through it, resolves each logical
 identity to its relative path, and verifies the exact downloaded/read bytes against SHA-256 before JSON decoding. A
 catalog reads every file of its kind in one form, `documents(kind)`: the files are fetched at once, each verified
 against its own digest, then decoded in manifest order, and the catalog admits them in that order; when several fail,
@@ -778,7 +778,7 @@ build; it cannot contain its own digest. Browser course selection reads the cour
 Only the delivery layout owns output naming. Browsers, Node consumers, startup smoke and public-site
 verification read indexed content through the shared reader, never by reconstructing output paths.
 Authoring inputs under `content/` still use explicit source filenames and image directories.
-The browser-tools build writes only `dist/tools`: the bundled course viewer. The content build writes `dist/delivery` with the authoring core ([Architecture](architecture.md#layer-boundaries)):
+The browser-tools build writes only `dist/tools`: the bundled course viewer. The content build writes `dist/delivery` with the authoring core ([Architecture](../specifications/architecture.md#layer-boundaries)):
 `deliverContent` reads `content/` through the Node content store and compiles every delivered file from authored
 documents in one pass, in dependency order: what a run reads (the vehicle sprite sets, each admitted, and their index,
 surface materials, audio settings, engine sounds, vehicle and driving definitions admitted against those sets and
@@ -786,14 +786,14 @@ engine-sound catalog, courses and their images admitted as they are saved), then
 sounds (resolved against those materials), puffs, the contact explosion, recordings and the music documents
 (admitted against those recordings), the course index
 (each course's name and description from the course texts, admitted against those courses; [Content and
-gameplay](content-and-gameplay.md#course-texts)), then series (admitted against those courses and the vehicle
+gameplay](../specifications/content-and-gameplay.md#course-texts)), then series (admitted against those courses and the vehicle
 catalog), then the front end selection (admitted against the series, the screen pictures, the tracks and the courses).
 Each step receives earlier products directly, and a course and its images are delivered only after the course
 compiles. Last, the core admits the saved measured products against this content and delivers each course's racing
 lines and, for each course a class runs, once for each vehicle a
 class runs there, its reference times (before any margin; a run applies its series' margin); only
 courses a class runs are timed, since only RACE has the clock. A saved product the measurement plan does not keep fails the build
-([Measured products](content-and-gameplay.md#measured-products)). A document whose bytes are not UTF-8 JSON is an
+([Measured products](../specifications/content-and-gameplay.md#measured-products)). A document whose bytes are not UTF-8 JSON is an
 input error of that document (`parse_failure` at its root), as for course documents. The build lays the returned files
 out with the delivery layout and writes them, the manifest last.
 
@@ -828,5 +828,5 @@ alone, through the ordinary solver on a flat 60 km dry straight: 240 s of full t
 and whether it has settled, the shifts, braking to a stop, an eight-second restart, a steering transient, the gearing at
 the redline and a separate stop from exactly 100 km/h. It writes the conditions and each vehicle's traces to
 `dist/vehicle-validation/measurements.json` and alters no vehicle data; a validation record is what it gave
-then ([The vehicles](vehicles/README.md#validation)). The racing vehicles' and road motorcycles' tests save game frames
+then ([The vehicles](../vehicles/README.md#validation)). The racing vehicles' and road motorcycles' tests save game frames
 to `.test-assets/vehicles/`.

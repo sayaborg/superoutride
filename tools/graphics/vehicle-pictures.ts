@@ -22,9 +22,9 @@ export interface VehiclePictureStyle {
 }
 
 /**
- * Vehicle pictures by the [picture contract](../../docs/image-assets.md#picture-contract): every direction and size of
- * a vehicle's solid drawn by that size's camera, lit as under an open sky, in the set's one palette, each with its
- * shadow.
+ * Vehicle pictures by the [picture contract](../../docs/specifications/image-assets.md#picture-contract): every
+ * direction and size of a vehicle's solid drawn by that size's camera, lit as under an open sky, in the set's one
+ * palette, each with its shadow.
  */
 
 /** Each texel is the mean of this many camera pixels a side at full size, twice as many at each smaller size. */
@@ -65,11 +65,11 @@ type Frame = VehicleSpriteSetDocument['pictures'][number]['sizes'][number];
 /**
  * How a size's texels take their slots in place of the style's palette: by role, with a brightness of their own. Each
  * surface point has its role (`points`, from 0), its albedo (three channels, 0–1) and its gloss; it is lit by `light`,
- * fixed to the picture, and darkened by `hollows` from the picture's depths ([Model solids](../../docs/image-assets.md#model-solids)).
- * A texel takes the role most of its visible points have (the first of equals). It then holds its role plus one, its
- * brightness (the largest channel of the mean lit color of its role's points, 0–1), the share of its points whose
- * role is `kept`, and on the steps' sizes the share of its role's points lying in step cells. In place of an albedo,
- * gloss and light, a `shader` may light each point.
+ * fixed to the picture, and darkened by `hollows` from the picture's depths ([Model
+ * solids](../../docs/specifications/image-assets.md#model-solids)). A texel takes the role most of its visible points
+ * have (the first of equals). It then holds its role plus one, its brightness (the largest channel of the mean lit
+ * color of its role's points, 0–1), the share of its points whose role is `kept`, and on the steps' sizes the share of
+ * its role's points lying in step cells. In place of an albedo, gloss and light, a `shader` may light each point.
  */
 export type TexelRoles = TexelGroups & (RoleLighting | { readonly shader: PointShader });
 

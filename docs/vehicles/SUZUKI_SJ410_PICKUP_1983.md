@@ -56,9 +56,9 @@ Its reach, half the diagonal of its length and width, is 2.08 m, under the 4 m l
 - Its driving and its pictures keep the same tyre size: the rolling radius, 0.35 m, is the tyre's nominal half diameter,
   and its pictures draw 0.3505 m.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): every exhaust value an estimate, no drawing or workshop data
-  read, the single rear silencer counted once in the 3.0 m pipe. The loudness measurement runs it to −46.2 LUFS, not
-  heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): every exhaust value an estimate, no drawing or
+  workshop data read, the single rear silencer counted once in the 3.0 m pipe. The loudness measurement runs it to −46.2
+  LUFS, not heard.
 - Its pictures are baked from K's model in three colors, APPLE RED the default, at a spacing of 0.004 m.
 
 ## On the flat

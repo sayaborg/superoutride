@@ -52,8 +52,9 @@ Its reach, half the diagonal of its length and width, is 2.08 m, under the 4 m l
 - Its driving and its pictures keep the same tyre size: the rolling radius, 0.352 m, is the tyre's nominal half
   diameter, and its pictures draw 0.35175 m.
 - Its engine sound is the 1995 Wrangler's exhaust, value for value, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)); that note points to the first-written exhaust kept in
-  `sayaborg/callcutter`. The loudness measurement runs it to −43.5 LUFS (the 1995 Wrangler's was −43.4), not heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)); that note points to the first-written exhaust
+  kept in `sayaborg/callcutter`. The loudness measurement runs it to −43.5 LUFS (the 1995 Wrangler's was −43.4), not
+  heard.
 - Its pictures are baked from K's model in eight colors, COLORADO RED the default, at a spacing of 0.004 m. Its driver
   is the first person seen in the traffic.
 

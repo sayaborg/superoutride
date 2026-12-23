@@ -32,7 +32,7 @@ import { readStartupCatalogs, startupFiles } from './startup-content.js';
 
 /**
  * Milliseconds of loading work between yields to the frame loop, so a run loading never stops frames
- * ([Browser](../../docs/browser.md#display-and-scheduling)).
+ * ([Browser](../../docs/specifications/browser.md#display-and-scheduling)).
  */
 const LOADING_SLICE_MILLISECONDS = 8;
 

@@ -20,11 +20,11 @@ export function explosionShowsVehicle(script: ExplosionScript, response: Contact
 
 /**
  * Each stopped vehicle's explosion as its script draws it ([Authored contact
- * response](../../docs/content-and-gameplay.md#authored-contact-response)): on its fireball's frames the fireball at
- * the vehicle's common base point, and its debris from the frames it is thrown to the frame it is cleared, each piece's
- * picture at its place from that point (right, forward by the vehicle's heading at the contact, and up), its route
- * station the vehicle's and its distance forward: both move with the sliding vehicle. They enter the scene's ordinary
- * depth ordering; none casts a shadow.
+ * response](../../docs/specifications/content-and-gameplay.md#authored-contact-response)): on its fireball's frames the
+ * fireball at the vehicle's common base point, and its debris from the frames it is thrown to the frame it is cleared,
+ * each piece's picture at its place from that point (right, forward by the vehicle's heading at the contact, and up),
+ * its route station the vehicle's and its distance forward: both move with the sliding vehicle. They enter the scene's
+ * ordinary depth ordering; none casts a shadow.
  */
 export function createContactExplosionSprites({ script, pictures }: ContactExplosion) {
   const picture = (name: string) => {

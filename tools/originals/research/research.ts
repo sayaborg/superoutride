@@ -1,8 +1,8 @@
 /**
- * The research tool: `npm run research -- <command>` ([Research tools](../../../docs/development.md#research-tools)): the
- * originals' ROMs read for their research, never for content the game ships: the dumps, the tick runs against each
- * program, the grades' pieces and the laps on their models solved. It reads ROMs as the road
- * data tool does, whose readers it uses.
+ * The research tool: `npm run research -- <command>` ([Research
+ * tools](../../../docs/guide/development.md#research-tools)): the originals' ROMs read for their research, never for
+ * content the game ships: the dumps, the tick runs against each program, the grades' pieces and the laps on their
+ * models solved. It reads ROMs as the road data tool does, whose readers it uses.
  */
 import { runCommands } from '../road-data-commands.js';
 import { OUTRUN_COMMANDS } from '../outrun/research/outrun-commands.js';

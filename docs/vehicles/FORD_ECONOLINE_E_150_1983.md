@@ -38,9 +38,9 @@ the PR that wrote this page. No Ford source of 1983 for the engine, the gears or
 
 - Its four forward gears are shifted by the existing automatic shifts, as every car's; its tire is the default tire.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): the F-150's manifold, then one tube of 5 m, the catalyst and
-  silencer counted in its length; no drawing was read. The loudness measurement runs it to −46.2 LUFS (the F-150's is
-  −45.9), not heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): the F-150's manifold, then one tube of 5 m, the
+  catalyst and silencer counted in its length; no drawing was read. The loudness measurement runs it to −46.2 LUFS (the
+  F-150's is −45.9), not heard.
 - Its pictures are baked from K's model, a converted van, in eight Ford colors, LIGHT DESERT TAN the default, at a
   spacing of 0.004 m. Its length is Ford's bumper to bumper, 5.253 m; the
   front guard and the rear spare tyre stand outside it.

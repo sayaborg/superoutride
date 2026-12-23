@@ -65,7 +65,7 @@ export interface TerrainRenderParameters {
   screenHeight: number;
   dMin: number;
   dMax: number;
-  /** The road's authoritative height on the ruler the camera reads ([Height and projection](../../docs/architecture.md#height-and-projection)). */
+  /** The road's authoritative height on the ruler the camera reads ([Height and projection](../../docs/specifications/architecture.md#height-and-projection)). */
   height: GroundHeight;
 }
 

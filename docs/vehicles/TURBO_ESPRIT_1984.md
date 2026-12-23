@@ -66,7 +66,7 @@ front hub is (0, 0.3075, 1.219).
 
 Read on 2026-10-23 but where an item says otherwise. Its source record is the [numeric ledger](TURBO_ESPRIT_1984.csv):
 for each numerical mechanics and sound input but the exhaust's diameter and tubes
-([Audio](../audio.md#observations-and-engine-sounds)), its classification, source and basis.
+([Audio](../specifications/audio.md#observations-and-engine-sounds)), its classification, source and basis.
 
 - [Secondary model history](https://en.wikipedia.org/wiki/Lotus_Esprit): the engine family and the headline anchors,
   their exact-year application provisional where the numeric ledger notes it. A page labelled simply “Turbo” actually

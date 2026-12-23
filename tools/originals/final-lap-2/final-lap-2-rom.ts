@@ -6,7 +6,7 @@
 import { interleave } from '../cpu/program-words.js';
 import type { RomSet, RomSource } from '../shared/rom-set.js';
 
-/** Where FINAL LAP 2's ROMs come from: MAME's `finalap2` ([Development](../../../docs/development.md#road-data-commands)). */
+/** Where FINAL LAP 2's ROMs come from: MAME's `finalap2` ([Development](../../../docs/guide/development.md#road-data-commands)). */
 export const FINAL_LAP_2_ROMS: RomSource = Object.freeze({
   original: 'final-lap-2',
   sets: Object.freeze(['finalap2']),

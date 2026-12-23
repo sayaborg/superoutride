@@ -14,10 +14,11 @@ function logicalStarts(count: number, display: number, k: number): Int32Array {
 }
 
 /**
- * The display's frame for a scene layer of 4m × 3m pixels ([Browser](../../docs/browser.md#display-and-scheduling)),
- * presented as RGBA: `present` expands the scene layer at the brightness, then writes each pixel the logical layer
- * wrote over the display pixels whose centres it holds, and while lines thin, the lines not yet new from the frame held.
- * Each pixel is read once and written at most twice.
+ * The display's frame for a scene layer of 4m × 3m pixels
+ * ([Browser](../../docs/specifications/browser.md#display-and-scheduling)), presented as RGBA: `present` expands the
+ * scene layer at the brightness, then writes each pixel the logical layer wrote over the display pixels whose centres
+ * it holds, and while lines thin, the lines not yet new from the frame held. Each pixel is read once and written at
+ * most twice.
  */
 export function createFramePresentation(scene: SoftwareSurface) {
   const { width, height } = scene,

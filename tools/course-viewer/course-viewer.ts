@@ -81,7 +81,8 @@ import { placeOf, placeParameters, stationOf, type CoursePlace } from './course-
 
 /**
  * The course viewer: every course of the build's delivery, drawn in true perspective from the same functions the game
- * and its physics read, with nothing to edit. [Development](../../docs/development.md#course-viewer) owns its rules.
+ * and its physics read, with nothing to edit. [Development](../../docs/guide/development.md#course-viewer) owns its
+ * rules.
  */
 
 type LayerKey =

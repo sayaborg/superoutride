@@ -29,7 +29,7 @@ export const VEHICLE_SPRITE_INDEX_ID = 'sprites';
 
 /**
  * The vehicle sprite index's document: each delivered set's facts, in the order given
- * ([Image assets](../../docs/image-assets.md#vehicle-sprite-index)).
+ * ([Image assets](../../docs/specifications/image-assets.md#vehicle-sprite-index)).
  */
 export const vehicleSpriteIndexDocument = (sets: Readonly<Record<string, VehicleSpriteSet>>) => ({
   ...VEHICLE_SPRITE_INDEX_FORMAT,

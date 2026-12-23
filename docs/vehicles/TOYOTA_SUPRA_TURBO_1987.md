@@ -49,8 +49,9 @@ Its reach, half the diagonal of its length and width, is 2.47 m, under the 4 m l
 - Its driving and its pictures keep the same tyre size: the rolling radius, 0.3157 m, is the tyre's nominal half
   diameter.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): the manifold, the pipe and the two tail pipes are estimates,
-  the silencer counted in the pipe's length as the 300ZX's. The loudness measurement runs it to −42.7 LUFS, not heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): the manifold, the pipe and the two tail pipes
+  are estimates, the silencer counted in the pipe's length as the 300ZX's. The loudness measurement runs it to −42.7
+  LUFS, not heard.
 - Its pictures are baked from K's model in seven catalogue colors, RED PEARL the default, at a spacing of 0.004 m.
 
 ## On the flat

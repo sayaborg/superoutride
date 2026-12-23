@@ -17,8 +17,8 @@ import type { CourseLayout, PlacedSection } from './viewer-layout.js';
 import { courseLimits, rgb555Bytes } from './viewer-surfaces.js';
 
 /**
- * The course's pictures as boards by the viewer's rules ([Development](../../docs/development.md#course-viewer)): a
- * picture is one flat board at its base point; the rows on and above its anchor stand in the cross section at its
+ * The course's pictures as boards by the viewer's rules ([Development](../../docs/guide/development.md#course-viewer)):
+ * a picture is one flat board at its base point; the rows on and above its anchor stand in the cross section at its
  * station, facing the coming cars, and the rows below fold at the anchor toward −s onto the lying plane, the road's
  * plane at that station (tilted to its grade, level across), and a picture that all lies lies whole on it about its
  * anchor; a band continues sideways in the game's direction to the edge of the drawn ground, one board a side, folding

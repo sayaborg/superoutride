@@ -15,18 +15,19 @@ const LAMP_SHOWS = 0.02;
 const NO_STEPS = Object.freeze({ sizes: [], reach: 0, depth: 0, share: 1 });
 
 /**
- * A model's sprite set colored by paints: the pictures of the [picture contract](../../docs/image-assets.md#picture-contract)
- * drawn by the shared baker's cameras, sizes and shadows, every bank image of every direction. Each sample is of a
- * paint (its base color within the recipe's reach of that paint's), of the brake lamp, with a glossy finish of the
- * glass (its color and roughness), or grey; it is lit by the recipe's finish, fixed to the picture. A texel takes the
- * group most of its samples have and, of any group but the lamp, the mean lit color of that group's samples alone, so
- * no color is mixed across two groups. Each group's steps are measured from the pictures: at size 0, of `measuredYaws`
- * directions evenly spaced from the first and every bank, the texels of the group are split by brightness into its number of steps
- * (one-dimensional k-means from even quantiles), each step the mean color of its texels. A texel takes the step of its
- * group nearest its brightness; a lamp texel slot 15, and up to size 4 a picture showing no lamp draws its fullest lamp
- * texel so. Slots run each paint's steps, then the glass's, then the greys', each from dark to light. A livery's
- * color that is its paint's own takes the measured steps; any other keeps the measured steps' relation to the paint
- * (each step `a` times the paint plus `b` of white, fitted to the measured step) about its own color.
+ * A model's sprite set colored by paints: the pictures of the [picture
+ * contract](../../docs/specifications/image-assets.md#picture-contract) drawn by the shared baker's cameras, sizes and
+ * shadows, every bank image of every direction. Each sample is of a paint (its base color within the recipe's reach of
+ * that paint's), of the brake lamp, with a glossy finish of the glass (its color and roughness), or grey; it is lit by
+ * the recipe's finish, fixed to the picture. A texel takes the group most of its samples have and, of any group but the
+ * lamp, the mean lit color of that group's samples alone, so no color is mixed across two groups. Each group's steps
+ * are measured from the pictures: at size 0, of `measuredYaws` directions evenly spaced from the first and every bank,
+ * the texels of the group are split by brightness into its number of steps (one-dimensional k-means from even
+ * quantiles), each step the mean color of its texels. A texel takes the step of its group nearest its brightness; a
+ * lamp texel slot 15, and up to size 4 a picture showing no lamp draws its fullest lamp texel so. Slots run each
+ * paint's steps, then the glass's, then the greys', each from dark to light. A livery's color that is its paint's own
+ * takes the measured steps; any other keeps the measured steps' relation to the paint (each step `a` times the paint
+ * plus `b` of white, fitted to the measured step) about its own color.
  */
 export function drawPaintedSpriteSet(
   banks: readonly ModelVehicleSolid[],
@@ -166,13 +167,13 @@ export function paintTexelRoles(solid: ModelVehicleSolid, recipe: ModelPaintReci
 }
 
 /**
- * A glossy finish's light ([Model solids](../../docs/image-assets.md#model-solids)): with n_p a sample's unit normal in
- * the picture's axes, n_w in the turned vehicle's (y up), v the direction to the camera and o its occlusion (1 on
- * glass), its base color lit by `clamp((A·o + D·√o) × k, 0, 1)` (A the ambient and sky light, D the main and fill, k
- * the greys' gain) keeps `1 − F` of itself; it mirrors the surroundings `E` in the reflected direction's height with
- * `F`, the Schlick share from `f0` times its gloss `(1 − roughness)²`; and the sun's glare adds `255 S` (each glare term
- * of n_p and the half-way direction of `main` and the view, times the gloss). The mirrored light and the glare are
- * darkened by o.
+ * A glossy finish's light ([Model solids](../../docs/specifications/image-assets.md#model-solids)): with n_p a sample's
+ * unit normal in the picture's axes, n_w in the turned vehicle's (y up), v the direction to the camera and o its
+ * occlusion (1 on glass), its base color lit by `clamp((A·o + D·√o) × k, 0, 1)` (A the ambient and sky light, D the
+ * main and fill, k the greys' gain) keeps `1 − F` of itself; it mirrors the surroundings `E` in the reflected
+ * direction's height with `F`, the Schlick share from `f0` times its gloss `(1 − roughness)²`; and the sun's glare adds
+ * `255 S` (each glare term of n_p and the half-way direction of `main` and the view, times the gloss). The mirrored
+ * light and the glare are darkened by o.
  */
 function glossyShader(
   solid: ModelVehicleSolid,

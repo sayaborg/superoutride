@@ -1,8 +1,8 @@
 /**
  * A 68000 running a routine of a program as its CPU does, for the research commands that check a model against the
- * original's own code ([Development](../../../docs/development.md#road-data-commands)): the program read-only from
- * address 0, a work RAM and the regions beside it the routine reads and writes (a shared RAM, a chip's RAM), and the
- * instructions the routines it runs use, with their condition codes, X among them: moves and register lists, adds,
+ * original's own code ([Development](../../../docs/guide/development.md#road-data-commands)): the program read-only
+ * from address 0, a work RAM and the regions beside it the routine reads and writes (a shared RAM, a chip's RAM), and
+ * the instructions the routines it runs use, with their condition codes, X among them: moves and register lists, adds,
  * subtracts (not `addx` and `subx`), compares, decimal adds and subtracts, multiplies, divides, logic, bits, shifts and
  * rotations, branches, calls, jumps through tables, frames, traps, returns and `nop` ([Running an original's
  * code](../../../docs/originals/README.md#rules-of-the-originals)). Any other instruction, an odd word access or a

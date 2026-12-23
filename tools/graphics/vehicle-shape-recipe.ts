@@ -15,10 +15,10 @@ import type { VehiclePictureStyle } from './vehicle-pictures.js';
 import type { VehicleSolid } from './vehicle-solid.js';
 
 /**
- * A vehicle shape recipe ([Shape solids](../../docs/image-assets.md#shape-solids)): a set drawn from an authored shape
- * of boxes, ellipsoids, cylinders and wheels about the mechanics document's axles and dimensions, one shape of a kind
- * with every part that differs between vehicles given here, its bank images and the shared baker's colors. It is
- * production-only data, saved in its vehicle's folder as `pictures.json`.
+ * A vehicle shape recipe ([Shape solids](../../docs/specifications/image-assets.md#shape-solids)): a set drawn from an
+ * authored shape of boxes, ellipsoids, cylinders and wheels about the mechanics document's axles and dimensions, one
+ * shape of a kind with every part that differs between vehicles given here, its bank images and the shared baker's
+ * colors. It is production-only data, saved in its vehicle's folder as `pictures.json`.
  */
 export const VEHICLE_SHAPE_RECIPE_FORMAT = 'superoutride.vehicle-shape-recipe';
 export const VEHICLE_SHAPE_RECIPE_VERSION = 2;

@@ -12,11 +12,11 @@ import {
 } from './planned-driver.js';
 
 /**
- * SLOW DOWN ([Browser](../../docs/browser.md#slow-down)): the player's vehicle planned as a driver at each of
- * `utilizations` (its stages, ascending: the owner's values, which DEV changes) along the path that keeps its lateral,
- * read in steps of `lateralResolution` metres so that the plan's cells are reused while the lateral holds. Its stage is
- * the highest whose plan's speed `aheadSeconds` of its speed ahead its speed exceeds. The red stage blinks, shown and
- * hidden for `blinkSteps` fixed steps each, and a stage holds at least one blink period before it falls.
+ * SLOW DOWN ([Browser](../../docs/specifications/browser.md#slow-down)): the player's vehicle planned as a driver at
+ * each of `utilizations` (its stages, ascending: the owner's values, which DEV changes) along the path that keeps its
+ * lateral, read in steps of `lateralResolution` metres so that the plan's cells are reused while the lateral holds. Its
+ * stage is the highest whose plan's speed `aheadSeconds` of its speed ahead its speed exceeds. The red stage blinks,
+ * shown and hidden for `blinkSteps` fixed steps each, and a stage holds at least one blink period before it falls.
  */
 export const SLOW_DOWN = Object.freeze({
   utilizations: Object.freeze([0.85, 0.9, 0.95]) as SlowDownUtilizations,

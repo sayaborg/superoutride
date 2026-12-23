@@ -4,9 +4,9 @@ import { loadVehicleSpriteSet } from '../content/vehicle-catalog.js';
 import type { VehicleSpriteSet } from '../vehicle/vehicle-sprite-set.js';
 
 /**
- * The page's vehicle sprite sets ([Browser](../../docs/browser.md#vehicle-sprite-sets)): none at startup, each read
- * when first needed, its admission in its own `slices`, and held for the page's life. A failed reading holds nothing,
- * and the next that needs the set reads it again.
+ * The page's vehicle sprite sets ([Browser](../../docs/specifications/browser.md#vehicle-sprite-sets)): none at
+ * startup, each read when first needed, its admission in its own `slices`, and held for the page's life. A failed
+ * reading holds nothing, and the next that needs the set reads it again.
  */
 export function createPageSpriteSets(content: ContentDelivery, slices: () => WorkSlices = () => UNSLICED) {
   const held = new Map<string, VehicleSpriteSet>();

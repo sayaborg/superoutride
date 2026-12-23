@@ -18,7 +18,8 @@ import {
 
 /**
  * Texels per metre at an image's base point: a course image's, and a vehicle picture's size `k` at `40 / 2^k`, the
- * scale the picture contract's size `k` is drawn at ([Image assets](../../docs/image-assets.md#picture-contract)).
+ * scale the picture contract's size `k` is drawn at ([Image
+ * assets](../../docs/specifications/image-assets.md#picture-contract)).
  */
 export const SPRITE_SOURCE_TEXELS_PER_METER = PICTURE_CAMERA.focalLength / PICTURE_CAMERA.distance;
 
@@ -60,7 +61,7 @@ export interface SpriteLevel extends SpriteFrame {
 /**
  * How an image continues within its plane to the frame's edge: on each side it names, its outermost columns (`left`,
  * `right`) or rows (`up`), as many texels of its full size as it names, repeat outward ([Image
- * assets](../../docs/image-assets.md)).
+ * assets](../../docs/specifications/image-assets.md)).
  */
 export interface SpriteExtend {
   readonly left?: number;

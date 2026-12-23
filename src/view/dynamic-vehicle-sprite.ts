@@ -18,11 +18,11 @@ const roadSample = createPlanCoordinateSample(),
 
 /**
  * The angle a vehicle's yaw image is chosen by: its body's direction in the straightened world the projection draws
- * truly ([Sprites and Painter](../../docs/architecture.md#sprites-and-painter)), less the direction from which the camera
- * sees its base point there. In that world the body's forward unit vector runs `sin(ψ_body − ψ_c)` to the camera's
- * right, exactly, and `cos(ψ_body − ψ_road) / J` in depth, the stations it gains per metre, `J = 1 − κ·l` at its base
- * point, the road's heading `ψ_road` that of the ruler the camera reads (turned half round on a camera looking back; `J`
- * is the same on either ruler). The camera sees the base point from `atan2(x_r, d)`.
+ * truly ([Sprites and Painter](../../docs/specifications/architecture.md#sprites-and-painter)), less the direction from
+ * which the camera sees its base point there. In that world the body's forward unit vector runs `sin(ψ_body − ψ_c)` to
+ * the camera's right, exactly, and `cos(ψ_body − ψ_road) / J` in depth, the stations it gains per metre, `J = 1 − κ·l`
+ * at its base point, the road's heading `ψ_road` that of the ruler the camera reads (turned half round on a camera
+ * looking back; `J` is the same on either ruler). The camera sees the base point from `atan2(x_r, d)`.
  */
 export function vehicleSpriteYaw(
   coordinates: Pick<PlanCoordinateReader, 'toWorld' | 'metricsAt'>,

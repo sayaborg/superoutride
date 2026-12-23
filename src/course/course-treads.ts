@@ -90,8 +90,8 @@ export const treadColor = oncePer(({ asset: { image }, palette }: CourseSpriteRe
 /**
  * The Section's treads, from its placements with a `tread`: each the opaque texels of its picture's lying rows as they
  * lie on the ground, where the picture camera saw them as the picture is drawn ([Pictures on the
- * road](../../docs/architecture.md#pictures-on-the-road)), in its material. A tread lies: a picture with no opaque lying
- * texel cannot be one.
+ * road](../../docs/specifications/architecture.md#pictures-on-the-road)), in its material. A tread lies: a picture with
+ * no opaque lying texel cannot be one.
  */
 export function compileCourseTreads(
   placements: readonly {

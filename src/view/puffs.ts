@@ -58,13 +58,13 @@ interface PuffScene {
 }
 
 /**
- * The puffs vehicles throw ([Puffs](../../docs/puffs.md)), owned by the observer like its vehicle sprites.
- * Each fixed step `advance` flies every puff, then each vehicle within the drawing depth throws, from its rear alone:
- * from the work its rubbing contacts lost (its rear tire on the ground, its body bottoming on the ground), one puff per
- * whole work per puff carried, and one puff per flame of its exhaust. On hard ground the touching side wears and throws its kind in its own color; soft ground throws its own kind in its drawn color. It reads the records of
- * `records` at that step; `sprites` gives every puff's picture for the frame, the size nearest its diameter in its color,
- * of the pictures baked from its kind's record.
- * It draws no randomness.
+ * The puffs vehicles throw ([Puffs](../../docs/specifications/puffs.md)), owned by the observer like its vehicle
+ * sprites. Each fixed step `advance` flies every puff, then each vehicle within the drawing depth throws, from its rear
+ * alone: from the work its rubbing contacts lost (its rear tire on the ground, its body bottoming on the ground), one
+ * puff per whole work per puff carried, and one puff per flame of its exhaust. On hard ground the touching side wears
+ * and throws its kind in its own color; soft ground throws its own kind in its drawn color. It reads the records of
+ * `records` at that step; `sprites` gives every puff's picture for the frame, the size nearest its diameter in its
+ * color, of the pictures baked from its kind's record. It draws no randomness.
  */
 export function createPuffs(
   puffs: CompiledPuffs,

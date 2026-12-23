@@ -4,10 +4,10 @@ SUPER OUTRIDE is a browser driving game with a 320 by 240 raster pseudo-3D view,
 The player chooses a car or motorcycle and drives characteristic roads of that era's arcade driving
 games, remastered into one shared world, on one shared set of vehicle mechanics.
 
-This document is the product target. [NEXT](NEXT.md) schedules the parts that are not yet implemented;
+This document is the product target. [NEXT](../NEXT.md) schedules the parts that are not yet implemented;
 the topic specifications describe the current implementation. Values that depend on a produced course
 (rank limits, spawn distances, time margins, grid spacing) are set during course production
-from playtests; [NEXT](NEXT.md#pending-product-decisions) lists every open decision.
+from playtests; [NEXT](../NEXT.md#pending-product-decisions) lists every open decision.
 
 ## 1. Concept
 
@@ -133,7 +133,7 @@ the player laps: they drive the line as rivals do. No two traffic vehicles appea
 ## 4. Sessions and FREE PLAY
 
 A class is driven in one of two sessions. The menus offer RACE alone (K, 2026-11-09): records are to be taken within
-RACE ([NEXT](NEXT.md#card-ui)), and until then TIME ATTACK runs only from a URL.
+RACE ([NEXT](../NEXT.md#card-ui)), and until then TIME ATTACK runs only from a URL.
 
 **RACE** runs the class: its course, laps, vehicles, field and traffic, with its clock and its other rules. Its
 settings are fixed; the player chooses the vehicle among the class's and the color, unless the class fixes colors.
@@ -168,7 +168,7 @@ FREE PLAY records nothing.
 
 Series are of two kinds: ARCADE TRIBUTE, a series for each reference game, and the game's own series. ARCADE TRIBUTE
 comes first, and the game's own series are decided after it (K, 2026-11-05). Rule values marked in §3 are set when a
-series is produced. A class names a product course; an original course is in no series ([Words](NEXT.md#words)).
+series is produced. A class names a product course; an original course is in no series ([Words](../NEXT.md#words)).
 
 ### ARCADE TRIBUTE
 
@@ -181,10 +181,10 @@ are written here when it is produced, in the order K decides.
 
 The reference games are these twelve, the twelve K chose (2026-11-05; WEC LE MANS 24 since K, 2026-12-11). WEC LE MANS
 24's one course, LE MANS, is its original's
-race laid end to end ([a road laid out](originals/README.md#a-road-laid-out); K, 2026-12-16), its cars and its series
-made once K's car model exists ([NEXT](NEXT.md#stage-we--wec-le-mans-24)). A reference game whose road surface
+race laid end to end ([a road laid out](../originals/README.md#a-road-laid-out); K, 2026-12-16), its cars and its series
+made once K's car model exists ([NEXT](../NEXT.md#stage-we--wec-le-mans-24)). A reference game whose road surface
 is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
-([NEXT](NEXT.md#originals-with-a-sprite-road-surface)).
+([NEXT](../NEXT.md#originals-with-a-sprite-road-surface)).
 
 | Series                              | Reference game | MAME parent set | Courses                                                        |
 | ----------------------------------- | -------------- | --------------- | -------------------------------------------------------------- |
@@ -203,7 +203,7 @@ is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 
 WEC LE MANS 24's set is `weclemana`, its version 2.00, a clone of `wecleman` (K, 2026-12-11). CONTINENTAL CIRCUS came
 out in Japan in 1988. TOP SPEED's courses are its four roads, TOP SPEED A to D, each keeping to its word's side at every
-fork ([its courses](originals/top-speed/road-data.md#its-course-tables)); its series is made (K, 2026-11-27), the RX-7
+fork ([its courses](../originals/top-speed/road-data.md#its-course-tables)); its series is made (K, 2026-11-27), the RX-7
 Turbo II of 1987 alone through the original's traffic, without its nitro ([its
 series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s series is made for now, provisional (K, 2026-11-27 and
 2026-11-28): the 928 S4 of 1987 in black chases each stage's car from a CHASE start, with none of the original's clock,
@@ -211,7 +211,7 @@ turbo, beacon or ramming ([its series](content-and-gameplay.md#series-documents)
 on the road the stage's arrow names where the original fixes it (stage 1 right, stage 3 left) and on K's side where the
 original chooses at random (stages 2 and 4 left, stage 5 right; K, 2026-12-02), each to its goal 10 km beyond its start
 (K, 2026-12-03); its other five courses serve the game's own series (K, 2026-11-05). BIG RUN's are its six stages ([its
-conversion](originals/big-run/road-data.md#its-conversion); K, 2026-11-09).
+conversion](../originals/big-run/road-data.md#its-conversion); K, 2026-11-09).
 
 ### The game's own series
 
@@ -221,7 +221,7 @@ Most have one class, whose SELECT CLASS card introduces its rules. The six ways 
 RIDERS, CANNONBALL, SUNDAY DRIVERS, SIDEWAYS and CLUBMAN; CANNONBALL and SIDEWAYS stand on
 provisional pictures, copies of another series' (K, 2026-12-20: "タイトル画は適当でとりあえず実装して。プレイしないと確認できない"),
 until K draws their own. CROSS COUNTRY and RALLY STAGE remain candidates K
-has not taken ([NEXT](NEXT.md#pending-product-decisions)). The table's rule columns are class values, written once
+has not taken ([NEXT](../NEXT.md#pending-product-decisions)). The table's rule columns are class values, written once
 where every class of the series has the same; each class also has its time margin and whether it fixes colors.
 
 | Series         | Classes and courses                                                             | Vehicles                                                                                  | Clock       | Rank limits | Field                      | Player slot | Traffic                       |
@@ -326,7 +326,7 @@ make the series before or after the shown one the next, shown as soon as it has 
 
 This game changes screens by line thinning alone, with no black (K, 2026-11-08). The changes outside the rows (from
 FREE PLAY's SELECT VEHICLE to the PRE-RACE card, from the PRE-RACE card to READY, and from RESULT back to a row) still
-go through black until they are redesigned ([NEXT](NEXT.md#card-ui)); in a series the PRE-RACE card stands on the
+go through black until they are redesigned ([NEXT](../NEXT.md#card-ui)); in a series the PRE-RACE card stands on the
 series' picture at once.
 
 TITLE, FREE PLAY's card and FREE PLAY's rows have no music. On SELECT SERIES the series in focus plays its title
@@ -346,7 +346,7 @@ traffic and its clock, each that its courses differ in saying BY COURSE, over a 
 grid, the player's place marked; no card shows a record (K, 2026-11-19 and 2026-12-19). In a series, SELECT COURSE
 shows the class's courses in its order and the player chooses its road among them, a class of one course showing it
 alone, to confirm (K, 2026-11-19 and 2026-12-19); the choice is remembered as the latest course. The cards' design is
-being chosen among styles built into the game, and the other cards' contents follow it ([NEXT](NEXT.md#card-ui)).
+being chosen among styles built into the game, and the other cards' contents follow it ([NEXT](../NEXT.md#card-ui)).
 
 RESULT shows the outcome (GOAL or GAME OVER), rank when two or more competitors are ranked, race time, best lap on
 circuits and new records; a TIME ATTACK on a CIRCUIT shows its completed laps and its best lap, with no outcome line
@@ -567,7 +567,7 @@ on in the series' world, fades out into READY, and starts again from its beginni
 TITLE, FREE PLAY's card and FREE PLAY's rows have no music (K, 2026-11-09), and SETTINGS keeps what plays where it was
 opened. A course has zero or more race tracks, which go with the course; there is no SELECT MUSIC (K, 2026-11-08), and
 no run plays a race track until it is decided which of its course's tracks plays
-([NEXT](NEXT.md#music-and-jingles-with-the-course)). At GOAL and at GAME OVER the course's jingle plays once. RESULT has
+([NEXT](../NEXT.md#music-and-jingles-with-the-course)). At GOAL and at GAME OVER the course's jingle plays once. RESULT has
 no music.
 
 Jingles mark the run: the signal lamps and GO, checkpoint and lap crossings, time extensions, the last lap of a circuit,
@@ -602,7 +602,7 @@ ground the ground itself flies, dust or spray in the ground's own color, while t
 exhaust throws a flame at each afterfire and as the fuel is cut. A puff is a cluster of dots that comes apart as it
 spreads, an opaque picture like the rest, hidden by what stands before it ([Puffs](puffs.md)). Courses and assets
 are saved files.
-Courses, images and definitions are saved documents. Files and commands alone write them, and one authoring core compiles them. Beside the game each build serves one page, the course viewer, which shows a course in true perspective and edits nothing. [Development](development.md) owns the commands.
+Courses, images and definitions are saved documents. Files and commands alone write them, and one authoring core compiles them. Beside the game each build serves one page, the course viewer, which shows a course in true perspective and edits nothing. [Development](../guide/development.md) owns the commands.
 
 The course commands' edits keep how a course is written, its repeats and single elements, references and absolute values; changing it
 is always a named operation an author chooses. Cleaning operations and a list of findings keep course data tidy.

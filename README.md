@@ -27,18 +27,18 @@ Open `http://localhost:8000/`. `npm test` runs every check and the build.
 | SPACE                 | Handbrake          |                |
 | ESC                   | Pause              |                |
 
-Touch and gamepads drive it too ([Browser](docs/browser.md)).
+Touch and gamepads drive it too ([Browser](docs/specifications/browser.md)).
 
 ## Make
 
-| Work                    | Begin at                                                                                                                                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Making and looking      | [Making courses, vehicles and series](docs/authoring.md), and the [course viewer](docs/development.md#course-viewer), `http://localhost:8000/course-viewer.html` |
-| Building and publishing | [Build outputs](docs/development.md#build-outputs) and the [release procedure](AGENTS.md#work-and-release)                                                       |
-| Keeping the originals   | [Raising the originals again](docs/originals/README.md#raising-the-originals-again) from their ROMs                                                              |
-| Research                | [Raising an original from its ROMs](docs/originals/raising-an-original.md)                                                                                       |
+| Work                    | Begin at                                                                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Making and looking      | [Making courses, vehicles and series](docs/guide/authoring.md), and the [course viewer](docs/guide/development.md#course-viewer), `http://localhost:8000/course-viewer.html` |
+| Building and publishing | [Build outputs](docs/guide/development.md#build-outputs) and the [release procedure](AGENTS.md#work-and-release)                                                             |
+| Keeping the originals   | [Raising the originals again](docs/originals/README.md#raising-the-originals-again) from their ROMs                                                                          |
+| Research                | [Raising an original from its ROMs](docs/originals/raising-an-original.md)                                                                                                   |
 
-[Commands](docs/development.md#commands) lists every command by these four.
+[Commands](docs/guide/development.md#commands) lists every command by these four.
 
 The [specifications](docs/README.md) say how the game works, one document to a concept; [NEXT](docs/NEXT.md) holds the
 open work, and [AGENTS](AGENTS.md) how it is done.

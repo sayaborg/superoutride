@@ -144,12 +144,12 @@ through the solver of that time:
 
 ## Pictures
 
-Drawn from its shape recipe ([Shape solids](../image-assets.md#shape-solids)), provisional ([pictures of the road
-motorcycles](README.md#road-motorcycles)). The baseline is the 1982 silver production bike: angular small front fairing
-with rectangular headlamp and short screen, rectangular mirrors, shaped tank/knee area, two-tone black/gray seat, silver
-engine, period star-pattern cast wheels, twin rear shocks, left chain and black-chrome stock mufflers on both sides.
-Later orange paint, black engine, different cast wheels, wire wheels and aftermarket pipes are excluded. Exact
-UK-specific lamp/indicator details and silver paint code remain uncertain, so the generated geometry is explicitly
+Drawn from its shape recipe ([Shape solids](../specifications/image-assets.md#shape-solids)), provisional ([pictures of
+the road motorcycles](README.md#road-motorcycles)). The baseline is the 1982 silver production bike: angular small front
+fairing with rectangular headlamp and short screen, rectangular mirrors, shaped tank/knee area, two-tone black/gray
+seat, silver engine, period star-pattern cast wheels, twin rear shocks, left chain and black-chrome stock mufflers on
+both sides. Later orange paint, black engine, different cast wheels, wire wheels and aftermarket pipes are excluded.
+Exact UK-specific lamp/indicator details and silver paint code remain uncertain, so the generated geometry is explicitly
 provisional. RED, BLUE and BLACK are game recolors, without historical paint codes; later Bright Silver Metallic 13L
 evidence is not sufficient to claim that code here.
 
@@ -158,8 +158,8 @@ Source image actually inspected: the 1982 brochure and service model-identificat
 ## Evidence
 
 Its source record is the [numeric ledger](GSX1100SZ.csv): for each numeric mechanics and sound field but the exhaust's
-diameter and tubes ([Audio](../audio.md#observations-and-engine-sounds)), its original value, source and conversion.
-Read on 2026-10-23:
+diameter and tubes ([Audio](../specifications/audio.md#observations-and-engine-sounds)), its original value, source and
+conversion. Read on 2026-10-23:
 
 1. **Suzuki GSX1000/1100 Service Manual 99500-39011-01E**, section 11, GSX1000SZ/GSX1100SZ. [Manufacturer scan hosted by
    Didier Clergue](http://didier.clergue.free.fr/gsx/GSX1000-1100S_1980-1982_Katana_Service_manual_99500-39011-01E.pdf).

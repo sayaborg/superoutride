@@ -124,22 +124,22 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   (S 0x5DFE) and reads neither the gap's pixels nor the flag of the fork's approach. The halves' lanes and edges are
   not moved by the gap's 1 to 5 pixels (24 to 122 mm).
 - **Its roads not taken.** At each of its 7 to 9 forks, from its branch's start, the other branch's half of the road is
-  drawn beside its own over 30.7 m and no further, as the main program draws it ([Two
-  roads](../README.md#two-roads), `roadsNotTaken`): its lanes on its side by its first record's mask, out from
-  its own P, its body, lines and edge as the course's, at its P the fork picture's band ([Its
-  forks](#top-speeds-courses)), striped as the course's, drawn over it, of no material, as the original slows a car by
-  its lateral alone, its P and its outer side two of its Section's Boundaries, the Section beginning with it. On
-  REJOINED alone ([TOP SPEED REJOINED](#top-speed-rejoined)) that Section begins at a `parting`, those two its
-  `roadNotTaken` and the side the one the course's road takes, which the HUD shows and where a rival leaves by the road not taken ([Race time and
-  events](../../content-and-gameplay.md#race-time-and-events)); A to D keep their HUD as it was (K, 2026-12-20). Its P lies
-  where the other branch's line lies from the course's, the two leaving the fork's end on one heading, each turned by
-  its own records (M 0x5B64, 0x5C34), plus the program's slide outward, the camera's advance since the branch's start
-  over 32 pixels on every line (M 0x5F46 to 0x5F8A) up to 0x2800 positions (M 0x5F62), a pixel taken at the nearest
-  line, 24.3 mm, 7.8 m in all (the original slides it the same pixels on every line, more laterals the farther the
-  line): 18.0 to 20.4 m out at its end. The course's own lanes on the side not taken narrow a lane over 28.4 m from the
-  branch's start, as every change of its lanes does, where the original's half there is the road not taken: a
-  replacement that cannot be avoided, as the format's Link joins roads of the same lanes alone (K, 2026-11-08). The
-  things of the branch not taken stand beside it ([Beside a road not taken](#its-things)).
+  drawn beside its own over 30.7 m and no further, as the main program draws it ([Two roads](../README.md#two-roads),
+  `roadsNotTaken`): its lanes on its side by its first record's mask, out from its own P, its body, lines and edge as
+  the course's, at its P the fork picture's band ([Its forks](#top-speeds-courses)), striped as the course's, drawn over
+  it, of no material, as the original slows a car by its lateral alone, its P and its outer side two of its Section's
+  Boundaries, the Section beginning with it. On REJOINED alone ([TOP SPEED REJOINED](#top-speed-rejoined)) that Section
+  begins at a `parting`, those two its `roadNotTaken` and the side the one the course's road takes, which the HUD shows
+  and where a rival leaves by the road not taken ([Race time and
+  events](../../specifications/content-and-gameplay.md#race-time-and-events)); A to D keep their HUD as it was (K,
+  2026-12-20). Its P lies where the other branch's line lies from the course's, the two leaving the fork's end on one
+  heading, each turned by its own records (M 0x5B64, 0x5C34), plus the program's slide outward, the camera's advance
+  since the branch's start over 32 pixels on every line (M 0x5F46 to 0x5F8A) up to 0x2800 positions (M 0x5F62), a pixel
+  taken at the nearest line, 24.3 mm, 7.8 m in all (the original slides it the same pixels on every line, more laterals
+  the farther the line): 18.0 to 20.4 m out at its end. The course's own lanes on the side not taken narrow a lane over
+  28.4 m from the branch's start, as every change of its lanes does, where the original's half there is the road not
+  taken: a replacement that cannot be avoided, as the format's Link joins roads of the same lanes alone (K, 2026-11-08).
+  The things of the branch not taken stand beside it ([Beside a road not taken](#its-things)).
 - **Its tunnels.** A tunnel is two knots with windows ([Tunnels](../README.md#tunnels)): its near mouth (its
   record's parameter below 0x48, its walls its second half) and the far mouth after it (0x48 to 0x4F, its walls its
   first half), each a left and a right thing placed once ([Where it stands](#its-things)). Its mouth is one face
@@ -224,11 +224,12 @@ section 12, which none of them holds.
   and C with D, then the two, at the same records on every course, each coming in on the side it comes in by at stage
   4's end, from where it stands apart on its own road, before stage 1's road goes on as the original's.
 - **Its joinings** (K, 2026-12-21): each road merging is a [`joining`
-  gate](../../content-and-gameplay.md#section-gates-and-run-settings) on its lane one out from P's nearest on the side it
-  comes in by, e or b, from where that lane opens about its picture's start; its `courses` the other REJOINED courses
-  that took the other side at the fork it mirrors, having taken the course's sides at that stage's forks before it; its
-  `parting` the Section of that fork's parting, a start's none (on A: B at the start's first merge and at stages 4 and
-  5's first, C and D at the start's second and at each stage's last). RENDEZVOUS's SPORTS CARS read them.
+  gate](../../specifications/content-and-gameplay.md#section-gates-and-run-settings) on its lane one out from P's
+  nearest on the side it comes in by, e or b, from where that lane opens about its picture's start; its `courses` the
+  other REJOINED courses that took the other side at the fork it mirrors, having taken the course's sides at that
+  stage's forks before it; its `parting` the Section of that fork's parting, a start's none (on A: B at the start's
+  first merge and at stages 4 and 5's first, C and D at the start's second and at each stage's last). RENDEZVOUS's
+  SPORTS CARS read them.
 
 ## Its plan
 

@@ -16,7 +16,7 @@ failure propagation belongs to the vehicle layer, not course/race input validati
 
 ### Content admission toolkit
 
-[`core/admission.ts`](../src/core/admission.ts) is the one admission toolkit for authored formats and for the
+[`core/admission.ts`](../../src/core/admission.ts) is the one admission toolkit for authored formats and for the
 generated products (the content manifest, racing lines and reference times), which carry format/version headers and are admitted with the same rules, unknown
 fields included. A format's current version is the constant beside its reader (a generator's, its recipe's or its
 conversion's, beside that), and no document or comment repeats the number.
@@ -35,7 +35,7 @@ prototype or none, for records and dictionaries alike. A wrong type is `invalid_
 its declared pattern, such as an ID or a SHA-256 digest (`SHA256_TEXT`), or outside an enumeration (`readEnum`), is
 `invalid_value`. Formats keep their semantic checks and report them through the same
 error, with `requireAdmission` or a format subclass carrying its own codes. Readers of one format's values belong to
-that format's owner, such as `readRgb555` in [`image/rgb555.ts`](../src/image/rgb555.ts).
+that format's owner, such as `readRgb555` in [`image/rgb555.ts`](../../src/image/rgb555.ts).
 
 Every expected admission failure is one diagnostic:
 
@@ -105,13 +105,13 @@ by its station.
 A position on the road is its station and lateral together, converted together: `routePosition` turns a Section's into
 the Route's and `sectionPosition` turns it back, and nothing converts one of the two alone. Each position is counted from one place:
 
-| A position of                 | Its station 0                                                                                          | Its lateral 0             | Into the Route's                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------- | ---------------------------------------------------------------- |
-| A Section                     | Its own start                                                                                          | Its centreline            | `s + start`, `l - lateralOrigin` of the occurrence               |
-| The Route                     | Its first Section's start; negative on the lap before                                                  | That Section's centreline | -                                                                |
-| A vehicle or a thing in a run | The Route's, on a circuit on the lap nearest the player                                                | The Route's               | -                                                                |
-| A run's progress              | The Route's, laps counted on                                                                           | The Route's               | -                                                                |
-| An original's program         | Its own, in its own units ([Original road data](originals/README.md)), read before a course is written | Its road's                | Written into a Section's once, by its conversion; none in a game |
+| A position of                 | Its station 0                                                                                             | Its lateral 0             | Into the Route's                                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------- |
+| A Section                     | Its own start                                                                                             | Its centreline            | `s + start`, `l - lateralOrigin` of the occurrence               |
+| The Route                     | Its first Section's start; negative on the lap before                                                     | That Section's centreline | -                                                                |
+| A vehicle or a thing in a run | The Route's, on a circuit on the lap nearest the player                                                   | The Route's               | -                                                                |
+| A run's progress              | The Route's, laps counted on                                                                              | The Route's               | -                                                                |
+| An original's program         | Its own, in its own units ([Original road data](../originals/README.md)), read before a course is written | Its road's                | Written into a Section's once, by its conversion; none in a game |
 
 Readers select an occurrence
 by binary search, read the Section there and map X/Z and heading into route world space.
@@ -472,9 +472,9 @@ sprung height at the base point, at rest relative to it; route seams need no res
 
 ### A camera looking back
 
-A camera standing on the route by itself ([route camera](../src/view/route-camera.ts)) may look back along it (K,
+A camera standing on the route by itself ([route camera](../../src/view/route-camera.ts)) may look back along it (K,
 2026-11-14). It is a forward camera on the same road read the other way ([reversed
-view](../src/view/reversed-view.ts)): station s reversed, lateral l mirrored and the heading turned half round, world
+view](../../src/view/reversed-view.ts)): station s reversed, lateral l mirrored and the heading turned half round, world
 points the road's own; its `s` and `follows` are on that reversed ruler and it says so (`reversed`). The scene makes
 the one choice of ruler by the camera and reads everything the renderer draws through it: the plan, drawn height,
 extent and ground follow the road, the sky stands where it stands and turns with the camera's yaw, and every picture
@@ -876,7 +876,7 @@ Strip, sprite, visual and background queries. Every actor uses the same physical
 There are two source roots: `src` for the product and `tools` for authoring and build programs.
 Product code never imports tools. Neither root imports executable modules from `dist/`; tools use product source.
 Reading or writing generated content under `dist/` is not a module dependency. Both roots share strict compiler
-options and lint rules. [Development](development.md#typescript-tools) owns execution and checking commands.
+options and lint rules. [Development](../guide/development.md#typescript-tools) owns execution and checking commands.
 
 Product source is organized by domain. Shared definitions, product compilation and runtime representation
 belong inside that domain; an upper domain depends only on lower domains, and same-domain imports are unrestricted.
@@ -894,7 +894,7 @@ belong inside that domain; an upper domain depends only on lower domains, and sa
 | 9     | view    | Cameras, projection, ground rows, sprite placement, course scenes, drawing composition and framebuffer                                                                                                                                                                                                                                               |
 | 10    | shell   | DOM, frame loop, screens and the selection flow, run assembly, the player record and records, HUD, DEV, startup and browser composition                                                                                                                                                                                                              |
 
-The [dependency check](../tests/infrastructure/layer-dependencies.test.mjs) parses imports, type-only
+The [dependency check](../../tests/infrastructure/layer-dependencies.test.mjs) parses imports, type-only
 imports, re-exports, inline import types, literal dynamic imports, CommonJS references, worker entries
 and worklet modules. It also examines scripts in tool HTML and resolves TypeScript module aliases.
 Product source has exactly these ten directories; startup files belong to shell. Every cross-domain
@@ -914,9 +914,9 @@ front end, and every delivered file short of the measured products), which tools
 or need none work on; `deliverContent(store)` admits the saved measured products last (`DeliveredContent`: that
 content and every delivered file, kind, ID and bytes). Each returns its product or the admission diagnostics and no
 product. Every compile reads the store and runs whole. The core only reads: a store has no
-write, a command writes [what it opened](development.md#reading-and-writing-content), and the edited store is compiled again. Every authored JSON document under
+write, a command writes [what it opened](../guide/development.md#reading-and-writing-content), and the edited store is compiled again. Every authored JSON document under
 `content/` is kept in the saved JSON layout (`formatSavedJson`), so a replacement changes only the edited values, except the image documents, which
-are named by their bytes' digest. File I/O, workers and exit codes belong to the commands. A layered store (`createLayeredStore`) shows a store with changes over it, as a build with the [local originals](development.md#local-originals) reads it.
+are named by their bytes' digest. File I/O, workers and exit codes belong to the commands. A layered store (`createLayeredStore`) shows a store with changes over it, as a build with the [local originals](../guide/development.md#local-originals) reads it.
 
 There are no other dependency exceptions. Course commands belong to `tools/course` and reference production to the
 authoring core; the product retains shared course admission, live driving policy,
@@ -1016,7 +1016,7 @@ one a picture; tools and the build read the same documents through, with no slic
 ## Definition delivery
 
 Vehicle mechanics, vehicle listing and driving documents are manifest entries like every delivered file;
-[Development](development.md#build-outputs) owns the manifest kinds and output layout.
+[Development](../guide/development.md#build-outputs) owns the manifest kinds and output layout.
 Vehicle and driving document formats and their compilation belong to the vehicle layer; the content layer
 assembles their catalog, and the generic manifest only resolves and verifies their bytes. Definition compilation resolves named sprite sets/default colors against the sprite sets' facts (`VehicleSpriteSetFacts`: each set's ID, color names and bank count, without its pictures) and sound IDs through the lower audio layer's
 TypeScript sound products and returns deeply immutable records that publish each fact once: the source documents and

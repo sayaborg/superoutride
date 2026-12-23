@@ -68,7 +68,7 @@ on main; it has no wheel nodes, and its front hub is (0, 0.303, 1.225).
 
 Read on 2026-10-23 but where an item says otherwise. Its source record is the [numeric
 ledger](COUNTACH_5000_QV_1985.csv): for each numerical mechanics and sound input but the exhaust's diameter and tubes
-([Audio](../audio.md#observations-and-engine-sounds)), its classification, source and basis.
+([Audio](../specifications/audio.md#observations-and-engine-sounds)), its classification, source and basis.
 
 - [Secondary model history](https://en.wikipedia.org/wiki/Lamborghini_Countach): the engine family and the headline
   anchors, their exact-year application provisional where the numeric ledger notes it. The QV's carburetted 455 PS is

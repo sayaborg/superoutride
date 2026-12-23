@@ -7,8 +7,8 @@ import type { RacingLines } from '../content/racing-line.js';
 
 /**
  * The line a driver drives along: the racing line, or the centre of a lane it keeps ([Content and
- * gameplay](../../docs/content-and-gameplay.md#lanes-and-the-racing-line)). A function of the Route alone, so a driver
- * keeps one line until it takes another.
+ * gameplay](../../docs/specifications/content-and-gameplay.md#lanes-and-the-racing-line)). A function of the Route
+ * alone, so a driver keeps one line until it takes another.
  */
 export interface DrivingLine {
   /**

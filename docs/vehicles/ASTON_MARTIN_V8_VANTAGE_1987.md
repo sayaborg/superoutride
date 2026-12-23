@@ -47,9 +47,10 @@ Its reach, half the diagonal of its length and width, is 2.52 m, under the 4 m l
 - Its driving and its pictures keep the same tyre size: the rolling radius, 0.3307 m, is the tyre's nominal half
   diameter.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): each bank to its own tail pipe, the two runs kept apart, the
-  silencers counted in each tube's length as the Beetle's (K); D's firing order gives each bank its uneven run of
-  pulses, and every size and length is an estimate. The loudness measurement runs it to −42.1 LUFS, not heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): each bank to its own tail pipe, the two runs
+  kept apart, the silencers counted in each tube's length as the Beetle's (K); D's firing order gives each bank its
+  uneven run of pulses, and every size and length is an estimate. The loudness measurement runs it to −42.1 LUFS, not
+  heard.
 - Its pictures are baked from K's model in four Aston Martin colors, SUFFOLK RED the default, at a spacing of 0.004 m.
 
 ## On the flat

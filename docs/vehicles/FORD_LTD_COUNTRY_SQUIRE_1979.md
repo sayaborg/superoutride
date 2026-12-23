@@ -68,9 +68,9 @@ Its reach, half the diagonal of its length and width, is 2.91 m, under the 4 m l
   represented; its tire is the default tire.
 - Its driving and its pictures keep the same tyre size: the rolling radius, 0.3425 m, is half the GR78-14's 685 mm.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
-  ([Audio](../audio.md#observations-and-engine-sounds)): the Nova of 1975's form, the left bank's pipe crossing to the
-  right's, then one pipe to the open behind the rear axle, every value an estimate. The loudness measurement runs it to
-  −44.9 LUFS, not heard.
+  ([Audio](../specifications/audio.md#observations-and-engine-sounds)): the Nova of 1975's form, the left bank's pipe
+  crossing to the right's, then one pipe to the open behind the rear axle, every value an estimate. The loudness
+  measurement runs it to −44.9 LUFS, not heard.
 - Its pictures are baked from K's model in its two catalogue colors, PASTEL CHAMOIS the default, the woodgrain the same
   brown on both, at a spacing of 0.004 m.
 

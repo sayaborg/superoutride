@@ -118,7 +118,7 @@ above and the colors' base colors.
 
 Read on 2026-10-23 but where an item says otherwise. Its source record is the [numeric ledger](CORVETTE_C4_1984.csv):
 for each numerical mechanics and sound input but the exhaust's diameter and tubes
-([Audio](../audio.md#observations-and-engine-sounds)), its classification, source and basis.
+([Audio](../specifications/audio.md#observations-and-engine-sounds)), its classification, source and basis.
 
 - **CorvSport 1984 specifications**, [1984 C4](https://www.corvsport.com/1984-corvette-specifications/).
   Secondary source for L83 205 SAE hp at 4300, 290 lb-ft at 2800, 9:1, manual axle 3.07,

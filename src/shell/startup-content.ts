@@ -43,9 +43,10 @@ const STARTUP_KINDS: readonly ContentKind[] = [
 ];
 
 /**
- * The files the page reads at startup, decided from the manifest before reading starts, in the order it reads them:
- * the text tiles, then every file of the startup's kinds ([Browser](../../docs/browser.md#display-and-scheduling)).
- * Fetched in this order, the files a loader takes come before those the loaders after it take.
+ * The files the page reads at startup, decided from the manifest before reading starts, in the order it reads them: the
+ * text tiles, then every file of the startup's kinds
+ * ([Browser](../../docs/specifications/browser.md#display-and-scheduling)). Fetched in this order, the files a loader
+ * takes come before those the loaders after it take.
  */
 export const startupFiles = (files: ContentFiles): readonly ContentEntry[] => [
   ...[files.image.get(TEXT_TILES_ID)].filter((entry) => entry !== undefined),
