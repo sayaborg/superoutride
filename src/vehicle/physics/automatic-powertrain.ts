@@ -110,17 +110,20 @@ export interface PowertrainAfterfireObservation {
 }
 
 /**
+ * The engine facts' domain, one for the mechanics and the sound: over it the powertrain and the exhaust kernel of every
+ * admitted engine sound stay finite ([Audio](../../../docs/audio.md#derived-values)): a displacement of 10 cc to 100 L
+ * and a compression ratio of at most 50. Author values, wide of every real engine.
+ */
+export const ENGINE_FACT_LIMITS = Object.freeze({
+  displacementCc: Object.freeze({ least: 10, most: 100_000 }),
+  compressionRatio: 50,
+});
+
+/**
  * When an engine afterfires, provisional values (K, 2026-11-21): while the effective opening is below `openingBelow`,
  * the engine turns faster than `idleRatio` times idle and fuel is not cut, at random `perSecond` times a second on
  * average. The game decides it; the engine sound only sounds it.
  */
-/**
- * The engine facts' domain, as far as the exhaust kernel stays finite over every admitted engine sound
- * ([Audio](../../../docs/audio.md#derived-values)): a displacement of at most 100 L and a compression ratio of at most
- * 50. Author values, wide of every real engine.
- */
-export const ENGINE_FACT_LIMITS = Object.freeze({ displacementCc: 100_000, compressionRatio: 50 });
-
 export const AFTERFIRE = Object.freeze({ openingBelow: 0.02, idleRatio: 1.3, perSecond: 1 });
 
 export interface AutomaticPowertrainState {
@@ -490,11 +493,9 @@ function peakPowerPoint(curve: readonly EngineTorquePoint[]): number {
 export function compileAutomaticPowertrainDefinition(
   definition: AutomaticPowertrainDefinition,
 ): Readonly<CompiledAutomaticPowertrainDefinition> {
-  if (!(definition.displacementCc > 0 && definition.displacementCc <= ENGINE_FACT_LIMITS.displacementCc))
-    throw new DefinitionDomainError(
-      'displacementCc',
-      `displacementCc lies within (0, ${ENGINE_FACT_LIMITS.displacementCc}]`,
-    );
+  const { least, most } = ENGINE_FACT_LIMITS.displacementCc;
+  if (!(definition.displacementCc >= least && definition.displacementCc <= most))
+    throw new DefinitionDomainError('displacementCc', `displacementCc lies within [${least}, ${most}]`);
   if (definition.cycle !== 2 && definition.cycle !== 4)
     throw new DefinitionDomainError('cycle', 'cycle must be 2 or 4 strokes');
   if (!(definition.compressionRatio > 1 && definition.compressionRatio <= ENGINE_FACT_LIMITS.compressionRatio))

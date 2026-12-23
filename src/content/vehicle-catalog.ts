@@ -96,8 +96,6 @@ export function compileVehicleDefinitions(
     const vehicle = pairVehicleDefinition(mechanics.value, listing.value, file.path, {
       gears: '/visuals/gearNames',
       engineKind: '/metadata/engineKind',
-      // The listing's sound names the cylinders the mechanics' displacement is shared among.
-      displacement: '/sound',
     });
     if (!vehicle.ok) return vehicle;
     vehicles.push(vehicle.value);

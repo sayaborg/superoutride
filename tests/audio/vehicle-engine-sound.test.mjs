@@ -1,48 +1,56 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { compileVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
-import { loadVehicleSpriteFacts } from '../../src/content/vehicle-sprite-index.js';
+import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
+import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { retuneVehicleMechanics } from '../../src/vehicle/definition-document.js';
+import { ENGINE_FACT_LIMITS } from '../../src/vehicle/physics/automatic-powertrain.js';
+import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
+import { createHeldVehicle, updateHeldVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+import { Exhaust } from '../../src/audio/exhaust.js';
+import { SIM_DT } from '../../src/race/fixed-step.js';
 
 const content = await readDeliveredContent();
-const sounds = await loadEngineSounds(content);
-const sprites = await loadVehicleSpriteFacts(content);
-const driving = await content.documents('driving'),
-  mechanics = await content.documents('vehicle'),
-  listings = await content.documents('vehicle-listing');
-const ID = '911_TURBO_3_3_1986';
-/** The mechanics with `ID`'s displacement `displacementCc`. */
-const displaced = (value, displacementCc) => ({ ...value, powertrain: { ...value.powertrain, displacementCc } });
-
-// A displacement positive in cubic centimetres can be no volume in cubic metres over six cylinders; the exhaust divides
-// by one cylinder's.
-test('a vehicle is paired with its sound only where one cylinder’s swept volume is finite and positive', () => {
-  const catalog = (displacementCc) =>
-    compileVehicleDefinitions(
-      sprites,
-      sounds,
-      driving,
-      mechanics.map((file) => (file.id === ID ? { ...file, value: displaced(file.value, displacementCc) } : file)),
-      listings,
-    );
-  const tiny = catalog(1e-318);
-  assert.equal(tiny.ok, false);
-  const [{ code, document, path }] = tiny.diagnostics;
-  assert.deepEqual(
-    { code, document, path },
-    {
-      code: 'invalid_value',
-      document: listings.find((file) => file.id === ID).path,
-      path: '/sound',
-    },
+const { vehicles, driving } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+const { least, most } = ENGINE_FACT_LIMITS.displacementCc;
+/** The vehicle with the most cylinders, its engine's displacement `displacementCc`. */
+const twelve = vehicles.find(({ compiledVehicle }) => compiledVehicle.id === 'TESTAROSSA');
+const displaced = (displacementCc) =>
+  retuneVehicleMechanics(
+    twelve,
+    { ...twelve.mechanics, powertrain: { ...twelve.mechanics.powertrain, displacementCc } },
+    'DEV',
   );
-  const small = catalog(1e-9);
-  assert.ok(small.ok);
-  assert.ok(small.value.vehicles.find((vehicle) => vehicle.compiledVehicle.id === ID).sound.sweptVolume > 0);
-  const definition = small.value.vehicles.find((vehicle) => vehicle.compiledVehicle.id === ID);
-  const retuned = retuneVehicleMechanics(definition, displaced(definition.mechanics, 1e-318), 'DEV');
-  assert.equal(retuned.ok, false);
-  assert.equal(retuned.diagnostics[0].path, '/powertrain/displacementCc');
+
+// The mechanics' inertia and the exhaust's cylinders both divide by the displacement: one domain serves both.
+test('an engine at either end of its displacement’s domain revs, is cut, fires again and sounds in finite numbers', () => {
+  for (const displacementCc of [least, most]) {
+    const { ok, value } = displaced(displacementCc);
+    assert.ok(ok);
+    const model = createVehicleModel(createRunVehicle(value, driving), SIM_DT);
+    const vehicle = createHeldVehicle(model);
+    const exhaust = new Exhaust(value.sound, 48000, 0.025);
+    const samples = 800,
+      out = new Float64Array(samples);
+    let cuts = 0;
+    for (let step = 0; step < 240; step++) {
+      updateHeldVehicle(vehicle, model, { steering: 0, throttle: step % 120 < 60, brake: false });
+      const { engineRpm, effectiveOpening, fuelCut } = vehicle.powertrain;
+      assert.ok(Number.isFinite(engineRpm) && Number.isFinite(effectiveOpening), `${displacementCc} cc at ${step}`);
+      cuts += fuelCut;
+      const all = (of) => new Float64Array(samples).fill(of);
+      exhaust.render(out, 0, samples, all(engineRpm), all(effectiveOpening), !fuelCut);
+      assert.ok(out.every(Number.isFinite), `${displacementCc} cc sounds at ${step}`);
+    }
+    if (displacementCc === least) assert.ok(cuts > 0 && cuts < 240, `cut in ${cuts} steps`);
+  }
+});
+
+test('a displacement outside its domain is refused where it is written', () => {
+  for (const displacementCc of [6e-317, least / 2, most * 2]) {
+    const { ok, diagnostics } = displaced(displacementCc);
+    assert.equal(ok, false);
+    assert.equal(diagnostics[0].path, '/powertrain/displacementCc');
+  }
 });

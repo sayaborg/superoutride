@@ -267,8 +267,13 @@ test('at the limits of everything admitted, the exhaust kernel renders finite so
   );
   // One cylinder's swept volume and the compression ratio, as small and as large as the engine facts admit, and a
   // 100 cc cylinder between.
-  const engines = [1e-15, 1e-4, ENGINE_FACT_LIMITS.displacementCc * 1e-6].flatMap((sweptVolume) =>
-    [1 + 1e-9, 30, ENGINE_FACT_LIMITS.compressionRatio].map((compressionRatio) => ({ sweptVolume, compressionRatio })),
+  const { displacementCc } = ENGINE_FACT_LIMITS;
+  const engines = [(displacementCc.least * 1e-6) / EXHAUST_LIMITS.cylinders, 1e-4, displacementCc.most * 1e-6].flatMap(
+    (sweptVolume) =>
+      [1 + 1e-9, 30, ENGINE_FACT_LIMITS.compressionRatio].map((compressionRatio) => ({
+        sweptVolume,
+        compressionRatio,
+      })),
   );
   // Idle, then the redline's rpm and on to a low rpm, the throttle opening and closing; the fuel cut for the second half,
   // an afterfire in each.
