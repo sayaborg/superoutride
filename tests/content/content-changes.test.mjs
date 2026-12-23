@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { PNG } from 'pngjs';
 import { openContent, openContentToRead } from '../../tools/node/node-content-store.ts';
+import { openCourseContent } from '../../tools/node/authoring-io.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { spriteImportChanges } from '../../tools/graphics/sprite-import.ts';
 import { within } from '../waits.mjs';
@@ -142,6 +143,99 @@ test('a command stopped part way is settled before the next one reads, and a com
     }
     using content = openContentToRead('a reading', root);
     assert.equal(await text(content, 'gone.json'), 'old gone');
+  });
+});
+
+// Only a record as a change set writes it says what may be put back or removed: any other is left with all it is beside.
+test('a record of a change set that is not known is refused, and no byte is touched (T55)', async () => {
+  await inDirectory(async (directory, root) => {
+    await assert.rejects(applyOnce(set, root, failing('rename', 4, true)));
+    const journal = path.join(directory, '.content-changes.json');
+    const record = JSON.parse(await readFile(journal, 'utf8'));
+    const [first, ...rest] = record.entries;
+    const unknown = [
+      { ...record, state: 'written' },
+      { state: 'applying' },
+      { ...record, entries: [{ ...first, file: '../a.json' }, ...rest] },
+      { ...record, entries: [{ ...first, kept: 'gone.json' }, ...rest] },
+      { ...record, entries: [{ file: first.file }, ...rest] },
+      { ...record, entries: [first, first] },
+      null,
+    ].map((value) => JSON.stringify(value));
+    for (const text of [...unknown, '{"state":"appl', '']) {
+      await writeFile(journal, text);
+      await writeFile(`${journal}.new`, 'half');
+      const left = await tree(directory);
+      await assert.rejects(applyOnce([{ path: 'e.json', bytes: bytes('e') }], root), /not the record of a change/);
+      assert.deepEqual(await tree(directory), left, text);
+    }
+    // The record itself still settles.
+    await writeFile(journal, JSON.stringify(record));
+    await applyOnce([{ path: 'e.json', bytes: bytes('e') }], root);
+    assert.deepEqual(await tree(directory), { ...before, 'e.json': 'e' });
+  });
+});
+
+test('a change set asked for while another is applied is refused, and changes nothing (T56)', async () => {
+  await inDirectory(async (directory, root) => {
+    const waits = Promise.withResolvers();
+    using content = await openContent('a test', 'author', root, {
+      ...failing('none', 0),
+      mkdir: async (made) => {
+        await waits.promise;
+        return mkdir(made, { recursive: true });
+      },
+    });
+    const applying = content.apply(set);
+    try {
+      await assert.rejects(content.apply([{ path: 'e.json', bytes: bytes('e') }]), /still applying/);
+    } finally {
+      waits.resolve();
+    }
+    await applying;
+    assert.deepEqual(await tree(directory), applied);
+    await content.apply([{ path: 'e.json', bytes: bytes('e') }]);
+    assert.deepEqual(await tree(directory), { ...applied, 'e.json': 'e' });
+  });
+});
+
+// The course command writes a course where that course lies, and no other file, an author's or not.
+test('an edited course is written to no place of content/ but its own (T54)', async () => {
+  await inDirectory(async (directory, root) => {
+    for (const [file, text] of [
+      ['courses/mine.course.json', 'mine'],
+      ['originals/courses/raised.course.json', 'raised'],
+      ['vehicles/CAR/mechanics.json', 'car'],
+      ['images/board.json', 'board'],
+      ['measured/line.json', 'line'],
+    ]) {
+      await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
+      await writeFile(path.join(directory, file), text);
+    }
+    const files = await tree(directory);
+    const write = async (file) => {
+      using content = await openCourseContent(path.join(directory, file), root);
+      await content.write({ edited: true });
+    };
+    for (const refused of [
+      ...Object.keys(files),
+      ...[
+        '',
+        'courses/new.json',
+        'courses/sub/new.course.json',
+        'courses/raised.course.json',
+        'courses/a b.course.json',
+      ],
+    ]) {
+      if (refused === 'courses/mine.course.json') continue;
+      await assert.rejects(write(refused), (error) => error.diagnostics?.length > 0, refused);
+      assert.deepEqual(await tree(directory), files, refused);
+    }
+    await write('courses/mine.course.json');
+    await write('courses/new.course.json');
+    const written = await tree(directory);
+    assert.equal(written['courses/mine.course.json'], written['courses/new.course.json']);
+    assert.deepEqual(JSON.parse(written['courses/new.course.json']), { edited: true });
   });
 });
 

@@ -29,14 +29,10 @@ export function openContentToRead(command: string, root: URL = CONTENT_ROOT): Re
   const journal = path.join(directory, JOURNAL);
   if (existsSync(journal)) {
     close();
-    throw new AuthoringError([
-      {
-        kind: 'tool',
-        code: 'content_unsettled',
-        path: `/${path.relative(process.cwd(), journal)}`,
-        message: `A change of ${shown(directory)} was stopped part way; the next command that writes it settles it first`,
-      },
-    ]);
+    throw unsettled(
+      journal,
+      `A change of ${shown(directory)} was stopped part way; the next command that writes it settles it first`,
+    );
   }
   return Object.freeze({ store: directoryStore(root), [Symbol.dispose]: close });
 }
@@ -52,19 +48,18 @@ export function directoryStore(root: URL): ContentStore {
     if (!existsSync(at)) return [];
     return (
       (await readdir(at, { withFileTypes: true, recursive }))
-        // A name starting with a dot is the system's, a holder's or a change set's, never content (`CONTENT_PATH`).
-        .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+        .filter((entry) => entry.isFile())
         .map((entry) => path.relative(at, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
+        // A name starting with a dot is the system's, a holder's or a change set's, never content. Every other is
+        // listed, one no content may have too (`CONTENT_PATH`), for the compile to refuse (`requireKnownPlaces`).
+        .filter((file) => !/(^|\/)\./.test(file))
         .sort()
     );
   };
   return Object.freeze({
     read: async (path: string) => new Uint8Array(await readFile(new URL(path, root))),
     list: (directory: string) => files(directory, false),
-    paths: async (directory: string) =>
-      (await files(directory, true))
-        .map((file) => path.posix.join(directory, file))
-        .filter((file) => CONTENT_PATH.test(file)),
+    paths: async (directory: string) => (await files(directory, true)).map((file) => path.posix.join(directory, file)),
   });
 }
 
@@ -112,6 +107,30 @@ interface Journal {
   readonly entries: readonly JournalEntry[];
 }
 
+/** Whether `value` is a record as `applyChanges` writes it: nothing else says what may be put back or removed. */
+function isJournal(value: unknown): value is Journal {
+  const { state, entries } = (value ?? {}) as Partial<Journal>;
+  if ((state !== 'applying' && state !== 'applied') || !Array.isArray(entries)) return false;
+  const beside = (name: unknown, file: string, ending: string) =>
+    name === null ||
+    (typeof name === 'string' &&
+      name.startsWith(`${file}.`) &&
+      name.endsWith(ending) &&
+      /^[0-9a-f-]{36}$/.test(name.slice(file.length + 1, -ending.length)));
+  return (
+    entries.every((entry: Partial<JournalEntry> | null) => {
+      const { file, staged, kept } = entry ?? {};
+      return (
+        typeof file === 'string' &&
+        CONTENT_PATH.test(file) &&
+        beside(staged, file, '.new') &&
+        beside(kept, file, '.old') &&
+        (staged !== null || kept !== null)
+      );
+    }) && new Set(entries.map(({ file }: JournalEntry) => file)).size === entries.length
+  );
+}
+
 /** An I/O failure at a file, as a diagnostic naming it and its code, its cause kept. */
 export const ioFailure = (file: string, what: string, error: unknown) => {
   const named = path.isAbsolute(file) ? path.relative(process.cwd(), file) : file;
@@ -136,7 +155,10 @@ const HOLDER = /^\.content-holder-(\d+)-/;
 export interface OpenContent extends Disposable {
   /** The files as they are, no other command reading or writing them. */
   readonly store: ContentStore;
-  /** Apply a change set of the writer's own files: all of it, or, whatever fails or stops it, none. */
+  /**
+   * Apply a change set of the writer's own files: all of it, or, whatever fails or stops it, none. One is applied at a
+   * time: another asked for before it is done is refused, and changes nothing.
+   */
   apply(changes: readonly ContentChange[]): Promise<void>;
 }
 
@@ -155,7 +177,8 @@ export async function openContent(
 ): Promise<OpenContent> {
   const directory = fileURLToPath(root);
   const release = hold(directory, command, 'write');
-  let open = true;
+  let open = true,
+    applying = false;
   const close = () => {
     open = false;
     release();
@@ -170,6 +193,7 @@ export async function openContent(
     store: directoryStore(root),
     async apply(changes: readonly ContentChange[]) {
       if (!open) throw new Error(`${command} no longer has ${shown(directory)} open to write`);
+      if (applying) throw new Error(`${command} is still applying a change set of ${shown(directory)}`);
       const refused = changes.flatMap(({ path: file }) => {
         const message = !CONTENT_PATH.test(file)
           ? `${file} is not a path under content/`
@@ -179,11 +203,16 @@ export async function openContent(
         return message === null ? [] : [{ kind: 'tool', code: 'invalid_input', path: `/${file}`, message }];
       });
       if (refused.length) throw new AuthoringError(refused);
-      await applyChanges(changes, directory, files).catch((error: unknown) => {
+      applying = true;
+      try {
+        await applyChanges(changes, directory, files);
+      } catch (error) {
         // What could not be undone or finished is settled by the next opening alone, so nothing is written over its record.
         if (error instanceof UnsettledError) close();
         throw error;
-      });
+      } finally {
+        applying = false;
+      }
     },
     [Symbol.dispose]: close,
   });
@@ -262,8 +291,12 @@ function textOf(file: string): string | null {
   }
 }
 
-/** A directory as a message names it. */
-const shown = (directory: string) => path.relative(process.cwd(), directory) || '.';
+/** A file or directory as a message names it. */
+const shown = (file: string) => path.relative(process.cwd(), file) || '.';
+
+/** The refusal of a command that finds the record `journal` and cannot go on for it. */
+const unsettled = (journal: string, message: string) =>
+  new AuthoringError([{ kind: 'tool', code: 'content_unsettled', path: `/${shown(journal)}`, message }]);
 
 /** A change set whose record is still there: it could not be undone, or not finished. */
 class UnsettledError extends AuthoringError {}
@@ -371,6 +404,15 @@ async function applyChanges(changes: readonly ContentChange[], directory: string
   });
 }
 
+/** The JSON value of a record's `text`, or undefined where it is none. */
+function parsed(text: Uint8Array): unknown {
+  try {
+    return JSON.parse(new TextDecoder().decode(text)) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function writeJournal(file: string, journal: Journal, files: ChangeFiles) {
   try {
     await files.writeFile(`${file}.new`, JSON.stringify(journal));
@@ -412,19 +454,25 @@ async function finish(journal: string, entries: readonly JournalEntry[], files: 
   await files.rm(journal);
 }
 
-/** A change set left unfinished under the root: undone when it was still applying, finished when it was applied. */
+/**
+ * A change set left unfinished under the root: undone when it was still applying, finished when it was applied. A record
+ * that is not one (`isJournal`) is refused, and nothing is touched, itself included.
+ */
 async function settleUnfinished(journal: string, files: ChangeFiles) {
-  let text: Uint8Array;
+  const text = await files.readFile(journal).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return null;
+    throw ioFailure(journal, 'read', error);
+  });
+  const found = text === null ? null : parsed(text);
+  if (found !== null && !isJournal(found))
+    throw unsettled(
+      journal,
+      `${shown(journal)} is not the record of a change set, so what it left is not known: nothing was changed`,
+    );
   try {
     // A record stopped while it was written is no record.
     await files.rm(`${journal}.new`);
-    text = await files.readFile(journal);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
-    throw ioFailure(journal, 'read', error);
-  }
-  const found = JSON.parse(new TextDecoder().decode(text)) as Journal;
-  try {
+    if (!found) return;
     if (found.state === 'applied') await finish(journal, found.entries, files);
     else await undo(journal, found.entries, files);
   } catch (error) {
