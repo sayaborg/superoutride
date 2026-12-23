@@ -108,8 +108,6 @@ interface ClassLevel {
   readonly nx: number;
   readonly nz: number;
   readonly rows: Float64Array;
-  /** Each class's nonzero offsets. */
-  readonly nonzero: readonly Int32Array[];
   readonly held: Uint8Array;
   /** The nodes whose rows are their own (the walls' preconditioner's), not their class's. */
   readonly own?: OwnRows;
@@ -138,7 +136,7 @@ type Level = ClassLevel | StoredLevel;
 const classOf = (i: number, n: number) => (i < 2 ? i : i >= n - 2 ? 4 - (n - 1 - i) : 2);
 
 /** The energy's Hessian rows on a grid of `spacing`, by class: `Σ 2 w c cᵀ` over its edges, triples and cells. */
-function classRows(spacing: number, tension: number): { rows: Float64Array; nonzero: Int32Array[] } {
+function classRows(spacing: number, tension: number): Float64Array {
   const n = 9;
   const assembled = new Float64Array(n * n * STENCIL);
   const add = (nodes: readonly number[], weight: number) => {
@@ -159,17 +157,12 @@ function classRows(spacing: number, tension: number): { rows: Float64Array; nonz
     }
   const representative = [0, 1, 4, 7, 8];
   const rows = new Float64Array(STENCIL * STENCIL);
-  const nonzero: Int32Array[] = [];
   for (let cz = 0; cz < 5; cz++)
     for (let cx = 0; cx < 5; cx++) {
-      const c = cz * 5 + cx;
       const from = (representative[cz]! * n + representative[cx]!) * STENCIL;
-      rows.set(assembled.subarray(from, from + STENCIL), c * STENCIL);
-      const list: number[] = [];
-      for (let d = 0; d < STENCIL; d++) if (d !== CENTRE && rows[c * STENCIL + d] !== 0) list.push(d);
-      nonzero.push(Int32Array.from(list));
+      rows.set(assembled.subarray(from, from + STENCIL), (cz * 5 + cx) * STENCIL);
     }
-  return { rows, nonzero };
+  return rows;
 }
 
 /** Node `k`'s row of `level` into `out`, zero where it reaches beyond the grid. */
@@ -493,8 +486,8 @@ function restrict(fine: Level, residual: Float64Array, coarse: Level, out: Float
     }
 }
 
-/** `out += P̃ values`, bilinear from the coarse nodes, on the free fine nodes, or with `full` on every one. */
-function prolong(coarse: { nx: number }, values: Float64Array, fine: Level, out: Float64Array, full = false) {
+/** `out += P̃ values`, bilinear from the coarse nodes, on the free fine nodes. */
+function prolong(coarse: { nx: number }, values: Float64Array, fine: Level, out: Float64Array) {
   const { nx, nz, held } = fine;
   const cnx = coarse.nx;
   for (let j = 0; j < nz; j++) {
@@ -502,7 +495,7 @@ function prolong(coarse: { nx: number }, values: Float64Array, fine: Level, out:
       oddZ = j & 1;
     for (let i = 0; i < nx; i++) {
       const k = j * nx + i;
-      if (!full && held[k]) continue;
+      if (held[k]) continue;
       const I = i >> 1,
         c = J * cnx + I;
       let value: number;
@@ -680,8 +673,7 @@ export function fieldExtension(
   const { nx, nz } = grid;
   const n = nx * nz;
   if (!held.includes(1)) return () => {};
-  const { rows, nonzero } = classRows(grid.spacing, tension);
-  const level: ClassLevel = { kind: 'class', nx, nz, rows, nonzero, held };
+  const level: ClassLevel = { kind: 'class', nx, nz, rows: classRows(grid.spacing, tension), held };
   const hierarchy = buildHierarchy(level);
   const r = new Float64Array(n),
     z = new Float64Array(n),
@@ -1301,9 +1293,8 @@ interface CoarserSolution {
 
 /**
  * The terrain's heights and walls, coarse to fine; `progress` hears each step. Every node's height is below or at its
- * ribbons'. At each spacing the heights (by the active set) and the walls (by `settleWalls`) are solved in turn until
- * the walls stay. The grid spans `leastExtent` each way (`chooseMapGrid`); one none of whose nodes lies on a ribbon is
- * refused (`RangeError`).
+ * ribbons'. At each spacing the heights and the walls are solved together by the active set (`solveLevel`). The grid
+ * spans `leastExtent` each way (`chooseMapGrid`); one none of whose nodes lies on a ribbon is refused (`RangeError`).
  */
 export function solveTerrain(
   problem: TerrainProblem,
@@ -1351,8 +1342,8 @@ export function solveTerrain(
         pull[k] = lambda * area * problem.count[f]!;
       }
     const x = new Float64Array(n);
-    const { rows, nonzero } = classRows(grid.spacing, tension);
-    const level: ClassLevel = { kind: 'class', nx, nz, rows, nonzero, held: new Uint8Array(n) };
+    const rows = classRows(grid.spacing, tension);
+    const level: ClassLevel = { kind: 'class', nx, nz, rows, held: new Uint8Array(n) };
     // The walls, standing at first where the coarser's stand, and the heights carried across them.
     const J = previous
       ? finerWalls(previous.sides, previous.walls, previous.nx, sides, nx)
