@@ -318,7 +318,10 @@ it reads small and far away):
 - **LTD Country Squire of 1979**: the woodgrain, one brown of two steps; the window rings; the silver rack among the
   greys. Not decided: the traffic it joins and its weight.
 - **Supra Turbo of 1987**: the brake lamps (outside the dividers, and the wing's lamp); the panes ringed in matte black.
-- **300ZX Turbo of 1984 and its police car**: the brake lamps (the upper row); the police car's star, `JALECO` and roof
+- **300ZX Turbo of 1986 and its police car**: both still wear pictures of the 1984 car. When K's 1986 models are baked, the
+  sets, their names and their colors become 1986's (REGATTA RED and MINT WHITE ended with 1985: the year's are HOT RED,
+  SUPER WHITE and others, [xenonzcar.com's chart](https://www.xenonzcar.com/z31/colorchart.php)), and the 1984 sets go. Its
+  weight has no source of Nissan's. On the present pictures: the brake lamps (the upper row); the police car's star, `JALECO` and roof
   lamp, drawn by the stage auditor after the original's pictures, not copied.
 - **Sedan deVille of 1980 and its police car**: the eight colors of body and roof; the fenders over the tyres; the
   police car's white doors, roof and pillars, star, `JALECO` and roof lamp.
@@ -361,7 +364,7 @@ A series' traffic is of two kinds, the ordinary in its lanes and cars driven har
 - For K to set by driving: how dense and how fast the traffic on the line is, 150 km/h for now.
 - TURBO OUTRUN: the police Nova of 1975 (`CHEVROLET_NOVA_POLICE_1975`) chases the player. No vehicle chases the player,
   and the rules of a chasing car are not designed.
-- CISCO HEAT, whose series is not made: the player drives `NISSAN_300ZX_TURBO_POLICE_1984` or
+- CISCO HEAT, whose series is not made: the player drives `NISSAN_300ZX_TURBO_POLICE_1986` or
   `CADILLAC_SEDAN_DEVILLE_POLICE_1980`; its rivals are police cars of the same two, and so is its traffic on the line;
   no traffic drives its lanes. Parked cars stand on its streets: `PONTIAC_FIREBIRD_TRANS_AM_1979`,
   `FORD_LTD_COUNTRY_SQUIRE_1979`, `FORD_ECONOLINE_E_150_1983`, `FORD_F_700_1980`, `MERCEDES_BENZ_240D_1977` and

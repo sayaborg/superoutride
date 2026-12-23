@@ -3,7 +3,7 @@
   "version": 8,
   "form": "car",
   "selectionOrder": 53,
-  "mechanics": "NISSAN_300ZX_TURBO_1984",
+  "mechanics": "NISSAN_300ZX_TURBO_1986",
   "visuals": {
     "spriteSet": "nissan-300zx-turbo-police-1984",
     "palette": "red-and-white",
@@ -15,15 +15,15 @@
       "green-and-white": "GREEN & WHITE"
     }
   },
-  "sound": "NISSAN_300ZX_TURBO_1984",
+  "sound": "NISSAN_300ZX_TURBO_1986",
   "metadata": {
     "manufacturer": "Nissan",
     "model": "300ZX Turbo Police Car",
-    "period": "1984",
+    "period": "1986",
     "engine": "V6T",
     "engineKind": "4-stroke",
     "officialLabel": "300ZX Police",
     "selectedSpecification": ["VG30ET 3.0 L", "5MT", "3.545 axle"],
-    "physicsAnchor": { "modelYear": "1984", "market": "US" }
+    "physicsAnchor": { "modelYear": "1986", "market": "US" }
   }
 }
