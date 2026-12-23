@@ -3,7 +3,7 @@
  * record's picture, its nearest line of the road ROMs (`jaleco/road-lines`), as its road CPU picks it, and its lines'
  * paints, their surface the pen they cover most; the table found by the instruction that reads it.
  */
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { LINES, lineRuns, paintedRuns, roadPictureOf, type PaintedRun } from '../jaleco/road-lines.js';
 import type { RoadPicture } from '../shared/two-roads.js';
@@ -25,7 +25,7 @@ export function nearestLine(program: Uint8Array, kind: number): number {
     'the kinds of many lines (cmpi.w, addi.w)',
   );
   if (below !== MANY_LINES) throw romDiffers(`The road CPU takes many lines below kind ${below}`);
-  const line = word(program, 0x1992 + ((disp << 16) >> 16) + kind) + (kind < below ? more : 0);
+  const line = word(program, 0x1992 + signedWord(disp) + kind) + (kind < below ? more : 0);
   if (!(kind % 2 === 0 && line < LINES)) throw romDiffers(`A plan record's picture ${kind} lies past the road ROMs`);
   return line;
 }

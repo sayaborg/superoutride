@@ -7,7 +7,7 @@
  * instruction that reads it ([`BoardSkies`]).
  */
 import type { BoardSkyKnot } from './board-stage.js';
-import { instruction, long, sword, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { SkyBand, SkyBands } from '../shared/sky-baking.js';
 import {
@@ -78,7 +78,7 @@ function sceneTable(main: Uint8Array, board: BoardSkies, plane: Plane) {
   const [lea, step] = [board.scenes[plane], board.sizes[plane]];
   const [disp] = instruction(main, lea, [0x41fa, null], "a plane's scenes (lea pc)");
   const [size] = instruction(main, step, [0x06ae, 0x0000, null, 0x0006], "a scene's record's size (addi.l)");
-  return { at: lea + 2 + ((disp << 16) >> 16), size };
+  return { at: lea + 2 + signedWord(disp), size };
 }
 
 /**

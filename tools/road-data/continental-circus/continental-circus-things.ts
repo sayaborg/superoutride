@@ -9,7 +9,7 @@
  * its distance's line 0x7F, the only such line its own car's (`CAR_DISTANCE`), where a lateral or a height over that
  * distance is a pixel.
  */
-import { instruction, long, sword, u8, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, sword, u8, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { BIG_SPRITE } from '../taito/z-sprites.js';
 import { CAR_DISTANCE, carLimit, xPixels } from './continental-circus-road-picture.js';
@@ -99,7 +99,7 @@ function checkDescriptions(sub: Uint8Array) {
   instruction(sub, 0x2d60, [0xb6a8, 0x0014, 0x6e60, 0xb6a8, 0x0018, 0x6f5a], "the car's x it hits (cmp.l, bgt, ble)");
   const [lh, ll] = instruction(sub, 0x6c02, [0x41f9, null, null, 0x4244, 0x1830, 0x0000], "a distance's line (lea)");
   const [zoomsAfter] = instruction(sub, 0x6c10, [0x41fa, null, 0x3630, 0x4000], "the lines' zooms (lea, pc, move.w)");
-  const zooms = 0x6c12 + ((zoomsAfter << 16) >> 16);
+  const zooms = 0x6c12 + signedWord(zoomsAfter);
   instruction(sub, 0x6c36, [0x83c0, 0x85c0], 'the lateral and the height over the distance (divs.w)');
   instruction(sub, 0x6c42, [0x3c03, 0xe24e, 0x9246, 0xd446], 'half the zoom left and down (lsr.w, sub.w, add.w)');
   instruction(sub, 0x6cbe, [0xd243, 0x5241], 'the next column, the zoom and a pixel on (add.w, addq.w)');

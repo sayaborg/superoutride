@@ -4,7 +4,7 @@
  * and arcs and a 3D road of straights and vertical arcs, held by the road CPU that draws it, read where an original's
  * road CPUs hold them (`RoadTablesAt`); each table found by the instruction that reads it.
  */
-import { instruction, long, sword, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 
 /** The board's two roads: road N the Nth road CPU's, which it draws from its stage's tables. */
@@ -86,7 +86,7 @@ function stageTable(program: Uint8Array, tables: RoadTablesAt, road: RoadNumber)
     [0x41fa, null, 0xe940, 0xd0c0, 0x2258, 0x2458, 0x2858, 0x2a58],
     "a road's stage tables (lea, asl.w #4)",
   );
-  return at + 2 + ((disp << 16) >> 16);
+  return at + 2 + signedWord(disp);
 }
 
 /** A table's starts from `at`, up to `end`: increasing, ending at one no later than the one before or at 0xFFFFFFFF. */

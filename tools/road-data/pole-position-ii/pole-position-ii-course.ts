@@ -3,7 +3,7 @@
  * its conversion, each course's lap from its curve table laid out by the shared `circuit-layout`.
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
-import { instruction } from '../cpu/program-words.js';
+import { instruction, signedWord } from '../cpu/program-words.js';
 import { limitBodies } from '../shared/limit-bodies.js';
 import { curvePlan, curveRuns, onceRound, type CurveInterval, type CurveLap } from '../shared/curve-plan.js';
 import { CoursePath } from '../shared/course-path.js';
@@ -119,14 +119,16 @@ function readGrid(p: PolePositionII) {
   const [first] = instruction(p.second, 0x06ae, [0x4db5, 0x0006, null], "a row's first lateral");
   const [firstX] = instruction(p.second, 0x0650, [0x4d05, 0x8188, null], "the player's x in a row's first place");
   const [secondX] = instruction(p.second, 0x06b6, [0x4d05, 0x8188, null], "the player's x in a row's second place");
-  const word = (w: number) => (w << 16) >> 16;
-  if (Math.sign(word(first!)) === Math.sign(word(firstX!)) || Math.sign(word(second!)) === Math.sign(word(secondX!)))
+  if (
+    Math.sign(signedWord(first!)) === Math.sign(signedWord(firstX!)) ||
+    Math.sign(signedWord(second!)) === Math.sign(signedWord(secondX!))
+  )
     throw romDiffers("The player's x at GO does not stand on its place's side");
   return {
     /** Slot k's place, units behind the line, and its lateral. */
     behind: (k: number) => Math.floor(k / 2) * row!,
-    lateral: (k: number) => word(k % 2 === 0 ? first! : second!),
-    x: [word(firstX!), word(secondX!)] as const,
+    lateral: (k: number) => signedWord(k % 2 === 0 ? first! : second!),
+    x: [signedWord(firstX!), signedWord(secondX!)] as const,
   };
 }
 

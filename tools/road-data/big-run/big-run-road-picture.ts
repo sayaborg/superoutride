@@ -4,7 +4,7 @@
  * its rows' colors take along the road; and each road layer's palette as a stage loads it. Each table found by the
  * instruction that reads it.
  */
-import { entries, instruction, long, word } from '../cpu/program-words.js';
+import { entries, instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { PENS, rgb555Of } from '../jaleco/palette.js';
 import type { RoadNumber } from '../jaleco/road-tables.js';
@@ -42,7 +42,7 @@ export function nearestLine(program: Uint8Array, road: RoadNumber, kind: number,
   if (kind === ONE_LINE)
     return variant === BLACK_VARIANT ? black : variant === CLEAR_VARIANT ? clear : town ? townLine : desertLine;
   if (kind % 2 !== 0) throw romDiffers(`A plan record's picture ${kind} is no table's word`);
-  const line = base + ((word(program, at + 0x44 + ((disp << 16) >> 16) + kind) << 16) >> 16);
+  const line = base + sword(program, at + 0x44 + signedWord(disp) + kind);
   if (line < 0 || line >= LINES) throw romDiffers(`A plan record's picture ${kind} lies past the road ROMs`);
   return line;
 }
@@ -104,7 +104,7 @@ const words = (main: Uint8Array, at: number, pens: number) =>
 function leaAt(main: Uint8Array, at: number, what: string) {
   if (word(main, at) === 0x41fa) {
     const [disp] = instruction(main, at, [0x41fa, null], what);
-    return at + 2 + ((disp << 16) >> 16);
+    return at + 2 + signedWord(disp);
   }
   const [high, low] = instruction(main, at, [0x41f9, null, null], what);
   return high * 0x10000 + low;

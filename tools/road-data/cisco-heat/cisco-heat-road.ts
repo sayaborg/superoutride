@@ -3,7 +3,7 @@
  * its road CPUs hold the board's (`jaleco/road-tables`), the stretches its main program holds the car on a road over,
  * each stage's goal and checkpoint, and a road position's length; each table found by the instruction that reads it.
  */
-import { instruction, long, sword, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import { heldStretches, type HeldStretch, type RoadNumber, type RoadTablesAt } from '../jaleco/road-tables.js';
 import { metresAPosition } from '../shared/road-position.js';
 import { STAGES } from './cisco-heat-backgrounds.js';
@@ -58,7 +58,7 @@ function stageLong(main: Uint8Array, at: number, what: string, stage: number): n
   if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))
     throw new RangeError(`CISCO HEAT has no stage ${stage}`);
   const [disp] = instruction(main, at, [0x41fa, null], `${what} (lea pc)`);
-  return long(main, at + 2 + ((disp << 16) >> 16) + 4 * stage);
+  return long(main, at + 2 + signedWord(disp) + 4 * stage);
 }
 
 /**
@@ -102,7 +102,7 @@ export function ciscoHeatHeld(main: Uint8Array, stage: number): readonly HeldStr
   instruction(main, 0x221e, [0xe940], 'a stage of 16 bytes (asl.w #4)');
   instruction(main, 0x5d92, [0x2d58, 0x0058, 0x2d50, 0x005c], "the roads' lists (+0x58, +0x5C)");
   instruction(main, 0x7718, [0x206e, 0x0058, 0x3028, 0x0008, 0x0800, 0x0001], "road 1's hold (btst #1)");
-  return heldStretches(main, 0x2210 + ((disp << 16) >> 16), stage);
+  return heldStretches(main, 0x2210 + signedWord(disp), stage);
 }
 
 /** Why the car changes road where it does: the stage's start, a hold, the two roads at one place, or a corner. */
@@ -169,7 +169,7 @@ export function ciscoHeatCarRoads(
   instruction(main, 0x5bc2, [0x3d7c, 0x0001, 0x0014], 'road 1 where negative');
   instruction(main, 0x2238, [0x23f0, 0x1000, 0x000f, 0x0504], "the stage's grid ($f0504)");
   const grid = stageLong(main, 0x222a, 'the starting grids', stage);
-  const place = grid + sword(main, 0x5b96 + ((places << 16) >> 16) + 2 * GRID_PLACE);
+  const place = grid + sword(main, 0x5b96 + signedWord(places) + 2 * GRID_PLACE);
   instruction(main, 0x76ee, [0x4a79, 0x000f, 0x025e, 0x6600], 'no corner taken (tst.w $f025e)');
   instruction(main, 0x7738, [0x3039, 0x0009, 0x03ae, 0x0440, 0x0180], "road 2's centre from the middle ($903ae)");
   instruction(main, 0x7748, [0x3239, 0x0009, 0x83ae, 0x0441, 0x0180], "road 1's centre from the middle ($983ae)");
@@ -180,7 +180,7 @@ export function ciscoHeatCarRoads(
   instruction(main, 0x6260, [0x33fc, 0x0001, 0x000f, 0x025e, 0x33fc, 0x0001, 0x000f, 0x3194], 'taken on road 1');
   instruction(main, 0x6382, [0x3d7c, 0x0001, 0x0014, 0x4279, 0x000f, 0x025e], 'its turn ends on road 1');
   instruction(main, 0x6396, [0x33fc, CORNER_TICKS, 0x000f, 0x026e], "its rule's ticks after it");
-  const table = 0x2210 + ((disp << 16) >> 16) + 16 * stage;
+  const table = 0x2210 + signedWord(disp) + 16 * stage;
   // Road 2's plan list: its starts and flags, to the next list.
   const plan2: { start: number; flags: number }[] = [];
   for (let at = long(main, table + 4); at + PLAN_BYTES <= long(main, table + 8); at += PLAN_BYTES)
@@ -254,7 +254,7 @@ export function ciscoHeatRightAngles(main: Uint8Array, stage: number): readonly 
   instruction(main, 0x221e, [0xe940], '16 bytes a stage (asl.w #4)');
   instruction(main, 0x6222, [0x3229, 0x000a, 0x0241, 0x4000], "a record's mark (move.w $a(a1), andi.w #$4000)");
   instruction(main, 0x6276, [0x3229, 0x000a, 0x0241, 0x0800], 'its side (move.w $a(a1), andi.w #$800)');
-  const table = 0x2210 + ((disp << 16) >> 16) + 16 * stage;
+  const table = 0x2210 + signedWord(disp) + 16 * stage;
   const [first, second] = [long(main, table), long(main, table + 4)];
   const angles: CiscoHeatRightAngle[] = [];
   for (let at = first; at + 12 <= second; at += 12) {

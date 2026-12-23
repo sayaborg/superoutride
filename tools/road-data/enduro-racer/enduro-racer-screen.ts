@@ -6,7 +6,7 @@
 import { romDiffers } from '../shared/conversion-errors.js';
 import { readHills, type Hill, bikeAhead } from './enduro-racer-road.js';
 import type { EnduroRacerPrograms } from './enduro-racer-rom.js';
-import { instruction, shiftCount, sword, word } from '../cpu/program-words.js';
+import { instruction, shiftCount, signedWord, sword, word } from '../cpu/program-words.js';
 
 /** The normal path's cycle, positions: its slope table is indexed by the position's low byte. */
 export const CYCLE = 256;
@@ -101,8 +101,6 @@ function readingCamera(distances: readonly number[], rows: number) {
   return fit((lower + upper) / 2);
 }
 
-const s16 = (v: number) => (v << 16) >> 16;
-
 /** The tables and the rows the screen is drawn from, each found by the instruction that names it. */
 export interface EnduroRacerScreen {
   /** The slope table T. */
@@ -167,16 +165,16 @@ export function readEnduroRacerScreen(programs: EnduroRacerPrograms): EnduroRace
 export function normalWords(slopes: readonly number[], position: number): Int16Array {
   const low = position & 0xff;
   const buf = Array.from({ length: WORDS }, (_, i) =>
-    s16(slopes[low + 4 * i]! + slopes[low + 4 * i + 1]! + slopes[low + 4 * i + 2]! + slopes[low + 4 * i + 3]!),
+    signedWord(slopes[low + 4 * i]! + slopes[low + 4 * i + 1]! + slopes[low + 4 * i + 2]! + slopes[low + 4 * i + 3]!),
   );
-  const d3 = s16(buf[0]! + buf[1]! + buf[2]! + buf[3]!) >> 6;
+  const d3 = signedWord(buf[0]! + buf[1]! + buf[2]! + buf[3]!) >> 6;
   const out = new Int16Array(WORDS);
   let d2 = 0;
   buf.forEach((b, i) => {
-    let word = s16(LEVEL_WORD - b - d2);
+    let word = signedWord(LEVEL_WORD - b - d2);
     if (-LEAST_WORD <= word && word <= LEAST_WORD) word = word >= 0 ? LEAST_WORD : -LEAST_WORD;
     out[WORDS - 1 - i] = word;
-    d2 = s16(d2 + d3);
+    d2 = signedWord(d2 + d3);
   });
   return out;
 }
@@ -193,7 +191,7 @@ const HILL_WORDS = 7;
 export function hillWords(hill: Hill): { readonly words: readonly Int16Array[]; readonly end: number } {
   const buf = Array.from({ length: WORDS }, () => LEVEL_WORD);
   const ramp = (step: number) => {
-    for (let i = HILL_WORDS - 1, d = step; i >= 0; i--, d *= 2) buf[i] = s16(buf[i]! + d);
+    for (let i = HILL_WORDS - 1, d = step; i >= 0; i--, d *= 2) buf[i] = signedWord(buf[i]! + d);
   };
   const shown = () => Int16Array.from(buf, (x) => (x < 0 && x > -LEAST_WORD ? -LEAST_WORD : x));
   const words = [shown()];
@@ -232,16 +230,16 @@ export const ROW_PARTS = 128;
 /**
  * Each laid line's row (`ROAD_LINES`, near to far) for 16 words (S 0x6E6): the road from `top` to `bottom` in 16
  * segments, the farthest first. Σ the words' 16-bit sum; d2 = Σ shifted right 6 bits (1 where 0); d1 = ((bottom − top)
- * × 128) ÷ d2 to a signed 16-bit value; segment j spans s16((word j × d1) shifted right 6 bits) ÷ 128 rows; line r in
+ * × 128) ÷ d2 to a signed 16-bit value; segment j spans signedWord((word j × d1) shifted right 6 bits) ÷ 128 rows; line r in
  * segment min(15, ⌊(r − 1)/8⌋), linear between its ends.
  */
 export function lineRows(words: Int16Array, top: number, bottom: number): Float64Array {
   let sum = 0;
-  for (const w of words) sum = s16(sum + w);
+  for (const w of words) sum = signedWord(sum + w);
   const d2 = sum >> 6 || 1;
-  const d1 = s16(Math.trunc(((bottom - top) * ROW_PARTS) / d2));
+  const d1 = signedWord(Math.trunc(((bottom - top) * ROW_PARTS) / d2));
   const ends = [0];
-  for (const w of words) ends.push(ends.at(-1)! + s16(Math.floor((w * d1) / 64)) / ROW_PARTS);
+  for (const w of words) ends.push(ends.at(-1)! + signedWord(Math.floor((w * d1) / 64)) / ROW_PARTS);
   const y = ends.map((e) => top + e);
   return ROAD_LINES.map((r) => {
     const j = Math.min(WORDS - 1, Math.floor((r - 1) / 8)),

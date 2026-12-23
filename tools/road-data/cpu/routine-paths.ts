@@ -4,7 +4,7 @@
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { encodedLength, onlyTests } from './instructions-68000.js';
-import { word } from './program-words.js';
+import { sword, word } from './program-words.js';
 
 /** No routine reaches more instructions than this: past it, the address is not a routine's. */
 const MOST_INSTRUCTIONS = 4096;
@@ -22,10 +22,10 @@ function nextInstructions(p: Uint8Array, a: number): number[] {
   if (op === 0x4e75 || (op & 0xffc0) === 0x4ec0) return [];
   const following = a + instructionLength(p, a);
   if (op >> 12 === 6 && ((op >> 8) & 15) !== 1) {
-    const target = a + 2 + (op & 0xff ? (op << 24) >> 24 : (word(p, a + 2) << 16) >> 16);
+    const target = a + 2 + (op & 0xff ? (op << 24) >> 24 : sword(p, a + 2));
     return ((op >> 8) & 15) === 0 ? [target] : [target, following];
   }
-  if ((op & 0xf0f8) === 0x50c8) return [a + 2 + ((word(p, a + 2) << 16) >> 16), following];
+  if ((op & 0xf0f8) === 0x50c8) return [a + 2 + sword(p, a + 2), following];
   return [following];
 }
 

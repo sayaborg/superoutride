@@ -355,3 +355,33 @@ test('a second road that meets P again by a jump keeps its own arcs over its par
   assert.ok(Math.hypot(at.x - (2000 + 5000 * Math.sin(0.6)), at.y - 5000 * (1 - Math.cos(0.6))) < 1e-6);
   assert.equal(road.lateralAt(6000), 0);
 });
+
+test("a jump spread over an arc and a straight turns alike however the straight's records are cut", () => {
+  const records = table(
+    [
+      { start: 0, radius: 3000, side: 'left' },
+      { start: 2000, radius: 0, side: 'left' },
+    ],
+    4000,
+    0.3,
+    { 1: 0.2 },
+  );
+  const whole = arcPlan(records, 4000, METRES, LEAST, LIMITS);
+  const [turn] = whole.turns;
+  const cut = 2000 + Math.floor((turn.to - 2000) / 2);
+  const before = records[1];
+  const reach = cut - 2000;
+  const second = {
+    ...before,
+    start: cut,
+    x: before.x + reach * Math.cos(before.heading),
+    y: before.y + reach * Math.sin(before.heading),
+  };
+  const parted = arcPlan([...records, second], 4000, METRES, LEAST, LIMITS);
+  const sum = (plan) => plan.elements.reduce((s, e) => s + e.turn, 0);
+  assert.deepEqual(
+    parted.elements.map((e) => [e.from, e.to]),
+    whole.elements.map((e) => [e.from, e.to]),
+  );
+  assert.ok(Math.abs(sum(parted) - sum(whole)) < 1e-12);
+});

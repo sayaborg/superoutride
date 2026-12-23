@@ -174,7 +174,7 @@ export function arcPlan(
     const before = elements.at(-1);
     // A turn's halves over two straights: one element, its turn the jump's.
     const halves = of !== undefined && cut[k - 1]?.of === of && own === 0 && cut[k - 1]!.own === 0;
-    if (halves) elements[elements.length - 1] = { from: before!.from, to: e.to, turn: of.turn };
+    if (halves) elements[elements.length - 1] = { from: before!.from, to: e.to, turn: before!.turn + e.turn };
     else if (e.turn === 0 && before?.turn === 0) elements[elements.length - 1] = { ...before, to: e.to };
     else elements.push(e);
   }
@@ -376,7 +376,7 @@ export function secondRoad(
     partings.push({ from, to, meets, jumps, miss, walk, dx, dy });
     j = k;
   }
-  const partingAt = (s: number) => partings.find((g) => g.from <= s && s < g.to);
+  const partingAt = (s: number) => partings.find((g) => g.from <= s && (s < g.to || !g.meets));
   /** The second's pose at its own station `s`: P's where the two are one; its own, its miss spread, where they part. */
   const pose = (s: number): Pose => {
     const g = partingAt(s);

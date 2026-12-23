@@ -3,7 +3,7 @@
  * the courses' names, curve tables and road pictures, the lap and its line, the race's laps, the road's tiles and
  * colors, and an interval's length; each found by the instructions that read it.
  */
-import { instruction, long, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { metresAPosition } from '../shared/road-position.js';
 import { FRAMES_A_SECOND, paletteAddress } from '../namco-system-2/display.js';
@@ -150,8 +150,10 @@ export function readGrid(p: FinalLap2) {
   instruction(p.master, 0x5cd0, [0x906e, 0x0104], "an object's x from the car's");
   instruction(p.master, 0xd7fc, [0x3358, 0x0002], "an object's x from its lateral");
   const line = readLine(p);
-  const word = (w: number) => (w << 16) >> 16;
-  return (k: number) => ({ behind: line - (first! + word(step!) * k), x: word(k % 2 === 0 ? even! : odd!) });
+  return (k: number) => ({
+    behind: line - (first! + signedWord(step!) * k),
+    x: signedWord(k % 2 === 0 ? even! : odd!),
+  });
 }
 
 /**

@@ -4,7 +4,7 @@
  * beside the road, from the bounds the master reads in its road picture's row two steps ahead, each found by the
  * instructions that read it.
  */
-import { instruction, long } from '../cpu/program-words.js';
+import { instruction, long, signedWord } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
 import { COURSES, type RoadPictures, roadPicturesTable } from './final-lap-2-road.js';
@@ -14,8 +14,6 @@ export interface StepLimits {
   readonly left: number;
   readonly right: number;
 }
-
-const signed = (v: number) => (v << 16) >> 16;
 
 /**
  * The player's car's limits as the master holds them: its 0x6382 calls 0x61B6 (0x638C) and 0x6B18 (0x63BC) with a0 its
@@ -138,10 +136,10 @@ export function limitsReader(p: FinalLap2, roads: RoadPictures) {
       const row = roads.rows[course]![(s + 2) & 0xfff]!;
       let k = 0;
       while (k < row.length && row[k] === 0) k++;
-      if (k === row.length) return { left: signed(left!) - inside!, right: signed(empty!) + outside! };
+      if (k === row.length) return { left: signedWord(left!) - inside!, right: signedWord(empty!) + outside! };
       let r = 0;
       while (row[row.length - 1 - r] === 0) r++;
-      return { left: signed(left!) + step! * k - inside!, right: signed(right!) - step! * r + outside! };
+      return { left: signedWord(left!) + step! * k - inside!, right: signedWord(right!) - step! * r + outside! };
     },
   };
 }

@@ -4,7 +4,7 @@
  * objects standing at a stage's start.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
-import { instruction, long, sword, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import { routineInstructions, routineRuns, routineSetsBefore } from '../cpu/routine-paths.js';
 import { readColors } from '../out-run-hardware/road-tables.js';
 import type { SpriteSize } from '../sega-16/sprite-pixels.js';
@@ -377,7 +377,7 @@ interface Drawing {
 /** The target of the `bra.w` or `beq.w` (`op`) at `at`. */
 function branch(main: Uint8Array, at: number, op: 0x6000 | 0x6700, what: string) {
   const [displacement] = instruction(main, at, [op, null], what);
-  return at + 2 + ((displacement! << 16) >> 16);
+  return at + 2 + signedWord(displacement!);
 }
 /** The routine a handler sets at `at` (`move.l #routine, $2(a0)`). */
 function setRoutine(main: Uint8Array, at: number) {

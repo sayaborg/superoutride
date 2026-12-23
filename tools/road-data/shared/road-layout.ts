@@ -178,7 +178,7 @@ export function layRoad(options: RoadLayout): {
         weather: [],
         gates: [
           ...(first ? [startGate(positionAt, options.grids)] : []),
-          ...sectionGates(stations, from, options.checkpoints, finish),
+          ...sectionGates(stations, span, options.checkpoints, finish),
           ...(parts.joinings ?? []),
         ],
         parting: parts.parting ?? null,

@@ -4,7 +4,7 @@
  * layer's picture of one half of the road from P outward, its lines, its edge's two bands and the ground beyond, each
  * found by the instructions that read it.
  */
-import { instruction, long, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { tilePen } from '../taito/tc0100scn.js';
 import { LANE_METRES } from '../shared/shared-constants.js';
@@ -149,7 +149,7 @@ export function topSpeedForkPicture(main: Uint8Array, gfx: Uint8Array) {
       [0x33fc, null, 0x0040, 0x10f4, 0x33fc, null, 0x0040, 0x10f6],
       "a gap's pixels, left and right (move.w)",
     );
-    const leftward = -((l << 16) >> 16);
+    const leftward = -signedWord(l);
     if (leftward < 0 || r > 0x7fff) throw romDiffers('A gap moves a half inward');
     return { record: (0x30000 + position) >> RECORD_BITS, left: leftward, right: r };
   });

@@ -20,7 +20,9 @@ export const word = (p: Uint8Array, a: number) => {
   const [hi, lo] = bytes(p, a, 2);
   return (hi! << 8) | lo!;
 };
-export const sword = (p: Uint8Array, a: number) => (word(p, a) << 16) >> 16;
+/** A word's value, signed. */
+export const signedWord = (v: number) => (v << 16) >> 16;
+export const sword = (p: Uint8Array, a: number) => signedWord(word(p, a));
 export const long = (p: Uint8Array, a: number) => word(p, a) * 0x10000 + word(p, a + 2);
 
 /** Entries of `size` bytes from `address` until `end` says one is the end mark. */

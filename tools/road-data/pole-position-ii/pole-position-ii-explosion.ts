@@ -4,7 +4,7 @@
  * debris' pictures and rule, and their scales about the player's car, each found by the instructions that read it.
  */
 import { formatSavedJson } from '../../../src/content/saved-json.js';
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { FRAMES_A_SECOND, PIXEL_ASPECT } from '../pole-position-hardware/display.js';
 import { colorPalette, composeSprites, objectImage, objectPart } from './pole-position-ii-boards.js';
@@ -22,8 +22,7 @@ export const fireballName = (picture: number, size: number) => `polepos2-explosi
 /** A debris picture's name: its small sprite's code, two hex digits. */
 export const debrisName = (code: number) => `polepos2-debris-${code.toString(16).padStart(2, '0')}`;
 
-const signed = (v: number) => (v << 16) >> 16;
-const shift = (v: number) => -signed(v);
+const shift = (v: number) => -signedWord(v);
 
 /**
  * The player's car's depth and its road line and size as the second program draws it: its 0x0676 sets the depth

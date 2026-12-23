@@ -4,7 +4,7 @@
  * their number across and down); the scale a record's flags draw it at; each stage's sprite colors; and each object's
  * place as its program draws it, its sprite standing on its bottom edge. Each table found by the instruction that reads it.
  */
-import { instruction, long, sword, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import { instructionLength, routineInstructions, routineRuns } from '../cpu/routine-paths.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { PENS, rgb555Of } from '../jaleco/palette.js';
@@ -65,7 +65,7 @@ const LIST_END = 0x40000000;
 export function objectScales(main: Uint8Array): readonly number[] {
   instruction(main, 0xe296, [0x3606, 0x0283, 0x0000, SCALE_BITS], "an object's scale (andi.l #$7000)");
   const [disp] = instruction(main, 0xe2a2, [0x43fa, null], "the objects' scales (lea pc)");
-  const table = 0xe2a4 + ((disp << 16) >> 16);
+  const table = 0xe2a4 + signedWord(disp);
   return Array.from({ length: 8 }, (_, m) =>
     [0, 1, 2, 3].reduce((sum, k) => sum + (word(main, table + 8 * m + 2 * k) ? 1 / 2 ** k : 0), 0),
   );
@@ -99,7 +99,7 @@ export function ciscoHeatObjects(main: Uint8Array, stage: number): readonly Cisc
   if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))
     throw new RangeError(`CISCO HEAT has no stage ${stage}`);
   const [disp] = instruction(main, 0xdaf2, [0x41fa, null], "the stages' objects (lea pc)");
-  const table = 0xdaf4 + ((disp << 16) >> 16);
+  const table = 0xdaf4 + signedWord(disp);
   instruction(main, 0xddfe, [0x206e, 0x000c], "the stage's objects (movea.l $c(a6))");
   instruction(main, 0xe0f0, [0x3c28, 0x000c], "an object's flags (move.w $c(a0))");
   instruction(main, 0xe2ee, [0x3028, 0x0006, 0x0240, 0x00ff], "an object's kind (andi.w #$ff)");
@@ -248,7 +248,7 @@ export function ciscoHeatSpritePalette(main: Uint8Array, stage: number): readonl
     "the stages' sprite colors (lea pc)",
   );
   instruction(main, 0xed68, [0x43f9, 0x000b, 0xd600, 0x45f9, 0x0001, 0xab3c, 0x3218], "a stage's sprite colors");
-  const lists = 0xed60 + ((disp << 16) >> 16);
+  const lists = 0xed60 + signedWord(disp);
   const out: (readonly number[] | null)[] = Array.from({ length: SPRITE_ENTRIES }, () => null);
   const list = long(main, lists + 4 * stage);
   const count = word(main, list) + 1;
@@ -272,7 +272,7 @@ export function ciscoHeatSpritePalette(main: Uint8Array, stage: number): readonl
  */
 export function carUnits(main: Uint8Array, frames: number, pen: (tile: number, x: number, y: number) => number) {
   const [disp] = instruction(main, 0xce52, [0x41fa, null], "the cars' frames by their angle (lea pc)");
-  const rear = word(main, 0xce54 + ((disp << 16) >> 16));
+  const rear = word(main, 0xce54 + signedWord(disp));
   const [high, low] = instruction(main, 0xe398, [0x43f9, null, null], 'the descriptors (lea)');
   const d = ciscoHeatDescriptor(main, long(main, frames + 2 * rear) - (high * 0x10000 + low));
   let [from, to] = [Infinity, -Infinity];
@@ -324,7 +324,7 @@ export function objectMotion(main: Uint8Array): (o: CiscoHeatObject) => 'standin
   instruction(main, 0x28b3c, [0x2039, 0x000f, 0x6020, 0x0240, 0x00ff, 0xe548, 0x2271, 0x0000], "a kind's routine");
   instruction(main, 0xe9be, [0x23d0, 0x000f, MET], 'the record the car meets (move.l (a0), abs.l)');
   const [disp] = instruction(main, 0x28b36, [0x43fa, null], "the kinds' routines (lea pc)");
-  const table = 0x28b38 + ((disp << 16) >> 16);
+  const table = 0x28b38 + signedWord(disp);
   const moves = Array.from({ length: KINDS }, (_, k) => {
     const routine = long(main, table + 4 * k);
     if (routineRuns(main, routine, [null, 0x000f, MET])) return false;
@@ -360,7 +360,7 @@ export function ciscoHeatStarts(
 ): (o: CiscoHeatObject) => { readonly from: number; readonly along: number; readonly across: number } | null {
   const [drawn] = instruction(main, 0xde0a, [0x0681, 0x0000, null], 'the objects drawn ahead (addi.l #n, d1)');
   const [disp] = instruction(main, 0x28b36, [0x43fa, null], "the kinds' routines (lea pc)");
-  const table = 0x28b38 + ((disp! << 16) >> 16);
+  const table = 0x28b38 + signedWord(disp!);
   const balloons = 0x2978a,
     runners = 0x296f4;
   instruction(main, balloons + 0xc, [0x302d, 0x0002, 0x0240, 0x00ff, 0xe448, 0x916c, 0x000a], "a balloon's offset");
@@ -397,7 +397,7 @@ export function ciscoHeatTaxi(
   main: Uint8Array,
 ): (o: CiscoHeatObject) => { readonly from: number; readonly across: number; readonly span: number } | null {
   const [disp] = instruction(main, 0x28b36, [0x43fa, null], "the kinds' routines (lea pc)");
-  const table = 0x28b38 + ((disp! << 16) >> 16);
+  const table = 0x28b38 + signedWord(disp!);
   const taxi = 0x295ba;
   const [from] = instruction(main, taxi + 0x12, [0x0480, 0x0000, null], 'where it starts (subi.l #n, d0)');
   instruction(main, taxi + 0x18, [0xb0b9, 0x000f, 0x3190, 0x6400], "against the car's position (cmp.l $f3190, bcc)");
