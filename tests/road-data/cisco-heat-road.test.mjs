@@ -94,18 +94,43 @@ test("a stage's goal and checkpoint are its main program's, a checkpoint past th
   assert.throws(() => stageGoal(main, 0), /cmp\.l/);
 });
 
-test("CISCO HEAT's road 1 keeps its own centre to where it jumps back onto the course's road", async () => {
+/**
+ * The neighbouring knots of road 1's centre in `sections`, and those between which it goes across over 10 times as far
+ * as along.
+ */
+function roadOneSweeps(sections) {
+  let pairs = 0;
   const swept = [];
+  for (const { id, plan, boundaries } of sections) {
+    const starts = new Map();
+    let length = 0;
+    for (const piece of plan) {
+      starts.set(piece.id, length);
+      length += piece.length;
+    }
+    starts.set('end', length);
+    const { knots } = boundaries.find((b) => b.id === 'road-1-centre');
+    const station = ({ at }) => starts.get(at.joint) + at.offset;
+    knots.slice(1).forEach((knot, k) => {
+      pairs++;
+      if (!(Math.abs(knot.lateral - knots[k].lateral) <= 10 * (station(knot) - station(knots[k])))) swept.push(id);
+    });
+  }
+  return { pairs, swept };
+}
+
+test("CISCO HEAT's road 1 keeps its own centre to where it jumps back onto the course's road", async () => {
   for (let stage = 1; stage <= 5; stage++) {
     const file = `content/originals/courses/cisco-heat-stage-${stage}.course.json`;
-    for (const { id, boundaries } of JSON.parse(await readFile(file, 'utf8')).sections) {
-      const { knots } = boundaries.find((b) => b.id === 'road-1-centre');
-      knots.slice(1).forEach((knot, k) => {
-        const before = knots[k];
-        const along = knot.at.offset - before.at.offset;
-        if (knot.at.joint === before.at.joint && Math.abs(knot.lateral - before.lateral) > 10 * along) swept.push(id);
-      });
-    }
+    const { pairs, swept } = roadOneSweeps(JSON.parse(await readFile(file, 'utf8')).sections);
+    assert.ok(pairs > 0, file);
+    assert.deepEqual(swept, [], file);
   }
-  assert.deepEqual(swept, []);
+  // A sweep from one joint's knot to the next joint's is one too.
+  const knots = [
+    { at: { joint: 's0', offset: 9 }, lateral: 0 },
+    { at: { joint: 'end', offset: 0 }, lateral: 11 },
+  ];
+  const section = { id: 'a', plan: [{ id: 's0', length: 10 }], boundaries: [{ id: 'road-1-centre', knots }] };
+  assert.deepEqual(roadOneSweeps([section]), { pairs: 1, swept: ['a'] });
 });

@@ -18,7 +18,7 @@ import {
   roadWidths,
 } from '../../tools/road-data/out-run-hardware/road-tables.ts';
 import { anchorPoint, OUTRUN_SPRITES, spritePixels, spriteWords } from '../../tools/road-data/sega-16/sprite-pixels.ts';
-import { driveTable } from '../../tools/road-data/out-run-hardware/height-procedure.ts';
+import { driveTable, smooth } from '../../tools/road-data/out-run-hardware/height-procedure.ts';
 import { rowsOf } from '../../tools/road-data/out-run-hardware/hills.ts';
 import { centreLaneAt, drivenLanes, UNIT_METRES } from '../../tools/road-data/outrun/outrun-cross-section.ts';
 import { composite } from '../../tools/road-data/shared/two-roads.ts';
@@ -336,27 +336,33 @@ test("the original's hills: level road tops at row 151, a crest's window raises 
 
 test("the hills' kinds 1 to 3 as the original's windows, each segment's slope held at one row a line", async () => {
   const { roadTop, SLOPE_LIMIT } = await import('../../tools/road-data/out-run-hardware/hills.ts');
-  const { smooth } = await import('../../tools/road-data/out-run-hardware/height-procedure.ts');
   const positions = Array.from({ length: 1600 }, (_, i) => i / 4);
   // A window's rows from its seven segments' slopes (16.16 rows a line), nearest first: each line's word the slopes
-  // summed × 16 ÷ 65536, the words smoothed about 0x1FF and each segment whose slope is not the one before it (0x200
-  // less the lines before it plus its number), its row 223 − the word ÷ 16. At the share 0x100 the segments are 255,
-  // 128, 64, 32, 16, 8 and 9.
-  const slopeRows = (slopes, lengths = [255, 128, 64, 32, 16, 8, 9]) => {
-    const words = new Int16Array(512);
-    const list = [0x1ff];
-    let sum = 0,
-      line = 0;
-    slopes.forEach((slope, k) => {
-      if (k > 0 && slope !== slopes[k - 1]) list.push(512 - line + k);
-      for (let n = 0; n < lengths[k]; n++) {
-        sum += slope;
-        words[line++] = Math.floor((sum * 16) / 65536);
+  // summed × 16 ÷ 65536, its row 223 − the word ÷ 16. At the share 0x100 the segments are 255, 128, 64, 32, 16, 8 and
+  // 9. The 63 nearest lines are smoothed, and so are those about each segment whose slope is not the one before it
+  // (counted from the far end, 0x200 less the lines before it plus its number, an eighth of it either way, no fewer than
+  // 6 lines): the others are the window's as they are.
+  const isWindow = (rows, slopes) => {
+    const smoothed = new Set(Array.from({ length: 63 }, (_, line) => line)),
+      raw = [];
+    let sum = 0;
+    [255, 128, 64, 32, 16, 8, 9].forEach((lines, k) => {
+      const index = 512 - raw.length + k,
+        half = index >> 3;
+      if (k > 0 && slopes[k] !== slopes[k - 1] && half >= 6)
+        for (let line = 511 - index - half; line <= 511 - index + half; line++) smoothed.add(line);
+      for (let n = 0; n < lines; n++) {
+        sum += slopes[k];
+        raw.push(223 - Math.floor((sum * 16) / 65536) / 16);
       }
     });
-    return Array.from(smooth(words, list), (w) => 223 - w / 16);
+    const plain = raw.map((_, line) => line).filter((line) => !smoothed.has(line));
+    assert.ok(plain.length > 250);
+    assert.deepEqual(
+      plain.map((line) => rows[line]),
+      plain.map((line) => raw[line]),
+    );
   };
-  const level = slopeRows(Array(7).fill(16 * CLOCK.heights.level));
   // Kind 3: its first six entries slid in, each its share run to 255 over 4 whatever its step, as a kind 0 table of
   // step 4 slides them: six × ceil((255 × 4 − 1) / 12) = 510 phase units; then its hold and return, then level.
   const entries = [16, -32, 48, -64, 80, -96, 112, 112, 112, 112, 112, 0, 112];
@@ -366,20 +372,25 @@ test("the hills' kinds 1 to 3 as the original's windows, each segment's slope he
   const slide = 510 * phaseUnit(CLOCK);
   positions.forEach((p, n) => {
     if (p < slide) assert.deepEqual(rows[n], slid[n]);
-    else if (p >= end) assert.deepEqual(Array.from(rows[n]), level);
+    else if (p >= end) isWindow(rows[n], Array(7).fill(16 * CLOCK.heights.level));
   });
   // Kind 1 holding: its entry 1 × the full share ÷ 16 (96 × 255 >> 4 = 1530) added to every segment's slope in turn.
   const valley = { kind: 1, step: 20, wait: 255, entries: [-192, 96] };
   const k1 = drivenRows(valley, positions);
   const holding = positions.findIndex((p) => p > k1.holdStart && p < k1.holdEnd);
+  isWindow(
+    k1.rows[holding],
+    Array.from({ length: 7 }, (_, k) => Math.min(16 * CLOCK.heights.level + 1530 * k, SLOPE_LIMIT)),
+  );
+  // Its smoothed lines, worked apart from the program: about the window's near end, and about its first three corners.
   assert.deepEqual(
-    Array.from(k1.rows[holding]),
-    slopeRows(Array.from({ length: 7 }, (_, k) => Math.min(16 * CLOCK.heights.level + 1530 * k, SLOPE_LIMIT))),
+    [5, 31, 222, 271, 365, 366, 437, 449].map((line) => k1.rows[holding][line]),
+    [222.25, 218.5625, 191.1875, 184.25, 168.9375, 168.75, 155.9375, 153.5625],
   );
   // Kind 2 holding: segment 0's slope alone, carried on: the level road of a base raised by 1530 ÷ 16; it holds as kind
   // 1 does.
   const k2 = drivenRows({ ...valley, kind: 2 }, positions);
-  assert.deepEqual(Array.from(k2.rows[holding]), slopeRows(Array(7).fill(16 * CLOCK.heights.level + 1530)));
+  isWindow(k2.rows[holding], Array(7).fill(16 * CLOCK.heights.level + 1530));
   assert.equal(k2.holdEnd - k2.holdStart, k1.holdEnd - k1.holdStart);
   // A segment's slope past one row a line is held there, the next increment added to it. A falling one is not held:
   // falling 1.5 rows a line over segment 0's 255 lines, the road climbs back at most a row a line over the other 257,
@@ -389,6 +400,19 @@ test("the hills' kinds 1 to 3 as the original's windows, each segment's slope he
   assert.equal(
     roadTop(CLOCK, CLOCK.heights.level, [SLOPE_LIMIT, 0, 0, 0, 0, -SLOPE_LIMIT / 2], 0),
     roadTop(CLOCK, CLOCK.heights.level, [SLOPE_LIMIT - steep, 0, 0, 0, 0, -SLOPE_LIMIT / 2], 0),
+  );
+});
+
+test('a corner of the window is smoothed into four straight runs through thirds of its neighbours', () => {
+  // 1 a line to line 255, then 4: smoothed about 256 from the far end, 32 lines either way in runs of 16. Its five
+  // points, far to near, are 383, 319, 255, 239 and 223, the inner three drawn at thirds (× 0x5555 ÷ 0x10000, floored):
+  // of 383 + 255 + 223, 286; of 319 + 383 + 286, 329; of 239 + 223 + 286, 249. A run's steps are in quarters, floored:
+  // (383 − 329) × 4 ÷ 16 = 13, then 10, 9 and 6.
+  const words = Int16Array.from({ length: 512 }, (_, line) => line + Math.max(0, 3 * (line - 255)));
+  const smoothed = smooth(words, [256]);
+  assert.deepEqual(
+    [288, 287, 286, 285, 272, 271, 270, 256, 255, 254, 240, 239, 238, 224, 223].map((line) => smoothed[line]),
+    [387, 383, 379, 376, 334, 331, 328, 293, 291, 288, 257, 255, 253, 232, 223],
   );
 });
 
