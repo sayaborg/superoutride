@@ -69,7 +69,7 @@ export function createDrive(course: CompiledCourse, drawn: readonly RouteOccurre
     const occurrence = route.at(Math.min(route.end, Math.max(0, s)))!;
     return {
       occurrence,
-      at: Math.min(occurrence.end - occurrence.start, Math.max(0, sectionPosition(occurrence, s, 0).s)),
+      at: Math.min(occurrence.section.coordinates.domain.end, Math.max(0, sectionPosition(occurrence, s, 0).s)),
     };
   };
 
