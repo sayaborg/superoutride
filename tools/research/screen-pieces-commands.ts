@@ -456,13 +456,14 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
         };
       });
       const metres = enduroRacerPositionMetres(er);
-      const inputs = enduroRacerInputs(screen, metres);
+      const { positions } = readStages(er);
+      const inputsOf = (piece: string) => enduroRacerInputs(piece, screen, metres, positions);
       const cycle: NextPiece = {
         piece: 'cycle',
         names: { '--piece': 'cycle', '--cycle': 'yes' },
         solve: () =>
           take(
-            { piece: 'cycle', inputs, cycles: 1 },
+            { piece: 'cycle', inputs: inputsOf('cycle'), cycles: 1 },
             enduroRacerCycleFrames(screen, metres),
             kepts.get('enduro-racer/cycle'),
             ruleOf('enduro-racer', 1 / ENDURO_RACER_ROW_PARTS, starts),
@@ -474,10 +475,10 @@ export const SCREEN_PIECES_COMMANDS: RoadDataCommands = Object.freeze({
           piece: name,
           names: { '--piece': name, '--hill': String(i + 1) },
           solve: () => {
-            const frames = enduroRacerHillFrames(screen, i + 1, metres, readStages(er).positions);
+            const frames = enduroRacerHillFrames(screen, i + 1, metres, positions);
             const cycles = ((frames.b - frames.a) * frames.cellPositions) / CYCLE;
             return take(
-              { piece: name, inputs, cycles },
+              { piece: name, inputs: inputsOf(name), cycles },
               frames,
               kepts.get(`enduro-racer/${name}`),
               ruleOf('enduro-racer', 1 / ENDURO_RACER_ROW_PARTS, starts),

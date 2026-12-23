@@ -160,7 +160,7 @@ export function enduroRacerCourse(set: RomSet) {
     go: bikeAhead(programs),
     stripes: readStripeBands(programs.sub),
     reading: screen.behind,
-    screen: enduroRacerInputs(screen, metres),
+    pieceInputs: (piece) => enduroRacerInputs(piece, screen, metres, run.positions),
     startGate: [...starts][0]!,
     hitWidth: hit,
     rivals: readGrid(programs).map((rival) => ({ position: rival.position, x: rival.x * unit })),

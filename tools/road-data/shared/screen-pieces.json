@@ -1180,7 +1180,7 @@
       "pieces": [
         {
           "piece": "cycle",
-          "inputs": "30298027519e2da38da3202ada631f60f9d9e555e61f9ea6be32ef25d79cabc4",
+          "inputs": "fcf186485421ad569685368ca25b762f10d4aa73b0504e9d604db2dd64679e5c",
           "cycles": 1,
           "stretch": 303.407407,
           "grades": [
@@ -1197,7 +1197,7 @@
         },
         {
           "piece": "hill 1",
-          "inputs": "30298027519e2da38da3202ada631f60f9d9e555e61f9ea6be32ef25d79cabc4",
+          "inputs": "d8d27b58ea62e054ad03832431614df4d838b0d904fdabd72e589885690d5924",
           "cycles": 2,
           "stretch": 606.814815,
           "grades": [
@@ -1218,7 +1218,7 @@
         },
         {
           "piece": "hill 2",
-          "inputs": "30298027519e2da38da3202ada631f60f9d9e555e61f9ea6be32ef25d79cabc4",
+          "inputs": "61d4543f8e385650a10067d1207405dca5a6456bb3ec57b2023fcfcdb56f28b7",
           "cycles": 2,
           "stretch": 606.814815,
           "grades": [
@@ -1239,7 +1239,7 @@
         },
         {
           "piece": "hill 3",
-          "inputs": "30298027519e2da38da3202ada631f60f9d9e555e61f9ea6be32ef25d79cabc4",
+          "inputs": "9ddd354f794356084151c85a8712da546a5fb34c026a584b9ce018a34871f56f",
           "cycles": 2,
           "stretch": 606.814815,
           "grades": [
@@ -1260,7 +1260,7 @@
         },
         {
           "piece": "hill 4",
-          "inputs": "30298027519e2da38da3202ada631f60f9d9e555e61f9ea6be32ef25d79cabc4",
+          "inputs": "9418eca1589ef2709e58ad284e77c053e0e7777ee629ff0e1aa33c57ac50d30a",
           "cycles": 1,
           "stretch": 303.407407,
           "grades": [
@@ -1277,7 +1277,7 @@
         },
         {
           "piece": "hill 5",
-          "inputs": "30298027519e2da38da3202ada631f60f9d9e555e61f9ea6be32ef25d79cabc4",
+          "inputs": "99675bcf1e2c3908f677d5c84a620f5263c0ddd12e4e9becd0bb56e66fd21ccb",
           "cycles": 1,
           "stretch": 303.407407,
           "grades": [
@@ -1294,7 +1294,7 @@
         },
         {
           "piece": "hill 6",
-          "inputs": "30298027519e2da38da3202ada631f60f9d9e555e61f9ea6be32ef25d79cabc4",
+          "inputs": "b5e26db083d1dfc9822d58b26a7733e075f9048d1539da53c62306f8bf0f7057",
           "cycles": 2,
           "stretch": 606.814815,
           "grades": [
@@ -1315,7 +1315,7 @@
         },
         {
           "piece": "hill 7",
-          "inputs": "30298027519e2da38da3202ada631f60f9d9e555e61f9ea6be32ef25d79cabc4",
+          "inputs": "bad3fe2537ab4309088233f6a7ba0dbd56690debbe8dc8b7419ae08f6b788c02",
           "cycles": 2,
           "stretch": 606.814815,
           "grades": [

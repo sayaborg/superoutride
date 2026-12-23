@@ -788,7 +788,8 @@ export function continentalCircusCourses(set: RomSet) {
       heights: {
         ...gradeReport(course.heights),
         runs: heights.runs,
-        // The most the grade and the height depart from the ROM's, as laid.
+        // The most the grade and the height as laid depart from the hills as read (`lapHills`, its replaced step evened
+        // with its neighbours), less the lap's mean grade: how well they are laid, not how far they are from the table.
         departs: {
           grade: round3(heights.departure.grade * factor),
           height: round3(heights.departure.height * factor),
