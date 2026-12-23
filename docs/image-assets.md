@@ -1481,7 +1481,8 @@ is K's `bmw-325i-convertible-1987.glb` (SHA-256 `95834f1d…`), kept on K's bran
 `codex/bmw-325i-convertible-1987-glb-source`, never on main; it has no wheel nodes, and its front hub is (0, 0.3046,
 1.2853).
 
-**The 300ZX Turbo of 1984.** Its set, `nissan-300zx-turbo-1984`, is baked from K's model of the 1984 US 300ZX Turbo
+**The 300ZX Turbo of 1984.** The pictures the 300ZX Turbo of 1986 wears until its own model is baked. Their set,
+`nissan-300zx-turbo-1984`, is baked from K's model of the 1984 US 300ZX Turbo
 (Z31, the two-seater, standard roof) by the recipe of the 300ZX 2+2 of 1984, which it replaces, with only the vehicle,
 model and wheels replaced (the stage auditor's): the same two key colors, the body's red (200, 20, 26) and the strip that joins the rear lamps (240,
 20, 10), each within 8, the same ramps (six and one paint steps, three glass steps, four greys), light, reflections,
@@ -1521,7 +1522,7 @@ The listing's default is `regatta-red`, the key's (K's model is grey). The model
 `nissan-300zx-turbo-1984.glb` (SHA-256 `30ed4919…`), kept on K's branch `codex/nissan-300zx-turbo-1984-glb-source`,
 never on main; it has no wheel nodes, and its front hub is (0, 0.3195, 1.16).
 
-**The police 300ZX Turbo of 1984.** Its set, `nissan-300zx-turbo-police-1984`, is baked from K's second model by the
+**The police 300ZX Turbo of 1984.** Worn likewise by the police car of 1986. Its set, `nissan-300zx-turbo-police-1984`, is baked from K's second model by the
 police 300ZX 2+2's recipe (that car removed in ZT-3) with the vehicle, model, paints, ramps, wheels and liveries
 replaced (the stage auditor's):
 the 300ZX Turbo's body, to one vertex, with a roof lamp, painted after CISCO HEAT's sedans, the doors white and the roof

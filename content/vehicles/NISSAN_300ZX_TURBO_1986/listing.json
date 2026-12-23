@@ -21,11 +21,11 @@
   "metadata": {
     "manufacturer": "Nissan",
     "model": "300ZX Turbo",
-    "period": "1984",
+    "period": "1986",
     "engine": "V6T",
     "engineKind": "4-stroke",
     "officialLabel": "300ZX Turbo",
     "selectedSpecification": ["VG30ET 3.0 L", "5MT", "3.545 axle"],
-    "physicsAnchor": { "modelYear": "1984", "market": "US" }
+    "physicsAnchor": { "modelYear": "1986", "market": "US" }
   }
 }

@@ -1,7 +1,7 @@
 {
   "format": "superoutride.vehicle-tune",
   "version": 1,
-  "base": "NISSAN_300ZX_TURBO_1984",
+  "base": "NISSAN_300ZX_TURBO_1986",
   "wheelSlip": { "drive": false, "brake": true },
   "tire": { "grip": 1.1, "stiffness": 33, "slidingRatio": 0.8 },
   "powertrain": {

@@ -15,8 +15,8 @@ traffic cars, the [Volkswagen Beetle 1500 of 1968](#volkswagen-beetle-1500-of-19
 SPEED's traffic, the [Ford LTD Country Squire of 1979](#ford-ltd-country-squire-of-1979-sources-versus-authored), for
 TOP SPEED's and CHASE H.Q.'s traffic, the
 [Toyota Supra Turbo of 1987](#toyota-supra-turbo-of-1987-sources-versus-authored), for TOP SPEED's traffic, the
-[Nissan 300ZX Turbo of 1984](#nissan-300zx-turbo-of-1984-sources-versus-authored), for TOP SPEED's traffic, and
-[its police car](#the-police-300zx-turbo-of-1984), and the
+[Nissan 300ZX Turbo of 1986](#nissan-300zx-turbo-of-1986-sources-versus-authored), for TOP SPEED's traffic, and
+[its police car](#the-police-300zx-turbo-of-1986), and the
 [Cadillac Sedan deVille of 1980](#cadillac-sedan-deville-of-1980-sources-versus-authored) and
 [its police car](#the-police-sedan-deville-of-1980) and the
 [Pontiac Firebird Trans Am of 1979](#pontiac-firebird-trans-am-of-1979-sources-versus-authored), which no series runs
@@ -1080,43 +1080,42 @@ and an owners' site for the exhaust, and refinish color charts for the colors
 ([Model solids](image-assets.md#model-solids)). No exhaust drawing was read. Not decided, for K
 ([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates above.
 
-## Nissan 300ZX Turbo of 1984: sources versus authored
+## Nissan 300ZX Turbo of 1986: sources versus authored
 
-K takes the Nissan 300ZX Turbo of 1984, the two-seater, in the 300ZX 2+2 of 1984's place (K, 2026-11-30 and 12-01):
-for TOP SPEED's traffic, and its police car beside it; nothing here claims an original says so.
-`NISSAN_300ZX_TURBO_1984` is the 1984 US 300ZX Turbo (Z31, Nissan's `HL-JTU`): the car for the US but California, with
-the standard roof, two seats, GL trim, the VG30ET V6 with one turbocharger and the five-speed manual. Its listing
+K takes the Nissan 300ZX Turbo, the two-seater (K, 2026-11-30 and 12-01), of 1986 (K, 2026-12-23: the wheels of K's
+model are that year's): for TOP SPEED's traffic, and its police car beside it; nothing here claims an original says so.
+`NISSAN_300ZX_TURBO_1986` is the 1986 US 300ZX Turbo (Z31, Nissan's `KHL-JTU`): the car for the US but California, with
+the T-bar roof (the only roof the manual lists for that year's Turbo), two seats, GL trim, the VG30ET V6 with one turbocharger and the five-speed manual. Its listing
 selects the VG30ET, the 5MT and the 3.545 axle; its engine is shown as `V6T`, its name as `300ZX Turbo`. FREE PLAY's
 classes offer it through catalog membership, as every vehicle. Its numbers follow this ledger's
 [conventions](#numerical-conventions-and-remaining-uncertainty); the estimates among them add no formula or rule and no
-exception for this car. Its selection order is 52, the 2+2's.
+exception for this car. Its selection order is 52.
 
-The source column is the stage auditor's reading (2026-12-01) of Nissan's 1984 300ZX service manual (the copy at
-[xenonzcar.com](https://xenonzcar.com/z31/FSM/1984/GI.pdf), by its page codes) and of secondary sources (**S**), not read
-for the PR that wrote this section.
+The source column is Nissan's 1986 300ZX service manual, read for this section (2026-12-23; the copy at
+[xenonzcar.com](https://www.xenonzcar.com/z31/FSM/1986/gi.pdf), by its page codes), and secondary sources (**S**).
 
-| Item                  | Source (auditor's reading)                                                                       | Authored `NISSAN_300ZX_TURBO_1984`                                                                        | Class            |
-| --------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ---------------- |
-| Model                 | `HL-JTU`: standard roof, US except California, 2-seater, GL, VG30ET, BW T-5, R200 (GI-8)         | The same car                                                                                              | source           |
-| Length, width, height | 4,335 / 1,725 (with the side molding) / 1,295 mm, 2-seater (GI-13)                               | 4.335 / 1.725 / 1.295 m                                                                                   | source           |
-| Tracks, wheelbase     | 1,415 / 1,435 mm; 2,320 mm (GI-13)                                                               | 1.415 / 1.435 m; 2.32 m                                                                                   | source           |
-| Mass                  | 3,050 lb (1,383 kg) (**S**, Hemmings; Car and Driver's road test 3,120 lb)                       | **1,458 kg**: 1,383 kg + the 75 kg driver                                                                 | source, estimate |
-| Axles                 | —                                                                                                | **1.1136 / 1.2064 m** from the CG: a rear share of 0.48, the 2+2's                                        | estimate         |
-| Engine                | 2,960 cc, 87 × 83 mm, 7.8:1 (EM-38); idle 700 rpm (MA-14, the page titled VG30E)                 | 2,960 cc, `cycle` 4, 7.8; idle 700                                                                        | source           |
-| Power, torque         | 200 hp at 5,200, 227 lb-ft at 3,600 (**S**, xenonzcar.com's specifications)                      | Point 3: 307.770674 N m at 3,600; point 4: 273.881125 N m at 5,200                                        | source           |
-| Curve's other points  | —                                                                                                | 178.506991 at 700 and 261.605073 at 2,150 (0.58 and 0.85 of point 3's), 224.582522 at 6,000 (0.82 of 4's) | estimate         |
-| Redline               | —                                                                                                | **6,000 rpm**; the check holds ((1 − 0.82) × 5,200 / (6,000 − 5,200) = 1.17 ≥ 1)                          | estimate         |
-| Transmission          | 3.350 / 2.056 / 1.376 / 1.000 / 0.779 (MT-30); axle 3.545 (PD-11)                                | The same five ratios and final, shifted by the existing automatic shifts                                  | source           |
-| Tires                 | P215/60R15 (GI-8)                                                                                | Radii **0.3195 m**, half the nominal 639 mm; inertias `25r²` / `27r²` = 2.552 / 2.756                     | estimate         |
-| Drag                  | —                                                                                                | 0.3418 kg/m, the 2+2's                                                                                    | estimate         |
-| CG height             | —                                                                                                | 0.5 m, the 2+2's                                                                                          | estimate         |
-| Inertias              | —                                                                                                | Box estimates 2,645 / 2,487 kg m²                                                                         | calculated       |
-| Brakes                | —                                                                                                | 1,458 × 11.5 m/s², 65:35, × 0.3195 m, to 25 N m: 3,475 / 1,875 N m                                        | game design      |
-| Suspension            | —                                                                                                | 1.5 Hz, 0.4, 0.3 m                                                                                        | game design      |
-| Firing                | 1-2-3-4-5-6; the right bank 1-3-5, the left 2-4-6 (EM-38)                                        | `firingPhases` by sixths; the right bank to junction 0, the left to junction 1                            | source           |
-| `exhaust.valve`       | Head 35.0–35.2 mm; open from 62° BBDC to 10° ATDC (EM-38, EM-40)                                 | 0.0351 m, `open` 0.35 (252 / 720), as the 2+2's                                                           | source           |
-| `exhaust.diameter`    | —                                                                                                | **0.040 m**: the valve's 35.1 mm × 1.14                                                                   | estimate         |
-| `exhaust.tubes`       | The turbocharger on the right bank's manifold, a pipe from the left's to it (**S**; FE not read) | Each bank 0.30 / 0.19 / 0.08 m; the crossing pipe **0.6 m**; one tube of **4.45 m**; two tails of 0.25 m  | estimate         |
+| Item                  | Source                                                                                                                                                | Authored `NISSAN_300ZX_TURBO_1986`                                                                        | Class            |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------- |
+| Model                 | `KHL-JTU`: T-bar roof, US except California, 2-seater, GL, VG30ET, BW T-5 (FS5R90A), R200 (GI-8)                                                      | The same car                                                                                              | source           |
+| Length, width, height | 4,335 / 1,725 (with the side molding) / 1,295 mm, 2-seater (GI-12)                                                                                    | 4.335 / 1.725 / 1.295 m                                                                                   | source           |
+| Tracks, wheelbase     | 1,435 / 1,455 mm, the Turbo's; 2,320 mm (GI-12)                                                                                                       | 1.435 / 1.455 m; 2.32 m                                                                                   | source           |
+| Mass                  | Not in the manual. About 3,050 lb (1,383 kg) (**S**, TFLcar's 1986 car); 3,285 lb for 1985–1987 (**S**, encyCARpedia)                                 | **1,458 kg**: 1,383 kg + the 75 kg driver                                                                 | source, estimate |
+| Axles                 | —                                                                                                                                                     | **1.1136 / 1.2064 m** from the CG: a rear share of 0.48, the 2+2's                                        | estimate         |
+| Engine                | 2,960 cc, 87 × 83 mm, 7.8:1 (EM-38); idle 700 rpm, VG30ET with M/T (MA-41)                                                                            | 2,960 cc, `cycle` 4, 7.8; idle 700                                                                        | source           |
+| Power, torque         | 200 hp at 5,200, 227 lb-ft at 3,600 (**S**, xenonzcar.com's, 1984 to May 1987)                                                                        | Point 3: 307.770674 N m at 3,600; point 4: 273.881125 N m at 5,200                                        | source           |
+| Curve's other points  | —                                                                                                                                                     | 178.506991 at 700 and 261.605073 at 2,150 (0.58 and 0.85 of point 3's), 224.582522 at 6,000 (0.82 of 4's) | estimate         |
+| Redline               | —                                                                                                                                                     | **6,000 rpm**; the check holds ((1 − 0.82) × 5,200 / (6,000 − 5,200) = 1.17 ≥ 1)                          | estimate         |
+| Transmission          | 3.350 / 2.056 / 1.376 / 1.000 / 0.752 (MT-30); axle 3.545 (PD-30)                                                                                     | The same five ratios and final, shifted by the existing automatic shifts                                  | source           |
+| Tires                 | 225/50VR16 on 7-JJ wheels (GI-8)                                                                                                                      | Radii **0.3157 m**, half the nominal 631.4 mm; inertias `25r²` / `27r²` = 2.492 / 2.691                   | estimate         |
+| Drag                  | —                                                                                                                                                     | 0.3418 kg/m, as before the change of year                                                                 | estimate         |
+| CG height             | —                                                                                                                                                     | 0.5 m, the 2+2's                                                                                          | estimate         |
+| Inertias              | —                                                                                                                                                     | Box estimates 2,645 / 2,487 kg m²                                                                         | calculated       |
+| Brakes                | —                                                                                                                                                     | 1,458 × 11.5 m/s², 65:35, × 0.3157 m, to 25 N m: 3,450 / 1,850 N m                                        | game design      |
+| Suspension            | —                                                                                                                                                     | 1.5 Hz, 0.4, 0.3 m                                                                                        | game design      |
+| Firing                | 1-2-3-4-5-6; the right bank 1-3-5, the left 2-4-6 (EM-38)                                                                                             | `firingPhases` by sixths; the right bank to junction 0, the left to junction 1                            | source           |
+| `exhaust.valve`       | Head 35.0–35.2 mm; open from 62° BBDC to 10° ATDC (EM-38, EM-40)                                                                                      | 0.0351 m, `open` 0.35 (252 / 720)                                                                         | source           |
+| `exhaust.diameter`    | —                                                                                                                                                     | **0.040 m**: the valve's 35.1 mm × 1.14                                                                   | estimate         |
+| `exhaust.tubes`       | The turbocharger on the right bank's manifold, a pipe from the left's to it (**S**); one pipe through the converter to one muffler, no lengths (FE-6) | Each bank 0.30 / 0.19 / 0.08 m; the crossing pipe **0.6 m**; one tube of **4.45 m**; two tails of 0.25 m  | estimate         |
 
 Its reach, half the diagonal of its length and width, is 2.33 m, under the 4 m limit.
 
@@ -1124,13 +1123,13 @@ Its reach, half the diagonal of its length and width, is 2.33 m, under the 4 m l
 
 - Its five forward gears are shifted by the existing automatic shifts, as every car's; its turbocharger is not
   represented apart from the published torque curve; its tire is the default tire.
-- Its driving and its pictures keep the same tyre size: the rolling radius, 0.3195 m, is half the P215/60R15's 639 mm.
 - Its engine sound is written as the exhaust kernel reads it, its sources in its own note
   ([Audio](audio.md#observations-and-engine-sounds)): the left bank's pipe crossing to the right's, where the
   turbocharger stands, one tube to the muffler, then two tails; the turbine is not modelled, and every length is an
   estimate. The loudness measurement runs it to −42.0 LUFS, not heard.
-- Its pictures are baked from K's model in the 2+2's eight Nissan colors, REGATTA RED the default, at a spacing of
-  0.004 m ([Model solids](image-assets.md#model-solids)).
+- Its pictures are still the 1984 car's, `nissan-300zx-turbo-1984`, baked from K's earlier model on P215/60R15 tyres in
+  eight colors of 1984, REGATTA RED the default ([Model solids](image-assets.md#model-solids)), until the 1986 model is baked
+  ([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)).
 
 ### The 300ZX Turbo on the flat
 
@@ -1139,32 +1138,32 @@ car's figures and not tuned:
 
 | Measure                        | Measured                                               |
 | ------------------------------ | ------------------------------------------------------ |
-| 0–100 km/h, 0–200 km/h         | 6.45 s (60 mph in 6.1 s), 27.0 s                       |
+| 0–100 km/h, 0–200 km/h         | 6.43 s (60 mph in 6.1 s), 27.0 s                       |
 | 0–400 m, 0–1,000 m             | 14.7 s, 26.7 s (between 1 s samples)                   |
-| Speed after 240 s              | 250.4 km/h in fifth at 5,777 rpm, below the redline    |
-| Redline speeds, first to fifth | 61, 99, 148, 204, 262 km/h                             |
-| Shifts                         | 61, 99, 148 and 204 km/h, at 3.1, 6.4, 13.3 and 28.7 s |
-| Braking from 100 km/h          | 2.55 s, 35.9 m                                         |
+| Speed after 240 s              | 251.2 km/h in fifth at 5,663 rpm, below the redline    |
+| Redline speeds, first to fifth | 60, 98, 146, 201, 268 km/h                             |
+| Shifts                         | 60, 98, 146 and 201 km/h, at 3.1, 6.2, 12.9 and 27.6 s |
+| Braking from 100 km/h          | 2.53 s, 35.8 m                                         |
 
 It launches, shifts through all five gears and restarts from rest (113 km/h 8 s after stopping).
 
-### The police 300ZX Turbo of 1984
+### The police 300ZX Turbo of 1986
 
-`NISSAN_300ZX_TURBO_POLICE_1984` is the 300ZX Turbo of 1984 as a police car (K, 2026-11-30 and 12-01), in the police
-300ZX 2+2's place: its listing names the 300ZX Turbo's mechanics and sound, and on the flat it measures as the 300ZX Turbo; its selection order is 53, the police 2+2's. It differs in its
-pictures alone: baked from K's second model, the 300ZX Turbo's body with a roof lamp, after CISCO HEAT's sedans (white
+`NISSAN_300ZX_TURBO_POLICE_1986` is the 300ZX Turbo of 1986 as a police car (K, 2026-11-30 and 12-01), of its
+car's year, whose definition it shares: its listing names the 300ZX Turbo's mechanics and sound, and on the flat it measures as the 300ZX Turbo; its selection order is 53. It differs in its
+pictures alone: baked from K's second model, the 1984 car's body with a roof lamp, after CISCO HEAT's sedans (white
 doors, the roof the body's color), in four liveries, RED & WHITE the default ([Model solids](image-assets.md#model-solids)).
 It is a police car that never was. Its roof lamp is part of its pictures; it does not introduce flashing, sirens or
 pursuit AI. No series runs it yet.
 
 ### The 300ZX Turbo's sources
 
-The stage auditor's reading (2026-12-01), not read for these PRs: Nissan's 1984 300ZX service manual (GI-8, GI-13,
-EM-38, EM-40, MA-14, MT-30, PD-11), Hemmings and Car and Driver for the mass, xenonzcar.com's specifications for the
-power and torque, and a refinish paint list for the colors ([Model solids](image-assets.md#model-solids)). The manual's
-turbo exhaust (the FE chapter) was not read. Not decided, for K
-([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and secondary
-values above. The 2+2's values, which some of them keep, were the stage auditor's reading of the same manual (2026-11-27).
+Read for the change of year (2026-12-23): Nissan's 1986 300ZX service manual (GI-8, GI-12, EM-38, EM-40, FE-6, MA-41, MT-30,
+PD-30); [xenonzcar.com's engines](https://www.xenonzcar.com/z31/engines.html) for the power and torque;
+[TFLcar](https://tflcar.com/2015/09/1986-nissan-300zx-turbo-father-of-godzilla-first-impression/) and
+[encyCARpedia](https://www.encycarpedia.com/us/nissan/85-300zx-turbo-coupe) for the mass, which no source of Nissan's gave.
+The axles' share, the CG height and the drag are estimates first made for the 300ZX 2+2 of 1984. Not decided, for K
+([NEXT](NEXT.md#vehicles-what-k-has-yet-to-see-or-decide)): the estimates and secondary values above.
 
 ## Ford Econoline E-150 of 1983: sources versus authored
 
