@@ -68,17 +68,17 @@ export const courseTextId = (courseId: string) => productOf(courseId) ?? courseI
  * its own or, for a product course, its original's; a course without one is an `invalid_value` naming it.
  */
 export function courseTextsOf(texts: readonly CourseText[], courseIds: readonly string[]) {
-  const byId = new Map(texts.map((text) => [text.id, text]));
+  // The place of each text in their order, which is the courses' too.
+  const places = new Map(texts.map((text, place) => [text.id, place]));
   const byCourse: ReadonlyMap<string, CourseText> = new Map(
     courseIds.map((id) => {
-      const text = byId.get(courseTextId(id));
-      requireAdmission(text !== undefined, 'invalid_value', '/courses', `Course ${id} has no entry`);
-      return [id, text];
+      const place = places.get(courseTextId(id));
+      requireAdmission(place !== undefined, 'invalid_value', '/courses', `Course ${id} has no entry`);
+      return [id, texts[place]!];
     }),
   );
-  const named = new Set([...byCourse.values()].map((text) => text.id));
   // The courses in the texts' order, the reference games' with TSUKUBA last, a product course after its original.
-  const rank = (id: string) => texts.indexOf(byCourse.get(id)!) * 2 + Number(productOf(id) !== null);
+  const rank = (id: string) => places.get(courseTextId(id))! * 2 + Number(productOf(id) !== null);
   const ordered = Object.freeze([...courseIds].sort((a, b) => rank(a) - rank(b)));
-  return Object.freeze({ byCourse, ordered, unraised: texts.filter((text) => !named.has(text.id)).length });
+  return Object.freeze({ byCourse, ordered, unraised: texts.length - new Set(byCourse.values()).size });
 }

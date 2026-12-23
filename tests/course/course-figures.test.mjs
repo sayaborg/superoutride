@@ -160,7 +160,7 @@ test('an index is made only as it is read, however little of a road a surface co
   const text = new Map([['ring', { name: 'RING', description: 'A ring.' }]]);
   const compiled = compileCourseIndex([course], text, new Map([['ring', []]]));
   assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
-  const [entry] = readCourseIndex(['ring'], JSON.parse(JSON.stringify(compiled.value))).value;
+  const [entry] = readCourseIndex(new Set(['ring']), JSON.parse(JSON.stringify(compiled.value))).value;
   assert.deepEqual(entry.figures.road.surfaces, createCourseFigures(course).road.surfaces);
   assert.deepEqual(
     entry.figures.road.surfaces.map((surface) => surface.readings),

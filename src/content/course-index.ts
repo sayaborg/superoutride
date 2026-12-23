@@ -315,17 +315,13 @@ export function compileCourseIndex(
       figures: courseFiguresDocument(createCourseFigures(course)),
     })),
   };
-  const admitted = readCourseIndex(
-    courses.map((course) => course.id),
-    document,
-    COURSE_INDEX_ID,
-  );
+  const admitted = readCourseIndex(new Set(courses.map((course) => course.id)), document, COURSE_INDEX_ID);
   return admitted.ok ? Object.freeze({ ok: true as const, value: document }) : admitted;
 }
 
 /** Admit the course index: it lists every one of the `delivered` courses exactly once and nothing else. */
 export function readCourseIndex(
-  delivered: readonly string[],
+  delivered: Pick<ReadonlySet<string>, 'has' | 'size'>,
   input: unknown,
   document = '',
 ): AdmissionResult<CourseIndex> {
@@ -350,7 +346,7 @@ export function readCourseIndex(
         'figures',
       ]);
       const id = readString(entry.id, `${at}/id`);
-      requireAdmission(delivered.includes(id), 'invalid_value', `${at}/id`, `Course ${id} is not delivered`);
+      requireAdmission(delivered.has(id), 'invalid_value', `${at}/id`, `Course ${id} is not delivered`);
       const type = readEnum(entry.type, COURSE_TYPES, `${at}/type`);
       const maxLaps = readNumber(entry.maxLaps, `${at}/maxLaps`, {
         min: 1,
@@ -383,7 +379,7 @@ export function readCourseIndex(
       return Object.freeze({ id, name, description, type, maxLaps, gridSlots, buildSha256, raceTracks, map, figures });
     });
     requireAdmission(
-      courses.length === delivered.length,
+      courses.length === delivered.size,
       'invalid_value',
       '/courses',
       'Every delivered course must be indexed',
@@ -395,6 +391,6 @@ export function readCourseIndex(
 /** Transport verifies the saved bytes before admission; each composition loads the index once. */
 export function loadCourseIndex(content: ContentDelivery): Promise<CourseIndex> {
   return admitProduct(content, 'course-index', COURSE_INDEX_ID, async (value, document) =>
-    readCourseIndex([...content.files.course.keys()], value, document),
+    readCourseIndex(content.files.course, value, document),
   );
 }

@@ -1,4 +1,4 @@
-import type { ContentDelivery } from './content-delivery.js';
+import { eachInTurn, type ContentDelivery } from './content-delivery.js';
 import { courseImageNames, readCourseDocumentBytes } from '../course/course-document.js';
 import { compileCourseDocument, type CourseCompileWork } from '../course/compiler/compiled-course.js';
 import { compileCourseImageSource, compileCourseImageSources } from '../course/compiler/course-image-source.js';
@@ -7,8 +7,8 @@ import { missingContent, requireLoaded } from './content-load-error.js';
 
 /**
  * Resolve a saved course and the delivered images it names through the admitted delivery index. `loaded` hears each
- * fetched file: how many bytes of the course's files have arrived whole, of all their bytes (their manifest sizes),
- * once the course names its images. The compilation runs as `work` says.
+ * file read, the course and then its images in the order it names them, which are fetched at once: how many bytes of the
+ * course's files are read, of all their bytes (their manifest sizes). The first to fail ends the reading. The compilation runs as `work` says.
  */
 export async function loadDeliveredCourse(
   content: ContentDelivery,
@@ -25,22 +25,24 @@ export async function loadDeliveredCourse(
   // An undelivered name supplies no bytes, and course admission reports it missing.
   const names = new Set(courseImageNames(source));
   const entries = [...names].flatMap((name) => content.files.image.get(name) ?? []);
-  let arrived = file.size;
-  const total = entries.reduce((sum, entry) => sum + entry.size, arrived);
-  loaded?.(arrived, total);
-  const images = await Promise.all(
-    entries.map(async (entry) => {
-      const bytes = await content.bytes('image', entry.id);
-      loaded?.((arrived += entry.size), total);
-      return { name: entry.id, bytes };
-    }),
+  let read = file.size;
+  const total = entries.reduce((sum, entry) => sum + entry.size, read);
+  loaded?.(read, total);
+  const images = new Map<string, Uint8Array<ArrayBuffer>>();
+  await eachInTurn(
+    entries.map((entry) => content.bytes('image', entry.id)),
+    (bytes, index) => {
+      const { id, size } = entries[index]!;
+      images.set(id, bytes);
+      loaded?.((read += size), total);
+    },
   );
   const sources = requireLoaded(
     await compileCourseImageSources(
       [...names],
       (name) => {
-        const image = images.find((delivered) => delivered.name === name);
-        return image ? compileCourseImageSource(image).source : null;
+        const bytes = images.get(name);
+        return bytes ? compileCourseImageSource({ name, bytes }).source : null;
       },
       work?.slices,
     ),

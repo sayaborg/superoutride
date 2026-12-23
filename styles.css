@@ -439,6 +439,3 @@ body {
 .corner-pause {
   right: max(8px, env(safe-area-inset-right));
 }
-.corner-button[hidden] {
-  display: none;
-}
