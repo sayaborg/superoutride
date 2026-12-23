@@ -280,8 +280,15 @@ export function createSpriteColors(asset: CourseImage, colors: readonly number[]
   return Object.freeze({ ...asset, levels: Object.freeze([full]) });
 }
 
-/** The texel, 0 to `count` − 1, that the whole number `texel` reads as `count` texels repeat: exact however far it lies. */
-const repeatedTexel = (texel: number, count: number) => ((texel % count) + count) % count;
+/**
+ * The texel, 0 to `count` − 1, that the whole number `texel` reads as `count` texels repeat: exact however far it lies.
+ * The remainder is always taken of a positive number, the fast one.
+ */
+function repeatedTexel(texel: number, count: number): number {
+  if (texel >= 0) return texel % count;
+  const short = -texel % count;
+  return short ? count - short : 0;
+}
 
 /**
  * The column of a picture `width` texels wide that its column `column` (any whole number, left of it negative) reads as
@@ -293,6 +300,15 @@ export function extendedColumn(column: number, width: number, extend: SpriteExte
   const { left, right } = extend;
   if (column < 0) return left ? repeatedTexel(column, left) : -1;
   return right ? width - right + repeatedTexel(column - width, right) : -1;
+}
+
+/**
+ * The first column past the texel that `column` of a picture `width` texels wide lies in as it continues by `extend`: the
+ * next column, but a side repeating one column is a single texel, ending at the picture on the left, never on the right.
+ */
+export function extendedTexelEnd(column: number, width: number, extend: SpriteExtend): number {
+  if (column < 0 && extend.left === 1) return 0;
+  return column >= width && extend.right === 1 ? Infinity : column + 1;
 }
 
 /**

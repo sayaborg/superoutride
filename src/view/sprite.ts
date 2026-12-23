@@ -1,6 +1,12 @@
 import { SoftwareSurface } from './software-surface.js';
 import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
-import { extendedColumn, extendedRow, SPRITE_SOURCE_TEXELS_PER_METER, type SpriteAsset } from '../image/sprite.js';
+import {
+  extendedColumn,
+  extendedRow,
+  extendedTexelEnd,
+  SPRITE_SOURCE_TEXELS_PER_METER,
+  type SpriteAsset,
+} from '../image/sprite.js';
 import { selectVehiclePictureSize } from '../vehicle/vehicle-sprite-set.js';
 
 // Palette index 0 is transparent in every sprite image.
@@ -84,50 +90,42 @@ export function drawScaledSprite(
   const y0 = Math.max(0, rowStart, up ? 0 : Math.floor(pixelAt(top, k) - 0.5) - 1);
   const y1 = Math.min(target.height - 1, rowEnd - 1, Math.ceil(pixelAt(top + scale * level.height, k)) + 1);
 
+  const { pattern, paletteRgb555: palette, width } = level,
+    { pixels } = target;
+  // The pixels meeting the row's texels, as far as it continues: those whose centres it may hold, one more each side,
+  // settled by each pixel's point (`pixelFrom`).
+  const x0 = Math.min(target.width, Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1)),
+    x1 = Math.min(target.width, Math.ceil(pixelAt(left + scaleX * width, k)) + 2);
+  const rowFrom = extend?.left ? 0 : pixelFrom(0, left, scaleX, k, x0, x1),
+    rowTo = extend?.right ? target.width : pixelFrom(width, left, scaleX, k, rowFrom, x1);
+  const wide = scaleX * k >= 2;
   let outputSamples = 0;
   let writtenPixels = 0;
-  const pattern = level.pattern,
-    palette = level.paletteRgb555,
-    pixels = target.pixels,
-    width = level.width;
   for (let y = y0; y <= y1; y += 1) {
     const cy = pixelCentre(y, k);
     const sy = extendedRow(Math.floor((cy - top) / scale), level.height, up);
     if (sy < 0) continue;
     const targetRow = y * target.width;
     const patternRow = sy * width;
-    // The pixels whose centres the row may hold, one more each side; each pixel's point decides.
-    const x0 = extend?.left ? 0 : Math.max(0, Math.floor(pixelAt(left, k) - 0.5) - 1);
-    const x1 = extend?.right
-      ? target.width - 1
-      : Math.min(target.width - 1, Math.ceil(pixelAt(left + scaleX * width, k)) + 1);
-    if (extend) {
-      // An image continuing sideways: pixel by pixel, each meeting its column as it continues.
-      for (let x = x0; x <= x1; x += 1) {
-        const sx = extendedColumn(Math.floor((pixelCentre(x, k) - left) / scaleX), width, extend);
-        if (sx < 0) continue;
-        outputSamples += 1;
-        const index = pattern.indexAt(patternRow + sx);
-        if (index === SPRITE_TRANSPARENT_INDEX) continue;
-        pixels[targetRow + x] = palette[index]!;
-        writtenPixels += 1;
-      }
-      continue;
-    }
-    // The pixels meeting the row's texels, counted as each is measured, and its opaque runs alone drawn (`pixelFrom`): a
-    // run's pixels from the first meeting its first texel, each texel's from the first meeting it.
-    const end = x1 + 1;
-    outputSamples += pixelFrom(width, left, scaleX, k, x0, end) - pixelFrom(0, left, scaleX, k, x0, end);
-    const wide = scaleX * k >= 2;
-    for (let r = pattern.firstRun(sy), last = pattern.firstRun(sy + 1); r < last; r++) {
-      const from = pixelFrom(pattern.runStart(r), left, scaleX, k, x0, end),
-        to = pixelFrom(pattern.runEnd(r), left, scaleX, k, from, end);
+    outputSamples += rowTo - rowFrom;
+    // Its opaque runs alone are drawn, a run's pixels from the first meeting its first texel; a picture that
+    // continues, whose runs may repeat, draws its row as one and passes over its transparent texels.
+    const firstRun = extend ? 0 : pattern.firstRun(sy),
+      lastRun = extend ? 1 : pattern.firstRun(sy + 1);
+    for (let r = firstRun; r < lastRun; r++) {
+      const from = extend ? rowFrom : pixelFrom(pattern.runStart(r), left, scaleX, k, rowFrom, rowTo),
+        to = extend ? rowTo : pixelFrom(pattern.runEnd(r), left, scaleX, k, from, rowTo);
+      // Each texel's pixels from the first meeting it.
       for (let x = from; x < to;) {
-        const sx = Math.floor((pixelCentre(x, k) - left) / scaleX);
-        const next = wide ? pixelFrom(sx + 1, left, scaleX, k, x + 1, to) : x + 1;
-        const color = palette[pattern.indexAt(patternRow + sx)]!;
-        for (let i = targetRow + x; i < targetRow + next; i++) pixels[i] = color;
-        writtenPixels += next - x;
+        const column = Math.floor((pixelCentre(x, k) - left) / scaleX);
+        const after = extend ? extendedTexelEnd(column, width, extend) : column + 1;
+        const next = wide || after > column + 1 ? pixelFrom(after, left, scaleX, k, x + 1, to) : x + 1;
+        const index = pattern.indexAt(patternRow + (extend ? extendedColumn(column, width, extend) : column));
+        if (index !== SPRITE_TRANSPARENT_INDEX) {
+          const color = palette[index]!;
+          for (let i = targetRow + x; i < targetRow + next; i++) pixels[i] = color;
+          writtenPixels += next - x;
+        }
         x = next;
       }
     }

@@ -507,8 +507,10 @@ logical frame, and at `k = 1` every pixel is the one drawn before fineness exist
   looks the same at every `k`.
 - Drawing goes by runs: consecutive display pixels that meet one texel, one image row or one Strip are filled with one
   color read once, and a row that shows what the row above it showed is copied from it. A picture's rows' opaque runs
-  are made once with the picture (`IndexedPattern`), and a picture or its shadow draws those alone. A run's ends are settled by
-  the same comparison each pixel's point makes, so every pixel is the one the per-pixel rule gives, at every `k`.
+  are made once with the picture (`IndexedPattern`), and a picture or its shadow draws those alone; one that
+  continues is read along its whole row, a side repeating one column being one texel (`extendedTexelEnd`). A run's ends
+  are settled by the same comparison each pixel's point makes, so every pixel is the one the per-pixel rule gives, at
+  every `k`.
 
 ## Ground and background
 
