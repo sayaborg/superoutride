@@ -502,8 +502,8 @@ about 3 m/s² while they are on it.
 
 ## Weather
 
-The [weather](content-and-gameplay.md#weather)'s particles move by these values (`WEATHER_MOTION`, `WEATHER_VOLUME` in
-[weather.ts](../src/view/weather.ts)), one set for every course; no original's or stage's own. A fall speed with a
+The [weather](content-and-gameplay.md#weather)'s particles move by these values (`WEATHER_MOTION`, `WEATHER_VOLUME`,
+`PER_THOUSAND_CUBIC_METRES` in [weather.ts](../src/view/weather.ts)), one set for every course; no original's or stage's own. A fall speed with a
 source is physics; how many, how near and how fast across are the original's; the rest is provisional, for K to set in
 DEV.
 
