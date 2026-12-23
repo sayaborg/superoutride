@@ -109,14 +109,14 @@ test("a course's map ends its worker once solved, failed or ended, and hears not
     unsettled: [],
     seconds: { terrain: 0, stripes: 0 },
   };
-  /** A map on a worker that says `messages`; `draw` its drawing. */
-  const run = (messages, draw = () => {}) => {
+  /** `course`'s map on a worker that says `messages`; `draw` its drawing. */
+  const run = (messages, draw = () => {}, course = layout) => {
     const worker = new EventTarget();
     let [ended, drawn, asked] = [0, 0, null];
     Object.assign(worker, { postMessage: (request) => (asked = request), terminate: () => ended++ });
     const say = (data) => worker.dispatchEvent(Object.assign(new Event('message'), { data }));
     const map = solveCourseMap(
-      layout,
+      course,
       settings,
       () => {
         drawn++;
@@ -134,6 +134,12 @@ test("a course's map ends its worker once solved, failed or ended, and hears not
   assert.equal(run([]).asked.stripes, null);
   const solved = run([done, done]);
   assert.deepEqual([solved.ended, solved.drawn, solved.solved], [1, 1, true]);
+  // A map without stripes reads no color.
+  const colorless = layout.sections.map((placed) => ({
+    ...placed,
+    section: Object.create(placed.section, { appearance: { get: () => assert.fail('a color read') } }),
+  }));
+  assert.equal(run([done], undefined, { ...layout, sections: colorless }).solved, true);
   const ended = run(['end', done]);
   assert.deepEqual([ended.ended, ended.drawn, ended.solved], [1, 0, false]);
   const undrawable = () => {

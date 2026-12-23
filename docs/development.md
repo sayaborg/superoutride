@@ -387,7 +387,7 @@ says so.
    field `e^{2iα}`, times `2π` over the nearby bands' period (twice a band's length along its outer edge), so the
    stripes keep their spacing. The direction (known on every ribbon node) and the period (on every band node) are
    carried over the grid as the membrane carries them (the terrain's energy with t = 1 and no pull, on a grid of 16 m
-   or less), and `ψ = e^{iθ}` minimises `Σ_edges |ψ_j − ρ_ij ψ_i|²` over the grid's edges with ψ fixed on the bands,
+   or less, each of whose nodes takes the nearest such node of the ground nearest it, so no road is too narrow for it), and `ψ = e^{iθ}` minimises `Σ_edges |ψ_j − ρ_ij ψ_i|²` over the grid's edges with ψ fixed on the bands,
    where `ρ_ij` turns by `ω · (x_j − x_i)` (ω averaged over the edge) and conjugates across an edge where the line
    field's chosen direction flips (Knöppel, Crane, Pinkall and Schröder, _Stripe Patterns on Surfaces_, 2015). Where the
    directions cannot close, ψ falls to zero: a small branch point. ψ is solved coarse to fine, every other node's
