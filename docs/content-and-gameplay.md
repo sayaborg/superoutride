@@ -844,7 +844,8 @@ A compiled course is two things: what runs read of it (`SectionRunValues`, its r
 looks like (each Section's `appearance`). Its identity is the digest of the first, handed over whole: neither a list of
 its inputs nor a list of what to leave out makes it.
 `dataDigest` (`src/core/data-digest.ts`) digests a value in its canonical form: arrays in order, an object's properties
-and a map's entries in the order of their names, and a value met twice as its value each time, so neither the order a
+and a map's entries in the order of their names, and each distinct value written once and referred to by its number,
+however often it is held, so neither the order a
 document or compiler wrote its keys in nor whether two equal values are one object changes an identity; a value whose
 objects refer to each other names them (a Section met anywhere but in the course's list of Sections counts as its ID).
 `buildSha256` is the `dataDigest` of what runs read with the compiler's record: the course's type,
