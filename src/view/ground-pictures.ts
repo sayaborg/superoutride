@@ -1,13 +1,12 @@
 import { BOARD_SHADOW_SHIFT } from '../image/board-shadow.js';
-import { halveRgb555 } from '../image/rgb555.js';
 import {
-  extendedColumn,
   GROUND_ROW_METERS_PER_TEXEL,
   spriteLyingFrom,
   SPRITE_SOURCE_TEXELS_PER_METER,
   type SpriteAsset,
   type SpriteExtend,
   type SpriteFrame,
+  type SpriteLevel,
 } from '../image/sprite.js';
 import {
   PICTURE_CAMERA,
@@ -17,10 +16,11 @@ import {
   pictureTexelAcross,
 } from '../image/picture-camera.js';
 import type { SoftwareSurface } from './software-surface.js';
-import { pixelAt, pixelCentre, pixelFrom } from './display-scale.js';
+import { pixelCentre, pixelFrom } from './display-scale.js';
 import type { SpriteShadowPlace } from './course-sprite.js';
 import { cameraRulerStation, pseudoDepth, pseudoProject, type PseudoCamera } from './projection.js';
 import { levelScale } from './sprite.js';
+import { drawTexelRow, texelRowPixels } from './texel-row.js';
 
 export { GROUND_ROW_METERS_PER_TEXEL } from '../image/sprite.js';
 
@@ -46,7 +46,7 @@ interface LyingFrame {
  */
 export interface LyingPicture extends LyingFrame {
   readonly kind: 'picture';
-  readonly palette: readonly number[];
+  readonly frame: SpriteLevel;
   /** Its picture's place among the Route's pictures: pictures lying on one ground row draw by it (`lyingOrder`). */
   readonly placement: number;
   readonly s: number;
@@ -129,7 +129,6 @@ function lyingPicture(
     frame,
     extend: asset.extend ?? null,
     ...depths(camera, from, s + pictureDepthAt(rowFrom - v, distance) - distance),
-    palette: frame.paletteRgb555,
     placement,
     s,
     l,
@@ -335,28 +334,15 @@ function markSpan(from: number, to: number): void {
   edges[to]!--;
 }
 
-/** The first and last pixels of a row `width` wide that `across`'s row of `frame`, continuing by `extend`, may meet. */
-function pixelReach(frame: SpriteFrame, extend: SpriteExtend | null, width: number, k: number): [number, number] {
-  const { left, scaleX } = across,
-    right = left + scaleX * frame.width,
-    turned = scaleX < 0;
-  const toLeft = turned ? extend?.right : extend?.left,
-    toRight = turned ? extend?.left : extend?.right;
-  return [
-    toLeft ? 0 : Math.max(0, Math.floor(pixelAt(Math.min(left, right), k) - 0.5) - 1),
-    toRight ? width - 1 : Math.min(width - 1, Math.ceil(pixelAt(Math.max(left, right), k)) + 1),
-  ];
-}
-
 /** The column of `across`'s row that pixel `x`'s logical centre meets, an edge the greater's; any whole number. */
 const columnAt = (x: number, k: number) => Math.floor((pixelCentre(x, k) - across.left) / across.scaleX);
 
-/** The pixels of `[x0, x1]` that meet columns `[start, end)` of `across`'s row, as `[from, to)`. */
+/** The pixels of `[x0, x1)` that meet columns `[start, end)` of `across`'s row, as `[from, to)`. */
 function runPixels(start: number, end: number, x0: number, x1: number, k: number): [number, number] {
   const { left, scaleX } = across,
     turned = scaleX < 0;
-  const from = pixelFrom(turned ? end : start, left, scaleX, k, x0, x1 + 1);
-  return [from, pixelFrom(turned ? start : end, left, scaleX, k, from, x1 + 1)];
+  const from = pixelFrom(turned ? end : start, left, scaleX, k, x0, x1);
+  return [from, pixelFrom(turned ? start : end, left, scaleX, k, from, x1)];
 }
 
 /**
@@ -367,9 +353,8 @@ function runPixels(start: number, end: number, x0: number, x1: number, k: number
  * `right` on), so a wider frame (a shadow) reaches its neighbour's.
  */
 function markFrameRow({ frame, extend, pictureWidth }: GroundShadow, width: number, k: number): void {
-  const { row } = across;
-  const [x0, x1] = pixelReach(frame, extend, width, k);
-  if (x0 > x1) return;
+  const { row, left, scaleX } = across;
+  const [x0, x1] = texelRowPixels(frame.width, extend, left, scaleX, k, width);
   if (extend === null) {
     const { pattern } = frame;
     for (let r = pattern.firstRun(row), last = pattern.firstRun(row + 1); r < last; r++) {
@@ -386,7 +371,7 @@ function markFrameRow({ frame, extend, pictureWidth }: GroundShadow, width: numb
   let start = -1,
     read = NaN,
     opaque = false;
-  for (let x = x0; x <= x1; x++) {
+  for (let x = x0; x < x1; x++) {
     const texel = columnAt(x, k);
     if (texel !== read) {
       read = texel;
@@ -413,7 +398,7 @@ function markFrameRow({ frame, extend, pictureWidth }: GroundShadow, width: numb
       start = -1;
     }
   }
-  if (start >= 0) markSpan(start, x1 + 1);
+  if (start >= 0) markSpan(start, x1);
 }
 
 /**
@@ -428,42 +413,14 @@ export function paintGroundPictures(
   shade: readonly number[],
   k: number,
 ): number {
+  const { pixels, width } = target;
   let written = 0;
-  const width = target.width,
-    offset = line.y * width,
-    pixels = target.pixels;
-  for (let i = 0; i < pictures.length; i++) {
-    const picture = pictures[i]!;
+  for (const picture of pictures) {
     if (!meet(picture, line, k)) continue;
-    const { frame, extend } = picture;
-    const palette = picture.palette,
-      { row, scaleX } = across,
-      pattern = frame.pattern,
-      base = row * frame.width;
-    let band = 0;
-    // A pixel's color, darkened within the shade; pixels come left to right.
-    const put = (x: number, color: number) => {
-      while (band < shade.length && shade[band + 1]! <= x) band += 2;
-      pixels[offset + x] = band < shade.length && shade[band]! <= x ? halveRgb555(color) : color;
-      written++;
-    };
-    const [x0, x1] = pixelReach(frame, extend, width, k);
-    if (extend) {
-      for (let x = x0; x <= x1; x++) {
-        const column = extendedColumn(columnAt(x, k), frame.width, extend);
-        if (column < 0) continue;
-        const index = pattern.indexAt(base + column);
-        if (index !== 0) put(x, palette[index]!);
-      }
-      continue;
-    }
-    const first = pattern.firstRun(row),
-      last = pattern.firstRun(row + 1) - 1;
-    for (let n = 0; n <= last - first; n++) {
-      const r = scaleX < 0 ? last - n : first + n;
-      const [from, to] = runPixels(pattern.runStart(r), pattern.runEnd(r), x0, x1, k);
-      for (let x = from; x < to; x++) put(x, palette[pattern.indexAt(base + columnAt(x, k))]!);
-    }
+    const { frame, extend } = picture,
+      { row, left, scaleX } = across;
+    const [from, to] = texelRowPixels(frame.width, extend, left, scaleX, k, width);
+    written += drawTexelRow(pixels, line.y * width, frame, row, extend, left, scaleX, k, from, to, shade);
   }
   return written;
 }
