@@ -14,22 +14,22 @@ const vehicle = (id) => vehicles.find(({ compiledVehicle }) => compiledVehicle.i
 const rate = 48000;
 
 /**
- * The auditor's values for the eleven settled sounds (2026-11-24): at 90 % of the redline, burning, the kernel's own
- * sound over its second and third seconds, rendered 480 samples at a time: fully open, its level and its peak over its
- * level, and fully closed, its level (dB).
+ * The settled eleven sounds' values, taken from the kernel once its valve and mouth kept their energy (2026-12-24): at
+ * 90 % of the redline, burning, the kernel's own sound over its second and third seconds, rendered 480 samples at a
+ * time: fully open, its level and its peak over its level, and fully closed, its level (dB).
  */
-const AUDITED = {
-  FERRARI_F40_1988: [-78.89, 9.34, -75.22],
-  PORSCHE_959_1987: [-72.22, 8.46, -85.39],
-  RX_7_TURBO_II_1987: [-73.44, 7.58, -73.15],
-  PORSCHE_928_S4_1987: [-77.99, 7.87, -83.74],
-  XR600R_1985: [-70.62, 7.61, -74.71],
-  TESTAROSSA: [-82.14, 7.81, -90.91],
-  NSR500_1984: [-69.5, 8.37, -73.55],
-  TURBO_ESPRIT_1984: [-77.36, 7.49, -71.69],
-  COUNTACH_5000_QV_1985: [-71.42, 9.54, -74.22],
-  '911_TURBO_3_3_1986': [-79.17, 7.71, -83.42],
-  FERRARI_GTO_1984: [-77.03, 7.72, -69.05],
+const SETTLED = {
+  FERRARI_F40_1988: [-74.75, 9.47, -71.5],
+  PORSCHE_959_1987: [-68.82, 8.48, -82.33],
+  RX_7_TURBO_II_1987: [-69.24, 8.25, -71.47],
+  PORSCHE_928_S4_1987: [-73.55, 8.18, -81.44],
+  XR600R_1985: [-68.84, 8.96, -74.22],
+  TESTAROSSA: [-78.3, 7.54, -87.35],
+  NSR500_1984: [-65.71, 8.76, -71.09],
+  TURBO_ESPRIT_1984: [-74.14, 8.18, -69.21],
+  COUNTACH_5000_QV_1985: [-68.77, 9.19, -71.45],
+  '911_TURBO_3_3_1986': [-75.72, 7.73, -80.79],
+  FERRARI_GTO_1984: [-71, 7.06, -65.11],
 };
 
 /**
@@ -132,8 +132,8 @@ function level(sound) {
   return { rms: decibels(rms), crest: decibels(peak / rms) };
 }
 
-test("the exhaust kernel's sound of the settled eleven is the auditor's within 0.1 dB", () => {
-  for (const [id, [openRms, openCrest, closedRms]] of Object.entries(AUDITED)) {
+test("the exhaust kernel's sound of the settled eleven keeps its values within 0.1 dB", () => {
+  for (const [id, [openRms, openCrest, closedRms]] of Object.entries(SETTLED)) {
     const { sound, compiledVehicle } = vehicle(id);
     const rpm = 0.9 * compiledVehicle.powertrain.redlineRpm;
     const open = level(steady(sound, 3, rpm, 1).subarray(rate));
@@ -298,7 +298,7 @@ test('at the limits of everything admitted, the exhaust kernel renders finite so
 });
 
 test('an afterfire sounds in the exhaust kernel', () => {
-  for (const id of Object.keys(AUDITED)) {
+  for (const id of Object.keys(SETTLED)) {
     const { sound, compiledVehicle } = vehicle(id);
     const { idleRpm, redlineRpm } = compiledVehicle.powertrain;
     const rpm = (idleRpm + redlineRpm) / 2;

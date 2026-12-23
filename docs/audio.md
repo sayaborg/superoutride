@@ -94,19 +94,21 @@ between valves, junctions and mouths. A sound fades in four ways only: in a wall
 on its wall (K, 2026-11-24), in a valve's jet and out of a mouth. Pressures are over the tubes' `rho c²` and flows are Mach numbers; a tube carries two waves, its pressure
 their sum and its flow their difference.
 
-| Part      | Kernel                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tube      | Delays each of its two waves by its length over the waves' speed, a whole number of samples (at least one); each pass takes a still gas's boundary-layer loss, growing as the root of the frequency.                                                                                                                                                                                                                              |
-| Friction  | The tube's flow rubs on its wall, all of it taken at the tube's middle (its friction, below).                                                                                                                                                                                                                                                                                                                                     |
-| Junction  | Its `n` tubes meet at one pressure and it keeps no gas: `p = (2/n) sum(arriving)`; each tube's wave leaves as `p − arriving`.                                                                                                                                                                                                                                                                                                     |
-| Mouth     | A sphere of the bore's area breathing into the open: the wave returns turned over through a one-pole low-pass at `ka = 1` (angular frequency `c/a`); heard is what did not return, the sphere's pressure, times the diameter. The kernel's sound is the sum over its mouths.                                                                                                                                                      |
-| Valve     | A throat, `a` of the bore at `discharge × (valve/bore)² × lift²` (lift `4x(1−x)` over the opening, at most 1), between its tube and a cylinder, a still space holding its gas at `(gas/volume)^gamma`. The gas speeds up into the throat without thinning and loses its jet's head beyond it, no faster than sound in the throat, and the cylinder lets out no more in a sample than it holds; shut, it is its tube's closed end. |
-| Afterfire | A charge that left its cylinder unburned: when its valve shuts, its heat swells the gas at that valve over `afterfireSeconds`, a raised cosine, entering its tube as a flow.                                                                                                                                                                                                                                                      |
+| Part      | Kernel                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tube      | Delays each of its two waves by its length over the waves' speed, a whole number of samples (at least one); each pass takes a still gas's boundary-layer loss, growing as the root of the frequency.                                                                                                                                                                                                                                               |
+| Friction  | The tube's flow rubs on its wall, all of it taken at the tube's middle (its friction, below).                                                                                                                                                                                                                                                                                                                                                      |
+| Junction  | Its `n` tubes meet at one pressure and it keeps no gas: `p = (2/n) sum(arriving)`; each tube's wave leaves as `p − arriving`.                                                                                                                                                                                                                                                                                                                      |
+| Mouth     | A sphere of the bore's area breathing into the open: its pressure `p` follows its flow `m` by `p' + (2c/a) p = m'`, taken by the bilinear rule, so that what leaves the tube is what returns and what is heard together; a flow drawn in loses its head, `m²/2`. Heard is the sphere's pressure times the diameter. The kernel's sound is the sum over its mouths.                                                                                 |
+| Valve     | A throat, `a` of the bore at `discharge × (valve/bore)² × lift²` (lift `4x(1−x)` over the opening, at most 1), between its tube and a cylinder, a still space holding its gas at `(gas/volume)^gamma`. The gas speeds up into the throat without thinning and loses its jet's head beyond it but not its heat, no faster than sound in the throat, and the cylinder lets out no more in a sample than it holds; shut, it is its tube's closed end. |
+| Afterfire | A charge that left its cylinder unburned: when its valve shuts, its heat swells the gas at that valve over `afterfireSeconds`, a raised cosine, entering its tube as a flow.                                                                                                                                                                                                                                                                       |
 
 With `d` the tube's stopped pressure (twice its arriving wave) above the cylinder's and `m` the flow from the tube into
-the cylinder, `g m + K m²/2 = |d|`, `K = 1/a² − 1` into the cylinder and `(1 + (1/a − 1)²) density/fill` out of it;
+the cylinder, `g m + K m²/2 = |d|`, `K = 1/a² − 1` into the cylinder and `(1 + (1/a − 1)²) letOut/full` out of it, `full` the
+cylinder's pressure over the outside's and `letOut` its gas's density once outside at the heat it has;
 `g` is how far the two sides give way to a flow of one, the tube's 1 and the cylinder's pressure's move in a sample,
-`g = 1 + perSample × full / (fill × volume)`. The flow is solved once a sample in closed form,
+`g = 1 + perSample / volume`. The flow carries its enthalpy: the cylinder's pressure moves by `gamma × perSample × m / volume`,
+so the energy the cylinder gives is the energy the tube takes. The flow is solved once a sample in closed form,
 `m = 2|d| / (g + sqrt(g² + 2K|d|))` (`through`), and no faster than sound in the throat. A cylinder starts holding the outside's air; its valve opens with the
 middle of its opening at the middle of the exhaust stroke (a two-stroke's at bottom dead centre), and as it opens the
 cylinder takes its charge, `closedCharge + (1 − closedCharge) × opening` of a full one varied by up to `chargeVariation`
@@ -147,9 +149,8 @@ friction.
 
 Every tube of the exhaust kernel is as wide as the cylinders' tubes (the real headers' bore), so beyond a junction the
 flow is faster than a real exhaust's, and its friction acts more strongly than a real one's: on the F40 at full throttle
-(the auditor's figures) the cylinders' tubes' flow reaches Mach 0.08, the tube after their junction 0.34 and the mouth's
-0.64. This follows from the
-assumption that tubes have only a length, and the friction factor is not tuned to offset it.
+and 90 % of the redline the cylinders' tubes' mean flow is Mach 0.10, the tube's after their junction 0.41 and the
+mouth's 0.82. This follows from the assumption that tubes have only a length, and the friction factor is not tuned to offset it.
 
 ## Engine chain
 
@@ -176,7 +177,7 @@ levelled after the compressor. The chain, like the kernel, starts from silence w
 ## Derived values
 
 Derived values follow from physics and are never DEV settings: the exhaust kernel's tubes' temperature, choked flow, wall
-loss and mouths' corner ([the exhaust kernel](#the-exhaust-kernel)), the rival inverse-distance law and the rival pan
+loss and mouths' spheres ([the exhaust kernel](#the-exhaust-kernel)), the rival inverse-distance law and the rival pan
 geometry.
 
 A vehicle's mechanics give its engine sound two values ([vehicle engine sound](../src/audio/vehicle-engine-sound.ts)):
