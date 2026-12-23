@@ -1865,21 +1865,14 @@
       ],
       "sprites": [
         {
-          "kind": "repeat",
-          "every": 1114.780326,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "polepos2-150a",
-              "palette": "p039",
-              "at": { "joint": "s0", "offset": 27.457348 },
-              "lateral": -3.222892,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "WATER" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "polepos2-150a",
+          "palette": "p039",
+          "at": { "joint": "s0", "offset": 27.457348 },
+          "lateral": -3.222892,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",
@@ -1962,6 +1955,16 @@
           "lateral": 11.344578,
           "groundOffset": 0,
           "body": [{ "across": 0, "width": 6.123494, "movable": null }]
+        },
+        {
+          "kind": "sprite",
+          "image": "polepos2-150a",
+          "palette": "p039",
+          "at": { "joint": "s34", "offset": -5.204468303 },
+          "lateral": -3.222892,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "WATER" }
         },
         {
           "kind": "sprite",

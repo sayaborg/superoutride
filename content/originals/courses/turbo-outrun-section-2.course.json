@@ -60665,89 +60665,14 @@
           ]
         },
         {
-          "kind": "repeat",
-          "every": 16,
-          "count": 5,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27840-u1000",
-              "palette": "p218",
-              "at": { "joint": "c25", "offset": -125.223322 },
-              "lateral": 4.766897,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "DIRT" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 16,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27840-u1000",
-              "palette": "p218",
-              "at": { "joint": "c25", "offset": -45.025791 },
-              "lateral": 4.766897,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "DIRT" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 16,
-          "count": 5,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27840-u1000",
-              "palette": "p218",
-              "at": { "joint": "c25", "offset": -25.075174 },
-              "lateral": 4.766897,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "DIRT" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 16,
-          "count": 10,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27840-u1000",
-              "palette": "p218",
-              "at": { "joint": "c28", "offset": 49.114289 },
-              "lateral": 4.766897,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "DIRT" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 16,
-          "count": 4,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27840-u1000",
-              "palette": "p218",
-              "at": { "joint": "c29", "offset": -45.029703 },
-              "lateral": 4.766897,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "DIRT" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -125.223322 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -60765,55 +60690,14 @@
           ]
         },
         {
-          "kind": "repeat",
-          "every": 16,
-          "count": 6,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27840-u1000",
-              "palette": "p218",
-              "at": { "joint": "c25", "offset": -117.124557 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "DIRT" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 16,
-          "count": 10,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27840-u1000",
-              "palette": "p218",
-              "at": { "joint": "c25", "offset": -16.976409 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "DIRT" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 16,
-          "count": 8,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27840-u1000",
-              "palette": "p218",
-              "at": { "joint": "c29", "offset": -117.128469 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "DIRT" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -117.124557 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -60832,6 +60716,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -109.223322 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c25", "offset": -101.124557 },
@@ -60844,6 +60738,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -101.124557 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -60862,6 +60766,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -93.223322 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c25", "offset": -85.124557 },
@@ -60874,6 +60788,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -85.124557 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -60892,6 +60816,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -77.223322 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c25", "offset": -69.124557 },
@@ -60904,6 +60838,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -69.124557 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -60922,6 +60866,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -61.223322 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c25", "offset": -53.124557 },
@@ -60934,6 +60888,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -53.124557 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -60952,6 +60916,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -45.025791 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c25", "offset": -37.124557 },
@@ -60964,6 +60938,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -37.124557 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -60982,6 +60966,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -29.025791 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c25", "offset": -25.075174 },
@@ -60994,6 +60988,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -25.075174 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61012,6 +61016,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -16.976409 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c25", "offset": -9.075174 },
@@ -61024,6 +61038,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -9.075174 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61042,6 +61066,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c25", "offset": -0.976409 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c28", "offset": 0.916758 },
@@ -61054,6 +61088,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 0.916758 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61072,6 +61116,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 9.015523 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c28", "offset": 16.916758 },
@@ -61084,6 +61138,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 16.916758 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61102,6 +61166,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 25.015523 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c28", "offset": 32.916758 },
@@ -61114,6 +61188,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 32.916758 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61132,6 +61216,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 41.015523 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c28", "offset": 49.114289 },
@@ -61144,6 +61238,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 49.114289 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61162,6 +61266,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 57.015523 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c28", "offset": 65.114289 },
@@ -61174,6 +61288,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 65.114289 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61192,6 +61316,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 73.015523 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c28", "offset": 81.114289 },
@@ -61204,6 +61338,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 81.114289 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61222,6 +61366,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 89.015523 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c28", "offset": 97.114289 },
@@ -61234,6 +61388,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 97.114289 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61252,6 +61416,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 105.015523 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c28", "offset": 113.114289 },
@@ -61264,6 +61438,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 113.114289 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61282,6 +61466,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c28", "offset": 121.015523 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c29", "offset": -125.227234 },
@@ -61294,6 +61488,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -125.227234 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61312,6 +61516,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -117.128469 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c29", "offset": -109.227234 },
@@ -61324,6 +61538,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -109.227234 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61342,6 +61566,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -101.128469 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c29", "offset": -93.227234 },
@@ -61354,6 +61588,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -93.227234 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61387,6 +61631,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -85.128469 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61441,6 +61695,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -77.227234 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-strip-2743a",
           "palette": "p228",
           "at": { "joint": "c29", "offset": -77.227234 },
@@ -61489,6 +61753,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -69.128469 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61543,6 +61817,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -61.227234 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-strip-2743a",
           "palette": "p228",
           "at": { "joint": "c29", "offset": -61.227234 },
@@ -61591,6 +61875,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -53.128469 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61645,6 +61939,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -45.029703 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-strip-2743a",
           "palette": "p228",
           "at": { "joint": "c29", "offset": -45.029703 },
@@ -61693,6 +61997,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -37.128469 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61747,6 +62061,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -29.029703 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-strip-2743a",
           "palette": "p228",
           "at": { "joint": "c29", "offset": -29.029703 },
@@ -61795,6 +62119,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -21.128469 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -61849,6 +62183,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -13.029703 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c29", "offset": -5.128469 },
@@ -61864,6 +62208,16 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c29", "offset": -5.128469 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-265d0",
           "palette": "p277",
           "at": { "joint": "c30", "offset": 0.967608 },
@@ -61876,6 +62230,16 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27840-u1000",
+          "palette": "p218",
+          "at": { "joint": "c30", "offset": 0.967608 },
+          "lateral": 4.766897,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "DIRT" }
         },
         {
           "kind": "sprite",
@@ -117494,384 +117858,10 @@
           "body": null
         },
         {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c14", "offset": 55.06564 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c15", "offset": -71.152671 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c15", "offset": -51.202054 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c15", "offset": -23.152671 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c18", "offset": 0.863953 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c18", "offset": 19.036793 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c18", "offset": 38.98741 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 8.098766,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c18", "offset": 58.938027 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 88.098765,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c19", "offset": -45.053172 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 7.901235,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c20", "offset": 51.116978 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c20", "offset": 69.092287 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c21", "offset": -67.16685 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c21", "offset": -49.191541 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c21", "offset": -19.16685 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c21", "offset": -0.99401 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c25", "offset": -3.082752 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c26", "offset": 12.889867 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c26", "offset": 42.914559 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c27", "offset": -37.044371 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c27", "offset": -17.093754 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 8.098765,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c28", "offset": 0.854175 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "s30", "offset": 15.021635 },
-              "lateral": -10.973793,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
           "kind": "sprite",
           "image": "toutrun-27872-u1000",
           "palette": "p240",
-          "at": { "joint": "s30", "offset": 34.972252 },
+          "at": { "joint": "c14", "offset": 55.06564 },
           "lateral": -10.973793,
           "groundOffset": 0,
           "body": null,
@@ -118191,378 +118181,364 @@
           "body": null
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c14", "offset": 59.016257 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c14", "offset": 59.016257 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c15", "offset": -65.226745 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c14", "offset": 64.942183 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c15", "offset": -47.053906 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c14", "offset": 69.090331 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074075,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c15", "offset": -27.103289 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -71.152671 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 8.098765,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c15", "offset": -7.152671 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -65.226745 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c18", "offset": 5.012101 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -61.078597 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c18", "offset": 24.962719 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -55.152671 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c18", "offset": 42.938027 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -51.202054 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 96.19753,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c19", "offset": -49.20132 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -47.053906 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 9.876544,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c20", "offset": 55.067595 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -41.12798 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 8.098765,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c20", "offset": 75.018213 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -37.177363 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c21", "offset": -63.216233 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -31.053906 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 8.098765,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c21", "offset": -33.191541 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -27.103289 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c21", "offset": -15.018702 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -23.152671 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c23", "offset": 0.926538 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -17.029214 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c25", "offset": -9.008678 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -13.078597 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c26", "offset": 8.93925 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -7.152671 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c26", "offset": 36.988633 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": -3.004523 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c27", "offset": -41.192519 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c15", "offset": 0.946094 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c27", "offset": -13.143136 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 0.863953 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "s30", "offset": 10.873487 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 5.012101 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 9.876544,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "s30", "offset": 29.046326 },
-              "lateral": -8.590345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 10.938027 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 14.888644 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 19.036793 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 24.962719 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 28.913336 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 35.036793 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 38.98741 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 42.938027 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 49.061484 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 53.012101 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c18", "offset": 58.938027 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c19", "offset": -59.077864 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c19", "offset": -55.127246 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c19", "offset": -49.20132 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c19", "offset": -45.053172 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
           "kind": "sprite",
@@ -119199,6 +119175,286 @@
               "movable": { "launchDegrees": 30, "near": null }
             }
           ]
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c20", "offset": 41.042904 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c20", "offset": 44.993521 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c20", "offset": 51.116978 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c20", "offset": 55.067595 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c20", "offset": 59.018213 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c20", "offset": 64.944139 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c20", "offset": 69.092287 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c20", "offset": 75.018213 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -77.240924 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -73.092776 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -67.16685 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -63.216233 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -57.092776 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -53.142159 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -49.191541 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -43.068084 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -39.117467 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -33.191541 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -29.043393 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -25.092776 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -19.16685 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -15.018702 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -9.092776 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -5.142159 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c21", "offset": -0.99401 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c23", "offset": 0.926538 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s24", "offset": 2.874465 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s24", "offset": 8.997922 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
           "kind": "repeat",
@@ -121689,6 +121945,336 @@
         },
         {
           "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c25", "offset": -9.008678 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c25", "offset": -3.082752 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c25", "offset": 0.867865 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c26", "offset": 4.988633 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c26", "offset": 8.93925 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c26", "offset": 12.889867 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c26", "offset": 19.013324 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c26", "offset": 22.963941 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c26", "offset": 29.087398 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c26", "offset": 33.038015 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c26", "offset": 36.988633 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c26", "offset": 42.914559 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c26", "offset": 47.062707 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c27", "offset": -45.143136 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c27", "offset": -41.192519 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c27", "offset": -37.044371 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c27", "offset": -31.118445 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c27", "offset": -27.167828 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c27", "offset": -21.044371 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c27", "offset": -17.093754 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c27", "offset": -13.143136 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c27", "offset": -7.01968 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c27", "offset": -3.069062 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c28", "offset": 0.854175 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s30", "offset": 0.996944 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s30", "offset": 4.947561 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s30", "offset": 10.873487 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s30", "offset": 15.021635 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s30", "offset": 20.947561 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s30", "offset": 24.898178 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s30", "offset": 29.046326 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s30", "offset": 34.972252 },
+          "lateral": -10.973793,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "s30", "offset": 38.92287 },
+          "lateral": -8.590345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
           "image": "toutrun-2656c",
           "palette": "p184",
           "at": { "joint": "s30", "offset": 64.996944 },
@@ -122234,513 +122820,20 @@
           "body": [{ "across": 0, "width": 0.496552, "movable": null }]
         },
         {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c31", "offset": -15.075419 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 11.851852,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c32", "offset": 5.045349 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049382,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c32", "offset": 26.971275 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c32", "offset": 60.946583 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c32", "offset": 83.07004 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049382,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c33", "offset": -105.253147 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c33", "offset": -83.129691 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c33", "offset": -47.179073 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 21.925925,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c33", "offset": -25.055616 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "s36", "offset": 2.911624 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "s36", "offset": 25.035081 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "s36", "offset": 46.961007 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049382,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "s36", "offset": 69.084464 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049382,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "s36", "offset": 91.01039 },
-              "lateral": 10.17931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
           "kind": "sprite",
           "image": "toutrun-27872-u1000-mirrored",
           "palette": "p240",
-          "at": { "joint": "c37", "offset": -79.091065 },
+          "at": { "joint": "c31", "offset": -15.075419 },
           "lateral": 10.17931,
           "groundOffset": 0,
           "body": null,
           "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 12.049382,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c31", "offset": -13.10011 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 11.851852,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c32", "offset": 19.07004 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c32", "offset": 40.995966 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 11.851852,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c32", "offset": 63.119423 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c32", "offset": 87.020657 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c32", "offset": 109.144114 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c33", "offset": -91.228456 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c33", "offset": -69.104999 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c33", "offset": -45.203765 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c33", "offset": -23.080308 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 11.851852,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c33", "offset": -0.956851 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "s36", "offset": 14.961007 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049382,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "s36", "offset": 48.936316 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "s36", "offset": 83.109155 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 12.049383,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c37", "offset": -99.239213 },
-              "lateral": 11.371034,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
           "kind": "sprite",
           "image": "toutrun-27872-u1000-mirrored",
           "palette": "p240",
-          "at": { "joint": "c37", "offset": -77.115756 },
+          "at": { "joint": "c31", "offset": -13.10011 },
           "lateral": 11.371034,
           "groundOffset": 0,
           "body": null,
@@ -122994,6 +123087,656 @@
           "lateral": 12.165517,
           "groundOffset": 0,
           "body": null
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c31", "offset": -3.026036 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c31", "offset": -1.050728 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 5.045349 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 8.995966 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 16.897201 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 19.07004 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 26.971275 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 30.921892 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 39.020657 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 40.995966 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 51.07004 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 53.045349 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 60.946583 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 63.119423 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 72.995966 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 74.971275 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 83.07004 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 87.020657 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 95.119423 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 97.094731 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 107.168805 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c32", "offset": 109.144114 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -105.253147 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -101.104999 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -93.203765 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -91.228456 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -83.129691 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -79.179073 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -71.080308 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -69.104999 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -59.030925 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -57.055616 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -47.179073 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -45.203765 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -37.104999 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -33.154382 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -25.055616 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -23.080308 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -11.030925 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -3.129691 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c33", "offset": -0.956851 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 2.911624 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 4.886933 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 12.985698 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 14.961007 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 25.035081 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 27.01039 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 34.911624 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 39.059772 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 46.961007 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 48.936316 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 59.01039 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 60.985698 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 69.084464 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 73.035081 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 81.133846 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 83.109155 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 91.01039 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "s36", "offset": 95.158538 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c37", "offset": -101.214522 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c37", "offset": -99.239213 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c37", "offset": -89.165139 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c37", "offset": -87.18983 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c37", "offset": -79.091065 },
+          "lateral": 10.17931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c37", "offset": -77.115756 },
+          "lateral": 11.371034,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
           "kind": "sprite",
@@ -123602,320 +124345,1134 @@
           ]
         },
         {
-          "kind": "repeat",
-          "every": 17.975309,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 1.024325 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 6.123457,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 22.950251 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 33.024325 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -29.162694 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -19.08862 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 14.024692,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -10.989855 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 0.977387 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 11.051461 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 36.928004 },
-              "lateral": 8.73931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
           "kind": "sprite",
           "image": "toutrun-27872-u1000-mirrored",
           "palette": "p240",
-          "at": { "joint": "c44", "offset": 47.002078 },
+          "at": { "joint": "c40", "offset": 1.024325 },
           "lateral": 8.73931,
           "groundOffset": 0,
           "body": null,
           "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 1.024325 },
-              "lateral": 3.972414,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 1.024325 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 22.950251 },
-              "lateral": 3.972414,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 1.024325 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 33.024325 },
-              "lateral": 3.972414,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 2.999634 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -29.162694 },
-              "lateral": 3.972414,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 2.999634 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -21.063929 },
-              "lateral": 3.972414,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 4.974942 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 17.975308,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -7.039237 },
-              "lateral": 3.972414,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 4.974942 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 6.123456,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 8.878622 },
-              "lateral": 3.972414,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 6.950251 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 18.952696 },
-              "lateral": 3.972414,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 6.950251 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 36.928004 },
-              "lateral": 3.972414,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 8.925559 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 8.925559 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 10.900868 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 12.876177 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 12.876177 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 17.024325 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 17.024325 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 17.024325 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 18.999634 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 20.974942 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 20.974942 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 22.950251 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 22.950251 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 22.950251 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 24.925559 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 26.900868 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 26.900868 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 29.073708 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 31.049016 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 33.024325 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 33.024325 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 34.999634 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 36.974942 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 36.974942 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 38.950251 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 38.950251 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 38.950251 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 40.925559 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c40", "offset": 40.925559 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -41.014546 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -41.014546 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -39.039237 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -37.063929 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -35.08862 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -35.08862 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -31.138003 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -31.138003 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -29.162694 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -29.162694 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -26.989855 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -26.989855 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -25.014546 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -25.014546 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -23.039237 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -21.063929 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -21.063929 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -19.08862 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -17.113311 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -15.138003 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -13.162694 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -13.162694 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -10.989855 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -10.989855 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -10.989855 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -9.014546 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -9.014546 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -7.039237 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -7.039237 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -5.063929 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -5.063929 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -3.08862 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -3.08862 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": -1.113311 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c41", "offset": 0.861997 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c43", "offset": -0.970541 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": -0.997922 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": -0.997922 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": -0.997922 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 0.977387 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 2.952696 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 2.952696 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 4.928004 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 4.928004 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 6.903313 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 8.878622 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 8.878622 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 11.051461 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 13.02677 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 15.002078 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 15.002078 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 16.977387 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 18.952696 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 18.952696 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 20.928004 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 20.928004 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 20.928004 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 22.903313 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 22.903313 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 25.076152 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 25.076152 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 27.051461 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 27.051461 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 29.02677 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 31.002078 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 31.002078 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 34.952696 },
+          "lateral": 7.150345,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 34.952696 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 36.928004 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 36.928004 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 39.100844 },
+          "lateral": 3.177931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 39.100844 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 41.076152 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 41.076152 },
+          "lateral": 3.972414,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
+        },
+        {
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 43.051461 },
+          "lateral": 2.383448,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
           "kind": "sprite",
@@ -123928,640 +125485,31 @@
           "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 1.024325 },
-              "lateral": 1.588966,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 45.02677 },
+          "lateral": 1.588966,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 22.950251 },
-              "lateral": 1.588966,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 9.876543,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 31.049016 },
-              "lateral": 1.588966,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 17.975308,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -39.039237 },
-              "lateral": 1.588966,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 6.123456,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -17.113311 },
-              "lateral": 1.588966,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -7.039237 },
-              "lateral": 1.588966,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 8.878622 },
-              "lateral": 1.588966,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 22.903313 },
-              "lateral": 1.588966,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 45.02677 },
-              "lateral": 1.588966,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 5.925925,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 2.999634 },
-              "lateral": 7.150345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 12.876177 },
-              "lateral": 7.150345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 34.999634 },
-              "lateral": 7.150345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -35.08862 },
-              "lateral": 7.150345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -13.162694 },
-              "lateral": 7.150345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -3.08862 },
-              "lateral": 7.150345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 17.975309,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": -0.997922 },
-              "lateral": 7.150345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 6.123457,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 20.928004 },
-              "lateral": 7.150345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950618,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 31.002078 },
-              "lateral": 7.150345,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 2.999634 },
-              "lateral": 3.177931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 12.876177 },
-              "lateral": 3.177931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 17.975309,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 20.974942 },
-              "lateral": 3.177931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 5.925926,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -41.014546 },
-              "lateral": 3.177931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -31.138003 },
-              "lateral": 3.177931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -13.162694 },
-              "lateral": 3.177931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -5.063929 },
-              "lateral": 3.177931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 17.975308,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 2.952696 },
-              "lateral": 3.177931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 5.925926,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 25.076152 },
-              "lateral": 3.177931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000-mirrored",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 34.952696 },
-              "lateral": 3.177931,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 6.950251 },
-              "lateral": 2.383448,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 3,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 17.024325 },
-              "lateral": 2.383448,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c40", "offset": 38.950251 },
-              "lateral": 2.383448,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -37.063929 },
-              "lateral": 2.383448,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 17.975308,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -23.039237 },
-              "lateral": 2.383448,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 6.123456,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c41", "offset": -1.113311 },
-              "lateral": 2.383448,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 3.950617,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 2.952696 },
-              "lateral": 2.383448,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 4.148148,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 20.928004 },
-              "lateral": 2.383448,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
-        },
-        {
-          "kind": "repeat",
-          "every": 10.074074,
-          "count": 2,
-          "elements": [
-            {
-              "kind": "sprite",
-              "image": "toutrun-27872-u1000",
-              "palette": "p240",
-              "at": { "joint": "c44", "offset": 29.02677 },
-              "lateral": 2.383448,
-              "groundOffset": 0,
-              "body": null,
-              "tread": { "material": "SAND" }
-            }
-          ]
+          "kind": "sprite",
+          "image": "toutrun-27872-u1000-mirrored",
+          "palette": "p240",
+          "at": { "joint": "c44", "offset": 47.002078 },
+          "lateral": 8.73931,
+          "groundOffset": 0,
+          "body": null,
+          "tread": { "material": "SAND" }
         },
         {
           "kind": "sprite",
           "image": "toutrun-27872-u1000",
           "palette": "p240",
-          "at": { "joint": "c44", "offset": 43.051461 },
-          "lateral": 2.383448,
+          "at": { "joint": "c44", "offset": 48.977387 },
+          "lateral": 1.588966,
           "groundOffset": 0,
           "body": null,
           "tread": { "material": "SAND" }

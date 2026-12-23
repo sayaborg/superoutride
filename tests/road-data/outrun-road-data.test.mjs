@@ -23,6 +23,7 @@ import { rowsOf } from '../../tools/road-data/out-run-hardware/hills.ts';
 import { centreLaneAt, drivenLanes, UNIT_METRES } from '../../tools/road-data/outrun/outrun-cross-section.ts';
 import { composite } from '../../tools/road-data/shared/two-roads.ts';
 import { stageSpan } from '../../tools/road-data/outrun/outrun-pieces.ts';
+import { goalFigurePlacements } from '../../tools/road-data/outrun/outrun-goal-figures.ts';
 import { outrunRoad, routeName, stationOf } from '../../tools/road-data/outrun/outrun-layout.ts';
 import { readScenery, roadObjects } from '../../tools/road-data/outrun/outrun-scenery.ts';
 import { standsFrom } from '../../tools/road-data/turbo-outrun/turbo-outrun-scenery.ts';
@@ -729,4 +730,17 @@ test("OUTRUN's six roads run 18 of its 20 fork pieces, two through each stage of
     map[2].map((stage) => third.get(stage)),
     [2, 2, 2],
   );
+});
+
+test("a goal's figures stand across from the left road's centre where the car stops", () => {
+  const figure = { use: { frame: 0, routine: 0, palette: 0, mirrored: false, shadows: false }, x: 3, y: 0, line: 510 };
+  const [placed] = goalFigurePlacements(
+    { main: new Uint8Array(16) },
+    [{ figures: [figure], reads: [] }],
+    401,
+    [{ position: 1000, number: 0 }],
+    { width: (position) => position / 2, ahead: () => 7 },
+  );
+  assert.equal(placed.position, 1408);
+  assert.equal(placed.x, 3 - 1401 / 2);
 });

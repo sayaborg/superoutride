@@ -342,16 +342,15 @@ export function goalFigurePlacements(
   stop: number,
   goals: readonly { readonly position: number; readonly number: number }[],
   road: {
-    readonly go: number;
     readonly width: (position: number) => number;
     readonly ahead: (line: number) => number;
   },
 ): ObjectPlacement[] {
   return goals.flatMap(({ position, number }) => {
-    const camera = position + stop - road.go;
-    const centre = -road.width(camera);
+    const stopped = position + stop;
+    const centre = -road.width(stopped);
     return scenes[number]!.figures.map(({ use, line, x, y }, k) => ({
-      position: camera + road.go + road.ahead(line),
+      position: stopped + road.ahead(line),
       x: centre + x,
       y,
       image: boardName(objects, use),

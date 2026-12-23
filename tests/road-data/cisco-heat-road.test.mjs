@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import {
   ciscoHeatHeld,
   positionMetres,
@@ -91,4 +92,20 @@ test("a stage's goal and checkpoint are its main program's, a checkpoint past th
   assert.throws(() => stageGoal(main, 5), RangeError);
   main[0x17b4b] = 0x50;
   assert.throws(() => stageGoal(main, 0), /cmp\.l/);
+});
+
+test("CISCO HEAT's road 1 keeps its own centre to where it jumps back onto the course's road", async () => {
+  const swept = [];
+  for (let stage = 1; stage <= 5; stage++) {
+    const file = `content/originals/courses/cisco-heat-stage-${stage}.course.json`;
+    for (const { id, boundaries } of JSON.parse(await readFile(file, 'utf8')).sections) {
+      const { knots } = boundaries.find((b) => b.id === 'road-1-centre');
+      knots.slice(1).forEach((knot, k) => {
+        const before = knots[k];
+        const along = knot.at.offset - before.at.offset;
+        if (knot.at.joint === before.at.joint && Math.abs(knot.lateral - before.lateral) > 10 * along) swept.push(id);
+      });
+    }
+  }
+  assert.deepEqual(swept, []);
 });

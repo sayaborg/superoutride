@@ -30,7 +30,7 @@ import { LAP, LINE, roadTable } from './wec-le-mans-24-road.js';
 import { DAY, raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
 /** The conversion's version: raised when its outputs change. */
-export const WEC_LE_MANS_24_CONVERSION_VERSION = 13;
+export const WEC_LE_MANS_24_CONVERSION_VERSION = 14;
 
 /** Its original's id, which its skies are named by. */
 const ORIGINAL = 'wec-le-mans-24';
