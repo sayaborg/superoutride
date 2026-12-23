@@ -89,7 +89,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 38;
+export const CISCO_HEAT_CONVERSION_VERSION = 39;
 
 /** The vehicle its taxis are and its color: K's 1975 Nova in GM's Bright Yellow (K, 2026-12-17). */
 const TAXI = Object.freeze({ vehicle: 'CHEVROLET_NOVA_1975', palette: 'bright-yellow' });
@@ -668,23 +668,20 @@ export function ciscoHeatCourses(set: RomSet) {
                   : 'ASPHALT';
           return { run, colors, material };
         });
-        // Neighbouring runs of one paint and one color along the stripe are one, of its widest run's material (where
-        // a later palette paints a kerb's step as its neighbour, the kerb goes with the wider run, the steps no more
-        // strips than their colors): its picture's runs laid as they are, its thin rails among them.
-        const merged: { run: (typeof colored)[number]['run']; widest: (typeof colored)[number] }[] = [];
+        // Neighbouring runs of one paint, one color along the stripe and one material are one: its picture's runs laid
+        // as they are, its thin rails among them.
+        const laid: typeof colored = [];
         for (const c of colored) {
-          const last = merged.at(-1);
+          const last = laid.at(-1);
           if (
             last &&
             last.run.paint === c.run.paint &&
-            (last.run.pen === null) === (c.run.pen === null) &&
-            last.widest.colors.every((color, k) => color === c.colors[k])
-          ) {
-            const wider = c.run.to - c.run.from > last.widest.run.to - last.widest.run.from;
-            merged[merged.length - 1] = { run: { ...last.run, to: c.run.to }, widest: wider ? c : last.widest };
-          } else merged.push({ run: c.run, widest: c });
+            last.material === c.material &&
+            last.colors.every((color, k) => color === c.colors[k])
+          )
+            laid[laid.length - 1] = { ...last, run: { ...last.run, to: c.run.to } };
+          else laid.push(c);
         }
-        const laid = merged.map(({ run, widest }) => ({ run, colors: widest.colors, material: widest.material }));
         // A picture of more runs than `PICTURE_RUNS` (its rails, kind 12) takes each run's most common color along its
         // stripe alone, so that its runs keep within the format's active strips.
         if (laid.length <= PICTURE_RUNS) return laid;

@@ -425,13 +425,10 @@ export function colourSteps(
   // The change its position list lays: its record, its colors laid, its entry and the ticks it has laid them.
   let byPosition: { change: ColourChange; laid: number; entry: number; ticks: number } | null = null;
   let nextPosition = 0;
-  // Its corners' list: its record, its turn's ticks, whether its first colors are laid, and once its turn ends its
-  // colors laid and its entry.
+  // Its corners' list: its record, its turn's ticks, and once its turn ends its colors laid and its entry.
   let corner = 0;
   let turned = 0;
-  let waiting = false;
   let ending: { laid: number; entry: number } | null = null;
-  const turning = (car: number) => marks.some((m) => m - TURN_REACH <= car && car < m);
   for (let tick = 0; tick * speed < end; tick++) {
     const car = tick * speed;
     const next = positions[nextPosition];
@@ -471,13 +468,9 @@ export function colourSteps(
     const record = corners[corner];
     if (!record) continue;
     const mark = marks[corner]!;
-    if (waiting && !turning(car)) {
-      waiting = false;
-      taken.add(record);
-      ending = { laid: 0, entry: record.kind === MORE_KIND ? MORE_ENTRY : FIRST_ENTRY };
-    }
-    if (ending) {
+    if (car >= mark) {
       const first = record.kind === MORE_KIND ? MORE_ENTRY : FIRST_ENTRY;
+      ending ??= { laid: 0, entry: first };
       for (const k of [0, 1]) {
         const pens = colourAt(record, ending.laid + k);
         lay(0, ending.entry + k, pens);
@@ -496,13 +489,10 @@ export function colourSteps(
       }
       continue;
     }
-    if (waiting || !turning(car)) continue;
+    if (car < mark - TURN_REACH) continue;
     const k = ++turned - TURN_DELAY;
-    if (k < 0) continue;
-    if (k === STAGE_ENTRIES) {
-      waiting = true;
-      continue;
-    }
+    if (k < 0 || k >= STAGE_ENTRIES) continue;
+    taken.add(record);
     lay(0, FIRST_ENTRY + k, colourAt(record, k));
     if (k === STAGE_ENTRIES - 1) step(placed(mark - TURN_REACH, tick));
   }
