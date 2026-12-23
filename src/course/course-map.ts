@@ -5,7 +5,7 @@ import { courseBoundaryAt } from './course-boundaries.js';
 import { courseMapRoute, type RouteOccurrence } from './course-route.js';
 import { createPlanCoordinateSample } from './geometry/plan-coordinate.js';
 
-/** Metres between the centreline's samples. */
+/** Metres between the centreline's samples, beside its corners and its gates. */
 const SAMPLE_METERS = 4;
 
 /** A point of the map, in metres east and north of the entry Section's origin. */
@@ -26,7 +26,7 @@ export interface CourseMap {
 
 /**
  * The map of a compiled course, north up by its bearing: the centreline of its route from the entry, the centre
- * lane's centre, one lap on a circuit, with its checkpoint gates on it. A world point (x, z) whose road faces the entry's
+ * lane's centre, one lap on a circuit, through every corner of it, and its checkpoint gates, points of it. A world point (x, z) whose road faces the entry's
  * heading 0 lies `bearing` clockwise from north, so it maps to east `x cos b + z sin b`, north `z cos b − x sin b`.
  */
 export function createCourseMap(course: CompiledCourse): CourseMap {
@@ -44,19 +44,27 @@ export function createCourseMap(course: CompiledCourse): CourseMap {
     section.coordinates.toWorld(s, courseBoundaryAt(section.lanes.center.center, s), sample);
     return project(transformPlanarPoint(worldFromSection, { x: sample.x, z: sample.z }));
   };
-  const centreline: MapPoint[] = [];
+  const gates = course.gates.intervals.flatMap((interval) => interval.checkpoints);
+  const centreline: MapPoint[] = [],
+    checkpoints: MapPoint[] = [];
   let lengthMeters = 0;
   for (const occurrence of occurrences) {
-    const end = occurrence.section.coordinates.domain.end;
+    const { section } = occurrence,
+      { end } = section.coordinates.domain;
     const count = Math.max(1, Math.ceil(end / SAMPLE_METERS));
-    for (let k = centreline.length ? 1 : 0; k <= count; k++) centreline.push(at(occurrence, (end * k) / count));
+    const gated = gates.filter((gate) => gate.section === section).map((gate) => gate.at.s);
+    const stations = new Set([
+      ...Array.from({ length: count + 1 }, (_, k) => (end * k) / count),
+      ...section.lanes.center.center.vertices.map((vertex) => vertex.at.s),
+      ...gated,
+    ]);
+    for (const s of [...stations].sort((a, b) => a - b)) {
+      // A Section begins at the point the one before it ends at.
+      if (s > 0 || !centreline.length) centreline.push(at(occurrence, s));
+      if (gated.includes(s)) checkpoints.push(centreline.at(-1)!);
+    }
     lengthMeters += end;
   }
-  const checkpoints = course.gates.intervals.flatMap((interval) =>
-    interval.checkpoints.flatMap((gate) =>
-      occurrences.filter((o) => o.section === gate.section).map((o) => at(o, gate.at.s)),
-    ),
-  );
   return Object.freeze({
     centreline: Object.freeze(centreline),
     start: Object.freeze({ point: centreline[0]!, direction: Object.freeze({ east: sin, north: cos }) }),
