@@ -30,6 +30,7 @@
     "check:dependencies": "node --test tests/infrastructure/layer-dependencies.test.mjs",
     "check:links": "node --import tsx tools/docs/check-links.ts",
     "check:sprites": "npm run sprite -- import --all --check",
+    "check:models": "node --import tsx tools/build/check-models.ts",
     "vehicle-validation": "node --import tsx tools/build/vehicle-validation.ts",
     "drift-evaluation": "node --import tsx tools/course/drift-evaluation.ts"
   },
