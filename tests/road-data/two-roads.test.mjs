@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  drawnInterval,
   checkRoadPicture,
   composite,
   compositeOf,
@@ -187,5 +188,20 @@ test('two roads composed with road 1 left of road 0 show what they show with the
   assert.deepEqual(
     shown(swapped, (r) => r),
     shown(named, (r) => 1 - r),
+  );
+});
+
+test('an interval is drawn from where it is wide, in the middle or at an end alone', () => {
+  // 15 µm at its end, 0 at its start, 10 µm two thirds of the way.
+  const [from, to] = drawnInterval((s) => 1.5e-5 * s, 0, 1);
+  assert.ok(Math.abs(from - 2 / 3) < 1e-9);
+  assert.equal(to, 1);
+  assert.deepEqual(
+    drawnInterval((s) => 1.5e-5 * (1 - s), 0, 1).map((s) => Math.round(s * 1e6) / 1e6),
+    [0, 0.333333],
+  );
+  assert.equal(
+    drawnInterval(() => 1e-6, 0, 1),
+    null,
   );
 });

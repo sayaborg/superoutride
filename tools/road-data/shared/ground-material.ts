@@ -117,7 +117,7 @@ export const sameColor = (a: number, b: number) => channels(a).every((v, k) => M
  */
 export const isKerb = (stripe: readonly number[], surface: readonly number[], withinLanes = false) =>
   !withinLanes &&
-  stripe.some((c) => !sameColor(c, stripe[0]!)) &&
+  stripe.some((c) => stripe.some((d) => !sameColor(c, d))) &&
   stripe.every((c) => !surface.some((s) => sameColor(c, s)));
 
 function isRecord(value: unknown): value is Record<string, unknown> {

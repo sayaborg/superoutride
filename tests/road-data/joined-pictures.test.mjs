@@ -42,6 +42,12 @@ test("a joined picture's colors are its (piece, pen) pairs, one index for those 
   assert.deepEqual([distinct, replaced], [3, 0]);
 });
 
+test('two palette combinations of one name are refused by that name', () => {
+  const laid = { width: 1, height: 1, pens: Uint8Array.of(1), owner: Int16Array.of(0) };
+  const piece = ['A', 'B', 'B'].map((name, k) => ({ name, colors: [0, k + 1] }));
+  assert.throws(() => joinedColors(laid, [piece]), /both named B$/);
+});
+
 test('past 15 colors, the most used are kept and each other takes the nearest kept', () => {
   // Sixteen colors: color k used k + 1 times, the least used (k = 0, black) taking the nearest kept, dark blue.
   const colors = Array.from({ length: 16 }, (_, k) => (k === 0 ? 0 : k === 1 ? 1 : k << 10));

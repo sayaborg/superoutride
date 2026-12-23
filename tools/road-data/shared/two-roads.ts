@@ -25,14 +25,15 @@ export const narrowGround = (width: PiecewiseLinear, halves: readonly [number, n
 
 /**
  * The stretch of `[from, to]` an interval of the roads' picture is drawn over, by its `width` (metres) at each place:
- * each end where it narrows to nothing drawn in towards the middle to where it is `THIN` wide; null where it is
- * nowhere that wide, or drawn over less than a millimetre.
+ * each end where it narrows to nothing drawn in towards the middle, or the end that is wider, to where it is `THIN` wide;
+ * null where it is that wide at none of them, or drawn over less than a millimetre.
  */
 export function drawnInterval(width: (at: number) => number, from: number, to: number): [number, number] | null {
-  const inward = (end: number, toward: number) => {
+  const wide = [(from + to) / 2, from, to].find((at) => width(at) >= THIN);
+  if (wide === undefined) return null;
+  const inward = (end: number) => {
     if (width(end) >= THIN) return end;
-    let [lo, hi] = [end, toward];
-    if (width(hi) < THIN) return null;
+    let [lo, hi] = [end, wide];
     for (let i = 0; i < 50; i++) {
       const mid = (lo + hi) / 2;
       if (width(mid) >= THIN) hi = mid;
@@ -40,9 +41,8 @@ export function drawnInterval(width: (at: number) => number, from: number, to: n
     }
     return hi;
   };
-  const mid = (from + to) / 2;
-  const [a, b] = [inward(from, mid), inward(to, mid)];
-  return a === null || b === null || b - a < 1e-3 ? null : [a, b];
+  const [a, b] = [inward(from), inward(to)];
+  return b - a < 1e-3 ? null : [a, b];
 }
 
 /**

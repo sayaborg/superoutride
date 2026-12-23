@@ -211,8 +211,9 @@ export function takeFootShadows(outputs: OriginalOutputs): FootShadowReport[] {
       if ((sprite.groundOffset ?? 0) <= 0) standing.add(sprite.image);
     }
   const images = new Map<string, CourseImageDocument>();
+  const written = new Set(outputs.paths);
   for (const name of standing)
-    if (outputs.paths.includes(`images/${name}.json`))
+    if (written.has(`images/${name}.json`))
       images.set(name, JSON.parse(new TextDecoder().decode(outputs.bytes(`images/${name}.json`))));
   const table = spriteTable();
   const reports: FootShadowReport[] = [];

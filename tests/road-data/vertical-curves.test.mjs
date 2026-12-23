@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { verticalCurves, verticalCurvesLap } from '../../tools/road-data/shared/vertical-curves.ts';
+import { moundGrades } from '../../tools/road-data/shared/jump-mound.ts';
 import { profileOf } from '../../tools/road-data/shared/road-profile.ts';
 import { VERTICAL_RULES } from '../../tools/road-data/shared/shared-constants.ts';
 
@@ -259,4 +260,14 @@ test('a small kink just past the end of a chain joins that chain or takes its ow
     const q = verticalCurves(p, length, steep, 0.6);
     keepsTheRule(p, q, length, steep, 0.6);
   }
+});
+
+test('jumps that overlap come back to the road, and one that overlaps a dip is refused', () => {
+  const jump = (top) => ({ face: 2, root: 0.1, crest: 0.1, top });
+  const { kinks, runs } = moundGrades([jump(10), jump(11)]);
+  assert.equal(runs, 1);
+  assert.ok(Math.abs(kinks.reduce((sum, { change }) => sum + change, 0)) < 1e-12);
+  // The road's height past them, each kink's change carried on to there.
+  assert.ok(Math.abs(kinks.reduce((sum, { at, change }) => sum + change * (20 - at), 0)) < 1e-12);
+  assert.throws(() => moundGrades([jump(10), { face: 2, root: -0.1, crest: -0.1, top: 11 }]), /overlaps a dip/);
 });

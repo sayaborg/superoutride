@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { partedStrips } from '../../tools/road-data/shared/road-surface.ts';
+import { isKerb } from '../../tools/road-data/shared/ground-material.ts';
+import { bandStrips, partedStrips } from '../../tools/road-data/shared/road-surface.ts';
+import { sectionStations } from '../../tools/road-data/shared/section-writing.ts';
 
 /** A band of eight parts a period of 8 m: its parts' colors two of a set, the set's number added. */
 const pick = (set) => [1, 2, 1, 2, 1, 2, 1, 7].map((c) => c + 10 * set);
@@ -61,4 +63,26 @@ test('a parted band whose base color is not the one beneath it covers no hidden 
     [9, 9],
   ])
     assert.equal(colorAt(drawn, s), color, `at ${s} m`);
+});
+
+test('a band of colors that repeat no whole number of times over its interval keeps them all', () => {
+  const band = { left: 0, right: 1, colors: [1, 2, 1], material: 'ASPHALT' };
+  const stations = sectionStations([{ kind: 'straight', id: 's0', length: 9 }]);
+  const [, ...stripes] = bandStrips(band, 0, 1, 0, stations, 3);
+  // The second metre of every three, not of every two.
+  assert.deepEqual(
+    stripes.map(({ every, count, elements }) => [every, count, elements[0].start.offset, elements[0].end.offset]),
+    [[3, 3, 1, 2]],
+  );
+});
+
+test("a kerb's stripe is one whatever part it is counted from", () => {
+  // Blues 0 and 2 are two colors, 1 like each.
+  for (const stripe of [
+    [0, 2, 1],
+    [2, 1, 0],
+    [1, 0, 2],
+  ])
+    assert.equal(isKerb(stripe, [31]), true);
+  assert.equal(isKerb([1, 0, 1], [31]), false);
 });

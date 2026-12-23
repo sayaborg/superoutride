@@ -218,7 +218,8 @@ function readPieces(): ReadonlyMap<string, OriginalPieces> {
       requireInput(p.closed === undefined || p.closed === true, `${path}/closed`, 'A lap is marked true');
       const beneath = admitBeneath(p.beneath, `${path}/beneath`, Array.isArray(p.grades) ? p.grades.length : 0);
       const changes = admitPiece(p.grades, `${path}/grades`, stretch, cell, p.closed === true, limit, beneath);
-      const grade = p.closed ? (p.grades as number[])[0]! : 0;
+      // Its grade at its start: 0 but on a lap (`admitPiece`).
+      const grade = (p.grades as number[])[0] ?? 0;
       named.set(
         p.piece,
         Object.freeze({
