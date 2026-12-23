@@ -1823,12 +1823,7 @@ entry appearing on the road appears in, or where the player's run driver takes o
 lists utilization values and states the utilization's meaning.
 
 The speed plan reads a contiguous 5 m lattice ahead along the path, within the planning domain, up to the lookahead
-(`lookahead`, 480 m). It reaches as far as its answers need, with the same answers as a plan over the whole lookahead:
-first its stopping distance at its planning braking plus `reachMargin` (50 m), then twice as far, up to the lookahead,
-until its speeds through the node the driver's input reads settle. They settle when, braked back from standstill at the
-last node (the strongest constraint anything beyond could set), some node from that one on keeps its forward speed:
-nothing beyond then reaches back past it, since the backward pass rises with the speed it brakes back from. SLOW DOWN's
-plans read the whole lookahead. Each cell reads the path's signed curvature: on a line, a smooth path, its own (its
+(`lookahead`, 480 m), whoever reads it. Each cell reads the path's signed curvature: on a line, a smooth path, its own (its
 chord's heading change from the cell before over their mean length); on a constant lateral or a scripted path (SLOW
 DOWN's and the scenarios'), the road's heading change along the cell over the path's chord. Each also reads the
 profile's grade angle `θ` and vertical curvature `kv` (positive in a sag) over the cell, and the grip factor and rolling
@@ -1851,11 +1846,10 @@ station:
 
 - Forward, from the vehicle's speed: each node the previous node's speed driven over the segment at the drive limit
   less drag, grade, rolling resistance and cornering drag, within the cell's cornering speed. Where the load factor at
-  the speed reached falls to 0 the vehicle leaves the ground: the plan traces its ballistic flight over the profile from
-  take-off, along the cell's grade, to its landing, and the segments crossed in flight carry speed.
+  the speed reached falls to 0 the vehicle leaves the ground: a segment crossed in flight carries speed.
 - Backward, from the plan's end constraints: each node the next node's speed braked back over the segment at the
   braking limit plus drag, grade, rolling and cornering drag, within the forward speeds; flight segments carry speed
-  back, so a take-off is no faster than the landing and what follows allow; a segment over which even braking speeds
+  back, so a take-off is no faster than what follows the flight allows; a segment over which even braking speeds
   the vehicle up allows no more than standstill at its start. The terminal is a stop
   `terminalClearance` plus the response distance (`responseSeconds` times the speed) before it; whom the driver's way
   waits for is an end of the plan, which the way hands it (below): a station, the half lengths and the gap to keep
@@ -1964,62 +1958,50 @@ a steady drift holds, so the rear steps out on entry and the angle scrubs the sp
 that a steady drift holds there below the fastest gear's top. The driver drifts a corner whose slowest drift speed,
 within the fastest gear's top, reaches the least speed a steady drift holds at its tightest segment, and whose grade's
 pull at that speed is no more than the drag and rolling resistance, where a drift driving its rear wheels holds its
-speed; the corner it drifts now stays drifted to its end. Over a drifted corner the plan's cornering speed is the drift
+speed. Over a drifted corner the plan's cornering speed is the drift
 speed, no faster than the corner's slowest drift up to that segment, in the gear that drifts at that speed: often above the
 gear the automatic keeps there, so it holds that gear, once reached, through the braking before the corner, below the
 redline.
 
-A drift starts where the plan drifts the corner `entrySeconds` (1 s, at least 4 m) ahead, once the automatic has
-selected the corner's gear and the speed is within `enterOver` (1.08) of the drift speed at that corner's tightest; or
-once the vehicle already slides its way past `startAngle` (12°); never while it slides the other way past it.
+Driving, it has no phases: every step solves the same two equations for the forces of its two axles, across the body, `F`
+in front and `R` behind, with the drive's (or the handbrake's) `D` along it (Stage AW-3). At sideslip `b`, positive with
+the body pointing right of the travel, they give the path its lateral acceleration `a` and the body its turn `M`:
 
-Each step decides its phase (`DriftPhase`) from the plan ahead and the angle, before any control, and keeps why it last
-started, turned to leaving or ended (`DriftReason`): `grip`; `open`, on the handbrake; `build`, on full throttle until the angle reaches
-`startAngle`; `hold`, holding the asked angle; and `leave`, straightening to grip. The controls read the phase alone.
-While it drifts it holds its gear (`holdGear`, [Vehicle physics](vehicle-physics.md#wheel-and-powertrain)), and:
+    m·a = (F + R)·cos b + D·sin b        M = l_f·F − l_r·R
 
-- It opens with the handbrake, however fast it comes in, for at most `pullSeconds` (0.5 s) until the angle reaches `startAngle`, with the throttle
-  open: the braked rear wheels let the rear step out where the drive alone does not spin them loose, and the clutch,
-  open while the handbrake is pulled, bites on release.
-- It asks the sideslip `b` of a steady drift at the corner's drift speed `v` at hand whose driven wheels roll at the band
-  speed: with the rear tire's sliding force across the travel the wheels roll at `v(1/cos b + l_r·κ·tan b)` (`l_r` the
-  rear axle's distance behind the centre of mass, `κ` the curvature). The asked angle lies within 8° and 50° and moves
-  at most 50° in 0.35 s.
-- The throttle holds the angle: the opening that drives the steady drift's rear tire, its sliding force's part along the
-  body at the asked angle, plus feedback on the angle's error whose integral holds while the throttle is bounded. Faster
-  than `capOver` (1.12) of the plan's speed the throttle is capped at 0.3 and the brake scrubs while the angle allows.
-  The throttle closes from the redline to the speed at which the fuel cut clears.
-- The steering keeps the path: the steady drift's front share, the tire's sliding ratio over the rule's utilization,
-  closing the error between the path's lateral acceleration and the measured one through the front tire's authority,
-  with an integral, damping of the angle's rate, at most 0.3 of countersteer, past the asked angle no more front share
-  than the steady drift's (the angle, not the front, tightens the line), lifting and taking back over-rotation beyond the
-  asked angle and 8°.
-- A vehicle with no drive to the rear holds the angle with the handbrake instead: pulled while the angle falls short of
-  the asked one by more than `handbrakeSlack` (4°), the throttle open while it is pulled and otherwise open below the
-  plan's speed and at 0.3 above it, so the front pulls the car through.
-- It leaves when the corner ends ahead or the slowest point ahead lies past it, and grips once the angle is below 8°; it
-  swings into a corner the other way close ahead when its speed allows; and it gives up a corner whose angle stays below
-  6° after 1.2 s until that corner ends.
+- **The angle** it asks is that of the corner `lookSeconds` (0.8 s) ahead of it in the plan: the steady drift's at its
+  speed `v` whose driven wheels roll at the gear's band speed, where, with the rear tire's sliding force across the travel,
+  the wheels roll at `v(1/cos b + l_r·κ·tan b)` (`l_r` the rear axle's distance behind the centre of mass, `κ` the
+  curvature). It asks none where the plan grips there, below the least speed a drift holds there, and at `tooFast` (1.25)
+  times the plan's speed or more, where it slows first. One place in the plan asks it, so corners following each other
+  cannot pull it to and fro, and a drift starts, holds, swings over and ends as that place enters, stays in, changes and
+  leaves its corners.
+- **The turn** `M` closes the angle to the asked one as a damped spring, `frequency` 3.5 rad/s and `damping` 1.4, the error
+  read at most `mostError` (15°). The path's `a` is where its way goes `aimSeconds` (0.4 s) ahead, half the other drivers',
+  within what the two tires give together.
+- **The rear** comes first. The front force that answers both equations, within its bound, leaves the rear a lateral force;
+  the rear wheels slip as far as brings the tire's lateral force down to it (`slip`, 0 to 1). The throttle gives that
+  slip, its drive and the wheels' own spin-up within `wheelSeconds` (0.05 s), closing from the redline to the speed at which the fuel cut clears;
+  where the vehicle is faster than its plan and the slip is past the tire's peak, the handbrake gives it instead, its force
+  backward, with the throttle open against the open clutch. A vehicle with no drive to the rear has the handbrake alone
+  and drives its front at the plan's pedal.
+- **The front** then answers the force the rear gives at that slip. One force cannot hold two equations: it takes the path's
+  answer and the turn's by `turnShare` (0.3 to the turn).
 
-Elsewhere it drives the grip input under its own spin control: the throttle's cap falls at 4 per second while the rear
-wheels spin past 0.12 of slip and recovers at 2 per second, the steering damps the sideslip's rate, and the throttle and the brake close as the sideslip goes from `startAngle` to twice it, either way, so a slide it does not drift dies away. Its state of its vehicle lives in its plan's workspace: a recovery forgets it.
+It holds its gear throughout (`holdGear`, [Vehicle physics](vehicle-physics.md#wheel-and-powertrain)). Asking no angle,
+it slides on back to straight, slipping nothing while its plan brakes, when the brake closes as the angle goes from
+`mostError` to twice it, until the angle `settleSeconds` (0.3 s) on at its rate lies within `gripAngle` (10°). Then it
+grips: it drives the grip input, its pedal closing the same way with the angle and as the rear wheels slip past their
+tire's peak (over `spinSlip`, 0.2), and holds the gear the plan drifts the corner ahead in once it has it, short of the
+redline. In flight, on ground without grip and slower than `slipSpeed` (3 m/s), it grips too. It remembers only the
+sideslip of the step before, for its rate; a recovery forgets it.
 
-One lap at utilization 0.75 (2026-12-20, version 8), the ten DRIFT SPEC vehicles: TSUKUBA, 137 to 515 m and 7 to 27 s
-drifted past 15° of sideslip, no spin, 84 to 108 s; OUTRUN TRIAL A, 103 to 3,675 m drifted, one spin (C3), 681 to 914 s
-(Nova, on the game's grip, 592 s). At version 6, the nine rear-driven DRIFT SPEC vehicles: TSUKUBA, about 140 to 520 m
-drifted past 15° of sideslip, at most 25° to 62°, no spin, at most 3 m from the line; OUTRUN TRIAL A, about 110 to 3,700
-m drifted, no spin, at most 9.2 m from the line. The front-driven 850 (75 hp): TSUKUBA 162 m, at most 60°; OUTRUN TRIAL A 2,054 m, no spin, at most
-1.8 m from the line. With each gear's drift up to the engine's peak torque, diesels and old
-engines peaking low drifted almost nowhere (240D 71 m at TSUKUBA, 69 m at OUTRUN TRIAL A); with the front free to turn
-in past the asked angle, a drift running wide on OUTRUN TRIAL A turned the front in fully and spun. Coming in at the steady drift's speed, TSUKUBA's drifts began 40 to 130 m into their corners
-and two of seven corners did not drift; slower than it, the rear did not step out at all; drifting in the top gear,
-OUTRUN TRIAL A spun twice in fifth at 170 km/h. While a gear's drift
-ran up to the engine's peak power, TSUKUBA's hairpins drifted in first gear at the top of its engine speeds: the
-spinning rear wheels met the redline at once, and the angle fell back within a second (about 100 m drifted, at most
-27°). Before the handbrake the drive alone did not spin the rear wheels loose in
-third gear, the load it moves onto the rear raising their grip, and OUTRUN TRIAL A drifted 386 m (A70). A lap takes about
-15 % longer than the grip style's (TSUKUBA 90 s against 77 s, OUTRUN TRIAL A 722 s against 627 s), which K accepts
-(K, 2026-12-19).
+One lap alone, as DRIFT EVALUATION drives it (2026-12-23, version 9, utilization 0.9, RX-7, 300ZX and SUPRA DRIFT SPEC):
+TSUKUBA 83 to 84 s, 502 to 576 m drifted past 15° of sideslip, at most 49°; OUTRUN TRIAL A 665 to 670 s, 3,986 to 5,713
+m, at most 55°; no spin and no recovery, at most 9.5 m from the line. Version 8's phases took 86 to 101 s and 705 to 714
+s, drifted 520 to 672 m and 2,757 to 4,739 m, spun 20 times and recovered 6 times. Their drifts reached deeper and
+lasted longer in one run (at TSUKUBA up to 95° and 293 m, against 49° and 97 m). SUNDAY DRIVERS' traffic slides 8 % of
+its time, against 3 %, and touches more: nearly every spin there follows a contact.
 
 #### The way
 
@@ -2032,8 +2014,7 @@ choice; no other rule says when to do them (Stage AW, K, 2026-12-23).
 **One speed plan.** The driver plans its speed along the line itself, never along a way: first without the others, then,
 where its way waits for someone, with that one as the plan's end. A way takes the first plan's speeds wherever it lies. Its stations lie a `stage` (1/3 s) apart at those speeds, at least `stageLeast` (5 m), `stages`
 (21) at most and as far as the plan reads, which for a driver that goes a way is the whole lookahead
-(`PLANNED_DRIVER.lookahead`); a drift driver's still reads only as far as its input needs, its last speed held beyond,
-until AW-3. At each it takes one of the offsets from the line `column` (0.5 m) apart,
+(`PLANNED_DRIVER.lookahead`). At each it takes one of the offsets from the line `column` (0.5 m) apart,
 up to `reach` (40) of them either side.
 
 **The others.** Whoever is in the way covers a place for a time. A vehicle covers the offsets between its lateral at a

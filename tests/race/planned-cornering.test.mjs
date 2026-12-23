@@ -82,9 +82,8 @@ test('a driver of the least utilization still plans to drive and to brake', () =
   }
 });
 
-// A plan stops reading where nothing farther changes the driver's input now; whoever reads its speeds farther ahead, as
-// a way does, asks for the whole of it.
-test('a whole plan knows the end of the road, and a corner, beyond what the input now needs', () => {
+// A way reads the plan's speeds farther ahead than the input does.
+test('a plan knows the end of the road, and a corner, beyond what the input now needs', () => {
   const slow = compilePlannedDriver(model, limits, 1, 15, 'grip');
   const flat = { sampleDifferential: (_s, out) => Object.assign(out, { y: 0, dYdS: 0 }) };
   const material = Object.freeze({ id: 'ROAD', gripFactor: 1, rollingResistance: 0.01 });
@@ -96,21 +95,19 @@ test('a whole plan knows the end of the road, and a corner, beyond what the inpu
     return { coordinates, height: flat, surfaces: { sample: () => material, tread: () => null } };
   };
   const car = { course: { s: 0, l: 0 }, longitudinalSpeed: 15, lateralSpeed: 0 };
-  const speedAt = (road, domain, s, whole) => {
+  const speedAt = (road, domain, s) => {
     const ws = createPlannedDriverWorkspace();
-    planDriving(road, car, slow, 0, ws, domain, null, false, whole);
+    planDriving(road, car, slow, 0, ws, domain, null);
     return plannedFreeSpeed(ws, s, { node: 0 });
   };
   const straight = roadOf([{ length: 600, curvature: 0 }]);
   const ending = { start: 0, end: 110, terminal: 110 };
-  assert.equal(speedAt(straight, ending, 105, true), 0);
-  assert.ok(speedAt(straight, ending, 105, false) > 14);
+  assert.equal(speedAt(straight, ending, 105), 0);
   const bend = roadOf([
     { length: 90, curvature: 0 },
     { length: 5 * Math.PI, curvature: 1 / 5 },
     { length: 500, curvature: 0 },
   ]);
   const open = { start: 0, end: 600, terminal: null };
-  assert.ok(speedAt(bend, open, 100, true) < 12);
-  assert.ok(speedAt(bend, open, 100, false) > 14);
+  assert.ok(speedAt(bend, open, 100) < 12);
 });

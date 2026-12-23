@@ -16,26 +16,16 @@ import { readRacingLines } from '../../src/content/racing-line.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { READY_SECONDS } from '../../src/course/run-rules.js';
 import { createCourseRace } from '../../src/race/course-race.js';
-import { DRIFT_DRIVER } from '../../src/race/drift-driving.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
-import {
-  compilePlannedDriver,
-  createPlannedDriverWorkspace,
-  PLANNED_DRIVER,
-  samplePlannedDrivingInput,
-  type DrivingStyle,
-} from '../../src/race/planned-driver.js';
+import { compilePlannedDriver, type DrivingStyle } from '../../src/race/planned-driver.js';
 import { referencePlan } from '../../src/race/run-plan.js';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
-import { countSafetyNet, createSafetyNet, placeSafetyNet } from '../../src/race/safety-net.js';
-import { contactResponseStopped } from '../../src/race/contact-response.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 
 /*
  * DRIFT EVALUATION, an evaluation and not a check (CI does not run it): one vehicle alone on a course's racing line,
- * `--laps` laps of a class's RACE without rivals or traffic, driven as the player by a planned driver of a driving
- * style at a utilization, under that style's steering rule and the vehicle's own wheel slip protection (a DRIFT SPEC
- * vehicle's is the drift style's: ABS without TCS and MSR). It prints the drive's measures as a Markdown row: time,
+ * `--laps` laps of a class's RACE without rivals or traffic, the player's vehicle driven by its run driver, as the race
+ * drives it, in a driving style at a utilization. It prints the drive's measures as a Markdown row: time,
  * recoveries, spins, the sideslip's most, the distance driven sliding past `DRIFT_ANGLE` and its longest run, and the
  * most the vehicle strayed from its path once on it (`never on it` where it never came onto it).
  */
@@ -76,7 +66,7 @@ async function evaluate(args: readonly string[]) {
   const laps = numberOption(opts, '--laps', { min: 1, whole: true }, 1);
   console.log(
     '| Course | Vehicle | Style | Utilization | Time | Recoveries | Spins | Most sideslip | Drifted | Longest drift | ' +
-      'In a held gear | Most from the path | Corners planned / drifts / given up | Drifted by gear |',
+      'In a held gear | Most from the path | Corners planned / drifts | Drifted by gear |',
   );
   console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const courseId of list('--course', ''))
@@ -107,9 +97,10 @@ async function drive(
   const vehicleConfiguration = createRunVehicle(entry, content.definitions.driving);
   const catalog = { vehicles: content.definitions.vehicles };
   const scene = createCourseScene(course.sections[0], course.gates, catalog.vehicles);
-  // The vehicle alone, as a reference run drives it (`referencePlan`).
+  // The vehicle alone, in a reference run's race (`referencePlan`).
   const plan = referencePlan(course, catalog.vehicles, entry.compiledVehicle.id, laps);
   const setup = resolveRunSetup(plan, 0, vehicleConfiguration, null, {
+    racingLines: lines,
     vehicleOf: (vehicleId) => ({
       vehicle: createRunVehicle(
         catalog.vehicles.find((v) => v.compiledVehicle.id === vehicleId)!,
@@ -120,23 +111,17 @@ async function drive(
   const standard = setup.driverOf(vehicleConfiguration);
   const utilization = chosen ?? standard.utilization;
   const driver = compilePlannedDriver(standard.model, standard.limits, utilization, standard.speedCap, style);
-  const rule = style === 'drift' ? DRIFT_DRIVER.steering : PLANNED_DRIVER.steering;
-  const race = createCourseRace({ setup, runtime: scene.runtime, playerSteering: rule });
+  const race = createCourseRace({ setup: { ...setup, driverOf: () => driver }, runtime: scene.runtime });
   const { actor } = race.player;
   const { vehicle } = actor;
   const lane = racingLineLane(scene.runtime.route, lines);
-  const workspace = createPlannedDriverWorkspace();
-  const net = createSafetyNet();
   let spins = 0,
     spinning = false,
     mostSideslip = 0,
     drifted = 0,
     run = 0,
     longest = 0,
-    entries = 0,
-    givenUp = 0,
-    side = 0,
-    given = 0,
+    drifts = 0,
     plannedCorners = 0,
     planned = false,
     driftedHeld = 0;
@@ -147,28 +132,14 @@ async function drive(
   const maxTicks = Math.ceil((READY_SECONDS + LAP_SECONDS * laps) / SIM_DT);
   let finished = false;
   for (let tick = 0; tick < maxTicks; tick++) {
-    const input =
-      race.outcome.status === 'READY'
-        ? REVVING
-        : samplePlannedDrivingInput(scene.world, vehicle, driver, lane, workspace, scene.runtime.route, true);
     const running = race.outcome.status === 'RUNNING';
-    const { recovered } = race.advance(input);
-    if (
-      countSafetyNet(net, vehicle, {
-        running,
-        recovered,
-        exploding: contactResponseStopped(actor.contactResponse),
-        terminal: workspace.plan.terminal,
-      })
-    ) {
-      race.recoverPlayer();
-      if (race.player.body.recovered) placeSafetyNet(net, vehicle.course.s);
-    }
+    race.advance(running ? null : REVVING);
     if (race.outcome.status === 'GOAL') {
       finished = true;
       break;
     }
     if (!running) continue;
+    const { workspace } = race.player.body.driving!;
     const speed = Math.hypot(vehicle.longitudinalSpeed, vehicle.lateralSpeed);
     const sideslip =
       speed > SIDESLIP_SPEED ? Math.abs(Math.atan2(vehicle.lateralSpeed, vehicle.longitudinalSpeed)) / DEGREE : 0;
@@ -176,19 +147,16 @@ async function drive(
     if (sideslip > SPIN_ANGLE && !spinning) spins++;
     spinning = sideslip > SPIN_ANGLE;
     if (sideslip > DRIFT_ANGLE && !spinning) {
+      if (run === 0) drifts++;
       drifted += speed * SIM_DT;
       run += speed * SIM_DT;
       longest = Math.max(longest, run);
-      if ('holdGear' in input && input.holdGear === true) driftedHeld += speed * SIM_DT;
+      if (workspace.input.holdGear) driftedHeld += speed * SIM_DT;
     } else run = 0;
-    // The drifts started and given up, the corners the plan drifted, and the distance drifted in each gear.
-    if (side === 0 && workspace.drift.side !== 0) entries++;
-    if (given === 0 && workspace.drift.givenUp !== 0) givenUp++;
-    side = workspace.drift.side;
-    given = workspace.drift.givenUp;
-    const drifts = workspace.count > 0 && workspace.driftGears[1] !== 0;
-    if (drifts && !planned) plannedCorners++;
-    planned = drifts;
+    // The corners the plan drifted, and the distance drifted in each gear.
+    const corner = workspace.count > 0 && workspace.driftGears[1] !== 0;
+    if (corner && !planned) plannedCorners++;
+    planned = corner;
     if (sideslip > DRIFT_ANGLE && !spinning)
       gears.set(vehicle.powertrain.gear, (gears.get(vehicle.powertrain.gear) ?? 0) + speed * SIM_DT);
     // The path is measured from once the vehicle has come onto it from its grid slot.
@@ -208,7 +176,7 @@ async function drive(
     `${longest.toFixed(0)} m`,
     `${driftedHeld.toFixed(0)} m`,
     mostAway === null ? 'never on it' : `${mostAway.toFixed(1)} m`,
-    `${plannedCorners} / ${entries} / ${givenUp}`,
+    `${plannedCorners} / ${drifts}`,
     [...gears]
       .sort(([a], [b]) => a - b)
       .map(([g, m]) => `${g}: ${m.toFixed(0)} m`)
