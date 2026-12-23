@@ -25,7 +25,7 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   textCodeUnits: 64,
   stripExpansion: 131072,
   activeStrips: 64,
-  stripSlabs: 1048576,
+  stripSpans: 2097152,
   boundaryVertices: 65536,
   /** So that every stage of a run is written in the HUD's digits. */
   gates: 10 ** TEXT_FIELDS.stageDigits - 1,

@@ -322,7 +322,7 @@ to affine pieces. Stripes (a kerb, a striped or gradient road surface) are color
 stripe of each color. All expanded intervals must fit the Section.
 
 The numeric and resource table below bounds each element array, repetition, expansion work,
-simultaneously active pieces, resolved slabs and cached fields. Covered pieces still count;
+simultaneously active pieces, resolved spans and cached fields. Covered pieces still count;
 a piece carrying both payloads counts once. Limits reject rather than truncate.
 [Architecture](architecture.md#strip-rendering) owns averaging, immutable storage and pixel kernels.
 
@@ -562,7 +562,7 @@ assumptions, not a reconstruction of Cool Riders' exact map.
 | `repeatDepth` / `textCodeUnits`                                                                                   |             8 / 64 | Four organizational levels × 2; 32-character road legend × 2                                                                                                                    |
 | Section `stripExpansion` (pieces and visited constructs separately)                                               |             131072 | 21 × 3000/km × 2, rounded up                                                                                                                                                    |
 | Section `activeStrips`                                                                                            |                 64 | 16 base layers + 14 glyph/marking runs + 2 kerbs, doubled; counts hidden pieces                                                                                                 |
-| Section `stripSlabs` (all color and material tables)                                                              |            1048576 | Expanded-piece budget × two endpoints × four for crossing subdivisions                                                                                                          |
+| Section `stripSpans` (all color and material tables)                                                              |            2097152 | The most a Section holds, FINAL LAP 2 MONACO's 0.8 M spans, doubled and rounded up to a power of two                                                                            |
 | Section resolved `boundaryVertices`                                                                               |              65536 | 32 Boundaries × 1024 knots × 2 for inherited vertices                                                                                                                           |
 | Course `gates` (also bounds each Section array)                                                                   |                999 | The stages a run counts, no more than its gates, in the HUD's three digits (`TEXT_FIELDS`)                                                                                      |
 | Start gate grid slots (each grid)                                                                                 |                 16 | `RUN_RULE_LIMITS.competitors`: a grid holds no slot a run does not use                                                                                                          |
@@ -586,7 +586,8 @@ assumptions, not a reconstruction of Cool Riders' exact map.
 Sprite and environment expansion each allow at most `expandedLimit * (2*repeatDepth+1)` work visits: one leaf plus up to
 one repeat node and one iteration per permitted nesting level. The Section ceilings on Strip work and products — the
 expansion's visits to elements and repeat iterations and its expanded pieces (each counted separately against
-`stripExpansion`) and resolved slabs (`stripSlabs`) — count the Section's Strips, color and material tables alike.
+`stripExpansion`) and the spans its tables resolve into (`stripSpans`), transparent ones too — count the Section's Strips,
+color and material tables alike; a table stops at the ceiling as it is made.
 This bounds empty nested repetitions as well as
 visible output. Sprite element arrays use the same 30 authored records/km × 21 km × 2 planning density as Strip arrays,
 rounded up to 2048; expanded placements retain the 220/km basis.

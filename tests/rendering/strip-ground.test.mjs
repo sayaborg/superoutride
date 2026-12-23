@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { STRIP_ACTIVE_LIMIT, compileStripGround } from '../../src/course/strip-ground.js';
 import { createStripBudget } from '../../src/course/strip-budget.js';
+import { COURSE_DOCUMENT_LIMITS } from '../../src/course/course-limits.js';
 import { createStripGroundSampler, createStripRenderMetrics } from '../../src/view/strip-ground-sampler.js';
 
 // Bit 15 is never set in an RGB555 pixel, so it marks pixels the ground leaves unchanged.
@@ -110,4 +111,28 @@ test('lateral rebasing reads the same points in either scan direction', async ()
       }),
     );
   }
+});
+
+test('a table spends each span it holds, a transparent one too, and none is made past the ceiling', async () => {
+  // Stripes along the road with clear ground between them, cut across by clear pieces that show nothing.
+  const [stripes, cuts] = [20, 50];
+  const pieces = [
+    ...Array.from({ length: stripes }, (_, i) => piece(0, 100, 2 * i, 2 * i + 1, RED)),
+    ...Array.from({ length: cuts }, (_, i) => piece(2 * i, 2 * i + 1, -10, -9, null)),
+  ];
+  const spans = 2 * cuts * (2 * stripes + 1);
+  const spent = async (before) => {
+    const budget = createStripBudget();
+    budget.spend('stripSpans', before, '', '');
+    return compileStripGround(100, pieces, '/strips', budget);
+  };
+  const { reader } = await spent(COURSE_DOCUMENT_LIMITS.stripSpans - spans);
+  const slab = { start: 0, end: 0, colors: [], edges: [] };
+  let held = 0;
+  for (let i = 0; i < reader.slabCount; i++) held += reader.readSlab(i, slab).colors.length;
+  assert.equal(held, spans);
+  await assert.rejects(spent(COURSE_DOCUMENT_LIMITS.stripSpans - spans + 1), {
+    code: 'resource_limit',
+    path: '/strips',
+  });
 });
