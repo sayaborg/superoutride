@@ -318,7 +318,7 @@ export function createRaceField(options: {
         // The lane of its Section where the road not taken's middle begins: of the lanes at the Section's end there for its
         // vehicle (`roomy`) on the side not taken of their middle, the nearest to it.
         const { here, way, notTaken } = ahead;
-        const end = here.end - here.start;
+        const end = here.section.coordinates.domain.end;
         const begin = roadNotTakenMiddle(way.road, 0) - way.origin + here.lateralOrigin;
         const lanes = here.section.lanes.elements.flatMap((e) => (e.kind === 'lane' ? [e.lane] : []));
         const centres = lanes.map((lane) => courseBoundaryAt(lane.center, end));

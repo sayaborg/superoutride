@@ -62,8 +62,8 @@ export function appearancePlace(
   const lane = lanes.findIndex((l) => l.id === appearance.lane);
   if (lane < 0) return { field: 'lane', reason: `${section} has no lane ${appearance.lane}` };
   // A Section holds the stations from its start up to its end: its end is the next Section's start.
-  const length = occurrence.end - occurrence.start;
-  if (!(at >= 0 && at < length))
+  const length = occurrence.section.coordinates.domain.end;
+  if (!(at >= 0 && routePosition(occurrence, at, 0).s < occurrence.end))
     return { field: 'at', reason: `${at} m is not within ${section}, from 0 m up to its end at ${length} m` };
   const native = laneOpening(lanes[lane]!.width, at, length, width);
   if (native === null)

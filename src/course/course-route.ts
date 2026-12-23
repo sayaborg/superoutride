@@ -261,14 +261,14 @@ export function routePosition(
   return out;
 }
 
-/** The Route's position in one of its occurrences' Section: `routePosition`'s inverse. */
+/** The Route's position in one of its occurrences' Section: `routePosition`'s inverse, the end's exactly its Section's. */
 export function sectionPosition(
   occurrence: RouteOccurrence,
   s: number,
   l: number,
   out: Writable<RoadPosition> = { s: 0, l: 0 },
 ): RoadPosition {
-  out.s = s - occurrence.start;
+  out.s = s === occurrence.end ? occurrence.section.coordinates.domain.end : s - occurrence.start;
   out.l = l + occurrence.lateralOrigin;
   return out;
 }

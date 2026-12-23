@@ -145,8 +145,8 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
     if (mapped !== null) return mapped;
     const before = route.numbered(next.ordinal - 1)!;
     const [from, to] = forward ? [before, next] : [next, before];
-    const fromAt = forward ? from.end - from.start : 0,
-      toAt = forward ? 0 : to.end - to.start;
+    const fromAt = forward ? from.section.coordinates.domain.end : 0,
+      toAt = forward ? 0 : to.section.coordinates.domain.end;
     const l = courseBoundaryAt(lanesOf(from.section)[lane]!.center, fromAt) - from.lateralOrigin;
     return nearestLane(to, toAt, l, there(to, toAt, vehicle));
   };
@@ -235,7 +235,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
         const here = last.lanes.at(-1)!;
         if (across(next, here, true) === null && read.end <= until) {
           const lanes = lanesOf(read.section),
-            seam = read.end - read.start;
+            seam = read.section.coordinates.domain.end;
           const runOn = lanes.flatMap((_, i) => (across(next!, i, true) === null ? [] : [i]));
           const fitting = runOn.filter((i) => roomy(courseBoundaryAt(lanes[i]!.width, seam), vehicle));
           const l = courseBoundaryAt(lanes[here]!.center, seam) - read.lateralOrigin;
