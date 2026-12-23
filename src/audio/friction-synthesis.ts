@@ -1,6 +1,6 @@
 import { FrictionResonator } from './friction-resonator.js';
 import type { SurfaceSound } from './surface-sounds.js';
-import type { ControlSettings, UnifiedSettings } from './audio-settings.js';
+import type { UnifiedSettings } from './audio-settings.js';
 
 /** The load the pickup gain is per: a unit, 1 kN, not a listening value. */
 const LOAD_UNIT_NEWTONS = 1000;
@@ -37,7 +37,7 @@ export class FrictionSynthesis {
   constructor(
     rate: number,
     private readonly settings: UnifiedSettings,
-    control: ControlSettings,
+    observationSeconds: number,
     seed: number,
   ) {
     this.resonator = new FrictionResonator(
@@ -61,7 +61,7 @@ export class FrictionSynthesis {
       },
       seed,
     );
-    this.follow = 1 - Math.exp(-1 / (rate * control.observationSeconds));
+    this.follow = 1 - Math.exp(-1 / (rate * observationSeconds));
     this.dcPole = Math.exp((-2 * Math.PI * settings.dcHz) / rate);
     this.outputFollow = 1 - Math.exp((-2 * Math.PI * settings.outputCutoffHz) / rate);
   }

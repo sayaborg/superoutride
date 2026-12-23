@@ -84,9 +84,3 @@ export function resolveSurfaceSoundRecords(
   if (materialIds.length > SURFACE_SOUND_LIMIT) throw new RangeError('Too many surface sounds for transport');
   return Object.freeze(materialIds.map((id) => sounds.surfaces[id]!));
 }
-
-/** The tire voice's surfaces: material IDs in catalog order and their sound records at the same numbers. */
-export interface TireSurfaceSounds {
-  readonly materialIds: readonly string[];
-  readonly surfaces: readonly SurfaceSound[];
-}

@@ -1,6 +1,6 @@
 import { NoiseBand, SmoothRandom, deriveNoiseSeed, NOISE_BAND_DOMAIN } from './noise.js';
 import { ROLLING_SYNTHESIS as S } from './tire-rolling-acoustics.js';
-import { DEFAULT_AUDIO_SETTINGS, type RollingSettings } from './audio-settings.js';
+import type { RollingSettings } from './audio-settings.js';
 import type { SurfaceSound } from './surface-sounds.js';
 import type { TireSoundObservation } from './tire-sound-transport.js';
 
@@ -12,14 +12,14 @@ const MATERIAL_KEYS: readonly (keyof Material)[] = ['low', 'high', 'textureLengt
 export class TireRollingSynthesis {
   private readonly bands: NoiseBand[];
   private readonly texture: SmoothRandom;
-  private readonly material: Material;
-  private targetMaterial: Readonly<Material>;
+  // The material heard, which follows the one touched; the first touched is heard from its start.
+  private readonly material: Material = { low: 0, high: 0, textureLengthMeters: 0, textureDepth: 0 };
+  private targetMaterial: Readonly<Material> | null = null;
   private readonly attack: number;
   private readonly release: number;
   private readonly tone: number;
   private readonly dcPole: number;
   private readonly outputFollow: number;
-  private readonly settings: RollingSettings;
   private readonly orders: readonly number[];
   private previous = 0;
   private highpass = 0;
@@ -34,16 +34,13 @@ export class TireRollingSynthesis {
   private modulation = 1;
   private clock: number;
 
-  /** `surfaces` are numbered in material catalog order; the first is the initial material. */
+  /** `surfaces` are numbered in material catalog order. */
   constructor(
     private readonly rate: number,
     private readonly surfaces: readonly SurfaceSound[],
     seed: number,
-    settings: RollingSettings = DEFAULT_AUDIO_SETTINGS.rolling,
+    private readonly settings: RollingSettings,
   ) {
-    this.settings = settings;
-    this.targetMaterial = surfaces[0]!.rolling;
-    this.material = { ...this.targetMaterial };
     this.orders = [this.settings.lowOrder, this.settings.highOrder];
     this.bands = S.bandStreams.map((stream) => new NoiseBand(rate, deriveNoiseSeed(seed, stream)));
     this.texture = new SmoothRandom(deriveNoiseSeed(seed, S.textureStream));
@@ -56,13 +53,15 @@ export class TireRollingSynthesis {
   }
 
   /** Reads a trusted observation; the voice's tireSoundParameters validates and bounds it once. */
-  update(value: TireSoundObservation, surfaceIndex = 0): void {
-    this.targetMaterial = this.surfaces[surfaceIndex]!.rolling;
+  update(value: TireSoundObservation, surfaceIndex: number): void {
     this.supported = value.load > 0;
     if (!this.supported) {
       this.releaseContact();
       return;
     }
+    const touched = this.surfaces[surfaceIndex]!.rolling;
+    if (!this.targetMaterial) Object.assign(this.material, touched);
+    this.targetMaterial = touched;
     // Copy the controls: callers reuse their completed observation objects.
     this.wheelSpeed = value.wheelSpeed;
     this.wheelAngularSpeed = value.wheelAngularSpeed;
@@ -79,7 +78,7 @@ export class TireRollingSynthesis {
   }
 
   private control(): void {
-    if (!this.supported) return;
+    if (!this.supported || !this.targetMaterial) return;
     const settings = this.settings;
     for (const key of MATERIAL_KEYS) this.material[key] += this.tone * (this.targetMaterial[key] - this.material[key]);
     this.wheelFrequency += this.tone * (Math.abs(this.wheelAngularSpeed) / (2 * Math.PI) - this.wheelFrequency);

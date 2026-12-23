@@ -48,7 +48,3 @@ export function resolveUnifiedSettings(value: Partial<UnifiedSettings> = {}): Un
     );
   return result;
 }
-
-export function sameUnifiedSettings(a: UnifiedSettings, b: UnifiedSettings): boolean {
-  return (Object.keys(UNIFIED_SETTING_RANGES) as (keyof UnifiedSettings)[]).every((key) => a[key] === b[key]);
-}

@@ -37,7 +37,6 @@ const RIVAL_LABELS = {
   audibleMeters: ['Maximum audible distance', 'm'],
   referenceMeters: ['Reference distance for level 1', 'm'],
   panMinimumMeters: ['Minimum pan distance', 'm'],
-  reassignmentSeconds: ['Rival reassignment wait', 's'],
 } as const satisfies Record<keyof RivalSettings, readonly [string, string]>;
 
 export function mountMixSoundSettings(host: HTMLElement, initial: MixSettings, onChange: () => void) {

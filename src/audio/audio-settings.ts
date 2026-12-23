@@ -66,7 +66,6 @@ export interface RivalSettings {
   readonly referenceMeters: number;
   /** Pan denominator floor. */
   readonly panMinimumMeters: number;
-  readonly reassignmentSeconds: number;
 }
 
 /**
@@ -147,6 +146,5 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = Object.freeze({
     audibleMeters: 100,
     referenceMeters: 3,
     panMinimumMeters: 3,
-    reassignmentSeconds: 0.09,
   }),
 });

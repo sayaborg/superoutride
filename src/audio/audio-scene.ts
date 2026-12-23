@@ -2,21 +2,14 @@ import { deepFreeze } from '../core/admission.js';
 import type { ProcessingReport } from './processing-meter.js';
 import { clamp } from '../core/math.js';
 import { follow } from './audio-parameter.js';
-import {
-  DEFAULT_AUDIO_SETTINGS,
-  type ControlSettings,
-  type MixSettings,
-  type RivalSettings,
-  type RollingSettings,
-  type UnifiedSettings,
-} from './audio-settings.js';
+import { DEFAULT_AUDIO_SETTINGS, type AudioSettings, type RivalSettings } from './audio-settings.js';
 import { createEngineVoice } from './engine-voice.js';
 import { engineGain } from './engine-chain.js';
 import { createSoundGraph, isLiveBus, type SoundBus } from './sound-graph.js';
 import type { TireComponents } from './tire-sound-components.js';
 import { createTireVoice } from './tire-voice.js';
 import { createRecordingPlayback, type RecordingPlayback, type PlaybackOptions } from './recording-playback.js';
-import type { SurfaceSound, TireSurfaceSounds } from './surface-sounds.js';
+import type { SurfaceSound } from './surface-sounds.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 import type { VehicleAudioObservation } from './vehicle-audio-observation.js';
 import { resolveRangedSettings, type SettingRange } from './setting-ranges.js';
@@ -44,7 +37,6 @@ export const RIVAL_SETTING_RANGES: Readonly<Record<keyof RivalSettings, SettingR
   audibleMeters: { min: 20, max: 300, step: 5 },
   referenceMeters: { min: 1, max: 20, step: 0.5 },
   panMinimumMeters: { min: 1, max: 20, step: 0.5 },
-  reassignmentSeconds: { min: 0.02, max: 0.5, step: 0.01 },
 });
 
 export function resolveRivalSettings(overrides: Partial<RivalSettings> = {}): RivalSettings {
@@ -99,20 +91,25 @@ export function rivalSpatialization(
 
 /**
  * Loads the generators, owns the voices (player engine, rival engine and its panner, player tires) on the
- * sound graph's buses and whether those on live buses run, and the rival voice assignment: a change silences the
- * voice and waits before the new rival sounds. Each engine voice sounds its emitter's vehicle; a voice whose sound
- * changes fades out and waits before the new sound starts. Every settings record it receives is an admitted one.
+ * sound graph's buses and whether those on live buses run, and gives the rival voice the nearest vehicle: which one
+ * sounds, and when the next may, is the voice's. Every settings record it receives is an admitted one; `surfaces` are
+ * numbered by `materialIds`.
  */
-export async function createAudioScene(context: AudioContext, surfaces: TireSurfaceSounds) {
+export async function createAudioScene(
+  context: AudioContext,
+  materialIds: readonly string[],
+  initial: AudioSettings,
+  surfaces: readonly SurfaceSound[],
+) {
   // The worklet's module, by its place under the build's root: every module of the build, bundled or not, lies one
   // directory under it, as the delivery's `../delivery/` is reached.
   await context.audioWorklet.addModule(new URL('../audio/vehicle-processor.js', import.meta.url));
   const graph = createSoundGraph(context);
-  const playerEngine = createEngineVoice(context, graph.input('engine'));
+  const playerEngine = createEngineVoice(context, graph.input('engine'), initial.control);
   const rivalPan = context.createStereoPanner();
   rivalPan.connect(graph.input('engine'));
-  const rivalEngine = createEngineVoice(context, rivalPan);
-  const tires = createTireVoice(context, graph.input('tire'), surfaces);
+  const rivalEngine = createEngineVoice(context, rivalPan, initial.control);
+  const tires = createTireVoice(context, graph.input('tire'), materialIds, { ...initial, surfaces });
   const voices = [
     { voice: playerEngine, bus: 'engine' },
     { voice: rivalEngine, bus: 'engine' },
@@ -120,13 +117,20 @@ export async function createAudioScene(context: AudioContext, surfaces: TireSurf
   ] as const satisfies readonly { voice: { rest(at: number | null): void }; bus: SoundBus }[];
   // Unknown until the first setLive applies it.
   let live: boolean | null = null;
-  let rival = DEFAULT_AUDIO_SETTINGS.rival;
-  let control = DEFAULT_AUDIO_SETTINGS.control;
-  let engineDriveLufs = DEFAULT_AUDIO_SETTINGS.mix.engineDriveLufs;
-  let assignedId: string | null = null;
-  let switchAt = 0;
+  let settings = initial;
   let disposed = false;
+  const configure = (value: AudioSettings, surfaces: readonly SurfaceSound[]): void => {
+    settings = value;
+    graph.setMixSettings(value.mix);
+    graph.setControlSettings(value.control);
+    playerEngine.setControl(value.control);
+    rivalEngine.setControl(value.control);
+    tires.configure({ ...value, surfaces });
+  };
+  configure(initial, surfaces);
   return {
+    /** Sound with these settings and surface records from now on; the voices replace only what changed for them. */
+    configure,
     /**
      * The player's and the nearest vehicle's voices. `engineOf` names each vehicle's engine sound and its measured
      * loudness (null when not measured), which sets its gain.
@@ -136,25 +140,24 @@ export async function createAudioScene(context: AudioContext, surfaces: TireSurf
       rivals: readonly VehicleAudioEmitter[],
       engineOf: (vehicleId: string) => { readonly sound: VehicleEngineSound; readonly lufs: number | null },
     ): void {
+      const {
+        rival,
+        control,
+        mix: { engineDriveLufs },
+      } = settings;
       const playerSound = engineOf(player.vehicleId);
-      playerEngine.update(player, playerSound.sound, engineGain(engineDriveLufs, playerSound.lufs));
+      playerEngine.update(player.id, player, playerSound.sound, engineGain(engineDriveLufs, playerSound.lufs));
       tires.update(player);
       const nearest = nearestAudibleRival(player, rivals, rival.audibleMeters);
-      const nearestId = nearest?.id ?? null;
-      if (nearestId !== assignedId) {
-        assignedId = nearestId;
-        switchAt = context.currentTime + rival.reassignmentSeconds;
-        rivalEngine.silence();
-      }
-      if (context.currentTime < switchAt) return;
       if (!nearest) {
         rivalEngine.silence();
         return;
       }
       const { gain, pan } = rivalSpatialization(player, nearest, rival);
       const rivalSound = engineOf(nearest.vehicleId);
-      rivalEngine.update(nearest, rivalSound.sound, engineGain(engineDriveLufs, rivalSound.lufs), gain);
-      follow(rivalPan.pan, clamp(pan, -1, 1), context.currentTime, control.panSeconds);
+      const rivalGain = engineGain(engineDriveLufs, rivalSound.lufs);
+      if (rivalEngine.update(nearest.id, nearest, rivalSound.sound, rivalGain, gain))
+        follow(rivalPan.pan, clamp(pan, -1, 1), context.currentTime, control.panSeconds);
     },
     /**
      * Whether a vehicle is driven. The live buses' gate closes, and their voices' worklets rest when its silence fade
@@ -168,32 +171,8 @@ export async function createAudioScene(context: AudioContext, surfaces: TireSurf
       const restAt = value ? null : silent;
       for (const { voice, bus } of voices) if (isLiveBus(bus)) voice.rest(restAt);
     },
-    setTireSettings(value: UnifiedSettings): void {
-      tires.setSettings(value);
-    },
-    setRollingSettings(value: RollingSettings): void {
-      tires.setRollingSettings(value);
-    },
-    /** DEV: replacement surface records, at the numbers the scene was built with. */
-    setSurfaceSounds(value: readonly SurfaceSound[]): void {
-      tires.setSurfaces(value);
-    },
     setTireComponents(value: TireComponents): void {
       tires.setComponents(value);
-    },
-    setMixSettings(value: MixSettings): void {
-      graph.setMixSettings(value);
-      engineDriveLufs = value.engineDriveLufs;
-    },
-    setControlSettings(value: ControlSettings): void {
-      control = value;
-      graph.setControlSettings(control);
-      playerEngine.setControl(control);
-      rivalEngine.setControl(control);
-      tires.setControl(control);
-    },
-    setRivalSettings(value: RivalSettings): void {
-      rival = value;
     },
     setBusGain(bus: SoundBus, value: number): void {
       graph.setBusGain(bus, value);
@@ -207,7 +186,7 @@ export async function createAudioScene(context: AudioContext, surfaces: TireSurf
     },
     /** A playback of a decoded recording on `bus`, not yet playing. */
     createPlayback(buffer: AudioBuffer, bus: SoundBus, options?: Omit<PlaybackOptions, 'from'>): RecordingPlayback {
-      return createRecordingPlayback(context, graph.input(bus), buffer, () => control, options);
+      return createRecordingPlayback(context, graph.input(bus), buffer, () => settings.control, options);
     },
     /** DEV: report each worklet's processing to `listener`, or stop with null. */
     measureProcessing(listener: ((report: ProcessingReport) => void) | null): void {

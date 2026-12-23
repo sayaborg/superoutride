@@ -8,7 +8,7 @@ import { resolveImpactSettings } from './impact-acoustics.js';
 import { DEFAULT_AUDIO_SETTINGS, type AudioSettings } from './audio-settings.js';
 
 export const AUDIO_DOCUMENT_FORMAT = 'superoutride.audio';
-export const AUDIO_DOCUMENT_VERSION = 9;
+export const AUDIO_DOCUMENT_VERSION = 10;
 
 /**
  * Each record's resolver: the one value check, applied where settings are admitted (this document and the DEV
