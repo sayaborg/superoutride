@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { applyCleaning, joinCandidates, roundCandidates } from '../../tools/authoring/course-cleaning.ts';
+import {
+  applyCleaning,
+  joinCandidates,
+  offStepValues,
+  roundCandidates,
+} from '../../tools/authoring/course-cleaning.ts';
 import { courseFindings } from '../../tools/authoring/course-findings.ts';
 import { bindCourseLateral, explodeCourseRepeat } from '../../tools/authoring/course-forms.ts';
+import { taperCourseWidth } from '../../tools/authoring/course-lane-edits.ts';
 import { readCourseStructure } from '../../tools/authoring/course-structure.ts';
+import { REPEATED_LISTS } from '../../src/course/course-document.ts';
 import { COURSE_DOCUMENT_LIMITS } from '../../src/course/course-limits.ts';
 
 const tsukuba = JSON.parse(
@@ -18,6 +25,91 @@ function changed(change) {
   change(document.sections[0]);
   return document;
 }
+
+/** One straight of `length`, `change` made to it, nothing beside its lanes on it. */
+const straightOf = (length, change = () => {}) =>
+  changed((section) => {
+    section.plan = [{ kind: 'straight', id: 'home-a', length }];
+    for (const list of ['profile', 'boundaries', 'strips', 'sprites', 'environments', 'crossings', 'weather', 'gates'])
+      section[list] = [];
+    section.centerLateral = 0;
+    section.lanes = [{ kind: 'lane', id: 'a', width: 3 }];
+    section.centerLane = 'a';
+    change(section);
+  });
+const at = (offset) => ({ joint: 'home-a', offset });
+
+// What an edit leaves unresolved has not stayed where it was: how far it moved is not known.
+test('an edge is written from a line only where the line runs all along it (T20)', () => {
+  const band = (end) =>
+    straightOf(100, (section) => {
+      section.boundaries = [{ id: 'line', knots: [0, end].map((offset) => ({ at: at(offset), lateral: -2 })) }];
+      section.strips = [{ kind: 'strip', start: at(5), end: at(30), left: -2, right: 0, color: 1, material: null }];
+    });
+  const strip = '/sections/0/strips/0';
+  const bound = (end) => bindCourseLateral(band(end), strip, 'left', { boundary: 'line' });
+  const short = bound(20);
+  assert.deepEqual([short.ok, short.pointer], [false, `${strip}/left/boundary`]);
+  assert.deepEqual([bound(30).ok, bound(30).shift], [true, 0]);
+  // Nor does a search propose it, and the reading says where it does not resolve.
+  const joined = (end) =>
+    joinCandidates(band(end), { tolerance: 0.1 }).filter(({ changes }) => changes[0].pointer === `${strip}/left`);
+  assert.deepEqual(joined(20), []);
+  assert.deepEqual(
+    joined(30).map(({ operation, shift }) => [operation, shift]),
+    [['join-reference', 0]],
+  );
+  const draft = band(20);
+  draft.sections[0].strips[0].left = { boundary: 'line', offset: 0 };
+  const read = readCourseStructure(draft).sections[0].elements.find((e) => e.pointer === strip);
+  assert.equal(read.problem?.pointer, `${strip}/left/boundary`);
+});
+
+test('a repeat is not exploded where all it stands for is more than a course expands (T17)', () => {
+  const most = REPEATED_LISTS.sprites;
+  const inner = { kind: 'repeat', every: 1, count: 2, elements: Array.from({ length: most }, () => ({})) };
+  const outer = (elements) => ({ kind: 'repeat', every: 1, count: 16, elements });
+  const pointer = '/sections/0/sprites/0';
+  const exploded = (elements) =>
+    explodeCourseRepeat(
+      straightOf(100, (section) => (section.sprites = [outer(elements)])),
+      pointer,
+    );
+  const result = exploded([inner]);
+  assert.deepEqual([result.ok, result.pointer], [false, `${pointer}/count`]);
+  assert.match(result.reason, /expansion/);
+  assert.ok(exploded([{ ...inner, elements: [{}] }]).ok);
+});
+
+test('a width that is none along its Section is not tapered, a draft too (T18)', () => {
+  const knots = (...stations) => stations.map((offset) => ({ at: at(offset), width: 3 }));
+  const tapered = (width) =>
+    taperCourseWidth(
+      straightOf(100, (section) => (section.lanes[0].width = width)),
+      '/sections/0/lanes/0',
+      10,
+      20,
+      4,
+    );
+  for (const width of [knots(), knots(0), knots(0, 0), knots(50, 0)]) {
+    const result = tapered(width);
+    assert.equal(result.ok, false);
+    assert.match(result.reason, /^\/sections\/0\/lanes\/0\/width /);
+  }
+  assert.ok(tapered(knots(0, 100)).ok);
+});
+
+test('two roads are two whatever their lanes are named (T19)', () => {
+  const lane = (id) => ({ kind: 'lane', id, width: 3 });
+  const document = straightOf(100, (section) => {
+    section.lanes = [lane('a b'), { kind: 'median', width: 1 }, lane('a'), lane('b')];
+  });
+  const roads = readCourseStructure(document).sections[0].elements.filter((e) => e.kind === 'road');
+  assert.deepEqual(
+    roads.map((road) => road.values.lanes),
+    [['a b'], ['a', 'b']],
+  );
+});
 
 test('a repeat is exploded only as the format reads it and where its list has room, a draft too (T14)', () => {
   const environment = { at: { joint: 'home-a', offset: 0 }, name: 'n' };
@@ -46,14 +138,14 @@ test('a repeat is exploded only as the format reads it and where its list has ro
 });
 
 test('a course that admits is never cleaned into one that does not', () => {
-  const [found] = roundCandidates(tsukuba, { step: 1e6, values: ['length'] });
-  const result = applyCleaning(tsukuba, [found]);
+  const [proposed] = offStepValues(tsukuba, { step: 1e6, values: ['length'] });
+  const result = applyCleaning(tsukuba, [{ ...proposed, shift: 0, exact: false }]);
   assert.equal(result.ok, false);
   assert.match(result.reason, /^\/sections\/0\/plan\/0\/length/);
 });
 
 test('a shortened straight moves its centreline by what it loses, a lengthened one by nothing (T15)', () => {
-  const straight = changed((section) => (section.plan = [{ kind: 'straight', id: 'home-a', length: 100.4 }]));
+  const straight = straightOf(100.4);
   const moved = (after) =>
     applyCleaning(straight, [
       {

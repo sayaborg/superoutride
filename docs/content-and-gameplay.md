@@ -738,14 +738,15 @@ diagnostics then say why.
 **Operations that change form** ([`course-forms.ts`](../tools/authoring/course-forms.ts)) are made only when an author
 chooses them. Each returns the new document, each changed value's Pointer, before and after, and the shift: the largest
 move, in metres, of anything the Section resolves (plan points, stations, heights and lines, paired in order with the
-repeats expanded); or the reason it cannot be made, leaving the document unchanged. An operation, and an applied
+repeats expanded); or the reason it cannot be made, leaving the document unchanged. A move that is not known, as when
+an edge no longer resolves, is refused where it stops resolving, never told as none. An operation, and an applied
 cleaning, on a course that admits leaves one that admits: else it is refused with the format's diagnostic. Numbers an operation computes from
 resolved values are written to 1e-9 m, which drops floating-point noise.
 
 - `explodeCourseRepeat` replaces a repeat by the elements it stands for, in place, one level at a time: copy k is the
   repeat's elements with every Position's `offset` moved by k × `every`, as the course expands it. The repeat alone is read as the format reads
   one, so a draft's other values do not matter, and it is refused where its list would hold more elements than the
-  format admits. Its shift is 0.
+  format admits, or all it stands for, the repeats inside expanded, is more than a course expands. Its shift is 0.
 - `combineCourseElements` replaces elements of one list by a repeat when they are one block (one element in station
   order, or several in list order) repeated at one spacing: each copy is the same, whatever order its fields are
   written in, but for its Positions, and each Position's station on the Section's ruler (its joint's station plus its
@@ -768,7 +769,8 @@ resolved values are written to 1e-9 m, which drops floating-point noise.
 the same way and changes nothing outside it: a run combines only list items in scope, never a sibling outside it, and
 colours merge only among those written in the scope. A Section or an element is its Pointer, and holds every value at
 or inside it (`pointerWithin`); kinds hold what is written in their elements. The first proposes candidates, each with
-the element it concerns, its changes and its own shift: the change applied alone and the Section read again (whole: a
+the element it concerns, its changes and its own shift (one that leaves anything unresolved, its shift unknown, is not
+proposed): the change applied alone and the Section read again (whole: a
 Section compiles as one unit, its plan, joints, Positions measured from joints and Strip slabs together). The candidates
 of one search share a reading memo (`createSectionReadingMemo`), which keeps the original document's reading of each
 Section through the search: the changed document shares every object the change
@@ -812,7 +814,7 @@ when the shift is not 0.
   a Boundary or lane line at an offset it is already referred to with (or 0) becomes that reference (`join-reference` when exactly
   on it); a Position (of a knot or gate) near another element's Position takes it, either way round; a Position
   near a joint's station is measured from that joint with offset 0; a Strip's left edge near the previous Strip's right
-  edge where it starts takes its written value. A join that leaves the Section unreadable is not proposed.
+  edge where it starts takes its written value.
 - `mergeCandidates` proposes each width written at Positions whose values all agree as that one number (`merge-width`),
   and, for each list, its runs of three or more elements that combine exactly into repeats,
   and each colour within a tolerance (in 5-bit steps) of a more used colour, which then takes its place everywhere.

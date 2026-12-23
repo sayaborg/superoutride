@@ -1,7 +1,8 @@
 import { FORMAT_STEP_METERS } from '../../src/course/course-coordinate-domain.js';
 import { readCourseDocument, readRepeatElement, REPEATED_LISTS } from '../../src/course/course-document.js';
 import type { CourseJoints } from '../../src/course/course-geometry.js';
-import type { RepeatDocument } from '../../src/course/course-repeat.js';
+import { courseElementLeaves, expansionWork, type RepeatDocument } from '../../src/course/course-repeat.js';
+import { COURSE_DOCUMENT_LIMITS } from '../../src/course/course-limits.js';
 import { admit } from '../../src/core/admission.js';
 import type { CourseChange } from './course-edits.js';
 import {
@@ -166,44 +167,58 @@ export function stationShift(
   return shift;
 }
 
+/** Whether two readings of an element resolve the same of it: where one lacks what the other has, its move is unknown. */
+export function resolveAlike(a: CourseElement, b: CourseElement): boolean {
+  const lines = Object.keys(a.lines);
+  return (
+    (a.x === null) === (b.x === null) &&
+    (a.y === null) === (b.y === null) &&
+    Object.entries(a.laterals).every(([field, { l }]) => (l === null) === ((b.laterals[field]?.l ?? null) === null)) &&
+    lines.length === Object.keys(b.lines).length &&
+    lines.every((key) => b.lines[key])
+  );
+}
+
 /**
  * How far a Section's resolved elements move from one reading to another, pair by pair in their order (repeats as
- * expanded): plan points, stations, heights of the profile and resolved lines. Null when
- * the readings do not pair up (an element is added or removed).
+ * expanded): plan points, stations, heights of the profile and resolved lines. Infinity when it is unknown: the readings
+ * do not pair up (an element is added or removed), or one resolves what the other does not (`resolveAlike`).
  */
-export function sectionShift(before: SectionStructure, after: SectionStructure): number | null {
+export function sectionShift(before: SectionStructure, after: SectionStructure): number {
   const leaves = (s: SectionStructure) => s.elements.filter((e) => e.kind !== 'repeat');
   const a = leaves(before),
     b = leaves(after);
-  if (a.length !== b.length || a.some((e, i) => e.kind !== b[i]!.kind)) return null;
+  if (a.length !== b.length || a.some((e, i) => e.kind !== b[i]!.kind || !resolveAlike(e, b[i]!))) return Infinity;
   let shift = 0;
   a.forEach((e, i) => {
     const f = b[i]!;
     if (e.x !== null && f.x !== null) shift = Math.max(shift, Math.hypot(e.x - f.x, e.z! - f.z!));
     shift = Math.max(shift, stationShift(e, f));
     if (e.y !== null && f.y !== null) shift = Math.max(shift, Math.abs(e.y - f.y));
-    for (const [key, line] of Object.entries(e.lines)) {
-      const other = f.lines[key];
-      if (other) shift = Math.max(shift, lineShift(line, other));
-    }
+    for (const [key, line] of Object.entries(e.lines)) shift = Math.max(shift, lineShift(line, f.lines[key]!));
   });
   return shift;
 }
 
 /**
  * A form result whose shift is measured, the Section read before and after, with its Positions measured from their
- * nearest joints; refused when a course that admitted no longer would (`admissionLost`).
+ * nearest joints; refused when a course that admitted no longer would (`admissionLost`), and when the shift is unknown,
+ * at what no longer resolves.
  */
 function measured(document: Json, edited: Json, section: number, edits: CourseChange[]): CourseFormResult {
   const { document: next, changes } = withNormalizedPositions(document, edited, edits);
   const lost = admissionLost(document, next);
   if (lost) return lost;
-  const shift = sectionShift(
-    readCourseSection(document, section).structure,
-    readCourseSection(next, section).structure,
-  );
-  if (shift === null)
-    return { ok: false, reason: `Section ${section} reads only in part, so its move cannot be measured` };
+  const before = readCourseSection(document, section).structure,
+    after = readCourseSection(next, section).structure;
+  const shift = sectionShift(before, after);
+  if (!Number.isFinite(shift)) {
+    const had = new Set(before.elements.map((e) => e.problem?.pointer));
+    const problem = after.elements.find((e) => e.problem && !had.has(e.problem.pointer))?.problem;
+    return problem
+      ? { ok: false, reason: problem.message, pointer: problem.pointer }
+      : { ok: false, reason: `Section ${section} reads only in part, so its move cannot be measured` };
+  }
   return { ok: true, document: next, changes, shift: readShift(shift) };
 }
 
@@ -211,7 +226,8 @@ function measured(document: Json, edited: Json, section: number, edits: CourseCh
  * Explode a repeat into the single elements it stands for, in place: each copy is the repeat's elements with every
  * Position moved by its index × `every`, as the course expands it. A repeat inside becomes `count` repeats, one level at
  * a time. The repeat alone is read as the format reads it, whatever else the document holds, and it is exploded only
- * where its list has room for the copies.
+ * where its list has room for the copies and all it stands for, the repeats inside expanded, is within what a course
+ * expands: both are counted before anything is copied.
  */
 export function explodeCourseRepeat(document: Json, pointer: string): CourseFormResult {
   const before = valueAt(document, pointer);
@@ -231,6 +247,11 @@ export function explodeCourseRepeat(document: Json, pointer: string): CourseForm
       reason: `Exploded, ${item.parent} would hold ${entries} elements; at most ${most} are admitted`,
       pointer: `${pointer}/count`,
     };
+  const expanded = admit('', () => {
+    const leaves = courseElementLeaves([repeat], item.parent, expansionWork(COURSE_DOCUMENT_LIMITS.stripExpansion));
+    while (!leaves.next().done);
+  });
+  if (!expanded.ok) return { ok: false, reason: expanded.diagnostics[0]!.message, pointer: `${pointer}/count` };
   const copies = Array.from({ length: repeat.count }, (_, k) =>
     repeat.elements.map((element) => shiftedPositions(element as Json, k * repeat.every)),
   ).flat();
