@@ -428,14 +428,14 @@ catalog with the course (`admitCourseVehicles`, [Compiled identity and project p
 
 The race keeps a car for each crossing of each resident occurrence, by that occurrence: it stands at its place, then
 in the step a vehicle comes within `meters` before it along the Route (from where the vehicle was to `meters` past
-where it is) it sets off at its speeds along and across, as far as `to`, where it is gone once it has met what it met
+where it is), or first pushes it, it sets off at its speeds along and across, as far as `to`, where it is gone once it has met what it met
 in the step it came there in. It faces
 the way its start drives it, against the road's heading where it is. It has no driver and meets no limit, object or
 line; it meets every present vehicle as vehicles meet each other ([Body contact](#body-contact)): a body of its
 vehicle's footprint (a square), mass and overall height standing on the road, moving at its speeds, the vehicle taking
 the push as from a vehicle (its contact begins as a `vehicle` contact) and the car the opposite push. Every vehicle
-meets the car as it is at the step's start, or as it sets off in it, and the sum of the pushes changes its speeds
-once, so the order the vehicles are held in changes nothing. Once its occurrence leaves the resident Route it is gone,
+meets the car as it is at the step's start, or as it sets off by a vehicle coming near in it, and the sum of the pushes
+changes its speeds once, so the order the vehicles are held in changes nothing. Once its occurrence leaves the resident Route it is gone,
 and the next occurrence of its Section meets it standing. The race publishes the standing and moving cars, each drawn
 as a vehicle is ([Browser](browser.md)); none is a competitor or traffic, and no driver sees one.
 
@@ -2248,7 +2248,9 @@ for every contact, course limit and object in the run.
 
 A standing object meets every vehicle present by the same rule, as a party of its footprint at its route position —
 a movable object's the square of its width, a fixed object's its width with no depth — with its height range, at rest: its position one step earlier is its position. A fixed object never moves, so
-the reduced mass is the vehicle's and only the vehicle receives the force. A movable one's reduced mass comes from the
+the reduced mass is the vehicle's and only the vehicle receives the force. The fixed objects at one station that stand in
+the vehicle's height range, any two closer than its footprint is wide, are one obstacle to it, from the leftmost's left
+edge to the rightmost's right: it cannot pass between them, and it is pushed once, however many objects make the obstacle. A movable one's reduced mass comes from the
 two masses, and the push knocks it ([Roadside objects](#roadside-objects)). Each step a vehicle meets every standing
 object whose footprint its own could have reached over the step, from its route station one step earlier to its station
 now widened by half its footprint and half the widest resident object, across seams, so an object just past a seam is met

@@ -141,7 +141,8 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
 /**
  * The race's roadside objects for fixed steps of `step` seconds. A standing object meets a vehicle as another vehicle
  * would (`createContactFaces`), as a party of its footprint (`objectDepth` along the road, its width across), at rest. A fixed object never moves, so only the
- * vehicle receives the force, on its own mass. A movable object takes the reduced mass of the two; in the step it is
+ * vehicle receives the force, on its own mass, and those at one station it has no room to pass between are one to it
+ * (`meetFixed`). A movable object takes the reduced mass of the two; in the step it is
  * pushed it is knocked: it receives the opposite of every vehicle's push and an upward force of their sum times
  * `tan(launch)`, as the velocity change of one step, and contacts end. Knocked, it flies as its pieces, each from its
  * place in it, the object turning as one body hit `HIT_HEIGHT` over its foot and each piece moving with it, each a point the air never catches (`fly`, under gravity alone), on route coordinates, until its height reaches the road height at its station, where it
@@ -302,19 +303,51 @@ export function createRoadsideObjects(options: {
     record.mirrored = round > width;
     record.l = walk.l + from + (record.mirrored ? 2 * width - round : round);
   };
-  const meet = (body: ContactBody, occurrence: RouteOccurrence, index: number) => {
-    writeObjectParty(object, occurrence, index);
-    if (!faces.push(vehicle, object, force)) return;
+  /** Meet `body`, written to `vehicle`, and the party in `object`. */
+  const push = (body: ContactBody, counterpart: 'movable' | 'object') => {
+    if (!faces.push(vehicle, object, force)) return false;
     body.contactForce.x -= force.x;
     body.contactForce.z -= force.z;
-    const { movable } = occurrence.section.objects[index]!;
-    if (force.began) log.start(body.id, movable ? 'movable' : 'object', force.dampingPower * step);
-    if (!movable || (force.x === 0 && force.z === 0)) return;
+    if (force.began) log.start(body.id, counterpart, force.dampingPower * step);
+    return true;
+  };
+  const meetMovable = (
+    body: ContactBody,
+    occurrence: RouteOccurrence,
+    index: number,
+    movable: NonNullable<CourseObject['movable']>,
+  ) => {
+    writeObjectParty(object, occurrence, index);
+    if (!push(body, 'movable') || (force.x === 0 && force.z === 0)) return;
     const hit = hits.get(object.key);
     if (hit) {
       hit.force.x += force.x;
       hit.force.z += force.z;
     } else hits.set(object.key, { occurrence, index, movable, force: { x: force.x, z: force.z } });
+  };
+  /*
+   * Meet the fixed objects a vehicle is near, those in its height range: at one station, any it has no room to pass
+   * between are one obstacle from the leftmost's left to the rightmost's right, so it touches one there at a time and
+   * how many objects draw an obstacle changes nothing. Each is keyed by its leftmost object.
+   */
+  const meetFixed = (body: ContactBody, near: ContactParty[]) => {
+    const left = ({ l, width }: ContactParty) => l - width / 2,
+      right = ({ l, width }: ContactParty) => l + width / 2;
+    near.sort((a, b) => a.s - b.s || left(a) - left(b));
+    for (let i = 0; i < near.length;) {
+      const first = near[i]!,
+        from = left(first);
+      let to = right(first);
+      Object.assign(object, first);
+      for (i++; i < near.length && near[i]!.s === first.s && left(near[i]!) - to < vehicle.width; i++) {
+        to = Math.max(to, right(near[i]!));
+        object.bottom = Math.min(object.bottom, near[i]!.bottom);
+        object.top = Math.max(object.top, near[i]!.top);
+        object.l = object.previousL = (from + to) / 2;
+        object.width = to - from;
+      }
+      push(body, 'object');
+    }
   };
   return Object.freeze({
     /**
@@ -356,12 +389,19 @@ export function createRoadsideObjects(options: {
       for (const body of bodies) {
         faces.writeVehicle(vehicle, body);
         // Every object the footprint could have met over the step, including one it passed through within it.
-        const near = vehicle.length / 2 + reach;
+        const near = vehicle.length / 2 + reach,
+          fixed: ContactParty[] = [];
         visitStanding(
           Math.min(vehicle.previousS, vehicle.s) - near,
           Math.max(vehicle.previousS, vehicle.s) + near,
-          (occurrence, index) => meet(body, occurrence, index),
+          (occurrence, index) => {
+            const { movable } = occurrence.section.objects[index]!;
+            if (movable) return meetMovable(body, occurrence, index, movable);
+            const party = writeObjectParty(createContactParty(), occurrence, index);
+            if (party.bottom < vehicle.top && party.top > vehicle.bottom) fixed.push(party);
+          },
         );
+        meetFixed(body, fixed);
       }
       for (const hit of hits.values()) knock(hit);
       hits.clear();
