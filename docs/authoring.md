@@ -3,12 +3,23 @@
 How a course, a vehicle, a series or a shared picture is added, changed, tried, put back and removed. Each step names
 the document that owns its rule; nothing here restates one.
 
+| To                                 | The shortest way                                                                                                                                    |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add a vehicle                      | Its folder ([A new vehicle](#a-new-vehicle-or-one-made-from-another)), a class that has it, `npm run build`, `npm run measure -- generate`          |
+| Add a course                       | Its document and its course text ([A new course](#a-new-course)), a class that runs it, `npm run build`, `npm run measure -- generate`              |
+| Remove what others share           | The references first, then the file ([Changing a name and removing](#changing-a-name-and-removing)), `npm run build`, `npm run measure -- generate` |
+| Measure again                      | `npm run build` names what is out of date, `npm run measure -- generate` measures that alone                                                        |
+| Check or make an original's course | [A conversion checked again](#a-conversion-checked-again)                                                                                           |
+
+A step refused has written nothing: [go back](#every-change) to the original its message names.
+
 - [Every change](#every-change): the five steps they all take
 - [A new course](#a-new-course)
 - [A new vehicle, or one made from another](#a-new-vehicle-or-one-made-from-another)
 - [Changing a shared picture and putting it back](#changing-a-shared-picture-and-putting-it-back)
 - [A series](#a-series)
 - [Changing a name and removing](#changing-a-name-and-removing)
+- [A conversion checked again](#a-conversion-checked-again)
 
 ## Every change
 
@@ -133,3 +144,15 @@ without its document, at its place.
 
 `npm run measure -- generate` then removes the measured products nothing owns. A picture that
 [cannot be made again](#changing-a-shared-picture-and-putting-it-back) is kept, or removed only when K says so.
+
+## A conversion checked again
+
+An original's courses and pictures, `content/originals/`, are its conversion's alone, and [need its ROM zips](original-road-data.md#raising-the-originals-again).
+
+1. **One original**, after a change of its conversion: `npm run road-data -- <original>-course --check` names each file
+   that would differ.
+2. **All of them**, before the change is released, or after one of a shared part: `npm run road-data -- originals --check`.
+3. **Write** what is meant to differ: the same command without `--check`, then `npm run build` and
+   `npm run measure -- generate` where it names a course whose measured products are out of date.
+
+A difference not meant is the conversion's to mend, never the file's: take the files back from Git and run the check again.

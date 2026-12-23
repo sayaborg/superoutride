@@ -31,7 +31,14 @@ Touch and gamepads drive it too ([Browser](docs/browser.md)).
 
 ## Make
 
-[Making courses, vehicles and series](docs/authoring.md) takes each from its original to the game. The [course viewer](docs/development.md#course-viewer), `http://localhost:8000/course-viewer.html`, shows a course from any angle.
+| Work                    | Begin at                                                                                                                                                         |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Making and looking      | [Making courses, vehicles and series](docs/authoring.md), and the [course viewer](docs/development.md#course-viewer), `http://localhost:8000/course-viewer.html` |
+| Building and publishing | [Build outputs](docs/development.md#build-outputs) and the [release procedure](AGENTS.md#work-and-release)                                                       |
+| Keeping the originals   | [Raising the originals again](docs/original-road-data.md#raising-the-originals-again) from their ROMs                                                            |
+| Research                | [Raising an original from its ROMs](docs/research/raising-an-original.md)                                                                                        |
+
+[Commands](docs/development.md#commands) lists every command by these four.
 
 The [specifications](docs/README.md) say how the game works, one document to a concept; [NEXT](docs/NEXT.md) holds the
 open work, and [AGENTS](AGENTS.md) how it is done.
