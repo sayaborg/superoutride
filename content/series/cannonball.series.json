@@ -341,7 +341,7 @@
         "PONTIAC_FIREBIRD_TRANS_AM_1979",
         "RX_7_TURBO_II_1987",
         "CORVETTE_C4_1984",
-        "NISSAN_300ZX_TURBO_1986",
+        "NISSAN_300ZX_TURBO_1987",
         "TOYOTA_SUPRA_TURBO_1987",
         "CORVETTE_C3_1970",
         "BMW_M3_1987",
@@ -387,7 +387,7 @@
           "messages": null
         },
         {
-          "vehicle": "NISSAN_300ZX_TURBO_1986",
+          "vehicle": "NISSAN_300ZX_TURBO_1987",
           "color": "regatta-red",
           "start": {
             "from": "grid",
