@@ -1,4 +1,4 @@
-import { mustGet } from '../../src/shell/dom.js';
+import { mustGet, takeNumber } from '../../src/shell/dom.js';
 import { loadContentManifest } from '../../src/content/content-delivery.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
@@ -376,8 +376,15 @@ function buildLayers() {
     // In the course map, the terrain takes the place of the ground beyond the limits.
     box.disabled = mapMode && layer.key === 'outside';
     box.addEventListener('change', () => {
-      shown.set(layer.key, box.checked);
-      layersChanged(layer.key);
+      const on = box.checked;
+      take(
+        () => {
+          shown.set(layer.key, on);
+          layerChanged(layer.key);
+        },
+        () => shown.set(layer.key, !on),
+      );
+      box.checked = shown.get(layer.key)!;
     });
     label.append(box, layer.label);
     layersPanel.append(label);
@@ -400,21 +407,67 @@ function buildLayers() {
   range.min = '0';
   range.max = String(MAXIMUM_DISPLAY_WIDTH);
   range.step = '10';
-  range.value = String(displayWidth);
   range.disabled = mapMode;
   const value = document.createElement('output');
-  value.textContent = `${displayWidth} m`;
+  const show = () => {
+    range.value = String(displayWidth);
+    value.textContent = `${displayWidth} m`;
+  };
   range.addEventListener('input', () => (value.textContent = `${range.value} m`));
   range.addEventListener('change', () => {
-    displayWidth = Number(range.value);
-    rebuildSurfaces();
+    const before = displayWidth;
+    take(
+      () => {
+        displayWidth = range.valueAsNumber;
+        rebuildSurfaces();
+      },
+      () => (displayWidth = before),
+    );
+    show();
   });
+  show();
   width.append(range, value);
   layersPanel.append(heading, width);
   buildLightSettings();
   buildMapSettings();
   buildDriveSettings();
   buildExportSettings();
+  offerCourse();
+}
+
+/** What acts on the course shown (the class `on-course`), offered only while there is one. */
+function offerCourse() {
+  for (const control of document.querySelectorAll<HTMLFieldSetElement | HTMLInputElement>('.on-course'))
+    control.disabled = !loaded;
+}
+
+/**
+ * A number the page is set by, from `min` to `max`: `change` takes another one a person gives, and the field then shows
+ * the one kept (`takeNumber`).
+ */
+function numberField(
+  text: string,
+  [min, max, step]: readonly [number, number, number],
+  kept: () => number,
+  change: (value: number) => void,
+) {
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  Object.assign(input, { type: 'number', min: String(min), max: String(max), step: String(step) });
+  const show = () => (input.value = String(Math.round(kept() * 1000) / 1000));
+  input.addEventListener('change', () =>
+    takeNumber(
+      input,
+      (value) => {
+        if (value < min || value > max) throw new RangeError(`${text} is from ${min} to ${max}`);
+        if (value !== kept()) change(value);
+      },
+      show,
+    ),
+  );
+  show();
+  label.append(text, input);
+  return label;
 }
 
 /** The light's settings, which only redraw. */
@@ -441,20 +494,18 @@ function buildLightSettings() {
     ['azimuth', 'Sun azimuth (°)', 0, 360, 5],
     ['elevation', 'Sun elevation (°)', 0, 90, 5],
     ['ambient', 'Ambient', 0, 1, 0.05],
-  ] as const) {
-    const row = document.createElement('label');
-    const input = document.createElement('input');
-    input.type = 'number';
-    Object.assign(input, { min: String(min), max: String(max), step: String(step), value: String(lightSettings[key]) });
-    input.addEventListener('change', () => {
-      const value = Number(input.value);
-      if (!(value >= min && value <= max)) return void (input.value = String(lightSettings[key]));
-      lightSettings[key] = value;
-      requestDraw();
-    });
-    row.append(label, input);
-    layersPanel.append(row);
-  }
+  ] as const)
+    layersPanel.append(
+      numberField(
+        label,
+        [min, max, step],
+        () => lightSettings[key],
+        (value) => {
+          lightSettings[key] = value;
+          requestDraw();
+        },
+      ),
+    );
 }
 
 /** The course map's settings, which solve it again when changed (the height scale only redraws). */
@@ -462,36 +513,27 @@ function buildMapSettings() {
   const heading = document.createElement('h2');
   heading.textContent = 'Course map';
   layersPanel.append(heading);
-  const number = (
-    key: 'spacing' | 'margin' | 'tension' | 'lambda' | 'wall' | 'heightScale',
-    label: string,
-    min: number,
-    max: number,
-    step: number,
-  ) => {
-    const row = document.createElement('label');
-    const input = document.createElement('input');
-    input.type = 'number';
-    const shown = () => String(Math.round(mapSettings[key] * 1000) / 1000);
-    Object.assign(input, { min: String(min), max: String(max), step: String(step), value: shown() });
-    input.addEventListener('change', () => {
-      const value = Number(input.value);
-      if (!(value >= min && value <= max)) return void (input.value = shown());
-      if (key === 'heightScale') keepOnRoad(() => (mapSettings[key] = value));
-      else {
-        mapSettings[key] = value;
-        solveMap();
-      }
-    });
-    row.append(label, input);
-    layersPanel.append(row);
-  };
-  number('spacing', 'Grid (m)', 0.5, 50, 0.5);
-  number('margin', 'Margin (m)', 0, 2000, 10);
-  number('tension', 'Tension t', 0, 1, 0.05);
-  number('lambda', 'λ (per m)', 0, 1000, 0.1);
-  number('wall', 'Wall cost μ', 0, 1000, 0.1);
-  number('heightScale', 'Height scale', 0.1, 20, 0.1);
+  for (const [key, label, min, max, step] of [
+    ['spacing', 'Grid (m)', 0.5, 50, 0.5],
+    ['margin', 'Margin (m)', 0, 2000, 10],
+    ['tension', 'Tension t', 0, 1, 0.05],
+    ['lambda', 'λ (per m)', 0, 1000, 0.1],
+    ['wall', 'Wall cost μ', 0, 1000, 0.1],
+    ['heightScale', 'Height scale', 0.1, 20, 0.1],
+  ] as const)
+    layersPanel.append(
+      numberField(
+        label,
+        [min, max, step],
+        () => mapSettings[key],
+        (value) => {
+          const set = () => (mapSettings[key] = value);
+          if (key === 'heightScale') return keepOnRoad(set);
+          set();
+          solveMap();
+        },
+      ),
+    );
   const row = document.createElement('label');
   const box = document.createElement('input');
   box.type = 'checkbox';
@@ -558,17 +600,12 @@ const exportSettings: { width: number; background: Background; color: string } =
 function buildExportSettings() {
   const heading = document.createElement('h2');
   heading.textContent = 'Export';
-  const width = document.createElement('label');
-  const widthInput = document.createElement('input');
-  widthInput.type = 'number';
-  Object.assign(widthInput, { min: '256', max: String(gpu.largestOffscreen), step: '256' });
-  widthInput.value = String(exportSettings.width);
-  widthInput.addEventListener('change', () => {
-    const value = Math.round(Number(widthInput.value));
-    if (value >= 256 && value <= gpu.largestOffscreen) exportSettings.width = value;
-    else widthInput.value = String(exportSettings.width);
-  });
-  width.append('Width (px)', widthInput);
+  const width = numberField(
+    'Width (px)',
+    [256, gpu.largestOffscreen, 256],
+    () => exportSettings.width,
+    (value) => (exportSettings.width = Math.round(value)),
+  );
   const background = document.createElement('label');
   const select = document.createElement('select');
   for (const [value, text] of [
@@ -586,6 +623,7 @@ function buildExportSettings() {
   background.append('Background', select, color);
   const button = document.createElement('button');
   button.type = 'button';
+  button.className = 'on-course';
   button.textContent = 'Export PNG';
   button.addEventListener('click', () => void (loaded && exportPicture(loaded)));
   layersPanel.append(heading, width, background, button);
@@ -600,15 +638,36 @@ const LARGEST_SHADOW_SIZE = 4096;
  * the course drawn, whatever the page shows by then.
  */
 async function exportPicture(course: Loaded) {
-  const tell = (notice: string) => {
-    course.notice = notice;
-    showStatus();
-  };
   try {
-    tell(`exported ${await savePicture(`${course.layout.course.id}-${mapMode ? 'map' : 'view'}`)}`);
+    tell(course, `exported ${await savePicture(`${course.layout.course.id}-${mapMode ? 'map' : 'view'}`)}`);
   } catch (error) {
-    tell(error instanceof Error ? error.message : String(error));
+    tell(course, messageOf(error));
   }
+}
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** `notice` said of `course`, in place of the last. */
+function tell(course: Loaded, notice: string) {
+  course.notice = notice;
+  showStatus();
+}
+
+/**
+ * What a person asks for, apart from what is shown: `change` sets it and makes what it draws, which takes the shown one's
+ * place once all of it is made. Where that fails, `undo` sets it back, what was shown stays, and the page says why.
+ */
+function take(change: () => void, undo: () => void) {
+  let notice = '';
+  try {
+    change();
+  } catch (error) {
+    undo();
+    console.error(error);
+    notice = `not drawn as asked: ${messageOf(error)}`;
+  }
+  if (loaded) tell(loaded, notice);
+  requestDraw();
 }
 
 /** The current view drawn and saved as `name` and its size; the file's name. */
@@ -652,40 +711,43 @@ async function savePicture(name: string): Promise<string> {
 
 /** The course map on or off: its ground ends at the course limits, where its terrain begins. */
 function setMapMode(on: boolean) {
-  keepOnRoad(() => (mapMode = on));
-  mapButton.setAttribute('aria-pressed', String(on));
+  keepOnRoad(() =>
+    take(
+      () => {
+        mapMode = on;
+        rebuildSurfaces();
+      },
+      () => (mapMode = !on),
+    ),
+  );
+  mapButton.setAttribute('aria-pressed', String(mapMode));
   buildLayers();
-  rebuildSurfaces();
   // A solved map is kept for the next look; an unfinished one ends.
   if (!loaded?.map?.solved) solveMap();
   showStatus();
 }
 
-/** End a course's map: its worker and its terrain. The one way it ends, however the page is done with it. */
-function endMap(course: Loaded) {
-  course.map?.end();
-  course.map = null;
-  course.held.end('terrain');
-  course.terrain = null;
-}
-
-/** The open course's map solved for the page's settings, if the page shows it. */
+/**
+ * The open course's map solved for the page's settings, if the page shows it: a solve under way ends, and the terrain
+ * drawn stays until the new one is.
+ */
 function solveMap() {
   if (!loaded) return;
   const course = loaded;
-  endMap(course);
-  if (mapMode)
-    course.map = solveCourseMap(
-      course.layout,
-      mapSettings,
-      ({ grid, heights, walls, stripes, pairColors }) => {
-        course.terrain = course.held.renew('terrain', (part) =>
-          gpu.terrainFrom(part, grid, heights, walls, stripes, pairColors),
-        );
-        requestDraw();
-      },
-      showStatus,
-    );
+  course.map?.end();
+  course.map = mapMode
+    ? solveCourseMap(
+        course.layout,
+        mapSettings,
+        ({ grid, heights, walls, stripes, pairColors }) => {
+          course.terrain = course.held.renew('terrain', (part) =>
+            gpu.terrainFrom(part, grid, heights, walls, stripes, pairColors),
+          );
+          requestDraw();
+        },
+        showStatus,
+      )
+    : null;
   showStatus();
   requestDraw();
 }
@@ -702,11 +764,11 @@ function showStatus() {
     (loaded.notice && `; ${loaded.notice}`);
 }
 
-function layersChanged(key: LayerKey) {
+/** What a layer shown or hidden draws, made where it is not yet. */
+function layerChanged(key: LayerKey) {
   if (!loaded) return;
   if (key === 'outside' || (key === 'materials' && !loaded.surfaces.ground.materials)) rebuildSurfaces();
   else ensureLayer(loaded, key);
-  requestDraw();
 }
 
 /** Build a line layer or curtain of `course` the first time it is shown. */
@@ -772,12 +834,11 @@ function makeSurfaces({ layout, document, held }: Pick<Loaded, 'layout' | 'docum
 function rebuildSurfaces() {
   if (!loaded) return;
   loaded.surfaces = makeSurfaces(loaded);
-  requestDraw();
 }
 
 /** Free what a course holds: its map's worker and everything of it on the GPU. */
 function release(course: Loaded) {
-  endMap(course);
+  course.map?.end();
   course.held.end();
 }
 
@@ -819,7 +880,7 @@ function prepareCourse(layout: CourseLayout, document: CourseDocument, at: numbe
 
 /** Whether a course is opening: the status line is its progress, and no other can be chosen. */
 let opening = false;
-/** Open a course: at `at`, in the game's camera there, or else at its start from above. */
+/** Open a course: at `at`, in the game's camera there, or where it is no place of this course, at its start from above. */
 async function openCourse(id: string, at: CoursePlace | null = null) {
   opening = true;
   status.textContent = `Opening ${id}…`;
@@ -834,12 +895,14 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
     const layout = layOutCourse(course);
     const station = at && stationOf(layout, at);
     const prepared = prepareCourse(layout, written, station ?? 0);
-    if (at?.section && station === null) prepared.notice = 'the address names no place on it';
+    if (at && station === null && (at.section !== null || at.course !== id))
+      prepared.notice = `the address names no such place: ${at.course}${at.section === null ? '' : `, ${at.section}, ${at.s} m`}`;
     // A drive and a lane chosen belong to the course they were on.
     setDriving(false);
     driveSettings.lane = null;
     if (loaded) release(loaded);
     loaded = prepared;
+    offerCourse();
     info.hidden = true;
     const length = routeLength(layout.route);
     slider.max = String(length);
@@ -851,7 +914,7 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
   } catch (error) {
     // The course drawn, if any, stays, and stays the one chosen.
     if (loaded) courseSelect.value = loaded.layout.course.id;
-    status.textContent = `${id} did not open: ${error instanceof Error ? error.message : String(error)}`;
+    status.textContent = `${id} did not open: ${messageOf(error)}`;
     throw error;
   } finally {
     opening = false;
@@ -873,8 +936,13 @@ function focusOf(layout: CourseLayout, s: number): Focus {
 
 function focusAt(s: number) {
   const course = loaded!;
-  course.focus = focusOf(course.layout, s);
-  course.sky = skyOf(course.layout, course.held, course.focus, course.sky);
+  try {
+    const focus = focusOf(course.layout, s);
+    const sky = skyOf(course.layout, course.held, focus, course.sky);
+    Object.assign(course, { focus, sky });
+  } catch (error) {
+    tell(course, `not at ${s.toFixed(1)} m: ${messageOf(error)}`);
+  }
   showFocus(course);
 }
 
@@ -1051,16 +1119,12 @@ function buildDriveSettings() {
   laneSelect = document.createElement('select');
   laneSelect.addEventListener('change', () => (driveSettings.lane = Number(laneSelect!.value)));
   lane.append('Lane', laneSelect);
-  const speed = document.createElement('label');
-  const input = document.createElement('input');
-  input.type = 'number';
-  Object.assign(input, { min: '0', max: '400', step: '10', value: String(driveSettings.speed) });
-  input.addEventListener('change', () => {
-    const value = Number(input.value);
-    if (value >= 0 && value <= 400) driveSettings.speed = value;
-    else input.value = String(driveSettings.speed);
-  });
-  speed.append('Speed (km/h)', input);
+  const speed = numberField(
+    'Speed (km/h)',
+    [0, 400, 10],
+    () => driveSettings.speed,
+    (value) => (driveSettings.speed = value),
+  );
   layersPanel.append(heading, lane, speed);
   refreshLanes();
 }
@@ -1417,6 +1481,6 @@ mustGet('info-focus').addEventListener('click', () => {
 });
 
 buildLayers();
-const first = place && courses.includes(place.course) ? place.course : courses[0]!;
+const first = courses.find((id) => id === place?.course) ?? courses[0]!;
 courseSelect.value = first;
 await openCourse(first, place);

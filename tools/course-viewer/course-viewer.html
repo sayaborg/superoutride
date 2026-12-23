@@ -12,15 +12,17 @@
     <header id="bar">
       <select id="course" aria-label="Course"></select>
       <button id="layers-button" type="button" aria-expanded="false" aria-controls="layers">Layers</button>
-      <span class="group" role="group" aria-label="View">
+      <fieldset class="group on-course" aria-label="View" disabled>
         <button id="view-top" type="button">Top</button>
         <button id="view-side" type="button">Side</button>
         <button id="view-game" type="button">Game camera</button>
         <button id="projection" type="button" aria-pressed="true">Perspective</button>
-      </span>
+      </fieldset>
       <output id="speed" aria-label="Speed"></output>
-      <button id="map" type="button" aria-pressed="false">Map</button>
-      <button id="drive" type="button" aria-pressed="false">Drive</button>
+      <fieldset class="group on-course" aria-label="Course" disabled>
+        <button id="map" type="button" aria-pressed="false">Map</button>
+        <button id="drive" type="button" aria-pressed="false">Drive</button>
+      </fieldset>
       <span id="status" role="status">Opening the build…</span>
     </header>
     <section id="layers" hidden aria-label="Layers"></section>
@@ -33,7 +35,7 @@
     </section>
     <footer id="station">
       <label for="s">s</label>
-      <input id="s" type="range" min="0" max="1" step="0.1" value="0" />
+      <input id="s" type="range" min="0" max="1" step="0.1" value="0" class="on-course" disabled />
       <output id="s-value" for="s"></output>
     </footer>
     <script type="module" src="./course-viewer.js"></script>

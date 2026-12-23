@@ -14,8 +14,12 @@ export function placeOf(search: string): CoursePlace | null {
   return course ? { course, section: parameters.get('section'), s: Number(parameters.get('s')) } : null;
 }
 
-/** The route station of `place` on its course's layout, or null where the course has no such Section or station. */
+/**
+ * The route station of `place` on `layout`, or null where it is not that course's or the course has no such Section or
+ * station: a course, a Section and a station name a place together.
+ */
 export function stationOf(layout: CourseLayout, place: CoursePlace): number | null {
+  if (place.course !== layout.course.id) return null;
   const placed = layout.sections.find(({ section }) => section.id === place.section);
   return placed && place.s >= 0 && place.s <= placed.section.coordinates.domain.end
     ? placed.routeStart + place.s

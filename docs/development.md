@@ -284,10 +284,13 @@ checks what its changes are made from and applies them.
 The course viewer shows a course in true perspective, from any angle, so its structure (a band repeating sideways, a
 picture folding at its anchor, a road coming near itself) can be judged; it edits nothing. It has one address, `course-viewer.html` at the site root (the game's DEV panel links to it as COURSE), which opens its build's course viewer,
 `build/<commit>/tools/course-viewer/course-viewer.html` (`dist/tools/course-viewer/course-viewer.html` in the source). The address names the view's place, `?course=<id>&section=<id>&s=<m>` (the Section and station of its focus);
-an address whose Section or station the course does not have opens the course at its start from above, and the page says so.
+the three name a place together: an address whose Section or station the course does not have opens the course at its start from above, one whose course there is not the first course so, and the page says what it asked for.
 
 The view offers every course its build's manifest delivers and loads only the chosen one, through the game's delivery
-(`loadDeliveredCourse`), which it shows once all of it is made: one that fails leaves the course shown as it was; how a course's elements are written (a repeat's original and copies) it reads from the delivered course document, which is the authored one. It adds nothing to the delivery. It lays the course out as the course map does (`courseMapRoute`: from the entry, one lap of a circuit,
+(`loadDeliveredCourse`), which it shows once all of it is made: one that fails leaves the course shown as it was. What a person asks for and what is shown are so apart throughout: a setting's
+drawing takes the shown one's place once all of it is made and the GPU has kept no error of it, and where that fails the
+setting goes back, what was shown stays and the page says why; what acts on the course shown is offered only while there
+is one; and a number's field left empty or out of its range keeps the number it had; how a course's elements are written (a repeat's original and copies) it reads from the delivered course document, which is the authored one. It adds nothing to the delivery. It lays the course out as the course map does (`courseMapRoute`: from the entry, one lap of a circuit,
 each occurrence placed by its transform to the world).
 
 Every position, height and direction comes from the functions physics and the game read: the plan (`toWorld`), the
@@ -413,7 +416,8 @@ whole, the terrain is drawn at every second node (or fourth, …) so that no mor
 (and the walls only at every node); where a stripe is narrower than a pixel its pair's colors blend to their mean. The
 course map's settings are the grid's spacing and margin, t, λ, μ, the height scale and the stripes (on at first; off,
 the terrain is drawn in one color, and opened off its stripes are not solved). The map belongs to the open course: it is
-solved when the Map button first shows it and again when a setting it is solved for changes; closing it ends a solve
+solved when the Map button first shows it and again when a setting it is solved for changes, the terrain drawn staying until
+the new one is solved; closing it ends a solve
 under way and keeps a finished one, and opening another course ends it and its worker. The height scale (1 at first) stretches the heights of the ground, the ribbons and the terrain alone:
 what stands on the ground (a wall, a standing board, a curtain) keeps its height above it and a picture its size, what
 lies on it lies on the stretched ground, the lines are stretched whole, and the game's camera stands as high above the
@@ -451,7 +455,7 @@ the map over 3 by 3 texels, each a bilinear comparison; a cascade's last tenth b
 and the page says so), and saves it as a PNG file named by the course, the mode (view or
 map) and the size drawn. It draws what the screen shows, by the
 same layers and settings, with the lines and labels as wide against the picture as on the screen, before the sky (where
-its layer is shown), a solid color or nothing (transparent), with shadow maps as fine against its pixels as the screen's
+its layer is shown), a solid color or nothing (transparent, each pixel its own color and share), with shadow maps as fine against its pixels as the screen's
 against the screen's (at most 4096 texels a side); the terrain may draw one cell for every two of its pixels. The same
 course, view and settings give the same picture on one GPU.
 

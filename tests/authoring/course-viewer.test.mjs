@@ -111,6 +111,8 @@ test('an address is admitted only at a station of its Section', () => {
   assert.equal(at(end), second.routeStart + end);
   for (const s of [end + 0.1, 1e15, -1, 'Infinity', 'x']) assert.equal(at(s), null, `${s}`);
   assert.equal(at(0, 'nowhere'), null);
+  // Another course's Section of the same name is not this one's.
+  assert.equal(stationOf(layout, { course: 'renamed', section: second.section.id, s: 0 }), null);
 });
 
 test("the drive's car faces and climbs the way it goes, its lanes moving across a curve or not", () => {
