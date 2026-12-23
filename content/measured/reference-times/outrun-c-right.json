@@ -1,14 +1,14 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "2569f1fe6923cea66a55f3d55c34a86c2c19aea3cd1ecbf17013663ae9669764",
-  "procedureSha256": "602a42d365e38daa52e56153d3f728b4bab4941a7fc8cde95402a7c54a82ac20",
-  "racingLinesSha256": "f7417bae46b400dac613b50f5f2f93ba38e28172d3b8fac88aa8954689572f21",
+  "courseBuildSha256": "b20a361b849656dbd2ae2c679d580c02863420f1d98ec61d9ee69090becd7e84",
+  "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
+  "racingLinesSha256": "31d3226367c44d7c7765602388c4d245e86ffa954d87cfc0f7ebe6ca812f9de1",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
-      "vehicleSha256": "ad6c27204d18136c611c96533d3d4827b81cd640020460a31e16854a5a76227b",
+      "vehicleSha256": "d5ebdd86c07c7d765f2c5987d090d3fb7c83f54d522e8c1622a34f7deb251a2f",
       "initialSeconds": 98.21735646597314,
       "after": [
         ["DEVIL'S CANYON-CP", [92.68736009267839]],
@@ -19,7 +19,7 @@
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
-      "vehicleSha256": "a80547c1a90a793da51ed4a658040632ab1abcb152c1d187c3b7e79bd5945052",
+      "vehicleSha256": "c0b5b44a12c7c2db27410224eeee8765c03f6c2259c9440edd6c82ef56fbf342",
       "initialSeconds": 120.97423616216427,
       "after": [
         ["DEVIL'S CANYON-CP", [103.4781553573623]],
@@ -30,7 +30,7 @@
     },
     {
       "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
-      "vehicleSha256": "04f7640505950ab0c966d63c8c8cf8b85e65737afb5e123fea5fe8fe10155691",
+      "vehicleSha256": "adb1761ee4351ff17b7c0285f63126b545f5376dd4b6e063d0f330f58d2d5cff",
       "initialSeconds": 159.87952002052072,
       "after": [
         ["DEVIL'S CANYON-CP", [140.719755246756]],
@@ -41,7 +41,7 @@
     },
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
-      "vehicleSha256": "1fbc9a2756c2d7e8a2d9a571dd8b9c40c83579c898ee5e5f15695bdc058cf993",
+      "vehicleSha256": "5861d9d75255016f9397cbb4eb17ea341cecb1007bbec39dac0967ebebe8aa4e",
       "initialSeconds": 135.75031505086812,
       "after": [
         ["DEVIL'S CANYON-CP", [115.89273721471494]],

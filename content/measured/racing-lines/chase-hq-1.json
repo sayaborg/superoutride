@@ -1,14 +1,14 @@
 {
   "format": "superoutride.racing-line",
   "version": 3,
-  "courseBuildSha256": "9d4e9cc5cbf77f0573099cd1c01b9f06cb594a49b377f38b27e41ac38266742e",
-  "procedureSha256": "75613a6a5db130f9c3fc104a70c94f239f1fd46cba48b926a57c69fa201742c9",
+  "courseBuildSha256": "33ff939522f959f91c3395c7ed44b2f2d1cb113ba94130d211e8938aff63560d",
+  "procedureSha256": "4756697441f4b4709c39ca821eb47d04cbaafcec52cbaa3a4f0b64cdeb6ca65d",
   "spacing": 5,
   "lengthWeight": 0,
   "vehicles": [
     {
       "vehicleId": "PORSCHE_928_S4_1987",
-      "vehicleSha256": "2eb7a3f5518d5b00917344baa43cfe565e6b3f8b0169c32610b03be68f72378c",
+      "vehicleSha256": "f213d0c107ad22e7b94430ca019c89f7819b8cb5eb1ee651460c5bc4ff570d56",
       "seconds": 190.686,
       "minimumCurvatureSeconds": 190.686
     }
