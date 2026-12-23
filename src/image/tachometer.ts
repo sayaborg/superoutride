@@ -159,48 +159,38 @@ function tileState(tile: TachometerTile, litBars: number, fuelCut: boolean): Til
   return { split, lit, first, second: split < colors.length ? colors[split]! : null };
 }
 
-const stateKey = (t: number, split: number, lit: number) => `${t}_${split}_${lit}`;
-/**
- * Every pattern the tachometer can show, without duplicates, in order of first use: tile by tile in
- * `TACHOMETER_TILES` order, each without fuel cut and then with it, from no bar lit to every bar, and the pattern of
- * each tile's reachable state.
- */
-const { patterns: UNIQUE_PATTERNS, states: STATE_PATTERNS } = (() => {
-  const patterns: number[][] = [],
-    byPixels = new Map<string, number>(),
-    states = new Map<string, number>();
-  TACHOMETER_TILES.forEach((tile, t) => {
-    for (const fuelCut of [false, true])
-      for (let litBars = 0; litBars <= TACHOMETER.bars; litBars++) {
-        const { split, lit } = tileState(tile, litBars, fuelCut);
-        const pattern = tilePattern(tile, split, lit),
-          pixels = pattern.join();
-        if (!byPixels.has(pixels)) byPixels.set(pixels, patterns.push(pattern) - 1);
-        states.set(stateKey(t, split, lit), byPixels.get(pixels)!);
-      }
-  });
-  return { patterns, states };
-})();
-/** The tachometer's patterns' 64 palette slots each, in the text tiles' order of `TACH_n`. */
-export const TACHOMETER_PATTERNS: readonly (readonly number[])[] = Object.freeze(
-  UNIQUE_PATTERNS.map((pattern) => Object.freeze(pattern)),
-);
-
 /** What one tachometer tile shows: its place, its pattern among `TACHOMETER_PATTERNS` and its one or two colors. */
-export interface TachometerTileView extends TileState {
+export interface TachometerTileView {
   readonly column: number;
   readonly row: number;
   readonly pattern: number;
+  readonly first: TachometerColor;
+  readonly second: TachometerColor | null;
 }
-/** Every tile that holds part of a bar, with `litBars` lit and fuel cut latched or not. */
-export function tachometerTiles(litBars: number, fuelCut: boolean): TachometerTileView[] {
-  return TACHOMETER_TILES.map((tile, t) => {
-    const state = tileState(tile, litBars, fuelCut);
-    return {
-      column: tile.column,
-      row: tile.row,
-      ...state,
-      pattern: STATE_PATTERNS.get(stateKey(t, state.split, state.lit))!,
-    };
-  });
-}
+/**
+ * Every pattern the tachometer can show, without duplicates, in order of first use: tile by tile in
+ * `TACHOMETER_TILES` order, each without fuel cut and then with it, from no bar lit to every bar; and the tiles each of
+ * those states shows, by fuel cut (0 or 1) and lit bars.
+ */
+const { patterns, states } = (() => {
+  const patterns: (readonly number[])[] = [],
+    byPixels = new Map<string, number>(),
+    states = [0, 1].map(() => Array.from({ length: TACHOMETER.bars + 1 }, (): TachometerTileView[] => []));
+  for (const tile of TACHOMETER_TILES)
+    states.forEach((lights, fuelCut) =>
+      lights.forEach((views, litBars) => {
+        const { split, lit, first, second } = tileState(tile, litBars, fuelCut === 1);
+        const drawn = tilePattern(tile, split, lit),
+          pixels = drawn.join();
+        const pattern = byPixels.get(pixels) ?? patterns.push(Object.freeze(drawn)) - 1;
+        byPixels.set(pixels, pattern);
+        views.push(Object.freeze({ column: tile.column, row: tile.row, pattern, first, second }));
+      }),
+    );
+  return { patterns, states };
+})();
+/** The tachometer's patterns' 64 palette slots each, in the text tiles' order of `TACH_n`. */
+export const TACHOMETER_PATTERNS: readonly (readonly number[])[] = Object.freeze(patterns);
+/** Every tile that holds part of a bar, with `litBars` (0 to every bar) lit and fuel cut latched or not. */
+export const tachometerTiles = (litBars: number, fuelCut: boolean): readonly TachometerTileView[] =>
+  states[Number(fuelCut)]![litBars]!;
