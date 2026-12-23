@@ -8,7 +8,7 @@ specification: the tables, formats, conversion rules and decisions are that docu
 ## Sets
 
 - K's `polepos2.zip` matches MAME's `polepos2` with the four custom chips' device ROMs (`51xx.bin` to `54xx.bin`);
-  `research-set` matches its 48 entries given the devices `namco_51xx` to `namco_54xx`.
+  its 48 entries are MAME's by name and CRC-32, the devices `namco_51xx` to `namco_54xx` among them.
 - The two Z8002s' programs reset to F 0x3280 (a ROM sum test) and S 0x3060. Their non-vectored interrupt (the program
   status area at 0x0100, entry 0x18: F 0x02EA) comes at each frame's vertical blank and runs the frame's work by a state
   table (F 0x0468): the road position moves once a frame.
