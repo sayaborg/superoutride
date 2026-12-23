@@ -73,6 +73,85 @@ test('a crossing car meets every vehicle as it sets off, whichever comes first',
   bothWays(() => [body('left', 10.1, -0.8), body('right', 10, 0.8)], run);
 });
 
+test('a standing crossing car a vehicle pushes sets off with the push, once', () => {
+  // It starts by itself only for a vehicle whose centre comes to its station; each vehicle here touches it short of that.
+  const crossing = { vehicle: 'car', s: 10, l: 0, to: 50, meters: 0, speedS: 0, speedL: 1 };
+  const cars = createCrossingCars({
+    ...road({ crossings: [crossing] }),
+    vehicleOf: () => ({ mass: 1000, footprint: 1, overallHeight: 1 }),
+  });
+  const course = () => ({ ...cars.observe()[0].course });
+  const advance = (vehicle) => {
+    const before = course();
+    cars.contacts([vehicle]);
+    cars.advance();
+    const { s, l } = course();
+    return { speedS: (s - before.s) / STEP, speedL: (l - before.l) / STEP };
+  };
+  assert.deepEqual(advance(body('apart', 8.9, 0)), { speedS: 0, speedL: 0 });
+  const behind = body('behind', 9.2, 0, 8.9);
+  const set = advance(behind);
+  const given = (-behind.contactForce.z * STEP) / 1000;
+  assert.ok(given > 0 && Math.abs(set.speedS - given) < 1e-9, `${set.speedS} m/s along, pushed ${given}`);
+  assert.ok(Math.abs(set.speedL - 1) < 1e-9, `${set.speedL} m/s across`);
+  // Coming to its station afterwards does not start it anew: it keeps the speed the push gave it.
+  const { s } = course();
+  const on = advance(body('beyond', s, 20, s - 1));
+  assert.ok(Math.abs(on.speedS - set.speedS) < 1e-9, `${on.speedS} m/s along`);
+  // Pushed back against its way, it goes back.
+  let back = on;
+  for (let step = 0; step < 30 && back.speedL >= 0; step++)
+    back = advance(body('against', course().s, course().l + 0.5));
+  assert.ok(back.speedL < 0, `${back.speedL} m/s across`);
+});
+
+test('an obstacle pushes a vehicle alike however many fixed objects make it', () => {
+  // A 1 m vehicle runs 0.05 m a step into a 2 m board at station 10: from behind it, across its left end, aslant.
+  const board = (l, width, top = 2) => ({ s: 10, l, width, bottom: 0, top, movable: null });
+  const ways = {
+    head: { at: [9.52, 5], move: [0.05, 0] },
+    side: { at: [10, 3.52], move: [0, 0.05] },
+    aslant: { at: [9.52, 4.48], move: [0.05, 0.05] },
+  };
+  const met = (objects, { at, move }) => {
+    const starts = [];
+    const placed = road({ objects });
+    placed.log = { start: (...start) => starts.push(start) };
+    const roadside = createRoadsideObjects(placed);
+    const pushes = [-1, 0, 1, 2].map((step) => {
+      const [s, l] = at.map((value, k) => value + step * move[k]);
+      const one = body('one', s, l);
+      one.previous = { s: s - move[0], l: l - move[1] };
+      Object.assign(one.vehicle, { velocityZ: move[0] / STEP, velocityX: move[1] / STEP });
+      placed.faces.beginStep();
+      roadside.contacts([one]);
+      return [one.contactForce.x, one.contactForce.z];
+    });
+    return { pushes, starts };
+  };
+  const made = {
+    halves: [board(4.5, 1), board(5.5, 1)],
+    sixteen: Array.from({ length: 16 }, () => board(5, 2)),
+    // Posts it cannot pass between, one taller, and a beam over its head.
+    posts: [board(4.1, 0.2), board(5, 0.2, 5), board(5.9, 0.2), { ...board(5, 9), bottom: 3, top: 4 }],
+  };
+  for (const [way, course] of Object.entries(ways)) {
+    const one = met([board(5, 2)], course);
+    assert.equal(one.starts.length, 1, `${way}: begins once`);
+    for (const [name, objects] of Object.entries(made)) {
+      const other = met(objects, course);
+      const values = ({ pushes, starts }) => [...pushes.flat(), ...starts.map((start) => start[2])];
+      assert.equal(other.starts.length, 1, `${way}, ${name}: begins once`);
+      values(other).forEach((value, k) => {
+        const wanted = values(one)[k];
+        assert.ok(Math.abs(value - wanted) < 1e-9 * (1 + Math.abs(wanted)), `${way}, ${name}: ${value}, not ${wanted}`);
+      });
+    }
+  }
+  // Two obstacles it fits between are two: it stands between them untouched.
+  assert.deepEqual(met([board(4, 0.5), board(6, 0.5)], { at: [9.6, 5], move: [0.05, 0] }).starts, []);
+});
+
 test('a movable object two vehicles hit in one step takes both pushes', () => {
   const movable = { mass: 10, launchRadians: 0, centreHeight: 0.5, near: null };
   const pieces = [{ across: 0, up: 0, centreAcross: 0, centreUp: 0 }];

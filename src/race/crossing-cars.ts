@@ -41,9 +41,8 @@ interface CrossingCar {
   /** Its speeds along the road and across it (route lateral), m/s: zero until it starts. */
   speedS: number;
   speedL: number;
-  started: boolean;
-  /** It has met all it met up to its end: it is gone for the rest of its occurrence. */
-  gone: boolean;
+  /** It stands until it sets off, then crosses; at its end, having met all it meets, it is gone for the rest of its occurrence. */
+  state: 'standing' | 'crossing' | 'gone';
   readonly observation: {
     id: string;
     vehicleId: string;
@@ -70,7 +69,7 @@ const DRIVING: ContactResponseObservation = Object.freeze({
 /**
  * The race's crossing cars for fixed steps of `step` seconds ([Crossing cars](../../docs/content-and-gameplay.md#crossing-cars)).
  * Each crossing of a resident occurrence is a car: it stands at its place until a vehicle comes its `meters` or less
- * before it, then drives on at its speeds, facing the way they point across the road, as far as its end, where it is
+ * before it or pushes it, then drives on at its speeds, facing the way they point across the road, as far as its end, where it is
  * gone once it has met what it met on the way there. It has no driver and meets no wall, object or line: it meets every vehicle as vehicles meet
  * each other (`createContactFaces`), a body of its vehicle's footprint, height and mass on the road, and a push changes
  * its speeds. A car is keyed by its occurrence, so it stands again where the Route meets its Section anew; one whose
@@ -115,8 +114,7 @@ export function createCrossingCars(options: {
           previousL: l,
           speedS: 0,
           speedL: 0,
-          started: false,
-          gone: false,
+          state: 'standing',
           observation: {
             id: key,
             vehicleId: crossing.vehicle,
@@ -152,6 +150,11 @@ export function createCrossingCars(options: {
     const { s, previousS } = faces.writeVehicle(vehicle, body);
     return held.s >= Math.min(previousS, s) && held.s - Math.max(previousS, s) <= held.crossing.meters;
   };
+  const setOff = (held: CrossingCar) => {
+    held.state = 'crossing';
+    held.speedS = held.crossing.speedS;
+    held.speedL = held.crossing.speedL;
+  };
   /** The route lateral a car goes to. */
   const endOf = ({ occurrence, crossing }: CrossingCar) => routePosition(occurrence, crossing.s, crossing.to).l;
   return Object.freeze({
@@ -160,7 +163,7 @@ export function createCrossingCars(options: {
       settle();
       shown.length = 0;
       for (const held of cars.values()) {
-        if (held.gone) continue;
+        if (held.state === 'gone') continue;
         const { observation } = held;
         const at = coordinates.toWorld(held.s, held.l, sample);
         observation.course.s = held.s;
@@ -175,19 +178,15 @@ export function createCrossingCars(options: {
       return shown;
     },
     /**
-     * The cars' contacts for one step, from the state at its start: each car any vehicle comes near enough to starts,
-     * then every car meets every vehicle as it stands or sets off, each force added to the vehicle's contact force, and
+     * The cars' contacts for one step, from the state at its start: each car any vehicle comes near enough to sets off,
+     * then every car meets every vehicle as it stands or crosses, one pushed as it stands setting off too, each force added to the vehicle's contact force, and
      * their sum, over the step, to the car's speeds.
      */
     contacts(bodies: readonly ContactBody[]) {
       settle();
       for (const held of cars.values()) {
-        if (held.gone) continue;
-        if (!held.started && bodies.some((body) => startedBy(held, body))) {
-          held.started = true;
-          held.speedS = held.crossing.speedS;
-          held.speedL = held.crossing.speedL;
-        }
+        if (held.state === 'gone') continue;
+        if (held.state === 'standing' && bodies.some((body) => startedBy(held, body))) setOff(held);
         writeCarParty(held);
         let x = 0,
           z = 0;
@@ -200,8 +199,12 @@ export function createCrossingCars(options: {
           z += force.z;
         }
         // At its end it has met all it meets.
-        held.gone = held.l === endOf(held);
-        if (held.gone || (x === 0 && z === 0)) continue;
+        if (held.l === endOf(held)) {
+          held.state = 'gone';
+          continue;
+        }
+        if (x === 0 && z === 0) continue;
+        if (held.state === 'standing') setOff(held);
         const { heading } = coordinates.toWorld(held.s, held.l, sample);
         held.speedS += ((x * Math.sin(heading) + z * Math.cos(heading)) * step) / held.vehicle.mass;
         held.speedL += ((x * Math.cos(heading) - z * Math.sin(heading)) * step) / held.vehicle.mass;
@@ -212,7 +215,7 @@ export function createCrossingCars(options: {
       for (const held of cars.values()) {
         held.previousS = held.s;
         held.previousL = held.l;
-        if (held.gone || (held.speedS === 0 && held.speedL === 0)) continue;
+        if (held.state !== 'crossing') continue;
         const end = endOf(held),
           next = held.l + held.speedL * step,
           past = Math.sign(held.crossing.speedL) * (next - end) >= 0;
