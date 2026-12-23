@@ -1,16 +1,16 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "a2659a19a67ca91a312e4a01c24033b8cd3f66107a37e230878c1875df58842a",
-  "procedureSha256": "cfef5607d6d3f79950d5e2acd6f949c59568ecc227fa310a57e431e23ab1d78f",
+  "courseBuildSha256": "44fc04e5262677cf98a3238177ce11e7b60607d68b1a67051e8edd607d6a8d7a",
+  "procedureSha256": "602a42d365e38daa52e56153d3f728b4bab4941a7fc8cde95402a7c54a82ac20",
   "racingLinesSha256": "08c8e7c4e55bb08e3562bcf40b5b11bb786a71c2f58734b11b3b609ce46e134e",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "MCLAREN_MP4_4",
       "vehicleSha256": "b71519f6a2ea5083cda4095dd633a937007614aa2ab252758c0795eb2f390620",
-      "initialSeconds": 80.2584263267386,
-      "after": [["italy-GOAL", [76.1645350270519, 76.12501703150954, 76.11940342644158]]]
+      "initialSeconds": 80.48309341991869,
+      "after": [["italy-GOAL", [76.17474111900678, 76.16417779720899, 76.16859863147013]]]
     }
   ]
 }

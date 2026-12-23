@@ -1,53 +1,53 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "0ab3ccaf6b10ae12f46f9d67b64ffbd1ef6c487e5cb6a5041ac05ad5bf4849e5",
-  "procedureSha256": "cfef5607d6d3f79950d5e2acd6f949c59568ecc227fa310a57e431e23ab1d78f",
+  "courseBuildSha256": "ab872be5c4151ab2e4db16038981f74886457ee546f5c9d720f3ba05bec605b1",
+  "procedureSha256": "602a42d365e38daa52e56153d3f728b4bab4941a7fc8cde95402a7c54a82ac20",
   "racingLinesSha256": "2cb0b8541c82cf2c5607823b589c2d368c6d23d9c17153458a644b01b82f9f21",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "ad6c27204d18136c611c96533d3d4827b81cd640020460a31e16854a5a76227b",
-      "initialSeconds": 97.76966955327111,
+      "initialSeconds": 98.0890488838332,
       "after": [
-        ["DEVIL'S CANYON-CP", [95.33182965251513]],
-        ["ALPS-CP", [88.81641899295357]],
-        ["OLD CAPITAL-CP", [89.67010813525002]],
-        ["DEATH VALLEY-CP", [77.2735408203497]]
+        ["DEVIL'S CANYON-CP", [109.93438265761948]],
+        ["ALPS-CP", [89.19047624860389]],
+        ["OLD CAPITAL-CP", [89.71993976623901]],
+        ["DEATH VALLEY-CP", [71.68961094141213]]
       ]
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
       "vehicleSha256": "a80547c1a90a793da51ed4a658040632ab1abcb152c1d187c3b7e79bd5945052",
-      "initialSeconds": 120.92508113586906,
+      "initialSeconds": 121.10296972833339,
       "after": [
-        ["DEVIL'S CANYON-CP", [103.06559534794671]],
-        ["ALPS-CP", [106.44143953691741]],
-        ["OLD CAPITAL-CP", [104.65618345782445]],
-        ["DEATH VALLEY-CP", [83.07029347515908]]
+        ["DEVIL'S CANYON-CP", [103.5435813693372]],
+        ["ALPS-CP", [106.42602952958006]],
+        ["OLD CAPITAL-CP", [104.75394502510937]],
+        ["DEATH VALLEY-CP", [83.14192219525887]]
       ]
     },
     {
       "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
       "vehicleSha256": "04f7640505950ab0c966d63c8c8cf8b85e65737afb5e123fea5fe8fe10155691",
-      "initialSeconds": 159.8747289408271,
+      "initialSeconds": 159.9029419908681,
       "after": [
-        ["DEVIL'S CANYON-CP", [140.74716403491712]],
-        ["ALPS-CP", [142.6712501228601]],
-        ["OLD CAPITAL-CP", [141.53874956130915]],
-        ["DEATH VALLEY-CP", [113.74639487601257]]
+        ["DEVIL'S CANYON-CP", [140.78410224473322]],
+        ["ALPS-CP", [142.7029801861658]],
+        ["OLD CAPITAL-CP", [141.56393006254865]],
+        ["DEATH VALLEY-CP", [113.78035126332736]]
       ]
     },
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
       "vehicleSha256": "1fbc9a2756c2d7e8a2d9a571dd8b9c40c83579c898ee5e5f15695bdc058cf993",
-      "initialSeconds": 135.4278057141036,
+      "initialSeconds": 135.46326238469297,
       "after": [
-        ["DEVIL'S CANYON-CP", [115.88379764038604]],
-        ["ALPS-CP", [119.93739954864031]],
-        ["OLD CAPITAL-CP", [117.84078864053242]],
-        ["DEATH VALLEY-CP", [93.5669636095381]]
+        ["DEVIL'S CANYON-CP", [115.95315489734912]],
+        ["ALPS-CP", [120.09422168387616]],
+        ["OLD CAPITAL-CP", [117.90378427306479]],
+        ["DEATH VALLEY-CP", [93.62563646293273]]
       ]
     }
   ]

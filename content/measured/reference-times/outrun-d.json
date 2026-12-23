@@ -1,53 +1,53 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "67d913857a8dc4213fef3549ed2daa09abad260869d7b83a8120728048263db4",
-  "procedureSha256": "cfef5607d6d3f79950d5e2acd6f949c59568ecc227fa310a57e431e23ab1d78f",
+  "courseBuildSha256": "d231c4ea2c0ab6c5daec8b3d00b19a6acedec5cecd74c8fcba7dc1ac0a4b25d4",
+  "procedureSha256": "602a42d365e38daa52e56153d3f728b4bab4941a7fc8cde95402a7c54a82ac20",
   "racingLinesSha256": "59ccb090e6457a9b3fb1398dadc5de37a1a38ea4cfb305d635c379c418f34daf",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "TESTAROSSA",
       "vehicleSha256": "ad6c27204d18136c611c96533d3d4827b81cd640020460a31e16854a5a76227b",
-      "initialSeconds": 97.67923919425193,
+      "initialSeconds": 98.00452162990995,
       "after": [
-        ["GATEWAY-CP", [93.43207460048744]],
-        ["ALPS-CP", [88.75216502622533]],
-        ["WHEAT FIELD-CP", [96.8833567994177]],
-        ["AUTOBAHN-CP", [83.73417591548105]]
+        ["GATEWAY-CP", [94.06818300582576]],
+        ["ALPS-CP", [89.12232064249287]],
+        ["WHEAT FIELD-CP", [96.21379283107501]],
+        ["AUTOBAHN-CP", [83.84051393635502]]
       ]
     },
     {
       "vehicleId": "CHEVROLET_NOVA_1975",
       "vehicleSha256": "a80547c1a90a793da51ed4a658040632ab1abcb152c1d187c3b7e79bd5945052",
-      "initialSeconds": 120.81891706089729,
+      "initialSeconds": 120.87308182445041,
       "after": [
-        ["GATEWAY-CP", [128.7469486718402]],
-        ["ALPS-CP", [106.42964159895664]],
-        ["WHEAT FIELD-CP", [106.02800162602716]],
-        ["AUTOBAHN-CP", [86.30574265089052]]
+        ["GATEWAY-CP", [128.8075802683693]],
+        ["ALPS-CP", [106.38142137369695]],
+        ["WHEAT FIELD-CP", [106.12910013329241]],
+        ["AUTOBAHN-CP", [86.6520279075595]]
       ]
     },
     {
       "vehicleId": "VOLKSWAGEN_BEETLE_1500_1968",
       "vehicleSha256": "04f7640505950ab0c966d63c8c8cf8b85e65737afb5e123fea5fe8fe10155691",
-      "initialSeconds": 159.9002595822448,
+      "initialSeconds": 159.92802300815598,
       "after": [
-        ["GATEWAY-CP", [208.83588206262002]],
-        ["ALPS-CP", [142.5629986919721]],
-        ["WHEAT FIELD-CP", [143.0116272050917]],
-        ["AUTOBAHN-CP", [116.8911667004146]]
+        ["GATEWAY-CP", [208.8620033630569]],
+        ["ALPS-CP", [142.59510805113229]],
+        ["WHEAT FIELD-CP", [143.0362357912066]],
+        ["AUTOBAHN-CP", [116.9303319063473]]
       ]
     },
     {
       "vehicleId": "FORD_LTD_COUNTRY_SQUIRE_1979",
       "vehicleSha256": "1fbc9a2756c2d7e8a2d9a571dd8b9c40c83579c898ee5e5f15695bdc058cf993",
-      "initialSeconds": 135.33194204630416,
+      "initialSeconds": 135.36713106841145,
       "after": [
-        ["GATEWAY-CP", [155.07574489329727]],
-        ["ALPS-CP", [120.00901857634]],
-        ["WHEAT FIELD-CP", [117.4742210896735]],
-        ["AUTOBAHN-CP", [96.45746480958758]]
+        ["GATEWAY-CP", [155.1384984900649]],
+        ["ALPS-CP", [120.07733494477492]],
+        ["WHEAT FIELD-CP", [117.5934377766809]],
+        ["AUTOBAHN-CP", [96.0889820098406]]
       ]
     }
   ]
