@@ -4,7 +4,6 @@ import {
   bigRunDescriptors,
   bigRunObjects,
   faceZoom,
-  objectPriority,
   ownCar,
   spritePalette,
 } from '../../tools/road-data/big-run/big-run-objects.ts';
@@ -43,55 +42,6 @@ function program(records) {
     0xb52a,
     [0x0806, 0x0009, 0x671c, 0x4e71, 0x006d, 0x1000, 0x000e, 0x0806, 0x000a, 0x670e, 0x4e71, 0x4eb9, 0x0001, 0x2cb6],
   );
-  // Its priority (M 0xB284 to 0xB51E): its words, the stages and the windows' positions.
-  put(0xb284, [0x3006, 0x0240, 0x003f, 0x3b40, 0x000e, 0x0806, 0x000e, 0x6600]);
-  put(0xb296, [0x3413, 0x6700, 0x0118, 0xb46e, 0x000a, 0x6400]);
-  put(0xb2a4, [0x3a3c, 0x0200, 0x4a6b, 0x0002, 0x6700]);
-  put(0xb2b0, [0x4a79, 0x0008, 0x87be, 0x6b00]);
-  put(0xb2ba, [0x4a6b, 0x000c, 0x6600]);
-  put(0xb2c2, [0x0806, 0x0007, 0x6600]);
-  put(0xb2ca, [0x4a68, 0x0008, 0x6b3e]);
-  put(0xb33a, [0x0806, 0x0007, 0x6628, 0x4e71, 0x3a3c, 0x0400, 0x0c6d, 0xff00, 0x0002]);
-  put(0xb350, [0x3a3c, 0x0300, 0x0c79, 0x0025, 0x000f, 0x0416]);
-  put(0xb37a, [0x0c79, 0x00c0, 0x000f, 0x0488]);
-  put(0xb396, [0x0c79, 0xff40, 0x000f, 0x0488]);
-  put(0xb3b2, [0x3a3c, 0x0100, 0x4a6e, 0x0016]);
-  put(0xb3ca, [0x4a79, 0x000f, 0x047e]);
-  put(0xb468, [0x4a79, 0x0008, 0x87be]);
-  put(0xb4e4, [0x0645, 0x0200]);
-  put(0xb510, [0x0c90, 0x0002, 0x2500, 0x6506, 0x4e71, 0x3a3c, 0x0500]);
-  put(0xb51e, [0xdb6d, 0x000e]);
-  for (const [at, stage] of [
-    [0xb2d2, 1],
-    [0xb2fe, 2],
-    [0xb30e, 1],
-    [0xb3be, 1],
-    [0xb458, 2],
-    [0xb472, 1],
-    [0xb4e8, 2],
-  ])
-    put(at, [0x0c79, stage, 0x000f, 0x012a]);
-  for (const [at, p] of [
-    [0xb4d6, 0x186a0],
-    [0xb36c, 0x24dd8],
-    [0xb4f4, 0x20b00],
-    [0xb502, 0x21900],
-    [0xb2de, 0x1a518],
-    [0xb2ec, 0x1bf30],
-    [0xb31a, 0x322bc],
-    [0xb328, 0x38e28],
-    [0xb3d4, 0x3efd0],
-    [0xb3e2, 0x3fa16],
-    [0xb3fc, 0x1a518],
-    [0xb40a, 0x1bf30],
-    [0xb430, 0x21a48],
-    [0xb43e, 0x21fd4],
-    [0xb488, 0x24c48],
-    [0xb496, 0x26160],
-    [0xb4a8, 0x29bf8],
-    [0xb4b6, 0x2a3c8],
-  ])
-    put(at, [0x0cb9, p >>> 16, p & 0xffff, 0x000f, 0x2a26]);
   long(0x9770 + 4, 0x20000);
   records.forEach((r, k) => {
     long(0x20000 + 16 * k, r.position);
@@ -153,32 +103,6 @@ test('bit 14 lays a road 2 object between the roads and a road 1 object across f
   );
   // A face's zoom down is half its roads' rows' difference, at most 0x1FF; a negative difference reads as more.
   assert.deepEqual([faceZoom(0x40), faceZoom(0x1ff), faceZoom(0x300), faceZoom(-1)], [0x20, 0xff, 0xff, 0xff]);
-});
-
-test("an object's priority is its stage's and position's where they decide, else what it rests on", () => {
-  const main = program([]);
-  const priority = objectPriority(main);
-  const object = (o) => ({ position: 0x20000, lateral: 0, height: 0, ...o });
-  // A face on road 2: 0x400 at its most zoom down, else 0x300, or 0x200 where $f0416 is 0x25.
-  assert.deepEqual(priority(object({ road: 2, flags: 0x4000 }), 0, 0), {
-    test: 'faceAtMost',
-    yes: 0x400,
-    no: { test: 'word416Is25', yes: 0x200, no: 0x300 },
-  });
-  // Across from road 2 on road 1: raised before 0x24DD8 (but in stage 0 before 0x186A0); past it, by the car's side.
-  const across = object({ road: 1, flags: 0x4080, lateral: -323 });
-  assert.equal(priority(across, 0, 0x10000), 0x200);
-  assert.equal(priority(across, 0, 0x20000), 0x400);
-  // Left of road 2's centre, it stands in front where the car is right of it, behind elsewhere.
-  assert.deepEqual(priority(across, 1, 0x30000), { test: 'carRightOf', yes: 0x100, no: 0x200 });
-  assert.deepEqual(priority({ ...across, lateral: 170 }, 1, 0x30000), {
-    test: 'carRightOf',
-    yes: 0x200,
-    no: { test: 'carLeftOf', yes: 0x100, no: 0x200 },
-  });
-  // Stage 2's last window: 0x500 where its record lies at 0x22500 or on.
-  const near = priority(object({ road: 2, flags: 0, position: 0x22600 }), 2, 0x21000);
-  assert.equal(near.yes.yes, 0x500); // its road's word below it, that road's word 2 on clear: raised
 });
 
 test("the sprites' palette is its boot table's first 24 entries and its stage's list from entry 25", () => {

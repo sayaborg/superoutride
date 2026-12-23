@@ -272,8 +272,8 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   mirrored) by the box's first word, its width the box's second. None has a body where its box is 0 wide, where its box
   down does not reach the car's point (its picture's top row 12 screen pixels down, a screen pixel 2 units at the car's
   distance; met below the box's bottom and less than 0x24 screen pixels above its top, at the object's height), or where
-  the program does not meet it on the road the course takes: with priority 0x300, or descriptor 0xFA8, while the car is
-  on road 2. Its depth (0xA0 positions ahead of the car, every object's) is not part of its body. A picture between the
+  the program does not meet it on the road the course takes: descriptor 0xFA8, while the car is on road 2 (its priority
+  0x300 there, which no object always has, takes no body away). Its depth (0xA0 positions ahead of the car, every object's) is not part of its body. A picture between the
   roads (below) is met as its box across says. Fixed bodies: STARTING RUN 320, SPECIAL STAGE 1 372, SPECIAL STAGE 2
   230, SPECIAL STAGE 3 229, SPECIAL STAGE 4 789, VICTORY RUN 441; what slows the car and breaks (`objects.slowing`):
   309, 511, 624, 1,118, 291 and 129; the conversion's report counts the others by why (`objects.unmet`).

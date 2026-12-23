@@ -401,6 +401,7 @@ goes when it is done, and the section with the last (AY-9).
   by whole numbers.
 - AY-4, the screens, sound, records, delivery and series: a value is published once it is certain, and an empty field, a
   judgement under way or a write under way is neither 0 nor "none"; one list is looked up once.
+- AY-7, the ROM conversions and the research tools: what they write is what their ROMs hold, and each thing is read once.
 
 ## Stage GR — GHOST RIDERS
 

@@ -29,13 +29,10 @@ import {
   hitEffects,
   NOT_MET_ON_ROAD_2,
   objectZooms,
-  NOT_MET_PRIORITY_ON_ROAD_2,
   objectDrawing,
-  objectPriority,
   ownCar,
   spritePalette,
   type BigRunObject,
-  type ObjectPriority,
 } from './big-run-objects.js';
 import { SPRITE_TILE, spritePen } from '../jaleco/zoom-sprites.js';
 import { BIG_RUN_SKIES, STAGES } from './big-run-backgrounds.js';
@@ -237,7 +234,6 @@ export function bigRunCourses(set: RomSet) {
   const paletteOf = stages.map(({ stage }) => spritePalette(main, stage));
   const hitOf = bigRunHits(main);
   const effectOf = hitEffects(main);
-  const priorityOf = objectPriority(main);
   // Its scale across, a public road's (K, 2026-12-16): its middle lane, between its lane lines' middles, a lane.
   const ACROSS = metresAcross(picture);
   // Its vehicles' scale: its own car's straight picture as wide as its car.
@@ -319,7 +315,6 @@ export function bigRunCourses(set: RomSet) {
   type Unmet = 'no-states' | 'passable' | 'no-width' | 'above-car' | 'road-2';
   const bodyOf = (
     o: BigRunObject,
-    stage: number,
     takes: RoadNumber,
     raised = 0,
   ): { body: { across: number; width: number }[] | null; unmet?: Unmet } => {
@@ -335,19 +330,7 @@ export function bigRunCourses(set: RomSet) {
     // A picture between the roads is drawn down from one road's row to the other's: its box reaches the car's point.
     if (!o.face && !(boxBottom < car.point && car.point < boxTop + car.reach))
       return { body: null, unmet: 'above-car' };
-    if (takes === 2) {
-      if (o.descriptor === NOT_MET_ON_ROAD_2) return { body: null, unmet: 'road-2' };
-      const leaves = (q: ObjectPriority): number[] =>
-        typeof q === 'number'
-          ? [q]
-          : q.test === 'carOnRoad1'
-            ? leaves(q.no)
-            : q.test === 'word416Is25'
-              ? leaves(q.no)
-              : [...leaves(q.yes), ...leaves(q.no)];
-      if (leaves(priorityOf(o, stage, o.position)).every((q) => q === NOT_MET_PRIORITY_ON_ROAD_2))
-        return { body: null, unmet: 'road-2' };
-    }
+    if (takes === 2 && o.descriptor === NOT_MET_ON_ROAD_2) return { body: null, unmet: 'road-2' };
     const texel = unitOf(o) * scalesOf(o).across;
     const from = (o.flags & MIRRORED) !== 0 ? d.across * SPRITE_TILE - left - width : left;
     return { body: [{ across: (from + width / 2) * texel, width: width * texel }] };
@@ -523,7 +506,7 @@ export function bigRunCourses(set: RomSet) {
           const sprite = faceOf(o, height);
           faceUses.add(sprite, stage, o.color, paletteOf[stage]![o.color]!);
           (apart < 0 ? hanging : standing).push(height);
-          const { body, unmet: why } = bodyOf(o, stage, on.course(p));
+          const { body, unmet: why } = bodyOf(o, on.course(p));
           if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
           return {
             s: station(p),
@@ -580,7 +563,7 @@ export function bigRunCourses(set: RomSet) {
               near: { meters: start.from * ACROSS, along: 0, across: (-start.speed * ACROSS) / TICK_SECONDS, up: 0 },
             };
           }
-          const { body, unmet: why } = bodyOf(o, stage, on.course(p), (lift - drawnFoot) / upOf(o));
+          const { body, unmet: why } = bodyOf(o, on.course(p), (lift - drawnFoot) / upOf(o));
           if (why) unmet.set(why, (unmet.get(why) ?? 0) + 1);
           if (!body || !slows(o)) return { ...at, body };
           // What slows the car to a stop breaks where the car meets it (K, 2026-12-19): as what the program breaks, a
