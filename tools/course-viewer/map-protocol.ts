@@ -5,11 +5,11 @@ import type { WallMesh } from './map-walls.js';
 
 /**
  * What the page asks the map worker: the ribbons, the grid it wants, the terrain's parameters, and for its stripes the
- * ribbons' bands (`mapBands`) with how many pairs of colors they name, or null to solve none.
+ * ribbons' bands (`mapBands`), or null to solve none.
  */
 export interface MapRequest {
   readonly ribbons: readonly MapRibbon[];
-  readonly stripes: { readonly bands: readonly Float64Array[]; readonly pairCount: number } | null;
+  readonly bands: readonly Float64Array[] | null;
   /** Metres between the grid's nodes asked for, and around the ribbons. */
   readonly spacing: number;
   readonly margin: number;

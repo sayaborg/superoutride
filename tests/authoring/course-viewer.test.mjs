@@ -6,8 +6,10 @@ import { attachFlyControls, cameraBasis, eachFrame, moveCamera } from '../../too
 import { createDrive } from '../../tools/course-viewer/viewer-drive.ts';
 import { layOutCourse, sectionPoint } from '../../tools/course-viewer/viewer-layout.ts';
 import { buildLanes, buildLimitCurtains } from '../../tools/course-viewer/viewer-overlays.ts';
+import { buildGround, rgb555Bytes } from '../../tools/course-viewer/viewer-surfaces.ts';
 import { pickBoard } from '../../tools/course-viewer/viewer-pick.ts';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
+import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { ringDocument, withCourses } from '../course/ring-course.mjs';
@@ -41,10 +43,25 @@ const narrowing = ringDocument(({ sections: [, second] }) => {
     { at: { joint: 'end', offset: 0 }, width: 5 },
   ];
 });
-const content = withCourses(await readDeliveredContent(), { ring, narrowing });
+// The same, its first two colors beneath meeting at 1.7 m, which the edge of the red over them crosses as the lane narrows.
+const [RED, GREEN, BLUE] = [31, 31 << 5, 31 << 10];
+const crossing = structuredClone(narrowing);
+{
+  const [, second] = crossing.sections;
+  const [ground] = second.strips;
+  const strip = (left, right, color) => ({ ...ground, left, right, color, material: null });
+  const beneath = (color) => ({ near: color, far: [{ beyond: 100, color }] });
+  second.strips = [
+    strip(null, 1.7, beneath(GREEN)),
+    strip(1.7, null, beneath(BLUE)),
+    { ...ground, color: null },
+    strip(null, { lane: 'b', side: 'right', offset: 0 }, RED),
+  ];
+}
+const content = withCourses(await readDeliveredContent(), { ring, narrowing, crossing });
 const materials = await loadSurfaceMaterials(content);
-const [layout, narrowed] = await Promise.all(
-  ['ring', 'narrowing'].map(async (id) => layOutCourse(await loadDeliveredCourse(content, id, materials))),
+const [layout, narrowed, crossed] = await Promise.all(
+  ['ring', 'narrowing', 'crossing'].map(async (id) => layOutCourse(await loadDeliveredCourse(content, id, materials))),
 );
 
 test('a board is picked where the height scale draws it: its road stretched, its own height kept', () => {
@@ -146,7 +163,7 @@ test("a course's map ends its worker once solved, failed or ended, and hears not
     return { ended, drawn, asked, solved: map.solved, status: map.status };
   };
   assert.equal(run([]).ended, 0);
-  assert.equal(run([]).asked.stripes, null);
+  assert.equal(run([]).asked.bands, null);
   const solved = run([done, done]);
   assert.deepEqual([solved.ended, solved.drawn, solved.solved], [1, 1, true]);
   // A map without stripes reads no color.
@@ -267,4 +284,40 @@ test('a lane has no line where it has no width', () => {
   // Its right edge as it narrows, the left lane's alone while it has no width, and its own again.
   for (const i of [0, 1, 2])
     assert.equal(lines.filter((line) => line === `${edge[i]}, ${edge[i + 1]}`).length, 1, `${edge[i]}, ${edge[i + 1]}`);
+});
+
+test("a lane's ID stands at the middle of its longest run", () => {
+  const { labels } = buildLanes(narrowed);
+  const [, second] = narrowed.sections;
+  const [, right] = second.section.lanes.elements;
+  // It runs from 0 to 50 m and from 90 m to the end.
+  const s = (90 + second.section.coordinates.domain.end) / 2;
+  const at = pointAt(narrowed, second, s, courseBoundaryAt(right.lane.center, s));
+  assert.ok(labels.some(({ at: here, text }) => text === 'b' && key(here) === at));
+  assert.equal(labels.length, 6);
+});
+
+test("the ground is colored as the game draws it on both sides of where two of its colors' edges cross", () => {
+  const { positions, colors, vertexCount } = buildGround(crossed, 0, null).ground;
+  const [p, c] = [positions.data, colors.data];
+  /** The color drawn at (x, z). */
+  const drawn = (x, z) => {
+    for (let v = 0; v < vertexCount; v += 3) {
+      const side = (a, b) =>
+        (p[3 * (v + b)] - p[3 * (v + a)]) * (z - p[3 * (v + a) + 2]) -
+        (p[3 * (v + b) + 2] - p[3 * (v + a) + 2]) * (x - p[3 * (v + a)]);
+      const sides = [side(0, 1), side(1, 2), side(2, 0)];
+      if (sides.every((one) => one > 0) || sides.every((one) => one < 0)) return [...c.subarray(4 * v, 4 * v + 4)];
+    }
+    return null;
+  };
+  const [, second] = crossed.sections;
+  // The red's edge runs from 5 m to 0 m over the first 50 m.
+  for (const s of [1, 10, 20, 30, 32, 34, 40, 49])
+    for (const l of [-1, 0.95, 1.65, 1.75, 2.55, 6]) {
+      const point = [];
+      sectionPoint(crossed, second, s, l, 0, point);
+      const color = l < 5 - s / 10 ? RED : l < 1.7 ? GREEN : BLUE;
+      assert.deepEqual(drawn(point[0], point[2]), rgb555Bytes(color), `${s} m, ${l} m across`);
+    }
 });

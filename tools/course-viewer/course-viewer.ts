@@ -723,6 +723,13 @@ function ensureLayer(course: Loaded, key: LayerKey) {
     course.limits = held.renew(key, (part) => gpu.meshFrom(part, buildLimitCurtains(layout)));
 }
 
+/** The line layers of `course` shown, in the layers' own order, whichever was built first. */
+const shownLines = (course: Loaded) =>
+  LAYERS.flatMap(({ key }) => {
+    const layer = shown.get(key) && course.lines.get(key);
+    return layer ? [{ key, ...layer }] : [];
+  });
+
 /** The drawn ground's width beyond each course limit: none in the course map, whose terrain lies beyond them. */
 const drawnWidth = () => (!mapMode && shown.get('outside') ? displayWidth : 0);
 
@@ -1225,8 +1232,7 @@ function render(
   for (const mesh of LYING_MESHES.filter(boardShown)) gpu.drawBoards(boards.meshes[mesh], view, view.eye, true, tint);
   if (shown.get('unclear')) gpu.drawMesh(ground.unclear, view, 'translucent');
   if (shown.get('clearance')) gpu.drawLines(ground.clearance, view, LINE_WIDTH, true);
-  for (const [key, layer] of loaded.lines)
-    if (shown.get(key) && key !== 'objects') gpu.drawLines(layer.mesh, view, LINE_WIDTH, true);
+  for (const { key, mesh } of shownLines(loaded)) if (key !== 'objects') gpu.drawLines(mesh, view, LINE_WIDTH, true);
   for (const mesh of STANDING_MESHES.filter(boardShown))
     gpu.drawBoards(boards.meshes[mesh], view, view.eye, false, tint);
   if (shown.get('objects')) gpu.drawLines(loaded.lines.get('objects')?.mesh ?? null, view, LINE_WIDTH, true);
@@ -1244,9 +1250,8 @@ function drawLabels(context: CanvasRenderingContext2D, view: ViewParameters, rat
   const placed: { x: number; y: number; depth: number; label: Label }[] = [];
   const v = view.view,
     p = view.projection;
-  for (const [key, layer] of loaded.lines) {
-    if (!shown.get(key)) continue;
-    for (const label of layer.labels) {
+  for (const { labels } of shownLines(loaded))
+    for (const label of labels) {
       const [x, unscaled, z] = label.at as [number, number, number];
       const y = unscaled * view.heightScale;
       const ex = v[0]! * x + v[4]! * y + v[8]! * z + v[12]!,
@@ -1259,7 +1264,6 @@ function drawLabels(context: CanvasRenderingContext2D, view: ViewParameters, rat
       if (sx < -50 || sy < -20 || sx > view.width + 50 || sy > view.height + 20) continue;
       placed.push({ x: sx, y: sy, depth: -ez, label });
     }
-  }
   placed.sort((a, b) => a.depth - b.depth);
   context.font = `${12 * ratio}px system-ui, sans-serif`;
   context.textBaseline = 'bottom';

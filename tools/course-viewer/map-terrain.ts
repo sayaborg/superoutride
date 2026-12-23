@@ -1205,8 +1205,9 @@ function solveLevel(
 /**
  * The finer grid's walls from the coarser's: each finer side takes the wall of the nearest coarser side along the same
  * axis whose crossing lies within `WALL_REACH` finer spacings of its own (their mean where two are as near), or none.
+ * `cnx` and `nx` are the grids' columns.
  */
-function finerWalls(coarse: RibbonSides, coarseJ: Float64Array, cnx: number, fine: RibbonSides, nx: number) {
+export function finerWalls(coarse: RibbonSides, coarseJ: Float64Array, cnx: number, fine: RibbonSides, nx: number) {
   const J = new Float64Array(fine.codes.length);
   fine.codes.forEach((code, e) => {
     const k = code >> 1,
@@ -1219,8 +1220,11 @@ function finerWalls(coarse: RibbonSides, coarseJ: Float64Array, cnx: number, fin
       found = 0;
     for (let line = Math.ceil((across - WALL_REACH) / 2); line <= Math.floor((across + WALL_REACH) / 2); line++)
       for (let step = Math.floor((along - WALL_REACH) / 2); step <= Math.floor((along + WALL_REACH) / 2); step++) {
-        if (line < 0 || step < 0) continue;
-        const index = sideIndex(coarse.codes, 2 * (axis ? step * cnx + line : line * cnx + step) + axis);
+        const i = axis ? line : step,
+          j = axis ? step : line;
+        // A column past the grid's would name the next row's; a row past it names no side.
+        if (i < 0 || i >= cnx || j < 0) continue;
+        const index = sideIndex(coarse.codes, 2 * (j * cnx + i) + axis);
         if (index < 0) continue;
         const distance = Math.hypot(2 * (step + coarse.fraction[index]!) - along, 2 * line - across);
         if (distance > WALL_REACH || distance > nearest + 1e-9) continue;

@@ -330,7 +330,7 @@ one flat board that does not bend:
   shows.
 - **Color pairs.** Within a change of sky, the ground's color pairs are mixed as the game mixes them
   ([Image assets](image-assets.md#background-transitions)): a Section with pairs is cut every metre along s from the
-  change's knot and across at the edges of both its new colors and its old, and each part takes the color the game's
+  change's knot and wherever an edge of its new colors crosses one of its old, and across at the edges of both, and each part takes the color the game's
   ground (`createRouteGroundSampler`) gives at its middle, with the share at the middle of its metre. The course map's
   terrain takes the pairs' new colors.
 - **One-to-one.** The compiler's clearance (where a Section's plan stops being one-to-one) is shown as a line, and the
@@ -395,7 +395,7 @@ says so.
    10⁻³. Within each triangle of the grid the phase is the paper's: from its first corner's `arg ψ` along each edge by
    ω and the turn left to the other corner's ψ, linear between them, so a stripe may be narrower than a cell.
 3. **Colors.** Each band's pair is its two colors. Each pair's share (1 on its bands, 0 on the others) is carried over
-   the grid as the period is, and every point takes the pair whose share is largest (a random walker's rule): each node
+   the grid as the period is (of the pairs some node lies on, no others), and every point takes the pair whose share is largest (a random walker's rule): each node
    keeps its two largest shares, and within a triangle each pair's share runs linearly between its corners (none where
    a corner does not keep it), so the boundaries between pairs are straight within a cell, not its edges. Without
    bands, the terrain is drawn in one color.
@@ -461,7 +461,9 @@ among them, boards repeating sideways, movable objects, the contact lines, base 
 show each repetition), the shadows (the shadow pictures, every shadow the game casts, apart from any other layer), the
 marks (Section ends, start, checkpoints and finish, the grid), the sky, and the boards colored by how they are written
 (a repeat's original or copy, one element by reference or by number). At first only what the game shows is on: the
-ground, the boards, the shadow pictures and the sky.
+ground, the boards, the shadow pictures and the sky. The layers draw, and of two labels at one place and depth one stays,
+in the layers' own order, whichever was turned on first; a lane's ID stands at the middle of its longest stretch wider
+than zero.
 
 The camera is a first-person one: it has a place and a direction (yaw and pitch) and no point it turns about; its pitch
 stays within ±90° (straight down, as Top looks), and it may go under the ground to see what is hidden. With a mouse, the first

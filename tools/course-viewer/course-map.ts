@@ -12,7 +12,7 @@ export interface CourseMapSettings extends TerrainParameters {
   readonly stripes: boolean;
 }
 
-/** A solved map: the worker's answer, and each pair's brighter and darker colors as the game presents them, RGBA bytes. */
+/** A solved map: the worker's answer, and each kept pair's brighter and darker colors as the game presents them, RGBA bytes. */
 export type SolvedMap = Extract<MapMessage, { type: 'done' }> & { readonly pairColors: Uint8Array };
 
 /** One course's map, solved or being solved, which its owner ends. */
@@ -54,12 +54,12 @@ export function solveCourseMap(
   const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
   try {
     const striping = stripes ? mapBands(layout) : null;
-    const pairs = striping?.pairs ?? [];
     const hear = (data: MapMessage) => {
       if (data.type === 'error') fail(data.message);
       else if (data.type === 'progress') map.status = progressStatus(data);
       else {
         map.end();
+        const pairs = data.stripes?.kept.map((index) => striping!.pairs[index]!) ?? [];
         draw({ ...data, pairColors: Uint8Array.from(pairs.flatMap((pair) => pair.flatMap(rgb555Bytes))) });
         map.solved = true;
         map.status = solvedStatus(data);
@@ -81,7 +81,7 @@ export function solveCourseMap(
     worker.addEventListener('messageerror', () => heard(() => fail("its worker's message could not be read")));
     worker.postMessage({
       ribbons: mapRibbons(layout),
-      stripes: striping && { bands: striping.bands, pairCount: pairs.length },
+      bands: striping && striping.bands,
       spacing,
       margin,
       parameters: { tension, lambda, wall },

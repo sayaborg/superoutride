@@ -86,7 +86,7 @@ export function buildCentreline(layout: CourseLayout): LineLayer {
   return { lines, labels };
 }
 
-/** Every lane's edges and centre where it is wider than zero; the centre lane's centre is the centreline. */
+/** Every lane's edges and centre where it is wider than zero, and its ID there; the centre lane's centre is the centreline. */
 export function buildLanes(layout: CourseLayout): LineLayer {
   const lines = new LineBuilder(),
     labels: Label[] = [];
@@ -96,7 +96,6 @@ export function buildLanes(layout: CourseLayout): LineLayer {
       placed,
       lanes.flatMap((lane) => [lane.left, lane.right]),
     );
-    const middle = placed.section.coordinates.domain.end / 2;
     for (const lane of lanes) {
       // The runs of stations between which the lane is wider than zero.
       const wide = stations.map((s) => courseBoundaryAt(lane.width, s) > 0);
@@ -117,8 +116,12 @@ export function buildLanes(layout: CourseLayout): LineLayer {
             roadLine(layout, placed, stretch, (s) => courseBoundaryAt(line, s)),
             color,
           );
+      // Its ID at the middle of its longest run.
+      const length = (stretch: readonly number[]) => stretch.at(-1)! - stretch[0]!;
+      const [longest] = runs.sort((p, q) => length(q) - length(p));
+      if (!longest) continue;
       labels.push({
-        at: roadLine(layout, placed, [middle], (s) => courseBoundaryAt(lane.center, s)),
+        at: roadLine(layout, placed, [longest[0]! + length(longest) / 2], (s) => courseBoundaryAt(lane.center, s)),
         text: lane.id,
         color: '#8cf',
       });

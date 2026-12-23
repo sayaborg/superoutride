@@ -32,9 +32,11 @@ export interface Stripes {
   readonly omega: Float32Array;
   /**
    * Each node's two largest pairs of colors and their shares: the first pair, the second, the first's share and the
-   * second's (a band's node has its own pair alone, at share 1).
+   * second's (a band's node has its own pair alone, at share 1). Pairs are numbered as `kept` lists them.
    */
   readonly pairs: Float32Array;
+  /** The bands' pairs of colors some node lies on, by their index among `mapBands`' own. */
+  readonly kept: readonly number[];
 }
 
 /** The ribbons' stripes on the grid: what the lowest covering ribbon says at each node. */
@@ -46,7 +48,7 @@ function ribbonStripes(grid: MapGrid, ribbons: readonly MapRibbon[], bands: read
     theta = new Float32Array(n),
     tangent = new Float32Array(2 * n),
     period = new Float32Array(n),
-    pair = new Int16Array(n).fill(-1);
+    pair = new Int32Array(n).fill(-1);
   ribbons.forEach((ribbon, r) => {
     const list = bands[r]!;
     // Each side's bands, in order: the first index of the right side's.
@@ -80,8 +82,15 @@ function ribbonStripes(grid: MapGrid, ribbons: readonly MapRibbon[], bands: read
       pair[k] = list[b + 5]!;
     });
   });
-  return { covered, banded, theta, tangent, period, pair };
+  // The pairs numbered anew, those on the grid alone.
+  const kept = pairsOf(pair);
+  const numbers = new Map(kept.map((index, number) => [index, number]));
+  for (let k = 0; k < n; k++) if (pair[k]! >= 0) pair[k] = numbers.get(pair[k]!)!;
+  return { covered, banded, theta, tangent, period, pair, kept };
 }
+
+/** The pairs some node of `pair` has, ascending. */
+const pairsOf = (pair: Int32Array) => [...new Set(pair)].filter((p) => p >= 0).sort((p, q) => p - q);
 
 /** The grid of every `stride`th node of `grid`. */
 function subgrid(grid: Pick<MapGrid, 'nx' | 'nz' | 'spacing'>, stride: number) {
@@ -329,7 +338,6 @@ export function solveStripes(
   grid: MapGrid,
   ribbons: readonly MapRibbon[],
   bands: readonly Float64Array[],
-  pairCount: number,
   progress: (spacing: number) => void = () => {},
 ): Stripes | null {
   const { nx, nz } = grid;
@@ -350,7 +358,7 @@ export function solveStripes(
     banded = blockNodes(grid, field, fieldStride, fine.banded);
   const doubled = [new Float64Array(m), new Float64Array(m)],
     period = new Float64Array(m),
-    pair = new Int16Array(m).fill(-1);
+    pair = new Int32Array(m).fill(-1);
   covered.forEach((f, c) => {
     if (f < 0) return;
     const angle = 2 * Math.atan2(fine.tangent[2 * f + 1]!, fine.tangent[2 * f]!);
@@ -393,7 +401,7 @@ export function solveStripes(
   const pairs = new Float32Array(4 * n);
   for (let k = 0; k < n; k++) if (fine.banded[k]) pairs.set([fine.pair[k]!, fine.pair[k]!, 1, 0], 4 * k);
   const share = new Float64Array(m);
-  for (let p = 0; p < pairCount; p++) {
+  for (const p of pairsOf(pair)) {
     for (let c = 0; c < m; c++) share[c] = pair[c] === p ? 1 : 0;
     extend(share);
     for (let j = 0; j < nz; j++)
@@ -445,7 +453,7 @@ export function solveStripes(
     psi = values;
     previous = level;
   }
-  return { psi: psi!, omega, pairs };
+  return { psi: psi!, omega, pairs, kept: fine.kept };
 }
 
 /**

@@ -158,16 +158,23 @@ function routeMix(layout: CourseLayout) {
       tb = (b - slab.start) / (slab.end - slab.start);
     return slab.spans.slice(1).map((span): [number, number] => [lerp(span.left, ta), lerp(span.left, tb)]);
   };
+  /** The slabs laid over each other at station `s` of `placed`: its own, its old colors' within a change, those beneath. */
+  const layers = (placed: PlacedSection, slab: Slab, s: number) => {
+    const mixing =
+      placed.section.appearance.colorFrom !== null && skies.shareAt(routePosition(placed.occurrence, s, 0).s) !== 1;
+    return [slab, ...[...(mixing ? [old(placed)] : []), ...beneath(placed)].map((slabs) => slabAt(slabs, s))];
+  };
   return {
     /**
-     * The stations of `placed` within a change: its steps' ends and its old colors' slab ends; none without pairs.
+     * The stations of `placed`, whose colors are `slabs`, where what is laid over each other changes: a change's steps'
+     * ends, the old colors' and the ground beneath's slab ends, and where an edge of one crosses an edge of another; none
+     * of a Section of one ground without pairs.
      */
-    cuts(placed: PlacedSection): number[] {
+    cuts(placed: PlacedSection, slabs: readonly Slab[]): number[] {
       const start = placed.occurrence.start,
         length = placed.section.coordinates.domain.end;
       const out = beneath(placed).flatMap((slabs) => slabs.map((slab) => slab.start));
-      if (!placed.section.appearance.colorFrom) return out.filter((s) => s > 0 && s < length);
-      for (const change of skies.changes) {
+      for (const change of placed.section.appearance.colorFrom ? skies.changes : []) {
         if (change.length === 0) continue;
         const a = change.start - start,
           b = a + change.length;
@@ -175,23 +182,29 @@ function routeMix(layout: CourseLayout) {
         out.push(b);
         for (const slab of old(placed)) if (slab.start > a && slab.start < b) out.push(slab.start);
       }
-      return out.filter((s) => s > 0 && s < length);
+      const inside = (s: number) => s > 0 && s < length;
+      const ends = [0, ...new Set([...slabs.map((slab) => slab.start), ...out].filter(inside)), length].sort(
+        (p, q) => p - q,
+      );
+      for (let i = 0; i + 1 < ends.length; i++) {
+        const [a, b] = [ends[i]!, ends[i + 1]!];
+        const middle = (a + b) / 2;
+        const laid = layers(placed, slabAt(slabs, middle), middle);
+        if (laid.length > 1)
+          for (const u of crossings(laid.flatMap((slab) => edges(slab, a, b)))) out.push(a + (b - a) * u);
+      }
+      return out.filter(inside);
     },
     /**
-     * `slab` over `[a, b]` of `placed`, within one step of a change divided at the edges of its new colors and its old,
-     * each part in the game's colors at its middle; `slab` itself elsewhere.
+     * `slab` over `[a, b]` of `placed`, between two of its `cuts`, divided at the edges of every ground laid there, each
+     * part in the game's colors at its middle; `slab` itself elsewhere.
      */
     at(placed: PlacedSection, slab: Slab, a: number, b: number): Slab {
       const s = (a + b) / 2,
         station = routePosition(placed.occurrence, s, 0).s;
-      const mixing = placed.section.appearance.colorFrom !== null && skies.shareAt(station) !== 1;
-      const under = beneath(placed);
-      if (!mixing && !under.length) return slab;
-      const lines = [
-        ...edges(slab, a, b),
-        ...(mixing ? edges(slabAt(old(placed), s), a, b) : []),
-        ...under.flatMap((slabs) => edges(slabAt(slabs, s), a, b)),
-      ].sort((p, q) => p[0] + p[1] - q[0] - q[1]);
+      const laid = layers(placed, slab, s);
+      if (laid.length === 1) return slab;
+      const lines = laid.flatMap((each) => edges(each, a, b)).sort((p, q) => p[0] + p[1] - q[0] - q[1]);
       const bounds: [number, number][] = [[-Infinity, -Infinity], ...lines, [Infinity, Infinity]];
       const origin = placed.occurrence.lateralOrigin;
       return {
@@ -217,6 +230,18 @@ function routeMix(layout: CourseLayout) {
       };
     },
   };
+}
+
+/** Where two of `lines`, each from its first lateral to its second, cross: how far along, between 0 and 1. */
+function crossings(lines: readonly (readonly number[])[]): number[] {
+  const found: number[] = [];
+  for (let i = 0; i < lines.length; i++)
+    for (let j = i + 1; j < lines.length; j++) {
+      const d0 = lines[i]![0]! - lines[j]![0]!,
+        d1 = lines[i]![1]! - lines[j]![1]!;
+      if (Number.isFinite(d0) && Number.isFinite(d1) && d0 * d1 < 0) found.push(d0 / (d0 - d1));
+    }
+  return found;
 }
 
 const lerp = (pair: readonly number[], t: number) =>
@@ -297,15 +322,7 @@ function slabPieces(
     const eL = [lerp(span.left, ta), lerp(span.left, tb)],
       eR = [lerp(span.right, ta), lerp(span.right, tb)];
     // Where any two of these lines cross, the drawn edges change line or order.
-    const cuts = [0, 1];
-    const lines = [eL, eR, clip.left, clip.right, ...breaks];
-    for (let i = 0; i < lines.length; i++)
-      for (let j = i + 1; j < lines.length; j++) {
-        const d0 = lines[i]![0]! - lines[j]![0]!,
-          d1 = lines[i]![1]! - lines[j]![1]!;
-        if (Number.isFinite(d0) && Number.isFinite(d1) && d0 * d1 < 0) cuts.push(d0 / (d0 - d1));
-      }
-    cuts.sort((x, y) => x - y);
+    const cuts = [0, ...crossings([eL, eR, clip.left, clip.right, ...breaks]), 1].sort((x, y) => x - y);
     const lo = (u: number) => Math.max(Number.isFinite(eL[0]!) ? at(eL, u) : -Infinity, at(clip.left, u));
     const hi = (u: number) => Math.min(Number.isFinite(eR[0]!) ? at(eR, u) : Infinity, at(clip.right, u));
     const beyond = (l: number, u: number) => Math.max(0, at(limits.left, u) - l, l - at(limits.right, u));
@@ -444,7 +461,7 @@ export function buildGround(
         ...section.material.slabs.map((slab) => slab.start),
         ...clearance.left.map((sample) => sample.s),
         ...clearance.right.map((sample) => sample.s),
-        ...(mix ? mix.cuts(placed) : []),
+        ...(mix ? mix.cuts(placed, slabs) : []),
       ]),
     ].sort((x, y) => x - y);
     for (let g = 0; g + 1 < stations.length; g++) {

@@ -22,8 +22,8 @@ scope.addEventListener('message', ({ data }) => {
     const mesh = buildWallMesh(grid, heights, sides, walls);
     const solved = performance.now();
     const stripes =
-      data.stripes &&
-      solveStripes(grid, data.ribbons, data.stripes.bands, data.stripes.pairCount, (spacing) =>
+      data.bands &&
+      solveStripes(grid, data.ribbons, data.bands, (spacing) =>
         scope.postMessage({ type: 'progress', grid, stage: 'stripes', spacing, step: 0 }),
       );
     const seconds = { terrain: (solved - started) / 1000, stripes: (performance.now() - solved) / 1000 };

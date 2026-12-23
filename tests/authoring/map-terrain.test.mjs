@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chooseMapGrid, rasterizeRibbons, ribbonSides } from '../../tools/course-viewer/map-grid.ts';
 import { solveStripes } from '../../tools/course-viewer/map-stripes.ts';
-import { solveTerrain } from '../../tools/course-viewer/map-terrain.ts';
+import { finerWalls, solveTerrain } from '../../tools/course-viewer/map-terrain.ts';
 
 /** A straight ribbon 5 m either side of its line from (x0, z0) to (x1, z1), at `height(s)` `s` metres along. */
 function ribbon(x0, z0, x1, z1, height) {
@@ -107,11 +107,38 @@ test('a road narrower than the coarse grid gives its stripes to the land about i
   );
   for (let z = 4; z < 20; z += 2) {
     const road = Float64Array.of(0, z + 8, 0, z, 0, 0, 128, z + 8, 128, z, 0, 128);
-    const { omega, pairs } = solveStripes(grid, [road], [Float64Array.from(bands)], 1);
+    const { omega, pairs } = solveStripes(grid, [road], [Float64Array.from(bands)]);
     for (let k = 0; k < grid.nx * grid.nz; k++) {
       const wave = Math.hypot(omega[2 * k], omega[2 * k + 1]);
       assert.ok(Math.abs(wave - (2 * Math.PI) / 16) < 1e-3, `road at ${z} m, node ${k}: ${wave}`);
       assert.ok(Math.abs(pairs[4 * k + 2] - 1) < 1e-3, `road at ${z} m, node ${k}: ${pairs[4 * k + 2]}`);
     }
   }
+});
+
+test("the pairs of colors are numbered as far as they lie on the grid, whatever their number among the bands'", () => {
+  const grid = { x0: 0, z0: 0, spacing: 2, nx: 65, nz: 65 };
+  const road = Float64Array.of(0, 72, 0, 56, 0, 0, 128, 72, 128, 56, 0, 128);
+  // Two pairs a half of the road each, past any 16-bit number, and one on a band between two rows of nodes.
+  const band = (start, end, pair) => [0, 1].map((side) => [side, start, end, Math.PI / 2, 16, pair]);
+  const bands = [band(0, 60.5, 40000), band(60.5, 61.5, 7), band(61.5, 128, 50000)];
+  const { pairs, kept } = solveStripes(
+    grid,
+    [road],
+    [Float64Array.from([0, 1].flatMap((side) => bands.flatMap((b) => b[side])))],
+  );
+  assert.deepEqual(kept, [40000, 50000]);
+  const near = (i, j) => [...pairs.subarray(4 * (j * grid.nx + i), 4 * (j * grid.nx + i) + 1)];
+  assert.deepEqual([near(4, 32), near(60, 32), near(4, 2), near(60, 2)], [[0], [1], [0], [1]]);
+});
+
+test("a finer wall starts from the walls beside it, never from the far side of the grid's next row", () => {
+  // A 9 by 9 grid and its 5 by 5 coarser one: a side near the finer's right edge, and the coarser's at a left edge.
+  const side = (nx, i, j, axis, fraction) => ({ codes: Int32Array.of(2 * (j * nx + i) + axis), fraction: [fraction] });
+  for (const [far, fine] of [
+    [side(5, 0, 1, 0, 0), side(9, 7, 0, 0, 1)],
+    [side(5, 0, 1, 1, 0), side(9, 8, 0, 1, 0)],
+  ])
+    assert.deepEqual([...finerWalls(far, Float64Array.of(3), 5, fine, 9)], [0]);
+  assert.deepEqual([...finerWalls(side(5, 3, 0, 0, 1), Float64Array.of(3), 5, side(9, 7, 0, 0, 1), 9)], [3]);
 });
