@@ -109,6 +109,11 @@ export interface Laid {
   readonly cuts: readonly number[];
   /** Each Section's start's road station: the lengths of the Sections before it as written. */
   readonly origins: readonly number[];
+  /** Each Section's plan: P's elements over it as written, and its stations by it, its length theirs. */
+  readonly sections: readonly {
+    readonly elements: ReturnType<typeof writtenPlan>;
+    readonly stations: ReturnType<typeof sectionStations>;
+  }[];
   /** The road not taken laid on the road taken's cross-section, if the span has one (`leavingRoad`). */
   readonly leaving: LaidLeaving | null;
 }
@@ -137,10 +142,6 @@ export function stationOf(l: Pick<Laid, 'cuts' | 'origins' | 'road'>, p: number)
   const i = l.cuts.filter((c) => c <= p).length;
   return l.origins[i]! + along(p - (i ? l.cuts[i - 1]! : 0));
 }
-
-/** The length of a Section of P `line` over positions `[from, to]` at OUTRUN's `clock`, as written. */
-const writtenLength = (line: CoursePath, from: number, to: number, clock: ProgramClock) =>
-  writtenPlan(line, { from: alongAt(clock)(from), to: alongAt(clock)(to) }).reduce((sum, e) => sum + e.length, 0);
 
 /** Lane lines at a position: each lane's or median's left and right edge, units right of the centreline. */
 const laneLines = (span: Span, p: number) => laneLinesOf(span, span.lanes(p));
@@ -400,13 +401,17 @@ function layRoad(spans: readonly RoadSpan[]): Laid[] {
       const [c, s] = [Math.cos(heading), Math.sin(heading)];
       world = { x: at.x - (c * first.x - s * first.y), y: at.y - (s * first.x + c * first.y), heading };
     }
-    const ends = [...cuts, road.span.length];
-    const origins = ends.map((to, i) => {
+    const ends = [0, ...cuts, road.span.length].map(alongAt(road.span.clock));
+    const sections = ends.slice(1).map((to, i) => {
+      const elements = writtenPlan(line, { from: ends[i]!, to });
+      return { elements, stations: sectionStations(elements) };
+    });
+    const origins = sections.map(({ stations }) => {
       const origin = station;
-      station += writtenLength(line, i ? ends[i - 1]! : 0, to, road.span.clock);
+      station += stations.size;
       return origin;
     });
-    laid.push({ road, line, plan, world, cuts, origins, leaving });
+    laid.push({ road, line, plan, world, cuts, origins, sections, leaving });
   }
   return laid;
 }
@@ -426,12 +431,22 @@ export function enteredRoad(spans: readonly RoadSpan[], cameraDistance: number) 
   return { road: [{ ...first!, span: entered }, ...spans.slice(1)], go };
 }
 
+/** Where each of `spans` starts, by road position. */
+function spanStarts(spans: readonly RoadSpan[]) {
+  let end = 0;
+  return spans.map(({ span }) => {
+    const start = end;
+    end += span.length;
+    return start;
+  });
+}
+
 /**
  * A road's height points, its stretches' ends (where the original's road position starts again, `resets`) and its
  * end, by road position: its spans' in their order.
  */
 export function roadPoints(spans: readonly RoadSpan[]) {
-  const starts = spans.map((_, k) => spans.slice(0, k).reduce((sum, m) => sum + m.span.length, 0));
+  const starts = spanStarts(spans);
   return {
     points: spans.flatMap(({ span }, k) =>
       span.heights.flatMap((piece) =>
@@ -452,9 +467,9 @@ export function roadPoints(spans: readonly RoadSpan[]) {
 function roadProfile(laid: readonly Laid[], options: Pick<RoadOptions, 'tables' | 'distances' | 'kmh'>) {
   const last = laid.at(-1)!;
   const { clock } = last.road.span;
-  const end = last.origins.at(-1)! + writtenLength(last.line, last.cuts.at(-1) ?? 0, last.road.span.length, clock);
+  const end = last.origins.at(-1)! + last.sections.at(-1)!.stations.size;
   // A road position's station: a piece may run on past its span's end into the next.
-  const starts = laid.map((_, k) => laid.slice(0, k).reduce((sum, m) => sum + m.road.span.length, 0));
+  const starts = spanStarts(laid.map((l) => l.road));
   // The road's last position is its end, as its last Section's written length puts it.
   const stationAt = (position: number) => {
     if (position >= starts.at(-1)! + last.road.span.length) return end;
@@ -508,7 +523,7 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
   const { end, heights, profile: canon, screenProfile, overlaps, origins } = roadProfile(laid, options);
 
   // The objects along the whole road, by road position.
-  const positions = laid.map((_, k) => laid.slice(0, k).reduce((sum, m) => sum + m.road.span.length, 0));
+  const positions = spanStarts(road);
   const spanAt = (position: number) => {
     const k = Math.max(0, positions.filter((p) => p <= position).length - 1);
     return { k, p: Math.min(position - positions[k]!, laid[k]!.road.span.length) };
@@ -537,16 +552,13 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
    * them, once every road's are counted) showing `pictures`: placed, and its document written.
    */
   const place = (placements: readonly ObjectPlacement[], pictures: RoadPictures) => {
-    const placed = placements.flatMap((o) => {
-      const { k, p } = spanAt(o.position);
-      const l = laid[k]!;
-      // Its point in the world: the original's x from its middle at its position, across from P there.
-      const base = l.line.pose(along(p));
-      const across = (l.road.span.middle(p) + o.x) * UNIT_METRES;
-      const point = toWorld(l.world, aside(base, across));
-      const found = project(laid, k, point, p);
-      return found ? [{ ...found, object: o }] : [];
-    });
+    // Each on its span at its position, its lateral from P the original's x from its middle there.
+    const placed = placements
+      .filter((o) => o.position >= 0 && o.position <= roadEnd)
+      .map((o) => {
+        const { k, p } = spanAt(o.position);
+        return { k, p, lateral: (laid[k]!.road.span.middle(p) + o.x) * UNIT_METRES, object: o };
+      });
     // How far the pictures on the ground reach beyond the outermost lanes, a strip by its nearest picture.
     const reach = sceneryReach(
       placed
@@ -585,6 +597,7 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
               from,
               to,
               roadOrigin: l.origins[i]!,
+              plan: l.sections[i]!,
               first: k === 0 && i === 0,
               joinsBefore: k > 0 || i > 0,
               joinsAfter: !last,
@@ -626,31 +639,6 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
   return { objects, place };
 }
 
-/** The position and lateral `point` (world) stands at on a span's P, near position `p` of span `k` or its neighbours. */
-function project(laid: readonly Laid[], k: number, point: Pose, p: number) {
-  const along = alongAt(laid[k]!.road.span.clock);
-  const metres = positionMetres(laid[k]!.road.span.clock);
-  for (const j of [k, k + 1, k - 1]) {
-    const l = laid[j];
-    if (!l) continue;
-    const [c, s] = [Math.cos(-l.world.heading), Math.sin(-l.world.heading)];
-    const [dx, dy] = [point.x - l.world.x, point.y - l.world.y];
-    const local = { x: c * dx - s * dy, y: s * dx + c * dy };
-    let q = j === k ? p : j > k ? 0 : l.road.span.length;
-    for (let i = 0; i < 30; i++) {
-      const pose = l.line.pose(along(Math.min(Math.max(q, 0), l.road.span.length)));
-      const step = ((local.x - pose.x) * Math.cos(pose.heading) + (local.y - pose.y) * Math.sin(pose.heading)) / metres;
-      q += step;
-      if (Math.abs(step) < 1e-9) break;
-    }
-    if (q < 0 || q > l.road.span.length) continue;
-    const pose = l.line.pose(along(q));
-    const lateral = (local.x - pose.x) * Math.sin(pose.heading) - (local.y - pose.y) * Math.cos(pose.heading);
-    return { k: j, p: q, lateral };
-  }
-  return null;
-}
-
 const boundary = (id: string): Lateral => ({ boundary: id, offset: 0 });
 
 /** What a Section of a laid span is written from: its positions `[from, to]` and what it takes from its road. */
@@ -660,6 +648,7 @@ interface SectionInput {
   readonly to: number;
   /** Its start's road station. */
   readonly roadOrigin: number;
+  readonly plan: Laid['sections'][number];
   readonly first: boolean;
   readonly joinsBefore: boolean;
   readonly joinsAfter: boolean;
@@ -710,9 +699,8 @@ function sectionDocument(l: Laid, section: SectionInput): SectionBody {
   /** The station of position `p` from the Section's start. */
   const local = (p: number) => along(p) - origin;
 
-  // The plan: P's elements over [from, to], as written; the Section's length theirs.
-  const elements = writtenPlan(l.line, { from: along(from), to: along(to) });
-  const { size, joint: first, at: atStation } = sectionStations(elements);
+  const { elements } = section.plan;
+  const { size, joint: first, at: atStation } = section.plan.stations;
   const at = (p: number) => atStation(local(p));
 
   const { present, lanes, centerLateral, written, knots } = sectionLanes(span, from, to, local, atStation);

@@ -9,6 +9,7 @@ import { namingSources } from './shared/conversion-errors.js';
 import { conversionName, ORIGINALS } from './originals-register.js';
 import { command, readSource, type RoadDataCommands } from './road-data-commands.js';
 import {
+  authoredMaterials,
   concludeOriginals,
   conversionCommand,
   originalsContent,
@@ -55,6 +56,7 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
     // conversion that fails is reported and the rest still run; the raise is then judged once (`concludeOriginals`).
     const check = options.has('--check');
     using content = await originalsContent('originals', check);
+    const materials = await authoredMaterials(content.store);
     const failed: string[] = [],
       writers = new Map<string, string[]>(),
       writes = new Map<string, Uint8Array>(),
@@ -66,7 +68,7 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
         name = conversionName(original);
       try {
         const { zips, set } = await readSource(source, new Map());
-        const { outputs, courses, report } = await raise(conversion, set);
+        const { outputs, courses, report } = await raise(conversion, set, materials);
         const settled = await settleOutputs(outputs, content.store);
         for (const place of outputs.paths) writers.set(place, [...(writers.get(place) ?? []), name]);
         // K's table judges pictures some original draws: an image written or a piece a joined one draws.

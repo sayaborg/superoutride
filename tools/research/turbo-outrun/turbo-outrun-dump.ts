@@ -10,13 +10,12 @@ import type { RomSet } from '../../road-data/shared/rom-set.js';
 import { readHeightTable } from '../../road-data/out-run-hardware/road-tables.js';
 import { assembleTurboOutrunPrograms, turboOutrunRoms } from '../../road-data/turbo-outrun/turbo-outrun-rom.js';
 import {
-  LEG_COUNT,
   readConstants,
   readTurboOutrunSceneryType,
   readTurboOutrunStages,
   TURBO_OUTRUN_HEIGHT_TABLES,
 } from '../../road-data/turbo-outrun/turbo-outrun-road.js';
-import { readAllStartObjects, readStartFigures } from '../../road-data/turbo-outrun/turbo-outrun-start.js';
+import { readLegStarts } from '../../road-data/turbo-outrun/turbo-outrun-start.js';
 import {
   backgroundNumber,
   readBackground,
@@ -102,21 +101,21 @@ export function turboOutrunDump(set: RomSet, outrun: OutrunTables) {
   ].sort((a, b) => a - b);
   const typeNumbers = [...new Set(stages.flatMap((s) => s.scenery.map((p) => p.type)))].sort((a, b) => a - b);
   const sceneryTypes = Object.fromEntries(typeNumbers.map((t) => [t, readTurboOutrunSceneryType(main, t)]));
-  const startObjects = readAllStartObjects(main);
+  const starts = readLegStarts(main);
   const kindNumbers = [
     ...new Set([
       ...Object.values(sceneryTypes).flatMap((t) => t.items.map((i) => i.kind)),
-      ...startObjects.flatMap((s) => s.items.map((i) => i.kind)),
+      ...starts.flatMap((s) => s.items.map((i) => i.kind)),
     ]),
   ].sort((a, b) => a - b);
   const kinds = Object.fromEntries(kindNumbers.map((k) => [k, readKind(main, k)]));
   const sizeLists = new Map<number, number>();
   for (const kind of Object.values(kinds)) sizeLists.set(kind.sizes, sizeCount(kind.routine));
-  const startFigures = Array.from({ length: LEG_COUNT }, (_, leg) => readStartFigures(main, leg));
-  for (const figure of startFigures.flat()) sizeLists.set(figure.sizes, sizeLists.get(figure.sizes) ?? 5);
-  const palettes = [
-    ...new Set([...Object.values(kinds).map((k) => k.palette), ...startFigures.flat().map((f) => f.palette)]),
-  ].sort((a, b) => a - b);
+  const figures = starts.flatMap((s) => s.figures);
+  for (const figure of figures) sizeLists.set(figure.sizes, sizeLists.get(figure.sizes) ?? 5);
+  const palettes = [...new Set([...Object.values(kinds).map((k) => k.palette), ...figures.map((f) => f.palette)])].sort(
+    (a, b) => a - b,
+  );
   const backgroundNumbers = stages.map((s) => backgroundNumber(main, s.number));
   return {
     ...TURBO_OUTRUN_DUMP_FORMAT,
@@ -135,8 +134,7 @@ export function turboOutrunDump(set: RomSet, outrun: OutrunTables) {
     ),
     shadow: readShadowSize(main),
     palettes: Object.fromEntries(palettes.map((p) => [p, readSpritePalette(main, p)])),
-    startObjects,
-    startFigures,
+    starts,
     backgrounds: Object.fromEntries(
       [...new Set(backgroundNumbers)]
         .sort((a, b) => a - b)

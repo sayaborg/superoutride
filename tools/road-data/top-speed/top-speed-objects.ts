@@ -43,10 +43,11 @@ export interface TopSpeedPlacement {
   readonly water?: 'left' | 'right';
   /** Whether it is a roadside thing flat on the ground (its type 0x1F), drawn beneath the others. */
   readonly flat?: boolean;
-  /** A cloud bank: a band across the view, counted from the screen's top. */
-  readonly bank?: true;
-  /** A roadside thing, by the record's byte 4 or 5 (S 0x6812), not by its event or its byte 7. */
-  readonly roadside?: true;
+  /**
+   * What puts it out: the record's byte 4 or 5 (S 0x6812), its event, or its byte 7, a cloud bank: a band across the
+   * view, counted from the screen's top.
+   */
+  readonly table: 'roadside' | 'events' | 'banks';
   /** A tunnel's mouth, its left or its right side (S 0x6A60 to 0x6AA8). */
   readonly mouth?: 'left' | 'right';
 }
@@ -206,11 +207,12 @@ export function topSpeedPlacements(sub: Uint8Array) {
       row: number,
       lateral: number,
       hit: (index: number) => TopSpeedHit | null,
+      of: Pick<TopSpeedPlacement, 'table' | 'mouth'> = { table: 'events' },
       beyond = 0,
     ) => {
       const index = indexOf(code);
       for (const ahead of offsets(row))
-        out.push({ code, index, ahead: ahead + beyond, lateral, hit: bumps(index) ? null : hit(index) });
+        out.push({ code, index, ahead: ahead + beyond, lateral, hit: bumps(index) ? null : hit(index), ...of });
     };
     // Its roadside things, right (byte 5) then left (byte 4), each met from its side of P.
     for (const [byte, right] of [
@@ -234,19 +236,21 @@ export function topSpeedPlacements(sub: Uint8Array) {
             ahead,
             lateral,
             hit: null,
+            table: 'roadside',
             flat,
             ...(waters.has(index) ? { water: right ? ('right' as const) : ('left' as const) } : {}),
           });
-      else place(code, byte >> 5, lateral, (index) => ({ middles: [0], half: box(index).half, ownSide: true }));
+      else
+        place(code, byte >> 5, lateral, (index) => ({ middles: [0], half: box(index).half, ownSide: true }), {
+          table: 'roadside',
+        });
     }
-    out.splice(0, out.length, ...out.map((p) => ({ ...p, roadside: true as const })));
     // A tunnel's mouths, met by no car (its walls its limits), beside the outermost lanes' centres.
     if (record.event === TUNNEL && record.parameter && record.parameter < t.inside) {
-      const first = out.length;
-      place(record.parameter, t.mouthPattern >> 3, leftmost(record.mask, t.mouthLeft), () => null);
-      place(record.parameter + t.mouthPair, t.mouthPattern >> 3, rightmost(record.mask, t.mouthRight), () => null);
-      for (let k = first; k < out.length; k++)
-        out[k] = { ...out[k]!, mouth: out[k]!.code === record.parameter ? 'left' : 'right' };
+      const row = t.mouthPattern >> 3;
+      const mouth = (side: 'left' | 'right') => ({ table: 'events', mouth: side }) as const;
+      place(record.parameter, row, leftmost(record.mask, t.mouthLeft), () => null, mouth('left'));
+      place(record.parameter + t.mouthPair, row, rightmost(record.mask, t.mouthRight), () => null, mouth('right'));
     }
     // A tunnel's lamps, met by no car.
     if (record.event === TUNNEL && record.parameter >= t.inside) {
@@ -262,7 +266,7 @@ export function topSpeedPlacements(sub: Uint8Array) {
         [t.nearDeck, 0],
       ] as const) {
         const code = deck + 2 * stage;
-        place(code, t.deckPattern >> 3, t.deckLateral, () => null, far);
+        place(code, t.deckPattern >> 3, t.deckLateral, () => null, undefined, far);
         for (let k = 0; k < t.posts6; k++) {
           const side = sub[t.sides + t.posts6 - 1 - k]!;
           place(
@@ -270,6 +274,7 @@ export function topSpeedPlacements(sub: Uint8Array) {
             t.deckPattern >> 3,
             t.postFirst + k * t.postApart,
             (index) => (side === 1 ? null : { middles: [0], half: box(index).half, ownSide: true }),
+            undefined,
             far - 1,
           );
         }
@@ -283,14 +288,14 @@ export function topSpeedPlacements(sub: Uint8Array) {
         const lateral = side === 'right' ? rightmost(record.mask, t.waterRight) : leftmost(record.mask, t.waterLeft);
         const code = t.water + colorSet;
         for (const ahead of offsets(t.waterPattern >> 3))
-          out.push({ code, index: indexOf(code), ahead, lateral, hit: null, water: side });
+          out.push({ code, index: indexOf(code), ahead, lateral, hit: null, table: 'events', water: side });
       }
     // A cloud bank by its byte 7 on every record but a tunnel's (S 0x6BB0): its code by the byte's low 5 bits and the
     // color set, its pattern the byte's top 3 bits, at P, met by no car.
     if (record.event !== TUNNEL) {
       const code = 0x8000 | (t.bank + (record.parameter & 0x1f) + colorSet);
       for (const ahead of offsets(record.parameter >> 5))
-        out.push({ code, index: indexOf(code), ahead, lateral: t.bankLateral, hit: null, bank: true });
+        out.push({ code, index: indexOf(code), ahead, lateral: t.bankLateral, hit: null, table: 'banks' });
     }
     // A gantry at the lanes' middle, met at its two posts from either side.
     if (record.event === GANTRY) {

@@ -96,11 +96,12 @@ export function faceHeight(apart: number, own: number) {
   };
 }
 
-/** A sky's knot along a course: its station, its image and how long its change takes, metres. */
+/** A sky's knot along a course: its station, its image, how long its change takes, metres, and its yaw origin in a Section from `s`. */
 export interface BoardSkyKnot {
   readonly s: number;
   readonly image: string;
   readonly transition: number;
+  yawIn(s: number): number;
 }
 
 /**
@@ -229,11 +230,8 @@ export interface BoardStage {
   readonly laneGround: Material;
   /** The original's road `road`'s picture across at position `p`, its record there `record`. */
   runsOf(road: RoadNumber, record: RoadPlanRecord, p: number): readonly ColoredRun[];
-  /** Its skies' knots and each one's yaw origin in a Section from `s`. */
-  skies(context: BoardCourseContext): {
-    readonly knots: readonly BoardSkyKnot[];
-    yawOf(knot: BoardSkyKnot, s: number): number;
-  };
+  /** Its skies' knots. */
+  skies(context: BoardCourseContext): readonly BoardSkyKnot[];
   /** Its sprites. */
   sprites(context: BoardCourseContext): readonly BoardSprite[];
   /** Its cars that cross the road by themselves; none where absent. */

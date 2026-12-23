@@ -214,7 +214,7 @@ const READY = [104, 149, 194, 244].map((x) => moved('ready girl', false, 1.333, 
 const CROWD = [292, 280, 280, 280, 280, 284, 284, 288, 288, 288, 284];
 /**
  * Each leg's start figures' motion, record by record (the routine at 0x5446 moves them; their records
- * `readStartFigures`).
+ * `readLegStarts`).
  */
 export const START_MOTION: readonly (readonly StartMotion[])[] = Object.freeze([
   [

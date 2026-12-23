@@ -140,11 +140,11 @@ export function layBoardCourse(stage: BoardStage) {
     const environment = (k: BoardSkyKnot, s: number): EnvironmentDocument => ({
       at: positionAt(s),
       name,
-      background: { image: k.image, horizonY: SKY_HORIZON, yawOrigin: skies.yawOf(k, span.from) },
+      background: { image: k.image, horizonY: SKY_HORIZON, yawOrigin: k.yawIn(span.from) },
       window: null,
       transition: k.s < span.from - 1e-6 ? 0 : micrometre(k.transition),
     });
-    const inForce = [...skies.knots].reverse().find((k) => k.s <= span.from + 1e-6)!;
+    const inForce = [...skies].reverse().find((k) => k.s <= span.from + 1e-6)!;
     const mid = (Math.max(positionOf(span.from), 0) + positionOf(span.to)) / 2;
     return {
       ...laned,
@@ -183,7 +183,7 @@ export function layBoardCourse(stage: BoardStage) {
       crossings: crossingCars.filter(holds).map(({ s, ...car }) => ({ ...car, at: positionAt(s) })),
       environments: [
         environment(inForce, span.from),
-        ...skies.knots.filter((k) => within(k.s)).map((k) => environment(k, k.s)),
+        ...skies.filter((k) => within(k.s)).map((k) => environment(k, k.s)),
       ],
     };
   };
@@ -215,7 +215,7 @@ export function layBoardCourse(stage: BoardStage) {
     path,
     station,
     placed,
-    skyKnots: skies.knots,
+    skyKnots: skies,
     roads,
     leavesAt,
     notTakenEnd,

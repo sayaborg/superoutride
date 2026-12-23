@@ -22,6 +22,7 @@ import {
   runLegs,
 } from '../../road-data/turbo-outrun/turbo-outrun-scenery.js';
 import { assembleTurboOutrunPrograms } from '../../road-data/turbo-outrun/turbo-outrun-rom.js';
+import { readLegStarts, type LegStart } from '../../road-data/turbo-outrun/turbo-outrun-start.js';
 import { belowMostAdvance } from '../out-run-hardware/ticks.js';
 import { requireInput } from '../../authoring/authoring-error.js';
 import { round3, compareStandings, type Standing } from '../../road-data/shared/conversion.js';
@@ -49,10 +50,11 @@ import type { RomSet } from '../../road-data/shared/rom-set.js';
 export function turboOutrunObjectsAtSpeed(
   main: Uint8Array,
   stages: readonly { readonly scenery: readonly SceneryPoint[] }[],
+  starts: readonly LegStart[],
   options: { readonly kmh: number; readonly slots: number; readonly clock: ProgramClock },
 ): { objects: StandingObject[]; runs: StageRun[] } {
   const step = options.kmh * options.clock.step;
-  return runLegs(main, stages, options, (leg) => {
+  return runLegs(main, stages, starts, options, (leg) => {
     let road = 0,
       remainder = 0,
       gateTick: number | null = null,
@@ -103,8 +105,9 @@ export function turboOutrunAtSpeed(set: RomSet, kmh: number) {
     `--kmh is below ${belowMostAdvance(clock).toFixed(1)} km/h, where a tick's advance stays within the program's most`,
   );
   const slots = constants.objectSlots.count;
-  const limit = turboOutrunObjects(programs.main, stages, { kmh: constants.topSpeed, slots, clock });
-  const ticks = turboOutrunObjectsAtSpeed(programs.main, stages, { kmh, slots, clock });
+  const starts = readLegStarts(programs.main);
+  const limit = turboOutrunObjects(programs.main, stages, starts, { kmh: constants.topSpeed, slots, clock });
+  const ticks = turboOutrunObjectsAtSpeed(programs.main, stages, starts, { kmh, slots, clock });
   const tolerance = (kmh * clock.step) / 65536 + phaseUnit(clock);
   const legOf = (stage: number) => Math.floor(stage / LEG_STAGES);
   const legs = Array.from({ length: stages.length / LEG_STAGES }, (_, leg) => {

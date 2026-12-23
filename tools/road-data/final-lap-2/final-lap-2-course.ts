@@ -291,16 +291,19 @@ const STRAIGHT = 1e-6;
 /** Points `points` without those that lie straight between the points kept either side of them, within `STRAIGHT`. */
 function straightest(points: readonly [number, number][]): [number, number][] {
   const kept = [points[0]!];
-  let from = 0;
-  for (let j = 2; j < points.length; j++) {
-    const [a, b] = [points[from]!, points[j]!];
-    const straight = points
-      .slice(from + 1, j)
-      .every(([s, v]) => Math.abs(v - (a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0]))) <= STRAIGHT);
-    if (!straight) {
-      from = j - 1;
-      kept.push(points[from]!);
+  // The slopes from the last point kept that pass every point since within `STRAIGHT`.
+  let [least, most] = [-Infinity, Infinity];
+  for (let j = 1; j < points.length; j++) {
+    let [s0, v0] = kept.at(-1)!;
+    const [s, v] = points[j]!;
+    const slope = (v - v0) / (s - s0);
+    if (slope < least || slope > most) {
+      kept.push(points[j - 1]!);
+      [s0, v0] = points[j - 1]!;
+      [least, most] = [-Infinity, Infinity];
     }
+    least = Math.max(least, (v - STRAIGHT - v0) / (s - s0));
+    most = Math.min(most, (v + STRAIGHT - v0) / (s - s0));
   }
   kept.push(points.at(-1)!);
   return kept;

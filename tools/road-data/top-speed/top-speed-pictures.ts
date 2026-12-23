@@ -16,7 +16,6 @@ import {
 import type { TopSpeedHit } from './top-speed-objects.js';
 import { STANDING_CURVE, type TopSpeedReads } from './top-speed-reads.js';
 import {
-  ofKind,
   type BankThing,
   type FlatThing,
   type PlacedHit,
@@ -71,7 +70,7 @@ export interface ThingSprite {
 /** The two sides of each tunnel's mouth of a road's things, one pair: the record and station they stand at. */
 export function mouthsOf({ sub }: TopSpeedReads, things: SpawnedRun['own']) {
   const pixels = pixelLaterals(sub, STANDING_CURVE);
-  const sides = ofKind(things, 'mouth');
+  const sides = things.filter((t) => t.kind === 'mouth');
   return sides.flatMap((left) => {
     if (left.side !== 'left') return [];
     const right = sides.find((t) => t.side === 'right' && t.record === left.record && t.ahead === left.ahead);
@@ -86,12 +85,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
   const { main, sub, art, metresAcross, rightOfP, standingPixel, flatPixel } = reads;
   const own = runs.flatMap((r) => r.own);
   const all = [...own, ...runs.flatMap((r) => r.beside.flat())];
-  if (
-    ofKind(
-      runs.flatMap((r) => r.beside.flat()),
-      'mouth',
-    ).length
-  )
+  if (runs.flatMap((r) => r.beside.flat()).filter((t) => t.kind === 'mouth').length)
     throw contractUnmet("A tunnel's mouth stands beside a road not taken");
   const write = <T extends { readonly image: { readonly path: string; readonly bytes: Uint8Array } }>(
     pictures: T[],
@@ -103,7 +97,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
 
   // The standing things': a board, a band across the road of its pieces across the view, or both.
   const shownOf = (pick: (types: readonly number[]) => boolean) =>
-    [...new Set(ofKind(all, 'standing').map((t) => t.shown))].filter((i) =>
+    [...new Set(all.filter((t) => t.kind === 'standing').map((t) => t.shown))].filter((i) =>
       pick(art.thing(i).pieces.map((p) => p.type)),
     );
   const boards = byIndex(
@@ -131,7 +125,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
     write(
       topSpeedBands(
         art,
-        [...new Set(ofKind(own, 'bank').map((t) => t.shown))],
+        [...new Set(own.filter((t) => t.kind === 'bank').map((t) => t.shown))],
         standingPixel,
         (p) => p.type === FIXED_WIDTH,
         true,
@@ -152,7 +146,9 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
   const flats = new Map(
     topSpeedFlatBoards(
       art,
-      ofKind(all, 'water', 'patch').map((t) => ({ index: t.shown, side: t.side, water: t.kind === 'water' })),
+      all
+        .filter((t) => t.kind === 'water' || t.kind === 'patch')
+        .map((t) => ({ index: t.shown, side: t.side, water: t.kind === 'water' })),
       flatPixel,
     ).map((f) => {
       write(f.boards);

@@ -14,7 +14,7 @@ import {
   assembleSuperHangOnTiles,
   superHangOnRoadRom,
 } from './super-hang-on-rom.js';
-import { backgroundScroll, sectionBands } from './super-hang-on-backgrounds.js';
+import { backgroundScroll, sectionBackground, sectionBands } from './super-hang-on-backgrounds.js';
 import { bandTurn, SkyBandsReport, skyYawOrigin } from '../shared/sky-baking.js';
 import {
   readCourses,
@@ -180,6 +180,7 @@ export function superHangOnCourses(set: RomSet) {
   };
   const courses = readCourses(main).map((course, c) => {
     const sections = course.sections.map((n) => readSection(programs, n, positions.length));
+    const backgrounds = sections.map((_, order) => sectionBackground(main, c, order));
     const scenery = courseScenery(
       main,
       sections.map((s) => s.scenery),
@@ -190,7 +191,7 @@ export function superHangOnCourses(set: RomSet) {
     const spots = scenery.spots.filter((spot) => spot.item.palette !== SHADOW_PALETTE);
     const figures = crowd.filter((item) => item.palette !== SHADOW_PALETTE);
     const shadows = scenery.spots.length - spots.length + crowd.length - figures.length;
-    return { course, sections, scenery: { ...scenery, spots }, crowd: figures, shadows };
+    return { course, sections, backgrounds, scenery: { ...scenery, spots }, crowd: figures, shadows };
   });
   // A gate's things of several pieces, laid where the bike's row, the last, draws its parts 1:1, by the plan over every
   // gate and every other placement of the four courses.
@@ -202,7 +203,11 @@ export function superHangOnCourses(set: RomSet) {
     scales.pixelUnits,
     { row: scales.gateDivisors.nearest, ...scales.gateDivisors },
     {
-      gates: [bringOuts.start, bringOuts.check, bringOuts.goal].map((b) => shownGateParts(gates, b, scales.gateLift)),
+      gates: {
+        start: shownGateParts(gates, bringOuts.start, scales.gateLift),
+        check: shownGateParts(gates, bringOuts.check, scales.gateLift),
+        goal: shownGateParts(gates, bringOuts.goal, scales.gateLift),
+      },
       others: [
         ...courses.flatMap(({ scenery, crowd }) =>
           [...scenery.spots.map((spot) => spot.item), ...crowd].map((item) => ({
@@ -226,7 +231,7 @@ export function superHangOnCourses(set: RomSet) {
   // the word it reads at 0x8850 either side.
   const [high, low] = instruction(main, 0x812c, [0x3239, null, null], "the bike's lateral limit");
   const limit = word(main, high! * 0x10000 + low!) * unit;
-  const built = courses.flatMap(({ course, sections, scenery, crowd }, c) => {
+  const built = courses.flatMap(({ course, sections, backgrounds, scenery, crowd }, c) => {
     // The heading table: the sections' road paths, then the goal's.
     const headings = pathHeadings({
       x: [...sections.flatMap((s) => s.path.x), ...goal.path.x],
@@ -259,10 +264,8 @@ export function superHangOnCourses(set: RomSet) {
       crowdAt: ending.crowdAt,
       ending: ENDING[c]!,
       endingAt: ending.endingAt,
-      gates,
-      bringOuts,
       picture,
-      joinGate: joining.joinGate,
+      gate: joining.gate,
       spriteList: (sprite) => spriteList(main, sprite),
       hitWidth: (sprite) => hitWidth(main, sprite),
       sky: (order) => skyName(course.name, order),
@@ -274,7 +277,7 @@ export function superHangOnCourses(set: RomSet) {
     });
     const skies = sections.map((section, order) => {
       const name = skyName(course.name, order);
-      skyBands.lay(name, () => sectionBands(main, planes, c, order, section.sky.rgb555), PIXEL_ASPECT);
+      skyBands.lay(name, () => sectionBands(main, planes, backgrounds[order]!, section.sky.rgb555), PIXEL_ASPECT);
       return name;
     });
     return [{ course, dropped, road, skies, passed: hills.passed }];
@@ -291,8 +294,9 @@ export function superHangOnCourses(set: RomSet) {
   }));
   const account = superHangOnAccount(
     main,
-    courses.map(({ sections, scenery }, c) => ({
+    courses.map(({ sections, backgrounds, scenery }, c) => ({
       sections,
+      backgrounds,
       runs: scenery.runs.flat(),
       placed: new Set(scenery.spots.map((spot) => spot.run)),
       goal: goal.scenery[c]!,

@@ -29,11 +29,11 @@ interface Spawned {
   /** Its picture's descriptor: the next one's where it stands left of P and has one (S 0x16634 to 0x1664A). */
   readonly shown: number;
   /** The table that puts it out, a row of the read account. */
-  readonly table: 'roadside' | 'events' | 'banks';
+  readonly table: TopSpeedPlacement['table'];
 }
 
 /** Water or a ground patch: flat on the ground from its inner edge outward, right of P 1, left -1. */
-export type FlatThing = Spawned & { readonly kind: 'water' | 'patch'; readonly side: 1 | -1 };
+export type FlatThing = Spawned & { readonly side: 1 | -1 } & ({ readonly kind: 'water' } | { readonly kind: 'patch' });
 /** A cloud bank, a band across the view over the road. */
 export type BankThing = Spawned & { readonly kind: 'bank' };
 /** A side of a tunnel's mouth, met by no car (its walls its limits). */
@@ -56,10 +56,6 @@ export interface SpawnedRun {
   readonly beside: readonly (readonly SpawnedThing[])[];
 }
 
-/** A thing's kind's things alone. */
-export const ofKind = <K extends SpawnedThing['kind']>(things: readonly SpawnedThing[], ...kinds: K[]) =>
-  things.filter((t): t is Extract<SpawnedThing, { kind: K }> => (kinds as readonly string[]).includes(t.kind));
-
 /** Placement `p` put out by record `record`, as what it is. */
 function spawnedThing(thing: TopSpeedReads['art']['thing'], p: TopSpeedPlacement, record: number): SpawnedThing {
   const shown = thing(p.index).leftVariant && p.lateral < P ? p.index + 1 : p.index;
@@ -69,7 +65,7 @@ function spawnedThing(thing: TopSpeedReads['art']['thing'], p: TopSpeedPlacement
     ahead: p.ahead,
     lateral: p.lateral,
     shown,
-    table: p.roadside ? 'roadside' : p.bank ? 'banks' : 'events',
+    table: p.table,
   };
   if (p.water) return { ...spawned, kind: 'water', side: p.water === 'right' ? 1 : -1 };
   if (p.flat) {
@@ -77,7 +73,7 @@ function spawnedThing(thing: TopSpeedReads['art']['thing'], p: TopSpeedPlacement
       throw contractUnmet(`TOP SPEED's flat thing ${shown} is not pieces of a fixed width on the flat things' curve`);
     return { ...spawned, kind: 'patch', side: p.lateral < P ? -1 : 1 };
   }
-  if (p.bank) return { ...spawned, kind: 'bank' };
+  if (p.table === 'banks') return { ...spawned, kind: 'bank' };
   if (!pieces.length) return p.hit ? { ...spawned, kind: 'post', hit: p.hit } : { ...spawned, kind: 'empty' };
   if (curve !== STANDING_CURVE) return { ...spawned, kind: 'unread' };
   if (p.mouth) return { ...spawned, kind: 'mouth', side: p.mouth };
@@ -121,9 +117,9 @@ export function topSpeedSpawning({ sub, colorSet, art }: TopSpeedReads) {
 
 /** The hits of no picture of a road's things `things`, each by the thing its record stands at its station across P. */
 export function postsOf(things: readonly SpawnedThing[]) {
-  const standing = ofKind(things, 'standing', 'mouth');
+  const standing = things.filter((t) => t.kind === 'standing' || t.kind === 'mouth');
   const posts = new Map<SpawnedThing, PlacedHit[]>();
-  for (const post of ofKind(things, 'post')) {
+  for (const post of things.filter((t) => t.kind === 'post')) {
     const gate = standing.find(
       (t) => t.record === post.record && t.ahead === post.ahead && t.lateral < P !== post.lateral < P,
     );

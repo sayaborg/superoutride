@@ -28,11 +28,7 @@ import {
   spritePalette,
   readGateBringOuts,
 } from '../../road-data/super-hang-on/super-hang-on-sprites.js';
-import {
-  backgroundMap,
-  backgroundNumber,
-  backgroundPalettes,
-} from '../../road-data/super-hang-on/super-hang-on-backgrounds.js';
+import { sectionBackground } from '../../road-data/super-hang-on/super-hang-on-backgrounds.js';
 
 /** The dump's format: raw tables, local to the machine that read the ROMs. */
 export const SUPER_HANG_ON_DUMP_FORMAT = Object.freeze({
@@ -90,12 +86,11 @@ export function superHangOnDump(set: RomSet) {
     grids: Array.from({ length: COURSE_COUNT }, (_, c) => readGrid(main, c)),
     backgrounds: courses.map((course, c) =>
       course.sections.map((_, order) => {
-        const number = backgroundNumber(main, c, order);
-        const { address, palettes: loaded } = backgroundPalettes(main, number);
+        const { number, address, palettes: loaded, map } = sectionBackground(main, c, order);
         return {
           number,
           palettes: { address, loaded: Object.fromEntries(loaded) },
-          map: Array.from(backgroundMap(main, c, order)),
+          map: Array.from(map),
         };
       }),
     ),

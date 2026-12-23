@@ -109,8 +109,12 @@ export function enduroRacerJoining(
     const laid = layPieces(thing.map((k) => pieces[k]!));
     // An arrangement is what it draws: its pieces at their places, and which of them shows each pixel.
     const places = members.map((m, i) => JSON.stringify([pictureName(m.use), laid.places[i]!.x, laid.places[i]!.y]));
-    const sorted = places.map((_, i) => i).sort((a, b) => (places[a]! < places[b]! ? -1 : 1));
-    const owner = Int16Array.from(laid.owner, (o) => (o < 0 ? o : sorted.indexOf(o)));
+    const sorted = places
+      .map((_, i) => i)
+      .sort((a, b) => (places[a]! < places[b]! ? -1 : places[a]! > places[b]! ? 1 : 0));
+    const ranks: number[] = [];
+    sorted.forEach((i, rank) => (ranks[i] = rank));
+    const owner = Int16Array.from(laid.owner, (o) => (o < 0 ? o : ranks[o]!));
     const drawn = createHash('sha256').update(laid.pens).update(new Uint8Array(owner.buffer)).digest('hex');
     const key = JSON.stringify([sorted.map((i) => places[i]), drawn]);
     let arrangement = arrangements.get(key);
@@ -123,7 +127,7 @@ export function enduroRacerJoining(
         name,
         pieces: members,
         laid,
-        ranks: places.map((_, i) => sorted.indexOf(i)),
+        ranks,
         combinations: new Map(),
         placed: 0,
       };
@@ -131,7 +135,8 @@ export function enduroRacerJoining(
     }
     // Its pieces' palettes in the arrangement's order, each piece found by its place's rank.
     const palettes = arrangement.ranks.map((rank) => members[sorted[rank]!]!.palette);
-    arrangement.combinations.set(JSON.stringify(palettes), palettes);
+    const palette = shownPaletteName(arrangement.laid.owner, palettes.map(paletteName));
+    arrangement.combinations.set(palette, palettes);
     arrangement.placed++;
     const crop = croppedPieces(laid);
     const middle = crop.left + (crop.width * crop.fine) / 2;
@@ -140,7 +145,7 @@ export function enduroRacerJoining(
       position: members[0]!.position,
       x: middle / scale.unit,
       image: arrangement.name,
-      palette: shownPaletteName(arrangement.laid.owner, palettes.map(paletteName)),
+      palette,
       height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
       hit: false,
       parts: thing.flatMap((k) =>

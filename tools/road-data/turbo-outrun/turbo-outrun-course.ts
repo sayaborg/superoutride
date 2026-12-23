@@ -15,9 +15,7 @@ import {
   micrometre,
   repeated,
   sectionGates,
-  sectionStations,
   stripePainters,
-  writtenPlan,
   spriteElement,
   laneLateral,
   widthLine,
@@ -89,6 +87,7 @@ import {
   type TurboOutrunStage,
 } from './turbo-outrun-road.js';
 import { turboOutrunObjects } from './turbo-outrun-scenery.js';
+import { readLegStarts } from './turbo-outrun-start.js';
 import { turboOutrunAccount } from './turbo-outrun-account.js';
 import type { RomSet } from '../shared/rom-set.js';
 import { BACK_WIDTH, PIXEL_ASPECT } from '../sega-16/display.js';
@@ -177,7 +176,8 @@ export function turboOutrunCourses(set: RomSet) {
   }));
   const ahead = (line: number) => lineAhead(distances, line);
   const stripes = stripeStart(programs, clock);
-  const { objects, runs, reads } = turboOutrunObjects(programs.main, stages, {
+  const starts = readLegStarts(programs.main);
+  const { objects, runs, reads } = turboOutrunObjects(programs.main, stages, starts, {
     kmh,
     slots: constants.objectSlots.count,
     clock,
@@ -249,6 +249,7 @@ export function turboOutrunCourses(set: RomSet) {
       objects: objects.filter((o) => inLeg(o.stage) && !isDip(programs.main, o)),
       runs,
       leg,
+      figures: starts[leg]!.figures,
       start: startOf,
       width: layout.width,
       ahead,
@@ -369,7 +370,8 @@ export function turboOutrunCourses(set: RomSet) {
     beyond,
     reach,
     // What the legs' runs read, placed or not, and each stage's tables.
-    account: turboOutrunAccount(programs.main, {
+    account: turboOutrunAccount({
+      starts,
       stages,
       far: new Set(farWords.map((c) => c.index)),
       legs: order,
@@ -427,7 +429,7 @@ function sectionDocument(piece: Piece, context: SectionContext): SectionBody {
   const strips = [...groundStrips(context, frame), ...asphaltStrips(context, frame), ...markingStrips(context, frame)];
   return {
     id: piece.id,
-    plan: frame.elements,
+    plan: piece.elements,
     profile: sectionProfile(context.profile, origin, origin + size, !context.first, !context.last).map(
       ({ s, y, curveLength }) => ({ at: { joint, offset: computedValue(s - origin) }, y, curveLength }),
     ),
@@ -446,24 +448,20 @@ function sectionDocument(piece: Piece, context: SectionContext): SectionBody {
 }
 
 /**
- * A Section's frame: its plan, P's elements over `[piece.from, piece.to]` as written, the Section's length theirs as the
- * next one's start is; its stations as written; the lanes at a course position; GO's station; its stripes' painters,
+ * A Section's frame: its stations as written; the lanes at a course position; GO's station; its stripes' painters,
  * the periods beginning where the original's stripes put them from GO; and the color stretches within it, from its start.
  */
 function sectionFrame(piece: Piece, context: SectionContext) {
-  const { from, to, origin } = piece;
+  const { from, origin, stations } = piece;
   const metres = positionMetres(context.layout.clock);
   /** The station of course position `g` from the Section's start. */
   const local = (g: number) => (g - from) * metres;
-  const elements = writtenPlan(context.layout.line, { from: from * metres, to: to * metres });
-  const stations = sectionStations(elements);
   const go = context.layout.station(context.layout.go) - origin;
   const owned = context.stretches
     .map((t) => ({ ...t, from: Math.max(t.from - origin, 0), to: Math.min(t.to - origin, stations.size) }))
     .filter((t) => stations.apart(t.from, t.to));
   return {
     piece,
-    elements,
     stations,
     local,
     /** The station of course position `g` from the Section's start, to the micrometre. */

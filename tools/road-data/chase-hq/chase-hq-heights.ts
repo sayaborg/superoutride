@@ -62,56 +62,52 @@ function rules(sub: Uint8Array) {
 export const heightMetres = (scale: ChaseHqScale) => HEIGHT_LATERALS * scale.lateral;
 export const STEP_METRES = STEP_POSITIONS * POSITION_METRES;
 
-/**
- * The grades of a road whose records' grades are `grades` (their byte 1, signed), a grade a step from its first
- * record's first step through the steps of every record but its last: each record's grade clamped, its height units a
- * step its grade's and the blend table's for its change to the next record's, over a step's length.
- */
-export function stepGrades(scale: ChaseHqScale, sub: Uint8Array, grades: readonly number[]): number[] {
-  const r = rules(sub);
-  const clamp = (g: number) => Math.min(r.high, Math.max(r.low, g));
-  const unit = heightMetres(scale) / STEP_METRES;
-  return grades.slice(0, -1).flatMap((g, i) => {
-    const change = Math.min(r.most, Math.max(-r.most, clamp(grades[i + 1]!) - clamp(g)));
-    return Array.from({ length: r.steps }, (_, j) => (r.unitsAGrade * clamp(g) + r.blend(change, j)) * unit);
-  });
-}
-
 /** Its eye's focal length, rows of its 240: half its height, as its rows' depths hold (the research note). */
 export const FOCAL_ROWS = 119;
 
-/** A unit of a record's grade as a grade: its height units a step over a step. */
-export const gradeUnit = (scale: ChaseHqScale, sub: Uint8Array) =>
-  (rules(sub).unitsAGrade * heightMetres(scale)) / STEP_METRES;
-
-/**
- * A road's heights as the sub program adds them (K, 2026-12-02): each record's grade (`grades`, their byte 1, signed,
- * the road level before the first) clamped, held straight over the record's first half and changed straight over its
- * second by its change to the next record's, clamped as the program clamps it (a vertical curve); where a record's grade
- * is not what the one before reached, a kink at its start (`start(k)`, the k-th's station). The last record holds its
- * grade.
- */
-export function heightChanges(
-  scale: ChaseHqScale,
-  sub: Uint8Array,
-  grades: readonly number[],
-  start: (k: number) => number,
-): { bends: Bend[]; kinks: Kink[] } {
+/** The heights of its roads as the sub program adds them, its rules (`rules`) read once. */
+export function chaseHqHeights(scale: ChaseHqScale, sub: Uint8Array) {
   const r = rules(sub);
-  const unit = gradeUnit(scale, sub);
-  const length = r.steps * STEP_METRES;
   const clamp = (g: number) => Math.min(r.high, Math.max(r.low, g));
-  const bends: Bend[] = [],
-    kinks: Kink[] = [];
-  let reached = 0;
-  grades.forEach((g, k) => {
-    const grade = clamp(g);
-    if (grade !== reached) kinks.push({ at: start(k), change: (grade - reached) * unit });
-    const next = k + 1 < grades.length ? clamp(grades[k + 1]!) : grade;
-    const change = Math.min(r.most, Math.max(-r.most, next - grade));
-    if (change !== 0)
-      bends.push({ from: start(k) + length / 2, to: start(k) + length, curvature: (change * unit) / (length / 2) });
-    reached = grade + change;
-  });
-  return { bends, kinks };
+  /** The change from a clamped grade to the next record's, clamped as the program clamps it. */
+  const changeTo = (grade: number, next: number) => Math.min(r.most, Math.max(-r.most, next - grade));
+  const height = heightMetres(scale);
+  return {
+    /**
+     * The grades of a road whose records' grades are `grades` (their byte 1, signed), a grade a step from its first
+     * record's first step through the steps of every record but its last: each record's grade clamped, its height units a
+     * step its grade's and the blend table's for its change to the next record's, over a step's length.
+     */
+    stepGrades: (grades: readonly number[]): number[] =>
+      grades.slice(0, -1).flatMap((g, i) => {
+        const change = changeTo(clamp(g), clamp(grades[i + 1]!));
+        return Array.from(
+          { length: r.steps },
+          (_, j) => (r.unitsAGrade * clamp(g) + r.blend(change, j)) * (height / STEP_METRES),
+        );
+      }),
+    /**
+     * A road's heights (K, 2026-12-02): each record's grade (`grades`, their byte 1, signed, the road level before the
+     * first) clamped, held straight over the record's first half and changed straight over its second by its change to
+     * the next record's (a vertical curve); where a record's grade is not what the one before reached, a kink at its
+     * start (`start(k)`, the k-th's station). The last record holds its grade.
+     */
+    changes(grades: readonly number[], start: (k: number) => number): { bends: Bend[]; kinks: Kink[] } {
+      const unit = (r.unitsAGrade * height) / STEP_METRES;
+      const length = r.steps * STEP_METRES;
+      const bends: Bend[] = [],
+        kinks: Kink[] = [];
+      let reached = 0;
+      grades.forEach((g, k) => {
+        const grade = clamp(g);
+        if (grade !== reached) kinks.push({ at: start(k), change: (grade - reached) * unit });
+        const next = k + 1 < grades.length ? clamp(grades[k + 1]!) : grade;
+        const change = changeTo(grade, next);
+        if (change !== 0)
+          bends.push({ from: start(k) + length / 2, to: start(k) + length, curvature: (change * unit) / (length / 2) });
+        reached = grade + change;
+      });
+      return { bends, kinks };
+    },
+  };
 }

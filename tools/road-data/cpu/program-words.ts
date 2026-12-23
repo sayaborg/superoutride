@@ -44,22 +44,33 @@ export type Operands<E extends readonly (number | null)[], A extends number[] = 
     : A;
 
 /**
- * The words of an instruction at `address`, checked: `expected` lists its words, null where one is the operand read.
- * Returns the operand words in order (`Operands`); a mismatch means the program is not the one this reading knows.
+ * The operand words, in order, of the instructions `expected` at `address`: `expected` lists their words, null where
+ * one is an operand read; null where the program holds others.
  */
+export function matched<const E extends readonly (number | null)[]>(
+  p: Uint8Array,
+  address: number,
+  expected: E,
+): Operands<E> | null {
+  const operands: number[] = [];
+  for (const [i, w] of expected.entries()) {
+    const actual = word(p, address + 2 * i);
+    if (w === null) operands.push(actual);
+    else if (actual !== w) return null;
+  }
+  return operands as Operands<E>;
+}
+
+/** As `matched`, the program's own: others there mean it is not the one this reading knows. */
 export function instruction<const E extends readonly (number | null)[]>(
   p: Uint8Array,
   address: number,
   expected: E,
   what: string,
 ): Operands<E> {
-  const operands: number[] = [];
-  expected.forEach((w, i) => {
-    const actual = word(p, address + 2 * i);
-    if (w === null) operands.push(actual);
-    else if (actual !== w) throw romDiffers(`The program at 0x${address.toString(16)} is not ${what}`);
-  });
-  return operands as Operands<E>;
+  const operands = matched(p, address, expected);
+  if (!operands) throw romDiffers(`The program at 0x${address.toString(16)} is not ${what}`);
+  return operands;
 }
 
 /**

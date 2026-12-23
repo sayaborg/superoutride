@@ -13,7 +13,6 @@ import {
   joinedColors,
   joinPlan,
   layPieces,
-  reflectedPieces,
   shownPaletteName,
   type JoinPiece,
   type Laid,
@@ -47,7 +46,7 @@ interface PlacedPiece {
 
 /**
  * One arrangement of pieces, named: its pieces (drawing order), laid, and the palette combinations it is drawn in, each
- * its pieces' palettes; a reflection's laid, and its combinations in the order, of the one it reflects.
+ * by its name (`shownPaletteName`), its pieces' palettes; a reflection's laid that of the one it reflects.
  */
 interface Arrangement {
   readonly name: string;
@@ -56,8 +55,8 @@ interface Arrangement {
   readonly combinations: Map<string, readonly number[]>;
   /** How many placements it stands as, over every leg. */
   placed: number;
-  /** The arrangement it is the exact reflection of, and which of its pieces each of this one's reflects. */
-  readonly mirrors?: { readonly of: Arrangement; readonly pieces: readonly number[] };
+  /** The arrangement it is the exact reflection of, each of its pieces, in order, that one's (`keyOf`). */
+  readonly mirrors?: Arrangement;
 }
 
 /** A use's base point across, its picture's pixels from its left edge: its anchor's, `aside` across. */
@@ -163,16 +162,15 @@ export function joinedTurboOutrun(
         laid: reflected?.laid ?? laid,
         combinations: new Map(),
         placed: 0,
-        ...(reflected ? { mirrors: { of: reflected, pieces: reflectedPieces(reflected.pieces, members) } } : {}),
+        ...(reflected ? { mirrors: reflected } : {}),
       };
       arrangements.set(key, arrangement);
     }
-    const { mirrors } = arrangement;
-    const shown = members.map((m) => m.placement.use.palette);
-    const palettes = mirrors ? mirrors.of.pieces.map((_, i) => shown[mirrors.pieces.indexOf(i)]!) : shown;
-    arrangement.combinations.set(JSON.stringify(palettes), palettes);
+    const palettes = members.map((m) => m.placement.use.palette);
+    const palette = shownPaletteName(arrangement.laid.owner, palettes.map(paletteName));
+    arrangement.combinations.set(palette, palettes);
     arrangement.placed++;
-    return { arrangement, palette: shownPaletteName(arrangement.laid.owner, palettes.map(paletteName)) };
+    return { arrangement, palette };
   };
   const things = plans.map((plan, leg) =>
     [...plan.baked, ...plan.bands].map((thing) => {
@@ -218,7 +216,7 @@ export function joinedTurboOutrun(
       const point = { x: grid.width / 2 - 0.5, y: grid.anchorY };
       return { grid, point, colors, laid };
     };
-    const own = a.mirrors?.of ?? a;
+    const own = a.mirrors ?? a;
     const made = build(own, [...a.combinations.values()]);
     const mirrored = a.mirrors !== undefined;
     const indices = turned(made.grid.indices, made.grid.width, mirrored);

@@ -179,24 +179,6 @@ export function layPieces(pieces: readonly JoinPiece[]): Laid {
   return { width, height, pens, owner, fine, aspect, places, left, top };
 }
 
-/** Which of `of`, a thing's pieces, each of its reflection's `pieces` reflects: the one of its id at the reflected place. */
-export function reflectedPieces<T extends { readonly id: unknown; readonly piece: JoinPiece }>(
-  of: readonly T[],
-  pieces: readonly T[],
-): number[] {
-  const laid = layPieces(pieces.map((p) => p.piece));
-  const theirs = layPieces(of.map((p) => p.piece));
-  return pieces.map((p, k) => {
-    const w = p.piece.pixels.width * laid.places[k]!.times;
-    const x = laid.width - laid.places[k]!.x - w;
-    const j = of.findIndex(
-      (q, i) => q.id === p.id && theirs.places[i]!.x === x && theirs.places[i]!.y === laid.places[k]!.y,
-    );
-    if (j < 0) throw new Error(`A reflected arrangement's piece ${String(p.id)} has no counterpart`);
-    return j;
-  });
-}
-
 /**
  * How near two pieces' colored pixels lie to touch, grid pixels apart across and down at the most: a floating piece
  * and a standing one overlapping or neighbouring by side or corner (1); two floating ones with three clear pixels
@@ -231,12 +213,9 @@ function summed(cover: Uint8Array, width: number, height: number) {
  * order, and the pairs of them that touch.
  */
 export function touchingThings(pieces: readonly JoinPiece[]): TouchingThing[] {
-  const units = new Map<string, number[]>();
-  pieces.forEach((p, k) => {
-    if (p.joins) units.set(p.unit, [...(units.get(p.unit) ?? []), k]);
-  });
+  const joining = [...pieces.keys()].filter((k) => pieces[k]!.joins);
   const things: TouchingThing[] = [];
-  for (const members of units.values()) {
+  for (const members of Map.groupBy(joining, (k) => pieces[k]!.unit).values()) {
     // Candidates: runs of the unit's pieces each within `NEAR` of the one before along the road.
     const sorted = [...members].sort((a, b) => pieces[a]!.s - pieces[b]!.s);
     const runs: number[][] = [];
@@ -287,9 +266,7 @@ export function touchingThings(pieces: readonly JoinPiece[]): TouchingThing[] {
           touches.push([run[a]!, run[b]!]);
           parent[find(a)] = find(b);
         }
-      const groups = new Map<number, number[]>();
-      run.forEach((k, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), k]));
-      for (const group of groups.values()) {
+      for (const group of Map.groupBy(run, (_, i) => find(i)).values()) {
         if (group.length < 2) continue;
         const [first] = group;
         const stacked = group.every(

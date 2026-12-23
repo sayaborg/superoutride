@@ -27,11 +27,11 @@ const STEPS_A_SECTION = 8;
 /** A palette: 8 words. */
 const PALETTE = 8;
 /** The tile map: 256 columns (four pages of 64) of 32 rows. */
-export const MAP_COLUMNS = 256;
-export const MAP_ROWS = 32;
+const MAP_COLUMNS = 256;
+const MAP_ROWS = 32;
 
 /** The background of course `course`'s section `order` (0 from): its byte at 0x9EB4 + 9 × course + order. */
-export const backgroundNumber = (main: Uint8Array, course: number, order: number) =>
+const backgroundNumber = (main: Uint8Array, course: number, order: number) =>
   u8(main, BACKGROUND_NUMBERS + COURSE_ROW * course + order);
 
 /**
@@ -39,7 +39,7 @@ export const backgroundNumber = (main: Uint8Array, course: number, order: number
  * {palette, source}}; each palette takes the 8 words at 0x21F2 + 16 × its source, a later pair's over an earlier's.
  * Returns palette RAM's words (8 a palette), the palettes it loads, and each pair's palette in turn (`loads`).
  */
-export function backgroundPalettes(main: Uint8Array, number: number) {
+function backgroundPalettes(main: Uint8Array, number: number) {
   const address = long(main, PALETTE_LISTS + 4 * number);
   const count = word(main, address) + 1;
   const ram = new Map<number, number[]>();
@@ -55,56 +55,13 @@ export function backgroundPalettes(main: Uint8Array, number: number) {
   return { address, palettes: ram, loads };
 }
 
-/** A part of a background's drawing: where it lies, its column and row, its size and its content's address. */
-export interface BackgroundPart {
-  readonly address: number;
-  readonly column: number;
-  readonly row: number;
-  readonly width: number;
-  readonly height: number;
-  readonly content: number;
-}
-
-/**
- * The parts course `course`'s section `order` draws, in their order: its eight steps the longs at 0x9ED8 + 4 × (base +
- * 8 × order + s), base its course's byte at 0x9EA0; a step {word parts − 1, then parts {word column, word row, long
- * content}}, a content {word width − 1, word height − 1, then its tile words row by row}.
- */
-export function backgroundParts(main: Uint8Array, course: number, order: number): BackgroundPart[] {
-  const base = u8(main, STEP_BASES + course);
-  const list: BackgroundPart[] = [];
-  for (let s = 0; s < STEPS_A_SECTION; s++) {
-    const step = long(main, STEPS + 4 * (base + STEPS_A_SECTION * order + s));
-    const parts = word(main, step) + 1;
-    for (let i = 0; i < parts; i++) {
-      const a = step + 2 + 8 * i;
-      const [column, row, content] = [word(main, a), word(main, a + 2), long(main, a + 4)];
-      const [width, height] = [word(main, content) + 1, word(main, content + 2) + 1];
-      list.push({ address: a, column, row, width, height, content });
-    }
-  }
-  return list;
-}
-
-/** The tile map course `course`'s section `order` draws, its parts (`backgroundParts`) in order. Columns wrap at 256. */
-export function backgroundMap(main: Uint8Array, course: number, order: number): Uint16Array {
-  const map = new Uint16Array(MAP_COLUMNS * MAP_ROWS);
-  for (const { address: a, column, row, width, height, content } of backgroundParts(main, course, order))
-    for (let y = 0; y < height; y++)
-      for (let x = 0; x < width; x++) {
-        if (row + y >= MAP_ROWS) throw romDiffers(`A background part at 0x${a.toString(16)} runs past row 31`);
-        map[(row + y) * MAP_COLUMNS + ((column + x) % MAP_COLUMNS)] = word(main, content + 4 + 2 * (y * width + x));
-      }
-  return map;
-}
-
 /**
  * The two bands a background's pages show, as the program clears them before it draws one (M 0x9D3C): from a page's
  * row 0, `moveq #3, d1` four rows, and from its row `lea.l $A00(a0), a1` (20), `moveq #$B, d1` twelve, a row four times
  * eight longs (`moveq #3, d2`), the map's 64 tile words a page: the front layer's band the first, every column, and the
  * back's the second, its 1536 pixels the map's last (columns 64 to 255).
  */
-export function readBands(main: Uint8Array) {
+function readBands(main: Uint8Array) {
   const [back, frontRows] = instruction(
     main,
     0x9d3c,
@@ -128,6 +85,59 @@ export function readBands(main: Uint8Array) {
     back: { row: back! / rowBytes, rows: (backRows! & 0xff) + 1, column: MAP_COLUMNS - columns, columns },
   };
 }
+
+/**
+ * The background course `course`'s section `order` shows, drawn once. Its parts, its eight steps the longs at 0x9ED8 +
+ * 4 × (base + 8 × order + s), base its course's byte at 0x9EA0; a step {word parts − 1, then parts {word column, word
+ * row, long content}}, a content {word width − 1, word height − 1, then its tile words row by row}. Its tile map
+ * (`map`), its parts drawn in order, columns wrapping at 256, and its palettes (`backgroundPalettes`); and what of it
+ * shows, for the account: whether each part draws in a band (`parts`), and whether each load of a palette is one a
+ * band's tile word names and no later load takes the place of (`loads`).
+ */
+export function sectionBackground(main: Uint8Array, course: number, order: number) {
+  const bands = readBands(main);
+  const inBand = (row: number, column: number) =>
+    [bands.front, bands.back].some(
+      (b) => row >= b.row && row < b.row + b.rows && column >= b.column && column < b.column + b.columns,
+    );
+  const map = new Uint16Array(MAP_COLUMNS * MAP_ROWS);
+  const parts: boolean[] = [];
+  const base = u8(main, STEP_BASES + course);
+  for (let s = 0; s < STEPS_A_SECTION; s++) {
+    const step = long(main, STEPS + 4 * (base + STEPS_A_SECTION * order + s));
+    for (let i = 0; i <= word(main, step); i++) {
+      const a = step + 2 + 8 * i;
+      const [left, top, content] = [word(main, a), word(main, a + 2), long(main, a + 4)];
+      const [width, height] = [word(main, content) + 1, word(main, content + 2) + 1];
+      let shown = false;
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+          const [row, column] = [top + y, (left + x) % MAP_COLUMNS];
+          if (row >= MAP_ROWS) throw romDiffers(`A background part at 0x${a.toString(16)} runs past row 31`);
+          map[row * MAP_COLUMNS + column] = word(main, content + 4 + 2 * (y * width + x));
+          shown ||= inBand(row, column);
+        }
+      parts.push(shown);
+    }
+  }
+  const named = new Set<number>();
+  map.forEach((tile, k) => {
+    if (inBand(Math.floor(k / MAP_COLUMNS), k % MAP_COLUMNS)) named.add((tile >> 5) & 0x7f);
+  });
+  const number = backgroundNumber(main, course, order);
+  const { address, palettes, loads } = backgroundPalettes(main, number);
+  return {
+    number,
+    address,
+    map,
+    bands,
+    palettes,
+    parts,
+    loads: loads.map((p, k) => named.has(p) && !loads.includes(p, k + 1)),
+  };
+}
+/** A section's background as drawn. */
+export type SectionBackground = ReturnType<typeof sectionBackground>;
 
 /**
  * The layers as the hardware shows them ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md)): at the road's
@@ -159,7 +169,7 @@ export function readRampRows(main: Uint8Array) {
 }
 
 /**
- * Course `course`'s section `order` as a sky bakes it ([Sky baking](../../../docs/original-road-data.md#sky-baking)), from
+ * A section's background (`sectionBackground`) as a sky bakes it ([Sky baking](../../../docs/original-road-data.md#sky-baking)), from
  * the tile ROMs' `planes` and the section's 32 sky colors `sky` (RGB555): the front and back bands of its tile map, a
  * tile word's tile its bits 0–11 and its palette bits 5–11, a pixel 0 transparent and any other its palette's word,
  * each band's bottom row the road's first (the first below the horizon); the ramp word 31 up to word 0, two rows each.
@@ -167,15 +177,11 @@ export function readRampRows(main: Uint8Array) {
 export function sectionBands(
   main: Uint8Array,
   planes: readonly Uint8Array[],
-  course: number,
-  order: number,
+  { number, map, bands, palettes }: SectionBackground,
   sky: readonly number[],
 ): SkyBands {
-  const bands = readBands(main);
   const rampRows = readRampRows(main);
-  const map = backgroundMap(main, course, order);
-  const number = backgroundNumber(main, course, order);
-  const { palettes } = backgroundPalettes(main, number);
+  const { middle, front } = backgroundScroll(main);
   const band = ({ row, rows, column, columns }: { row: number; rows: number; column: number; columns: number }) => {
     const [width, height] = [columns * TILE_PIXELS, rows * TILE_PIXELS];
     const pixels = new Int32Array(width * height);
@@ -195,8 +201,8 @@ export function sectionBands(
   };
   return {
     layers: [
-      { ...band(bands.back), middle: backgroundScroll(main).middle },
-      { ...band(bands.front), middle: backgroundScroll(main).front },
+      { ...band(bands.back), middle },
+      { ...band(bands.front), middle: front },
     ],
     facing: 0,
     ramp: {

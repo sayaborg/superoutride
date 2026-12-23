@@ -9,7 +9,7 @@ import { approached } from '../out-run-hardware/object-approach.js';
 import { phaseUnit, type ProgramClock } from '../out-run-hardware/clock.js';
 import { readTurboOutrunSceneryType, LEG_STAGES, type TurboOutrunItem } from './turbo-outrun-road.js';
 import type { SceneryPoint } from '../out-run-hardware/road-tables.js';
-import { readStartObjects } from './turbo-outrun-start.js';
+import type { LegStart } from './turbo-outrun-start.js';
 import {
   CHANGE_STATE,
   BACKGROUND_FLIP,
@@ -105,11 +105,12 @@ export interface ItemRead {
 export function turboOutrunObjects(
   main: Uint8Array,
   stages: readonly { readonly scenery: readonly SceneryPoint[] }[],
+  starts: readonly LegStart[],
   options: { readonly kmh: number; readonly slots: number; readonly clock: ProgramClock },
 ): { objects: StandingObject[]; runs: StageRun[]; reads: ItemRead[] } {
   const tick = (options.kmh * options.clock.step) / 65536;
   const unit = phaseUnit(options.clock);
-  return runLegs(main, stages, options, (leg) => {
+  return runLegs(main, stages, starts, options, (leg) => {
     // The leg's travel from GO where the stage's road position is 0, the gate's road position and where the car stops.
     let begins = 0,
       units = 1,
@@ -173,6 +174,7 @@ export interface LegRun {
 export function runLegs(
   main: Uint8Array,
   stages: readonly { readonly scenery: readonly SceneryPoint[] }[],
+  starts: readonly LegStart[],
   options: { readonly kmh: number; readonly slots: number; readonly clock: ProgramClock },
   stepping: (leg: LegRun) => void,
 ): { objects: StandingObject[]; runs: StageRun[]; reads: ItemRead[] } {
@@ -193,15 +195,17 @@ export function runLegs(
       readonly read: ItemRead;
     };
     const slots: (Live | null)[] = new Array<Live | null>(options.slots).fill(null);
-    const starts = readStartObjects(main, first / LEG_STAGES);
-    starts.shown.forEach((item, i) => {
+    const leg = first / LEG_STAGES;
+    const { items, hidden } = starts[leg]!;
+    items.forEach((item, start) => {
+      if (start === hidden) return;
       const line = (item.b6 << 8) | item.b7;
       const read: ItemRead = {
-        item: { leg: first / LEG_STAGES, start: starts.hidden >= 0 && i >= starts.hidden ? i + 1 : i },
+        item: { leg, start },
         stood: null,
       };
       reads.push(read);
-      slots[i] = {
+      slots[hidden >= 0 && start > hidden ? start - 1 : start] = {
         depth: line << 16,
         item,
         from: { stage: first, position: 0 },

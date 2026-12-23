@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { roadsideTypes } from '../../tools/road-data/wec-le-mans-24/wec-le-mans-24-objects.ts';
-import { raceEnds } from '../../tools/road-data/wec-le-mans-24/wec-le-mans-24-race.ts';
+import { raceEnd } from '../../tools/road-data/wec-le-mans-24/wec-le-mans-24-race.ts';
 import { LAP, LINE } from '../../tools/road-data/wec-le-mans-24/wec-le-mans-24-road.ts';
 import { timedBands } from '../../tools/road-data/wec-le-mans-24/wec-le-mans-24-road-picture.ts';
 import { writer } from './program-writer.mjs';
@@ -33,12 +33,12 @@ test('two bands alike at one time of day alone stay two at every time, each in i
 test("a race ends where the straight its finish lies on does, over the lap's end or not, and a lap of no arc is refused", () => {
   const record = (position, radius) => ({ position, radius, right: false, angle: 0, heading: 0 });
   assert.equal(
-    raceEnds([record(0, 0), record(0x1000, 0)].concat(record(LINE + 0x2000, 9)), 1).end,
+    raceEnd([record(0, 0), record(0x1000, 0)].concat(record(LINE + 0x2000, 9)), LINE + LAP),
     LAP + LINE + 0x2000,
   );
   // An arc before the line alone: the straight runs on into the next lap, to the arc.
-  assert.equal(raceEnds([record(0, 0), record(0x100, 9), record(0x200, 0)], 1).end, 2 * LAP + 0x100);
-  assert.throws(() => raceEnds([record(0, 0), record(0x1000, 0)], 1), /no arc/);
+  assert.equal(raceEnd([record(0, 0), record(0x100, 9), record(0x200, 0)], LINE + LAP), 2 * LAP + 0x100);
+  assert.throws(() => raceEnd([record(0, 0), record(0x1000, 0)], LINE + LAP), /no arc/);
 });
 
 /** A main program with one roadside type, 1, its start's routine the words `routine`. */

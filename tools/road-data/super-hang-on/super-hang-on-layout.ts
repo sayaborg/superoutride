@@ -24,8 +24,8 @@ import { bendOf, sectionProfile, type Profile } from '../shared/road-profile.js'
 import { laidProfile, type RoadHeights } from '../shared/vertical-curves.js';
 import { sectionYawOrigin, SKY_HORIZON } from '../shared/sky-baking.js';
 import { CoursePath } from '../shared/course-path.js';
-import { type drawScales, type GateBringOut, type GatePart, type readGateBringOuts } from './super-hang-on-sprites.js';
-import { shownGateParts, type ShownPart } from './super-hang-on-joined.js';
+import type { drawScales } from './super-hang-on-sprites.js';
+import type { Gate, GateKind } from './super-hang-on-joined.js';
 import type { CrossSection } from './super-hang-on-cross-section.js';
 import { evenly, headingPlan, planFidelity, type PlanElement } from '../shared/heading-plan.js';
 import { riseProfile } from '../shared/rise-profile.js';
@@ -98,29 +98,10 @@ export interface SuperHangOnCourseInputs {
   readonly crowdAt: number;
   readonly ending: readonly EndingFigure[];
   readonly endingAt: number;
-  readonly gates: readonly GatePart[];
-  /** How each gate comes out, and its signal lit (`readGateBringOuts`). */
-  readonly bringOuts: ReturnType<typeof readGateBringOuts>;
   /** A picture's names. */
   readonly picture: (list: number, mirrored: boolean, palette: number) => ColoredPicture;
-  /**
-   * A gate's parts as they come out at station `s`, its things of several pieces joined ([Things of several
-   * pieces](../../../docs/original-road-data.md#things-of-several-pieces)): each one picture, its middle's lateral and its
-   * height (metres), and the parts left as they are.
-   */
-  readonly joinGate: (
-    parts: readonly ShownPart[],
-    s: number,
-  ) => {
-    readonly rest: readonly (ShownPart & { readonly order: number })[];
-    readonly things: readonly {
-      readonly image: string;
-      readonly palette: string;
-      readonly lateral: number;
-      readonly height: number;
-      readonly order: number;
-    }[];
-  };
+  /** A gate placed once more: its parts and its things joined (`superHangOnJoining`). */
+  readonly gate: (kind: GateKind) => Gate;
   readonly spriteList: (sprite: number) => number;
   readonly hitWidth: (sprite: number) => number;
   /** Each section's sky image, by its place in the course (0 from). */
@@ -256,14 +237,11 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
       body: Math.min(2 * inputs.hitWidth(item.sprite) * inputs.scales.pixelUnits * unit, picture.colored),
     });
   }
-  const { bringOuts } = inputs;
   // A gate's parts, its things joined and the rest as they are, written together at its parts' middle across in its
   // drawing order.
-  const gate = (q: number, bringOut: GateBringOut) => {
-    const shownParts = shownGateParts(inputs.gates, bringOut, inputs.scales.gateLift);
-    const { rest, things } = inputs.joinGate(shownParts, stationOf(q));
-    const middle =
-      shownParts.reduce((sum, { part }) => sum + across(part.x * inputs.scales.pixelUnits), 0) / shownParts.length;
+  const gate = (q: number, kind: GateKind) => {
+    const { parts, rest, things } = inputs.gate(kind);
+    const middle = parts.reduce((sum, { part }) => sum + across(part.x * inputs.scales.pixelUnits), 0) / parts.length;
     for (const { part, palette, lift, order } of rest) {
       const picture = inputs.picture(part.sprite, part.mirrored, palette);
       placed.push({
@@ -285,9 +263,9 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
         block: { lateral: middle, order: thing.order },
       });
   };
-  gate(inputs.startGate, bringOuts.start);
-  for (const q of checks) gate(q, bringOuts.check);
-  gate(finish, bringOuts.goal);
+  gate(inputs.startGate, 'start');
+  for (const q of checks) gate(q, 'check');
+  gate(finish, 'goal');
   for (const item of inputs.crowd) {
     const picture = inputs.picture(inputs.spriteList(item.sprite), item.mirrored, item.palette);
     placed.push({

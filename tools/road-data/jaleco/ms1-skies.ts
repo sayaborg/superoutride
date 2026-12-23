@@ -6,6 +6,7 @@
  * layer's, a color each. Each original's program holds its tables at its own addresses, and each table is found by the
  * instruction that reads it ([`BoardSkies`]).
  */
+import type { BoardSkyKnot } from './board-stage.js';
 import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { SkyBand, SkyBands } from '../shared/sky-baking.js';
@@ -243,8 +244,8 @@ export interface BoardStageSkies {
  * plane's scene that begins before the stage's end at the row offset it is loaded at, its steps up and down not taken
  * (K, 2026-12-17), named by its scenes and its ramp's set, with the ramp's first set and its last from where it changes;
  * each change from where the original begins it over its length, those that overlap joined (`joinedChanges`). Laid by
- * its course's stations and path: its knots, each laid into `bands` and named into `names`, and each Section's yaw
- * origin, a sky facing where its facing band's picture is shown (`facingScene`, `pictureShown`, `boardSkyOrigin`).
+ * its course's stations and path: its knots, each laid into `bands` and named into `names`, and its yaw origin
+ * in a Section, a sky facing where its facing band's picture is shown (`facingScene`, `pictureShown`, `boardSkyOrigin`).
  */
 export function boardSkies(stage: BoardStageSkies) {
   const { main, board, end, change } = stage;
@@ -306,12 +307,12 @@ export function boardSkies(stage: BoardStageSkies) {
     }
     // Each sky's yaw: its facing band faces its middle column where its picture is shown (`boardSkyOrigin`), turned
     // as the road turns from there (Sky baking's rule 4).
-    const yawOf = (k: { readonly s: number }, s: number) => {
-      const knot = k as (typeof knots)[number];
-      const origin = boardSkyOrigin(knot.back?.scene, knot.front?.scene);
-      const turn = ((path.pose(s).heading - path.pose(knot.shown).heading) * 180) / Math.PI;
-      return micrometre(sectionYawOrigin(origin, turn));
-    };
-    return { knots, yawOf };
+    return knots.map(({ s, image, transition, back, front, shown }): BoardSkyKnot => {
+      const origin = boardSkyOrigin(back?.scene, front?.scene);
+      const from = path.pose(shown).heading;
+      const yawIn = (s: number) =>
+        micrometre(sectionYawOrigin(origin, ((path.pose(s).heading - from) * 180) / Math.PI));
+      return { s, image, transition, yawIn };
+    });
   };
 }

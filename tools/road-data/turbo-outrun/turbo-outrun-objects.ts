@@ -13,7 +13,7 @@ import { farUp } from '../out-run-hardware/hills.js';
 import { liesBelowGround } from '../shared/sprite-rules.js';
 import { type PictureUse } from './turbo-outrun-boards.js';
 import { readConstants } from './turbo-outrun-road.js';
-import { readStartFigures } from './turbo-outrun-start.js';
+import type { StartFigure } from './turbo-outrun-start.js';
 import { drawOrder, standsFrom, type StageRun, type StandingObject } from './turbo-outrun-scenery.js';
 import { stripFractions } from '../out-run-hardware/strips.js';
 import {
@@ -132,6 +132,8 @@ export function turboOutrunPlacements(
     readonly objects: readonly StandingObject[];
     readonly runs: readonly StageRun[];
     readonly leg: number;
+    /** The leg's start figures. */
+    readonly figures: readonly StartFigure[];
     readonly start: (stage: number) => number;
     readonly width: PiecewiseLinear;
     /** The road positions ahead of the car at which an object standing at a line stands (`lineAhead`). */
@@ -279,7 +281,7 @@ export function turboOutrunPlacements(
   let figures = 0;
   {
     const stage = 4 * inputs.leg;
-    for (const f of readStartFigures(main, inputs.leg)) {
+    for (const f of inputs.figures) {
       const sized = inputs.ahead(f.line);
       const position = Math.min(standsFrom(main, f.line, clock), sized);
       const g = inputs.start(stage) + position;

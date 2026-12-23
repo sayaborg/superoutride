@@ -9,7 +9,7 @@ import { positionMetres, type ProgramClock } from '../out-run-hardware/clock.js'
 import { levelBeyond } from '../shared/piecewise-linear.js';
 import { headingPlan, pathHeadings, planFidelity } from '../shared/heading-plan.js';
 import { leastLaneRadius } from '../../../src/course/plan-clearance.js';
-import { domainCuts, writtenPlan } from '../shared/section-writing.js';
+import { domainCuts, sectionStations, writtenPlan } from '../shared/section-writing.js';
 import { CoursePath } from '../shared/course-path.js';
 import { tableRuns } from '../out-run-hardware/hills.js';
 import { bendOf, profileOf, type Change } from '../shared/road-profile.js';
@@ -22,6 +22,7 @@ import { PATH_POSITIONS, type TurboOutrunStage } from './turbo-outrun-road.js';
 import { roadWidths, takenAt, type HeightTable, type WidthHeightPoint } from '../out-run-hardware/road-tables.js';
 import type { StageRun } from './turbo-outrun-scenery.js';
 import { VERTICAL_RULES, VECTOR_RESOLUTION, VECTOR_UNIT } from '../shared/shared-constants.js';
+import type { PlanElement } from '../../../src/course/course-document.js';
 import { ROAD_HALF } from '../out-run-hardware/constants.js';
 
 /** A stage on the course: where its position 0 lies on the course's positions, and the positions of its own it spans. */
@@ -43,6 +44,9 @@ export interface Piece {
   readonly to: number;
   readonly stage: number;
   readonly origin: number;
+  /** Its plan, P's elements over it as written, and its stations by it, its length theirs. */
+  readonly elements: PlanElement[];
+  readonly stations: ReturnType<typeof sectionStations>;
 }
 
 /** What a leg's course is laid from. */
@@ -174,13 +178,13 @@ export function layTurboOutrun(inputs: LayoutInputs) {
     );
   });
 
-  // Each Section's start, the lengths of the Sections before it as written, so seams agree exactly.
+  // Each Section's plan, and its start, the lengths of the Sections before it as written, so seams agree exactly.
   const pieces: Piece[] = [];
   for (const span of spans) {
     const before = pieces.at(-1);
-    const length = (p: Piece) =>
-      writtenPlan(line, { from: metres(p.from), to: metres(p.to) }).reduce((sum, e) => sum + e.length, 0);
-    pieces.push({ ...span, origin: before ? before.origin + length(before) : 0 });
+    const elements = writtenPlan(line, { from: metres(span.from), to: metres(span.to) });
+    const origin = before ? before.origin + before.stations.size : 0;
+    pieces.push({ ...span, origin, elements, stations: sectionStations(elements) });
   }
   const pieceAt = (g: number) => pieces.find((p) => g <= p.to) ?? pieces.at(-1)!;
   /** The station of course position `g` along P. */
