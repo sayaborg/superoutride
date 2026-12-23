@@ -8,7 +8,6 @@ import { VERTICAL_RULES } from '../shared/shared-constants.js';
 import type { LaneDocument, SpriteDocument } from '../../../src/course/course-document.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
-import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { CoursePath } from '../shared/course-path.js';
 import { curveReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
@@ -312,15 +311,14 @@ export function chaseHqCourses(set: RomSet) {
     })
       .filter((t) => onCourse(t.s))
       .sort((a, b) => a.s - b.s || a.lateral - b.lateral);
-    // Its tunnels ([Tunnels](../../../docs/original-road-data.md#tunnels)): each near mouth and the far mouth after it,
-    // each mouth placed once, their windows its knots.
+    // Its tunnels ([Tunnels](../../../docs/original-road-data.md#tunnels)): its mouths by twos, each a near one and the
+    // far one after it, each mouth placed once, their windows its knots.
     const mouths = things.filter((t) => t.across === 'mouth');
-    const tunnels = mouths.flatMap((entry, i) => {
-      if (entry.kind & EXIT_MOUTH) return [];
-      const exit = mouths[i + 1];
-      if (!exit || !(exit.kind & EXIT_MOUTH))
-        throw contractUnmet(`A tunnel's near mouth at ${round1(entry.s)} m has no far one`);
-      return [{ entry, exit }];
+    const tunnels = Array.from({ length: Math.ceil(mouths.length / 2) }, (_, i) => {
+      const [entry, exit] = [mouths[2 * i]!, mouths[2 * i + 1]];
+      if (entry.kind & EXIT_MOUTH || !exit || !(exit.kind & EXIT_MOUTH))
+        throw contractUnmet(`A tunnel's mouth at ${round1(entry.s)} m is not a near one with its far one after it`);
+      return { entry, exit };
     });
     // A tunnel's walls are its limits from its near mouth's face to its far mouth's (K, 2026-12-20): the original's
     // begin at the near mouth's record's start and end at the far mouth's record's end, half a record beyond each face,
@@ -401,9 +399,8 @@ export function chaseHqCourses(set: RomSet) {
       return [{ s, lateral, kind: thing.kind, record: thing.record, across: thing.across, hit: thing.hit, sprites }];
     });
     const standing = [...things, ...besideThings].sort((a, b) => a.s - b.s || a.lateral - b.lateral);
-    // Its Sections' cuts: where its limits change and where the fork narrows; and in a long passage at a record's start
-    // where the sprites since the cut before would pass the Section's `spritePlacements`, expanded.
-    const firstCuts = [
+    // Its Sections' cuts: where its limits change and where the fork narrows.
+    const cuts = [
       ...limitsCut.map(
         (c) =>
           walls.find((w) => Math.abs(c - w.first * RECORD_METRES) < 1e-6)?.entry ??
@@ -411,22 +408,7 @@ export function chaseHqCourses(set: RomSet) {
           recordStation(c),
       ),
       narrowing,
-    ];
-    const spriteCuts: number[] = [];
-    let since = 0;
-    for (let k = 0; k < records.length; k++) {
-      const [from, to] = [recordStation(k * RECORD_METRES), recordStation((k + 1) * RECORD_METRES)];
-      if (firstCuts.some((c) => c >= from - 1e-6 && c < to - 1e-6)) since = 0;
-      const n = standing
-        .filter((t) => (k === 0 || t.s >= from - 1e-6) && t.s < to - 1e-6)
-        .reduce((sum, t) => sum + t.sprites.length, 0);
-      if (since + n > COURSE_DOCUMENT_LIMITS.spritePlacements) {
-        spriteCuts.push(from);
-        since = 0;
-      }
-      since += n;
-    }
-    const cuts = [...new Set([...firstCuts, ...spriteCuts])].sort((a, b) => a - b);
+    ].sort((a, b) => a - b);
     const lanes = laneWidths(
       masks.lanes,
       0,

@@ -90,13 +90,14 @@ function anchorColumn(w: number, sizeWidth: number, mirrored: boolean) {
  * player's car hits gives a part as wide as its hit's two halves, at most its colored columns, its middle the hit's.
  */
 export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: readonly LaidPiece[], unit: number) {
-  // Each picture's first size, read once, with its coloured columns.
+  // Each picture's first size, read once, with its pixels as drawn unmirrored and mirrored and its coloured columns.
   const sourceOf = (n: number) => {
     const { width: w, sizes } = picture(main, n);
     const size = sizes[0]!;
     // Its pens 0 and 15 are not drawn ([Its sprites](../../../docs/wec-le-mans-24-road-data.md#its-sprites)): both 0.
     const pixels = sizePens(pens, size).map((pen) => (pen === 15 ? 0 : pen));
-    return { w, size, pixels, colored: coloredColumns(pixels, size.width) };
+    const shown = [false, true].map((mirrored) => Uint8Array.from(turned(pixels, size.width, mirrored)));
+    return { w, size, pixels, shown, colored: coloredColumns(pixels, size.width) };
   };
   const pictures = new Map([...new Set(laid.map((l) => l.piece.picture))].map((n) => [n, sourceOf(n)]));
   const sources = laid.map(({ piece }) => pictures.get(piece.picture)!);
@@ -106,16 +107,12 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
     return anchorColumn(w, size.width, laid[k]!.piece.mirrored);
   };
   const joins = laid.map(({ piece, record, s, order }, k): JoinPiece => {
-    const { size, pixels } = sources[k]!;
+    const { size, shown } = sources[k]!;
     const pixel = pixelOf(k);
     return {
       unit: String(record),
       s,
-      pixels: {
-        width: size.width,
-        height: size.height,
-        pixels: Uint8Array.from(turned(pixels, size.width, piece.mirrored)),
-      },
+      pixels: { width: size.width, height: size.height, pixels: shown[Number(piece.mirrored)]! },
       pixel,
       aspect: PIXEL_ASPECT,
       left: piece.lateral * unit - pointOf(k) * pixel,

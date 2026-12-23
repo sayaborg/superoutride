@@ -342,10 +342,9 @@ export function polePositionIICourses(set: RomSet) {
   const view = readView(p);
   const craftPixel = (pixelMetres * (view.farthest + view.behind) * CRAFT_SCALE) / (view.oneToOne + view.behind);
   const eye = (STEP_METRES / ROAD_STEP_PIXELS) * PIXEL_ASPECT;
-  const crafts = COURSE_IDS.map((_, c) => craftPicture(p, c, craft.x, craftPixel));
-  const objectImages = [
-    ...new Map([...[...parts.values()].flat(), ...crafts].map((part) => [part.image.name, part.image])).values(),
-  ];
+  // The airship on the even courses, the plane on the odd.
+  const crafts = [0, 1].map((c) => craftPicture(p, c, craft.x, craftPixel));
+  const objectImages = [...[...parts.values()].flat(), ...crafts].map((part) => part.image);
   for (const { image } of objectImages) outputs.file(image.path, image.bytes);
   const boardOf = new Map(boards.map((b) => [b.name, b]));
   const grid = readGrid(p);
@@ -421,8 +420,8 @@ export function polePositionIICourses(set: RomSet) {
       s: craftAt,
       lateral: 0,
       height: lowest,
-      image: crafts[c]!.image.name,
-      palette: crafts[c]!.palette,
+      image: crafts[c % 2]!.image.name,
+      palette: crafts[c % 2]!.palette,
       body: null,
     });
     // The road across: its palettes in turn along an interval, a band each, and the start line's rows.
@@ -543,7 +542,7 @@ export function polePositionIICourses(set: RomSet) {
       boards: boards.map((b) => ({ name: b.name, colored: round3(b.colored), width: round3(b.width) })),
       objectImages: objectImages.map((o) => ({ name: o.name, width: round3(o.width), bytes: o.image.bytes.length })),
       // The things of several pieces each one picture.
-      joined: [...joined, ...new Map(crafts.map((craft) => [craft.report.name, craft.report])).values()],
+      joined: [...joined, ...crafts.map((craft) => craft.report)],
       lateralMetres: Number(lateralMetres.toPrecision(5)),
       pixelMetres: Number(pixelMetres.toPrecision(5)),
       // A row's first and second cars' laterals, metres right of P, and the player's x in those places.
