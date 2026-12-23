@@ -26,16 +26,25 @@ export class GpuPart {
   }
 }
 
-/** What one owner holds on the GPU, part by part: a part made anew deletes what it held, and the owner's end all of it. */
+/**
+ * What one owner holds on the GPU, part by part. A part is replaced whole: what it held is deleted once its new content
+ * is made, and stays where that fails.
+ */
 export class GpuHoldings {
   readonly #parts = new Map<string, GpuPart>();
   constructor(readonly gl: WebGL2RenderingContext) {}
-  /** The part `name`, empty. */
-  renew(name: string): GpuPart {
-    this.end(name);
+  /** What `make` makes, held as the part `name` in place of what it held; a failure deletes only what it had made. */
+  renew<T>(name: string, make: (part: GpuPart) => T): T {
     const part = new GpuPart(this.gl);
-    this.#parts.set(name, part);
-    return part;
+    try {
+      const made = make(part);
+      this.end(name);
+      this.#parts.set(name, part);
+      return made;
+    } catch (error) {
+      part.end();
+      throw error;
+    }
   }
   /** End the part `name`, or every part. */
   end(name?: string) {

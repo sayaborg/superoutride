@@ -285,7 +285,7 @@ picture folding at its anchor, a road coming near itself) can be judged; it edit
 an address whose Section or station the course does not have opens the course at its start from above, and the page says so.
 
 The view offers every course its build's manifest delivers and loads only the chosen one, through the game's delivery
-(`loadDeliveredCourse`); how a course's elements are written (a repeat's original and copies) it reads from the delivered course document, which is the authored one. It adds nothing to the delivery. It lays the course out as the course map does (`courseMapRoute`: from the entry, one lap of a circuit,
+(`loadDeliveredCourse`), which it shows once all of it is made: one that fails leaves the course shown as it was; how a course's elements are written (a repeat's original and copies) it reads from the delivered course document, which is the authored one. It adds nothing to the delivery. It lays the course out as the course map does (`courseMapRoute`: from the entry, one lap of a circuit,
 each occurrence placed by its transform to the world).
 
 Every position, height and direction comes from the functions physics and the game read: the plan (`toWorld`), the
@@ -470,7 +470,7 @@ pointer, so the mouse turns it without a drag until Esc lets go; W and S move it
 it), A and D sideways, E and Q straight up and down, five times as fast while Shift is held; the wheel sets the speed
 (30 m/s at first, by 1.25 a notch, shown on the page), or in a parallel view the scale. On a touch screen, one finger
 on the right half turns it, the left half is a stick whose direction and distance from where it touched move it (its
-speed in proportion to the distance), and two fingers moving up or down together raise or lower it. A tap or click
+speed in proportion to the distance), and two or more fingers only raise or lower it, by how far their middle moves. A tap or click
 that does not move shows the board under it, among those shown and where they are drawn: a picture and its
 repetitions apart, by the layers they are of, and at the height scale (the road's height stretched, what stands on it
 as high above it as ever), as the outlines are.

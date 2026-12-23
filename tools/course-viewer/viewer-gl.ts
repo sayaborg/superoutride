@@ -988,7 +988,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     gl.uniform1i(p.uniforms.get('uShadowMap')!, SHADOW_UNIT);
   }
   const own = new GpuHoldings(gl);
-  const emptyVao = own.renew('empty').vertexArray();
+  const emptyVao = own.renew('empty', (part) => part.vertexArray());
 
   const buffer = (part: GpuPart, data: ArrayBufferView) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, part.buffer());
@@ -1063,27 +1063,32 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     if (shadowsAsked === size) return shadows;
     shadowsAsked = size;
     shadows = null;
+    // The last maps end first: the GPU need not hold both.
+    own.end('shadows');
     for (let side = size; ; side /= 2) {
-      const part = own.renew('shadows');
-      const texture = part.texture();
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
-      gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT32F, side, side, CASCADES);
-      const held = gl.getError() !== gl.OUT_OF_MEMORY;
-      for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
-        gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.LINEAR);
-      for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
-        gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
-      const framebuffers = Array.from({ length: CASCADES }, (_, layer) => {
-        const framebuffer = part.framebuffer();
-        gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-        gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, texture, 0, layer);
-        return framebuffer;
+      shadows = own.renew('shadows', (part) => {
+        const texture = part.texture();
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
+        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT32F, side, side, CASCADES);
+        const held = gl.getError() !== gl.OUT_OF_MEMORY;
+        for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+          gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.LINEAR);
+        for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+          gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+        const framebuffers = Array.from({ length: CASCADES }, (_, layer) => {
+          const framebuffer = part.framebuffer();
+          gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+          gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, texture, 0, layer);
+          return framebuffer;
+        });
+        // Every layer is the same texture: the last one bound speaks for all.
+        if (held && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE)
+          return { size: side, texture, framebuffers };
+        return null;
       });
-      // Every layer is the same texture: the last one bound speaks for all.
-      if (held && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE)
-        return (shadows = { size: side, texture, framebuffers });
+      if (shadows) return shadows;
       own.end('shadows');
       if (side <= 512) return null;
     }
@@ -1591,31 +1596,37 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         );
       const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
       const part = new GpuPart(gl);
-      const attach = (attachment: number, format: number, samples: number) => {
-        const storage = part.renderbuffer();
-        gl.bindRenderbuffer(gl.RENDERBUFFER, storage);
-        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, width, height);
-        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, attachment, gl.RENDERBUFFER, storage);
+      const refused = () => new Error(`The GPU cannot draw a picture of ${width} × ${height}`);
+      /** A framebuffer bound, a buffer of each format at its attachment; one the GPU cannot draw into is refused. */
+      const target = (samples: number, buffers: readonly (readonly [attachment: number, format: number])[]) => {
+        const framebuffer = part.framebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+        for (const [attachment, format] of buffers) {
+          const storage = part.renderbuffer();
+          gl.bindRenderbuffer(gl.RENDERBUFFER, storage);
+          gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, width, height);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, attachment, gl.RENDERBUFFER, storage);
+        }
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw refused();
+        return framebuffer;
       };
       // An error of the screen's own drawing is not this picture's.
       gl.getError();
       try {
-        const resolved = part.framebuffer();
-        gl.bindFramebuffer(gl.FRAMEBUFFER, resolved);
-        attach(gl.COLOR_ATTACHMENT0, gl.RGBA8, 0);
-        const drawn = part.framebuffer();
-        gl.bindFramebuffer(gl.FRAMEBUFFER, drawn);
-        attach(gl.COLOR_ATTACHMENT0, gl.RGBA8, samples);
-        attach(gl.DEPTH_STENCIL_ATTACHMENT, gl.DEPTH24_STENCIL8, samples);
-        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) draw();
+        const resolved = target(0, [[gl.COLOR_ATTACHMENT0, gl.RGBA8]]);
+        const drawn = target(samples, [
+          [gl.COLOR_ATTACHMENT0, gl.RGBA8],
+          [gl.DEPTH_STENCIL_ATTACHMENT, gl.DEPTH24_STENCIL8],
+        ]);
+        draw();
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, drawn);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, resolved);
         gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, resolved);
         const rows = new Uint8Array(width * height * 4);
         gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, rows);
-        // What the GPU could not hold or draw is told here, once for all of it.
-        if (gl.getError() !== gl.NO_ERROR) throw new Error(`The GPU cannot draw a picture of ${width} × ${height}`);
+        // What the GPU could not draw is told here, once for all of it.
+        if (gl.getError() !== gl.NO_ERROR) throw refused();
         // The GPU's first row is the bottom one.
         const pixels = new Uint8ClampedArray(width * height * 4);
         for (let y = 0; y < height; y++)

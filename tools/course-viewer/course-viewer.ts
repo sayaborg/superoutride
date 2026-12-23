@@ -29,6 +29,7 @@ import {
   attachFlyControls,
   cameraBasis,
   clampPitch,
+  eachFrame,
   focalPixels,
   INITIAL_SPEED,
   moveCamera,
@@ -274,41 +275,62 @@ const camera: FlyCamera = {
   speed: INITIAL_SPEED,
 };
 
+/** The ground and the boards, whose bands reach the ground's edge: replaced together. */
+interface Surfaces {
+  readonly ground: {
+    readonly colors: GpuMesh;
+    /** In its materials' colors, once shown. */
+    readonly materials: GpuMesh | null;
+    readonly unclear: GpuMesh;
+    readonly clearance: GpuMesh;
+  };
+  readonly boards: {
+    readonly meshes: Record<keyof BoardMeshes, GpuBoards>;
+    readonly outlines: Record<PictureMesh, GpuMesh>;
+    readonly anchors: GpuMesh;
+    readonly records: readonly BoardRecord[];
+  };
+}
+
+/**
+ * The sky at the focus: the road's yaw, its maps (the one in force, then the one a change replaces), each its picture's
+ * or its one color's (`of`), and the share of lines already the first's.
+ */
+interface Sky {
+  readonly road: number;
+  readonly maps: readonly {
+    readonly of: object | number;
+    readonly picture: GpuSky;
+    readonly yawX: number;
+    readonly horizonY: number;
+  }[];
+  readonly newLines: number;
+}
+
+/**
+ * The station on the Route the page is at, the occurrence it is in and its station there. The slider shows it and sets it
+ * by hand, rounded to its step; everything else reads the focus.
+ */
+interface Focus {
+  readonly placed: PlacedSection;
+  readonly s: number;
+  readonly routeS: number;
+}
+
+/** The course the page shows and everything of it: made whole (`prepareCourse`), then shown in place of the last. */
 interface Loaded {
   readonly layout: CourseLayout;
   /** The course's document as delivered, which is as written: for how its elements are written. */
   readonly document: CourseDocument;
   /** Everything of it on the GPU, by the part it is drawn as: what the fields below draw. */
   readonly held: GpuHoldings;
-  ground: {
-    readonly colors: GpuMesh;
-    /** In its materials' colors, once shown. */
-    readonly materials: GpuMesh | null;
-    readonly unclear: GpuMesh;
-    readonly clearance: GpuMesh;
-  } | null;
-  boards: {
-    readonly meshes: Record<keyof BoardMeshes, GpuBoards>;
-    readonly outlines: Record<PictureMesh, GpuMesh>;
-    readonly anchors: GpuMesh;
-    readonly records: readonly BoardRecord[];
-  } | null;
+  surfaces: Surfaces;
   readonly lines: Map<LayerKey, { mesh: GpuMesh; labels: Label[] }>;
   limits: GpuMesh | null;
-  /**
-   * The sky at the focus: the road's yaw, its maps (the one in force, then the one a change replaces), each its picture's
-   * or its one color's, and the share of lines already the first's.
-   */
-  sky: {
-    readonly road: number;
-    readonly maps: readonly {
-      readonly of: object | number;
-      readonly picture: GpuSky;
-      readonly yawX: number;
-      readonly horizonY: number;
-    }[];
-    readonly newLines: number;
-  } | null;
+  focus: Focus;
+  sky: Sky;
+  /** The board a tap chose, whose data the page shows. */
+  selected: BoardRecord | null;
   /** Its map, solved or being solved for the page's settings; a solved one is kept while the page does not show it. */
   map: CourseMap | null;
   terrain: GpuTerrain | null;
@@ -386,7 +408,7 @@ function buildLayers() {
   range.addEventListener('input', () => (value.textContent = `${range.value} m`));
   range.addEventListener('change', () => {
     displayWidth = Number(range.value);
-    rebuildGround();
+    rebuildSurfaces();
   });
   width.append(range, value);
   layersPanel.append(heading, width);
@@ -493,7 +515,7 @@ const heightScale = () => (mapMode ? mapSettings.heightScale : 1);
  * up positive), as stretched.
  */
 function roadFrame() {
-  const { placed, s } = focus!;
+  const { placed, s } = loaded!.focus;
   const p: number[] = [];
   sectionPoint(loaded!.layout, placed, s, 0, 0, p);
   const k = heightScale();
@@ -506,7 +528,7 @@ function roadFrame() {
  * place along and across the road and above it, and its yaw and pitch against the road's heading and grade.
  */
 function keepOnRoad(change: () => void) {
-  if (!loaded || !focus) return change();
+  if (!loaded) return change();
   const before = roadFrame();
   const dx = camera.position[0] - before.x,
     dz = camera.position[2] - before.z;
@@ -634,7 +656,7 @@ function setMapMode(on: boolean) {
   keepOnRoad(() => (mapMode = on));
   mapButton.setAttribute('aria-pressed', String(on));
   buildLayers();
-  rebuildGround();
+  rebuildSurfaces();
   // A solved map is kept for the next look; an unfinished one ends.
   if (!loaded?.map?.solved) solveMap();
   showStatus();
@@ -658,7 +680,9 @@ function solveMap() {
       course.layout,
       mapSettings,
       ({ grid, heights, walls, stripes, pairColors }) => {
-        course.terrain = gpu.terrainFrom(course.held.renew('terrain'), grid, heights, walls, stripes, pairColors);
+        course.terrain = course.held.renew('terrain', (part) =>
+          gpu.terrainFrom(part, grid, heights, walls, stripes, pairColors),
+        );
         requestDraw();
       },
       showStatus,
@@ -680,66 +704,68 @@ function showStatus() {
 }
 
 function layersChanged(key: LayerKey) {
-  if (key === 'outside') rebuildGround();
-  else if (key === 'materials' && !loaded?.ground?.materials) rebuildGround();
-  else ensureLayer(key);
+  if (!loaded) return;
+  if (key === 'outside' || (key === 'materials' && !loaded.surfaces.ground.materials)) rebuildSurfaces();
+  else ensureLayer(loaded, key);
   requestDraw();
 }
 
-/** Build a line layer or curtain the first time it is shown. */
-function ensureLayer(key: LayerKey) {
-  if (!loaded || !shown.get(key)) return;
+/** Build a line layer or curtain of `course` the first time it is shown. */
+function ensureLayer(course: Loaded, key: LayerKey) {
+  if (!shown.get(key)) return;
+  const { layout, held, lines } = course;
   const build = LINE_LAYERS[key];
-  if (build && !loaded.lines.has(key)) {
-    const layer = build(loaded.layout);
-    loaded.lines.set(key, { mesh: gpu.linesFrom(loaded.held.renew(key), layer.lines), labels: layer.labels });
+  if (build && !lines.has(key)) {
+    const layer = build(layout);
+    lines.set(key, { mesh: held.renew(key, (part) => gpu.linesFrom(part, layer.lines)), labels: layer.labels });
   }
-  if (key === 'limits' && !loaded.limits)
-    loaded.limits = gpu.meshFrom(loaded.held.renew(key), buildLimitCurtains(loaded.layout));
+  if (key === 'limits' && !course.limits)
+    course.limits = held.renew(key, (part) => gpu.meshFrom(part, buildLimitCurtains(layout)));
 }
 
 /** The drawn ground's width beyond each course limit: none in the course map, whose terrain lies beyond them. */
 const drawnWidth = () => (!mapMode && shown.get('outside') ? displayWidth : 0);
 
-/** The ground, its marks beyond the clearance and the clearance lines, then the boards, whose bands reach its edge. */
-function rebuildGround() {
-  if (!loaded) return;
+/** The ground, its marks beyond the clearance and the clearance lines, and the boards, whose bands reach its edge. */
+function makeSurfaces({ layout, document, held }: Pick<Loaded, 'layout' | 'document' | 'held'>): Surfaces {
   const width = drawnWidth();
-  const built = buildGround(loaded.layout, width, null);
-  const part = loaded.held.renew('ground');
-  loaded.ground = {
-    colors: gpu.meshFrom(part, built.ground),
-    materials: shown.get('materials')
-      ? gpu.meshFrom(part, buildGround(loaded.layout, width, materialColors).ground)
-      : null,
-    unclear: gpu.meshFrom(part, built.unclear),
-    clearance: gpu.linesFrom(part, built.clearance),
-  };
-  rebuildBoards();
+  const built = buildGround(layout, width, null);
+  const { textures, meshes, outlines, anchors, records } = buildBoards(layout, document, width);
+  return held.renew('surfaces', (part) => {
+    const atlas = gpu.atlasFrom(
+      part,
+      textures.size,
+      textures.pages,
+      textures.frames,
+      FRAME_TABLE_WIDTH,
+      textures.palettes,
+    );
+    return {
+      ground: {
+        colors: gpu.meshFrom(part, built.ground),
+        materials: shown.get('materials')
+          ? gpu.meshFrom(part, buildGround(layout, width, materialColors).ground)
+          : null,
+        unclear: gpu.meshFrom(part, built.unclear),
+        clearance: gpu.linesFrom(part, built.clearance),
+      },
+      boards: {
+        meshes: Object.fromEntries(
+          Object.entries(meshes).map(([key, builder]) => [key, gpu.boardsFrom(part, builder, atlas)]),
+        ) as Record<keyof BoardMeshes, GpuBoards>,
+        outlines: Object.fromEntries(
+          Object.entries(outlines).map(([key, builder]) => [key, gpu.linesFrom(part, builder)]),
+        ) as Record<PictureMesh, GpuMesh>,
+        anchors: gpu.linesFrom(part, anchors),
+        records,
+      },
+    };
+  });
 }
 
-function rebuildBoards() {
+function rebuildSurfaces() {
   if (!loaded) return;
-  const { textures, meshes, outlines, anchors, records } = buildBoards(loaded.layout, loaded.document, drawnWidth());
-  const part = loaded.held.renew('boards');
-  const atlas = gpu.atlasFrom(
-    part,
-    textures.size,
-    textures.pages,
-    textures.frames,
-    FRAME_TABLE_WIDTH,
-    textures.palettes,
-  );
-  loaded.boards = {
-    meshes: Object.fromEntries(
-      Object.entries(meshes).map(([key, builder]) => [key, gpu.boardsFrom(part, builder, atlas)]),
-    ) as Record<keyof BoardMeshes, GpuBoards>,
-    outlines: Object.fromEntries(
-      Object.entries(outlines).map(([key, builder]) => [key, gpu.linesFrom(part, builder)]),
-    ) as Record<PictureMesh, GpuMesh>,
-    anchors: gpu.linesFrom(part, anchors),
-    records,
-  };
+  loaded.surfaces = makeSurfaces(loaded);
   requestDraw();
 }
 
@@ -753,6 +779,37 @@ function release(course: Loaded) {
 const nameOf = (id: string) => courseIndex.find((entry) => entry.id === id)!.name;
 const describe = (course: Loaded) =>
   `${nameOf(course.layout.course.id)} (${course.layout.course.type}), ${course.layout.sections.length} Sections`;
+
+/**
+ * A course made whole, its focus at route station `at`, with every layer shown; where anything of it fails, nothing of it
+ * is left.
+ */
+function prepareCourse(layout: CourseLayout, document: CourseDocument, at: number): Loaded {
+  const held = gpu.holdings();
+  try {
+    const focus = focusOf(layout, at);
+    const prepared: Loaded = {
+      layout,
+      document,
+      held,
+      surfaces: makeSurfaces({ layout, document, held }),
+      lines: new Map(),
+      limits: null,
+      focus,
+      sky: skyOf(layout, held, focus, null),
+      selected: null,
+      map: null,
+      terrain: null,
+      drive: createDrive(layout.course, layout.route),
+      notice: '',
+    };
+    for (const layer of LAYERS) ensureLayer(prepared, layer.key);
+    return prepared;
+  } catch (error) {
+    held.end();
+    throw error;
+  }
+}
 
 /** Whether a course is opening: the status line is its progress, and no other can be chosen. */
 let opening = false;
@@ -768,34 +825,20 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
     const written = requireLoaded(readCourseDocumentBytes(await content.bytes('course', id)));
     status.textContent = `Laying out ${id}…`;
     await new Promise((resolve) => setTimeout(resolve));
+    const layout = layOutCourse(course);
+    const station = at && stationOf(layout, at);
+    const prepared = prepareCourse(layout, written, station ?? 0);
+    if (at?.section && station === null) prepared.notice = 'the address names no place on it';
     // A drive and a lane chosen belong to the course they were on.
     setDriving(false);
     driveSettings.lane = null;
     if (loaded) release(loaded);
-    const layout = layOutCourse(course);
-    loaded = {
-      layout,
-      document: written,
-      held: gpu.holdings(),
-      ground: null,
-      boards: null,
-      lines: new Map(),
-      limits: null,
-      sky: null,
-      map: null,
-      terrain: null,
-      drive: createDrive(course, layout.route),
-      notice: '',
-    };
+    loaded = prepared;
     info.hidden = true;
-    rebuildGround();
-    for (const layer of LAYERS) ensureLayer(layer.key);
     const length = routeLength(layout.route);
     slider.max = String(length);
     slider.step = String(Math.max(0.1, length / 4000));
-    const station = at && stationOf(layout, at);
-    if (at?.section && station === null) loaded.notice = 'the address names no place on it';
-    focusAt(station ?? 0);
+    showFocus(prepared);
     refreshLanes();
     if (station === null) viewTop();
     else viewGame();
@@ -812,24 +855,29 @@ async function openCourse(id: string, at: CoursePlace | null = null) {
   solveMap();
 }
 
-/**
- * The focus: the station on the Route the page is at, the occurrence it is in and its station there. The slider shows it
- * and sets it by hand, rounded to its step; everything else reads the focus.
- */
-let focus: { placed: PlacedSection; s: number; routeS: number } | null = null;
-function focusAt(s: number) {
-  const layout = loaded!.layout;
+function focusOf(layout: CourseLayout, s: number): Focus {
   const occurrence = routeOccurrenceAt(layout.route, s);
   const placed = layout.sections.find((p) => p.occurrence === occurrence)!;
-  focus = {
+  return {
     placed,
     s: Math.min(sectionPosition(occurrence, s, 0).s, placed.section.coordinates.domain.end),
     routeS: s,
   };
-  slider.value = String(s);
-  sValue.textContent = `${s.toFixed(1)} m · ${placed.section.id} ${focus.s.toFixed(1)} m`;
-  address({ course: loaded!.layout.course.id, section: placed.section.id, s: focus.s });
-  updateSky();
+}
+
+function focusAt(s: number) {
+  const course = loaded!;
+  course.focus = focusOf(course.layout, s);
+  course.sky = skyOf(course.layout, course.held, course.focus, course.sky);
+  showFocus(course);
+}
+
+/** The focus on the slider, beside it and in the address. */
+function showFocus({ layout, focus }: Loaded) {
+  const section = focus.placed.section.id;
+  slider.value = String(focus.routeS);
+  sValue.textContent = `${focus.routeS.toFixed(1)} m · ${section} ${focus.s.toFixed(1)} m`;
+  address({ course: layout.course.id, section, s: focus.s });
   requestDraw();
 }
 
@@ -838,29 +886,29 @@ function focusAt(s: number) {
  * (`createRouteSkies`), its maps by their yaw origins and, within a change, the share of lines already the new map's.
  */
 const readSkies = createRouteSkies();
-function updateSky() {
-  if (!loaded || !focus) return;
-  const course = loaded;
-  const route = course.layout.route;
+function skyOf(layout: CourseLayout, held: GpuHoldings, focus: Focus, before: Sky | null): Sky {
+  const route = layout.route;
   const skies = readSkies({ occurrences: route, start: route[0]!.start, at: (s) => routeOccurrenceAt(route, s) });
   const sky = skies.skyAt(focus.routeS);
-  course.sky = {
+  const backgrounds = sky.from ? [sky.to, sky.from] : [sky.to];
+  const of = backgrounds.map((background) => ('color' in background ? background.color : background.image));
+  // The pictures stay while the maps are the same.
+  const pictures =
+    before?.maps.length === of.length && of.every((each, i) => each === before.maps[i]!.of)
+      ? before.maps.map((map) => map.picture)
+      : held.renew('sky', (part) => backgrounds.map((background) => gpu.skyFrom(part, skyImage(background))));
+  return {
     road: skies.skyYawAt(focus.routeS, sectionHeading(focus.placed, focus.s)),
-    maps: (sky.from ? [sky.to, sky.from] : [sky.to]).map((background, slot) => {
-      const of = 'color' in background ? background.color : background.image;
-      const before = course.sky?.maps[slot];
-      return {
-        of,
-        picture:
-          before?.of === of ? before.picture : gpu.skyFrom(course.held.renew(`sky ${slot}`), skyImage(background)),
-        ...('color' in background
-          ? { yawX: 0, horizonY: 0 }
-          : {
-              yawX: backgroundYawX(background, 0, CAMERA_DEFINITION.focalLength) + CAMERA_DEFINITION.centerX,
-              horizonY: background.imageHorizonY,
-            }),
-      };
-    }),
+    maps: backgrounds.map((background, i) => ({
+      of: of[i]!,
+      picture: pictures[i]!,
+      ...('color' in background
+        ? { yawX: 0, horizonY: 0 }
+        : {
+            yawX: backgroundYawX(background, 0, CAMERA_DEFINITION.focalLength) + CAMERA_DEFINITION.centerX,
+            horizonY: background.imageHorizonY,
+          }),
+    })),
     newLines: sky.from ? newLineCount(LOGICAL_HEIGHT, sky.p) : LOGICAL_HEIGHT,
   };
 }
@@ -899,10 +947,9 @@ function viewTop() {
   const focal = viewFocal(canvas.clientWidth, canvas.clientHeight);
   const extent = Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ, 100);
   const height = ((extent / 2) * focal * 1.1) / (Math.min(canvas.clientWidth, canvas.clientHeight) / 2);
-  const ground = focus ? roadFrame().y : 0;
   camera.position = [
     (bounds.minX + bounds.maxX) / 2 - loaded!.layout.origin.x,
-    ground + height,
+    roadFrame().y + height,
     (bounds.minZ + bounds.maxZ) / 2 - loaded!.layout.origin.z,
   ];
   camera.yaw = 0;
@@ -918,7 +965,6 @@ const SIDE_HEIGHT = 20;
 
 /** From the right of the road at the focus, looking across at it. */
 function viewSide() {
-  if (!focus) return;
   const frame = roadFrame();
   camera.position = [
     frame.x + SIDE_DISTANCE * Math.cos(frame.heading),
@@ -938,8 +984,8 @@ function viewSide() {
  * carried to the world by the occurrence.
  */
 function viewGame() {
-  if (!loaded || !focus) return;
-  const pose = loaded.drive.pose(loaded.drive.car(focus.routeS, chosenLane(), driveSettings.speed / 3.6));
+  if (!loaded) return;
+  const pose = loaded.drive.pose(loaded.drive.car(loaded.focus.routeS, chosenLane(), driveSettings.speed / 3.6));
   const { occurrence } = pose;
   const coordinates = occurrence.section.coordinates;
   const vehicle = {
@@ -974,15 +1020,15 @@ let laneSelect: HTMLSelectElement | null = null;
 /** The lane the car takes at the focus: the chosen one where it is there, else the one nearest the centreline. */
 function chosenLane(): number {
   const drive = loaded!.drive;
-  const s = focus!.routeS;
+  const s = loaded!.focus.routeS;
   const lanes = drive.lanesAt(s);
   return driveSettings.lane !== null && driveSettings.lane < lanes.length ? driveSettings.lane : drive.nearestLane(s);
 }
 
 /** The lanes at the focus, left to right, in the drive's lane menu. */
 function refreshLanes() {
-  if (!laneSelect || !loaded || !focus) return;
-  const s = focus.routeS;
+  if (!laneSelect || !loaded) return;
+  const s = loaded.focus.routeS;
   const chosen = chosenLane();
   laneSelect.replaceChildren(
     ...loaded.drive
@@ -1057,34 +1103,40 @@ function ride(pose: CarPose, rig: Rig) {
   camera.pitch = clampPitch(rig.pitch - frame.pitch);
 }
 
-/** The drive under way: its car and the camera's rig on it, which a hand moves; a view or place chosen (`look`) ends it. */
-let driving: { car: Car; rig: Rig; time: number } | null = null;
-
-function setDriving(on: boolean) {
-  driveButton.setAttribute('aria-pressed', String(on));
-  if (!on || !loaded || !focus) {
-    if (driving) refreshLanes();
-    driving = null;
-    return;
-  }
-  const car = loaded.drive.car(focus.routeS, chosenLane(), driveSettings.speed / 3.6);
-  driving = { car, rig: rigOf(loaded.drive.pose(car)), time: performance.now() };
-  requestAnimationFrame(driveFrame);
+/** The drive under way: its car, the camera's rig on it, which a hand moves, and what ends its frames. */
+interface Driving {
+  readonly car: Car;
+  rig: Rig;
+  readonly stop: () => void;
 }
+let driving: Driving | null = null;
 
-/** Each frame of the drive: the car on by the time since the last, the camera with it, the slider following. */
-function driveFrame(time: number) {
-  if (!driving || !loaded) return;
-  const seconds = Math.min(0.1, (time - driving.time) / 1000);
-  driving.time = time;
-  const going = loaded.drive.advance(driving.car, (driveSettings.speed / 3.6) * seconds);
-  // The car's occurrence drawn where the layout lays its Section, on any lap.
-  const pose = loaded.drive.pose(driving.car);
-  ride(pose, driving.rig);
-  const s = Math.min(pose.routeS, routeLength(loaded.layout.route));
-  focusAt(s);
-  if (!going) setDriving(false);
-  else requestAnimationFrame(driveFrame);
+/** A drive begun at the focus, or the one under way ended, as a view or place chosen (`look`) ends it. */
+function setDriving(on: boolean) {
+  if (driving) {
+    driving.stop();
+    driving = null;
+    refreshLanes();
+  }
+  driveButton.setAttribute('aria-pressed', String(on));
+  if (!on || !loaded) return;
+  const { drive, layout, focus } = loaded;
+  const car = drive.car(focus.routeS, chosenLane(), driveSettings.speed / 3.6);
+  const begun: Driving = {
+    car,
+    rig: rigOf(drive.pose(car)),
+    // Each frame, the car on by the time since the last, the camera with it, the slider following.
+    stop: eachFrame((seconds) => {
+      const going = drive.advance(car, (driveSettings.speed / 3.6) * seconds);
+      // The car's occurrence drawn where the layout lays its Section, on any lap.
+      const pose = drive.pose(car);
+      ride(pose, begun.rig);
+      focusAt(Math.min(pose.routeS, routeLength(layout.route)));
+      if (!going) setDriving(false);
+      return going;
+    }),
+  };
+  driving = begun;
 }
 
 /** Every view or place chosen goes through here: `place` the camera, the drive under way ended. */
@@ -1148,9 +1200,12 @@ function render(
   const light = frameLight();
   gpu.begin(view, background === 'transparent' ? [0, 0, 0, 0] : color, light);
   if (!loaded) return view;
-  const { ground, boards, sky, terrain } = loaded;
-  if (!ground || !boards) return view;
-  if (background === 'sky' && shown.get('sky') && sky)
+  const {
+    surfaces: { ground, boards },
+    sky,
+    terrain,
+  } = loaded;
+  if (background === 'sky' && shown.get('sky'))
     gpu.drawSky(view.rayFromScreen, CAMERA_DEFINITION.focalLength, sky.road, sky.maps, sky.newLines);
   const surface = (shown.get('materials') && ground.materials) || ground.colors;
   const mapped = mapMode ? terrain : null;
@@ -1223,10 +1278,13 @@ function drawLabels(context: CanvasRenderingContext2D, view: ViewParameters, rat
   }
 }
 
-/** What a tap on a board shows: its data, and a button to look at it. */
-let selected: BoardRecord | null = null;
-function showInfo(record: BoardRecord, lying: boolean) {
-  selected = record;
+/** The board a tap chose shown: its data, and a button to look at it; or none. */
+function select(hit: { readonly record: BoardRecord; readonly lying: boolean } | null) {
+  if (!loaded) return;
+  loaded.selected = hit && hit.record;
+  info.hidden = !hit;
+  if (!hit) return;
+  const { record, lying } = hit;
   const leaf = record.leaf;
   const kind = [
     lying ? 'lying rows' : 'standing rows',
@@ -1268,7 +1326,6 @@ function showInfo(record: BoardRecord, lying: boolean) {
       return [dt, dd];
     }),
   );
-  info.hidden = false;
 }
 
 /** A tap that did not turn the view picks the nearest shown board under it. */
@@ -1299,11 +1356,10 @@ function attachPicking() {
       rect.height,
       viewFocal(rect.width, rect.height),
     );
-    const hit = pickBoard(loaded.boards?.records ?? [], ray.origin, ray.direction, heightScale(), (quad) =>
+    const hit = pickBoard(loaded.surfaces.boards.records, ray.origin, ray.direction, heightScale(), (quad) =>
       boardShown(quad.mesh),
     );
-    if (hit) showInfo(hit.record, hit.lying);
-    else info.hidden = true;
+    select(hit);
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
@@ -1346,10 +1402,10 @@ projectionButton.addEventListener('click', () => {
   setPerspective(!camera.perspective);
   requestDraw();
 });
-mustGet('info-close').addEventListener('click', () => (info.hidden = true));
+mustGet('info-close').addEventListener('click', () => select(null));
 mustGet('info-focus').addEventListener('click', () => {
-  if (!selected || !loaded) return;
-  const { placed, s, base, road } = selected;
+  if (!loaded?.selected) return;
+  const { placed, s, base, road } = loaded.selected;
   look(() => {
     focusAt(placed.routeStart + s);
     // The picture at the middle of the view, the eye as it looks, 20 m before it.

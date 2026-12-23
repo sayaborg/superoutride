@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { placeOf, placeParameters, stationOf } from '../../tools/course-viewer/course-place.ts';
 import { solveCourseMap } from '../../tools/course-viewer/course-map.ts';
-import { cameraBasis, moveCamera } from '../../tools/course-viewer/viewer-camera.ts';
+import { attachFlyControls, cameraBasis, eachFrame, moveCamera } from '../../tools/course-viewer/viewer-camera.ts';
 import { createDrive } from '../../tools/course-viewer/viewer-drive.ts';
 import { layOutCourse } from '../../tools/course-viewer/viewer-layout.ts';
 import { pickBoard } from '../../tools/course-viewer/viewer-pick.ts';
@@ -150,3 +150,72 @@ test("a course's map ends its worker once solved, failed or ended, and hears not
     assert.match(failed.status, /failed: too large/);
   }
 });
+
+/** The page's frames and events in Node, for what is done within `act`: `frame(ms)` runs the frames asked for. */
+function onPage(t, act) {
+  let [now, id] = [0, 0];
+  const asked = new Map();
+  const page = {
+    window: new EventTarget(),
+    requestAnimationFrame: (run) => (asked.set(++id, run), id),
+    cancelAnimationFrame: (one) => asked.delete(one),
+  };
+  t.mock.method(performance, 'now', () => now);
+  Object.assign(globalThis, page);
+  try {
+    act((ms) => {
+      now += ms;
+      const runs = [...asked.values()];
+      asked.clear();
+      for (const run of runs) run(now);
+      return runs.length;
+    });
+  } finally {
+    for (const name of Object.keys(page)) delete globalThis[name];
+  }
+}
+
+test('frames begun and stopped within one frame leave one step a frame', (t) =>
+  onPage(t, (frame) => {
+    const steps = [];
+    const begin = (name) => eachFrame((seconds) => steps.push([name, seconds]) < 3);
+    for (const name of ['first', 'second']) begin(name)();
+    begin('last');
+    for (let i = 0; i < 5; i++) assert.equal(frame(50), i < 3 ? 1 : 0);
+    assert.deepEqual(steps, Array(3).fill(['last', 0.05]));
+  }));
+
+test('one finger on the left moves the eye, two only raise it, by their middle, and one left alone starts anew', (t) =>
+  onPage(t, (frame) => {
+    const element = Object.assign(new EventTarget(), {
+      setPointerCapture() {},
+      getBoundingClientRect: () => ({ left: 0, width: 800 }),
+      clientHeight: 400,
+    });
+    const moved = { ahead: 0, aside: 0, rise: 0, yaw: 0, pitch: 0 };
+    const move = (motion) => Object.keys(moved).forEach((key) => (moved[key] += motion[key]));
+    attachFlyControls(element, { speed: 30, perspective: true }, move, () => {});
+    const finger = (type, pointerId, clientX, clientY) =>
+      element.dispatchEvent(
+        Object.assign(new Event(type), { pointerType: 'touch', pointerId, clientX, clientY, button: 0 }),
+      );
+    const frames = () => Array.from({ length: 4 }, () => frame(50));
+    finger('pointerdown', 1, 100, 300);
+    finger('pointerdown', 2, 700, 300);
+    // Both half the screen up, a little at a time: one second's rise at the speed.
+    for (let y = 290; y >= 100; y -= 10)
+      for (const [id, x] of [
+        [1, 100],
+        [2, 700],
+      ])
+        finger('pointermove', id, x, y);
+    frames();
+    finger('pointerup', 2, 700, 100);
+    frames();
+    assert.ok(Math.abs(moved.rise - 30) < 1e-9, `${moved.rise}`);
+    assert.deepEqual({ ...moved, rise: 0 }, { ahead: 0, aside: 0, rise: 0, yaw: 0, pitch: 0 });
+    // The one left is a stick from where it is: its full reach up, the speed ahead.
+    finger('pointermove', 1, 100, 20);
+    frames();
+    assert.ok(Math.abs(moved.ahead - 30 * 0.2) < 1e-9, `${moved.ahead}`);
+  }));

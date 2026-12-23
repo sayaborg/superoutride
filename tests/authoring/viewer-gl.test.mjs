@@ -2,18 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createViewerGl, BoardBuilder, LineBuilder, MeshBuilder } from '../../tools/course-viewer/viewer-gl.ts';
 
-/** A GPU that draws nothing: it counts what is made and not deleted, holds `side` along a side and fails as `state` says. */
+/** A GPU that draws nothing: it counts what is made and not deleted, holds `side` along a side and fails as `state` says (`complete`: how many framebuffers more it can draw into). */
 function fakeGpu(side) {
   const alive = new Set();
-  const state = { alive, made: 0, screen: true, error: 0, incomplete: false };
+  const state = { alive, made: 0, screen: true, error: 0, complete: Infinity, calls: [] };
   const known = {
     getParameter: (name) => (name === 'MAX_VIEWPORT_DIMS' ? [side, side] : side),
     getShaderParameter: () => true,
     getProgramParameter: (_, name) => (name === 'LINK_STATUS' ? true : 0),
     getError: () => state.error,
     NO_ERROR: 0,
-    checkFramebufferStatus: () => (state.incomplete ? 'INCOMPLETE' : 'FRAMEBUFFER_COMPLETE'),
-    blitFramebuffer: () => state.incomplete && (state.error = 1),
+    checkFramebufferStatus: () => (state.complete-- > 0 ? 'FRAMEBUFFER_COMPLETE' : 'INCOMPLETE'),
+    blitFramebuffer: () => state.calls.push('blitFramebuffer'),
+    readPixels: () => state.calls.push('readPixels'),
     bindFramebuffer: (_, framebuffer) => (state.screen = framebuffer === null),
   };
   const gl = new Proxy(known, {
@@ -38,16 +39,15 @@ test('a part made anew or ended leaves nothing of itself on the GPU, whatever wa
   const { gpu, state } = fakeGpu(4096);
   const before = state.alive.size;
   const held = gpu.holdings();
+  const atlas = (part, pages) =>
+    gpu.atlasFrom(part, 1, Array(pages).fill(new Uint8Array(1)), new Uint16Array(4), 1, new Uint8Array(64));
   const make = () => {
-    const part = held.renew('ground');
-    gpu.meshFrom(part, new MeshBuilder());
-    gpu.linesFrom(part, new LineBuilder());
-    gpu.boardsFrom(
-      part,
-      new BoardBuilder(),
-      gpu.atlasFrom(part, 1, [new Uint8Array(1)], new Uint16Array(4), 1, new Uint8Array(64)),
-    );
-    gpu.skyFrom(held.renew('sky'), { width: 1, height: 1, rgba: new Uint8Array(4) });
+    held.renew('ground', (part) => {
+      gpu.meshFrom(part, new MeshBuilder());
+      gpu.linesFrom(part, new LineBuilder());
+      gpu.boardsFrom(part, new BoardBuilder(), atlas(part, 1));
+    });
+    held.renew('sky', (part) => gpu.skyFrom(part, { width: 1, height: 1, rgba: new Uint8Array(4) }));
     const walls = {
       triangles: Int32Array.of(0, 0, 0),
       weights: new Float32Array(9),
@@ -56,13 +56,21 @@ test('a part made anew or ended leaves nothing of itself on the GPU, whatever wa
       cut: new Uint8Array(4),
     };
     const grid = { x0: 0, z0: 0, spacing: 1, nx: 2, nz: 2 };
-    gpu.terrainFrom(held.renew('terrain'), grid, new Float32Array(4), walls, null, new Uint8Array(0));
+    held.renew('terrain', (part) => gpu.terrainFrom(part, grid, new Float32Array(4), walls, null, new Uint8Array(0)));
   };
   make();
   const once = state.alive.size;
   assert.ok(once > before);
   make();
   assert.equal(state.alive.size, once);
+  // One that cannot be made leaves what it was to take the place of, and nothing of itself.
+  const drawn = [...state.alive];
+  const failing = (part) => {
+    gpu.meshFrom(part, new MeshBuilder());
+    atlas(part, 4097);
+  };
+  assert.throws(() => held.renew('ground', failing), RangeError);
+  assert.deepEqual([...state.alive], drawn);
   held.end('terrain');
   assert.ok(state.alive.size < once);
   held.end();
@@ -82,21 +90,33 @@ test('a picture too large along either side or in all makes nothing; one that fa
     assert.throws(() => gpu.renderOffscreen(width, height, () => assert.fail('drawn')), RangeError);
   assert.equal(state.made, before);
   const held = state.alive.size;
-  const failures = {
-    'the drawing': () => gpu.renderOffscreen(4, 2, () => assert.fail('drawn')),
-    'the GPU': () => gpu.renderOffscreen(4, 2, () => (state.error = 1)),
-    'its framebuffer': () => {
-      state.incomplete = true;
-      gpu.renderOffscreen(4, 2, () => assert.fail('drawn'));
-    },
+  const refused = /^The GPU cannot draw a picture of 4 × 2$/;
+  /** One picture asked for, `draw` its drawing: how far it went before it failed as `why`. */
+  const failed = (why, draw) => {
+    state.calls.length = 0;
+    assert.throws(() => gpu.renderOffscreen(4, 2, draw), { message: why });
+    assert.ok(state.screen, `${why}`);
+    assert.equal(state.alive.size, held, `${why}`);
+    return state.calls.join(' ');
   };
-  for (const [name, fail] of Object.entries(failures)) {
-    state.error = 0;
-    assert.throws(fail, Error, name);
-    assert.ok(state.screen, name);
-    assert.equal(state.alive.size, held, name);
+  const failing = () => {
+    throw new Error('the drawing');
+  };
+  assert.equal(failed('the drawing', failing), '');
+  assert.equal(
+    failed(refused, () => (state.error = 1)),
+    'blitFramebuffer readPixels',
+  );
+  // A framebuffer the GPU cannot draw into, the first or the second, is drawn into, copied and read by nothing.
+  state.error = 0;
+  for (const complete of [0, 1]) {
+    state.complete = complete;
+    assert.equal(
+      failed(refused, () => state.calls.push('drawn')),
+      '',
+    );
   }
-  Object.assign(state, { error: 0, incomplete: false });
+  Object.assign(state, { error: 0, complete: Infinity });
   assert.equal(gpu.renderOffscreen(4, 2, () => {}).length, 32);
   assert.ok(state.screen);
   assert.equal(state.alive.size, held);
