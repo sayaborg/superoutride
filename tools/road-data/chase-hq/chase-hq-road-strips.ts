@@ -11,9 +11,9 @@ import { partedStrips, type Material } from '../shared/road-surface.js';
 import { micrometre, simplified, stripElement } from '../shared/section-writing.js';
 import {
   arrangements,
-  compositeOf,
   drawnIntervals,
   narrowGround,
+  shownPieces,
   type FeatureEdge,
   type RoadPicture,
 } from '../shared/two-roads.js';
@@ -142,7 +142,7 @@ export function chaseHqRoadStrips({ picture, levels, lane, back, lanes, stretche
 
   // A road's picture as the TC0150ROD draws it at its nearest row, metres from its centre: an edge band, its body
   // over six lanes with the lines its body line draws (those beyond six lanes lie under its edges), an edge band. A
-  // road laid where it passes (`compositeOf`) draws its lines only within its body's sides, each clipped to them.
+  // road laid where it passes (`shownPieces`) draws its lines only within its body's sides, each clipped to them.
   const half = 3 * lane;
   const lines = picture.lines.filter((l) => l.left >= -half && l.right <= half);
   const road: RoadPicture = [
@@ -201,11 +201,13 @@ export function chaseHqRoadStrips({ picture, levels, lane, back, lanes, stretche
       (s) => edgesAt(s).flat(),
       (s) => {
         const clips = roads.map((r) => placed(r, s).clips);
-        const list = compositeOf(
+        const list = shownPieces(
           edgesAt(s),
           roads.map(() => road),
           levels,
-        ).map((i) => ({ ...i, clips }));
+        )
+          .filter((i) => i.paint !== 'surface')
+          .map((i) => ({ ...i, clips }));
         return { key: JSON.stringify(list), intervals: list };
       },
     );
@@ -224,11 +226,9 @@ export function chaseHqRoadStrips({ picture, levels, lane, back, lanes, stretche
     return [...drawnIntervals(regimes, across)].flatMap(({ interval, from, to }) => {
       if (interval.paint === 'edge' && !edges) return [];
       const [left, right] = [writtenAt(interval.left, interval.clips), writtenAt(interval.right, interval.clips)];
-      if (interval.paint === 'edge')
-        return parted(from, to, left, right, 'edge', null, frame, interval.left.road as 0 | 1);
-      const k = [feature(interval.left), feature(interval.right)].find((j) => j >= 2 && j < road.length - 2)!;
-      const pen = lines[Math.floor((k - 2) / 2)]!.pen;
-      return parted(from, to, left, right, pen, null, frame, interval.left.road as 0 | 1);
+      // The line a piece past the outer edge band and the body beside it is, each line's body after it.
+      const part = interval.paint === 'edge' ? 'edge' : lines[(interval.piece - 2) / 2]!.pen;
+      return parted(from, to, left, right, part, null, frame, interval.road as 0 | 1);
     });
   };
 

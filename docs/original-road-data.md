@@ -1291,7 +1291,7 @@ road A wins (MAME's description; another part's bit, its level not read, is refu
 beneath another's paint, each piece of each road's picture that shows (`shownPieces`) is where that road is drawn
 alone. Each line and band shown is a Strip between
 two features' edges held to lanes, or to a road laid where it passes, its edges on Boundaries (`compositeOf`,
-OUTRUN's and CHASE H.Q.'s roads not taken; `shownPieces`, CONTINENTAL CIRCUS's pit lanes), cut where the arrangement
+OUTRUN's roads not taken; `shownPieces`, CHASE H.Q.'s roads not taken and CONTINENTAL CIRCUS's pit lanes), cut where the arrangement
 changes (`arrangements`: every edge is straight between the lines' knots, the roads' ends and the road not taken's
 whole positions, its table's steps or a pit lane's knots, so the
 arrangement changes only where two edges cross,
