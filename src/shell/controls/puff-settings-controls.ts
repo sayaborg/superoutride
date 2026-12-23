@@ -12,7 +12,7 @@ import {
   type PuffThrowRecord,
 } from '../../content/puff-catalog.js';
 import { rgb555ToRgba, rgba, rgbaToRgb555, unpackRgba } from '../../image/rgb555.js';
-import { takeNumber } from './number-field.js';
+import { takeNumber } from '../dom.js';
 
 const KIND_FIELDS: readonly (readonly [label: string, key: keyof PuffMotion | keyof PuffLook, unit: string])[] = [
   ['Release', 'releaseDegrees', '°'],

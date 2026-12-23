@@ -181,7 +181,7 @@ function checkDirection(from, to) {
     );
   }
   // Tools share race and view compositions, never the browser shell; from the shell, every tool may use only
-  // its DOM lookup.
+  // its DOM helpers.
   if (from.startsWith('tools/'))
     assert.ok(!to.startsWith('src/shell/') || /^src\/shell\/dom\.[jt]s$/.test(to), `tool depends on shell: ${edge}`);
   assert.ok(!to.startsWith('dist/'), `source imports delivery output: ${edge}`);
