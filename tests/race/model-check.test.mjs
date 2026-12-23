@@ -57,7 +57,7 @@ const checked = [
   ],
 ];
 const holdBraking = tuningCheck(
-  PLAN_TOLERANCE,
+  (past) => Math.abs(past) <= PLAN_TOLERANCE,
   BRAKING_ALLOWANCES,
   checked.map(([id]) => id),
 );
@@ -143,7 +143,7 @@ for (const [id, entry] of checked) {
       plan += (v * dv * limits.inertia) / (limits.brakeLimit(1, 1, 1, 0) + limits.drag(v));
     holdBraking(
       id,
-      (tolerance) => Math.abs(distance / plan - 1) <= tolerance,
+      distance / plan - 1,
       `${id}: stopped in ${distance.toFixed(2)} m against the plan's ${plan.toFixed(2)} m`,
     );
   });

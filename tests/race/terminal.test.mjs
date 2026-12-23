@@ -101,7 +101,7 @@ const speedCaps = new Map(
   ]),
 );
 const fastest = [...speedCaps.keys()].reduce((a, b) => (speedCaps.get(b) > speedCaps.get(a) ? b : a));
-const holdRecovery = tuningCheck(1e-6, RECOVERY_ALLOWANCES, [...speedCaps.keys()]);
+const holdRecovery = tuningCheck((past) => past <= 1e-6, RECOVERY_ALLOWANCES, [...speedCaps.keys()]);
 
 for (const id of new Set([fastest, ...Object.keys(RECOVERY_ALLOWANCES)]))
   test(`${id} over the end of the road at its top speed recovers at rest before it, once`, async () => {
@@ -133,11 +133,7 @@ for (const id of new Set([fastest, ...Object.keys(RECOVERY_ALLOWANCES)]))
     assert.ok(recovered, 'never recovered');
     // At the 8 m backtrack, or past it by a tuning allowance.
     assert.ok(recovered.s < end, `${recovered.s - end}`);
-    holdRecovery(
-      id,
-      (past) => recovered.s >= end - 8 - past,
-      `${id} recovered ${(recovered.s - end).toFixed(4)} m from the end`,
-    );
+    holdRecovery(id, end - 8 - recovered.s, `${id} recovered ${(recovered.s - end).toFixed(4)} m from the end`);
     assert.ok(Math.abs(recovered.speed) < 1e-9, `${recovered.speed}`);
     // At rest, it stays before the end.
     for (let i = 0; i < 2 * 60; i++) {

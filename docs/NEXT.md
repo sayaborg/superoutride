@@ -494,9 +494,9 @@ model needs and how to start it are in [The sprite-road model](sprite-road-model
 VT-1 (K, 2026-11-29): the four-wheel racing vehicles share one tire and one suspension, and the two-wheelers the
 road cars' suspension and the default tire ([Racing vehicles](racing-vehicles.md)); K tunes them while playing.
 Four driving checks are provisional until K's tuning ends: MP4/4's and Ferrari 640's stops against the braking plan,
-the Lotus's top speed and its recovery before the road's end. Each is one tuning allowance, listed with what was
-measured (`tests/race/tuning-allowances.mjs`); an allowance fails once its vehicle meets the check's own bound again,
-and is removed then or decided again.
+the Lotus's top speed and its recovery before the road's end. Each is one tuning allowance, what the
+check measures of the vehicle as it is tuned (`tests/race/tuning-allowances.mjs`); an allowance fails once the check
+measures anything else, and is removed or decided again then.
 
 ## Stage TR — The brush tire
 
