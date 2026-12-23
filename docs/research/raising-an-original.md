@@ -41,7 +41,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 ## 1. The ROM set
 
 - Take MAME's parent set of the original, the version K names. Check every ROM in the zip against MAME's current list
-  for that set (`ROM_START` in its driver): name and CRC-32 (`research-set`), and size (`research-zip`). Record the set,
+  for that set (`ROM_START` in its driver): name, CRC-32 and size. Record the set,
   its MAME description and any ROM whose name or content differs (an older MAME's zip may name ROMs differently; a key
   file may differ).
 - Note the clones: regions, revisions, cabinets, bootlegs. Some hold other content (another course order, other
@@ -56,7 +56,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 
 - Identify the hardware (Hang-On / Space Harrier, Out Run, X, Y, …), its CPUs, which CPU holds which tables, and
   how the shared RAM maps between them.
-- Assemble each CPU's program from its ROMs (even and odd bytes interleaved, `research-image`); note mirrors.
+- Assemble each CPU's program from its ROMs (even and odd bytes interleaved); note mirrors.
 
 ## 3. Finding the tables
 

@@ -180,13 +180,12 @@ holds and links the section here that states its rule; this is their one map.
 - **The research** (`tools/research/`), which the [research tool](development.md#research-tools) runs and the road data
   tool does not: its entry (`research`), each original's dump and checks (in its directory, its `-dump`, `-ticks` and
   `-commands` modules), the ticks at one speed and the grades' frames on the Out Run hardware (`out-run-hardware/`:
-  `ticks`, `screen-frames`), a Z80's and a Z8002's instructions read as Zilog's manuals encode them, for the research
-  listings (`cpu/`: `z80-instructions`, `z8000-instructions`), the grades' pieces solved (`screen-pieces-commands`) by
+  `ticks`, `screen-frames`), the grades' pieces solved (`screen-pieces-commands`) by
   their measure and solve (`shared/`: `screen-measure`, `screen-solve`, `box-minimiser`), the laps on their models
   solved (`model-laps-commands`, `shared/`: `model-lap-solve`, `least-squares`), CISCO HEAT's camera and its
   screen's rows (`cisco-heat/`: `cisco-heat-camera`, `cisco-heat-screen-frames`),
-  the checks against the originals' ticks (`at-speed-commands`, `height-ticks-commands`, `goal-ticks-commands`,
-  `row-ticks-commands`), and the research aids, which read a ROM set's bytes for a description (`research-commands`).
+  and the checks against the originals' ticks (`at-speed-commands`, `height-ticks-commands`, `goal-ticks-commands`,
+  `row-ticks-commands`).
 
 ### An original's modules
 
