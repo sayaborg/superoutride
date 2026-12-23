@@ -1,7 +1,7 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "9cfb4af8403bd757b61ed1f4bf2569765bbdcb32a52ebcd7876e3b240c4b635e",
+  "courseBuildSha256": "6fb5ab83bfe4515903ea951a3d7f8879ec46d7a3bef123faaa52f924a041439e",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
   "racingLinesSha256": "f6666c7e614e56ba5a61ac5904b46646b4b3e009cfd1ed2b9fea723b0308b76e",
   "crossings": [],
@@ -12,8 +12,8 @@
       "initialSeconds": 59.22554935620281,
       "after": [
         ["new-york-CP", [53.27879910573788]],
-        ["washington-d-c-CP", [51.87595435498396]],
-        ["pittsburgh-CP", [59.60097405848825]]
+        ["washington-d-c-CP", [51.8759543549847]],
+        ["pittsburgh-CP", [59.600974058490664]]
       ]
     }
   ]
