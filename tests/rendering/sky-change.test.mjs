@@ -20,7 +20,7 @@ import { savedCourse } from '../course/saved-course.mjs';
 const LENGTH = 1000;
 const PAIR = { from: 0x001f, to: 0x7c00 };
 const { compile } = await savedCourse('outrun-a');
-const compileChanging = (pair = [100, 400]) =>
+const compileChanging = (pair = [100, 400], strips = (own, strip) => [...own, strip(PAIR)]) =>
   compile((document) => {
     const fork = document.sections.find((section) => section.id === 'coconut-beach-left');
     const knot = fork.environments.find((e) => e.background.image === 'outrun-gateway-sky');
@@ -35,18 +35,19 @@ const compileChanging = (pair = [100, 400]) =>
       const joint = joints.reduce((best, j) => (Math.abs(j.s - s) < Math.abs(best.s - s) ? j : best));
       return { joint: joint.id, offset: s - joint.s };
     };
-    fork.strips.push({
+    const strip = (color, left = null, right = null) => ({
       kind: 'strip',
       start: at(pair[0]),
       end: at(pair[1]),
-      left: null,
-      right: null,
-      color: PAIR,
+      left,
+      right,
+      color,
       material: null,
     });
+    fork.strips = strips(fork.strips, strip);
   });
-async function changingCourse() {
-  const course = requireLoaded(await compileChanging());
+async function changingCourse(...change) {
+  const course = requireLoaded(await compileChanging(...change));
   const builder = createCourseRoute(course.sections[0]);
   builder.hold(0, Infinity);
   return builder;
@@ -147,6 +148,44 @@ test("a color pair mixes in linear light by the change's share at each row's sta
       const mixed = linearToRgb555(...from.map((c, i) => c + p * (to[i] - c)));
       assert.equal(pixels[0], mixed, `the road at ${along} m (${depth} m ahead)`);
     }
+  }
+});
+
+test('only a layer and a distance whose color changes keeps its old colors, and every point mixes the same', async () => {
+  const [near, far, line] = [0x03e0, 0x2108, 0x7fff];
+  const flat = { from: near, to: near };
+  const pair = (color) => (typeof color === 'object' ? color : { from: color, to: color });
+  // The ground near and from 50 m ahead, and the line over it; then which of the three hold a change.
+  for (const [ground, distant, over, changes] of [
+    [near, PAIR, line, [false, true, false]],
+    [flat, far, PAIR, [false, false, true]],
+  ]) {
+    const { route } = await changingCourse([100, 400], (own, strip) => [
+      strip({ near: ground, far: [{ beyond: 50, color: distant }] }),
+      ...own.filter((s) => s.material !== null && s.kind === 'strip').map((s) => ({ ...s, color: null })),
+      strip(over, -1, 1),
+    ]);
+    const fork = route.occurrences.find((o) => o.section.id === 'coconut-beach-left');
+    const { under, colorFrom, environments } = fork.section.appearance;
+    assert.deepEqual(
+      [...under.map((band) => band.colorFrom), colorFrom].map((from) => from !== null),
+      changes,
+    );
+    const visual = createCourseRouteVisualReaders(route).read();
+    const knot = fork.start + environments.find((e) => e.transition === LENGTH).at.s;
+    const linear = (rgb555) => [rgb555 >> 10, (rgb555 >> 5) & 31, rgb555 & 31].map(rgb555LinearChannel);
+    for (const along of [101, 250, 399])
+      for (const [depth, lateral, color] of [
+        [0, 5, ground],
+        [150, 5, distant],
+        [0, 0, over],
+        [150, 0, over],
+      ]) {
+        const pixels = new Uint16Array(1);
+        visual.ground.sampleSpan(pixels, 0, 1, knot + along, pointLaterals(lateral), depth, createStripRenderMetrics());
+        const [from, to] = [linear(pair(color).from), linear(pair(color).to)];
+        assert.equal(pixels[0], linearToRgb555(...from.map((c, i) => c + (along / LENGTH) * (to[i] - c))));
+      }
   }
 });
 
