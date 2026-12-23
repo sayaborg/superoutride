@@ -1,4 +1,4 @@
-import { type Writable } from './writable.js';
+import type { Writable } from './writable.js';
 export interface Vec3 {
   readonly x: number;
   readonly y: number;

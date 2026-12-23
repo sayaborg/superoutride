@@ -68,13 +68,13 @@ import type { ObjectPlacement } from './outrun-scenery.js';
 import { BACK_WIDTH, PIXEL_ASPECT } from '../sega-16/display.js';
 import { ROAD_HALF } from '../out-run-hardware/constants.js';
 import { courseDocument, type SectionBody } from '../shared/course-writing.js';
-import {
-  type StripElementDocument,
-  type CourseGateDocument,
-  type Lateral,
-  type LaneDocument,
-  type BoundaryDocument,
-  type CoursePosition,
+import type {
+  StripElementDocument,
+  CourseGateDocument,
+  Lateral,
+  LaneDocument,
+  BoundaryDocument,
+  CoursePosition,
 } from '../../../src/course/course-document.js';
 import { UNIT_METRES } from './outrun-cross-section.js';
 

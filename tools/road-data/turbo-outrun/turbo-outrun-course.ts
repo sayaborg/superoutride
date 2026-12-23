@@ -95,12 +95,12 @@ import { fidelityReport, gradeReport, round1, round3, OriginalOutputs, type Conv
 import { ROAD_HALF } from '../out-run-hardware/constants.js';
 import { courseDocument, type SectionBody } from '../shared/course-writing.js';
 import type { PiecewiseLinear } from '../shared/piecewise-linear.js';
-import {
-  type Lateral,
-  type StripElementDocument,
-  type CourseGateDocument,
-  type LaneDocument,
-  type WeatherDocument,
+import type {
+  Lateral,
+  StripElementDocument,
+  CourseGateDocument,
+  LaneDocument,
+  WeatherDocument,
 } from '../../../src/course/course-document.js';
 
 /** The conversion's version, recorded in the specification beside the course it wrote. */

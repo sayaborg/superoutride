@@ -6,7 +6,7 @@ import { minimiseInBox, type BoxOptions, type BoxResult, type CostWithGradient }
 import { LOOK_PLACES, SAME_GRADE, SAME_HEIGHT } from '../../road-data/shared/shared-constants.js';
 import { contractUnmet } from '../../road-data/shared/conversion-errors.js';
 import { round } from '../../road-data/shared/screen-pieces.js';
-import { type Measure } from './screen-measure.js';
+import type { Measure } from './screen-measure.js';
 
 /**
  * The flattest road's solve's constants, each with its reason. A bound is met within `BOUND_TOLERANCE` of its unit (the

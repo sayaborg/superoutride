@@ -22,7 +22,7 @@ import {
   type LinearPiece,
 } from '../shared/piecewise-linear.js';
 import { pathHeadings, type HeadingTable } from '../shared/heading-plan.js';
-import { type ForkStretch, type Parting, type Stage, type Stretch } from './outrun-road.js';
+import type { ForkStretch, Parting, Stage, Stretch } from './outrun-road.js';
 import { widthRate, type ProgramClock } from '../out-run-hardware/clock.js';
 import {
   roadWidths,

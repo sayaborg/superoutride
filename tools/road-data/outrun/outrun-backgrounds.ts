@@ -6,7 +6,7 @@
 import { romDiffers } from '../shared/conversion-errors.js';
 import { long, sword, word } from '../cpu/program-words.js';
 import { paletteRgb555 } from '../out-run-hardware/road-tables.js';
-import { type SkyBands } from '../shared/sky-baking.js';
+import type { SkyBands } from '../shared/sky-baking.js';
 import type { Stage } from './outrun-road.js';
 import {
   BACK_PAGES,

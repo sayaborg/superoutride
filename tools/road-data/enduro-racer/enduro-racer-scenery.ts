@@ -5,7 +5,7 @@
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long } from '../cpu/program-words.js';
-import { type PictureUse } from './enduro-racer-boards.js';
+import type { PictureUse } from './enduro-racer-boards.js';
 import { ZOOM_UNIT } from './enduro-racer-constants.js';
 import {
   itemRules,

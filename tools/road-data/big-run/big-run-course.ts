@@ -69,7 +69,7 @@ import {
   stageGrid,
   TICK_SECONDS,
 } from './big-run-road.js';
-import { type HeldStretch, type RoadNumber } from '../jaleco/road-tables.js';
+import type { HeldStretch, RoadNumber } from '../jaleco/road-tables.js';
 import { roadsTogether } from '../jaleco/road-plan.js';
 
 export const BIG_RUN_CONVERSION_VERSION = 33;

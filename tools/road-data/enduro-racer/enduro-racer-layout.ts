@@ -30,11 +30,11 @@ import {
   spriteElement,
   stripElement,
 } from '../shared/section-writing.js';
-import { type Colors } from '../out-run-hardware/road-tables.js';
-import { type BackgroundChange, type Ford } from './enduro-racer-road.js';
+import type { Colors } from '../out-run-hardware/road-tables.js';
+import type { BackgroundChange, Ford } from './enduro-racer-road.js';
 import { gridReach, startGate, type GridStand, type StartGrids } from '../shared/grid-rule.js';
-import { type CrossSection } from './enduro-racer-cross-section.js';
-import { type ObjectSpot } from './enduro-racer-scenery.js';
+import type { CrossSection } from './enduro-racer-cross-section.js';
+import type { ObjectSpot } from './enduro-racer-scenery.js';
 import { CYCLE, inStage3 } from './enduro-racer-screen.js';
 import {
   FORD_MATERIAL,
@@ -46,11 +46,11 @@ import {
   COURSE_ID,
 } from './enduro-racer-constants.js';
 import { courseDocument, type SectionBody } from '../shared/course-writing.js';
-import {
-  type StripElementDocument,
-  type CourseGateDocument,
-  type LaneDocument,
-  type CoursePosition,
+import type {
+  StripElementDocument,
+  CourseGateDocument,
+  LaneDocument,
+  CoursePosition,
 } from '../../../src/course/course-document.js';
 /**
  * The road's colors a stretch shows: its surface's band A and band B, out to the edge bands' outer edges. The original

@@ -1,6 +1,6 @@
 import type { StripEdgeLine } from '../strip-slabs.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
-import { type Lateral, type CoursePosition, type SectionDocument } from '../course-document.js';
+import type { Lateral, CoursePosition, SectionDocument } from '../course-document.js';
 import type { CompiledCoursePosition } from '../course-geometry.js';
 import { boundaryEdgeAt, courseBoundaryAt, type CompiledBoundary } from '../course-boundaries.js';
 import { courseLineOf, type CompiledLanes, type CourseLines } from '../course-lanes.js';

@@ -15,13 +15,7 @@ import {
 } from './top-speed-boards.js';
 import type { TopSpeedHit } from './top-speed-objects.js';
 import { STANDING_CURVE, type TopSpeedReads } from './top-speed-reads.js';
-import {
-  type BankThing,
-  type FlatThing,
-  type PostThing,
-  type SpawnedRun,
-  type StandingThing,
-} from './top-speed-spawned.js';
+import type { BankThing, FlatThing, PostThing, SpawnedRun, StandingThing } from './top-speed-spawned.js';
 import { BIG_SPRITE } from './top-speed-sprites.js';
 import { FIXED_WIDTH, pixelLaterals, SCREEN_WIDE, topHeldHeight } from './top-speed-things.js';
 

@@ -9,7 +9,7 @@ import { boardName, standsByEdge, type BoardUse } from './outrun-boards.js';
 import { paletteName } from '../shared/pixel-grid.js';
 import { readStartWidth } from './outrun-cross-section.js';
 import { readSceneryType } from './outrun-road.js';
-import { type SceneryPoint } from '../out-run-hardware/road-tables.js';
+import type { SceneryPoint } from '../out-run-hardware/road-tables.js';
 import { farUp } from '../out-run-hardware/hills.js';
 import { approached } from '../out-run-hardware/object-approach.js';
 import { phaseUnit, type ProgramClock } from '../out-run-hardware/clock.js';

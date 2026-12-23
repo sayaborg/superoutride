@@ -1,5 +1,5 @@
 import type { PlanCoordinateReader } from '../../course/geometry/plan-coordinate.js';
-import { type Writable } from '../../core/writable.js';
+import type { Writable } from '../../core/writable.js';
 import type { ProfileReader } from '../../course/geometry/profile.js';
 import type { Footing, SurfaceMapReader } from '../../course/vehicle-world.js';
 import type { SurfaceMaterial } from '../../course/surface-material.js';
