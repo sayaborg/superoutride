@@ -7,14 +7,7 @@ import { round1 } from '../shared/conversion.js';
 import { colorStretches, joinedChanges } from '../shared/color-stretches.js';
 import { pictureShown } from '../shared/sky-baking.js';
 import { rgb555Of } from '../taito/palette.js';
-import {
-  lookChanges,
-  placedStretches,
-  type RecordLook,
-  skyChangeRecord,
-  skyChanges,
-  wipeTicks,
-} from './top-speed-backgrounds.js';
+import { lookChanges, placedStretches, type RecordLook, skyChanges, wipeTicks } from './top-speed-backgrounds.js';
 import { OVERPASS } from './top-speed-objects.js';
 import type { TopSpeedPlaced } from './top-speed-placed.js';
 import { RECORD_METRES } from './top-speed-plan.js';
@@ -97,29 +90,27 @@ function darkPlaces(
 /**
  * Course `road`'s looks: its start's sky and colors, then each record whose sky (its pictures or its color set) or the
  * road's and ground's colors in force (its color set's and field's) differ from the record's before, from its start over
- * the longer of the bands' wipe and the colors' fade at top speed without the nitro, the colors held at a sky change's
- * record and the one after it (M 0x4752 to 0x482E); changes that overlap joined (`joinedChanges`).
+ * the longer of the bands' wipe and the colors' fade at top speed without the nitro (`fieldsInForce`); changes that overlap joined (`joinedChanges`).
  */
 export function topSpeedLooks(reads: TopSpeedReads, road: TopSpeedRoad, own: TopSpeedPlaced['own']) {
   const { main, colorSet, roadColors, ground } = reads;
-  const { records, back, length, recordOf } = road;
+  const { records, changesSky, inForce, back, length, recordOf } = road;
   const { tunnels, under, dark } = darkPlaces(reads, road, own);
   const recordSkies = skyChanges(main, records);
-  const skyChange = skyChangeRecord(main);
   const colorsOf = ({ set, scene }: SceneColors) => [roadColors.surface(set, scene), ground(set, scene)];
   const sceneOf = (i: number): SceneColors => {
-    const { stage, section, record } = records[i]!;
+    const { stage, section, record } = records[inForce[i]!]!;
     return { set: colorSet(stage, section), scene: record.scene };
   };
-  const looks = records.map((r, i): RecordLook => {
+  const looks = records.map((_, i): RecordLook => {
     const { a, b, set } = [...recordSkies].reverse().find((c) => c.record <= i)!;
-    return { a, b, sky: set, colors: colorsOf(sceneOf(i)), holds: skyChange(r.record.scene) };
+    return { a, b, sky: set, colors: colorsOf(sceneOf(i)) };
   });
   const changes = lookChanges(looks, wipeTicks(main), fadeTicks(main));
   const joined = joinedChanges(
-    changes.map(({ record, colors }) => {
+    changes.map(({ record }) => {
       const { a, b, sky } = looks[record]!;
-      return { a, b, sky, ...sceneOf(colors) };
+      return { a, b, sky, ...sceneOf(record) };
     }),
     changes
       .slice(1)
@@ -163,8 +154,8 @@ export function topSpeedLooks(reads: TopSpeedReads, road: TopSpeedRoad, own: Top
     read: {
       pictures: recordSkies.flatMap((c) => [`horizon ${c.a}`, `clouds ${c.b}`]),
       sets: recordSkies.map((c) => c.set),
-      colors: looks.flatMap((look, i) => (i === 0 || !(look.holds || looks[i - 1]!.holds) ? [look.colors.join()] : [])),
-      changes: looks.filter((look, i) => look.holds && i + 1 < looks.length).length,
+      colors: looks.map((look) => look.colors.join()),
+      changes: changesSky.slice(0, -1).filter(Boolean).length,
       overpasses: records.filter((r) => r.record.event === OVERPASS).length,
     },
     shown: {

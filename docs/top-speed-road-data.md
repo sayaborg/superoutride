@@ -258,9 +258,11 @@ its parameter is 0 or 0x50 or more, its first half where it is 0x48 to 0x4F and 
 to 0x5934), so that a tunnel runs from the middle of its first record to the middle of its last.
 
 Its ground is one material each side by its ground color and the color's alternate shade, each component 3 more
-(M 0x470C), by the shared rule ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)): the
-color the table at M 0xBA6C0's, 8 bytes a color set from set 1 and a word by the record's field's low two bits
-(M 0x47D6 to 0x47F2), its two shades read as one (`groundAlong`), no ground reading as `WATER`. The color set is the sky's (`colorSets`, [Its skies](#its-skies)).
+(M 0x470C), by the shared rule ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)), read in
+the first stage's color set, the day's, the later sets being the same four grounds (`GRASS`, `DIRT`, `ASPHALT`, `SAND`)
+as the day ends: the color the table at M 0xBA6C0's, 8 bytes a color set from set 1 and a word by the record's field's low two bits
+(M 0x47D6 to 0x47F2), its two shades read as one (`groundAlong`), the field the one in force
+(`fieldsInForce`: a sky change's record and the one after it keep the one before's), no ground reading as `WATER`. The color set is the sky's (`colorSets`, [Its skies](#its-skies)).
 
 ## Its road picture
 
