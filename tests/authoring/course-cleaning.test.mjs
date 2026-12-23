@@ -138,6 +138,7 @@ test('a report of the most stations and Boundaries is plotted', () => {
     samples,
     sprites: [],
     environments: [],
+    segments: [{ index: 0, curvature: 0, start: 0, end: 4096 }],
   });
   for (const plot of Object.values(plots)) assert.doesNotMatch(plot, /NaN|Infinity/);
 });
