@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  colourSteps,
   LAST_SKY_SET,
   rowEntries,
   SHOWN_SKY_LAYER,
@@ -190,4 +191,43 @@ test("a stage's sky fades from its position over 96 ticks, over layer 0 and in S
   assert.equal(shownSkyFade(main, 4, 500000), null);
   writer(main).put(0xef82, [0x3d7c, 0x0500, 0x0054]);
   assert.throws(() => skyFade(main, 0), /fade/);
+});
+
+test("a right angle's colors follow its own mark, where the next one's turn begins before it", () => {
+  const main = mainProgram();
+  const { put, long } = writer(main);
+  const [stage, corners, colors] = [4, 0x10800, 0x18000];
+  put(0xf00a, [0x6100, 0xef62 - 0xf00c + 0x10000, 0x6100, 0xf21c - 0xf010]);
+  put(0xedd2, [0x43fa, corners - 0xedd4]);
+  put(0xedf0, [0x06b9, 0x0000, 0x0004, 0x000f, 0x4ca0]);
+  for (const at of [0xf012, 0xf21c]) put(at, [0x4a79, 0x000f, 0x0022, 0x6600, 0x000e, 0x0c79, 2, 0x000f, 0x011a]);
+  put(0xf236, [0x4aa8, 0x0002, 0x6b00]);
+  put(0xf244, [0xb0a8, 0x0002]);
+  put(0xf3e4, [0x06ae, 0x0000, 10, 0x0020]);
+  put(0xf20c, [0x06ae, 0x0000, 10, 0x002a]);
+  put(0xf068, [0x0441, 14]);
+  put(0x6260, [0x33fc, 0x0001, 0x000f, 0x025e]);
+  put(0x61f6, [0x0680, 0x0000, 0x4e20]);
+  put(0xf264, [0x3d7c, 0x0930, 0x0024]);
+  put(0xf286, [0x3d7c, 0x0188, 0x0024]);
+  put(0xf12e, [0x0c47, 1]);
+  // No position list; two corners' records, each its own color throughout.
+  long(LIST + 0x100 + 4 * stage + 4 + 2, 0x80000000);
+  long(corners + 4 * stage, corners + 0x100);
+  for (const k of [0, 1]) {
+    put(corners + 0x100 + 10 * k, [0]);
+    long(corners + 0x100 + 10 * k + 6, colors + 0x1000 * k);
+    put(colors + 0x1000 * k, Array(84 * 14).fill(raw(9 + k, 0, 0)));
+  }
+  put(corners + 0x100 + 20, [0xffff]);
+  // The marks 14,000 positions apart, less than the 20,000 a turn begins ahead of its mark.
+  const [first, second] = [40000, 54000];
+  const { steps, taken } = colourSteps(main, stage, [first, second], 160, 100000);
+  assert.equal(taken.length, 2);
+  const shown = (at) => steps.findLast((s) => s.at <= at).palettes.map((layer) => layer[1][0]);
+  const [one, two] = [9, 10].map((k) => rgb555Of(raw(k, 0, 0)));
+  // Each over both layers once its own turn has ended; the next's over layer 0 alone while its turn runs.
+  assert.deepEqual(shown(first + 42 * 160), [one, one]);
+  assert.deepEqual(shown(second - 160), [two, one]);
+  assert.deepEqual(shown(second + 42 * 160), [two, two]);
 });
