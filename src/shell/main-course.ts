@@ -80,17 +80,8 @@ function nextTask(): Promise<void> {
  */
 async function startPage(): Promise<void> {
   const canvas = mustGet<HTMLCanvasElement>('game');
-  // Text outside the frame: the product shows the PRE-RACE card and LOAD FAILED inside it, so this appears only with DEV, or when
-  // the page itself cannot start and the frame cannot draw text.
-  const createStatus = () => {
-    const element = document.createElement('p');
-    element.setAttribute('role', 'status');
-    // Its Retry is UI: a touch on it starts no driving or menu touch and keeps the browser's click.
-    element.setAttribute('data-driving-input', 'ignore');
-    canvas.insertAdjacentElement('afterend', element);
-    return element;
-  };
-
+  // What the page itself says until the frame can write text, with its Retry (index.html).
+  const opening = mustGet('opening');
   // Set once the frame can write text: how a startup that fails then shows it.
   let startupFailed: ((error: unknown) => void) | null = null;
   try {
@@ -107,7 +98,13 @@ async function startPage(): Promise<void> {
       if (await isOriginalsBuild()) mustGet('dev-panel').querySelector('summary')!.prepend('LOCAL ORIGINALS · ');
     }
     // With DEV, a loading run and a failure's reason with Retry also show outside the frame.
-    const status = dev ? createStatus() : null;
+    const status = dev ? document.createElement('p') : null;
+    if (status) {
+      status.setAttribute('role', 'status');
+      // Its Retry is UI: a touch on it starts no driving or menu touch and keeps the browser's click.
+      status.setAttribute('data-driving-input', 'ignore');
+      canvas.insertAdjacentElement('afterend', status);
+    }
     // The startup's one counted reading: its files are decided from the manifest before reading starts, and its work
     // runs in the run assembly's slices, so the frame loop and input run between them. LOADING shows its progress.
     const slices = createWorkSlices(LOADING_SLICE_MILLISECONDS, () => performance.now(), nextTask);
@@ -128,6 +125,7 @@ async function startPage(): Promise<void> {
       render() {},
     });
     // From here the frame writes text: a startup that fails shows LOAD FAILED in it, whose RETRY and BACK reload.
+    opening.remove();
     startupFailed = (error) => {
       console.error('Course could not start', error);
       const reload = () => location.reload();
@@ -412,14 +410,10 @@ async function startPage(): Promise<void> {
     urlRequest();
   } catch (error) {
     if (startupFailed) return startupFailed(error);
-    // The page itself could not start before the frame could write text: its reason and a reload show outside it.
+    // The page itself could not start before the frame could write text: it says why beside its Retry.
     console.error('Course could not start', error);
-    const status = createStatus();
-    status.textContent = `Course could not start: ${error instanceof Error ? error.message : String(error)} `;
-    const retry = document.createElement('button');
-    retry.textContent = 'Retry';
-    retry.onclick = () => location.reload();
-    status.append(retry);
+    opening.querySelector('span')!.textContent =
+      `Course could not start: ${error instanceof Error ? error.message : String(error)}`;
   }
 }
 

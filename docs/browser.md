@@ -143,7 +143,9 @@ the row that requested it: SELECT VEHICLE, or TITLE for a run the URL or a DEV c
 reason is not drawn, since it may hold characters without text tiles: it goes to the console and, with `dev=1`, to a
 status element outside the frame, which also shows `Loading course…` while a run loads. Without `dev=1` nothing shows
 outside the frame, except when the page cannot start before the frame can write text (its manifest or text tiles
-cannot be read): then its reason and a Retry that reloads the page show outside the frame. The run screen holds the run and its state: running, paused (manual PAUSE)
+cannot be read): the page says from the start, by itself, that it is opening, with a Retry that reloads it
+([Browser tool](development.md#browser-tool)); the game takes that away once the frame can write text, and puts the
+reason in its place when it cannot. The run screen holds the run and its state: running, paused (manual PAUSE)
 or finished (the run reached RESULT). The run runs only while neither holds: paused and finished advance no race,
 and driving input and sound stop, so no touch indicator is drawn. Every
 frame still draws the scene. While paused, the PAUSE menu is drawn over the stopped frame, which is first halved to

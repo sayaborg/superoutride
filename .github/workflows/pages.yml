@@ -59,7 +59,7 @@ jobs:
           BUILD_ID: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p "_site/build/${BUILD_ID}"
-          cp index.html course-viewer.html build-entry.js _site/
+          cp index.html course-viewer.html _site/
           cp styles.css "_site/build/${BUILD_ID}/styles.css"
           # Each page names this build: what it opens and its style sheet. The check below finds none that does not.
           sed -i "s|\./dist/|./build/${BUILD_ID}/|g; s|\./styles.css|./build/${BUILD_ID}/styles.css|" _site/*.html

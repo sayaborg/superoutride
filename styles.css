@@ -85,6 +85,16 @@ body {
   image-rendering: crisp-edges;
 }
 
+/* What the page says until the game can write in its frame, over the still black frame. */
+#opening {
+  position: fixed;
+  inset: auto 0 calc(8px + env(safe-area-inset-bottom));
+  margin: 0;
+  text-align: center;
+  color: #b7cbd5;
+  font-size: 12px;
+}
+
 .mobile-selector-zone {
   grid-column: 1 / -1;
   grid-row: 1;
