@@ -1,3 +1,4 @@
+import { extendedColumn } from '../../src/image/sprite.js';
 import type { BoardQuad, BoardRecord } from './viewer-boards.js';
 
 /**
@@ -31,7 +32,10 @@ export function pickBoard(
             quad.texels[2 * b + 1]! * hit.u +
             quad.texels[2 * c + 1]! * hit.v;
         const level = record.image.levels[0]!;
-        const x = Math.min(level.width - 1, Math.max(0, Math.floor(u))),
+        // The column within the quad's own, as the picture continues there.
+        const [u0, u1] = [quad.texels[0]!, quad.texels[2]!];
+        const column = Math.min(Math.ceil(u1) - 1, Math.max(Math.floor(u0), Math.floor(u)));
+        const x = extendedColumn(column, level.width, record.image.extend ?? {}),
           y = Math.min(level.height - 1, Math.max(0, Math.floor(v)));
         if (!level.pattern.indexAt(y * level.width + x)) continue;
         best = { record, lying: quad.lying, distance: hit.t };

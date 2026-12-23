@@ -2,6 +2,7 @@ import {
   createSpritePalette,
   spriteFolds,
   SPRITE_SOURCE_TEXELS_PER_METER,
+  type SpriteExtend,
   type SpriteFrame,
   type CourseImage,
 } from '../../src/image/sprite.js';
@@ -20,7 +21,7 @@ import { courseLimits, rgb555Bytes } from './viewer-surfaces.js';
  * picture is one flat board at its base point; the rows on and above its anchor stand in the cross section at its
  * station, facing the coming cars, and the rows below fold at the anchor toward −s onto the lying plane, the road's
  * plane at that station (tilted to its grade, level across), and a picture that all lies lies whole on it about its
- * anchor; a band repeats sideways in the game's direction to the edge of the drawn ground, each repetition folding
+ * anchor; a band continues sideways in the game's direction to the edge of the drawn ground, one board a side, folding
  * alike; every picture with a shadow casts it flat on the lying plane on the road beneath it.
  */
 
@@ -55,12 +56,13 @@ export interface BoardRecord {
   readonly form: BoardForm;
   /** The road's height at its station, which the height scale stretches: what stands keeps its own height above it. */
   readonly road: number;
-  /** The picture and its continuation's repetitions, the picture first: each its lateral offset and the columns it shows. */
-  readonly copies: readonly { readonly offset: number; readonly u0: number; readonly u1: number }[];
   readonly quads: BoardQuad[];
 }
 
-/** One drawn quad: four corners (12 values), its master texels (8 values), whether it lies and the mesh it is of. */
+/**
+ * One drawn quad: four corners (12 values), its master texels (8 values; past the picture's columns where it continues,
+ * `extendedColumn`), whether it lies and the mesh it is of.
+ */
 export interface BoardQuad {
   readonly corners: number[];
   readonly texels: number[];
@@ -101,7 +103,10 @@ export const LYING_MESHES = ['lying', 'bandLying', 'movableLying'] as const;
 export interface BoardTextures {
   readonly size: number;
   readonly pages: Uint8Array[];
-  /** `FRAME_TABLE_WIDTH` columns of 4 unsigned shorts a row: (x, y, page, 0) then (width, height, 0, 0). */
+  /**
+   * `FRAME_TABLE_WIDTH` columns of 4 unsigned shorts a row: (x, y, page, 0) then (width, height, left, right), the last two
+   * the columns it repeats beyond each side (`SpriteExtend`), 0 for none.
+   */
   readonly frames: Uint16Array;
   readonly palettes: Uint8Array;
 }
@@ -214,12 +219,12 @@ export function buildBoards(
   const frameRows: number[] = [];
   const frames = new Map<SpriteFrame, number>();
   /** A picture's (or a shadow's) frame in the atlas: its frame table row. */
-  const placeFrame = (frame: SpriteFrame) => {
+  const placeFrame = (frame: SpriteFrame, { left = 0, right = 0 }: SpriteExtend = {}) => {
     let row = frames.get(frame);
     if (row !== undefined) return row;
     row = frameRows.length / (FRAME_TABLE_WIDTH * 4);
     const entry = atlas.place(frame);
-    frameRows.push(entry.x, entry.y, entry.page, 0, frame.width, frame.height, 0, 0);
+    frameRows.push(entry.x, entry.y, entry.page, 0, frame.width, frame.height, left, right);
     frames.set(frame, row);
     return row;
   };
@@ -287,7 +292,7 @@ export function buildBoards(
       });
       const world = transformPlanarPoint(placed.worldFromSection, native);
       const base = [world.x - layout.origin.x, native.y + placed.occurrence.heightOrigin, world.z - layout.origin.z];
-      const table = placeFrame(frame);
+      const table = placeFrame(frame, image.extend);
       const palette = paletteOf(image, sprite.instance.palette);
       const fold = frame.anchorY + 0.5;
       const tint = [...BOARD_FORMS[form].color, 255];
@@ -298,10 +303,10 @@ export function buildBoards(
       // Rows that lie: a picture that all lies (`lies`) lies whole about its anchor; any other folds below it.
       const lies = image.lies === true;
       const lyingFrom = lies ? 0 : Math.max(0, fold);
-      // Master texel (u, v) of the repetition `offset` metres across: standing above the fold, or lying on the lying
+      // Master texel (u, v): standing above the fold, or lying on the lying
       // plane, rows above the anchor toward +s and rows below it toward −s.
-      const point = (offset: number, u: number, v: number, lying: boolean) => {
-        const across = offset + (u - frame.anchorX - 0.5) / TEXELS;
+      const point = (u: number, v: number, lying: boolean) => {
+        const across = (u - frame.anchorX - 0.5) / TEXELS;
         const p = [base[0]! + across * planes.across[0]!, base[1]!, base[2]! + across * planes.across[2]!];
         if (!lying) p[1] = p[1]! + (fold - v) / TEXELS;
         else for (let c = 0; c < 3; c++) p[c] = p[c]! - ((v - fold) / TEXELS) * planes.along[c]!;
@@ -335,51 +340,33 @@ export function buildBoards(
           outlines[mesh].segment(p, q, fold ? FOLD : OUTLINE, lying ? p[1]! : road, lying ? q[1]! : road);
         }
       };
-      // Its continuation's repetitions: on each side it continues, its outermost columns there repeated outward, to the
-      // drawn ground's edge at its station, a partial one keeping its part nearer the picture.
-      const copies = [{ offset: 0, u0: 0, u1: frame.width }];
-      for (const side of [-1, 1] as const) {
-        const unit = side > 0 ? image.extend?.right : image.extend?.left;
-        if (!unit) continue;
-        const period = unit / TEXELS;
-        const edge = groundEdge(placed, s, displayWidth, side, slab);
-        const near = side > 0 ? (frame.width - frame.anchorX - 0.5) / TEXELS : (frame.anchorX + 0.5) / TEXELS;
-        for (let k = 1; k < 100000; k++) {
-          const start = l + side * (near + (k - 1) * period);
-          const room = (edge - start) * side;
-          if (room <= 0) break;
-          const shown = Math.min(unit, room * TEXELS);
-          copies.push(
-            side > 0
-              ? { offset: k * period, u0: frame.width - unit, u1: frame.width - unit + shown }
-              : { offset: -k * period, u0: unit - shown, u1: unit },
-          );
-          if (room < period) break;
-        }
-      }
-      copies.forEach((copy, k) => {
-        const { u0, u1 } = copy;
+      // The columns drawn: the picture's own, and on each side it continues, those from its edge to the drawn ground's at
+      // its station.
+      const reach = (side: 1 | -1) =>
+        (groundEdge(placed, s, displayWidth, side, slab) - l) * TEXELS + frame.anchorX + 0.5;
+      const spans = [
+        [0, frame.width],
+        ...(image.extend?.left ? [[reach(-1), 0]] : []),
+        ...(image.extend?.right ? [[frame.width, reach(1)]] : []),
+      ] as [number, number][];
+      spans.forEach(([u0, u1], k) => {
+        if (u1 <= u0) return;
         const standing = movable ? 'movableStanding' : k ? 'bandStanding' : 'standing',
           lying = movable ? 'movableLying' : k ? 'bandLying' : 'lying';
         // The rows on and above the anchor stand, unless all of it lies.
         if (!lies && fold > 0) {
           const v1 = Math.min(frame.height, fold);
-          const corners = [
-            point(copy.offset, u0, 0, false),
-            point(copy.offset, u1, 0, false),
-            point(copy.offset, u0, v1, false),
-            point(copy.offset, u1, v1, false),
-          ];
+          const corners = [point(u0, 0, false), point(u1, 0, false), point(u0, v1, false), point(u1, v1, false)];
           quad(standing, corners, [u0, 0, u1, 0, u0, v1, u1, v1], false);
         }
         // The rows below it lie, folded toward −s; all of them for a picture that all lies.
         if (lies || spriteFolds(image)) {
           const v0 = lyingFrom;
           const corners = [
-            point(copy.offset, u0, v0, true),
-            point(copy.offset, u1, v0, true),
-            point(copy.offset, u0, frame.height, true),
-            point(copy.offset, u1, frame.height, true),
+            point(u0, v0, true),
+            point(u1, v0, true),
+            point(u0, frame.height, true),
+            point(u1, frame.height, true),
           ];
           quad(lying, corners, [u0, v0, u1, v0, u0, frame.height, u1, frame.height], true);
         }
@@ -431,7 +418,6 @@ export function buildBoards(
         movable,
         form,
         road,
-        copies,
         quads,
       });
     });

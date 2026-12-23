@@ -324,8 +324,8 @@ one flat board that does not bend:
   lying plane; the ground within its outline is drawn at half brightness, as the
   game draws it, once however many shadows overlap.
 - **Boards continuing sideways** (`extend`) continue within their plane toward each side they name, their outermost
-  columns repeating, and stop at the edge of the ground drawn at their station (the outer edge of its opaque colors, or the
-  display width where that cuts it). The picture itself is always drawn; each repetition folds as above.
+  columns repeating as the game repeats them (`extendedColumn`), one board a side however far, and stop at the edge of the ground drawn at their station (the outer edge of its opaque colors, or the
+  display width where that cuts it). The picture itself is always drawn; its continuation folds as above.
 - **Ground.** The resolved Strips are drawn as they are, as cross sections along s; transparent ones are not drawn.
   The ground within the course limits is always drawn, and beyond them out to the display width, which the page sets.
   Where ground from two parts of the course lies at one place and one height, the ground nearer its own course limit
@@ -459,8 +459,8 @@ Layers turn on and off one by one: the ground (colors or materials, beyond the l
 beyond it), the road (centreline and distances, lanes, Boundaries, the plan's straights and arcs with their radii, the
 profile's PVIs, vertical curves and grades, whose colors step at ±20 % and ±25 %), the course limits (as translucent
 curtains), the boards (standing rows, lying rows, pictures that all lie
-among them, boards repeating sideways, movable objects, the contact lines, base points, and outlines and folds, which
-show each repetition), the shadows (the shadow pictures, every shadow the game casts, apart from any other layer), the
+among them, boards repeating sideways, movable objects, the contact lines, base points, and outlines and folds,
+a picture's and its continuation's apart), the shadows (the shadow pictures, every shadow the game casts, apart from any other layer), the
 marks (Section ends, start, checkpoints and finish, the grid), the sky, and the boards colored by how they are written
 (a repeat's original or copy, one element by reference or by number). At first only what the game shows is on: the
 ground, the boards, the shadow pictures and the sky. The layers draw, and of two labels at one place and depth one stays,
@@ -476,7 +476,7 @@ it), A and D sideways, E and Q straight up and down, five times as fast while Sh
 on the right half turns it, the left half is a stick whose direction and distance from where it touched move it (its
 speed in proportion to the distance), and two or more fingers only raise or lower it, by how far their middle moves. A tap or click
 that does not move shows the board under it, among those shown and where they are drawn: a picture and its
-repetitions apart, by the layers they are of, and at the height scale (the road's height stretched, what stands on it
+continuation apart, by the layers they are of, and at the height scale (the road's height stretched, what stands on it
 as high above it as ever), as the outlines are.
 
 A slider moves the camera along the Route: to its station (by hand to its step, about a 4,000th of the Route; a place
