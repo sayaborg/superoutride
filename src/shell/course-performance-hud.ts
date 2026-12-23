@@ -2,8 +2,8 @@ import { STRIP_ACTIVE_LIMIT, type RenderMeasurements } from '../view/renderer.js
 type StripObservation = RenderMeasurements['stripGround'];
 /** Host measurements; the HUD reports observations and makes no device qualification claim. */
 export function createCoursePerformanceHud(lines: HTMLElement) {
-  // The run's course ground; each run sets its own.
-  let ground = { maxActiveStrips: 0 };
+  // The run's course: its ID and its ground's most active strips; each run sets its own.
+  let course = { id: '', maxActiveStrips: 0 };
   const output = document.createElement('output');
   output.className = 'course-performance';
   output.setAttribute('aria-label', 'Course performance');
@@ -23,9 +23,9 @@ export function createCoursePerformanceHud(lines: HTMLElement) {
   let stripIndex = 0,
     activeMax = 0;
   return {
-    /** The current run's course ground. */
-    setCourse(course: { readonly maxActiveStrips: number }) {
-      ground = course;
+    /** The current run's course. */
+    setCourse(current: { readonly id: string; readonly maxActiveStrips: number }) {
+      course = current;
     },
     step(milliseconds: number) {
       stepTotal += milliseconds;
@@ -51,8 +51,8 @@ export function createCoursePerformanceHud(lines: HTMLElement) {
       if (reported && now - first < 500) return;
       reported = true;
       const fps = (frames * 1000) / Math.max(1, now - first);
-      const detail = `Strips · active ${activeMax} visible / ${ground.maxActiveStrips} course max / ${STRIP_ACTIVE_LIMIT} limit · render ${renderMilliseconds.toFixed(2)} ms / max120 ${Math.max(...recentRenderTimes).toFixed(2)} ms · puffs ${puffs}`;
-      output.textContent = `${fps.toFixed(0)} fps · frame ${frameMax.toFixed(1)} ms · step ${stepMax.toFixed(1)} ms · interval ${intervalMax.toFixed(1)} ms · ${detail}`;
+      const detail = `Strips · active ${activeMax} visible / ${course.maxActiveStrips} course max / ${STRIP_ACTIVE_LIMIT} limit · render ${renderMilliseconds.toFixed(2)} ms / max120 ${Math.max(...recentRenderTimes).toFixed(2)} ms · puffs ${puffs}`;
+      output.textContent = `${course.id} · ${fps.toFixed(0)} fps · frame ${frameMax.toFixed(1)} ms · step ${stepMax.toFixed(1)} ms · interval ${intervalMax.toFixed(1)} ms · ${detail}`;
       activeMax = 0;
       first = now;
       frames = 0;
