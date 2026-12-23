@@ -29,13 +29,16 @@ const vehicle = createRunVehicle(
   definitions.driving,
 );
 
-/** FREE PLAY's RACE on TSUKUBA with the TESTAROSSA, its field cut to `rivals` rivals: its run's entries. */
+/**
+ * FREE PLAY's RACE on TSUKUBA with the TESTAROSSA, its field cut to `rivals` rivals: its run's entries, resolved without
+ * a source of other vehicles, so a rival planned in one is refused.
+ */
 function freePlayRace(rivals) {
   const runClass = withOffer(series.seriesClass('free-play', 'race'), course.id, ({ entries }) => ({
     entries: entries.slice(0, rivals + 1),
   }));
   const planned = plan(runClass, course, catalog.vehicles, 'TESTAROSSA');
-  return resolveRunSetup(planned, 0, vehicle, null, { vehicleOf: () => ({ vehicle }) }).entries;
+  return resolveRunSetup(planned, 0, vehicle).entries;
 }
 
 test("FREE PLAY's RACE fills the grid from the front, the rivals first and the player behind them", () => {

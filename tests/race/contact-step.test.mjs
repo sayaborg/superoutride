@@ -200,8 +200,14 @@ test("what becomes of an object is its own lap's: the next lap meets it standing
     ],
   );
   for (let step = 0; step < 600; step++) placed.advance();
-  // Each has landed once, on its own lap's road.
-  assert.ok(placed.knocked.every(({ state, y }) => state === 'landed' && y === 4));
+  // Each has landed once, on its own lap's road, and lies there while its lap is held.
+  assert.deepEqual(
+    placed.knocked.map(({ occurrence, object, state, y }) => [occurrence.ordinal, object, state, y]),
+    [
+      [1, 0, 'landed', 4],
+      [1, 1, 'landed', 4],
+    ],
+  );
   laps.route.occurrences.splice(0, 2);
   placed.advance();
   assert.equal(placed.knocked.length, 0);

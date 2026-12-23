@@ -656,9 +656,11 @@ test("a movable object hit turns as one body and flies as its picture's pieces, 
   for (const [k, piece] of pieces.entries())
     assert.ok(Math.abs(moved[k][0] - mean[0] - rate * piece.centreUp) < 1e-9, `piece ${k}`);
   for (let step = 0; step < 600 && knocked.some((piece) => piece.state === 'airborne'); step++) race.advance(idle);
-  assert.ok(knocked.every((piece) => piece.state === 'landed'));
-  // Landed, each lies face up.
-  assert.ok(knocked.every((piece) => piece.turn === Math.PI / 2));
+  // Every piece has landed and lies face up.
+  assert.deepEqual(
+    knocked.map(({ piece, state, turn }) => [piece, state, turn]),
+    pieces.map((_, k) => [k, 'landed', Math.PI / 2]),
+  );
 });
 
 test('a movable object started by a vehicle coming near moves level at its speeds, and stands again on the next lap', async () => {
