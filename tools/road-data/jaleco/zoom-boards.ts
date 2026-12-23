@@ -69,7 +69,7 @@ export function boardUses() {
  * each its name, colored columns from its left edge (metres), its clear rows' height below its lowest colored row
  * (metres), its width and its image, its palettes the use's: pen 15
  * transparent (index 0), pens 1 to 14 their own indices, and pen 0 transparent where the use draws it as a shadow,
- * else index 15 in its palette's color 0; one a name. Pictures between two roads are marked `terrain`: the ground's
+ * else index 15 in its palette's color 0. Pictures between two roads are marked `terrain`: the ground's
  * own shape, casting no shadow.
  */
 export function zoomBoards(
@@ -79,11 +79,8 @@ export function zoomBoards(
   aspect: number,
   terrain: { readonly terrain?: true } = {},
 ) {
-  const seen = new Set<string>();
   return uses.flatMap((use) => {
     const { name } = use;
-    if (seen.has(name)) return [];
-    seen.add(name);
     const [width, height] = [use.across * SPRITE_TILE, use.down * SPRITE_TILE];
     const pixels = new Uint8Array(width * height);
     for (let ty = 0; ty < use.down; ty++)

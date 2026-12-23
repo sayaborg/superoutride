@@ -265,8 +265,8 @@ export function boardSkies(stage: BoardStageSkies) {
   };
   // Its changes, positions: each scene's start at once, the ramp's change over its metres.
   const changes = [
-    ...scenes.flat().map((sc) => ({ at: sc.start, length: 0, metres: 0 })),
-    ...(changeAt < end ? [{ at: changeAt, length: 0, metres: change!.metres }] : []),
+    ...scenes.flat().map((sc) => ({ at: sc.start, metres: 0 })),
+    ...(changeAt < end ? [{ at: changeAt, metres: change!.metres }] : []),
   ]
     .filter((c) => c.at > 0)
     .sort((a, b) => a.at - b.at);
@@ -275,10 +275,9 @@ export function boardSkies(stage: BoardStageSkies) {
     bands: SkyBandsReport,
     names: Set<string>,
   ) => {
-    // Each change's start and its stretch, metres: its positions' along the course, or its ramp's.
+    // Each change's start and its stretch, metres: a scene's none, its ramp's its own.
     const shown = changes
-      .map((c) => ({ at: station(c.at), length: c.metres + station(c.at + c.length) - station(c.at), p: c.at }))
-      .map((c) => ({ ...c, sky: skyName(c.p) }))
+      .map((c) => ({ at: station(c.at), length: c.metres, sky: skyName(c.at) }))
       .filter((c, k, all) => c.sky.image !== (k ? all[k - 1]!.sky : skyName(0)).image);
     const joined = joinedChanges(
       [skyName(0), ...shown.map((c) => c.sky)],

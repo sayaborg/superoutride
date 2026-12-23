@@ -19,11 +19,6 @@ const GROUND_COLORS = [14, 15];
 const reasonOf = (read: ItemRead, belowGround: ReadonlySet<StandingObject>): NotPlacedReason | 'placed' =>
   read.stood === null ? 'empty' : belowGround.has(read.stood) ? 'off-course' : 'placed';
 
-/** A record read several times: placed where any read placed it, else as the first read says. */
-function across(reasons: readonly (NotPlacedReason | 'placed')[]): NotPlacedReason | 'placed' {
-  return reasons.includes('placed') ? 'placed' : reasons[0]!;
-}
-
 /**
  * TURBO OUTRUN's account over its four legs: the scenery types' items and start objects their runs read (`reads`),
  * the objects that stood wholly below the road (`belowGround`), the legs' start figures, and each stage's background,
@@ -39,29 +34,30 @@ export function turboOutrunAccount(inputs: {
   readonly belowGround: ReadonlySet<StandingObject>;
 }) {
   const { stages, legs } = inputs;
-  const items = new Map<string, (NotPlacedReason | 'placed')[]>();
+  // Each record's reason, one read several times placed where any read placed it, else as the first read says.
+  const items = new Map<string, NotPlacedReason | 'placed'>();
   for (const read of inputs.reads) {
     const key =
       'type' in read.item ? `${read.item.type} ${read.item.index}` : `start ${read.item.leg} ${read.item.start}`;
-    items.set(key, [...(items.get(key) ?? []), reasonOf(read, inputs.belowGround)]);
+    const reason = reasonOf(read, inputs.belowGround);
+    if (!items.has(key) || reason === 'placed') items.set(key, reason);
   }
-  const scenery = [...items].filter(([key]) => !key.startsWith('start')).map(([, reasons]) => reasons);
+  const scenery = [...items].filter(([key]) => !key.startsWith('start')).map(([, reason]) => reason);
   // Each leg's start list, items 0 to c: the one written over is never shown, and draws nothing.
   const starts = inputs.starts.flatMap(({ items: list }, leg) =>
-    list.map((_, k) => items.get(`start ${leg} ${k}`) ?? ['empty' as const]),
+    list.map((_, k) => items.get(`start ${leg} ${k}`) ?? ('empty' as const)),
   );
-  // A stage's road colors as the outputs show them: each color's first two words, its halves; its next two, road 1's,
-  // shown where they are road 0's; the centre line's, which the road ROM's picture does not draw, none.
+  // A stage's road colors as the outputs show them: each color's first two words, its halves, and its next two, road
+  // 1's, which are road 0's (the conversion stops where they are not); the centre line's, which the road ROM's picture
+  // does not draw, none.
   const roadWords = (s: TurboOutrunStage) =>
     (['centreLine', 'laneLines', 'edges', 'surface'] as const).flatMap((name) =>
-      s.colors[name].words.map((w, k): NotPlacedReason | 'placed' =>
-        name === 'centreLine' ? 'empty' : k < 2 || w === s.colors[name].words[k % 2] ? 'placed' : 'unread',
-      ),
+      s.colors[name].words.map((): NotPlacedReason | 'placed' => (name === 'centreLine' ? 'empty' : 'placed')),
     );
   const perStage = (table: string, read: string) => wholeTable(table, read, stages.length);
   return readAccount([
-    accountRow({ table: "scenery types' items", read: 'M 0x5E6A', ...tally(scenery, across) }),
-    accountRow({ table: 'start objects', read: 'M 0xFE78', ...tally(starts, across) }),
+    accountRow({ table: "scenery types' items", read: 'M 0x5E6A', ...tally(scenery, (reason) => reason) }),
+    accountRow({ table: 'start objects', read: 'M 0xFE78', ...tally(starts, (reason) => reason) }),
     accountRow({
       table: 'start figures',
       read: 'M 0x5446',
