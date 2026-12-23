@@ -407,6 +407,33 @@ test('an engine rising from idle, or too little throttle to rise, delivers no dr
   assert.equal(actor.recovery.recoveries, 0);
 });
 
+test("READY's vehicle is held with its wheels, and its observation shows the actuators as the input moves them", async () => {
+  const { race } = await run({ held: true });
+  const right = {
+    steering: 1,
+    steeringApplyMethod: 'DIRECT',
+    throttle: true,
+    pedalApplyMethod: 'DIRECT',
+    brake: false,
+  };
+  const observed = () => {
+    const { control, frontSteerAngle } = race.observe().player;
+    return [control.steering, control.throttle, frontSteerAngle];
+  };
+  race.advance(right);
+  assert.equal(race.outcome.status, 'READY');
+  assert.deepEqual(observed(), [1, 1, 0]);
+  race.advance(idle);
+  assert.ok(observed()[0] < 1 && observed()[0] > 0, `${observed()[0]} released`);
+  // At GO the actuators are where READY's last input left them, and the wheels turn from the first free step on.
+  throughReady(race, right);
+  const [steering, opening, angle] = observed();
+  assert.deepEqual([steering, opening], [1, 1]);
+  race.advance(right);
+  assert.deepEqual(observed().slice(0, 2), [1, 1]);
+  assert.ok(observed()[2] > angle, `${observed()[2]} from ${angle}`);
+});
+
 test('READY does not count throttle, and the slowest vehicle starts from the grid without recovering', async (t) => {
   let slowest = { id: null, steps: 0 };
   for (const entry of definitions.vehicles.filter(standsOnGrid))

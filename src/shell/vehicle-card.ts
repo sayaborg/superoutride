@@ -169,8 +169,8 @@ function drawGraph(
 }
 
 /**
- * The engine at the end of each fixed step of its free revving, its controls and powertrain as an observation copies
- * them: its model, as a run builds it, held and revved by `FREE_REV` from idle for two of its turns; the second repeats
+ * The engine at the end of each fixed step of its free revving, its actuators, controls and powertrain as an observation
+ * copies them: its model, as a run builds it, held and revved by `FREE_REV` from idle for two of its turns; the second repeats
  * from then on.
  */
 function freeRevs(vehicle: CompiledVehicleDefinition, driving: CompiledDrivingDefinition) {
@@ -182,6 +182,7 @@ function freeRevs(vehicle: CompiledVehicleDefinition, driving: CompiledDrivingDe
     updateHeldVehicle(engine, model, { steering: 0, throttle, brake: 0 });
     const { powertrain } = engine;
     return Object.freeze({
+      actuator: { ...engine.actuator },
       control: { ...engine.control },
       powertrain: { ...powertrain, afterfire: { ...powertrain.afterfire } },
     });
