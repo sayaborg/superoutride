@@ -96,6 +96,19 @@ function readRecipePalettes(value: unknown, path: string): SpriteRecipePalettes 
     `${path}/default`,
     'The default names one of the palettes',
   );
+  // The source is drawn in the default's colors, whose first slot of a color takes it: a later slot of that color is
+  // never drawn, so what another palette would show in it alone could not be seen.
+  const defaults = colors[named]!;
+  for (const [name, slots] of Object.entries(colors))
+    slots.forEach((color, slot) => {
+      const drawn = slot && defaults.indexOf(defaults[slot]!, 1);
+      requireAdmission(
+        color === slots[drawn],
+        'invalid_value',
+        `${path}/colors/${name}/${slot}`,
+        `Slots ${drawn} and ${slot} are one color in ${named}, so they are one here`,
+      );
+    });
   return { default: named, colors };
 }
 

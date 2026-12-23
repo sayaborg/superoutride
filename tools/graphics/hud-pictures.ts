@@ -20,11 +20,34 @@ import {
   HUD_PICTURE_SOURCES_DIRECTORY,
   readHudPictureRecipes,
   type HudPictureRecipe,
-  type HudPictureRecipes,
   type SteeringWheelRecipe,
   type TopBridgeRecipe,
 } from './hud-picture-recipe.js';
 import { decodeSpritePng } from './sprite-png.js';
+
+/** Every HUD picture's width and height, pixels, and the samples a side for each of them. */
+const SIZE = HUD_PICTURE_TILES * TEXT_TILE_SIZE;
+const SUPERSAMPLING = 10;
+/** The covered share at which a picture pixel is opaque. */
+const ALPHA_THRESHOLD = 0.5;
+/** The colors of a picture's palette, besides transparency. */
+const COLORS = 15;
+
+/** How every steering wheel's source is read. */
+const WHEEL = {
+  /** The smallest channel at which a source pixel is white. */
+  white: 247,
+  /** The radius of the disk a white area must hold to be background. */
+  openingRadius: 4,
+  /** Pixels the solid loses at its edge, which drops the light fringe. */
+  erosion: 2,
+  /** The rim's leather beyond `radius` source pixels with less `saturation`: v = 255 (v/255)^exponent * scale. */
+  rimLeather: { radius: 430, saturation: 50, exponent: 1.7, scale: 0.8 },
+  /** The angles at which the rim's edges are measured, and the Gaussian smoothing of each edge, in those angles. */
+  edgeAngles: 1440,
+  outerSmoothing: 6,
+  innerSmoothing: 10,
+} as const;
 
 /** An 8-bit RGB picture as decoded from a source, with its alpha. */
 export interface RgbaImage {
@@ -34,7 +57,7 @@ export interface RgbaImage {
   readonly pixels: Uint32Array;
 }
 
-/** One drawn HUD picture: its frames' palette indices (0 transparent), `size` by `size` each, and its 15 colors. */
+/** One drawn HUD picture: its frames' palette indices (0 transparent), `SIZE` by `SIZE` each, and its 15 colors. */
 export interface DrawnHudPicture {
   readonly frames: readonly Uint8Array[];
   /** RGB555 colors of slots 1 to 15. */
@@ -191,7 +214,7 @@ const median = (values: readonly number[]) => {
 /**
  * The rim's outer and inner edges at `angles` equal angles about the rim centre: going inward from the image's edge,
  * the first solid pixel and the first gap after it. An inner edge whose rim thickness is a quarter or more from the
- * median is replaced by those either side, read linearly round the circle.
+ * median is replaced by those either side, read linearly round the circle. Null where no angle shows a rim.
  */
 function rimEdges(solid: Float32Array, width: number, height: number, cx: number, cy: number, angles: number) {
   const outer = new Float64Array(angles),
@@ -215,6 +238,7 @@ function rimEdges(solid: Float32Array, width: number, height: number, cx: number
     if (Math.abs(outer[i]! - value - typical) < typical * 0.25) good.push(i);
     else inner[i] = NaN;
   });
+  if (!good.length) return null;
   for (let i = 0; i < angles; i++) {
     if (Number.isFinite(inner[i])) continue;
     const after = good.find((g) => g > i) ?? good[0]! + angles,
@@ -226,31 +250,31 @@ function rimEdges(solid: Float32Array, width: number, height: number, cx: number
 }
 
 /**
- * A supersampled frame reduced to `size` by `size`: premultiplied box filtering, opaque where alpha reaches the
+ * A supersampled frame reduced to `SIZE` by `SIZE`: premultiplied box filtering, opaque where alpha reaches the
  * threshold.
  */
 interface Frame {
   readonly rgb: Float32Array;
   readonly opaque: Uint8Array;
 }
-function reduce(rgb: Channels, alpha: Float32Array, size: number, factor: number, threshold: number): Frame {
-  const span = size * factor,
-    out = new Float32Array(size * size * 3),
-    opaque = new Uint8Array(size * size);
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
+function reduce(rgb: Channels, alpha: Float32Array): Frame {
+  const span = SIZE * SUPERSAMPLING,
+    out = new Float32Array(SIZE * SIZE * 3),
+    opaque = new Uint8Array(SIZE * SIZE);
+  for (let y = 0; y < SIZE; y++)
+    for (let x = 0; x < SIZE; x++) {
       let a = 0;
       const sum = [0, 0, 0];
-      for (let sy = 0; sy < factor; sy++)
-        for (let sx = 0; sx < factor; sx++) {
-          const i = (y * factor + sy) * span + x * factor + sx,
+      for (let sy = 0; sy < SUPERSAMPLING; sy++)
+        for (let sx = 0; sx < SUPERSAMPLING; sx++) {
+          const i = (y * SUPERSAMPLING + sy) * span + x * SUPERSAMPLING + sx,
             w = alpha[i]!;
           a += w;
           for (let c = 0; c < 3; c++) sum[c]! += rgb[c]![i]! * w;
         }
-      const o = y * size + x;
+      const o = y * SIZE + x;
       for (let c = 0; c < 3; c++) out[o * 3 + c] = a > 1e-3 ? sum[c]! / a : 0;
-      opaque[o] = a / (factor * factor) >= threshold ? 1 : 0;
+      opaque[o] = a / (SUPERSAMPLING * SUPERSAMPLING) >= ALPHA_THRESHOLD ? 1 : 0;
     }
   return { rgb: out, opaque };
 }
@@ -261,8 +285,8 @@ function lcg(seed: number) {
   return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 2 ** 32;
 }
 
-/** `count` colors for the frames' opaque pixels: k-means from k-means++ seeds, rounded to RGB555. */
-function quantize(frames: readonly Frame[], count: number) {
+/** `COLORS` colors for the frames' opaque pixels: k-means from k-means++ seeds, rounded to RGB555. */
+function quantize(frames: readonly Frame[]) {
   const points: number[] = [];
   for (const { rgb, opaque } of frames)
     opaque.forEach((set, i) => set && points.push(rgb[i * 3]!, rgb[i * 3 + 1]!, rgb[i * 3 + 2]!));
@@ -272,9 +296,9 @@ function quantize(frames: readonly Frame[], count: number) {
     (points[p * 3]! - centres[k * 3]!) ** 2 +
     (points[p * 3 + 1]! - centres[k * 3 + 1]!) ** 2 +
     (points[p * 3 + 2]! - centres[k * 3 + 2]!) ** 2;
-  const centres = new Float64Array(count * 3),
+  const centres = new Float64Array(COLORS * 3),
     nearest = new Float64Array(n).fill(Infinity);
-  for (let k = 0; k < count; k++) {
+  for (let k = 0; k < COLORS; k++) {
     let pick = Math.floor(random() * n);
     if (k) {
       const total = nearest.reduce((a, b) => a + b);
@@ -285,23 +309,23 @@ function quantize(frames: readonly Frame[], count: number) {
     for (let p = 0; p < n; p++) nearest[p] = Math.min(nearest[p]!, distance(p, centres, k));
   }
   for (let iteration = 0; iteration < 40; iteration++) {
-    const sums = new Float64Array(count * 4);
+    const sums = new Float64Array(COLORS * 4);
     for (let p = 0; p < n; p++) {
       let best = 0,
         least = Infinity;
-      for (let k = 0; k < count; k++) {
+      for (let k = 0; k < COLORS; k++) {
         const d = distance(p, centres, k);
         if (d < least) [best, least] = [k, d];
       }
       for (let c = 0; c < 3; c++) sums[best * 4 + c]! += points[p * 3 + c]!;
       sums[best * 4 + 3]! += 1;
     }
-    for (let k = 0; k < count; k++)
+    for (let k = 0; k < COLORS; k++)
       if (sums[k * 4 + 3]) for (let c = 0; c < 3; c++) centres[k * 3 + c] = sums[k * 4 + c]! / sums[k * 4 + 3]!;
   }
   const to5 = (value: number) => Math.round((Math.min(255, Math.max(0, value)) / 255) * 31);
   const palette = Array.from(
-    { length: count },
+    { length: COLORS },
     (_, k) => [to5(centres[k * 3]!), to5(centres[k * 3 + 1]!), to5(centres[k * 3 + 2]!)] as const,
   );
   const indices = frames.map(({ rgb, opaque }) =>
@@ -335,18 +359,17 @@ function quantize(frames: readonly Frame[], count: number) {
  */
 function steeringWheelFrames(
   image: RgbaImage,
+  source: string,
   picture: SteeringWheelRecipe,
-  recipe: HudPictureRecipes,
   turn: HudPicture,
 ): Frame[] {
-  const { width, height } = image,
-    method = recipe.steeringWheel;
-  const { rgb: source } = planes(image);
+  const { width, height } = image;
+  const { rgb } = planes(image);
   // The background: white areas wide enough to hold the opening disk, regrown through white; thin stitching stays.
-  const white = Uint8Array.from(source[0], (_, i) =>
-    Math.min(source[0][i]!, source[1][i]!, source[2][i]!) >= method.white ? 1 : 0,
+  const white = Uint8Array.from(rgb[0], (_, i) =>
+    Math.min(rgb[0][i]!, rgb[1][i]!, rgb[2][i]!) >= WHEEL.white ? 1 : 0,
   );
-  const background = propagate(open(white, width, height, disk(method.openingRadius)), white, width);
+  const background = propagate(open(white, width, height, disk(WHEEL.openingRadius)), white, width);
   const solid = open(
     background.map((set) => 1 - set),
     width,
@@ -354,11 +377,11 @@ function steeringWheelFrames(
     CROSS,
   );
   let eroded = solid;
-  for (let i = 0; i < method.erosion; i++) eroded = morph(eroded, width, height, CROSS, false);
+  for (let i = 0; i < WHEEL.erosion; i++) eroded = morph(eroded, width, height, CROSS, false);
   const alpha = Float32Array.from(eroded);
-  const colors = extend(source, eroded, width);
+  const colors = extend(rgb, eroded, width);
   const [cx, cy] = picture.rimCentre;
-  const leather = method.rimLeather;
+  const leather = WHEEL.rimLeather;
   for (let i = 0; i < alpha.length; i++) {
     let r = colors[0][i]!,
       g = colors[1][i]!,
@@ -372,15 +395,15 @@ function steeringWheelFrames(
     colors[1][i] = g;
     colors[2][i] = b;
   }
-  const edges = rimEdges(Float32Array.from(solid), width, height, cx, cy, method.edgeAngles);
-  const outer = smoothCircular(edges.outer, method.outerSmoothing),
-    inner = smoothCircular(edges.inner, method.innerSmoothing);
+  const edges = rimEdges(Float32Array.from(solid), width, height, cx, cy, WHEEL.edgeAngles);
+  requireInput(edges, source, `The source shows no rim about its recipe's rimCentre (${cx}, ${cy})`);
+  const outer = smoothCircular(edges.outer, WHEEL.outerSmoothing),
+    inner = smoothCircular(edges.inner, WHEEL.innerSmoothing);
   const meanOuter = outer.reduce((a, b) => a + b) / outer.length,
     meanInner = inner.reduce((a, b) => a + b) / inner.length;
   const [hubX, hubY] = picture.hubOffset;
-  const { size, supersampling: factor } = recipe,
-    span = size * factor,
-    angles = method.edgeAngles;
+  const span = SIZE * SUPERSAMPLING,
+    angles = WHEEL.edgeAngles;
   return Array.from({ length: turn.frames }, (_, frame) => {
     const turned = (frame - turn.upright) * turn.step;
     const frameRgb = [0, 1, 2].map(() => new Float32Array(span * span)) as unknown as Channels,
@@ -410,20 +433,19 @@ function steeringWheelFrames(
         frameAlpha[o] = a;
         for (let c = 0; c < 3; c++) frameRgb[c]![o] = sample(colors[c]!, width, height, sx, sy);
       }
-    return reduce(frameRgb, frameAlpha, size, factor, recipe.alphaThreshold);
+    return reduce(frameRgb, frameAlpha);
   });
 }
 
 /** A top bridge's frames: the source turned about its centre by each frame's angle, its width filling the picture. */
-function topBridgeFrames(image: RgbaImage, picture: TopBridgeRecipe, recipe: HudPictureRecipes, turn: HudPicture) {
+function topBridgeFrames(image: RgbaImage, picture: TopBridgeRecipe, turn: HudPicture) {
   const { width, height } = image;
   const { rgb, alpha } = planes(image);
   const premultiplied = rgb.map((plane) => plane.map((value, i) => (value * alpha[i]!) / 255)) as unknown as Channels;
   const opacity = alpha.map((value) => value / 255);
-  const { size, supersampling: factor } = recipe,
-    span = size * factor,
+  const span = SIZE * SUPERSAMPLING,
     [cx, cy] = picture.centre,
-    scale = width / size;
+    scale = width / SIZE;
   return Array.from({ length: turn.frames }, (_, frame) => {
     const turned = (frame - turn.upright) * turn.step,
       cos = Math.cos(turned),
@@ -432,8 +454,8 @@ function topBridgeFrames(image: RgbaImage, picture: TopBridgeRecipe, recipe: Hud
       frameAlpha = new Float32Array(span * span);
     for (let y = 0; y < span; y++)
       for (let x = 0; x < span; x++) {
-        const u = ((x + 0.5) / factor - size / 2) * scale,
-          v = ((y + 0.5) / factor - size / 2) * scale;
+        const u = ((x + 0.5) / SUPERSAMPLING - SIZE / 2) * scale,
+          v = ((y + 0.5) / SUPERSAMPLING - SIZE / 2) * scale;
         // Turned clockwise on screen: the source point is the output point turned back.
         const sx = cx - 0.5 + u * cos + v * sin,
           sy = cy - 0.5 - u * sin + v * cos;
@@ -443,31 +465,30 @@ function topBridgeFrames(image: RgbaImage, picture: TopBridgeRecipe, recipe: Hud
         for (let c = 0; c < 3; c++)
           frameRgb[c]![o] = a > 1e-6 ? sample(premultiplied[c]!, width, height, sx, sy, 0) / a : 0;
       }
-    return reduce(frameRgb, frameAlpha, size, factor, recipe.alphaThreshold);
+    return reduce(frameRgb, frameAlpha);
   });
 }
 
 /**
  * Draw one HUD picture from its source (`source`, its path) by its recipe: its frames and its palette of
- * `recipe.colors` colors. A source that leaves no frame an opaque pixel is refused: a picture of nothing has no colors.
+ * colors. A source that leaves no frame an opaque pixel is refused: a picture of nothing has no colors.
  */
 function drawHudPicture(
   image: RgbaImage,
   source: string,
   picture: HudPictureRecipe,
-  recipe: HudPictureRecipes,
   turn: HudPicture,
 ): DrawnHudPicture {
   const frames =
     picture.kind === 'steeringWheel'
-      ? steeringWheelFrames(image, picture, recipe, turn)
-      : topBridgeFrames(image, picture, recipe, turn);
+      ? steeringWheelFrames(image, source, picture, turn)
+      : topBridgeFrames(image, picture, turn);
   requireInput(
     frames.some(({ opaque }) => opaque.includes(1)),
     source,
-    "The source leaves no frame an opaque pixel at the recipe's alpha threshold",
+    'The source leaves no frame an opaque pixel',
   );
-  return quantize(frames, recipe.colors);
+  return quantize(frames);
 }
 
 /**
@@ -480,23 +501,15 @@ export async function drawHudPictures(store: ContentStore, PNG: typeof PngDecode
   const recipes = requireLoaded(admit(path, () => readHudPictureRecipes(json)));
   const names = Object.keys(HUD_PICTURES);
   requireInput(
-    Object.keys(recipes.pictures).sort().join() === [...names].sort().join(),
+    Object.keys(recipes).sort().join() === [...names].sort().join(),
     `${path}#/pictures`,
     `The recipes name exactly the HUD pictures: ${names.join(', ')}`,
-  );
-  requireInput(
-    recipes.size === HUD_PICTURE_TILES * TEXT_TILE_SIZE,
-    `${path}#/size`,
-    `A HUD picture is ${HUD_PICTURE_TILES * TEXT_TILE_SIZE} pixels square`,
   );
   const drawn = new Map<HudPicture, DrawnHudPicture>();
   for (const name of names) {
     const source = `${HUD_PICTURE_SOURCES_DIRECTORY}/${name}.png`;
     const image = await decodeSpritePng(await store.read(source), PNG);
-    drawn.set(
-      HUD_PICTURES[name]!,
-      drawHudPicture(image, `content/${source}`, recipes.pictures[name]!, recipes, HUD_PICTURES[name]!),
-    );
+    drawn.set(HUD_PICTURES[name]!, drawHudPicture(image, `content/${source}`, recipes[name]!, HUD_PICTURES[name]!));
   }
   return drawn;
 }

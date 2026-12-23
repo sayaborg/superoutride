@@ -36,6 +36,16 @@ test("a recipe's default palette is the one it names, whatever order its palette
   assert.throws(() => recipe({ default: 'dusk', colors: { day } }), /names one of the palettes/);
 });
 
+test('slots of one color in the default palette are one color in every other, or one of them is never drawn', () => {
+  const [red, blue, green] = [31 << 10, 31, 31 << 5];
+  const palettes = (other) => ({ default: 'day', colors: { day: slots(red, red, blue), night: other } });
+  assert.throws(
+    () => recipe(palettes(slots(blue, green, red))),
+    (error) => error.path === '/palettes/colors/night/2',
+  );
+  assert.ok(recipe(palettes(slots(green, green, red))));
+});
+
 test('every dither chooses one color where a texel is equally near two, whatever the order of the slots (T31)', () => {
   // Two colors apart by one channel alone are equally near a texel of neither when they differ from it alike.
   const red = 31 << 10,
