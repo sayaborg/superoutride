@@ -95,58 +95,6 @@ body {
   font-size: 12px;
 }
 
-.mobile-selector-zone {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  width: min(100%, 1100px);
-  min-width: 0;
-  display: grid;
-  justify-self: center;
-}
-
-.selector-group {
-  min-width: 0;
-  display: grid;
-  align-items: start;
-  gap: 2px;
-}
-
-.selector-label {
-  color: #9eb8c5;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-}
-
-.selector-buttons {
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-
-.selector-button {
-  border: 1px solid #49616e;
-  border-radius: 9px;
-  background: #111a21;
-  color: #b7cbd5;
-  font: inherit;
-  font-weight: 700;
-  white-space: nowrap;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.selector-button:active {
-  transform: translateY(1px);
-}
-
-.selector-button.active {
-  border-color: #ffd08a;
-  background: #263744;
-  color: #ffd08a;
-}
-
 .touch-analog-indicator {
   --touch-origin-x: 0px;
   --touch-origin-y: 0px;
@@ -255,85 +203,10 @@ body {
   white-space: nowrap;
 }
 
-/* Calibration steppers share one presentation across DEV tuning items. */
-/* DEV tuning steppers: several per row. */
-.tuning-buttons {
-  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
-}
-.calibration-control,
-.number-stepper {
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) 26px;
-  align-items: center;
-  min-width: 0;
-  border: 1px solid #49616e;
-  border-radius: 9px;
-  background: #111a21;
-}
-.calibration-control .calibration-step {
-  min-width: 0;
-  min-height: 32px;
-  border: 0;
-  font-size: 14px;
-}
-.calibration-value {
-  min-width: 0;
-  text-align: center;
-  color: #d7f3ff;
-  font-size: 10px;
-  white-space: nowrap;
-}
-
-.selector-group-sound {
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 10px;
-  color: #9eb8c5;
-}
-
-#sound-toggle {
-  min-width: 100px;
-}
-
-#tire-component-controls {
-  display: flex;
-  gap: 4px;
-}
-
-#sound-volume {
-  width: 156px;
-  min-width: 0;
-}
-
-.selector-group-sound-settings {
-  grid-column: 1 / -1;
-}
-.number-stepper {
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-}
-.number-stepper .number-step {
-  min-width: 0;
-  min-height: 36px;
-  border: 0;
-  font-size: 18px;
-}
-.number-stepper .number-step:disabled {
-  opacity: 0.3;
-  transform: none;
-}
-.number-stepper output {
-  min-width: 0;
-  text-align: center;
-  color: #d7f3ff;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Overlay never consumes game layout; only the DEV body scrolls. */
-/* The DEV panel's toggle sits left of the PAUSE corner button (44 px wide, 8 px apart). */
+/*
+ * The DEV panel overlays the page and takes no game layout; only its body scrolls. Its toggle sits left of the PAUSE
+ * corner button (44 px wide, 8 px apart).
+ */
 #dev-panel {
   position: fixed;
   top: max(8px, env(safe-area-inset-top));
@@ -342,12 +215,34 @@ body {
   max-width: calc(100vw - 68px - env(safe-area-inset-left) - env(safe-area-inset-right));
   touch-action: pan-y;
 }
+/* Every button of the panel, its toggle included. */
+.selector-button {
+  min-width: 30px;
+  min-height: 44px;
+  padding: 4px;
+  border: 1px solid #49616e;
+  border-radius: 9px;
+  background: #111a21;
+  color: #b7cbd5;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.selector-button:active {
+  transform: translateY(1px);
+}
+.selector-button.active {
+  border-color: #ffd08a;
+  background: #263744;
+  color: #ffd08a;
+}
 .dev-toggle {
   width: max-content;
   margin-left: auto;
-  padding: 10px 16px;
-  min-height: 44px;
-  font-size: 14px;
   cursor: pointer;
 }
 .dev-close-label,
@@ -357,46 +252,108 @@ body {
 #dev-panel[open] .dev-close-label {
   display: inline;
 }
-#dev-panel .mobile-selector-zone {
+.mobile-selector-zone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   width: 420px;
+  min-width: 0;
   max-width: 100%;
   max-height: calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
   padding: 12px;
-  gap: 16px;
   border: 1px solid #49616e;
   border-radius: 12px;
   background: #080e15;
+}
+.selector-group {
+  min-width: 0;
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: none;
+  align-items: start;
+  gap: 2px;
 }
-#dev-panel .selector-group {
-  grid-column: 1;
-  grid-row: auto;
-}
-#dev-panel .selector-button {
-  min-height: 44px;
+.selector-label {
+  color: #9eb8c5;
   font-size: 12px;
+  letter-spacing: 0.08em;
 }
-#dev-panel .selector-buttons {
+/* A row of buttons, one of tuning steppers and one of file names, each as many to a line as fit. */
+.selector-buttons {
+  min-width: 0;
+  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 4px;
 }
-#dev-panel .tuning-buttons {
+.tuning-buttons {
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
 }
-#dev-panel .calibration-control {
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+.file-buttons {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
-#dev-panel .selector-label {
-  font-size: 12px;
+/* A stepper: its value between its two buttons. */
+.calibration-control,
+.number-stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid #49616e;
+  border-radius: 9px;
+  background: #111a21;
+}
+.calibration-step,
+.number-step {
+  min-width: 0;
+  border: 0;
+}
+.number-step:disabled {
+  opacity: 0.3;
+  transform: none;
+}
+.calibration-value,
+.number-stepper output {
+  min-width: 0;
+  text-align: center;
+  color: #d7f3ff;
+}
+.calibration-value {
+  font-size: 10px;
+  white-space: nowrap;
+}
+.number-stepper output {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.selector-group-sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: #9eb8c5;
+}
+#sound-toggle {
+  min-width: 100px;
+}
+#tire-component-controls {
+  display: flex;
+}
+#sound-volume {
+  width: 156px;
+  min-width: 0;
 }
 #dev-panel fieldset {
   min-width: 0;
   margin: 0;
   padding: 10px;
   border: 1px solid #49616e;
+}
+/* A choice with long names is as wide as the panel at most. */
+#dev-panel select {
+  max-width: 100%;
 }
 #dev-panel fieldset:disabled {
   opacity: 0.5;
@@ -429,15 +386,9 @@ body {
 #tire-volume {
   width: 100%;
 }
+
 [hidden] {
   display: none !important;
-}
-
-.selector-button {
-  min-width: 30px;
-  min-height: 44px;
-  padding: 4px;
-  font-size: 12px;
 }
 
 /* The DEV measurement lines stack at the top, the performance line first, clear of the HUD's lower rows. */
