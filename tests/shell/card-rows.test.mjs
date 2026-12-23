@@ -20,6 +20,7 @@ import { createSelectionFlow, SERIES_FADE_SECONDS } from '../../src/shell/select
 import { CARD_STEPS, DEMO, SERIES_SCALE, ZOOM_CENTRE } from '../../src/shell/card-rows.js';
 import { CARD, createCardFaces } from '../../src/shell/card-face.js';
 import { openPlayerRecord } from '../../src/shell/player-record.js';
+import { within } from '../waits.mjs';
 
 const content = await readDeliveredContent();
 const { vehicles, driving } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
@@ -532,7 +533,17 @@ test("RESULT's SELECT and CHANGE VEHICLE rebuild the rows above from the run, an
 });
 
 test("a card is made without its vehicles' pictures until their sprite sets are read, and asks for them", async () => {
-  const spriteSets = createPageSpriteSets(content);
+  const page = createPageSpriteSets(content);
+  // The page's sets, each reading asked of them kept with its end.
+  const asked = [];
+  const spriteSets = {
+    held: page.held,
+    read(ids) {
+      const done = page.read(ids);
+      asked.push({ ids, done });
+      return done;
+    },
+  };
   const { flow, screen } = selection({ spriteSets });
   const vehicle = club.classes[1].vehicles[0];
   flow.vehicle({
@@ -550,10 +561,9 @@ test("a card is made without its vehicles' pictures until their sprite sets are 
   const reading = card.page();
   assert.equal(spriteSets.held(set), null);
   assert.equal(card.page(), reading);
-  for (let i = 0; !spriteSets.held(set); i++) {
-    assert.ok(i < 500, 'the card asked for its set');
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
+  const reads = asked.filter(({ ids }) => ids.includes(set));
+  assert.ok(reads.length > 0, 'the card asked for its set');
+  await within(Promise.all(reads.map(({ done }) => done)), `the reading of ${set}`);
   assert.deepEqual(spriteSets.held(set), sets[set]);
   const pictured = card.page();
   assert.notEqual(pictured, reading);

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { openPlayerRecord, timeAttackRecordKey } from '../../src/shell/player-record.js';
 import { settingCards } from '../../src/shell/settings-screens.js';
 import { createRunRecords } from '../../src/shell/run-records.js';
+import { settled } from '../waits.mjs';
 
 const SETTINGS = 'super-outride-settings',
   RECORDS = 'super-outride-records';
@@ -17,8 +18,6 @@ function siteLocks() {
   let last = Promise.resolve();
   return { request: (_name, held) => (last = last.then(held)) };
 }
-// Every offer made so far has been answered.
-const answered = () => new Promise(setImmediate);
 const DEFAULT_SETTINGS = openPlayerRecord(null).settings;
 // A change that sets `values` and passes on the rest.
 const setting = (values) => (latest) => ({ ...latest, ...values });
@@ -49,7 +48,7 @@ const finish = async (run, seconds) => {
     ],
     'player',
   );
-  await answered();
+  await settled();
 };
 // The stored record's time as a page opened now reads it; null without one.
 const storedMs = (storage) => openPlayerRecord(storage).records.timeAttack[KEY]?.timeMs ?? null;
@@ -135,7 +134,7 @@ test("a CIRCUIT's laps are each compared with the record, then with the run's ow
       const crossing = (kind, timeSeconds) => ({ competitorId: 'player', kind, finish: false, timeSeconds });
       run.step([crossing('checkpoint', start + lap / 2), crossing('finish', start + lap)], 'player');
       start += lap;
-      await answered();
+      await settled();
       // The step after tells it, once.
       told.push([run.step([], 'player'), run.split?.differenceMs ?? null]);
       assert.equal(run.step([], 'player'), false);

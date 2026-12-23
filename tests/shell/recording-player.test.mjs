@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRecordingPlayer } from '../../src/shell/recording-player.js';
-
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+import { settled } from '../waits.mjs';
 
 /** A scene whose decodes wait until `finish(id, ok)` and whose playbacks log what they are told. */
 function scene(name, log) {
@@ -19,9 +18,9 @@ function scene(name, log) {
       return { play: playback('play'), pause: playback('pause'), stop: playback('stop'), fadeOut: playback('fade') };
     },
     async finish(id, ok) {
-      await settle();
+      await settled();
       waiting.get(id)(ok);
-      await settle();
+      await settled();
     },
   };
 }
@@ -54,7 +53,7 @@ test("a decode failing on a scene already replaced leaves the new scene's record
   music.pause();
   music.resume();
   recordings.prepare('music/a');
-  await settle();
+  await settled();
   assert.deepEqual(failures, []);
   assert.deepEqual(reads, ['music/a', 'music/a']);
   assert.deepEqual(log, ['play music/a on new', 'pause music/a on new', 'play music/a on new']);
@@ -73,7 +72,7 @@ test('a recording that cannot be decoded reports once and is not read again, wha
   recordings.play('music/a', 'music');
   recordings.setScene(scene('two', log));
   recordings.play('music/a', 'music', { loop: { start: 0, end: 1 } });
-  await settle();
+  await settled();
   assert.deepEqual(failures, ['music/a']);
   assert.deepEqual(reads, ['music/a', 'music/b']);
   assert.deepEqual(log, ['play music/b on one']);
@@ -87,7 +86,7 @@ test('a scene that goes takes what it decoded with it: nothing of it is heard on
   await old.finish('effects/a', true);
   // One is still decoding as the scene fails.
   recordings.play('effects/b', 'effects');
-  await settle();
+  await settled();
   recordings.setScene(null);
   await old.finish('effects/b', true);
   assert.deepEqual([failures, log], [[], []]);

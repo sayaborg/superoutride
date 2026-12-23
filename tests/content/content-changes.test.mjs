@@ -4,7 +4,6 @@ import { lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
-import { setTimeout } from 'node:timers/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -13,6 +12,7 @@ import { PNG } from 'pngjs';
 import { openContent, openContentToRead } from '../../tools/node/node-content-store.ts';
 import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { spriteImportChanges } from '../../tools/graphics/sprite-import.ts';
+import { within } from '../waits.mjs';
 
 const bytes = (text) => new TextEncoder().encode(text);
 
@@ -148,43 +148,62 @@ test('a command stopped part way is settled before the next one reads, and a com
 // A change set in the middle of its exchange is not a stopped one: no other command settles it or writes (E28).
 test('while one command writes no other does, and one that is killed holds nothing', async () => {
   await inDirectory(async (directory, root) => {
-    let reached, go;
-    const exchanging = new Promise((resolve) => (reached = resolve)),
-      resumed = new Promise((resolve) => (go = resolve));
-    const real = failing('none', 0);
-    // The first command waits with its files exchanged, its record not yet marked applied.
-    let renames = 0;
-    const first = applyOnce(set, root, {
-      ...real,
-      rename: async (...args) => {
-        if (++renames === 6) {
-          reached();
-          await resumed;
-        }
-        return real.rename(...args);
-      },
-    });
-    await exchanging;
     const second = [{ path: 'b/second.json', bytes: bytes('second') }];
-    await assert.rejects(applyOnce(second, root), /a test \(process \d+\) has .* open to write/);
-    go();
-    await first;
+    {
+      await using exchanging = await commandExchanging(root);
+      await assert.rejects(applyOnce(second, root), /a test \(process \d+\) has .* open to write/);
+    }
     await applyOnce(second, root);
     assert.deepEqual(await tree(directory), { ...applied, 'b/second.json': 'second' });
   });
   await inDirectory(async (directory, root) => {
-    const holder = await commandHolding('write', root);
-    await assert.rejects(applyOnce(set, root), /the holder \(process \d+\) has .* open to write/);
-    assert.throws(() => openContentToRead('a reading', root), /the holder \(process \d+\) has .* open to write/);
-    await holder.kill();
+    {
+      await using holder = await commandHolding('write', root);
+      await assert.rejects(applyOnce(set, root), /the holder \(process \d+\) has .* open to write/);
+      assert.throws(() => openContentToRead('a reading', root), /the holder \(process \d+\) has .* open to write/);
+    }
     await applyOnce(set, root);
     assert.deepEqual(await tree(directory), applied);
   });
 });
 
 /**
- * Another process that has `root` open to read or to write, once it says so. One that ends first, or says nothing in 30
- * seconds, fails the test.
+ * A command applying `set` to `root` in this process, once its files are exchanged and before its record is marked
+ * applied: it waits there until disposed, then finishes.
+ */
+async function commandExchanging(root) {
+  const exchanged = Promise.withResolvers(),
+    resumed = Promise.withResolvers();
+  const applying = applyOnce(set, root, {
+    ...failing('none', 0),
+    writeFile: async (file, written) => {
+      if (path.basename(file) === '.content-changes.json.new' && JSON.parse(written).state === 'applied') {
+        exchanged.resolve();
+        await resumed.promise;
+      }
+      return writeFile(file, written);
+    },
+  });
+  const ended = applying.then(() => {
+    throw new Error('The change set was applied without the wait');
+  });
+  try {
+    await within(Promise.race([exchanged.promise, ended]), 'the exchange of the files');
+  } catch (error) {
+    resumed.resolve();
+    throw error;
+  }
+  return {
+    async [Symbol.asyncDispose]() {
+      resumed.resolve();
+      await applying;
+    },
+  };
+}
+
+/**
+ * Another process that has `root` open to read or to write, once it says so, killed when disposed. One that ends first, or
+ * never says so, fails the test; none outlives the test's process, whose end closes its input.
  */
 async function commandHolding(to, root) {
   const module = new URL('../../tools/node/node-content-store.ts', import.meta.url).href;
@@ -198,52 +217,47 @@ async function commandHolding(to, root) {
        const root = new URL(${JSON.stringify(root.href)});
        ${open};
        console.log('open');
-       setInterval(() => {}, 1000);`,
+       process.stdin.resume();`,
     ],
-    { stdio: ['ignore', 'pipe', 'inherit'], cwd: fileURLToPath(new URL('../../', import.meta.url)) },
+    { stdio: ['pipe', 'pipe', 'inherit'], cwd: fileURLToPath(new URL('../../', import.meta.url)) },
   );
   const exited = once(child, 'exit');
-  const kill = async () => {
-    child.kill('SIGKILL');
-    await exited;
+  const holder = {
+    async [Symbol.asyncDispose]() {
+      child.kill('SIGKILL');
+      await exited;
+    },
   };
   const said = (async () => {
     for await (const line of createInterface({ input: child.stdout })) if (line === 'open') return;
     throw new Error(`The holder ended before it had ${root} open`);
   })();
-  const deadline = new AbortController();
   try {
-    await Promise.race([
-      said,
-      setTimeout(30_000, null, { signal: deadline.signal }).then(() => {
-        throw new Error('The holder did not open in 30 seconds');
-      }),
-    ]);
+    await within(said, 'the holder opening its files');
   } catch (error) {
-    await kill();
+    await holder[Symbol.asyncDispose]();
     throw error;
-  } finally {
-    deadline.abort();
   }
-  return { kill };
+  return holder;
 }
 
 // What a command reads is of one version: nothing writes between its first reading and its last (T34).
 test('any number of commands read at once, and none writes until the last of them is done or killed', async () => {
   await inDirectory(async (directory, root) => {
-    const holder = await commandHolding('read', root);
     {
-      using reading = openContentToRead('a reading', root);
-      assert.deepEqual(await reading.store.paths(''), ['a.json', 'gone.json']);
-      const refusal = await applyOnce(set, root).catch((error) => error.diagnostics[0].message);
-      assert.match(refusal, /the holder \(process \d+\) has .* open to read/);
-      assert.match(refusal, /a reading \(process \d+\) has .* open to read/);
-      // A command refused the right to write leaves the others reading, and new ones free to.
-      openContentToRead('another reading', root)[Symbol.dispose]();
-      assert.equal(new TextDecoder().decode(await reading.store.read('a.json')), 'old a');
+      await using holder = await commandHolding('read', root);
+      {
+        using reading = openContentToRead('a reading', root);
+        assert.deepEqual(await reading.store.paths(''), ['a.json', 'gone.json']);
+        const refusal = await applyOnce(set, root).catch((error) => error.diagnostics[0].message);
+        assert.match(refusal, /the holder \(process \d+\) has .* open to read/);
+        assert.match(refusal, /a reading \(process \d+\) has .* open to read/);
+        // A command refused the right to write leaves the others reading, and new ones free to.
+        openContentToRead('another reading', root)[Symbol.dispose]();
+        assert.equal(new TextDecoder().decode(await reading.store.read('a.json')), 'old a');
+      }
+      await assert.rejects(applyOnce(set, root), (error) => !/a reading/.test(error.diagnostics[0].message));
     }
-    await assert.rejects(applyOnce(set, root), (error) => !/a reading/.test(error.diagnostics[0].message));
-    await holder.kill();
     await applyOnce(set, root);
     assert.deepEqual(await tree(directory), applied);
     // Nor is a name left of the one killed.
