@@ -1,0 +1,26 @@
+{
+  "format": "superoutride.reference-times",
+  "version": 5,
+  "courseBuildSha256": "f44b5810c583c4b0ab6541a0a303edcbc27eb86d970e3ed4a7c1c65fb426da61",
+  "procedureSha256": "602a42d365e38daa52e56153d3f728b4bab4941a7fc8cde95402a7c54a82ac20",
+  "racingLinesSha256": "e8ef6cd00730368214e8760902fdb49fe5b0b2c47b36fd1162ce296949ca4646",
+  "crossings": [],
+  "vehicles": [
+    {
+      "vehicleId": "NSR500_1984",
+      "vehicleSha256": "df1d3b7be434354e1a43d307bf813c2ba6201dfea7caaf87dc67a86e734148fb",
+      "initialSeconds": 49.530359160097845,
+      "after": [
+        ["asia-CP1", [41.910049437797596]],
+        ["asia-CP2", [42.64191014610776]],
+        ["asia-CP3", [47.54023235755537]],
+        ["asia-CP4", [47.52556185727579]],
+        ["asia-CP5", [48.905433594270164]],
+        ["asia-CP6", [46.522815134782036]],
+        ["asia-CP7", [49.74711872571868]],
+        ["asia-CP8", [41.3085400388141]],
+        ["asia-CP9", [46.594834499658475]]
+      ]
+    }
+  ]
+}

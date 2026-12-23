@@ -1,0 +1,30 @@
+{
+  "format": "superoutride.reference-times",
+  "version": 5,
+  "courseBuildSha256": "1fb366663ab77fb9698b628876d4da4e267326863f7aed83a4d8ccd99d0325b4",
+  "procedureSha256": "602a42d365e38daa52e56153d3f728b4bab4941a7fc8cde95402a7c54a82ac20",
+  "racingLinesSha256": "a1ffbc83e538fbd41dec3586e448974e76991423ebc20c038d63e8d4fe8ea46b",
+  "crossings": [],
+  "vehicles": [
+    {
+      "vehicleId": "NSR500_1984",
+      "vehicleSha256": "df1d3b7be434354e1a43d307bf813c2ba6201dfea7caaf87dc67a86e734148fb",
+      "initialSeconds": 51.20575977895982,
+      "after": [
+        ["america-CP1", [48.73635569345492]],
+        ["america-CP2", [41.27592990878625]],
+        ["america-CP3", [45.52194676212153]],
+        ["america-CP4", [44.78531412073255]],
+        ["america-CP5", [42.90123148032717]],
+        ["america-CP6", [44.98569133300998]],
+        ["america-CP7", [43.94742272619055]],
+        ["america-CP8", [44.86482051983552]],
+        ["america-CP9", [46.30970946867757]],
+        ["america-CP10", [43.71416099940609]],
+        ["america-CP11", [44.71105357622821]],
+        ["america-CP12", [48.84045829077354]],
+        ["america-CP13", [51.5367001770536]]
+      ]
+    }
+  ]
+}

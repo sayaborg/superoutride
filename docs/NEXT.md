@@ -721,11 +721,12 @@ Left by the stages that raised them, beside what follows:
   walls and, under an overpass, the road alone dark; a run of both programs through a tunnel and under an overpass
   would confirm them ([its chapter](top-speed-road-data.md#top-speeds-conversion)). K adjusts its scale (a lane of
   3.6 m) by driving in DEV; its grades are its original's (−21 % to +30 %), a rise table having no grade limit.
-- SUPER HANG-ON: its clock, a margin of 1.35, may come back, K decides: since Stage AW-4 its reference runs no longer
-  recover. Its ARCADE TRIBUTE series runs its originals for now, with VFR750Rs until the GP machines are made
-  (K, 2026-11-10); its product courses, its vehicles, the turbo, sounds and race music, the mini ride-on cabinets'
-  courses (their programs are encrypted), the ending's motion (its last frame alone stands; when the motion is made,
-  `ENDING` is read again from the program's run), and the product's pictures drawn again.
+- SUPER HANG-ON: its clock, a margin of 1.35, is back, since its reference runs no longer recover (Stage AW-4). Nobody
+  has driven against its time limits yet; K may take it out again. Its ARCADE TRIBUTE series runs its originals for now,
+  with VFR750Rs until the GP machines are made (K, 2026-11-10); its product courses, its vehicles, the turbo, sounds and
+  race music, the mini ride-on cabinets' courses (their programs are encrypted), the ending's motion (its last frame
+  alone stands; when the motion is made, `ENDING` is read again from the program's run), and the product's pictures
+  drawn again.
 - TURBO OUTRUN: its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10); then the original's time
   extensions, turbo, tune-ups and traffic tables, the ending's picture as a screen picture, sounds and music, the other cabinets' courses (`toutrun2` among them), and the
   product's pictures drawn again. Until its class is made the finish gates' posts over lanes a and f are shown in

@@ -1,0 +1,34 @@
+{
+  "format": "superoutride.reference-times",
+  "version": 5,
+  "courseBuildSha256": "892f169148134c42856734394928708c039625e491ed1a4ffd309b8bda6d2dfd",
+  "procedureSha256": "602a42d365e38daa52e56153d3f728b4bab4941a7fc8cde95402a7c54a82ac20",
+  "racingLinesSha256": "123ab44ddf87b29b75d17a4e93279744f08ede4976b3983d9a857d8e201e5366",
+  "crossings": [],
+  "vehicles": [
+    {
+      "vehicleId": "NSR500_1984",
+      "vehicleSha256": "df1d3b7be434354e1a43d307bf813c2ba6201dfea7caaf87dc67a86e734148fb",
+      "initialSeconds": 48.836341210474785,
+      "after": [
+        ["europe-CP1", [44.41868045103989]],
+        ["europe-CP2", [50.02257447191245]],
+        ["europe-CP3", [45.10210155276718]],
+        ["europe-CP4", [44.105829040564544]],
+        ["europe-CP5", [48.19865621193293]],
+        ["europe-CP6", [47.746319692496684]],
+        ["europe-CP7", [45.391885684010845]],
+        ["europe-CP8", [45.997761244958326]],
+        ["europe-CP9", [44.06523823809289]],
+        ["europe-CP10", [43.97301582459761]],
+        ["europe-CP11", [45.2482068887561]],
+        ["europe-CP12", [48.546468834958546]],
+        ["europe-CP13", [51.13102510812473]],
+        ["europe-CP14", [47.747889164742446]],
+        ["europe-CP15", [47.18333996195838]],
+        ["europe-CP16", [49.36591850514276]],
+        ["europe-CP17", [52.24005297872225]]
+      ]
+    }
+  ]
+}
