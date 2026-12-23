@@ -690,7 +690,7 @@ function bodyPart(value: unknown, path: string): SpriteBodyPartDocument {
     }),
     width: readNumber(b.width, `${path}/width`, {
       min: 0,
-      max: COURSE_DOCUMENT_LIMITS.lateralMeters,
+      max: b.movable === null ? COURSE_DOCUMENT_LIMITS.lateralMeters : COURSE_DOCUMENT_LIMITS.movableMeters,
       exclusiveMin: true,
     }),
     movable: b.movable === null ? null : movableBody(b.movable, `${path}/movable`),
