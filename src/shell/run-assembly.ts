@@ -2,9 +2,8 @@ import { halveRgb555Pixels } from '../image/rgb555.js';
 import { UNWRITTEN } from '../view/software-surface.js';
 import type { CourseIndex } from '../content/course-index.js';
 import type { ContentDelivery } from '../content/content-delivery.js';
-import type { CameraDefinition, CameraState } from '../view/camera.js';
+import type { CameraState } from '../view/camera.js';
 import { STEPS_PER_SECOND } from '../race/fixed-step.js';
-import type { SlowDownUtilizations } from '../race/slow-down.js';
 import { createVehicleSprites } from '../view/vehicle-sprites.js';
 import type { PageSpriteSets } from './page-sprite-sets.js';
 import type { BrowserDrivingShell } from './driving-shell.js';
@@ -25,6 +24,7 @@ import { courseOffer, type loadSeriesCatalog, type SeriesClass } from '../conten
 import type { RunVehicle } from '../content/run-vehicle.js';
 import { SESSION_NAMES } from '../race/run-address.js';
 import type { RunRequest } from './run-request.js';
+import type { RunSettings } from './run-settings.js';
 import type { CompiledCourse } from '../course/compiler/compiled-course.js';
 import { createCourseScene } from '../view/course-scene.js';
 import { createRenderMeasurements } from '../view/renderer.js';
@@ -34,7 +34,7 @@ import type { loadSurfaceMaterials } from '../content/surface-material-catalog.j
 import { alonePlan, planRun, type RunPlan } from '../race/run-plan.js';
 import { requireLoaded } from '../content/content-load-error.js';
 import type { createRaceSprites, DrawnVehicle } from '../view/race-sprites.js';
-import type { CompiledPuffs, PuffDocument } from '../content/puff-catalog.js';
+import type { CompiledPuffs } from '../content/puff-catalog.js';
 import { createPuffs } from '../view/puffs.js';
 import { createWeather } from '../view/weather.js';
 import type { CourseSprite } from '../view/course-sprite.js';
@@ -80,7 +80,7 @@ export interface Run extends RunFrame {
   dispose(): void;
 }
 /** The page-lifetime objects a run is assembled from and drives; the composition root supplies them. */
-export interface RunPage {
+export interface RunPage extends RunSettings {
   readonly content: ContentDelivery;
   readonly materials: Awaited<ReturnType<typeof loadSurfaceMaterials>>;
   readonly series: Awaited<ReturnType<typeof loadSeriesCatalog>>;
@@ -97,8 +97,6 @@ export interface RunPage {
   readonly puffs: CompiledPuffs;
   /** The contact explosion's script and pictures, loaded once. */
   readonly explosion: ContactExplosion;
-  /** The puff records new puffs are thrown with: the delivered document's until DEV's PUFFS changes them. */
-  puffRecords(): PuffDocument;
   readonly shell: BrowserDrivingShell;
   /** The DEV performance HUD; null without DEV. */
   readonly performanceHud: ReturnType<typeof createCoursePerformanceHud> | null;
@@ -108,14 +106,6 @@ export interface RunPage {
   readonly player: PlayerRecord;
   /** Each catalog vehicle's identity (`runVehicleSha256`), which records are kept against. */
   readonly vehicleSha256: ReadonlyMap<string, string>;
-  /** The camera definition in use. */
-  cameraDefinition(): CameraDefinition;
-  /** The DEV RESULT delay in use. */
-  resultDelaySeconds(): number;
-  /** The SLOW DOWN stages' utilizations in use: the owner's until DEV changes them. */
-  slowDownUtilizations(): SlowDownUtilizations;
-  /** The safety net's progress count in seconds: the owner's until DEV changes it. */
-  progressSeconds(): number;
   /** A new run seed; only the composition root draws randomness. */
   drawSeed(): number;
   /** New slices for a run's loading work, which yield to the page's frame loop between them. */

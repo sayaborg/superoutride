@@ -88,6 +88,8 @@ export interface CountedReading {
   read<T>(load: (content: ContentDelivery) => Promise<T>): Promise<T>;
   /** Fetch and verify every planned file not yet taken, at once; until then a loader fetches what it takes. */
   fetchAll(): void;
+  /** The share of the files' bytes read, 0 to 1. */
+  share(): number;
   /** End the reading: every planned file has been read. */
   finish(): void;
 }
@@ -95,8 +97,8 @@ export interface CountedReading {
 /**
  * A counted reading of `files`, entries of `content`'s manifest decided before reading starts, each once however often
  * it is named. Loaders run through
- * `read` one at a time, and after each `progress` hears how many bytes of the files are read, of all the files' bytes
- * (their manifest sizes): a file counts once its loader has read it whole. A loader fetches the files it
+ * `read` one at a time, and its `share` is how many of the files' bytes (their manifest sizes) are read: a file counts
+ * once its loader has read it whole. A loader fetches the files it
  * takes, until `fetchAll` fetches every one left at once and loaders take their bytes from there. A loader that takes a file outside the plan, a loader run while
  * another runs and a `finish` before every file is read are internal faults.
  */
@@ -104,7 +106,6 @@ export function createCountedReading(
   content: ContentDelivery,
   files: readonly ContentEntry[],
   slices: WorkSlices,
-  progress: (readBytes: number, totalBytes: number) => void,
 ): CountedReading {
   const planned = new Set(files);
   const totalBytes = [...planned].reduce((sum, entry) => sum + entry.size, 0);
@@ -133,7 +134,6 @@ export function createCountedReading(
             read.add(entry);
             readBytes += entry.size;
           }
-        progress(readBytes, totalBytes);
         if (slices.due()) await slices.pause();
         return value;
       } finally {
@@ -148,6 +148,7 @@ export function createCountedReading(
           fetched.set(entry, bytes);
         }
     },
+    share: () => readBytes / totalBytes,
     finish() {
       if (read.size !== planned.size)
         throw new Error(`The reading ended with ${planned.size - read.size} planned files unread`);

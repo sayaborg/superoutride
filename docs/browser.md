@@ -41,7 +41,7 @@ Loading never stops the frame loop: a run's course compiles in [slices](architec
 work (`LOADING_SLICE_MILLISECONDS`), each followed by a yield to the event loop through a message channel, so the frame
 loop and input run between them and TITLE, the attract demo and the PRE-RACE card keep drawing while a course loads. The
 page's own startup reads once the files decided from the manifest before reading starts
-([startup files](../src/shell/startup-files.ts)): the text tiles, then every file of the kinds the page reads whole
+([startup content](../src/shell/startup-content.ts)): the text tiles, then every file of the kinds the page reads whole
 (materials, engine sounds, the vehicle sprite index, vehicle and driving documents, the course index, screen pictures, music
 documents, series, FREE PLAY rules, the front end, the contact explosion and the puffs, audio
 settings, surface sounds and engine loudness); courses, their products, the vehicle sprite sets and recordings are read

@@ -8,7 +8,7 @@ import {
   readVehicleSpriteIndex,
   VEHICLE_SPRITE_INDEX_ID,
 } from '../../src/content/vehicle-sprite-index.js';
-import { startupFiles } from '../../src/shell/startup-files.js';
+import { startupFiles } from '../../src/shell/startup-content.js';
 
 // A vehicle is admitted against its sprite set's facts alone (its ID, color names and bank count), never its pictures;
 // what draws it reads the set by that ID.
