@@ -1,19 +1,19 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "52550d99a4f6b4676efa57773fc5e80d90c55b4fb24d6cc3ddd44eb06c4162ae",
-  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
-  "racingLinesSha256": "793513a11382f3515a3cc59d7dfd074ae3db832c65e29477f425ce4957dddaad",
+  "courseBuildSha256": "9f90e697559df1f677adbf7becd7497baa3eb168b3eb6db65e429f238a70960e",
+  "procedureSha256": "cfef5607d6d3f79950d5e2acd6f949c59568ecc227fa310a57e431e23ab1d78f",
+  "racingLinesSha256": "09e911f08abe6f65f49fabf07d6d7811b78fe6debe8a0a595d765b454fdd8df3",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "3febe5dcf087c554f1acdcb734400bcc93428c8b3bcfee8a31bf074bf5a254dc",
-      "initialSeconds": 80.42936659946773,
+      "initialSeconds": 80.06021544561732,
       "after": [
-        ["chicago-CP", [56.07699865508073]],
-        ["st-louis-CP", [70.39851572738328]],
-        ["memphis-CP", [65.16208684339375]]
+        ["chicago-CP", [56.142453751919575]],
+        ["st-louis-CP", [69.88833058053166]],
+        ["memphis-CP", [65.13772337015578]]
       ]
     }
   ]

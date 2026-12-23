@@ -1,8 +1,8 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "d581f49dea1f1647d8587c0eb54729765ba88f129ac2efde207c564cc8c0835d",
-  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
+  "courseBuildSha256": "c72ccb20a7e59c0ad06206f103304d98c9b697868e0a8cb6f8d97c32ec7d0f6c",
+  "procedureSha256": "cfef5607d6d3f79950d5e2acd6f949c59568ecc227fa310a57e431e23ab1d78f",
   "racingLinesSha256": "5788127ef9ce406b013ede5cb2c2871820058141d986636aa9e4d877ab48653b",
   "crossings": [],
   "vehicles": [
@@ -12,8 +12,8 @@
       "initialSeconds": 63.42501538638719,
       "after": [
         ["miami-CP", [51.18601105530688]],
-        ["new-orleans-CP", [61.25240858227875]],
-        ["san-antonio-CP", [56.46902293377707]]
+        ["new-orleans-CP", [61.45281218361231]],
+        ["san-antonio-CP", [56.47337068675739]]
       ]
     }
   ]

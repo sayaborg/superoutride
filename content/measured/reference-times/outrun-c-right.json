@@ -1,8 +1,8 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "2af6bd71907cace80d77d3f7df220d829edf43e28cdb8da111cd1aebefc8723f",
-  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
+  "courseBuildSha256": "0148e5dd38c74ef88fb37dbe82e16a639e8021cb758885e867f7886289ef912f",
+  "procedureSha256": "cfef5607d6d3f79950d5e2acd6f949c59568ecc227fa310a57e431e23ab1d78f",
   "racingLinesSha256": "f7417bae46b400dac613b50f5f2f93ba38e28172d3b8fac88aa8954689572f21",
   "crossings": [],
   "vehicles": [
@@ -12,9 +12,9 @@
       "initialSeconds": 97.94523488388053,
       "after": [
         ["DEVIL'S CANYON-CP", [92.30534355830305]],
-        ["CLOUDY MOUNTAIN-CP", [105.0711548572468]],
-        ["WHEAT FIELD-CP", [101.07895982769958]],
-        ["DESOLATION HILL-CP", [94.71875102055134]]
+        ["CLOUDY MOUNTAIN-CP", [104.88927442477288]],
+        ["WHEAT FIELD-CP", [101.35201910409421]],
+        ["DESOLATION HILL-CP", [94.39993882101692]]
       ]
     },
     {
@@ -25,7 +25,7 @@
         ["DEVIL'S CANYON-CP", [102.99785624085013]],
         ["CLOUDY MOUNTAIN-CP", [122.1131621444487]],
         ["WHEAT FIELD-CP", [106.36370476466072]],
-        ["DESOLATION HILL-CP", [117.8684260137058]]
+        ["DESOLATION HILL-CP", [117.86845802475199]]
       ]
     },
     {
@@ -36,7 +36,7 @@
         ["DEVIL'S CANYON-CP", [140.6840388528959]],
         ["CLOUDY MOUNTAIN-CP", [172.01794030831826]],
         ["WHEAT FIELD-CP", [142.83566850087328]],
-        ["DESOLATION HILL-CP", [177.66993509378108]]
+        ["DESOLATION HILL-CP", [177.66999841286156]]
       ]
     },
     {
@@ -47,7 +47,7 @@
         ["DEVIL'S CANYON-CP", [115.82453920063719]],
         ["CLOUDY MOUNTAIN-CP", [132.6965638455496]],
         ["WHEAT FIELD-CP", [117.17953254108954]],
-        ["DESOLATION HILL-CP", [126.158025039797]]
+        ["DESOLATION HILL-CP", [126.158051091397]]
       ]
     }
   ]

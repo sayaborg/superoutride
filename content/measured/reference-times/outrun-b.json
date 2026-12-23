@@ -1,8 +1,8 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "2250bf003e2c7de03c2c42c66e0a4ebc7a0d45b7fb1faecf492e3fd116330c00",
-  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
+  "courseBuildSha256": "0ab3ccaf6b10ae12f46f9d67b64ffbd1ef6c487e5cb6a5041ac05ad5bf4849e5",
+  "procedureSha256": "cfef5607d6d3f79950d5e2acd6f949c59568ecc227fa310a57e431e23ab1d78f",
   "racingLinesSha256": "2cb0b8541c82cf2c5607823b589c2d368c6d23d9c17153458a644b01b82f9f21",
   "crossings": [],
   "vehicles": [
@@ -14,7 +14,7 @@
         ["DEVIL'S CANYON-CP", [95.33182965251513]],
         ["ALPS-CP", [88.81641899295357]],
         ["OLD CAPITAL-CP", [89.67010813525002]],
-        ["DEATH VALLEY-CP", [77.36114770692944]]
+        ["DEATH VALLEY-CP", [77.2735408203497]]
       ]
     },
     {
