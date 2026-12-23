@@ -7,6 +7,7 @@ import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js';
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { courseOffer, compileSeriesCatalog } from '../../src/content/series-catalog.js';
+import { READY_SECONDS, RUN_RULE_LIMITS } from '../../src/course/run-rules.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 
 const content = await readDeliveredContent();
@@ -55,4 +56,25 @@ test("a value is the class's or every course's, never both or neither, and a cou
     assert.equal(result.ok, false, path);
     assert.equal(result.diagnostics[0].path, path);
   }
+});
+
+test("a CHASE's count is one a player waits: from the lamps' to its limit, and beyond it none is admitted", () => {
+  const freePlay = JSON.parse(
+    readFileSync(new URL('../../content/series/free-play.series.json', import.meta.url), 'utf8'),
+  );
+  const chase = freePlay.classes.find((c) => c.chase !== null);
+  const refused = (seconds) => {
+    const value = { ...freePlay, classes: [{ ...chase, chase: { seconds } }] };
+    const result = compileSeriesCatalog(
+      [{ id: freePlay.id, path: 'trial.series.json', value, sha256: '' }],
+      courseIds,
+      vehicles,
+      pictures,
+      music,
+    );
+    return result.ok ? null : result.diagnostics[0].path;
+  };
+  for (const seconds of [READY_SECONDS, RUN_RULE_LIMITS.chaseSeconds]) assert.equal(refused(seconds), null);
+  for (const seconds of [READY_SECONDS - 1, RUN_RULE_LIMITS.chaseSeconds + 1, 1e308])
+    assert.equal(refused(seconds), '/classes/0/chase/seconds', `${seconds}`);
 });
