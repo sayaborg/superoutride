@@ -1,10 +1,10 @@
 import type { CompiledCourse } from '../../src/course/compiler/compiled-course.js';
 import type { CompiledLink, CompiledSection } from '../../src/course/compiler/course-graph.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
-import { courseRoadsAt } from '../../src/course/course-lanes.js';
+import { courseRoadsAt, type CompiledLane } from '../../src/course/course-lanes.js';
 import { racingLineStations, type RacingLineLaterals } from '../../src/content/racing-line.js';
 import { linkFrame } from '../../src/course/course-route.js';
-import { wrapAngle } from '../../src/core/math.js';
+import { clamp, wrapAngle } from '../../src/core/math.js';
 import { createPlanCoordinateSample, type PlanCoordinateReader } from '../../src/course/geometry/plan-coordinate.js';
 import { invertPlanarTransform, type PlanarTransform } from '../../src/core/planar-transform.js';
 import type { CourseObject } from '../../src/course/course-objects.js';
@@ -14,7 +14,7 @@ import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
 /** The racing line procedure: its name, version and the values deciding its lines. */
 export const RACING_LINE_PROCEDURE = Object.freeze({
   name: 'superoutride.racing-line',
-  version: 6,
+  version: 7,
   /**
    * Per square metre: the length weights λ the lines are solved for, ascending from 0 (the minimum-curvature lines),
    * each from the lines of the one before; the one whose lines the timing driver drives fastest is chosen. Author
@@ -154,56 +154,75 @@ export interface RacingLineCorridor {
  * each seam, so the slope carries across it. Of the procedure's length weights, the one whose lines `time` (each timing vehicle's seconds on them) sums least
  * is chosen, the smaller on a tie.
  *
+ * The lines are solved from their lanes' centres, and lines one of which turns by a right angle or more at a sample
+ * total Infinity, so no step leads to them: a line doubling back across a wide road turns seldom over long chords, and
+ * would sum to less than a smooth one.
+ *
  * Each pass linearises the objective at the current laterals (each curvature term's residual, and each chord's length
  * to second order), solves the box-constrained quadratic by a primal–dual interior-point method and steps toward its
  * solution as far as lowers the objective; each Newton step eliminates every line's inner samples, a banded system
  * per line, leaving a small dense system over the samples at and beside seams.
  *
  * Lines that cannot be solved throw, naming the weight and the pass: two samples of a line standing at one point, where
- * the path has no heading, or a system whose matrix is not positive and finite, whose solution means nothing.
+ * the path has no heading, a line turning back at a sample from its first step, or a system whose matrix is not positive and
+ * finite, whose solution means nothing.
  */
 export function solveRacingLines(
   course: CompiledCourse,
   procedure: RacingLineProcedure,
   time: (laterals: RacingLineLaterals) => readonly number[],
 ): RacingLineSolution {
-  const { lines, count } = layoutLines(course);
-  const { lower, upper, relaxations } = corridorOf(lines, count, procedure);
+  const { lines, centres } = layoutLines(course);
+  const count = centres.length;
+  const { lower, upper, relaxations } = corridorOf({ lines, centres }, procedure);
   const curvatures = curvatureTerms(lines);
   const chords = chordTerms(lines);
   const terms = [...curvatures, ...chords];
   const system = createSystem(lines, curvatures, terms, count);
-  const x = new Float64Array(count),
+  const x = centres.map((centre, v) => clamp(centre, lower[v]!, upper[v]!)),
     solution = new Float64Array(count),
     trial = new Float64Array(count),
     linear = new Float64Array(count);
-  for (let v = 0; v < count; v++) x[v] = (lower[v]! + upper[v]!) / 2;
+  const unsolved = (weight: number, pass: number, why: string): never => {
+    throw new AdmissionError(
+      'line_unsolved',
+      '/lines',
+      `The racing lines cannot be solved at length weight ${weight}, pass ${pass + 1}: ${why}`,
+    );
+  };
+  const objective = (weight: number, at: Float64Array) =>
+    linearise(curvatures, at) + weight * lineariseChords(chords, weight, at, linear);
+  // Solve the quadratic last linearised, into `solution`; whether it came to its end.
+  const solve = (weight: number, pass: number): boolean => {
+    solution.set(x);
+    const end = interiorPoint(system, terms, linear, solution, lower, upper, procedure);
+    if (end === 'unsolvable') unsolved(weight, pass, 'the matrix of its equations is not positive and finite');
+    return end === 'converged';
+  };
+  // The longest step from the laterals toward `solution` that lowers `total`, into `trial`, and its total (one with no
+  // total lowers none); the bounds are a box, so every step keeps them.
+  const step = (weight: number, total: number): number => {
+    let next = Infinity;
+    for (let halving = 0, size = 1; halving <= procedure.halvings && !(next < total); halving++, size /= 2) {
+      for (let v = 0; v < count; v++) trial[v] = x[v]! + size * (solution[v]! - x[v]!);
+      next = objective(weight, trial);
+    }
+    return next;
+  };
+  // The first step is from the lanes' centres, as near them as the corridor lets the lines, toward the least-curvature
+  // lines as linearised about the centres themselves: a body may turn the first back, and a
+  // tight corner the second, seldom all between.
+  if (Number.isNaN(objective(0, centres))) unsolved(0, 0, 'two samples of a line stand at one point');
+  solve(0, 0);
+  if (!(step(0, Infinity) < Infinity)) unsolved(0, 0, 'a line turns back at a sample');
+  x.set(trial);
   // Minimise the objective at length weight `weight` from the current laterals; whether it converged.
   const minimise = (weight: number): boolean => {
-    const unsolved = (pass: number, why: string): never => {
-      throw new AdmissionError(
-        'line_unsolved',
-        '/lines',
-        `The racing lines cannot be solved at length weight ${weight}, pass ${pass + 1}: ${why}`,
-      );
-    };
     let complete = true;
-    const objective = (at: Float64Array) =>
-      linearise(curvatures, at) + weight * lineariseChords(chords, weight, at, linear);
-    let total = objective(x);
-    if (!Number.isFinite(total)) unsolved(0, 'two samples of a line stand at one point');
+    let total = objective(weight, x);
     for (let pass = 0; pass < procedure.passes; pass++) {
-      solution.set(x);
-      const end = interiorPoint(system, terms, linear, solution, lower, upper, procedure);
-      if (end === 'unsolvable') unsolved(pass, 'the matrix of its equations is not positive and finite');
-      if (end === 'limit') complete = false;
-      // The longest step toward the solution that lowers the total (one with no total lowers none); the bounds are a
-      // box, so every step keeps them.
-      let next = Infinity;
-      for (let halving = 0, step = 1; halving <= procedure.halvings && !(next < total); halving++, step /= 2) {
-        for (let v = 0; v < count; v++) trial[v] = x[v]! + step * (solution[v]! - x[v]!);
-        next = objective(trial);
-      }
+      if (!solve(weight, pass)) complete = false;
+      const next = step(weight, total);
       if (!(next < total)) return complete;
       let moved = 0;
       for (let v = 0; v < count; v++) moved = Math.max(moved, Math.abs(trial[v]! - x[v]!));
@@ -237,11 +256,17 @@ export function solveRacingLines(
   return { ...chosen!, minimumCurvatureSeconds, relaxations, limited };
 }
 
+/** The lines of the solve, and the lateral of each variable at its Section's lane's centre (`lineLane`). */
+interface Layout {
+  readonly lines: readonly Line[];
+  readonly centres: Float64Array;
+}
+
 /**
  * The lines of the solve and their variables: one variable per sample, but one shared at each seam, at a Section's
  * start that the Section before leaves by, in that Section's frame.
  */
-function layoutLines(course: CompiledCourse): { lines: Line[]; count: number } {
+function layoutLines(course: CompiledCourse): Layout {
   const lines: Line[] = [];
   let count = 0;
   const entered = new Set(course.sections.flatMap((section) => (section.exit ? [section.exit.to.section] : [])));
@@ -263,21 +288,27 @@ function layoutLines(course: CompiledCourse): { lines: Line[]; count: number } {
     });
     lines.push({ section, link, entered: begins !== undefined, stations, variables, offsets });
   }
-  return { lines, count };
+  const centres = new Float64Array(count);
+  for (const line of lines)
+    line.stations.forEach((s, i) => {
+      if (!line.link || i < line.stations.length - 1)
+        centres[line.variables[i]!] = courseBoundaryAt(lineLane(line).center, s);
+    });
+  return { lines, centres };
 }
 
 /**
- * The corridor the racing lines of `course` keep to, decided before they are solved: at each sample the widest room the
- * fixed bodies leave on the road its line drives, within its margins (`lineBounds`); at a seam the overlap of every
+ * The corridor the racing lines of `course` keep to, decided before they are solved: at each sample the gap its line
+ * takes among the fixed bodies on the road it drives, within its margins (`linePassage`); at a seam the overlap of every
  * line's meeting there. Where the margins leave less than the procedure's least width, or a seam's lines overlap by
  * less, the bounds are the least width about the middle, and the place is a relaxation.
  */
 export function racingLineCorridor(course: CompiledCourse, procedure: RacingLineProcedure): RacingLineCorridor {
-  const { lines, count } = layoutLines(course);
-  return corridorOf(lines, count, procedure);
+  return corridorOf(layoutLines(course), procedure);
 }
 
-function corridorOf(lines: readonly Line[], count: number, procedure: RacingLineProcedure): RacingLineCorridor {
+function corridorOf({ lines, centres }: Layout, procedure: RacingLineProcedure): RacingLineCorridor {
+  const count = centres.length;
   const lower = new Float64Array(count).fill(-Infinity),
     upper = new Float64Array(count).fill(Infinity);
   const relaxations: CorridorRelaxation[] = [];
@@ -285,19 +316,19 @@ function corridorOf(lines: readonly Line[], count: number, procedure: RacingLine
   const places: ({ section: string; station: number } | undefined)[] = [];
   // The variables a line's own relaxation bounds to the least width already.
   const relaxed = new Set<number>();
+  const bodies = variableBodies(lines, count);
   for (const line of lines) {
-    const bodies = sampleBodies(line);
+    const passage = linePassage(line, centres, bodies, procedure);
     line.stations.forEach((s, i) => {
-      const bound = lineBounds(line, s, bodies[i]!, procedure);
-      const v = line.variables[i]!,
-        offset = line.offsets[i]!;
+      const bound = passage[i]!;
+      const v = line.variables[i]!;
       if (bound.relaxation) {
         relaxations.push(bound.relaxation);
         relaxed.add(v);
       }
       places[v] ??= { section: line.section.id, station: s };
-      lower[v] = Math.max(lower[v]!, bound.lower - offset);
-      upper[v] = Math.min(upper[v]!, bound.upper - offset);
+      lower[v] = Math.max(lower[v]!, bound.lower);
+      upper[v] = Math.min(upper[v]!, bound.upper);
     });
   }
   // Bounds narrower than the least width take it about their middle. No line's own are, but by the rounding of the least
@@ -320,49 +351,105 @@ function corridorOf(lines: readonly Line[], count: number, procedure: RacingLine
   return { lower, upper, relaxations };
 }
 
+/** A fixed body across the road, in the frame of the variable it bounds. */
+interface Body {
+  readonly l: number;
+  readonly width: number;
+}
+
 /**
- * The fixed bodies bounding each sample of `line`: those standing between it and the sample either side, since the line
- * runs straight from one sample to the next. A movable object is knocked aside and bounds none.
+ * The fixed bodies bounding each variable: those standing between a sample of it and the sample either side, since a
+ * line runs straight from one sample to the next. A seam's are those of every line meeting there. A movable object is
+ * knocked aside and bounds none.
  */
-function sampleBodies(line: Line): CourseObject[][] {
-  const { stations } = line;
-  const bodies = stations.map((): CourseObject[] => []);
-  let k = 0;
-  for (const object of line.section.objects) {
-    if (object.movable) continue;
-    while (k + 1 < stations.length && stations[k + 1]! <= object.s) k++;
-    bodies[k]!.push(object);
-    if (stations[k]! < object.s && k + 1 < stations.length) bodies[k + 1]!.push(object);
+function variableBodies(lines: readonly Line[], count: number): readonly (readonly Body[])[] {
+  const bodies = Array.from({ length: count }, (): Body[] => []);
+  for (const { section, stations, variables, offsets } of lines) {
+    const bound = (i: number, { l, width }: CourseObject) => bodies[variables[i]!]!.push({ l: l - offsets[i]!, width });
+    let k = 0;
+    for (const object of section.objects) {
+      if (object.movable) continue;
+      while (k + 1 < stations.length && stations[k + 1]! <= object.s) k++;
+      bound(k, object);
+      if (stations[k]! < object.s && k + 1 < stations.length) bound(k + 1, object);
+    }
   }
   return bodies;
 }
 
+/** A gap across the road at a sample: the bounds it gives the line, and the margins given up in it. */
+interface Gap {
+  readonly lower: number;
+  readonly upper: number;
+  readonly relaxation: CorridorRelaxation | null;
+}
+
 /**
- * The bounds of `line` at station `s`: the widest room that the edges of the road it drives and `bodies` leave the
- * middle of the procedure's vehicle, half its width plus their clearance from each. A body keeps its clearance wherever
- * it stands, on the road or beside it, so the bounds move no farther than it does. A gap narrower than its margins bounds
- * the line to the least width about their middle, a relaxation; a road of no width throws, and one the bodies close.
+ * The gaps `line` takes, one at each sample, each in the frame of its variable: of every way through its samples' gaps (`lineGaps`), the one that swerves
+ * least from its lane, the leftmost of equals. A gap's swerve is from the lane's centre to the nearest lateral in it,
+ * none where the centre lies in it, and a way's is the sum of its changes from each sample to the next, from none before
+ * the first and to none after the last. So a gap holds the lane where the bodies leave it clear, however wide the road
+ * beyond them, unless coming back to it between two bodies swerves more, and bodies on it are passed on one side together. At a seam, whose lines share one gap, only the gap of
+ * least swerve is taken.
  */
-function lineBounds(
+function linePassage(
   line: Line,
-  s: number,
-  bodies: readonly CourseObject[],
+  centres: Float64Array,
+  bodies: readonly (readonly Body[])[],
   procedure: RacingLineProcedure,
-): { lower: number; upper: number; relaxation: CorridorRelaxation | null } {
-  const [left, right] = roadAt(line, s);
+): readonly Gap[] {
+  // The least way to each gap of a sample, by the way to the sample before.
+  interface Way {
+    readonly gap: Gap;
+    readonly swerve: number;
+    readonly total: number;
+    readonly before: Way | null;
+  }
+  const least = (ways: readonly Way[], swerve: number) =>
+    ways.reduce((best, way) =>
+      way.total + Math.abs(swerve - way.swerve) < best.total + Math.abs(swerve - best.swerve) ? way : best,
+    );
+  let ways: readonly Way[] = [];
+  line.stations.forEach((_, i) => {
+    const before = ways;
+    const v = line.variables[i]!,
+      centre = centres[v]!;
+    ways = lineGaps(line, i, bodies[v]!, procedure).map((gap) => {
+      const swerve = clamp(centre, gap.lower, gap.upper) - centre;
+      const from = before.length ? least(before, swerve) : null;
+      const total = from ? from.total + Math.abs(swerve - from.swerve) : Math.abs(swerve);
+      return { gap, swerve, total, before: from };
+    });
+    if (i === 0 ? line.entered : line.link && i === line.stations.length - 1)
+      ways = [ways.reduce((best, way) => (Math.abs(way.swerve) < Math.abs(best.swerve) ? way : best))];
+  });
+  const passage: Gap[] = [];
+  for (let way: Way | null = least(ways, 0); way; way = way.before) passage.push(way.gap);
+  return passage.reverse();
+}
+
+/**
+ * The gaps across the road `line` drives at its sample `i`, left to right, in the frame of the sample's variable: each the room that its edges and `bodies` leave
+ * the middle of the procedure's vehicle, half its width plus their clearance from each. A body keeps its clearance
+ * wherever it stands, on the road or beside it, so the bounds move no farther than it does. Where every gap is narrower
+ * than its margins there is one, the widest within them (the leftmost of equals), and it bounds the line to the least
+ * width about its middle, a relaxation; a road of no width throws, and one the bodies close.
+ */
+function lineGaps(line: Line, i: number, bodies: readonly Body[], procedure: RacingLineProcedure): Gap[] {
+  const s = line.stations[i]!,
+    offset = line.offsets[i]!;
+  const [left, right] = roadAt(line, s).map((edge) => edge - offset) as [number, number];
   const closed = (why: string) =>
     new AdmissionError('road_closed', `/sections/${line.section.id}`, `${why} at station ${s.toFixed(3)} m`);
   if (!(right > left)) throw closed('The road has no width');
   const body = procedure.vehicleWidth / 2 + procedure.bodyClearance;
   const least = left + procedure.vehicleWidth / 2 + procedure.edgeClearance,
     most = right - procedure.vehicleWidth / 2 - procedure.edgeClearance;
-  // The road's gaps from its left, each from what closes it on the left (`from`) to a body or the right edge: the
-  // widest within its margins, the leftmost of equals.
-  type Gap = { readonly lower: number; readonly upper: number; readonly width: number };
-  let best: Gap | null = null;
+  // From the road's left, each gap from what closes it on the left (`from`) to a body or the right edge.
+  const gaps: { readonly lower: number; readonly upper: number; readonly width: number }[] = [];
   let [from, lower] = [left, least];
   const gap = (to: number, upper: number) => {
-    if (to > from && (!best || upper - lower > best.upper - best.lower)) best = { lower, upper, width: to - from };
+    if (to > from) gaps.push({ lower, upper, width: to - from });
   };
   const standing = bodies.map(({ l, width }) => [l - width / 2, l + width / 2] as const).sort(([a], [b]) => a - b);
   for (const [a, b] of standing) {
@@ -370,32 +457,37 @@ function lineBounds(
     [from, lower] = [Math.max(from, b), Math.max(lower, b + body)];
   }
   gap(right, most);
-  const chosen = best as Gap | null;
-  if (!chosen) throw closed('Bodies close the road');
-  if (chosen.upper - chosen.lower >= procedure.leastWidth)
-    return { lower: chosen.lower, upper: chosen.upper, relaxation: null };
-  const middle = (chosen.lower + chosen.upper) / 2;
-  return {
-    lower: middle - procedure.leastWidth / 2,
-    upper: middle + procedure.leastWidth / 2,
-    relaxation: {
-      kind: chosen.width >= procedure.vehicleWidth ? 'clearance' : 'vehicle',
-      section: line.section.id,
-      station: s,
-      constraint: chosen.lower > least || chosen.upper < most ? 'body' : 'edges',
-      width: chosen.width,
-      relaxed: procedure.leastWidth - (chosen.upper - chosen.lower),
+  if (!gaps.length) throw closed('Bodies close the road');
+  const kept = gaps.filter(({ lower, upper }) => upper - lower >= procedure.leastWidth);
+  if (kept.length) return kept.map(({ lower, upper }) => ({ lower, upper, relaxation: null }));
+  const widest = gaps.reduce((best, each) => (each.upper - each.lower > best.upper - best.lower ? each : best));
+  const middle = (widest.lower + widest.upper) / 2;
+  return [
+    {
+      lower: middle - procedure.leastWidth / 2,
+      upper: middle + procedure.leastWidth / 2,
+      relaxation: {
+        kind: widest.width >= procedure.vehicleWidth ? 'clearance' : 'vehicle',
+        section: line.section.id,
+        station: s,
+        constraint: widest.lower > least || widest.upper < most ? 'body' : 'edges',
+        width: widest.width,
+        relaxed: procedure.leastWidth - (widest.upper - widest.lower),
+      },
     },
-  };
+  ];
 }
 
+/** The lane `line` drives: the lane it leaves by, its Link's, or the centre lane at a terminal. */
+const lineLane = ({ section, link }: Line): CompiledLane => link?.from.lane ?? section.lanes.center;
+
 /**
- * The road `line` drives at station `s`: the road of the lane it leaves by (its Link's, or the centre lane at a
- * terminal), or the road nearest that lane's centre where the lane has no width.
+ * The road `line` drives at station `s`: the road of its lane (`lineLane`), or the road nearest that lane's centre where
+ * the lane has no width.
  */
 function roadAt(line: Line, s: number): [number, number] {
-  const { section, link } = line;
-  const lane = link?.from.lane ?? section.lanes.center;
+  const { section } = line;
+  const lane = lineLane(line);
   const roads = courseRoadsAt(section.lanes, s);
   const centre = courseBoundaryAt(lane.center, s);
   const middle = (road: { left: number; right: number }) => (road.left + road.right) / 2;
@@ -459,8 +551,8 @@ function curvatureTerms(lines: readonly Line[]): CurvatureTerm[] {
 
 /**
  * Linearise each term's residual `√m κ = Δφ/√m` at the laterals `x` and return the summed squared curvature there,
- * `Σ m κ²`. A point moves with its lateral along its plan normal `N`, so each chord `d` turns by `(d × N)/|d|²` and
- * lengthens by `(d · N)/|d|` per metre of either end's lateral, and the residual by `(Δφ' − κ m'/2)/√m`.
+ * `Σ m κ²`, Infinity where a term's path turns by a right angle or more. A point moves
+ * with its lateral along its plan normal `N`, so each chord `d` turns by `(d × N)/|d|²` and lengthens by `(d · N)/|d|` per metre of either end's lateral, and the residual by `(Δφ' − κ m'/2)/√m`.
  */
 function linearise(terms: readonly CurvatureTerm[], x: Float64Array): number {
   const sample = createPlanCoordinateSample();
@@ -495,6 +587,7 @@ function linearise(terms: readonly CurvatureTerm[], x: Float64Array): number {
       b2 = bx * bx + bz * bz,
       a = Math.sqrt(a2),
       b = Math.sqrt(b2);
+    if (!(ax * bx + az * bz > 0)) total = Infinity;
     const m = (a + b) / 2;
     const kappa = wrapAngle(Math.atan2(bx, bz) - Math.atan2(ax, az)) / m;
     // Each chord's turn and lengthening per metre of an end's lateral along `(vx, vz)`.

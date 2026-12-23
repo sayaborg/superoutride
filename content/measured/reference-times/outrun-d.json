@@ -3,7 +3,7 @@
   "version": 5,
   "courseBuildSha256": "b8576ec9545b4e7ed97be7ca444615af38b14c9380d5a09b4f6765485300f84d",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
-  "racingLinesSha256": "9ff2cd24e5cc73680629284aaa9e1e8f27a7ba2aa2bd07c515f8cb839a453c2e",
+  "racingLinesSha256": "48c59985e190320bb8dea1ae5fc33d60bf165c61e903b62b8ac7c80cecc02191",
   "crossings": [],
   "vehicles": [
     {
@@ -12,9 +12,9 @@
       "initialSeconds": 98.00452162990995,
       "after": [
         ["GATEWAY-CP", [94.06818300582576]],
-        ["ALPS-CP", [89.12232064249287]],
-        ["WHEAT FIELD-CP", [96.21379283107501]],
-        ["AUTOBAHN-CP", [83.84051393635502]]
+        ["ALPS-CP", [89.12232567096208]],
+        ["WHEAT FIELD-CP", [96.24772393474586]],
+        ["AUTOBAHN-CP", [84.31741418773134]]
       ]
     },
     {
@@ -23,9 +23,9 @@
       "initialSeconds": 120.87308182445041,
       "after": [
         ["GATEWAY-CP", [128.8075802683693]],
-        ["ALPS-CP", [106.38142137369695]],
-        ["WHEAT FIELD-CP", [106.12910013329241]],
-        ["AUTOBAHN-CP", [86.6520279075595]]
+        ["ALPS-CP", [106.38144631343167]],
+        ["WHEAT FIELD-CP", [106.12890264521212]],
+        ["AUTOBAHN-CP", [86.65107866221427]]
       ]
     },
     {
@@ -34,9 +34,9 @@
       "initialSeconds": 159.92802300815598,
       "after": [
         ["GATEWAY-CP", [208.8620033630569]],
-        ["ALPS-CP", [142.59510805113229]],
-        ["WHEAT FIELD-CP", [143.0362357912066]],
-        ["AUTOBAHN-CP", [116.9303319063473]]
+        ["ALPS-CP", [142.59512514048777]],
+        ["WHEAT FIELD-CP", [143.0362183361808]],
+        ["AUTOBAHN-CP", [116.93033228111199]]
       ]
     },
     {
@@ -45,9 +45,9 @@
       "initialSeconds": 135.36713106841145,
       "after": [
         ["GATEWAY-CP", [155.1384984900649]],
-        ["ALPS-CP", [120.07733494477492]],
-        ["WHEAT FIELD-CP", [117.5934377766809]],
-        ["AUTOBAHN-CP", [96.0889820098406]]
+        ["ALPS-CP", [120.07739621480215]],
+        ["WHEAT FIELD-CP", [117.59337770902363]],
+        ["AUTOBAHN-CP", [96.08898092274922]]
       ]
     }
   ]

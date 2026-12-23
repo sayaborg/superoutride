@@ -3,7 +3,7 @@
   "version": 5,
   "courseBuildSha256": "fffe13b09fe4d63a1849d18892b723f111616394ca02ab9c1293bb85b2c5e83e",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
-  "racingLinesSha256": "cf673374875c35fa25dee53eedc984cf2194249de25fe62505b6df7ccdcf9bb7",
+  "racingLinesSha256": "c920ba876840f402b4a5d9f7ed131b8dd97bdec590730d5358b2195891e011b7",
   "crossings": [],
   "vehicles": [
     {
@@ -12,9 +12,9 @@
       "initialSeconds": 98.00452162990995,
       "after": [
         ["GATEWAY-CP", [94.07115694395868]],
-        ["DESERT-CP", [113.89776696569317]],
-        ["OLD CAPITAL-CP", [89.98252712993326]],
-        ["DESOLATION HILL-CP", [94.70192641311394]]
+        ["DESERT-CP", [113.90337227669306]],
+        ["OLD CAPITAL-CP", [89.95768268351719]],
+        ["DESOLATION HILL-CP", [94.79941487932257]]
       ]
     },
     {
@@ -23,9 +23,9 @@
       "initialSeconds": 120.87308182445041,
       "after": [
         ["GATEWAY-CP", [128.79986728361786]],
-        ["DESERT-CP", [142.53807524515727]],
-        ["OLD CAPITAL-CP", [105.60050260708249]],
-        ["DESOLATION HILL-CP", [118.50584537898953]]
+        ["DESERT-CP", [142.57291970997758]],
+        ["OLD CAPITAL-CP", [105.59547568818874]],
+        ["DESOLATION HILL-CP", [118.34103318980851]]
       ]
     },
     {
@@ -34,9 +34,9 @@
       "initialSeconds": 159.92802300815598,
       "after": [
         ["GATEWAY-CP", [208.8493930680107]],
-        ["DESERT-CP", [205.26485355991588]],
-        ["OLD CAPITAL-CP", [142.62273158954054]],
-        ["DESOLATION HILL-CP", [178.08579147835053]]
+        ["DESERT-CP", [205.34443042164537]],
+        ["OLD CAPITAL-CP", [142.6320662973253]],
+        ["DESOLATION HILL-CP", [178.35038321154707]]
       ]
     },
     {
@@ -45,9 +45,9 @@
       "initialSeconds": 135.36713106841145,
       "after": [
         ["GATEWAY-CP", [155.12889422269942]],
-        ["DESERT-CP", [148.63992804216122]],
-        ["OLD CAPITAL-CP", [118.72486919795546]],
-        ["DESOLATION HILL-CP", [126.73383901468935]]
+        ["DESERT-CP", [148.63085571031098]],
+        ["OLD CAPITAL-CP", [118.74197632283409]],
+        ["DESOLATION HILL-CP", [126.52650286685002]]
       ]
     }
   ]
