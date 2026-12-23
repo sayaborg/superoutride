@@ -16,33 +16,78 @@ export interface PlaceObject {
   readonly width: number;
 }
 
+/** Laterals, neither end included, at which a vehicle may not stand at a station. */
+export interface TakenLaterals {
+  readonly left: number;
+  readonly right: number;
+}
+
+/** The laterals at which a vehicle `width` wide overlaps, side to side, what stands at lateral `l`, `wide` wide. */
+export const takenBeside = (l: number, wide: number, width: number): TakenLaterals => {
+  const reach = (wide + width) / 2;
+  return { left: l - reach, right: l + reach };
+};
+
 /**
- * Whether a vehicle place is clear ([Section gates](../../docs/content-and-gameplay.md#section-gates-and-run-settings),
- * 2026-12-21), the one rule for every place a vehicle is set down, a grid's slot and a recovery's place alike: the
- * body `body` standing at station `s` and lateral `l` lies whole on the road `road` there, and none of the fixed
- * objects `fixed` stands across its column from its rear to `PLACE_CLEAR_AHEAD` ahead of it.
+ * The laterals at which a vehicle place is not clear ([Section
+ * gates](../../docs/content-and-gameplay.md#section-gates-and-run-settings), 2026-12-21), the one rule for every place
+ * a vehicle is set down, a grid's slot and a recovery's place alike: the body `body` standing at station `s` does not lie
+ * whole on the road `road` there, or one of the fixed objects `fixed` stands across its column from its rear to
+ * `PLACE_CLEAR_AHEAD` ahead of it.
  */
-export function placeClear(
+export function placeTaken(
   road: { readonly left: number; readonly right: number } | null,
   fixed: Iterable<PlaceObject>,
   s: number,
-  l: number,
   body: PlaceBody,
-): boolean {
+): TakenLaterals[] {
+  if (!road) return [{ left: -Infinity, right: Infinity }];
   const half = body.width / 2;
-  if (!road || l - half < road.left || l + half > road.right) return false;
+  const taken = [
+    { left: -Infinity, right: road.left + half },
+    { left: road.right - half, right: Infinity },
+  ];
   for (const object of fixed)
-    if (
-      object.s >= s - body.length / 2 &&
-      object.s <= s + PLACE_CLEAR_AHEAD &&
-      Math.abs(object.l - l) < (object.width + body.width) / 2
-    )
-      return false;
-  return true;
+    if (object.s >= s - body.length / 2 && object.s <= s + PLACE_CLEAR_AHEAD)
+      taken.push(takenBeside(object.l, object.width, body.width));
+  return taken;
+}
+
+/** Whether lateral `l` lies in none of `taken`. */
+export const lateralFree = (taken: readonly TakenLaterals[], l: number): boolean =>
+  !taken.some(({ left, right }) => l > left && l < right);
+
+/**
+ * The lateral nearest `l`, by centimetres from it, that lies in none of `taken`, the left on a tie; null when there is
+ * none.
+ */
+export function nearestFree(taken: readonly TakenLaterals[], l: number): number | null {
+  // The centimetres from `l` to the first free lateral on side `side` (-1 left, 1 right): past each range that holds the
+  // lateral come to, taken in the order they begin that way.
+  const toward = (side: -1 | 1) => {
+    const ranges = taken.map(({ left, right }) =>
+      side === 1 ? { from: left, to: right } : { from: -right, to: -left },
+    );
+    ranges.sort((a, b) => a.from - b.from);
+    const at = (cm: number) => side * l + cm / 100;
+    let cm = 0;
+    for (const { from, to } of ranges) {
+      if (at(cm) <= from) break;
+      if (to === Infinity) return Infinity;
+      // Rounding may put the first centimetre past the range one short of its quotient.
+      cm = Math.max(cm, Math.ceil((to - at(0)) * 100) - 1);
+      while (at(cm) < to) cm++;
+    }
+    return cm;
+  };
+  const left = toward(-1),
+    right = toward(1);
+  const cm = Math.min(left, right);
+  return cm === Infinity ? null : left <= right ? l - cm / 100 : l + cm / 100;
 }
 
 /**
- * Whether a place of a course's grid, at station `s` and lateral `l` of the start's Section, is clear (`placeClear`): on
+ * Whether a place of a course's grid, at station `s` and lateral `l` of the start's Section, is clear (`placeTaken`): on
  * its centre lane's road, the fixed objects read over the road as it runs, through the Sections before and after.
  */
 export function gridPlaces({ sections, gates }: Pick<CompiledCourse, 'sections' | 'gates'>) {
@@ -64,21 +109,7 @@ export function gridPlaces({ sections, gates }: Pick<CompiledCourse, 'sections' 
         if (movable === null) fixed.push({ ...routePosition(over, s, l), width });
     }
     const { lateralOrigin } = occurrence;
-    return placeClear(
-      road ? { left: road.left - lateralOrigin, right: road.right - lateralOrigin } : null,
-      fixed,
-      place.s,
-      place.l,
-      body,
-    );
+    const onRoute = road ? { left: road.left - lateralOrigin, right: road.right - lateralOrigin } : null;
+    return lateralFree(placeTaken(onRoute, fixed, place.s, body), place.l);
   };
-}
-
-/**
- * The nearest offset, by centimetres, at which `clear` holds, the negative first on a tie; null when none does within
- * `reach` metres either side. A place that is not clear moves by it to the nearest that is.
- */
-export function nearestClear(reach: number, clear: (offset: number) => boolean): number | null {
-  for (let cm = 0; cm <= reach * 100; cm++) for (const d of cm ? [-cm, cm] : [0]) if (clear(d / 100)) return d / 100;
-  return null;
 }
