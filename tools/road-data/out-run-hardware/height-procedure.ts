@@ -191,31 +191,38 @@ function tick(s: State, advance: number, counts: Counts, tables: (n: number) => 
   }
 }
 
-/**
- * The window's line words, nearest first, ÷ 16 rows above the bottom row (S 0x1F00); the table's end found there. Its
- * smoothing's list ($1400, `smooth`): 0x1FF first (S 0x1F8A), then, where a segment's slope is not the one before's
- * (S 0x2034), the count 0x200 less each segment before's lines but one; kind 4's none (S 0x21D2).
- */
-function window(s: State, counts: Counts): Int16Array {
+/** The window's line words, laid when they are looked at: the procedure itself reads none of them. */
+type Window = () => Int16Array;
+
+/** Line words of `slopes`, one after another over each its lines, nearest first, ÷ 16 rows above the bottom row. */
+function lay(slopes: readonly (readonly [slope: number, lines: number])[]): Int16Array {
   const words = new Int16Array(512);
-  const list = [DONE];
   let line = 0,
     sum = 0;
-  const lay = (slope: number, lines: number) => {
+  for (const [slope, lines] of slopes)
     for (let n = 0; n < lines; n++) {
       sum += slope;
       words[line++] = signedWord(Math.floor((sum * 16) / 65536));
     }
-  };
+  return words;
+}
+
+/**
+ * The window (S 0x1F00) at the state, and the state after it: its first segment's slope past the level's sets the way
+ * the road goes, and the table's end is found there. Its smoothing's list ($1400, `smooth`): 0x1FF first (S 0x1F8A),
+ * then, where a segment's slope is not the one before's (S 0x2034), the count 0x200 less each segment before's lines
+ * but one; kind 4's none (S 0x21D2).
+ */
+function window(s: State, counts: Counts): Window {
   const shared = s.share - SHARE;
   if (s.kind === 4) {
     // One slope, not held (S 0x219E).
-    lay(s.base * 16 + Math.floor((s.move * shared) / 16), 512);
+    const slope = s.base * 16 + Math.floor((s.move * shared) / 16);
     if (s.share === DONE) {
       s.base = s.memory[s.pointer]!;
       finish(s);
     }
-    return words;
+    return () => lay([[slope, 512]]);
   }
   // The segments (S 0x1F22): s0 = 0x1FF − split, s1 = split ÷ 2, the rest halved in turn, each half its floor.
   const lengths = [DONE - s.split, s.split >> 1];
@@ -229,7 +236,10 @@ function window(s: State, counts: Counts): Int16Array {
   const fade = Math.floor((s.memory[at]! * shared) / 16);
   const level = s.base * 16;
   const slid = s.kind === 0 || (s.kind === 3 && s.entered < counts.slideEntries);
-  let slope = level + (s.kind === 2 ? fade : 0);
+  const slopes: [number, number][] = [];
+  const list = [DONE];
+  let line = 0,
+    slope = level + (s.kind === 2 ? fade : 0);
   for (let k = 0; k < SEGMENTS; k++) {
     if (k > 0) {
       const before = slope;
@@ -243,10 +253,11 @@ function window(s: State, counts: Counts): Int16Array {
       if (slope !== before) list.push(512 - line + k);
     }
     slope = Math.min(slope, SLOPE_LIMIT);
-    lay(slope, lengths[k]!);
+    slopes.push([slope, lengths[k]!]);
+    line += lengths[k]!;
   }
   if (s.memory[at] === END) finish(s);
-  return smooth(words, list);
+  return () => smooth(lay(slopes), list);
 }
 
 /** The high word of a word times 0x5555 (`muls.w`, `swap`): a third, floored. */
@@ -339,14 +350,9 @@ export function level(base: number): State {
 
 /**
  * One tick of the procedure as the sub program's main loop runs it (S 0x1050 to 0x1058): the state, then the window,
- * smoothed.
+ * smoothed, its words when they are asked for.
  */
-export function procedureTick(
-  s: State,
-  advance: number,
-  counts: Counts,
-  tables: (n: number) => HeightTable,
-): Int16Array {
+export function procedureTick(s: State, advance: number, counts: Counts, tables: (n: number) => HeightTable): Window {
   tick(s, advance, counts, tables);
   return window(s, counts);
 }
@@ -401,17 +407,16 @@ export function driveTable(
     at = 0,
     holdStart: number | null = null,
     holdEnd: number | null = null;
-  // The windows asked before `to` are the last one's.
-  const sample = (w: Int16Array, to: number) => {
-    while (asked < positions.length && positions[asked]! * scale < to) {
-      windows.push(w);
-      asked++;
-    }
+  // The windows asked before `to` are the last one's, laid only where one is.
+  const sample = (window: Window, to: number) => {
+    const from = asked;
+    while (asked < positions.length && positions[asked]! * scale < to) asked++;
+    if (asked > from) windows.push(...new Array<Int16Array>(asked - from).fill(window()));
   };
   // A run ends at the tick it asks for no next table: the level table 0 then runs, which both originals hold level.
   const ended = () => s.state === 1 && s.pending === 0;
   const result = () => {
-    sample(levelWords(s.base), Infinity);
+    sample(() => levelWords(s.base), Infinity);
     return {
       holdStart: (holdStart ?? at) / scale,
       holdEnd: (holdEnd ?? at) / scale,
@@ -421,7 +426,7 @@ export function driveTable(
     };
   };
   for (;;) {
-    let w: Int16Array;
+    let w: Window;
     for (let n = 0; ; n++) {
       const before = JSON.stringify(s);
       tick(s, 0, counts, tables);
