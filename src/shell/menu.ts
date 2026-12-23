@@ -28,8 +28,11 @@ export interface MenuDefinition {
   readonly titlePalette?: number;
   /** The title's font; `normal` when absent. */
   readonly titleFont?: TextFont;
-  /** Lines of information between the title and the items: WHITE text, or segments in their own palettes and fonts. */
-  readonly lines?: readonly MenuLine[];
+  /**
+   * Lines of information between the title and the items, read at each writing: WHITE text, or segments in their own
+   * palettes and fonts.
+   */
+  lines?(): readonly MenuLine[];
   items(): readonly MenuItem[];
   back?(): void;
 }
@@ -73,7 +76,7 @@ export function createMenu(definition: MenuDefinition, initial = 0) {
     },
     write(text: TextLayer) {
       const items = definition.items(),
-        lines = definition.lines ?? [];
+        lines = definition.lines?.() ?? [];
       // The title, a blank row, any lines and another blank row, then the item.
       const titleRows = TEXT_FONTS[definition.titleFont ?? 'normal'].rows,
         lineRows = lines.map(rowsOf),

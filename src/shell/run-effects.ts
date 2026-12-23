@@ -16,8 +16,8 @@ function crossingEffect(event: RaceFacts['events'][number], race: RaceFacts): Ef
 
 /**
  * The one owner of a run's race effects, read from race facts after every fixed step: a signal lamp lighting, GO, the
- * player's crossings and the GOAL or GAME OVER effect, and NEW RECORD once RESULT shows it or a lap sets it. Each happening sounds once:
- * a run's step is read once, and a new run (a DEV rebuild) starts afresh. The outcome effect sounds on into
+ * player's crossings and the GOAL or GAME OVER effect, and NEW RECORD as the run's records tell it. Each happening
+ * sounds once: a run's step is read once, and a new run (a DEV rebuild) starts afresh. The outcome effect sounds on into
  * RESULT and stops when the run is left or its run is replaced.
  */
 export function createRunEffects(play: (effect: EffectRecording) => RecordingHandle) {
@@ -58,11 +58,7 @@ export function createRunEffects(play: (effect: EffectRecording) => RecordingHan
       }
       status = next;
     },
-    /** RESULT shows the run's outcome: `new-record` sounds once when it shows NEW RECORD. */
-    result(newRecord: boolean): void {
-      if (newRecord) play('new-record');
-    },
-    /** A circuit lap just set a record: `new-record` sounds as it completes. */
+    /** The run's record is told: a lap's as it is set, a finish's as RESULT shows it. */
     newRecord(): void {
       play('new-record');
     },

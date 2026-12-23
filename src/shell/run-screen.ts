@@ -1,5 +1,5 @@
 import type { TextLayer } from '../view/text-layer.js';
-import { createMenu, type Menu, type MenuDefinition } from './menu.js';
+import { createMenu, type Menu, type MenuDefinition, type MenuLine } from './menu.js';
 import { formatMilliseconds, formatRaceTime } from './race-time.js';
 import type { RunResult } from './run-result.js';
 import { ornatePalette, TEXT_PALETTES } from '../image/text-tiles.js';
@@ -57,8 +57,10 @@ export interface RunFrame {
   tick(): void;
   /** Draw the scene, at half brightness when `dim`, under a logical layer left unwritten for the HUD and menus. */
   draw(dim: boolean): { writeHud(text: TextLayer, menu: boolean): void; present(): void };
-  /** The ended run's result. */
+  /** The ended run's result as it stands: its record is judged after the ending, in its own time. */
   result(): RunResult;
+  /** Each step while RESULT shows: the record it has come to show sounds. */
+  showResult(): void;
   /** QUIT ends a running run without a finish, which RESULT then shows: false when the run cannot end so. */
   end(): boolean;
 }
@@ -75,12 +77,38 @@ export interface RunScreenActions {
 }
 
 /**
- * RESULT's lines: the outcome as its title, the rank when there were rivals, race time, the record before the run and
- * NEW RECORD when it was beaten, saying so when it is not saved, and a circuit's best lap. A run without a finish has RESULT as its title and its
- * completed laps instead of a time.
+ * RESULT's lines: the rank when there were rivals, race time, the record before the run and NEW RECORD when it was
+ * beaten, saying so when it is not saved, or JUDGING RECORD until that is known, and a circuit's best lap. A run without a finish has its completed laps instead of a time.
  */
-function resultMenu(result: RunResult, actions: RunScreenActions): MenuDefinition {
+function resultLines(result: RunResult): readonly MenuLine[] {
   const { record } = result;
+  return [
+    ...(result.standing
+      ? [
+          [
+            {
+              text: `RANK ${result.standing.rank}/${result.standing.count}`,
+              palette: ornatePalette('ornateLarge', 'SUNSET'),
+              font: 'ornateLarge' as const,
+            },
+          ],
+        ]
+      : []),
+    result.raceSeconds === null ? `LAPS ${result.laps}` : `TIME ${formatRaceTime(result.raceSeconds)}`,
+    ...(record?.previous ? [`RECORD ${formatMilliseconds(record.previous.timeMs)}`] : []),
+    ...(record?.newRecord === null ? ['JUDGING RECORD'] : []),
+    ...(record?.newRecord
+      ? [[{ text: record.saved ? 'NEW RECORD' : 'NEW RECORD, NOT SAVED', palette: TEXT_PALETTES.YELLOW }]]
+      : []),
+    ...(result.bestLapSeconds === null
+      ? []
+      : [[{ text: `BEST LAP ${formatRaceTime(result.bestLapSeconds)}`, palette: TEXT_PALETTES.WHITE }]]),
+  ];
+}
+
+/** RESULT: the outcome as its title, RESULT itself for a run without a finish, over the result as it stands. */
+function resultMenu(run: RunFrame, actions: RunScreenActions): MenuDefinition {
+  const { outcome } = run.result();
   const items = Object.freeze([
     { label: 'RETRY', confirm: () => actions.retry() },
     { label: 'CHANGE VEHICLE', confirm: () => actions.changeVehicle() },
@@ -88,30 +116,10 @@ function resultMenu(result: RunResult, actions: RunScreenActions): MenuDefinitio
     { label: 'TITLE', confirm: () => actions.title() },
   ]);
   return {
-    title: result.outcome ?? 'RESULT',
-    titlePalette: ornatePalette('ornateLarge', result.outcome === 'GAME OVER' ? 'RED' : 'SUNSET'),
+    title: outcome ?? 'RESULT',
+    titlePalette: ornatePalette('ornateLarge', outcome === 'GAME OVER' ? 'RED' : 'SUNSET'),
     titleFont: 'ornateLarge',
-    lines: [
-      ...(result.standing
-        ? [
-            [
-              {
-                text: `RANK ${result.standing.rank}/${result.standing.count}`,
-                palette: ornatePalette('ornateLarge', 'SUNSET'),
-                font: 'ornateLarge' as const,
-              },
-            ],
-          ]
-        : []),
-      result.raceSeconds === null ? `LAPS ${result.laps}` : `TIME ${formatRaceTime(result.raceSeconds)}`,
-      ...(record?.previous ? [`RECORD ${formatMilliseconds(record.previous.timeMs)}`] : []),
-      ...(record?.newRecord
-        ? [[{ text: record.saved ? 'NEW RECORD' : 'NEW RECORD, NOT SAVED', palette: TEXT_PALETTES.YELLOW }]]
-        : []),
-      ...(result.bestLapSeconds === null
-        ? []
-        : [[{ text: `BEST LAP ${formatRaceTime(result.bestLapSeconds)}`, palette: TEXT_PALETTES.WHITE }]]),
-    ],
+    lines: () => resultLines(run.result()),
     items: () => items,
   };
 }
@@ -142,7 +150,7 @@ export function createRunScreen(
   const current = () => {
     if (!menu || menuFinished !== state.finished) {
       menuFinished = state.finished;
-      menu = menuFinished ? createMenu(resultMenu(run.result(), actions)) : pauseMenu();
+      menu = menuFinished ? createMenu(resultMenu(run, actions)) : pauseMenu();
     }
     return menu;
   };
@@ -152,6 +160,7 @@ export function createRunScreen(
     },
     tick() {
       if (state.live) run.tick();
+      if (state.finished) run.showResult();
     },
     /** PAUSE opening the PAUSE menu confirms, and PAUSE closing it goes back; the menus say what theirs did. */
     command(command: MenuCommand): MenuResponse | null {
