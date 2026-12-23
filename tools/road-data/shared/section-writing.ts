@@ -148,17 +148,20 @@ export const lateralLine = (
 ): CourseLateralLine => valueLine(values, at, (position, lateral) => ({ at: position, lateral }));
 
 /**
- * Sprite elements with each run of equal sprites without a body (all but `at`) at equal spacing written as one repeat
- * of its first: the original brings out a strip's pieces, and many objects, at a steady rate. An entry may be a unit,
- * sprites at one station (a board and its edge), repeated together. Runs are found in station order, each as long as it
- * keeps its spacing; the rest stay as they are, a body where its station is exactly.
+ * Sprite elements with each run of equal standing sprites without a body (all but `at`) at equal spacing written as
+ * one repeat of its first: the original brings out a strip's pieces, and many objects, at a steady rate. An entry may
+ * be a unit, sprites at one station (a board and its edge), repeated together. Runs are found in station order, each
+ * as long as it keeps its spacing; the rest stay as they are: a body where its station is exactly, and what lies on
+ * the road in its order, the later over the earlier.
  */
 export function repeated<T extends { readonly at: { readonly offset: number }; readonly body: unknown }>(
   sprites: readonly (T | readonly T[])[],
 ) {
   const units = sprites.map((entry): readonly T[] => (Array.isArray(entry) ? entry : [entry as T]));
   const groups = Map.groupBy(units, (unit, k) =>
-    unit.every((s) => s.body === null) ? JSON.stringify(unit.map((s) => ({ ...s, at: null }))) : `body ${k}`,
+    unit.every((s) => s.body === null && !('tread' in s))
+      ? JSON.stringify(unit.map((s) => ({ ...s, at: null })))
+      : `body ${k}`,
   );
   return [...groups.values()].flatMap((group) => {
     const sorted = [...group].sort((a, b) => a[0]!.at.offset - b[0]!.at.offset);

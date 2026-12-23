@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { roadsideTypes } from '../../tools/road-data/wec-le-mans-24/wec-le-mans-24-objects.ts';
 import { raceEnd } from '../../tools/road-data/wec-le-mans-24/wec-le-mans-24-race.ts';
 import { LAP, LINE } from '../../tools/road-data/wec-le-mans-24/wec-le-mans-24-road.ts';
@@ -85,4 +86,19 @@ test('a type drawn on one lap alone puts nothing on the others, and a routine of
   for (const lap of [0, 1, 2, 3]) assert.deepEqual(type.pieces(records[0], { lap, time: 0 }), []);
   assert.throws(() => type.pieces(records[0], { lap: 4, time: 0 }), /no form/);
   assert.throws(() => roadsideTypes(program([0x4e71]), records), /no form/);
+});
+
+test("the kerbs' stripes begin again at each lap's start, alike past every crossing of the line", async () => {
+  const file = 'content/originals/courses/wec-le-mans-24-le-mans.course.json';
+  const { sections } = JSON.parse(await readFile(file, 'utf8'));
+  // The Sections from the line's first three crossings: its colours apart, each one's kerb changes where the others' do.
+  const past = [1, 5, 9].map((k) =>
+    sections[k].strips
+      .flatMap((s) => (s.kind === 'repeat' ? s.elements.map((e) => [s.every, e]) : [[0, s]]))
+      .filter(([every, e]) => every > 0 && e.start.joint === sections[k].plan[0].id)
+      .map(([every, e]) => [every, e.start.offset, e.end.offset]),
+  );
+  assert.ok(past[0].length > 0);
+  assert.deepEqual(past[1], past[0]);
+  assert.deepEqual(past[2], past[0]);
 });

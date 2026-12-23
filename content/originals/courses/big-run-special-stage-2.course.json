@@ -22870,24 +22870,6 @@
           "kind": "strip",
           "start": { "joint": "end", "offset": -9.096297 },
           "end": { "joint": "end", "offset": 0 },
-          "left": { "boundary": "road-1-centre", "offset": -6.411429 },
-          "right": { "boundary": "road-1-centre", "offset": -6.411429 },
-          "color": 31504,
-          "material": "PACKED_DIRT"
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "end", "offset": -6.514286 },
-          "end": { "joint": "end", "offset": 0 },
-          "left": { "boundary": "road-1-centre", "offset": -6.411429 },
-          "right": { "boundary": "road-1-centre", "offset": -6.411429 },
-          "color": 30447,
-          "material": null
-        },
-        {
-          "kind": "strip",
-          "start": { "joint": "end", "offset": -9.096297 },
-          "end": { "joint": "end", "offset": 0 },
           "left": -6.411429,
           "right": 6.411429,
           "color": 28333,
