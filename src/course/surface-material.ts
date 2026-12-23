@@ -33,6 +33,18 @@ export interface TreadLayer {
  */
 export const TREAD_TIRE_WIDTH = 0.25;
 
+/**
+ * How far a surface's numbers may go, some grip and no more than any ground has, so that no force of a tire's leaves the
+ * numbers its solver holds: grip a share of dry asphalt's, rolling resistance a share of the load, a layer's depth
+ * (metres) and density (kg/m³).
+ */
+export const SURFACE_MATERIAL_RANGES = Object.freeze({
+  gripFactor: Object.freeze({ min: 0.01, max: 2 }),
+  rollingResistance: Object.freeze({ min: 0, max: 1 }),
+  depth: Object.freeze({ min: 0, exclusiveMin: true, max: 1 }),
+  density: Object.freeze({ min: 0, exclusiveMin: true, max: 10_000 }),
+});
+
 export interface SurfaceMaterialDocument {
   readonly format: 'superoutride.surface-materials';
   readonly version: 5;
@@ -49,8 +61,8 @@ const MATERIAL_ID = { pattern: /^[A-Za-z0-9_-]+$/, patternMessage: 'Expected a s
 function readTreadLayer(value: unknown, path: string): TreadLayer {
   const layer = readRecord(value, path, ['depth', 'density']);
   return Object.freeze({
-    depth: readNumber(layer.depth, `${path}/depth`, { min: 0, exclusiveMin: true }),
-    density: readNumber(layer.density, `${path}/density`, { min: 0, exclusiveMin: true }),
+    depth: readNumber(layer.depth, `${path}/depth`, SURFACE_MATERIAL_RANGES.depth),
+    density: readNumber(layer.density, `${path}/density`, SURFACE_MATERIAL_RANGES.density),
   });
 }
 
@@ -76,8 +88,12 @@ export function compileSurfaceMaterialDocument(
       ]);
       return Object.freeze({
         id: readString(material.id, `${path}/id`, MATERIAL_ID),
-        gripFactor: readNumber(material.gripFactor, `${path}/gripFactor`, { min: 0 }),
-        rollingResistance: readNumber(material.rollingResistance, `${path}/rollingResistance`, { min: 0 }),
+        gripFactor: readNumber(material.gripFactor, `${path}/gripFactor`, SURFACE_MATERIAL_RANGES.gripFactor),
+        rollingResistance: readNumber(
+          material.rollingResistance,
+          `${path}/rollingResistance`,
+          SURFACE_MATERIAL_RANGES.rollingResistance,
+        ),
         ...(material.tread !== undefined && { tread: readTreadLayer(material.tread, `${path}/tread`) }),
       });
     });
