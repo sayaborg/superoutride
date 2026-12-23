@@ -140,7 +140,7 @@ the side table (0xF5E4) by the camera's section keeps its sign (the left branch)
 right), to 3,072 laterals (9.17 m) by 0x10000 positions (197 m), where it is drawn no more: beyond its last metre the
 course shows its ground, the other road ending across its width at once. Where the two roads meet again it is not drawn,
 as the original draws no distance there (K, 2026-11-05). It is drawn with the course's road as [two
-roads](original-road-data.md#two-roads) (`compositeOf`), the course's road 0 (the TC0150ROD's road A) and the road not
+roads](original-road-data.md#two-roads) (`shownPieces`), the course's road 0 (the TC0150ROD's road A) and the road not
 taken road 1 (its road B), each road's edge bands and body where its lanes pass, in the TC0150ROD's order
 (`chaseHqRoadLevels`): the course's edge bands lowest, then its body with its lines, the road not taken's edge bands and
 its body, so that the road not taken shows over the course's road, its inner edge band over the course's lanes where the
@@ -167,7 +167,7 @@ repeated. The body line's lines, at the centre and 3.51 to 3.69 m and 7.07 to 7.
 row's body line draws them (those beyond three lanes lie under the edge bands), take the body's colors in every bank but
 3 and 7, where no word sets them and they keep the colors the palette starts with (M 0x6B8, 0x6F0): each a dash 3.07 m
 long in every 12.3 m. A line is drawn only within its road's body, clipped where the body's side crosses it, a road's
-picture laid where it passes (`pictureStrips`, `compositeOf`); at the fork the road not taken's lines lie about its own
+picture laid where it passes (`pictureStrips`, `shownPieces`); at the fork the road not taken's lines lie about its own
 centre, a third Boundary (`not-taken-centre`), and both roads' show in the TC0150ROD's order. That no program sets those
 line colors after the palette's start is read from the palette's writers, not run: an estimate, not confirmed, which a
 run of the main program through a stage, watching those colors' words, would confirm. In a tunnel the road is dark, a

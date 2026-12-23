@@ -192,7 +192,6 @@ export function layTurboOutrun(inputs: LayoutInputs) {
     const piece = pieceAt(g);
     return piece.origin + metres(g - piece.from);
   };
-  const cuts = pieces.slice(1).map((p) => p.from);
 
   // The profile: the leg's tables run at the speed by their screen's pieces, as the original runs a leg on from its
   // GO to its stop, from 0 at the course's start, a piece reaching past the road's end ending there. Its legs run no
@@ -220,7 +219,7 @@ export function layTurboOutrun(inputs: LayoutInputs) {
   const heights: RoadHeights = {
     road: { bends: within(changes), kinks: [] },
     mounds: { bends: within(mounds.changes), kinks: mounds.kinks },
-    cuts: cuts.map(station),
+    cuts: pieces.slice(1).map((p) => p.origin),
     length: end,
     lap: false,
     ...VERTICAL_RULES['turbo-outrun'],

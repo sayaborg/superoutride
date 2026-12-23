@@ -62,7 +62,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { finalLap2Account, type AccountCourses } from './final-lap-2-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const FINAL_LAP_2_CONVERSION_VERSION = 35;
+export const FINAL_LAP_2_CONVERSION_VERSION = 36;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
@@ -158,16 +158,12 @@ function lapStations(intervals: readonly CurveInterval[], line: number) {
 export function lapHeights(piece: Piece, metres: number, station: (u: number) => number, length: number, line: number) {
   const stretch = LAP_UNITS * metres;
   const factor = stretch / length;
-  // The piece's height at its lap's end, its grade's mean over its lap times the lap.
-  const rise = piece.changes.reduce((h, c) => h + c.change * (stretch - (c.from + c.to) / 2), piece.grade * stretch);
+  // The piece's grade over its start's, laid.
   const grade = (u: number) => {
     const x = (u % LAP_UNITS) * metres;
     return (
       factor *
-      piece.changes.reduce(
-        (g, c) => g + c.change * Math.min(1, Math.max(0, (x - c.from) / (c.to - c.from))),
-        piece.grade - rise / stretch,
-      )
+      piece.changes.reduce((g, c) => g + c.change * Math.min(1, Math.max(0, (x - c.from) / (c.to - c.from))), 0)
     );
   };
   // Each interval from the line round the lap, cut at the line: its stations and its laid grades at its ends.
@@ -182,9 +178,8 @@ export function lapHeights(piece: Piece, metres: number, station: (u: number) =>
   const bends: Bend[] = parts
     .filter((p) => p.g1 !== p.g0)
     .map((p) => ({ from: p.s0, to: p.s1, curvature: (p.g1 - p.g0) / (p.s1 - p.s0) }));
-  // The lap closed in height to the last digit: what the sums leave taken from its grade over its whole length.
-  const left = profileOf(bends, [], [{ at: 0, change: parts[0]!.g0 }]).height(length);
-  const first = parts[0]!.g0 - left / length;
+  // The lap closed in height: its first grade what takes its changes' height at its end off over its whole length.
+  const first = -profileOf(bends).height(length) / length;
   return { bends, kinks: first === 0 ? [] : [{ at: 0, change: first }], factor };
 }
 
