@@ -43,10 +43,11 @@ test("debris moves by the original's integers: each step, its drag, its gravity 
   // Piece 0 (damped) and piece 4 (its throw's second): x 0x4000, y 0x2000, z 0x8000.
   words.set([0x4000, 0x2000, 0x8000], 0);
   words.set([0x4000, 0x2000, 0x8000], 12);
+  const word = (k) => words[k];
   const pieces = [];
   // Thrown: x speed 0x1000 and place 8; y speed 0x0800, place 4 (the second's 0xA000 → speed −0x1800, place −12);
   // z speed 0x2000 + 0x1000 = 0x3000, place 12.
-  assert.equal(debrisAt(thrownAtOnce, words, 0, pieces), 2);
+  assert.equal(debrisAt(thrownAtOnce, word, 0, pieces), 2);
   assert.deepEqual(
     pieces.slice(0, 2).map(({ piece, across, along, up }) => [piece, across, along, up]),
     [
@@ -55,7 +56,7 @@ test("debris moves by the original's integers: each step, its drag, its gravity 
     ],
   );
   // One frame: x 8 + 0x100 = 264, y 4 + 0x80 = 132, z 12 + 0x300 = 780; units shifted right 6.
-  debrisAt(thrownAtOnce, words, 1, pieces);
+  debrisAt(thrownAtOnce, word, 1, pieces);
   assert.deepEqual([pieces[0].across, pieces[0].along, pieces[0].up], [264 >> 6, 132 >> 6, 780 >> 6]);
   // By hand, frame by frame: x's speed loses its step shifted right 1, z's 0xD0 more; z falls back, bounces.
   const hand = (frames, damped) => {
@@ -76,7 +77,7 @@ test("debris moves by the original's integers: each step, its drag, its gravity 
   const both = { ...thrownAtOnce, debris: { ...thrownAtOnce.debris, thrown: [0, 0, 1001, 1002] } };
   words.set([0x4000, 0x2000, 0x8000], 3);
   for (const frames of [10, 40, 80, 120]) {
-    assert.equal(debrisAt(both, words, frames, pieces), 4);
+    assert.equal(debrisAt(both, word, frames, pieces), 4);
     const up = (piece) => pieces.find((p) => p.piece === piece).up;
     assert.equal(up(0), hand(frames, true), `piece 0 at ${frames}`);
     assert.equal(up(1), hand(frames, false), `piece 1 at ${frames}`);
@@ -84,7 +85,7 @@ test("debris moves by the original's integers: each step, its drag, its gravity 
   // A damped piece bounces lower than an undamped one.
   const highest = (damped) => Math.max(...Array.from({ length: 160 }, (_, n) => (n > 90 ? hand(n, damped) : 0)));
   assert.ok(highest(true) < highest(false));
-  assert.equal(debrisAt(script, words, script.debris.cleared, pieces), 0);
+  assert.equal(debrisAt(script, word, script.debris.cleared, pieces), 0);
 });
 
 test("a stopped vehicle's explosion draws by its script: vehicle, fireball and debris, then nothing", async () => {

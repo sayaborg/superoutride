@@ -12,26 +12,27 @@ export interface DebrisPiece {
   up: number;
 }
 
-/** An explosion's random words from its 32-bit word `seed`: each piece's three, x, y and z, by a fixed draw. */
-export function debrisWords(seed: number): Uint16Array {
-  const words = new Uint16Array(DEBRIS_PIECES * DEBRIS_WORDS);
-  for (let k = 0; k < words.length; k++) words[k] = mix(seed ^ Math.imul(k + 1, 0x9e3779b9)) >>> 16;
-  return words;
-}
+/** Word `k` of an explosion's random 16-bit words, by its 32-bit word `seed`: each piece's three, x, y and z. */
+export const debrisWord = (seed: number, k: number) => mix(seed ^ Math.imul(k + 1, 0x9e3779b9)) >>> 16;
 
 /**
- * An explosion's debris on frame `frame` from its words (`debrisWords`), by its script's rule in the original's 16-bit
+ * An explosion's debris on frame `frame` from its words `word` (`debrisWord`), by its script's rule in the original's 16-bit
  * integers: the kth throw throws pieces k and k + 4, each from its three words; each piece thrown moves once a frame
  * after it, until the frame it is cleared at. Writes the live pieces into `out` and returns how many.
  */
-export function debrisAt(script: ExplosionScript, words: Uint16Array, frame: number, out: DebrisPiece[]): number {
+export function debrisAt(
+  script: ExplosionScript,
+  word: (k: number) => number,
+  frame: number,
+  out: DebrisPiece[],
+): number {
   const { thrown, cleared, rule } = script.debris;
   if (frame >= cleared) return 0;
   let count = 0;
   thrown.forEach((at, k) => {
     if (frame < at) return;
     for (const piece of [k, k + DEBRIS_PIECES / 2]) {
-      const w = (axis: number) => words[piece * DEBRIS_WORDS + axis]!;
+      const w = (axis: number) => word(piece * DEBRIS_WORDS + axis);
       const second = piece >= DEBRIS_PIECES / 2;
       // x either way, arithmetically; y away logically, the second piece's bit 15 set first, towards; z up.
       let vx = signed(signed(w(0)) >> rule.speed);

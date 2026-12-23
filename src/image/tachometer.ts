@@ -187,7 +187,7 @@ const { patterns, states } = (() => {
         views.push(Object.freeze({ column: tile.column, row: tile.row, pattern, first, second }));
       }),
     );
-  return { patterns, states };
+  return { patterns, states: states.map((lights) => lights.map((views) => Object.freeze(views))) };
 })();
 /** The tachometer's patterns' 64 palette slots each, in the text tiles' order of `TACH_n`. */
 export const TACHOMETER_PATTERNS: readonly (readonly number[])[] = Object.freeze(patterns);

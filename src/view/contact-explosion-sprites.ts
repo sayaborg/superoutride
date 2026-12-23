@@ -5,7 +5,7 @@ import type { PlanCoordinateReader } from '../course/geometry/plan-coordinate.js
 import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.js';
 import { basePoint, type BasePoint } from './base-point.js';
 import type { CourseSprite } from './course-sprite.js';
-import { debrisAt, debrisWords, type DebrisPiece } from './explosion-debris.js';
+import { debrisAt, debrisWord, type DebrisPiece } from './explosion-debris.js';
 
 /** The explosion's frame of a stopped vehicle's response, from its contact, or null while it is not stopped. */
 export function explosionFrame(script: ExplosionScript, response: ContactResponseObservation): number | null {
@@ -38,8 +38,6 @@ export function createContactExplosionSprites({ script, pictures }: ContactExplo
   const pieces: DebrisPiece[] = [];
   const base: BasePoint = { x: 0, y: 0, z: 0, s: 0 },
     sample = createPlanCoordinateSample();
-  // Each explosion's words, by vehicle and drawn again only for a new explosion.
-  const words = new Map<string, { seed: number; words: Uint16Array }>();
   return (actors: readonly CompetitorObservation[], coordinates: PlanCoordinateReader): readonly CourseSprite[] => {
     sprites.length = 0;
     for (const actor of actors) {
@@ -57,9 +55,7 @@ export function createContactExplosionSprites({ script, pictures }: ContactExplo
           asset: picture(drawing),
         });
       const { seed } = actor.contactResponse;
-      let thrown = words.get(actor.id);
-      if (!thrown || thrown.seed !== seed) words.set(actor.id, (thrown = { seed, words: debrisWords(seed) }));
-      const count = debrisAt(script, thrown.words, frame, pieces);
+      const count = debrisAt(script, (k) => debrisWord(seed, k), frame, pieces);
       // Thrown about the vehicle as it moves, right and forward as it faced at the contact (the auditor's choice).
       const [forwardX, forwardZ] = [Math.sin(actor.contactResponse.yaw), Math.cos(actor.contactResponse.yaw)];
       for (let k = 0; k < count; k++) {
