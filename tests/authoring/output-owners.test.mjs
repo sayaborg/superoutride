@@ -13,9 +13,10 @@ test('a sprite source named as a reflection is refused, naming the source it ref
     [`sprite-sources/${name}.json`, await content.read('sprite-sources/board-advan.json')],
   ];
   const seen = createLayeredStore(content, new Map([...(await source('board')), ...(await source('board-mirrored'))]));
-  await assert.rejects(spriteImportChanges(seen, 'board-mirrored', PNG), /board-mirrored .*reflection of board\b/);
+  const changesIn = async (store, name) => spriteImportChanges(store, new Set(await store.paths('images')), name, PNG);
+  await assert.rejects(changesIn(seen, 'board-mirrored'), /board-mirrored .*reflection of board\b/);
   // The source it would reflect imports, and imports to nothing more the second time.
-  const made = await spriteImportChanges(seen, 'board', PNG);
+  const made = await changesIn(seen, 'board');
   const after = createLayeredStore(seen, new Map(made.map((change) => [change.path, change.bytes])));
-  assert.deepEqual(await spriteImportChanges(after, 'board', PNG), []);
+  assert.deepEqual(await changesIn(after, 'board'), []);
 });
