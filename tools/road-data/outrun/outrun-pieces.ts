@@ -76,8 +76,7 @@ export interface DrawnRoad {
 /**
  * The road not taken where the roads part, on its own curvature, the original's (K, 2026-10-24): from `from` to `to`,
  * where the original stops drawing it (768), its centre `w` (the road width) out on side `side` (−1 left) from the
- * mirror of P across P's tangent at `from`. It is laid where it passes in the world, on the road taken's cross-section
- * (`outrun-roads.ts`).
+ * mirror of P across P's tangent at `from`. It is laid where it passes in the world, on the road taken's cross-section.
  */
 export interface LeavingRoad {
   readonly from: number;

@@ -436,8 +436,8 @@ Its five courses (`cisco-heat-course`, each laid as the board's, `jaleco/board-c
   neither the surface's, `KERB` ([Kerbs](original-road-data.md#kerbs)), read in the stage's first palette; a one-line picture's and the ground beside the road by their colors ([The ground beside the road](original-road-data.md#the-ground-beside-the-road));
   under a clear run, between its roads and beyond its limits the city's `ASPHALT`, which draws no color.
 - **Its limits** lie 512 units, a line's half, beyond the outermost road's centre on each side.
-- **Its grid** is its own car alone at its start on the road it is on there (road 1 in STAGE 5, road 2 in the others),
-  at the centre of the lane right of its middle (71 units).
+- **Its grid** is its own car alone at its start on the road it is on there
+  ([The road its car is on](#the-road-its-car-is-on)), at the centre of the lane right of its middle (71 units).
 - **Its scale across** is a public road's ([Length and time](original-road-data.md#length-and-time); K, 2026-12-02 and
   2026-12-08): its road's middle lies on its centre line, so the lane beside it, from that line's middle to its lane
   line's (142 units, its lane picture's), the lane nearest its middle, is `LANE_METRES`, 3.6 m, a unit across 25.4 mm;

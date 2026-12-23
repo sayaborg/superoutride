@@ -149,7 +149,7 @@ export const SIGN = 0x68;
 /**
  * The girl's frames: 8-byte entries {long size list, word, word}, 16 of them. She holds up her sign in the last, the
  * READY board's picture (0x27F8E), drawn 1:1 where an object drawn 1:1 stands (from line 254), a pixel 2 road units;
- * across, her item's x × 32 units from P, her sign's height its y × 2, her sign 0.1 m nearer, before her board.
+ * across, her item's x × 32 units from P, her sign's height its y × 2.
  */
 export const GIRL_FRAMES = 0x8fce;
 export const GIRL_FRAME_COUNT = 16;

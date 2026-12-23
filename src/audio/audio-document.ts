@@ -44,7 +44,7 @@ export function audioSettingsDocument(settings: AudioSettings) {
 }
 
 /**
- * Admit the `superoutride.audio` version 9 document. The reader checks format, version and each record's exact
+ * Admit the `superoutride.audio` document. The reader checks format, version and each record's exact
  * numeric fields; each record's resolver alone validates its values, refusing at the field its rule reads, which becomes
  * an `invalid_value` diagnostic there (`/mix/engineDriveLufs`, `/unified/resonanceDampingPerSecond`).
  */

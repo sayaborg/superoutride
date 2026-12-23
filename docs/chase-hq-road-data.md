@@ -362,8 +362,7 @@ Its sky changes, road colors and tunnels are its records' own bytes; it has a ta
 ## CHASE H.Q.'s conversion
 
 `chase-hq-course` writes the five courses to `content/originals/courses/` (`chase-hq-1` to `chase-hq-5`), their 37 skies
-(`chase-hq-sky-<set>-<mode>-<scene>`), their things' pictures and their mouths' faces (`chasehq-<kind>`) to `content/originals/images/` (`chase-hq-course`;
-its conversion's version 31).
+(`chase-hq-sky-<set>-<mode>-<scene>`), their things' pictures and their mouths' faces (`chasehq-<kind>`) to `content/originals/images/` (`chase-hq-course`).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its dirt
 road one color and the road not taken's roads in the TC0150ROD's order where no line sets a priority bit ([Its road

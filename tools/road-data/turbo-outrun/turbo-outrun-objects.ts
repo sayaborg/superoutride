@@ -114,7 +114,7 @@ export interface PlacingReport {
   /** The strips' pieces and the far strips', and the items below the road (never seen). */
   readonly strips: number;
   readonly farStrips: number;
-  /** What lies on the ground: by size list and material, how many. */
+  /** What lies on the ground, by size list: how many. */
   readonly lying: Readonly<Record<string, number>>;
   readonly below: number;
 }

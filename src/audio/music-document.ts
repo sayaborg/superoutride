@@ -25,7 +25,7 @@ export const MUSIC_DOCUMENT_FORMAT = 'superoutride.music';
 export const MUSIC_DOCUMENT_VERSION = 1;
 
 /**
- * Admit one `superoutride.music` version 1 document: `title` in text-tile characters, a positive integer
+ * Admit one `superoutride.music` document: `title` in text-tile characters, a positive integer
  * `selectionOrder` and `loop` with `0 <= start < end`. The recording's length and the catalog's rules are checked
  * where the recordings are admitted.
  */

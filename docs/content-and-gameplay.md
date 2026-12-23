@@ -168,9 +168,8 @@ positive) and `up` (0 or more) m/s, each within `objectSpeedMps` ([Points](puffs
 across, `between` `[from, to]`: the laterals it turns back at, metres right of where it stood (`from` at most 0, `to`
 at least 0, a micrometre apart or more; `up` 0 and `across` not 0, `invalid_value` otherwise; the field is absent where it walks on, and a
 crossing car's `near` has none, `unsupported_feature`). A hit breaks every movable object into the pieces of its own
-picture (`brokenPieces`, one for a small one), in every original alike (K, 2026-12-19); one started moves whole (course
-format version 69). A movable object weighs `MOVABLE_DENSITY`, 1.5
-kg a square metre, times its face, its part's width by its picture's height: the density at which the median face of
+picture (`brokenPieces`, one for a small one), in every original alike (K, 2026-12-19); one started moves whole.
+A movable object weighs `MOVABLE_DENSITY`, 1.5 kg a square metre, times its face, its part's width by its picture's height: the density at which the median face of
 what BIG RUN's program breaks weighs 40 kg (K, 2026-12-19). Compilation rejects a part wider than the image's
 world width (its master width at 40 texels/m) or whose middle lies outside the image's columns (`invalid_placement` at
 `/body/<i>/width` and `/body/<i>/across`): a board continuing sideways is solid within its own columns alone, its
@@ -260,8 +259,7 @@ road at the knot, at its lateral and height above the road, a tunnel's mouth goi
 (`extend`); its opening is the face's clear texels joined to its base point's texel on the ground, side to side and
 up, that row and those above it, which its colored texels must close left, right and above. The opening is read once
 from the face at load (`faceOpening`); the window only decides what shows through it. The face is drawn as a sprite of
-its Section, placed at the knot as any other, with the body its placement gives it. A window's `image` names its face
-(course format version 70).
+its Section, placed at the knot as any other, with the body its placement gives it. A window's `image` names its face.
 
 A tunnel is two environments with windows:
 
@@ -474,14 +472,14 @@ circuit Sections have none.
 
 Where roads part, a Section begins: its `parting` is null, or `{side, roadNotTaken}`, the side, `left` or `right`, its
 own road takes, and the IDs of two or more of its Boundaries, each running from its start, that edge the road not
-taken (K, 2026-12-22; course format version 76). One naming a Boundary the Section lacks, one twice or one that begins
+taken (K, 2026-12-22). One naming a Boundary the Section lacks, one twice or one that begins
 later is refused at that name. A Boundary's own name says nothing to the race, and a Section in which that road's
 picture goes on is only drawn. A linear course's first Section, which no road leads to, begins at no parting. A run
 reads the side of the next parting along the course when no checkpoint or finish comes before it (`nextParting`,
 following the Sections in order; the road's end stops it), and the HUD shows it ([Product](product.md#9-hud)); a
 competitor may leave there by the road not taken ([Race time and events](#race-time-and-events)).
 
-A `joining` gate is route information (K, 2026-12-21; course format version 73): where another road comes in, from `at`, on its Section's lane `lane`; the courses whose road it is, `courses` (one at
+A `joining` gate is route information (K, 2026-12-21): where another road comes in, from `at`, on its Section's lane `lane`; the courses whose road it is, `courses` (one at
 least, at most sixteen, by ID); and `parting`, the ID of the Section beginning at the parting where those courses left this
 course's road, the fork the merge mirrors, or null where they were never on it. Compiled `gates` keep each
 Section's joinings in order, each with its lane, its parting's Section and its courses; a rival running its own course
@@ -856,8 +854,8 @@ dimensions, a tread's lying texels, a course limit's Boundary or the compiler ch
 data and leaves out its methods, so a reader whose answers runs read keeps what it reads as data beside its methods
 (a barrier its Boundary, the ground its material and treads, a tread its lying texels). `sourceSha256` is the delivered
 SHA-256 of the course document, the [document identity](#reference-times-and-clock) the catalog supplies; it names
-the source and identifies nothing a run reads. The compiler is `superoutride.course-compiler` version 56,
-incorporating Link recipe v4, physical recipe v9, image-source recipe v3 and appearance recipe v15; a compiler change
+the source and identifies nothing a run reads. The compiler is `superoutride.course-compiler`,
+its record (`COURSE_COMPILER`) holding its Link, physical, image-source and appearance recipes; a compiler change
 that changes what a run reads raises its version.
 
 `compileCourseDocument` receives the images the course names, admitted. [Image assets](image-assets.md#course-image-sources) owns source formats and diagnostics.
@@ -1135,7 +1133,7 @@ window, and outside it leaves the run, its result alone kept, so the road held a
 
 ## Series documents
 
-A series document (`superoutride.series` version 31) is the one owner of its classes, the races it runs. A series
+A series document (`superoutride.series`) is the one owner of its classes, the races it runs. A series
 holds no rule values but whose racing lines it drives: every other rule is a class's, and classes of one series may
 repeat the same values. It is saved
 as `content/series/<id>.series.json`; `id` equals that file name stem, which is also its manifest ID. For example:
@@ -1143,7 +1141,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
 ```json
 {
   "format": "superoutride.series",
-  "version": 30,
+  "version": …,
   "id": "example",
   "title": "EXAMPLE",
   "description": "A series for the example's sake.",
@@ -1478,12 +1476,12 @@ group on the same road.
 
 ## Front end selection document
 
-`content/front-end/selection.json` is the one `superoutride.front-end-selection` version 5 document (manifest kind
+`content/front-end/selection.json` is the one `superoutride.front-end-selection` document (manifest kind
 `front-end`, ID `selection`): what the selection offers beyond the series documents, in its order (K, 2026-11-09).
 
 ```text
 FrontEndSelection {
-  format: "superoutride.front-end-selection", version: 5,
+  format: "superoutride.front-end-selection", version,
   series: [<series ID> | {id, music, title, description, image}]
 }
 ```
@@ -1610,12 +1608,12 @@ Each procedure that produces a measured product has one record, its name, versio
 results, and one identity: the SHA-256 of the record's JSON ([procedure](../tools/authoring/procedure.ts)), as the course
 compiler's record is part of a course build identity. A code change that changes a procedure's results raises that
 procedure's version. The reference run (`REFERENCE_RUN`,
-`superoutride.reference-driving` version 15) records the race's fixed step, the run seed and the driver policy
+`superoutride.reference-driving`) records the race's fixed step, the run seed and the driver policy
 `PLANNED_DRIVER` the standard driver drives by (its utilization is the driving definition's, part of each vehicle's
 digest). The lines it drives are an input of their own, held by their identity, not by the procedure that solved
 them. Authored values belong to the per-vehicle digest, so editing one vehicle does not invalidate unchanged
-vehicles' products. The saved measured products, report admission and the traces (`superoutride.reference-run`
-version 5) record these identities as `procedureSha256`; the reference run's record is in its trace
+vehicles' products. The saved measured products, report admission and the traces (`superoutride.reference-run`)
+record these identities as `procedureSha256`; the reference run's record is in its trace
 (`npm run measure -- trace`). For a budget state, reference duration is the maximum upcoming interval among
 continuous histories sharing that state and its legal next checkpoint/finish alternatives.
 
@@ -1624,7 +1622,7 @@ budgetMs(state) = ceil(1000*timeMargin(class)*referenceSeconds(state))
 ```
 
 Reference times are keyed by course, vehicle and route state, and time budgets by class as well, through its margin.
-Each delivered reference-times file (`superoutride.course-reference-times` version 1: `courseBuildSha256`,
+Each delivered reference-times file (`superoutride.course-reference-times`: `courseBuildSha256`,
 `vehicleSha256`, `initialSeconds` and `after`, in seconds before any margin) belongs to one course and vehicle
 (`<course>/<vehicle>`), and each of its values belongs to one route state, a gate and lap. A value is the longest legal
 upcoming interval from that state along the course's route. A timed run admits its course's file for its vehicle
@@ -1652,7 +1650,7 @@ the course's bike grid, when it has one. A class whose player could start from t
 field with a car, on a course with a bike grid) would need a second measurement, so series admission refuses it and the
 grid needs no place in the identities. A class whose player starts from another slot shares that measurement until a
 reference run starts from its class's player's slot ([Series values](NEXT.md#series-values)). Reference times
-(`superoutride.reference-times` version 5) have `courseBuildSha256`, `procedureSha256` (the reference run's identity),
+(`superoutride.reference-times`) have `courseBuildSha256`, `procedureSha256` (the reference run's identity),
 `racingLinesSha256` (the identity of the racing lines its runs drove: the `dataDigest` of the saved lines' `spacing`
 and `lines`, each Section's laterals, and not of their timing vehicles' seconds or chosen weight, so lines of another
 shape make the times stale and the lines timed again do not; `racingLinesSha256`), `crossings` and `vehicles`: one entry per vehicle some class runs on the course, each once, in catalog order. An entry
@@ -1755,7 +1753,7 @@ arXiv:2202.07008). It is not used: its optimisation needs a vehicle limits model
 which the vehicle limits (drive by gear, each axle's friction circle) are not, so it would be a second model of the
 same limits beside the one every driver plans with. Timing needs no gradient, so the one limits model times the lines.
 
-The saved product (`superoutride.racing-line` version 3) has `courseBuildSha256`, `procedureSha256` (the racing line
+The saved product (`superoutride.racing-line`) has `courseBuildSha256`, `procedureSha256` (the racing line
 procedure's identity, whose record holds the vehicle width and clearances, the length weights and the timing driver), `spacing` (the schedule spacing, 5 m), `lengthWeight` (the `λ` chosen), `vehicles`
 (each timing vehicle in catalog order: its `vehicleId`, `vehicleSha256`, `seconds` on the lines and
 `minimumCurvatureSeconds` on the lines of `λ = 0`, to the millisecond, so the product records what the choice gained)
@@ -2002,12 +2000,10 @@ tire's peak (over `spinSlip`, 0.2), and holds the gear the plan drifts the corne
 redline. In flight, on ground without grip and slower than `slipSpeed` (3 m/s), it grips too. It remembers only the
 sideslip of the step before, for its rate; a recovery forgets it.
 
-One lap alone, as DRIFT EVALUATION drives it (2026-12-23, version 9, utilization 0.9, RX-7, 300ZX and SUPRA DRIFT SPEC):
+One lap alone, as DRIFT EVALUATION drives it (2026-12-23, utilization 0.9, RX-7, 300ZX and SUPRA DRIFT SPEC):
 TSUKUBA 83 to 84 s, 502 to 576 m drifted past 15° of sideslip, at most 49°; OUTRUN TRIAL A 665 to 670 s, 3,986 to 5,713
-m, at most 55°; no spin and no recovery, at most 9.5 m from the line. Version 8's phases took 86 to 101 s and 705 to 714
-s, drifted 520 to 672 m and 2,757 to 4,739 m, spun 20 times and recovered 6 times. Their drifts reached deeper and
-lasted longer in one run (at TSUKUBA up to 95° and 293 m, against 49° and 97 m). SUNDAY DRIVERS' traffic slides 8 % of
-its time, against 3 %, and touches more: nearly every spin there follows a contact.
+m, at most 55°; no spin and no recovery, at most 9.5 m from the line. SUNDAY DRIVERS' traffic slides 8 % of
+its time, and nearly every spin there follows a contact.
 
 #### The way
 
@@ -2269,7 +2265,7 @@ whose place is occupied, waits: the vehicle does not recover that step, and the 
 
 ### Authored contact response
 
-A vehicle listing may add `contactResponse: "explode"` (an optional addition to listing version 5). With the field
+A vehicle listing may add `contactResponse: "explode"`. With the field
 absent, contacts keep their existing physical response. Only this authored policy enables the game sequence;
 vehicle identifiers do not choose it. It applies equally to the player, rivals and traffic. Two listings give it, the
 LOTUS 79 ARCADE SPEC's and the McLaren M23 ARCADE SPEC's ([Racing vehicles](racing-vehicles.md)); both have two gears, which
@@ -2426,7 +2422,7 @@ places are read, and its racing lines are measured as any course's. The original
 ## Course sounds
 
 K's decisions (2026-10-31 and 2026-11-11): a course's music goes with the course. Its sounds are a document under
-`content/course-sounds/` (`superoutride.course-sounds` version 1, `{format, version, courses, race}`), outside the
+`content/course-sounds/` (`superoutride.course-sounds`, `{format, version, courses, race}`), outside the
 course document, so that changing them changes no course identity, record or measured product. `courses` names the
 courses it serves, at least one, unique (an original's courses may share one; a product course takes its original's, so naming one is `invalid_value`, as
 in the [course texts](#course-texts));
@@ -2443,7 +2439,7 @@ BEAT, and ENDURO RACER's ENDURO RACER IN GAME.
 
 ## Course texts
 
-`content/course-texts.json` (`superoutride.course-texts` version 1, `{format, version, courses: [{id, name,
+`content/course-texts.json` (`superoutride.course-texts`, `{format, version, courses: [{id, name,
 description}]}`) holds every course's official display name and English description, outside the course document, so
 that changing them changes no course identity, record or measured product. It lists the reference games' courses in
 their order, TSUKUBA last, those not yet raised among them; the order is not used. The build admits it once: `id` is
@@ -2456,7 +2452,7 @@ reports how many there are. Descriptions are kept unwrapped; no screen shows the
 
 ## Course index
 
-The content build delivers one course index (`superoutride.course-index` version 11) so menus can show courses
+The content build delivers one course index (`superoutride.course-index`) so menus can show courses
 without loading them. It lists every compiled course once, in the [course texts'](#course-texts) order, a product
 course after its original (K, 2026-11-11: FREE PLAY lists the courses in it), as
 `{id, name, description, type, maxLaps, gridSlots, buildSha256, raceTracks, map, figures}`: the course ID, its

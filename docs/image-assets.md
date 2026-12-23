@@ -14,7 +14,7 @@ format; vehicle pictures use the [vehicle sprite sets](#vehicle-sprite-sets)'s.
 
 ```text
 {
-  format: "superoutride.course-image", version: 10, name,
+  format: "superoutride.course-image", version, name,
   width: W, height: H, anchorX, anchorY?,
   defaultPalette: "original",
   palettes: {original: {colors: [RGB555 integers]},
@@ -98,7 +98,7 @@ pattern and a palette. Its tiles and `columns` give its height:
 
 ```text
 {
-  format: "superoutride.tile-picture", version: 1, name, columns,
+  format: "superoutride.tile-picture", version, name, columns,
   patterns: [{indices}], palettes,
   tiles: [[patternId,paletteId], ...]
 }
@@ -169,11 +169,11 @@ A knot whose map is the same picture as the one in force changes nothing. The
 
 ## Text tiles
 
-`content/text-tiles/default.json` uses `superoutride.text-tiles` version 1, the tile picture's pattern and
+`content/text-tiles/default.json` uses `superoutride.text-tiles`, the tile picture's pattern and
 palette fields without a tile arrangement:
 
 ```text
-{format: "superoutride.text-tiles", version: 1, name, patterns: [{indices}], palettes}
+{format: "superoutride.text-tiles", version, name, patterns: [{indices}], palettes}
 ```
 
 Patterns are 8 by 8, and index 0 is transparent as in tile pictures. The text tiles draw the characters in one fixed
@@ -340,7 +340,7 @@ their own generator ([Vehicle sprite sets](#vehicle-sprite-sets)).
 
 **Sources and recipes.** A source image and its recipe are production-only data: `content/sprite-sources/<name>.png`
 (the PNG's own bytes) and `content/sprite-sources/<name>.json`. The build delivers neither. The master's name is `<name>`. The recipe is
-`superoutride.sprite-recipe` version 7:
+`superoutride.sprite-recipe`:
 
 ```text
 {format, version, crop: {x,y,width,height}, widthMeters, anchor: {x, y?},
@@ -460,7 +460,7 @@ halved once by the one half-brightness operation of RGB555 (`halfBright`); what 
 ## Vehicle sprite sets
 
 Each vehicle sprite set is authored as one document, `content/sprites/<set>.json`, using
-`superoutride.vehicle-sprite-set` version 3. The set's name is its file name without `.json`; the document carries
+`superoutride.vehicle-sprite-set`. The set's name is its file name without `.json`; the document carries
 none:
 
 ```text
@@ -517,7 +517,7 @@ the recipe, which the build checks.
 ### Vehicle sprite index
 
 The content build derives one vehicle sprite index from the sets it has admitted (manifest `vehicle-sprite-index`, ID
-`sprites`, `superoutride.vehicle-sprite-index` version 1): `{format, version, sets: [{id, colors, bankVariants}]}`, each
+`sprites`, `superoutride.vehicle-sprite-index`): `{format, version, sets: [{id, colors, bankVariants}]}`, each
 set's facts (`VehicleSpriteSetFacts`) in the order the build read them: its name, its color names in declaration order
 and its bank count. The sets are its only source, so a set and its entry always agree. Admission
 ([`vehicle-sprite-index.ts`](../src/content/vehicle-sprite-index.ts)) requires every delivered set indexed once and no
@@ -573,7 +573,7 @@ VFR750R's saved set is provisional, rendered from a 3D model of the machine with
 ### Shape solids
 
 A set can be drawn from an authored shape: a shape recipe,
-`superoutride.vehicle-shape-recipe` version 2, saved as the vehicle's `pictures.json`, which
+`superoutride.vehicle-shape-recipe`, saved as the vehicle's `pictures.json`, which
 `npm run pictures -- <ID>` ([Development](development.md#pictures-command)) takes as it takes a model's:
 
 ```text
@@ -629,7 +629,7 @@ the road. Its front axle is its front wheels' mean node origin (`frontWheels`), 
 point the recipe gives in the model's coordinates (`frontHub`). Its wheels are drawn as they stand, unless a recipe
 colored by paints spins them.
 
-**Recipe.** `superoutride.vehicle-model-recipe` version 3, saved as the vehicle's `pictures.json`. A
+**Recipe.** `superoutride.vehicle-model-recipe`, saved as the vehicle's `pictures.json`. A
 recipe colors its set by roles, or by paints when it gives `paints`; both give the model, its front axle and the
 spacing. By roles:
 
@@ -2084,7 +2084,7 @@ are pictures K generated and holds the rights to. `npm run hud-tiles`
 ([Development](development.md#hud-tiles-command)) draws every picture and writes them into the
 [text tiles](#text-tiles) in place of those they held; the same sources and recipes always give the same pictures.
 
-**Recipes.** `superoutride.hud-picture-recipes` version 1:
+**Recipes.** `superoutride.hud-picture-recipes`:
 
 ```text
 {format, version, size: 48, colors: 15, supersampling: 10, alphaThreshold: 0.5,
@@ -2171,7 +2171,7 @@ and one `<name>.png` for each picture it names. K generated the sources and hold
 and recipes always give the same pictures.
 
 ```text
-{format: "superoutride.screen-picture-recipes", version: 1,
+{format: "superoutride.screen-picture-recipes", version,
  pictures: {<name>: {columns, rows, fit: "fill" | "contain"}, ...}}
 ```
 

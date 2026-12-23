@@ -151,7 +151,7 @@ and with no object wanting.
 ## TURBO OUTRUN's dump
 
 `npm run research -- turbo-outrun-read` ([Development](development.md#road-data-commands)) checks and reads the ROM
-zip and writes `superoutride.turbo-outrun-road-data` version 3, `turbo-outrun.json` in its dump directory: the ROMs'
+zip and writes `superoutride.turbo-outrun-road-data`, `turbo-outrun.json` in its dump directory: the ROMs'
 names and CRCs; the constants; the legs; the name records; every stage (block, colors, sky ramp, ground, curves, widths
 and heights, scenery, road path); the height tables its points name; the scenery types, the kinds their items and the
 start objects name, the size lists, the shadow's largest size and the palettes; the start objects and figures; each background's layers and each stage's tile palettes with the patches; and

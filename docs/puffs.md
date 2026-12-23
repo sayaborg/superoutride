@@ -6,7 +6,7 @@ takes (a puff's and a knocked object's), the puffs' colors and pictures, and the
 
 ## Puff document
 
-`content/puffs/default.json` is the one `superoutride.puffs` version 5 document (manifest kind `puffs`, ID `default`):
+`content/puffs/default.json` is the one `superoutride.puffs` document (manifest kind `puffs`, ID `default`):
 
 ```text
 {format, version, groundTowardWhite,

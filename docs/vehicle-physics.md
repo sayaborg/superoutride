@@ -744,7 +744,7 @@ observations.
 ## Material, vehicle and driving documents
 
 This section owns the Surface Material format. `content/materials/surface.json` stores the single
-`superoutride.surface-materials` version 5 document: `format`, `version` and an ordered,
+`superoutride.surface-materials` document: `format`, `version` and an ordered,
 nonempty `materials` array. Each material has a filename-safe `id`
 (unique in the document), a nonnegative finite `gripFactor` and a nonnegative finite `rollingResistance`, and, for a
 material a tire pushes aside where it lies as a tread, its layer `tread`: a positive `depth` (m) and a positive `density`
@@ -764,14 +764,14 @@ A vehicle is one folder, `content/vehicles/<ID>/`, named by its ID, and holds wh
 ([Image assets](image-assets.md#what-each-set-is-made-from)). Any other file there is refused, and so is a folder
 without a listing. No file repeats the ID.
 
-The listing is a `superoutride.vehicle-listing` version 8 document: everything players see or hear of the vehicle, and
+The listing is a `superoutride.vehicle-listing` document: everything players see or hear of the vehicle, and
 what it is made of, its mechanics, its sprite set and its engine sound. A saved listing gives `mechanics` or `sound`
 only where they are another vehicle's, by that vehicle's ID, and naming its own is refused; the build delivers it with
-both. The mechanics, a `superoutride.vehicle-mechanics` version 8 document,
+both. The mechanics, a `superoutride.vehicle-mechanics` document,
 are a physical vehicle's description — the values vehicle physics reads and its overall dimensions. Several listings
 may name one mechanics document, as a police car and its car do: the vehicles then drive the same mechanics, and a
 change to the document is a change to each of them. A `mechanics.json` may instead be a
-tune, a `superoutride.vehicle-tune` version 1 document: its `base`, the ID of a complete mechanics document (not
+tune, a `superoutride.vehicle-tune` document: its `base`, the ID of a complete mechanics document (not
 another tune, so a tune is one step from what it changes), and any of the values a tune may give of its own, `wheelSlip`,
 `tire` and `rearBrakeTorqueMax` whole and of its `powertrain` `finalDriveRatio` and `torqueCurve`; any other field is
 rejected (`unsupported_feature`), as is a base that is absent (`unresolved_reference` at `/base`) or a tune
@@ -781,7 +781,7 @@ never reads a tune. A change to the base is therefore a change to its tunes wher
 mechanics that are to differ from the base in more than a tune's values are a complete document of their own. A DEV
 export of a tune's vehicle is its complete document. A value belongs to the mechanics document when it describes
 the physical vehicle and to the listing otherwise; `form` and the metadata's `physicsAnchor` therefore
-belong to the listing. `content/driving/default.json` stores the sole `superoutride.driving-definition` version 24.
+belong to the listing. `content/driving/default.json` stores the sole `superoutride.driving-definition`.
 A material, vehicle or driving document's only identifier is its file name without `.json`, which is
 also its manifest ID; the documents carry none. The content layer's `compileVehicleDefinitions` admits
 the catalog from the build's files or delivery's manifest entries alike: exactly one driving definition,

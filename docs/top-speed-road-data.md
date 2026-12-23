@@ -514,8 +514,7 @@ Its sky changes and tunnels are its records' own bytes; it has a table of every 
 `top-speed-course` writes the eight courses to `content/originals/courses/` (`top-speed-a` to `top-speed-d` and
 their REJOINED, [TOP SPEED REJOINED](#top-speed-rejoined)), their
 27 skies (`top-speed-sky-<horizon>-<clouds>-<set>`), their things' pictures and bands (`topspeed-<index>`,
-`topspeed-<index>-across`) and their mouths' faces to `content/originals/images/` (`top-speed-course`; its
-conversion's version 38).
+`topspeed-<index>-across`) and their mouths' faces to `content/originals/images/` (`top-speed-course`).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): GO 1.82 m
 (0x260) into its first section ([The start](#its-course-tables)); its plan by the turn the instructions give, its

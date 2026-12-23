@@ -71,7 +71,7 @@ const readTeaser = (entry: Readonly<Record<string, unknown>>, at: string): Serie
     image: readString(entry.image, `${at}/image`, id),
   });
 
-/** Admit the `superoutride.front-end-selection` version 5 document: series IDs, each once, and teasers whole. */
+/** Admit the `superoutride.front-end-selection` document: series IDs, each once, and teasers whole. */
 export function readFrontEndSelection(value: unknown, document = ''): AdmissionResult<FrontEndSelectionDocument> {
   return admit(document, () => {
     const data = readDocument(

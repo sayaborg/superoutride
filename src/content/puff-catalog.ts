@@ -153,7 +153,7 @@ export function checkPuffKind(kind: PuffKindRecord): void {
 }
 
 /**
- * Admit the `superoutride.puffs` version 5 document against the material catalog's IDs: exactly one record per
+ * Admit the `superoutride.puffs` document against the material catalog's IDs: exactly one record per
  * material; every kind a surface names without a color of its own, and every kind a side or an event names with one.
  * `checkPuffNumber` and `checkPuffKind` alone validate the values.
  */
