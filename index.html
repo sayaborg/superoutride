@@ -140,14 +140,15 @@
 
       <section class="game-zone">
         <canvas id="game" width="320" height="240" aria-label="SUPER OUTRIDE game screen"></canvas>
+        <!-- Needs nothing else to be read. The game takes it away once its frame can write text (main-course.ts). -->
+        <p id="opening" role="status" data-driving-input="ignore">
+          <span>Opening SUPER OUTRIDE… If it does not open,</span>
+          <button type="button" onclick="location.reload()">Retry</button>
+        </p>
       </section>
     </main>
 
-    <script type="module">
-      // One composition root creates the page and assembles its runs. Lower engine layers receive only the ordinary
-      // runtime objects it selects. Publishing names the site's build in place of dist (build-entry.js).
-      import { openBuild } from './build-entry.js';
-      await openBuild(() => import('./dist/shell/main-course.js'));
-    </script>
+    <!-- Publishing names the site's build in place of dist. -->
+    <script type="module" src="./dist/shell/main-course.js"></script>
   </body>
 </html>

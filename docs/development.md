@@ -230,9 +230,10 @@ within that one build.
 
 Both pages at the site's root, the game's `index.html` and `course-viewer.html`, name their build themselves: `dist/` in
 the source, and in its place `build/<commit>/` in a published page, written as the site is staged
-([Pages workflow](../.github/workflows/pages.yml)). They open it one way ([`build-entry.js`](../build-entry.js),
-`openBuild`): where the build cannot be read, as from a page kept from before a newer build took its place, the page says
-so, with a retry that asks for the page anew.
+([Pages workflow](../.github/workflows/pages.yml)). What a page says before its build is read is in the page itself: the
+game's, that it is opening, with a Retry that asks for the page anew, until the game takes it away; the viewer's, the
+link to it, which it follows at once with the address's query and fragment. So a page kept from before a newer build took
+its place, or a build a file of which is not read, still says so and offers its Retry or its link.
 
 ### Sprite command
 
@@ -804,12 +805,11 @@ courses a class runs are timed, since only RACE has the clock. A saved product t
 input error of that document (`parse_failure` at its root), as for course documents. The build lays the returned files
 out with the delivery layout and writes them, the manifest last.
 
-| Output                        | Use                                                  |
-| ----------------------------- | ---------------------------------------------------- |
-| `dist/delivery/manifest.json` | Delivery index and digest authority                  |
-| `dist/delivery/<path>`        | Each manifest entry above                            |
-| `_site/build/<commit>/`       | Complete commit-versioned Pages build                |
-| `_site/build-entry.js`        | The root pages' one way to their build (`openBuild`) |
+| Output                        | Use                                   |
+| ----------------------------- | ------------------------------------- |
+| `dist/delivery/manifest.json` | Delivery index and digest authority   |
+| `dist/delivery/<path>`        | Each manifest entry above             |
+| `_site/build/<commit>/`       | Complete commit-versioned Pages build |
 
 Dependencies, caches, dist, previews and Pages staging are generated rather than committed source.
 Pages serves one complete commit-versioned ESM build, including its relative module URLs.

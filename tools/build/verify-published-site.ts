@@ -136,7 +136,7 @@ for (let attempt = 1; attempt <= 10; attempt++) {
     // Each page at the root opens this build and no other.
     for (const page of ['index.html', 'course-viewer.html']) {
       const text = new TextDecoder().decode(await read(new URL(`${page}?verify=${sha}`, root)));
-      assert.ok(text.includes(`'./build/${sha}/`), `${page} does not open this build yet`);
+      assert.ok(text.includes(`"./build/${sha}/`), `${page} does not open this build yet`);
       assert.ok(!text.includes('./dist/'), `${page} opens dist`);
     }
     const content = await loadContentManifest(new URL(`build/${sha}/delivery/`, root), read);
