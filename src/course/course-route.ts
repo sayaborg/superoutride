@@ -1,3 +1,4 @@
+import { lastStarted } from '../core/math.js';
 import type { Writable } from '../core/writable.js';
 import {
   compilePlanarTransform,
@@ -77,14 +78,7 @@ export function sectionTurn(section: CompiledSection, s: number): number {
 
 function occurrenceAt(occurrences: readonly RouteOccurrence[], s: number): RouteOccurrence | null {
   if (s < occurrences[0]!.start || s > occurrences.at(-1)!.end) return null;
-  let lo = 0,
-    hi = occurrences.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1;
-    if (occurrences[mid]!.start <= s) lo = mid + 1;
-    else hi = mid;
-  }
-  return occurrences[lo - 1]!;
+  return occurrences[lastStarted(0, occurrences.length, (i) => occurrences[i]!.start, s)]!;
 }
 
 /** Maps the frame of the Section a Link leaves to that of the one it enters: its two cuts lie on each other. */

@@ -1,3 +1,4 @@
+import { lastStarted } from '../../src/core/math.js';
 import type { StripGround, StripSlabTarget } from '../../src/course/strip-ground.js';
 import { stripEdgeAt } from '../../src/course/strip-slabs.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
@@ -271,14 +272,7 @@ function between(stations: readonly number[], a: number, b: number, out: number[
 
 /** The slab of the sorted `slabs` holding station `s` (half-open, the last owning the end). */
 function slabAt(slabs: readonly Slab[], s: number): Slab {
-  let lo = 0,
-    hi = slabs.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1;
-    if (slabs[mid]!.start <= s) lo = mid + 1;
-    else hi = mid;
-  }
-  return slabs[Math.max(0, lo - 1)]!;
+  return slabs[lastStarted(0, slabs.length, (i) => slabs[i]!.start, s)]!;
 }
 
 /**
