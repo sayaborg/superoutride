@@ -136,7 +136,6 @@ export function createCourseRouteReaders(route: CourseRoute) {
       let bestDistance = Infinity,
         bestChange = Infinity,
         bestInside = false,
-        bestOwner = false,
         found = false;
       for (let i = lo; i < candidates.length; i += 1) {
         const candidate = candidates[i]!;
@@ -155,18 +154,15 @@ export function createCourseRouteReaders(route: CourseRoute) {
           workspace.candidate,
         );
         const projected = workspace.candidate;
-        occurrence.section.coordinates.domain.lateralAt(projected.s, workspace.bounds);
-        const inside =
-          projected.isFoot && projected.l >= workspace.bounds.left && projected.l <= workspace.bounds.right;
-        const { s, l } = routePosition(occurrence, projected.s, projected.l, at),
-          owner = lookup(s) === occurrence;
+        // Inside is the Route's domain at that station, a seam's its successor's, as every reader of the station has it.
+        const { s, l } = routePosition(occurrence, projected.s, projected.l, at);
+        const { left, right } = lateralAt(s, workspace.bounds);
+        const inside = projected.isFoot && l >= left && l <= right;
         if (
           found &&
           ((bestInside && !inside) ||
             (bestInside === inside &&
-              (inside
-                ? (bestOwner && !owner) || (bestOwner === owner && projected.distanceSquared >= bestDistance)
-                : Math.abs(s - previousS) >= bestChange)))
+              (inside ? projected.distanceSquared >= bestDistance : Math.abs(s - previousS) >= bestChange)))
         )
           continue;
         out.s = s;
@@ -175,7 +171,6 @@ export function createCourseRouteReaders(route: CourseRoute) {
         bestDistance = projected.distanceSquared;
         bestChange = Math.abs(s - previousS);
         bestInside = inside;
-        bestOwner = owner;
         found = true;
       }
       // The two tangent rays complete the chainage ruler beyond the retained occurrences.
