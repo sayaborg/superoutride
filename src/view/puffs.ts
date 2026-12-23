@@ -78,11 +78,6 @@ export function createPuffs(
   const live: Puff[] = [],
     pool: Puff[] = [];
   let births = 0;
-  // How many more puffs the open step may throw: no more than the live puffs hold, since any more would only replace
-  // the step's own. What a step carries past it is let go, so every step's work is bounded whatever the records say.
-  let room = 0;
-  // The whole puffs of `carried` a step throws.
-  const throws = (carried: number) => Math.min(Math.floor(carried), room);
   let states = new Map<string, VehicleState>(),
     seen = new Map<string, VehicleState>();
   const projection = { s: 0, l: 0, inDomain: false },
@@ -102,13 +97,15 @@ export function createPuffs(
   const sprites: CourseSprite[] = [];
 
   /**
-   * Throw one puff of `kind` from the world point (`x`, `z`) near `actor`, `lift` above the road, with the world
+   * Throw the whole puffs of `carried`, all of `kind`, from the world point (`x`, `z`) near `actor`, `lift` above the road, with the world
    * velocity (`velocityX`, `velocityY`, `velocityZ`): in `color`, or the ground's there when null, where the ground is
    * drawn, and none where it is transparent or off the resident Route; taken toward white when it is `ground` flying.
+   * No more than `PUFF_LIMIT` are thrown at once, since any more would only replace these.
    */
   const throwAt = (
     actor: CompetitorObservation,
     scene: PuffScene,
+    carried: number,
     kind: string,
     color: number | null,
     ground: boolean,
@@ -119,8 +116,7 @@ export function createPuffs(
     velocityY: number,
     velocityZ: number,
   ) => {
-    if (room === 0) return;
-    room -= 1;
+    if (carried < 1) return;
     point.x = x;
     point.z = z;
     const { world } = scene;
@@ -130,20 +126,17 @@ export function createPuffs(
     if (picked < 0) return;
     const drawn = ground ? towardWhite(picked, document.groundTowardWhite) : picked;
     const routeHeading = world.coordinates.toWorld(s, l, sample).heading;
-    const puff = live.length < PUFF_LIMIT ? (pool.pop() ?? createPuff()) : live.shift()!;
-    puff.s = s;
-    puff.l = l;
-    puff.y = world.height.sample(s) + lift;
-    puff.speedS = velocityX * Math.sin(routeHeading) + velocityZ * Math.cos(routeHeading);
-    puff.speedL = velocityX * Math.cos(routeHeading) - velocityZ * Math.sin(routeHeading);
-    puff.speedY = velocityY;
-    puff.landed = false;
-    puff.age = 0;
-    puff.kind = document.kinds[kind]!;
-    puff.sizes = puffPictures(kind, puff.kind);
-    puff.color = drawn;
-    puff.serial = births++;
-    live.push(puff);
+    const y = world.height.sample(s) + lift,
+      speedS = velocityX * Math.sin(routeHeading) + velocityZ * Math.cos(routeHeading),
+      speedL = velocityX * Math.cos(routeHeading) - velocityZ * Math.sin(routeHeading);
+    const thrown = document.kinds[kind]!,
+      sizes = puffPictures(kind, thrown);
+    for (let k = Math.min(Math.floor(carried), PUFF_LIMIT); k > 0; k--) {
+      const puff = live.length < PUFF_LIMIT ? (pool.pop() ?? createPuff()) : live.shift()!;
+      Object.assign(puff, { s, l, y, speedS, speedL, speedY: velocityY, landed: false, age: 0 });
+      Object.assign(puff, { kind: thrown, sizes, color: drawn, serial: births++ });
+      live.push(puff);
+    }
   };
 
   /** What wears where a `side` stands on `material`: its soft ground's record, or the touching side's on hard ground. */
@@ -194,25 +187,22 @@ export function createPuffs(
       const along = tire.longitudinalVelocity - tire.wheelSpeed * Math.cos(release),
         across = tire.lateralVelocity;
       // What flies is the worn side's color, or the ground's: a tread's picture's where one lies.
-      const color = patch.soft
-        ? tread && tread.section.appearance.treadColors[tread.tread.order]!
-        : (kind.color ?? null);
-      const thrown = throws(state.tires[i]!);
+      const color = patch.soft ? tread && tread.color : (kind.color ?? null);
+      throwAt(
+        actor,
+        scene,
+        state.tires[i]!,
+        patch.record.kind,
+        color,
+        patch.soft !== null,
+        atX(-vehicle.rearAxle + behind, lateral),
+        atZ(-vehicle.rearAxle + behind, lateral),
+        radius * (1 - Math.cos(release)),
+        sinYaw * along + cosYaw * across,
+        Math.abs(tire.wheelSpeed) * Math.sin(release),
+        cosYaw * along - sinYaw * across,
+      );
       state.tires[i]! %= 1;
-      for (let k = thrown; k > 0; k--)
-        throwAt(
-          actor,
-          scene,
-          patch.record.kind,
-          color,
-          patch.soft !== null,
-          atX(-vehicle.rearAxle + behind, lateral),
-          atZ(-vehicle.rearAxle + behind, lateral),
-          radius * (1 - Math.cos(release)),
-          sinYaw * along + cosYaw * across,
-          Math.abs(tire.wheelSpeed) * Math.sin(release),
-          cosYaw * along - sinYaw * across,
-        );
     }
     // The body: bottoming at its rear end's middle on the ground, thrown from the road's height with the body's velocity
     // over the ground, turned `releaseDegrees` up, as the tread's is. What flies is the ground's.
@@ -226,39 +216,38 @@ export function createPuffs(
       const speed = Math.hypot(actor.longitudinalSpeed, actor.lateralSpeed),
         along = actor.longitudinalSpeed * Math.cos(release),
         across = actor.lateralSpeed * Math.cos(release);
-      const thrown = throws(state.bottom);
-      state.bottom %= 1;
-      for (let k = thrown; k > 0; k--)
-        throwAt(
-          actor,
-          scene,
-          face.record.kind,
-          color,
-          face.soft !== null,
-          rearX,
-          rearZ,
-          0,
-          sinYaw * along + cosYaw * across,
-          speed * Math.sin(release),
-          cosYaw * along - sinYaw * across,
-        );
-    }
-    // The exhaust: one puff per flame at the same point, its rear wheel's radius up, with the body's velocity.
-    const { kind } = document.events.exhaust;
-    for (let k = throws(flames); k > 0; k--)
       throwAt(
         actor,
         scene,
-        kind,
-        document.kinds[kind]!.color!,
-        false,
+        state.bottom,
+        face.record.kind,
+        color,
+        face.soft !== null,
         rearX,
         rearZ,
-        radius,
-        sinYaw * actor.longitudinalSpeed + cosYaw * actor.lateralSpeed,
         0,
-        cosYaw * actor.longitudinalSpeed - sinYaw * actor.lateralSpeed,
+        sinYaw * along + cosYaw * across,
+        speed * Math.sin(release),
+        cosYaw * along - sinYaw * across,
       );
+      state.bottom %= 1;
+    }
+    // The exhaust: one puff per flame at the same point, its rear wheel's radius up, with the body's velocity.
+    const { kind } = document.events.exhaust;
+    throwAt(
+      actor,
+      scene,
+      flames,
+      kind,
+      document.kinds[kind]!.color!,
+      false,
+      rearX,
+      rearZ,
+      radius,
+      sinYaw * actor.longitudinalSpeed + cosYaw * actor.lateralSpeed,
+      0,
+      cosYaw * actor.longitudinalSpeed - sinYaw * actor.lateralSpeed,
+    );
   };
 
   return Object.freeze({
@@ -282,7 +271,6 @@ export function createPuffs(
         else live[kept++] = puff;
       }
       live.length = kept;
-      room = PUFF_LIMIT;
       document = records();
       [states, seen] = [seen, states];
       seen.clear();
@@ -294,8 +282,12 @@ export function createPuffs(
         state.afterfire = afterfire;
         state.fuelCut = fuelCut;
         const depth = scene.depth(camera, actor.course.s);
-        if (depth < RENDER_NEAR_DEPTH_METERS || depth > RENDER_FAR_DEPTH_METERS) continue;
-        throwFrom(actor, scene, state, flames);
+        if (depth >= RENDER_NEAR_DEPTH_METERS && depth <= RENDER_FAR_DEPTH_METERS)
+          throwFrom(actor, scene, state, flames);
+        else {
+          state.tires.fill(0);
+          state.bottom = 0;
+        }
       }
     },
     /** Every puff's picture this frame, standing at its base point and casting no shadow; reused frame to frame. */

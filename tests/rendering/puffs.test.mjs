@@ -28,9 +28,8 @@ const definitions = await loadVehicleDefinitions(content, await loadEngineSounds
 const materialIds = materials.source.materials.map((material) => material.id);
 const puffs = await loadPuffs(content, materialIds);
 
-// A step's puffs are bounded by what the live puffs hold, whatever the records ask: bottoming on the start's asphalt, its
-// work four times what that many puffs carry, throws what fits, and lets the rest go.
-test('a step throws no more puffs than the live puffs hold, however much its work carries', async () => {
+/** A race one step after its start at TSUKUBA: its scene, its player and the camera behind it. */
+async function started() {
   const series = await loadSeriesCatalog(
     content,
     definitions.vehicles,
@@ -47,30 +46,62 @@ test('a step throws no more puffs than the live puffs hold, however much its wor
   race.advance(null);
   const player = race.observe().player;
   const camera = updateCamera(createCameraRig(), scene.world, player, CAMERA_DEFINITION, DEFAULT_CAMERAS.car);
+  return { scene, player, camera };
+}
+
+// A step's puffs are bounded by what the live puffs hold, whatever the records ask: bottoming on the start's asphalt, its
+// work over four times what that many puffs carry, throws what fits, and lets the rest go.
+test('a step throws no more puffs than the live puffs hold, however much its work carries', async () => {
+  const { scene, player, camera } = await started();
   const { source } = puffs;
   const fine = {
     ...source,
     sides: { ...source.sides, body: { ...source.sides.body, joulesPerPuff: PUFF_RANGES.joulesPerPuff[0] } },
   };
   const thrown = createPuffs(puffs, definitions.vehicles, () => fine);
-  const rubbing = { ...player, rubs: { ...player.rubs, bottom: 4 * PUFF_LIMIT * fine.sides.body.joulesPerPuff } };
-  // A puff thrown is turned to the road's heading once: so many are thrown, whichever live on.
-  const { coordinates } = scene.world;
-  let births = 0;
-  const counted = {
-    ...coordinates,
-    toWorld: (...args) => {
-      births++;
-      return coordinates.toWorld(...args);
-    },
-  };
-  const watched = { ...scene, world: { ...scene.world, coordinates: counted } };
+  const asked = 4 * PUFF_LIMIT + 1.25;
+  const rubbing = { ...player, rubs: { ...player.rubs, bottom: asked * fine.sides.body.joulesPerPuff } };
+  // Puffs take their kind's shapes in turn as they are thrown: every one thrown lives on where no turn is skipped.
+  const looks = [];
   for (let step = 0; step < 3; step++) {
-    births = 0;
-    thrown.advance([rubbing], camera, watched);
-    assert.equal(births, PUFF_LIMIT, `step ${step}: puffs thrown`);
+    thrown.advance([rubbing], camera, scene);
     assert.equal(thrown.count, PUFF_LIMIT, `step ${step}: puffs alive`);
+    looks.push(...thrown.sprites(scene.world.coordinates).map((sprite) => sprite.asset));
   }
+  const shapes = new Set(looks).size;
+  assert.ok(shapes > 1 && Math.floor(asked - PUFF_LIMIT) % shapes > 0, `${shapes} shapes tell a skipped turn`);
+  assert.ok(looks.every((look, i) => look === looks[i % shapes]));
+});
+
+test('a vehicle beyond the drawing depth carries nothing back into it', async () => {
+  const { scene, player, camera } = await started();
+  const { joulesPerPuff } = puffs.source.sides.body;
+  const rubbing = (share, course = player.course) => ({
+    ...player,
+    course,
+    rubs: { ...player.rubs, bottom: share * joulesPerPuff },
+  });
+  const count = (...steps) => {
+    const thrown = createPuffs(puffs, definitions.vehicles);
+    for (const actor of steps) thrown.advance([actor], camera, scene);
+    return thrown.count;
+  };
+  const away = rubbing(0, { ...player.course, s: player.course.s + 2000 });
+  assert.equal(count(rubbing(0.9), rubbing(0), rubbing(0.2)), 1);
+  assert.equal(count(rubbing(0.9), away, rubbing(0.2)), 0);
+});
+
+test('flames that leave no puff, off the road, take none of another vehicle’s', async () => {
+  const { scene, player, camera } = await started();
+  const thrown = createPuffs(puffs, definitions.vehicles);
+  const firing = (afterfire) => [
+    { ...player, id: 'off', x: player.x + 1e5, powertrain: { ...player.powertrain, afterfire: afterfire * 1000 } },
+    { ...player, powertrain: { ...player.powertrain, afterfire: afterfire * 2 } },
+  ];
+  thrown.advance(firing(0), camera, scene);
+  assert.equal(thrown.count, 0);
+  thrown.advance(firing(1), camera, scene);
+  assert.equal(thrown.count, 2);
 });
 
 test('a number beyond its range, or pictures beyond their texels, are refused before anything is baked', () => {

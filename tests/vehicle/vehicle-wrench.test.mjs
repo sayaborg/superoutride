@@ -26,7 +26,7 @@ function contact(z, tread) {
     tireRight: v(1, 0, 0),
     wheelAxis: v(1, 0, 0),
     contactPoint: v(0, 0, z),
-    tires: [{ lateral: 0, tread: tread && { tread: { material: tread } } }],
+    tires: [{ lateral: 0, tread: tread && { material: tread, color: 0 } }],
   };
 }
 const wrench = (tread) => {

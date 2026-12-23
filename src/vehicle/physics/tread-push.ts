@@ -25,7 +25,7 @@ export function addTreadPush(
   const { force, moment, arm, point, velocity, a } = workspace;
   const normal = contact.surface.normal;
   for (const tire of contact.tires) {
-    const layer = tire.tread?.tread.material.tread;
+    const layer = tire.tread?.material.tread;
     if (!layer) continue;
     // The tire's place, beside the contact along the body's right, and its velocity there; the part along the ground.
     add3(contact.contactPoint, scale3(body.right, tire.lateral, a), point);
