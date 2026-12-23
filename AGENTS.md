@@ -62,7 +62,9 @@ For driving or rendering changes, verify the driving scenarios pass. When a defe
 adding a scenario that catches the same class of defect.
 Review the diff and run Node 24 `npm test`. Open a PR and obtain green CI on its exact head. Recheck main;
 if it moved, update the branch and validate again. Fast-forward main to the validated head without a merge
-commit or force push. Verify Pages, then delete the merged feature branch. Leave unrelated or unmerged work intact.
+commit or force push. Verify Pages, then delete the merged feature branch as it stood when it was merged, in one
+operation that a later push to it refuses: `git push --force-with-lease=<branch>:<SHA> origin :<branch>`. A model's
+branch (`codex/<name>-glb-source`) keeps an original and is never deleted. Leave unrelated or unmerged work intact.
 
 ## Restart
 

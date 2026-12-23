@@ -93,11 +93,6 @@ jobs:
           path: _site
 
   deploy:
-    permissions:
-      contents: write
-      pull-requests: read
-      pages: write
-      id-token: write
     if: github.event_name == 'push'
     environment:
       name: github-pages
@@ -126,19 +121,3 @@ jobs:
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: node --import tsx tools/build/verify-published-site.ts "$PAGES_URL" "$GITHUB_SHA"
-
-      # A model's branch (codex/<name>-glb-source) keeps the one copy a recipe names; it is never deleted here.
-      - name: Delete merged feature branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
-            --jq '.[] | select(.merged_at != null and .base.ref == "main" and .head.repo.full_name == .base.repo.full_name and (.head.ref | startswith("codex/")) and (.head.ref | endswith("-glb-source") | not)) | .head.ref' |
-          while IFS= read -r branch; do
-            if head="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --jq '.object.sha')" && [ "$head" = "$GITHUB_SHA" ]; then
-              gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch"
-              echo "Deleted merged branch $branch"
-            else
-              echo "Retained absent or changed branch $branch"
-            fi
-          done
