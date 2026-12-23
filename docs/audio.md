@@ -54,7 +54,7 @@ A tube begins at a valve (`from: null`) or a junction and ends at a junction or 
 The resource limits are author values bounding the kernel's work and storage and refusing broken values, not claims
 about real engines or rules of the sound: 1 to 16 firing phases, at most 48 tubes and tubes of at most 8 m
 (`EXHAUST_LIMITS`; the delivered sounds have at most 21 tubes, and their longest tube is 3.43 m). The exhaust's least
-diameter, 1 mm, and the engine facts' limits, a displacement of at most 100 L and a compression ratio of at most 50
+diameter, 1 mm, and the engine facts' limits, a displacement of 10 cc to 100 L and a compression ratio of at most 50
 (`ENGINE_FACT_LIMITS`, [Vehicle physics](vehicle-physics.md)), are where the kernel's flows stay finite: with every
 admitted value, every rpm and opening the voice gives and fuel cut or afterfire, it renders finite samples. Firing rows identify events and collector groups.
 
@@ -181,10 +181,7 @@ geometry.
 
 A vehicle's mechanics give its engine sound two values ([vehicle engine sound](../src/audio/vehicle-engine-sound.ts)):
 one cylinder's swept volume, the displacement over the cylinders, and the geometric compression ratio, each within the
-engine facts' limits (`ENGINE_FACT_LIMITS`). The swept volume, in cubic metres, is finite and positive, which a
-displacement positive in cubic centimetres need not give once over the sound's cylinders; the pairing rejects one that
-is not (`invalid_value` at the listing's `/sound`, at a DEV retune's `/powertrain/displacementCc`), as the exhaust
-divides by it.
+engine facts' limits (`ENGINE_FACT_LIMITS`), which the mechanics admit and the sound relies on.
 `compileVehicleEngineSound` takes them once where the vehicle catalog pairs a vehicle's mechanics with its listing's
 sound (`createVehicleDefinition`), and the vehicle's `sound` carries them; when DEV's ENGINE SOUNDS panel changes a
 sound, the audio lifetime pairs it again for each vehicle using it.
