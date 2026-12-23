@@ -106,8 +106,8 @@ interface CourseInputs {
   readonly stripes: { readonly period: number; readonly first: 0 | 1; readonly step: number };
   /** The reading camera's eye, positions behind the bike, from which the screen's pieces were read. */
   readonly reading: number;
-  /** What the screen's pieces must have been solved from: its tables and metres a position (`enduroRacerInputs`). */
-  readonly screen: string;
+  /** What the screen's piece of a name must have been solved from (`enduroRacerInputs`). */
+  readonly pieceInputs: (piece: string) => string;
   /** The start's gate, positions: where the start's templates stand. */
   readonly startGate: number;
   /**
@@ -384,7 +384,7 @@ function screenGrades({ inputs, along }: Laying, end: number) {
     const piece = screen.piece(name);
     requireInput(piece, '/tools/road-data/shared/screen-pieces.json', `ENDURO RACER's ${name} has no piece`);
     requireInput(
-      piece.inputs === inputs.screen,
+      piece.inputs === inputs.pieceInputs(name),
       '/tools/road-data/shared/screen-pieces.json',
       `ENDURO RACER's ${name} was solved from other inputs than these ROMs': solve it again (screen-pieces)`,
     );

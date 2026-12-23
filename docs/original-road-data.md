@@ -1030,8 +1030,8 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   grades on its cells' borders from its stretch's start to its end (`grades`, to 10⁻⁹), its look, L* (`best`) and the
   level road's look. It records what they were solved for and from: this game's camera's focal length, horizon row
   and height (`piecesCamera`); each table's piece the SHA-256 of its table's kind and words, its original's clock and
-  line distances and, held, its speed (`tableInputs`); each of ENDURO RACER's the SHA-256 of its screen's tables and its
-  metres a position (`enduroRacerInputs`); each of FINAL LAP 2's the SHA-256 of its projection, its slope table and its
+  line distances and, held, its speed (`tableInputs`); each of ENDURO RACER's the SHA-256 of its
+  own name, its screen's tables, its metres a position and its positions a stage (`enduroRacerInputs`); each of FINAL LAP 2's the SHA-256 of its projection, its slope table and its
   metres a unit (`finalLap2Inputs`). `screenPieces` (`screen-pieces`) admits them once, an original's
   pieces by its name: their shape, the camera as this game's, one entry an original and one piece a name, each piece's
   grades within its original's grade limit, 0 at its start and end (a lap's ending as it starts); its stretch its cells' (each

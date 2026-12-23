@@ -26,9 +26,16 @@ import {
 } from '../shared/screen-frames.js';
 import { SCREEN_ROWS } from '../sega-16/display.js';
 
-/** What ENDURO RACER's pieces are solved from, as a SHA-256: its screen's tables and its metres a position. */
-export const enduroRacerInputs = (screen: EnduroRacerScreen, positionMetres: number) =>
-  piecesDigest({ screen, positionMetres });
+/**
+ * What ENDURO RACER's piece `piece` is solved from, as a SHA-256: which of its pieces it is, its screen's tables, its
+ * metres a position and its positions a stage.
+ */
+export const enduroRacerInputs = (
+  piece: string,
+  screen: EnduroRacerScreen,
+  positionMetres: number,
+  stagePositions: number,
+) => piecesDigest({ piece, screen, positionMetres, stagePositions });
 
 /** ENDURO RACER's cell and position, metres. */
 function enduroRacerCells(metres: number) {
