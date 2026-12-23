@@ -1188,9 +1188,7 @@ as `content/series/<id>.series.json`; `id` equals that file name stem, which is 
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
-          "stages": null,
-          "slot": 14,
-          "appears": null,
+          "start": { "from": "grid", "slot": 14, "stages": null },
           "messages": null
         }
       ],
@@ -1242,27 +1240,31 @@ RACE vehicle candidates `vehicles` (at least one, unique and in the catalog, in 
 vehicles; see [Traffic](#traffic)), `timeMargin`, the clock's margin (positive, finite and at most 10), or null for a
 RACE without a clock (K, 2026-11-10: for a course whose reference run cannot finish, ENDURO RACER's): it needs no
 reference times, and `fixedColors`, whether the player drives in its entry's color rather than its own chosen color.
-`entries` lists the whole field, 1 through 16 entries, each a catalog vehicle, a color its sprite set declares,
-`stages` (null for the whole run, or `{first, last, fork}` with `last` at least `first` and no later than the stage
-count of a run of each course it is the field of: the run's race lines; `fork`
-the fork of its last stage it leaves at, counting from 1, no more than the forks that stage holds on that run and
-beyond the place it appears at, or
-null where it drives through that stage, K 2026-12-20) and one appearance. A grid entry, taking part from
-STAGE 1, has a grid `slot` index (0 through 15) and `appears: null`; grid entries are in grid order with strictly
-increasing slots. An entry appearing on the road has `stages`, `slot: null` and `appears: {section, at, lane, offset}`
-(K, 2026-12-07; every entry coming in on a lane, K 2026-12-21): the ID of the Section, the point in it, `at` metres (0 or more) into
-it, from which the entry's place is where that lane first holds it, the ID of a lane of that Section, and its
-distance from the player in metres along the road, ahead positive and behind negative, never 0 and within the live
-window (`RUN_RULE_LIMITS.liveWindow`), which every run keeps loaded. The Section begins in
-that stage on a run of the course, and its point falls short of the stage's next race gate. An entry running its own
-course's road (K, 2026-12-21: at a fork it always says goodbye, at a merge always hello) has, in place of `stages`,
-`slot` and `appears`, `course`, the ID of a course: on the course a run takes it comes in at each
-[`joining`](#section-gates-and-run-settings) naming that course, on the joining's lane from its `at`, 50 m ahead of the
-player as an appearing entry is, once the lane has room there; and it leaves at the parting the next such joining
-mirrors, a fork between the two joinings, one with none there refused; after the last it drives to the end (`ownRoadEntries`). Each such
-stretch is the field's entry of its stages and appearance, its `join` message as it comes in and its `fork` message
-where it leaves; it has no `onward`. Its first joining mirrors no parting: it never stands on the grid. Every entry has
-`messages` (K, 2026-12-07): null, or what
+`entries` lists the whole field, 1 through 16 entries, each a catalog vehicle, a color its sprite set declares, its
+`start` and its `messages`. A `start` is one of four forms, named by its `from`, each with its own fields alone:
+
+- `{ "from": "grid", "slot", "stages" }`, from GO: its grid `slot` index (0 through 15), grid entries in grid order with
+  strictly increasing slots, and its `stages`, from STAGE 1; null for the whole run.
+- `{ "from": "road", "stages", "appears" }`, on the road in the first of its `stages` (K, 2026-12-07; every entry coming
+  in on a lane, K 2026-12-21): `appears` is `{section, at, lane, offset}`, the ID of the Section, the point in it, `at`
+  metres (0 or more) into it, from which the entry's place is where that lane first holds it, the ID of a lane of that
+  Section, and its distance from the player in metres along the road, ahead positive and behind negative, never 0 and
+  within the live window (`RUN_RULE_LIMITS.liveWindow`), which every run keeps loaded. The Section begins in that stage
+  on a run of the course, and its point falls short of the stage's next race gate.
+- `{ "from": "course", "course" }`, from the road of its own course, whose ID it names (K, 2026-12-21: at a fork it
+  always says goodbye, at a merge always hello): on the course a run takes it comes in at each
+  [`joining`](#section-gates-and-run-settings) naming that course, on the joining's lane from its `at`, 50 m ahead of
+  the player as an appearing entry is, once the lane has room there; and it leaves at the parting the next such joining
+  mirrors, a fork between the two joinings, one with none there refused; after the last it drives to the end
+  (`ownRoadEntries`). Each such stretch is the field's entry of its stages and appearance, its `join` message as it
+  comes in and its `fork` message where it leaves; it has no `onward`. Its first joining mirrors no parting: it never
+  stands on the grid.
+- `{ "from": "chase" }`: a CHASE class's rival, its second entry of two, after the player's on the grid.
+
+`stages` is `{first, last, fork}` with `last` at least `first` and no later than the stage count of a run of each course
+it is the field of: the run's race lines; `fork` is the fork of its last stage it leaves at, counting from 1, no more
+than the forks that stage holds on that run and beyond the place it appears at, or null where it drives through that
+stage (K, 2026-12-20). `messages` (K, 2026-12-07) are null, or what
 the entry says at its own events, `{ "join": <message>, "fork": { "ahead": <message>, "behind": <message> }, "onward":
 { "ahead": <message>, "behind": <message> } }`, each of the three null for nothing and one at least not null. `join`
 shows as an entry appearing on the road appears, so only such an entry has one: a grid entry never joins. `fork` shows
@@ -1283,8 +1285,8 @@ it takes, is the rearmost grid entry of its vehicle either way. `chase` is a CHA
 the field together from the grid at GO: `{ "seconds": <n> }`, GO coming `n` seconds after its rival passes the player
 at its top speed, `n` at least `READY_SECONDS` (3) so that the lamps count, and at most 60, what a player waits
 ([race time and
-events](#race-time-and-events)). A `chase` class has two entries: the player's in a grid slot and its rival's, from
-STAGE 1 to the end, with no slot and no appearance on the road, as it stands on no grid; the road
+events](#race-time-and-events)). A `chase` class has two entries: the player's in a grid slot and its rival's, which
+starts from `chase` and takes part to the end, standing on no grid; the road
 beside the player's slot has room for it. Like any race it is won by being ahead at the goal. `rankLimits` maps a race gate ID to its rank limit N.
 
 `courses` lists the courses the class runs, at least one and each once, in SELECT COURSE's order (K, 2026-12-19): each `{ "course": <ID> }`, a delivered course, which may also give, for its road alone,

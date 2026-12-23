@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 31,
+  "version": 32,
   "id": "sideways",
   "title": "SIDEWAYS",
   "description": "Every car on the grid drifts in earnest, corner after corner: DRIFT SPEC cars, three laps without a clock.",
@@ -41,65 +41,81 @@
         {
           "vehicle": "FC3S_DRIFT_TUNED",
           "color": "sunrise-red",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "Z31_DRIFT_TUNED",
           "color": "regatta-red",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 1,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "A70_DRIFT_TUNED",
           "color": "red-pearl",
-          "stages": null,
-          "slot": 2,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 2,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "FC3S_DRIFT_TUNED",
           "color": "noble-white",
-          "stages": null,
-          "slot": 3,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 3,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "Z31_DRIFT_TUNED",
           "color": "mint-white",
-          "stages": null,
-          "slot": 4,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 4,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "A70_DRIFT_TUNED",
           "color": "white-pearl",
-          "stages": null,
-          "slot": 5,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 5,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "FC3S_DRIFT_TUNED",
           "color": "brilliant-black",
-          "stages": null,
-          "slot": 6,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 6,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "Z31_DRIFT_TUNED",
           "color": "thunder-black",
-          "stages": null,
-          "slot": 7,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 7,
+            "stages": null
+          },
           "messages": null
         }
       ],

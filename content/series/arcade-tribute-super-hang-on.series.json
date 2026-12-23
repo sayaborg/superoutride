@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 31,
+  "version": 32,
   "id": "arcade-tribute-super-hang-on",
   "title": "ARCADE TRIBUTE - SUPER HANG-ON",
   "description": "SEGA, 1987. The sequel to Hang-On: a 500cc racer across four continents, from Africa's six stages to Europe's eighteen, with a turbo beyond 280 km/h and four tunes to ride to.",
@@ -86,68 +86,84 @@
       ],
       "entries": [
         {
-          "appears": null,
+          "vehicle": "NSR500_1984",
           "color": "yellow-black",
-          "messages": null,
-          "slot": 0,
-          "stages": null,
-          "vehicle": "NSR500_1984"
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "NSR500_1984",
           "color": "green-yellow",
-          "messages": null,
-          "slot": 1,
-          "stages": null,
-          "vehicle": "NSR500_1984"
+          "start": {
+            "from": "grid",
+            "slot": 1,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "NSR500_1984",
           "color": "black-red",
-          "messages": null,
-          "slot": 2,
-          "stages": null,
-          "vehicle": "NSR500_1984"
+          "start": {
+            "from": "grid",
+            "slot": 2,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "NSR500_1984",
           "color": "sky-pink",
-          "messages": null,
-          "slot": 3,
-          "stages": null,
-          "vehicle": "NSR500_1984"
+          "start": {
+            "from": "grid",
+            "slot": 3,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "NSR500_1984",
           "color": "navy-orange",
-          "messages": null,
-          "slot": 4,
-          "stages": null,
-          "vehicle": "NSR500_1984"
+          "start": {
+            "from": "grid",
+            "slot": 4,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "NSR500_1984",
           "color": "lime-purple",
-          "messages": null,
-          "slot": 5,
-          "stages": null,
-          "vehicle": "NSR500_1984"
+          "start": {
+            "from": "grid",
+            "slot": 5,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "NSR500_1984",
           "color": "white-green",
-          "messages": null,
-          "slot": 6,
-          "stages": null,
-          "vehicle": "NSR500_1984"
+          "start": {
+            "from": "grid",
+            "slot": 6,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "NSR500_1984",
           "color": "red-blue",
-          "messages": null,
-          "slot": 7,
-          "stages": null,
-          "vehicle": "NSR500_1984"
+          "start": {
+            "from": "grid",
+            "slot": 7,
+            "stages": null
+          },
+          "messages": null
         }
       ],
       "playerSlot": "last",

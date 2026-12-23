@@ -10,7 +10,7 @@ import { planRun } from '../../src/race/run-plan.js';
  * A class of one test's own on `course` with the candidate `vehicleId`, read from its series document as a delivered
  * one is: `rivals` rivals of the player's own vehicle, in its default color, in the grid's first slots, the player in
  * the slot behind them (`playerSlot` `last`), `laps` laps, no `traffic` (its document's groups), no clock and no
- * `chase`; `slots` replaces the entries' grid slots.
+ * `chase`; `slots` replaces the entries' grid slots, null for a CHASE's rival.
  */
 export function fieldClass(course, vehicles, vehicleId, options = {}) {
   const { rivals = 0, laps = 1, traffic = null, timeMargin = null, playerSlot = 'last', chase = null } = options;
@@ -36,9 +36,7 @@ export function fieldClass(course, vehicles, vehicleId, options = {}) {
         entries: slots.map((slot) => ({
           vehicle: vehicleId,
           color,
-          stages: null,
-          slot,
-          appears: null,
+          start: slot === null ? { from: 'chase' } : { from: 'grid', slot, stages: null },
           messages: null,
         })),
         playerSlot,

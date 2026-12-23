@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 31,
+  "version": 32,
   "id": "sunday-drivers",
   "title": "SUNDAY DRIVERS",
   "description": "A Sunday drive in an everyday car, at an everyday pace, and every car on the road around you drifting in earnest, corner after corner. Nobody says why.",
@@ -267,9 +267,11 @@
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         }
       ],

@@ -80,7 +80,7 @@ function requireGridVehicle(vehicle: CompiledVehicleDefinition, path: string): v
 }
 
 export const SERIES_DOCUMENT_FORMAT = 'superoutride.series';
-export const SERIES_DOCUMENT_VERSION = 31;
+export const SERIES_DOCUMENT_VERSION = 32;
 const PLAYER_SLOTS = ['own', 'last', 'first'] as const;
 /**
  * Whose racing lines a series' classes drive (K, 2026-12-02): `own`, its vehicles time the lines of the courses it runs;
@@ -144,6 +144,7 @@ export type EntryStart =
   | { readonly from: 'road'; readonly appears: RoadAppearance; readonly stages: StageInterval }
   | { readonly from: 'course'; readonly course: string }
   | { readonly from: 'chase' };
+const ENTRY_STARTS = ['grid', 'road', 'course', 'chase'] as const satisfies readonly EntryStart['from'][];
 
 /**
  * An entry's messages by event (K, 2026-12-08 and 2026-12-20): `join` as it appears on the road, `fork` at the fork it
@@ -603,16 +604,16 @@ function readEntries(
   chase: boolean,
   courseIds: readonly string[],
 ): readonly SeriesEntry[] {
-  const items = readArray(value, path, (item) => item, { min: 1, max: RUN_RULE_LIMITS.competitors });
+  const entries = readArray(value, path, (item, at) => readEntry(item, at, candidates, vehicleOf, courseIds), {
+    min: 1,
+    max: RUN_RULE_LIMITS.competitors,
+  });
+  const starts = entries.map(({ start }) => start.from);
   requireAdmission(
-    !chase || items.length === 2,
+    chase ? starts.join() === 'grid,chase' : !starts.includes('chase'),
     'invalid_value',
     path,
-    "A CHASE class has two entries: the player's on the grid and its rival's",
-  );
-  const roles: readonly EntryRole[] = chase ? ['racer', 'chaser'] : items.map(() => 'racer');
-  const entries = Object.freeze(
-    roles.map((role, i) => readEntry(items[i], `${path}/${i}`, role, candidates, vehicleOf, courseIds)),
+    "A CHASE class has two entries, the player's on the grid and then its rival's, and no other class has a rival's",
   );
   let previous = -1;
   for (const { start, source } of entries)
@@ -620,7 +621,7 @@ function readEntries(
       requireAdmission(
         start.slot > previous,
         'invalid_value',
-        `${source}/slot`,
+        `${source}/start/slot`,
         'Grid entries must be in grid order, one per slot',
       );
       previous = start.slot;
@@ -635,32 +636,23 @@ function readEntries(
   return entries;
 }
 
-/** What an entry is in its class: a racer, or the rival a CHASE has pass the player. */
-type EntryRole = 'racer' | 'chaser';
-
-/** One entry: a racer from the grid, from the road or from the road of a course of its own, or a CHASE's rival. */
+/** One entry: its car, where it starts from and what it says, each of its own form. */
 function readEntry(
   item: unknown,
   at: string,
-  role: EntryRole,
   candidates: readonly VehicleId[] | null,
   vehicleOf: (id: string) => CompiledVehicleDefinition | undefined,
   courseIds: readonly string[],
 ): SeriesEntry {
-  const ownRoad = typeof item === 'object' && item !== null && Object.hasOwn(item, 'course');
-  const record = readRecord(
-    item,
-    at,
-    ownRoad
-      ? ['vehicle', 'color', 'course', 'messages']
-      : ['vehicle', 'color', 'stages', 'slot', 'appears', 'messages'],
-  );
+  const record = readRecord(item, at, ['vehicle', 'color', 'start', 'messages']);
   const car = readCar(record, at, candidates, vehicleOf);
-  const start = ownRoad
-    ? readCourseStart(record, at, courseIds, role === 'racer' && car !== 'player')
-    : role === 'chaser'
-      ? readChaseStart(record, at)
-      : readStart(record, at);
+  const start = readStart(record.start, `${at}/start`, courseIds);
+  requireAdmission(
+    start.from !== 'course' || car !== 'player',
+    'invalid_value',
+    `${at}/vehicle`,
+    'A rival running its own course is a named vehicle',
+  );
   const stages = start.from === 'grid' || start.from === 'road' ? start.stages : null;
   const messages = readMessages(record.messages, `${at}/messages`, {
     join: start.from === 'road' || start.from === 'course',
@@ -702,69 +694,53 @@ function readCar(
   return Object.freeze({ vehicle, color });
 }
 
-/** The start of an entry of its own course's road, which comes in where it joins the player's and leaves where they part. */
-function readCourseStart(
-  record: Readonly<Record<string, unknown>>,
-  at: string,
-  courseIds: readonly string[],
-  allowed: boolean,
-): EntryStart {
-  const course = readString(record.course, `${at}/course`);
-  requireAdmission(courseIds.includes(course), 'unresolved_reference', `${at}/course`, `Unknown course ${course}`);
-  requireAdmission(
-    allowed,
-    'invalid_value',
-    at,
-    "A rival running its own course is a named vehicle's, not a CHASE rival's",
-  );
-  return Object.freeze({ from: 'course', course });
-}
-
-/** The start of a CHASE class's rival, which says no `stages`, `slot` or `appears`. */
-function readChaseStart(record: Readonly<Record<string, unknown>>, at: string): EntryStart {
-  requireAdmission(
-    record.stages === null && record.slot === null && record.appears === null,
-    'invalid_value',
-    at,
-    'A CHASE rival takes part throughout, with no slot or appearance on the road',
-  );
-  return Object.freeze({ from: 'chase' });
-}
-
-/** The start its `stages`, `slot` and `appears` say. */
-function readStart(record: Readonly<Record<string, unknown>>, at: string): EntryStart {
-  const stages = record.stages === null ? null : readStages(record.stages, `${at}/stages`);
-  if (record.appears === null) {
-    requireAdmission(
-      stages === null || stages.first === 1,
-      'invalid_value',
-      `${at}/stages/first`,
-      'An entry from a later stage appears on the road',
-    );
-    const slot = readNumber(record.slot, `${at}/slot`, {
-      min: 0,
-      max: RUN_RULE_LIMITS.competitors - 1,
-      integer: true,
-    });
-    return Object.freeze({ from: 'grid', slot, stages });
+/** An entry's start (`EntryStart`): `from` names its form, and each form holds its own fields alone. */
+function readStart(value: unknown, at: string, courseIds: readonly string[]): EntryStart {
+  const from = readEnum((value as { from?: unknown } | null)?.from, ENTRY_STARTS, `${at}/from`);
+  switch (from) {
+    case 'grid': {
+      const record = readRecord(value, at, ['from', 'slot', 'stages']);
+      const stages = record.stages === null ? null : readStages(record.stages, `${at}/stages`);
+      requireAdmission(
+        stages === null || stages.first === 1,
+        'invalid_value',
+        `${at}/stages/first`,
+        'An entry from a later stage appears on the road',
+      );
+      const slot = readNumber(record.slot, `${at}/slot`, {
+        min: 0,
+        max: RUN_RULE_LIMITS.competitors - 1,
+        integer: true,
+      });
+      return Object.freeze({ from, slot, stages });
+    }
+    case 'road': {
+      const record = readRecord(value, at, ['from', 'stages', 'appears']);
+      const appears = readRecord(record.appears, `${at}/appears`, ['section', 'at', 'lane', 'offset']);
+      // Within the live window, which every run keeps loaded about the player.
+      const { liveWindow } = RUN_RULE_LIMITS;
+      const offset = readNumber(appears.offset, `${at}/appears/offset`, { min: -liveWindow, max: liveWindow });
+      requireAdmission(offset !== 0, 'invalid_value', `${at}/appears/offset`, 'An appearance stands off the player');
+      return Object.freeze({
+        from,
+        stages: readStages(record.stages, `${at}/stages`),
+        appears: Object.freeze({
+          section: readString(appears.section, `${at}/appears/section`),
+          at: readNumber(appears.at, `${at}/appears/at`, { min: 0 }),
+          lane: readString(appears.lane, `${at}/appears/lane`),
+          offset,
+        }),
+      });
+    }
+    case 'course': {
+      const course = readString(readRecord(value, at, ['from', 'course']).course, `${at}/course`);
+      requireAdmission(courseIds.includes(course), 'unresolved_reference', `${at}/course`, `Unknown course ${course}`);
+      return Object.freeze({ from, course });
+    }
+    case 'chase':
+      readRecord(value, at, ['from']);
+      return Object.freeze({ from });
   }
-  requireAdmission(record.slot === null, 'invalid_value', `${at}/slot`, 'An entry appearing on the road has no slot');
-  requireAdmission(stages !== null, 'invalid_value', `${at}/stages`, 'An entry appearing on the road names its stages');
-  const appears = readRecord(record.appears, `${at}/appears`, ['section', 'at', 'lane', 'offset']);
-  // Within the live window, which every run keeps loaded about the player.
-  const { liveWindow } = RUN_RULE_LIMITS;
-  const offset = readNumber(appears.offset, `${at}/appears/offset`, { min: -liveWindow, max: liveWindow });
-  requireAdmission(offset !== 0, 'invalid_value', `${at}/appears/offset`, 'An appearance stands off the player');
-  return Object.freeze({
-    from: 'road',
-    stages: stages!,
-    appears: Object.freeze({
-      section: readString(appears.section, `${at}/appears/section`),
-      at: readNumber(appears.at, `${at}/appears/at`, { min: 0 }),
-      lane: readString(appears.lane, `${at}/appears/lane`),
-      offset,
-    }),
-  });
 }
 
 /** A class's traffic: one traffic group of each path at most (`readTrafficGroup`), in document order. */

@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 31,
+  "version": 32,
   "id": "ghost-riders",
   "title": "GHOST RIDERS",
   "description": "Sixteen superbikes of the '80s race through the thick traffic of the open road, filtering at full speed between the cars.",
@@ -765,132 +765,164 @@
       ],
       "entries": [
         {
-          "appears": null,
+          "vehicle": "GSX_R750_1985",
           "color": "stock",
-          "messages": null,
-          "slot": 0,
-          "stages": null,
-          "vehicle": "GSX_R750_1985"
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GPZ900R_A1",
           "color": "stock",
-          "messages": null,
-          "slot": 1,
-          "stages": null,
-          "vehicle": "GPZ900R_A1"
+          "start": {
+            "from": "grid",
+            "slot": 1,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GSX1100SZ",
           "color": "stock",
-          "messages": null,
-          "slot": 2,
-          "stages": null,
-          "vehicle": "GSX1100SZ"
+          "start": {
+            "from": "grid",
+            "slot": 2,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "VFR750R",
           "color": "tricolor",
-          "messages": null,
-          "slot": 3,
-          "stages": null,
-          "vehicle": "VFR750R"
+          "start": {
+            "from": "grid",
+            "slot": 3,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GSX_R750_1985",
           "color": "red",
-          "messages": null,
-          "slot": 4,
-          "stages": null,
-          "vehicle": "GSX_R750_1985"
+          "start": {
+            "from": "grid",
+            "slot": 4,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GPZ900R_A1",
           "color": "red",
-          "messages": null,
-          "slot": 5,
-          "stages": null,
-          "vehicle": "GPZ900R_A1"
+          "start": {
+            "from": "grid",
+            "slot": 5,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GSX1100SZ",
           "color": "red",
-          "messages": null,
-          "slot": 6,
-          "stages": null,
-          "vehicle": "GSX1100SZ"
+          "start": {
+            "from": "grid",
+            "slot": 6,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "VFR750R",
           "color": "red",
-          "messages": null,
-          "slot": 7,
-          "stages": null,
-          "vehicle": "VFR750R"
+          "start": {
+            "from": "grid",
+            "slot": 7,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GSX_R750_1985",
           "color": "blue",
-          "messages": null,
-          "slot": 8,
-          "stages": null,
-          "vehicle": "GSX_R750_1985"
+          "start": {
+            "from": "grid",
+            "slot": 8,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GPZ900R_A1",
           "color": "blue",
-          "messages": null,
-          "slot": 9,
-          "stages": null,
-          "vehicle": "GPZ900R_A1"
+          "start": {
+            "from": "grid",
+            "slot": 9,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GSX1100SZ",
           "color": "blue",
-          "messages": null,
-          "slot": 10,
-          "stages": null,
-          "vehicle": "GSX1100SZ"
+          "start": {
+            "from": "grid",
+            "slot": 10,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "VFR750R",
           "color": "blue",
-          "messages": null,
-          "slot": 11,
-          "stages": null,
-          "vehicle": "VFR750R"
+          "start": {
+            "from": "grid",
+            "slot": 11,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GSX_R750_1985",
           "color": "black",
-          "messages": null,
-          "slot": 12,
-          "stages": null,
-          "vehicle": "GSX_R750_1985"
+          "start": {
+            "from": "grid",
+            "slot": 12,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GPZ900R_A1",
           "color": "black",
-          "messages": null,
-          "slot": 13,
-          "stages": null,
-          "vehicle": "GPZ900R_A1"
+          "start": {
+            "from": "grid",
+            "slot": 13,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "GSX1100SZ",
           "color": "black",
-          "messages": null,
-          "slot": 14,
-          "stages": null,
-          "vehicle": "GSX1100SZ"
+          "start": {
+            "from": "grid",
+            "slot": 14,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "VFR750R",
           "color": "black",
-          "messages": null,
-          "slot": 15,
-          "stages": null,
-          "vehicle": "VFR750R"
+          "start": {
+            "from": "grid",
+            "slot": 15,
+            "stages": null
+          },
+          "messages": null
         }
       ],
       "playerSlot": "last",

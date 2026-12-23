@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 31,
+  "version": 32,
   "id": "clubman",
   "title": "CLUBMAN",
   "description": "A late-'80s club meeting, where weekend racers learn their craft: production 750s, a Golf GTI cup and a 911 Turbo cup, five laps each, sixteen on the grid.",
@@ -27,129 +27,161 @@
         {
           "vehicle": "VFR750R",
           "color": "tricolor",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "red",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 1,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "blue",
-          "stages": null,
-          "slot": 2,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 2,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "black",
-          "stages": null,
-          "slot": 3,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 3,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "tricolor",
-          "stages": null,
-          "slot": 4,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 4,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "red",
-          "stages": null,
-          "slot": 5,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 5,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "blue",
-          "stages": null,
-          "slot": 6,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 6,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "black",
-          "stages": null,
-          "slot": 7,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 7,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "tricolor",
-          "stages": null,
-          "slot": 8,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 8,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "red",
-          "stages": null,
-          "slot": 9,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 9,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "blue",
-          "stages": null,
-          "slot": 10,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 10,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "black",
-          "stages": null,
-          "slot": 11,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 11,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "tricolor",
-          "stages": null,
-          "slot": 12,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 12,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "red",
-          "stages": null,
-          "slot": 13,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 13,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "blue",
-          "stages": null,
-          "slot": 14,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 14,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "VFR750R",
           "color": "black",
-          "stages": null,
-          "slot": 15,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 15,
+            "stages": null
+          },
           "messages": null
         }
       ],
@@ -176,129 +208,161 @@
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "red",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "white",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 1,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "black",
-          "stages": null,
-          "slot": 2,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 2,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "silver",
-          "stages": null,
-          "slot": 3,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 3,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "red",
-          "stages": null,
-          "slot": 4,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 4,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "white",
-          "stages": null,
-          "slot": 5,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 5,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "black",
-          "stages": null,
-          "slot": 6,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 6,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "silver",
-          "stages": null,
-          "slot": 7,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 7,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "red",
-          "stages": null,
-          "slot": 8,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 8,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "white",
-          "stages": null,
-          "slot": 9,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 9,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "black",
-          "stages": null,
-          "slot": 10,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 10,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "silver",
-          "stages": null,
-          "slot": 11,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 11,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "red",
-          "stages": null,
-          "slot": 12,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 12,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "white",
-          "stages": null,
-          "slot": 13,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 13,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "black",
-          "stages": null,
-          "slot": 14,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 14,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "GOLF_GTI_16V",
           "color": "silver",
-          "stages": null,
-          "slot": 15,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 15,
+            "stages": null
+          },
           "messages": null
         }
       ],
@@ -325,129 +389,161 @@
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "black",
-          "stages": null,
-          "slot": 1,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 1,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "red",
-          "stages": null,
-          "slot": 2,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 2,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "white",
-          "stages": null,
-          "slot": 3,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 3,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
-          "stages": null,
-          "slot": 4,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 4,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "black",
-          "stages": null,
-          "slot": 5,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 5,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "red",
-          "stages": null,
-          "slot": 6,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 6,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "white",
-          "stages": null,
-          "slot": 7,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 7,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
-          "stages": null,
-          "slot": 8,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 8,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "black",
-          "stages": null,
-          "slot": 9,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 9,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "red",
-          "stages": null,
-          "slot": 10,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 10,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "white",
-          "stages": null,
-          "slot": 11,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 11,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
-          "stages": null,
-          "slot": 12,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 12,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "black",
-          "stages": null,
-          "slot": 13,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 13,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "red",
-          "stages": null,
-          "slot": 14,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 14,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": "911_TURBO_3_3_1986",
           "color": "white",
-          "stages": null,
-          "slot": 15,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 15,
+            "stages": null
+          },
           "messages": null
         }
       ],

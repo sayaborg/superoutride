@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 31,
+  "version": 32,
   "id": "cannonball",
   "title": "CANNONBALL",
   "description": "Sixteen sports cars of the '80s, one of each, flat out across the open road through everyday traffic. No clock: only the order at the finish counts.",
@@ -357,132 +357,164 @@
       ],
       "entries": [
         {
-          "appears": null,
+          "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
           "color": "starlight-black",
-          "messages": null,
-          "slot": 0,
-          "stages": null,
-          "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979"
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "RX_7_TURBO_II_1987",
           "color": "sunrise-red",
-          "messages": null,
-          "slot": 1,
-          "stages": null,
-          "vehicle": "RX_7_TURBO_II_1987"
+          "start": {
+            "from": "grid",
+            "slot": 1,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "CORVETTE_C4_1984",
           "color": "red",
-          "messages": null,
-          "slot": 2,
-          "stages": null,
-          "vehicle": "CORVETTE_C4_1984"
+          "start": {
+            "from": "grid",
+            "slot": 2,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "NISSAN_300ZX_TURBO_1986",
           "color": "regatta-red",
-          "messages": null,
-          "slot": 3,
-          "stages": null,
-          "vehicle": "NISSAN_300ZX_TURBO_1986"
+          "start": {
+            "from": "grid",
+            "slot": 3,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "TOYOTA_SUPRA_TURBO_1987",
           "color": "red-pearl",
-          "messages": null,
-          "slot": 4,
-          "stages": null,
-          "vehicle": "TOYOTA_SUPRA_TURBO_1987"
+          "start": {
+            "from": "grid",
+            "slot": 4,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "CORVETTE_C3_1970",
           "color": "monza-red",
-          "messages": null,
-          "slot": 5,
-          "stages": null,
-          "vehicle": "CORVETTE_C3_1970"
+          "start": {
+            "from": "grid",
+            "slot": 5,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "BMW_M3_1987",
           "color": "henna-red",
-          "messages": null,
-          "slot": 6,
-          "stages": null,
-          "vehicle": "BMW_M3_1987"
+          "start": {
+            "from": "grid",
+            "slot": 6,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "TURBO_ESPRIT_1984",
           "color": "monaco-white",
-          "messages": null,
-          "slot": 7,
-          "stages": null,
-          "vehicle": "TURBO_ESPRIT_1984"
+          "start": {
+            "from": "grid",
+            "slot": 7,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "PORSCHE_928_S4_1987",
           "color": "black",
-          "messages": null,
-          "slot": 8,
-          "stages": null,
-          "vehicle": "PORSCHE_928_S4_1987"
+          "start": {
+            "from": "grid",
+            "slot": 8,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "911_TURBO_3_3_1986",
           "color": "silver",
-          "messages": null,
-          "slot": 9,
-          "stages": null,
-          "vehicle": "911_TURBO_3_3_1986"
+          "start": {
+            "from": "grid",
+            "slot": 9,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "ASTON_MARTIN_V8_VANTAGE_1987",
           "color": "suffolk-red",
-          "messages": null,
-          "slot": 10,
-          "stages": null,
-          "vehicle": "ASTON_MARTIN_V8_VANTAGE_1987"
+          "start": {
+            "from": "grid",
+            "slot": 10,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "TESTAROSSA",
           "color": "rosso-corsa",
-          "messages": null,
-          "slot": 11,
-          "stages": null,
-          "vehicle": "TESTAROSSA"
+          "start": {
+            "from": "grid",
+            "slot": 11,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "PORSCHE_959_1987",
           "color": "grand-prix-white",
-          "messages": null,
-          "slot": 12,
-          "stages": null,
-          "vehicle": "PORSCHE_959_1987"
+          "start": {
+            "from": "grid",
+            "slot": 12,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "COUNTACH_5000_QV_1985",
           "color": "giallo-fly",
-          "messages": null,
-          "slot": 13,
-          "stages": null,
-          "vehicle": "COUNTACH_5000_QV_1985"
+          "start": {
+            "from": "grid",
+            "slot": 13,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "FERRARI_GTO_1984",
           "color": "rosso-corsa",
-          "messages": null,
-          "slot": 14,
-          "stages": null,
-          "vehicle": "FERRARI_GTO_1984"
+          "start": {
+            "from": "grid",
+            "slot": 14,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "FERRARI_F40_1988",
           "color": "rosso-corsa",
-          "messages": null,
-          "slot": 15,
-          "stages": null,
-          "vehicle": "FERRARI_F40_1988"
+          "start": {
+            "from": "grid",
+            "slot": 15,
+            "stages": null
+          },
+          "messages": null
         }
       ],
       "playerSlot": "last",

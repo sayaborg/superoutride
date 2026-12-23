@@ -303,7 +303,7 @@ export function planRun(
       requireAdmission(
         (gridSlot(entry) ?? 0) < grid.length,
         'invalid_value',
-        `${entry.source.path}/slot`,
+        `${entry.source.path}/start/slot`,
         `The grid of ${course.id} has no slot ${gridSlot(entry)}`,
       );
     // A bike's reference run, alone, starts from the bike grid; its class's field must start there too.
@@ -514,7 +514,7 @@ function ownRoadEntries(
     requireAdmission(
       own.length > 0 && own[0]!.j.parting === null,
       'invalid_value',
-      `${source}/course`,
+      `${source}/start/course`,
       `${course.id} has no joining first bringing in ${ownCourse}'s road`,
     );
     return own.map((coming, k) => {
@@ -524,7 +524,7 @@ function ownRoadEntries(
       requireAdmission(
         !next || parting !== undefined,
         'invalid_value',
-        `${source}/course`,
+        `${source}/start/course`,
         `Joining ${k + 1} of ${ownCourse}'s road on ${course.id}: it parts at no fork before it comes in again`,
       );
       const last = parting ? lines.stageAt(parting.start) : lines.count;
@@ -578,7 +578,8 @@ function placeOnRun(
   const { stages } = start,
     appears = start.from === 'road' ? start.appears : null;
   // An entry coming in at a joining has its stages from the course: the joining is what is wrong.
-  const at = (value: string) => (source.joining === null ? `${source.path}/${value}` : `${source.path}/course`);
+  const at = (value: string) =>
+    source.joining === null ? `${source.path}/start/${value}` : `${source.path}/start/course`;
   const joining = source.joining === null ? '' : `joining ${source.joining + 1}: `;
   const { route, lines } = run();
   const { first, last, fork } = stages;

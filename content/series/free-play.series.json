@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 31,
+  "version": 32,
   "id": "free-play",
   "title": "FREE PLAY",
   "description": "Any course, any machine: alone, through traffic, against a full grid of your own machine, or chasing one down.",
@@ -21,9 +21,11 @@
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         }
       ],
@@ -44,9 +46,11 @@
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         }
       ],
@@ -79,129 +83,161 @@
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 1,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 1,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 2,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 2,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 3,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 3,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 4,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 4,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 5,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 5,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 6,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 6,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 7,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 7,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 8,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 8,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 9,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 9,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 10,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 10,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 11,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 11,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 12,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 12,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 13,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 13,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 14,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 14,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 15,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 15,
+            "stages": null
+          },
           "messages": null
         }
       ],
@@ -222,129 +258,161 @@
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 1,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 1,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 2,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 2,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 3,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 3,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 4,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 4,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 5,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 5,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 6,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 6,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 7,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 7,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 8,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 8,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 9,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 9,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 10,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 10,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 11,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 11,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 12,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 12,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 13,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 13,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 14,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 14,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 15,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 15,
+            "stages": null
+          },
           "messages": null
         }
       ],
@@ -377,17 +445,19 @@
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": null,
-          "appears": null,
+          "start": {
+            "from": "chase"
+          },
           "messages": null
         }
       ],
@@ -410,17 +480,19 @@
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": 0,
-          "appears": null,
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
           "messages": null
         },
         {
           "vehicle": null,
           "color": null,
-          "stages": null,
-          "slot": null,
-          "appears": null,
+          "start": {
+            "from": "chase"
+          },
           "messages": null
         }
       ],

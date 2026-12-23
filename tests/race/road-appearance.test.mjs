@@ -108,7 +108,7 @@ test('an entry appearing on the road names a Section its first stage reaches, a 
   ]) {
     const result = admitted({ ...rival, start: { ...start, appears, stages } });
     assert.equal(result.ok, false, JSON.stringify(appears));
-    assert.match(result.diagnostics[0].path, new RegExp(`/entries/2/appears/${path}$`));
+    assert.match(result.diagnostics[0].path, new RegExp(`/entries/2/start/appears/${path}$`));
   }
 });
 
@@ -136,7 +136,7 @@ test('an appearance stands off the player within the live window, ahead or behin
                     ? {
                         ...road,
                         entries: road.entries.map((e, j) =>
-                          j === 2 ? { ...e, appears: { ...e.appears, offset } } : e,
+                          j === 2 ? { ...e, start: { ...e.start, appears: { ...e.start.appears, offset } } } : e,
                         ),
                       }
                     : road,
@@ -157,7 +157,7 @@ test('an appearance stands off the player within the live window, ahead or behin
   for (const offset of [0, liveWindow + 1, -liveWindow - 1]) {
     const result = compiled(offset);
     assert.equal(result.ok, false, `${offset}`);
-    assert.match(result.diagnostics[0].path, /\/classes\/0\/courses\/0\/entries\/2\/appears\/offset$/);
+    assert.match(result.diagnostics[0].path, /\/classes\/0\/courses\/0\/entries\/2\/start\/appears\/offset$/);
   }
 });
 
@@ -207,7 +207,7 @@ test('the plan settles the parting an entry leaves at: the same wherever it appe
       const beyond = parting.start > occurrence.start;
       assert.equal(result.ok, beyond, JSON.stringify(result.diagnostics));
       if (beyond) assert.equal(result.value.entries[1].leavesAt, parting.start);
-      else assert.match(result.diagnostics[0].path, /\/entries\/1\/stages\/fork$/);
+      else assert.match(result.diagnostics[0].path, /\/entries\/1\/start\/stages\/fork$/);
     }
 });
 
