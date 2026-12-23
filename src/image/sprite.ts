@@ -9,7 +9,12 @@ import {
 import { IndexedPattern, readIndexedPalette, readPatternSymbols } from './indexed-image.js';
 import { castBoardShadow } from './board-shadow.js';
 import { COURSE_PICTURE_AREA, PictureArea } from './picture-area.js';
-import { PICTURE_CAMERA, PICTURE_GROUND_DEPTH_PER_HEIGHT } from './picture-camera.js';
+import {
+  LYING_REACH_METERS,
+  PICTURE_CAMERA,
+  PICTURE_GROUND_DEPTH_PER_HEIGHT,
+  pictureDepthAt,
+} from './picture-camera.js';
 
 /**
  * Texels per metre at an image's base point: a course image's, and a vehicle picture's size `k` at `40 / 2^k`, the
@@ -168,7 +173,8 @@ export function readCourseImage(value: unknown, area = new PictureArea(COURSE_PI
   const width = readNumber(document.width, '/width', extent);
   const height = readNumber(document.height, '/height', extent);
   area.take(width, height, '/height');
-  const anchorX = readNumber(document.anchorX, '/anchorX');
+  // Its base point lies on its own columns or within its width of them, on either side alike.
+  const anchorX = readNumber(document.anchorX, '/anchorX', { min: -width, max: 2 * width - 1 });
   // A picture stands on its bottom edge unless its anchor's height is given, an edge of its rows.
   const anchorY =
     document.anchorY === undefined
@@ -191,6 +197,13 @@ export function readCourseImage(value: unknown, area = new PictureArea(COURSE_PI
     'A picture lying on the ground has no up to continue to',
   );
   const lies = document.lies === undefined ? {} : { lies: true as const };
+  requireAdmission(
+    !document.lies ||
+      pictureDepthAt(-(anchorY + 0.5), PICTURE_CAMERA.distance) - PICTURE_CAMERA.distance <= LYING_REACH_METERS,
+    'invalid_value',
+    '/anchorY',
+    `A picture lies on the road at most ${LYING_REACH_METERS} m beyond its base point`,
+  );
   if (document.terrain !== undefined)
     requireAdmission(document.terrain === true, 'invalid_value', '/terrain', 'terrain must be true when present');
   const picture = Object.freeze({

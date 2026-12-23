@@ -35,5 +35,11 @@ export const pictureDepthAt = (rows: number, distance: number) => {
   return r > 0 ? FH / r : Infinity;
 };
 
+/**
+ * How far beyond its base point a course's picture may lie: every reader of what lies on the road holds the road this
+ * far behind the point it reads, so what it finds there depends on no more road than that.
+ */
+export const LYING_REACH_METERS = 50;
+
 /** The metres across one texel the picture camera drew at depth `z` from it, `z / f`. */
 export const pictureTexelAcross = (z: number) => z / PICTURE_CAMERA.focalLength;

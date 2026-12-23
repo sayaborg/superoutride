@@ -63,7 +63,7 @@ test("a movable object's picture shows something and stands: else its placement 
   assert.ok((await compiled(breaks)).ok);
   for (const change of [
     (saved) => saved.indices.fill(0),
-    (saved) => (saved.lies = true),
+    (saved) => Object.assign(saved, { lies: true, anchorY: -0.5 }),
     (saved) => (saved.anchorY = saved.height - 1.5),
   ]) {
     const picture = await savedImage(image);
