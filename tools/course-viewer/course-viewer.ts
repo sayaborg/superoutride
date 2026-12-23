@@ -333,9 +333,7 @@ const content = await loadContentManifest(new URL('../../delivery/', location.hr
   throw error;
 });
 const materials = await loadSurfaceMaterials(content);
-const materialColors = new Map(
-  materials.source.materials.map((material, i) => [material.id, materialColor(material, i)]),
-);
+const materialColors = new Map(materials.source.materials.map((material, i) => [material.id, materialColor(i)]));
 const courseIndex = await loadCourseIndex(content);
 const courses = [...content.files.course.keys()];
 courseSelect.replaceChildren(...courses.map((id) => new Option(id, id)));

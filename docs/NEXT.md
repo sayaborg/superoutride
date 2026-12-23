@@ -399,6 +399,8 @@ goes when it is done, and the section with the last (AY-9).
 
 - AY-4, the screens, sound, records, delivery and series: a value is published once it is certain, and an empty field, a
   judgement under way or a write under way is neither 0 nor "none"; one list is looked up once.
+- AY-6, the course viewer: what it draws is replaced whole, the course map's held heights stay, and a Section's stations
+  are laid out once.
 
 ## Stage GR — GHOST RIDERS
 

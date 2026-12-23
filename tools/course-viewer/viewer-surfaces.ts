@@ -1,6 +1,5 @@
 import type { StripGround, StripSlabTarget } from '../../src/course/strip-ground.js';
 import { stripEdgeAt } from '../../src/course/strip-slabs.js';
-import type { SurfaceMaterial } from '../../src/course/surface-material.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { transformPlanarPoint } from '../../src/core/planar-transform.js';
 import { rgb555ToRgba, unpackRgba } from '../../src/image/rgb555.js';
@@ -13,10 +12,9 @@ import { createRouteGroundSampler } from '../../src/view/course-route-visual-rea
 import { createStripRenderMetrics, pointLaterals } from '../../src/view/strip-ground-sampler.js';
 
 /**
- * The ground and the walls as the game's Strips declare them, each resolved slab drawn as it is: the ground's cross
- * sections between stations, its colors (or its materials), within the course limits and out to the display width beyond
- * them, its color pairs mixed within a change of sky as the game mixes them; each visible wall along its Boundary, its
- * Strips' colors by height.
+ * The ground as the game's Strips declare it, each resolved slab drawn as it is: its cross sections between stations, its
+ * colors (or its materials), within the course limits and out to the display width beyond them, its color pairs mixed
+ * within a change of sky as the game mixes them.
  */
 
 /** A placed Section's road frame at a station: its centreline point (relative to the origin), right normal and height. */
@@ -53,9 +51,8 @@ export function rgb555Bytes(value: number): number[] {
   return [r, g, b, a];
 }
 
-/** A distinct color for each material, by its place in the catalog. */
-export function materialColor(material: SurfaceMaterial, index: number): number[] {
-  void material;
+/** A distinct color for the catalog's material at `index`. */
+export function materialColor(index: number): number[] {
   const hue = (index * 0.61803398875) % 1;
   const f = (n: number) => {
     const k = (n + hue * 6) % 6;
