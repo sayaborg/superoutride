@@ -15,22 +15,13 @@ export async function fetchContentBytes(url: URL, init?: RequestInit): Promise<U
 }
 
 /**
- * The values of `promises`, which run at once; a failure is the first in their order, as if they had run one after
- * another.
- */
-export async function inOrder<T>(promises: readonly Promise<T>[]): Promise<T[]> {
-  const settled = await Promise.allSettled(promises);
-  return settled.map((result) => {
-    if (result.status === 'rejected') throw result.reason;
-    return result.value;
-  });
-}
-
-/**
  * The promises' values, which run at once, each awaited in turn by `each` in their order: work on an earlier value
  * fails before a later promise's failure is met, as if each had been awaited only when its turn came.
  */
-export async function eachInTurn<T>(promises: readonly Promise<T>[], each: (value: T, index: number) => Promise<void>) {
+export async function eachInTurn<T>(
+  promises: readonly Promise<T>[],
+  each: (value: T, index: number) => Promise<void> | void,
+) {
   for (const promise of promises) promise.catch(() => {});
   for (const [index, promise] of promises.entries()) await each(await promise, index);
 }
@@ -41,9 +32,9 @@ export interface ContentDelivery {
   bytes(kind: ContentKind, id: string): Promise<Uint8Array<ArrayBuffer>>;
   json(kind: ContentKind, id: string): Promise<unknown>;
   /**
-   * Every file of `kind` as a document source, in manifest order: all are fetched at once, each is verified against
-   * its own digest, then each is decoded in turn, a unit of `slices` of its own. The one form catalogs read their
-   * documents by.
+   * Every file of `kind` as a document source, in manifest order: all are fetched at once, and each is verified
+   * against its own digest and decoded in turn (`eachInTurn`), a unit of `slices` of its own. The one form catalogs
+   * read their documents by.
    */
   documents(kind: ContentKind, slices?: WorkSlices): Promise<readonly DocumentSource[]>;
 }
@@ -64,12 +55,12 @@ function deliveryOf(
     json: async (kind: ContentKind, id: string) => decodeContentJson(await bytes(kind, id)),
     async documents(kind: ContentKind, slices: WorkSlices = UNSLICED): Promise<readonly DocumentSource[]> {
       const entries = [...files[kind].values()];
-      const data = await inOrder(entries.map(verified));
       const sources: DocumentSource[] = [];
-      for (const [index, { id, path, sha256 }] of entries.entries()) {
+      await eachInTurn(entries.map(verified), async (data, index) => {
         if (slices.due()) await slices.pause();
-        sources.push(Object.freeze({ id, path, value: decodeContentJson(data[index]!), sha256 }));
-      }
+        const { id, path, sha256 } = entries[index]!;
+        sources.push(Object.freeze({ id, path, value: decodeContentJson(data), sha256 }));
+      });
       return Object.freeze(sources);
     },
   });
