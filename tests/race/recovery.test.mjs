@@ -179,7 +179,7 @@ const lane = (name) => ({ a: -LANE / 2, b: LANE / 2 })[name];
 
 /**
  * Stand the present vehicle `body` at rest at route (s, l), yawed `yawOffset` from the road and pitched `pitch`, its
- * centre of gravity `drop` metres below its ride height, with speed `speed` along the road and `sideways` across it.
+ * centre of gravity `drop` metres below its ride height, with speed `speed` along the road and `sideways` to its right, however it is yawed.
  */
 function place(scene, body, s, l, { yawOffset = 0, pitch = 0, drop = 0, speed = 0, sideways = 0 } = {}) {
   const { vehicle, model } = body;
@@ -188,8 +188,8 @@ function place(scene, body, s, l, { yawOffset = 0, pitch = 0, drop = 0, speed = 
   const along = vehicle.yaw - yawOffset;
   vehicle.y -= drop;
   vehicle.pitch += pitch;
-  vehicle.velocityX = Math.sin(along) * speed + Math.cos(vehicle.yaw) * sideways;
-  vehicle.velocityZ = Math.cos(along) * speed - Math.sin(vehicle.yaw) * sideways;
+  vehicle.velocityX = Math.sin(along) * speed + Math.cos(along) * sideways;
+  vehicle.velocityZ = Math.cos(along) * speed - Math.sin(along) * sideways;
   vehicle.frontWheelOmega = speed / model.compiledVehicle.frontStation.rollingRadius;
   vehicle.rearWheelOmega = speed / model.compiledVehicle.rearStation.rollingRadius;
   publishVehicleRenderY(vehicle, model);
@@ -365,6 +365,11 @@ test('a vehicle at rest without throttle, braked, or sliding fast enough does no
   // Spinning across the road at speed with the throttle open, it slides on and drives away.
   const { race, scene, actor } = await run();
   place(scene, race.player.body, sector2(scene, 120), lane('a'), { yawOffset: 1.2, speed: 6, sideways: 4 });
+  const { velocityX, velocityZ, course } = actor.vehicle;
+  const { heading } = scene.world.coordinates.toWorld(course.s, course.l, createPlanCoordinateSample());
+  const along = velocityX * Math.sin(heading) + velocityZ * Math.cos(heading),
+    right = velocityX * Math.cos(heading) - velocityZ * Math.sin(heading);
+  assert.ok(Math.abs(along - 6) < 1e-9 && Math.abs(right - 4) < 1e-9, `${along} m/s along the road, ${right} across`);
   actor.vehicle.yawRate = 2.5;
   const result = untilRecovered(race, actor, { ...throttle, steering: 1 }, 300);
   assert.equal(result.step, null, `spinning recovered: ${result.reason}`);
@@ -562,6 +567,15 @@ async function approach(on, keepsLane) {
     'the rival 10 m before the object',
   );
   return { trace, native };
+}
+
+/** The speed of `approach`'s `trace` where it had come `way` metres, between its first step's and its last's. */
+function speedAt(trace, way) {
+  const k = trace.findIndex(([, , at]) => at >= way);
+  assert.ok(k > 0 || trace[k]?.[2] === way, `${way} m is not on the way`);
+  if (k === 0) return trace[0][0];
+  const [[v0, , a], [v1, , b]] = [trace[k - 1], trace[k]];
+  return v0 + ((v1 - v0) * (way - a)) / (b - a);
 }
 
 test('a driver does not see a movable object, and sees a fixed one', async () => {
@@ -789,15 +803,13 @@ test("a racing line driver's path clears a fixed object on it once the object ho
   const fixed = await approach(await ringWith([{ offset: OBJECT_AT, l: free.native, movable: false }]), false);
   // Its way goes beside the object from the moment it sees it, so it slows nowhere on the way there: wherever it is, it
   // is as fast as its free run is there; and it passes the object by half the widths and more.
-  const freeSpeedAt = (way) => {
-    const k = Math.max(
-      1,
-      free.trace.findIndex(([, , at]) => at >= way),
-    );
-    const [[v0, , a], [v1, , b]] = [free.trace[k - 1], free.trace[k]];
-    return v0 + ((v1 - v0) * (way - a)) / (b - a);
-  };
-  const lost = fixed.trace.map(([speed, , way]) => freeSpeedAt(way) - speed);
+  // Compared over the way both came, its end included: either may have come a little farther than the other.
+  const ways = [free, fixed].map(({ trace }) => trace.map(([, , way]) => way));
+  const from = Math.max(...ways.map((way) => way[0])),
+    to = Math.min(...ways.map((way) => way.at(-1)));
+  assert.ok(to - from > 80, `${to - from} m in common`);
+  const shared = [...ways[1].filter((way) => way >= from && way < to), to];
+  const lost = shared.map((way) => speedAt(free.trace, way) - speedAt(fixed.trace, way));
   assert.ok(Math.max(...lost) < 0.1, `${Math.max(...lost)} m/s slower than free`);
   const passed = fixed.trace.at(-1)[1] - free.trace.at(-1)[1];
   const half = (TESTAROSSA.compiledVehicle.footprint + 1.5) / 2;
