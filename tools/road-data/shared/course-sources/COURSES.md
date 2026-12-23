@@ -1,3 +1,9 @@
+> K's notes on the models' sources, given with them on 2026-11-08 and kept in K's words: for each circuit of POLE
+> POSITION II, FINAL LAP 2 and CONTINENTAL CIRCUS, the real circuit and years it was taken from, which way it runs, its
+> official and its centreline's length in metres, its elevation and what it rests on, and its layout under `tracks/`.
+> What the conversions read of it is
+> [A lap on its model](../../../../docs/original-road-data.md#a-lap-on-its-model)'s.
+
 # SUPER OUTRIDE　コースと基準中心線の対応表
 
 公称周長は、手本にした実在GPの競技記録・公認値。中心線平面周長は、収録JSONの直線と円弧の合計（0.01 m表示）。FL2のITALYとMONACOには、指定されたROMの直線を反映した正本を収録する。両コースのファイル名は手本の年代を示す。各JSONの原点（データの始点）は、その配置のスタートライン（推定）。
