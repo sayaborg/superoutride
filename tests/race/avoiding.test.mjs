@@ -41,10 +41,8 @@ function find(others, own = {}) {
     self,
     { at: () => 0, lane: keeps ? () => 0 : null },
     [self, ...others],
-    speedAt,
-    until,
+    { end: until, speedAt, allows },
     0,
-    allows,
   );
   return { way, at: (s) => wayOffset(way, s), behind: end && { ...end } };
 }
@@ -271,16 +269,7 @@ test('a driver enters no place a vehicle alongside is in, whichever way that mov
     for (const its of [null, held]) {
       const self = vehicle(0, 0, 10),
         other = vehicle(1, 4, speed, { way: its });
-      finder.find(
-        way,
-        self,
-        line,
-        [self, other],
-        () => 10,
-        Infinity,
-        0,
-        () => 0,
-      );
+      finder.find(way, self, line, [self, other], { end: Infinity, speedAt: () => 10, allows: () => 0 }, 0);
       for (let i = 1; i <= way.count; i++) {
         const s = way.stations[i],
           t = way.times[i],

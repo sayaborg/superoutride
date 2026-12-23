@@ -8,10 +8,11 @@ import type { createCourseLaneField, DrivingLine } from './course-lane-field.js'
 import {
   createPlannedDriverWorkspace,
   endSpeedSquared,
+  freePlan,
   heldDrivingInput,
+  planBehind,
   planDriving,
   plannedDrivingInput,
-  plannedFreeSpeed,
   plannedSpeed,
   replanDue,
   resetPlannedDriving,
@@ -19,7 +20,6 @@ import {
   travelYaw,
   type DriverRoad,
   type DrivingDomain,
-  type PlanEnd,
   type PlannedDriver,
 } from './planned-driver.js';
 import type { createRoadsideObjects } from './object-contacts.js';
@@ -132,30 +132,21 @@ export function createLaneDriving(options: {
   });
   // Seconds of the run, by which the timetables of the drivers' ways agree.
   let now = 0;
-  const node = { node: 0 };
-  const speedAt = (workspace: VehicleDriving['workspace']) => {
-    node.node = 0;
-    return (s: number) => plannedFreeSpeed(workspace, s, node);
-  };
   /*
-   * A driver's plan: the speeds it plans along its line time its way among the others, and whom that way waits for is
-   * the end it then plans to.
+   * The way of `self` driving along `line` by the free plan `driver` has just made in `workspace`: the plan's speeds time
+   * its way among the others, and whom that way waits for is the end the plan then keeps to.
    */
+  const takeWay = (
+    self: VehicleSighting,
+    { driver, line, way, workspace }: Pick<VehicleDriving, 'driver' | 'line' | 'way' | 'workspace'>,
+  ): void => {
+    const end = wayFinder.find(way, self, line, sightings, freePlan(driver, workspace), now);
+    if (end) planBehind(driver, workspace, end);
+  };
   const planWay = ({ driving, vehicle, sighting }: PresentVehicle, domain: DrivingDomain): void => {
-    const { driver, line, way, workspace } = driving!;
-    planDriving(road, vehicle, driver, line.at, workspace, domain, null, true);
-    const speed = Math.hypot(vehicle.longitudinalSpeed, vehicle.lateralSpeed);
-    const end = wayFinder.find(
-      way,
-      sighting,
-      line,
-      sightings,
-      speedAt(workspace),
-      workspace.stations[workspace.count]!,
-      now,
-      (end) => endSpeedSquared(driver, sighting.s, speed, end),
-    );
-    if (end) planDriving(road, vehicle, driver, line.at, workspace, domain, end, true);
+    const { driver, line, workspace } = driving!;
+    planDriving(road, vehicle, driver, line.at, workspace, domain, true);
+    takeWay(sighting, driving!);
   };
   // Whether every driver behind `ahead` whose way comes to where it is can keep to the end it makes of its plan at its
   // speed now; one moving backward can.
@@ -210,22 +201,12 @@ export function createLaneDriving(options: {
     ): number | null {
       observe(s);
       const { footprint } = model.compiledVehicle;
-      const planned = (end: PlanEnd | null) => plannedSpeed(road, s, driver, line.at, route, end, true, appearingPlan);
-      const speed = given ?? planned(null);
+      const speed = given ?? plannedSpeed(road, s, driver, line.at, route, true, appearingPlan);
       Object.assign(appearing, { s, l, length: footprint, width: footprint, speed, path: () => l });
       if (given === undefined) {
         holdWay(appearingWay, l - line.at(s));
-        const end = wayFinder.find(
-          appearingWay,
-          appearing,
-          line,
-          sightings,
-          speedAt(appearingPlan),
-          route.end,
-          now,
-          (end) => endSpeedSquared(driver, s, speed, end),
-        );
-        if (end) appearing.speed = planned(end);
+        takeWay(appearing, { driver, line, way: appearingWay, workspace: appearingPlan });
+        appearing.speed = appearingPlan.plan.target;
       }
       return allCanKeepBehind(appearing) ? appearing.speed : null;
     },

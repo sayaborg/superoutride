@@ -11,8 +11,8 @@ import { createVehicleLimits } from '../../src/vehicle/vehicle-limits.js';
 import {
   compilePlannedDriver,
   createPlannedDriverWorkspace,
+  freePlan,
   planDriving,
-  plannedFreeSpeed,
   plannedSpeed,
 } from '../../src/race/planned-driver.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
@@ -59,9 +59,9 @@ test("a plan's speed at 490 m does not depend on the plan its workspace made at 
   ]) {
     const road = repeatingRoad(rolling, rise);
     const reused = createPlannedDriverWorkspace();
-    plannedSpeed(road, 0, driver, 0, domain, null, false, reused);
-    const after = plannedSpeed(road, 490, driver, 0, domain, null, false, reused);
-    const fresh = plannedSpeed(road, 490, driver, 0, domain, null, false, createPlannedDriverWorkspace());
+    plannedSpeed(road, 0, driver, 0, domain, false, reused);
+    const after = plannedSpeed(road, 490, driver, 0, domain, false, reused);
+    const fresh = plannedSpeed(road, 490, driver, 0, domain, false, createPlannedDriverWorkspace());
     assert.equal(after, fresh, `${name}: ${after} after a plan at 0 m, ${fresh} fresh`);
   }
 });
@@ -97,8 +97,8 @@ test('a plan knows the end of the road, and a corner, beyond what the input now 
   const car = { course: { s: 0, l: 0 }, longitudinalSpeed: 15, lateralSpeed: 0 };
   const speedAt = (road, domain, s) => {
     const ws = createPlannedDriverWorkspace();
-    planDriving(road, car, slow, 0, ws, domain, null);
-    return plannedFreeSpeed(ws, s, { node: 0 });
+    planDriving(road, car, slow, 0, ws, domain);
+    return freePlan(slow, ws).speedAt(s);
   };
   const straight = roadOf([{ length: 600, curvature: 0 }]);
   const ending = { start: 0, end: 110, terminal: 110 };
