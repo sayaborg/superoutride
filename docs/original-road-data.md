@@ -645,7 +645,7 @@ length, each weighted by its length, its turn and shift solved with it; in round
 round by 15 m or a sixteenth of the miss, the more, and by half as much in turn, at most six times, where the lap would
 no longer keep off itself so closed; the rounds ending where its miss is closed and the sum moves by less than 10⁻⁸ of
 itself three rounds in a row, or where a round moves nothing, by a round whose own steps end before their 100. A start
-whose rounds run out their 200, or whose heading fit runs out its 500 steps, is not solved and gives no answer: a value
+whose rounds run out their 200, or whose heading fit runs out its 500 steps, is not solved and gives no answer (one whose fit runs out goes no further): a value
 its limit leaves is never taken (K, 2026-12-04); `model-laps` prints each start's rounds and steps and whether it is
 solved. While solved it is seen along chords of at most 2 m: each island of its pairs of chords within two road widths
 that no pair as near reaches from where it runs on or crosses is kept by its nearest pair a 500th beyond its road width,
@@ -987,7 +987,8 @@ above with a focal length of 240 rows of 240 (`CAMERA_DEFINITION`), to the dista
   table 103, 1,402 and 3,057 over 51 cells), so they hold a piece of 100 cells, and a longer one's grow by them over 100
   a cell. A limit is a safety net, not what settles an answer: so a short piece's is not cut to its need. It ends when
   an iteration lowers the cost by at most 10⁻¹³ of it, the projected derivative's largest part is at most 10⁻⁹ or no
-  halving lowers the cost; 30 corrections are remembered (`flattestWithin`, `bestLook`). A piece with no hill frame (a
+  halving lowers the cost; the last does not tell that none would, so the piece's stages that settled on such a solve
+  are printed (`stuck`). 30 corrections are remembered (`flattestWithin`, `bestLook`). A piece with no hill frame (a
   table whose screen keeps within a row of the level road, table 0) is level.
   - _Settled:_ a stage (L*, or the flattest road from a start) has settled when a round leaves the look within 10⁻⁴
     row of its bound and each bend within 10⁻⁴ of a crest's change in a cell of its bound, its road the round's

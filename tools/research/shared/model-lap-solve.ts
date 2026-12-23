@@ -462,18 +462,20 @@ class SolvedLap extends ModelLap {
 
 /**
  * A start solved from: its headings' departures' mean, radians squared, its fit's steps and whether their limit ended
- * it; the lap it reached and its measure, its rounds and their steps, and whether it is solved: its fit ended before
- * its limit, and its rounds ended, calm or moving nothing, before theirs, by a round whose own solve ended before its
- * limit. A start not solved gives no answer.
+ * it; where it did not, the lap it reached and its measure, its rounds and their steps, and whether it is solved: its
+ * rounds ended, calm or moving nothing, before their limit, by a round whose own solve ended before its own. A start not
+ * solved gives no answer, so one whose fit ran out goes no further.
  */
 export interface LapStart {
   readonly departure: number;
   readonly fit: { readonly steps: number; readonly limited: boolean };
-  readonly answer: LapAnswer;
-  readonly measure: LapMeasure;
-  readonly rounds: number;
-  readonly steps: number;
-  readonly solved: boolean;
+  readonly lap?: {
+    readonly answer: LapAnswer;
+    readonly measure: LapMeasure;
+    readonly rounds: number;
+    readonly steps: number;
+    readonly solved: boolean;
+  };
 }
 
 /**
@@ -501,19 +503,17 @@ export function solveLap(inputs: LapInputs): {
     if (taken.length === TAKEN) break;
   }
   const starts: LapStart[] = taken.map(({ v, departure, steps, limited }) => {
-    const solved = lap.solveFrom(v);
+    const fit = { steps, limited };
+    if (limited) return { departure, fit };
+    const { answer, rounds, steps: roundSteps, limited: ranOut } = lap.solveFrom(v);
     return {
       departure,
-      fit: { steps, limited },
-      answer: solved.answer,
-      measure: measureLap(lap, solved.answer),
-      rounds: solved.rounds,
-      steps: solved.steps,
-      solved: !limited && !solved.limited,
+      fit,
+      lap: { answer, measure: measureLap(lap, answer), rounds, steps: roundSteps, solved: !ranOut },
     };
   });
   let best: { answer: LapAnswer; measure: LapMeasure } | undefined;
-  for (const { answer, measure, solved } of starts)
-    if (solved && measure.meets && (!best || measure.sum < best.measure.sum)) best = { answer, measure };
+  for (const { lap } of starts)
+    if (lap?.solved && lap.measure.meets && (!best || lap.measure.sum < best.measure.sum)) best = lap;
   return { best, starts };
 }
