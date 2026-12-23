@@ -813,8 +813,8 @@ them changes no measured product's identity.
 
 ## Performance HUD
 
-The DEV performance HUD (with `dev=1`), a line at the top of the page, displays the run's course ID, FPS, maximum CPU frame time, maximum fixed-step time and maximum frame interval.
-The first frame reports immediately, then approximately every half second.
+The DEV performance HUD (with `dev=1`), a line at the top of the page, displays the run's course ID, FPS, maximum CPU frame time, maximum fixed-step time and maximum frame interval,
+about every half second. Each run measures anew from its first frame, so nothing of the run before it shows.
 
 The ground detail shows the reporting window's maximum visible active Strip count,
 the compiled course maximum and active limit, the latest frame's scene-render CPU milliseconds,

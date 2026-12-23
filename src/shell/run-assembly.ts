@@ -261,8 +261,6 @@ async function assembleCourseRun(
   watched: boolean,
 ): Promise<Run> {
   const { content, vehicles, driving, raceSprites, shell } = page;
-  // A watched run touches no page state: it reads no driving input and reports to no DEV display.
-  const performanceHud = watched ? null : page.performanceHud;
   const course = await compiling;
   report?.progress(LOADING_SHARES.compiled);
   // The run's track, which the request names among the delivered tracks; MUSIC OFF has none.
@@ -337,8 +335,8 @@ async function assembleCourseRun(
   });
   // The onlooker's camera of the latest step; null for the player's, as a played run is always seen.
   let onlooker: CameraState | null = null;
-  // Every run shares the compiled course's ground, so its maximum is derived once.
-  performanceHud?.setCourse({
+  // A watched run touches no page state: it reads no driving input and reports to no DEV display.
+  const performanceHud = (watched ? null : page.performanceHud)?.({
     id: course.id,
     maxActiveStrips: Math.max(
       ...course.sections.flatMap((section) =>

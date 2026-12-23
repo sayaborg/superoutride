@@ -3,15 +3,18 @@ import test from 'node:test';
 
 import { TEXT_FIELDS } from '../../src/image/text-fields.js';
 import { TEXT_FONTS } from '../../src/image/text-tiles.js';
+import { STEPS_PER_SECOND } from '../../src/race/fixed-step.js';
 import { writeHud } from '../../src/shell/run-hud.js';
 
-/** A text layer that records each line written, by row and column. */
+/** A text layer that records each line written and each tile put, by row and column. */
 function recordingText() {
-  const lines = [];
+  const lines = [],
+    tiles = [];
   return {
     lines,
+    tiles,
     write: (column, row, line, palette, font = 'normal') => lines.push({ column, row, line, palette, font }),
-    put() {},
+    put: (column, row, tile, palette) => tiles.push({ column, row, tile, palette }),
   };
 }
 
@@ -147,23 +150,50 @@ test('before GO a TIME ATTACK record shows its time alone, centred on row 12 (K,
   assert.equal(record.column, Math.floor((40 - record.line.length) / 2));
 });
 
+// Each cell of the grid that a frame writes: its line, or the tile put there.
+function cells({ lines, tiles }) {
+  const taken = new Map();
+  const take = (column, row, what) => {
+    assert.ok(column >= 0 && column < 40 && row >= 0 && row < 30, what);
+    assert.ok(!taken.has(`${column},${row}`), `${what} over ${taken.get(`${column},${row}`)}`);
+    taken.set(`${column},${row}`, what);
+  };
+  for (const { column, row, line, font } of lines)
+    for (let r = row; r < row + TEXT_FONTS[font].rows; r++)
+      for (let c = column; c < column + line.length; c++) take(c, r, line);
+  for (const { column, row, tile } of tiles) take(column, row, `tile ${tile}`);
+  return taken;
+}
+
 test('the longest texts and numbers a run has stand on the HUD whole, none over another', () => {
+  const elapsedSeconds = 3599.999;
   const race = {
     stage: 10 ** TEXT_FIELDS.stageDigits - 1,
     standing: { rank: 16, count: 16 },
     nextRankLimit: 16,
-    clock: { elapsedSeconds: 3599.999, deadlineSeconds: 9999, lastExtension: null },
+    nextParting: 'left',
   };
-  const { lines, ...text } = recordingText();
   const message = { speaker: 'W'.repeat(TEXT_FIELDS.speaker), text: 'W'.repeat(TEXT_FIELDS.message) };
-  writeHud({ ...facts(race), message }, text, false);
-  const cells = new Map();
-  for (const { column, row, line, font } of lines)
-    for (let r = row; r < row + TEXT_FONTS[font].rows; r++)
-      for (let c = column; c < column + line.length; c++) {
-        assert.ok(c >= 0 && c < 40, line);
-        assert.ok(!cells.has(`${c},${r}`), `${line} over ${cells.get(`${c},${r}`)}`);
-        cells.set(`${c},${r}`, line);
-      }
-  assert.ok(lines.some(({ line }) => line === '999') && lines.some(({ line }) => line === `${message.speaker}:`));
+  for (const remaining of [9999, 10_000, 10_001]) {
+    const text = recordingText();
+    const clock = { elapsedSeconds, deadlineSeconds: elapsedSeconds + remaining, lastExtension: null };
+    writeHud({ ...facts({ ...race, clock }), message, camera: { heldAtLimit: 1 } }, text, false);
+    cells(text);
+    for (const line of ['9999', '999', `${message.speaker}:`]) assert.ok(text.lines.some((l) => l.line === line));
+  }
+});
+
+test('TIME counts down at each whole second left, and turns red below ten', () => {
+  const time = (deadlineMs, steps) => {
+    const clock = { elapsedSeconds: steps / STEPS_PER_SECOND, deadlineSeconds: deadlineMs / 1000, lastExtension: null };
+    return shown({ clock }).find((l) => l.row === 1 && l.column + l.line.length === 9);
+  };
+  assert.deepEqual(
+    [203, 204, 205].map((steps) => time(4400, steps).line),
+    ['2', '1', '1'],
+  );
+  const [above, at, below] = [203, 204, 205].map((steps) => time(13_400, steps));
+  assert.deepEqual([above.line, at.line, below.line], ['11', '10', '10']);
+  assert.equal(above.palette, at.palette);
+  assert.notEqual(at.palette, below.palette);
 });
