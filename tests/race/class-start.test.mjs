@@ -16,6 +16,7 @@ import { createCourseRace } from '../../src/race/course-race.js';
 import { READY_SECONDS } from '../../src/course/run-rules.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
+import { ringDocument, withCourses } from '../course/ring-course.mjs';
 import { stepUntil } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
@@ -39,8 +40,8 @@ const runClass = (playerSlot, timeMargin, chase = null, count = 3) =>
     slots: Array.from({ length: count }, (_, slot) => (chase && slot === 1 ? null : slot)),
   });
 
-const race = (settings, session = 'RACE') => {
-  const planned = plan(settings, course, catalog.vehicles, 'TESTAROSSA', { session });
+const race = (settings, session = 'RACE', on = course) => {
+  const planned = plan(settings, on, catalog.vehicles, 'TESTAROSSA', { session });
   const setup = resolveRunSetup(planned, 0, vehicle, null, { vehicleOf: () => ({ vehicle }) });
   return { planned, setup };
 };
@@ -147,6 +148,76 @@ test('CHASE: the rival passes the held player at its top speed READY_SECONDS int
   }
   assert.ok(crossed, 'the rival crosses its next gate after GO');
   assert.ok(at(run.player) > from + 1, 'the player leaves');
+});
+
+/**
+ * A straight road of three Sections of 500 m, its one lane `width` wide (a course document's width), then 40 m, all of it
+ * asphalt; its grid's first slot 300 m into it.
+ */
+const straightRoad = (width) =>
+  ringDocument((document) => {
+    document.kind = 'LINEAR';
+    document.maxLaps = 1;
+    document.sections.forEach((section, k) => {
+      const [start, end] = [
+        { joint: `s${k}`, offset: 0 },
+        { joint: 'end', offset: 0 },
+      ];
+      section.plan = [{ kind: 'straight', id: `s${k}`, length: 500 }];
+      section.lanes = [{ kind: 'lane', id: 'a', width: k === 0 ? width : 40 }];
+      section.centerLateral = 0;
+      const [left, right] = ['left', 'right'].map((side) => ({ lane: 'a', side, offset: 0 }));
+      section.strips = [{ kind: 'strip', start, end, left, right, color: 12683, material: 'ASPHALT' }];
+    });
+    document.sections[0].gates[0].grid = Array.from({ length: 16 }, (_, slot) => ({
+      at: { joint: 's0', offset: 300 - 6 * slot },
+      lateral: { lane: 'a', side: 'center', offset: 0 },
+    }));
+    document.sections[2].exit = null;
+  });
+
+test('CHASE: the rival comes along a road narrower than the one it passes on, one vehicle all the way', async () => {
+  const widening = [
+    [0, 6],
+    [140, 6],
+    [200, 40],
+    [500, 40],
+  ].map(([offset, width]) => ({ at: offset === 500 ? { joint: 'end', offset: 0 } : { joint: 's0', offset }, width }));
+  const roads = withCourses(content, { widening: straightRoad(widening), even: straightRoad(40) });
+  for (const id of ['widening', 'even']) {
+    const road = await loadDeliveredCourse(roads, id, await loadSurfaceMaterials(content));
+    const chase = fieldClass(road, definitions.vehicles, 'TESTAROSSA', {
+      playerSlot: 'first',
+      chase: { seconds: READY_SECONDS },
+      slots: [0, null],
+    });
+    const { setup } = race(chase, 'RACE', road);
+    const run = createCourseRace({
+      setup,
+      runtime: createCourseScene(road.sections[0], road.gates, definitions.vehicles).runtime,
+    });
+    const [rival] = run.rivals;
+    const start = run.player.actor.vehicle.course.s;
+    const bodies = new Set();
+    run.start();
+    stepUntil(
+      () => run.outcome.status !== 'READY',
+      () => {
+        run.advance(null);
+        if (!rival.present) return;
+        bodies.add(rival.body);
+        // Until it passes the player its centre is on the road there, however wide that is.
+        const { s, l } = rival.actor.vehicle.course;
+        const { left, right } = run.laneField.roadEdges(s);
+        if (s < start) assert.ok(l > left && l < right, `${id}: ${l} at ${s} m`);
+      },
+      (2 * READY_SECONDS) / SIM_DT + 1,
+      `${id}: GO`,
+    );
+    assert.equal(run.outcome.status, 'RUNNING');
+    assert.ok(rival.actor.vehicle.course.s > start, `${id}: the rival has passed`);
+    assert.equal(bodies.size, 1, `${id}: vehicles made for the rival`);
+  }
 });
 
 test('CHASE: a run whose road has no room for the rival beside the player is refused before it starts', () => {

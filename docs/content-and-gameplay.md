@@ -1004,10 +1004,11 @@ vehicle while its standard driver drives it (a step without the player's input),
 `chase` class's run ([Series documents](#series-documents); K, 2026-11-20) holds the player alone through READY, its
 input revving the engine and nothing else, and its rival, which stands on no grid, comes from behind at its top speed
 (`RunMechanics.speedCap`, the steady speed on a level straight that its drivers' plans are capped at): READY's
-`READY_SECONDS` after READY begins it draws level with the player, on the racing line held at the offset that takes it
-through the middle of the wider part of the road free beside the player there; a run whose road has no room for it
-there is refused before it starts. Until then the rule places it at each
-step, at that speed along that line, from where it would be once the Route reaches so far back: on a road too short
+`READY_SECONDS` after READY begins it draws level with the player, in
+the middle of the wider part of the road free beside the player there; a run whose road has no room for it
+there is refused before it starts. Its vehicle is made once, at that place; until it draws level the rule places it at
+each step, at that speed along the road at the share across it that place lies at, whatever the road's width
+(`placeVehicle`), from where it would be once the Route reaches so far back: on a road too short
 behind the player it appears at the Route's start as late as that needs, and its distance (`approachGap`) is where it
 would be. From the step it draws level its driver drives it from its top speed, touching
 nothing before GO as no vehicle does, with nothing to keep it on the road at the first corner, and READY counts the class's `chase.seconds`, the lamps lit

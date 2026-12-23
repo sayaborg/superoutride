@@ -6,6 +6,7 @@ import type { CompiledGridSlot } from '../course/compiler/course-rules.js';
 import type { createRouteCrossSections } from '../course/route-cross-sections.js';
 import { READY_SECONDS, RUN_RULE_LIMITS } from '../course/run-rules.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
+import { placeVehicle } from '../vehicle/physics/vehicle-physics.js';
 import { drivingFrom, wayEnd, type CompetitorStanding, type DrivingStanding } from './competitor-standing.js';
 import type { createCourseLaneField, DrivingLine } from './course-lane-field.js';
 import { SIM_DT } from './fixed-step.js';
@@ -74,7 +75,8 @@ export const isPresent = (c: Competitor): c is PresentCompetitor => c.body !== n
 /**
  * Who is in the run: the competitors from its entries, where each stands, a CHASE rival's coming, the rivals' joining,
  * leaving and running as points, and the traffic. It alone replaces a competitor's standing and puts a vehicle on the
- * road or takes it off (`road`); it places a vehicle where it comes on, and moves none.
+ * road or takes it off (`road`); it places a vehicle where it comes on, a CHASE rival's at each step of its coming, and
+ * drives none.
  */
 export function createRaceField(options: {
   readonly setup: RunSetup;
@@ -341,21 +343,34 @@ export function createRaceField(options: {
     },
     /**
      * One step of a CHASE rival's coming, if the run has one, which its rule places: from where it is once the Route
-     * reaches so far back, on the racing line at the offset that takes it past the player (`EntryPart.passes`). From
-     * the step it draws level with the player it drives, from its top speed: true at that step.
+     * reaches so far back, along the road drivers drive at the share across it at which it passes the player. Its vehicle
+     * is made once, where it passes the player, the one place known to hold it (`EntryPart.passes`), and is only
+     * placed along the way there. From the step it draws level with the player it drives, from its top speed: true at
+     * that step.
      */
     approach(): boolean {
       if (!chaser || !chase || (chaser.standing.kind !== 'waiting' && chaser.standing.kind !== 'approaching'))
         return false;
+      const { passS, speed } = chase;
       const s = chaseS();
       chase.readySteps += 1;
       if (s < runtime.route.start) return false;
-      // It drives from where it passes the player: until then its place along the road at its offset there is given it.
-      const passing = slotPosition({ at: playerSlot.at, l: chaser.entry.passes! }).l;
-      const l = racingLine.at(s) + passing - racingLine.at(chase.passS);
-      chaser.standing = { kind: 'approaching' };
-      become(chaser, embody(chaser.entry, chaser.pacing!.driver, racingLine, { s, l, initialSpeed: chase.speed }));
-      if (s < player.actor.vehicle.course.s) return false;
+      const passL = slotPosition({ at: playerSlot.at, l: chaser.entry.passes! }).l;
+      if (!chaser.body) {
+        const at = { s: passS, l: passL, initialSpeed: speed };
+        become(chaser, embody(chaser.entry, chaser.pacing!.driver, racingLine, at));
+        chaser.standing = { kind: 'approaching' };
+      }
+      const [road, there] = [laneField.roadEdges(s), laneField.roadEdges(passS)];
+      const share = (passL - there.left) / (there.right - there.left);
+      const { vehicle, model } = chaser.body!;
+      placeVehicle(runtime.readers, vehicle, model, {
+        s,
+        l: road.left + share * (road.right - road.left),
+        turn: 0,
+        speed,
+      });
+      if (s < passS) return false;
       chaser.standing = drivingFrom(s);
       return true;
     },
