@@ -272,7 +272,7 @@ export async function compileCourseDocument(
     // Close a circuit's cycle before freezing/publication. No open Section or construction table escapes.
     for (const section of sections) Object.freeze(section);
     // The course as runs read it, with the compiler that made it, a Section met in it by reference counting as its ID
-    // ([identity](../../../docs/specifications/content-and-gameplay.md#compiled-identity-and-project-publication)).
+    // ([identity](../../../docs/specifications/courses.md#compiled-identity-and-project-publication)).
     const rules = Object.freeze({ maxLaps: document.maxLaps });
     const buildSha256 = await dataDigest(
       {

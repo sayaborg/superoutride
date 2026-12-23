@@ -344,7 +344,7 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
     ground is never seen and is not placed.
   - A strip the original draws on outward is a board of its nearest size ([Strips](#strips)); the road's surface
     itself is Strips.
-  - A lying picture a tire treads is a tread ([Treads](../specifications/content-and-gameplay.md#treads), K,
+  - A lying picture a tire treads is a tread ([Treads](../specifications/courses.md#treads), K,
     2026-12-18): OUTRUN's water (drawing 3) WATER, its sand strip (10) SAND, its stones (11) and the road's litter (13)
     DIRT; TURBO OUTRUN's lying classes 6 WATER, 5 SAND, 7 and 12 SNOW, 8, 9 and 10 DIRT; POLE POSITION II's puddles
     WATER, and CISCO HEAT's (0x55B0, 0x55BC) by their palette: p122's WATER, STAGE 5's p103 OIL. Any other lying picture
@@ -787,7 +787,7 @@ that a lap holds its intervals exactly.
 Every object stands where its original puts it, one over another passage's road in the plan too: a course's passages are
 not drawn to each other, a depth being chainage ([Height and
 projection](../specifications/architecture.md#height-and-projection)), nor do they meet, an object being met at its
-route position ([Body contact](../specifications/content-and-gameplay.md#body-contact)). The course viewer, drawing the
+route position ([Body contact](../specifications/driving-and-contact.md#body-contact)). The course viewer, drawing the
 plan in true 3D, shows such an object over the other road as it shows crossing roads meeting (K, 2026-12-09).
 
 ## The road's profile
@@ -1414,7 +1414,7 @@ the horizon on the level road, seen by this game's camera as the grades are read
 focal length × its eye ÷ the rows in this game's rows. They begin at 99.6, 113.8, 132.7, 143.4, 159.3, 174.8, 199.1,
 224.0, 265.5, 311.7, 398.2, 512.0, 796.4 and 1,433.6 m, words 13 down to 0; the nearest seven are within this game's
 ground's reach (200 m). Both halves of the stripes take them, as the original's far lines draw no stripe
-([Strips](../specifications/content-and-gameplay.md#strips), colors by distance); a stage's change mixes them as it
+([Strips](../specifications/courses.md#strips), colors by distance); a stage's change mixes them as it
 mixes the stripes. On hills the original's lines move with the road; the conversion holds the level road's distances.
 
 ### Strips
@@ -1579,7 +1579,7 @@ One thing an original draws in pieces (a gate, an arch, a banner, a board, the a
 conversion, built again from the ROMs' pixels as the original draws it, never from its pieces' converted pictures,
 unless the original reuses a standing piece of it: then its pieces stay the original's pieces, and only what is one
 picture cut apart, a banner or a girder, is baked (K, 2026-11-06). A baked thing's pieces' bodies are its body's parts
-([the format](../specifications/content-and-gameplay.md#sprites-and-environment)). POLE POSITION II's, OUTRUN's, SUPER
+([the format](../specifications/courses.md#sprites-and-environment)). POLE POSITION II's, OUTRUN's, SUPER
 HANG-ON's, ENDURO RACER's and TURBO OUTRUN's things are raised so; FINAL LAP 2's and CHASE H.Q.'s are each one picture
 already, a kind's pieces drawn as one unit at one point, its base point the original's point.
 
@@ -1647,7 +1647,7 @@ used nowhere else is one design, and is baked (POLE POSITION II's gantry).
 
 ### Tunnels
 
-An original's tunnel is two knots with windows ([Tunnels](../specifications/content-and-gameplay.md#tunnels); K,
+An original's tunnel is two knots with windows ([Tunnels](../specifications/courses.md#tunnels); K,
 2026-12-04), at its near mouth and at the far mouth after it, each mouth placed once as the thing it is; a near mouth
 with no far mouth after it stops the conversion (`contractUnmet`).
 
@@ -1682,7 +1682,7 @@ around it, the road's Strips alone deciding it (K, 2026-10-25).
 ### Weather
 
 Weather is a state of a stretch of the course, what falls and the wind
-([Weather](../specifications/content-and-gameplay.md#weather); K, 2026-12-16). An original gives where it falls, what
+([Weather](../specifications/courses.md#weather); K, 2026-12-16). An original gives where it falls, what
 falls and its particle's pictures and colors; how the particles move (their fall, their drift, how many) is the
 weather's own, by physics, not the original's, as the far view's turning is. Of the originals, only TURBO OUTRUN and
 CONTINENTAL CIRCUS have anything fall (the ROMs read, 2026-12-16):
@@ -1852,12 +1852,12 @@ Every original's course has a car grid (`grid`) and a bike grid (`bikeGrid`), th
 as many slots as a run's competitors, listed from the start line back (K, 2026-10-25 and 2026-11-05; `ruleGrid`, the
 start gate of both grids by it `startGate`, which every original's conversion uses). FREE PLAY and TIME ATTACK fill a
 grid from the front, the rivals first and the player behind them; a RACE's entries take the slots its class gives
-them ([Run setup](../specifications/content-and-gameplay.md#run-setup)).
+them ([Run setup](../specifications/series-and-races.md#run-setup)).
 
 A kind's grid body, which the rules below make room for, is a constant of the run rules (`GRID_BODIES`, K,
 2026-12-02): a car 6 m long and 2.15 m wide, a bike 2.4 × 0.9 m. It is not read from the vehicle catalog. A vehicle
 longer or wider than its kind's stands on no grid: it runs in traffic and stands parked, but no class runs it
-([Run setup](../specifications/content-and-gameplay.md#run-setup)).
+([Run setup](../specifications/series-and-races.md#run-setup)).
 
 1. **The start line.** On a circuit, its line: a grid's front slot stands where its original's front place does, but
    never nearer the line than half its kind's grid body, so that no body crosses the line at GO; an original's grid

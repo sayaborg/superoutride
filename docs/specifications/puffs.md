@@ -26,15 +26,16 @@ the ground throws has none and takes the ground's ([Color](#color)).
 Every surface material of the [material catalog](vehicle-physics.md#material-vehicle-and-driving-documents) has exactly
 one surface record and no other material has one: null for hard ground, which nothing of flies, or, for soft ground, the
 `kind` it throws, `joulesPerPuff`, the lost work per puff, and `kilogramsPerPuff`, the mass per puff of its layer a tire
-pushes aside where it lies as a tread ([Treads](content-and-gameplay.md#treads)). Hard today: `ASPHALT` and `KERB`; soft: `GRASS`, `DIRT`,
-`PACKED_DIRT`, `SAND` and `SNOW` throw dust and `WATER` and `OIL` spray. `sides` says what each touching side throws where the
-ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each with its work per puff. `events` says what
-each event throws: the `exhaust`'s flame. A kind a surface names has no color of its own; a kind a side or an event names
-has one. `groundTowardWhite`, in [0, 1], is how far flying ground's color goes toward white ([Color](#color)).
-Every number lies within its range of the one table `PUFF_RANGES`, inside which a puff's flight and what a contact
-carries stay finite, and the pictures of the kinds the document throws hold at most `PUFF_TEXELS` (2^22) texels
-together, and so one kind's alone, counted before any is baked; DEV admits every change through the same reader. An unknown kind or material is an `unresolved_reference`. The build delivers the document
-as authored, and the game loads it and bakes the pictures of every kind it throws once, at startup ([Pictures](#pictures)).
+pushes aside where it lies as a tread ([Treads](courses.md#treads)). Hard today: `ASPHALT` and `KERB`; soft: `GRASS`,
+`DIRT`, `PACKED_DIRT`, `SAND` and `SNOW` throw dust and `WATER` and `OIL` spray. `sides` says what each touching side
+throws where the ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each with its work per puff.
+`events` says what each event throws: the `exhaust`'s flame. A kind a surface names has no color of its own; a kind a
+side or an event names has one. `groundTowardWhite`, in [0, 1], is how far flying ground's color goes toward white
+([Color](#color)). Every number lies within its range of the one table `PUFF_RANGES`, inside which a puff's flight and
+what a contact carries stay finite, and the pictures of the kinds the document throws hold at most `PUFF_TEXELS` (2^22)
+texels together, and so one kind's alone, counted before any is baked; DEV admits every change through the same reader.
+An unknown kind or material is an `unresolved_reference`. The build delivers the document as authored, and the game
+loads it and bakes the pictures of every kind it throws once, at startup ([Pictures](#pictures)).
 
 ## Throwing
 
@@ -71,7 +72,7 @@ and met in the step's last substep (`grounds`, [Observations](vehicle-physics.md
 lies `rearAxle` behind the body's centre and half the rear track to its side, turned by the body's yaw, and it carries
 its own fraction, its share of the rear's work (a half with a track). A two-wheeler's track is 0: its one tire throws
 from the middle with the whole work. On a tread of soft ground a tire also adds the mass it pushes aside over the step,
-`ρ w d v SIM_DT` ([Treads](content-and-gameplay.md#treads), `v` that tire's own speed over the ground), over the
+`ρ w d v SIM_DT` ([Treads](courses.md#treads), `v` that tire's own speed over the ground), over the
 surface's `kilogramsPerPuff`, to its fraction. A puff leaves where the tread has turned `releaseDegrees` (φ) of its kind past the
 patch: `-sign(wheelSpeed) * r * sin φ` along the body and `r * (1 - cos φ)` above the road's height there, `r` the rear
 wheel's rolling radius. In the wheel's frame (forward, right, up) it leaves at
@@ -90,7 +91,7 @@ body's velocity, so a flame goes on with the vehicle until the air leaves it beh
 
 ## Flight
 
-Every flying point, a puff and a knocked roadside object's piece ([Roadside objects](content-and-gameplay.md#roadside-objects))
+Every flying point, a puff and a knocked roadside object's piece ([Roadside objects](courses.md#roadside-objects))
 alike, moves by one function (`fly`, `src/core/flight.ts`) on the Route: its route position (`s`, `l`), its height and
 its speeds along, across and up. Still air catches it with the time constant τ, and a steady pull `a` (its weight less
 its buoyancy, up positive) acts on it, so its velocity settles to `(0, 0, aτ)`:
@@ -123,7 +124,7 @@ bounded whatever the records ask.
 ## Points
 
 A roadside object that moves is a point of this one flight, and holds only what starts it and how fast
-([Roadside objects](content-and-gameplay.md#roadside-objects)): a hit throws it whole or breaks it into pieces, each a
+([Roadside objects](courses.md#roadside-objects)): a hit throws it whole or breaks it into pieces, each a
 point given its share of the push, or a vehicle coming within its `near` distance before it sets it off whole at its
 own speeds along, across and up. A point started upward flies under gravity and lands, as a knocked one; one started
 level (`up` 0: a balloon, an animal or a person running, dust) is carried: it moves at its speeds and keeps its height
@@ -136,7 +137,7 @@ lap on) meets it standing again.
 ## Color
 
 What flies takes the color of what wore (K, 2026-12-16). Flying ground, dust or spray, takes the ground's color where it
-leaves, or a tread's where one lies (its picture's linear-light mean color, [Treads](content-and-gameplay.md#treads)),
+leaves, or a tread's where one lies (its picture's linear-light mean color, [Treads](courses.md#treads)),
 taken toward white by the document's one `groundTowardWhite` `m` (K, 2026-12-17): fine flying grains scatter light and
 look paler than the ground they leave, so dust over grass stays seen. Each RGB555 channel `c` (0–31) becomes `round(c +
 (31 − c) m)`: the hue stays, the color grows lighter and paler. The ground's color is the one it is drawn in there, read

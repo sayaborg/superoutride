@@ -615,7 +615,7 @@ lane, 142 (3.6 m); where the roads part, the road taken's lanes and the road com
 142 and the others 141. So at 212 the lanes are the two roads' own, and at w = 72, where four lanes show for kilometres
 (SEASIDE TOWN, OLD CAPITAL), c and d are 1 unit (2.5 cm) wide, between the middle line's sides, as every lane is
 measured between its lines' middles; a lane narrower than a vehicle is not there for it ([Lanes and the racing
-line](../../specifications/content-and-gameplay.md#lanes-and-the-racing-line)). The visible lines come from the two
+line](../../specifications/driving-and-contact.md#lanes-and-the-racing-line)). The visible lines come from the two
 roads' picture, not the lanes. A lane or median 0 throughout a Section is left out. Each width, and the centre lane's
 centre, is written at the road width's corners and wherever its rule changes slope, as its rule gives it, knots in line
 dropped.

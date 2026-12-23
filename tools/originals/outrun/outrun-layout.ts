@@ -1214,7 +1214,7 @@ function sectionSprites(frame: SectionFrame) {
 
 /**
  * The lying pictures a tire treads, by their ground drawing
- * ([Treads](../../../docs/specifications/content-and-gameplay.md#treads)): the water's waves (3), the sand strip (10),
+ * ([Treads](../../../docs/specifications/courses.md#treads)): the water's waves (3), the sand strip (10),
  * the stones (11) and the road's litter (13).
  */
 const TREADS: ReadonlyMap<string, string> = new Map([

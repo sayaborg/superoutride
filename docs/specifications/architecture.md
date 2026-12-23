@@ -1,8 +1,8 @@
 # Architecture and rendering
 
-This document owns coordinate and geometry contracts, projection, camera metric, rendering and layers.
-[Content and gameplay](content-and-gameplay.md) owns course data and game rules;
-[Image assets](image-assets.md) owns image formats and compilation.
+This document owns coordinate and geometry contracts, projection, camera metric, rendering, layers and course loading.
+[Courses](courses.md) owns course data, [Series and races](series-and-races.md) and [Driving and
+contact](driving-and-contact.md) the game's rules; [Image assets](image-assets.md) owns image formats and compilation.
 
 ## Admission boundary
 
@@ -89,7 +89,7 @@ A course's road is one lap (`layCourseLap`): its Sections in order, each beginni
 lateral origin the sum of the cut offsets, its height origin that of the Links' rises and its world transform the
 composition of the Links'. Sections are numbered along the road, laps counted through; Section `ordinal` is the lap's
 Section at that number modulo their count. A circuit's lap closes ([Cut lines, Links and
-order](content-and-gameplay.md#cut-lines-links-and-order)), so its place, lateral and height are the lap's own on every
+order](courses.md#cut-lines-links-and-order)), so its place, lateral and height are the lap's own on every
 lap; its station alone goes on by the lap's length, and the road's heading by the lap's turn, whole turns. Any
 occurrence is so found from its number alone, with no lap between. A Section's end is the next one's start, one number.
 
@@ -147,14 +147,14 @@ the lap where it lies nearest the player (`nearest`), so none is more than half 
 progress's to count (`createRouteProgress`). What a run keeps of its road is thus at most a lap and the coverage,
 however many laps it drives and however far apart its field. No actor creates a
 coordinate wrapper. The scene rebuilds its sprite list when the Route's occurrences change. What becomes of the
-things on an occurrence goes with it ([Roadside objects](content-and-gameplay.md#roadside-objects)); a run's records are
+things on an occurrence goes with it ([Roadside objects](courses.md#roadside-objects)); a run's records are
 kept by their lap.
 
 One loading coverage record (`resolveLoadingCoverage`) derives the stretch's forward and rear extents once: the road a
 vehicle standing at either end of the live window (`RUN_RULE_LIMITS.liveWindow`, 300 m of Route either way of the player,
-in which rivals and traffic drive as vehicles; [Traffic](content-and-gameplay.md#traffic)) needs. Ahead it needs the
+in which rivals and traffic drive as vehicles; [Traffic](driving-and-contact.md#traffic)) needs. Ahead it needs the
 farther of its driver's lookahead and the farthest it sets a thing off from (`objectNearMeters`,
-[Roadside objects](content-and-gameplay.md#roadside-objects)); behind, a recovery's backtrack with the farthest of the projection
+[Roadside objects](courses.md#roadside-objects)); behind, a recovery's backtrack with the farthest of the projection
 window, what lies on the road from behind (`LYING_REACH_METERS`) and how far a movable object reaches from its station
 (half `movableMeters`), and contact reach; and both one fixed step: its station
 moves no farther than the plan's projection finds it (the projection window), since on the inside of a bend a vehicle passes
@@ -255,10 +255,10 @@ the seam exactly.
 
 The crossing calculation works entirely in `(s,l)`: forward arrival brackets the line's s, and
 linear interpolation between the outer step's end points supplies both the within-step fraction and the
-crossing l ([crossing-time contract](content-and-gameplay.md#route-cross-sections-and-progress)). A constant-s line
+crossing l ([crossing-time contract](series-and-races.md#route-cross-sections-and-progress)). A constant-s line
 is the normal cross section of the authoritative plan. There is no Section-world pose conversion or
 world-segment intersection in progress. Gameplay orders and consumes these
-crossings as specified in [Content and gameplay](content-and-gameplay.md#route-cross-sections-and-progress).
+crossings as specified in [Series and races](series-and-races.md#route-cross-sections-and-progress).
 
 ## Numerical conventions
 
@@ -293,7 +293,7 @@ At each s, the Section lateral domain runs from the material table's leftmost fi
 product's 4 m bound on vehicle reach, which vehicle admission enforces: while a vehicle's centre lies on covered
 material, every point of its footprint, at any yaw, has coordinates in the domain.
 The uncovered exterior does not contribute. The same outer covered edges, before the reach bound, are the course limits
-that keep vehicles on the course ([Content and gameplay](content-and-gameplay.md#course-limits)).
+that keep vehicles on the course ([Courses](courses.md#course-limits)).
 The domain uses the material slab's half-open station ownership, including the Section terminal.
 It retains the outer span references and reads them by binary slab lookup, without scanning authored Strips.
 The domain's stations are the Section's ends and each material slab end where an outer covered edge's line changes: a
@@ -342,7 +342,7 @@ lane's edges and centre, and each median's width) have a vertex at every station
 outward from the centre lane, and are compiled before the Boundaries, which may refer to them. A Boundary's vertices
 come from its own knot stations and, within each knot interval, both endpoint references' line vertices (a Boundary's
 or a lane's), including inherited ones. Compilation evaluates and blends the endpoint Lateral
-expressions at those stations as specified in [Content and gameplay](content-and-gameplay.md#lateral-positions).
+expressions at those stations as specified in [Courses](courses.md#lateral-positions).
 The published resolved l sequence is the only input to `courseBoundaryAt` and its consumers.
 Width and center are derived from
 their edges. Strip compilation resolves Lateral edges with the Boundary interval resolver,
@@ -525,7 +525,7 @@ A change of background runs over its environment's `transition` by the road posi
 changing from one map to the other ([Image assets](image-assets.md#background-transitions)). A background of one
 color fills every line it is drawn on.
 
-An environment's window ([Tunnels](content-and-gameplay.md#tunnels)) changes this for a forward camera that sees it:
+An environment's window ([Tunnels](courses.md#tunnels)) changes this for a forward camera that sees it:
 the windows of the knots beyond the point the camera follows, within the drawing depth. The frame begins with the
 farthest such window's background and draws far to near as ever. At each window's depth, after the terrain rows
 beyond it and before the pictures at its knot, its opening, read once from its face at load (`openingPicture`), is drawn
@@ -563,7 +563,7 @@ is compiler-only; running point reads do not allocate arrays, objects or readers
 
 ### Strip rendering
 
-Compilation expands the [authored constructs](content-and-gameplay.md#strips) to affine Strip
+Compilation expands the [authored constructs](courses.md#strips) to affine Strip
 pieces and passes them through the shared material/color slab resolver described above. Resolved spans are disjoint, cover the open lateral plane and coalesce
 adjacent equal colors; transparent upper Strips erase lower colors. The active count
 includes hidden declarations, not just the visible resolved spans.
@@ -687,7 +687,7 @@ affine map, so the pictures lie wherever that row's ground does and nearer groun
 hide the ground. A row reads only the frames whose rows reach its station: they join far to near as the rows do. The
 pictures draw after the row's ground, in one lying order (`lyingOrder`) whichever way the camera looks:
 the one placed later in the course, its Sections in order and each one's pictures in the order they are placed, lies
-over, and a tire treads the one on top ([Treads](content-and-gameplay.md#treads)). A picture continuing sideways
+over, and a tire treads the one on top ([Treads](courses.md#treads)). A picture continuing sideways
 repeats its outermost columns along the lateral as it continues.
 
 Yaw/bank variants are authored images. Rendering uses point reads, binary alpha and one SINGLE sprite per
@@ -806,16 +806,15 @@ so index 0 and empty tiles leave the scene visible.
 
 ### Vehicle color and brake lamps
 
-Vehicle documents choose a named sprite set and default color. `view/vehicle-sprites.ts` creates a vehicle's
-off/on pictures in one of its colors: the set's palette for that color with the brake lamp's off or on color in slot
-15, one palette for every picture and size. Each run entry carries its color ([Run setup](content-and-gameplay.md#run-setup)):
-the player's is the series entry's, the chosen color or the vehicle's default color, and each rival's is its series
-entry's or its drawn FREE PLAY pair's; each traffic vehicle's color is drawn from its sprite set's colors by the run
-seed. Player rendering binds the player's vehicle in its entry's color at assembly; `createRaceSprites` draws every
-other vehicle from the sprite set of its observed vehicle ID in its observed color, binding each vehicle and color once
-on first use. No per-frame palette evaluation occurs. Every competitor observation, the
-player's included, publishes boolean `brakeLampOn`: that competitor's brake request in its latest step input is
-greater than 0.
+Vehicle documents choose a named sprite set and default color. `view/vehicle-sprites.ts` creates a vehicle's off/on
+pictures in one of its colors: the set's palette for that color with the brake lamp's off or on color in slot 15, one
+palette for every picture and size. Each run entry carries its color ([Run setup](series-and-races.md#run-setup)): the
+player's is the series entry's, the chosen color or the vehicle's default color, and each rival's is its series entry's
+or its drawn FREE PLAY pair's; each traffic vehicle's color is drawn from its sprite set's colors by the run seed.
+Player rendering binds the player's vehicle in its entry's color at assembly; `createRaceSprites` draws every other
+vehicle from the sprite set of its observed vehicle ID in its observed color, binding each vehicle and color once on
+first use. No per-frame palette evaluation occurs. Every competitor observation, the player's included, publishes
+boolean `brakeLampOn`: that competitor's brake request in its latest step input is greater than 0.
 
 ### Vehicle picture size selection
 
@@ -860,7 +859,7 @@ inverse translation = -transpose(R)*t
 ```
 
 The transform preserves world up, gravity and metric length. The Link carries the height step at the cut line as
-its `rise` ([Cut lines, Links and order](content-and-gameplay.md#cut-lines-links-and-order)); the longitudinal
+its `rise` ([Cut lines, Links and order](courses.md#cut-lines-links-and-order)); the longitudinal
 grades agree. `CourseRoute` composes the inverse Link transform into each successor's fixed world transform and adds
 the rise to its height origin, once for a lap (`layCourseLap`). Vehicle state remains in the entry-rooted route world
 space across the cut. `RouteOccurrence` carries its own Section identity, route
@@ -997,6 +996,15 @@ Four modules own a step's parts, and `createCourseRace` composes them and holds 
    next one.
 
 ## Course loading
+
+All selected-course inputs and generated vehicle/timing data are ready before ticks. The shared compiler expands saved
+constructs and builds immutable fields for every Section. Aliases share canonical records and each reusable
+Section's field; repeated circuit occurrences reuse the single source. Input or compilation failure publishes no partial
+reader or run.
+
+Replacement suspends input, audio and ticks, shows coherent loading/failure state and supports retry. Stale arrivals
+cannot replace a newer selection. Resume uses a fresh clock and cleared input ownership. Driving previews use the same
+compiler/readers, camera, renderer and mechanics as the browser.
 
 Compiling a course is cooperative work. `compileCourseDocument` takes work slices (`WorkSlices`,
 `core/work-slices.ts`) and, between its units of work (an image, a Section's stage, an expanded Strip element, a

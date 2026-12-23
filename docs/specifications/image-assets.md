@@ -1,7 +1,7 @@
 # Image assets and compilation
 
 This document owns saved image formats and compilation. [Architecture](architecture.md) owns projection,
-logical sprite extent and anchors; [Content and gameplay](content-and-gameplay.md) owns course fields/references.
+logical sprite extent and anchors; [Courses](courses.md) owns course fields/references.
 
 ## Completed sprite images
 
@@ -49,7 +49,7 @@ rows lie on the frame ([Architecture](architecture.md#sprites-and-painter)); an 
 it names a side and `up`, the corner beyond both repeats its outermost columns of its top rows. A lying image does not
 continue up (`invalid_value`). A band beyond a picture is its picture continuing by the band's columns (a board
 repeating whole names its width). The continuation is for looks alone: a solid image's body lies within its own
-columns ([Sprites and environment](content-and-gameplay.md#sprites-and-environment)).
+columns ([Sprites and environment](courses.md#sprites-and-environment)).
 `lies` is optional and only `true`: all of the image lies on the road about its anchor, drawn in its colors where it
 lies, and none of it stands ([Pictures on the road](architecture.md#pictures-on-the-road)). Its rows reach at most
 50 m beyond its base point (`LYING_REACH_METERS`), so its base point is at most 71 rows below its top; it is for looks alone, a picture lying on the
@@ -86,7 +86,7 @@ The vehicle sprite set documents under `content/sprites/` hold every size of eve
 assembles them and generates nothing. Their library uses the same `dist/delivery/images/<sha256>.json` location as
 course images; its manifest ID, `vehicles`, names no course image.
 The content manifest maps the logical image name `vehicles` to its path and exact-byte SHA-256;
-courses find their images by that digest ([Content and gameplay](content-and-gameplay.md#geometry-and-reference-records)).
+courses find their images by that digest ([Courses](courses.md#geometry-and-reference-records)).
 All consumers resolve these entries through the manifest
 and verify bytes before decoding. Format and version are written only inside each image file,
 never in course asset references or manifest entries.
@@ -148,7 +148,7 @@ palette, `dot`, has slot 1 alone, which the game replaces with the puff's color.
 
 The background shown is the one of the environment interval at the point the camera follows
 ([Architecture](architecture.md#ground-and-background)). A knot's `transition`, metres from it
-([environments](content-and-gameplay.md#sprites-and-environment)), is how long its map takes to replace the one in
+([environments](courses.md#sprites-and-environment)), is how long its map takes to replace the one in
 force before it, the share p = (s − knot) / `transition` of the point's route station s, 0 to 1; `transition` 0
 replaces it at once. The change runs along the Route, so it continues past its Section's end into a Section that begins
 with the new map, and it is a function of the station alone: a still frame (the course command's renders) and a run
@@ -162,7 +162,7 @@ sky moves as the camera turns, about its own yaw origin. Both maps keep their ow
 and no color mixed, as a late-1980s hardware's tile plane could.
 
 The road's and the ground's colors change over the same interval: a Strip's color pair
-([Strips](content-and-gameplay.md#strips)) mixes its old color and its new in linear light by the share at each road
+([Strips](courses.md#strips)) mixes its old color and its new in linear light by the share at each road
 row's own station, so a color is fixed to its place on the road and moves with it. A layer of ground with
 a pair that changes keeps a second, its pairs at their old colors, and a row within a change mixes the two before it rounds a pixel.
 
@@ -310,9 +310,10 @@ common binary coverage threshold. A palette has 16 slots, including unused slot 
 the color nearest in linear light, ties going to the lower RGB555 code, so the slots' order decides nothing. Output is
 the image's full size.
 
-Source limits are 16777216 decoded pixels and `imageMasterTexels` master texels ([Numeric and resource domains](content-and-gameplay.md#numeric-and-resource-domains)). PNG input is at most 32 MiB
-with 8-bit channels. The shared PNG adapter checks signature, dimensions, chunk bounds and CRC and
-rejects animation. The input color space is sRGB; embedded metadata does not request color conversion.
+Source limits are 16777216 decoded pixels and `imageMasterTexels` master texels ([Numeric and resource
+domains](courses.md#numeric-and-resource-domains)). PNG input is at most 32 MiB with 8-bit channels. The shared PNG
+adapter checks signature, dimensions, chunk bounds and CRC and rejects animation. The input color space is sRGB;
+embedded metadata does not request color conversion.
 
 ## Candidate palettes
 
@@ -389,7 +390,7 @@ takes of a course's limits; Section membership resolves to those, and rendering 
 courses of one compile share their images: each is read, admitted and written for delivery once, whichever of them name
 it (`courseImageReader`), and each course is held to its limits by the images it names (`compileCourseImageSources`). Delivery checks the bytes against the manifest digest before they reach admission.
 
-Course image admission uses the single [document resource table](content-and-gameplay.md#numeric-and-resource-domains)
+Course image admission uses the single [document resource table](courses.md#numeric-and-resource-domains)
 for the image count, per-image bytes/texels and aggregate bytes/texels. Missing, corrupt or
 malformed images fail. Asset diagnostics contain `kind:"asset"`, code and the image's name; an invalid image also carries the JSON
 Pointer `path` of its failure inside that image; independent failures follow declaration order.
@@ -400,7 +401,7 @@ Failure publishes no graph. The compiled course holds only the readers.
 Background bindings use tile maps and sprites their full-size pictures. Ground contains direct RGB555
 colors or transparency and saved Strip constructs, not image references. The course compiler expands
 the constructs and builds private numeric fields; these are not image assets or serialized payloads.
-[Content and gameplay](content-and-gameplay.md#sprites-and-environment) owns the saved fields;
+[Courses](courses.md#sprites-and-environment) owns the saved fields;
 [Architecture](architecture.md#strip-rendering) owns ground sampling and its common color law.
 
 ## Picture contract
@@ -837,8 +838,8 @@ controls and the series images.
 They are saved under `content/screen-pictures/<name>.json`, each named by its file, and delivered as authored (manifest
 kind `screen-picture`); delivery admits them once (`compileScreenPictures`). `title-logo` is required and is 36×14 tiles
 (288×112 pixels) and may be transparent; a series image is 40×30 tiles (the 320×240 frame) and opaque, checked where
-its [series document](content-and-gameplay.md#series-documents) or, for a series without a document yet, the
-[front end selection](content-and-gameplay.md#front-end-selection-document) names it (`seriesImage`).
+its [series document](series-and-races.md#series-documents) or, for a series without a document yet, the
+[front end selection](series-and-races.md#front-end-selection-document) names it (`seriesImage`).
 
 `controls`, K's picture of the touch and keyboard controls, is the one [LOADING](browser.md#screens) stands on. It is
 required, as the title logo is, and is 40×30 tiles (the 320×240 frame), its transparent pixels showing black; its

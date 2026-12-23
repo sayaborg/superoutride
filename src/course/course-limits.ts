@@ -3,7 +3,7 @@ import { TEXT_FIELDS } from '../image/text-fields.js';
 import { MAXIMUM_VEHICLE_REACH } from './course-coordinate-domain.js';
 import { RUN_RULE_LIMITS } from './run-rules.js';
 
-/** Admission ceilings, not device budgets. Derivation: content-and-gameplay.md, Numeric and resource domains. */
+/** Admission ceilings, not device budgets. Derivation: courses.md, Numeric and resource domains. */
 export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   jsonBytes: 64 * 1024 * 1024,
   idCodeUnits: 128,
@@ -51,7 +51,7 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   imageMasterTexels: COURSE_PICTURE_AREA.each,
 });
 
-/** The course texts' admission ceilings. Derivation: content-and-gameplay.md, Numeric and resource domains. */
+/** The course texts' admission ceilings. Derivation: courses.md, Numeric and resource domains. */
 export const COURSE_TEXT_LIMITS = Object.freeze({
   nameCodeUnits: 40,
   descriptionCodeUnits: 190,

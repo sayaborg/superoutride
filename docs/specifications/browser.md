@@ -1,7 +1,7 @@
 # Browser operation
 
 This document owns display, scheduling, keyboard/touch/gamepad input, URL settings, race status, HUD and DEV controls.
-[Content and gameplay](content-and-gameplay.md) owns run rules and loading,
+[Series and races](series-and-races.md) owns run rules, [Architecture](architecture.md#course-loading) loading,
 [Audio](audio.md) owns audio lifetime, and [Calibration](calibration.md) owns numeric settings.
 
 ## Display and scheduling
@@ -119,8 +119,8 @@ visible and whether a vehicle is driven ([Audio](audio.md#mix-and-lifetime)).
 The PRE-RACE card stands while a run is assembled, doubling as its loading screen; `prerace` sounds as it appears. For
 a class (RACE and TIME ATTACK) it shows the series image with rows 16–29 (y 128–240) at quarter brightness; FREE PLAY
 shows it on black. On row 16, above the map, it writes the course's display name from the course index (the [course
-texts'](content-and-gameplay.md#course-texts)) centred in WHITE.
-Inside x 8–136, y 136–232 it draws the course map the [course index](content-and-gameplay.md#course-index) delivers,
+texts'](courses.md#course-texts)) centred in WHITE.
+Inside x 8–136, y 136–232 it draws the course map the [course index](courses.md#course-index) delivers,
 north up by the course's bearing: the route's centreline (one lap of a circuit, else the route from the entry)
 3 pixels wide in white with a 1-pixel gray core, scaled to fit and centred, a 1×9-pixel YELLOW
 bar across the start line (the entry Section's origin), a 3×3 GREEN dot at each checkpoint gate on that route and a
@@ -187,12 +187,13 @@ the changes outside them. The rows ([selection flow](../../src/shell/selection-f
   SERIES (K, 2026-11-19); the first is the user gesture that enables sound and requests fullscreen of the page where the
   browser allows them (a refusal is ignored, and a gamepad press is not a gesture the browser accepts), and it sounds
   `press-start`. BACK does nothing.
-- **SELECT SERIES:** the series shown, FREE PLAY last ([front end selection](content-and-gameplay.md)); a series
-  offering no class is dimmed. BACK returns to TITLE.
+- **SELECT SERIES:** the series shown, FREE PLAY last ([front end
+  selection](series-and-races.md#front-end-selection-document)); a series offering no class is dimmed. BACK returns to
+  TITLE.
 - **A series:** in the series' world SELECT CLASS (the series' classes), SELECT COURSE (the class's course alone, to
   confirm; K, 2026-11-19) and SELECT VEHICLE (the class's vehicles). Choosing another class clears the chosen vehicle.
   FREE PLAY's world is the main world, and its classes are of any course and any vehicle (K, 2026-11-19): its SELECT
-  COURSE shows every course offered in the [course index's](content-and-gameplay.md#course-index) order, as courses
+  COURSE shows every course offered in the [course index's](courses.md#course-index) order, as courses
   apart from any series (K, 2026-11-11), and its SELECT VEHICLE every catalog vehicle that stands on a
   [grid](../originals/README.md#the-grid) (K, 2026-12-02).
 - **SETTINGS:** out of the path (K, 2026-11-19): PAUSE opens it from any row, TITLE included, standing in that row's
@@ -264,7 +265,7 @@ does, and never a record (K, 2026-11-19); so classes on one course are told apar
   too long for its row goes on in the rows under it.
 
 A course's page ([course page](../../src/shell/course-page.ts)), from the [course
-index](content-and-gameplay.md#course-index):
+index](courses.md#course-index):
 
 - **The picture:** its map, drawn as the PRE-RACE card draws it, its arrowhead outlined in the ground.
 - **The chart,** a strip under the name `PROFILE`: the road's height from its start to its end, filled to the strip's
@@ -457,7 +458,7 @@ it plays on; it fades out over the black transition into READY, and CHANGE VEHIC
 its start again in the world. TITLE and FREE PLAY's rows are silent. SETTINGS keeps what plays in the row it was opened
 from: in a series' world its title track plays on and is what the MUSIC entry is heard on; where the rows are silent,
 the SETTINGS audition plays while the MUSIC entry is in focus. A run from the rows plays its course's first race track
-([Course sounds](content-and-gameplay.md#course-sounds)).
+([Course sounds](courses.md#course-sounds)).
 
 SETTINGS' entries are MASTER, MUSIC and EFFECTS with their volumes, which LEFT and RIGHT change in steps of 5 within
 0–100 (to the adjacent multiple of 5, stopping at the ends), CAR CAMERA and BIKE CAMERA (FACING or MOVING; [camera
@@ -506,8 +507,8 @@ rebuilt run, live at once, reads it as it stands, so a key held through the rebu
 
 ## Selection and URL parameters
 
-The composition root reads the delivered [course index](content-and-gameplay.md#course-index) and the
-[front end selection](content-and-gameplay.md#front-end-selection-document) once and passes them to the rows, the
+The composition root reads the delivered [course index](courses.md#course-index) and the
+[front end selection](series-and-races.md#front-end-selection-document) once and passes them to the rows, the
 index with its display names.
 
 A run is requested as a typed run request ([`run-request.ts`](../../src/shell/run-request.ts)): a class run names a series,
@@ -517,7 +518,7 @@ vehicle,
 the player's color and the track, which every request leaves at MUSIC OFF until it is decided which of a course's
 tracks plays (K, 2026-11-08). There is no front-end mode: a request's session is RACE or TIME ATTACK, and FREE PLAY is a series. No class setting is
 looked up from a course. The run's assembly resolves the request once, against the course, its class and the vehicle
-catalog, into the run's plan (`planRun`, [Run setup](content-and-gameplay.md#run-setup)); a request from the URL, the
+catalog, into the run's plan (`planRun`, [Run setup](series-and-races.md#run-setup)); a request from the URL, the
 selection screens or RETRY is resolved the same way, and a DEV rebuild drives its plan's player alone.
 
 The URL is read once at startup, as a DEV and test entry point; selections inside the page never rewrite it. A URL
@@ -535,13 +536,13 @@ Run parameters are case-sensitive:
 | `course`  | Lowercase delivered course ID: one of the class's courses, any for a class of any course; alone, FREE PLAY's SOLO on it (K, 2026-11-19)                                                    |
 | `vehicle` | Exact catalog vehicle ID, such as `TESTAROSSA`: one the class offers, in a class of any vehicle one that stands on a grid; absent, the class's first, or the first such in selection order |
 
-RACE runs the named [class](content-and-gameplay.md#series-documents): `vehicle` or the class's first, its entries and laps on `course`, one of its courses, which may be left out for a class of one
-course, with its clock; TIME ATTACK runs that vehicle alone on that course, and a class of any course has
-none. `series` without `class` or the reverse, a course the class does not run, none for a class of several or of any,
-a vehicle the class does not offer,
-and an unknown class, course, vehicle or session are errors. Other parameters, an old `mode`, `clock`, `rivals`, `laps`, `pool` or
-`traffic` among them, are other URL data and ignored. A class whose course's reference times are missing from delivery
-fails to load.
+RACE runs the named [class](series-and-races.md#series-documents): `vehicle` or the class's first, its entries and laps
+on `course`, one of its courses, which may be left out for a class of one course, with its clock; TIME ATTACK runs that
+vehicle alone on that course, and a class of any course has none. `series` without `class` or the reverse, a course the
+class does not run, none for a class of several or of any, a vehicle the class does not offer, and an unknown class,
+course, vehicle or session are errors. Other parameters, an old `mode`, `clock`, `rivals`, `laps`, `pool` or `traffic`
+among them, are other URL data and ignored. A class whose course's reference times are missing from delivery fails to
+load.
 
 ```text
 ?series=clubman&class=gti-cup
@@ -670,7 +671,7 @@ While a run screen runs, PAUSE pauses; while it is paused, PAUSE or BACK resumes
 
 The run screen writes the product HUD into the text layer after the scene is drawn and before the text layer is
 drawn ([product](product.md#9-hud)). The HUD and RESULT read only race facts ([race time and
-events](content-and-gameplay.md#race-time-and-events)), typed as the race's `RaceFacts`, which carry no controls or
+events](series-and-races.md#race-time-and-events)), typed as the race's `RaceFacts`, which carry no controls or
 mechanics, and the HUD the player's competitor observation and the camera's observation of its yaw limit; the race
 gives the STAGE and the LAP. It is one table of
 independent elements, each with its condition and what it writes; the table alone decides which show, from the
@@ -724,7 +725,7 @@ clear above the picture's top, kept within the frame. The word is RIVAL among tw
 opponent's rank as an ordinal (`ordinal`: `1st`, `2nd`, `3rd`, `11th`, `21st`; RACE; K, 2026-12-07); it is stamped
 over everything the scene draws, the HUD's text over it. A watched run's onlooker, the attract demo's, draws none.
 
-A rival's messages (K, 2026-12-07; its entry's `messages`, [Series documents](content-and-gameplay.md#series-documents))
+A rival's messages (K, 2026-12-07; its entry's `messages`, [Series documents](series-and-races.md#series-documents))
 show as the race publishes its joins and forks (`presenceEvents`), at a fork the one for which of the rival and the
 player passed there first (K, 2026-12-08): each for 10 s of fixed steps
 (`HUD_DURATIONS.message`; K, 2026-12-16), one at a time in the order they came (`createRunMessages`), on rows 10 and 11,
@@ -787,7 +788,7 @@ These lengths sit in one constant.
 ### SLOW DOWN
 
 The race publishes `slowDown`, a stage from 0 to 3 ([`src/race/slow-down.ts`](../../src/race/slow-down.ts)): the
-player's vehicle planned as a driver ([Drivers](content-and-gameplay.md#drivers)) at three utilizations, 0.85, 0.90
+player's vehicle planned as a driver ([Drivers](driving-and-contact.md#drivers)) at three utilizations, 0.85, 0.90
 and 0.95 (`SLOW_DOWN.utilizations`), with its own mechanics, without a vehicle ahead, along the
 path that keeps its route lateral. After each step its raw stage is the highest whose plan's speed at the station `0.5 s
 × speed`

@@ -146,7 +146,7 @@ function stretchesWithin(occurrences: readonly RouteOccurrence[], from: number, 
 }
 
 /**
- * The weather's particles ([Weather](../../docs/specifications/content-and-gameplay.md#weather)), owned by the observer
+ * The weather's particles ([Weather](../../docs/specifications/courses.md#weather)), owned by the observer
  * like its puffs. Particles fill the volume about the camera everywhere, each fixed in the world but for its fall and
  * the wind, and are drawn where they lie in a weather stretch, in its pictures and by its motion: so a stretch's
  * particles come and go as the volume enters and leaves it, and come from ahead as the car drives on. Each fixed step

@@ -1,7 +1,7 @@
 # Lotus 79 ARCADE SPEC
 
 `LOTUS_79_SPECIAL` is the Lotus 79 of 1978 uprated for the game, with two forward gears and the contact explosion
-([Contact](../specifications/content-and-gameplay.md#authored-contact-response)): the owner's game design, not a claim
+([Contact](../specifications/driving-and-contact.md#authored-contact-response)): the owner's game design, not a claim
 that POLE POSITION I/II depicts a Lotus 79 or that its displayed speed equals real road speed. The [racing vehicles'
 conventions](README.md#racing-vehicles) hold for it.
 

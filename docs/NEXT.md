@@ -77,7 +77,7 @@ For K to look at in DEV:
 
 K's decisions (2026-12-16): weather is a state of a stretch of the course, what falls (rain, snow, sand) and the wind
 (none, across); an original gives where and what falls and its particle's pictures and colors, and the particles move by
-physics, not by the original ([Weather](specifications/content-and-gameplay.md#weather)). K's decision (2026-12-18,
+physics, not by the original ([Weather](specifications/courses.md#weather)). K's decision (2026-12-18,
 Stage WX-2): how many particles, how near the car and how fast the wind drives them are TURBO OUTRUN's; only their fall
 is physics ([Calibration](specifications/calibration.md#weather)). A stretch of rain is wet (`isWet`); the grip, sound
 and puffs of a wet road are the surface materials' review (`WET_ASPHALT` left the materials in Stage MT-2). CONTINENTAL
@@ -92,7 +92,7 @@ palettes, in K's table).
 ## Stage LB — Every circuit closes
 
 K's decision (2026-12-23), revising Stage OL's of 2026-12-14 and 2026-12-16: every CIRCUIT's lap closes in place,
-heading and height ([Cut lines, Links and order](specifications/content-and-gameplay.md#cut-lines-links-and-order)),
+heading and height ([Cut lines, Links and order](specifications/courses.md#cut-lines-links-and-order)),
 POLE POSITION II's, FINAL LAP 2's and CONTINENTAL CIRCUS's on their models again ([Plan from a curve
 table](originals/README.md#plan-from-a-curve-table)). WEC LE MANS 24 stays as it is, a LINEAR course.
 
@@ -202,7 +202,7 @@ COCONUT BEACH's end; the flames at the rev limit and throttle off; flames and sp
 ## Treads: things lying on the ground that a tire treads
 
 A puddle, a drift of sand or snow, stones or mud is a thing with a material and a depth ([K's
-rule](specifications/content-and-gameplay.md#treads), 2026-12-18). Its mechanism is made; every value is provisional
+rule](specifications/courses.md#treads), 2026-12-18). Its mechanism is made; every value is provisional
 ([Calibration](specifications/calibration.md#treads)). Left: the treads on the originals' courses.
 
 ## Stage MO — What moves beside the road: points or vehicles
@@ -331,7 +331,7 @@ pictures, now copies of TURBO OUTRUN's and CLUBMAN's.
 
 ## Stage RV — RENDEZVOUS
 
-RENDEZVOUS is made ([series](specifications/content-and-gameplay.md#series-documents)). What remains:
+RENDEZVOUS is made ([series](specifications/series-and-races.md#series-documents)). What remains:
 
 - RV-5's report: with traffic the player's run driver ran out of time in COCONUT BEACH's fork piece on OUTRUN's roads
   too (9 of 40 runs over seeds 1 to 10 on B to E, main of 2026-12-02), more often with the rivals. To be measured again
@@ -345,8 +345,8 @@ RENDEZVOUS is made ([series](specifications/content-and-gameplay.md#series-docum
 ## Stage TF — Traffic in two kinds
 
 A series' traffic is of two kinds, the ordinary in its lanes and cars driven hard on the racing line (K, 2026-11-30 and
-2026-12-01; [Traffic](specifications/content-and-gameplay.md#traffic),
-[series](specifications/content-and-gameplay.md#series-documents)). Left:
+2026-12-01; [Traffic](specifications/driving-and-contact.md#traffic),
+[series](specifications/series-and-races.md#series-documents)). Left:
 
 - For K to set by driving: how dense and how fast the traffic on the line is, 150 km/h for now.
 - TURBO OUTRUN: the police Nova of 1975 (`CHEVROLET_NOVA_POLICE_1975`) chases the player. No vehicle chases the player,
@@ -359,8 +359,8 @@ A series' traffic is of two kinds, the ordinary in its lanes and cars driven har
 
 ## Stage AP — Passing and braking in traffic
 
-How a driver passes and avoids is [The way](specifications/content-and-gameplay.md#the-way)'s and
-[Drivers](specifications/content-and-gameplay.md#drivers)'. Seen and left for K:
+How a driver passes and avoids is [The way](specifications/driving-and-contact.md#the-way)'s and
+[Drivers](specifications/driving-and-contact.md#drivers)'. Seen and left for K:
 
 - In a curve that traffic takes slower than its speed cap, short brake touches may remain. Rivals' and the player's run
   driver's brake onsets come 5 m apart (RENDEZVOUS `a`, the run driver 0.86 a second); the cause is not looked into, the
@@ -379,14 +379,14 @@ K's decision of 2026-12-22/23: the AI drivers' algorithm is rethought from its b
 from the choice of the way.
 
 - AW-1: a driver of the racing line goes the soonest way among the others, over one speed plan
-  ([The way](specifications/content-and-gameplay.md#the-way)).
+  ([The way](specifications/driving-and-contact.md#the-way)).
   - Left: on TURBO OUTRUN SECTION 1 (about 1,630–1,780 m) rivals land off the road from a jump and touch what stands
     there. The speed plan must hold the speed a landing allows.
 - AW-2: every driver, traffic that keeps its lanes included, goes its way along its line by the same computation.
 - AW-3: the drift driver solves the same two equations every step, without phases
-  ([Drift style](specifications/content-and-gameplay.md#drift-style)).
+  ([Drift style](specifications/driving-and-contact.md#drift-style)).
 - AW-4: a grip driver keeps within what its vehicle gives: no force that lifts a wheel, and none its steering's lateral
-  leaves no room for ([Drivers](specifications/content-and-gameplay.md#drivers)).
+  leaves no room for ([Drivers](specifications/driving-and-contact.md#drivers)).
   - To look at again first: SUNDAY DRIVERS' drift drivers. Over 24 runs of 80 s their object contacts went from 97 to
     118 and their recoveries from 19 to 27, their spins from 59 to 49.
 - AW-5: a driver's way ends where its plan stops, so the others go round one that has stopped there.
@@ -396,7 +396,7 @@ from the choice of the way.
 
 ## Stage GR — GHOST RIDERS
 
-GHOST RIDERS is made ([series](specifications/content-and-gameplay.md#series-documents)); its name, its bikes and their
+GHOST RIDERS is made ([series](specifications/series-and-races.md#series-documents)); its name, its bikes and their
 numbers, its traffic's density and its classes' titles are for now. Left for K:
 
 - Load on a device: sixteen bikes in traffic of 20 a kilometre took 11 to 13 ms an update on average and 21 to 23 ms at
@@ -624,7 +624,7 @@ replace them under the same names, with no code change
   tracks bring their own names and documents. CLUBMAN's title track is `placeholder-one` until K delivers one. An ARCADE
   TRIBUTE series' title track is named by its series' ID. Those K has delivered are K's recordings, which stand in until
   the game's internal sound source plays the series' music (K, 2026-11-09); each other series the [front end
-  selection](specifications/content-and-gameplay.md#front-end-selection-document) lists without a document yet has
+  selection](specifications/series-and-races.md#front-end-selection-document) lists without a document yet has
   `placeholder-two` until K delivers its track.
 - Impacts (`content/impacts/`): `vehicle`, `wall`, `object` and `movable` (`.m4a`).
 
@@ -632,7 +632,7 @@ replace them under the same names, with no code change
 
 K's decision (2026-10-31): physical sound is the game's, and a course's music and jingles go with the course ([Music and
 sound effects](specifications/product.md#13-music-and-sound-effects)). Its race tracks are its [course
-sounds](specifications/content-and-gameplay.md#course-sounds)' (K, 2026-11-11), and a run plays the first. What remains:
+sounds](specifications/courses.md#course-sounds)' (K, 2026-11-11), and a run plays the first. What remains:
 
 - Each jingle (signal lamp, GO, checkpoint, extension, lap, final lap, GOAL, GAME OVER, new record) in the course sounds,
   a recording or none, the game's own then; until then the jingles are the game's effects.
@@ -863,7 +863,7 @@ and switching is a cut.
 ### Pending product decisions
 
 - Racing line objective: the lines minimise `Σ m κ² + λ Σ len`, `λ` chosen by the reference driver's planned lap time
-  (Stage RL, K's decision 2026-10-14; [Racing lines](specifications/content-and-gameplay.md#racing-lines)). Two
+  (Stage RL, K's decision 2026-10-14; [Racing lines](specifications/series-and-races.md#racing-lines)). Two
   follow-ups remain:
   - The minimum-lap-time line itself, an optimal control problem over path and speed, which needs a limits model with
     continuous gradients beside the planned driver's.

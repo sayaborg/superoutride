@@ -389,7 +389,7 @@ original's hit narrows. Every object stands, one over another passage's road in 
 #$F0, d0` and `cmpi.w #$1E1, d0` at 0xCC9A): within 30 of the road's centre (in 8 units), but for types 0x48–0x4E, and
   only those can hit its bike, which it keeps on the road. Those with the hit mark (rocks, rock pillars, dead trees and
   jeeps) have bodies as off the road (K, 2026-10-26): the racing lines keep clear of them ([Racing
-  lines](../../specifications/content-and-gameplay.md#racing-lines), Bounds) and a driver passes only where its offset
+  lines](../../specifications/series-and-races.md#racing-lines), Bounds) and a driver passes only where its offset
   clears them.
 - **Pictures.** `enduror-<size set, five hex digits>` (and `-mirrored`): the unscaled size's drawn
   rows (0 to height − 2) on the texel grid by [chosen lines](../README.md#chosen-lines), a pixel 128/125

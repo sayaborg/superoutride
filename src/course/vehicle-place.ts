@@ -30,7 +30,7 @@ export const takenBeside = (l: number, wide: number, width: number): TakenLatera
 
 /**
  * The laterals at which a vehicle place is not clear ([Section
- * gates](../../docs/specifications/content-and-gameplay.md#section-gates-and-run-settings), 2026-12-21), the one rule
+ * gates](../../docs/specifications/courses.md#section-gates-and-run-settings), 2026-12-21), the one rule
  * for every place a vehicle is set down, a grid's slot and a recovery's place alike: the body `body` standing at
  * station `s` does not lie whole on the road `road` there, or one of the fixed objects `fixed` stands across its column
  * from its rear to `PLACE_CLEAR_AHEAD` ahead of it.

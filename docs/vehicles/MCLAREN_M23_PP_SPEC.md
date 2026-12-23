@@ -51,7 +51,7 @@ is the Lotus's 42.6 %, and its brake torques are the Lotus's scaled by its wheel
 
 Whether McLaren's 587 kg is dry is not stated; adding the Lotus's allowances to it is an **assumption**. Its listing
 opts into the contact explosion, as the Lotus's
-([Contact](../specifications/content-and-gameplay.md#authored-contact-response)).
+([Contact](../specifications/driving-and-contact.md#authored-contact-response)).
 
 ## On the flat
 

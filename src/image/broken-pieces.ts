@@ -5,7 +5,7 @@ import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage, type SpriteLevel } fr
 
 /**
  * The pieces a picture breaks into ([Roadside
- * objects](../../docs/specifications/content-and-gameplay.md#roadside-objects), Stage MO-5): its opaque texels cut into
+ * objects](../../docs/specifications/courses.md#roadside-objects), Stage MO-5): its opaque texels cut into
  * `pieceCount` pieces of about equal size, the same pieces every time. Seeds are chosen farthest first (the first
  * opaque texel in reading order, then each the texel farthest from those chosen, the first of equals); from them the
  * pieces grow over the picture's whole grid, clear texels too, one texel at a time, the smallest growing piece by its

@@ -24,7 +24,7 @@ import { courseTextString, type CourseText } from './course-texts.js';
 /** What a menu shows of a delivered course before loading it. */
 export interface CourseIndexEntry {
   readonly id: string;
-  /** Its course texts' display name and English description (content-and-gameplay.md, Course texts). */
+  /** Its course texts' display name and English description (courses.md, Course texts). */
   readonly name: string;
   readonly description: string;
   readonly type: CompiledCourse['type'];
@@ -91,7 +91,7 @@ function simplified(points: readonly MapPoint[], tolerance: number): MapPoint[] 
   return points.filter((_, i) => keep[i] === 1);
 }
 
-/** A course's map as the index delivers it ([course index](../../docs/specifications/content-and-gameplay.md#course-index)). */
+/** A course's map as the index delivers it ([course index](../../docs/specifications/courses.md#course-index)). */
 function courseMapDocument(map: CourseMap) {
   const direction = map.start.direction;
   let [west, east, south, north] = [Infinity, -Infinity, Infinity, -Infinity];
@@ -160,7 +160,7 @@ export const COURSE_INDEX_FIGURES = Object.freeze({
   lanes: 99,
 });
 
-/** A course's figures as the index delivers them ([course index](../../docs/specifications/content-and-gameplay.md#course-index)). */
+/** A course's figures as the index delivers them ([course index](../../docs/specifications/courses.md#course-index)). */
 function courseFiguresDocument(figures: CourseFigures) {
   const height = (meters: number) => fixed(meters, COURSE_INDEX_FIGURES.heightDecimals);
   return {
