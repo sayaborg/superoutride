@@ -12,7 +12,7 @@ import {
 } from './tire-friction-calibration.js';
 import type { WheelSlipProtection } from './torque-protection.js';
 import { VEHICLE_GRAVITY } from './vehicle-state.js';
-import { compileSuspensionStation, type CompiledContactStation } from './vehicle-suspension.js';
+import { compileSuspensionStation, tippingRatio, type CompiledContactStation } from './vehicle-suspension.js';
 
 /** Opaque content identity; production membership belongs to the upper catalog. */
 export type VehicleId = string;
@@ -272,6 +272,12 @@ export function compileVehicle(definition: VehicleDefinition): Readonly<Compiled
     maxBrakeTorque: definition.rearBrakeTorqueMax,
     suspension: rearSuspension,
   });
+  const tipping = tippingRatio(frontStation, rearStation);
+  if (!(tipping < 1))
+    throw new DefinitionDomainError(
+      'desiredCgHeight',
+      `vehicle does not stand on its springs: its weight tips it by ${tipping.toFixed(3)} times what they right it by`,
+    );
   return Object.freeze({
     id: definition.id,
     overallLength: definition.overallLength,

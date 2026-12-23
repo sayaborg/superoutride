@@ -104,7 +104,8 @@ export function createVehicleLimits(model: VehicleModel): VehicleLimits {
   const frontShare = vehicle.rearAxle / wheelbase,
     rearShare = vehicle.frontAxle / wheelbase;
   // The suspension pitches with the load moved, which moves the contacts under the centre of mass and moves more load:
-  // a pitch compliance amplifies the rigid transfer.
+  // a pitch compliance amplifies the rigid transfer. It is below the vehicle's tipping ratio, whose arm its springs' own
+  // compression lengthens, and so below 1 for every vehicle admitted.
   const compliance =
     ((mass * VEHICLE_GRAVITY * vehicle.desiredCgHeight) / (wheelbase * wheelbase)) *
     (1 / frontStation.suspension.springRate + 1 / rearStation.suspension.springRate);
