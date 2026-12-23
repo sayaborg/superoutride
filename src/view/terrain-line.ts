@@ -233,16 +233,17 @@ type TerrainWorkspace = ReturnType<typeof createTerrainWorkspace>;
 const painterOrder = (a: TerrainLine, b: TerrainLine) => b.d - a.d || a.y - b.y;
 
 /**
- * A frame's terrain rows at fineness `k`, in Painter order: one for each time a display row's centre line meets the drawn
+ * The terrain rows of a frame `rows` display rows high, in Painter order: one for each time a display row's centre line meets the drawn
  * road, none missed and none twice where two stretches of it meet (`GroundBoundary`).
  */
 export function generateTerrainLines(
   plan: { readonly coordinates: Pick<PlanCoordinateReader, 'toWorld' | 'forwardEnd'> },
   camera: PseudoCamera,
   parameters: TerrainRenderParameters,
-  k = 1,
+  rows = parameters.screenHeight,
   workspace = createTerrainWorkspace(),
 ): TerrainFrame {
+  const k = rows / parameters.screenHeight;
   const { lines, frame, piece, depths } = workspace;
   lines.length = 0;
   const visible = computeForwardVisibleInterval(
@@ -265,9 +266,8 @@ export function generateTerrainLines(
   };
   // Between two boundaries the drawn row only climbs or only falls, so each display row whose centre lies between them
   // meets the road there once; a row whose centre lies on a boundary is the farther stretch's.
-  const last = parameters.screenHeight * k - 1;
   const drawStretch = (near: GroundBoundary, far: GroundBoundary) => {
-    const end = Math.min(last, Math.floor(Math.max(near.row, far.row)));
+    const end = Math.min(rows - 1, Math.floor(Math.max(near.row, far.row)));
     for (let y = Math.max(0, Math.ceil(Math.min(near.row, far.row))); y <= end; y++) {
       if (y === far.row && y !== near.row) continue;
       const d = y === near.row ? near.d : depthWithin(piece, pixelCentre(y, k), near.d, far.d, depths);

@@ -37,10 +37,14 @@ export const pixelCentre = (i: number, k: number) => (i + 0.5) / k;
 export const pixelAt = (c: number, k: number) => c * k;
 
 /**
- * How many display pixels have their centres before logical coordinate `c`: `ceil(pixelAt(c) − 0.5)`. A pixel whose
- * centre is at `c` is not one of them.
+ * How many display pixels have their centres before logical coordinate `c`. A pixel whose centre is at `c` is not one of
+ * them: `pixelCentre` decides, of the two pixels about the edge.
  */
-export const pixelsBefore = (c: number, k: number) => Math.ceil(pixelAt(c, k) - 0.5);
+export function pixelsBefore(c: number, k: number): number {
+  const at = Math.ceil(pixelAt(c, k) - 0.5);
+  if (pixelCentre(at - 1, k) >= c) return at - 1;
+  return pixelCentre(at, k) < c ? at + 1 : at;
+}
 
 /**
  * On a row of texels each `size` logical pixels wide from logical `left`, where display pixel `i` meets texel

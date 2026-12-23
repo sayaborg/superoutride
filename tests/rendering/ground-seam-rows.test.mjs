@@ -14,8 +14,8 @@ const straight = (height) => ({
 });
 const EYE = 2,
   LENGTH = 400;
-/** The ground rows of a level camera `EYE` above height 0 at the road's station `s`, `back` looking back, at fineness `k`. */
-function rows(profile, s, back, k) {
+/** The ground rows of a level camera `EYE` above height 0 at the road's station `s`, `back` looking back, in a frame `height` rows high. */
+function rows(profile, s, back, height) {
   const road = straight(profile),
     seen = back ? reverseRoad(road) : road;
   const camera = {
@@ -33,7 +33,7 @@ function rows(profile, s, back, k) {
       dMax: 200,
       height: seen.height,
     },
-    k,
+    height,
   ).lines.map((line) => ({ y: line.y, d: line.d }));
 }
 
@@ -60,7 +60,7 @@ test('a grade seam drawn on a row’s centre gives that row once, either way, at
                 { s: seam, y: 0, curveLength: 0 },
                 { s: LENGTH, y: rise, curveLength: 0 },
               ];
-          const lines = rows(new Profile(LENGTH, knots), s, back, k);
+          const lines = rows(new Profile(LENGTH, knots), s, back, 240 * k);
           const what = `back ${back}, k ${k}, row ${y}, grade ${grade}`;
           const at = lines.filter((line) => Math.abs(line.d - d) < 1e-6);
           assert.deepEqual(
@@ -78,6 +78,22 @@ test('a grade seam drawn on a row’s centre gives that row once, either way, at
         }
 });
 
+test('a level road reaches the frame’s last row at every scene frame’s size', () => {
+  const level = new Profile(LENGTH, [
+    { s: 0, y: 0, curveLength: 0 },
+    { s: LENGTH, y: 0, curveLength: 0 },
+  ]);
+  for (let m = 80; m <= 320; m++) {
+    const drawn = rows(level, 0, false, 3 * m).map((line) => line.y);
+    assert.equal(drawn.at(-1), 3 * m - 1, `m ${m}`);
+    assert.deepEqual(
+      drawn,
+      Array.from(drawn, (_, i) => drawn[0] + i),
+      `m ${m}`,
+    );
+  }
+});
+
 test('a road over crests and dips is met by each row’s centre as often as its drawn height passes it', () => {
   const profile = new Profile(LENGTH, [
     { s: 0, y: 0, curveLength: 0 },
@@ -90,7 +106,7 @@ test('a road over crests and dips is met by each row’s centre as often as its 
     for (const k of [1, 3]) {
       const s = back ? 170 : 5;
       const counts = new Array(240 * k).fill(0);
-      for (const line of rows(profile, s, back, k)) counts[line.y]++;
+      for (const line of rows(profile, s, back, 240 * k)) counts[line.y]++;
       const drawn = (d) => 120 - (240 * (profile.sample(back ? s - d : s + d) - EYE)) / d;
       const passes = new Array(240 * k).fill(0);
       const near = 2.5,
