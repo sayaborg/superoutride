@@ -83,7 +83,9 @@ export async function planMeasurement(
 ) {
   const { definitions } = content;
   const names = new Set(await store.paths(MEASURED_PLACE));
-  const saved = async (path: string) => (names.has(path) ? new TextDecoder().decode(await store.read(path)) : null);
+  // The text of every byte saved, a byte order mark's too, which no file written here has.
+  const saved = async (path: string) =>
+    names.has(path) ? new TextDecoder('utf-8', { ignoreBOM: true }).decode(await store.read(path)) : null;
 
   const vehicles = new Map<string, MeasuredVehicle>();
   for (const entry of definitions.vehicles) {
@@ -352,7 +354,7 @@ const measuredAgain = () => staleMeasurement('', 'Everything is measured again')
 function savedValue(text: string | null): unknown {
   if (text === null) return staleMeasurement('', 'It is absent');
   try {
-    return JSON.parse(text);
+    return JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch {
     return staleMeasurement('', 'It is not JSON');
   }

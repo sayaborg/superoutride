@@ -82,10 +82,11 @@ export function racingLineDocument(
     procedureSha256,
     spacing: RACING_LINE_SPACING,
     lengthWeight,
-    vehicles: vehicles.map((vehicle) => ({
-      ...vehicle,
-      seconds: milliseconds(vehicle.seconds),
-      minimumCurvatureSeconds: milliseconds(vehicle.minimumCurvatureSeconds),
+    vehicles: vehicles.map(({ vehicleId, vehicleSha256, seconds, minimumCurvatureSeconds }) => ({
+      vehicleId,
+      vehicleSha256,
+      seconds: milliseconds(seconds),
+      minimumCurvatureSeconds: milliseconds(minimumCurvatureSeconds),
     })),
     lines: course.sections.map((section) => ({ section: section.id, laterals: laterals.get(section.id)! })),
   };

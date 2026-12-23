@@ -1755,7 +1755,7 @@ vehicle (K, 2026-10-23): its lines are the minimum-curvature lines, the only one
   A line runs straight from one station to the next, so a body between two stations bounds both. The bodies there
   leave gaps across the road, between its edges and their footprints; the line keeps to the gap widest less its
   margins, the leftmost of equals. A gap narrower than its two margins bounds the line to the middle between them; a road the bodies
-  close fails the solve. A movable object is knocked aside and bounds no line.
+  close fails the solve, and so, told apart, does a road of no width. A movable object is knocked aside and bounds no line.
 - **Continuity.** Every seam has one lateral that the lines ending there and the lines beginning there share, in each
   Link's frame (its cut lane's centre on the next Section's centre lane's centre), and a CIRCUIT closes on itself.
   Curvature terms span each seam, so the slope carries across it; each Section's plan coordinates are its own frame, so
@@ -1768,7 +1768,10 @@ vehicle (K, 2026-10-23): its lines are the minimum-curvature lines, the only one
   model adds a constant gradient and a positive semidefinite term on the chord's two laterals, within the band. The
   laterals then move toward that solution by the longest step of 1, 1/2, 1/4, … (at most 20 halvings) that lowers
   `J_λ`. The passes, at most 50, stop once one moves no lateral by more than the saved resolution (1 mm), or once no
-  step lowers the total. The result is deterministic in Node.
+  step lowers the total: they have converged. Lines at the most passes, or at the most iterations of one, are the best
+  found, and the solution says at which weights. Two samples standing at one point, or a system whose matrix is not
+  positive and finite, have no solution: the measurement stops, naming the course, the weight and the pass. The result
+  is deterministic in Node.
 
 Why not minimum curvature alone: the least-curvature line is the line of the highest cornering speed, which is what
 a fast corner needs, but through a slow corner turning near 180°, such as TSUKUBA's hairpins, it keeps to the outer

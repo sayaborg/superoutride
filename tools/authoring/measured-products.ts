@@ -23,6 +23,7 @@ import {
   requireAdmission,
   type AdmissionResult,
 } from '../../src/core/admission.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
 import { SHA256_TEXT } from '../../src/core/content-digest.js';
 
 /**
@@ -77,7 +78,8 @@ export function measuringVehicles(classes: readonly MeasuredClass[], catalog: re
 /**
  * A course's racing lines solved and timed (`solveRacingLines`), as their saved document: each timing vehicle's time is
  * its reference driver's plan along the lines (`plannedLineSeconds`). With no timing vehicle only the minimum-curvature
- * lines are solved, the choice the procedure's tie would make. They are admitted as a saved document is.
+ * lines are solved, the choice the procedure's tie would make. They are admitted as a saved document is; a course whose
+ * lines cannot be solved, or are not admitted, is named.
  */
 export function measureRacingLines(
   course: CompiledCourse,
@@ -86,31 +88,35 @@ export function measureRacingLines(
   vehicles: readonly { readonly vehicleId: string; readonly vehicleSha256: string; readonly vehicle: RunVehicle }[],
   catalog: readonly CompiledVehicleDefinition[],
 ): RacingLineDocument {
-  const solved = vehicles.length ? procedure : { ...procedure, lengthWeights: [0] };
-  const solution = solveRacingLines(course, solved, (laterals) => {
-    const lines = createRacingLines(course, laterals);
-    return vehicles.map(({ vehicle }) =>
-      plannedLineSeconds(
-        course,
-        lines,
-        vehicle,
-        catalog,
-        vehicle.drivingDefinition.compiledDriving.roles.standard.utilization,
-      ),
-    );
-  });
-  const document = racingLineDocument(course, procedureSha256, {
-    laterals: solution.laterals,
-    lengthWeight: solution.lengthWeight,
-    vehicles: vehicles.map(({ vehicleId, vehicleSha256 }, i) => ({
-      vehicleId,
-      vehicleSha256,
-      seconds: solution.seconds[i]!,
-      minimumCurvatureSeconds: solution.minimumCurvatureSeconds[i]!,
-    })),
-  });
-  requireRacingLines(course, document);
-  return document;
+  return requireLoaded(
+    admit(`course ${course.id}`, () => {
+      const solved = vehicles.length ? procedure : { ...procedure, lengthWeights: [0] };
+      const solution = solveRacingLines(course, solved, (laterals) => {
+        const lines = createRacingLines(course, laterals);
+        return vehicles.map(({ vehicle }) =>
+          plannedLineSeconds(
+            course,
+            lines,
+            vehicle,
+            catalog,
+            vehicle.drivingDefinition.compiledDriving.roles.standard.utilization,
+          ),
+        );
+      });
+      const document = racingLineDocument(course, procedureSha256, {
+        laterals: solution.laterals,
+        lengthWeight: solution.lengthWeight,
+        vehicles: vehicles.map(({ vehicleId, vehicleSha256 }, i) => ({
+          vehicleId,
+          vehicleSha256,
+          seconds: solution.seconds[i]!,
+          minimumCurvatureSeconds: solution.minimumCurvatureSeconds[i]!,
+        })),
+      });
+      requireRacingLines(course, document);
+      return document;
+    }),
+  );
 }
 
 /**
@@ -230,7 +236,7 @@ export const sameIdentities = (a: readonly VehicleIdentity[], b: readonly Vehicl
 /**
  * Admit a course's saved racing lines against the compiled course, the racing line procedure `procedureSha256` and
  * the vehicles that time them (`measuringVehicles`, with their identities): every identity current, then the lines
- * as delivery admits them.
+ * as delivery admits them. The document is built again of the values it holds, as those just solved are.
  */
 export function readSavedRacingLines(
   course: CompiledCourse,
@@ -250,11 +256,15 @@ export function readSavedRacingLines(
     if (readString(data.procedureSha256, '/procedureSha256', SHA256_TEXT) !== procedureSha256)
       staleMeasurement('/procedureSha256', 'The racing line procedure changed since they were solved');
     requireRacingLines(course, input);
-    if (!sameIdentities((input as RacingLineDocument).vehicles, vehicles))
+    const saved = input as RacingLineDocument;
+    if (!sameIdentities(saved.vehicles, vehicles))
       staleMeasurement(
         '/vehicles',
         'The vehicles that time the racing lines, or their definitions, changed since they were solved',
       );
-    return input as RacingLineDocument;
+    return racingLineDocument(course, procedureSha256, {
+      ...saved,
+      laterals: new Map(saved.lines.map(({ section, laterals }) => [section, laterals])),
+    });
   });
 }
