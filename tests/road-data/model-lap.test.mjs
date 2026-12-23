@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { formatSavedJson } from '../../src/content/saved-json.js';
+import { AuthoringError } from '../../tools/authoring/authoring-error.ts';
+import { keptLaps } from '../../tools/research/model-laps-commands.ts';
 import { CoursePath } from '../../tools/road-data/shared/course-path.ts';
 import { curvePlan, curveRuns } from '../../tools/road-data/shared/curve-plan.ts';
 import { lapOnModel } from '../../tools/road-data/shared/model-lap.ts';
@@ -42,4 +46,21 @@ test('a curve record of its own length is laid as one interval of that length', 
     assert.ok(Math.abs(piece.length - a[k].length) < 1e-9);
     assert.ok(Math.abs(piece.turn - a[k].turn) < 1e-12);
   });
+});
+
+test('the laps kept are checked whole: one each of the courses, in their order, as they are written (L15)', async () => {
+  const text = await readFile(new URL('../../tools/road-data/shared/model-laps.json', import.meta.url), 'utf8');
+  const file = JSON.parse(text);
+  const courses = file.laps.map(({ course }) => course);
+  assert.deepEqual([...keptLaps(text, courses).values()], file.laps);
+  const [first, second, ...rest] = file.laps;
+  for (const laps of [
+    [first, ...rest],
+    [first, second, second, ...rest],
+    [first, second, ...rest, { ...first, course: 'another' }],
+    [second, first, ...rest],
+    [{ ...first, note: '' }, second, ...rest],
+  ])
+    assert.throws(() => keptLaps(formatSavedJson({ ...file, laps }), courses), AuthoringError);
+  assert.throws(() => keptLaps('', courses));
 });

@@ -685,9 +685,8 @@ export const SOLVE_AGAIN = 'npm run research -- model-laps';
 
 let kept: ReadonlyMap<string, KeptLap> | undefined;
 
-/** The answers' file, admitted once: its shape, one lap a course, each a turn scale, a start and factors. */
-function readLaps(): ReadonlyMap<string, KeptLap> {
-  const document: unknown = JSON.parse(readFileSync(new URL('./model-laps.json', import.meta.url), 'utf8'));
+/** Admit the answers' file: its shape, one lap a course, each a turn scale, a start and factors. */
+export function admitLaps(document: unknown): ReadonlyMap<string, KeptLap> {
   const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
   const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -729,7 +728,7 @@ function readLaps(): ReadonlyMap<string, KeptLap> {
  * inputs by this procedure (its digest the same); else the conversion stops, naming the command that solves it again.
  */
 export function solvedLap(course: string, inputs: LapInputs): LapAnswer {
-  kept ??= readLaps();
+  kept ??= admitLaps(JSON.parse(readFileSync(new URL('./model-laps.json', import.meta.url), 'utf8')));
   const lap = kept.get(course);
   requireInput(lap, LAPS_FILE, `The answers' file holds no lap of ${course}: solve it (${SOLVE_AGAIN})`);
   requireInput(
