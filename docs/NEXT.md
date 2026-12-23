@@ -33,12 +33,6 @@ To do, in order:
 6. [RD-6e](#courses-of-the-originals), once K's recordings come.
 7. [Stage 16](#stage-16--produce-product-courses).
 
-## Stage AZ — The sixth audit, by principles
-
-The sixth audit of the whole repository (K, 2026-12-24), mended in parts; what each has yet to do:
-
-- AZ-4: the screens, the sound, the player's record and the delivery.
-
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,
@@ -394,15 +388,6 @@ from the choice of the way.
   - Left: at the limit of its tires a vehicle comes up to 0.7 m short of the offset its way takes. In TSUKUBA's scenario
     of the takeover, in 2 of 49 runs with the look-ahead shifted by up to 16 ms, a rival at 25 m/s so clips the stopped
     player (about 2,330 m), pushes it 16 m on and comes to rest against it, until the safety net puts it back.
-
-## Stage AZ — The sixth audit, by principles
-
-Each part has its one line here until it ends.
-
-- AZ-1: the start and the run's progress: a vehicle is made where its place is known to hold it, and what two things
-  are apart is measured between the two.
-- AZ-3: a course's places, ground and sight: one place has one answer, wherever and in whatever order it is asked, and
-  what is drawn and what is trodden are one reading.
 
 ## Stage GR — GHOST RIDERS
 

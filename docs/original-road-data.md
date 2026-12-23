@@ -1378,8 +1378,9 @@ The ground's material is its color's in the ROM by one rule for every original (
 3. of hue from 170 to below 260, `WATER`;
 4. any other, `SAND` from value 0.7 up and `DIRT` below it.
 
-Left and right of the road each take their own color. Where an original's colors change with the time of day, a tunnel
-or a scene, its material does not: it is read in the day's colors (WEC LE MANS 24's time 0), outside the tunnel, in the
+Left and right of the road each take their own color. Where an original's records name one ground after another along
+the road, the material follows the ground named; where the colors of one ground change with the time of day, a tunnel or
+a scene, its material does not: it is read in the day's colors (WEC LE MANS 24's time 0), outside the tunnel, in the
 stage's first colors. Where the rule misreads a stage's side, K's ground table (`ground-table.json`, beside the sprites'
 table) names its material and why; an original whose road holds no water stops on a ground the rule makes `WATER`, as
 its chapter says. The ground begins at the road's outermost band's outer edge.

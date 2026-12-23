@@ -25,7 +25,10 @@ const SCROLL_TARGETS_END = 0x30c80;
 const reasonOf = (outcome: ReadOutcome): NotPlacedReason | 'placed' =>
   outcome === 'placed' ? 'placed' : outcome === 'unconverted' ? 'unread' : 'off-course';
 
-/** A record read on several roads: placed where any road places it, else as the first road that read it says. */
+/**
+ * A record read on several roads: placed where any road places it, else unread where any left it so, else as the first
+ * road that read it says.
+ */
 function across(outcomes: Iterable<ReadOutcome>): NotPlacedReason | 'placed' {
   const reasons = [...outcomes].map(reasonOf);
   return reasons.includes('placed') ? 'placed' : reasons.includes('unread') ? 'unread' : reasons[0]!;

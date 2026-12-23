@@ -103,7 +103,7 @@ its start for its grid and the camera behind it (`cameraDistance`), as CHASE H.Q
   speed without the nitro, 494 positions a tick, 1.48 m (`TOP_SPEED`: its gear table's 0x1F3 flat out in high gear,
   S 0x5D1A, 1/128 less on level road, S 0x5D98, the speed settling a unit below it, S 0x5EB2); the sky's color lines
   are copied at once ([Its skies](#its-skies)). On a sky change's record and the one after it the colors hold those
-  in force (M 0x4752 to 0x482E). Changes that overlap are one (`joinedChanges`). Each Section takes the sky in force at
+  in force (`fieldsInForce`, M 0x4752 to 0x482E), and the ground's material with them. Changes that overlap are one (`joinedChanges`). Each Section takes the sky in force at
   its start and each change within it, the road's bands and the ground taking each change's colors in pairs over it
   (`colorStretches`, `placedStretches`). The courses change 21 to 26 times, over 5.9 to 65.2 m, the longest the
   bands' wipe. A change within a tunnel is no knot: the tunnel's far mouth's knot takes the sky in force there
@@ -258,11 +258,11 @@ its parameter is 0 or 0x50 or more, its first half where it is 0x48 to 0x4F and 
 to 0x5934), so that a tunnel runs from the middle of its first record to the middle of its last.
 
 Its ground is one material each side by its ground color and the color's alternate shade, each component 3 more
-(M 0x470C), by the shared rule ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)), read in
-the first stage's color set, the day's, the later sets being the same four grounds (`GRASS`, `DIRT`, `ASPHALT`, `SAND`)
-as the day ends: the color the table at M 0xBA6C0's, 8 bytes a color set from set 1 and a word by the record's field's low two bits
-(M 0x47D6 to 0x47F2), its two shades read as one (`groundAlong`), the field the one in force
-(`fieldsInForce`: a sky change's record and the one after it keep the one before's), no ground reading as `WATER`. The color set is the sky's (`colorSets`, [Its skies](#its-skies)).
+(M 0x470C), by the shared rule ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)): the
+color the table at M 0xBA6C0's, 8 bytes a color set from set 1 and a word by the low two bits of the record's field in
+force ([Its skies and colors](#top-speeds-courses)) (M 0x47D6 to 0x47F2), its two shades read as one (`groundAlong`). A
+field so names one of four grounds, `GRASS`, `DIRT`, `ASPHALT` and `SAND`, none reading as `WATER`; the day's color set is
+the first stage's, the later ones the same four as the day ends. The color set is the sky's (`colorSets`, [Its skies](#its-skies)).
 
 ## Its road picture
 
