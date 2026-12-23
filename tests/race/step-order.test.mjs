@@ -162,7 +162,7 @@ test('drivers decide from the front of the road to the back, whatever their orde
       const { way, workspace } = race.rivals[index].body.driving;
       const { count, stations, times, offsets } = way;
       // Its times are at speeds its plan has read.
-      assert.ok(workspace.stations[workspace.count] >= stations[count]);
+      assert.ok(workspace.segments[workspace.count].end >= stations[count]);
       return { count, stations: [...stations], times: [...times], offsets: [...offsets] };
     });
   };

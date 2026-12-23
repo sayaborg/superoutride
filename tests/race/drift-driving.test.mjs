@@ -32,14 +32,12 @@ const DEGREE = Math.PI / 180;
 function road(curvature, { target = SPEED, lateral = 0, grip = 1, along = 0 } = {}) {
   const count = 60,
     nodes = count + 1;
-  const curvatures = Float64Array.from({ length: nodes }, (_, j) => curvature(j));
+  const segments = Array.from({ length: nodes }, (_, j) => ({ distance: j, curvature: curvature(j) }));
   return {
     count,
-    distances: Float64Array.from({ length: nodes }, (_, j) => j),
-    segmentCells: Int32Array.from({ length: nodes }, (_, j) => j),
-    curvatures,
+    segments,
     // Segments run from 1 to the count.
-    driftGears: Uint8Array.from(curvatures, (k, j) => (j === 0 || k === 0 ? 0 : GEAR)),
+    driftGears: Uint8Array.from(segments, (s, j) => (j === 0 || s.curvature === 0 ? 0 : GEAR)),
     steer: { along, target, travel: 0, lateral, grip },
   };
 }
@@ -171,7 +169,7 @@ test('in flight the grip input holds', () => {
 
 test("a corner in the plan's last segment is drifted as any other", () => {
   const plan = road((s) => (s === 60 ? 1 / 40 : 0));
-  plan.distances.forEach((_, j) => (plan.distances[j] = j / 10));
+  plan.segments.forEach((segment, j) => (segment.distance = j / 10));
   assert.ok(askedAngle(drift, plan, SPEED) > 0);
 });
 

@@ -168,14 +168,12 @@ export function driftAtMost(drift: DriftDriving, speed: number): { speed: number
 }
 
 /**
- * The parts of a driver's plan the drift law reads: its segments' path distances, cells, curvatures and the gear it
- * drifts each in (0 where it grips); and what the driver asks this step (`steer`).
+ * The parts of a driver's plan the drift law reads: its segments 1 to `count`, how far along the path each ends and its
+ * curvature, and the gear it drifts each in (0 where it grips); and what the driver asks this step (`steer`).
  */
 export interface DriftPlanRead {
   readonly count: number;
-  readonly distances: Float64Array;
-  readonly segmentCells: Int32Array;
-  readonly curvatures: Float64Array;
+  readonly segments: readonly { readonly distance: number; readonly curvature: number }[];
   readonly driftGears: Uint8Array;
   readonly steer: DriftSteer;
 }
@@ -223,7 +221,7 @@ function steadyAngle(drift: DriftDriving, speed: number, curvature: number, whee
 function segmentAhead(plan: DriftPlanRead, speed: number) {
   const ahead = plan.steer.along + speed * DRIFT_DRIVER.lookSeconds;
   let j = 1;
-  while (j < plan.count && plan.distances[j]! < ahead) j++;
+  while (j < plan.count && plan.segments[j]!.distance < ahead) j++;
   return j;
 }
 
@@ -235,7 +233,7 @@ function segmentAhead(plan: DriftPlanRead, speed: number) {
 export function askedAngle(drift: DriftDriving, plan: DriftPlanRead, speed: number) {
   const j = segmentAhead(plan, speed);
   const gear = drift.gears.find((g) => g.gear === plan.driftGears[j]);
-  const curvature = plan.curvatures[plan.segmentCells[j]!]!;
+  const { curvature } = plan.segments[j]!;
   const { target, grip } = plan.steer;
   if (!gear || speed >= DRIFT_DRIVER.tooFast * target || speed < leastDriftSpeed(drift, curvature, grip)) return 0;
   return Math.sign(curvature) * steadyAngle(drift, speed, curvature, gear.band);
