@@ -3,14 +3,14 @@
   "version": 5,
   "courseBuildSha256": "488fffb9f44ad742aa5ecc1f89575876efb7aa1ee08c713b37293c45f7d92101",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
-  "racingLinesSha256": "45ed546692b08511277e781c9a43adeee293730bf4f8edea1a1556a692f1214a",
+  "racingLinesSha256": "0b6149c186899a3c77f977e034408241e7c0bb623a27a4d058e886dbb21bc49a",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "MCLAREN_M23_PP_SPEC",
       "vehicleSha256": "5015bac26fb9b5fe2d40656298f43dc0709acd06771b17ebe0b8d20fa648df54",
-      "initialSeconds": 51.52131098018415,
-      "after": [["test-GOAL", [45.72954060752905, 45.72846492389617, 45.72629589299902]]]
+      "initialSeconds": 51.521315562935555,
+      "after": [["test-GOAL", [45.729676505703466, 45.728594189089904, 45.725999082560236]]]
     }
   ]
 }

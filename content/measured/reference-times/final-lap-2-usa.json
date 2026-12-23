@@ -3,14 +3,14 @@
   "version": 5,
   "courseBuildSha256": "9824ab812f631b92a9d6f6b9e9dabd7cc811727c086d9af9135fb289d59894a8",
   "procedureSha256": "a06e043161453780d7452faef86ab2d360c48f3f569da5d8e063ad12544ce43a",
-  "racingLinesSha256": "e097e656a85526c6f0af1f3fb2f3ed94fe1b836f786251c8824953b1726d0384",
+  "racingLinesSha256": "63127d77135700b8ec9f47636b1143f8c776b41cfd7ce38b8687cbc676171d67",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "MCLAREN_MP4_4",
       "vehicleSha256": "d93e095d2f8436354ad103315a7ddbdb8002d60ca8c42784584e8598601294ec",
-      "initialSeconds": 43.62644277756615,
-      "after": [["usa-GOAL", [39.39521242737896, 39.32555640939587, 39.40116256394285]]]
+      "initialSeconds": 43.626437132548425,
+      "after": [["usa-GOAL", [39.39522407429482, 39.32593639909196, 39.40077936222757]]]
     }
   ]
 }

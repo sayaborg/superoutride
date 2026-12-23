@@ -806,26 +806,34 @@ vehicle (K, 2026-10-23): its lines are the minimum-curvature lines, the only one
   body's footprint, on that road or beside it, so a body moved a little moves the bounds as little. That road is the one the line's lane belongs to: the lane
   its Link leaves by (the centre lane at a terminal), or the road nearest that lane's centre where the lane has no
   width.
-  A line runs straight from one station to the next, so a body between two stations bounds both. The bodies there
-  leave gaps across the road, between its edges and their footprints; the line keeps to the gap widest less its
-  margins, the leftmost of equals. A gap narrower than its two margins bounds the line to the middle between them; a road the bodies
-  close fails the solve, and so, told apart, does a road of no width. A movable object is knocked aside and bounds no line.
+  A line runs straight from one station to the next, so a body between two stations bounds both, across a seam too. The
+  bodies there leave gaps across the road, between its edges and their footprints. Of every way through the gaps that
+  keep the margins, a line takes the one that swerves least from its lane's centre: the sum, from station to station, of
+  the change in how far the gap's nearest lateral lies from that centre. So its gap holds the lane where the bodies
+  leave it clear, however wide the road beyond them, unless coming back to it between two bodies swerves more, and
+  bodies on the lane are passed on one side together. The lines meeting at a seam take one gap there, the nearest to
+  the lane of the Section it begins. Where no gap keeps its margins, the widest within them bounds the line to the
+  middle between them; a road the bodies close fails the solve, and so, told apart, does a road of no width. A movable
+  object is knocked aside and bounds no line.
 - **Continuity.** Every seam has one lateral that the lines ending there and the lines beginning there share, in each
   Link's frame (its cut lane's centre on the next Section's centre lane's centre), and a CIRCUIT closes on itself.
   Curvature terms span each seam, so the slope carries across it; each Section's plan coordinates are its own frame, so
   a seam's term reads the next Section's points through the Link's rigid motion.
-- **Solve.** The lines of the whole course graph are one sparse problem over the laterals at the schedule stations.
+- **Solve.** The lines of the whole course graph are one sparse problem over the laterals at the schedule stations,
+  solved from their lanes' centres.
   Each pass linearises every term's residual `√m κ` at the current laterals (a point moves along its plan normal as its
   lateral changes) and solves the resulting box-constrained quadratic by a primal–dual interior-point method; each
   Newton step eliminates every line's inner laterals, a band of width two, leaving a small dense system over the laterals
   at and beside seams. Each chord's length enters the quadratic to second order: it is convex in the laterals, so its
   model adds a constant gradient and a positive semidefinite term on the chord's two laterals, within the band. The
   laterals then move toward that solution by the longest step of 1, 1/2, 1/4, … (at most 20 halvings) that lowers
-  `J_λ`. The passes, at most 50, stop once one moves no lateral by more than the saved resolution (1 mm), or once no
-  step lowers the total: they have converged. Lines at the most passes, or at the most iterations of one, are the best
-  found, and the solution says at which weights. Two samples standing at one point, or a system whose matrix is not
-  positive and finite, have no solution: the measurement stops, naming the course, the weight and the pass. The result
-  is deterministic in Node.
+  `J_λ`. Lines one of which turns by a right angle or more at a station total infinity, so no step leads to them: a
+  line doubling back across a wide road turns seldom over long chords, and would sum to less than a smooth one. The
+  passes, at most 50, stop once one moves no lateral by more than the saved resolution (1 mm), or once no step lowers
+  the total: they have converged. Lines at the most passes, or at the most iterations of one, are the best found, and
+  the solution says at which weights. Two samples standing at one point, a line turning back from its first step, or a
+  system whose matrix is not positive and finite, have no solution: the measurement stops, naming the course, the
+  weight and the pass. The result is deterministic in Node.
 
 Why not minimum curvature alone: the least-curvature line is the line of the highest cornering speed, which is what
 a fast corner needs, but through a slow corner turning near 180°, such as TSUKUBA's hairpins, it keeps to the outer

@@ -121,7 +121,7 @@ export function measureRacingLines(
 
 /**
  * The one admission of a course's racing lines, just solved or saved: as a run admits them (`readRacingLines`), and
- * passing through no fixed body of the course, read where it stands as a run reads them. Each sample takes the widest gap
+ * passing through no fixed body of the course, read where it stands as a run reads them. Each sample takes a gap
  * beside the bodies about it, so where bodies close together leave theirs on opposite sides the line between the samples
  * crosses one.
  */
