@@ -3,17 +3,27 @@ import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
+import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { createCourseRoute } from '../../src/course/course-route.js';
+import { createCourseRouteReaders } from '../../src/course/course-route-readers.js';
 import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { createCourseLaneField, laneMoveLength } from '../../src/race/course-lane-field.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
+import {
+  compilePlannedDriver,
+  createPlannedDriverWorkspace,
+  planDriving,
+  replanDue,
+} from '../../src/race/planned-driver.js';
 import { prepareRun } from '../../src/race/run-preparation.js';
 import { laneLineOf, takeLine } from '../../src/race/vehicle-driving.js';
-import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
+import { createVehicle, placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+import { createVehicleLimits } from '../../src/vehicle/vehicle-limits.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { RING_LANE, ringDocument, withCourses } from '../course/ring-course.mjs';
 import { fieldPlan } from './field-class.mjs';
@@ -183,6 +193,60 @@ test('a lane line reads the moves about a place alone, however many it has passe
   const early = readings(2);
   assert.ok(early > 0, 'no move read');
   assert.equal(readings(1000), early);
+});
+
+test('a driver plans anew along a lane line that road newly laid moves over', async () => {
+  // The ring's lane `b` ends 12 m into its second Section, so the move out of it begins in the first.
+  const ring = ringDocument((document) => {
+    document.sections[1].lanes[1].width = [
+      ...[
+        [0, 5],
+        [12, 0],
+        [100, 5],
+      ].map(([offset, width]) => ({ at: { joint: 's1', offset }, width })),
+      { at: { joint: 'end', offset: 0 }, width: 5 },
+    ];
+  });
+  const course = await loadDeliveredCourse(withCourses(content, { ring }), 'ring', materials);
+  const seam = course.sections[0].coordinates.domain.end;
+  const { route, hold } = createCourseRoute(course.sections[0]);
+  hold(0, seam);
+  const readers = createCourseRouteReaders(route);
+  const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+  const entry = definitions.vehicles.find(({ compiledVehicle }) => compiledVehicle.id === 'TESTAROSSA');
+  const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
+  const driver = compilePlannedDriver(model, createVehicleLimits(model), 1, 80);
+  const line = createCourseLaneField(route).laneLine(1, 0, WIDTH, moveLength);
+  const from = seam - 160;
+  const kept = createPlannedDriverWorkspace();
+  const plan = (s, ws) => {
+    const car = createVehicle(model, readers, { s, l: line.at(s), initialSpeed: 60 });
+    planDriving(readers, car, driver, line.at, ws, route, true);
+    const cells = Array.from(ws.segmentCells.subarray(1, ws.count + 1));
+    return {
+      stations: Array.from(ws.stations.subarray(0, ws.count + 1)),
+      speeds: Array.from(ws.free.subarray(0, ws.count + 1)),
+      ...Object.fromEntries(
+        ['x', 'z', 'lengths', 'chords', 'curvatures', 'grips', 'rollings'].map((column) => [
+          column,
+          cells.map((i) => ws[column][i]),
+        ]),
+      ),
+    };
+  };
+  assert.ok(replanDue(kept, line.at, from), 'its phase');
+  const before = plan(from, kept);
+  assert.ok(!replanDue(kept, line.at, from + 4), 'its held plan serves it');
+  hold(0, seam + 1);
+  assert.ok(replanDue(kept, line.at, from + 8), 'its held plan runs along where the line was');
+  const after = plan(from + 8, kept);
+  assert.deepEqual(after, plan(from + 8, createPlannedDriverWorkspace()));
+  // Within the road it had planned over already.
+  const moved = before.stations.slice(1).filter((s, k) => {
+    const at = after.stations.indexOf(s, 1) - 1;
+    return at >= 0 && Math.abs(after.x[at] - before.x[k]) > 0.1;
+  });
+  assert.ok(moved.length > 3, `${moved.length} cells moved`);
 });
 
 test('of two abreast where a lane ends the front one goes on and the other waits, and neither stops', async () => {
