@@ -43,10 +43,6 @@ line here until it is finished, and the last removes this section.
   read the same list.
 - AX-2, a race's step: a step's contacts are what touched in that step; one value says where a competitor stands, and it
   decides whether its time goes on and whether it touches anything.
-- AX-3, a course's run and its looks: a compiled course is what a run reads and what is drawn, its identity the first
-  alone; a value is made once and shared, never copied for each placement.
-- AX-7, the originals' conversions and the research: a table is read once and its reading passed on, a name or a limit is
-  decided in one place, and an account counts what was placed.
 
 ## Stage WR — Everything by the one straightened world
 
