@@ -40,7 +40,9 @@ const identities = [
   ['NSR500_1984', 6, 4, 1, 145.4 * 0.73549875],
 ];
 // The Lotus's terminal speed, 345 to 355 km/h, or its tuning allowance.
-const holdTerminalSpeed = tuningCheck([345, 355], TERMINAL_SPEED_ALLOWANCES, ['LOTUS_79_SPECIAL']);
+const holdTerminalSpeed = tuningCheck((kph) => kph >= 345 && kph <= 355, TERMINAL_SPEED_ALLOWANCES, [
+  'LOTUS_79_SPECIAL',
+]);
 const idle = { steering: 0, throttle: false, brake: false };
 
 for (const [id, gears, cylinders, cycle, powerKW] of identities) {
@@ -71,11 +73,7 @@ for (const [id, gears, cylinders, cycle, powerKW] of identities) {
     assert.ok(result.restartKph > 100);
     assert.ok(result.maximumLateralAcceleration > 1);
     if (id === 'LOTUS_79_SPECIAL') {
-      holdTerminalSpeed(
-        id,
-        ([low, high]) => result.terminalRangeKph[0] >= low && result.terminalRangeKph[1] <= high,
-        `${id} reaches ${result.terminalRangeKph.map((v) => v.toFixed(1)).join(' to ')} km/h`,
-      );
+      for (const kph of result.terminalRangeKph) holdTerminalSpeed(id, kph, `${id} reaches ${kph.toFixed(1)} km/h`);
       assert.ok(Math.abs(result.samples.at(-1).acceleration) < 0.001);
     }
   });
