@@ -303,7 +303,6 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       let left = -Infinity,
         right = Infinity;
       for (const line of occurrence.section.barriers) {
-        if (at < line.start || at > line.end) continue;
         const l = line.lateralAt(at);
         if (line.keep === 1) left = Math.max(left, l);
         else right = Math.min(right, l);

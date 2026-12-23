@@ -64,7 +64,7 @@ function touchWall(scene, actor) {
   const s = actor.vehicle.course.s + 10;
   const occurrence = scene.runtime.route.at(s);
   const nativeS = sectionPosition(occurrence, s, 0).s;
-  const wall = occurrence.section.barriers.find((b) => b.keep === 1 && nativeS >= b.start && nativeS <= b.end);
+  const wall = occurrence.section.barriers.find((b) => b.keep === 1);
   assert.ok(wall);
   place(
     scene,
@@ -139,7 +139,7 @@ test('a contact at speed keeps the motion: it slides on braked by its physics, t
   const s = actor.vehicle.course.s + 20;
   const occurrence = scene.runtime.route.at(s);
   const nativeS = sectionPosition(occurrence, s, 0).s;
-  const wall = occurrence.section.barriers.find((b) => b.keep === 1 && nativeS >= b.start && nativeS <= b.end);
+  const wall = occurrence.section.barriers.find((b) => b.keep === 1);
   // Along the road at 25 m/s, its side a few centimetres into the left wall.
   const half = actor.model.compiledVehicle.footprint / 2;
   place(scene, actor, s, wall.lateralAt(nativeS) - occurrence.lateralOrigin + half - 0.05, 0, 25);

@@ -228,19 +228,18 @@ export function buildProfile(layout: CourseLayout): LineLayer {
   return { lines, labels };
 }
 
-/** A translucent curtain along a lateral line over `[a, b]`, `CURTAIN_METERS` high. */
+/** A translucent curtain along a lateral line over the whole Section, `CURTAIN_METERS` high. */
 function curtain(
   mesh: MeshBuilder,
   layout: CourseLayout,
   placed: PlacedSection,
-  a: number,
-  b: number,
   lateralAt: (s: number) => number,
   color: number[],
 ) {
   const f0 = frame(),
     f1 = frame();
-  const stations = sectionStations(placed.section, a, b, Math.abs(lateralAt((a + b) / 2)) + 1);
+  const { start, end } = placed.section.coordinates.domain;
+  const stations = sectionStations(placed.section, start, end, Math.abs(lateralAt((start + end) / 2)) + 1);
   for (let i = 0; i + 1 < stations.length; i++) {
     const s0 = stations[i]!,
       s1 = stations[i + 1]!;
@@ -260,7 +259,7 @@ export function buildLimitCurtains(layout: CourseLayout): MeshBuilder {
   const mesh = new MeshBuilder();
   for (const placed of layout.sections)
     for (const line of placed.section.barriers)
-      curtain(mesh, layout, placed, line.start, line.end, (s) => line.lateralAt(s), [255, 60, 60, 90]);
+      curtain(mesh, layout, placed, (s) => line.lateralAt(s), [255, 60, 60, 90]);
   return mesh;
 }
 

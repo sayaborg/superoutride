@@ -12,18 +12,13 @@ import { fieldDrives } from './driving-observers.mjs';
 
 const idle = { steering: 0, throttle: false, brake: false };
 
-/**
- * The closed course limits at a route station, as route laterals: each side's limit where that side's limit runs, else
- * null.
- */
-function closedLimitsAt(scene, s) {
+/** The course limits at a route station, as route laterals; null off the Route. */
+function limitsAt(scene, s) {
   const occurrence = scene.runtime.route.at(s);
-  if (!occurrence) return { left: null, right: null };
+  if (!occurrence) return null;
   const nativeS = sectionPosition(occurrence, s, 0).s;
-  const at = (keep) => {
-    const line = occurrence.section.barriers.find((b) => b.keep === keep && nativeS >= b.start && nativeS <= b.end);
-    return line ? line.lateralAt(nativeS) - occurrence.lateralOrigin : null;
-  };
+  const at = (keep) =>
+    occurrence.section.barriers.find((b) => b.keep === keep).lateralAt(nativeS) - occurrence.lateralOrigin;
   return { left: at(1), right: at(-1) };
 }
 
@@ -41,9 +36,7 @@ export function onRoad(scene, vehicle) {
  */
 function placeBroadside(scene, vehicle, model, s, reach) {
   const p = model.compiledVehicle;
-  const limit = closedLimitsAt(scene, s).left;
-  assert.notEqual(limit, null, 'no closed left course limit at the broadside station');
-  const l = limit + p.frontAxle - reach;
+  const l = limitsAt(scene, s).left + p.frontAxle - reach;
   placeVehicle(scene.world, vehicle, model, { s, l, turn: -Math.PI / 2, speed: 0 });
   vehicle.pitch = 0;
 }
@@ -72,18 +65,14 @@ function broadsideReach({ scene, vehicle, actor }) {
     step({ tick, held }) {
       if (held) return;
       const { s, l } = vehicle.course;
-      const limits = closedLimitsAt(scene, s);
+      const limits = limitsAt(scene, s);
       const heading = scene.world.coordinates.toWorld(s, l, { x: 0, z: 0, s: 0, l: 0, heading: 0 }).heading;
       const across = Math.sin(vehicle.yaw - heading);
       const contacts = [
         { l: l + across * p.frontAxle, tire: vehicle.tires.front },
         { l: l - across * p.rearAxle, tire: vehicle.tires.rear },
       ];
-      const past = (c) =>
-        Math.max(
-          limits.left === null ? -Infinity : limits.left - c.l,
-          limits.right === null ? -Infinity : c.l - limits.right,
-        );
+      const past = (c) => (limits ? Math.max(limits.left - c.l, c.l - limits.right) : -Infinity);
       const reach = {
         past: Math.max(...contacts.map(past)),
         front: { load: contacts[0].tire.load, surface: contacts[0].tire.surface },
