@@ -188,6 +188,23 @@ export function readNumber(
   return Object.is(value, -0) ? 0 : value;
 }
 
+/** Each of `keys` of an admitted record at `path`, read by `read` at its own pointer, under its name. */
+export function readFields<K extends string, T>(
+  record: Record<string, unknown>,
+  keys: readonly K[],
+  path: string,
+  read: (value: unknown, path: string) => T,
+): Record<K, T> {
+  return Object.fromEntries(keys.map((key) => [key, read(record[key], `${path}/${key}`)])) as Record<K, T>;
+}
+
+/** Each of `keys` of an admitted record, read as a number (`readFields`). */
+export const readNumbers = <K extends string>(
+  record: Record<string, unknown>,
+  keys: readonly K[],
+  path: string,
+): Record<K, number> => readFields(record, keys, path, (value, at) => readNumber(value, at));
+
 /** One of `allowed`: a value that is not a string is `invalid_shape`, a string not allowed `invalid_value`. */
 export function readEnum<T extends string>(value: unknown, allowed: readonly T[], path: string): T {
   if (typeof value !== 'string') throw new AdmissionError('invalid_shape', path, 'Expected a string');

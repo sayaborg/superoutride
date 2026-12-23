@@ -20,7 +20,9 @@ import {
   readDictionary,
   readDocument,
   readEnum,
+  readFields,
   readNumber,
+  readNumbers,
   readRecord,
   readString,
   relativePointer,
@@ -183,7 +185,7 @@ export function compileVehicleMechanicsDocument(
       VEHICLE_MECHANICS_FORMAT,
       VEHICLE_MECHANICS_VERSION,
     );
-    const mechanics = Object.fromEntries(mechanicalNumbers.map((key) => [key, readNumber(v[key], `/${key}`)]));
+    const mechanics = readNumbers(v, mechanicalNumbers, '');
     const owned = {
       ...(own.includes('wheelSlip') ? { wheelSlip: readWheelSlip(v.wheelSlip, '/wheelSlip') } : {}),
       ...(own.includes('tire') ? { tire: readTire(v.tire, '/tire') } : {}),
@@ -191,7 +193,7 @@ export function compileVehicleMechanicsDocument(
     };
     const p = readRecord(v.powertrain, '/powertrain', [...powertrainNumbers, 'gearRatios', 'torqueCurve']);
     const powertrain = {
-      ...Object.fromEntries(powertrainNumbers.map((key) => [key, readNumber(p[key], `/powertrain/${key}`)])),
+      ...readNumbers(p, powertrainNumbers, '/powertrain'),
       gearRatios: readArray(p.gearRatios, '/powertrain/gearRatios', (x, at) => readNumber(x, at)),
       torqueCurve: readArray(p.torqueCurve, '/powertrain/torqueCurve', (x, path) => {
         const point = readRecord(x, path, ['rpm', 'torqueNewtonMeters']);
@@ -201,7 +203,7 @@ export function compileVehicleMechanicsDocument(
         };
       }),
     };
-    const definition = { ...mechanics, ...owned, powertrain } as unknown as Omit<VehicleDefinition, 'id'>;
+    const definition: Omit<VehicleDefinition, 'id'> = { ...mechanics, ...owned, powertrain };
     const source: VehicleMechanicsDocument = deepFreeze({
       format: VEHICLE_MECHANICS_FORMAT,
       version: VEHICLE_MECHANICS_VERSION,
@@ -266,19 +268,22 @@ export function compileVehicleListingDocument(
         pattern: TEXT_CHARACTERS,
         patternMessage: 'Expected characters the text tiles draw',
       });
-    const named = (value: unknown, path: string, keys: readonly string[]) => {
-      const record = readRecord(value, path, keys);
-      return Object.fromEntries(keys.map((key) => [key, drawable(record[key], `${path}/${key}`)]));
-    };
-    const anchor = named(meta.physicsAnchor, '/metadata/physicsAnchor', ['modelYear', 'market']);
-    const metadata = {
-      ...Object.fromEntries(strings.map((key) => [key, drawable(meta[key], `/metadata/${key}`)])),
+    const anchorKeys = ['modelYear', 'market'] as const;
+    const anchorAt = '/metadata/physicsAnchor';
+    const physicsAnchor = readFields(
+      readRecord(meta.physicsAnchor, anchorAt, anchorKeys),
+      anchorKeys,
+      anchorAt,
+      drawable,
+    );
+    const metadata: VehicleMetadata = {
+      ...readFields(meta, strings, '/metadata', drawable),
       engineKind: readEnum(meta.engineKind, ENGINE_KINDS, '/metadata/engineKind'),
       period: drawable(meta.period, '/metadata/period'),
       officialLabel: meta.officialLabel === null ? null : drawable(meta.officialLabel, '/metadata/officialLabel'),
       selectedSpecification: readArray(meta.selectedSpecification, '/metadata/selectedSpecification', drawable),
-      physicsAnchor: anchor,
-    } as unknown as VehicleMetadata;
+      physicsAnchor,
+    };
     const fits = (text: string, limit: number, path: string, what: string) =>
       requireAdmission(text.length <= limit, 'invalid_value', path, `Expected ${what} of at most ${limit} characters`);
     fits(metadata.engine, TEXT_FIELDS.engine, '/metadata/engine', 'an engine label');
@@ -352,7 +357,7 @@ export function compileVehicleListingDocument(
     const soundId = readString(v.sound, '/sound');
     if (!Object.hasOwn(sounds, soundId))
       throw new AdmissionError('unresolved_reference', '/sound', `Unknown sound ID: ${soundId}`);
-    const source = deepFreeze({
+    const source: VehicleListingDocument = deepFreeze({
       format: VEHICLE_LISTING_FORMAT,
       version: VEHICLE_LISTING_VERSION,
       form: v.form,
@@ -362,7 +367,7 @@ export function compileVehicleListingDocument(
       visuals,
       sound: soundId,
       metadata,
-    } as unknown as VehicleListingDocument);
+    });
     return Object.freeze({ source, spriteSet, steeringPicture, sound: sounds[soundId]! });
   });
 }
@@ -443,11 +448,6 @@ export function retuneVehicleMechanics(
 export type GearNames = VehicleListingDocument['visuals']['gearNames'];
 /** The segment character that shows `gear` (from 1) of gears named `names`: its name, else its number, one digit. */
 export const gearName = (names: GearNames, gear: number): string => names?.[gear - 1] ?? String(gear);
-
-/** Each named field of a record, read as a number at its own pointer. */
-function readNumbers<K extends string>(record: Record<string, unknown>, keys: readonly K[], path: string) {
-  return Object.fromEntries(keys.map((key) => [key, readNumber(record[key], `${path}/${key}`)])) as Record<K, number>;
-}
 
 const TIRE_KEYS = ['grip', 'stiffness', 'slidingRatio'] as const;
 

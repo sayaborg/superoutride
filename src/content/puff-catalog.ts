@@ -6,7 +6,9 @@ import {
   deepFreeze,
   readDictionary,
   readDocument,
+  readFields,
   readNumber,
+  readNumbers,
   readRecord,
   readString,
   relativePointer,
@@ -189,10 +191,10 @@ export function compilePuffDocument(
     const kinds = readDictionary(v.kinds, '/kinds', (entry, at) => {
       const colored = typeof entry === 'object' && entry !== null && Object.hasOwn(entry, 'color');
       const record = readRecord(entry, at, [...KIND_NUMBERS, ...(colored ? ['color'] : [])]);
-      const kind = {
-        ...Object.fromEntries(KIND_NUMBERS.map((key) => [key, readNumber(record[key], `${at}/${key}`)])),
+      const kind: PuffKindRecord = {
+        ...readNumbers(record, KIND_NUMBERS, at),
         ...(colored && { color: readRgb555(record.color, `${at}/color`) }),
-      } as unknown as PuffKindRecord;
+      };
       admitDomain(
         () => checkPuffKind(kind),
         (field) => relativePointer(field, at),
@@ -232,19 +234,14 @@ export function compilePuffDocument(
       requireAdmission(materialIds.includes(id), 'unresolved_reference', `/surfaces/${id}`, `Unknown material: ${id}`);
     for (const id of materialIds)
       requireAdmission(Object.hasOwn(surfaces, id), 'invalid_shape', '/surfaces', `Missing material: ${id}`);
-    const sideRecords = readRecord(v.sides, '/sides', PUFF_SIDES);
-    const sides = Object.fromEntries(
-      PUFF_SIDES.map((side) => [side, thrower(sideRecords[side], `/sides/${side}`, true)]),
+    const sides = readFields(readRecord(v.sides, '/sides', PUFF_SIDES), PUFF_SIDES, '/sides', (entry, at) =>
+      thrower(entry, at, true),
     );
-    const eventRecords = readRecord(v.events, '/events', PUFF_EVENTS);
-    const events = Object.fromEntries(
-      PUFF_EVENTS.map((event) => {
-        const at = `/events/${event}`;
-        return [event, { kind: kindAt(readRecord(eventRecords[event], at, ['kind']), at, true) }];
-      }),
-    );
+    const events = readFields(readRecord(v.events, '/events', PUFF_EVENTS), PUFF_EVENTS, '/events', (entry, at) => ({
+      kind: kindAt(readRecord(entry, at, ['kind']), at, true),
+    }));
     const groundTowardWhite = numberAt(v, 'groundTowardWhite', '');
-    const source = deepFreeze({
+    const source: PuffDocument = deepFreeze({
       format: PUFFS_FORMAT,
       version: PUFFS_VERSION,
       groundTowardWhite,
@@ -252,7 +249,7 @@ export function compilePuffDocument(
       surfaces,
       sides,
       events,
-    }) as PuffDocument;
+    });
     let texels = 0;
     for (const kind of thrownKinds(source)) texels += puffPictureTexels(source.kinds[kind]!);
     requireAdmission(

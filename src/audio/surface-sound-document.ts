@@ -3,7 +3,7 @@ import {
   admitDomain,
   readDictionary,
   readDocument,
-  readNumber,
+  readNumbers,
   readRecord,
   relativePointer,
   type AdmissionResult,
@@ -34,13 +34,8 @@ export function compileSurfaceSoundDocument(value: unknown, path: string): Admis
       const record = readRecord(entry, at, ['rolling', 'friction']);
       const rollingKeys = ['low', 'high', 'textureLengthMeters', 'textureDepth'] as const;
       const frictionKeys = ['roughness', 'susceptibility'] as const;
-      const numbers = <K extends string>(item: unknown, base: string, keys: readonly K[]) => {
-        const fields = readRecord(item, base, keys);
-        return Object.fromEntries(keys.map((key) => [key, readNumber(fields[key], `${base}/${key}`)])) as Record<
-          K,
-          number
-        >;
-      };
+      const numbers = <K extends string>(item: unknown, base: string, keys: readonly K[]) =>
+        readNumbers(readRecord(item, base, keys), keys, base);
       const sound = {
         rolling: numbers(record.rolling, `${at}/rolling`, rollingKeys),
         friction: numbers(record.friction, `${at}/friction`, frictionKeys),
