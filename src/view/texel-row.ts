@@ -17,10 +17,16 @@ export function paintRun(
   color: number,
   shade: readonly number[],
 ): void {
-  for (let x = from; x < to; x++) pixels[offset + x] = color;
+  fillPixels(pixels, offset + from, offset + to, color);
   for (let i = 0; i < shade.length && shade[i]! < to; i += 2)
-    for (let x = Math.max(from, shade[i]!), end = Math.min(to, shade[i + 1]!); x < end; x++)
-      pixels[offset + x] = halveRgb555(color);
+    if (shade[i + 1]! > from)
+      fillPixels(pixels, offset + Math.max(from, shade[i]!), offset + Math.min(to, shade[i + 1]!), halveRgb555(color));
+}
+
+/** `pixels.fill(color, from, to)`, whose call costs more than the few pixels most runs are. */
+function fillPixels(pixels: Uint16Array, from: number, to: number, color: number): void {
+  if (to - from > 16) pixels.fill(color, from, to);
+  else for (let i = from; i < to; i++) pixels[i] = color;
 }
 
 /**

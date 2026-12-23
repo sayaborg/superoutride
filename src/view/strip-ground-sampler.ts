@@ -1,7 +1,7 @@
 import { linearToRgb555, rgb555LinearChannel } from '../image/image-filter.js';
-import { halveRgb555 } from '../image/rgb555.js';
 import type { StripGround, StripStationTarget } from '../course/strip-ground.js';
 import { pixelCentre } from './display-scale.js';
+import { NO_SHADE, paintRun } from './texel-row.js';
 
 export interface StripRenderMetrics {
   activeStrips: number;
@@ -45,10 +45,6 @@ export interface StripGroundReader {
   ): void;
 }
 
-/** A row with no shaded pixels. */
-const NO_SHADE: readonly number[] = Object.freeze([]);
-/** A Section with no ground beneath its Strips. */
-const NO_UNDER: NonNullable<StripFieldSpan['under']> = Object.freeze([]);
 /** No color: the span's Strips are transparent. */
 const TRANSPARENT = -1;
 
@@ -72,55 +68,42 @@ interface StripFieldSpan {
   readonly lateralOrigin: number;
 }
 
-const station = (): StripStationTarget => ({
+/** A ground's Strips at one station, and the one being read, `at`. */
+interface StationRead extends StripStationTarget {
+  at: number;
+}
+
+const stationRead = (): StationRead => ({
   count: 0,
   active: 0,
   colors: new Int32Array(1),
   edges: new Float64Array(1),
+  at: 0,
 });
 
 /**
- * The span of `station` containing lateral `l`, the last whose left edge is at most `l`, found from span `k` (a
- * neighbouring pixel's): a point on an edge belongs to the span of the greater lateral.
+ * Move `station` to the Strip holding pixel `x`, the last whose left edge is at or left of it, pixel `i` lying at
+ * lateral `lateralAt(line, i) + origin`; return the pixel after its run there, at most `count`.
  */
-function spanAt(station: StripStationTarget, l: number, k: number): number {
-  const edges = station.edges;
-  while (k + 1 < station.count && edges[k + 1]! <= l) k++;
-  while (k > 0 && edges[k]! > l) k--;
-  return k;
-}
-
-/**
- * The pixel after `x`'s run in span `k` of `station`, at most `count`, pixel `i` at lateral `lateralAt(line, i) +
- * origin`, which grows along the run when `grows`, else shrinks: the first pixel whose lateral leaves the span, found
- * where the line meets the span's edge and settled by `spanAt`'s comparison.
- */
-function spanRunEnd(
-  station: StripStationTarget,
-  k: number,
-  line: PixelLaterals,
-  origin: number,
-  grows: boolean,
-  x: number,
-  count: number,
-): number {
-  // The edge the run leaves the span by: its right one where the laterals grow, else its left one.
-  const edge = grows
-    ? k + 1 < station.count
-      ? station.edges[k + 1]!
-      : Infinity
-    : k > 0
-      ? station.edges[k]!
-      : -Infinity;
-  if (!Number.isFinite(edge)) return count;
-  const stays = (i: number) => {
-    const l = lateralAt(line, i) + origin;
-    return grows ? l < edge : l >= edge;
+function readRun(station: StationRead, line: PixelLaterals, origin: number, x: number, count: number): number {
+  const { edges } = station,
+    l = lateralAt(line, x) + origin;
+  let { at } = station;
+  while (at + 1 < station.count && edges[at + 1]! <= l) at++;
+  while (at > 0 && edges[at]! > l) at--;
+  station.at = at;
+  const left = at > 0 ? edges[at]! : -Infinity,
+    right = at + 1 < station.count ? edges[at + 1]! : Infinity;
+  // The run leaves by the edge its line meets last, the pixel there settled by its own lateral.
+  const meets = (edge: number) => (((edge - origin) * line.over + line.minus) / line.times) * line.k - 0.5 - line.first;
+  const holds = (i: number) => {
+    const lateral = lateralAt(line, i) + origin;
+    return lateral >= left && lateral < right;
   };
-  const meets = (((edge - origin) * line.over + line.minus) / line.times) * line.k - 0.5 - line.first;
-  let end = Number.isFinite(meets) ? Math.max(x + 1, Math.min(count, Math.ceil(meets))) : count;
-  while (end > x + 1 && !stays(end - 1)) end--;
-  while (end < count && stays(end)) end++;
+  const leaves = Math.ceil(Math.max(meets(left), meets(right)));
+  let end = leaves < count ? Math.max(x + 1, leaves) : count;
+  while (end > x + 1 && !holds(end - 1)) end--;
+  while (end < count && holds(end)) end++;
   return end;
 }
 
@@ -135,9 +118,8 @@ export function createStripGroundSampler(
   intervals: readonly StripFieldSpan[],
   shareAt: (s: number) => number = () => 1,
 ) {
-  const spans = intervals;
-  const to = station(),
-    from = station(),
+  const now = stationRead(),
+    before = stationRead(),
     // The last mixed pair, its old and new colors and share, and the color they mix to.
     mixed = [TRANSPARENT, TRANSPARENT, NaN, 0];
   const linear = (color: number, shift: number) => rgb555LinearChannel((color >>> shift) & 31);
@@ -155,68 +137,13 @@ export function createStripGroundSampler(
   };
   const occurrenceAt = (s: number) => {
     let lo = 0,
-      hi = spans.length;
+      hi = intervals.length;
     while (lo < hi) {
       const mid = (lo + hi) >>> 1;
-      if (spans[mid]!.end > s) hi = mid;
+      if (intervals[mid]!.end > s) hi = mid;
       else lo = mid + 1;
     }
-    return spans[Math.min(lo, spans.length - 1)]!;
-  };
-  /** One layer's points: `ground`, or within a change its pairs mixed from `groundFrom`'s by the share. */
-  const drawLayer = (
-    ground: StripGround,
-    groundFrom: StripGround | null,
-    span: StripFieldSpan,
-    pixels: Uint16Array,
-    offset: number,
-    count: number,
-    s: number,
-    laterals: PixelLaterals,
-    stats: StripRenderMetrics,
-    shade: readonly number[],
-  ) => {
-    const at = Math.max(0, Math.min(ground.length, s - span.start));
-    const p = groundFrom ? shareAt(s) : 1;
-    // The share's ends read one ground alone; between them both, mixed.
-    const read = p > 0 ? ground : groundFrom!,
-      old = p > 0 && p < 1 ? groundFrom : null;
-    read.reader.readStation(at, to);
-    stats.activeStrips = Math.max(stats.activeStrips, to.active);
-    if (old) {
-      old.reader.readStation(at, from);
-      stats.activeStrips = Math.max(stats.activeStrips, from.active);
-    }
-    // Each run of pixels in one span of each ground is one color.
-    const origin = span.lateralOrigin,
-      grows = laterals.times / laterals.over > 0;
-    let k = 0,
-      j = 0,
-      band = 0;
-    for (let x = 0; x < count;) {
-      const l = lateralAt(laterals, x) + origin;
-      k = spanAt(to, l, k);
-      let end = spanRunEnd(to, k, laterals, origin, grows, x, count);
-      let color = to.colors[k]!;
-      if (old) {
-        j = spanAt(from, l, j);
-        end = Math.min(end, spanRunEnd(from, j, laterals, origin, grows, x, count));
-        color = mix(from.colors[j]!, color, p);
-      }
-      if (color !== TRANSPARENT) {
-        const dark = halveRgb555(color);
-        // The run in pieces by `shade`, its bands at half brightness.
-        for (let i = x; i < end;) {
-          while (band < shade.length && shade[band + 1]! <= i) band += 2;
-          const shaded = band < shade.length && shade[band]! <= i;
-          const next = band < shade.length ? Math.min(end, shaded ? shade[band + 1]! : shade[band]!) : end;
-          pixels.fill(shaded ? dark : color, offset + i, offset + next);
-          i = next;
-        }
-        stats.outputPixels += end - x;
-      }
-      x = end;
-    }
+    return intervals[Math.min(lo, intervals.length - 1)]!;
   };
   return Object.freeze({
     sampleSpan(
@@ -229,16 +156,39 @@ export function createStripGroundSampler(
       stats: StripRenderMetrics,
       shade: readonly number[] = NO_SHADE,
     ) {
-      const span = occurrenceAt(s);
+      const { ground, from, under, start, lateralOrigin } = occurrenceAt(s);
+      const read = (station: StationRead, of: StripGround) => {
+        of.reader.readStation(Math.max(0, Math.min(of.length, s - start)), station);
+        station.at = 0;
+        stats.activeStrips = Math.max(stats.activeStrips, station.active);
+      };
+      /** One layer's points: `color`'s, or within a change its pairs mixed from `colorFrom`'s by the share. */
+      const drawLayer = (color: StripGround, colorFrom: StripGround | null) => {
+        const p = colorFrom ? shareAt(s) : 1,
+          mixes = p > 0 && p < 1;
+        // The share's ends read one ground alone; between them both, mixed.
+        read(now, p > 0 ? color : colorFrom!);
+        if (mixes) read(before, colorFrom!);
+        // Each run of pixels in one Strip of each ground is one color.
+        for (let x = 0; x < count;) {
+          let end = readRun(now, laterals, lateralOrigin, x, count),
+            shown = now.colors[now.at]!;
+          if (mixes) {
+            end = Math.min(end, readRun(before, laterals, lateralOrigin, x, count));
+            shown = mix(before.colors[before.at]!, shown, p);
+          }
+          if (shown !== TRANSPARENT) {
+            paintRun(pixels, offset, x, end, shown, shade);
+            stats.outputPixels += end - x;
+          }
+          x = end;
+        }
+      };
       // The ground beneath at the row's depth, its last band begun there; then the Strips over it.
-      const under = span.under ?? NO_UNDER;
-      let band = -1;
-      while (band + 1 < under.length && under[band + 1]!.beyond <= depth) band++;
-      if (band >= 0) {
-        const { color, colorFrom } = under[band]!;
-        drawLayer(color, colorFrom, span, pixels, offset, count, s, laterals, stats, shade);
-      }
-      drawLayer(span.ground, span.from ?? null, span, pixels, offset, count, s, laterals, stats, shade);
+      let beneath = null;
+      for (const band of under ?? []) if (band.beyond <= depth) beneath = band;
+      if (beneath) drawLayer(beneath.color, beneath.colorFrom);
+      drawLayer(ground, from ?? null);
     },
   });
 }
