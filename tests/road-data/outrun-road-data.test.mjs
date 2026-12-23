@@ -663,16 +663,24 @@ test('objects pass the car where their depth, stepped once a phase unit from GO,
   assert.ok(Math.abs(unit - 303 / 3072) < 1e-12);
 });
 
-test("a stretch's end ends the point it was running, and objects find no slot past 79", () => {
+test("a stretch's end ends the point it was running, and objects find no slot past the program's", () => {
   const main = approaching();
   // Two objects a position from 100 to 110 of 60: the stretch ending at 110 leaves the other 38 unshown.
   const ended = objectsOf(main, [{ position: 100, count: 60, type: 4 }], [110]);
   assert.equal(ended.placements.length, 22);
   assert.equal(ended.ended.objects, 38);
-  // 200 clouds two a position live more than 80 positions each: no more than 79 at once.
-  const crowded = objectsOf(main, [{ position: 0, count: 200, type: 5 }], []);
-  assert.equal(crowded.placements.length + crowded.dropped, 200);
-  assert.ok(crowded.dropped > 0);
+  // 100 clouds two a position, each living more than the 50 positions they come in: as many as the program has slots (79)
+  // are shown, and the rest, brought out while every slot is taken, are not.
+  const crowd = [{ position: 0, count: 100, type: 5 }];
+  for (const slots of [78, 79, 80]) {
+    writer(main).put(0xf204, [slots]);
+    const { placements, dropped } = objectsOf(main, crowd);
+    assert.deepEqual([placements.length, dropped], [slots, 100 - slots], `${slots} slots`);
+    // The first come are those shown: two a position, the last in the slot before the first not shown.
+    const last = objectsOf(main, [{ ...crowd[0], count: slots }]);
+    assert.equal(last.dropped, 0);
+    assert.deepEqual(placements, last.placements);
+  }
 });
 
 test("OUTRUN's roads are named by their goal, C's two by the side they begin by", () => {

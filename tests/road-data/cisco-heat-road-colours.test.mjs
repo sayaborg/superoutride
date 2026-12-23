@@ -55,9 +55,11 @@ const SKIES = 0x14000;
 const STARTS = 0x15000;
 /**
  * A raw palette word for a place, its colour unique: its bits 1 to 15, all a colour's (RRRRGGGGBBBBRGBx), the place's
- * table, entry (a sky's set × 8 + its entry, up to 127) and pen; so a layer or a set taken for another shows.
+ * table, entry (a sky's set × 8 + its entry, up to 127) and pen; so a layer, a set or a stage taken for another shows.
+ * The tables: 0 the base, 1 to 5 the stages' colors, 7 STAGE 3's, 8 to 12 the stages' skies (`SKY` and the stage).
  */
-const raw = (where, entry, pen) => (((where & 7) << 11) | ((entry & 0x7f) << 4) | (pen & 15)) << 1;
+const SKY = 8;
+const raw = (where, entry, pen) => (((where & 15) << 11) | ((entry & 0x7f) << 4) | (pen & 15)) << 1;
 
 /** A main program with its road layers' palettes and its sky's fade where CISCO HEAT's main has them. */
 function mainProgram() {
@@ -130,7 +132,7 @@ function mainProgram() {
       for (let e = 0; e < 6; e++)
         put(
           SKIES + 0x100 + 0x800 * s + 192 * set + 32 * e,
-          Array.from({ length: 16 }, (_, p) => raw(6, 8 * set + e, p)),
+          Array.from({ length: 16 }, (_, p) => raw(SKY + s, 8 * set + e, p)),
         );
     long(STARTS + 4 * s, 100000 * (s + 1));
   }
@@ -160,7 +162,7 @@ test("a stage's palettes are the base, its 14 colors made into entries 1 to 42, 
   );
   // The others the base's; the sky's entries its first set; both layers alike.
   assert.equal(layer0[43][0], rgb555Of(raw(0, 43, 0)));
-  assert.equal(layer0[57][5], rgb555Of(raw(6, 0, 5)));
+  assert.equal(layer0[57][5], rgb555Of(raw(SKY + 1, 0, 5)));
   assert.deepEqual(layer1, layer0);
   // STAGE 3: entries 1 to 42 from its own table, its list's colors as entries 43 to 56.
   const [third] = stagePalettes(main, 2);
@@ -168,11 +170,11 @@ test("a stage's palettes are the base, its 14 colors made into entries 1 to 42, 
   assert.equal(third[44][4], rgb555Of(raw(3, 1, 4)));
   // Its fade's last set over layer 0, and in STAGE 5 over both.
   const [faded0, faded1] = stagePalettes(main, 1, LAST_SKY_SET);
-  assert.equal(faded0[58][0], rgb555Of(raw(6, 8 * 8 + 1, 0)));
-  assert.equal(faded1[58][0], rgb555Of(raw(6, 1, 0)));
+  assert.equal(faded0[58][0], rgb555Of(raw(SKY + 1, 8 * 8 + 1, 0)));
+  assert.equal(faded1[58][0], rgb555Of(raw(SKY + 1, 1, 0)));
   assert.notEqual(faded0[58][0], faded1[58][0]);
   const [, fifth] = stagePalettes(main, 4, LAST_SKY_SET);
-  assert.equal(fifth[58][0], rgb555Of(raw(6, 8 * 8 + 1, 0)));
+  assert.equal(fifth[58][0], rgb555Of(raw(SKY + 4, 8 * 8 + 1, 0)));
   assert.throws(() => stagePalettes(main, 5), RangeError);
   assert.throws(() => stagePalettes(main, 0, 9), RangeError);
 });
