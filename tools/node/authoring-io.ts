@@ -4,13 +4,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { compileRunInputs, type Compilation } from '../authoring/compile-content.js';
 import { pathsUnder, splitContentPath, type ContentStore } from '../authoring/content-store.js';
-import {
-  contentWriter,
-  coursePath,
-  imageNameOfPath,
-  imagePath,
-  readContentPlaces,
-} from '../authoring/content-places.js';
+import { coursePath, imageNameOfPath, imagePath, readContentPlaces } from '../authoring/content-places.js';
 import { savedCourseDocument } from '../authoring/course-edits.js';
 import type { Json } from '../authoring/json-pointer.js';
 import { CONTENT_ROOT, openContent, openContentToRead } from './node-content-store.js';
@@ -209,27 +203,34 @@ export interface CourseContent extends Disposable {
 }
 
 /**
- * Open `content/` for the course command, before it reads its document: to write where its `--out` lies there, which is a
- * change of the content like any command's (`openContent`) and so only an author's, else to read. An `--out` elsewhere is
- * written alone.
+ * Open `content/` (or `root`, in its place) for the course command, before it reads its document: to write where its
+ * `--out` lies there, which is a change of the content like any command's (`openContent`), else to read. What it writes
+ * there is a course where that course lies (`coursePath`) and nothing else; and only an author's. An `--out` elsewhere
+ * is written alone.
  */
-export async function openCourseContent(out?: string): Promise<CourseContent> {
+export async function openCourseContent(out?: string, root: URL = CONTENT_ROOT): Promise<CourseContent> {
   const bytes = (document: Json) => new TextEncoder().encode(formatSavedJson(savedCourseDocument(document)));
-  const saved = out === undefined ? null : await pathInContent(out);
+  const saved = out === undefined ? null : await pathInContent(out, root);
   if (saved === null)
     return {
-      ...openContentToRead('npm run course'),
+      ...openContentToRead('npm run course', root),
       document: jsonFile,
       async write(document) {
         if (out !== undefined) await atomicWrite(path.resolve(out), bytes(document));
       },
     };
-  requireInput(
-    contentWriter(saved) === 'author',
-    '/arguments/--out',
-    `content/${saved} is written by the ${contentWriter(saved)} alone`,
-  );
-  const content = await openContent('npm run course', 'author');
+  const content = await openContent('npm run course', 'author', root);
+  try {
+    const place = coursePath(await readContentPlaces(content.store), courseFileId(saved));
+    requireInput(
+      saved === place,
+      '/arguments/--out',
+      `content/${saved} is no course's place: a course of that name lies at content/${place}`,
+    );
+  } catch (error) {
+    content[Symbol.dispose]();
+    throw error;
+  }
   return {
     ...content,
     document: jsonFile,
@@ -257,8 +258,8 @@ export async function outsideContent(file: string): Promise<string> {
  * path the file system resolves to, its existing part's symbolic links followed, so neither a name such as `..x` nor a
  * link finds a way in.
  */
-async function pathInContent(file: string): Promise<string | null> {
-  const within = path.relative(await realPath(fileURLToPath(CONTENT_ROOT)), await realPath(path.resolve(file)));
+async function pathInContent(file: string, root: URL = CONTENT_ROOT): Promise<string | null> {
+  const within = path.relative(await realPath(fileURLToPath(root)), await realPath(path.resolve(file)));
   return within === '..' || within.startsWith(`..${path.sep}`) || path.isAbsolute(within)
     ? null
     : within.split(path.sep).join('/');

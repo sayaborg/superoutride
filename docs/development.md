@@ -130,8 +130,8 @@ Every tool reads its arguments one way, through [`authoring-io`](../tools/node/a
 are refused naming the argument; a number is decimal (never `NaN`, `Infinity` or hex),
 finite and in the range its use names (whole where it counts); and an output (the course command's frames and report,
 `measure`'s trace, a road data dump or trace) never lies in `content/`, checked as the file system
-resolves the path, its symbolic links followed. The course command's edited document alone may, as a change of
-[`content/`](#reading-and-writing-content). Each is checked before
+resolves the path, its symbolic links followed. The course command's edited document alone may, at the place
+of the course it is named as (`content/courses/<id>.course.json`), as a change of [`content/`](#reading-and-writing-content). Each is checked before
 the tool writes anything, so a refused argument changes nothing and the diagnostic names why.
 
 The build and the command-line tools end an expected content or input error by printing its diagnostics as JSON alone
@@ -275,7 +275,8 @@ checks what its changes are made from and applies them.
   nothing is written), writes each new file beside its place, then sets each replaced or removed file aside as it takes
   its place, and marks the record applied before the files set aside go. A failure at any step puts back what was set
   aside and removes what was new. A process that ends part way leaves the record, which the next opening undoes, or
-  finishes once it was marked applied. Directories made for new files may stay.
+  finishes once it was marked applied; a record it does not know it refuses, touching nothing. Directories made for new
+  files may stay. A command applies one change set at a time.
 
 ### Course viewer
 

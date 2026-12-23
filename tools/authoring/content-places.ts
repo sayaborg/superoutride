@@ -1,7 +1,7 @@
 import { admit, AdmissionError } from '../../src/core/admission.js';
 import { ContentLoadError, requireLoaded } from '../../src/content/content-load-error.js';
 import { COURSE_TEXTS_PATH } from '../../src/content/course-texts.js';
-import { splitContentPath, type ContentStore } from './content-store.js';
+import { CONTENT_PATH, splitContentPath, type ContentStore } from './content-store.js';
 
 /**
  * The originals' place under `content/`: the original courses and pictures, which the road data tool raises from the
@@ -41,20 +41,27 @@ const ROOT_DIRECTORIES: ReadonlySet<string> = new Set([
   ...[ORIGINALS_PLACE, MEASURED_PLACE],
 ]);
 
-/** Refuse, each by its path, every file no directory of `content/` is for: nothing would read it. */
+/**
+ * Refuse, each by its path, every file no directory of `content/` is for, which nothing would read, and every one of a
+ * name no content has (`CONTENT_PATH`).
+ */
 export async function requireKnownPlaces(store: ContentStore) {
-  const strays = (await store.paths('')).filter((path) => {
+  const strays = (await store.paths('')).flatMap((path) => {
     const slash = path.indexOf('/');
-    return slash < 0 ? !ROOT_FILES.includes(path) : !ROOT_DIRECTORIES.has(path.slice(0, slash));
+    if (slash < 0 ? !ROOT_FILES.includes(path) : !ROOT_DIRECTORIES.has(path.slice(0, slash)))
+      return [{ path, message: 'Nothing reads this place under content/' }];
+    return CONTENT_PATH.test(path)
+      ? []
+      : [{ path, message: 'A path under content/ is of letters, digits, _, - and . alone' }];
   });
   if (strays.length)
     throw new ContentLoadError(
-      strays.map((path) => ({
+      strays.map(({ path, message }) => ({
         kind: 'input' as const,
         code: 'invalid_value',
         document: `content/${path}`,
         path: '',
-        message: 'Nothing reads this place under content/',
+        message,
       })),
     );
 }

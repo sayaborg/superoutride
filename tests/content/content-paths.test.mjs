@@ -97,6 +97,30 @@ test('a file in no place of content is refused by its path, and the system files
   }
 });
 
+// Whatever the name of a file, the listing of its directory and that of all below agree on it (T57).
+test('a file whose name no content has is listed as any other, and refused by its path', async () => {
+  const names = ['a copy.json', 'ア.json', 'a.json'];
+  const { store, remove } = await directoryOf([
+    ['music/.DS_Store', ''],
+    ['.git/config.json', ''],
+    ...names.map((name) => [`music/${name}`, '{}']),
+    ['misc/a copy.json', '{}'],
+  ]);
+  try {
+    assert.deepEqual(await store.list('music'), names.toSorted());
+    assert.deepEqual(await store.paths(''), ['misc/a copy.json', ...names.map((name) => `music/${name}`).toSorted()]);
+    await assert.rejects(requireKnownPlaces(store), ({ diagnostics }) => {
+      assert.deepEqual(
+        diagnostics.map(({ document }) => document),
+        ['content/misc/a copy.json', 'content/music/a copy.json', 'content/music/ア.json'],
+      );
+      return true;
+    });
+  } finally {
+    await remove();
+  }
+});
+
 test('the originals replace what the published listing holds, none of it read, and a listing that fails is said (T36)', async () => {
   const originals = await directoryOf([
     ['images/a.json', 'original a'],
