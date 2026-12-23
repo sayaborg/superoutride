@@ -323,6 +323,8 @@ export function runRules({ scenario, race, vehicle, competitors, setup, course, 
     present: competitors.filter((c) => c.present).map((c) => c.id),
     opponent: race.opponent?.id ?? null,
   });
+  // Where each rival in the run is, by ID.
+  const stations = () => new Map(race.rivals.filter((c) => c.present).map((c) => [c.id, c.actor.vehicle.course.s]));
   const finished = (c) => c.tally.finishSeconds !== null;
   return {
     step({ tick, ended }) {
@@ -337,7 +339,7 @@ export function runRules({ scenario, race, vehicle, competitors, setup, course, 
           position: playerPosition(race),
           field: field(),
           progress: competitors.map((c) => [c.progress.s, c.progress.acceptedFinishCount]),
-          rivalS: race.rivals.map((c) => c.actor.vehicle.course.s),
+          stations: stations(),
         };
       } else if (ending) {
         assert.equal(race.clock.elapsedSeconds, ending.seconds, 'race time moved after the ending');
@@ -397,12 +399,12 @@ export function runRules({ scenario, race, vehicle, competitors, setup, course, 
         assert.ok(playerSpeed < 0.05, `player still moving ${playerSpeed} m/s after the ending`);
         assert.ok(pastFinish > 0 && pastFinish <= runout, `player stopped ${pastFinish} m past the finish`);
       }
-      const rivalTravel = race.rivals.map((c, i) => c.actor.vehicle.course.s - ending.rivalS[i]);
-      if (expect.rivalsDrive)
-        assert.ok(
-          rivalTravel.every((d) => d > 0),
-          'the field stopped at the ending',
-        );
+      // How far each rival still in the run has gone since the ending; one gone from it had finished.
+      const rivalTravel = [...stations()].map(([id, s]) => [id, s - ending.stations.get(id)]);
+      if (expect.rivalsDrive) {
+        assert.ok(ending.stations.size > 0, 'no rival was in the run at the ending');
+        for (const [id, travel] of rivalTravel) assert.ok(travel > 0, `${id} stopped at the ending`);
+      }
       result = {
         ...(bestLapSeconds === undefined ? {} : { bestLapSeconds }),
         rules: {
@@ -412,7 +414,7 @@ export function runRules({ scenario, race, vehicle, competitors, setup, course, 
           position: ending.position,
           pastFinish: Number(pastFinish.toFixed(3)),
           playerSpeed: Number(playerSpeed.toFixed(3)),
-          rivalTravel: rivalTravel.map((d) => Number(d.toFixed(3))),
+          rivalTravel: Object.fromEntries(rivalTravel.map(([id, d]) => [id, Number(d.toFixed(3))])),
         },
       };
     },
