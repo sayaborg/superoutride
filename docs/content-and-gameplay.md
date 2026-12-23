@@ -1365,8 +1365,8 @@ lanes at 0.2 a kilometre, and XR600Rs driven hard on the racing line at 0.7 a ki
 former 2 a kilometre of XR600Rs and Wranglers weighing 3 and 1 in the same shares. The values are provisional.
 
 ARCADE TRIBUTE - SUPER HANG-ON is delivered on the same terms too (K, 2026-11-10), on its original courses: AFRICA,
-ASIA, AMERICA and EUROPE, in the original's order, each one run of its stages without rank limits and without a clock (`timeMargin: null`):
-its reference runs fall throughout, where rounding alone moves their times by hundreds of seconds. It is a one-make of the Honda NSR500 of 1984 (K, 2026-11-18; [Racing vehicles](racing-vehicles.md)): its
+ASIA, AMERICA and EUROPE, in the original's order, each one run of its stages with a margin of 1.35, without rank
+limits. It is a one-make of the Honda NSR500 of 1984 (K, 2026-11-18; [Racing vehicles](racing-vehicles.md)): its
 field is the original's eight NSR500s, the player last, in the bike grid's rearmost slot, in the machine's own RED/BLUE
 (`fixedColors`), with the original's seven rivals in front of it in its seven other liveries, YELLOW/BLACK,
 GREEN/YELLOW, BLACK/RED, SKY/PINK, NAVY/ORANGE, LIME/PURPLE and WHITE/GREEN from the front; and the riders the player
