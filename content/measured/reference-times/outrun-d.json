@@ -1,8 +1,8 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "7e4fb59bc2fc9a7c959f760eccebf9ef34b826c4e0c5b14ad4e054d79b9883ab",
-  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
+  "courseBuildSha256": "67d913857a8dc4213fef3549ed2daa09abad260869d7b83a8120728048263db4",
+  "procedureSha256": "cfef5607d6d3f79950d5e2acd6f949c59568ecc227fa310a57e431e23ab1d78f",
   "racingLinesSha256": "59ccb090e6457a9b3fb1398dadc5de37a1a38ea4cfb305d635c379c418f34daf",
   "crossings": [],
   "vehicles": [
@@ -14,7 +14,7 @@
         ["GATEWAY-CP", [93.43207460048744]],
         ["ALPS-CP", [88.75216502622533]],
         ["WHEAT FIELD-CP", [96.8833567994177]],
-        ["AUTOBAHN-CP", [83.73417495882904]]
+        ["AUTOBAHN-CP", [83.73417591548105]]
       ]
     },
     {

@@ -1,19 +1,19 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "c9f0e15ba06d1aaec7bb358029b29f68debacf0371bb9e842da497efa6869a30",
-  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
-  "racingLinesSha256": "8931889d8597ebcfc87f8a210821df877c068f84e3ac58e65c9bb66af803a275",
+  "courseBuildSha256": "54aff1454d936f881ac0371e648693258f2c6b458c27598591b35b6aca4eeeb1",
+  "procedureSha256": "cfef5607d6d3f79950d5e2acd6f949c59568ecc227fa310a57e431e23ab1d78f",
+  "racingLinesSha256": "aee0e728cb4cf7da96cecb75d8574a0d0f5df06b64e5e0d9c08736b07c2b31d6",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "FERRARI_F40_1988",
       "vehicleSha256": "3febe5dcf087c554f1acdcb734400bcc93428c8b3bcfee8a31bf074bf5a254dc",
-      "initialSeconds": 64.92391662366293,
+      "initialSeconds": 65.86030437136948,
       "after": [
-        ["new-york-CP", [61.374084238885075]],
-        ["washington-d-c-CP", [51.97860629973738]],
-        ["pittsburgh-CP", [59.90105530249602]]
+        ["new-york-CP", [65.73738340256482]],
+        ["washington-d-c-CP", [51.995976340518325]],
+        ["pittsburgh-CP", [59.9420591564909]]
       ]
     }
   ]

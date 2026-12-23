@@ -1,16 +1,16 @@
 {
   "format": "superoutride.reference-times",
   "version": 5,
-  "courseBuildSha256": "64eec44fa8908ffb5ddd81da529750f280ebd9c92861ddcd217add956fc4f013",
-  "procedureSha256": "d9b4feb6047a7b8a5da05f330c0c07acd454d14f51fc523d6299bd8fa1282d11",
+  "courseBuildSha256": "81c0f96e36830e29b0f843e9a1cbf6c7afef289677bd7199292561fd7a3c23c3",
+  "procedureSha256": "cfef5607d6d3f79950d5e2acd6f949c59568ecc227fa310a57e431e23ab1d78f",
   "racingLinesSha256": "3889342cf39767191f013aee4533b10777edbfa283a5fbb3a93702f88609c8b2",
   "crossings": [],
   "vehicles": [
     {
       "vehicleId": "MCLAREN_MP4_4",
       "vehicleSha256": "b71519f6a2ea5083cda4095dd633a937007614aa2ab252758c0795eb2f390620",
-      "initialSeconds": 68.41895711975107,
-      "after": [["monaco-GOAL", [65.50860689238951, 65.55634426004954, 65.61917960286436]]]
+      "initialSeconds": 68.42996614126363,
+      "after": [["monaco-GOAL", [65.53730281951553, 65.57525316543192, 65.63471623866107]]]
     }
   ]
 }
