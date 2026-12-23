@@ -262,13 +262,12 @@ async function writePicture(file: string, picture: ReturnType<typeof drawLayers>
   await writeFile(file, PNG.sync.write(png));
 }
 
-/** A place named to draw: `<stage>:<position>`, its stage of 1 to 5. */
-function places(value: string | undefined) {
-  if (value === undefined) return [];
-  return value.split(',').map((place) => {
-    const [stage, position] = place.split(':').map(Number);
-    if (!(Number.isInteger(stage) && stage! >= 1 && stage! <= STAGES && Number.isInteger(position) && position! >= 0))
-      throw inputError('/--draw', `A place to draw is <stage 1 to ${STAGES}>:<position>, not ${place}`);
+/** The places `--draw` names, each `<stage>:<position>`: its stage of 1 to 5, its position within it by `stageEnd`. */
+function places(value: string | undefined, main: Uint8Array) {
+  return (value?.split(',') ?? []).map((place) => {
+    const [, stage, position] = (/^([1-9]):(\d+)$/.exec(place) ?? []).map(Number);
+    if (!(stage! <= STAGES && position! <= stageEnd(main, stage! - 1)))
+      throw inputError('/--draw', `A place to draw is <stage 1 to ${STAGES}>:<position within it>, not ${place}`);
     return { stage: stage! - 1, position: position! };
   });
 }
@@ -294,7 +293,7 @@ export const ROW_TICKS_COMMANDS: RoadDataCommands = Object.freeze({
       const only = options.has('--stage')
         ? numberOption(options, '--stage', { whole: true, min: 1, max: STAGES }, 1) - 1
         : null;
-      const drawn = places(options.get('--draw'));
+      const drawn = places(options.get('--draw'), main);
       requireInput(
         only === null || !drawn.length,
         '/--draw',

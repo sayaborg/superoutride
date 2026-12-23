@@ -104,7 +104,8 @@ export interface Keeps {
 /**
  * The step δ least in ½ δᵀ H δ + fᵀ δ where A δ = −a and G δ ≥ −g: the equalities and the inequalities held as
  * equalities solved in one KKT system, the inequality its step breaks most held next, and one held whose multiplier
- * pulls the wrong way let go, until neither is, at most `ACTIVE_CHANGES` times; undefined where a system is singular.
+ * pulls the wrong way let go, until neither is, at most `ACTIVE_CHANGES` times; undefined where a system is singular or the changes run
+ * out.
  */
 function activeStep(
   h: readonly Float64Array[],
@@ -116,7 +117,6 @@ function activeStep(
 ): Float64Array | undefined {
   const n = f.length;
   const held: number[] = [];
-  let delta: Float64Array | undefined;
   for (let change = 0; change <= ACTIVE_CHANGES; change++) {
     const rows = [...a, ...held.map((k) => g[k]!)];
     const values = [...av, ...held.map((k) => gv[k]!)];
@@ -132,7 +132,7 @@ function activeStep(
     });
     const solved = solveLinear(system, Float64Array.from([...Array.from(f, (v) => -v), ...values.map((v) => -v)]));
     if (!solved) return undefined;
-    delta = solved.subarray(0, n);
+    const delta = solved.subarray(0, n);
     // The inequality the step breaks most, held next.
     let worst = -1;
     let most: number = BROKEN;
@@ -155,11 +155,12 @@ function activeStep(
     if (loose < 0) return delta;
     held.splice(loose, 1);
   }
-  return delta;
+  return undefined;
 }
 
 /**
- * A solve's end: where it ends, its iterations, and whether its iterations' limit ended it rather than its own stop.
+ * A solve's end: where it ends, its iterations, and whether it ended short of an answer: its iterations run out, or no
+ * step from where it stands, or not even that place, brought onto its constraints.
  */
 export interface Solved {
   readonly x: Float64Array;
@@ -170,8 +171,8 @@ export interface Solved {
 /**
  * The x near `x0` least in half the squares of `residuals` where `constraints` are 0: damped Gauss–Newton steps each
  * meeting the constraints' linearization, each brought back onto them by `restore` before its cost is weighed. It ends
- * where a step lowers the cost by at most its tolerance's share or no step lowers it; a solve that runs its iterations
- * out is limited, its x no answer.
+ * where a step lowers the cost by at most its tolerance's share or no step lowers it; a solve `limited` has
+ * no answer in its x.
  */
 export function constrainedLeastSquares(
   residuals: Linearized,
@@ -180,8 +181,9 @@ export function constrainedLeastSquares(
   options: LeastSquaresOptions,
   keeps?: Keeps,
 ): Solved {
-  const n = x0.length;
-  let x = restore(constraints, x0, keeps) ?? Float64Array.from(x0);
+  const start = restore(constraints, x0, keeps);
+  let met = start !== undefined;
+  let x = start ?? Float64Array.from(x0);
   let cost = halfSquares(residuals(x, false).values);
   let damping: number = DAMPING;
   // Once where its feasibility holds, the solve steps only where it still does.
@@ -198,7 +200,7 @@ export function constrainedLeastSquares(
     const keptRows = kept
       ? Array.from({ length: kept.values.length }, (_, k) => Float64Array.from(kept.columns!, (col) => col[k]!))
       : [];
-    let taken = false;
+    let [taken, weighed] = [false, false];
     while (!taken && damping <= CEILING) {
       const h = normal.map((row, i) => {
         const out = Float64Array.from(row);
@@ -213,17 +215,17 @@ export function constrainedLeastSquares(
           Float64Array.from(x, (v, i) => v + delta[i]!),
         );
       const ok = next && (!feasible || keeps!.feasible(next));
+      weighed ||= !!ok;
       const nextCost = ok ? halfSquares(residuals(next, false).values) : Infinity;
       if (ok && nextCost < cost) {
         const fell = cost - nextCost;
-        [x, cost, taken] = [next, nextCost, true];
+        [x, cost, taken, met] = [next, nextCost, true, true];
         feasible ||= keeps?.feasible(x) ?? false;
         damping = Math.max(damping * FALL, FLOOR);
         if (fell <= options.costTolerance * cost) return { x, steps: iteration + 1, limited: false };
       } else damping *= GROW;
     }
-    if (!taken) return { x, steps: iteration + 1, limited: false };
+    if (!taken) return { x, steps: iteration + 1, limited: !(met && weighed) };
   }
-  void n;
   return { x, steps: options.iterations, limited: true };
 }
