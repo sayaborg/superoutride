@@ -163,29 +163,21 @@ const roadPicture = (pieces: ReturnType<typeof piecesAcross>, bodyPen: number): 
 ];
 
 /**
- * A pit lane's centre, metres right of P, at its knots on the lap as laid (`station`): road B's centre lies its half
+ * A pit lane's centre, metres right of P, on the lap as laid (`station`): road B's centre lies its half
  * width `half` and its profile (`lateral` metres a unit) left of road A's, every `KNOT_SAMPLES`th sample's at its first
- * position, its last its profile's end, where it is 0.
+ * position, its last its profile's end, where it is 0; and the most the centre straight between those knots departs from
+ * its samples (`departs`, metres).
  */
 function pitLaneKnots(pit: PitLane, station: (p: number) => number, half: number, lateral: number) {
-  const count = pit.samples.length;
-  const at = Array.from({ length: Math.ceil(count / KNOT_SAMPLES) }, (_, k) => k * KNOT_SAMPLES);
-  return [...at, count].map((k) => {
-    const p = pit.from + k * PROFILE_POSITIONS;
-    return [station(p), micrometre(-(half + (pit.samples[k] ?? 0) * lateral))] as [number, number];
-  });
-}
-
-/** The most a profile read straight between its knots departs from it read straight between its samples, units. */
-function profileDeparts(samples: readonly number[]) {
-  const value = (k: number) => samples[k] ?? 0;
-  let most = 0;
-  for (let k = 0; k < samples.length; k++) {
-    const k0 = k - (k % KNOT_SAMPLES);
-    const k1 = Math.min(k0 + KNOT_SAMPLES, samples.length);
-    most = Math.max(most, Math.abs(value(k0) + ((value(k1) - value(k0)) * (k - k0)) / (k1 - k0) - value(k)));
-  }
-  return most;
+  const points = [...pit.samples, 0].map((sample, k): [number, number] => [
+    station(pit.from + k * PROFILE_POSITIONS),
+    -(half + sample * lateral),
+  ]);
+  const knots = points
+    .filter((_, k) => k % KNOT_SAMPLES === 0 || k === pit.samples.length)
+    .map(([s, centre]): [number, number] => [s, micrometre(centre)]);
+  const line = straightThrough(knots);
+  return { knots, departs: Math.max(...points.map(([s, centre]) => Math.abs(line.at(s) - centre))) };
 }
 
 /**
@@ -525,7 +517,7 @@ export function continentalCircusCourses(set: RomSet) {
   const pitLane = picture.pitLane;
   const roadBGroups = roadB(main).map((w) => attributeOf(w).group);
   const levels = pitLaneLevels(main, attributes.openWords);
-  const pitDeparts = Math.max(...laps.flatMap((l) => l.pits.map((p) => profileDeparts(p.samples))), 0);
+  const pitDeparts: number[] = [];
   const accountCourses: AccountCourse[] = [];
   const courses = laps.map(({ id, c, name, lap, laid, station, heights, zones, pits, things, screenBands }) => {
     const { length } = laid;
@@ -610,10 +602,11 @@ export function continentalCircusCourses(set: RomSet) {
     // to nothing (`drawnIntervals`), a place's colors in its word's group by its place, of no material.
     const roadBPieces = piecesAcross(pitLane);
     const pictures = [roadPicture(roadAPieces, picture.bodyPen), roadPicture(roadBPieces, pitLane.bodyPen)];
-    const pitLines = pits.map((pit, j) => ({
-      id: `pit-lane-${j + 1}`,
-      knots: pitLaneKnots(pit, station, pitLane.halfMetres, lateral),
-    }));
+    const pitLines = pits.map((pit, j) => {
+      const { knots, departs } = pitLaneKnots(pit, station, pitLane.halfMetres, lateral);
+      pitDeparts.push(departs);
+      return { id: `pit-lane-${j + 1}`, knots };
+    });
     const pitStrips = pitLines.flatMap(({ id: line, knots }) => {
       const centre = straightThrough(knots);
       const edgesAt = (s: number) => pictures.map((p, r) => p.map((e) => (r === 0 ? e.at : centre.at(s) + e.at)));
@@ -831,7 +824,7 @@ export function continentalCircusCourses(set: RomSet) {
       pitLane: {
         half: round3(pitLane.halfMetres),
         lines: pitLane.lines.map((l) => [round3(l.from), round3(l.to)]),
-        departs: Number((pitDeparts * lateral).toPrecision(3)),
+        departs: Number(Math.max(...pitDeparts).toPrecision(3)),
       },
       courses,
     },

@@ -15,12 +15,6 @@ import { FIXED_WIDTH, thingSight } from './top-speed-things.js';
 /** The records a thing is spawned ahead of the camera (S 0x65C6). */
 const SPAWN_AHEAD = 5;
 
-/** A hit about the lateral `lateral` (P 0x8000). */
-export interface PlacedHit {
-  readonly hit: TopSpeedHit;
-  readonly lateral: number;
-}
-
 interface Spawned {
   /** The record it is put out by, along its road, its positions into it and its lateral (P 0x8000). */
   readonly record: number;
@@ -117,14 +111,14 @@ export function topSpeedSpawning({ sub, colorSet, art }: TopSpeedReads) {
 
 /** The hits of no picture of a road's things `things`, each by the thing its record stands at its station across P. */
 export function postsOf(things: readonly SpawnedThing[]) {
-  const standing = things.filter((t) => t.kind === 'standing' || t.kind === 'mouth');
-  const posts = new Map<SpawnedThing, PlacedHit[]>();
+  const standing = things.filter((t) => t.kind === 'standing');
+  const posts = new Map<StandingThing, PostThing[]>();
   for (const post of things.filter((t) => t.kind === 'post')) {
     const gate = standing.find(
       (t) => t.record === post.record && t.ahead === post.ahead && t.lateral < P !== post.lateral < P,
     );
     if (!gate) throw contractUnmet(`TOP SPEED's hit of no picture at record ${post.record} has no thing across P`);
-    posts.set(gate, [...(posts.get(gate) ?? []), { hit: post.hit, lateral: post.lateral }]);
+    posts.set(gate, [...(posts.get(gate) ?? []), post]);
   }
   return posts;
 }
