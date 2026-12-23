@@ -237,10 +237,10 @@ objects (160 found no free object), ASIA 1619 (346), AMERICA 2253 (329) and EURO
 
 ## SUPER HANG-ON's courses
 
-`npm run road-data -- super-hang-on-course` ([Development](development.md#road-data-commands)) writes the four LINEAR
+The conversion ([Development](development.md#road-data-commands)) makes the four LINEAR
 courses, `super-hang-on-africa` (AFRICA), `super-hang-on-asia` (ASIA), `super-hang-on-america` (AMERICA) and
 `super-hang-on-europe` (EUROPE), at its conversion version (`SUPER_HANG_ON_CONVERSION_VERSION`), the pictures their
-objects show and their skies, or with `--check` fails where one differs; it reports the metres a position and a unit
+objects show and their skies; it reports the metres a position and a unit
 (`metresAPosition`, `metresAUnit`) and each course's Sections, length, objects, runs, elements, its plan's distance from
 its table's line (`positionDrift`) and its grades:
 

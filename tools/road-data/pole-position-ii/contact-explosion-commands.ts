@@ -74,17 +74,18 @@ export const CONTACT_EXPLOSION_COMMANDS: RoadDataCommands = Object.freeze({
         })),
       ];
       const saved = new Set(await content.store.paths(''));
-      const changed: string[] = [];
-      for (const { path, bytes } of drawn)
-        if (!saved.has(path) || !Buffer.from(bytes).equals(await content.store.read(path))) changed.push(path);
-      const told = { zips, ...explosionReport(explosion), checked: check, changed };
+      const changed: typeof drawn = [];
+      for (const file of drawn)
+        if (!saved.has(file.path) || !Buffer.from(file.bytes).equals(await content.store.read(file.path)))
+          changed.push(file);
+      const told = { zips, ...explosionReport(explosion), checked: check, changed: changed.map(({ path }) => path) };
       if (!content.apply) {
         yield { ok: !changed.length, ...told };
         return;
       }
       const encoder = encoderVersion();
       const sound = await aac(SOUND, explosionSound(), RATE, { encodedRate: RATE, bitrate: '128k' });
-      await content.apply([...drawn, { path: SOUND, bytes: sound }]);
+      await content.apply([...changed, { path: SOUND, bytes: sound }]);
       yield { ok: true, ...told, encoder, sound: SOUND };
     },
     [POLE_POSITION_II_ROMS],

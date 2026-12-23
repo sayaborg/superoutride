@@ -6,17 +6,17 @@
  */
 import { courseImageNames, type CourseDocument } from '../../src/course/course-document.js';
 import { namingSources } from './shared/conversion-errors.js';
-import { conversionName, ORIGINALS } from './originals-register.js';
-import { command, readSource, type RoadDataCommands } from './road-data-commands.js';
+import { conversionName, ORIGINALS, type RegisteredOriginal } from './originals-register.js';
+import { command, readSource, zipOptions, type RoadDataCommands, type RoadDataOptions } from './road-data-commands.js';
 import {
   authoredMaterials,
   concludeOriginals,
-  conversionCommand,
   originalsContent,
   outputsDiagnostics,
   raise,
   settleOutputs,
   told,
+  type OriginalsContent,
 } from './original-outputs.js';
 import { tableKey } from './shared/sprite-rules.js';
 
@@ -40,15 +40,48 @@ const changedCourses = (courses: ReadonlyMap<string, CourseDocument>, changed: R
     )
     .map(([id]) => id);
 
+/** `original` raised from its zips and compared with the committed files of `store`; it writes nothing. */
+async function compared(
+  { conversion, source }: RegisteredOriginal,
+  options: RoadDataOptions,
+  store: OriginalsContent['store'],
+  materials: Awaited<ReturnType<typeof authoredMaterials>>,
+) {
+  const { zips, set } = await readSource(source, options);
+  const { outputs, courses, report } = await raise(conversion, set, materials);
+  const settled = await settleOutputs(outputs, store);
+  /** Its result's line: its report and what differs, for a check a failure naming each file. */
+  const line = (check: boolean) => {
+    const diagnostics = check ? outputsDiagnostics(settled) : [];
+    return diagnostics.length
+      ? { ok: false, outputs: told(settled), diagnostics }
+      : { ok: true, zips, ...report, outputs: told(settled) };
+  };
+  return { outputs, courses, settled, line };
+}
+
 /**
  * The originals' commands ([Road data commands](../../docs/development.md#road-data-commands)): each conversion's own,
- * `<original>-course`, from the register; `originals`, raising them all; and `account`.
+ * `<original>-course`, from the register, comparing its outputs alone; `originals`, raising them all, the one that writes
+ * them; and `account`.
  */
 export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
   ...Object.fromEntries(
     ORIGINALS.map((original) => {
-      const name = conversionName(original);
-      return [name, conversionCommand(name, original.conversion, original.source)];
+      const { source } = original,
+        name = conversionName(original);
+      return [
+        name,
+        command(
+          zipOptions(source),
+          async function* (options) {
+            using content = await originalsContent(name, true);
+            const materials = await authoredMaterials(content.store);
+            yield (await compared(original, options, content.store, materials)).line(true);
+          },
+          [source],
+        ),
+      ];
     }),
   ),
   originals: command({ '--check': 'flag' }, async function* (options) {
@@ -64,12 +97,9 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
       changed: string[] = [],
       pictures: string[] = [];
     for (const original of ORIGINALS) {
-      const { conversion, source } = original,
-        name = conversionName(original);
+      const name = conversionName(original);
       try {
-        const { zips, set } = await readSource(source, new Map());
-        const { outputs, courses, report } = await raise(conversion, set, materials);
-        const settled = await settleOutputs(outputs, content.store);
+        const { outputs, courses, settled, line } = await compared(original, new Map(), content.store, materials);
         for (const place of outputs.paths) writers.set(place, [...(writers.get(place) ?? []), name]);
         // K's table judges pictures some original draws: an image written or a piece a joined one draws.
         for (const piece of [...outputs.paths.flatMap((place) => IMAGE.exec(place)?.[1] ?? []), ...outputs.pieces])
@@ -78,12 +108,10 @@ export const ORIGINALS_COMMANDS: RoadDataCommands = Object.freeze({
         const touched = new Set(settled.writes.keys());
         changed.push(...changedCourses(courses, touched));
         pictures.push(...[...touched].filter((place) => IMAGE.test(place)));
-        const diagnostics = check ? outputsDiagnostics(settled) : [];
-        if (diagnostics.length) yield { ok: false, command: name, outputs: told(settled), diagnostics };
-        else yield { ok: true, command: name, zips, ...report, checked: check, outputs: told(settled) };
+        yield { command: name, ...line(check) };
       } catch (error) {
         failed.push(name);
-        yield { ok: false, command: name, diagnostics: diagnosticsOf(namingSources(error, [source])) };
+        yield { ok: false, command: name, diagnostics: diagnosticsOf(namingSources(error, [original.source])) };
       }
     }
     const concluded = await concludeOriginals({ failed, writers, writes, drawn, changed }, content);

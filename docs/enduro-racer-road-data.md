@@ -217,10 +217,9 @@ the tile palettes.
 
 ## ENDURO RACER's course
 
-`npm run road-data -- enduro-racer-course` ([Development](development.md#road-data-commands)) writes the LINEAR course
+The conversion ([Development](development.md#road-data-commands)) makes the LINEAR course
 `enduro-racer` (ENDURO RACER), at its conversion version (`ENDURO_RACER_CONVERSION_VERSION`), the pictures its
-objects show and its skies, or with `--check`
-fails where one differs; it reports the metres a position and a unit, the cross-section, its runs, elements, plan's
+objects show and its skies; it reports the metres a position and a unit, the cross-section, its runs, elements, plan's
 distance from its table's line (`positionDrift`) and turn, the tightest arc, the checkpoints, the finish, the road past it,
 the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#enduro-racers-objects)):
 

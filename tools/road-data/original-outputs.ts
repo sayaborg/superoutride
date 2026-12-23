@@ -1,12 +1,11 @@
 /**
  * What a conversion writes ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)):
- * the files it raises from the ROMs, each by its path in the originals' place, saved or compared together.
+ * the files it raises from the ROMs, each by its path in the originals' place, compared, and saved all together.
  */
 import { openContent, openContentToRead, type OpenContent } from '../node/node-content-store.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { ORIGINALS_PLACE } from '../authoring/content-places.js';
-import type { RomSet, RomSource } from './shared/rom-set.js';
-import { command, readSource, zipOptions, type RoadDataCommand } from './road-data-commands.js';
+import type { RomSet } from './shared/rom-set.js';
 import { originalFile, OriginalOutputs, type Conversion } from './shared/conversion.js';
 import { takeFootShadows } from './shared/foot-shadows.js';
 import { clearGrids } from './shared/clear-grids.js';
@@ -95,21 +94,6 @@ export async function settleOutputs(outputs: OriginalOutputs, store: ContentStor
   return Object.freeze({ files: outputs.paths.length, changed, missing, writes });
 }
 
-/**
- * The originals' place made what every check found it should be: each file of `writes` written and each of `removals`
- * removed, as one change set, all or none.
- */
-function writeOriginals(
-  apply: OpenContent['apply'],
-  writes: ReadonlyMap<string, Uint8Array>,
-  removals: readonly string[] = [],
-) {
-  return apply([
-    ...[...writes].map(([place, bytes]) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes })),
-    ...removals.map((place) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes: null })),
-  ]);
-}
-
 /** What a settlement tells: its counts and the files changed and missing, without their bytes. */
 export const told = ({ files, changed, missing }: OutputsSettled) => ({ files, changed, missing });
 
@@ -156,10 +140,11 @@ const COURSE = /^courses\/(.+)\.course\.json$/;
 /**
  * The originals raised, judged once ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)):
  * a raise is sound when every conversion ran, no two write one file and K's table (`judged`, its pictures' ids) judges
- * only pictures some original draws. What is not sound is a fault and nothing is written. A sound raise is written,
- * the place made exactly its outputs, a file no conversion writes removed; for a check, nothing is written and it is
- * ok only where the place already is so, each file that differs, is missing or is extra named. A course changed or
- * removed is named, and a raise written that did either asks for the measuring again.
+ * only pictures some original draws. What is not sound is a fault and nothing is written. A sound raise makes the place
+ * exactly its outputs, each file of `writes` written and each no conversion writes removed, as one change set, all or
+ * none; where the place already is so nothing is `written`. For a check, nothing is written and it is ok only where the
+ * place already is so, each file that differs, is missing or is extra named. A course changed or removed is named, and
+ * a raise written that did either asks for the measuring again.
  */
 export async function concludeOriginals(
   raised: Raised,
@@ -187,12 +172,16 @@ export async function concludeOriginals(
   ];
   const sound = ran && faults.length === 0;
   const differences = check && extra ? outputsDiagnostics({ changed: [], missing: [] }, extra) : [];
-  const written = sound && !check;
-  if (written) await writeOriginals(apply, writes, extra!);
+  const changes = [
+    ...[...writes].map(([place, bytes]) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes })),
+    ...(extra ?? []).map((place) => ({ path: `${ORIGINALS_PLACE}/${place}`, bytes: null })),
+  ];
+  const written = sound && !check && changes.length > 0;
+  if (written) await apply(changes);
   const diagnostics = [...faults, ...differences];
   const changedCourses = [...changed, ...(extra ?? []).flatMap((place) => COURSE.exec(place)?.[1] ?? [])].sort();
   return {
-    ok: sound && (!check || (writes.size === 0 && differences.length === 0)),
+    ok: sound && (!check || changes.length === 0),
     checked: check,
     written,
     failed,
@@ -202,25 +191,3 @@ export async function concludeOriginals(
     ...(diagnostics.length ? { diagnostics } : {}),
   };
 }
-
-/**
- * A conversion's command, taking `--check` and the zips of the original whose ROMs it reads (`source`): its outputs
- * compared, then those that differ written together (`writeOriginals`), or with `--check` none, and its report with what
- * changed; a check that differs fails naming every file.
- */
-export const conversionCommand = (name: string, conversion: Conversion, source: RomSource): RoadDataCommand =>
-  command(
-    { ...zipOptions(source), '--check': 'flag' },
-    async function* (given) {
-      const check = given.has('--check');
-      using content = await originalsContent(name, check);
-      const { zips, set } = await readSource(source, given);
-      const { outputs, report } = await raise(conversion, set, await authoredMaterials(content.store));
-      const settled = await settleOutputs(outputs, content.store);
-      const diagnostics = check ? outputsDiagnostics(settled) : [];
-      if (diagnostics.length) throw Object.assign(new Error('The conversion differs'), { diagnostics });
-      if (content.apply) await writeOriginals(content.apply, settled.writes);
-      yield { ok: true, zips, ...report, checked: check, outputs: told(settled) };
-    },
-    [source],
-  );

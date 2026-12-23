@@ -11,7 +11,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 - its directory of modules, `tools/road-data/<original>/` ([the map](../original-road-data.md#the-tools-layers)): its ROM set's source
   (`<original>-rom`, its `RomSource`), its readers and conversion, and its research commands, if any
   (`<original>-commands`);
-- its conversion command, `<original>-course`, with its `--check` ([Road data commands](../development.md#road-data-commands)),
+- its conversion command, `<original>-course`, which compares its files ([Road data commands](../development.md#road-data-commands)),
   which its entry in the register makes;
 - its chapter, `<original>-road-data.md`, naming its ROM set, whose ROMs' CRC-32s and conversion's version its
   modules hold;
@@ -134,4 +134,4 @@ Besides what its conversion writes, a raised original holds these in the reposit
 
 - A course's identity is [Content and gameplay](../content-and-gameplay.md#compiled-identity-and-project-publication)'s;
   the checks before handing over are [AGENTS](../../AGENTS.md)'s and the [rules of the originals](../original-road-data.md#rules-of-the-originals)'
-  (every original's `--check`).
+  (`originals --check`).

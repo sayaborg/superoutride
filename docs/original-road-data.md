@@ -265,12 +265,12 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   their published method in this project's names and structure. No other emulator's or port's name, code or link
   enters the repository (MAME may be named).
 - **Conversions.** CI has no ROM, so a conversion's results are committed as course documents and images. A conversion
-  is deterministic: its command raises them from the ROMs locally, and with `--check` fails where one differs from the
+  is deterministic: its command raises them from the ROMs locally, and fails where one differs from the
   committed. Each original's ROM table (`<original>-rom`) holds its ROMs' names and CRC-32s, and its course module its
   conversion's version: they are their one record, which the dumps and the courses copy and the chapter names but does
   not repeat. A PR changing a conversion raises its version, and a PR changing a shared part says which course of
   which original changes, and by how much.
-  Before each PR every original's `--check` passes on the local ROMs.
+  Before each PR `originals --check` passes on the local ROMs.
 - **One hardware.** The originals are ported to one hardware of their time that never was (K, 2026-10-28): it has
   one specification, what differs between originals is taken up by the conversion, by rules alike for every original,
   and no original gets hardware of its own. The design's beauty, concision and freedom from exceptions come first, even
@@ -295,13 +295,13 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   reason, the shared ones in [Shared constants](#shared-constants) and one module, each original's in its chapter and
   one module of its own; the fewer they are, the better. A rule covers every case of its kind: none is made for a
   stage, a course, an overpass or a picture, and one found so is made general or removed by the PR that touches it.
-  Where making a part shared changes a course (`--check` differs), the PR mends a copy that had drifted from the ROM,
+  Where making a part shared changes a course (its files differ), the PR mends a copy that had drifted from the ROM,
   keeps a difference the ROM holds as that original's value, and asks K where it cannot tell which. The vertical rules
   (`VERTICAL_RULES`: the least radii and the grade limit) and each original's scale across are K's to adjust until the end, every course they reach (K,
   2026-11-06): a PR changing one raises the version of each conversion it moves.
 - **The canon's inputs.** Beyond the ROMs and the constants, a canon depends on three of this game's definitions and,
   for a course with a model, on its model and its lap's answer, each read where the conversion runs, so that changing
-  one changes what `--check` compares. The definitions are this game's camera (`CAMERA_DEFINITION`: its focal length,
+  one changes what a command compares. The definitions are this game's camera (`CAMERA_DEFINITION`: its focal length,
   horizon row and height, through the [grades' pieces](#profile-from-the-originals-screen), its distance behind the
   player, through a course's entry, and its centre column, through the skies' facing); each form's grid body
   (`GRID_BODIES`, through [the grid](#the-grid)); and the least radius a lane keeps (`leastLaneRadius`, through the
@@ -315,7 +315,7 @@ Every original is raised from its ROMs by these rules (K, 2026-10-18 to 2026-10-
   `kind`, `maxLaps` and `bearing`, and each Section's `plan`, `profile`, `lanes`, `centerLane`,
   `centerLateral`, `boundaries`, `strips`, `gates` and `exit`. The extract is its pictures and their
   placements: each Section's `sprites` and `environments`. Raising a course again writes it from the ROMs alone, and
-  `--check` compares every byte (`OriginalOutputs.course`). A name is read from its original's ROMs where the original
+  a command compares every byte (`OriginalOutputs.course`). A name is read from its original's ROMs where the original
   shows it as text, and is otherwise a constant with its reason. A course's `maxLaps` is the laps its original runs it
   (K, 2026-10-30): a non-circuit's 1, the course format's rule; `bearing` is 0 (`BEARING`). The extract is faithful, so raising it
   again gives it unchanged; a product course corrects pictures and placements or draws them again, never an original
@@ -1918,21 +1918,21 @@ originals'](#the-originals), MAME's sets, whose ROMs and CRC-32s are each origin
 
 `npm run road-data -- originals` ([Development](development.md#road-data-commands)) runs every original's conversion in
 the register's order, each finding its zips in its ROM directory. A conversion takes its original's ROM set alone
-and gives its outputs and its report (`Conversion`); its command reads the zips, which its report names, and saves or
-compares the outputs. A conversion's outputs are the files it writes, whatever their names: its courses, the boards and
+and gives its outputs and its report (`Conversion`); its command reads the zips, which its report names, and compares
+the outputs. A conversion's outputs are the files it writes, whatever their names: its courses, the boards and
 pictures their objects show and its skies, each by its path in the originals' place, `content/originals/`
 (`conversion`); a course is the format's document, its Positions normalized, as the course format admits it. One part settles them all (`original-outputs`): it compares
-every output with its committed file and names every one that differs or is missing; only then are those that differ
-written, together, as every command writes `content/` ([Development](development.md#reading-and-writing-content)), or with `--check`
-none.
-Each conversion's command reports so in one form: its result with its outputs' count and the changed and missing ones.
+every output with its committed file and names every one that differs or is missing. An original's own command writes
+nothing: it fails where one does. `originals` alone writes, once every original is raised, those that differ,
+together, as every command writes `content/` ([Development](development.md#reading-and-writing-content)), or with
+`--check` none. Both report a conversion in one form: its result with its outputs' count and the changed and missing ones.
 
 `originals` judges the raise once (`concludeOriginals`): it is sound when every conversion has run, none has failed,
 no two write one file (each such file is named with both) and K's table judges only pictures some original draws (each
 stale judgement named). A raise that is not sound writes nothing and fails, with `--check` or without: what a check
 fails on, a write fails on too, but for the differences writing mends. A sound raise makes the originals' place
-exactly their outputs: a file in it that none writes is removed, or with `--check` named; an original's own command
-cannot tell another's files, so `originals` alone looks. Each conversion's result is one line of JSON; one that fails (a zip missing, a set refused, an output
+exactly their outputs, writing nothing (`written` false) where it already is so: a file in it that none writes is
+removed, or with `--check` named. Each conversion's result is one line of JSON; one that fails (a zip missing, a set refused, an output
 differing) is reported on its line and the rest still run, and the command then ends with a failure. The last line
 says whether it wrote, and names the files no conversion writes and the courses whose document or pictures changed,
 whose identities may change with them: their measured products are made again with `npm run measure -- generate`
