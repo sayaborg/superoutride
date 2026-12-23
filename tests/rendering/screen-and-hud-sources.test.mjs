@@ -44,9 +44,10 @@ test('a contained source keeps a pixel each way however thin, and a source of no
   );
 });
 
-test('a HUD picture source that leaves no frame an opaque pixel is refused by name', async () => {
+test("a steering wheel's source that shows no rim is refused by name", async () => {
   await assert.rejects(
-    drawHudPictures(storeWith({ 'hud-picture-sources/prototipo.png': png(8, 8, [0, 0, 0, 0]) }), PNG),
-    refusedAt('content/hud-picture-sources/prototipo.png'),
+    drawHudPictures(storeWith({ 'hud-picture-sources/prototipo.png': png(8, 8, [255, 255, 255, 255]) }), PNG),
+    (error) =>
+      refusedAt('content/hud-picture-sources/prototipo.png')(error) && /no rim/.test(error.diagnostics[0].message),
   );
 });

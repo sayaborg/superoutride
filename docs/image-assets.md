@@ -356,7 +356,8 @@ texel-centre coordinates; `dither` chooses the nearest colors (`none`), an order
 
 Without `anchor.y` the picture stands on its crop's bottom edge. `mask` rectangles are applied in order: a hidden pixel keeps its color and
 takes alpha zero, and a shown one gets its source alpha back. `palettes.colors` names one or more palettes of 16 slots:
-`palettes.default` names the one the source is normalized with, and the others color the same slots otherwise; their order means nothing. Null
+`palettes.default` names the one the source is normalized with, and the others color the same slots otherwise; their order means nothing. Slots of
+one color in the default are one color in every other: the source draws the first of them alone. Null
 chooses one, `original`, of 15 colors by the color rule ([Candidate palettes](#candidate-palettes)) on each import.
 
 **Import.** The masked source is normalized as [External source normalization](#external-source-normalization)
@@ -2089,30 +2090,29 @@ are pictures K generated and holds the rights to. `npm run hud-tiles`
 **Recipes.** `superoutride.hud-picture-recipes`:
 
 ```text
-{format, version, size: 48, colors: 15, supersampling: 10, alphaThreshold: 0.5,
- steeringWheel: {white, openingRadius, erosion, rimLeather: {radius, saturation, exponent, scale},
-                 edgeAngles, outerSmoothing, innerSmoothing},
+{format, version,
  pictures: {<name>: {kind: "steeringWheel", rimCentre: [x, y], hubOffset: [x, y], gamma}
                   | {kind: "topBridge", centre: [x, y]}, ...}}
 ```
 
-The recipes name exactly the text tiles' HUD pictures, whose frames and turning the generator follows. Each picture is
-`size` pixels square, the text tiles' 48, in `colors` colors and transparency: a palette of its own, shared by all its
+The recipes name exactly the text tiles' HUD pictures, whose frames and turning the generator follows, and hold what
+differs between them; how every one is drawn is the generator's (`tools/graphics/hud-pictures.ts`). Each picture is
+48 pixels square, in 15 colors and transparency: a palette of its own, shared by all its
 frames and saved as RGB555. `kind` says how its source is read. Coordinates are source pixels from the top-left
 corner.
 
 **Steering wheels.** A source shows the wheel squarely from the driver, upright, on white; its rim's outer diameter,
-350 mm, fills the picture. The background is the white (every channel at least `white`) that a disk of
-`openingRadius` fits in, grown back through the white it touches, so the white around the wheel, between the rim and
+350 mm, fills the picture. The background is the white (every channel at least 247) that a disk of
+radius 4 fits in, grown back through the white it touches, so the white around the wheel, between the rim and
 the spokes and in the lightening holes is cut out and thin white stitching stays. The rest, opened once, is the solid,
-and its edge loses `erosion` pixels, which drops the light fringe; every cut-out pixel takes the color of the nearest
+and its edge loses 2 pixels, which drops the light fringe; every cut-out pixel takes the color of the nearest
 solid one, so filtering never mixes in white. Colors are raised to the power `gamma` (as fractions of full scale); the
-rim's leather, farther than `rimLeather.radius` from the rim centre and less saturated than `rimLeather.saturation`
-(the largest channel less the smallest), becomes `255 (v/255)^exponent × scale`, which evens out its sheen.
+rim's leather, farther than 430 from the rim centre and less saturated than 50
+(the largest channel less the smallest), becomes `255 (v/255)^1.7 × 0.8`, which evens out its sheen.
 
-The rim's outer and inner edges are measured at `edgeAngles` angles about `rimCentre`: going inward, the first solid
+The rim's outer and inner edges are measured at 1440 angles about `rimCentre`: going inward, the first solid
 pixel and the first gap after it; an inner edge whose rim thickness is a quarter or more from the median is replaced
-by the edges either side. Each edge is smoothed round the circle by a Gaussian of `outerSmoothing` or `innerSmoothing`
+by the edges either side. A source that shows no rim there is refused. Each edge is smoothed round the circle by a Gaussian of 6 (outer) or 10 (inner)
 angles and remapped radially onto the circle of its mean radius, so the rim is a perfect ring. Inside the rim the hub
 is moved onto the rim centre: a point at radius r takes the source `hubOffset × (1 − r/inner radius)` away. The rim's
 band is always opaque (from 3 pixels outside the inner circle to 2 inside the outer) and nothing outside the outer
@@ -2121,8 +2121,8 @@ circle is.
 **Top bridges.** A source shows the bridge squarely from the rider, upright, on transparency; it turns about `centre`
 and its width fills the picture.
 
-**Frames.** Each frame is drawn at `supersampling` samples a side for each pixel, read bilinearly, and reduced by a
-box filter over premultiplied color; a pixel covered for at least `alphaThreshold` is opaque. A source that leaves no
+**Frames.** Each frame is drawn at 10 samples a side for each pixel, read bilinearly, and reduced by a
+box filter over premultiplied color; a pixel covered for at least half is opaque. A source that leaves no
 frame an opaque pixel is refused, naming the source: a picture of nothing has no colors. The palette is k-means
 clustering of every opaque pixel of all the picture's frames from deterministic k-means++ seeds, and each pixel takes
 its nearest color. This choice is the HUD pictures' own: the sprite sources' [color rule](#candidate-palettes) is not
