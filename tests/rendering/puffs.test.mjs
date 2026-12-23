@@ -28,8 +28,8 @@ const definitions = await loadVehicleDefinitions(content, await loadEngineSounds
 const materialIds = materials.source.materials.map((material) => material.id);
 const puffs = await loadPuffs(content, materialIds);
 
-// A step's puffs are bounded by what the live puffs hold, whatever the records ask: a million joules of bottoming on the
-// start's asphalt at the least work per puff throw what fits, and let the rest go.
+// A step's puffs are bounded by what the live puffs hold, whatever the records ask: bottoming on the start's asphalt, its
+// work four times what that many puffs carry, throws what fits, and lets the rest go.
 test('a step throws no more puffs than the live puffs hold, however much its work carries', async () => {
   const series = await loadSeriesCatalog(
     content,
@@ -53,10 +53,23 @@ test('a step throws no more puffs than the live puffs hold, however much its wor
     sides: { ...source.sides, body: { ...source.sides.body, joulesPerPuff: PUFF_RANGES.joulesPerPuff[0] } },
   };
   const thrown = createPuffs(puffs, definitions.vehicles, () => fine);
-  const rubbing = { ...player, rubs: { ...player.rubs, bottom: 1e6 } };
+  const rubbing = { ...player, rubs: { ...player.rubs, bottom: 4 * PUFF_LIMIT * fine.sides.body.joulesPerPuff } };
+  // A puff thrown is turned to the road's heading once: so many are thrown, whichever live on.
+  const { coordinates } = scene.world;
+  let births = 0;
+  const counted = {
+    ...coordinates,
+    toWorld: (...args) => {
+      births++;
+      return coordinates.toWorld(...args);
+    },
+  };
+  const watched = { ...scene, world: { ...scene.world, coordinates: counted } };
   for (let step = 0; step < 3; step++) {
-    thrown.advance([rubbing], camera, scene);
-    assert.ok(thrown.count > 0 && thrown.count <= PUFF_LIMIT, `${thrown.count} puffs`);
+    births = 0;
+    thrown.advance([rubbing], camera, watched);
+    assert.equal(births, PUFF_LIMIT, `step ${step}: puffs thrown`);
+    assert.equal(thrown.count, PUFF_LIMIT, `step ${step}: puffs alive`);
   }
 });
 

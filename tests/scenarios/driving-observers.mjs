@@ -187,27 +187,30 @@ export function courseLimits({ race, vehicle, competitors }, policy) {
 }
 
 /** The least mean speed from GO of a competitor that drives, m/s: a crawl for any vehicle, out of reach of one held. */
-const DRIVING_SPEED = 10;
+export const DRIVING_SPEED = 10;
 
 /**
  * The field drives: the scenario's rivals are there, and every competitor on the grid travels from GO to the ending, or
- * to the scenario's end, at `DRIVING_SPEED` or more in the mean.
+ * to the scenario's end, at `DRIVING_SPEED` or more in the mean. Its way and its time have the same ends: from before the
+ * first step after GO to after the last one before the ending.
  */
 export function fieldDrives({ scenario, race, competitors }) {
-  const field = competitors.filter((c) => c.present).map((c) => ({ c, from: null, to: null }));
+  const field = competitors.flatMap((c, index) => (c.present ? [{ c, index, from: null, to: null }] : []));
+  let seconds = 0;
   return {
-    step({ held, ended }) {
-      if (held) return;
+    step({ held, ended, previous }) {
+      if (held || ended) return;
+      seconds = race.clock.elapsedSeconds;
       for (const entry of field) {
-        const { s } = entry.c.actor.vehicle.course;
-        entry.from ??= s;
-        if (!ended) entry.to = s;
+        entry.from ??= previous[entry.index].s;
+        entry.to = entry.c.actor.vehicle.course.s;
       }
     },
     verdict() {
       assert.equal(field.length, 1 + (scenario.rivals ?? race.rivals.length), 'a rival is missing from the grid');
+      assert.ok(seconds > 0, 'the field was never seen to drive');
       for (const { c, from, to } of field) {
-        const speed = (to - from) / race.clock.elapsedSeconds;
+        const speed = (to - from) / seconds;
         assert.ok(speed >= DRIVING_SPEED, `${c.id} did not drive: ${speed} m/s in the mean`);
       }
     },
