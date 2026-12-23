@@ -2,7 +2,7 @@
  * The sprite hardware OUTRUN's hardware draws, shared by the originals that run on it ([OUTRUN road data](../../../docs/outrun-road-data.md#sprites)),
  * and Space Harrier's, which ENDURO RACER's board draws
  * ([ENDURO RACER's sprites](../../../docs/enduro-racer-road-data.md#enduro-racers-sprites)): the sprite ROMs' 32-bit words, a
- * size's pixels and outline, and its base point by its anchor.
+ * size's pixels, and its base point by its anchor.
  */
 
 /**

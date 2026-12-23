@@ -59,7 +59,7 @@ diameter, 1 mm, and the engine facts' limits, a displacement of at most 100 L an
 admitted value, every rpm and opening the voice gives and fuel cut or afterfire, it renders finite samples. Firing rows identify events and collector groups.
 
 Engine sound definitions are content: a vehicle's `sound.json` ([its folder](vehicle-physics.md#material-vehicle-and-driving-documents))
-is one `superoutride.engine-sound` version 3 document, whose sound ID, also its manifest ID, is the vehicle's; the documents carry none. The fields are `format`, `version`, `cycleRevolutions`, `firingPhases`,
+is one `superoutride.engine-sound` document, whose sound ID, also its manifest ID, is the vehicle's; the documents carry none. The fields are `format`, `version`, `cycleRevolutions`, `firingPhases`,
 `exhaust` (`valve` of `{diameter, open}`, `diameter`, and `tubes` of `{from, to, length}`) and `metadata` (authoring
 notes, such as each value's references; not read, and kept as written only for the DEV export). The audio layer
 compiles a document: [`compileEngineSoundDocument`](../src/audio/engine-sound-document.ts) checks format, version and
@@ -214,11 +214,11 @@ with the audio document's TIMING settings, on one drive, the same for every vehi
 Engine speed changes linearly within a segment; fuel is never cut and nothing afterfires. The engine's compressed sound,
 after the chain's compressor from silence and before its gain and soft clip, is metered by ITU-R BS.1770-4 integrated
 loudness: K-weighting, the mean square of 400 ms blocks every 100 ms, the absolute gate at −70 LUFS and the relative
-gate 10 LU below the gated mean. The procedure's record (`ENGINE_LOUDNESS_PROCEDURE`, version 9) holds the drive, the
+gate 10 LU below the gated mean. The procedure's record (`ENGINE_LOUDNESS_PROCEDURE`) holds the drive, the
 rate and what it meters; the SHA-256 of its JSON is its identity, and a change to its results raises its
 version.
 
-`content/measured/engine-loudness/default.json` is the one `superoutride.engine-loudness` version 7 document, with exactly
+`content/measured/engine-loudness/default.json` is the one `superoutride.engine-loudness` document, with exactly
 `format`, `version`, `procedureSha256` and `vehicles`: every catalog vehicle once, in catalog order, with `vehicleId`,
 `inputsSha256` (`engineLoudnessInputs`: the `dataDigest` of what its measurement reads, its engine sound's acoustic
 values, its idle and redline engine speeds and the audio's observation window, and nothing else of the vehicle, its
@@ -240,7 +240,7 @@ so ([Browser](browser.md#sound-controls)) until the changed values are adopted a
 ## Audio document
 
 The game's source of these six records is content: `content/audio/default.json` is the one `superoutride.audio`
-version 9 document (manifest kind `audio`, ID `default`) with exactly the fields `format`, `version`, `unified`,
+document (manifest kind `audio`, ID `default`) with exactly the fields `format`, `version`, `unified`,
 `rolling`, `mix`, `control`, `rival` and `impact`, each holding every field of its record as a number.
 [`compileAudioDocument`](../src/audio/audio-document.ts) checks format, version and shapes with the admission
 toolkit and leaves value validation to each record's resolver (`resolveMixSettings` and the others), each its ranges
@@ -273,7 +273,7 @@ kind `recording` with the ID `<group>/<name>` (such as `effects/goal`), verified
 (`vehicle`, `wall`, `object`, `movable`); the build requires exactly these and playback reads the same list. Volume
 balance between recordings is authored in the files: the game keeps no per-recording gain, equalization or trim.
 
-Each track has a music document, `content/music/<id>.json`: one `superoutride.music` version 1 document (manifest
+Each track has a music document, `content/music/<id>.json`: one `superoutride.music` document (manifest
 kind `music`, ID `<id>`, its file name without `.json`; the document carries none) with exactly `format`, `version`,
 `title` (the track's name, in characters the text tiles draw), `selectionOrder` (a positive integer, unique
 among tracks, ordering the list) and `loop` (`start` and `end` in seconds from the start of the decoded recording,

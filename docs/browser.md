@@ -836,7 +836,7 @@ blocks only after this HUD asks them to ([Audio](audio.md#mix-and-lifetime)). Th
 
 [`src/shell/player-record.ts`](../src/shell/player-record.ts) owns the browser's one player record: its settings and its
 records, two localStorage entries that every page of the site shares, `super-outride-settings` holding
-`{ "version": 1, …settings }` and `super-outride-records` holding `{ "version": 2, "generation": …, "timeAttack": { … } }`.
+`{ "version": …, …settings }` and `super-outride-records` holding `{ "version": …, "generation": …, "timeAttack": { … } }`.
 The composition root opens it once at page load; shell controls read the admitted settings and records and change them
 only through the record. Every change is a function of the latest stored entry, read again as it is made, which sets its
 own value (one volume, one form's camera, one vehicle's color) and passes on the rest; it is written back at once and touches
@@ -884,7 +884,7 @@ same index (within the lap on a CIRCUIT). What a run compares with is its own: t
 then the latest it has set, whatever another page stores meanwhile. READY, the PRE-RACE card and RESULT show the record
 as it stood before the run. The judgement and the HUD's record belong to the run they were made for.
 
-Reading admits each entry's own version (settings 1, records 2) with exactly these keys and value types. There are no
+Reading admits each entry's own version with exactly these keys and value types. There are no
 migration readers (K, 2026-12-21: no compatibility with earlier records): an absent, unreadable, unparsable or
 other-version entry, or settings that are malformed, read as the defaults (no records, generation 0) and are replaced by
 the next save. A record whose key or value is malformed is dropped alone: its times rise to the last, its own,

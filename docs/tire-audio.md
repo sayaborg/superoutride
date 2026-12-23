@@ -31,7 +31,7 @@ tails decay, and subsequent input naming a record restores excitation.
 ## Surface sounds
 
 Surface sounds are content: `content/surface-sounds/default.json` is the one `superoutride.surface-sounds`
-version 1 document (manifest kind `surface-sound`, ID `default`). Its `surfaces` object holds one record per
+document (manifest kind `surface-sound`, ID `default`). Its `surfaces` object holds one record per
 material ID: `rolling` (`low`, `high`, `textureLengthMeters`, `textureDepth`) is the rolling palette and
 `friction` (`roughness`, `susceptibility`) the [friction input](#work-and-slip-mapping). [`compileSurfaceSound`](../src/audio/surface-sounds.ts)
 is the one value check (every number finite and at least 0, `textureLengthMeters` above 0, the friction input within

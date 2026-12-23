@@ -313,7 +313,7 @@ The engines play the exhaust kernel at the output's rate, the one engine sound (
 
 [UNIFIED acoustics](../src/audio/tire-unified-acoustics.ts) supplies these friction-model listening settings, for the
 mapping in [Tire audio](tire-audio.md#work-and-slip-mapping). `noiseForcePerSecond` and `outputGainPerSecond` are the
-values of the mapping K chose by listening (TN-1): they match the version 7 sound's level in an ordinary corner (rear
+values of the mapping K chose by listening (TN-1): they match the level of the sound before it in an ordinary corner (rear
 tire, 1.25 m/s, 15 kW, 10 kN) and its share of squeal in a large slide (12 m/s, 150 kW, 10 kN: about 76 % of the
 20–8000 Hz energy within 700–1400 Hz).
 

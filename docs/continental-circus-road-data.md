@@ -558,7 +558,7 @@ starts and ends) and its zones' side pieces. It has no sky changes: each course'
 `continental-circus-course` writes the eight courses to `content/originals/courses/` (`continental-circus-brazil` to
 `continental-circus-japan`) and their skies (`continental-circus-<course>-sky`) to
 `content/originals/images/`, with its things' pictures (`contcirc-<address>`, `contcirc-joined-<address>`) and its
-bands' (`contcirc-zone-8003` among them) (its conversion's version 26).
+bands' (`contcirc-zone-8003` among them).
 
 What was decided by default as its courses were raised is K's decision, accepted together (K, 2026-11-10): its stripes' phase the race's first lap's ([Its courses
 laid](#its-courses-laid)); the rain's and the lightning's colors not drawn, on its road ([Its road's

@@ -30,7 +30,7 @@ export function engineSoundDocument(sound: EngineSound & { readonly metadata: un
 export type EngineSoundCatalog = Readonly<Record<string, CompiledEngineSound>>;
 
 /**
- * Admit one `superoutride.engine-sound` version 3 document. The reader checks format, version and field shapes;
+ * Admit one `superoutride.engine-sound` document. The reader checks format, version and field shapes;
  * `compileEngineSound` alone validates the values. `metadata` is authoring commentary, kept as written and not read.
  */
 export function compileEngineSoundDocument(

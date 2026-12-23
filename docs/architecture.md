@@ -18,7 +18,8 @@ failure propagation belongs to the vehicle layer, not course/race input validati
 
 [`core/admission.ts`](../src/core/admission.ts) is the one admission toolkit for authored formats and for the
 generated products (the content manifest, racing lines and reference times), which carry format/version headers and are admitted with the same rules, unknown
-fields included.
+fields included. A format's current version is the constant beside its reader (a generator's, its recipe's or its
+conversion's, beside that), and no document or comment repeats the number.
 Its shape readers check a JSON value and throw one `AdmissionError` addressed by a JSON Pointer:
 `readDocument` (format, then version, then the exact field set), `readRecord` (a JSON object
 with exactly the named fields; unknown fields first, then missing ones), `readDictionary` (a JSON object of

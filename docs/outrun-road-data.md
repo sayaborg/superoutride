@@ -538,7 +538,7 @@ game's.
 ## Dump
 
 `npm run research -- outrun-read` ([Development](development.md#road-data-commands)) checks and reads the ROM zip and
-writes `superoutride.outrun-road-data` version 3, `outrun.json` in the dump directory: the ROMs' names and CRCs; every
+writes `superoutride.outrun-road-data`, `outrun.json` in the dump directory: the ROMs' names and CRCs; every
 stage (number, block, colors as words and RGB555, its sky's and ground's numbers, curves, widths and heights, scenery,
 road path); the fork stretch and the goal stretches with their paths; the height tables and scenery types their points
 name. It refuses a stage whose path does not turn 0° or ±360° over its length, and prints each stage's counts, points

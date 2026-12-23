@@ -157,7 +157,7 @@ in screen order:
 ## SUPER HANG-ON's dump
 
 `npm run research -- super-hang-on-read` ([Development](development.md#road-data-commands)) checks and reads the ROM
-zip and writes `superoutride.super-hang-on-road-data` version 2, `super-hang-on.json` in its dump directory (or
+zip and writes `superoutride.super-hang-on-road-data`, `super-hang-on.json` in its dump directory (or
 `--out`): the ROMs'
 names and CRCs; the sections' positions; the courses; every section (number, block, sky, colors as words and RGB555,
 curves, heights, scenery, road path); the goal; the height tables and scenery types the points name; the stripes; the
