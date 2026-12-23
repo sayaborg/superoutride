@@ -2085,17 +2085,21 @@ in the way only when it is faster and not already behind in the driver's own way
 before it comes.
 
 **The choice.** From station to station a way goes across by at most `across` (1.5 m/s) and `slope` (0.3 m a metre),
-at least one column; over its first stage the vehicle stops going across as it does now. It comes to a place its stage's
+at least one column; it starts from the column the vehicle comes to over its first stage, stopping going across as it
+does now. It comes to a place its stage's
 time after it left the last one, `offLine` longer (0.5 % for each metre off the line) and half as long again off the
 road (`offRoad`); a place covered then it comes to once it is left, so waiting behind a vehicle is part of a way's time.
-It pays besides, in seconds, for going across (`crossing`, 0.02 a metre) and for ending off the line (`ending`, 0.004 a
-metre). A place someone stays in it may run into. It keeps `edgeClearance` (0.3 m) inside the road's edges, or takes the
-ground inside the course limits as off the road; a driver farther out than that comes back from where it is. Of two ways
-the better runs into fewer of those that stay, station by station, and of as many costs less, so a way that runs into
-none is always taken before one that does. A driver that keeps a lane compares, between the two, how far each goes from
-its line (metres off it, over the metres it is): it leaves its lane only for one that stays, no sooner, no farther and
-no longer than it must, and behind any that moves, however slowly, it waits (K: traffic keeps its lane and need not
-pass). That order is the whole difference between the two kinds of driver. Dynamic programming over the stations and
+It keeps `edgeClearance` (0.3 m) inside the road's edges, or takes the
+ground inside the course limits as off the road; a driver farther out than that comes back from where it is.
+
+The way taken is the one that costs least, and every cost is in seconds: its time, and what it pays besides, for going
+across (`crossing`, 0.02 a metre), for ending off the line (`ending`, 0.004 a metre), for each one that stays that it
+runs into, station by station (`striking`), and, for a driver that keeps a lane, for being off its line (`leaving`, a
+metre off it over a metre of road). `striking` is more than any `leaving` and both are more than any wait. So a way that
+runs into none is always taken before one that does; and a driver that keeps a lane leaves it only for one that stays,
+no sooner, no farther and no longer than it must, and behind any that moves, however slowly, it waits (K: traffic keeps
+its lane and need not pass). That one cost is the whole difference between the two kinds of driver. Dynamic programming
+over the stations and
 offsets keeps the best way to each place, in one pass: since waiting depends on when a way comes to a place and only one
 way is kept to each, the way found is a good one, not provably the soonest. The times others read hold what it takes,
 not what it pays.

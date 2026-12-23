@@ -1,5 +1,4 @@
 import { clamp } from '../core/math.js';
-import type { Writable } from '../core/writable.js';
 import type { RouteFootprint } from './body-contacts.js';
 import type { DrivingLine } from './course-lane-field.js';
 import type { Aim, FreePlan, PlanEnd } from './planned-driver.js';
@@ -32,6 +31,12 @@ export const WAY = Object.freeze({
   /** Seconds a metre: what a way pays to go across, and to end off the line. */
   crossing: 0.02,
   ending: 0.004,
+  /**
+   * Seconds a way pays for each one that stays that it runs into, and seconds a square metre it pays to leave a lane its
+   * driver keeps: each more than any wait, and running into one more than any leaving.
+   */
+  striking: 1e9,
+  leaving: 1e4,
   /** How much longer driving takes a metre off the line, and off the road. */
   offLine: 0.005,
   offRoad: 1.5,
@@ -110,144 +115,278 @@ export function holdWay(way: Way, offset: number): void {
   way.offsets[0] = offset;
 }
 
-type Edges = (s: number) => { readonly left: number; readonly right: number };
+interface Edges {
+  readonly left: number;
+  readonly right: number;
+}
+
+/** A place someone covers: between which offsets, and from when until when (Infinity: for good). */
+interface Cover {
+  readonly by: VehicleSighting;
+  readonly left: number;
+  readonly right: number;
+  readonly enters: number;
+  readonly leaves: number;
+}
+
+/** What a way goes over from one of its stations to the next. */
+interface Stage {
+  readonly start: number;
+  readonly end: number;
+  /** The line's lateral at its end, where the way takes an offset from it. */
+  readonly lateral: number;
+  /** Seconds: how long it takes along the line at the planned speeds. */
+  readonly seconds: number;
+  /** Columns: how far across a way goes over it at most. */
+  readonly reach: number;
+  /** The laterals at its end between which the driver's centre is on the road, and on the ground. */
+  readonly road: Edges;
+  readonly ground: Edges;
+  /** Who is in the way there. */
+  readonly covers: Cover[];
+}
+
+const offsetOf = (column: number) => (column - WAY.reach) * WAY.column;
+const columnOf = (offset: number) => clamp(Math.round(offset / WAY.column), -WAY.reach, WAY.reach) + WAY.reach;
+
+const halfLengthsOf = (a: VehicleSighting, b: VehicleSighting) => (a.length + b.length) / 2;
+/** How far apart side to side the driver `self` keeps its centre and `other`'s. */
+const roomBeside = (self: VehicleSighting, other: VehicleSighting) =>
+  (self.width + other.width) / 2 + (other.standing ? WAY.objectClearance : WAY.clearance);
+
+/** Whether `other` does not leave where it is: a standing object, or a vehicle at rest without a way on. */
+const stays = ({ standing, speed, way }: VehicleSighting) =>
+  standing || (speed <= WAY.standstill && !(way && way.count > 0 && way.times[1]! < Infinity));
+
+/** Whether the driver `self`, looking as far as station `until`, goes among `other`. */
+function inSight(self: VehicleSighting, other: VehicleSighting, until: number): boolean {
+  const halfLengths = halfLengthsOf(self, other);
+  if (other === self || other.s > until + halfLengths) return false;
+  // One wholly behind is in the way only as it passes: one no faster, or already behind in the driver's own way, follows.
+  const behind = other.s + halfLengths < self.s;
+  return (
+    !behind ||
+    (!other.standing && other.speed > self.speed && Math.abs(other.l - self.l) >= (self.width + other.width) / 2)
+  );
+}
+
+/** When `other` comes to station `s`: by its way as far as that goes or for good, else at its speed. */
+function arrival(other: VehicleSighting, s: number, now: number): number {
+  const { way } = other;
+  if (way && way.count > 0 && s > other.s && (s <= way.stations[way.count]! || way.times[way.count] === Infinity))
+    return along(way, way.times, s);
+  const ds = s - other.s;
+  if (other.speed > WAY.standstill) return now + ds / other.speed;
+  return ds <= 0 ? -Infinity : Infinity;
+}
+
+/**
+ * Add to `stages` the places `other` covers for the driver `self`. One that stays covers its own for good, at the
+ * stations either side of it, since a way goes across between them. Any other covers the offsets from where it is at a
+ * stage's start to where it is at its end, while it is in the stage, and nothing where it never comes.
+ */
+function cover(
+  stages: readonly Stage[],
+  self: VehicleSighting,
+  other: VehicleSighting,
+  line: DrivingLine,
+  now: number,
+): void {
+  const { s } = other,
+    halfLengths = halfLengthsOf(self, other),
+    room = roomBeside(self, other);
+  let offset = other.l - line.at(s);
+  if (stays(other)) {
+    const place = { by: other, left: offset - room, right: offset + room, enters: -Infinity, leaves: Infinity };
+    stages.forEach(({ start, end, covers }, i) => {
+      if (start - halfLengths <= s && s <= (stages[i + 1]?.end ?? end) + halfLengths) covers.push(place);
+    });
+    return;
+  }
+  for (const { start, end, lateral, covers } of stages) {
+    if (s > end + halfLengths) continue;
+    const was = offset;
+    if (end > s) offset = other.path(end) - lateral;
+    // One behind is in the way once it is through the stage, and keeps its headway to the driver.
+    const enters =
+      s < self.s
+        ? arrival(other, end - halfLengths, now) - (s + halfLengths < self.s ? WAY.headway : 0)
+        : arrival(other, start - halfLengths, now);
+    const leaves = arrival(other, end + halfLengths, now) + WAY.headway;
+    if (enters < Infinity && leaves > now)
+      covers.push({
+        by: other,
+        left: Math.min(was, offset) - room,
+        right: Math.max(was, offset) + room,
+        enters,
+        leaves,
+      });
+  }
+}
+
+const covered = ({ left, right }: Cover, offset: number) => offset > left && offset < right;
+
+/** Seconds: how long going over `stage` to `offset` takes; Infinity outside the ground. */
+function drive({ lateral, seconds, road, ground }: Stage, offset: number): number {
+  const l = lateral + offset;
+  // The line is on the road wherever it lies.
+  const onRoad = offset === 0 || (l >= road.left && l <= road.right);
+  if (!onRoad && (l < ground.left || l > ground.right)) return Infinity;
+  return seconds * (1 + WAY.offLine * Math.abs(offset)) * (onRoad ? 1 : WAY.offRoad);
+}
+
+/** When a driver that would come over `stage` to `offset` at `t` does: once those there then that leave have. */
+function wait(stage: Stage, offset: number, t: number): number {
+  for (const place of stage.covers)
+    if (place.leaves < Infinity && t > place.enters && t < place.leaves && covered(place, offset))
+      return wait(stage, offset, place.leaves);
+  return t;
+}
+
+/** How many that stay a way that comes over `stage` to `offset` runs into. */
+function struck({ covers }: Stage, offset: number): number {
+  let count = 0;
+  for (const place of covers) if (place.leaves === Infinity && covered(place, offset)) count++;
+  return count;
+}
+
+/** The end `other` makes of the plan of the driver `self`, `self` coming to station `at` at `t` for it. */
+function endOf(self: VehicleSighting, other: VehicleSighting, at: number, t: number, now: number): PlanEnd {
+  const halfLengths = halfLengthsOf(self, other);
+  // One alongside or coming from behind: it comes to where it waits for it no sooner than that one has left.
+  if (other.s - halfLengths <= self.s) return { s: at, speed: (at - self.s) / (t - now), clearance: 0, gap: 0 };
+  const speed = Math.max(0, other.speed);
+  // Behind one that stays it keeps the way it takes to go aside, so that it can from rest.
+  const gap = stays(other) ? roomBeside(self, other) / WAY.slope : WAY.stopGap + speed * WAY.headway;
+  return { s: other.s, speed, clearance: halfLengths, gap };
+}
+
+/**
+ * Of `ends`, the one before which `plan` allows the least speed now, of equals the one whose rear is nearest; null
+ * without any.
+ */
+function strictest(ends: readonly PlanEnd[], plan: FreePlan): PlanEnd | null {
+  const rear = ({ s, clearance }: PlanEnd) => s - clearance;
+  let least: PlanEnd | null = null,
+    allowed = Infinity;
+  for (const end of ends) {
+    const speed = plan.allows(end);
+    if (least && (speed > allowed || (speed === allowed && rear(end) >= rear(least)))) continue;
+    least = end;
+    allowed = speed;
+  }
+  return least;
+}
 
 /**
  * The way finder: which way comes soonest to where its driver looks, among the others in the race.
  */
-export function createWayFinder(field: { readonly roadEdges: Edges; readonly groundEdges: Edges }) {
-  const { roadEdges, groundEdges } = field;
+export function createWayFinder(field: {
+  readonly roadEdges: (s: number) => Edges;
+  readonly groundEdges: (s: number) => Edges;
+}) {
+  // For each station and column, of the best way to there: what it costs (its seconds and what it pays; Infinity where
+  // none goes), when it comes there, and its column at the station before.
   const table = <T>(make: () => T) => Array.from({ length: WAY.stages + 1 }, make);
-  // For each station and column, of the best way found to there: how many that do not leave it runs into (none reaches
-  // it: Infinity), how far a driver that keeps its lane goes from it (metres off it, over the metres it is), its cost
-  // (its seconds and what it pays), when it would come there unhindered and when it does, and its column at the station
-  // before.
-  const hits = table(() => new Float64Array(COLUMNS));
-  const strays = table(() => new Float64Array(COLUMNS));
   const costs = table(() => new Float64Array(COLUMNS));
-  const comes = table(() => new Float64Array(COLUMNS));
   const times = table(() => new Float64Array(COLUMNS));
   const from = table(() => new Int16Array(COLUMNS));
-  const speeds = new Float64Array(WAY.stages + 1);
-  const offsetOf = (k: number) => (k - WAY.reach) * WAY.column;
-  // Those in the driver's sight.
-  const others: VehicleSighting[] = [];
-  // How far from the line each is, as far as the stages have come.
-  const across: number[] = [];
-  const behind: Writable<PlanEnd> = { s: 0, clearance: 0, gap: 0, speed: 0 };
-  const strictest: Writable<PlanEnd> = { ...behind };
-  // Who covers each stage: how many, whom, between which offsets, and from when until when.
-  const covering = table(() => ({
-    count: 0,
-    who: [] as number[],
-    left: [] as number[],
-    right: [] as number[],
-    enters: [] as number[],
-    leaves: [] as number[],
-  }));
-  type Cover = (typeof covering)[number];
-  const covers = ({ left, right }: Cover, q: number, offset: number) => offset > left[q]! && offset < right[q]!;
-
-  const clearanceOf = (other: VehicleSighting) => (other.standing ? WAY.objectClearance : WAY.clearance);
-
-  /** Whether `other` does not leave where it is: a standing object, or a vehicle at rest without a way on. */
-  const stays = ({ standing, speed, way }: VehicleSighting) =>
-    standing || (speed <= WAY.standstill && !(way && way.count > 0 && way.times[1]! < Infinity));
-
-  /** When `other` comes to station `s`: by its way as far as that goes or for good, else at its speed. */
-  const arrival = (other: VehicleSighting, s: number, now: number) => {
-    const { way } = other;
-    if (way && way.count > 0 && s > other.s && (s <= way.stations[way.count]! || way.times[way.count] === Infinity))
-      return along(way, way.times, s);
-    const ds = s - other.s;
-    if (other.speed > WAY.standstill) return now + ds / other.speed;
-    return ds <= 0 ? -Infinity : Infinity;
-  };
 
   /**
-   * Write to `out` who covers the stage from station `a` to `b`, `next` the station after it and the line at `b` at
-   * lateral `l`. A vehicle covers the offsets from where it is at the stage's start to where it is at its end, while
-   * it is in the stage, and nothing where it never comes; one that stays covers its own for good, at the stations
-   * either side of it, since a way goes across between them.
+   * The stages of the driver `self` along its `line` at the speeds of its free `plan`, as far as that goes or to where
+   * it stops, at speed 0; and the column it comes to over the first, stopping going across as it does now.
    */
-  const cover = (out: Cover, self: VehicleSighting, a: number, b: number, next: number, l: number, now: number) => {
-    let n = 0;
-    for (let q = 0; q < others.length; q++) {
-      const other = others[q]!,
-        { s } = other,
-        halfLengths = (self.length + other.length) / 2;
-      const stands = stays(other);
-      if (stands ? s < a - halfLengths || s > next + halfLengths : s > b + halfLengths) continue;
-      const was = across[q]!;
-      const is = stands || b <= s ? was : other.path(b) - l;
-      across[q] = is;
-      // One behind is in the way once it is through the stage, and keeps its headway to the driver.
-      const enter = stands
-        ? -Infinity
-        : s < self.s
-          ? arrival(other, b - halfLengths, now) - (s + halfLengths < self.s ? WAY.headway : 0)
-          : arrival(other, a - halfLengths, now);
-      const leave = stands ? Infinity : arrival(other, b + halfLengths, now) + WAY.headway;
-      if (enter === Infinity || leave <= now) continue;
-      const room = (self.width + other.width) / 2 + clearanceOf(other);
-      out.who[n] = q;
-      out.left[n] = Math.min(was, is) - room;
-      out.right[n] = Math.max(was, is) + room;
-      out.enters[n] = enter;
-      out.leaves[n] = leave;
-      n++;
+  const stagesOf = (self: VehicleSighting, line: DrivingLine, plan: FreePlan) => {
+    const stages: Stage[] = [];
+    const half = self.width / 2,
+      margin = half + WAY.edgeClearance,
+      lineL = line.at(self.s),
+      sway = self.speed * Math.sin(self.heading - Math.atan(line.at(self.s + 1) - lineL));
+    let start = self.s,
+      speed = Math.max(WAY.leastSpeed, self.speed),
+      carried = columnOf(self.l - lineL),
+      stops = false;
+    while (stages.length < WAY.stages && !stops) {
+      const length = Math.max(WAY.stageLeast, speed * WAY.stage),
+        end = start + length;
+      if (end > plan.end) break;
+      const planned = plan.speedAt(end),
+        next = Math.max(WAY.leastSpeed, planned),
+        seconds = (2 * (end - start)) / (speed + next);
+      if (stages.length === 0) carried = columnOf(self.l - lineL + (sway * seconds) / 2);
+      const lateral = line.at(end),
+        road = field.roadEdges(end),
+        ground = field.groundEdges(end),
+        outside = lateral + offsetOf(carried);
+      stages.push({
+        start,
+        end,
+        lateral,
+        seconds,
+        reach: Math.max(1, Math.round(Math.min(WAY.across * seconds, WAY.slope * (end - start)) / WAY.column)),
+        road: { left: road.left + margin, right: road.right - margin },
+        // Never farther out than the ground, or than where the vehicle goes when that is outside.
+        ground: { left: Math.min(ground.left + half, outside), right: Math.max(ground.right - half, outside) },
+        covers: [],
+      });
+      stops = planned === 0;
+      start = end;
+      speed = next;
     }
-    out.count = n;
+    return { stages, carried, stops };
   };
 
-  /** Write whom the driver `self` goes among as far as station `until`. */
-  const sight = (self: VehicleSighting, line: DrivingLine, sightings: readonly VehicleSighting[], until: number) => {
-    others.length = across.length = 0;
-    for (const o of sightings) {
-      if (o === self) continue;
-      const { s } = o,
-        halfLengths = (self.length + o.length) / 2;
-      if (s > until + halfLengths) continue;
-      if (s + halfLengths < self.s) {
-        // One wholly behind is in the way only as it passes: one no faster, or already behind in the driver's own way,
-        // follows.
-        if (o.standing || o.speed <= self.speed) continue;
-        if (Math.abs(o.l - self.l) < (self.width + o.width) / 2) continue;
+  /** Write the best way to each column at the end of `stage`, the `i`th, from those to its start. */
+  const advance = (stage: Stage, i: number, keepsLane: boolean) => {
+    const costBefore = costs[i - 1]!,
+      cost = costs[i]!;
+    for (let k = 0; k < COLUMNS; k++) {
+      cost[k] = Infinity;
+      const offset = offsetOf(k),
+        seconds = drive(stage, offset);
+      if (seconds === Infinity) continue;
+      // The column it comes from: the cheapest, of equals the nearest.
+      let j = k,
+        paid = Infinity;
+      for (let c = Math.max(0, k - stage.reach); c <= Math.min(COLUMNS - 1, k + stage.reach); c++) {
+        const across = Math.abs(c - k),
+          pays = costBefore[c]! + WAY.crossing * WAY.column * across;
+        if (pays < paid || (pays === paid && across < Math.abs(j - k))) {
+          paid = pays;
+          j = c;
+        }
       }
-      others.push(o);
-      across.push(o.l - line.at(o.s));
+      if (paid === Infinity) continue;
+      const before = times[i - 1]![j]!,
+        time = wait(stage, offset, before + seconds);
+      from[i]![k] = j;
+      times[i]![k] = time;
+      cost[k] =
+        paid +
+        (time - before) +
+        WAY.striking * struck(stage, offset) +
+        (keepsLane ? WAY.leaving * Math.abs(offset) * (stage.end - stage.start) : 0);
     }
   };
 
-  /**
-   * The end `other` makes of the plan of the driver `self`, `self` coming to station `at` at `t` for it.
-   */
-  const endOf = (self: VehicleSighting, other: VehicleSighting, at: number, t: number, now: number): PlanEnd => {
-    const { s } = other,
-      halfLengths = (self.length + other.length) / 2;
-    if (s - halfLengths > self.s) {
-      behind.s = s;
-      behind.speed = Math.max(0, other.speed);
-      behind.clearance = halfLengths;
-      // Behind one that stays it keeps the way it takes to go aside, so that it can from rest.
-      behind.gap = stays(other)
-        ? ((self.width + other.width) / 2 + clearanceOf(other)) / WAY.slope
-        : WAY.stopGap + behind.speed * WAY.headway;
-    } else {
-      // One alongside or coming from behind: it comes to where it waits for it no sooner than that one has left.
-      behind.s = at;
-      behind.speed = (at - self.s) / (t - now);
-      behind.clearance = behind.gap = 0;
+  /** The column the best way ends in at station `count`. */
+  const bestEnd = (count: number) => {
+    let best: number = WAY.reach,
+      least = Infinity;
+    for (let k = 0; k < COLUMNS; k++) {
+      const cost = costs[count]![k]! + WAY.ending * Math.abs(offsetOf(k));
+      if (cost < least) {
+        least = cost;
+        best = k;
+      }
     }
-    return behind;
+    return best;
   };
 
   return Object.freeze({
     /**
-     * Write to `way` the way of the driver `self` along its `line` among `sightings` from `now`, driving the speeds of
-     * its free `plan` as far as that goes or to where it stops, at speed 0; the strictest end of its plan any that holds
-     * its way makes (borrowed until the next), by the speed the plan allows now before one, or null. The best way runs into the fewest that stay, then, for a driver that keeps
-     * its lane, goes least from it, then costs least.
+     * Write to `way` the way of the driver `self` along its `line` among `sightings` from `now`, at the speeds of its
+     * free `plan`: the one that costs least. Returns the strictest end of its plan any that holds its way makes, or null.
      */
     find(
       way: Way,
@@ -257,156 +396,48 @@ export function createWayFinder(field: { readonly roadEdges: Edges; readonly gro
       plan: FreePlan,
       now: number,
     ): PlanEnd | null {
-      const { stations } = way;
-      let count = 0,
-        stops = false;
-      stations[0] = self.s;
-      speeds[0] = Math.max(WAY.leastSpeed, self.speed);
-      while (count < WAY.stages && !stops) {
-        const s = stations[count]! + Math.max(WAY.stageLeast, speeds[count]! * WAY.stage);
-        if (s > plan.end) break;
-        stations[++count] = s;
-        const speed = plan.speedAt(s);
-        stops = speed === 0;
-        speeds[count] = Math.max(WAY.leastSpeed, speed);
-      }
-      sight(self, line, sightings, stations[count]!);
-      const keeps = line.lane !== null;
-      const start = self.l - line.at(self.s);
-      const sway = self.speed * Math.sin(self.heading - Math.atan(line.at(self.s + 1) - line.at(self.s)));
-      const half = self.width / 2;
-      const margin = half + WAY.edgeClearance;
-      let nearest = 0;
-      for (let i = 1; i <= count; i++) {
-        const a = stations[i - 1]!,
-          b = stations[i]!,
-          dt = (2 * (b - a)) / (speeds[i - 1]! + speeds[i]!),
-          reach = Math.max(1, Math.round(Math.min(WAY.across * dt, WAY.slope * (b - a)) / WAY.column)),
-          l = line.at(b),
-          road = roadEdges(b),
-          ground = groundEdges(b),
-          covered = covering[i]!;
-        cover(covered, self, a, b, stations[Math.min(i + 1, count)]!, l, now);
-        const { enters, leaves } = covered;
-        const hitBefore = hits[i - 1]!,
-          strayBefore = strays[i - 1]!,
-          costBefore = costs[i - 1]!,
-          timeBefore = times[i - 1]!,
-          hit = hits[i]!,
-          stray = strays[i]!,
-          cost = costs[i]!,
-          come = comes[i]!,
-          time = times[i]!,
-          cameFrom = from[i]!;
-        // Over the first stage the vehicle stops going across as it does now.
-        if (i === 1)
-          nearest = clamp(Math.round((start + (sway * dt) / 2) / WAY.column), -WAY.reach, WAY.reach) + WAY.reach;
-        // Never farther out than the ground, or than where the vehicle goes when that is outside.
-        const outermostLeft = Math.min(ground.left + half, l + offsetOf(nearest)),
-          outermostRight = Math.max(ground.right - half, l + offsetOf(nearest));
-        for (let k = 0; k < COLUMNS; k++) {
-          hit[k] = Infinity;
-          const offset = offsetOf(k),
-            x = l + offset;
-          const onRoad = k === WAY.reach || (x >= road.left + margin && x <= road.right - margin);
-          if (!onRoad && (x < outermostLeft || x > outermostRight)) continue;
-          let struck = Infinity,
-            strayed = 0,
-            paid = Infinity,
-            t = now;
-          if (i === 1) {
-            if (Math.abs(k - nearest) <= reach) {
-              struck = 0;
-              paid = WAY.crossing * Math.abs(offset - start);
-            }
-          } else {
-            let f = k;
-            for (let j = Math.max(0, k - reach); j <= Math.min(COLUMNS - 1, k + reach); j++) {
-              const h = hitBefore[j]!;
-              if (h > struck || h === Infinity) continue;
-              const w = strayBefore[j]!;
-              if (h === struck && w > strayed) continue;
-              const c = costBefore[j]! + WAY.crossing * WAY.column * Math.abs(j - k);
-              if (h < struck || w < strayed || c < paid || (c === paid && Math.abs(j - k) < Math.abs(f - k))) {
-                struck = h;
-                strayed = w;
-                paid = c;
-                f = j;
-              }
-            }
-            cameFrom[k] = f;
-            t = timeBefore[f]!;
-          }
-          if (struck === Infinity) continue;
-          const set = t;
-          t += dt * (1 + WAY.offLine * Math.abs(offset)) * (onRoad ? 1 : WAY.offRoad);
-          come[k] = t;
-          // It waits until those that leave its place have, and runs into those that do not.
-          for (let q = 0; q < covered.count; q++)
-            if (leaves[q]! < Infinity && t > enters[q]! && t < leaves[q]! && covers(covered, q, offset)) {
-              t = leaves[q]!;
-              q = -1;
-            }
-          for (let q = 0; q < covered.count; q++) if (leaves[q] === Infinity && covers(covered, q, offset)) struck++;
-          time[k] = t;
-          hit[k] = struck;
-          stray[k] = keeps ? strayed + Math.abs(offset) * (b - a) : 0;
-          cost[k] = paid + t - set;
-        }
-      }
+      const { stages, carried, stops } = stagesOf(self, line, plan);
+      const count = stages.length;
       way.count = count;
-      way.offsets[0] = start;
+      way.stations[0] = self.s;
       way.times[0] = now;
+      way.offsets[0] = self.l - line.at(self.s);
       if (count === 0) return null;
-      let k = 0,
-        fewest = Infinity,
-        closest = Infinity,
-        least = Infinity;
-      for (let j = 0; j < COLUMNS; j++) {
-        const h = hits[count]![j]!,
-          w = strays[count]![j]!,
-          c = costs[count]![j]! + WAY.ending * Math.abs(offsetOf(j));
-        if (h < fewest || (h === fewest && (w < closest || (w === closest && c < least)))) {
-          fewest = h;
-          closest = w;
-          least = c;
-          k = j;
-        }
-      }
-      let speed = Infinity,
-        rear = Infinity;
+
+      const until = stages[count - 1]!.end;
+      for (const other of sightings) if (inSight(self, other, until)) cover(stages, self, other, line, now);
+
+      costs[0]!.fill(Infinity);
+      costs[0]![carried] = 0;
+      times[0]![carried] = now;
+      stages.forEach((stage, i) => advance(stage, i + 1, line.lane !== null));
+
+      // Back from its end: its places, and those that hold it there: whom it runs into, and who is there while it waits.
+      const ends: PlanEnd[] = [];
+      let k = bestEnd(count);
       for (let i = count; i > 0; i--) {
-        const offset = (way.offsets[i] = offsetOf(k)),
-          t = (way.times[i] = times[i]![k]!),
-          came = comes[i]![k]!,
-          covered = covering[i]!;
-        // Those that hold the way there: whom it runs into, and who is there while it waits.
-        for (let q = 0; q < covered.count; q++) {
-          const leave = covered.leaves[q]!;
-          if (!(leave === Infinity || (covered.enters[q]! < t && leave > came)) || !covers(covered, q, offset))
-            continue;
-          const by = endOf(self, others[covered.who[q]!]!, stations[i]!, t, now),
-            allowed = plan.allows(by),
-            byRear = by.s - by.clearance;
-          if (allowed < speed || (allowed === speed && byRear < rear)) {
-            speed = allowed;
-            rear = byRear;
-            Object.assign(strictest, by);
-          }
-        }
+        const stage = stages[i - 1]!,
+          offset = offsetOf(k),
+          time = times[i]![k]!;
+        way.stations[i] = stage.end;
+        way.times[i] = time;
+        way.offsets[i] = offset;
         k = from[i]![k]!;
+        const came = times[i - 1]![k]! + drive(stage, offset);
+        for (const place of stage.covers)
+          if (covered(place, offset) && (place.leaves === Infinity || (place.enters < time && place.leaves > came)))
+            ends.push(endOf(self, place.by, stage.end, time, now));
       }
       // For the others: it never comes to where its plan stops.
       if (stops) way.times[count] = Infinity;
-      return speed < Infinity ? strictest : null;
+      return strictest(ends, plan);
     },
     /**
-     * The end `other` makes of the plan of the driver `self` at `now` (borrowed until the next), as on its way; null
-     * where its path does not come to where `other` is.
+     * The end `other` makes of the plan of the driver `self` at `now`, as on its way; null where its path does not come
+     * to where `other` is.
      */
     behind(self: VehicleSighting, other: VehicleSighting, now: number): PlanEnd | null {
-      const room = (self.width + other.width) / 2 + clearanceOf(other);
-      if (other.s <= self.s || Math.abs(self.path(other.s) - other.l) >= room) return null;
+      if (other.s <= self.s || Math.abs(self.path(other.s) - other.l) >= roomBeside(self, other)) return null;
       return endOf(self, other, other.s, Infinity, now);
     },
   });
