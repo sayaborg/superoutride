@@ -1,5 +1,5 @@
 import type { ContentKind } from '../content/content-load-error.js';
-import type { ContentEntry, ContentManifest } from '../content/content-manifest.js';
+import type { ContentEntry, ContentFiles } from '../content/content-manifest.js';
 import { TEXT_TILES_ID } from '../content/text-tiles-catalog.js';
 
 /**
@@ -31,7 +31,7 @@ const STARTUP_KINDS: readonly ContentKind[] = [
  * the text tiles, then every file of the startup's kinds ([Browser](../../docs/browser.md#display-and-scheduling)).
  * Fetched in this order, the files a loader takes come before those the loaders after it take.
  */
-export const startupFiles = (manifest: ContentManifest): readonly ContentEntry[] => [
-  ...manifest.files.filter((entry) => entry.kind === 'image' && entry.id === TEXT_TILES_ID),
-  ...STARTUP_KINDS.flatMap((kind) => manifest.files.filter((entry) => entry.kind === kind)),
+export const startupFiles = (files: ContentFiles): readonly ContentEntry[] => [
+  ...[files.image.get(TEXT_TILES_ID)].filter((entry) => entry !== undefined),
+  ...STARTUP_KINDS.flatMap((kind) => [...files[kind].values()]),
 ];

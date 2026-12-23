@@ -337,7 +337,7 @@ const materialColors = new Map(
   materials.source.materials.map((material, i) => [material.id, materialColor(material, i)]),
 );
 const courseIndex = await loadCourseIndex(content);
-const courses = content.manifest.files.filter((file) => file.kind === 'course').map((file) => file.id);
+const courses = [...content.files.course.keys()];
 courseSelect.replaceChildren(...courses.map((id) => new Option(id, id)));
 
 function buildLayers() {

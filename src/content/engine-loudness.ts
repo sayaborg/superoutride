@@ -113,15 +113,16 @@ export function readEngineLoudness(
 ): AdmissionResult<ReadonlyMap<string, number>> {
   return admit(document, () => {
     const { vehicles } = readEngineLoudnessForm(input, readEngineLoudnessEntry);
-    const other = Array.from({ length: Math.max(vehicles.length, sources.length) }, (_, i) => i).find(
-      (i) => vehicles[i]?.vehicleId !== sources[i]?.vehicleId || vehicles[i]?.inputsSha256 !== sources[i]?.inputsSha256,
-    );
-    requireAdmission(
-      other === undefined,
-      'invalid_value',
-      `/vehicles/${other}`,
-      sources[other!] ? `Expected ${sources[other!]!.vehicleId}, as it is now` : 'Expected no more vehicles',
-    );
+    for (let i = 0; i < Math.max(vehicles.length, sources.length); i++) {
+      const found = vehicles[i],
+        expected = sources[i];
+      requireAdmission(
+        found?.vehicleId === expected?.vehicleId && found?.inputsSha256 === expected?.inputsSha256,
+        'invalid_value',
+        `/vehicles/${i}`,
+        expected ? `Expected ${expected.vehicleId}, as it is now` : 'Expected no more vehicles',
+      );
+    }
     return readonlyMap(new Map(vehicles.map(({ vehicleId, lufs }) => [vehicleId, lufs])));
   });
 }
@@ -135,7 +136,7 @@ export async function loadEngineLoudness(
   vehicles: readonly CompiledVehicleDefinition[],
   control: Pick<ControlSettings, 'observationSeconds'>,
 ): Promise<ReadonlyMap<string, number> | null> {
-  if (!content.manifest.files.some((file) => file.kind === 'engine-loudness')) return null;
+  if (!content.files['engine-loudness'].has(ENGINE_LOUDNESS_ID)) return null;
   const sources = await engineLoudnessSources(vehicles, control);
   return admitProduct(content, 'engine-loudness', ENGINE_LOUDNESS_ID, (value, document) =>
     readEngineLoudness(value, sources, document),

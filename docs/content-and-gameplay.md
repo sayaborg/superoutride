@@ -2492,9 +2492,9 @@ the course document and its compilation. The map ([course map](../src/course/cou
 its centre lane's centre, from the entry, one lap on a circuit, north up by the course's bearing, sampled every
 4 m: `{centreline, start: {point, direction}, checkpoints, lengthMeters}`, points as `[east, north]` in metres from the
 entry Section's origin, the start line's point and the road's unit direction there, the checkpoint gates on the route
-and the route's length. The index cuts the centreline to the fewest of its samples that keep it within a thousandth of
+and the route's length. The index cuts the centreline to samples of it that pass within a thousandth of
 its extent, the larger of its spans east and north, of them all (Douglas–Peucker), a fraction of a pixel at any size a
-screen draws it, and writes points in whole metres, the length to 0.1 m and the direction to four decimals
+screen draws it, and then writes points in whole metres, each moved by up to half a metre east and north, the length to 0.1 m and the direction to four decimals
 (`COURSE_INDEX_MAP`).
 The figures ([course figures](../src/course/course-figures.ts)) are what the road measures along the same route, for
 the cards: `{profile, climbMeters, steepestGrade, corners, longestStraightMeters, tightestRadiusMeters, ascentMeters,

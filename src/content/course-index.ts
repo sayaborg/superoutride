@@ -47,8 +47,9 @@ export const COURSE_INDEX_FORMAT = Object.freeze({ format: 'superoutride.course-
 export const COURSE_INDEX_ID = 'courses';
 const COURSE_TYPES: readonly CompiledCourse['type'][] = ['CIRCUIT', 'LINEAR'];
 /**
- * A delivered map's precision: its centreline is cut to the fewest of its samples that keep it within `share` of its
- * extent (the larger of its spans east and north) of them all; its points are written in whole metres, its length to a
+ * A delivered map's precision: its centreline is cut to samples of it that pass within `share` of its extent (the
+ * larger of its spans east and north) of them all, and its points are then written in whole metres, each moved by up to
+ * half a metre east and north, its length to a
  * tenth of a metre and its start direction to `directionDecimals` places. It holds at most `checkpoints` checkpoint
  * gates, so that the cards write a course's stages in their facts' 10 columns (`999 STAGES`).
  */
@@ -58,7 +59,7 @@ const fixed = (value: number, decimals: number) => Number(value.toFixed(decimals
 const pair = (point: MapPoint) => [Math.round(point.east), Math.round(point.north)];
 
 /**
- * The fewest of `points` whose line passes within `tolerance` of every one (Douglas–Peucker): the first and the last,
+ * Those of `points` whose line passes within `tolerance` of every one (Douglas–Peucker): the first and the last,
  * and between two kept points the one farthest from the segment joining them, while it lies farther than `tolerance`.
  */
 function simplified(points: readonly MapPoint[], tolerance: number): MapPoint[] {
@@ -394,10 +395,6 @@ export function readCourseIndex(
 /** Transport verifies the saved bytes before admission; each composition loads the index once. */
 export function loadCourseIndex(content: ContentDelivery): Promise<CourseIndex> {
   return admitProduct(content, 'course-index', COURSE_INDEX_ID, async (value, document) =>
-    readCourseIndex(
-      content.manifest.files.filter((file) => file.kind === 'course').map((file) => file.id),
-      value,
-      document,
-    ),
+    readCourseIndex([...content.files.course.keys()], value, document),
   );
 }

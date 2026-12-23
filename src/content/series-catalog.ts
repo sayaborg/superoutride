@@ -839,6 +839,6 @@ export async function loadSeriesCatalog(
   music: MusicCatalog,
 ): Promise<SeriesCatalog> {
   const sources = await content.documents('series');
-  const courseIds = content.manifest.files.filter((file) => file.kind === 'course').map((file) => file.id);
+  const courseIds = [...content.files.course.keys()];
   return requireLoaded(compileSeriesCatalog(sources, courseIds, vehicles, pictures, music));
 }

@@ -49,12 +49,12 @@ test("a listing is refused at its sprite set's facts: a color or bank count the 
 
 test("the delivered sprite index holds every set's facts, and startup reads it in place of the sets", async () => {
   assert.deepEqual(await loadVehicleSpriteFacts(content), spriteFactsOf(sets));
-  const kinds = new Set(startupFiles(content.manifest).map((entry) => entry.kind));
+  const kinds = new Set(startupFiles(content.files).map((entry) => entry.kind));
   assert.ok(kinds.has('vehicle-sprite-index') && !kinds.has('vehicle-sprite-set'));
   // An index that leaves out a delivered set, or names one not delivered, is refused.
   const index = await content.json('vehicle-sprite-index', VEHICLE_SPRITE_INDEX_ID);
   const refused = (sets, path) => {
-    const read = readVehicleSpriteIndex(content.manifest, { ...index, sets });
+    const read = readVehicleSpriteIndex(content.files, { ...index, sets });
     assert.ok(!read.ok && read.diagnostics.some((d) => d.path === path), path);
   };
   refused(index.sets.slice(1), '/sets');

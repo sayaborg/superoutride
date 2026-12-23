@@ -28,7 +28,7 @@ export async function prepareRun(content: ContentDelivery, catalog: RunCatalog, 
   const { vehicles, driving } = catalog;
   const { course } = plan;
   // The course's crossing cars drive catalog vehicles in their colors, admitted as the build admits them.
-  const document = content.manifest.files.find((file) => file.kind === 'course' && file.id === course.id)?.path;
+  const document = content.files.course.get(course.id)?.path;
   requireLoaded(admitCourseVehicles(course, vehicles, document ?? course.id));
   const fieldVehicles = new Map<string, EntryVehicle>(
     plan.vehicleIds.map((id) => [

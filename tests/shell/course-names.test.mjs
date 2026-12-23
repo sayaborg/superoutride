@@ -42,7 +42,7 @@ const admitted = (value, courseIds) => {
 test('the course texts name every course once and admit only what the screens can show', async () => {
   // The authored texts: every delivered course has its entry; the others name courses not yet raised.
   const content = await readDeliveredContent();
-  const delivered = content.manifest.files.filter((file) => file.kind === 'course').map((file) => file.id);
+  const delivered = [...content.files.course.keys()];
   const texts = admitted(authored, delivered);
   assert.equal(texts.byCourse.size, delivered.length);
   assert.equal(texts.unraised, authored.courses.length - delivered.length);

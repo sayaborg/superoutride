@@ -78,8 +78,9 @@ export function readCourseTimeBudgets(
       data.after,
       '/after',
       (value, at) => {
-        const [id, seconds] = readArray(value, at, (item) => item, { length: 2 });
-        const point = expected.find((p) => p.gate.id === readString(id, `${at}/0`));
+        const [gate, seconds] = readArray(value, at, (item) => item, { length: 2 });
+        const id = readString(gate, `${at}/0`);
+        const point = expected.find((p) => p.gate.id === id);
         requireAdmission(!!point, 'unresolved_reference', `${at}/0`, 'Unknown landmark');
         requireAdmission(!values.has(point.gate), 'duplicate_id', `${at}/0`, 'Duplicate landmark');
         values.set(

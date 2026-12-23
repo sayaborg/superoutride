@@ -1,6 +1,6 @@
 import { contentDigest } from '../../src/core/content-digest.js';
 import { requireLoaded, type ContentKind } from '../../src/content/content-load-error.js';
-import { readContentManifest, type ContentEntry } from '../../src/content/content-manifest.js';
+import { CONTENT_MANIFEST_FORMAT, readContentManifest, type ContentEntry } from '../../src/content/content-manifest.js';
 import type { DeliveredFile } from './compile-content.js';
 
 function contentPath(kind: ContentKind, id: string, sha256: string): string {
@@ -71,9 +71,8 @@ export async function layoutDelivery(
     entries.push({ kind, id, path, sha256, size: bytes.length });
     layout.set(path, bytes);
   }
-  const manifest = requireLoaded(
-    readContentManifest({ format: 'superoutride.content-manifest', version: 2, files: entries }),
-  );
+  const manifest = { ...CONTENT_MANIFEST_FORMAT, files: entries };
+  requireLoaded(readContentManifest(manifest));
   layout.set('manifest.json', new TextEncoder().encode(JSON.stringify(manifest) + '\n'));
   return layout;
 }

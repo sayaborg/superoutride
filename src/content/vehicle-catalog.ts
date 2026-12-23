@@ -40,7 +40,7 @@ export async function loadVehicleSpriteSet(
   slices: WorkSlices = UNSLICED,
 ): Promise<VehicleSpriteSet> {
   const value = await content.json('vehicle-sprite-set', id);
-  const { path } = content.manifest.files.find((file) => file.kind === 'vehicle-sprite-set' && file.id === id)!;
+  const { path } = content.files['vehicle-sprite-set'].get(id)!;
   if (slices.due()) await slices.pause();
   return requireLoaded(await admitInSlices(path, vehicleSpriteSetDocumentSteps(value, id), slices)).set;
 }

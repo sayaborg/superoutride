@@ -8,7 +8,7 @@ export const TEXT_TILES_ID = 'text-tiles';
 
 /** Transport verifies the saved bytes before admission; each composition loads the text tiles once. */
 export async function loadTextTiles(content: ContentDelivery): Promise<TextTiles> {
-  const file = content.manifest.files.find((file) => file.kind === 'image' && file.id === TEXT_TILES_ID);
+  const file = content.files.image.get(TEXT_TILES_ID);
   if (!file) throw missingContent('image', TEXT_TILES_ID);
   const value = await content.json('image', TEXT_TILES_ID);
   return requireLoaded(admit(file.path, () => compileTextTiles(value)));

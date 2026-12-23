@@ -269,7 +269,7 @@ async function assembleCourseRun(
   const track = request.track === null ? null : page.music.find((t) => t.id === request.track);
   if (track === undefined) throw new RangeError(`Unknown track ${request.track}`);
   // The one path from a request to a run: its plan, then the products it needs, loaded once.
-  const document = content.manifest.files.find((file) => file.kind === 'series' && file.id === named.series.id)!;
+  const document = content.files.series.get(named.series.id)!;
   const { session, vehicleId, color } = request;
   const plan = requireLoaded(planRun({ runClass: named, session, vehicleId, color }, course, vehicles, document.path));
   const prepared = await prepareRun(content, { vehicles, driving }, plan);

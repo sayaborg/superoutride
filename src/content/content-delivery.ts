@@ -1,6 +1,6 @@
 import { contentDigest } from '../core/content-digest.js';
 import { missingContent, requireLoaded, type ContentKind } from './content-load-error.js';
-import { decodeContentJson, readContentManifest, type ContentEntry, type ContentManifest } from './content-manifest.js';
+import { decodeContentJson, readContentManifest, type ContentEntry, type ContentFiles } from './content-manifest.js';
 import { UNSLICED, type WorkSlices } from '../core/work-slices.js';
 import type { DocumentSource } from './document-catalog.js';
 
@@ -35,9 +35,9 @@ export async function eachInTurn<T>(promises: readonly Promise<T>[], each: (valu
   for (const [index, promise] of promises.entries()) await each(await promise, index);
 }
 
-/** A delivery: its manifest, and its entries' bytes, each verified against its digest before anything decodes it. */
+/** A delivery: the files its manifest indexes, and their bytes, each verified against its digest before anything decodes it. */
 export interface ContentDelivery {
-  readonly manifest: ContentManifest;
+  readonly files: ContentFiles;
   bytes(kind: ContentKind, id: string): Promise<Uint8Array<ArrayBuffer>>;
   json(kind: ContentKind, id: string): Promise<unknown>;
   /**
@@ -48,22 +48,22 @@ export interface ContentDelivery {
   documents(kind: ContentKind, slices?: WorkSlices): Promise<readonly DocumentSource[]>;
 }
 
-/** The delivery of `manifest` whose entries' verified bytes `verified` reads. */
+/** The delivery of `files` whose verified bytes `verified` reads. */
 function deliveryOf(
-  manifest: ContentManifest,
+  files: ContentFiles,
   verified: (entry: ContentEntry) => Promise<Uint8Array<ArrayBuffer>>,
 ): ContentDelivery {
   const bytes = async (kind: ContentKind, id: string) => {
-    const entry = manifest.files.find((file) => file.kind === kind && file.id === id);
+    const entry = files[kind].get(id);
     if (!entry) throw missingContent(kind, id);
     return verified(entry);
   };
   return Object.freeze({
-    manifest,
+    files,
     bytes,
     json: async (kind: ContentKind, id: string) => decodeContentJson(await bytes(kind, id)),
     async documents(kind: ContentKind, slices: WorkSlices = UNSLICED): Promise<readonly DocumentSource[]> {
-      const entries = manifest.files.filter((file) => file.kind === kind);
+      const entries = [...files[kind].values()];
       const data = await inOrder(entries.map(verified));
       const sources: DocumentSource[] = [];
       for (const [index, { id, path, sha256 }] of entries.entries()) {
@@ -80,10 +80,8 @@ export async function loadContentManifest(
   root: URL,
   transport: ContentTransport = (url) => fetchContentBytes(url),
 ): Promise<ContentDelivery> {
-  const manifest = requireLoaded(
-    readContentManifest(decodeContentJson(await transport(new URL('manifest.json', root)))),
-  );
-  return deliveryOf(manifest, async (entry) => {
+  const files = requireLoaded(readContentManifest(decodeContentJson(await transport(new URL('manifest.json', root)))));
+  return deliveryOf(files, async (entry) => {
     const data = await transport(new URL(entry.path, root));
     if ((await contentDigest(data)) !== entry.sha256) throw new Error(`Content digest mismatch: ${entry.path}`);
     return data;
@@ -124,7 +122,7 @@ export function createCountedReading(
   const fetched = new Map<ContentEntry, Promise<Uint8Array<ArrayBuffer>>>();
   const read = new Set<ContentEntry>();
   let taken: Set<ContentEntry> | null = null;
-  const delivery = deliveryOf(content.manifest, (entry) => {
+  const delivery = deliveryOf(content.files, (entry) => {
     if (!taken || !planned.has(entry)) throw new Error(`A file outside the reading's plan: ${entry.kind} ${entry.id}`);
     taken.add(entry);
     const bytes = fetched.get(entry);

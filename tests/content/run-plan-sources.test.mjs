@@ -24,7 +24,7 @@ const music = await loadMusic(content, TEXT_COLUMNS);
 const original = JSON.parse(
   readFileSync(new URL('../../content/series/rendezvous.series.json', import.meta.url), 'utf8'),
 );
-const courseIds = content.manifest.files.filter((file) => file.kind === 'course').map((file) => file.id);
+const courseIds = [...content.files.course.keys()];
 
 /** The diagnostics of RENDEZVOUS's class `classId` on `courseId`, its document changed by `change`. */
 function diagnostics(change, classId, courseId, vehicleId) {

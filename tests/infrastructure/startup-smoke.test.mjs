@@ -37,7 +37,7 @@ const stateOf = ({ runtime }, vehicle, s) => ({
   }),
 });
 
-for (const { id: stem } of content.manifest.files.filter((file) => file.kind === 'course'))
+for (const stem of content.files.course.keys())
   test(`${stem} compiles and starts through the shared driving scene`, async () => {
     const course = await loadDeliveredCourse(content, stem, materials);
     const entry = definitions.vehicles[0];

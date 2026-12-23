@@ -118,13 +118,13 @@ const line = () =>
 
 const fixtures = { ring: ring(), line: line() };
 // A movable object's picture casts a shadow, as every standing picture does: an original's picture renamed.
-const pictureEntry = content.manifest.files.find((file) => file.kind === 'image' && file.id === 'outrun-015');
+const pictureEntry = content.files.image.get('outrun-015');
 const picture = JSON.parse(new TextDecoder().decode(await content.bytes('image', pictureEntry.id)));
 const movableImage = new TextEncoder().encode(JSON.stringify({ ...picture, name: MOVABLE }));
 const delivered = withCourses(
   {
     ...content,
-    manifest: { ...content.manifest, files: [...content.manifest.files, { ...pictureEntry, id: MOVABLE }] },
+    files: { ...content.files, image: new Map([...content.files.image, [MOVABLE, { ...pictureEntry, id: MOVABLE }]]) },
     bytes: async (kind, id) => (kind === 'image' && id === MOVABLE ? movableImage : content.bytes(kind, id)),
   },
   fixtures,
@@ -153,7 +153,7 @@ function prepare(course, entry, options) {
   const lineEntry = { ...pictureEntry, kind: 'racing-line', id: course.id };
   const content = {
     ...delivered,
-    manifest: { ...delivered.manifest, files: [...delivered.manifest.files, lineEntry] },
+    files: { ...delivered.files, 'racing-line': new Map([[course.id, lineEntry]]) },
     json: (kind, id) => (kind === 'racing-line' ? line : delivered.json(kind, id)),
   };
   return prepareRun(content, catalog, fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id, options));

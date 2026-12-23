@@ -17,14 +17,14 @@ export async function loadDeliveredCourse(
   loaded?: (bytes: number, totalBytes: number) => void,
   work?: CourseCompileWork,
 ) {
-  const file = content.manifest.files.find((entry) => entry.kind === 'course' && entry.id === id);
+  const file = content.files.course.get(id);
   if (!file) throw missingContent('course', id);
   const bytes = await content.bytes('course', id);
   const source = requireLoaded(readCourseDocumentBytes(bytes, file.path));
   // A course names its images; the manifest's image entry of that name delivers them, checked against its digest.
   // An undelivered name supplies no bytes, and course admission reports it missing.
   const names = new Set(courseImageNames(source));
-  const entries = content.manifest.files.filter((entry) => entry.kind === 'image' && names.has(entry.id));
+  const entries = [...names].flatMap((name) => content.files.image.get(name) ?? []);
   let arrived = file.size;
   const total = entries.reduce((sum, entry) => sum + entry.size, arrived);
   loaded?.(arrived, total);
