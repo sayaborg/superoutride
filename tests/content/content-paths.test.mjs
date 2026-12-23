@@ -8,17 +8,27 @@ import { createLayeredStore } from '../../tools/authoring/layered-store.ts';
 import { compileContent } from '../../tools/authoring/compile-content.ts';
 import { requireKnownPlaces } from '../../tools/authoring/content-places.ts';
 import { openContentToRead } from '../../tools/node/node-content-store.ts';
+import { readOriginals } from '../../tools/node/originals.ts';
 
 const bytes = (text) => new TextEncoder().encode(text);
 
-/** A directory holding `files` by path, and its node store. */
+/** A directory holding `files` by path, its node store, and their removal once the store is closed. */
 async function directoryOf(files) {
   const directory = await mkdtemp(path.join(tmpdir(), 'content-paths-'));
   for (const [file, text] of files) {
     await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
     await writeFile(path.join(directory, file), text);
   }
-  return { directory, store: openContentToRead('a test', pathToFileURL(`${directory}/`)).store };
+  const root = pathToFileURL(`${directory}/`);
+  const opened = openContentToRead('a test', root);
+  return {
+    root,
+    store: opened.store,
+    async remove() {
+      opened[Symbol.dispose]();
+      await rm(directory, { recursive: true, force: true });
+    },
+  };
 }
 
 // The root, `''`, and a directory below it list and read alike in every store, seen through changes or not (C07).
@@ -60,14 +70,14 @@ test('a store seen through changes lists and reads as the store with those chang
     assert.deepEqual(await seen.paths(''), ['extra.json', 'images/a.json', 'images/c.json', 'music.json']);
     await assert.rejects(seen.read('course-texts.json'));
   } finally {
-    await rm(base.directory, { recursive: true, force: true });
-    await rm(made.directory, { recursive: true, force: true });
+    await base.remove();
+    await made.remove();
   }
 });
 
 // A file where nothing reads ends the compile and is named.
 test('a file in no place of content is refused by its path, and the system files are none', async () => {
-  const { directory, store } = await directoryOf([
+  const { store, remove } = await directoryOf([
     ['.DS_Store', ''],
     ['course-texts.json', '{}'],
     ['music/a.json', '{}'],
@@ -83,6 +93,23 @@ test('a file in no place of content is refused by its path, and the system files
       strays.map((path) => `content/${path}`),
     );
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await remove();
+  }
+});
+
+test('the originals replace what the published listing holds, none of it read, and a listing that fails is said (T36)', async () => {
+  const originals = await directoryOf([
+    ['images/a.json', 'original a'],
+    ['images/other.json', 'original other'],
+  ]);
+  const fails = () => assert.fail('read');
+  try {
+    const published = { read: fails, list: fails, paths: async () => ['images/a.json', 'images/b.json'] };
+    assert.deepEqual([...(await readOriginals(published, originals.root))], [['images/a.json', bytes('original a')]]);
+    await assert.rejects(
+      readOriginals({ ...published, paths: () => Promise.reject(new Error('EIO')) }, originals.root),
+    );
+  } finally {
+    await originals.remove();
   }
 });

@@ -221,18 +221,19 @@ export function courseImageFile(picture: CourseImageDocument) {
 }
 
 /**
- * What importing source `name` changes in `store`, the one answer that checking and applying share: each course image file the import makes whose bytes differ from the one saved (or that is not saved), and its
+ * What importing source `name` changes in `store`, whose files are `saved`, the one answer that checking and applying
+ * share: each course image file the import makes whose bytes differ from the one saved (or that is not saved), and its
  * reflection, `<name>-mirrored`, removed when the recipe no longer mirrors and one is saved. Each change is a path under
  * `content/` and its bytes, or null to remove it.
  */
 export async function spriteImportChanges(
   store: ContentStore,
+  saved: ReadonlySet<string>,
   name: string,
   PNG: typeof PngDecoder,
 ): Promise<{ readonly path: string; readonly bytes: Uint8Array<ArrayBuffer> | null }[]> {
   const { recipe, master } = await importSpriteSource(store, name, PNG);
   const files = importedImageFiles(recipe, master);
-  const saved = new Set((await store.list('images')).map((file) => `images/${file}`));
   const changes: { readonly path: string; readonly bytes: Uint8Array<ArrayBuffer> | null }[] = [];
   for (const file of files)
     if (!saved.has(file.path) || !equalBytes(await store.read(file.path), file.bytes)) changes.push(file);
