@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { colorStretches } from '../../tools/road-data/shared/color-stretches.ts';
-import { lookChanges, placedStretches } from '../../tools/road-data/top-speed/top-speed-backgrounds.ts';
+import { fieldsInForce, lookChanges, placedStretches } from '../../tools/road-data/top-speed/top-speed-backgrounds.ts';
 
-const look = (a, colors, holds = false) => ({ a, b: 0, sky: 1, colors: [colors], holds });
+const look = (a, colors) => ({ a, b: 0, sky: 1, colors: [colors] });
 /** Two ticks a step of the largest channel's change, as TOP SPEED's colors fade. */
 const fade = (from, to) => 2 * Math.abs(from[0] - to[0]);
 
@@ -22,15 +22,7 @@ test("TOP SPEED's change takes the longer of its bands' wipe and its colors' fad
 
 test("TOP SPEED's colors hold on a sky change's record and the one after it", () => {
   // Record 1 changes the sky and records 1 and 2 bring other colors: they show from record 3, the next record's own.
-  const changes = lookChanges([look(0, 0), look(1, 5, true), look(1, 6), look(1, 7), look(1, 7)], 44, fade);
-  assert.deepEqual(
-    changes.map((c) => [c.record, c.colors, c.ticks]),
-    [
-      [0, 0, 0],
-      [1, 0, 44],
-      [3, 3, 14],
-    ],
-  );
+  assert.deepEqual(fieldsInForce([false, true, false, false, false]), [0, 0, 0, 3, 4]);
 });
 
 test("TOP SPEED's colors at a place are its change's, however a place cuts them, a dark place's its own", () => {

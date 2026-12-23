@@ -7,6 +7,7 @@ import { cameraDistance } from '../../../src/view/camera.js';
 import { gridReach, type StartGrids } from '../shared/grid-rule.js';
 import { laneWidths } from '../shared/lane-mask.js';
 import { LANE_METRES } from '../shared/shared-constants.js';
+import { fieldsInForce, skyChangeRecord } from './top-speed-backgrounds.js';
 import { recordKinks, STEP_METRES, stepGrades } from './top-speed-heights.js';
 import { coursePieces, RECORD_METRES } from './top-speed-plan.js';
 import type { TopSpeedReads } from './top-speed-reads.js';
@@ -99,6 +100,9 @@ export function layTopSpeedRoad({ main, sub }: TopSpeedReads, run: TopSpeedRun, 
     ...run.records,
     ...past.map((record) => ({ ...held, record: { ...record, scene: held.record.scene } })),
   ];
+  const skyChange = skyChangeRecord(main);
+  const changesSky = records.map((r) => skyChange(r.record.scene));
+  const inForce = fieldsInForce(changesSky);
   const stretches = limitStretches(sub, records);
   const go = GO_POSITIONS * POSITION_METRES;
   const goal = run.records.length * RECORD_METRES;
@@ -124,7 +128,10 @@ export function layTopSpeedRoad({ main, sub }: TopSpeedReads, run: TopSpeedRun, 
     run.mirrored.map((m) => ({ from: atRecord(m.from), to: atRecord(m.to), until: atRecord(m.until) })),
     run.copied.map((c) => ({ from: atRecord(c.from), to: atRecord(c.to), source: atRecord(c.source) })),
   );
-  const ground = groundAlong(main, records);
+  const ground = groundAlong(
+    main,
+    inForce.map((i) => records[i]!.record.scene),
+  );
   const groundSide = (side: 'left' | 'right') => ground[side].map(([s, m], i) => [i === 0 ? 0 : s + back, m] as const);
   const { shift, withBends, reach } = crossSectionShift(run, back);
   const recordOf = (s: number) =>
@@ -133,6 +140,10 @@ export function layTopSpeedRoad({ main, sub }: TopSpeedReads, run: TopSpeedRun, 
   return {
     run,
     records,
+    /** Whether each record changes the sky. */
+    changesSky,
+    /** The record whose colors' field each record shows. */
+    inForce,
     back,
     go,
     goal,

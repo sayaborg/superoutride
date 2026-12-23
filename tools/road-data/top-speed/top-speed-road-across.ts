@@ -221,17 +221,18 @@ export function alternate(main: Uint8Array): (rgb555: number) => number {
 }
 
 /**
- * The ground's material along the course, the same each side as the program draws it: each record's ground color and
- * its alternate shade by the shared rule (`groundMaterial`, the two read as one), where it changes, from its record's
- * start; one of `WATER` (no water lies beside TOP SPEED's roads) stops the conversion.
+ * The ground's material along the course, the same each side as the program draws it: each record's ground, by the
+ * colors' field in force on it (`scenes`), its color in the first stage's set, the day's (the later sets are the same
+ * grounds as the day ends), and its alternate shade by the shared rule (`groundMaterial`, the two read as one), where it
+ * changes, from its record's start; one of `WATER` (no water lies beside TOP SPEED's roads) stops the conversion.
  */
-export function groundAlong(main: Uint8Array, records: readonly CourseRecord[]): GroundAlong {
+export function groundAlong(main: Uint8Array, scenes: readonly number[]): GroundAlong {
   const color = groundColor(main);
   const shade = alternate(main);
-  const setOf = colorSets(main);
+  const day = colorSets(main)(0, 0);
   const runs: [number, Material][] = [];
-  records.forEach((r, i) => {
-    const c = color(setOf(r.stage, r.section), r.record.scene);
+  scenes.forEach((scene, i) => {
+    const c = color(day, scene);
     const a = groundMaterial([c, shade(c)].map(rgb555Of));
     if (a === 'WATER') throw romDiffers(`TOP SPEED's ground color 0x${c.toString(16)} reads as water`);
     if (runs.at(-1)?.[1] !== a) runs.push([i * RECORD_METRES, a]);

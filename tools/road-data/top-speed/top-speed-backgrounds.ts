@@ -233,45 +233,45 @@ export function skyChanges(main: Uint8Array, records: readonly SkyRecord[]): Sky
   return out;
 }
 
-/** A record's look: its sky (its pictures and its color set), its road's and ground's colors, and whether it holds them. */
+/**
+ * The record whose colors' field is in force on each of a course's records: its own, but on a sky change's record
+ * (`skyChangeRecord`), whose field names its pictures, and the record after it the one before's (M 0x4752 to 0x482E).
+ */
+export function fieldsInForce(changesSky: readonly boolean[]): number[] {
+  let from = 0;
+  return changesSky.map((changes, i) => (changes || changesSky[i - 1] ? from : (from = i)));
+}
+
+/** A record's look: its sky (its pictures and its color set) and its road's and ground's colors in force. */
 export interface RecordLook {
   readonly a: number;
   readonly b: number;
   readonly sky: number;
   readonly colors: readonly number[];
-  /** A sky change's record (`skyChangeRecord`), whose colors, and the record after it's, hold those in force. */
-  readonly holds: boolean;
 }
 
-/** A change of look: from its record, the record whose colors it shows, over its ticks. */
+/** A change of look: from its record, over its ticks. */
 export interface LookChange {
   readonly record: number;
-  readonly colors: number;
   readonly ticks: number;
 }
 
 /**
  * A course's changes of look ([Sky baking](../../../docs/original-road-data.md#sky-baking)), its first record's at once,
- * then each record whose sky or colors in force differ from the change's before: the colors in force a record's own but
- * on a sky change's record and the one after it, which keep those before (M 0x4752 to 0x482E); its ticks the longer of
- * the bands' `wipe` where its pictures change and the colors' `fade`.
+ * then each record whose sky or colors in force differ from the change's before; its ticks the longer of the bands'
+ * `wipe` where its pictures change and the colors' `fade`.
  */
 export function lookChanges(
   looks: readonly RecordLook[],
   wipe: number,
   fade: (from: readonly number[], to: readonly number[]) => number,
 ): LookChange[] {
-  const out: LookChange[] = [{ record: 0, colors: 0, ticks: 0 }];
-  let colors = 0;
-  looks.forEach((look, i) => {
-    if (i === 0) return;
-    if (!(look.holds || looks[i - 1]!.holds)) colors = i;
-    const last = out.at(-1)!;
-    const [was, now] = [looks[last.record]!, look];
-    const [from, to] = [looks[last.colors]!.colors, looks[colors]!.colors];
+  const out: LookChange[] = [{ record: 0, ticks: 0 }];
+  looks.forEach((now, i) => {
+    const was = looks[out.at(-1)!.record]!;
     const pictures = was.a !== now.a || was.b !== now.b;
-    if (!pictures && was.sky === now.sky && from.every((c, k) => c === to[k])) return;
-    out.push({ record: i, colors, ticks: Math.max(pictures ? wipe : 0, fade(from, to)) });
+    if (!pictures && was.sky === now.sky && was.colors.every((c, k) => c === now.colors[k])) return;
+    out.push({ record: i, ticks: Math.max(pictures ? wipe : 0, fade(was.colors, now.colors)) });
   });
   return out;
 }

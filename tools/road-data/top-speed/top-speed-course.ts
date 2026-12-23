@@ -42,7 +42,7 @@ import { readRun } from './top-speed-run.js';
 import { topSpeedSections } from './top-speed-sections.js';
 import { topSpeedSpawning, type SpawnedThing } from './top-speed-spawned.js';
 
-export const TOP_SPEED_CONVERSION_VERSION = 44;
+export const TOP_SPEED_CONVERSION_VERSION = 45;
 
 /** Its heights' factor: its lens ratio (K, 2026-12-06). */
 const HEIGHT_FACTOR = lensRatio(FOCAL_ROWS, SCREEN_ROWS);
