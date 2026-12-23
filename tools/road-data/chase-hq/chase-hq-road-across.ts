@@ -160,7 +160,7 @@ export interface BandPiece {
   readonly left: Lateral;
   readonly right: Lateral;
   readonly material: Material;
-  /** Whether the picture of two roads colors it (`compositeOf`), the piece its material alone. */
+  /** Whether the picture of two roads colors it (`shownPieces`), the piece its material alone. */
   readonly pictured: boolean;
 }
 
