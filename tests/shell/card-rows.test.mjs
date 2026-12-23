@@ -37,9 +37,10 @@ const club = series.series.find((s) => s.id === 'clubman');
 // CLUBMAN's card on SELECT SERIES, after the ARCADE TRIBUTE series, and its picture.
 const clubAt = delivered.seriesRow(true).findIndex((entry) => entry.series === club);
 const clubPicture = delivered.seriesRow(true)[clubAt].picture;
-// SELECT SERIES' cards: the series, FREE PLAY last; and FREE PLAY's series, whose classes are of any course and vehicle.
+// SELECT SERIES' cards; and FREE PLAY's series, whose classes are of any course and vehicle, and its card.
 const seriesNames = delivered.seriesRow(true).map((entry) => entry.name);
 const freePlay = series.series.find((s) => s.id === 'free-play');
+const freePlayAt = delivered.seriesRow(true).findIndex((entry) => entry.series === freePlay);
 
 // A vehicle's card's name on SELECT VEHICLE.
 const cardName = ({ listing: { metadata } }) => `${metadata.manufacturer} ${metadata.model}`.toUpperCase();
@@ -109,16 +110,25 @@ function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } =
     return response;
   };
   const names = () => screen.row.cards.map((card) => card.name);
+  // On to the card `name` of the row, a step at a time, wherever it stands.
+  const seek = (name) => {
+    assert.ok(names().includes(name), `${name} among ${names()}`);
+    while (names()[screen.index] !== name) send('RIGHT');
+  };
   // The list card's entries.
   const items = () => screen.row.cards[screen.index].items.map((item) => item.name);
   flow.title();
   log.playing = () => track !== null;
   log.leaveRows = () => (track = null);
-  return { flow, screen, frame, log, send, settle, names, items };
+  return { flow, screen, frame, log, send, seek, settle, names, items };
 }
 
-test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK returns row by row', () => {
-  const { screen, frame, log, send, names, items } = selection();
+test('SELECT SERIES ends with FREE PLAY', () => {
+  assert.equal(delivered.seriesRow(false).at(-1).series, freePlay);
+});
+
+test('PRESS START leads to SELECT SERIES, and BACK returns row by row', () => {
+  const { screen, frame, log, send, seek, names, items } = selection();
   assert.equal(screen.row.kind, 'title');
   assert.equal(send('BACK'), null);
   assert.equal(send('CONFIRM'), 'start');
@@ -164,10 +174,9 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   assert.equal(send('BACK'), 'back');
   assert.equal(screen.row.kind, 'series');
   assert.equal(screen.index, clubAt);
-  // FREE PLAY, the last card, the main world: zoomed into as a series is, then its six classes, SELECT COURSE (every
+  // FREE PLAY, the main world: zoomed into as a series is, then its six classes, SELECT COURSE (every
   // offered course, in the course index's order) and SELECT VEHICLE (every vehicle), all in the main world.
-  for (let i = clubAt; i < seriesNames.length - 1; i++) send('RIGHT');
-  assert.equal(names()[screen.index], 'FREE PLAY');
+  seek('FREE PLAY');
   assert.equal(screen.row.cards[screen.index].picture, undefined);
   assert.equal(send('CONFIRM'), 'confirm');
   assert.deepEqual(names(), ['SOLO', 'TRAFFIC', 'RACE', 'RACE + TRAFFIC', 'CHASE', 'CHASE + TRAFFIC']);
@@ -191,7 +200,7 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   );
   assert.equal(log.runs.at(-1).request.track, tsukuba.raceTracks[0] ?? null);
   for (const name of ['SELECT COURSE', 'SELECT CLASS', 'SELECT SERIES']) assert.equal(send('BACK'), 'back', name);
-  assert.equal(screen.index, seriesNames.length - 1);
+  assert.equal(screen.index, freePlayAt);
   // SETTINGS: one list card, which PAUSE opens, standing on what SELECT SERIES stands on; CONTROLS shows its picture
   // alone and CLEAR RECORDS opens its own row.
   assert.equal(send('PAUSE'), 'confirm');
@@ -217,7 +226,7 @@ test('PRESS START leads to SELECT SERIES, whose last card is FREE PLAY, and BACK
   assert.equal(items()[screen.item], 'CLEAR RECORDS');
   // BACK returns to where SETTINGS was opened, as it was.
   assert.equal(send('BACK'), 'back');
-  assert.deepEqual([screen.row.kind, screen.index], ['series', seriesNames.length - 1]);
+  assert.deepEqual([screen.row.kind, screen.index], ['series', freePlayAt]);
   assert.equal(send('BACK'), 'back');
   assert.equal(screen.row.kind, 'title');
 });
@@ -477,20 +486,18 @@ test('the demo is drawn once a frame, two rows standing on it as one, and its li
 });
 
 test("FREE PLAY's classes run any offered course with any vehicle, which the run's class takes", () => {
-  const { screen, log, send, names } = selection();
+  const { log, send, seek } = selection();
   send('CONFIRM');
-  // FREE PLAY, the last card, and its CHASE class.
-  send('LEFT');
+  seek('FREE PLAY');
   send('CONFIRM');
-  for (let i = 0; i < 4; i++) send('RIGHT');
-  assert.equal(names()[screen.index], 'CHASE');
+  seek('CHASE');
   send('CONFIRM');
   const course = courses.find((c) => c.id === 'pole-position-ii-fuji');
-  for (let i = 0; names()[screen.index] !== course.name; i++) assert.ok(i < 80 && send('RIGHT'));
+  seek(course.name);
   send('CONFIRM');
   // A bike, found among the cards shown, which are not the catalog's vehicles one for one.
   const bike = vehicles.find((v) => v.listing.form === 'bike' && standsOnGrid(v));
-  for (let i = 0; names()[screen.index] !== cardName(bike); i++) assert.ok(i < vehicles.length && send('RIGHT'));
+  seek(cardName(bike));
   send('CONFIRM');
   const { request } = log.runs.at(-1);
   assert.deepEqual(

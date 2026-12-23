@@ -328,42 +328,49 @@ test('the exhaust kernel refuses a rate not above twice its highest shelf', () =
 });
 
 /**
- * About 0.75 s of whole 128-sample quanta: opening to redline; the fuel cut at 1.04 times redline, fully open; then
- * closed at the middle of the revs with an afterfire asked before every sample, so at every firing.
+ * About a second: opening to redline; the fuel cut at 1.04 times redline, fully open; then closed at the middle of the
+ * revs, first with afterfires asked at a few samples, two of them together, and last with more asked at once than it
+ * fires, so one at every firing. `afterfires` are the segment's samples before which one is asked, in order.
  */
 const SEGMENTS = [
-  { samples: 12032, from: 'idle', to: 'redline', opening: 1, burns: true, afterfire: false },
-  { samples: 12032, from: 'cut', to: 'cut', opening: 1, burns: false, afterfire: false },
-  { samples: 12032, from: 'middle', to: 'middle', opening: 0, burns: true, afterfire: true },
+  { samples: 12032, from: 'idle', to: 'redline', opening: 1, burns: true, afterfires: [] },
+  { samples: 12032, from: 'cut', to: 'cut', opening: 1, burns: false, afterfires: [] },
+  { samples: 12032, from: 'middle', to: 'middle', opening: 0, burns: true, afterfires: [0, 1001, 5003, 5003, 9999] },
+  { samples: 12032, from: 'middle', to: 'middle', opening: 0, burns: true, afterfires: Array(12032).fill(0) },
 ];
 
-/** The segments through a vehicle's kernel, `quantum` samples a call but one a call while afterfires are asked. */
+/**
+ * The segments through a vehicle's kernel, at most `quantum` samples a call: a call ends where a segment does or an
+ * afterfire is asked, so every division asks each at the same sample.
+ */
 function drive({ sound, compiledVehicle }, quantum) {
   const { idleRpm, redlineRpm } = compiledVehicle.powertrain;
   const speeds = { idle: idleRpm, redline: redlineRpm, cut: 1.04 * redlineRpm, middle: (idleRpm + redlineRpm) / 2 };
   const kernel = new Exhaust(sound, rate, 0.025);
   const out = new Float64Array(SEGMENTS.reduce((sum, { samples }) => sum + samples, 0));
   let offset = 0;
-  for (const { samples, from, to, opening, burns, afterfire } of SEGMENTS) {
+  for (const { samples, from, to, opening, burns, afterfires } of SEGMENTS) {
     const rpm = Float64Array.from(
       { length: samples },
       (_, n) => speeds[from] + ((speeds[to] - speeds[from]) * n) / samples,
     );
     const open = new Float64Array(samples).fill(opening);
-    const count = afterfire ? 1 : quantum;
-    for (let n = 0; n < samples; n += count) {
-      if (afterfire) kernel.afterfire();
+    let asked = 0;
+    for (let n = 0; n < samples;) {
+      for (; afterfires[asked] === n; asked++) kernel.afterfire();
+      const count = Math.min(quantum, (afterfires[asked] ?? samples) - n);
       kernel.render(out, offset + n, count, rpm.subarray(n, n + count), open.subarray(n, n + count), burns);
+      n += count;
     }
     offset += samples;
   }
   return out;
 }
 
-test('the exhaust kernel renders the same sound one sample at a time, 128 at a time and a segment at once', () => {
+test('the exhaust kernel renders the same sound however its samples are divided into calls', () => {
   for (const vehicle of vehicles) {
-    const whole = drive(vehicle, 12032);
-    for (const quantum of [1, 128]) {
+    const whole = drive(vehicle, Infinity);
+    for (const quantum of [1, 97, 128]) {
       const divided = drive(vehicle, quantum);
       const differs = whole.findIndex((value, n) => !Object.is(value, divided[n]));
       assert.equal(differs, -1, `${vehicle.compiledVehicle.id} ${quantum} at a time differs at sample ${differs}`);

@@ -195,9 +195,10 @@ test('the front end screens render from the delivered content', async () => {
   );
   await capture('result');
 
-  // FREE PLAY's card, the last on SELECT SERIES, its rows, and SETTINGS opened from SELECT VEHICLE.
+  // FREE PLAY's card, wherever SELECT SERIES has it, its rows, and SETTINGS opened from SELECT VEHICLE.
   flow.title();
-  send('CONFIRM', 'LEFT');
+  send('CONFIRM');
+  while (screen.row.cards[screen.index].name !== 'FREE PLAY') send('RIGHT');
   await capture('free-play');
   send('CONFIRM');
   await capture('free-play-class');

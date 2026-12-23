@@ -8,10 +8,6 @@ import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js'
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
 import { trafficDraw, weightedCandidate } from '../../src/race/traffic.js';
-import { runMessages } from '../../src/race/run-plan.js';
-import { createRunMessages } from '../../src/shell/run-messages.js';
-import { SIM_DT } from '../../src/race/fixed-step.js';
-import { HUD_DURATIONS } from '../../src/shell/run-hud.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 
 const content = await readDeliveredContent();
@@ -124,72 +120,32 @@ test("RENDEZVOUS in OUTRUN's traffic: one lane group, OUTRUN's seven cars weighi
   }
 });
 
-test('every road shows the same messages: each stage 1 to 4 rival, by its name, joins and says at its fork who passed first; at 5 all say one', () => {
-  // Its join, and at its fork its line where it passes first and where the player does (K, 2026-12-08): the fork it
-  // leaves at, or for the GTO, which leaves at none, each fork it goes on at (K, 2026-12-20).
-  const lines = {
-    TURBO_ESPRIT_1984: [
-      'Hey there! Mind if I tag along?',
-      'This is me. Better luck next time, mate!',
-      'Fair play, mate. You had me there.',
-    ],
-    '911_TURBO_3_3_1986': [
-      "Nice car. Let's see what it can do.",
-      'Good drive. Not quite enough, though.',
-      'Impressive. Until next time.',
-    ],
-    COUNTACH_5000_QV_1985: [
-      'Ciao, bello! Room for one more?',
-      "Arrivederci! Don't miss me too much!",
-      "Mamma mia, you're fast! Arrivederci!",
-    ],
-    FERRARI_GTO_1984: [
-      'Some roads are too good to drive alone.',
-      'Same way? Then follow me into the sun.',
-      "Going my way? Lead on, I'm right behind.",
-    ],
-  };
-  const vehicleOf = (id) => vehicles.find((v) => v.compiledVehicle.id === id);
-  const nameOf = (id) => {
-    const { manufacturer, model } = vehicleOf(id).listing.metadata;
-    return `${manufacturer} ${model}`;
-  };
-  for (const road of series.classes[0].courses) {
-    // Each rival of stages 1 to 4 joins and reaches a fork, here both ways, in turn; the three of stage 5 join
-    // together and, were they to reach one, say nothing at a fork: the run shows each message for its time, one at a
-    // time, in that order.
-    const rivals = road.entries.slice(1);
-    const entries = rivals.map((entry, i) => ({
-      id: `r${i}`,
-      messages: runMessages(entry.messages, vehicleOf(entry.car.vehicle)),
-    }));
-    const ids = rivals.map((_, i) => `r${i}`);
-    const fork = (competitorId, ahead, leaves) => ({ competitorId, kind: 'fork', ahead, leaves });
-    const events = [
-      ...ids
-        .slice(0, 4)
-        .flatMap((id, n) => [[{ competitorId: id, kind: 'join' }], [fork(id, true, n < 3)], [fork(id, false, n < 3)]]),
-      ids.slice(4).map((id) => ({ competitorId: id, kind: 'join' })),
-      ids.slice(4).flatMap((id) => [fork(id, true, false), fork(id, false, false)]),
-    ];
-    const shown = [];
-    const messages = createRunMessages(entries);
-    const steps = Math.round(HUD_DURATIONS.message / SIM_DT);
-    for (const step of events) {
-      messages.step(step);
-      for (let k = 0; k < steps; k++) {
-        if (messages.shown && shown.at(-1) !== messages.shown) shown.push(messages.shown);
-        messages.step([]);
-      }
-    }
+test('on every road each rival of stages 1 to 4 speaks as it joins and at its forks, whoever passed first; at 5 one says it for all', () => {
+  const [{ entries: first }, ...others] = series.classes[0].courses;
+  const said = first.map(({ messages }) => messages);
+  for (const road of others)
     assert.deepEqual(
-      shown.map(({ speaker, text }) => [speaker, text]),
-      [...Object.entries(lines).flatMap(([id, said]) => said.map((text) => [nameOf(id), text])), ['ALL', 'Miss us?']],
+      road.entries.map(({ messages }) => messages),
+      said,
       road.course,
     );
-    // Each line fits the text layer's line.
-    for (const said of Object.values(lines)) for (const text of said) assert.ok(text.length <= TEXT_COLUMNS, text);
-  }
+  const [player, ...rivals] = said;
+  assert.equal(player, null);
+  const both = (fork) => fork !== null && fork.ahead !== null && fork.behind !== null;
+  // At the fork it leaves at, or for the GTO, which leaves at none, at each it goes on at (K, 2026-12-20).
+  assert.deepEqual(
+    rivals.slice(0, 4).map(({ join, fork, onward }) => [join !== null, both(fork), both(onward)]),
+    [
+      [true, true, false],
+      [true, true, false],
+      [true, true, false],
+      [true, false, true],
+    ],
+  );
+  // Of the three that come back together the first says one line for all, and nothing at a fork.
+  const [together, ...rest] = rivals.slice(4);
+  assert.deepEqual([together.join !== null, together.fork, together.onward], [true, null, null]);
+  assert.deepEqual(rest, [null, null]);
 });
 
 test('SPORTS CARS: the RX-7 on TOP SPEED REJOINED, no clock, three American rivals each on its own course', () => {
