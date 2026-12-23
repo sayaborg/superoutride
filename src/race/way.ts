@@ -2,7 +2,7 @@ import { clamp } from '../core/math.js';
 import type { Writable } from '../core/writable.js';
 import type { RouteFootprint } from './body-contacts.js';
 import type { DrivingLine } from './course-lane-field.js';
-import type { Aim, PlanEnd } from './planned-driver.js';
+import type { Aim, FreePlan, PlanEnd } from './planned-driver.js';
 
 /**
  * The way's values ([Content and gameplay](../../docs/content-and-gameplay.md#the-way)): how a driver goes
@@ -263,10 +263,9 @@ export function createWayFinder(field: {
 
   return Object.freeze({
     /**
-     * Write to `way` the way of the driver `self` along its `line` among `sightings` from `now`, driving its plan's
-     * speeds (`speedAt`, read at rising stations) up to route station `end` or where the plan stops, at speed 0; the
-     * strictest end of its plan any that holds its way makes (borrowed until the next), by the speed `allows` says its
-     * plan may have now before one, or null. The best way runs into the fewest that stay, then, for a driver that keeps
+     * Write to `way` the way of the driver `self` along its `line` among `sightings` from `now`, driving the speeds of
+     * its free `plan` as far as that goes or to where it stops, at speed 0; the strictest end of its plan any that holds
+     * its way makes (borrowed until the next), by the speed the plan allows now before one, or null. The best way runs into the fewest that stay, then, for a driver that keeps
      * its lane, goes least from it, then costs least.
      */
     find(
@@ -274,10 +273,8 @@ export function createWayFinder(field: {
       self: VehicleSighting,
       line: DrivingLine,
       sightings: readonly VehicleSighting[],
-      speedAt: (s: number) => number,
-      end: number,
+      plan: FreePlan,
       now: number,
-      allows: (end: PlanEnd) => number,
     ): PlanEnd | null {
       const { stations } = way;
       let count = 0,
@@ -286,9 +283,9 @@ export function createWayFinder(field: {
       speeds[0] = Math.max(WAY.leastSpeed, self.speed);
       while (count < WAY.stages && !stops) {
         const s = stations[count]! + Math.max(WAY.stageLeast, speeds[count]! * WAY.stage);
-        if (s > end) break;
+        if (s > plan.end) break;
         stations[++count] = s;
-        const speed = speedAt(s);
+        const speed = plan.speedAt(s);
         stops = speed === 0;
         speeds[count] = Math.max(WAY.leastSpeed, speed);
       }
@@ -415,7 +412,7 @@ export function createWayFinder(field: {
               t,
               now,
             ),
-            allowed = allows(by),
+            allowed = plan.allows(by),
             byRear = by.s - by.clearance;
           if (allowed < speed || (allowed === speed && byRear < rear)) {
             speed = allowed;

@@ -4,6 +4,7 @@ import { createRunVehicle, type RunVehicle } from '../../src/content/run-vehicle
 import {
   createPlannedDriverWorkspace,
   PLANNED_DRIVER,
+  resetPlannedDriving,
   samplePlannedDrivingInput,
 } from '../../src/race/planned-driver.js';
 import { racingLineLane } from './line-time.js';
@@ -75,6 +76,7 @@ export function runCourseReference(
   // times including the recovery, and counts its recoveries.
   const maxTicks = Math.ceil((READY_SECONDS + 3600 * lapCount) / SIM_DT);
   for (let tick = 0; tick < maxTicks; tick++) {
+    if (race.player.body.recovered) resetPlannedDriving(workspace);
     // The standard driver waits through READY at full throttle, as every driver does (K, 2026-11-12).
     const input =
       race.outcome.status === 'READY'
