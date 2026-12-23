@@ -97,16 +97,14 @@ const OPENING_LEFT = -5.023348;
  * a lap.
  */
 function intoOpening({ compiled, scene }) {
-  const middle = (line) => (line.start + line.end) / 2;
-  const [opening] = lapOccurrences(scene.runtime, compiled).flatMap((occurrence) =>
-    occurrence.section.barriers
-      .filter((b) => b.keep === 1 && Math.abs(b.lateralAt(middle(b)) - OPENING_LEFT) < 1e-3)
-      .map((line) => ({ occurrence, line })),
+  const middle = ({ section }) => section.coordinates.domain.end / 2;
+  const limitOf = (occurrence) => occurrence.section.barriers.find((b) => b.keep === 1).lateralAt(middle(occurrence));
+  const opening = lapOccurrences(scene.runtime, compiled).find(
+    (occurrence) => Math.abs(limitOf(occurrence) - OPENING_LEFT) < 1e-3,
   );
   assert.ok(opening, 'a limit of the lap closes in');
-  const { occurrence, line } = opening;
-  const l = line.lateralAt(middle(line)) - occurrence.lateralOrigin + (model.compiledVehicle.overallWidth / 2 - 0.2);
-  return [occurrence.start + middle(line), l];
+  const l = limitOf(opening) - opening.lateralOrigin + (model.compiledVehicle.overallWidth / 2 - 0.2);
+  return [opening.start + middle(opening), l];
 }
 
 test("the underpass's opening is a course limit: it pushes a car at its edge", async () => {

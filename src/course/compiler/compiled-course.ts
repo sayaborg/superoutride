@@ -60,7 +60,7 @@ export interface CompiledCourse {
 
 const COURSE_COMPILER = Object.freeze({
   id: 'superoutride.course-compiler',
-  version: 57,
+  version: 58,
   links: COURSE_LINK_RECIPE,
   physical: COURSE_PHYSICAL_RECIPE,
 });
@@ -140,7 +140,7 @@ async function compileSection(
   );
   validateCourseLanes(lanes, material, length, `${path}/lanes`);
   const edges = materialOuterEdges(material, `${path}/strips`);
-  const barriers = compileCourseBarriers(edges, length);
+  const barriers = compileCourseBarriers(edges);
   const physical = compileCoursePhysicalContent(section, length, resolve, path);
   // The Section's sprites expanded once: the placements, which its objects, treads and appearance share.
   const placements = compileCourseSpritePlacements(section, length, lines, assets, resolve, path);
