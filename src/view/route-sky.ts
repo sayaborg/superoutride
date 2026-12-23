@@ -1,7 +1,6 @@
 import type { RouteOccurrence, CourseRoute } from '../course/course-route.js';
 import { routePosition, sectionPosition, sectionTurn } from '../course/course-route.js';
-import { wrapAngle } from '../core/math.js';
-import { stationIndexAt } from '../course/geometry/station-sequence.js';
+import { lastStarted, wrapAngle } from '../core/math.js';
 import type { RouteEnvironment, RouteSky } from './background-transition.js';
 import { sameBackground, type SkyBackground } from './tile-background.js';
 
@@ -78,11 +77,12 @@ export function createRouteSkies() {
     const changes = [...(first ? [first] : []), ...occurrences.flatMap((occurrence) => skies.get(occurrence)!.begun)];
     // The last change begun at or before `s`.
     const changeAt = (s: number) => {
-      const change = changes[stationIndexAt(changes, 'start', s)];
+      const change = changes[lastStarted(0, changes.length, (i) => changes[i]!.start, s)];
       return change && change.start <= s ? change : null;
     };
     const environments = Object.freeze(occurrences.flatMap((occurrence) => skies.get(occurrence)!.environments));
-    const environmentAt = (s: number): RouteEnvironment => environments[stationIndexAt(environments, 'start', s)]!;
+    const environmentAt = (s: number): RouteEnvironment =>
+      environments[lastStarted(0, environments.length, (i) => environments[i]!.start, s)]!;
     return Object.freeze({
       /** Every environment along the Route, in order. */
       environments,

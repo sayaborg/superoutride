@@ -1,4 +1,5 @@
 import type { StripBudget } from './strip-budget.js';
+import { lastStarted } from '../core/math.js';
 import { UNSLICED, type WorkSlices } from '../core/work-slices.js';
 
 /** Original affine arithmetic retained when a material edge is split at unrelated stations. */
@@ -141,24 +142,12 @@ export async function resolveStripSlabs<Value>(
 
 /** Half-open station ownership, with the final slab also owning the Section terminal. */
 export function stripSlabAt(slabs: readonly StripSlab<unknown>[], s: number): number {
-  let lo = 0,
-    hi = slabs.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1;
-    if (slabs[mid]!.start <= s) lo = mid + 1;
-    else hi = mid;
-  }
-  return Math.max(0, lo - 1);
+  return lastStarted(0, slabs.length, (i) => slabs[i]!.start, s);
 }
 
 /** Point ownership compares shifted edges directly, without adding an origin back to l. */
 export function stripSpanAt<Value>(slab: StripSlab<Value>, s: number, l: number, lateralOrigin = 0): StripPiece<Value> {
-  let lo = 0,
-    hi = slab.spans.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1;
-    if (stripEdgeAt(slab.spans[mid]!, 'left', s) - lateralOrigin <= l) lo = mid + 1;
-    else hi = mid;
-  }
-  return slab.spans[Math.max(0, lo - 1)]!;
+  return slab.spans[
+    lastStarted(0, slab.spans.length, (i) => stripEdgeAt(slab.spans[i]!, 'left', s) - lateralOrigin, l)
+  ]!;
 }

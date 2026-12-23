@@ -19,6 +19,21 @@ export function extentOf(values: Iterable<number>): readonly [least: number, gre
   return [least, greatest];
 }
 
+/**
+ * The last of the whole numbers from `first` up to `end` whose start `startOf`, ascending with them, is at or before
+ * `at`; `first` where none is.
+ */
+export function lastStarted(first: number, end: number, startOf: (index: number) => number, at: number): number {
+  let low = first;
+  let high = end;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (startOf(mid) <= at) low = mid + 1;
+    else high = mid;
+  }
+  return Math.max(first, low - 1);
+}
+
 function wrapPositive(value: number, period: number): number {
   if (!(period > 0)) throw new RangeError('period must be > 0');
   const wrapped = value % period;

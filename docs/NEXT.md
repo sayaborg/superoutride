@@ -395,6 +395,8 @@ Each part has its one line here until it ends.
 
 - AZ-1: the start and the run's progress: a vehicle is made where its place is known to hold it, and what two things
   are apart is measured between the two.
+- AZ-3: a course's places, ground and sight: one place has one answer, wherever and in whatever order it is asked, and
+  what is drawn and what is trodden are one reading.
 
 ## Stage GR — GHOST RIDERS
 

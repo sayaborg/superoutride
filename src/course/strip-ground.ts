@@ -1,6 +1,7 @@
 import type { StripBudget } from './strip-budget.js';
 import { COURSE_DOCUMENT_LIMITS } from './course-limits.js';
 import { resolveStripSlabs, stripEdgeAt, type StripPiece, type StripSlab } from './strip-slabs.js';
+import { lastStarted } from '../core/math.js';
 import { UNSLICED, type WorkSlices } from '../core/work-slices.js';
 
 export const STRIP_ACTIVE_LIMIT = COURSE_DOCUMENT_LIMITS.activeStrips;
@@ -60,14 +61,7 @@ function edgeAt(packed: PackedSlabs, slab: number, span: number, s: number): num
 
 /** The slab owning `s`: half-open, the last also owning the Section's end. */
 function slabAt(packed: PackedSlabs, s: number): number {
-  let lo = 0,
-    hi = packed.count;
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1;
-    if (packed.stations[mid]! <= s) lo = mid + 1;
-    else hi = mid;
-  }
-  return Math.max(0, lo - 1);
+  return lastStarted(0, packed.count, (i) => packed.stations[i]!, s);
 }
 
 export interface StripGround {
