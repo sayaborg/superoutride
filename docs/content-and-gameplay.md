@@ -1929,7 +1929,8 @@ a reference run's driver at 0, each its remainder modulo 3 in 0 to 2, a negative
 drives its held plan every step: the pedals and the steering read the plan from where the vehicle is along it then, its
 target speed the held plan's (behind the vehicle ahead as it stood) interpolated in speed² along the path, and the
 steering closes its path error every step. It plans again early when the held plan no longer serves: none yet, another
-path (a line taken), or the vehicle outside its nodes. A recovery ends the held plan: the vehicle's next step plans from
+path (a line taken, or its lane line moving over where road newly laid shows its lane ending), or the vehicle outside
+its nodes. A recovery ends the held plan: the vehicle's next step plans from
 where it was placed.
 
 No driver lowers its own utilization; a driver past the limit spins, as the player does (K, 2026-11-12).

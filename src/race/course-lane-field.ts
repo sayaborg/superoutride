@@ -11,7 +11,10 @@ import type { RacingLines } from '../content/racing-line.js';
  * keeps one line until it takes another.
  */
 export interface DrivingLine {
-  /** Its route lateral at route station `s`. */
+  /**
+   * Its route lateral at route station `s`. Road newly laid may show a lane line a move that begins before it: the
+   * line's `at` is then another function, so what was read of the one before is known to be of another path.
+   */
   readonly at: (s: number) => number;
   /**
    * The lane it keeps at route station `s`, an index of the Section's lanes there left to right (medians not counted);
@@ -204,7 +207,8 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
     // The stretches in order, each but the last ending no sooner than the one before.
     const stretches = [stretch(begin.occurrence.ordinal, [lane])];
     let last = stretches[0]!,
-      read = begin.occurrence;
+      read = begin.occurrence,
+      laid: DrivingLine['at'] = (s) => along(s);
     // The last stretch ends at native station `end` of the occurrence read, the line moving onto lane `next` there.
     const endAt = (end: number, next: number) => {
       const lanes = lanesOf(read.section),
@@ -222,6 +226,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       }
       last.end = { s, length };
       stretches.push((last = stretch(from, back)));
+      laid = (s) => along(s);
     };
     const readNarrowing = (from: number) => {
       for (;;) {
@@ -278,9 +283,9 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       return l;
     };
     return Object.freeze({
-      at(s: number) {
+      get at() {
         readOn();
-        return along(s);
+        return laid;
       },
       lane(s: number) {
         readOn();
