@@ -117,27 +117,23 @@ function drawing(sub: Uint8Array, sprites: ContinentalCircusSprites, pixel: numb
   return { things, piecesOf, laidOf, of, pointOf, bodyOf, cellLift, shiftOf };
 }
 
-/** A piece's colored pixels on its station's grid, a pixel `pixel` metres across: each `column,row`, rows up. */
-function coloredCells(piece: JoinPiece, pixel: number) {
-  const [left, top] = [Math.round(piece.left / pixel), Math.round(piece.bottom / (pixel * UP)) + piece.pixels.height];
-  const cells = new Set<string>();
-  piece.pixels.pixels.forEach((pen, at) => {
-    if (pen) cells.add(`${left + (at % piece.pixels.width)},${top - Math.floor(at / piece.pixels.width)}`);
-  });
-  return cells;
-}
-
 /**
- * Whether two pieces' colored pixels (`coloredCells`) meet at an edge, side by side or one above the other, and lie on
- * none of each other's: one thing its original drew in parts. Pixels meeting only at a corner do not.
+ * Whether two pieces' colored pixels meet at an edge, side by side or one above the other, and lie on none of each
+ * other's: one thing its original drew in parts. Pixels meeting only at a corner do not.
  */
-export function meetAtEdges(a: ReadonlySet<string>, b: ReadonlySet<string>) {
+export function meetAtEdges(a: JoinPiece, b: JoinPiece) {
+  const { width, pixels } = a.pixels;
+  const topOf = (p: JoinPiece) => Math.round(p.bottom / (p.pixel * UP)) + p.pixels.height;
+  // Where `a`'s first pixel lies on `b`.
+  const [left, top] = [Math.round(a.left / a.pixel) - Math.round(b.left / b.pixel), topOf(b) - topOf(a)];
+  const colored = (x: number, y: number) =>
+    x >= 0 && x < b.pixels.width && y >= 0 && y < b.pixels.height && b.pixels.pixels[y * b.pixels.width + x] !== 0;
   let meets = false;
-  for (const cell of a) {
-    if (b.has(cell)) return false;
-    const [x, y] = cell.split(',').map(Number) as [number, number];
-    if (b.has(`${x + 1},${y}`) || b.has(`${x - 1},${y}`) || b.has(`${x},${y + 1}`) || b.has(`${x},${y - 1}`))
-      meets = true;
+  for (let at = 0; at < pixels.length; at++) {
+    if (!pixels[at]) continue;
+    const [x, y] = [left + (at % width), top + Math.floor(at / width)];
+    if (colored(x, y)) return false;
+    meets ||= colored(x + 1, y) || colored(x - 1, y) || colored(x, y + 1) || colored(x, y - 1);
   }
   return meets;
 }
@@ -179,13 +175,10 @@ export function stationThings(sub: Uint8Array, sprites: ContinentalCircusSprites
       thingOf[Math.max(ra, rb)] = Math.min(ra, rb);
     };
     for (const thing of touchingThings(pieces)) for (const k of thing.pieces) join(thing.pieces[0]!, k);
-    const cells = pieces.map((p) => coloredCells(p, pixel));
     for (let a = 0; a < pieces.length; a++)
       for (let b = a + 1; b < pieces.length; b++)
-        if (!pieces[a]!.floats && !pieces[b]!.floats && meetAtEdges(cells[a]!, cells[b]!)) join(a, b);
-    const things = new Map<number, number[]>();
-    drawnHere.forEach((_, k) => things.set(root(k), [...(things.get(root(k)) ?? []), k]));
-    return [...things.values()].map((thing) => thing.map((k) => drawnHere[k]!));
+        if (!pieces[a]!.floats && !pieces[b]!.floats && meetAtEdges(pieces[a]!, pieces[b]!)) join(a, b);
+    return [...Map.groupBy(drawnHere, (_, k) => root(k)).values()];
   };
 }
 

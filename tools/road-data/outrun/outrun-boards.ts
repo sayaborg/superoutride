@@ -83,14 +83,8 @@ interface Board {
 }
 
 /** Uses by the picture they show: a sprite, its mirroring and whether it is drawn with shadows allowed. */
-function byPicture(objects: ObjectReads, uses: readonly BoardUse[]) {
-  const groups = new Map<string, BoardUse[]>();
-  for (const use of uses) {
-    const key = pictureKey(boardName(objects, use), use.shadows);
-    groups.set(key, [...(groups.get(key) ?? []), use]);
-  }
-  return groups;
-}
+const byPicture = (objects: ObjectReads, uses: readonly BoardUse[]) =>
+  Map.groupBy(uses, (use) => pictureKey(boardName(objects, use), use.shadows));
 
 /** The picture a use of board `shown` drawn with shadows allowed or not shows. */
 export const pictureKey = (shown: string, shadows: boolean) => `${shown} ${shadows}`;

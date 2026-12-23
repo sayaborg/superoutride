@@ -37,14 +37,16 @@ export interface RaceInputs {
   readonly name: string;
   readonly curve: readonly RoadRecord[];
   readonly height: readonly RoadRecord[];
-  /** A road position's metres, its place at GO (a road position) and its laps. */
+  /** A road position's metres, its place at GO (a road position). */
   readonly metres: number;
   readonly go: number;
-  readonly laps: number;
-  /** Its checkpoints' positions in a lap, in its order. */
-  readonly checkpoints: readonly number[];
-  /** Its colours along its road, stations given by `station` (`colors`'s stretches covering it, in order). */
-  readonly colors: (station: (p: number) => number, length: number) => readonly ColorStretch<RaceColors>[];
+  /** Its gates' road positions in order, its finish's last (`raceCrossings`), and its road's end's (`raceEnd`). */
+  readonly crossings: readonly number[];
+  readonly end: number;
+  /** Its grids and stations (`raceStations`). */
+  readonly stations: ReturnType<typeof raceStations>;
+  /** Its colours along its road, its stretches covering it, in order. */
+  readonly colors: readonly ColorStretch<RaceColors>[];
   /** Its limits either side of P, metres, and its ground's material. */
   readonly limit: number;
   readonly ground: ProgramLimits['ground'];
@@ -107,15 +109,14 @@ export const raceCrossings = (checkpoints: readonly number[], laps: number) => [
 ];
 
 /**
- * Its finish, the line's crossing after its laps, and its end, the end of the straight its finish lies on (its records
- * straight on from the finish's), road positions; its curve table is refused where a lap of it holds no arc.
+ * Its end, a road position: the end of the straight its finish (`finish`) lies on, its records straight on from the
+ * finish's; its curve table is refused where a lap of it holds no arc.
  */
-export function raceEnds(curve: readonly RoadRecord[], laps: number) {
-  const finish = LINE + laps * LAP;
+export function raceEnd(curve: readonly RoadRecord[], finish: number) {
   const lengths = recordLengths(curve);
   let end = finish;
   for (const { record, k, start } of raceRecords(curve, finish)) {
-    if (record.radius !== 0) return { finish, end };
+    if (record.radius !== 0) return end;
     if (start >= finish + LAP) break;
     end = start + lengths[k]!;
   }
@@ -133,13 +134,11 @@ export function raceEnds(curve: readonly RoadRecord[], laps: number) {
  * them, none taken off (K, 2026-12-13); level behind, its grade where its table starts a kink there.
  */
 export function wecLeMans24Race(inputs: RaceInputs) {
-  const { id, name, curve, height, metres, go, laps } = inputs;
+  const { id, name, curve, height, metres, go, crossings, end, colors } = inputs;
   const half = inputs.lane;
-  const { stand, first, back, station } = raceStations(inputs);
-  const { finish, end } = raceEnds(curve, laps);
-  const gates = raceCrossings(inputs.checkpoints, laps)
-    .slice(0, -1)
-    .map((p, k) => ({ id: `${id}-CP${k + 1}`, p }));
+  const { stand, first, back, station } = inputs.stations;
+  const finish = crossings.at(-1)!;
+  const gates = crossings.slice(0, -1).map((p, k) => ({ id: `${id}-CP${k + 1}`, p }));
   const records: ArcRecord[] = [];
   for (const { record, start } of raceRecords(curve, first)) {
     if (start >= end) break;
@@ -176,7 +175,6 @@ export function wecLeMans24Race(inputs: RaceInputs) {
     if (b > a && h !== g) bends.push({ from: a, to: b, curvature: (h - g) / (b - a) });
   }
   const kinks: Kink[] = points[0]![1] ? [{ at: points[0]![0], change: points[0]![1] }] : [];
-  const colors = inputs.colors(station, path.length);
   const { crossSection } = colors[0]!.colors;
   const limits: ProgramLimits = {
     left: [

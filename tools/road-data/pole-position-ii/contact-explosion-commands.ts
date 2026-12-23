@@ -78,10 +78,14 @@ export const CONTACT_EXPLOSION_COMMANDS: RoadDataCommands = Object.freeze({
       for (const { path, bytes } of drawn)
         if (!saved.has(path) || !Buffer.from(bytes).equals(await content.store.read(path))) changed.push(path);
       const told = { zips, ...explosionReport(explosion), checked: check, changed };
-      if (!content.apply) return void (yield { ok: !changed.length, ...told });
+      if (!content.apply) {
+        yield { ok: !changed.length, ...told };
+        return;
+      }
+      const encoder = encoderVersion();
       const sound = await aac(SOUND, explosionSound(), RATE, { encodedRate: RATE, bitrate: '128k' });
       await content.apply([...drawn, { path: SOUND, bytes: sound }]);
-      yield { ok: true, ...told, encoder: encoderVersion(), sound: SOUND };
+      yield { ok: true, ...told, encoder, sound: SOUND };
     },
     [POLE_POSITION_II_ROMS],
   ),

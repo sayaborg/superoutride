@@ -34,7 +34,7 @@ import {
 } from './chase-hq-backgrounds.js';
 import { chaseHqBands, chaseHqBoards, chaseHqInsideColor, chaseHqMouthFaces } from './chase-hq-boards.js';
 import { TOP_SPEED } from './chase-hq-goals.js';
-import { FOCAL_ROWS, heightChanges, heightMetres, STEP_METRES, stepGrades } from './chase-hq-heights.js';
+import { FOCAL_ROWS, chaseHqHeights, heightMetres, STEP_METRES } from './chase-hq-heights.js';
 import { SCREEN_ROWS } from '../taito/z-system-display.js';
 import { lensRatio } from '../shared/screen-pieces.js';
 import { laidProfile } from '../shared/vertical-curves.js';
@@ -132,7 +132,7 @@ export function chaseHqCourses(set: RomSet) {
   const outputs = new OriginalOutputs();
   const skies = new Set<string>();
   const skyBands = new SkyBandsReport();
-  // Each course's records to the end of its goal's, each with its road's index and its place in that road.
+  // Each branch's records to the end of its goal's, each with its road's index and its place in that road.
   const courseRecords = (stage: number, side: 'left' | 'right') =>
     courseSections(roads, stage, side)
       .flatMap(([road, section]) =>
@@ -157,19 +157,21 @@ export function chaseHqCourses(set: RomSet) {
           ...thing,
           record: k,
         }));
-  const courseThings = Array.from({ length: STAGES }, (_, stage) => {
-    const recs = courseRecords(stage, sideOf(stage));
-    return recs.flatMap((_, k) => spawned(recs, k));
-  });
-  // The things of the fork's branch not taken: its first six records', put out as the course's are (M 0x9006 to
-  // 0x9020, 0x9052 to 0x9098).
-  const notTakenThings = Array.from({ length: STAGES }, (_, stage) => {
-    const recs = courseRecords(stage, sideOf(stage));
-    const others = courseRecords(stage, sideOf(stage) === 'left' ? 'right' : 'left');
+  // Each course's records, those of its fork's branch not taken beside them, and the record the two part at.
+  const routes = Array.from({ length: STAGES }, (_, stage) => {
+    const side = sideOf(stage);
+    const recs = courseRecords(stage, side),
+      others = courseRecords(stage, side === 'left' ? 'right' : 'left');
     const fork = others.findIndex((r, k) => r.road !== recs[k]!.road || r.section !== recs[k]!.section);
     if (fork <= SPAWN_AHEAD) throw contractUnmet(`STAGE ${stage + 1}'s fork lies within the start's records`);
-    return others.slice(fork, fork + SPAWN_AHEAD).flatMap((_, j) => spawned(others, fork + j));
+    return { recs, others, fork };
   });
+  const courseThings = routes.map(({ recs }) => recs.flatMap((_, k) => spawned(recs, k)));
+  // The things of the fork's branch not taken: its first six records', put out as the course's are (M 0x9006 to
+  // 0x9020, 0x9052 to 0x9098).
+  const notTakenThings = routes.map(({ others, fork }) =>
+    others.slice(fork, fork + SPAWN_AHEAD).flatMap((_, j) => spawned(others, fork + j)),
+  );
   // A gate's middle and a bank of cloud bands across the road; a tunnel's mouth its face.
   const sprites = assembleChaseHqSprites(set);
   const pixel = chaseHqPixelLaterals(main) * metresAcross;
@@ -253,17 +255,14 @@ export function chaseHqCourses(set: RomSet) {
     dirt: 0,
     gates: { records: 0, dark: 0 },
   };
-  const courses = Array.from({ length: STAGES }, (_, stage) => {
-    const side = sideOf(stage);
+  const roadHeights = chaseHqHeights(scale, sub);
+  const courses = routes.map(({ recs: sectioned, others, fork }, stage) => {
     const id = `chase-hq-${stage + 1}`;
     const name = `STAGE ${stage + 1}`;
     const goal = CHASE_HQ_GOAL;
-    const sectioned = courseRecords(stage, side);
     const records = sectioned.map((r) => r.record);
     // The fork's other branch, the road not taken, its records beside the course's.
-    const other = courseSections(roads, stage, side === 'left' ? 'right' : 'left')
-      .flatMap(([road, section]) => roads[road]![section]!.records)
-      .slice(0, records.length);
+    const other = others.map((r) => r.record);
     const notTaken = roadNotTaken(
       scale,
       sub,
@@ -347,9 +346,7 @@ export function chaseHqCourses(set: RomSet) {
     const crossed = crossings(pieces, back + goal, STEP_METRES);
     // Its heights: each record's grade as the sub program adds it, times the factor; and the program's own sum of a
     // grade a step, which they are compared with.
-    const read = heightChanges(
-      scale,
-      sub,
+    const read = roadHeights.changes(
       records.map((r) => r.grade),
       (k) => back + k * RECORD_METRES,
     );
@@ -357,11 +354,7 @@ export function chaseHqCourses(set: RomSet) {
       bends: read.bends.map((b) => ({ ...b, curvature: factor * b.curvature })),
       kinks: read.kinks.map((k) => ({ ...k, change: factor * k.change })),
     };
-    const grades = stepGrades(
-      scale,
-      sub,
-      [...records, records.at(-1)!].map((r) => r.grade),
-    ).map((g) => factor * g);
+    const grades = roadHeights.stepGrades([...records, records.at(-1)!].map((r) => r.grade)).map((g) => factor * g);
     const station = (p: number) => back + p * STEP_METRES;
     // Its lanes, limits and ground.
     const masks = maskChanges(scale, sub, records);
@@ -384,8 +377,7 @@ export function chaseHqCourses(set: RomSet) {
     // The things beside the road not taken, those on it as it is drawn, each at its lateral from that road's P, its
     // picture with no body: the car, held within its limits, reaches none, and one whose hit lies within them is
     // reported (`reached`).
-    const notTakenRecord = notTakenThings[stage]![0]?.record;
-    if (notTakenRecord !== undefined && Math.abs(notTakenRecord * RECORD_METRES - (forkAt - back)) > 1e-6)
+    if (fork * RECORD_METRES !== notTaken.from)
       throw contractUnmet(`STAGE ${stage + 1}'s road not taken is not drawn from its branch's first record`);
     const reached: { at: number; lateral: number; image: string }[] = [];
     const besideThings = notTakenThings[stage]!.flatMap((thing) => {

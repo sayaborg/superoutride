@@ -90,13 +90,16 @@ function anchorColumn(w: number, sizeWidth: number, mirrored: boolean) {
  * player's car hits gives a part as wide as its hit's two halves, at most its colored columns, its middle the hit's.
  */
 export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: readonly LaidPiece[], unit: number) {
-  const sources = laid.map(({ piece }) => {
-    const { width: w, sizes } = picture(main, piece.picture);
+  // Each picture's first size, read once, with its coloured columns.
+  const sourceOf = (n: number) => {
+    const { width: w, sizes } = picture(main, n);
     const size = sizes[0]!;
     // Its pens 0 and 15 are not drawn ([Its sprites](../../../docs/wec-le-mans-24-road-data.md#its-sprites)): both 0.
     const pixels = sizePens(pens, size).map((pen) => (pen === 15 ? 0 : pen));
-    return { w, size, pixels };
-  });
+    return { w, size, pixels, colored: coloredColumns(pixels, size.width) };
+  };
+  const pictures = new Map([...new Set(laid.map((l) => l.piece.picture))].map((n) => [n, sourceOf(n)]));
+  const sources = laid.map(({ piece }) => pictures.get(piece.picture)!);
   const pixelOf = (k: number) => (unit * laid[k]!.scale) / 256;
   const pointOf = (k: number) => {
     const { w, size } = sources[k]!;
@@ -124,9 +127,7 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
   });
   // Its coloured columns' width on its image's grid of whole texels, metres: a body's most.
   const colouredOf = (k: number) =>
-    Math.floor(
-      coloredColumns(sources[k]!.pixels, sources[k]!.size.width) * texelsAPixel(pixelOf(k), PIXEL_ASPECT).across,
-    ) / SPRITE_SOURCE_TEXELS_PER_METER;
+    Math.floor(sources[k]!.colored * texelsAPixel(pixelOf(k), PIXEL_ASPECT).across) / SPRITE_SOURCE_TEXELS_PER_METER;
   const partOf = (k: number, about: number) => {
     const { piece } = laid[k]!;
     if (!piece.hit) return [];

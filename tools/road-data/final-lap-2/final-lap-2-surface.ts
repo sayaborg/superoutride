@@ -143,8 +143,17 @@ export function finalLap2Surface(options: {
     if (!runs) read.set(key, (runs = pieces(left, u)));
     return runs;
   };
+  /** The lap's units from `start` round to it whose runs are not the unit's before, each with its runs. */
+  function* changedRuns(start: number) {
+    let last: readonly Run[] | null = null;
+    for (let k = 0; k < LAP_UNITS; k++) {
+      const u = (start + k) % LAP_UNITS,
+        runs = runsAt(u);
+      if (runs !== last) yield [u, runs] as const;
+      last = runs;
+    }
+  }
   // Each run as long as it lasts, cut at the line.
-  let last: readonly Run[] = [];
   const lasting: { run: Run; from: number; to: number }[] = [];
   const open = new Map<string, { run: Run; from: number }>();
   const close = (key: string, u: number) => {
@@ -153,10 +162,7 @@ export function finalLap2Surface(options: {
     if (from < line && u > line) lasting.push({ run, from, to: line }, { run, from: line, to: u });
     else lasting.push({ run, from, to: u });
   };
-  for (let u = 0; u < LAP_UNITS; u++) {
-    const runs = runsAt(u);
-    if (runs === last) continue;
-    last = runs;
+  for (const [u, runs] of changedRuns(0)) {
     const keys = new Set(runs.map((r) => r.key));
     for (const key of [...open.keys()]) if (!keys.has(key)) close(key, u);
     for (const run of runs) if (!open.has(run.key)) open.set(run.key, { run, from: u });
@@ -188,9 +194,8 @@ export function finalLap2Surface(options: {
       count: 1,
     });
   };
-  for (let k = 0; k < LAP_UNITS; k++) {
-    const u = (line + k) % LAP_UNITS;
-    const now = bandsOf(runsAt(u));
+  for (const [u, row] of changedRuns(line)) {
+    const now = bandsOf(row);
     for (const key of [...bands.keys()]) if (!now.has(key)) endBand(key, u);
     for (const [key, runs] of now) {
       const band = bands.get(key);

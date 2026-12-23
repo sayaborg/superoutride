@@ -2,7 +2,6 @@
  * What a conversion writes ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)):
  * the files it raises from the ROMs, each by its path in the originals' place, saved or compared together.
  */
-import { readFile } from 'node:fs/promises';
 import { openContent, openContentToRead, type OpenContent } from '../node/node-content-store.js';
 import type { ContentStore } from '../authoring/content-store.js';
 import { ORIGINALS_PLACE } from '../authoring/content-places.js';
@@ -33,11 +32,11 @@ export async function originalsContent(command: string, check: boolean, root?: U
   return check ? { ...openContentToRead(named, root), apply: null } : openContent(named, 'road data', root);
 }
 
-/** The authored surface materials, which the courses' grids are read on (`clearGrids`). */
-async function authoredMaterials() {
-  const path = 'content/materials/surface.json';
-  const source = await authoredDocumentSource('surface', path, JSON.parse(await readFile(path, 'utf8')));
-  return requireLoaded(compileSurfaceMaterials([source]));
+/** The authored surface materials of `store`, which the courses' grids are read on (`clearGrids`). */
+export async function authoredMaterials(store: ContentStore) {
+  const path = 'materials/surface.json';
+  const document: unknown = JSON.parse(new TextDecoder().decode(await store.read(path)));
+  return requireLoaded(compileSurfaceMaterials([await authoredDocumentSource('surface', `content/${path}`, document)]));
 }
 
 /**
@@ -46,10 +45,14 @@ async function authoredMaterials() {
  * where their places are clear and told in it too (`grids`, `clearGrids`), and its courses
  * as they are written, each read as the program reads one, by its id.
  */
-export async function raise(conversion: Conversion, set: RomSet) {
+export async function raise(
+  conversion: Conversion,
+  set: RomSet,
+  materials: Awaited<ReturnType<typeof authoredMaterials>>,
+) {
   const { outputs, report } = conversion(set);
   const footShadows = takeFootShadows(outputs);
-  const grids = await clearGrids(outputs, await authoredMaterials());
+  const grids = await clearGrids(outputs, materials);
   const courses = new Map(
     outputs.courses.map(({ name }) => {
       const place = `courses/${name}.course.json`;
@@ -212,7 +215,7 @@ export const conversionCommand = (name: string, conversion: Conversion, source: 
       const check = given.has('--check');
       using content = await originalsContent(name, check);
       const { zips, set } = await readSource(source, given);
-      const { outputs, report } = await raise(conversion, set);
+      const { outputs, report } = await raise(conversion, set, await authoredMaterials(content.store));
       const settled = await settleOutputs(outputs, content.store);
       const diagnostics = check ? outputsDiagnostics(settled) : [];
       if (diagnostics.length) throw Object.assign(new Error('The conversion differs'), { diagnostics });

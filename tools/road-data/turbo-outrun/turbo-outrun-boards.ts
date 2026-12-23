@@ -107,13 +107,8 @@ export function turboOutrunBoards(
   uses: readonly PictureUse[],
 ): TurboOutrunBoard[] {
   const nameOf = pictureNames(uses);
-  const groups = new Map<string, PictureUse[]>();
-  for (const use of uses) {
-    const name = nameOf(use);
-    groups.set(name, [...(groups.get(name) ?? []), use]);
-  }
   const table = spriteTable();
-  return [...groups]
+  return [...Map.groupBy(uses, nameOf)]
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([name, group]): TurboOutrunBoard => {
       const [first] = group as [PictureUse];

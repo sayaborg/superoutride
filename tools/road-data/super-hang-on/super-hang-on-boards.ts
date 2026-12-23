@@ -38,12 +38,7 @@ export function pictureName(main: Uint8Array, use: Pick<PictureUse, 'list' | 'mi
  * (`SHADOW_PALETTE`); its base point the middle of its bottom edge.
  */
 export function superHangOnPictures(main: Uint8Array, words: Uint16Array, uses: readonly PictureUse[], pixel: number) {
-  const groups = new Map<string, PictureUse[]>();
-  for (const use of uses) {
-    const name = pictureName(main, use);
-    groups.set(name, [...(groups.get(name) ?? []), use]);
-  }
-  return [...groups]
+  return [...Map.groupBy(uses, (use) => pictureName(main, use))]
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([name, group]) => {
       const [first] = group as [PictureUse];

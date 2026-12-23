@@ -324,7 +324,8 @@ function colorsAlong({ inputs, along }: Laying, wetSpans: readonly Span[], end: 
     const left = colors.ground.left;
     const water = { surface: [left, left] } as const;
     let at = from;
-    for (const [a, b] of wetSpans.filter(([a, b]) => a < to && b > from)) {
+    for (const span of wetSpans.filter(([a, b]) => a < to && b > from)) {
+      const [a, b] = [Math.max(span[0], from), Math.min(span[1], to)];
       stretches.push({ from: at, to: a, colors, before: null });
       stretches.push({ from: a, to: b, colors: { ...colors, road: water, wet: true }, before: null });
       at = b;

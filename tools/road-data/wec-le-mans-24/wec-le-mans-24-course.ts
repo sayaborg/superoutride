@@ -25,7 +25,7 @@ import {
   assembleWecLeMans24Sub,
   assembleWecLeMans24Tiles,
 } from './wec-le-mans-24-rom.js';
-import { raceCrossings, raceEnds, raceStations, wecLeMans24Race } from './wec-le-mans-24-race.js';
+import { raceCrossings, raceEnd, raceStations, wecLeMans24Race } from './wec-le-mans-24-race.js';
 import { LAP, LINE, roadTable } from './wec-le-mans-24-road.js';
 import { DAY, raceColours, skyRows, wecLeMans24RoadPicture } from './wec-le-mans-24-road-picture.js';
 
@@ -233,8 +233,9 @@ function wecLeMans24Course(set: RomSet) {
   };
   const period = stripePeriod(sub);
   const raceInputs = { go: clock.grid, metres: clock.metres, limit: picture.limit, lane: half };
-  const raceStation = raceStations(raceInputs).station;
-  const { end } = raceEnds(curve, clock.laps);
+  const stations = raceStations(raceInputs);
+  const raceStation = stations.station;
+  const end = raceEnd(curve, crossingPlaces.at(-1)!);
   // Its colours change from gate to gate.
   const raceColors = gateStretches(crossingPlaces.map(raceStation), raceStation(end), steps.map(colourSet));
   // Its skies: its first time's, then the next time's at each change, over its stretch.
@@ -264,9 +265,10 @@ function wecLeMans24Course(set: RomSet) {
     name: RACE_NAME,
     curve,
     height,
-    laps: clock.laps,
-    checkpoints: checkpointPositions(main),
-    colors: () => raceColors,
+    crossings: crossingPlaces,
+    end,
+    stations,
+    colors: raceColors,
     ground: groundIs,
     period,
     leastLaneRadius: leastLaneRadius(half),

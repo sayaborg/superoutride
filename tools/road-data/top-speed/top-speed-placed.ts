@@ -14,7 +14,7 @@ import { RECORD_METRES } from './top-speed-plan.js';
 import type { TopSpeedReads } from './top-speed-reads.js';
 import { besideOffset, type TopSpeedRoad } from './top-speed-road-laid.js';
 import { POSITION_METRES } from './top-speed-road.js';
-import { ofKind, postsOf, type FlatThing, type SpawnedRun, type SpawnedThing } from './top-speed-spawned.js';
+import { postsOf, type FlatThing, type SpawnedRun, type SpawnedThing } from './top-speed-spawned.js';
 import { BIG_SPRITE } from './top-speed-sprites.js';
 
 /** A thing as it stands: its station, its lateral right of P and its sprites. */
@@ -58,7 +58,7 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
   const { metresAcross, rightOfP, across } = reads;
   const { back, besides, length, stationOf } = road;
   const flats: FlatRun[] = [];
-  for (const t of ofKind(things, 'water', 'patch')) {
+  for (const t of things.filter((t) => t.kind === 'water' || t.kind === 'patch')) {
     const from = back + t.record * RECORD_METRES;
     const run = { kind: t.kind, side: t.side, ...pictures.flat(t), from, to: from + RECORD_METRES };
     const alike = (w: FlatRun) => w.side === run.side && w.kind === run.kind && w.colors.join() === run.colors.join();
@@ -75,16 +75,18 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
   }));
   // What stands on the ground, where across: its hit's parts, or its lateral where it has none.
   const standing = [
-    ...ofKind(things, 'standing').map((t) => {
-      const lateral = rightOfP(t.lateral);
-      return {
-        s: stationOf(t),
-        lateral,
-        feet: t.hit ? hitAcross(t.hit, lateral, metresAcross) : [[lateral, lateral] as const],
-        record: t.record,
-        sprites: pictures.sprites(t, posts.get(t) ?? []),
-      };
-    }),
+    ...things
+      .filter((t) => t.kind === 'standing')
+      .map((t) => {
+        const lateral = rightOfP(t.lateral);
+        return {
+          s: stationOf(t),
+          lateral,
+          feet: t.hit ? hitAcross(t.hit, lateral, metresAcross) : [[lateral, lateral] as const],
+          record: t.record,
+          sprites: pictures.sprites(t, posts.get(t) ?? []),
+        };
+      }),
     // Its tunnels' mouths, each its face at the middle between its two things, with no body.
     ...mouths.map(({ s, lateral, record, face }) => ({
       s,
@@ -105,16 +107,20 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
       });
     });
   const off = standing.filter(onDriven);
-  const banks = ofKind(things, 'bank').map((t) => ({
-    s: stationOf(t),
-    lateral: rightOfP(t.lateral),
-    sprites: pictures.bankSprites(t),
-  }));
-  const patches = ofKind(things, 'water', 'patch').map((t) => ({
-    s: stationOf(t),
-    lateral: pictures.flat(t).lateral,
-    sprites: pictures.flatSprites(t),
-  }));
+  const banks = things
+    .filter((t) => t.kind === 'bank')
+    .map((t) => ({
+      s: stationOf(t),
+      lateral: rightOfP(t.lateral),
+      sprites: pictures.bankSprites(t),
+    }));
+  const patches = things
+    .filter((t) => t.kind === 'water' || t.kind === 'patch')
+    .map((t) => ({
+      s: stationOf(t),
+      lateral: pictures.flat(t).lateral,
+      sprites: pictures.flatSprites(t),
+    }));
   // Its flat things are the ground's Strips and pictures, a post its gate's body.
   const outcomes = things.map((t): ThingOutcome => {
     const s = stationOf(t);
@@ -129,7 +135,8 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
     /** Its gates, each its two posts' hits one body. */
     gates: posts.size,
     /** The stations of its overpasses' decks' tunnel lines, in order. */
-    lines: ofKind(things, 'standing')
+    lines: things
+      .filter((t) => t.kind === 'standing')
       .filter((t) => t.line && rightOfP(t.lateral) === 0)
       .map((t) => ({ s: stationOf(t), line: t.line }))
       .sort((a, b) => a.s - b.s),
@@ -173,15 +180,21 @@ function thingsBeside(
       const d = alongOf(t) * POSITION_METRES;
       return { s: from + d, lateral: besideOffset(n, d) + lateral, sprites };
     };
-    const standing = ofKind(shown, 'standing').map((t) => {
-      const placed = placedAt(t, rightOfP(t.lateral), pictures.sprites(t, null));
-      if (t.hit && hitAcross(t.hit, placed.lateral, metresAcross).some(([a, b]) => within(placed.s, a, b)))
-        reached.push({ at: round1(placed.s), lateral: round3(placed.lateral), image: placed.sprites[0]?.image ?? '' });
-      return placed;
-    });
+    const standing = shown
+      .filter((t) => t.kind === 'standing')
+      .map((t) => {
+        const placed = placedAt(t, rightOfP(t.lateral), pictures.sprites(t, null));
+        if (t.hit && hitAcross(t.hit, placed.lateral, metresAcross).some(([a, b]) => within(placed.s, a, b)))
+          reached.push({
+            at: round1(placed.s),
+            lateral: round3(placed.lateral),
+            image: placed.sprites[0]?.image ?? '',
+          });
+        return placed;
+      });
     // Their water and ground patches over their records on the road as drawn.
     const flats = new Map<string, FlatRun>();
-    for (const t of ofKind(shown, 'water', 'patch')) {
+    for (const t of shown.filter((t) => t.kind === 'water' || t.kind === 'patch')) {
       const { colors, lateral } = pictures.flat(t);
       const key = [t.record, t.side, t.kind, ...colors].join();
       if (!flats.has(key) && starts(t) < to - 1e-6)
@@ -209,9 +222,9 @@ function thingsBeside(
       if (kind === 'bank' || kind === 'unread') return { table, outcome: 'unread' };
       return { table, outcome: kind === 'post' || kind === 'empty' ? 'empty' : 'placed' };
     });
-    const patches = ofKind(shown, 'water', 'patch').map((t) =>
-      placedAt(t, pictures.flat(t).lateral, pictures.flatSprites(t)),
-    );
+    const patches = shown
+      .filter((t) => t.kind === 'water' || t.kind === 'patch')
+      .map((t) => placedAt(t, pictures.flat(t).lateral, pictures.flatSprites(t)));
     return { standing, flats: [...flats.values()], patches, outcomes };
   });
   return {

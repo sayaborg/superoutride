@@ -156,14 +156,10 @@ export const lateralLine = (
 export function repeated<T extends { readonly at: { readonly offset: number }; readonly body: unknown }>(
   sprites: readonly (T | readonly T[])[],
 ) {
-  const groups = new Map<string, (readonly T[])[]>();
-  for (const [k, entry] of sprites.entries()) {
-    const unit: readonly T[] = Array.isArray(entry) ? entry : [entry as T];
-    const key = unit.every((s) => s.body === null)
-      ? JSON.stringify(unit.map((s) => ({ ...s, at: null })))
-      : `body ${k}`;
-    groups.set(key, [...(groups.get(key) ?? []), unit]);
-  }
+  const units = sprites.map((entry): readonly T[] => (Array.isArray(entry) ? entry : [entry as T]));
+  const groups = Map.groupBy(units, (unit, k) =>
+    unit.every((s) => s.body === null) ? JSON.stringify(unit.map((s) => ({ ...s, at: null }))) : `body ${k}`,
+  );
   return [...groups.values()].flatMap((group) => {
     const sorted = [...group].sort((a, b) => a[0]!.at.offset - b[0]!.at.offset);
     const out: (T | { kind: 'repeat'; every: number; count: number; elements: T[] })[] = [];
@@ -432,9 +428,13 @@ export function writtenPlan(
  * written.
  */
 export function sectionStations(elements: readonly PlanElement[]) {
-  const size = elements.reduce((sum, e) => sum + e.length, 0);
+  let size = 0;
+  const joints: number[] = [];
+  for (const e of elements) {
+    joints.push(micrometre(size));
+    size += e.length;
+  }
   const joint = elements[0]!.id;
-  const joints = elements.map((_, i) => micrometre(elements.slice(0, i).reduce((sum, e) => sum + e.length, 0)));
   const at = (s: number) => {
     const offset = micrometre(s);
     const written = joints.find((j) => Math.abs(j - offset) <= WRITTEN_SLACK) ?? offset;

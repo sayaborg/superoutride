@@ -38,7 +38,7 @@ export const TURBO_OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
       const { main } = programs;
       const clock = readClock(programs);
       const model = (kmh: number, slots: number) => {
-        const { objects, runs } = turboOutrunObjects(main, dump.stages, { kmh, slots, clock });
+        const { objects, runs } = turboOutrunObjects(main, dump.stages, dump.starts, { kmh, slots, clock });
         return { objects, runs };
       };
       const top = model(dump.constants.topSpeed, dump.constants.objectSlots.count);
@@ -74,7 +74,7 @@ export const TURBO_OUTRUN_COMMANDS: RoadDataCommands = Object.freeze({
         kinds: Object.keys(dump.kinds).length,
         sizeLists: Object.keys(dump.sizeLists).length,
         palettes: Object.keys(dump.palettes).length,
-        startObjects: dump.startObjects.map((s) => s.shown.length),
+        startObjects: dump.starts.map((s) => s.items.length - (s.hidden < 0 ? 0 : 1)),
         sameAsOutrun: dump.sameAsOutrun,
         objects: {
           kmh: dump.constants.topSpeed,

@@ -4,7 +4,7 @@
  * are not shown.
  */
 import { accountRow, readAccount, tally, wholeTable, type NotPlacedReason } from '../shared/read-account.js';
-import { readStartFigures, readAllStartObjects } from './turbo-outrun-start.js';
+import type { LegStart } from './turbo-outrun-start.js';
 import type { TurboOutrunStage } from './turbo-outrun-road.js';
 import type { ItemRead, StandingObject } from './turbo-outrun-scenery.js';
 
@@ -29,17 +29,15 @@ function across(reasons: readonly (NotPlacedReason | 'placed')[]): NotPlacedReas
  * the objects that stood wholly below the road (`belowGround`), the legs' start figures, and each stage's background,
  * colors and ground; `legs` the stages of each leg in running order.
  */
-export function turboOutrunAccount(
-  main: Uint8Array,
-  inputs: {
-    readonly stages: readonly TurboOutrunStage[];
-    /** The ground's words the far ground's colors take, by index (`farColors`). */
-    readonly far: ReadonlySet<number>;
-    readonly legs: readonly (readonly number[])[];
-    readonly reads: readonly ItemRead[];
-    readonly belowGround: ReadonlySet<StandingObject>;
-  },
-) {
+export function turboOutrunAccount(inputs: {
+  readonly starts: readonly LegStart[];
+  readonly stages: readonly TurboOutrunStage[];
+  /** The ground's words the far ground's colors take, by index (`farColors`). */
+  readonly far: ReadonlySet<number>;
+  readonly legs: readonly (readonly number[])[];
+  readonly reads: readonly ItemRead[];
+  readonly belowGround: ReadonlySet<StandingObject>;
+}) {
   const { stages, legs } = inputs;
   const items = new Map<string, (NotPlacedReason | 'placed')[]>();
   for (const read of inputs.reads) {
@@ -49,7 +47,7 @@ export function turboOutrunAccount(
   }
   const scenery = [...items].filter(([key]) => !key.startsWith('start')).map(([, reasons]) => reasons);
   // Each leg's start list, items 0 to c: the one written over is never shown, and draws nothing.
-  const starts = readAllStartObjects(main).flatMap(({ items: list }, leg) =>
+  const starts = inputs.starts.flatMap(({ items: list }, leg) =>
     list.map((_, k) => items.get(`start ${leg} ${k}`) ?? ['empty' as const]),
   );
   // A stage's road colors as the outputs show them: each color's first two words, its halves; its next two, road 1's,
@@ -68,7 +66,7 @@ export function turboOutrunAccount(
       table: 'start figures',
       read: 'M 0x5446',
       ...tally(
-        legs.flatMap((_, leg) => readStartFigures(main, leg)),
+        inputs.starts.flatMap((start) => start.figures),
         () => 'placed',
       ),
     }),

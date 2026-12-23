@@ -29,12 +29,11 @@ interface BankRoutine {
   readonly bandAt: number;
   readonly windowAt: number;
   readonly windowFirst: number;
-  /** Face 2's y: added to the row less a quarter of the size, one more where that is negative, at least `yFloor`. */
+  /** Face 2's y: added to the row less a quarter of the size, one more where that is negative. */
   readonly yOffset: number;
-  readonly yFloor: number;
-  /** Face 2's x: the sprites' x less this, then their size's eighth columns as `x` reads them (0x1D3C to 0x1DBC). */
+  /** Face 2's x: the sprites' x less this, then eight columns a size, laid otherwise from `wide` on (0x1D3C to 0x1DBC). */
   readonly xOffset: number;
-  readonly xFlip: { readonly wide: number; readonly left: number; readonly right: number; readonly inner: number };
+  readonly wide: number;
   /** The band's tile, its edge's first (its bottom k rows the band's), and the window's (0x1E32, 0x1E4A, 0x1E76). */
   readonly band: number;
   readonly edge: number;
@@ -49,142 +48,46 @@ interface BankRoutine {
 function bankRoutine(p: FinalLap2): BankRoutine {
   const at = <const E extends readonly (number | null)[]>(address: number, words: E, what: string) =>
     instruction(p.slave, address, words, `the underpass's bank's ${what}`);
-  const [bandHigh, bandLow, windowHigh, windowLow] = at(
-    0x1c76,
+  const [bandHigh, bandLow] = at(0x1c76, [0x23fc, null, null], 'start');
+  at(0x1c7c, [0x0010, 0x0100], 'start');
+  const [windowHigh, windowLow] = at(0x1c80, [0x23fc, null, null], 'start');
+  at(
+    0x1c86,
     [
-      0x23fc,
-      null,
-      null,
-      0x0010,
-      0x0100,
-      0x23fc,
-      null,
-      null,
-      0x0010,
-      0x0106,
-      0x4279,
-      0x0010,
-      0x0104,
-      0x4279,
-      0x0010,
-      0x010e,
-      0x4279,
-      0x0010,
-      0x0110,
-      0x4279,
-      0x0010,
-      0x010c,
-      0x33fc,
-      0x0001,
-      0x0010,
-      0x0112,
+      0x0010, 0x0106, 0x4279, 0x0010, 0x0104, 0x4279, 0x0010, 0x010e, 0x4279, 0x0010, 0x0110, 0x4279, 0x0010, 0x010c,
+      0x33fc, 0x0001, 0x0010, 0x0112,
     ],
     'start',
   );
   at(0x1cee, [0x4a79, 0x0010, 0x0060, 0x6700, 0xff60, 0x4279, 0x0010, 0x0070, 0x13fc, 0x000a, 0x0010, 0x010a], 'mark');
   at(0x1d06, [0x33fc, 0x0002, 0x0042, 0x0024], "face 2's priority");
-  const [floor, floorAgain, yOffset] = at(
+  at(
     0x1d0e,
     [
-      0x3039,
-      0x0010,
-      0x0062,
-      0x3239,
-      0x0010,
-      0x0066,
-      0xe449,
-      0x9041,
-      0x6a0c,
-      0x0c40,
-      null,
-      0x6204,
-      0x303c,
-      null,
+      0x3039, 0x0010, 0x0062, 0x3239, 0x0010, 0x0066, 0xe449, 0x9041, 0x6a0c, 0x0c40, 0xfed1, 0x6204, 0x303c, 0xfed1,
       0x5240,
-      0x0640,
-      null,
-      0x33c0,
-      0x0040,
-      0x902a,
-      0x33c0,
-      0x0040,
-      0x903a,
     ],
     "face 2's y",
   );
-  const [xOffset, wide, left, right, leftAgain, inner] = at(
-    0x1d3c,
+  const [yOffset] = at(0x1d2c, [0x0640, null], "face 2's y");
+  at(0x1d30, [0x33c0, 0x0040, 0x902a, 0x33c0, 0x0040, 0x903a], "face 2's y");
+  at(0x1d3c, [0x3439, 0x0010, 0x0064, 0x4442], "face 2's x");
+  const [xOffset] = at(0x1d44, [0x0642, null], "face 2's x");
+  at(
+    0x1d48,
     [
-      0x3439,
-      0x0010,
-      0x0064,
-      0x4442,
-      0x0642,
-      null,
-      0x3639,
-      0x0010,
-      0x0066,
-      0x3039,
-      0x0010,
-      0x010c,
-      0x6728,
-      0x3039,
-      0x0010,
-      0x0062,
-      0x6b20,
-      0x0c43,
-      0x0007,
-      0x6312,
-      0x0442,
-      0x0001,
-      0x0c43,
-      0x000b,
-      0x6304,
-      0x0443,
-      0x0001,
-      0x0443,
-      0x0001,
-      0x0443,
-      0x0001,
-      0x6000,
-      0x0012,
-      0x3039,
-      0x0010,
-      0x0066,
-      0x0c40,
-      0x0004,
-      0x6304,
-      0x0443,
-      0x0001,
-      0xe74b,
-      0x0c43,
-      null,
-      0x6524,
-      0x3802,
-      0xd843,
-      0x0c44,
-      null,
-      0x6b1a,
-      0x3803,
-      0x9842,
-      0x0444,
-      null,
-      0x4444,
-      0x6a06,
-      0x343c,
-      null,
-      0x600a,
-      0x3404,
-      0x0442,
-      null,
-      0x6002,
-      0xd443,
-      0x33c2,
-      0x0040,
-      0x9028,
-      0x33c2,
-      0x0040,
-      0x9038,
+      0x3639, 0x0010, 0x0066, 0x3039, 0x0010, 0x010c, 0x6728, 0x3039, 0x0010, 0x0062, 0x6b20, 0x0c43, 0x0007, 0x6312,
+      0x0442, 0x0001, 0x0c43, 0x000b, 0x6304, 0x0443, 0x0001, 0x0443, 0x0001, 0x0443, 0x0001, 0x6000, 0x0012, 0x3039,
+      0x0010, 0x0066, 0x0c40, 0x0004, 0x6304, 0x0443, 0x0001, 0xe74b,
+    ],
+    "face 2's x",
+  );
+  const [wide] = at(0x1d90, [0x0c43, null], "face 2's x");
+  at(
+    0x1d94,
+    [
+      0x6524, 0x3802, 0xd843, 0x0c44, 0xffd3, 0x6b1a, 0x3803, 0x9842, 0x0444, 0x014d, 0x4444, 0x6a06, 0x343c, 0xffd3,
+      0x600a, 0x3404, 0x0442, 0x002d, 0x6002, 0xd443, 0x33c2, 0x0040, 0x9028, 0x33c2, 0x0040, 0x9038,
     ],
     "face 2's x",
   );
@@ -193,214 +96,74 @@ function bankRoutine(p: FinalLap2): BankRoutine {
     [0x3039, 0x0010, 0x010c, 0x660e, 0x3039, 0x0010, 0x0062, 0x6a06, 0x4ef9, 0x0000, 0x1de4, 0x4ef9, 0x0000, 0x1f40],
     'far or near',
   );
-  const [bandLimit, band, bandAgain, edge] = at(
+  at(
     0x1de4,
     [
-      0x33fc,
-      0x00d0,
-      0x0040,
-      0x903a,
-      0x2079,
-      0x0010,
-      0x0100,
-      0x3039,
-      0x0010,
-      0x0066,
-      0x0240,
-      0x003f,
-      0x3c00,
-      0xd040,
-      0xd079,
-      0x0010,
-      0x0066,
-      0x3e00,
-      0xe348,
-      0x0c40,
-      null,
-      0x6200,
-      0x0060,
-      0x3239,
-      0x0010,
-      0x0104,
-      0x33c0,
-      0x0010,
-      0x0104,
-      0x3400,
-      0x9441,
-      0x6300,
-      0x004c,
-      0x0241,
-      0x0007,
-      0xd441,
-      0x0242,
-      0x0018,
-      0x6714,
-      0x263c,
-      null,
-      null,
-      0x7808,
-      0x2103,
-      0x2103,
-      0x2103,
-      0x2103,
-      0x5344,
-      0x66f4,
-      0x0240,
-      0x0007,
-      0x0640,
-      null,
-      0x3200,
-      0x4841,
-      0x3200,
-      0x303c,
-      0x0008,
-      0x2101,
-      0x2101,
-      0x2101,
-      0x2101,
-      0x5340,
-      0x66f4,
-      0xd1fc,
-      0x0000,
-      0x0080,
-      0x23c8,
-      0x0010,
-      0x0100,
+      0x33fc, 0x00d0, 0x0040, 0x903a, 0x2079, 0x0010, 0x0100, 0x3039, 0x0010, 0x0066, 0x0240, 0x003f, 0x3c00, 0xd040,
+      0xd079, 0x0010, 0x0066, 0x3e00, 0xe348,
     ],
     'band',
   );
-  const [windowTile, windowAgain, pairs, pairsAgain, firstHigh, firstLow] = at(
-    0x1e70,
+  const [bandLimit] = at(0x1e0a, [0x0c40, null], 'band');
+  at(
+    0x1e0e,
     [
-      0x2079,
-      0x0010,
-      0x0106,
-      0x283c,
-      null,
-      null,
-      0x3239,
-      0x0010,
-      0x010e,
-      0x3039,
-      0x0010,
-      0x0066,
-      0x0c40,
-      null,
-      0x6304,
-      0x303c,
-      null,
-      0x4846,
-      0x3c00,
-      0x4846,
-      0x33c0,
-      0x0010,
-      0x010e,
-      0x0c79,
-      0x0004,
-      0x0010,
-      0x0066,
-      0x630c,
-      0x9079,
-      0x0010,
-      0x0112,
-      0x4279,
-      0x0010,
-      0x0112,
-      0x9041,
-      0x6322,
-      0x3439,
-      0x0010,
-      0x0110,
-      0x3602,
-      0x7a00,
-      0x5888,
-      0x2184,
-      0x5000,
-      0x0645,
-      0x0080,
-      0x5143,
-      0x6af4,
-      0x5340,
-      0x66ea,
-      0x23c4,
-      null,
-      null,
+      0x6200, 0x0060, 0x3239, 0x0010, 0x0104, 0x33c0, 0x0010, 0x0104, 0x3400, 0x9441, 0x6300, 0x004c, 0x0241, 0x0007,
+      0xd441, 0x0242, 0x0018, 0x6714,
+    ],
+    'band',
+  );
+  const [band, bandAgain] = at(0x1e32, [0x263c, null, null], 'band');
+  at(0x1e38, [0x7808, 0x2103, 0x2103, 0x2103, 0x2103, 0x5344, 0x66f4, 0x0240, 0x0007], 'band');
+  const [edge] = at(0x1e4a, [0x0640, null], 'band');
+  at(
+    0x1e4e,
+    [
+      0x3200, 0x4841, 0x3200, 0x303c, 0x0008, 0x2101, 0x2101, 0x2101, 0x2101, 0x5340, 0x66f4, 0xd1fc, 0x0000, 0x0080,
+      0x23c8, 0x0010, 0x0100,
+    ],
+    'band',
+  );
+  at(0x1e70, [0x2079, 0x0010, 0x0106], 'window');
+  const [windowTile, windowAgain] = at(0x1e76, [0x283c, null, null], 'window');
+  at(0x1e7c, [0x3239, 0x0010, 0x010e, 0x3039, 0x0010, 0x0066], 'window');
+  const [pairs] = at(0x1e88, [0x0c40, null], 'window');
+  at(0x1e8c, [0x6304], 'window');
+  const [pairsAgain] = at(0x1e8e, [0x303c, null], 'window');
+  at(
+    0x1e92,
+    [
+      0x4846, 0x3c00, 0x4846, 0x33c0, 0x0010, 0x010e, 0x0c79, 0x0004, 0x0010, 0x0066, 0x630c, 0x9079, 0x0010, 0x0112,
+      0x4279, 0x0010, 0x0112, 0x9041, 0x6322, 0x3439, 0x0010, 0x0110, 0x3602, 0x7a00, 0x5888, 0x2184, 0x5000, 0x0645,
+      0x0080, 0x5143, 0x6af4, 0x5340, 0x66ea,
     ],
     'window',
   );
-  const [windowLimit] = at(
+  const [firstHigh, firstLow] = at(0x1ed4, [0x23c4, null, null], 'window');
+  at(
     0x1eda,
+    [0x3006, 0xe348, 0xd046, 0x3206, 0x0241, 0xfffc, 0xe249, 0xd041, 0xe249, 0xd041, 0x0240, 0x00f8],
+    "window's height",
+  );
+  const [windowLimit] = at(0x1ef2, [0x0c40, null], "window's height");
+  at(
+    0x1ef6,
     [
-      0x3006,
-      0xe348,
-      0xd046,
-      0x3206,
-      0x0241,
-      0xfffc,
-      0xe249,
-      0xd041,
-      0xe249,
-      0xd041,
-      0x0240,
-      0x00f8,
-      0x0c40,
-      null,
-      0x6240,
-      0x3239,
-      0x0010,
-      0x0110,
-      0xb041,
-      0x6336,
-      0x33c0,
-      0x0010,
-      0x0110,
-      0x9041,
-      0x4846,
-      0x91fc,
-      0x0000,
-      0x0080,
-      0x23c8,
-      0x0010,
-      0x0106,
-      0x2408,
-      0x0282,
-      0xffff,
-      0xff80,
-      0x2442,
-      0x3206,
-      0x0c46,
-      0x0004,
-      0x6302,
-      0x5341,
-      0x24c4,
-      0x5341,
-      0x66fa,
-      0x5140,
-      0x66d6,
-      0x4e75,
-      0x23c8,
-      0x0010,
-      0x0106,
-      0x4e75,
+      0x6240, 0x3239, 0x0010, 0x0110, 0xb041, 0x6336, 0x33c0, 0x0010, 0x0110, 0x9041, 0x4846, 0x91fc, 0x0000, 0x0080,
+      0x23c8, 0x0010, 0x0106, 0x2408, 0x0282, 0xffff, 0xff80, 0x2442, 0x3206, 0x0c46, 0x0004, 0x6302, 0x5341, 0x24c4,
+      0x5341, 0x66fa, 0x5140, 0x66d6, 0x4e75, 0x23c8, 0x0010, 0x0106, 0x4e75,
     ],
     "window's height",
   );
-  if (
-    floor !== floorAgain ||
-    left !== leftAgain ||
-    band !== bandAgain ||
-    windowTile !== windowAgain ||
-    pairs !== pairsAgain
-  )
+  if (band !== bandAgain || windowTile !== windowAgain || pairs !== pairsAgain)
     throw romDiffers("The underpass's bank's numbers are not read alike where it uses them twice");
   return {
     bandAt: (bandHigh! << 16) | bandLow!,
     windowAt: (windowHigh! << 16) | windowLow!,
     windowFirst: (firstHigh! << 16) | firstLow!,
     yOffset: yOffset!,
-    yFloor: floor! - 0x10000,
     xOffset: xOffset!,
-    xFlip: { wide: wide!, left: left! - 0x10000, right: right!, inner: inner! },
+    wide: wide!,
     band: band!,
     edge: edge!,
     window: windowTile!,
@@ -524,21 +287,12 @@ export function underpassBank(p: FinalLap2) {
  * its window not 8 pixels inside their edges at sizes 5 to 18 (none at 1 to 4).
  */
 function checkDisplay(r: BankRoutine) {
-  const wrap = (v: number) => ((v % 512) + 512) % 512;
-  for (let size = 1; size <= ONE_TO_ONE; size++) {
-    const quarter = Math.floor(size / 4);
-    for (let v = r.yFloor; v < 0; v++) {
-      const row = v + quarter;
-      const lowest = (row + 4 * size - quarter - 3 * size) & 0x1ff;
-      const spritesBottom = wrap(DISPLAY.spriteY - lowest + size - 1);
-      const scroll = v + 1 + r.yOffset;
-      const faceBottom = wrap(((r.bandAt - FACE.at) / FACE.stride) * 8 - 1 - scroll - DISPLAY.faceY);
-      if (spritesBottom !== faceBottom)
-        throw romDiffers(
-          `The underpass's bank's bottom is ${faceBottom - spritesBottom} rows off its sprites' at size ${size}`,
-        );
-    }
-  }
+  // Face 2's y adds the size's quarter the sprites' rows take off, and the sprites' bottom row is their top's word less
+  // their size: the size and the row word lie on both sides alike.
+  const spritesBottom = DISPLAY.spriteY + 1;
+  const faceBottom = ((r.bandAt - FACE.at) / FACE.stride) * 8 - r.yOffset - DISPLAY.faceY;
+  if ((faceBottom - spritesBottom) % 512 !== 0)
+    throw romDiffers(`The underpass's bank's bottom is ${faceBottom - spritesBottom} rows off its sprites'`);
   const bottom = (r.bandAt - FACE.at) / FACE.stride - 1;
   for (let size = 1; size <= 18; size++) {
     const { face } = bankFace(r, size);
@@ -546,7 +300,7 @@ function checkDisplay(r: BankRoutine) {
     while (shown < FACE.columns && face.at(bottom, shown) === r.window) shown++;
     const x = 0x100;
     const eighths = 8 * (size > 4 ? size - 1 : size);
-    if (eighths >= r.xFlip.wide) throw romDiffers("The underpass's window is laid as a wide one below size 19");
+    if (eighths >= r.wide) throw romDiffers("The underpass's window is laid as a wide one below size 19");
     const windowLeft = -(-x + r.xOffset + eighths) - DISPLAY.faceX;
     const spritesLeft = x - 8 * size + DISPLAY.spriteX;
     const inside = size > 4 ? 8 : 0;

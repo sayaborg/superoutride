@@ -15,6 +15,7 @@ import {
   layPieces,
   shownPaletteName,
   type JoinPiece,
+  type Laid,
 } from '../shared/joined-pictures.js';
 import {
   boardColors,
@@ -65,13 +66,36 @@ export const shownGateParts = (
 interface Arrangement {
   readonly name: string;
   readonly parts: readonly ShownPart[];
-  readonly pieces: readonly JoinPiece[];
+  readonly laid: Laid;
   readonly combinations: Map<string, readonly number[]>;
   placed: number;
 }
 
+/** The gates, as each comes out. */
+export type GateKind = 'start' | 'check' | 'goal';
+
 /**
- * SUPER HANG-ON's joining: `joinGate` a gate's parts as they come out, `pictures` the joined pictures. A part's pixel is
+ * A gate as it is placed ([Things of several
+ * pieces](../../../docs/original-road-data.md#things-of-several-pieces)): its parts; its things baked whole and its
+ * bands, each its picture's name and palette, its outer edges' middle (metres right of P), its height (metres: on the
+ * ground where a part stands, else its lowest colored row's) and its place in the gate's drawing order (a band's between
+ * the parts the original draws under and over it, `bandOrder`, which there must be); and the parts left as they are, in
+ * its objects' order.
+ */
+export interface Gate {
+  readonly parts: readonly ShownPart[];
+  readonly rest: readonly (ShownPart & { readonly order: number })[];
+  readonly things: readonly {
+    readonly image: string;
+    readonly palette: string;
+    readonly lateral: number;
+    readonly height: number;
+    readonly order: number;
+  }[];
+}
+
+/**
+ * SUPER HANG-ON's joining: `gate` a gate placed once more, `pictures` the joined pictures. A part's pixel is
  * `pixel` metres; the program draws a part `x` × `row` / `nearest` pixels across and its lift × `row` / `lift` up, each
  * cut toward 0 (`divs`, `divu`), `row` the bike's line, where they are drawn at their largest size.
  */
@@ -82,8 +106,8 @@ export function superHangOnJoining(
   pixelUnits: number,
   draws: { readonly row: number; readonly nearest: number; readonly lift: number },
   original: {
-    /** Each gate's parts as it comes out: START's, CHECK's and GOAL's. */
-    readonly gates: readonly (readonly ShownPart[])[];
+    /** Each gate's parts as it comes out. */
+    readonly gates: Readonly<Record<GateKind, readonly ShownPart[]>>;
     /** Every other placement's picture (its name, mirrored or not) and whether it floats: the scenery, the crowd. */
     readonly others: readonly { readonly id: string; readonly floats: boolean }[];
   },
@@ -94,14 +118,15 @@ export function superHangOnJoining(
   const nameOf = (part: ShownPart) => pictureName(main, { list: part.part.sprite, mirrored: part.part.mirrored });
 
   /** A part as a piece: its pixels as drawn, its left edge and bottom where the program draws it. */
-  const pieceOf = (part: ShownPart, s: number): JoinPiece => {
+  const pieceOf = (part: ShownPart): JoinPiece & { readonly id: string } => {
     const { width, pixels } = spritePixels(words, sizeList(main, part.part.sprite)[0]!);
     const height = pixels.length / width;
     const across = Math.trunc((part.part.x * draws.row) / draws.nearest);
     const up = Math.trunc((part.part.lift * draws.row) / draws.lift);
     return {
+      id: nameOf(part),
       unit: 'gate',
-      s,
+      s: 0,
       pixels: { width, height, pixels: Uint8Array.from(turned([...pixels], width, part.part.mirrored)) },
       pixel,
       aspect: PIXEL_ASPECT,
@@ -115,26 +140,20 @@ export function superHangOnJoining(
 
   // The plan over the original ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)):
   // each gate's parts, and every other placement, which joins nothing; a piece is its picture's name, mirrored or not.
-  const gateKey = (parts: readonly ShownPart[]) => JSON.stringify(parts.map((p) => p.object));
-  const plans = new Map(
-    joinPlan(
-      original.gates.map((parts) => parts.map((part) => ({ ...pieceOf(part, 0), id: nameOf(part) }))),
-      original.others,
-    ).map((plan, k) => [gateKey(original.gates[k]!), plan]),
+  const kinds = ['start', 'check', 'goal'] as const;
+  const gates = kinds.map((kind) => original.gates[kind].map((part) => ({ part, piece: pieceOf(part) })));
+  const plans = joinPlan(
+    gates.map((gate) => gate.map(({ piece }) => piece)),
+    original.others,
   );
 
-  /**
-   * A gate's parts at station `s` by the plan: its things baked whole and its bands, each its picture's name and
-   * palette, its outer edges' middle (metres right of P), its height (metres: on the ground where a part stands, else its
-   * lowest colored row's) and its place in the gate's drawing order (a band's between the parts the original draws under
-   * and over it, `bandOrder`, which there must be); the parts left as they are, in its object's order.
-   */
-  const joinGate = (parts: readonly ShownPart[], s: number) => {
-    const pieces = parts.map((part) => pieceOf(part, s));
-    const plan = plans.get(gateKey(parts));
-    if (!plan) throw new Error('A gate comes out with parts the plan has not counted');
+  /** Gate `g` joined by its plan, and the arrangements it stands in. */
+  const joined = gates.map((gate, g) => {
+    const plan = plans[g]!;
+    const parts = gate.map(({ part }) => part),
+      pieces = gate.map(({ piece }) => piece);
     const things = [...plan.baked, ...plan.bands];
-    const joined = new Set(things.flat());
+    const inThings = new Set(things.flat());
     const order = (k: number) => parts[k]!.object;
     const thingOrder = (thing: readonly number[]) => {
       if (!plan.bands.includes(thing)) return order(thing[0]!);
@@ -143,8 +162,10 @@ export function superHangOnJoining(
       if (between === null) throw contractUnmet("A gate's band has no place among its parts' drawing order");
       return between;
     };
-    return {
-      rest: parts.flatMap((part, k) => (joined.has(k) ? [] : [{ ...part, order: order(k) }])),
+    const stood: Arrangement[] = [];
+    const placed: Gate = {
+      parts,
+      rest: parts.flatMap((part, k) => (inThings.has(k) ? [] : [{ ...part, order: order(k) }])),
       things: things.map((thing) => {
         const members = thing.map((k) => parts[k]!);
         const laid = layPieces(thing.map((k) => pieces[k]!));
@@ -158,7 +179,7 @@ export function superHangOnJoining(
           arrangement = {
             name,
             parts: members,
-            pieces: thing.map((k) => pieces[k]!),
+            laid,
             combinations: new Map(),
             placed: 0,
           };
@@ -166,19 +187,26 @@ export function superHangOnJoining(
           for (const m of members) piecesNamed.add(nameOf(m));
         }
         const palettes = members.map((m) => m.palette);
-        arrangement.combinations.set(JSON.stringify(palettes), palettes);
-        arrangement.placed++;
+        const palette = shownPaletteName(laid.owner, palettes.map(paletteName));
+        arrangement.combinations.set(palette, palettes);
+        stood.push(arrangement);
         const crop = croppedPieces(laid);
         const stands = thing.some((k) => !pieces[k]!.floats);
         return {
           image: arrangement.name,
-          palette: shownPaletteName(laid.owner, palettes.map(paletteName)),
+          palette,
           lateral: crop.left + (crop.width * crop.fine) / 2,
           height: stands ? 0 : crop.top - crop.height * crop.fine * crop.aspect,
           order: thingOrder(thing),
         };
       }),
     };
+    return { placed, stood };
+  });
+  const gate = (kind: GateKind) => {
+    const { placed, stood } = joined[kinds.indexOf(kind)]!;
+    for (const arrangement of stood) arrangement.placed++;
+    return placed;
   };
 
   /**
@@ -188,7 +216,7 @@ export function superHangOnJoining(
    */
   const pictures = () =>
     [...arrangements.values()].map((a) => {
-      const laid = croppedPieces(layPieces(a.pieces));
+      const laid = croppedPieces(a.laid);
       const combinations = [...a.combinations.values()];
       const colors = joinedColors(
         laid,
@@ -231,9 +259,8 @@ export function superHangOnJoining(
 
   /** Each gate's plan, for the report: what is baked, its bands and its kept things with why. */
   const planned = () =>
-    original.gates.map((parts) => {
-      const plan = plans.get(gateKey(parts))!;
-      const names = (thing: readonly number[]) => thing.map((k) => nameOf(parts[k]!));
+    plans.map((plan, g) => {
+      const names = (thing: readonly number[]) => thing.map((k) => gates[g]![k]!.piece.id);
       return {
         baked: plan.baked.map(names),
         bands: plan.bands.map(names),
@@ -241,5 +268,5 @@ export function superHangOnJoining(
       };
     });
 
-  return { joinGate, pictures, planned, pieces: () => [...piecesNamed] };
+  return { gate, pictures, planned, pieces: () => [...piecesNamed] };
 }

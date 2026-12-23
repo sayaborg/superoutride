@@ -212,12 +212,13 @@ export function roadColourSteps(
       );
     }
   };
+  const changes = [town, ground, shimmer].filter((c) => c !== null);
   const steps: RoadColourStep[] = [];
   let last = JSON.stringify(layers);
   for (let tick = 0; tick * speed < end; tick++) {
     const car = tick * speed;
-    const changes = [town, ground, shimmer].filter((c) => c !== null);
-    const laid = changes.map((c) => c.tick(car, lay)).some(Boolean);
+    let laid = false;
+    for (const change of changes) if (change.tick(car, lay)) laid = true;
     if (!laid || !changes.every((c) => c.between())) continue;
     const now = JSON.stringify(layers);
     const at = (tick + 1) * speed;
