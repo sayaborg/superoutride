@@ -1,5 +1,5 @@
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, pixelCentre, sceneFineness } from '../view/display-scale.js';
-import { expandRgb555Pixels, rgb555RgbaTable, rgb555ToRgba } from '../image/rgb555.js';
+import { expandRgb555Pixels, rgb555ToRgba, scaleRgb555 } from '../image/rgb555.js';
 import { UNWRITTEN, type SoftwareSurface } from '../view/software-surface.js';
 import { thinLines } from '../view/line-thinning.js';
 
@@ -39,8 +39,7 @@ export function createFramePresentation(scene: SoftwareSurface) {
      */
     present(logical: SoftwareSurface, brightness: number, thinning: number): void {
       expandRgb555Pixels(scene.pixels, presented, brightness);
-      const table = rgb555RgbaTable(brightness),
-        pixels = logical.pixels;
+      const { pixels } = logical;
       for (let ly = 0; ly < LOGICAL_HEIGHT; ly++) {
         const top = rows[ly]!,
           bottom = rows[ly + 1]!;
@@ -50,7 +49,7 @@ export function createFramePresentation(scene: SoftwareSurface) {
           let end = lx + 1;
           while (end < LOGICAL_WIDTH && pixels[i + end] === pixel) end++;
           if (pixel !== UNWRITTEN) {
-            const color = table[pixel & 0x7fff]!,
+            const color = rgb555ToRgba(scaleRgb555(pixel, brightness)),
               left = columns[lx]!,
               right = columns[end]!;
             for (let y = top; y < bottom; y++) presented.fill(color, y * width + left, y * width + right);

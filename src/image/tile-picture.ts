@@ -92,7 +92,7 @@ export class TilePicture {
   /** In pixels: its tile columns and rows times the tile's side. */
   readonly width: number;
   readonly height: number;
-  /** No pattern holds index 0, so the picture writes every pixel it covers. */
+  /** No tile's pattern holds index 0, so the picture writes every pixel it covers. */
   readonly opaque: boolean;
   readonly #patterns: readonly IndexedPattern[];
   readonly #palettes: Uint16Array;
@@ -118,8 +118,9 @@ export class TilePicture {
     this.rows = tiles.length / columns;
     this.width = columns * TILE_PICTURE_TILE_SIZE;
     this.height = this.rows * TILE_PICTURE_TILE_SIZE;
-    this.opaque = patterns.every((pattern) => {
-      for (let i = 0; i < TILE_PICTURE_TILE_SIZE * TILE_PICTURE_TILE_SIZE; i++) if (!pattern.indexAt(i)) return false;
+    this.opaque = [...new Set(tiles.map(([pattern]) => pattern))].every((id) => {
+      for (let i = 0; i < TILE_PICTURE_TILE_SIZE * TILE_PICTURE_TILE_SIZE; i++)
+        if (!patterns[id]!.indexAt(i)) return false;
       return true;
     });
     this.#patterns = patterns;

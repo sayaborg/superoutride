@@ -61,7 +61,7 @@ export function rgb555ToRgba(value: number): number {
 const rgbaTables: (Uint32Array | undefined)[] = [];
 
 /** The RGBA of every RGB555 value at `eighths`/8 brightness (`scaleRgb555`), a 32,768-entry table of `rgb555ToRgba`. */
-export function rgb555RgbaTable(eighths = 8): Uint32Array {
+function rgb555RgbaTable(eighths: number): Uint32Array {
   let table = rgbaTables[eighths];
   if (!table) {
     if (!Number.isInteger(eighths) || eighths < 0 || eighths > 8) throw new RangeError('Expected eighths in 0..8');
