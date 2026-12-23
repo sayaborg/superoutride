@@ -1,12 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
-import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
-import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
 import { createCourseRoute } from '../../src/course/course-route.js';
 import { createCourseRouteReaders } from '../../src/course/course-route-readers.js';
 import { createCourseRouteVisualReaders } from '../../src/view/course-route-visual-readers.js';
@@ -19,58 +13,41 @@ import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { wrapAngle } from '../../src/core/math.js';
 import { linearToRgb555, rgb555LinearChannel } from '../../src/image/image-filter.js';
 import { createStripRenderMetrics, pointLaterals } from '../../src/view/strip-ground-sampler.js';
+import { savedCourse } from '../course/saved-course.mjs';
 
 // OUTRUN A with the fork's GATEWAY sky changing over 1000 m from its knot, past its Section's end, and a color pair over
 // the road's whole width from 100 m to 400 m into the change.
 const LENGTH = 1000;
 const PAIR = { from: 0x001f, to: 0x7c00 };
-async function compileChanging(pair = [100, 400]) {
-  const content = new URL('../../content/originals/', import.meta.url);
-  const read = readCourseDocumentBytes(
-    new Uint8Array(await readFile(new URL('courses/outrun-a.course.json', content))),
-    'outrun-a.course.json',
-  );
-  assert.ok(read.ok);
-  const document = structuredClone(read.value);
-  const fork = document.sections.find((section) => section.id === 'coconut-beach-left');
-  const knot = fork.environments.find((e) => e.background.image === 'outrun-gateway-sky');
-  knot.transition = LENGTH;
-  // A station `along` metres from the knot, measured from its nearest joint as the format has it.
-  const joints = fork.plan.reduce(
-    (list, e) => [...list, { id: e.id, s: (list.at(-1)?.s ?? 0) + (list.at(-1)?.length ?? 0), length: e.length }],
-    [],
-  );
-  const at = (along) => {
-    const s = joints.find((j) => j.id === knot.at.joint).s + knot.at.offset + along;
-    const joint = joints.reduce((best, j) => (Math.abs(j.s - s) < Math.abs(best.s - s) ? j : best));
-    return { joint: joint.id, offset: s - joint.s };
-  };
-  fork.strips.push({
-    kind: 'strip',
-    start: at(pair[0]),
-    end: at(pair[1]),
-    left: null,
-    right: null,
-    color: PAIR,
-    material: null,
+const { compile } = await savedCourse('outrun-a');
+const compileChanging = (pair = [100, 400]) =>
+  compile((document) => {
+    const fork = document.sections.find((section) => section.id === 'coconut-beach-left');
+    const knot = fork.environments.find((e) => e.background.image === 'outrun-gateway-sky');
+    knot.transition = LENGTH;
+    // A station `along` metres from the knot, measured from its nearest joint as the format has it.
+    const joints = fork.plan.reduce(
+      (list, e) => [...list, { id: e.id, s: (list.at(-1)?.s ?? 0) + (list.at(-1)?.length ?? 0), length: e.length }],
+      [],
+    );
+    const at = (along) => {
+      const s = joints.find((j) => j.id === knot.at.joint).s + knot.at.offset + along;
+      const joint = joints.reduce((best, j) => (Math.abs(j.s - s) < Math.abs(best.s - s) ? j : best));
+      return { joint: joint.id, offset: s - joint.s };
+    };
+    fork.strips.push({
+      kind: 'strip',
+      start: at(pair[0]),
+      end: at(pair[1]),
+      left: null,
+      right: null,
+      color: PAIR,
+      material: null,
+    });
   });
-  const admitted = readCourseDocument(document);
-  assert.ok(admitted.ok, JSON.stringify(admitted.diagnostics ?? admitted.error ?? admitted));
-  const { images } = await courseImageReader(
-    async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
-  )(admitted.value);
-  return compileCourseDocument(
-    admitted.value,
-    'outrun-a',
-    await courseFileSha256(admitted.value),
-    images,
-    await loadSurfaceMaterials(await readDeliveredContent()),
-  );
-}
 async function changingCourse() {
-  const compiled = await compileChanging();
-  assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics ?? compiled.error ?? Object.keys(compiled)));
-  const builder = createCourseRoute(compiled.value.sections[0]);
+  const course = requireLoaded(await compileChanging());
+  const builder = createCourseRoute(course.sections[0]);
   builder.hold(0, Infinity);
   return builder;
 }

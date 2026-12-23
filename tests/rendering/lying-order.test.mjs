@@ -1,53 +1,37 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
-import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
-import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
 import { routePosition } from '../../src/course/course-route.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { routeCamera } from '../../src/view/route-camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { createSceneFrame } from '../../src/view/display-scale.js';
 import { halveRgb555 } from '../../src/image/rgb555.js';
+import { savedCourse, savedImage } from '../course/saved-course.mjs';
 import { lapOccurrences } from '../race/run-steps.mjs';
 
-const content = new URL('../../content/originals/', import.meta.url);
 const delivered = await readDeliveredContent();
-const materials = await loadSurfaceMaterials(delivered);
 const definitions = await loadVehicleDefinitions(delivered, await loadEngineSounds(delivered));
-const document = readCourseDocumentBytes(
-  new Uint8Array(await readFile(new URL('courses/pole-position-ii-fuji.course.json', content))),
-  'pole-position-ii-fuji.course.json',
-);
-assert.ok(document.ok);
 // POLE POSITION II's puddle, lying, with a second palette whose every opaque color is one green.
 const PUDDLE = 'polepos2-150a',
   GREEN = 0x03e0;
-const { images } = await courseImageReader(async (name) => {
-  const bytes = await readFile(new URL(`images/${name}.json`, content));
-  if (name !== PUDDLE) return new Uint8Array(bytes);
-  const image = JSON.parse(bytes.toString('utf8'));
-  const colors = image.palettes[image.defaultPalette].colors;
-  image.palettes.green = { colors: colors.map((color, index) => (index === 0 ? color : GREEN)) };
-  return new Uint8Array(Buffer.from(JSON.stringify(image)));
-})(document.value);
+const puddle = await savedImage(PUDDLE);
+const { colors } = puddle.palettes[puddle.defaultPalette];
+puddle.palettes.green = { colors: colors.map((color, index) => (index === 0 ? color : GREEN)) };
+const { document, compile } = await savedCourse('pole-position-ii-fuji', { images: { [PUDDLE]: puddle } });
 
 /**
  * The course with the puddle placed twice, overlapping: a WATER one where it lies and a green SAND one 1.5 m farther
  * and 0.6 m across, placed after it or, `greenFirst`, before it; every other tread taken away.
  */
 async function course(greenFirst) {
-  const source = structuredClone(document.value);
-  for (const s of source.sections) for (const e of s.sprites) for (const x of e.elements ?? [e]) delete x.tread;
-  const section = source.sections.find((s) => s.sprites.some((e) => e.image === PUDDLE));
-  const index = section.sprites.findIndex((e) => e.image === PUDDLE);
-  const water = { ...section.sprites[index], tread: { material: 'WATER' } };
+  const place = document.sections.findIndex((s) => s.sprites.some((e) => e.image === PUDDLE));
+  const { id, sprites } = document.sections[place];
+  const index = sprites.findIndex((e) => e.image === PUDDLE);
+  const water = { ...sprites[index], tread: { material: 'WATER' } };
   const sand = {
     ...water,
     palette: 'green',
@@ -55,18 +39,13 @@ async function course(greenFirst) {
     lateral: 0.6,
     tread: { material: 'SAND' },
   };
-  section.sprites.splice(index, 1, ...(greenFirst ? [sand, water] : [water, sand]));
-  const admitted = readCourseDocument(source);
-  assert.ok(admitted.ok);
-  const compiled = await compileCourseDocument(
-    admitted.value,
-    'lying-order',
-    await courseFileSha256(admitted.value),
-    images,
-    materials,
+  const compiled = requireLoaded(
+    await compile(({ sections }) => {
+      for (const s of sections) for (const e of s.sprites) for (const x of e.elements ?? [e]) delete x.tread;
+      sections[place].sprites.splice(index, 1, ...(greenFirst ? [sand, water] : [water, sand]));
+    }),
   );
-  assert.ok(compiled.ok);
-  return { compiled: compiled.value, section: section.id };
+  return { compiled, section: id };
 }
 
 // The green pixels of the frame from a camera 12 m before the puddles, or 12 m beyond them looking back.
