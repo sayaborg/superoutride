@@ -227,7 +227,7 @@ export function arcPlan(
   };
 }
 
-/** A plan's poses: laid by `elements` from `start`, the pose at station `from` within or before them. */
+/** A plan's poses: laid by `elements` from `start`, the pose at station `from` within or before them; past them the last goes on. */
 class PlanWalk {
   private readonly at: { readonly s: number; readonly pose: Pose; readonly e: number }[] = [];
   constructor(
@@ -242,14 +242,12 @@ class PlanWalk {
       pose = advanced(pose, (e.turn * (e.to - s)) / (e.to - e.from), e.to - s);
       s = e.to;
     });
-    this.at.push({ s, pose, e: -1 });
   }
-  /** The pose at station `s`, within the walk's stations. */
+  /** The pose at station `s`. */
   pose(s: number): Pose {
     let i = this.at.length - 1;
     while (i > 0 && this.at[i]!.s > s) i--;
     const { s: from, pose, e } = this.at[i]!;
-    if (e < 0) return pose;
     const el = this.elements[e]!;
     return advanced(pose, (el.turn * (s - from)) / (el.to - el.from), s - from);
   }
@@ -309,6 +307,8 @@ export function meetingsWithP(p: readonly ArcRecord[], q: readonly ArcRecord[], 
 
 /** The least cosine between the two roads' headings at which a lateral across P is taken: 60°. */
 const ACROSS = 0.5;
+/** A road found beside P lies on the line across it within this, positions along P. */
+const ABREAST = 1e-6;
 
 /**
  * A road's lateral beside P at P's station `s`, P's pose there `at`: where the line across P there meets the road whose
@@ -325,6 +325,8 @@ function abreast(s: number, at: Pose, pose: (t: number) => Pose): { t: number; l
     t -= ((o.x - at.x) * ux + (o.y - at.y) * uy) / cos;
   }
   const o = pose(t);
+  if (!(Math.abs((o.x - at.x) * ux + (o.y - at.y) * uy) < ABREAST))
+    throw contractUnmet(`A road beside P is not found abreast of it at ${s}`);
   return { t, lateral: (o.x - at.x) * uy - (o.y - at.y) * ux };
 }
 
@@ -344,8 +346,8 @@ function taken<T>(there: T | null, s: number): T {
  * - where they start apart, the second is laid from its own first pose, taken in the tables' plane as P's is, its miss
  *   where they first meet spread the same way.
  * Returns its partings, its pose at its own station (`pose`), and its lateral at P's station (`lateralAt`, positions
- * right of P, across P, 0 where the two are one), which is taken but where it heads more than 60° from P
- * (`takenAt`), and refused there.
+ * right of P, across P, 0 where the two are one; up to where it jumps back onto P, its own plan's, its last arc going on past
+ * there), which is taken but where it heads more than 60° from P (`takenAt`), and refused there.
  */
 export function secondRoad(
   p: readonly ArcRecord[],
@@ -369,7 +371,11 @@ export function secondRoad(
     const [from, to] = [q[j]!.start, endOf(q, k)];
     const meets = k + 1 < q.length;
     const jumps = meets && back.has(to);
-    const walk = new PlanWalk(qPlan.elements, from, j === 0 ? poseOf(q[0]!) : P.pose(from));
+    const walk = new PlanWalk(
+      qPlan.elements.filter((e) => !jumps || e.from < to),
+      from,
+      j === 0 ? poseOf(q[0]!) : P.pose(from),
+    );
     const [at, there] = [walk.pose(to), P.pose(to)];
     const miss = meets ? Math.hypot(at.x - there.x, at.y - there.y) : 0;
     const [dx, dy] = meets && !jumps ? [at.x - there.x, at.y - there.y] : [0, 0];
@@ -378,17 +384,19 @@ export function secondRoad(
   }
   const partingAt = (s: number) => partings.find((g) => g.from <= s && (s < g.to || !g.meets));
   /** The second's pose at its own station `s`: P's where the two are one; its own, its miss spread, where they part. */
-  const pose = (s: number): Pose => {
-    const g = partingAt(s);
+  const pose = (s: number, g = partingAt(s)): Pose => {
     if (!g) return P.pose(s);
     const own = g.walk.pose(s);
     const f = (s - g.from) / (g.to - g.from);
     return { x: own.x - g.dx * f, y: own.y - g.dy * f, heading: own.heading };
   };
-  const there = (s: number) => (partingAt(s) ? abreast(s, P.pose(s), pose) : { lateral: 0 });
+  const there = (s: number) => {
+    const g = partingAt(s);
+    return g ? abreast(s, P.pose(s), (t) => pose(t, g.jumps && t >= g.to ? g : undefined)) : { lateral: 0 };
+  };
   return {
     partings: partings.map(({ from, to, meets, jumps, miss }): ArcParting => ({ from, to, meets, jumps, miss })),
-    pose,
+    pose: (s: number) => pose(s),
     takenAt: (s: number) => there(s) !== null,
     lateralAt: (s: number) => taken(there(s), s).lateral,
   };

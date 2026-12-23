@@ -89,7 +89,7 @@ import { metresAcross } from '../jaleco/road-lines.js';
 const PICTURE_RUNS = COURSE_DOCUMENT_LIMITS.activeStrips / 2;
 
 /** The conversion's version: its outputs' format. */
-export const CISCO_HEAT_CONVERSION_VERSION = 37;
+export const CISCO_HEAT_CONVERSION_VERSION = 38;
 
 /** The vehicle its taxis are and its color: K's 1975 Nova in GM's Bright Yellow (K, 2026-12-17). */
 const TAXI = Object.freeze({ vehicle: 'CHEVROLET_NOVA_1975', palette: 'bright-yellow' });
