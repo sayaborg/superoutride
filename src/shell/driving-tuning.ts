@@ -4,10 +4,10 @@ import type { WheelSlipProtection } from '../vehicle/physics/torque-protection.j
 
 /**
  * DEV tuning of the game-wide driving definition and the player vehicle's own tire, grip balance and wheel slip, in
- * their saved units. Only author-facing design values are listed; numerical margins (fuel-cut and clutch-lock idle
- * margins) stay file-only.
+ * their saved units. Only author-facing design values a tuned run shows are listed: it is the player's alone, so the
+ * rivals' (`roles.rival`) stay file-only, as numerical margins (fuel-cut and clutch-lock idle margins) do.
  */
-export type DrivingTuningGroup = 'STEERING' | 'PEDALS' | 'TIRES' | 'POWERTRAIN' | 'RIVALS' | 'CONTACT';
+export type DrivingTuningGroup = 'STEERING' | 'PEDALS' | 'TIRES' | 'POWERTRAIN' | 'CONTACT';
 
 /**
  * The two documents DEV tunes: the game-wide driving definition and the player vehicle's mechanics. TIRES and the wheel
@@ -73,11 +73,6 @@ const pedal = (pedalKey: 'throttle' | 'brake', key: 'applySeconds' | 'releaseSec
   driving(
     (d) => d[pedalKey][key],
     (d, value) => ({ ...d, [pedalKey]: { ...d[pedalKey], [key]: value } }),
-  );
-const rival = (key: keyof DrivingDefinition['roles']['rival']) =>
-  driving(
-    (d) => d.roles.rival[key],
-    (d, value) => ({ ...d, roles: { ...d.roles, rival: { ...d.roles.rival, [key]: value } } }),
   );
 const bodyContact = (key: keyof DrivingDefinition['bodyContact']) =>
   driving(
@@ -272,61 +267,6 @@ const DRIVING_TUNING_ITEMS: readonly NumericTuningItem[] = Object.freeze([
     step: 1,
     ...field('clutchCapacityFactor'),
   }),
-  item({
-    id: 'ULVL',
-    group: 'RIVALS',
-    description: 'rival driving utilization level with the player',
-    unit: '',
-    scale: 100,
-    min: 30,
-    max: 100,
-    step: 1,
-    ...rival('utilization'),
-  }),
-  item({
-    id: 'UMIN',
-    group: 'RIVALS',
-    description: 'rival driving utilization at the span ahead of the player',
-    unit: '',
-    scale: 100,
-    min: 30,
-    max: 100,
-    step: 1,
-    ...rival('leastUtilization'),
-  }),
-  item({
-    id: 'UMAX',
-    group: 'RIVALS',
-    description: 'rival driving utilization at the span behind the player',
-    unit: '',
-    scale: 100,
-    min: 30,
-    max: 100,
-    step: 1,
-    ...rival('mostUtilization'),
-  }),
-  item({
-    id: 'SPAN',
-    group: 'RIVALS',
-    description: 'rival distance from the player at which its utilization reaches a bound',
-    unit: 'm',
-    scale: 1,
-    min: 20,
-    max: 1000,
-    step: 10,
-    ...rival('spanMeters'),
-  }),
-  item({
-    id: 'RESP',
-    group: 'RIVALS',
-    description: 'rival utilization response time constant',
-    unit: 's',
-    scale: 10,
-    min: 5,
-    max: 300,
-    step: 5,
-    ...rival('responseSeconds'),
-  }),
   // Every grid point is stable at the 1/60 s step (the model admits the body contact's stability).
   item({
     id: 'BCF',
@@ -368,7 +308,6 @@ export const DRIVING_TUNING_GROUPS: readonly DrivingTuningGroup[] = Object.freez
   'PEDALS',
   'TIRES',
   'POWERTRAIN',
-  'RIVALS',
   'CONTACT',
 ]);
 

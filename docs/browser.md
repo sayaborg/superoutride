@@ -928,15 +928,14 @@ camera definition's horizon row and height frequency for the session, unsaved
 permits it: in a course run, only while it is running and the race clock is RUNNING. The shell supplies
 the player's input only; it reads the run vehicle for HUD and export and each competitor's vehicle for sound, and the race owns all mechanics.
 
-Driving tuning is grouped as STEERING, PEDALS, TIRES F/R, POWERTRAIN, RIVAL PACE, BODY CONTACT and ASSISTS. Each value uses a
+Driving tuning is grouped as STEERING, PEDALS, TIRES F/R, POWERTRAIN, BODY CONTACT and ASSISTS. Each value uses a
 minus/value/plus control in its document's units, wrapping at range endpoints; STEERING holds the rack bound
 (M) and the traversal time (ACT), and ASSISTS toggles each side of wheel slip protection, TCS/MSR and ABS. TIRES F/R
 and ASSISTS tune the run vehicle's own tire and wheel slip where its mechanics document gives them, as its model uses
 them, and the driving definition's game-wide defaults otherwise; each group's label names which (the vehicle ID or
 `game-wide`). TIRES F/R's LS, the load sensitivity, is always the driving definition's, every vehicle's, and its
 BAL, the grip balance, always the run vehicle's mechanics document's. Every other
-group tunes the driving definition. RIVAL PACE drives no vehicle in a tuned run, which has no rivals: it takes effect once the exported definition
-is adopted as content. BODY CONTACT is the rebuilt run's own: its course limits and objects push with the
+group tunes the driving definition. A tuned run has no rivals, so their pace is not tuned here but in the file. BODY CONTACT is the rebuilt run's own: its course limits and objects push with the
 tuned values at once. Each adjustment is admitted by the
 compiler of the document it changed, the driving document's or the vehicle mechanics document's; a rejected one changes
 nothing. An admitted adjustment rebuilds the
@@ -962,8 +961,9 @@ ground throws (a kind without a color of its own; a hard one turned soft starts 
 delivered document's first soft surface's mass, and with no soft surface delivered every surface stays hard), its work
 per puff and its mass per puff; a chosen touching side's (tire or body) kind
 (one with a color of its own) and work per puff; and the exhaust's kind. A kind's changed shape bakes its pictures
-anew. Each value is under the document's one check (`checkPuffNumber`, `checkPuffKind`); a value it refuses leaves the
-previous one. A change applies to the puffs thrown
+anew. Each change is admitted as a whole document by the build's reader (`compilePuffDocument`), so what the group shows
+and its export saves always loads; one it refuses, the limit on all the thrown kinds' pictures together included, leaves
+the document before it, and the group says why. A change applies to the puffs thrown
 after it, in the run and in new runs; its reset returns to the delivered document's records and a page reload restores
 them.
 

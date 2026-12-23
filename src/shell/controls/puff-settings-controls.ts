@@ -1,18 +1,15 @@
 import {
-  checkPuffKind,
-  checkPuffNumber,
+  compilePuffDocument,
   PUFF_SIDES,
   type CompiledPuffs,
   type PuffDocument,
   type PuffGroundRecord,
-  type PuffKindRecord,
   type PuffLook,
   type PuffMotion,
   type PuffSide,
   type PuffThrowRecord,
 } from '../../content/puff-catalog.js';
 import { rgb555ToRgba, rgba, rgbaToRgb555, unpackRgba } from '../../image/rgb555.js';
-import { takeNumber } from '../dom.js';
 
 const KIND_FIELDS: readonly (readonly [label: string, key: keyof PuffMotion | keyof PuffLook, unit: string])[] = [
   ['Release', 'releaseDegrees', '°'],
@@ -43,9 +40,9 @@ const rgb555Of = (hex: string) => {
  * goes toward white; a chosen kind's six motion values, its particles and dot size and its own color (a kind without
  * one takes the ground's); a chosen surface, hard or the kind its soft ground throws, its work per puff and its mass per
  * puff; a chosen touching side's kind and work per puff; and the exhaust's kind. A kind's changed shape bakes its
- * pictures anew. `checkPuffNumber` and `checkPuffKind` are the values' one check; the ground throws only kinds without a
- * color of their own and the sides and the exhaust only kinds with one; an empty field and a value refused keep the
- * previous one (`takeNumber`). The group starts from, and its reset returns to, the delivered document; `read` returns
+ * pictures anew. Every change is one candidate document, admitted whole by the reader the build and the game use
+ * (`compilePuffDocument`): one refused, an empty field's too, keeps the document before it and says why. The ground is
+ * offered only kinds without a color of their own and the sides and the exhaust only kinds with one. The group starts from, and its reset returns to, the delivered document; `read` returns
  * the same object until a value changes. A change applies to the puffs thrown after it.
  */
 export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
@@ -93,29 +90,30 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
     return element;
   };
 
+  // The one way a value changes: every field then shows the document kept.
+  const refusal = document.createElement('p');
+  refusal.setAttribute('role', 'status');
+  const adopt = (change: Partial<PuffDocument>) => {
+    const admitted = compilePuffDocument({ ...current, ...change }, 'DEV PUFFS', Object.keys(initial.surfaces));
+    if (admitted.ok) current = admitted.value.source;
+    refusal.textContent = admitted.ok ? '' : `Not taken: ${admitted.diagnostics[0]!.message}`;
+    showAll();
+  };
+
   // A kind: its motion and its own color.
   const kindChoice = select('PUFFS kind', kindNames);
-  const setKind = (kind: PuffKindRecord) => {
-    current = { ...current, kinds: { ...current.kinds, [kindChoice.value]: kind } };
+  const setKind = (change: object) => {
+    const name = kindChoice.value;
+    adopt({ kinds: { ...current.kinds, [name]: { ...current.kinds[name]!, ...change } } });
   };
   const kindInputs = KIND_FIELDS.map(([label, field, unit]) => {
     const element = input(label, 'number');
-    listen(element, 'change', () =>
-      takeNumber(
-        element,
-        (value) => {
-          const kind: PuffKindRecord = { ...current.kinds[kindChoice.value]!, [field]: value };
-          checkPuffKind(kind);
-          setKind(kind);
-        },
-        showKind,
-      ),
-    );
+    listen(element, 'change', () => setKind({ [field]: element.valueAsNumber }));
     return { element, field, row: labelled(label, element, unit) };
   });
   const color = input('Color', 'color');
   const colorRow = labelled('Color', color, '');
-  listen(color, 'change', () => setKind({ ...current.kinds[kindChoice.value]!, color: rgb555Of(color.value) }));
+  listen(color, 'change', () => setKind({ color: rgb555Of(color.value) }));
   const showKind = () => {
     const kind = current.kinds[kindChoice.value]!;
     for (const { element, field } of kindInputs) element.value = String(kind[field]);
@@ -141,8 +139,14 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   const soft = Object.values(initial.surfaces).find((entry) => entry !== null);
   const surface = thrower('Surface', soft ? grounds : [], HARD);
   const mass = input('Surface mass', 'number');
-  const setSurface = (record: PuffGroundRecord | null) => {
-    current = { ...current, surfaces: { ...current.surfaces, [surfaceChoice.value]: record } };
+  // A hard surface turned soft starts from the tire's touching work and the delivered first soft surface's mass.
+  const setSurface = (change: Partial<PuffGroundRecord> | null) => {
+    const id = surfaceChoice.value;
+    const from = current.surfaces[id] ?? {
+      joulesPerPuff: current.sides.tire.joulesPerPuff,
+      kilogramsPerPuff: soft!.kilogramsPerPuff,
+    };
+    adopt({ surfaces: { ...current.surfaces, [id]: change && ({ ...from, ...change } as PuffGroundRecord) } });
   };
   const showSurface = () => {
     const record = current.surfaces[surfaceChoice.value]!;
@@ -150,65 +154,31 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
     mass.disabled = record === null;
     mass.value = record === null ? '' : String(record.kilogramsPerPuff);
   };
-  // A hard surface turned soft starts from the tire's touching work and the delivered first soft surface's mass.
-  listen(surface.kind, 'change', () => {
-    const record = current.surfaces[surfaceChoice.value]!;
-    setSurface(
-      surface.kind.value === HARD.value
-        ? null
-        : {
-            kind: surface.kind.value,
-            joulesPerPuff: (record ?? current.sides.tire).joulesPerPuff,
-            kilogramsPerPuff: (record ?? soft!).kilogramsPerPuff,
-          },
-    );
-    showSurface();
-  });
-  const setSurfaceNumber = (field: 'joulesPerPuff' | 'kilogramsPerPuff') => (value: number) => {
-    checkPuffNumber(field, value);
-    setSurface({ ...current.surfaces[surfaceChoice.value]!, [field]: value });
-  };
-  listen(surface.work, 'change', () => takeNumber(surface.work, setSurfaceNumber('joulesPerPuff'), showSurface));
-  listen(mass, 'change', () => takeNumber(mass, setSurfaceNumber('kilogramsPerPuff'), showSurface));
+  listen(surface.kind, 'change', () =>
+    setSurface(surface.kind.value === HARD.value ? null : { kind: surface.kind.value }),
+  );
+  listen(surface.work, 'change', () => setSurface({ joulesPerPuff: surface.work.valueAsNumber }));
+  listen(mass, 'change', () => setSurface({ kilogramsPerPuff: mass.valueAsNumber }));
 
   const sideChoice = select('PUFFS side', PUFF_SIDES);
   const side = thrower('Side', colored);
-  const setSide = (record: PuffThrowRecord) => {
-    current = { ...current, sides: { ...current.sides, [sideChoice.value as PuffSide]: record } };
+  const setSide = (change: Partial<PuffThrowRecord>) => {
+    const name = sideChoice.value as PuffSide;
+    adopt({ sides: { ...current.sides, [name]: { ...current.sides[name], ...change } } });
   };
   const showSide = () => showThrower(current.sides[sideChoice.value as PuffSide], side);
-  listen(side.kind, 'change', () => setSide({ ...current.sides[sideChoice.value as PuffSide], kind: side.kind.value }));
-  listen(side.work, 'change', () =>
-    takeNumber(
-      side.work,
-      (value) => {
-        checkPuffNumber('joulesPerPuff', value);
-        setSide({ ...current.sides[sideChoice.value as PuffSide], joulesPerPuff: value });
-      },
-      showSide,
-    ),
-  );
+  listen(side.kind, 'change', () => setSide({ kind: side.kind.value }));
+  listen(side.work, 'change', () => setSide({ joulesPerPuff: side.work.valueAsNumber }));
 
   const exhaust = select('Exhaust kind', colored);
-  listen(exhaust, 'change', () => {
-    current = { ...current, events: { ...current.events, exhaust: { kind: exhaust.value } } };
-  });
+  listen(exhaust, 'change', () => adopt({ events: { ...current.events, exhaust: { kind: exhaust.value } } }));
   const showEvents = () => {
     exhaust.value = current.events.exhaust.kind;
   };
 
   // How far flying ground's color goes toward white.
   const white = input('Ground toward white', 'number');
-  listen(white, 'change', () =>
-    takeNumber(
-      white,
-      (value) => {
-        checkPuffNumber('groundTowardWhite', value);
-        current = { ...current, groundTowardWhite: value };
-      },
-      showWhite,
-    ),
-  );
+  listen(white, 'change', () => adopt({ groundTowardWhite: white.valueAsNumber }));
   const showWhite = () => {
     white.value = String(current.groundTowardWhite);
   };
@@ -224,10 +194,7 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
     showSide();
     showEvents();
   };
-  listen(reset, 'click', () => {
-    current = initial;
-    showAll();
-  });
+  listen(reset, 'click', () => adopt(initial));
   listen(kindChoice, 'change', showKind);
   listen(surfaceChoice, 'change', showSurface);
   listen(sideChoice, 'change', showSide);
@@ -235,6 +202,7 @@ export function mountPuffSettings(host: HTMLElement, puffs: CompiledPuffs) {
   fieldset.replaceChildren(
     legend,
     note,
+    refusal,
     labelled('Ground toward white', white, ''),
     kindChoice,
     ...kindInputs.map(({ row }) => row),

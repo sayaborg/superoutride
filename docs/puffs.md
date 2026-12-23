@@ -33,7 +33,7 @@ each event throws: the `exhaust`'s flame. A kind a surface names has no color of
 has one. `groundTowardWhite`, in [0, 1], is how far flying ground's color goes toward white ([Color](#color)).
 Every number lies within its range of the one table `PUFF_RANGES`, inside which a puff's flight and what a contact
 carries stay finite, and the pictures of the kinds the document throws hold at most `PUFF_TEXELS` (2^22) texels
-together, and so one kind's alone, counted before any is baked; admission and DEV share the two checks (`checkPuffNumber`, `checkPuffKind`). An unknown kind or material is an `unresolved_reference`. The build delivers the document
+together, and so one kind's alone, counted before any is baked; DEV admits every change through the same reader. An unknown kind or material is an `unresolved_reference`. The build delivers the document
 as authored, and the game loads it and bakes the pictures of every kind it throws once, at startup ([Pictures](#pictures)).
 
 ## Throwing
