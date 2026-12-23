@@ -219,6 +219,8 @@ function drive(run, policy, observers) {
     const tick = ticks++;
     const previous = competitors.map((c) => ({
       actor: c.actor,
+      x: c.actor.vehicle.x,
+      z: c.actor.vehicle.z,
       s: c.actor.vehicle.course.s,
       recoveries: c.actor.recovery.recoveries,
     }));

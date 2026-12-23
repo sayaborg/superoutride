@@ -251,17 +251,20 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       const own = lanesOf(occurrence.section)[lanes[occurrence.ordinal - from]!]!;
       return courseBoundaryAt(own.center, at) - occurrence.lateralOrigin;
     };
-    const along = (own: LaneStretch, s: number): number => {
-      const { end } = own;
-      if (!end || s <= end.s - end.length) return centre(own, s);
-      const next = along(end.next, s);
-      if (s >= end.s) return next;
-      return next + ((centre(own, s) - next) * (1 - Math.cos((Math.PI * (s - end.s)) / end.length))) / 2;
+    // The line at `s`: the lane it is in there, or the last lane it is moving onto, and back through the moves on the way.
+    const along = (s: number): number => {
+      const moves: LaneStretch[] = [];
+      let own = first;
+      for (; own.end && s > own.end.s - own.end.length; own = own.end.next) if (s < own.end.s) moves.push(own);
+      let l = centre(own, s);
+      for (const from of moves.reverse())
+        l += ((centre(from, s) - l) * (1 - Math.cos((Math.PI * (s - from.end!.s)) / from.end!.length))) / 2;
+      return l;
     };
     return Object.freeze({
       at(s: number) {
         readOn();
-        return along(first, s);
+        return along(s);
       },
       lane(s: number) {
         readOn();

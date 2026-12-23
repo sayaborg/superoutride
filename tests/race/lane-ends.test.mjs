@@ -15,7 +15,7 @@ import { prepareRun } from '../../src/race/run-preparation.js';
 import { laneLineOf, takeLine } from '../../src/race/vehicle-driving.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
-import { ringDocument, withCourses } from '../course/ring-course.mjs';
+import { RING_LANE, ringDocument, withCourses } from '../course/ring-course.mjs';
 import { fieldPlan } from './field-class.mjs';
 import { throughReady } from './run-steps.mjs';
 
@@ -108,6 +108,43 @@ test('a lane of no width changes nothing of where a line goes, and a line crosse
   }
   assert.deepEqual(lines.closed, lines.plain);
   assert.deepEqual(lines.both, lines.median);
+});
+
+test('a lane line kept through thousands of moves reads each place by the moves about it alone', async () => {
+  // The ring's lane `b` ends 100 m into its first Section's straight and opens again past it, and lane `a`, the second's
+  // centre lane then `b`, in the second's: a line kept moves over in both on every lap.
+  const ring = ringDocument((document) => {
+    const [first, second] = document.sections;
+    for (const [k, lane] of [first.lanes[1], second.lanes[0]].entries())
+      lane.width = [
+        ...[
+          [0, 5],
+          [60, 5],
+          [100, 0],
+          [140, 0],
+          [180, 5],
+        ].map(([offset, width]) => ({ at: { joint: `s${k}`, offset }, width })),
+        { at: { joint: 'end', offset: 0 }, width: 5 },
+      ];
+    first.exit = { lane: 'b' };
+    Object.assign(second, { centerLane: 'b', centerLateral: RING_LANE / 2 });
+  });
+  const course = await loadDeliveredCourse(withCourses(content, { ring }), 'ring', materials);
+  const { route, hold } = createCourseRoute(course.sections[0]);
+  hold(0, 500);
+  const field = createCourseLaneField(route);
+  const kept = field.laneLine(0, 0, WIDTH, moveLength);
+  const lap = course.sections.reduce((sum, section) => sum + section.coordinates.domain.end, 0);
+  let s = 0;
+  for (; s < 5000 * lap; s += 1000) {
+    hold(s - 200, s + 1200);
+    kept.lane(s);
+  }
+  for (let at = s - 1000; at < s; at += 10) {
+    const line = field.laneLine(kept.lane(at), at, WIDTH, moveLength);
+    if (Math.abs(kept.at(at) - centreAt(route, at, kept.lane(at))) < 1e-6)
+      assert.ok(Math.abs(kept.at(at + 5) - line.at(at + 5)) < 1e-6, `${at} m`);
+  }
 });
 
 test('of two abreast where a lane ends the front one goes on and the other waits, and neither stops', async () => {

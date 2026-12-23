@@ -5,12 +5,14 @@ import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { sectionPosition } from '../../src/course/course-route.js';
 import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
+import { SIM_DT } from '../../src/race/fixed-step.js';
+import { MAXIMUM_VEHICLE_SPEED } from '../../src/vehicle/physics/vehicle-definitions.js';
 
 /*
  * What a scenario observes of its run, apart from what drives it. Each observer is made for one run (`run`: the
  * scenario, scene, race, setup, the player's entry, actor and vehicle, and the competitors) and reads every
  * fixed step once it has been taken (`step(at)`: the tick, the race's step, whether READY held it, the player's shift
- * sequence and each competitor's actor, route station and recoveries before it, the camera, whether the run has
+ * sequence and each competitor's actor, place and recoveries before it, the camera, whether the run has
  * ended); `verdict(end)` asserts what the run must have shown once it is over (`end`: the steps taken, the frames drawn and
  * whether the run reached its outcome); `evidence()` is what the scenario's result reports. A new check is one more observer.
  */
@@ -86,8 +88,8 @@ export function replayTrace({ race, scene, puffs, competitors }) {
 }
 
 /**
- * What holds at every step of every run: finite state; no route station jumps beyond the loading coverage's one step
- * (never a physics clamp) but by an appearing competitor's new actor; each of the player's crossings accepted once;
+ * What holds at every step of every run: finite state; no vehicle moves farther in a step than at the vehicle speed
+ * bound (never a physics clamp) but by a recovery or an appearing competitor's new actor; each of the player's crossings accepted once;
  * no competitor's next accepted crossing or finish count regresses; and the puffs within their limit.
  */
 export function stepInvariants({ race, scene, puffs, competitors }) {
@@ -111,9 +113,10 @@ export function stepInvariants({ race, scene, puffs, competitors }) {
         finiteState(c.actor.recovery, `${c.id}.recovery`);
         if (
           c.actor === previous[index].actor &&
-          Math.abs(v.course.s - previous[index].s) > scene.runtime.coverage.maximumStepMeters
+          !c.body.recovered &&
+          Math.hypot(v.x - previous[index].x, v.z - previous[index].z) > MAXIMUM_VEHICLE_SPEED * SIM_DT
         )
-          assert.fail(`${c.id}: route s jumped at tick ${tick}: ${previous[index].s} -> ${v.course.s}`);
+          assert.fail(`${c.id}: jumped at tick ${tick}: ${previous[index].s} -> ${v.course.s} m`);
         const next = c.progress.next?.s ?? (c.progress.status === 'FINISHED' ? Infinity : progress[index].next);
         assert.ok(next >= progress[index].next, `${c.id}: accepted crossing regressed at tick ${tick}`);
         assert.ok(c.progress.acceptedFinishCount >= progress[index].finishes, `${c.id}: finish count regressed`);
