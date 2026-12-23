@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import {
   namedOption,
@@ -61,4 +62,14 @@ test("no tool's output lies in content/, however it is named", async () => {
   assert.equal(await outsideContent('/tmp/out.json'), '/tmp/out.json');
   for (const file of ['content/originals/x.json', 'content/originals', 'content/sprites/../images/b.png'])
     await assert.rejects(outsideContent(file), refused('/arguments/--out', /lies in content/), file);
+});
+
+test("the field runs' seed is one a run takes, refused before any course is run", () => {
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    ['--import', 'tsx', 'tools/race/field-runs.ts', '--seed', String(2 ** 32)],
+    { encoding: 'utf8' },
+  );
+  assert.equal(status, 1);
+  assert.equal(JSON.parse(stdout).diagnostics[0].path, '/arguments/--seed');
 });

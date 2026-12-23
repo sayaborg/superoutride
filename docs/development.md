@@ -189,7 +189,8 @@ it fail.
 [`course-views.ts`](../tools/authoring/course-views.ts) return from the compiled course: `courseReport` (a Section's
 plan position, curvature, height and Boundary positions at regular (`regularStations`, as a sequence of frames) and knot stations, its sprites, environments and
 plan segments) and `createCourseFrameRenderer` (the game's logical frame in RGB555 through the shared product scene,
-a vehicle at rest at `s` and `l`). The commands add the JSON, text and SVG files and the PNG; reports and preview
+a vehicle at rest at `s` and `l`). The commands add the JSON, text and SVG files and the PNG, a sequence's frames numbered from `0000.png` in a directory
+that holds no other sequence's; reports and preview
 images are disposable outputs.
 
 ### Measured products
@@ -211,8 +212,8 @@ prints what it measured and what it wrote, counted apart (`summary`: a file may 
 file it did not keep with the plan's answer, field and reason (`products`), and each changed
 time by gate and lap (`before` and `after`; `before` is null where nothing saved compares). Run again, it writes nothing. `regenerate` measures and writes everything. `compare`
 measures everything, writes nothing, and fails listing the files that would change; CI does not run it. `trace` writes
-one reference run of a course a class runs (route index and laps optional; laps default to the first class running
-it) to a disposable file. Vehicles are measured in parallel on up to four workers, each vehicle's reference runs and
+one reference run of a course a class runs (route index and laps optional; laps default to
+the course's most, as the measured runs') to a disposable file. Vehicles are measured in parallel on up to four workers, each vehicle's reference runs and
 engine loudness on one. The measurement itself
 is free of Node: the plan in [`tools/authoring/measurement-plan.ts`](../tools/authoring/measurement-plan.ts), the jobs
 and the files they make in [`tools/authoring/measure.ts`](../tools/authoring/measure.ts); the tool starts the

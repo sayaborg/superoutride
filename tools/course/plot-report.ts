@@ -68,7 +68,13 @@ export function plotCourseReport(data: CourseReport) {
     return top + 182 + Math.floor((Math.max(series.length, 1) - 1) / 4) * 16;
   }
   let top = panel(80, 'Guide curvature (1/km)', [
-    { name: 'Curvature', values: data.samples.map((p) => [p.s, p.curvaturePerMeter * 1000]) },
+    {
+      name: 'Curvature',
+      // Each segment holds one curvature: a step where they meet, wherever the samples lie.
+      values: data.segments.flatMap(({ start, end, curvature }) =>
+        [start, end].map((s) => [s, curvature * 1000] as const),
+      ),
+    },
   ]);
   top = panel(top, 'Physical height (m)', [{ name: 'Height', values: data.samples.map((p) => [p.s, p.heightMeters]) }]);
   top = panel(

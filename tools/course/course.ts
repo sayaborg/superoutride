@@ -20,6 +20,7 @@ import {
   numberText,
   valueOptions,
   atomicWrite,
+  directoryNames,
   reportError,
   outsideContent,
   openCourseContent,
@@ -395,6 +396,12 @@ async function compiledCourseVerb(file: string) {
       ...(opts.has('--vehicle') ? { vehicle: opts.get('--vehicle')! } : {}),
     });
     const destination = await outsideContent(opts.get('--out') ?? (sequence ? 'frames' : 'frame.png'));
+    // Two sequences in one directory would read as one.
+    requireInput(
+      !sequence || !(await directoryNames(destination)).some((name) => /^\d{4}\.png$/.test(name)),
+      '/arguments/--out',
+      `${destination} holds the frames of another sequence`,
+    );
     const frames: RenderFrame[] = [];
     for (const [i, s] of stations.entries()) {
       const frame = renderer.render(s, l);

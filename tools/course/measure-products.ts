@@ -124,10 +124,10 @@ async function trace(args: readonly string[]) {
   const entry = content.definitions.vehicles.find((e) => e.compiledVehicle.id === opts.get('--vehicle'));
   requireInput(entry, '/vehicle', 'Unknown catalog vehicle');
   const vehicle = createRunVehicle(entry, content.definitions.driving);
-  const series = content.seriesClasses.find(({ course }) => course.id === opts.get('--course'));
-  requireInput(series, '/course', 'Reference runs need a course a class runs');
-  const { course } = series;
-  const lapCount = numberOption(opts, '--laps', { min: 1, whole: true }, series.settings.laps);
+  const course = content.seriesClasses.find(({ course }) => course.id === opts.get('--course'))?.course;
+  requireInput(course, '/course', 'Reference runs need a course a class runs');
+  // As many laps as the measured product's run, whichever classes run the course.
+  const lapCount = numberOption(opts, '--laps', { min: 1, whole: true }, course.rules.maxLaps);
   // The course's racing lines, solved as the measured product's are.
   const lineSha256 = await procedureSha256(RACING_LINE_PROCEDURE);
   const timing = [];
