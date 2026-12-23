@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
-import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
-import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createCameraRig, updateCamera } from '../../src/view/camera.js';
 import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
@@ -17,45 +12,29 @@ import { createLogicalFrame } from '../../src/view/display-scale.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
 import { createVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
+import { savedCourse } from '../course/saved-course.mjs';
 
-const content = new URL('../../content/originals/', import.meta.url);
 const delivered = await readDeliveredContent();
-const materials = await loadSurfaceMaterials(delivered);
 const definitions = await loadVehicleDefinitions(delivered, await loadEngineSounds(delivered));
-const read = await readCourseDocumentBytes(
-  new Uint8Array(await readFile(new URL('courses/super-hang-on-africa.course.json', content))),
-  'super-hang-on-africa.course.json',
-);
-assert.ok(read.ok);
-const { images } = await courseImageReader(
-  async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
-)(read.value);
+const { compile } = await savedCourse('super-hang-on-africa');
 
 /**
  * The frame seen from the entry Section's station 60 m with no player, `sprites` added to the Section's and, where
  * `transparent`, every Strip's color taken away.
  */
 async function frame(sprites, transparent) {
-  const document = structuredClone(read.value);
-  const section = document.sections[0];
-  section.sprites = [...section.sprites, ...sprites];
-  // As in the Strip ground test: only the material Strips stay, colorless, so no ground is drawn.
-  if (transparent)
-    section.strips = section.strips
-      .filter((s) => s.kind === 'strip' && s.material !== null)
-      .map((s) => ({ ...s, color: null }));
-  const admitted = readCourseDocument(document);
-  assert.ok(admitted.ok);
-  const compiled = await compileCourseDocument(
-    admitted.value,
-    'below-ground',
-    await courseFileSha256(admitted.value),
-    images,
-    materials,
+  const compiled = requireLoaded(
+    await compile(({ sections: [section] }) => {
+      section.sprites = [...section.sprites, ...sprites];
+      // As in the Strip ground test: only the material Strips stay, colorless, so no ground is drawn.
+      if (transparent)
+        section.strips = section.strips
+          .filter((s) => s.kind === 'strip' && s.material !== null)
+          .map((s) => ({ ...s, color: null }));
+    }),
   );
-  assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
   const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
-  const scene = createCourseScene(compiled.value.sections[0], compiled.value.gates, definitions.vehicles);
+  const scene = createCourseScene(compiled.sections[0], compiled.gates, definitions.vehicles);
   const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
   const vehicle = createVehicle(model, scene.world, { s: 60, l: 0, initialSpeed: 0 });
   const camera = updateCamera(createCameraRig(), scene.world, vehicle, CAMERA_DEFINITION, 'FACING');

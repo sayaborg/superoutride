@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
-import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
-import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
 import { createPlanCoordinateSample } from '../../src/course/geometry/plan-coordinate.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { createCameraRig, updateCamera } from '../../src/view/camera.js';
@@ -19,50 +14,34 @@ import { pseudoProject } from '../../src/view/projection.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
 import { createVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
+import { savedCourse, savedImage } from '../course/saved-course.mjs';
 import { IndexedPattern } from '../../src/image/indexed-image.js';
 
-const content = new URL('../../content/originals/', import.meta.url);
 const delivered = await readDeliveredContent();
-const materials = await loadSurfaceMaterials(delivered);
 const definitions = await loadVehicleDefinitions(delivered, await loadEngineSounds(delivered));
-const read = await readCourseDocumentBytes(
-  new Uint8Array(await readFile(new URL('courses/super-hang-on-africa.course.json', content))),
-  'super-hang-on-africa.course.json',
-);
-assert.ok(read.ok);
-
 // A picture that all lies: a copy of a board anchored at its top edge.
 const LYING = 'shangon-045-lying';
-const lyingImage = { ...JSON.parse(await readFile(new URL('images/shangon-045.json', content), 'utf8')) };
-lyingImage.name = LYING;
-lyingImage.anchorY = -0.5;
-const board = (s, at) => ({
+const lying = Object.assign(await savedImage('shangon-045'), { name: LYING, anchorY: -0.5 });
+const board = (s) => ({
   kind: 'sprite',
   image: LYING,
   palette: 'p104',
-  at,
+  at: at(s),
   lateral: 0,
   groundOffset: 0,
   body: null,
 });
-// The images are admitted with the copy standing once at the course's far end, so every frame names it.
-const base = structuredClone(read.value);
-const last = base.sections.at(-1);
-last.sprites = [...last.sprites, board(0, { joint: 'end', offset: -1 })];
-const { images } = await courseImageReader(async (name) =>
-  name === LYING
-    ? new TextEncoder().encode(JSON.stringify(lyingImage))
-    : new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
-)(base);
+const { document, compile } = await savedCourse('super-hang-on-africa', { images: { [LYING]: lying } });
+const [first] = document.sections;
 
 /** Section 0's station `s` from its nearest joint: `s0`, then `c1` from its start. */
-const c1 = base.sections[0].plan[0].length;
+const c1 = first.plan[0].length;
 const at = (s) => (s <= c1 / 2 ? { joint: 's0', offset: s } : { joint: 'c1', offset: Number((s - c1).toFixed(6)) });
 /**
  * Section 0's profile through `knots` ([station, height]), on its own last tangent over its last 50 m, so that it meets
  * the next Section as it does.
  */
-const [beforeEnd, atEnd] = base.sections[0].profile.slice(-2);
+const [beforeEnd, atEnd] = first.profile.slice(-2);
 const endGrade = (atEnd.y - beforeEnd.y) / (atEnd.at.offset - beforeEnd.at.offset);
 const profile = (knots) => [
   ...knots.map(([s, y]) => ({ at: at(s), y, curveLength: 0 })),
@@ -86,22 +65,14 @@ const SHADOW_ALONE = { name: 'vehicle', levels: [{ ...plain(0), paletteRgb555: [
  * frame again with a vehicle's shadow alone beneath the road's middle at a station.
  */
 async function frame(knots, s) {
-  const document = structuredClone(base);
-  const section = document.sections[0];
-  if (knots) section.profile = profile(knots);
-  if (s !== null) section.sprites = [...section.sprites, board(s, at(s))];
-  const admitted = readCourseDocument(document);
-  assert.ok(admitted.ok, JSON.stringify(admitted.diagnostics));
-  const compiled = await compileCourseDocument(
-    admitted.value,
-    'beyond-crest',
-    await courseFileSha256(admitted.value),
-    images,
-    materials,
+  const compiled = requireLoaded(
+    await compile(({ sections: [section] }) => {
+      if (knots) section.profile = profile(knots);
+      if (s !== null) section.sprites.push(board(s));
+    }),
   );
-  assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
   const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
-  const scene = createCourseScene(compiled.value.sections[0], compiled.value.gates, definitions.vehicles);
+  const scene = createCourseScene(compiled.sections[0], compiled.gates, definitions.vehicles);
   const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
   const vehicle = createVehicle(model, scene.world, { s: 60, l: 0, initialSpeed: 0 });
   const camera = updateCamera(createCameraRig(), scene.world, vehicle, CAMERA_DEFINITION, 'FACING');

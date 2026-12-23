@@ -1,51 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
-import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
-import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
+import { savedCourse } from '../course/saved-course.mjs';
 import { createStripGroundSampler, createStripRenderMetrics } from '../../src/view/strip-ground-sampler.js';
 
+const { document, compile } = await savedCourse('super-hang-on-africa');
+
 test('visual Strips can erase all ground without changing material slabs, support or material readings', async () => {
-  const content = new URL('../../content/originals/', import.meta.url);
-  const read = await readCourseDocumentBytes(
-    new Uint8Array(await readFile(new URL('courses/super-hang-on-africa.course.json', content))),
-    'super-hang-on-africa.course.json',
+  const original = requireLoaded(await compile());
+  const replacement = requireLoaded(
+    await compile(({ sections }) => {
+      for (const section of sections)
+        section.strips = section.strips
+          .filter((s) => s.kind === 'strip' && s.material !== null)
+          .map((s) => ({ ...s, color: null }));
+    }),
   );
-  assert.ok(read.ok);
-  const document = read.value;
-  const { images } = await courseImageReader(
-    async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
-  )(document);
-  const materials = await loadSurfaceMaterials(await readDeliveredContent());
-  const original = await compileCourseDocument(
-    document,
-    'super-hang-on-africa',
-    await courseFileSha256(document),
-    images,
-    materials,
-  );
-  assert.ok(original.ok);
-  const erased = structuredClone(document);
-  for (const section of erased.sections)
-    section.strips = section.strips
-      .filter((s) => s.kind === 'strip' && s.material !== null)
-      .map((s) => ({ ...s, color: null }));
-  const admitted = readCourseDocument(erased);
-  assert.ok(admitted.ok);
-  const replacement = await compileCourseDocument(
-    admitted.value,
-    'super-hang-on-africa',
-    await courseFileSha256(admitted.value),
-    images,
-    materials,
-  );
-  assert.ok(replacement.ok);
-  const a = original.value.sections[0],
-    b = replacement.value.sections[0];
+  const a = original.sections[0],
+    b = replacement.sections[0];
   assert.deepEqual(a.material.slabs, b.material.slabs);
   const surfaceA = a.material;
   const surfaceB = b.material;
@@ -64,33 +36,24 @@ test('visual Strips can erase all ground without changing material slabs, suppor
     'transparent plane must preserve the existing BG/Painter pixels',
   );
 
-  const invalidText = structuredClone(document);
-  invalidText.sections[0].strips = [
-    {
-      kind: 'text',
-      at: { joint: document.sections[0].plan[0].id, offset: 40 },
-      lateral: 0,
-      height: 7,
-      text: 'lowercase',
-      color: 32767,
-    },
-  ];
-  assert.equal(readCourseDocument(invalidText).ok, false);
+  const invalidText = await compile(({ sections: [section] }) => {
+    section.strips = [
+      {
+        kind: 'text',
+        at: { joint: section.plan[0].id, offset: 40 },
+        lateral: 0,
+        height: 7,
+        text: 'lowercase',
+        color: 32767,
+      },
+    ];
+  });
+  assert.equal(invalidText.ok, false);
+  assert.match(invalidText.diagnostics[0].path, /^\/sections\/0\/strips\/0\/text/);
 });
 
 test('a ground row takes the far color its depth reaches, a nearer row the near color, beneath the other Strips', async () => {
-  const content = new URL('../../content/originals/', import.meta.url);
-  const read = await readCourseDocumentBytes(
-    new Uint8Array(await readFile(new URL('courses/super-hang-on-africa.course.json', content))),
-    'super-hang-on-africa.course.json',
-  );
-  assert.ok(read.ok);
-  const { images } = await courseImageReader(
-    async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
-  )(read.value);
-  const materials = await loadSurfaceMaterials(await readDeliveredContent());
   const [near, middle, far, road] = [0x001f, 0x03e0, 0x7c00, 0x7fff];
-  const document = structuredClone(read.value);
   const joint = document.sections[0].plan[0].id;
   const strip = (left, right, color) => ({
     kind: 'strip',
@@ -102,7 +65,7 @@ test('a ground row takes the far color its depth reaches, a nearer row the near 
     material: null,
   });
   // The ground with far colors, then the Section's materials alone, then a road over the ground.
-  document.sections[0].strips = [
+  const strips = [
     strip(null, null, {
       near,
       far: [
@@ -115,13 +78,10 @@ test('a ground row takes the far color its depth reaches, a nearer row the near 
       .map((s) => ({ ...s, color: null })),
     strip(-3, 3, road),
   ];
-  const admitted = readCourseDocument(document);
-  assert.ok(admitted.ok);
-  const compile = async (value) =>
-    compileCourseDocument(value, 'super-hang-on-africa', await courseFileSha256(value), images, materials);
-  const compiled = await compile(admitted.value);
-  assert.ok(compiled.ok);
-  const section = compiled.value.sections[0];
+  // The course with its first Section's Strips `written`.
+  const stripped = (written) => compile(({ sections }) => (sections[0].strips = written));
+  const compiled = requireLoaded(await stripped(strips));
+  const section = compiled.sections[0];
   assert.deepEqual(
     section.appearance.under.map((band) => band.beyond),
     [0, 50, 120],
@@ -156,19 +116,17 @@ test('a ground row takes the far color its depth reaches, a nearer row the near 
     assert.deepEqual([...pixels], [road, color], `at ${depth} m`);
   }
 
-  const unordered = structuredClone(document);
-  unordered.sections[0].strips[0].color.far.reverse();
-  assert.equal(readCourseDocument(unordered).ok, false);
+  const [ground, ...over] = strips;
+  const { far: colors } = ground.color;
+  const unordered = await stripped([{ ...ground, color: { near, far: colors.toReversed() } }, ...over]);
+  assert.equal(unordered.ok, false);
+  assert.match(unordered.diagnostics[0].path, /^\/sections\/0\/strips\/0\/color/);
   // A Strip with far colors after one without, or a transparent Strip over them, is refused.
-  for (const strips of [
-    [...document.sections[0].strips.slice(1), document.sections[0].strips[0]],
-    [...document.sections[0].strips, strip(-1, 1, 'transparent')],
+  for (const written of [
+    [...over, ground],
+    [...strips, strip(-1, 1, 'transparent')],
   ]) {
-    const invalid = structuredClone(document);
-    invalid.sections[0].strips = strips;
-    const admittedInvalid = readCourseDocument(invalid);
-    assert.ok(admittedInvalid.ok);
-    const refused = await compile(admittedInvalid.value);
+    const refused = await stripped(written);
     assert.equal(refused.ok, false);
     assert.equal(refused.diagnostics[0].code, 'invalid_strip');
   }

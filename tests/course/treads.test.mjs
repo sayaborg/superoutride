@@ -1,46 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
-import { readDeliveredContent } from '../../tools/node/read-content.ts';
-import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
-import { courseFileSha256 } from '../../tools/authoring/course-file-id.ts';
-import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
-import { compileCourseDocument } from '../../src/course/compiler/compiled-course.js';
-import { readCourseDocument, readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { createCourseRoute, routePosition } from '../../src/course/course-route.js';
 import { createCourseRouteReaders } from '../../src/course/course-route-readers.js';
 import { pictureDepthAt } from '../../src/image/picture-camera.js';
+import { savedCourse, savedImage } from './saved-course.mjs';
 
-const content = new URL('../../content/originals/', import.meta.url);
-const materials = await loadSurfaceMaterials(await readDeliveredContent());
-const read = readCourseDocumentBytes(
-  new Uint8Array(await readFile(new URL('courses/pole-position-ii-fuji.course.json', content))),
-  'pole-position-ii-fuji.course.json',
-);
-assert.ok(read.ok);
-const { images } = await courseImageReader(
-  async (name) => new Uint8Array(await readFile(new URL(`images/${name}.json`, content))),
-)(read.value);
+const { document, compile } = await savedCourse('pole-position-ii-fuji');
 
 /** The course compiled with `tread` given to the first placement of `image` (POLE POSITION II's puddle, lying). */
 async function compiled(image, tread) {
-  const document = structuredClone(read.value);
   const [section, index] = document.sections
     .map((s, i) => [i, s.sprites.findIndex((e) => e.kind === 'sprite' && e.image === image)])
     .find(([, k]) => k >= 0);
-  // Every other tread taken away, so that this one is the course's only one (or none).
-  for (const s of document.sections) for (const e of s.sprites) for (const x of e.elements ?? [e]) delete x.tread;
-  if (tread) document.sections[section].sprites[index].tread = tread;
-  const admitted = readCourseDocument(document);
-  assert.ok(admitted.ok);
-  const result = await compileCourseDocument(
-    admitted.value,
-    'treads',
-    await courseFileSha256(admitted.value),
-    images,
-    materials,
-  );
-  return { result, section: document.sections[section].id, placement: document.sections[section].sprites[index] };
+  const result = await compile(({ sections }) => {
+    // Every other tread taken away, so that this one is the course's only one (or none).
+    for (const s of sections) for (const e of s.sprites) for (const x of e.elements ?? [e]) delete x.tread;
+    if (tread) sections[section].sprites[index].tread = tread;
+  });
+  return { result, section: document.sections[section].id };
 }
 
 /** What a tire at `(s, l)` of a Section of `course` stands on, from the whole road laid. */
@@ -61,9 +38,7 @@ test("a tread is its picture's opaque lying texels, in its material, over the gr
   const { result, section } = await compiled('polepos2-150a', { material: 'WATER' });
   assert.ok(result.ok);
   const compiledSection = result.value.sections.find((s) => s.id === section);
-  const { height, anchorY = height - 0.5 } = JSON.parse(
-    await readFile(new URL('images/polepos2-150a.json', content), 'utf8'),
-  );
+  const { height, anchorY = height - 0.5 } = await savedImage('polepos2-150a');
   // The placement's station and lateral, as its compiled ground reads them.
   const plain = await compiled('polepos2-150a', null);
   const plainFooting = footingIn(plain.result.value, section),
@@ -90,14 +65,12 @@ test("a tread is its picture's opaque lying texels, in its material, over the gr
 
 test("a picture's treads share one shape, which no reader of theirs can write", async () => {
   const { value } = (await compiled('polepos2-150a', { material: 'WATER' })).result;
-  const document = structuredClone(read.value);
-  for (const section of document.sections)
-    section.sprites = section.sprites.flatMap((e) =>
-      e.kind === 'sprite' && e.image === 'polepos2-150a' ? [e, { ...e, tread: { material: 'SNOW' } }] : [],
-    );
-  const admitted = readCourseDocument(document);
-  assert.ok(admitted.ok);
-  const twice = await compileCourseDocument(admitted.value, 'twice', '', images, materials);
+  const twice = await compile(({ sections }) => {
+    for (const section of sections)
+      section.sprites = section.sprites.flatMap((e) =>
+        e.kind === 'sprite' && e.image === 'polepos2-150a' ? [e, { ...e, tread: { material: 'SNOW' } }] : [],
+      );
+  });
   assert.ok(twice.ok);
   const placed = [value, twice.value].flatMap((course) => course.sections.flatMap((s) => s.ground.treads.placed));
   assert.ok(placed.length > 2);
@@ -108,7 +81,7 @@ test("a picture's treads share one shape, which no reader of theirs can write", 
 });
 
 test('a tread lies, and its material is known', async () => {
-  const standing = read.value.sections
+  const standing = document.sections
     .flatMap((s) => s.sprites)
     .find((e) => e.kind === 'sprite' && e.image !== 'polepos2-150a' && e.body === null);
   const { result } = await compiled(standing.image, { material: 'WATER' });
