@@ -5,7 +5,6 @@ import {
   tirePeakSlip,
   type CompiledTireCharacteristics,
 } from './physics/tire-friction-calibration.js';
-import { rollingDrivenWheelOmega } from './physics/vehicle-definitions.js';
 import { VEHICLE_GRAVITY } from './physics/vehicle-state.js';
 import type { VehicleModel } from './physics/vehicle-model.js';
 
@@ -24,7 +23,7 @@ const LOAD_TRANSFER_ITERATIONS = 12;
  * factor `n`, which the tires' longitudinal force moves between them by its moment at the centre of mass's height.
  * Drive is the best full-throttle wheel force over the gears (a gear whose engine speed would pass redline is not
  * available but the top gear's, up to fuel cut; below the clutch lock the slipping clutch holds the engine at its
- * maximum-torque speed), bounded by the driven axles' circles under the drive split; braking is each axle's brake
+ * maximum-torque speed), bounded by the driven axles' circles under the parts of the force the drive split gives them; braking is each axle's brake
  * torque at its rolling radius, bounded by its circle; and each by the force that lifts the axle it unloads. The lesser axle's circle bounds the lateral acceleration, and
  * the tires' lateral slip drags. Drag acts as the mechanics apply it, and the wheels' rotational inertia adds to the
  * mass.
@@ -36,6 +35,8 @@ export interface VehicleLimits {
    * A longitudinal force per unit mass accelerates the vehicle by itself over this.
    */
   readonly inertia: number;
+  /** 1/m: the driven wheels' force per unit drive torque. */
+  readonly forcePerTorque: number;
   /** m/s²: the full brake torques' force over the mass. */
   readonly brake: number;
   /** m/s²: aerodynamic drag at speed `v` over the mass. */
@@ -98,7 +99,7 @@ export interface VehicleLimits {
 
 export function createVehicleLimits(model: VehicleModel): VehicleLimits {
   const { compiledVehicle: vehicle, tires, tireLoadSensitivity, powertrain: constants } = model;
-  const { mass, frontDriveTorqueFraction: split, powertrain, frontStation, rearStation } = vehicle;
+  const { mass, frontDriveTorqueFraction, powertrain, frontStation, rearStation } = vehicle;
   const wheelbase = vehicle.frontAxle + vehicle.rearAxle;
   // Static weight shares, and each axle's load factor change per unit tire force (m/s²) toward the front.
   const frontShare = vehicle.rearAxle / wheelbase,
@@ -114,11 +115,16 @@ export function createVehicleLimits(model: VehicleModel): VehicleLimits {
     rearTransfer = height / (VEHICLE_GRAVITY * vehicle.frontAxle);
   const frontBrake = frontStation.maxBrakeTorque / frontStation.rollingRadius / mass,
     rearBrake = rearStation.maxBrakeTorque / rearStation.rollingRadius / mass;
-  // Driven-wheel speed per unit road speed, rolling as the shifts read it, which is also the wheel force per unit drive
-  // torque.
-  const wheelPerSpeed = rollingDrivenWheelOmega(vehicle, 1, 1);
+  // The wheel force per unit drive torque at each driven axle, whose sum is also the driven-wheel speed per unit road
+  // speed, rolling as the shifts read it; and the parts of the force the axles so take, which are the torque's own only
+  // where their radii are alike.
+  const frontForce = frontDriveTorqueFraction / frontStation.rollingRadius,
+    rearForce = (1 - frontDriveTorqueFraction) / rearStation.rollingRadius;
+  const forcePerTorque = frontForce + rearForce;
+  const frontDrive = frontForce / forcePerTorque,
+    rearDrive = rearForce / forcePerTorque;
   const top = powertrain.gearRatios.length;
-  const rpmPerSpeed = (wheelPerSpeed * powertrain.finalDriveRatio * 60) / (2 * Math.PI);
+  const rpmPerSpeed = (forcePerTorque * powertrain.finalDriveRatio * 60) / (2 * Math.PI);
   const fuelCut = powertrain.redlineRpm * constants.fuelCutEnterRedlineRatio;
   const upper = fuelCut / (rpmPerSpeed * powertrain.gearRatios[top - 1]!);
   // The tire law's effective load at load factor `n`, the load in units of the static load; none at or below zero.
@@ -147,7 +153,7 @@ export function createVehicleLimits(model: VehicleModel): VehicleLimits {
       const engine = sampleEngineTorque(powertrain, gear === 1 ? Math.max(rpm, powertrain.peakTorqueRpm) : rpm);
       best = Math.max(best, engine * ratio * powertrain.finalDriveRatio * constants.drivelineEfficiency);
     }
-    return (best * wheelPerSpeed) / mass;
+    return (best * forcePerTorque) / mass;
   };
   const lateralLimit = (utilization: number, grip: number, n: number, longitudinal: number) =>
     utilization *
@@ -173,11 +179,10 @@ export function createVehicleLimits(model: VehicleModel): VehicleLimits {
   const lifting = (n: number, transfer: number) => Math.max(0, n) / transfer;
   const driveLimit = (v: number, utilization: number, grip: number, n: number, lateral: number) => {
     const scale = utilization * grip;
-    return transferred(Math.min(drive(v), utilization * lifting(n, frontTransfer)), (force) => {
-      const f = front(n, force, scale, lateral),
-        r = rear(n, force, scale, lateral);
-      return Math.min(split > 0 ? f / split : f * Infinity, split < 1 ? r / (1 - split) : r * Infinity);
-    });
+    return transferred(Math.min(drive(v), utilization * lifting(n, frontTransfer)), (force) =>
+      // An undriven axle bounds no drive, but leaves none where it cannot carry its lateral.
+      Math.min(front(n, force, scale, lateral) / frontDrive, rear(n, force, scale, lateral) / rearDrive),
+    );
   };
   const brakeLimit = (utilization: number, grip: number, n: number, lateral: number) => {
     const scale = utilization * grip;
@@ -257,6 +262,7 @@ export function createVehicleLimits(model: VehicleModel): VehicleLimits {
       (frontStation.wheelInertia / frontStation.rollingRadius ** 2 +
         rearStation.wheelInertia / rearStation.rollingRadius ** 2) /
         mass,
+    forcePerTorque,
     brake: frontBrake + rearBrake,
     drag,
     drive,

@@ -156,7 +156,8 @@ it.
 with every change that alters a driver's input for the same vehicle state and the same end, whether the change is to a
 value or to that law, and with every field added to or removed from the record; a change that leaves every input the
 same keeps it. The reference driver's record, part of the reference run's and the racing line's procedure records,
-contains it. It is 13: a drive or braking force is at most the utilization's part of the one that lifts a wheel, the
+contains it. It is 14: an all-wheel drive is bounded by the forces its axles take, each its share of the torque over its
+radius, and an end never lets a plan go faster than without it (Stage AY-2). Since 13, a drive or braking force is at most the utilization's part of the one that lifts a wheel, the
 pedals ask no more than the limits leave the steering's lateral, and the steering reads the path's curvature half its
 own turning time ahead (Stage AW-4). Since 12, no speed holds a curved path where the ground lifts the vehicle off, so a crest's cornering limit is the
 smaller of the grip limit and the speed at which the load reaches 0 (Stage AU-4); a plan's cornering speeds are cached
