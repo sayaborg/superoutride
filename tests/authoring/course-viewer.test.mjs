@@ -4,7 +4,8 @@ import { placeOf, placeParameters, stationOf } from '../../tools/course-viewer/c
 import { solveCourseMap } from '../../tools/course-viewer/course-map.ts';
 import { attachFlyControls, cameraBasis, eachFrame, moveCamera } from '../../tools/course-viewer/viewer-camera.ts';
 import { createDrive } from '../../tools/course-viewer/viewer-drive.ts';
-import { layOutCourse } from '../../tools/course-viewer/viewer-layout.ts';
+import { layOutCourse, sectionPoint } from '../../tools/course-viewer/viewer-layout.ts';
+import { buildLanes, buildLimitCurtains } from '../../tools/course-viewer/viewer-overlays.ts';
 import { pickBoard } from '../../tools/course-viewer/viewer-pick.ts';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
@@ -29,8 +30,22 @@ const ring = ringDocument(({ sections: [section, , last] }) => {
   last.profile.splice(1, 0, { at: down(50), y: 0, curveLength: 0 }, { at: down(150), y: -9, curveLength: 0 });
   last.profile.at(-1).y = -9;
 });
-const content = withCourses(await readDeliveredContent(), { ring });
-const layout = layOutCourse(await loadDeliveredCourse(content, 'ring', await loadSurfaceMaterials(content)));
+// One whose second Section's right lane narrows away on the straight and comes back, the ground's right edge with it.
+const narrowing = ringDocument(({ sections: [, second] }) => {
+  const wide = (offset, width) => ({ at: { joint: 's1', offset }, width });
+  second.lanes[1].width = [
+    wide(0, 5),
+    wide(50, 0),
+    wide(90, 0),
+    wide(130, 5),
+    { at: { joint: 'end', offset: 0 }, width: 5 },
+  ];
+});
+const content = withCourses(await readDeliveredContent(), { ring, narrowing });
+const materials = await loadSurfaceMaterials(content);
+const [layout, narrowed] = await Promise.all(
+  ['ring', 'narrowing'].map(async (id) => layOutCourse(await loadDeliveredCourse(content, id, materials))),
+);
 
 test('a board is picked where the height scale draws it: its road stretched, its own height kept', () => {
   // A picture 2 m wide and high, standing on a road 10 m up, 5 m before the eye, repeated once to its right.
@@ -219,3 +234,37 @@ test('one finger on the left moves the eye, two only raise it, by their middle, 
     frames();
     assert.ok(Math.abs(moved.ahead - 30 * 0.2) < 1e-9, `${moved.ahead}`);
   }));
+
+const key = (point) => point.map((value) => value.toFixed(3)).join(' ');
+const pointAt = (course, placed, s, l) => {
+  const point = [];
+  sectionPoint(course, placed, s, l, 0, point);
+  return key(point);
+};
+
+test('the course limits stand through every station where they bend', () => {
+  for (const course of [layout, narrowed]) {
+    const { positions, vertexCount } = buildLimitCurtains(course);
+    const vertex = (i) => key(Array.from(positions.data.subarray(3 * i, 3 * i + 3)));
+    const stood = new Set(Array.from({ length: vertexCount }, (_, i) => vertex(i)));
+    for (const placed of course.sections)
+      for (const s of placed.limits.changes) {
+        const { left, right } = placed.limits.at(s, { left: 0, right: 0 });
+        for (const l of [left, right])
+          assert.ok(stood.has(pointAt(course, placed, s, l)), `${placed.section.id}, ${s} m`);
+      }
+  }
+});
+
+test('a lane has no line where it has no width', () => {
+  const { points } = buildLanes(narrowed).lines;
+  const lines = [];
+  for (let i = 0; i < points.length; i += 8)
+    lines.push(`${key(points.slice(i, i + 3))}, ${key(points.slice(i + 4, i + 7))}`);
+  const [, second] = narrowed.sections;
+  const [, right] = second.section.lanes.elements;
+  const edge = right.lane.right.vertices.map(({ at, l }) => pointAt(narrowed, second, at.s, l));
+  // Its right edge as it narrows, the left lane's alone while it has no width, and its own again.
+  for (const i of [0, 1, 2])
+    assert.equal(lines.filter((line) => line === `${edge[i]}, ${edge[i + 1]}`).length, 1, `${edge[i]}, ${edge[i + 1]}`);
+});
