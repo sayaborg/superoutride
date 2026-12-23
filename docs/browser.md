@@ -841,7 +841,7 @@ blocks only after this HUD asks them to ([Audio](audio.md#mix-and-lifetime)). Th
 
 [`src/shell/player-record.ts`](../src/shell/player-record.ts) owns the browser's one player record: its settings and its
 records, two localStorage entries that every page of the site shares, `super-outride-settings` holding
-`{ "version": …, …settings }` and `super-outride-records` holding `{ "version": …, "generation": …, "timeAttack": { … } }`.
+`{ "version": …, …settings }` and `super-outride-time-attack` holding `{ "version": …, "generation": …, "timeAttack": { … } }`.
 The composition root opens it once at page load; shell controls read the admitted settings and records and change them
 only through the record. Every change is a function of the latest stored entry, read again as it is made, which sets its
 own value (one volume, one form's camera, one vehicle's color) and passes on the rest; it is written back at once and touches
@@ -858,23 +858,25 @@ only its own entry: saving a setting never writes a record, and a record never w
 | `coursePictures`   | `BOARD` or `NORMAL`: how course pictures are drawn; default `BOARD`                                                                                                                             |
 | `resolution`       | `320x240`, `640x480`, `960x720`, `1280x960` or `MAX`: how finely the scene is drawn; default `320x240`                                                                                          |
 
-The records hold `generation`, how many times they have been cleared, and `timeAttack`, an object of TIME ATTACK records
-by key, one record per class and course. A key is the JSON array `[series ID, class ID, course ID]`, made in one place;
-JSON array keys cannot collide however IDs are spelled. A record's value is `timeMs` (on a CIRCUIT the fastest lap, else
-the fastest completion time), `splitsMs` (the record run's times at its gates in crossing order: from GO, or on a
-CIRCUIT from the start of the record lap, its last the lap's own time), `vehicleId` (the vehicle it was set with),
-`courseSha256` and `vehicleSha256`.
+The records hold `generation`, how many times they have been cleared, and `timeAttack`, an object of TIME ATTACK times
+by key: the fastest time of each vehicle on each course of a class. A key is the JSON array
+`[series ID, class ID, course ID, courseSha256, vehicle ID, vehicleSha256]`, made in one place (`timeAttackKey`): all
+that the time was set against. A time's value is `timeMs` (on a CIRCUIT the fastest lap, else the fastest completion
+time) and `splitsMs` (its run's times at its gates in crossing order: from GO, or on a CIRCUIT from the start of the
+lap, its last the lap's own time). The record of a class on a course is the fastest of its vehicles' times
+(`timeAttackRecord`).
 
 Times are whole milliseconds by the one rule displays use (`raceMilliseconds`: floored after the display tolerance).
-`courseSha256` is the course's build identity and `vehicleSha256` the identity of the record's vehicle's delivered
-definitions (`runVehicleSha256`), the identities time budgets carry; a record counts only while both are current,
-the latter checked against the identity of `vehicleId` whichever vehicle the run drives. The player record publishes
+`courseSha256` is the course's build identity and `vehicleSha256` the identity of the vehicle's delivered definitions
+(`runVehicleSha256`), the identities time budgets carry. A page looks up only the identities of the build it runs, so
+the times of another build count as none and stay as they are: pages open on two builds each keep their own, whichever
+saves last. The times of builds gone by are small and stay until CLEAR RECORDS. The player record publishes
 its records read-only down to every record and its splits, loaded or set alike.
 
 The records change in two ways only, each reading and writing them within the site's one lock on them (Web Locks), so
-no page writes back records that another has cleared or beaten since it read them. A run offers a candidate record for its key with the generation it read when it
+no page writes back records that another has cleared or beaten since it read them. A run offers a candidate record for its course with the generation it read when it
 was assembled (`offerTimeAttack`): against the latest stored records, the candidate becomes the record unless the
-records have been cleared since (another generation) or a current record at that key is as fast or faster. CLEAR
+records have been cleared since (another generation) or the record there is as fast or faster. CLEAR
 RECORDS empties them and starts the next generation, so no run that read them before is recorded after. Another page
 of the site, open meanwhile, is judged against what this one stored, never against what it read when it opened.
 
@@ -883,8 +885,7 @@ ATTACK run records (`createRunRecords`); RACE, FREE PLAY, the attract demo and a
 compare nothing, and a run requested by URL records as one requested from the menus. On a CIRCUIT each completed lap is
 offered when it completes, with its gate times within the lap, and `new-record` sounds when it becomes the record, so
 ending the run, or leaving it any other way, never loses it. On a LINEAR course the run is offered once, at its finish,
-with its gate times. An equal time keeps the earlier record; a stored record whose identities are not current counts as
-none and is replaced. While driven, each of the player's crossings is compared with the record run's crossing of the
+with its gate times. An equal time keeps the earlier record. While driven, each of the player's crossings is compared with the record run's crossing of the
 same index (within the lap on a CIRCUIT). What a run compares with is its own: the record it read when it was assembled,
 then the latest it has set, whatever another page stores meanwhile. READY, the PRE-RACE card and RESULT show the record
 as it stood before the run. The judgement and the HUD's record belong to the run they were made for.

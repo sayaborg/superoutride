@@ -9,7 +9,7 @@ import { createSteeringRule, STEERING_REFERENCES, type SteeringRule } from '../v
  * [Browser operation](../../docs/browser.md#player-record).
  */
 const SETTINGS_ENTRY = { key: 'super-outride-settings', version: 1 };
-const RECORDS_ENTRY = { key: 'super-outride-records', version: 2 };
+const RECORDS_ENTRY = { key: 'super-outride-time-attack', version: 1 };
 export const VOLUME_NAMES = Object.freeze(['master', 'music', 'effects'] as const);
 export type VolumeName = (typeof VOLUME_NAMES)[number];
 const CAMERA_YAW_SOURCES: readonly CameraYawSource[] = ['FACING', 'MOVING'];
@@ -64,41 +64,55 @@ export interface PlayerSettings {
 }
 
 /**
- * The TIME ATTACK record of a class on a course, in milliseconds: on a CIRCUIT the fastest lap with its gate crossings
- * within that lap, else the fastest completion time with its race times at every gate. It keeps the vehicle it was set
- * with and the identities it was set against: the course build and that vehicle's delivered definitions. Its times rise
- * to the last, its own, which is at most `LONGEST_RECORD_MILLISECONDS`.
+ * What a TIME ATTACK record is set against: a class on its course, as the course is built, and the vehicles it may be
+ * driven with, each by its delivered definitions' identity (`runVehicleSha256`). The records of other builds are others':
+ * a page reads and beats only those of the build it runs, and one still open on an earlier build leaves a later one's.
  */
-export interface TimeAttackRecord {
-  readonly timeMs: number;
-  /** The record run's times at its gates in crossing order, from GO, or on a CIRCUIT from the lap's start. */
-  readonly splitsMs: readonly number[];
-  readonly vehicleId: string;
+export interface RecordCourse {
+  readonly seriesId: string;
+  readonly classId: string;
+  readonly courseId: string;
+  /** The course's build identity. */
   readonly courseSha256: string;
-  readonly vehicleSha256: string;
-}
-/** The records as stored at one time: keys come only from {@link timeAttackRecordKey}. */
-export interface PlayerRecords {
-  /** How many times the records have been cleared: a run offers its records to the generation it read. */
-  readonly generation: number;
-  readonly timeAttack: Readonly<Record<string, TimeAttackRecord>>;
-}
-
-/** A TIME ATTACK record's key: the series, the class and the course. */
-export function timeAttackRecordKey(seriesId: string, classId: string, courseId: string): string {
-  return JSON.stringify([seriesId, classId, courseId]);
+  /** The current identity of each catalog vehicle. */
+  readonly vehicleSha256: ReadonlyMap<string, string>;
 }
 
 /**
- * A stored record counts while it was set on the course build `courseSha256` and its vehicle's delivered definitions
- * are still those it was set with (`vehicleSha256` by vehicle ID).
+ * A run's times, in milliseconds: on a CIRCUIT a lap with its gate crossings within that lap, else the completion time
+ * with the race times at every gate. They rise to the last, its own, which is at most `LONGEST_RECORD_MILLISECONDS`.
  */
-export function recordIsCurrent(
-  stored: TimeAttackRecord,
-  courseSha256: string,
-  vehicleSha256: ReadonlyMap<string, string>,
-): boolean {
-  return stored.courseSha256 === courseSha256 && stored.vehicleSha256 === vehicleSha256.get(stored.vehicleId);
+export interface TimeAttackTime {
+  readonly timeMs: number;
+  /** The run's times at its gates in crossing order, from GO, or on a CIRCUIT from the lap's start. */
+  readonly splitsMs: readonly number[];
+}
+/** A record with the vehicle it was set with. */
+export interface TimeAttackRecord extends TimeAttackTime {
+  readonly vehicleId: string;
+}
+/** The records as stored at one time: keys come only from {@link timeAttackKey}. */
+export interface PlayerRecords {
+  /** How many times the records have been cleared: a run offers its records to the generation it read. */
+  readonly generation: number;
+  /** The fastest time of each vehicle, as it is defined, on each course, as it is built. */
+  readonly timeAttack: Readonly<Record<string, TimeAttackTime>>;
+}
+
+/** A time's key: everything it was set against, so a time replaces only one set against the same. */
+export function timeAttackKey(course: RecordCourse, vehicleId: string): string {
+  const { seriesId, classId, courseId, courseSha256, vehicleSha256 } = course;
+  return JSON.stringify([seriesId, classId, courseId, courseSha256, vehicleId, vehicleSha256.get(vehicleId)]);
+}
+
+/** The class's record on its course as `records` hold it: the fastest time of any of its vehicles; null for none. */
+export function timeAttackRecord({ timeAttack }: PlayerRecords, course: RecordCourse): TimeAttackRecord | null {
+  let record: TimeAttackRecord | null = null;
+  for (const vehicleId of course.vehicleSha256.keys()) {
+    const time = timeAttack[timeAttackKey(course, vehicleId)];
+    if (time && !(record && record.timeMs <= time.timeMs)) record = { ...time, vehicleId };
+  }
+  return record;
 }
 
 export interface PlayerRecord {
@@ -114,16 +128,11 @@ export interface PlayerRecord {
   /** The records as stored now. */
   readonly records: PlayerRecords;
   /**
-   * Offers `candidate` as the TIME ATTACK record at `key`, for a run that read the records' `generation`: against the
-   * latest stored records, it becomes the record unless they have been cleared since that run read them or a current
-   * record there (`recordIsCurrent`) is as fast or faster. Resolves to whether it became the record.
+   * Offers `candidate` as the TIME ATTACK record on `course`, for a run that read the records' `generation`: against the
+   * latest stored records, it becomes the record unless they have been cleared since that run read them or the record
+   * there (`timeAttackRecord`) is as fast or faster. Resolves to whether it became the record.
    */
-  offerTimeAttack(
-    key: string,
-    candidate: TimeAttackRecord,
-    generation: number,
-    vehicleSha256: ReadonlyMap<string, string>,
-  ): Promise<boolean>;
+  offerTimeAttack(course: RecordCourse, candidate: TimeAttackRecord, generation: number): Promise<boolean>;
   /** Empties the records, starting their next generation; the settings are not touched. */
   clearRecords(): Promise<void>;
 }
@@ -179,18 +188,16 @@ export function openPlayerRecord(site: SiteStorage | null): PlayerRecord {
     get records() {
       return latestRecords();
     },
-    offerTimeAttack(key, candidate, generation, vehicleSha256) {
+    offerTimeAttack(course, { vehicleId, ...time }, generation) {
       return withRecords(() => {
         const latest = latestRecords(),
-          stored = latest.timeAttack[key];
-        if (latest.generation !== generation || !admitTimeAttackRecord(candidate)) return false;
-        if (
-          stored &&
-          recordIsCurrent(stored, candidate.courseSha256, vehicleSha256) &&
-          candidate.timeMs >= stored.timeMs
-        )
+          record = timeAttackRecord(latest, course);
+        if (latest.generation !== generation || !admitTime(time) || (record && record.timeMs <= time.timeMs))
           return false;
-        recordsEntry.write({ generation, timeAttack: { ...latest.timeAttack, [key]: candidate } });
+        recordsEntry.write({
+          generation,
+          timeAttack: { ...latest.timeAttack, [timeAttackKey(course, vehicleId)]: time },
+        });
         return true;
       });
     },
@@ -301,7 +308,7 @@ function admitRecords(records: unknown): PlayerRecords | null {
   if (!hasExactKeys(records, ['generation', 'timeAttack']) || !isNatural(records.generation)) return null;
   return freezeRecords({
     generation: records.generation,
-    timeAttack: admitEntries(records.timeAttack, isTimeAttackKey, admitTimeAttackRecord),
+    timeAttack: admitEntries(records.timeAttack, isTimeAttackKey, admitTime),
   });
 }
 
@@ -378,20 +385,21 @@ function isTimeAttackKey(key: string): boolean {
   const parts = parseKey(key);
   return (
     parts !== null &&
-    parts.length === 3 &&
+    parts.length === 6 &&
     parts.every((part) => typeof part === 'string') &&
-    timeAttackRecordKey(...(parts as [string, string, string])) === key
+    isSha256(parts[3]) &&
+    isSha256(parts[5]) &&
+    JSON.stringify(parts) === key
   );
 }
 
-function admitTimeAttackRecord(value: unknown): TimeAttackRecord | null {
-  if (!hasExactKeys(value, ['timeMs', 'splitsMs', 'vehicleId', 'courseSha256', 'vehicleSha256'])) return null;
-  const { timeMs, splitsMs, vehicleId, courseSha256, vehicleSha256 } = value;
+function admitTime(value: unknown): TimeAttackTime | null {
+  if (!hasExactKeys(value, ['timeMs', 'splitsMs'])) return null;
+  const { timeMs, splitsMs } = value;
   if (!isNatural(timeMs) || timeMs > LONGEST_RECORD_MILLISECONDS) return null;
   if (!Array.isArray(splitsMs) || splitsMs.at(-1) !== timeMs) return null;
   if (!splitsMs.every((split, i) => isNatural(split) && split >= (splitsMs[i - 1] ?? 0))) return null;
-  if (typeof vehicleId !== 'string' || !isSha256(courseSha256) || !isSha256(vehicleSha256)) return null;
-  return { timeMs, splitsMs, vehicleId, courseSha256, vehicleSha256 };
+  return { timeMs, splitsMs };
 }
 
 function freezeSettings(settings: PlayerSettings): PlayerSettings {
