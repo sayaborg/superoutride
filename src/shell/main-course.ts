@@ -183,6 +183,7 @@ async function startPage(): Promise<void> {
           materialIds,
           surfaces: surfaceSounds,
           engines: engineSounds,
+          engineDocument: (id) => content.json('engine-sound', id),
           engineLoudness,
         },
         audioSettings,

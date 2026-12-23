@@ -55,6 +55,8 @@ export function mountSoundControls(
   sounds: {
     readonly surfaces: CompiledSurfaceSounds;
     readonly engines: Readonly<Record<string, CompiledEngineSound>>;
+    /** An engine sound's delivered document, whose notes the export keeps. */
+    engineDocument(id: string): Promise<unknown>;
   },
   initialVolume: number,
   callbacks: {
@@ -150,10 +152,11 @@ export function mountSoundControls(
   const exportSurfaces = (): void => downloadDefinition('default.json', surfaceSoundDocument(surfaces()));
   exportSurfacesButton?.addEventListener('click', exportSurfaces);
   const exportEngineButton = root.getElementById('export-engine-sound-button');
-  const exportEngine = (): void => {
+  const exportEngine = async (): Promise<void> => {
     if (!engineRecords) return;
-    const id = engineRecords.chosen();
-    downloadDefinition(`${id}.json`, engineSoundDocument(engineRecords.read()[id]!));
+    const id = engineRecords.chosen(),
+      sound = engineRecords.read()[id]!;
+    downloadDefinition(`${id}.json`, engineSoundDocument(await sounds.engineDocument(id), sound));
   };
   exportEngineButton?.addEventListener('click', exportEngine);
   function showComponents(): void {
