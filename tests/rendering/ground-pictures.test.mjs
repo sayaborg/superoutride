@@ -392,3 +392,43 @@ test('shadows apart, touching and over one another darken each pixel of their un
     assert.deepEqual(darkened, expected);
   }
 });
+
+test('a continuing shadow darkens where any repetition of its outermost columns falls, on either side, either way seen', () => {
+  // A picture 6 texels wide whose shadow is 8, the 2 beyond reaching the next repetition.
+  const texels = [1, 0, 0, 1, 0, 0, 0, 1],
+    pictureWidth = 6,
+    reach = texels.length - pictureWidth;
+  for (const extend of [{ left: 1 }, { right: 1 }, { left: 4, right: 5 }, { left: 6 }, { right: 3 }])
+    for (const texel of [3, 0.4, -0.4, -3]) {
+      const shadow = {
+        kind: 'cast',
+        frame: { width: 8, height: 1, anchorX: 0, anchorY: 0, pattern: new IndexedPattern(8, 1, texels) },
+        extend,
+        pictureWidth,
+        dNear: 0,
+        dFar: 1,
+        texelsPerMeter: 1,
+        along: 1,
+        sTop: 1,
+        lLeft: 0,
+        rowTo: 1,
+      };
+      const opaque = new Set();
+      const mark = (from, to, step) => {
+        for (let i = 0; i <= 400; i++) for (let u = from; u < to; u++) if (texels[u]) opaque.add(u + i * step);
+      };
+      mark(0, 8, 0);
+      if (extend.left) mark(0, extend.left + reach, -extend.left);
+      if (extend.right) mark(pictureWidth - extend.right, 8, extend.right);
+      const spans = groundShadowSpans(
+        { s: 0.5, y: 0, xGroundL: 50 - texel, xGroundR: 50 + texel },
+        [shadow],
+        100,
+        [],
+        1,
+      );
+      const darkened = Array.from({ length: 100 }, (_, x) => spans.filter((edge) => edge <= x).length % 2 === 1);
+      const expected = Array.from({ length: 100 }, (_, x) => opaque.has(Math.floor((x + 0.5 - 50) / texel)));
+      assert.deepEqual(darkened, expected, `${JSON.stringify(extend)} at ${texel}`);
+    }
+});
