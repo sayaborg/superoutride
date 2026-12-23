@@ -1,6 +1,8 @@
 import { meanColor } from '../image/image-filter.js';
 import { spriteLyingFrom, type CourseImage } from '../image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
+import { oncePer } from '../core/once-per.js';
+import type { CourseSpriteResource } from './course-appearance.js';
 import { CourseInputError, requireCourse } from './course-diagnostics.js';
 import type { RouteOccurrence } from './course-route.js';
 import type { SurfaceMaterial, SurfaceMaterialCatalog } from './surface-material.js';
@@ -52,36 +54,32 @@ export interface CourseTreads {
 /** A course image's picture camera: its full size's, 6 m behind its base point. */
 const D = PICTURE_CAMERA.distance;
 
-const shapes = new WeakMap<CourseImage, TreadShape | null>();
-
 /** A picture's tread shape, read once for every placement; null where no texel of it both lies and is opaque. */
-function treadShape(image: CourseImage): TreadShape | null {
-  let shape = shapes.get(image);
-  if (shape === undefined) {
-    const { pattern, width, height, anchorX, anchorY } = image.levels[0]!;
-    const from = spriteLyingFrom(image);
-    const rows = Array.from({ length: height - from }, (_, row) =>
-      Array.from({ length: width }, (_, u) => (pattern.indexAt((from + row) * width + u) ? '1' : '0')).join(''),
-    );
-    shape = rows.some((row) => row.includes('1'))
-      ? Object.freeze({ width, height, u: anchorX + 0.5, v: anchorY + 0.5, from, rows: Object.freeze(rows) })
-      : null;
-    shapes.set(image, shape);
-  }
-  return shape;
-}
+const treadShape = oncePer((image: CourseImage): TreadShape | null => {
+  const { pattern, width, height, anchorX, anchorY } = image.levels[0]!;
+  const from = spriteLyingFrom(image);
+  const rows = Array.from({ length: height - from }, (_, row) =>
+    Array.from({ length: width }, (_, u) => (pattern.indexAt((from + row) * width + u) ? '1' : '0')).join(''),
+  );
+  return rows.some((row) => row.includes('1'))
+    ? Object.freeze({ width, height, u: anchorX + 0.5, v: anchorY + 0.5, from, rows: Object.freeze(rows) })
+    : null;
+});
 
-/** A tread's color, that of what it throws: the linear-light mean of its picture's lying texels in `palette` (RGB555). */
-export function treadColor(image: CourseImage, palette: string): number {
-  const { pattern, width, height, paletteRgb555 } = image.levels[0]!;
-  const colors = image.palettes[palette]?.colors ?? paletteRgb555;
+/**
+ * A tread's color, that of what it throws: the linear-light mean of its picture's lying texels in its palette (RGB555),
+ * read once for every placement of the picture in that palette.
+ */
+export const treadColor = oncePer(({ asset: { image }, palette }: CourseSpriteResource): number => {
+  const { pattern, width, height } = image.levels[0]!;
+  const { colors } = image.palettes[palette]!;
   const lying: number[] = [];
   for (let i = spriteLyingFrom(image) * width; i < height * width; i++) {
     const index = pattern.indexAt(i);
     if (index) lying.push(colors[index]!);
   }
   return meanColor(lying);
-}
+});
 
 /**
  * The Section's treads, from its placements with a `tread`: each the opaque texels of its picture's lying rows as they
@@ -95,14 +93,14 @@ export function compileCourseTreads(
     readonly path: string;
     readonly at: { readonly s: number };
     readonly l: number;
-    readonly image: { readonly image: CourseImage };
+    readonly instance: { readonly asset: { readonly image: CourseImage } };
   }[],
   materials: SurfaceMaterialCatalog,
 ): CourseTreads {
   const treads: CourseTread[] = [];
-  for (const { source, path, at, l, image } of placements) {
+  for (const { source, path, at, l, instance } of placements) {
     if (!source.tread) continue;
-    const shape = treadShape(image.image);
+    const shape = treadShape(instance.asset.image);
     requireCourse(shape !== null, `${path}/tread`, 'A tread has opaque lying texels', 'invalid_placement');
     const material = materials.get(source.tread.material);
     if (!material) throw new CourseInputError('unresolved_reference', `${path}/tread/material`, 'Unknown material');

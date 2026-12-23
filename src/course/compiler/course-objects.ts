@@ -6,9 +6,11 @@ import { expandCourseElements, expansionWork, shiftedCoursePosition } from '../c
 import { resolveCourseLateral } from './course-lateral.js';
 import type { CourseLines } from '../course-lanes.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
-import { CourseInputError, requireCourse } from '../course-diagnostics.js';
+import { requireCourse } from '../course-diagnostics.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../image/sprite.js';
-import type { CompiledCourseImageSource } from './course-image-source.js';
+import type { CourseSpriteResource } from '../course-appearance.js';
+import { namedSprite, type CompiledCourseImageSource, type CompiledSpriteSource } from './course-image-source.js';
+import type { createCourseSpriteResources } from './course-appearance.js';
 import { brokenPieces, centreHeight } from '../../image/broken-pieces.js';
 
 /**
@@ -22,7 +24,7 @@ const WHOLE = Object.freeze([Object.freeze({ share: 1, across: 0, up: 0, centreA
 
 /**
  * One expanded sprite placement of a Section: its authored record, its document path, its resolved position and
- * lateral, and its image, a course image. Its index among the Section's placements is the sprite identity
+ * lateral, and its image in its palette. Its index among the Section's placements is the sprite identity
  * race and appearance share.
  */
 export interface CourseSpritePlacement {
@@ -30,7 +32,7 @@ export interface CourseSpritePlacement {
   readonly path: string;
   readonly at: CompiledCoursePosition;
   readonly l: number;
-  readonly image: CompiledCourseImageSource & { readonly kind: 'sprite' };
+  readonly instance: CourseSpriteResource<CompiledSpriteSource>;
 }
 
 /**
@@ -42,6 +44,7 @@ export function compileCourseSpritePlacements(
   length: number,
   lines: CourseLines,
   assets: ReadonlyMap<string, CompiledCourseImageSource>,
+  resource: ReturnType<typeof createCourseSpriteResources>,
   resolve: (at: CoursePosition, path: string) => CompiledCoursePosition,
   path: string,
 ): readonly CourseSpritePlacement[] {
@@ -57,13 +60,11 @@ export function compileCourseSpritePlacements(
         'Expanded sprite placement limit exceeded',
         'resource_limit',
       );
-      const image = assets.get(source.image);
-      if (!image) throw new CourseInputError('unresolved_reference', `${at}/image`, 'Unknown course asset');
-      if (image.kind !== 'sprite')
-        throw new CourseInputError('invalid_image_role', `${at}/image`, 'Sprites require sprite patterns');
+      const instance = resource(namedSprite(assets, source.image, `${at}/image`), source.palette, `${at}/palette`);
+      const { image } = instance.asset;
       // A picture folding at an anchor above its bottom edge lies on the ground below it: it stands at the ground alone.
       requireCourse(
-        image.image.anchorY === image.image.height - 0.5 || source.groundOffset === 0,
+        image.anchorY === image.height - 0.5 || source.groundOffset === 0,
         `${at}/groundOffset`,
         'A picture not anchored at its bottom edge stands at height 0',
         'invalid_placement',
@@ -72,7 +73,7 @@ export function compileCourseSpritePlacements(
       // its bottom edge.
       if (source.body?.[0]!.movable)
         requireCourse(
-          image.image.levels[0]!.shadow !== null && image.image.anchorY === image.image.height - 0.5,
+          image.levels[0]!.shadow !== null && image.anchorY === image.height - 0.5,
           `${at}/image`,
           "A movable object's picture stands on its bottom edge and casts a shadow: it is neither clear all over, lying nor terrain",
           'invalid_placement',
@@ -84,7 +85,7 @@ export function compileCourseSpritePlacements(
           path: at,
           at: position,
           l: resolveCourseLateral(source.lateral, position.s, lines, `${at}/lateral`),
-          image,
+          instance,
         }),
       );
     },
@@ -106,17 +107,18 @@ export function compileCourseSpriteObjects(
   height: ProfileReader,
 ): { readonly objects: readonly CourseObject[]; readonly pictures: readonly number[] } {
   const parts: { readonly object: CourseObject; readonly picture: number }[] = [];
-  placements.forEach(({ source, path, at, l, image }, sprite) => {
+  placements.forEach(({ source, path, at, l, instance }, sprite) => {
     const body = source.body;
     if (body === null) return;
+    const { image } = instance.asset;
     // The image's columns, metres from the placement's lateral.
-    const left = -(image.image.anchorX + 0.5) / SPRITE_SOURCE_TEXELS_PER_METER;
-    const right = left + image.image.worldWidthMeters;
+    const left = -(image.anchorX + 0.5) / SPRITE_SOURCE_TEXELS_PER_METER;
+    const right = left + image.worldWidthMeters;
     const bottom = height.sample(at.s) + source.groundOffset;
-    const top = bottom + image.image.height / SPRITE_SOURCE_TEXELS_PER_METER;
+    const top = bottom + image.height / SPRITE_SOURCE_TEXELS_PER_METER;
     body.forEach((part, i) => {
       requireCourse(
-        part.width <= image.image.worldWidthMeters,
+        part.width <= image.worldWidthMeters,
         `${path}/body/${i}/width`,
         'A solid width cannot exceed its image width',
         'invalid_placement',
@@ -139,8 +141,8 @@ export function compileCourseSpriteObjects(
             ? Object.freeze({
                 mass: MOVABLE_DENSITY * part.width * (top - bottom),
                 launchRadians: (part.movable.launchDegrees * Math.PI) / 180,
-                pieces: part.movable.near === null ? brokenPieces(image.image).map(({ body }) => body) : WHOLE,
-                centreHeight: centreHeight(image.image),
+                pieces: part.movable.near === null ? brokenPieces(image).bodies : WHOLE,
+                centreHeight: centreHeight(image),
                 near: part.movable.near
                   ? Object.freeze({
                       meters: part.movable.near.meters,

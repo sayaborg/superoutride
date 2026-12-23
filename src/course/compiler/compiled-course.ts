@@ -25,7 +25,12 @@ import type { CompiledSection, CourseType, SectionRunValues } from './course-gra
 import { COURSE_PHYSICAL_RECIPE, compileCoursePhysicalContent } from './course-physical-content.js';
 import { COURSE_LINK_RECIPE, compileCourseCut, entryCut, compileCourseLink, requireClosedLap } from './course-links.js';
 import type { CompiledCourseImageSource } from './course-image-source.js';
-import { compileCourseAppearance, createCourseSpriteResources } from './course-appearance.js';
+import {
+  compileCourseEnvironments,
+  compileCourseParticles,
+  compileCourseSpriteAppearance,
+  createCourseSpriteResources,
+} from './course-appearance.js';
 import { compileCourseBoundaries } from './course-lateral.js';
 import { compileCourseBarriers } from './course-barriers.js';
 import { compileCourseSpriteObjects, compileCourseSpritePlacements } from './course-objects.js';
@@ -143,7 +148,7 @@ async function compileSection(
   const barriers = compileCourseBarriers(edges);
   const physical = compileCoursePhysicalContent(section, length, resolve, path);
   // The Section's sprites expanded once: the placements, which its objects, treads and appearance share.
-  const placements = compileCourseSpritePlacements(section, length, lines, assets, resolve, path);
+  const placements = compileCourseSpritePlacements(section, length, lines, assets, resources, resolve, path);
   const { objects, pictures } = compileCourseSpriteObjects(placements, physical.height);
   // The crossing cars in station order: what runs read of each, and its color.
   const crossings = section.crossings
@@ -171,21 +176,14 @@ async function compileSection(
     ...run,
     segments,
     coordinates: createPlanCoordinateReader(segments, length, lateralDomain.lateralAt),
-    appearance: compileCourseAppearance(
-      section,
-      length,
-      assets,
-      resources,
-      resolve,
-      path,
-      placements,
-      pictures,
-      pairs,
-      lines,
-      physical.weather,
-      Object.freeze(crossings.map(({ source }) => source.palette)),
-      { color, colorFrom, under },
-    ),
+    appearance: Object.freeze({
+      ...{ color, colorFrom, under },
+      environments: compileCourseEnvironments(section, length, assets, resolve, path, lines, pairs),
+      ...compileCourseSpriteAppearance(placements),
+      objectPictures: pictures,
+      crossingPalettes: Object.freeze(crossings.map(({ source }) => source.palette)),
+      weather: compileCourseParticles(section, physical.weather, assets, resources, path),
+    }),
     // Set once every Section is compiled: the Link to the next.
     exit: null,
   };

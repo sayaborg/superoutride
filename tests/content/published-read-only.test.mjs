@@ -54,8 +54,16 @@ test('the delivered catalogs and a compiled course are read-only throughout', as
     series: await loadSeriesCatalog(content, vehicles, pictures, music),
     materials,
     explosion: await loadContactExplosion(content),
-    course: await loadDeliveredCourse(content, 'tsukuba', materials),
+    // A circuit, and a road with objects that break and objects started whole.
+    circuit: await loadDeliveredCourse(content, 'tsukuba', materials),
+    road: await loadDeliveredCourse(content, 'turbo-outrun-section-1', materials),
   });
+  const pieces = new Set(
+    published.road.sections.flatMap((s) =>
+      s.objects.flatMap(({ movable }) => (movable ? [movable.pieces.length] : [])),
+    ),
+  );
+  assert.ok(pieces.has(1) && pieces.size > 1);
   assert.deepEqual(writable(published), []);
 });
 

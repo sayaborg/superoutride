@@ -1,3 +1,4 @@
+import { oncePer } from '../../core/once-per.js';
 import { expandCourseElements, expansionWork, shiftedCoursePosition } from '../course-repeat.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import { type CoursePosition, type SectionDocument } from '../course-document.js';
@@ -6,7 +7,7 @@ import { CourseInputError, requireCourse } from '../course-diagnostics.js';
 import type { CourseAppearance, CourseSpriteImage, CourseSpriteResource } from '../course-appearance.js';
 import type { CourseLines } from '../course-lanes.js';
 import type { CourseSpritePlacement } from './course-objects.js';
-import type { CompiledCourseImageSource } from './course-image-source.js';
+import { namedSprite, type CompiledCourseImageSource } from './course-image-source.js';
 import type { StripColorPairExtent } from './course-strip-ground.js';
 import { resolveCourseLateral } from './course-lateral.js';
 import { brokenPieces } from '../../image/broken-pieces.js';
@@ -17,7 +18,10 @@ import { faceOpening, openingPicture } from '../../image/opening.js';
 import type { CourseImage, SpriteAsset } from '../../image/sprite.js';
 
 /** Each face's opening as a picture, read once for every window that names it; null where it has none. */
-const openings = new WeakMap<CourseImage, SpriteAsset | null>();
+const windowOpening = oncePer((face: CourseImage): SpriteAsset | null => {
+  const open = faceOpening(face);
+  return open && openingPicture(face, open);
+});
 
 /** A course sky is a tile picture 80 tiles (640 px) high and opaque, so it writes every pixel it covers. */
 export const SKY_TILE_ROWS = 80;
@@ -50,30 +54,16 @@ export function createCourseSpriteResources() {
   };
 }
 
-/** Resolve saved environment and sprites through canonical geometry/assets. */
-export function compileCourseAppearance(
+/** The Section's environments in station order, each color pair of its Strips (`pairs`) within one of them. */
+export function compileCourseEnvironments(
   section: SectionDocument,
   length: number,
   assets: ReadonlyMap<string, CompiledCourseImageSource>,
-  resource: ReturnType<typeof createCourseSpriteResources>,
   resolve: (at: CoursePosition, path: string) => CompiledCoursePosition,
   path: string,
-  placements: readonly CourseSpritePlacement[],
-  objectPictures: readonly number[],
-  pairs: readonly StripColorPairExtent[],
   lines: CourseLines,
-  weather: readonly CourseWeather[],
-  crossingPalettes: readonly string[],
-  ground: Pick<CourseAppearance, 'color' | 'colorFrom' | 'under'>,
-): CourseAppearance {
-  const source = section.environments;
-  const image = (id: string, at: string) => {
-    const asset = assets.get(id);
-    if (!asset) throw new CourseInputError('unresolved_reference', at, 'Unknown course asset');
-    if (asset.kind !== 'sprite')
-      throw new CourseInputError('invalid_image_role', at, 'Sprites require sprite patterns');
-    return asset;
-  };
+  pairs: readonly StripColorPairExtent[],
+): CourseAppearance['environments'] {
   const ordered = (positions: readonly CompiledCoursePosition[], start: number, end: number, at: string) => {
     requireCourse(
       positions.length > 0 && positions[0]!.s === start,
@@ -91,7 +81,7 @@ export function compileCourseAppearance(
   };
   const environments: CourseAppearance['environments'][number][] = [];
   expandCourseElements(
-    source,
+    section.environments,
     `${path}/environments`,
     expansionWork(COURSE_DOCUMENT_LIMITS.environmentKnots * (2 * COURSE_DOCUMENT_LIMITS.repeatDepth + 1)),
     (environment, offset, at) => {
@@ -138,13 +128,9 @@ export function compileCourseAppearance(
       const w = environment.window;
       let window: CourseAppearance['environments'][number]['window'] = null;
       if (w) {
-        const face = image(w.image, `${at}/window/image`).image;
+        const face = namedSprite(assets, w.image, `${at}/window/image`).image;
         requireCourse(!face.lies, `${at}/window/image`, "A window's face stands across the road", 'invalid_appearance');
-        let opening = openings.get(face);
-        if (opening === undefined) {
-          const open = faceOpening(face);
-          openings.set(face, (opening = open && openingPicture(face, open)));
-        }
+        const opening = windowOpening(face);
         requireCourse(
           opening !== null,
           `${at}/window/image`,
@@ -184,64 +170,87 @@ export function compileCourseAppearance(
       'invalid_strip',
     );
   }
-  const sprites = placements.map(({ source: placement, path: at, at: position, l, image: asset }) => {
-    const instance = resource(asset, placement.palette, `${at}/palette`);
-    // A movable object flies as its own picture, or as the pieces it breaks into (`brokenPieces`), each a plate seen
-    // at its steps (`piecePlates`), in its palette.
-    const movable = placement.body?.[0]!.movable ?? null;
-    const pieces =
-      movable === null
-        ? null
-        : movable.near === null
-          ? Object.freeze(
-              brokenPieces(asset.image).map(({ picture }) =>
-                Object.freeze(
-                  piecePlates(picture, placement.palette).map((image) =>
-                    resource({ kind: 'sprite' as const, image }, placement.palette, `${at}/palette`),
-                  ),
-                ),
-              ),
-            )
-          : Object.freeze([Object.freeze([instance])]);
-    return Object.freeze({
-      instance,
-      at: position,
-      l,
-      groundOffset: placement.groundOffset,
-      pieces,
-    });
-  });
-  // A weather stretch's particle stands in the air, wherever it is: its pictures neither extend sideways nor lie, and
-  // stand on their bottom edge.
-  const particles = section.weather.map((source, i) =>
-    Object.freeze({
-      stretch: weather[i]!,
-      pictures: Object.freeze(
-        source.images.map((name, j) => {
-          const at = `${path}/weather/${i}/images/${j}`;
-          const picture = image(name, at);
-          requireCourse(
-            picture.image.extend === undefined &&
-              !picture.image.lies &&
-              picture.image.anchorY === picture.image.height - 0.5,
-            at,
-            "A weather particle's picture stands on its bottom edge, neither extending sideways nor lying",
-            'invalid_weather',
-          );
-          return resource(picture, source.palette, `${path}/weather/${i}/palette`);
+  return Object.freeze(environments);
+}
+
+type Pieces = NonNullable<CourseAppearance['sprites'][number]['pieces']>;
+
+/** A movable picture started whole: itself, its one piece and that piece's one step. */
+const wholePiece = oncePer((instance: CourseSpriteResource): Pieces => Object.freeze([Object.freeze([instance])]));
+
+/** The pieces a picture breaks into (`brokenPieces`) in its palette, each a plate seen at its steps (`piecePlates`). */
+const platedPieces = oncePer(({ asset, palette }: CourseSpriteResource): Pieces =>
+  Object.freeze(
+    brokenPieces(asset.image).pictures.map((picture) =>
+      Object.freeze(
+        piecePlates(picture, palette).map((image) =>
+          Object.freeze({ asset: Object.freeze({ kind: 'sprite' as const, image }), palette }),
+        ),
+      ),
+    ),
+  ),
+);
+
+/** What a placement flies as: nothing where it stands for good, whole where one near starts it, else its pieces. */
+function flyingPieces({ source, instance }: CourseSpritePlacement): Pieces | null {
+  const movable = source.body?.[0]!.movable;
+  if (!movable) return null;
+  return movable.near ? wholePiece(instance) : platedPieces(instance);
+}
+
+/** What the Section's placements look like, and its treads among them, in their order. */
+export function compileCourseSpriteAppearance(
+  placements: readonly CourseSpritePlacement[],
+): Pick<CourseAppearance, 'sprites' | 'treadColors'> {
+  return {
+    sprites: Object.freeze(
+      placements.map((placement) =>
+        Object.freeze({
+          instance: placement.instance,
+          at: placement.at,
+          l: placement.l,
+          groundOffset: placement.source.groundOffset,
+          pieces: flyingPieces(placement),
         }),
       ),
-    }),
-  );
-  return Object.freeze({
-    ...ground,
-    environments: Object.freeze(environments),
-    sprites: Object.freeze(sprites),
-    objectPictures,
-    treadColors: Object.freeze(
-      placements.flatMap(({ source, image }) => (source.tread ? [treadColor(image.image, source.palette)] : [])),
     ),
-    crossingPalettes,
-    weather: Object.freeze(particles),
-  });
+    treadColors: Object.freeze(
+      placements.filter(({ source }) => source.tread).map(({ instance }) => treadColor(instance)),
+    ),
+  };
+}
+
+/**
+ * The particle of each of the Section's weather stretches (`weather`, in the document's order). It stands in the air,
+ * wherever it is: its pictures neither extend sideways nor lie, and stand on their bottom edge.
+ */
+export function compileCourseParticles(
+  section: SectionDocument,
+  weather: readonly CourseWeather[],
+  assets: ReadonlyMap<string, CompiledCourseImageSource>,
+  resource: ReturnType<typeof createCourseSpriteResources>,
+  path: string,
+): CourseAppearance['weather'] {
+  return Object.freeze(
+    section.weather.map((source, i) =>
+      Object.freeze({
+        stretch: weather[i]!,
+        pictures: Object.freeze(
+          source.images.map((name, j) => {
+            const at = `${path}/weather/${i}/images/${j}`;
+            const picture = namedSprite(assets, name, at);
+            requireCourse(
+              picture.image.extend === undefined &&
+                !picture.image.lies &&
+                picture.image.anchorY === picture.image.height - 0.5,
+              at,
+              "A weather particle's picture stands on its bottom edge, neither extending sideways nor lying",
+              'invalid_weather',
+            );
+            return resource(picture, source.palette, `${path}/weather/${i}/palette`);
+          }),
+        ),
+      }),
+    ),
+  );
 }
