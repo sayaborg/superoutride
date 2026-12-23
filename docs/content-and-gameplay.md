@@ -1258,7 +1258,8 @@ the other grid entries in order in the slots in front of it) or `first` (in the 
 slots behind it; K, 2026-11-10, for ENDURO RACER's player in the middle of its five); the player's entry, whose color
 it takes, is the rearmost grid entry of its vehicle either way. `chase` is a CHASE start (K, 2026-11-20), or null for
 the field together from the grid at GO: `{ "seconds": <n> }`, GO coming `n` seconds after its rival passes the player
-at its top speed, `n` at least `READY_SECONDS` (3) so that the lamps count ([race time and
+at its top speed, `n` at least `READY_SECONDS` (3) so that the lamps count, and at most 60, what a player waits
+([race time and
 events](#race-time-and-events)). A `chase` class has two entries: the player's in a grid slot and its rival's, from
 STAGE 1 to the end, with no slot and no appearance on the road, as it stands on no grid; the road
 beside the player's slot has room for it. Like any race it is won by being ahead at the goal. `rankLimits` maps a race gate ID to its rank limit N.

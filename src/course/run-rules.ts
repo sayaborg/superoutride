@@ -10,6 +10,8 @@ export const RUN_RULE_LIMITS = Object.freeze({
   rivals: COMPETITORS - 1,
   laps: 99,
   timeMargin: 10,
+  /** The longest count of a CHASE's READY, from the rival's passing to GO, in seconds: what a player waits. */
+  chaseSeconds: 60,
   /**
    * Metres of Route either way of the player in which rivals and traffic drive as vehicles: the live window (Stage LW),
    * which holds all a view shows (`resolveLoadingCoverage`). Outside it rivals run as points and traffic is its flow.

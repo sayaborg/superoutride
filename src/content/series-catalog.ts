@@ -1,5 +1,6 @@
 import {
   admit,
+  AdmissionError,
   readArray,
   readBoolean,
   readDictionary,
@@ -246,12 +247,10 @@ export interface SeriesClass {
 }
 
 /**
- * One course of a class, and the values its road alone decides (K, 2026-12-19), each the class's where the road leaves
- * it: its field, its traffic and its clock.
+ * The values a course's road alone decides (K, 2026-12-19), each the class's where the road leaves it: its field, its
+ * traffic and its clock.
  */
-export interface CourseOffer {
-  /** The course; null for any course offered. */
-  readonly course: string | null;
+interface RoadValues {
   /** The whole field, grid entries in grid order; the player takes the rearmost grid entry of its vehicle. */
   readonly entries: readonly SeriesEntry[];
   /** Its RACE traffic, one or two groups of different paths in document order; null for none. */
@@ -262,8 +261,15 @@ export interface CourseOffer {
    */
   readonly timeMargin: number | null;
 }
-/** The values a class's course may give for its road alone; any it leaves out are the class's. */
-const ROAD_VALUES = ['entries', 'traffic', 'timeMargin'] as const;
+const ROAD_VALUES = ['entries', 'traffic', 'timeMargin'] as const satisfies readonly (keyof RoadValues)[];
+/** What one place of a document, a class or one of its courses, gives of them: undefined where it leaves one out. */
+type GivenRoadValues = { readonly [K in keyof RoadValues]: RoadValues[K] | undefined };
+
+/** One course of a class with its road's values. */
+export interface CourseOffer extends RoadValues {
+  /** The course; null for any course offered. */
+  readonly course: string | null;
+}
 
 /** Whether `runClass` runs any course offered rather than courses of its own. */
 export const runsAnyCourse = (runClass: SeriesClass): boolean => runClass.courses[0]!.course === null;
@@ -403,6 +409,7 @@ function readSeries(
           : Object.freeze({
               seconds: readNumber(readRecord(entry.chase, `${at}/chase`, ['seconds']).seconds, `${at}/chase/seconds`, {
                 min: READY_SECONDS,
+                max: RUN_RULE_LIMITS.chaseSeconds,
               }),
             });
       const playerSlot = readEnum(entry.playerSlot, PLAYER_SLOTS, `${at}/playerSlot`);
@@ -417,30 +424,29 @@ function readSeries(
         'A class of any vehicle fixes no colors',
       );
       // The values a road decides, where `record` gives them (the class's, or one of its courses').
-      const roadValues = (record: Record<string, unknown>, path: string): Partial<Omit<CourseOffer, 'course'>> => ({
-        ...('entries' in record && {
-          entries: readEntries(record.entries, `${path}/entries`, vehicles, vehicleOf, chase !== null, courseIds),
-        }),
-        ...('traffic' in record && {
-          traffic: record.traffic === null ? null : readTraffic(record.traffic, `${path}/traffic`, vehicles, vehicleOf),
-        }),
-        ...('timeMargin' in record && {
-          timeMargin:
-            record.timeMargin === null
+      const roadValues = (record: Record<string, unknown>, path: string): GivenRoadValues => {
+        const given = <T>(name: keyof RoadValues, read: (value: unknown, valueAt: string) => T): T | undefined =>
+          Object.hasOwn(record, name) ? read(record[name], `${path}/${name}`) : undefined;
+        return {
+          entries: given('entries', (value, valueAt) =>
+            readEntries(value, valueAt, vehicles, vehicleOf, chase !== null, courseIds),
+          ),
+          traffic: given('traffic', (value, valueAt) =>
+            value === null ? null : readTraffic(value, valueAt, vehicles, vehicleOf),
+          ),
+          timeMargin: given('timeMargin', (value, valueAt) =>
+            value === null
               ? null
-              : readNumber(record.timeMargin, `${path}/timeMargin`, {
-                  min: 0,
-                  max: RUN_RULE_LIMITS.timeMargin,
-                  exclusiveMin: true,
-                }),
-        }),
-      });
+              : readNumber(value, valueAt, { min: 0, max: RUN_RULE_LIMITS.timeMargin, exclusiveMin: true }),
+          ),
+        };
+      };
       const own = roadValues(entry, at);
       // Any course offered: one course of no course, its values the class's. Nothing depends on the course: no clock,
       // no rank limits and no entry appearing on the road.
       const roads =
         entry.courses === null
-          ? [{ course: null, values: {} }]
+          ? [{ course: null, values: roadValues({}, at) }]
           : readArray(
               entry.courses,
               `${at}/courses`,
@@ -463,24 +469,40 @@ function readSeries(
         'course',
       );
       // A value is the class's unless every course gives its own, and then the class gives none.
-      for (const name of ROAD_VALUES) {
-        const shared = roads.some((road) => !(name in road.values));
+      for (const name of ROAD_VALUES)
         requireAdmission(
-          shared === name in own,
-          shared ? 'invalid_shape' : 'invalid_value',
+          own[name] === undefined || roads.some(({ values }) => values[name] === undefined),
+          'invalid_value',
           `${at}/${name}`,
-          shared
-            ? `A course of the class leaves ${name} out, so the class gives it`
-            : `Every course of the class gives its own ${name}, so the class gives none`,
+          `Every course of the class gives its own ${name}, so the class gives none`,
         );
-      }
-      const courses = roads.map(({ course, values }) => Object.freeze({ course, ...own, ...values } as CourseOffer));
+      const inherited = <K extends keyof RoadValues>(name: K, values: GivenRoadValues): RoadValues[K] => {
+        const value: GivenRoadValues[K] = values[name] === undefined ? own[name] : values[name];
+        if (value === undefined)
+          throw new AdmissionError(
+            'invalid_shape',
+            `${at}/${name}`,
+            `A course of the class leaves ${name} out, so the class gives it`,
+          );
+        return value;
+      };
+      const courses = roads.map(({ course, values }) =>
+        Object.freeze<CourseOffer>({
+          course,
+          entries: inherited('entries', values),
+          traffic: inherited('traffic', values),
+          timeMargin: inherited('timeMargin', values),
+        }),
+      );
       if (entry.courses === null)
         requireAdmission(
-          own.timeMargin === null &&
-            Object.keys(rankLimits).length === 0 &&
-            own.entries!.every(
-              ({ start }) => start.from === 'chase' || (start.from === 'grid' && start.stages === null),
+          Object.keys(rankLimits).length === 0 &&
+            courses.every(
+              ({ timeMargin, entries }) =>
+                timeMargin === null &&
+                entries.every(
+                  ({ start }) => start.from === 'chase' || (start.from === 'grid' && start.stages === null),
+                ),
             ),
           'invalid_value',
           at,
@@ -570,7 +592,8 @@ function readMessages(
 /**
  * At most a full field of entries in grid order, with at least one grid entry for every candidate vehicle; with no
  * candidates (any vehicle), every entry is the player's vehicle in a drawn color, and one at least has a grid slot. An
- * entry naming no vehicle or color is the player's vehicle in its color, a grid entry for every candidate.
+ * entry naming no vehicle or color is the player's vehicle in its color, a grid entry for every candidate. A CHASE
+ * class's are the player's and then its rival's.
  */
 function readEntries(
   value: unknown,
@@ -580,33 +603,16 @@ function readEntries(
   chase: boolean,
   courseIds: readonly string[],
 ): readonly SeriesEntry[] {
-  let index = -1;
-  const entries = readArray(
-    value,
+  const items = readArray(value, path, (item) => item, { min: 1, max: RUN_RULE_LIMITS.competitors });
+  requireAdmission(
+    !chase || items.length === 2,
+    'invalid_value',
     path,
-    (item, at): SeriesEntry => {
-      index += 1;
-      const ownRoad = typeof item === 'object' && item !== null && Object.hasOwn(item, 'course');
-      const record = readRecord(
-        item,
-        at,
-        ownRoad
-          ? ['vehicle', 'color', 'course', 'messages']
-          : ['vehicle', 'color', 'stages', 'slot', 'appears', 'messages'],
-      );
-      const car = readCar(record, at, candidates, vehicleOf);
-      const start = ownRoad
-        ? readCourseStart(record, at, courseIds, !chase && car !== 'player')
-        : readStart(record, at, chase && index === 1);
-      const stages = start.from === 'grid' || start.from === 'road' ? start.stages : null;
-      const messages = readMessages(record.messages, `${at}/messages`, {
-        join: start.from === 'road' || start.from === 'course',
-        fork: start.from === 'course' || (stages !== null && stages.fork !== null),
-        onward: stages !== null,
-      });
-      return Object.freeze({ car, start, messages, source: at });
-    },
-    { min: 1, max: RUN_RULE_LIMITS.competitors },
+    "A CHASE class has two entries: the player's on the grid and its rival's",
+  );
+  const roles: readonly EntryRole[] = chase ? ['racer', 'chaser'] : items.map(() => 'racer');
+  const entries = Object.freeze(
+    roles.map((role, i) => readEntry(items[i], `${path}/${i}`, role, candidates, vehicleOf, courseIds)),
   );
   let previous = -1;
   for (const { start, source } of entries)
@@ -619,12 +625,6 @@ function readEntries(
       );
       previous = start.slot;
     }
-  requireAdmission(
-    !chase || entries.length === 2,
-    'invalid_value',
-    path,
-    "A CHASE class has two entries: the player's on the grid and its rival's",
-  );
   for (const candidate of candidates ?? [null])
     requireAdmission(
       entries.some(({ car, start }) => start.from === 'grid' && (car === 'player' || car.vehicle === candidate)),
@@ -633,6 +633,41 @@ function readEntries(
       `Candidate vehicle ${candidate ?? 'of the player'} needs a grid entry for the player`,
     );
   return entries;
+}
+
+/** What an entry is in its class: a racer, or the rival a CHASE has pass the player. */
+type EntryRole = 'racer' | 'chaser';
+
+/** One entry: a racer from the grid, from the road or from the road of a course of its own, or a CHASE's rival. */
+function readEntry(
+  item: unknown,
+  at: string,
+  role: EntryRole,
+  candidates: readonly VehicleId[] | null,
+  vehicleOf: (id: string) => CompiledVehicleDefinition | undefined,
+  courseIds: readonly string[],
+): SeriesEntry {
+  const ownRoad = typeof item === 'object' && item !== null && Object.hasOwn(item, 'course');
+  const record = readRecord(
+    item,
+    at,
+    ownRoad
+      ? ['vehicle', 'color', 'course', 'messages']
+      : ['vehicle', 'color', 'stages', 'slot', 'appears', 'messages'],
+  );
+  const car = readCar(record, at, candidates, vehicleOf);
+  const start = ownRoad
+    ? readCourseStart(record, at, courseIds, role === 'racer' && car !== 'player')
+    : role === 'chaser'
+      ? readChaseStart(record, at)
+      : readStart(record, at);
+  const stages = start.from === 'grid' || start.from === 'road' ? start.stages : null;
+  const messages = readMessages(record.messages, `${at}/messages`, {
+    join: start.from === 'road' || start.from === 'course',
+    fork: start.from === 'course' || (stages !== null && stages.fork !== null),
+    onward: stages !== null,
+  });
+  return Object.freeze({ car, start, messages, source: at });
 }
 
 /** What an entry drives: in a class of any vehicle the player's own alone, else that or a named one that stands on a grid. */
@@ -685,17 +720,19 @@ function readCourseStart(
   return Object.freeze({ from: 'course', course });
 }
 
-/** The start its `stages`, `slot` and `appears` say, or that of a CHASE class's rival, which says none of them. */
-function readStart(record: Readonly<Record<string, unknown>>, at: string, chased: boolean): EntryStart {
-  if (chased) {
-    requireAdmission(
-      record.stages === null && record.slot === null && record.appears === null,
-      'invalid_value',
-      at,
-      'A CHASE rival takes part throughout, with no slot or appearance on the road',
-    );
-    return Object.freeze({ from: 'chase' });
-  }
+/** The start of a CHASE class's rival, which says no `stages`, `slot` or `appears`. */
+function readChaseStart(record: Readonly<Record<string, unknown>>, at: string): EntryStart {
+  requireAdmission(
+    record.stages === null && record.slot === null && record.appears === null,
+    'invalid_value',
+    at,
+    'A CHASE rival takes part throughout, with no slot or appearance on the road',
+  );
+  return Object.freeze({ from: 'chase' });
+}
+
+/** The start its `stages`, `slot` and `appears` say. */
+function readStart(record: Readonly<Record<string, unknown>>, at: string): EntryStart {
   const stages = record.stages === null ? null : readStages(record.stages, `${at}/stages`);
   if (record.appears === null) {
     requireAdmission(
