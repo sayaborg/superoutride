@@ -33,13 +33,13 @@ export const laneMoveLength = (speed: number, size: number, lateral = Infinity):
 /**
  * A stretch of a lane line: a lane from the occurrence numbered `from`, which begins at route station `start`, its
  * index in each occurrence it runs through, and where it ends, if it does as far as the Route is laid: at route station
- * `s`, the line having moved onto the next stretch over the `length` metres before.
+ * `s`, the line having moved onto the line's next stretch over the `length` metres before.
  */
 interface LaneStretch {
   readonly from: number;
   readonly start: number;
   readonly lanes: number[];
-  end: { readonly s: number; readonly length: number; readonly next: LaneStretch } | null;
+  end: { readonly s: number; readonly length: number } | null;
 }
 
 /**
@@ -184,7 +184,8 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
    * on where it ends (where it leaves the vehicle no room, or a seam it does not continue across), over the length
    * `moveLength` gives the size of the move. A lane's end beyond route station `until` is not its concern (K,
    * 2026-12-02: a rival keeping the lane where the road not taken begins, which ends beyond the parting it leaves at):
-   * there it goes on in the lane nearest. It reads the Route on as that is laid.
+   * there it goes on in the lane nearest. It reads the Route on as that is laid, and keeps every stretch it has read, so
+   * going back along it reads the same; a station is read from the stretches about it alone.
    */
   const laneLine = (
     lane: number,
@@ -200,8 +201,9 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       lanes,
       end: null,
     });
-    const first = stretch(begin.occurrence.ordinal, [lane]);
-    let last = first,
+    // The stretches in order, each but the last ending no sooner than the one before.
+    const stretches = [stretch(begin.occurrence.ordinal, [lane])];
+    let last = stretches[0]!,
       read = begin.occurrence;
     // The last stretch ends at native station `end` of the occurrence read, the line moving onto lane `next` there.
     const endAt = (end: number, next: number) => {
@@ -218,8 +220,8 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
         back.unshift(carryAcross(o, back[0]!, false, vehicle));
         from--;
       }
-      last.end = { s, length, next: stretch(from, back) };
-      last = last.end.next;
+      last.end = { s, length };
+      stretches.push((last = stretch(from, back)));
     };
     const readNarrowing = (from: number) => {
       for (;;) {
@@ -251,14 +253,28 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       const own = lanesOf(occurrence.section)[lanes[occurrence.ordinal - from]!]!;
       return courseBoundaryAt(own.center, at) - occurrence.lateralOrigin;
     };
-    // The line at `s`: the lane it is in there, or the last lane it is moving onto, and back through the moves on the way.
+    // The index of the stretch the line is in at route station `s`: the first that does not end by there.
+    const stretchAt = (s: number) => {
+      let low = 0,
+        high = stretches.length - 1;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (stretches[mid]!.end!.s > s) high = mid;
+        else low = mid + 1;
+      }
+      return low;
+    };
+    // The line at `s`: the last lane it is moving onto there, and back through the moves on the way to the lane it is in.
     const along = (s: number): number => {
-      const moves: LaneStretch[] = [];
-      let own = first;
-      for (; own.end && s > own.end.s - own.end.length; own = own.end.next) if (s < own.end.s) moves.push(own);
-      let l = centre(own, s);
-      for (const from of moves.reverse())
-        l += ((centre(from, s) - l) * (1 - Math.cos((Math.PI * (s - from.end!.s)) / from.end!.length))) / 2;
+      const own = stretchAt(s);
+      let k = own;
+      for (let { end } = stretches[k]!; end && s > end.s - end.length; { end } = stretches[k]!) k++;
+      let l = centre(stretches[k]!, s);
+      while (k-- > own) {
+        const from = stretches[k]!,
+          end = from.end!;
+        l += ((centre(from, s) - l) * (1 - Math.cos((Math.PI * (s - end.s)) / end.length))) / 2;
+      }
       return l;
     };
     return Object.freeze({
@@ -268,8 +284,7 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
       },
       lane(s: number) {
         readOn();
-        let own = first;
-        while (own.end && s >= own.end.s) own = own.end.next;
+        const own = stretches[stretchAt(s)]!;
         return own.lanes[place(Math.max(s, own.start)).occurrence.ordinal - own.from]!;
       },
     });

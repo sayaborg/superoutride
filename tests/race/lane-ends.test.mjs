@@ -110,9 +110,12 @@ test('a lane of no width changes nothing of where a line goes, and a line crosse
   assert.deepEqual(lines.both, lines.median);
 });
 
-test('a lane line kept through thousands of moves reads each place by the moves about it alone', async () => {
-  // The ring's lane `b` ends 100 m into its first Section's straight and opens again past it, and lane `a`, the second's
-  // centre lane then `b`, in the second's: a line kept moves over in both on every lap.
+/**
+ * A ring with a lane line kept along it: its lane `b` ends 100 m into its first Section's straight and opens again past
+ * it, and lane `a`, the second's centre lane then `b`, in the second's, so the line moves over in both on every lap.
+ * `lengths` counts the readings of its moves' lengths.
+ */
+async function keptLine() {
   const ring = ringDocument((document) => {
     const [first, second] = document.sections;
     for (const [k, lane] of [first.lanes[1], second.lanes[0]].entries())
@@ -133,18 +136,53 @@ test('a lane line kept through thousands of moves reads each place by the moves 
   const { route, hold } = createCourseRoute(course.sections[0]);
   hold(0, 500);
   const field = createCourseLaneField(route);
-  const kept = field.laneLine(0, 0, WIDTH, moveLength);
+  const read = { lengths: 0 };
+  const counted = (size) => {
+    const length = moveLength(size);
+    return { valueOf: () => (read.lengths++, length) };
+  };
   const lap = course.sections.reduce((sum, section) => sum + section.coordinates.domain.end, 0);
-  let s = 0;
-  for (; s < 5000 * lap; s += 1000) {
-    hold(s - 200, s + 1200);
-    kept.lane(s);
-  }
-  for (let at = s - 1000; at < s; at += 10) {
-    const line = field.laneLine(kept.lane(at), at, WIDTH, moveLength);
-    if (Math.abs(kept.at(at) - centreAt(route, at, kept.lane(at))) < 1e-6)
-      assert.ok(Math.abs(kept.at(at + 5) - line.at(at + 5)) < 1e-6, `${at} m`);
-  }
+  const line = field.laneLine(0, 0, WIDTH, counted);
+  // Along the road to lap `laps`, forward or back, the Route held about each place on the way.
+  let at = 0;
+  const along = (laps) => {
+    for (const to = laps * lap; at !== to;) {
+      at = at < to ? Math.min(to, at + 400) : Math.max(to, at - 400);
+      hold(at - 200, at + lap + 900);
+      line.at(at);
+    }
+  };
+  return { route, along, lap, line, read };
+}
+
+test('a lane line kept through thousands of laps runs as on its first ones, there and back', async () => {
+  const { route, along, lap, line } = await keptLine();
+  const over = (laps) => {
+    along(laps);
+    return Array.from({ length: Math.floor(lap) }, (_, m) => [line.at(laps * lap + m), line.lane(laps * lap + m)]);
+  };
+  const early = over(2);
+  const between = early.filter(([l, lane], m) => Math.abs(l - centreAt(route, 2 * lap + m, lane)) > 0.01).length;
+  assert.ok(between > 50, `on its way between lanes over ${between} m of a lap`);
+  assert.deepEqual(new Set(early.map(([, lane]) => lane)), new Set([0, 1]));
+  for (const laps of [1000, 2])
+    over(laps).forEach(([l, lane], m) => {
+      assert.equal(lane, early[m][1], `lap ${laps}, ${m} m`);
+      assert.ok(Math.abs(l - early[m][0]) < 1e-6, `lap ${laps}, ${m} m: ${l}, not ${early[m][0]}`);
+    });
+});
+
+test('a lane line reads the moves about a place alone, however many it has passed', async () => {
+  const { along, lap, line, read } = await keptLine();
+  const readings = (laps) => {
+    along(laps);
+    read.lengths = 0;
+    for (let m = 0; m < 400; m += 10) line.at(laps * lap + m);
+    return read.lengths;
+  };
+  const early = readings(2);
+  assert.ok(early > 0, 'no move read');
+  assert.equal(readings(1000), early);
 });
 
 test('of two abreast where a lane ends the front one goes on and the other waits, and neither stops', async () => {
