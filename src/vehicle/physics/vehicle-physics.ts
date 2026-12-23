@@ -269,8 +269,6 @@ export function updateHeldVehicle(vehicle: HeldVehicleState, model: VehicleModel
     completeAutomaticPowertrain(vehicle.powertrain, powertrainStep, vehicle.actuator.throttle, UNBOUNDED_DRIVE);
     advanceAfterfire(vehicle.powertrain, compiledVehicle.powertrain, substep);
   }
-  vehicle.control.throttleActuator = vehicle.actuator.throttle;
-  vehicle.control.brakeActuator = vehicle.actuator.brake;
   vehicle.control.handbrake = false;
   vehicle.control.frontBrakeApplied = 1;
   vehicle.control.rearBrakeApplied = 1;
@@ -418,9 +416,6 @@ export function updateVehicle(
 
     // Output-only cache: observers consume one completed outer update, never an inner trial.
     if (step === VEHICLE_SUBSTEPS - 1) {
-      vehicle.control.steeringActuator = vehicle.actuator.steering;
-      vehicle.control.throttleActuator = vehicle.actuator.throttle;
-      vehicle.control.brakeActuator = vehicle.actuator.brake;
       vehicle.control.handbrake = handbrake;
       vehicle.control.frontBrakeApplied = appliedShare(frontBrake, frontRequest.brakeTorque);
       vehicle.control.rearBrakeApplied = appliedShare(rearBrake, rearRequest.brakeTorque);

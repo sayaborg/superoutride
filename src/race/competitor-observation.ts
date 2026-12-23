@@ -159,14 +159,14 @@ export function writeCompetitorObservation(
  */
 export function writeCompetitorPowertrain(
   observation: CompetitorObservation,
-  vehicle: Pick<VehicleState, 'control' | 'powertrain'>,
+  vehicle: Pick<VehicleState, 'actuator' | 'control' | 'powertrain'>,
   simulationSeconds: number,
 ): void {
   const out = observation as CompetitorObservationSlot;
-  const { control } = vehicle;
-  out.control.steering = control.steeringActuator;
-  out.control.throttle = control.throttleActuator;
-  out.control.brake = control.brakeActuator;
+  const { actuator, control } = vehicle;
+  out.control.steering = actuator.steering;
+  out.control.throttle = actuator.throttle;
+  out.control.brake = actuator.brake;
   out.control.handbrake = control.handbrake;
   out.control.frontBrakeApplied = control.frontBrakeApplied;
   out.control.rearBrakeApplied = control.rearBrakeApplied;

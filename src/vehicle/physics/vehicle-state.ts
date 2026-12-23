@@ -8,12 +8,8 @@ import { dot3, type Vec3 } from '../../core/vector3.js';
 
 export const VEHICLE_GRAVITY = 9.80665;
 
-/** The controls the competitor observation reports; physics never consumes this object as an authority. */
+/** What the competitor observation reports of a step's controls besides the actuators; physics never consumes this object as an authority. */
 interface VehicleControlObservation {
-  /** The steering actuator the front road wheel was set from: its offset from automatic steering over the limit. */
-  steeringActuator: number;
-  throttleActuator: number;
-  brakeActuator: number;
   /** Whether the handbrake is pulled, which opens the clutch. */
   handbrake: boolean;
   /** The share of each station's requested brake torque that the torque protections apply, in [0, 1]; 1 without a request. */
@@ -58,9 +54,6 @@ export interface BodyKinematics {
 
 export function createVehicleControlObservation(): VehicleControlObservation {
   return {
-    steeringActuator: 0,
-    throttleActuator: 0,
-    brakeActuator: 0,
     handbrake: false,
     frontBrakeApplied: 1,
     rearBrakeApplied: 1,
