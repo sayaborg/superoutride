@@ -477,8 +477,8 @@ The browser keeps one versioned record of settings and records:
   is the best lap on a CIRCUIT and the completion time otherwise, with the record run's gate times (within the record
   lap on a CIRCUIT) and the vehicle it was set with.
 
-Records are TIME ATTACK's alone; RACE and FREE PLAY record nothing. A record keeps the identities of its course and of
-its vehicle's definitions and is discarded when either changes. On a LINEAR course only a run that reaches GOAL records.
+Records are TIME ATTACK's alone; RACE and FREE PLAY record nothing. A record belongs to its course and
+its vehicle's definitions as they were built, and counts for no other build of either. On a LINEAR course only a run that reaches GOAL records.
 On a CIRCUIT a lap that beats the record is recorded when it is completed, and NEW RECORD sounds then, so ending the
 run, or leaving it any other way, never loses it. READY shows the record and RESULT judges the run against the record,
 or on a CIRCUIT shows the run's best lap against it, with NEW RECORD when it is beaten. While a run is driven, each gate

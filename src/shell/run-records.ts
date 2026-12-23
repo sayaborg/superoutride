@@ -1,16 +1,9 @@
 import type { RaceEvent } from '../race/race-judgement.js';
-import { recordIsCurrent, timeAttackRecordKey, type PlayerRecord, type TimeAttackRecord } from './player-record.js';
+import { timeAttackRecord, type PlayerRecord, type RecordCourse, type TimeAttackRecord } from './player-record.js';
 import { raceMilliseconds } from './race-time.js';
 
 /** What a run records against: a TIME ATTACK class on its course, and the vehicle it drives. */
-export interface RecordSelection {
-  readonly seriesId: string;
-  readonly classId: string;
-  readonly courseId: string;
-  /** The course's build identity. */
-  readonly courseSha256: string;
-  /** The current identity of each catalog vehicle (`runVehicleSha256`); a record counts while its vehicle's does. */
-  readonly vehicleSha256: ReadonlyMap<string, string>;
+export interface RecordSelection extends RecordCourse {
   readonly vehicleId: string;
   /** Whether the course is a CIRCUIT, whose record is a lap. */
   readonly circuit: boolean;
@@ -24,7 +17,7 @@ export interface ShownRecord {
 
 /** A run's standing against the class's record, as RESULT shows it. */
 export interface RecordOutcome {
-  /** The record before the run; null when none, or when its identities are not current. */
+  /** The record before the run; null when none. */
   readonly previous: ShownRecord | null;
   /** Whether the run (on a CIRCUIT, one of its laps) set a record; null while that is being judged. */
   readonly newRecord: boolean | null;
@@ -52,11 +45,9 @@ export function createRunRecords(
   player: Pick<PlayerRecord, 'saved' | 'records' | 'offerTimeAttack'>,
   selection: RecordSelection,
 ) {
-  const key = timeAttackRecordKey(selection.seriesId, selection.classId, selection.courseId);
-  // The record as it stood before the run, while its identities are current: READY and RESULT show it.
-  const { generation, timeAttack } = player.records;
-  const stored = timeAttack[key];
-  const previous = stored && recordIsCurrent(stored, selection.courseSha256, selection.vehicleSha256) ? stored : null;
+  // The record as it stood before the run: READY and RESULT show it.
+  const { records } = player;
+  const previous = timeAttackRecord(records, selection);
   const shown: ShownRecord | null = previous && { timeMs: previous.timeMs, vehicleId: previous.vehicleId };
   // The latest record the run set, which it compares with from then on.
   let set: TimeAttackRecord | null = null;
@@ -67,15 +58,9 @@ export function createRunRecords(
   let judging = 0,
     untold = false;
   const offer = async (timeMs: number) => {
-    const record = {
-      timeMs,
-      splitsMs: [...crossings],
-      vehicleId: selection.vehicleId,
-      courseSha256: selection.courseSha256,
-      vehicleSha256: selection.vehicleSha256.get(selection.vehicleId)!,
-    };
+    const record = { timeMs, splitsMs: [...crossings], vehicleId: selection.vehicleId };
     judging++;
-    const taken = await player.offerTimeAttack(key, record, generation, selection.vehicleSha256);
+    const taken = await player.offerTimeAttack(selection, record, records.generation);
     judging--;
     if (taken) [set, untold] = [record, true];
   };

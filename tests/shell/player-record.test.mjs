@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { openPlayerRecord, timeAttackRecordKey } from '../../src/shell/player-record.js';
+import { openPlayerRecord, timeAttackKey, timeAttackRecord } from '../../src/shell/player-record.js';
 import { settingCards } from '../../src/shell/settings-screens.js';
 import { createRunRecords } from '../../src/shell/run-records.js';
 import { settled } from '../waits.mjs';
 
 const SETTINGS = 'super-outride-settings',
-  RECORDS = 'super-outride-records';
+  RECORDS = 'super-outride-time-attack';
 /** A storage the site's pages share, holding `items`, as localStorage would. */
 function sharedStorage(items = {}) {
   const map = new Map(Object.entries(items));
@@ -32,7 +32,7 @@ const SELECTION = Object.freeze({
   vehicleId: 'vehicle',
   circuit: false,
 });
-const KEY = timeAttackRecordKey('series', 'class', 'course');
+const KEY = timeAttackKey(SELECTION, 'vehicle');
 const finish = async (run, seconds) => {
   run.step(
     [
@@ -70,7 +70,7 @@ test('settings and records are read back as they were saved, each from its own e
   assert.equal(read.settings.slowDown, !DEFAULT_SETTINGS.slowDown);
   assert.equal(read.settings.resolution, '640x480');
   assert.equal(storedMs(storage), 60_000);
-  assert.deepEqual([...storage.items.keys()].sort(), [RECORDS, SETTINGS]);
+  assert.deepEqual([...storage.items.keys()].sort(), [SETTINGS, RECORDS]);
   assert.equal(JSON.parse(storage.items.get(SETTINGS)).timeAttack, undefined);
   assert.equal(JSON.parse(storage.items.get(RECORDS)).slowDown, undefined);
 });
@@ -189,10 +189,10 @@ test('any other version or any malformed value reads as the defaults, and the ne
     assert.equal(JSON.parse(storage.items.get(SETTINGS)).version, 1, text);
   }
   for (const records of [
-    { version: 1, generation: 1, timeAttack: {} },
-    { version: 2, generation: -1, timeAttack: {} },
-    { version: 2, generation: 0.5, timeAttack: {} },
-    { version: 2, timeAttack: {} },
+    { version: 2, generation: 1, timeAttack: {} },
+    { version: 1, generation: -1, timeAttack: {} },
+    { version: 1, generation: 0.5, timeAttack: {} },
+    { version: 1, timeAttack: {} },
   ]) {
     const storage = sharedStorage({ [RECORDS]: JSON.stringify(records) });
     assert.deepEqual(openPlayerRecord(storage).records, { generation: 0, timeAttack: {} });
@@ -336,7 +336,7 @@ test('a stored record no run could have set, or no screen could write, is droppe
   await finish(createRunRecords(openPlayerRecord(storage), SELECTION), 60);
   const saved = JSON.parse(storage.items.get(RECORDS)),
     good = saved.timeAttack[KEY],
-    other = timeAttackRecordKey('series', 'class', 'other');
+    other = timeAttackKey({ ...SELECTION, courseId: 'other' }, 'vehicle');
   for (const [timeMs, splitsMs] of [
     [Number.MAX_SAFE_INTEGER, [Number.MAX_SAFE_INTEGER]],
     [60_000_000, [60_000_000]],
@@ -380,4 +380,48 @@ test('a finish of a generation cleared while it was judged is no record', async 
   await cleared;
   assert.equal(run.outcome().newRecord, false);
   assert.equal(run.tell(true), false);
+});
+
+test('pages of two builds of a course or a vehicle, in either order, leave each other the record of theirs', async () => {
+  const builds = [
+    SELECTION,
+    { ...SELECTION, courseSha256: 'c'.repeat(64) },
+    { ...SELECTION, vehicleSha256: new Map([['vehicle', 'd'.repeat(64)]]) },
+  ];
+  for (const other of builds.slice(1))
+    for (const order of [
+      [SELECTION, other],
+      [other, SELECTION],
+    ]) {
+      const storage = sharedStorage();
+      const pages = order.map((build) => ({ build, player: openPlayerRecord(storage) }));
+      const times = [50, 70];
+      const runs = pages.map(({ build, player }) => createRunRecords(player, build));
+      for (const [i, run] of runs.entries()) await finish(run, times[i]);
+      const { records } = openPlayerRecord(storage);
+      for (const [i, run] of runs.entries()) {
+        assert.equal(run.outcome().newRecord, true);
+        assert.equal(timeAttackRecord(records, order[i]).timeMs, times[i] * 1000);
+      }
+      await pages[0].player.clearRecords();
+      for (const build of order) assert.equal(timeAttackRecord(openPlayerRecord(storage).records, build), null);
+    }
+});
+
+test("a class's record is the fastest time of any of its vehicles, and a slower vehicle's takes no place", async () => {
+  const player = openPlayerRecord(sharedStorage());
+  const both = { ...SELECTION, vehicleSha256: new Map([...SELECTION.vehicleSha256, ['other', 'e'.repeat(64)]]) };
+  const run = async (vehicleId, seconds) => {
+    const records = createRunRecords(player, { ...both, vehicleId });
+    await finish(records, seconds);
+    return records.outcome();
+  };
+  assert.equal((await run('vehicle', 60)).newRecord, true);
+  assert.equal((await run('other', 65)).newRecord, false);
+  assert.deepEqual(await run('other', 55), {
+    previous: { timeMs: 60_000, vehicleId: 'vehicle' },
+    newRecord: true,
+    saved: true,
+  });
+  assert.equal(timeAttackRecord(player.records, both).vehicleId, 'other');
 });
