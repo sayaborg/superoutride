@@ -50,6 +50,7 @@ test("a format's or a conversion's version is its constant's alone", () => {
   assert.deepEqual(
     [
       ...found(/(superoutride\.[\w-]+["'`]?,?\s+(?:\*\s+)?version:? \d+)/g),
+      ...found(/\/\/ (Version \d+)/g),
       ...found(/((?:conversion's|course format|listing)\s+version \d+)/g),
     ],
     [],
