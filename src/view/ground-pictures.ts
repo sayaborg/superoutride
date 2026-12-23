@@ -334,71 +334,55 @@ function markSpan(from: number, to: number): void {
   edges[to]!--;
 }
 
-/** The column of `across`'s row that pixel `x`'s logical centre meets, an edge the greater's; any whole number. */
-const columnAt = (x: number, k: number) => Math.floor((pixelCentre(x, k) - across.left) / across.scaleX);
-
-/** The pixels of `[x0, x1)` that meet columns `[start, end)` of `across`'s row, as `[from, to)`. */
-function runPixels(start: number, end: number, x0: number, x1: number, k: number): [number, number] {
+/** Mark (`markSpan`) the pixels within `[0, width)` that meet columns `[start, end)`, endless or not, of `across`'s row. */
+function markColumns(start: number, end: number, width: number, k: number): void {
   const { left, scaleX } = across,
     turned = scaleX < 0;
-  const from = pixelFrom(turned ? end : start, left, scaleX, k, x0, x1);
-  return [from, pixelFrom(turned ? start : end, left, scaleX, k, from, x1)];
+  const from = pixelFrom(turned ? end : start, left, scaleX, k, 0, width),
+    to = pixelFrom(turned ? start : end, left, scaleX, k, from, width);
+  if (from < to) markSpan(from, to);
 }
 
 /**
- * Mark (`markSpan`) the pixels within `[0, width)` of a shadow's texel row `across` that meet an opaque texel. A frame continuing sideways as its picture, `pictureWidth` texels wide and its first column the frame's,
- * does (`extend`) reaches the frame's edge: its picture's outermost columns on a side repeat outward, and a pixel meets an
- * opaque texel when the frame's own does or any repetition's of those columns' part of it (on the left the frame's first
- * `left` columns and as many more as it is wider than its picture, on the right its columns from the picture's last
- * `right` on), so a wider frame (a shadow) reaches its neighbour's.
+ * Mark (`markColumns`) columns `[start, end)` moved by `step`, by twice `step` and so on to the display's edge. As wide
+ * as the step or wider, they leave no gap and are one endless run.
  */
-function markFrameRow({ frame, extend, pictureWidth }: GroundShadow, width: number, k: number): void {
-  const { row, left, scaleX } = across;
-  const [x0, x1] = texelRowPixels(frame.width, extend, left, scaleX, k, width);
-  if (extend === null) {
-    const { pattern } = frame;
-    for (let r = pattern.firstRun(row), last = pattern.firstRun(row + 1); r < last; r++) {
-      const [from, to] = runPixels(pattern.runStart(r), pattern.runEnd(r), x0, x1, k);
-      if (from < to) markSpan(from, to);
-    }
+function markRepeats(start: number, end: number, step: number, width: number, k: number): void {
+  if (end - start >= Math.abs(step)) {
+    if (step < 0) markColumns(-Infinity, end + step, width, k);
+    else markColumns(start + step, Infinity, width, k);
     return;
   }
-  // Continuing sideways: pixel by pixel, a run of pixels meeting one texel reading it once.
-  const base = row * frame.width,
-    spread = frame.width - pictureWidth;
-  const opaqueAt = (column: number) =>
-    column >= 0 && column < frame.width && frame.pattern.indexAt(base + column) !== 0;
-  let start = -1,
-    read = NaN,
-    opaque = false;
-  for (let x = x0; x < x1; x++) {
-    const texel = columnAt(x, k);
-    if (texel !== read) {
-      read = texel;
-      opaque = opaqueAt(texel);
-      // The repetitions `j` units outward whose part of the frame holds the texel.
-      const { left: l, right: r } = extend;
-      if (l)
-        for (let j = Math.max(1, Math.ceil(-texel / l)), c = texel + j * l; !opaque && c < l + spread; c += l)
-          opaque = opaqueAt(c);
-      if (r) {
-        const from = pictureWidth - r;
-        for (
-          let j = Math.max(1, Math.ceil((texel - frame.width + 1) / r)), c = texel - j * r;
-          !opaque && c >= from;
-          c -= r
-        )
-          opaque = opaqueAt(c);
-      }
-    }
-    if (opaque) {
-      if (start < 0) start = x;
-    } else if (start >= 0) {
-      markSpan(start, x);
-      start = -1;
-    }
+  // The display's edges in columns, and the moves that bring the run to each.
+  const { left, scaleX } = across,
+    edgeA = -left / scaleX,
+    edgeB = (width / k - left) / scaleX;
+  const a = (Math.min(edgeA, edgeB) - end) / step,
+    b = (Math.max(edgeA, edgeB) - start) / step;
+  for (let i = Math.max(1, Math.floor(Math.min(a, b))), last = Math.ceil(Math.max(a, b)); i <= last; i++)
+    markColumns(start + i * step, end + i * step, width, k);
+}
+
+/**
+ * Mark (`markSpan`) the pixels within `[0, width)` that meet an opaque texel of a shadow's texel row `across`. One
+ * continuing sideways as its picture, `pictureWidth` texels wide and its first column the frame's, does (`extend`)
+ * repeats outward its picture's outermost columns on a side with what the frame has beyond the picture, so a frame wider
+ * than its picture reaches its neighbour's: on the left its first `left` columns and as many more as it is wider, on the
+ * right its columns from the picture's last `right` on.
+ */
+function markFrameRow({ frame, extend, pictureWidth }: GroundShadow, width: number, k: number): void {
+  const { pattern } = frame,
+    { row } = across,
+    { left = 0, right = 0 } = extend ?? {};
+  const leftEnd = left + frame.width - pictureWidth,
+    rightStart = pictureWidth - right;
+  for (let r = pattern.firstRun(row), last = pattern.firstRun(row + 1); r < last; r++) {
+    const start = pattern.runStart(r),
+      end = pattern.runEnd(r);
+    markColumns(start, end, width, k);
+    if (left && start < leftEnd) markRepeats(start, Math.min(end, leftEnd), -left, width, k);
+    if (right && end > rightStart) markRepeats(Math.max(start, rightStart), end, right, width, k);
   }
-  if (start >= 0) markSpan(start, x1);
 }
 
 /**
