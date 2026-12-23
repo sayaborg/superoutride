@@ -30,12 +30,18 @@ test('a source file named in a document or a comment is in the repository', () =
   );
 });
 
-test('a command named in a document or a comment is a script of the package', () => {
+test('a command named in a document or a comment is a script of the package, and the guide lists every script', () => {
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
   const named = found(/npm run ([\w:-]+)/g);
   assert.ok(named.length > 0);
   assert.deepEqual(
     named.filter(({ name }) => !(name in scripts)),
+    [],
+  );
+  const guide = readFileSync('docs/development.md', 'utf8');
+  const listed = guide.slice(guide.indexOf('\n## Commands'), guide.indexOf('\n### Driving scenarios'));
+  assert.deepEqual(
+    Object.keys(scripts).filter((name) => !new RegExp(`\`npm (run )?${name}[ \`]`).test(listed)),
     [],
   );
 });

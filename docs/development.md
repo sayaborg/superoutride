@@ -5,25 +5,38 @@ series](authoring.md) says which command follows which.
 
 ## Commands
 
-| Command                       | Purpose                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| `npm ci`                      | Install locked dependencies                                             |
-| `npm run check`               | Lint, format, strict type checks, dependencies, links and sprites       |
-| `npm run check:static`        | `check` without the product type check, which `npm test`'s build does   |
-| `npm run drift-evaluation`    | Drive the drift style alone on a course's line; CI does not run it      |
-| `npm run lint`                | Lint source, tests and tools                                            |
-| `npm run format`              | Format maintained files                                                 |
-| `npm run format:check`        | Check formatting; `content/` JSON has its own layout owner              |
-| `npm run check:links`         | Check the Markdown's relative links and their headings' fragments       |
-| `npm run check:sprites`       | Check that course images are their sources' imports, byte for byte      |
-| `npm run build`               | Clear dist, check and bundle the game, build tools and generate content |
-| `npm test`                    | All checks, build, startup and screens smoke and driving scenarios      |
-| `npm run pictures -- <ID>`    | Generate a vehicle's sprite set from its recipe                         |
-| `npm run check:models`        | Check that every model a recipe names is still kept; CI does not run it |
-| `npm run vehicle-validation`  | Measure catalog vehicles on a flat straight; alters no vehicle data     |
-| `npm run hud-tiles`           | Draw the HUD part tiles and pictures into the text tiles                |
-| `npm run skies`               | Draw the course skies that have sources into course images              |
-| `python3 -m http.server 8000` | Serve the checkout, game and tools                                      |
+The commands stand in four works, as `package.json` lists them.
+
+| Work                    | Command                          | Purpose                                                                                               |
+| ----------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Making and looking      | `npm run course -- <command>`    | [Check, draw and edit one course](#course-commands)                                                   |
+|                         | `npm run measure -- <command>`   | [Measure what a course or a vehicle leaves out of date](#measured-products)                           |
+|                         | `npm run sprite -- <command>`    | [Make course images from their sources](#sprite-command)                                              |
+|                         | `npm run pictures -- <ID>`       | [Make a vehicle's sprite set from its recipe](#pictures-command)                                      |
+|                         | `npm run hud-tiles`              | [Draw the HUD part tiles and pictures into the text tiles](#hud-tiles-command)                        |
+|                         | `npm run screen-pictures`        | [Draw the series' and the front end's pictures](#screen-pictures-command)                             |
+|                         | `npm run skies`                  | [Draw the course skies that have sources into course images](#skies-command)                          |
+|                         | `npm run field-runs`             | [Drive a field on every course](#field-runs); CI does not run it                                      |
+|                         | `npm run drift-evaluation`       | Drive the drift style alone on a course's line; CI does not run it                                    |
+|                         | `npm run vehicle-validation`     | [Measure catalog vehicles on a flat straight](#vehicle-validation); alters no vehicle data            |
+|                         | `npm run check:models`           | [Check that every model a recipe names is still kept](#pictures-command); CI does not run it          |
+|                         | `python3 -m http.server 8000`    | Serve the checkout: the game and the [course viewer](#course-viewer)                                  |
+| Building and publishing | `npm ci`                         | Install locked dependencies                                                                           |
+|                         | `npm run build`                  | Clear dist, check and bundle the game, build tools and generate content                               |
+|                         | `npm test`                       | All checks, build, startup and screens smoke and driving scenarios                                    |
+|                         | `npm run test:scenarios`         | The [driving scenarios](#driving-scenarios) alone, after a build                                      |
+|                         | `npm run check`                  | Lint, format, strict type checks, dependencies, links and sprites                                     |
+|                         | `npm run check:static`           | `check` without the product type check, which `npm test`'s build does                                 |
+|                         | `npm run lint`                   | Lint source, tests and tools                                                                          |
+|                         | `npm run format`                 | Format maintained files                                                                               |
+|                         | `npm run format:check`           | Check formatting; `content/` JSON has its own layout owner                                            |
+|                         | `npm run check:dependencies`     | Check the layers' and the tool directories' [boundaries](architecture.md#layer-boundaries)            |
+|                         | `npm run check:links`            | Check the Markdown's relative links and their headings' fragments                                     |
+|                         | `npm run check:sprites`          | Check that course images are their sources' imports, byte for byte                                    |
+| Keeping the originals   | `npm run road-data -- <command>` | [Raise the originals' courses again from their ROMs, or check them](#road-data-commands)              |
+|                         | `npm run contact-explosion`      | [Make the contact explosion from its original](#road-data-commands)                                   |
+|                         | `npm run build:originals`        | [Build with an original's own voices and effects](#local-originals)                                   |
+| Research                | `npm run research -- <command>`  | [Read an original's ROMs for what is not yet known](#research-tools); nothing the game ships needs it |
 
 ### Driving scenarios
 
