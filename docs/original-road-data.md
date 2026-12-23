@@ -715,9 +715,9 @@ its records draw (`arcPlan`, `arc-plan`) (K, 2026-11-09):
   that never meets P again keeps its own arcs. Where its table's record that meets P again departs beyond the limits
   from what its record before reaches, it jumps back onto P (CISCO HEAT's first road): it keeps its own arcs over the
   parting, its miss not spread, its plan starting again from that record, how far it jumps reported, and a Section is
-  cut there (K, 2026-11-09). Where the two start apart, the second is laid from its own first point and heading, in the
+  cut there (K, 2026-11-09); short of there, where it lies abreast of P past its end, its last arc goes on. Where the two start apart, the second is laid from its own first point and heading, in the
   tables' plane as P is, its miss where they first meet spread the same way. Its lateral at a station of P is taken
-  across P, and is refused where it heads more than 60° from P (a road that leaves).
+  across P, and is refused where it heads more than 60° from P (a road that leaves) or is not found abreast of P there.
 - **Streets crossing at a turn** (`crossingStreets`; CISCO HEAT's crossings): the two straight lines a turn of P's
   turns between, each running on through the point where they meet, abreast of the turn's middle: the one P leaves and
   the one it takes. A line at any offset across either is taken at a station of P across P as a second road's, and is
