@@ -305,24 +305,38 @@ async function expandCourseStrips(
     `Far colors begin at more than ${COURSE_DOCUMENT_LIMITS.farColors} distances`,
     'resource_limit',
   );
-  // A layer's colors at `depth` as the Strips end any change (`to`), and as they begin it (`from`) where a pair differs.
-  const read = (pieces: readonly StripPiece<PieceColor>[], depth: number) => {
-    const at = (end: keyof StripColorPair): StripPiece[] =>
-      pieces.map((piece) => {
-        const color = colorAt(piece.value, depth);
-        return Object.freeze({ ...piece, value: color !== null && typeof color === 'object' ? color[end] : color });
-      });
-    return { pieces: at('to'), fromPieces: pairs.length ? at('from') : null };
-  };
   // Without far colors every Strip is drawn as one layer; with them, the ground at each band, and the rest over it.
-  return beyonds.length
-    ? {
-        over: read(over, 0),
-        under: [0, ...beyonds].map((beyond) => ({ beyond, ...read(ground, beyond) })),
-        pairs,
-        materials: materialPieces,
-      }
-    : { over: read(colored, 0), under: [], pairs, materials: materialPieces };
+  return {
+    over: beyonds.length ? over : colored,
+    under: beyonds.length ? ground : [],
+    bands: beyonds.length ? [0, ...beyonds] : [],
+    pairs,
+    materials: materialPieces,
+  };
+}
+
+/**
+ * A layer's ground at `depth` metres ahead of the camera: as its Strips end any change (`color`), and as they begin it
+ * (`colorFrom`), null where no Strip's color there changes.
+ */
+async function compileLayer(
+  length: number,
+  layer: readonly StripPiece<PieceColor>[],
+  depth: number,
+  path: string,
+  budget: StripBudget,
+  slices: WorkSlices,
+): Promise<Pick<StripDepthGround, 'color' | 'colorFrom'>> {
+  const colors = layer.map(({ value }) => colorAt(value, depth));
+  const at = (end: keyof StripColorPair) => {
+    const pieces = layer.map((piece, i): StripPiece => {
+      const color = colors[i]!;
+      return Object.freeze({ ...piece, value: color !== null && typeof color === 'object' ? color[end] : color });
+    });
+    return compileStripGround(length, pieces, path, budget, slices);
+  };
+  const changes = colors.some((color) => color !== null && typeof color === 'object' && color.from !== color.to);
+  return { color: await at('to'), colorFrom: changes ? await at('from') : null };
 }
 
 /**
@@ -342,29 +356,23 @@ export async function compileCourseStrips(
   const { length } = plan;
   const {
     over,
-    under: bands,
+    under: ground,
+    bands,
     pairs,
     materials: materialPieces,
   } = await expandCourseStrips(elements, length, path, resolve, lines, materials, budget, slices);
-  const color = await compileStripGround(length, over.pieces, path, budget, slices);
-  const colorFrom = over.fromPieces && (await compileStripGround(length, over.fromPieces, path, budget, slices));
+  const layer = (pieces: readonly StripPiece<PieceColor>[], depth: number) =>
+    compileLayer(length, pieces, depth, path, budget, slices);
+  const drawn = await layer(over, 0);
   const under: StripDepthGround[] = [];
-  for (const { beyond, pieces, fromPieces } of bands)
-    under.push(
-      Object.freeze({
-        beyond,
-        color: await compileStripGround(length, pieces, path, budget, slices),
-        colorFrom: fromPieces && (await compileStripGround(length, fromPieces, path, budget, slices)),
-      }),
-    );
+  for (const beyond of bands) under.push(Object.freeze({ beyond, ...(await layer(ground, beyond)) }));
   // The table as written is checked and read for its clips: the Section spends on the table it keeps.
   const written = await compileStripMaterial(length, materialPieces, path, createStripBudget(), slices);
   validateMaterialContinuity(written, path);
   const clips = clearanceClips(plan, written);
   if (!clips.length) budget.spend('stripSlabs', written.slabs.length, path, "The Section's resolved Strip slabs");
   return Object.freeze({
-    color,
-    colorFrom,
+    ...drawn,
     under: Object.freeze(under),
     pairs: Object.freeze(pairs),
     material: clips.length

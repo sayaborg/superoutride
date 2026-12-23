@@ -574,7 +574,7 @@ route laterals −1 and 1, xL then to the right of xR, so a boundary belongs to 
 A Section with far colors is two layers: its ground beneath (`CompiledSection.appearance.under`), compiled from 0 and from each
 distance where a far color begins, and its other Strips (`color`). A row reads the ground of the last distance its depth
 (metres ahead of the camera along the route) reaches, then the other Strips over it; each layer is read alike, and the
-ground shows where the Strips over it are transparent. Within a change of sky a layer with color pairs reads its old
+ground shows where the Strips over it are transparent. Within a change of sky a layer whose colors change reads its old
 colors' point and its new colors' and mixes them by the share at the row's station: each RGB555 channel decoded through
 the common linear-sRGB channel table, mixed in linear light and rounded to RGB555 once; the two points share their
 transparency, and where rounding of their edges parts them the opaque one's color is drawn. Transparent pixels leave the
