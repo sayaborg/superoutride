@@ -52,8 +52,8 @@ export interface SpawnedRun {
 
 /** Placement `p` put out by record `record`, as what it is. */
 function spawnedThing(thing: TopSpeedReads['art']['thing'], p: TopSpeedPlacement, record: number): SpawnedThing {
-  const shown = thing(p.index).leftVariant && p.lateral < P ? p.index + 1 : p.index;
-  const { curve, pieces } = thing(shown);
+  const named = thing(p.index);
+  const { index: shown, curve, pieces } = named.leftVariant && p.lateral < P ? thing(p.index + 1) : named;
   const spawned: Spawned = {
     record,
     ahead: p.ahead,
@@ -71,7 +71,7 @@ function spawnedThing(thing: TopSpeedReads['art']['thing'], p: TopSpeedPlacement
   if (!pieces.length) return p.hit ? { ...spawned, kind: 'post', hit: p.hit } : { ...spawned, kind: 'empty' };
   if (curve !== STANDING_CURVE) return { ...spawned, kind: 'unread' };
   if (p.mouth) return { ...spawned, kind: 'mouth', side: p.mouth };
-  return { ...spawned, kind: 'standing', hit: p.hit, line: thing(p.index).line };
+  return { ...spawned, kind: 'standing', hit: p.hit, line: named.line };
 }
 
 /**
@@ -114,10 +114,11 @@ export function postsOf(things: readonly SpawnedThing[]) {
   const standing = things.filter((t) => t.kind === 'standing');
   const posts = new Map<StandingThing, PostThing[]>();
   for (const post of things.filter((t) => t.kind === 'post')) {
-    const gate = standing.find(
+    const [gate, another] = standing.filter(
       (t) => t.record === post.record && t.ahead === post.ahead && t.lateral < P !== post.lateral < P,
     );
-    if (!gate) throw contractUnmet(`TOP SPEED's hit of no picture at record ${post.record} has no thing across P`);
+    if (!gate || another)
+      throw contractUnmet(`TOP SPEED's hit of no picture at record ${post.record} has no one thing across P`);
     posts.set(gate, [...(posts.get(gate) ?? []), post]);
   }
   return posts;

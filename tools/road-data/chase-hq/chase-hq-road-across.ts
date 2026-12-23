@@ -276,12 +276,11 @@ export function roadNotTaken(
   const drawn = Math.ceil((positions * POSITION_METRES) / RECORD_METRES - 1e-9);
   if (sections.slice(fork, fork + drawn).some((s) => s !== sections[fork]))
     throw romDiffers("A road not taken's camera passes from one section to another");
-  const lanes = maskLanes(scale, sub);
   const changes = maskChanges(scale, sub, other);
-  const widths = laneWidths(lanes, 0, changes.first, changes.changes, []);
+  const widths = laneWidths(changes.lanes, 0, changes.first, changes.changes, []);
   const width = (k: number, s: number) => {
     const pieces = widths[k]!.pieces;
-    return ([...pieces].reverse().find((p) => p.from <= s + 1e-9) ?? pieces[0]!).width(s);
+    return (pieces.filter((p) => p.from <= s + 1e-9).at(-1) ?? pieces[0]!).width(s);
   };
   const sign = sub[sides + sections[fork]!] === 0 ? 1 : -1;
   return {

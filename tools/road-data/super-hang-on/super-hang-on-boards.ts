@@ -21,24 +21,26 @@ export interface PictureUse {
 }
 
 /**
- * A picture's image name: `shangon-<sprite>` for a size list the sprites' table names (the lowest such sprite, three
+ * A picture's image name by the sprites' table of `main`: `shangon-<sprite>` for a size list the sprites' table names (the lowest such sprite, three
  * digits), else `shangon-frame-<address>`; then whether mirrored.
  */
-export function pictureName(main: Uint8Array, use: Pick<PictureUse, 'list' | 'mirrored'>): string {
-  let sprite = -1;
-  for (let s = 0; s < SPRITE_COUNT && sprite < 0; s++) if (spriteList(main, s) === use.list) sprite = s;
-  const shown = sprite >= 0 ? String(sprite).padStart(3, '0') : `frame-${use.list.toString(16)}`;
-  return drawnName(`shangon-${shown}`, use.mirrored);
+export function pictureNames(main: Uint8Array) {
+  const lists = Array.from({ length: SPRITE_COUNT }, (_, sprite) => spriteList(main, sprite));
+  return ({ list, mirrored }: Pick<PictureUse, 'list' | 'mirrored'>): string => {
+    const sprite = lists.indexOf(list);
+    const shown = sprite >= 0 ? String(sprite).padStart(3, '0') : `frame-${list.toString(16)}`;
+    return drawnName(`shangon-${shown}`, mirrored);
+  };
 }
 
 /**
  * The pictures `uses` need, at `pixel` metres a pixel of their largest size (`drawScales`): one a size list and
- * mirroring (`pictureName`), carrying every palette it is shown in (the lowest its default), from its largest size's
+ * mirroring (`pictureNames`), carrying every palette it is shown in (the lowest its default), from its largest size's
  * pixels by chosen lines, with its width in metres. Its pen 10 is a color, as its hardware shades no pen
  * (`SHADOW_PALETTE`); its base point the middle of its bottom edge.
  */
 export function superHangOnPictures(main: Uint8Array, words: Uint16Array, uses: readonly PictureUse[], pixel: number) {
-  return [...Map.groupBy(uses, (use) => pictureName(main, use))]
+  return [...Map.groupBy(uses, pictureNames(main))]
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([name, group]) => {
       const [first] = group as [PictureUse];

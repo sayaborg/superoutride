@@ -178,6 +178,10 @@ export function sectionStrips(
       const onBase = (k: number) =>
         k > 0 && k < runs.length - 1 && runs[k]!.clear === clear && runs[k]!.colors[0] !== null;
       const base = mostCommon(runs.filter((_, k) => onBase(k)));
+      // Its runs whose material is not the one beneath, laying no band of their own.
+      const bare = runs.map(
+        (run, k) => base !== null && onBase(k) && !laysOwnBand(run.colors, base.colors) && run.ground !== base.ground,
+      );
       return runs.flatMap(({ run, colors, ground, left, right, clear: isClear }, k) => {
         if (isClear !== clear) return [];
         if (base && onBase(k)) {
@@ -187,14 +191,10 @@ export function sectionStrips(
           const beneath = onBase(k - 1) ? [] : band(base.colors, base.ground, left, runs[last]!.right);
           // Its material where it is not the one beneath: on its own band where it lays one, else laid alone, once
           // over each run of neighbours of that material that lay none.
-          const bare = (j: number) =>
-            onBase(j) &&
-            !laysOwnBand(runs[j]!.colors, base.colors) &&
-            runs[j]!.ground === ground &&
-            ground !== base.ground;
+          const joins = (j: number) => bare[j] && runs[j]!.ground === ground;
           let end = k;
-          while (bare(k) && bare(end + 1)) end++;
-          const grounding = !bare(k) || bare(k - 1) ? [] : [whole(left, runs[end]!.right, null, ground)];
+          if (joins(k) && !joins(k - 1)) while (joins(end + 1)) end++;
+          const grounding = !joins(k) || joins(k - 1) ? [] : [whole(left, runs[end]!.right, null, ground)];
           return [
             ...beneath,
             ...grounding,

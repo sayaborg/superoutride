@@ -15,8 +15,6 @@ const SPRITES = 0x11ed2;
 const PALETTES = 0x14ed8;
 const EXTENTS = 0x1212a;
 const START_OBJECTS = 0x2b6e;
-/** A sprite lists five sizes, the largest first. */
-const SIZES = 5;
 
 /** A size at `a`: {word width, word height, word words a row, word bank (its low byte), word offset}. */
 const sizeAt = (main: Uint8Array, a: number): SpriteSize => ({
@@ -26,16 +24,11 @@ const sizeAt = (main: Uint8Array, a: number): SpriteSize => ({
   bank: main[a + 7]! & 3,
   offset: word(main, a + 8),
 });
-/** A size list at `address`: five sizes, one after another. */
-const sizesAt = (main: Uint8Array, address: number) =>
-  Array.from({ length: SIZES }, (_, k) => sizeAt(main, address + 10 * k));
-/** Sprite `index`'s sizes: the long at 0x11ED2 + index × 4 is its size list. */
-export const spriteSizes = (main: Uint8Array, index: number) => sizesAt(main, long(main, SPRITES + 4 * index));
-/** A frame's size: the 10 bytes at `address`, as a size list's first. */
-export const frameSize = (main: Uint8Array, address: number) => sizeAt(main, address);
-/** A family's sizes: the longs at its address point at them, as many as it has. */
+/** A family's size `k`: the longs at its address point at them, as many as it has. */
+const familySize = (main: Uint8Array, family: Family, k: number) => sizeAt(main, long(main, family.address + 4 * k));
+/** A family's sizes. */
 export const familySizes = (main: Uint8Array, family: Family) =>
-  Array.from({ length: family.sizes }, (_, k) => sizeAt(main, long(main, family.address + 4 * k)));
+  Array.from({ length: family.sizes }, (_, k) => familySize(main, family, k));
 
 /** Palette `index`'s 16 colors as RGB555: the words at 0x14ED8 + index × 32. */
 export const spritePalette = (main: Uint8Array, index: number) => readColors(main, PALETTES + 32 * index, 16).rgb555;
@@ -339,14 +332,19 @@ function routineFamily(main: Uint8Array, routine: number, { loops }: JudgedRouti
   return { address, sizes, nearest: 15, fractions: stripFractions(sizes) };
 }
 
-/** The largest size an object shows: its frame's, its family's nearest, or its sprite's first. */
+/**
+ * The largest size an object shows: its frame's, the 10 bytes at its address; its family's nearest; or its sprite's,
+ * the first of the five, largest first, of the size list the long at 0x11ED2 + its number × 4 names.
+ */
 export function objectSize(
   { main, routine }: ObjectReads,
   use: { readonly sprite: number; readonly routine: number; readonly frame?: number },
 ): SpriteSize {
-  if (use.frame !== undefined) return frameSize(main, use.frame);
+  if (use.frame !== undefined) return sizeAt(main, use.frame);
   const { family } = routine(use.routine);
-  return family === undefined ? spriteSizes(main, use.sprite)[0]! : familySizes(main, family)[family.nearest]!;
+  return family === undefined
+    ? sizeAt(main, long(main, SPRITES + 4 * use.sprite))
+    : familySize(main, family, family.nearest);
 }
 
 /**

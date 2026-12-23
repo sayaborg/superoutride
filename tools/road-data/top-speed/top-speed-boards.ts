@@ -302,9 +302,9 @@ export function topSpeedBands(
  */
 export function waterColors(art: TopSpeedArt, index: number): readonly number[] {
   return art.pieces(index).map((p) => {
-    const counts = new Map<number, number>();
-    for (const pen of p.pens) if (pen) counts.set(pen, (counts.get(pen) ?? 0) + 1);
-    const pen = [...counts].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-    return art.palettes(p.palette)[pen]!;
+    const palette = art.palettes(p.palette),
+      counts = new Map<number, number>();
+    for (const pen of p.pens) if (pen) counts.set(palette[pen]!, (counts.get(palette[pen]!) ?? 0) + 1);
+    return [...counts].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
   });
 }
