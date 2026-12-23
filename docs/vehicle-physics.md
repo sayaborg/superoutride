@@ -139,6 +139,16 @@ rear: `rideFrequency` 1.5 Hz, `dampingRatio` 0.4 and `qTravel` 0.3 m, so vehicle
 of mass alone. Pitch is how the player controls the body's attitude, so the values are soft and lightly damped to make
 its motion visible. Each vehicle keeps its own fields, so vehicles may differ again later.
 
+A vehicle stands on its springs. Pitched by `a`, its contacts go `a` times their reach below the centre of mass under
+it, so its weight tips it on; the springs right it. With `L` the wheelbase, and each station's static load `W`, spring rate
+`k` and reach `r` (the centre of mass's height and `qStatic`), compilation requires
+
+```text
+(W_f*r_f + W_r*r_r)/L^2 * (1/k_f + 1/k_r) < 1
+```
+
+and names `desiredCgHeight` where it does not hold. The delivered vehicles lie far below it.
+
 ### Suspension stability
 
 A vehicle model admits explicit integration of each station's suspension at its substep `h`. For each
@@ -833,7 +843,7 @@ a name. Vehicle IDs are not names: they stay as authored, since records and sett
 
 Vehicle numerical domains and cross-field relationships are those of vehicle, suspension and
 powertrain compilation: positive mass/inertia/geometry, finite nonnegative brakes/drag/damping,
-front drive fraction in [0,1], feasible static suspension compression and ordered gear/torque data, with 1 to 9 forward
+front drive fraction in [0,1], feasible static suspension compression, a vehicle that stands on its springs, and ordered gear/torque data, with 1 to 9 forward
 gears, each one digit on the HUD.
 A vehicle's top-gear redline road speed, `redlineRpm * 2π/60 / (top gear ratio * finalDriveRatio)` times the
 larger rolling radius among its driven wheels (front when the front drive fraction is above 0, rear when it is

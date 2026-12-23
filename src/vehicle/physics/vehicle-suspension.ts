@@ -54,6 +54,16 @@ export function compileSuspensionStation(
 }
 
 /**
+ * The moment by which the vehicle's weight tips it over as it pitches, its contacts going under the centre of mass by their
+ * reach below it, over the one by which its springs right it. A vehicle stands only below 1.
+ */
+export function tippingRatio(front: CompiledContactStation, rear: CompiledContactStation): number {
+  const wheelbase = front.forwardOffset - rear.forwardOffset;
+  const tipping = front.suspension.staticLoad * front.freeReachDown + rear.suspension.staticLoad * rear.freeReachDown;
+  return (tipping / wheelbase ** 2) * (1 / front.suspension.springRate + 1 / rear.suspension.springRate);
+}
+
+/**
  * Explicit substep stability of one station's suspension, evaluated in isolation (no pitch coupling) on the
  * static-load mass m = W/g: h^2*k/m + 2*h*c/m, equal to (w*h)^2 + 4*z*w*h. Stable below 4.
  */

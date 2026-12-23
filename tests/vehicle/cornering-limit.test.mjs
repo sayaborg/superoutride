@@ -2,12 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { compileVehicleDefinitions, loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { retuneVehicleMechanics } from '../../src/vehicle/definition-document.js';
 import { loadVehicleSpriteFacts } from '../../src/content/vehicle-sprite-index.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { createVehicleModel } from '../../src/vehicle/physics/vehicle-model.js';
 import { VEHICLE_GRAVITY } from '../../src/vehicle/physics/vehicle-state.js';
 import { createVehicleLimits } from '../../src/vehicle/vehicle-limits.js';
+import { createVehicle, updateVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
+import { createSteeringRule, driverSteering } from '../../src/vehicle/steering-rule.js';
+import { flatWorld } from './flat-world.mjs';
 import { SIM_DT } from '../../src/race/fixed-step.js';
 
 const content = await readDeliveredContent();
@@ -85,4 +89,50 @@ test('a vehicle brakes on both axles', async () => {
     assert.equal(ok, false, field);
     assert.equal(diagnostics[0].path, `/${field}`);
   }
+});
+
+/** The TESTAROSSA as `change` changes its document: its model and limits, or why it is refused. */
+async function changed(change) {
+  const entry = definitions.vehicles.find(({ compiledVehicle }) => compiledVehicle.id === 'TESTAROSSA');
+  const { value } = (await content.documents('vehicle')).find(({ id }) => id === 'TESTAROSSA');
+  const definition = retuneVehicleMechanics(entry, { ...value, ...change }, 'changed');
+  if (!definition.ok) return { diagnostics: definition.diagnostics };
+  const model = createVehicleModel(createRunVehicle(definition.value, definitions.driving), SIM_DT);
+  return { model, limits: createVehicleLimits(model) };
+}
+
+// Soft and short, a vehicle stands on its springs only while its centre of mass is low.
+test('every vehicle admitted stands on its springs, brakes and drives; one that would tip over is refused', async () => {
+  const seen = new Set();
+  for (const desiredCgHeight of [0.08, 0.1, 0.12, 0.13, 0.2, 0.55, 0.57, 0.8]) {
+    const { model, limits, diagnostics } = await changed({
+      desiredCgHeight,
+      frontAxle: 0.5,
+      rearAxle: 0.5,
+      frontRideFrequency: 0.75,
+      rearRideFrequency: 0.75,
+      frontDampingRatio: 0.7,
+      rearDampingRatio: 0.7,
+      frontQTravel: 0.6,
+      rearQTravel: 0.6,
+    });
+    seen.add(!diagnostics);
+    if (diagnostics) {
+      assert.deepEqual(
+        diagnostics.map(({ path }) => path),
+        ['/desiredCgHeight'],
+      );
+      continue;
+    }
+    assert.ok(limits.brakeLimit(0.8, 1, 1, 0) > 0, `brakes at ${desiredCgHeight} m`);
+    assert.ok(limits.driveLimit(10, 0.8, 1, 1, 0) > 0, `drives at ${desiredCgHeight} m`);
+    const world = flatWorld();
+    const steering = driverSteering(createSteeringRule('center', 1), model, { drive: false, brake: false });
+    const car = createVehicle(model, world, { s: 1000, l: 0, initialSpeed: 0 });
+    car.pitch = 0.002;
+    for (let step = 0; step < 10 / SIM_DT; step++)
+      updateVehicle(world, car, model, { steering: 0, throttle: false, brake: false }, steering);
+    assert.ok(Math.abs(car.pitch) < 0.002, `at ${desiredCgHeight} m it leans ${car.pitch} rad after 10 s`);
+  }
+  assert.equal(seen.size, 2);
 });
