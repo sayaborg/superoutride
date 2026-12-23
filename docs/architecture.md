@@ -142,8 +142,8 @@ One loading coverage record (`resolveLoadingCoverage`) derives the stretch's for
 vehicle standing at either end of the live window (`RUN_RULE_LIMITS.liveWindow`, 300 m of Route either way of the player,
 in which rivals and traffic drive as vehicles; [Traffic](content-and-gameplay.md#traffic)) needs. Ahead it needs the
 farther of its driver's lookahead and the farthest it sets a thing off from (`objectNearMeters`,
-[Roadside objects](content-and-gameplay.md#roadside-objects)); behind, a recovery's backtrack with the projection window
-and contact reach; and both one fixed step at the vehicle speed bound. So what a vehicle in the window plans on, and when
+[Roadside objects](content-and-gameplay.md#roadside-objects)); behind, a recovery's backtrack with the farther of the projection
+window and what lies on the road from behind (`LYING_REACH_METERS`), and contact reach; and both one fixed step at the vehicle speed bound. So what a vehicle in the window plans on, and when
 a thing starts, depend neither on who else is in the run nor on how the course is cut into Sections. The live window holds all the
 camera window the scene supplies shows: its camera distance behind the player's route position and far depth ahead,
 and how far behind the field its onlooker looks back (the far depth for a watched run's onlooker, whose cameras may look
@@ -153,7 +153,8 @@ view; a camera window beyond it (`cameraDistance + far` or `behind` above the li
 ```text
 maximumStepMeters = MAXIMUM_VEHICLE_SPEED * SIM_DT
 forwardMeters     = live window + max(driver lookahead, objectNearMeters) + maximumStepMeters
-rearMeters        = live window + recovery backtrack + projection window + contactReachMeters + maximumStepMeters
+rearMeters        = live window + recovery backtrack + max(projection window, LYING_REACH_METERS)
+                    + contactReachMeters + maximumStepMeters
 ```
 
 `MAXIMUM_VEHICLE_SPEED` is the product's 240 m/s (864 km/h) vehicle speed bound, which vehicle admission

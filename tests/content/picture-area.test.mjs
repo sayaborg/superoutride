@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { courseImageReader } from '../../tools/authoring/compile-course-images.ts';
 import { readCourseImage } from '../../src/image/sprite.ts';
+import { LYING_REACH_METERS, PICTURE_CAMERA, pictureDepthAt } from '../../src/image/picture-camera.ts';
 import { COURSE_PICTURE_AREA, PictureArea } from '../../src/image/picture-area.ts';
 import { readVehicleSpriteSet } from '../../src/vehicle/vehicle-sprite-library.ts';
 import { selectVehicleSprite, createVehiclePaletteVariant } from '../../src/vehicle/vehicle-sprite-set.ts';
@@ -38,6 +39,28 @@ test('a board is admitted by its picture and by the shadow it casts, before eith
     () => readCourseImage({ ...board('vast', 1, 1), width: 1 << 20, height: 1 << 20 }),
     refused('resource_limit', '/height'),
   );
+});
+
+test("a board's base point lies within its own width of its columns, on either side alike", () => {
+  const extended = (anchorX) => ({ ...board('wall', 8, 4), anchorX, extend: { left: 1, right: 1 } });
+  for (const anchorX of [-8, 0, 3.5, 15]) {
+    const image = readCourseImage(extended(anchorX));
+    assert.doesNotThrow(() => readCourseImage(extended(image.width - 1 - image.anchorX)));
+  }
+  // Farther out a column's number grows until adding one no longer moves it, and its repetition would never end.
+  for (const anchorX of [-8.5, 15.5, -(2 ** 54), 2 ** 54])
+    assert.throws(() => readCourseImage(extended(anchorX)), refused('invalid_numeric_domain', '/anchorX'));
+});
+
+test('a picture lies on the road at most so far beyond its base point, never to the horizon', () => {
+  const lying = (rows) => ({ ...board('puddle', 2, rows + 4), anchorY: rows - 0.5, lies: true });
+  const reach = (rows) => pictureDepthAt(-rows, PICTURE_CAMERA.distance) - PICTURE_CAMERA.distance;
+  const most = Array.from({ length: 100 }, (_, rows) => rows).findLast((rows) => reach(rows) <= LYING_REACH_METERS);
+  readCourseImage(lying(most));
+  for (const rows of [most + 1, 80, 200])
+    assert.throws(() => readCourseImage(lying(rows)), refused('invalid_value', '/anchorY'));
+  // A standing picture's rows above its base point lie nowhere.
+  readCourseImage({ ...lying(200), lies: undefined });
 });
 
 test('a set of pictures is admitted by all its texels together', () => {

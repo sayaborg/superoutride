@@ -30,7 +30,8 @@ An image stands on its bottom edge: its anchor is `(anchorX, H − 0.5)`, the he
 carries `anchorY` (texel centres, −0.5 ≤ anchorY ≤ H − 0.5), its ground line, which lies on an edge between two rows: a
 whole number less a half, so a row stands or lies whole. It is written only for a picture folding above its bottom edge:
 what lies on the ground at the original's anchor, a picture whose ground painted at its foot lies below its base, a
-roadside wall folding at the ground's row. A shadow keeps its own `anchorY`. The default anchor, which drawn pictures take, is the middle of the bottom edge, `((W − 1)/2, H − 0.5)`. An image is its full size
+roadside wall folding at the ground's row. A shadow keeps its own `anchorY`. `anchorX`
+lies on the image's own columns or within its width of them (−W ≤ anchorX ≤ 2W − 1). The default anchor, which drawn pictures take, is the middle of the bottom edge, `((W − 1)/2, H − 0.5)`. An image is its full size
 alone, `W` by `H` texels at 40 texels/m, which defines physical width; a course sprite's solid width is bounded by it,
 and its height at the same scale is the solid object's height. An image has at most 15 opaque colors, its slots 1
 through 15; equal colors can occupy distinct slots.
@@ -50,7 +51,8 @@ continue up (`invalid_value`). A band beyond a picture is its picture continuing
 repeating whole names its width). The continuation is for looks alone: a solid image's body lies within its own
 columns ([Sprites and environment](content-and-gameplay.md#sprites-and-environment)).
 `lies` is optional and only `true`: all of the image lies on the road about its anchor, drawn in its colors where it
-lies, and none of it stands ([Pictures on the road](architecture.md#pictures-on-the-road)); it is for looks alone, a picture lying on the
+lies, and none of it stands ([Pictures on the road](architecture.md#pictures-on-the-road)). Its rows reach at most
+50 m beyond its base point (`LYING_REACH_METERS`), so its base point is at most 71 rows below its top; it is for looks alone, a picture lying on the
 road no material. Neither does it cast a shadow. `terrain` is optional and only `true`: the image is the ground's own
 shape, a face between two roads a conversion raised, not a thing on the ground, and casts no shadow.
 Course sprites select one declared palette by its required name, including an explicit default name.
