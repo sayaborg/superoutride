@@ -64,7 +64,7 @@ The mechanics modules under `src/vehicle/physics/` divide by responsibility, wit
 `vehicle-state.ts` holds the shared dynamic state, the control observation, body kinematics, the plan
 coordinate observation of the state and gravity; `vehicle-surface-sampling.ts` samples the surface geometry at a
 route coordinate; `vehicle-suspension.ts` compiles contact stations and owns the spring/damper law and its
-stability check; `vehicle-contact.ts` derives and reorients contact observations, the tire frame and contact
+stability check; `vehicle-contact.ts` derives and steers contact observations, the tire frame and contact
 force and moment; `suspension-bump-stop.ts` owns the bump stop; `vehicle-model.ts` owns the substep count; and
 `vehicle-physics.ts` runs the update.
 [Content and gameplay](content-and-gameplay.md#recovery) owns recovery outside the mechanical domain.
@@ -592,7 +592,7 @@ the drive torque the requested opening would deliver (capped by TCS), and if tha
 drive holds, 12 bounded bisections of total drive torque select a feasible sampled lower endpoint;
 if zero drive also fails, the bound is zero. The nose-down side acts in the final wheel solve with
 the delivered drive torque: a failing brake request bisects one brake scale 12 times, applying ABS
-to each trial, and if zero brake also fails, brake torque is zero and `pitchFeasible=false`.
+to each trial, and if zero brake also fails, brake torque is zero.
 Protection only reduces the opening and the brake; it adds no restoring force, also when a landing
 or a step has rotated the body beyond the limit. There `h < 0` and the same inequality applies, so the drive
 bound and the brake scale fall, to zero when zero drive or zero brake still fails.
@@ -698,7 +698,7 @@ The term moves the front tire's slip only within the utilization left above `X`:
 peak and a yaw rate below the one asked for cannot raise its force, while a yaw rate above it still relieves the front
 tire.
 
-The front road-wheel angle equals `frontSteer` each substep, computed from the pre-steer state before reorienting the
+The front road-wheel angle equals `frontSteer` each substep, computed from the pre-steer state before steering the
 front contact; the integration order is unchanged. The previous angle remains in state for the next pre-steer contact
 observation, for observations and for the recovery reset to zero.
 

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
-import { evaluateVehicleWrench } from '../../src/vehicle/physics/vehicle-wrench.js';
+import { createSteadyLoads, evaluateVehicleWrench, readSteadyLoads } from '../../src/vehicle/physics/vehicle-wrench.js';
 import { TREAD_TIRE_WIDTH } from '../../src/course/surface-material.js';
 
 // Pitch protection and integration read one wrench, so every force on the body is in it once: a tire pushing a tread's
@@ -30,14 +30,9 @@ function contact(z, tread) {
   };
 }
 const wrench = (tread) => {
-  const { force, moment } = evaluateVehicleWrench(
-    vehicle,
-    body,
-    contact(1.3, tread),
-    contact(-1.3, null),
-    wheel,
-    wheel,
-  );
+  const [front, rear] = [contact(1.3, tread), contact(-1.3, null)];
+  const loads = readSteadyLoads(vehicle, body, front, rear, createSteadyLoads());
+  const { force, moment } = evaluateVehicleWrench(vehicle, body, front, rear, loads, wheel, wheel);
   return { force: { ...force }, moment: { ...moment } };
 };
 

@@ -19,7 +19,6 @@ const TIRE = compileTireCharacteristics({ grip: 2.5, stiffness: 40, slidingRatio
 const FALLING = compileTireCharacteristics({ grip: 2.5, stiffness: 40, slidingRatio: 0.85 });
 const LOAD = 4000;
 const RADIUS = 0.3;
-const residual = new Float64Array(1);
 
 /** A wheel at `vx` (m/s) and `vy`, its previous speed `omegaPrevious`, on `gripFactor`. */
 function wheel(tire, { vx = 30, vy = 0, gripFactor = 1, load = LOAD, omegaPrevious = vx / RADIUS } = {}) {
@@ -33,7 +32,6 @@ function wheel(tire, { vx = 30, vy = 0, gripFactor = 1, load = LOAD, omegaPrevio
     gripFactor,
     characteristics: tire,
     rollingResistance: 0,
-    driveTorque: 0,
     brakeTorque: 0,
     handbrakeTorque: 0,
     dt: 1 / 720,
@@ -44,7 +42,7 @@ function wheel(tire, { vx = 30, vy = 0, gripFactor = 1, load = LOAD, omegaPrevio
 function force(tire, options, omega) {
   const input = wheel(tire, { ...options, omegaPrevious: omega });
   const scratch = createTireForceScratch();
-  wheelRequiredNetTorque(input, omega, scratch, residual);
+  wheelRequiredNetTorque(input, omega, scratch);
   return { ...scratch };
 }
 const U = (vx) => Math.hypot(vx, 1);
@@ -136,18 +134,13 @@ test('the wheel residual rises with wheel speed and its root is unique, with the
         let previous = -Infinity;
         for (let k = -400; k <= 400; k++) {
           const omega = input.omegaPrevious + k * 0.25;
-          const value = wheelRequiredNetTorque(input, omega, scratch, residual);
+          const value = wheelRequiredNetTorque(input, omega, scratch);
           assert.ok(value > previous, `residual at ${omega} for ${vx}, ${vy}, ${load}`);
           previous = value;
         }
         for (const driveTorque of [-3000, 0, 800, 5000]) {
-          const solved = solveWheelOmega(
-            { ...input, driveTorque },
-            createWheelSolveResult(),
-            residual,
-            createTireForceScratch(),
-          );
-          const net = wheelRequiredNetTorque(input, solved.omega, scratch, residual);
+          const solved = solveWheelOmega(input, driveTorque, 0, createWheelSolveResult(), createTireForceScratch());
+          const net = wheelRequiredNetTorque(input, solved.omega, scratch);
           assert.ok(Math.abs(net - driveTorque) < 1e-6, `root for ${driveTorque}`);
         }
       }

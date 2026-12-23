@@ -33,6 +33,7 @@ interface TireForceResult extends TireSlip {
   readonly fall: number;
 }
 
+/** One wheel's substep: what its solve reads and no trial changes. The torques a trial varies are the solve's own. */
 export interface WheelSolveInput {
   readonly omegaPrevious: number;
   readonly inertia: number;
@@ -43,9 +44,7 @@ export interface WheelSolveInput {
   readonly gripFactor: number;
   readonly characteristics: CompiledTireCharacteristics;
   readonly rollingResistance: number;
-  /** Actual torque delivered for this substep, after any external torque protection. */
-  readonly driveTorque: number;
-  /** The pedal brake's torque on this wheel, after ABS where it acts (N m). */
+  /** The pedal brake's torque asked of this wheel (N m), before protection. */
   readonly brakeTorque: number;
   /** The handbrake's torque on this wheel, which ABS does not limit: the wheel is braked by both (N m). */
   readonly handbrakeTorque: number;
@@ -70,7 +69,6 @@ export function createTireForceScratch() {
     capacity: 0,
     theta: 0,
     fall: 1,
-    omega: 0,
   };
 }
 function createTireForceResult() {
@@ -108,11 +106,9 @@ function writeSlip(
   out.sy = -vy / referenceSpeed;
   out.referenceSpeed = referenceSpeed;
 }
-function evaluateTireForceValidated(input: WheelSolveInput, out: TireForceScratch): void {
-  const omega = out.omega,
-    referenceSpeed = out.referenceSpeed;
+function evaluateTireForce(input: WheelSolveInput, omega: number, out: TireForceScratch): void {
   if (!Number.isFinite(omega)) throw new RangeError('trial wheel speed must be finite');
-  writeSlip(omega, input.rollingRadius, input.longitudinalVelocity, input.lateralVelocity, referenceSpeed, out);
+  writeSlip(omega, input.rollingRadius, input.longitudinalVelocity, input.lateralVelocity, out.referenceSpeed, out);
   forceFromSlip(out, input.normalLoad, input.gripFactor, input.characteristics);
 }
 /** The brush's force: its bound times `H(theta)` and the fall, opposing the slip; none without load or grip. */
@@ -182,80 +178,59 @@ export function createWheelSolveResult() {
   return { omega: 0, omegaDot: 0, tire: createTireForceResult(), locked: false };
 }
 
+/** `input`'s wheel driven by `driveTorque` against `brakeTorque`, the pedal's after ABS and the handbrake's together. */
 export function solveWheelOmega(
   input: WheelSolveInput,
+  driveTorque: number,
+  brakeTorque: number,
   out: ReturnType<typeof createWheelSolveResult>,
-  residual: Float64Array,
   scratch: TireForceScratch,
 ): WheelSolveResult {
-  const {
-    omegaPrevious,
-    inertia,
-    rollingRadius,
-    normalLoad,
-    gripFactor,
-    characteristics,
-    rollingResistance,
-    driveTorque,
-    dt,
-  } = input;
-  const brakeTorque = input.brakeTorque + input.handbrakeTorque;
-  // Contact velocity and the fall are fixed throughout the scalar solve, including its final force evaluation.
-  scratch.referenceSpeed = Math.hypot(input.longitudinalVelocity, TIRE_LOW_SPEED_REGULARIZATION);
-  scratch.fall = startingFall(input, scratch);
-  scratch.omega = 0;
-  netTorqueAtOmega(input, scratch, residual);
-  const atZero = residual[0]! - driveTorque;
-  let omega: number;
-  let locked = false;
-  if (Math.abs(atZero) <= brakeTorque) {
-    omega = 0;
-    locked = brakeTorque > 0;
-  } else {
+  const { omegaPrevious, inertia, rollingRadius, normalLoad, gripFactor, characteristics, rollingResistance, dt } =
+    input;
+  beginWheelTrials(input, scratch);
+  const atZero = netTorqueAtOmega(input, 0, scratch) - driveTorque;
+  let omega = 0;
+  const held = Math.abs(atZero) <= brakeTorque;
+  if (!held) {
     const maxRoadTorque = rollingRadius * tireForceCapacity(normalLoad, gripFactor, characteristics.grip);
     const maxRollingTorque = rollingResistance * Math.max(0, normalLoad) * rollingRadius;
     const span =
       Math.abs(omegaPrevious) +
       (dt * (Math.abs(driveTorque) + brakeTorque + maxRoadTorque + maxRollingTorque)) / inertia +
       1;
-
-    if (atZero < -brakeTorque) {
-      omega = bisectMonotone(input, scratch, true, 0, span, residual);
-    } else {
-      omega = bisectMonotone(input, scratch, false, -span, 0, residual);
-    }
+    // The wheel turns the way that lowers its torque at rest, and the brake opposes it.
+    omega =
+      atZero < 0
+        ? bisectMonotone(input, driveTorque, brakeTorque, 0, span, scratch)
+        : bisectMonotone(input, driveTorque, -brakeTorque, -span, 0, scratch);
   }
 
-  scratch.omega = omega;
-  evaluateTireForceValidated(input, scratch);
+  evaluateTireForce(input, omega, scratch);
   readTireForce(scratch, out.tire);
   out.omega = omega;
   out.omegaDot = (omega - omegaPrevious) / dt;
-  out.locked = locked;
+  out.locked = held && brakeTorque > 0;
   return out;
 }
 
 /** Inverse of the SAME backward-Euler wheel equation, before the signed brake atom.
  * Fixed contact data only. A control boundary may restrict torque, never overwrite Omega.
  */
-export function wheelRequiredNetTorque(
-  input: WheelSolveInput,
-  omega: number,
-  scratch: TireForceScratch,
-  residual: Float64Array,
-): number {
-  if (!Number.isFinite(omega)) throw new RangeError('trial wheel speed must be finite');
-  scratch.referenceSpeed = Math.hypot(input.longitudinalVelocity, TIRE_LOW_SPEED_REGULARIZATION);
-  scratch.fall = startingFall(input, scratch);
-  scratch.omega = omega;
-  netTorqueAtOmega(input, scratch, residual);
-  return residual[0]!;
+export function wheelRequiredNetTorque(input: WheelSolveInput, omega: number, scratch: TireForceScratch): number {
+  beginWheelTrials(input, scratch);
+  return netTorqueAtOmega(input, omega, scratch);
 }
 
-function netTorqueAtOmega(input: WheelSolveInput, scratch: TireForceScratch, residual: Float64Array): void {
-  const omega = scratch.omega;
-  evaluateTireForceValidated(input, scratch);
-  residual[0]! =
+/** Contact velocity and the fall are fixed throughout a wheel's trials, its final force evaluation included. */
+function beginWheelTrials(input: WheelSolveInput, scratch: TireForceScratch): void {
+  scratch.referenceSpeed = Math.hypot(input.longitudinalVelocity, TIRE_LOW_SPEED_REGULARIZATION);
+  scratch.fall = startingFall(input, scratch);
+}
+
+function netTorqueAtOmega(input: WheelSolveInput, omega: number, scratch: TireForceScratch): number {
+  evaluateTireForce(input, omega, scratch);
+  return (
     (input.inertia / input.dt) * (omega - input.omegaPrevious) +
     input.rollingRadius * scratch.fx +
     rollingResistanceTorque(
@@ -264,53 +239,38 @@ function netTorqueAtOmega(input: WheelSolveInput, scratch: TireForceScratch, res
       input.normalLoad,
       input.rollingResistance,
       TIRE_LOW_SPEED_REGULARIZATION,
-    );
+    )
+  );
 }
 
-function wheelResidual(input: WheelSolveInput, scratch: TireForceScratch, positive: boolean, out: Float64Array): void {
-  netTorqueAtOmega(input, scratch, out);
-  const residual = out[0]! - input.driveTorque;
-  const brakeTorque = input.brakeTorque + input.handbrakeTorque;
-  out[0]! = positive ? residual + brakeTorque : residual - brakeTorque;
-}
-
+/**
+ * The wheel speed between `lower` and `upper` at which the net torque balances `driveTorque` against the signed
+ * `brakeTorque`. One end is standstill, whose sign the caller has; the other's is checked.
+ */
 function bisectMonotone(
   input: WheelSolveInput,
+  driveTorque: number,
+  brakeTorque: number,
+  lower: number,
+  upper: number,
   scratch: TireForceScratch,
-  positive: boolean,
-  lowerInput: number,
-  upperInput: number,
-  residual: Float64Array,
 ): number {
-  let lower = lowerInput;
-  let upper = upperInput;
-  scratch.omega = lower;
-  wheelResidual(input, scratch, positive, residual);
-  const fLower = residual[0]!;
-  scratch.omega = upper;
-  wheelResidual(input, scratch, positive, residual);
-  const fUpper = residual[0]!;
-  if (fLower > 0 || fUpper < 0) {
-    throw new Error(`wheel root bracket invalid: [${fLower}, ${fUpper}]`);
-  }
+  const far = lower === 0 ? upper : lower;
+  const atFar = netTorqueAtOmega(input, far, scratch) - driveTorque + brakeTorque;
+  if (far * atFar < 0) throw new Error(`wheel root bracket invalid: ${atFar} at ${far}`);
   for (let i = 0; i < WHEEL_BISECTION_ITERATIONS; i += 1) {
     const mid = (lower + upper) * 0.5;
-    scratch.omega = mid;
-    wheelResidual(input, scratch, positive, residual);
-    const fMid = residual[0]!;
-    if (Math.abs(fMid) < WHEEL_TORQUE_RESIDUAL_NEWTON_METERS) return mid;
-    if (fMid < 0) {
-      lower = mid;
-    } else {
-      upper = mid;
-    }
+    const residual = netTorqueAtOmega(input, mid, scratch) - driveTorque + brakeTorque;
+    if (Math.abs(residual) < WHEEL_TORQUE_RESIDUAL_NEWTON_METERS) return mid;
+    if (residual < 0) lower = mid;
+    else upper = mid;
   }
   return (lower + upper) * 0.5;
 }
 
 /**
- * Finiteness of the values that change every substep: wheel state, contact observations and torque
- * requests. Compiled station, tire, material and step values are admitted products and are not rechecked.
+ * Finiteness of the values that change every substep: wheel state, contact observations and the brake
+ * request. Compiled station, tire, material and step values are admitted products and are not rechecked.
  */
 export function validateWheelSolveInput(input: WheelSolveInput): void {
   if (!(input.brakeTorque >= 0) || !Number.isFinite(input.brakeTorque))
@@ -320,8 +280,7 @@ export function validateWheelSolveInput(input: WheelSolveInput): void {
     !Number.isFinite(input.longitudinalVelocity) ||
     !Number.isFinite(input.lateralVelocity) ||
     !Number.isFinite(input.normalLoad) ||
-    !Number.isFinite(input.gripFactor) ||
-    !Number.isFinite(input.driveTorque)
+    !Number.isFinite(input.gripFactor)
   ) {
     throw new RangeError('wheel solve inputs must be finite');
   }
