@@ -80,7 +80,7 @@ function madeRace(present, { events = [], finished = ['PLAYER'] } = {}) {
     present: present.includes(id),
     tally: { finishSeconds: finished.includes(id) ? 9 : null },
     progress: { s: 100, acceptedFinishCount: 0, next: null, status: 'FINISHED' },
-    actor: { vehicle: { course: { s: 100 } }, recovery: {} },
+    actor: present.includes(id) ? { vehicle: { course: { s: 100 } }, recovery: {} } : null,
   }));
   const rivals = present.filter((id) => id !== 'PLAYER');
   const race = {
@@ -126,6 +126,36 @@ test('after the ending nobody joins, only a finished rival leaves, and the oppon
   assert.throws(after(['PLAYER', 'RIVAL_01'], ['PLAYER', 'RIVAL_02'], ['PLAYER']), changed);
   // The opponent is another while it is still in the run.
   assert.throws(after(all, all, ['PLAYER'], 'RIVAL_02'), /the opponent changed after the ending/);
+});
+
+test('a finished rival gone by the ending or after it leaves the verdict to those still in the run', () => {
+  const all = ['PLAYER', 'RIVAL_01', 'RIVAL_02'];
+  const finished = ['PLAYER', 'RIVAL_01'];
+  const vehicle = { course: { s: 100 }, longitudinalSpeed: 0, lateralSpeed: 0 };
+  const driver = { speedCap: 50, braking: 10 };
+  // The run ends with `atEnding` in it, then `after`, RIVAL_02 having gone `travel` metres on.
+  const verdict = (atEnding, after, travel) => {
+    const { race, competitors } = madeRace(atEnding, { finished });
+    const observer = runRules({
+      scenario: { name: 'made', expect: { rivalsDrive: true } },
+      race,
+      vehicle,
+      competitors,
+      setup: { entries: [{}], driverOf: () => driver },
+    });
+    observer.step({ tick: 0, ended: true });
+    const next = madeRace(after, { finished });
+    Object.assign(race, next.race);
+    competitors.splice(0, 3, ...next.competitors);
+    observer.step({ tick: 1, ended: true });
+    next.competitors[2].actor.vehicle.course.s += travel;
+    observer.verdict();
+    return observer.evidence().rules.rivalTravel;
+  };
+  const left = ['PLAYER', 'RIVAL_02'];
+  assert.deepEqual(verdict(left, left, 5), { RIVAL_02: 5 });
+  assert.deepEqual(verdict(all, left, 5), { RIVAL_02: 5 });
+  assert.throws(() => verdict(all, left, 0), /RIVAL_02 stopped at the ending/);
 });
 
 test('a replay with one rival standing in for another, or its events in another order, is another trace', () => {

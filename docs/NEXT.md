@@ -389,6 +389,13 @@ from the choice of the way.
     of the takeover, in 2 of 49 runs with the look-ahead shifted by up to 16 ms, a rival at 25 m/s so clips the stopped
     player (about 2,330 m), pushes it 16 m on and comes to rest against it, until the safety net puts it back.
 
+## Stage AZ — The sixth audit, by principles
+
+Each part has its one line here until it ends.
+
+- AZ-1: the start and the run's progress: a vehicle is made where its place is known to hold it, and what two things
+  are apart is measured between the two.
+
 ## Stage GR — GHOST RIDERS
 
 GHOST RIDERS is made ([series](content-and-gameplay.md#series-documents)); its name, its bikes and their numbers, its
