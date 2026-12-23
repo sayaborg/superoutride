@@ -363,11 +363,13 @@ How a driver passes and avoids is [The way](content-and-gameplay.md#the-way)'s a
 - In a curve that traffic takes slower than its speed cap, short brake touches may remain. Rivals' and the player's run
   driver's brake onsets come 5 m apart (RENDEZVOUS `a`, the run driver 0.86 a second); the cause is not looked into, the
   estimate the plan's cells. K looks in DEV.
-- Vehicles alone on SUPER HANG-ON's and TURBO OUTRUN's courses recovered many times (EUROPE with the NSR500 of 1984: 33
-  times, before the vertical radii of Stage VR), and on RENDEZVOUS B's GATEWAY 2 (about 8,710 m) a racing line driver
-  slid off the line into the wall, perhaps from the grades. To be looked at again on the roads as they are now, where
-  the NSR500 still recovers 34 times on EUROPE. Rounding alone moves such a run: its steering scaled by 1 ± 1e-13, it
-  recovered 38 times in 1,344 s and 148 times in 3,159 s, against 34 in 1,420 s unscaled.
+- Vehicles alone on TURBO OUTRUN's and OUTRUN's courses still recover (the F40 of 1988 twice on SECTION 1, at 1,010 m
+  and 4,950 m, and once on SECTION 4, at 1,320 m; the TESTAROSSA once on OUTRUN B, at 7,000 m: they leave the ground
+  over crests in or just before a corner and slide or have no road left when they land, as AW-1's rest below). On OUTRUN
+  C-RIGHT and E the TESTAROSSA, its wheels on the ground, stops against something at about 11,290 m, not looked at yet,
+  and on RENDEZVOUS B's GATEWAY 2 (about 8,710 m) a racing line driver slid off the line into the wall, not looked at
+  again since. On SUPER HANG-ON's courses motorcycles recovered because they ran wide on full throttle with the front
+  wheel off the ground and braked with the rear wheel off it, not from their grades; Stage AW-4 ended both.
 
 ## Stage AW — The AI drivers, rethought
 
@@ -381,7 +383,14 @@ from the choice of the way.
 - AW-2: every driver, traffic that keeps its lanes included, goes its way along its line by the same computation.
 - AW-3: the drift driver solves the same two equations every step, without phases
   ([Drift style](content-and-gameplay.md#drift-style)).
+- AW-4: a grip driver keeps within what its vehicle gives: no force that lifts a wheel, and none its steering's lateral
+  leaves no room for ([Drivers](content-and-gameplay.md#drivers)).
+  - To look at again first: SUNDAY DRIVERS' drift drivers. Over 24 runs of 80 s their object contacts went from 97 to
+    118 and their recoveries from 19 to 27, their spins from 59 to 49.
 - AW-5: a driver's way ends where its plan stops, so the others go round one that has stopped there.
+  - Left: at the limit of its tires a vehicle comes up to 0.7 m short of the offset its way takes. In TSUKUBA's scenario
+    of the takeover, in 2 of 49 runs with the look-ahead shifted by up to 16 ms, a rival at 25 m/s so clips the stopped
+    player (about 2,330 m), pushes it 16 m on and comes to rest against it, until the safety net puts it back.
 
 ## Stage GR — GHOST RIDERS
 
@@ -712,8 +721,8 @@ Left by the stages that raised them, beside what follows:
   walls and, under an overpass, the road alone dark; a run of both programs through a tunnel and under an overpass
   would confirm them ([its chapter](top-speed-road-data.md#top-speeds-conversion)). K adjusts its scale (a lane of
   3.6 m) by driving in DEV; its grades are its original's (−21 % to +30 %), a rise table having no grade limit.
-- SUPER HANG-ON: its clock, a margin of 1.35, comes back once the grades or the motorcycles are mended and its reference
-  runs no longer fall. Its ARCADE TRIBUTE series runs its originals for now, with VFR750Rs until the GP machines are made
+- SUPER HANG-ON: its clock, a margin of 1.35, may come back, K decides: since Stage AW-4 its reference runs no longer
+  recover. Its ARCADE TRIBUTE series runs its originals for now, with VFR750Rs until the GP machines are made
   (K, 2026-11-10); its product courses, its vehicles, the turbo, sounds and race music, the mini ride-on cabinets'
   courses (their programs are encrypted), the ending's motion (its last frame alone stands; when the motion is made,
   `ENDING` is read again from the program's run), and the product's pictures drawn again.

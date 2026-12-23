@@ -29,7 +29,7 @@ export interface VehicleMotionRead extends VehicleWorldPoseRead {
 export interface VehicleDrivingRead extends VehicleMotionRead {
   readonly velocityX: number;
   readonly velocityZ: number;
-  readonly powertrain: Readonly<Pick<AutomaticPowertrainState, 'gear' | 'engineRpm'>>;
+  readonly powertrain: Readonly<Pick<AutomaticPowertrainState, 'gear' | 'engineRpm' | 'clutchLocked'>>;
   readonly tires: VehicleTireObservation;
 }
 

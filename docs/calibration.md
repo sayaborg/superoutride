@@ -156,7 +156,9 @@ it.
 with every change that alters a driver's input for the same vehicle state and the same end, whether the change is to a
 value or to that law, and with every field added to or removed from the record; a change that leaves every input the
 same keeps it. The reference driver's record, part of the reference run's and the racing line's procedure records,
-contains it. It is 12: no speed holds a curved path where the ground lifts the vehicle off, so a crest's cornering limit is the
+contains it. It is 13: a drive or braking force is at most the utilization's part of the one that lifts a wheel, the
+pedals ask no more than the limits leave the steering's lateral, and the steering reads the path's curvature half its
+own turning time ahead (Stage AW-4). Since 12, no speed holds a curved path where the ground lifts the vehicle off, so a crest's cornering limit is the
 smaller of the grip limit and the speed at which the load reaches 0 (Stage AU-4); a plan's cornering speeds are cached
 by every input they are computed from, so a plan at a place no longer depends on what its workspace read before; the plan corners at the driver's utilization of the limit itself, with no margin and no capacity
 correction; every node of the plan, the speed now included, keeps within the driver's speed cap (K, 2026-12-02); a driver whose vehicle has stood 2 s (`standingSeconds`, K's, 2026-11-13) or has not passed its farthest

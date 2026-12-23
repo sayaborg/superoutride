@@ -90,7 +90,7 @@ for (const [id, entry] of checked) {
         RADIUS - distance,
         wrapAngle(travel - tangent),
       );
-      plannedPedals(model, limits, car, (planned - v) / PLANNED_DRIVER.speedSeconds, 0, input);
+      plannedPedals(model, limits, car, (planned - v) / PLANNED_DRIVER.speedSeconds + limits.drag(v), input);
       updateVehicle(world, car, model, input, steering);
       if (tick * SIM_DT >= 8) {
         // At every step, so that a circle it only swings about is no steady one.

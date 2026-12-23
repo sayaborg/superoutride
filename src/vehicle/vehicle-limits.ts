@@ -25,7 +25,7 @@ const LOAD_TRANSFER_ITERATIONS = 12;
  * Drive is the best full-throttle wheel force over the gears (a gear whose engine speed would pass redline is not
  * available but the top gear's, up to fuel cut; below the clutch lock the slipping clutch holds the engine at its
  * maximum-torque speed), bounded by the driven axles' circles under the drive split; braking is each axle's brake
- * torque at its rolling radius, bounded by its circle. The lesser axle's circle bounds the lateral acceleration, and
+ * torque at its rolling radius, bounded by its circle; and each by the force that lifts the axle it unloads. The lesser axle's circle bounds the lateral acceleration, and
  * the tires' lateral slip drags. Drag acts as the mechanics apply it, and the wheels' rotational inertia adds to the
  * mass.
  */
@@ -50,11 +50,12 @@ export interface VehicleLimits {
   lateralLimit(utilization: number, grip: number, n: number, longitudinal: number): number;
   /**
    * m/s²: the drive force at speed `v` within the driven axles' circles at `utilization` on `grip` at load factor `n`
-   * while they carry lateral acceleration `lateral`, each axle its static share of it; a force whose load transfer
-   * leaves either axle less than that lateral is not available.
+   * while they carry lateral acceleration `lateral`, each axle its static share of it, and within `utilization` of the
+   * force whose load transfer lifts the front axle off the ground; a force whose load transfer leaves either axle less
+   * than that lateral is not available, and where no force leaves it to them, none is.
    */
   driveLimit(v: number, utilization: number, grip: number, n: number, lateral: number): number;
-  /** m/s²: the brake force at `utilization` of the brake torques within the axles' circles, as `driveLimit`. */
+  /** m/s²: the brake force at `utilization` of the brake torques, as `driveLimit`, the axle it lifts being the rear. */
   brakeLimit(utilization: number, grip: number, n: number, lateral: number): number;
   /**
    * m/s²: the drag of the tires' slip when they carry lateral acceleration `lateral` at load factor `n` on `grip`: the
@@ -167,9 +168,11 @@ export function createVehicleLimits(model: VehicleModel): VehicleLimits {
     }
     return low;
   };
+  // The force whose load transfer lifts the axle it unloads by `transfer` off the ground.
+  const lifting = (n: number, transfer: number) => Math.max(0, n) / transfer;
   const driveLimit = (v: number, utilization: number, grip: number, n: number, lateral: number) => {
     const scale = utilization * grip;
-    return transferred(drive(v), (force) => {
+    return transferred(Math.min(drive(v), utilization * lifting(n, frontTransfer)), (force) => {
       const f = front(n, force, scale, lateral),
         r = rear(n, force, scale, lateral);
       return Math.min(split > 0 ? f / split : f * Infinity, split < 1 ? r / (1 - split) : r * Infinity);
@@ -178,7 +181,7 @@ export function createVehicleLimits(model: VehicleModel): VehicleLimits {
   const brakeLimit = (utilization: number, grip: number, n: number, lateral: number) => {
     const scale = utilization * grip;
     return transferred(
-      utilization * (frontBrake + rearBrake),
+      utilization * Math.min(frontBrake + rearBrake, lifting(n, rearTransfer)),
       (force) =>
         Math.min(utilization * frontBrake, front(n, -force, scale, lateral)) +
         Math.min(utilization * rearBrake, rear(n, -force, scale, lateral)),
