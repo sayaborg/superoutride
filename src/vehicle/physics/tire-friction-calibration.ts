@@ -1,4 +1,4 @@
-import { DefinitionDomainError } from '../../core/admission.js';
+import { requireDefinition, requirePositive } from '../../core/admission.js';
 
 /**
  * A brush tire's authored values (K, 2026-11-16): its grip `mu`, the bound of its force over its load, and its
@@ -17,19 +17,14 @@ export type CompiledTireCharacteristics = Readonly<TireCharacteristics>;
 
 export function compileTireCharacteristics(input: TireCharacteristics): CompiledTireCharacteristics {
   const { grip, stiffness, slidingRatio } = input;
-  for (const field of ['grip', 'stiffness'] as const) {
-    if (!Number.isFinite(input[field]) || !(input[field] > 0))
-      throw new DefinitionDomainError(field, `${field} must be finite and > 0`);
-  }
-  if (!(slidingRatio > 0 && slidingRatio <= 1))
-    throw new DefinitionDomainError('slidingRatio', 'slidingRatio must lie in (0,1]');
+  requirePositive(input, ['grip', 'stiffness']);
+  requireDefinition(slidingRatio > 0 && slidingRatio <= 1, 'slidingRatio', 'slidingRatio must lie in (0,1]');
   return Object.freeze({ grip, stiffness, slidingRatio });
 }
 
 /** The game-wide load sensitivity `r` in [0,1); a value outside it is a domain error at `path`. */
 export function validateTireLoadSensitivity(loadSensitivity: number, path: string): number {
-  if (!(loadSensitivity >= 0 && loadSensitivity < 1))
-    throw new DefinitionDomainError(path, `${path} must lie in [0,1)`);
+  requireDefinition(loadSensitivity >= 0 && loadSensitivity < 1, path, `${path} must lie in [0,1)`);
   return loadSensitivity;
 }
 

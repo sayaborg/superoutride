@@ -405,6 +405,17 @@ export class DefinitionDomainError extends RangeError {
   }
 }
 
+/** Refuse a definition at `path` unless `condition` holds. */
+export function requireDefinition(condition: boolean, path: string, message: string): asserts condition {
+  if (!condition) throw new DefinitionDomainError(path, message);
+}
+
+/** Refuse `record` at the first of its `fields` that is not finite and above 0. */
+export function requirePositive<K extends string>(record: Readonly<Record<K, number>>, fields: readonly K[]): void {
+  for (const field of fields)
+    requireDefinition(record[field] > 0 && record[field] < Infinity, field, `${field} must be finite and > 0`);
+}
+
 /** Translate nested or derived inputs to the caller's record; unexpected failures propagate. */
 export function withDefinitionPath<T>(
   compile: () => T,

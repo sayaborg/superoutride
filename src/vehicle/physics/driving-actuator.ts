@@ -1,4 +1,4 @@
-import { DefinitionDomainError } from '../../core/admission.js';
+import { requireDefinition, requirePositive, withDefinitionPath } from '../../core/admission.js';
 import { clamp } from '../../core/math.js';
 import {
   clampSteering,
@@ -45,13 +45,11 @@ export function resetDrivingActuatorState(state: DrivingActuatorState): void {
 export function validateCompiledDrivingActuators(definition: CompiledDrivingActuators): void {
   for (const name of ['steering', 'throttle', 'brake'] as const) {
     const channel = definition[name];
-    if (!channel) throw new DefinitionDomainError(name, `${name} actuator channel is required`);
-    if (!(channel.applyRate > 0) || !Number.isFinite(channel.applyRate)) {
-      throw new DefinitionDomainError(`${name}/applyRate`, `${name} actuator apply rate must be finite and > 0`);
-    }
-    if (!(channel.releaseRate > 0) || !Number.isFinite(channel.releaseRate)) {
-      throw new DefinitionDomainError(`${name}/releaseRate`, `${name} actuator release rate must be finite and > 0`);
-    }
+    requireDefinition(Boolean(channel), name, `${name} actuator channel is required`);
+    withDefinitionPath(
+      () => requirePositive(channel, ['applyRate', 'releaseRate']),
+      (path) => `${name}/${path}`,
+    );
   }
 }
 

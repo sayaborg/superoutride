@@ -1,4 +1,4 @@
-import { DefinitionDomainError, withDefinitionPath } from '../../core/admission.js';
+import { requireDefinition, requirePositive, withDefinitionPath } from '../../core/admission.js';
 import { MAXIMUM_VEHICLE_REACH } from '../../course/course-coordinate-domain.js';
 import {
   compileAutomaticPowertrainDefinition,
@@ -140,11 +140,46 @@ export interface CompiledVehicle extends Pick<
 /** The grip balance's admitted bound: each axle keeps more than half its tire's grip and less than one and a half. */
 const GRIP_BALANCE_BOUND = 0.5;
 
+/** The station at one `end` of the vehicle, under the weight the other axle's distance gives it. */
+function compileStation(definition: VehicleDefinition, end: 'front' | 'rear'): CompiledContactStation {
+  const field = <F extends string>(name: F) => `${end}${name}` as const;
+  const { mass, frontAxle, rearAxle, desiredCgHeight } = definition;
+  const front = end === 'front';
+  const suspension = withDefinitionPath(
+    () =>
+      compileSuspensionStation(
+        (mass * VEHICLE_GRAVITY * (front ? rearAxle : frontAxle)) / (frontAxle + rearAxle),
+        definition[field('RideFrequency')],
+        definition[field('DampingRatio')],
+        definition[field('QTravel')],
+      ),
+    {
+      staticLoad: 'mass',
+      rideFrequency: field('RideFrequency'),
+      dampingRatio: field('DampingRatio'),
+      qTravel: field('QTravel'),
+    },
+  );
+  return Object.freeze({
+    id: front ? 'FRONT' : 'REAR',
+    forwardOffset: front ? frontAxle : -rearAxle,
+    track: definition[field('Track')],
+    freeReachDown: desiredCgHeight + suspension.qStatic,
+    rollingRadius: definition[field('WheelRadius')],
+    wheelInertia: definition[field('WheelInertia')],
+    maxBrakeTorque: definition[field('BrakeTorqueMax')],
+    suspension,
+  });
+}
+
 export function compileVehicle(definition: VehicleDefinition): Readonly<CompiledVehicle> {
-  if (typeof definition.id !== 'string' || definition.id.length === 0 || definition.id.trim() !== definition.id) {
-    throw new DefinitionDomainError('id', 'vehicle definition id must be a nonempty trimmed string');
-  }
-  for (const field of [
+  const { id, overallLength, overallWidth, frontDriveTorqueFraction, quadraticDrag, gripBalance = 0 } = definition;
+  requireDefinition(
+    typeof id === 'string' && id.length > 0 && id.trim() === id,
+    'id',
+    'vehicle definition id must be a nonempty trimmed string',
+  );
+  requirePositive(definition, [
     'overallLength',
     'overallWidth',
     'overallHeight',
@@ -160,41 +195,38 @@ export function compileVehicle(definition: VehicleDefinition): Readonly<Compiled
     'rearWheelInertia',
     'frontBrakeTorqueMax',
     'rearBrakeTorqueMax',
-  ] as const) {
-    if (!(definition[field] > 0) || !Number.isFinite(definition[field]))
-      throw new DefinitionDomainError(field, `${field} must be finite and > 0`);
-  }
+  ]);
   // The body, centred on the vehicle centre, contains both contact stations.
-  if (!(definition.overallLength / 2 >= Math.max(definition.frontAxle, definition.rearAxle)))
-    throw new DefinitionDomainError(
-      'overallLength',
-      'overallLength / 2 must be at least max(frontAxle, rearAxle) so the body contains both contact stations',
+  requireDefinition(
+    overallLength / 2 >= Math.max(definition.frontAxle, definition.rearAxle),
+    'overallLength',
+    'overallLength / 2 must be at least max(frontAxle, rearAxle) so the body contains both contact stations',
+  );
+  for (const field of ['frontTrack', 'rearTrack'] as const)
+    requireDefinition(
+      definition[field] >= 0 && definition[field] <= overallWidth,
+      field,
+      `${field} must be finite and lie in [0, overallWidth]`,
     );
-  for (const field of ['frontTrack', 'rearTrack'] as const) {
-    if (!(definition[field] >= 0 && definition[field] <= definition.overallWidth))
-      throw new DefinitionDomainError(field, `${field} must be finite and lie in [0, overallWidth]`);
-  }
   // The half diagonal by exactly rounded arithmetic, as every engine gives it: an identity holds it (`Math.hypot` is
   // each engine's own approximation).
-  const [halfLength, halfWidth] = [definition.overallLength / 2, definition.overallWidth / 2];
+  const [halfLength, halfWidth] = [overallLength / 2, overallWidth / 2];
   const reach = Math.sqrt(halfLength * halfLength + halfWidth * halfWidth);
-  if (!(reach <= MAXIMUM_VEHICLE_REACH))
-    throw new DefinitionDomainError(
-      'overallLength',
-      `vehicle reach ${reach.toFixed(3)} m (overallLength by overallWidth half diagonal) exceeds the ${MAXIMUM_VEHICLE_REACH} m vehicle reach bound`,
-    );
-  if (
-    !(definition.frontDriveTorqueFraction >= 0 && definition.frontDriveTorqueFraction <= 1) ||
-    !Number.isFinite(definition.frontDriveTorqueFraction)
-  ) {
-    throw new DefinitionDomainError(
-      'frontDriveTorqueFraction',
-      'vehicle front drive torque fraction must be finite and lie in [0,1]',
-    );
-  }
-  if (!(definition.quadraticDrag >= 0) || !Number.isFinite(definition.quadraticDrag)) {
-    throw new DefinitionDomainError('quadraticDrag', 'vehicle quadratic drag must be finite and >= 0');
-  }
+  requireDefinition(
+    reach <= MAXIMUM_VEHICLE_REACH,
+    'overallLength',
+    `vehicle reach ${reach.toFixed(3)} m (overallLength by overallWidth half diagonal) exceeds the ${MAXIMUM_VEHICLE_REACH} m vehicle reach bound`,
+  );
+  requireDefinition(
+    frontDriveTorqueFraction >= 0 && frontDriveTorqueFraction <= 1,
+    'frontDriveTorqueFraction',
+    'vehicle front drive torque fraction must be finite and lie in [0,1]',
+  );
+  requireDefinition(
+    quadraticDrag >= 0 && quadraticDrag < Infinity,
+    'quadraticDrag',
+    'vehicle quadratic drag must be finite and >= 0',
+  );
   const tire =
     definition.tire === undefined
       ? null
@@ -202,99 +234,46 @@ export function compileVehicle(definition: VehicleDefinition): Readonly<Compiled
           () => compileTireCharacteristics(definition.tire!),
           (path) => `tire/${path}`,
         );
-  const gripBalance = definition.gripBalance ?? 0;
-  if (!(gripBalance > -GRIP_BALANCE_BOUND && gripBalance < GRIP_BALANCE_BOUND))
-    throw new DefinitionDomainError(
-      'gripBalance',
-      `vehicle grip balance must lie in (-${GRIP_BALANCE_BOUND},${GRIP_BALANCE_BOUND})`,
-    );
+  requireDefinition(
+    gripBalance > -GRIP_BALANCE_BOUND && gripBalance < GRIP_BALANCE_BOUND,
+    'gripBalance',
+    `vehicle grip balance must lie in (-${GRIP_BALANCE_BOUND},${GRIP_BALANCE_BOUND})`,
+  );
   const powertrain = withDefinitionPath(
     () => compileAutomaticPowertrainDefinition(definition.powertrain),
     (path) => `powertrain/${path}`,
   );
   const topSpeed = topGearRedlineSpeed({ ...definition, powertrain });
-  if (!(topSpeed <= MAXIMUM_VEHICLE_SPEED))
-    throw new DefinitionDomainError(
-      `powertrain/gearRatios/${powertrain.gearRatios.length - 1}`,
-      `top-gear redline speed ${topSpeed.toFixed(1)} m/s exceeds the ${MAXIMUM_VEHICLE_SPEED} m/s vehicle speed bound`,
-    );
-
-  const wheelbase = definition.frontAxle + definition.rearAxle;
-  const frontStaticLoad = (definition.mass * VEHICLE_GRAVITY * definition.rearAxle) / wheelbase;
-  const rearStaticLoad = (definition.mass * VEHICLE_GRAVITY * definition.frontAxle) / wheelbase;
-  const frontSuspension = withDefinitionPath(
-    () =>
-      compileSuspensionStation(
-        frontStaticLoad,
-        definition.frontRideFrequency,
-        definition.frontDampingRatio,
-        definition.frontQTravel,
-      ),
-    {
-      staticLoad: 'mass',
-      rideFrequency: 'frontRideFrequency',
-      dampingRatio: 'frontDampingRatio',
-      qTravel: 'frontQTravel',
-    },
+  requireDefinition(
+    topSpeed <= MAXIMUM_VEHICLE_SPEED,
+    `powertrain/gearRatios/${powertrain.gearRatios.length - 1}`,
+    `top-gear redline speed ${topSpeed.toFixed(1)} m/s exceeds the ${MAXIMUM_VEHICLE_SPEED} m/s vehicle speed bound`,
   );
-  const rearSuspension = withDefinitionPath(
-    () =>
-      compileSuspensionStation(
-        rearStaticLoad,
-        definition.rearRideFrequency,
-        definition.rearDampingRatio,
-        definition.rearQTravel,
-      ),
-    {
-      staticLoad: 'mass',
-      rideFrequency: 'rearRideFrequency',
-      dampingRatio: 'rearDampingRatio',
-      qTravel: 'rearQTravel',
-    },
-  );
-  const frontStation: CompiledContactStation = Object.freeze({
-    id: 'FRONT',
-    forwardOffset: definition.frontAxle,
-    track: definition.frontTrack,
-    freeReachDown: definition.desiredCgHeight + frontSuspension.qStatic,
-    rollingRadius: definition.frontWheelRadius,
-    wheelInertia: definition.frontWheelInertia,
-    maxBrakeTorque: definition.frontBrakeTorqueMax,
-    suspension: frontSuspension,
-  });
-  const rearStation: CompiledContactStation = Object.freeze({
-    id: 'REAR',
-    forwardOffset: -definition.rearAxle,
-    track: definition.rearTrack,
-    freeReachDown: definition.desiredCgHeight + rearSuspension.qStatic,
-    rollingRadius: definition.rearWheelRadius,
-    wheelInertia: definition.rearWheelInertia,
-    maxBrakeTorque: definition.rearBrakeTorqueMax,
-    suspension: rearSuspension,
-  });
+  const frontStation = compileStation(definition, 'front'),
+    rearStation = compileStation(definition, 'rear');
   const tipping = tippingRatio(frontStation, rearStation);
-  if (!(tipping < 1))
-    throw new DefinitionDomainError(
-      'desiredCgHeight',
-      `vehicle does not stand on its springs: its weight tips it by ${tipping.toFixed(3)} times what they right it by`,
-    );
+  requireDefinition(
+    tipping < 1,
+    'desiredCgHeight',
+    `vehicle does not stand on its springs: its weight tips it by ${tipping.toFixed(3)} times what they right it by`,
+  );
   return Object.freeze({
-    id: definition.id,
-    overallLength: definition.overallLength,
-    overallWidth: definition.overallWidth,
+    id,
+    overallLength,
+    overallWidth,
     overallHeight: definition.overallHeight,
     frontTrack: definition.frontTrack,
     rearTrack: definition.rearTrack,
     reach,
-    footprint: definition.overallWidth,
+    footprint: overallWidth,
     mass: definition.mass,
     yawInertia: definition.yawInertia,
     pitchInertia: definition.pitchInertia,
     frontAxle: definition.frontAxle,
     rearAxle: definition.rearAxle,
     desiredCgHeight: definition.desiredCgHeight,
-    frontDriveTorqueFraction: definition.frontDriveTorqueFraction,
-    quadraticDrag: definition.quadraticDrag,
+    frontDriveTorqueFraction,
+    quadraticDrag,
     wheelSlip:
       definition.wheelSlip === undefined
         ? null

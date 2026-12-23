@@ -1,4 +1,4 @@
-import { DefinitionDomainError } from '../core/admission.js';
+import { requireDefinition } from '../core/admission.js';
 import type { WheelSlipProtection } from './physics/torque-protection.js';
 import type { DriverSteering } from './physics/vehicle-calibration.js';
 import type { VehicleModel } from './physics/vehicle-model.js';
@@ -17,10 +17,8 @@ export interface SteeringRule {
 }
 
 export function createSteeringRule(reference: SteeringReference, utilization: number): Readonly<SteeringRule> {
-  if (!STEERING_REFERENCES.includes(reference))
-    throw new DefinitionDomainError('reference', 'steering reference must be front or center');
-  if (!(utilization > 0 && utilization <= 1))
-    throw new DefinitionDomainError('utilization', 'steering utilization must lie in (0,1]');
+  requireDefinition(STEERING_REFERENCES.includes(reference), 'reference', 'steering reference must be front or center');
+  requireDefinition(utilization > 0 && utilization <= 1, 'utilization', 'steering utilization must lie in (0,1]');
   return Object.freeze({ reference, utilization });
 }
 

@@ -1,4 +1,4 @@
-import { DefinitionDomainError } from '../../core/admission.js';
+import { requireDefinition } from '../../core/admission.js';
 import type { TorqueProtectionPolicy } from './torque-protection.js';
 
 /** The steering rack: its bound `M` in road-wheel radians, the one steering limit of the vehicle's mechanism. */
@@ -9,12 +9,11 @@ export interface CompiledVehicleSteeringCalibration {
 export function createVehicleSteeringCalibration(
   maxRoadWheelSteer: number,
 ): Readonly<CompiledVehicleSteeringCalibration> {
-  if (!(maxRoadWheelSteer > 0) || !(maxRoadWheelSteer < Math.PI / 2) || !Number.isFinite(maxRoadWheelSteer)) {
-    throw new DefinitionDomainError(
-      'maxRoadWheelSteer',
-      'vehicle maximum road-wheel steer must be finite and lie in (0, pi/2)',
-    );
-  }
+  requireDefinition(
+    maxRoadWheelSteer > 0 && maxRoadWheelSteer < Math.PI / 2,
+    'maxRoadWheelSteer',
+    'vehicle maximum road-wheel steer must be finite and lie in (0, pi/2)',
+  );
   return Object.freeze({ maxRoadWheelSteer });
 }
 
