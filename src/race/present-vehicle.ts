@@ -54,14 +54,14 @@ export function createVehicleActor(
 
 /**
  * A vehicle present in the run, competitor or traffic, as contacts, placement, drivers and recovery read it: its
- * mechanics (`actor`, replaced where a competitor comes on the road or goes off it), the driver driving it now (a rival's, a traffic
+ * mechanics (`actor`), the driver driving it now (a rival's, a traffic
  * vehicle's or the player's takeover after GOAL; null while the player drives), its route position at the start of the
  * previous step, whether that step recovered it, the contact force on it, how drivers see it and its recovery step.
  * The race owns and writes every field.
  */
 export interface PresentVehicle {
   readonly id: string;
-  actor: VehicleActor;
+  readonly actor: VehicleActor;
   readonly vehicle: VehicleState;
   readonly model: VehicleModel;
   driving: VehicleDriving | null;
@@ -98,12 +98,8 @@ export function createPresentVehicle(
   const present: PresentVehicle = {
     id,
     actor,
-    get vehicle() {
-      return present.actor.vehicle;
-    },
-    get model() {
-      return present.actor.model;
-    },
+    vehicle: actor.vehicle,
+    model: actor.model,
     driving,
     previous: { s: actor.vehicle.course.s, l: actor.vehicle.course.l },
     recovered: false,
@@ -120,9 +116,7 @@ export function createPresentVehicle(
       standing: false,
     },
     step: {
-      get state() {
-        return present.actor.recovery;
-      },
+      state: actor.recovery,
       input: IDLE,
       steering,
       place: (s: number) => place(present, s),

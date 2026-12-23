@@ -13,7 +13,7 @@ import { createLaneDriving } from './lane-driving.js';
 import { createRoadsideObjects } from './object-contacts.js';
 import { drivingDomainBefore, PLANNED_DRIVER, plannedSpeed, type DrivingDomain } from './planned-driver.js';
 import { advancePresentVehicle, type createPresentVehicles, type PresentVehicle } from './present-vehicle.js';
-import type { Competitor } from './race-field.js';
+import { isPresent, type Competitor, type PresentCompetitor } from './race-field.js';
 import type { RaceStatus } from './race-judgement.js';
 import { recoverVehicle } from './recovery.js';
 import type { createRouteRuntime } from './route-runtime.js';
@@ -86,8 +86,7 @@ export function createRaceDriving(options: {
     body.recovered = false;
   };
   // One step along its way at its speed: the arc length moved in the Section's plan.
-  const goOn = (c: Competitor, way: WayOff) => {
-    const { body } = c;
+  const goOn = ({ body }: PresentCompetitor, way: WayOff) => {
     const end = wayEnd(way);
     let { s } = body.vehicle.course;
     beginStep(body);
@@ -112,10 +111,10 @@ export function createRaceDriving(options: {
   // vehicle's place by its station alone, so nobody is ever more than half a lap from the player. Only a point is moved
   // to another lap, as its next step begins, since half a lap is no less than the live window
   // (`COURSE_DOCUMENT_LIMITS.lapMeters`).
-  const nearest = (c: Competitor, player: Competitor) =>
+  const nearest = (c: PresentCompetitor, player: PresentCompetitor) =>
     runtime.route.nearest(c.actor.vehicle.course.s, player.actor.vehicle.course.s);
   // One step of a rival as a point (the field's `settle`) from station `s`.
-  const runPoint = ({ body }: Competitor, s: number) => {
+  const runPoint = ({ body }: PresentCompetitor, s: number) => {
     const driving = body.driving!;
     beginStep(body);
     body.previous.s = s;
@@ -190,8 +189,8 @@ export function createRaceDriving(options: {
     return drivingDomainBefore(runtime.route, stopS, stopDomain);
   };
   // Holds the road loaded about the competitors in the run.
-  const holdRoad = (competitors: readonly Competitor[]) => {
-    const stations = competitors.filter((c) => c.present).map((c) => nearest(c, competitors[0]!));
+  const holdRoad = (present: readonly PresentCompetitor[]) => {
+    const stations = present.map((c) => nearest(c, present[0]!));
     runtime.refresh(Math.min(...stations), Math.max(...stations));
   };
   // What touches in the step: the contact forces, from the state at its start, which hold through it.
@@ -234,20 +233,20 @@ export function createRaceDriving(options: {
       input: DrivingInput | null,
       status: RaceStatus,
     ) {
-      const [player, ...rivals] = competitors as readonly [Competitor, ...Competitor[]];
+      const present = competitors.filter(isPresent);
+      const [player, ...rivals] = present as [PresentCompetitor, ...PresentCompetitor[]];
       const over = status === 'GOAL' || status === 'ENDED';
       const own = over ? null : input;
       pushedIds.length = 0;
       handOver(player.body, own);
       // Drivers see the present vehicles as they stand at the step's start.
       laneDriving.observe();
-      holdRoad(competitors);
+      holdRoad(present);
       // Before GO nothing touches and no object moves; from GO they meet as they stand.
       if (status !== 'READY') meet();
       // The vehicles their drivers drive this step.
       const driven: PresentVehicle[] = own || status === 'READY' ? [] : [player.body];
       for (const c of rivals) {
-        if (!c.present) continue;
         const { body, pacing } = c;
         if (pacing && status === 'RUNNING') {
           pacing.pace.update(c.progress.s - player.progress.s);
@@ -276,12 +275,12 @@ export function createRaceDriving(options: {
         roadsideObjects.advance();
         crossingCars.advance();
       }
-      holdRoad(competitors);
+      holdRoad(present);
       stepObservation.recovered = player.body.recovered;
       playerContacts = contactLog.publish();
     },
     /** The ordinary recovery of the player toward its lane, asked by hand; false when it has no place to go. */
-    recoverPlayer({ body }: Competitor): boolean {
+    recoverPlayer({ body }: PresentCompetitor): boolean {
       const { vehicle, model, recovery, contactResponse } = body.actor;
       if (contactResponseStopped(contactResponse)) return false;
       const place = { state: recovery, reason: 'manual', place: body.step.place } as const;

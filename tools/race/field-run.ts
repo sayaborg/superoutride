@@ -105,7 +105,7 @@ export async function runField(job: FieldRunJob) {
       break;
     }
     const vehicles = [
-      ...[race.player, ...race.rivals].map((c) => [c.id, c.actor.vehicle] as const),
+      ...[race.player, ...race.rivals].flatMap(({ id, actor }) => (actor ? [[id, actor.vehicle] as const] : [])),
       ...race.traffic.map((t) => [t.id, t.vehicle] as const),
     ];
     for (const [id, vehicle] of vehicles) {
@@ -123,7 +123,7 @@ export async function runField(job: FieldRunJob) {
     nonFinite: broken,
     recoveries: {
       player: race.player.actor.recovery.recoveries,
-      rivals: race.rivals.reduce((n, r) => n + r.actor.recovery.recoveries, 0),
+      rivals: race.rivals.reduce((n, r) => n + (r.actor?.recovery.recoveries ?? 0), 0),
     },
   };
 }

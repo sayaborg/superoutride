@@ -61,8 +61,8 @@ export function createRaceTally(lines: RaceLines, at: RoadPosition, lapStartSeco
 /** A competitor as the judgement reads it: its vehicle's step, and its tally, which the judgement alone writes from GO. */
 export interface JudgedCompetitor {
   readonly id: string;
-  readonly present: boolean;
-  readonly body: Pick<PresentVehicle, 'previous' | 'vehicle' | 'recovered'>;
+  /** Its vehicle in the run; null while it is in it no longer or not yet. */
+  readonly body: Pick<PresentVehicle, 'previous' | 'vehicle' | 'recovered'> | null;
   tally: RaceTally;
 }
 
@@ -118,6 +118,7 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
       extensionMs: player ? clock.extensionAt(timeSeconds) : null,
     });
   };
+  type Present = Competitor & { readonly body: NonNullable<Competitor['body']> };
   type Ending = { readonly seconds: number; readonly end: Parameters<typeof outcome.end>[0] };
   const failure = (seconds: number, cause: GameOverCause): Ending => ({
     seconds,
@@ -145,7 +146,7 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
     const expiry = clock.expirySeconds;
     return expiry === null ? null : failure(expiry, 'TIME');
   };
-  const judge = (competitors: readonly Competitor[]) => {
+  const judge = (competitors: readonly Present[]) => {
     clock.beginStep();
     // The step's crossing candidates of every competitor, in race-time order; a stable sort keeps competitor order
     // (player, then rivals) for equal times, and each competitor's own crossings stay in route order.
@@ -211,7 +212,7 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
      */
     step(competitors: readonly Competitor[]) {
       events = noEvents;
-      const present = competitors.filter((c) => c.present);
+      const present = competitors.filter((c): c is Present => c.body !== null);
       if (startPhase.advance()) for (const c of present) c.tally = createRaceTally(lines, c.body.vehicle.course, 0);
       else if (status() === 'READY') for (const c of present) c.tally.observer.resync(c.body.vehicle.course);
       else if (status() === 'RUNNING') judge(present);
@@ -223,7 +224,7 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
     ranking: (competitors: readonly Competitor[]) =>
       rankRaceProgress(
         competitors
-          .filter((c) => c.present || c.tally.finishSeconds !== null)
+          .filter((c) => c.body || c.tally.finishSeconds !== null)
           .map((c) => ({ competitorId: c.id, s: c.tally.observer.state.s, finishSeconds: c.tally.finishSeconds })),
       ),
   });

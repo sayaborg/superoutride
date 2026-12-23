@@ -109,7 +109,7 @@ test('CHASE: the rival passes the held player at its top speed READY_SECONDS int
   const [rival] = run.rivals;
   // It comes at full throttle, no lamp lit and the player held where it stands, until it draws level.
   const steps = stepUntil(
-    () => at(rival) >= at(run.player) && rival.present,
+    () => rival.present && at(rival) >= at(run.player),
     () => {
       assert.deepEqual([run.outcome.status, run.countdown.signalLamps, at(run.player)], ['READY', 0, from]);
       assert.ok((run.opponent?.gap ?? run.approachGap) < 0);

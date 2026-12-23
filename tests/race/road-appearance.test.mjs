@@ -385,19 +385,22 @@ for (const road of ROADS)
           // Ahead of the player, its offset from it, as its place there first holds it.
           assert.ok(ahead > 0 && ahead <= entry.start.appears.offset + 0.01, `${ahead.toFixed(2)} m ahead`);
           // On the road coming in: its lane is not on the road the player drives.
-          assert.ok(place < closes, `${rival.actor.model.compiledVehicle.id} at ${speed} m/s appears after it closes`);
+          assert.ok(
+            place < closes,
+            `${rival.entry.vehicle.vehicleDefinition.compiledVehicle.id} at ${speed} m/s appears after it closes`,
+          );
           // Stage 5's queue: once the last has appeared, from the front COUNTACH, 911 Turbo, Turbo Esprit; with the
           // GTO of stage 4 driving on, or gone with its result, the player and four rivals.
           if (entry.start.stages.first === 4 && entry.start.appears.offset === 50) {
             const queue = [...race.rivals]
               .filter((r, i) => r.present && entries[i].start.stages.first === 4)
               .sort((p, q) => q.actor.vehicle.course.s - p.actor.vehicle.course.s)
-              .map((r) => r.actor.model.compiledVehicle.id);
+              .map((r) => r.entry.vehicle.vehicleDefinition.compiledVehicle.id);
             assert.deepEqual(queue, ['COUNTACH_5000_QV_1985', '911_TURBO_3_3_1986', 'TURBO_ESPRIT_1984']);
             assert.deepEqual(
               race.rivals
                 .filter((r) => r.present || r.tally.finishSeconds !== null)
-                .map((r) => r.actor.model.compiledVehicle.id),
+                .map((r) => r.entry.vehicle.vehicleDefinition.compiledVehicle.id),
               ['FERRARI_GTO_1984', 'COUNTACH_5000_QV_1985', '911_TURBO_3_3_1986', 'TURBO_ESPRIT_1984'],
             );
           }
@@ -406,7 +409,7 @@ for (const road of ROADS)
       assert.equal(waiting.size, 0, `${[...waiting.keys()].map((r) => r.id)} never appeared at ${speed} m/s`);
       for (const { entry, rival, at, ahead, left } of seen)
         t.diagnostic(
-          `${speed} m/s ${entry.start.appears.section} ${rival.actor.model.compiledVehicle.id} ` +
+          `${speed} m/s ${entry.start.appears.section} ${rival.entry.vehicle.vehicleDefinition.compiledVehicle.id} ` +
             `appeared ${at.toFixed(1)} m into the Section, ${ahead.toFixed(1)} m ahead of the player, ` +
             `${left.toFixed(1)} m before it closes`,
         );
@@ -466,7 +469,10 @@ for (const road of ROADS)
       const { race, entries } = run;
       const rivals = race.rivals.slice(0, 4);
       assert.deepEqual(
-        rivals.map((r, i) => [r.actor.model.compiledVehicle.id, entries[i].start.stages.first <= 3]),
+        rivals.map((r, i) => [
+          r.entry.vehicle.vehicleDefinition.compiledVehicle.id,
+          entries[i].start.stages.first <= 3,
+        ]),
         ['TURBO_ESPRIT_1984', '911_TURBO_3_3_1986', 'COUNTACH_5000_QV_1985', 'FERRARI_GTO_1984'].map((id) => [
           id,
           true,
@@ -491,10 +497,7 @@ for (const road of ROADS)
           const rival = rivals.find((r) => r.id === event.competitorId);
           if (rival && event.kind === 'fork') forks.get(rival).push({ ...event, stage: race.stage });
           // Where the player passes first at its last stage's fork, it leaves the run there and then, behind it.
-          if (rival && event.kind === 'fork' && !event.ahead && rival !== rivals[3]) {
-            assert.equal(rival.present, false);
-            assert.ok(rival.actor.vehicle.course.s < race.player.actor.vehicle.course.s);
-          }
+          if (rival && event.kind === 'fork' && !event.ahead && rival !== rivals[3]) assert.equal(rival.present, false);
         }
         gtoInFive = race.stage === 5 && forks.get(rivals[3]).length > 0;
       }
@@ -503,7 +506,7 @@ for (const road of ROADS)
         assert.deepEqual(
           forks.get(rival).map((e) => [e.ahead, e.stage, e.leaves]),
           [[ahead, i + 1, i < 3]],
-          `${rival.actor.model.compiledVehicle.id} ${ahead ? 'ahead' : 'behind'}`,
+          `${rival.entry.vehicle.vehicleDefinition.compiledVehicle.id} ${ahead ? 'ahead' : 'behind'}`,
         );
       });
       assert.ok(gtoInFive && rivals[3].present, 'the GTO drives on in STAGE 5');

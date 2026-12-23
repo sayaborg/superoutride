@@ -8,16 +8,17 @@ import type { CrossingCarObservation } from './crossing-cars.js';
 import { STEPS_PER_SECOND } from './fixed-step.js';
 import type { KnockedObjectObservation } from './object-contacts.js';
 import type { PresentVehicle } from './present-vehicle.js';
-import type { Competitor } from './race-field.js';
+import type { Competitor, PresentCompetitor } from './race-field.js';
 import { createSlowDown } from './slow-down.js';
 import type { TrafficMotion } from './traffic.js';
 
 /**
- * What the view, the sounds and the displays see of the run: one copy of each vehicle's step, written over at every
+ * What the view, the sounds and the displays see of the run: one copy of the step of each vehicle on the resident road, written over at every
  * step's end and lent until the next, the simulation time it is stamped with, and SLOW DOWN. It decides nothing.
  */
 export function createRaceObservation(options: {
-  readonly competitors: readonly Competitor[];
+  /** The player, always in the run, then the rivals. */
+  readonly competitors: readonly [PresentCompetitor, ...Competitor[]];
   readonly traffic: readonly TrafficMotion[];
   readonly knocked: readonly KnockedObjectObservation[];
   readonly crossings: () => readonly CrossingCarObservation[];
@@ -53,13 +54,15 @@ export function createRaceObservation(options: {
   /** Writes every copy from the vehicles as they stand. */
   const write = () => {
     visible.length = visibleTraffic.length = 0;
-    competitors.forEach(({ body, present }, i) => {
+    competitors.forEach(({ body }, i) => {
+      if (!body || !resident(body)) return;
       copy(copies[i]!, body);
-      if (i > 0 && present && resident(body)) visible.push(copies[i]!);
+      if (i > 0) visible.push(copies[i]!);
     });
     for (const body of traffic) {
+      if (!resident(body)) continue;
       copy(body.observation, body);
-      if (resident(body)) visibleTraffic.push(body.observation);
+      visibleTraffic.push(body.observation);
     }
     crossings();
   };
@@ -85,7 +88,7 @@ export function createRaceObservation(options: {
     /** Closes a step: `warned` while the player's own input drives it in a running run. */
     step(warned: boolean) {
       steps += 1;
-      slowDown.update(competitors[0]!.body.vehicle, warned);
+      slowDown.update(competitors[0].body.vehicle, warned);
       write();
     },
   });
