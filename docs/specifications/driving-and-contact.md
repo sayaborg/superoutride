@@ -279,7 +279,8 @@ sideslip of the step before, for its rate; a recovery forgets it.
 
 One lap alone, as DRIFT EVALUATION drives it (2026-12-23, utilization 0.9, RX-7, 300ZX and SUPRA DRIFT SPEC):
 TSUKUBA 83 to 84 s, 502 to 576 m drifted past 15° of sideslip, at most 49°; OUTRUN TRIAL A 665 to 670 s, 3,986 to 5,713
-m, at most 55°; no spin and no recovery, at most 9.5 m from the line. SUNDAY DRIVERS' traffic slides 8 % of
+m, at most 55°; no spin and no recovery, at most 9.5 m from the line. The 300ZX as the 1987 car (2026-12-24): TSUKUBA
+84.5 s, 602 m, at most 47°; OUTRUN TRIAL A 668 s, 5,507 m, at most 52°; no spin and no recovery. SUNDAY DRIVERS' traffic slides 8 % of
 its time, and nearly every spin there follows a contact.
 
 ### The way

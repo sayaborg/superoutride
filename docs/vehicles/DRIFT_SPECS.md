@@ -3,7 +3,7 @@
 A DRIFT SPEC vehicle's mechanics are a tune of a vehicle's in the catalog ([Material, vehicle and driving
 documents](../specifications/vehicle-physics.md#material-vehicle-and-driving-documents)), which gives its tire, wheel
 slip protection, rear brake, final drive and torque curve and takes the rest from its base (K, 2026-12-18):
-`Z31_DRIFT_TUNED` from `NISSAN_300ZX_TURBO_1986`, `A70_DRIFT_TUNED` from `TOYOTA_SUPRA_TURBO_1987` and
+`Z31_DRIFT_TUNED` from `NISSAN_300ZX_TURBO_1987`, `A70_DRIFT_TUNED` from `TOYOTA_SUPRA_TURBO_1987` and
 `FC3S_DRIFT_TUNED` from `RX_7_TURBO_II_1987` (K, 2026-12-19); and, for SUNDAY DRIVERS' traffic, each of OUTRUN's lane
 traffic tuned on its own (K, 2026-12-20): `BEETLE_DRIFT_TUNED`, `C3_DRIFT_TUNED`, `CARGO_DRIFT_TUNED`,
 `E30_DRIFT_TUNED`, `SJ410_DRIFT_TUNED`, `W123_DRIFT_TUNED` and `MORRIS_DRIFT_TUNED` from `VOLKSWAGEN_BEETLE_1500_1968`,

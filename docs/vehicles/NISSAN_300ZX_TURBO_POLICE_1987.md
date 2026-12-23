@@ -1,6 +1,6 @@
-# The police Nissan 300ZX Turbo of 1986
+# The police Nissan 300ZX Turbo of 1987
 
-`NISSAN_300ZX_TURBO_POLICE_1986` is the 300ZX Turbo of 1986 as a police car (K, 2026-11-30 and 12-01), of its car's
+`NISSAN_300ZX_TURBO_POLICE_1987` is the 300ZX Turbo of 1987 as a police car (K, 2026-11-30 and 12-01), of its car's
 year, whose definition it shares: its listing names the 300ZX Turbo's mechanics and sound, and on the flat it measures
 as the 300ZX Turbo; its selection order is 53. It differs in its pictures alone: baked from K's second model, the 1984
 car's body with a roof lamp, after CISCO HEAT's sedans (white doors, the roof the body's color), in four liveries, RED &
@@ -9,7 +9,7 @@ flashing, sirens or pursuit AI. No series runs it yet.
 
 ## Pictures
 
-Worn likewise by the police car of 1986. Its set, `nissan-300zx-turbo-police-1984`, is baked from K's second model by
+Worn likewise by the police car of 1987. Its set, `nissan-300zx-turbo-police-1984`, is baked from K's second model by
 the police 300ZX 2+2's recipe (that car removed in ZT-3) with the vehicle, model, paints, ramps, wheels and liveries
 replaced (the stage auditor's): the 300ZX Turbo's body, to one vertex, with a roof lamp, painted after CISCO HEAT's
 sedans, the doors white and the roof the body's color (K). Its three key colors are each its own paint ramp: the body
