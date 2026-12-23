@@ -392,6 +392,14 @@ from the choice of the way.
     of the takeover, in 2 of 49 runs with the look-ahead shifted by up to 16 ms, a rival at 25 m/s so clips the stopped
     player (about 2,330 m), pushes it 16 m on and comes to rest against it, until the safety net puts it back.
 
+## Stage AY — The fifth audit, by principles
+
+K's fifth audit of the whole repository (2026-12-23), each part mending its findings by one principle; a part's line
+goes when it is done, and the section with the last (AY-9).
+
+- AY-4, the screens, sound, records, delivery and series: a value is published once it is certain, and an empty field, a
+  judgement under way or a write under way is neither 0 nor "none"; one list is looked up once.
+
 ## Stage GR — GHOST RIDERS
 
 GHOST RIDERS is made ([series](content-and-gameplay.md#series-documents)); its name, its bikes and their numbers, its
