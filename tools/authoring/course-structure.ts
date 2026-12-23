@@ -705,10 +705,14 @@ function readSection(
       add('repeat', at, {}, { problem: problemOf(error, at) });
     }
   };
-  /** The two edges of a Strip from `start` to `end`, resolved as the Strip compiler resolves them. */
+  /**
+   * The two edges of a Strip from `start` to `end`, resolved as the Strip compiler resolves them: one that does not
+   * resolve all along has no line, and is the problem.
+   */
   const edges = (source: Record<string, unknown>, start: number | null, end: number | null, at: string) => {
     const lines: Record<string, ResolvedLine> = {};
-    if (start === null || end === null) return lines;
+    let problem: Problem | null = null;
+    if (start === null || end === null) return { lines, problem };
     for (const side of ['left', 'right'] as const) {
       const edge = source[side] as Lateral | null;
       if (edge === null) continue;
@@ -716,11 +720,11 @@ function readSection(
       try {
         const { vertices } = resolveLateralInterval(edge, edge, start, end, courseLineLookup(courseLines), path, path);
         lines[side] = vertices.map((v) => ({ ...v, authored: v.at.s === start || v.at.s === end }));
-      } catch {
-        // The Strip's own element carries the problem.
+      } catch (error) {
+        problem ??= problemOf(error, path);
       }
     }
-    return lines;
+    return { lines, problem };
   };
   repeats(section.strips, `${pointer}/strips`);
   expand(section.strips, `${pointer}/strips`, (source, offset, path, copies) =>
@@ -736,10 +740,8 @@ function readSection(
           values: { color: source.color, material: source.material },
         });
         const strip = elements[before]!;
-        elements[before] = {
-          ...strip,
-          lines: edges(source, strip.positions.start!.s, strip.positions.end!.s, path),
-        };
+        const { lines, problem } = edges(source, strip.positions.start!.s, strip.positions.end!.s, path);
+        elements[before] = { ...strip, lines, problem: strip.problem ?? problem };
       } else if (kind === 'text')
         add(kind, path, source, {
           offset,
@@ -887,7 +889,7 @@ function readSection(
           {
             point: 'derived',
             derivedFrom: `${pointer}/lanes`,
-            values: { lanes: run.lanes.map((lane) => lane.id).join(' ') },
+            values: { lanes: run.lanes.map((lane) => lane.id) },
             lines: { roadLeft: run.left, roadRight: run.right },
             station: { s: run.left[0]!.at.s, l: (run.left[0]!.l + run.right[0]!.l) / 2 },
           },
@@ -897,7 +899,8 @@ function readSection(
         const [a, b] = [stations[k]!, stations[k + 1]!];
         const next = new Map<string, Run>();
         for (const road of courseRoadsAt(lanes, (a + b) / 2)) {
-          const key = road.lanes.map((lane) => lane.id).join(' ');
+          // A lane's id may hold any character within it, so no text of the ids joined tells two roads apart.
+          const key = JSON.stringify(road.lanes.map((lane) => lane.id));
           const run = open.get(key) ?? {
             lanes: road.lanes,
             left: [point(road.lanes[0]!.left, a)],

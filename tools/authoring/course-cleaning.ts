@@ -4,6 +4,7 @@ import {
   combineCourseElements,
   lineShift,
   readShift,
+  resolveAlike,
   repeatedList,
   sectionShift,
   stationShift,
@@ -220,6 +221,7 @@ function readingShift(before: Reading, after: Reading, reach: Reach | null = nul
     // Points written in sequences (knots, vertices, PVIs) pair by number, not by what they resolve to; their lines and
     // the profile measure them.
     if (!/knot|vertex|pvi|curve-end/.test(e.kind)) {
+      if (!resolveAlike(e, f)) return Infinity;
       if (e.x !== null && f.x !== null) shift = Math.max(shift, Math.hypot(e.x - f.x, e.z! - f.z!));
       shift = Math.max(shift, stationShift(e, f, same ? undefined : placeShift));
     }
@@ -250,7 +252,7 @@ function shiftBetween(before: Reading, after: Reading, reach: Reach | null = nul
   if (Number.isFinite(paired) || !exact) return { shift: readShift(paired), exact };
   const ordered = sectionShift(before.structure, after.structure);
   const height = profileShift(before.profile, after.profile, before.plan?.length ?? 0);
-  return { shift: readShift(ordered === null ? Infinity : Math.max(ordered, height)), exact };
+  return { shift: readShift(Math.max(ordered, height)), exact };
 }
 
 /**
@@ -276,7 +278,7 @@ const sectionIndexOf = (pointer: string) => Number(/^\/sections\/(\d+)/.exec(poi
 
 /**
  * Candidates with their shift: each applied alone to the document and its Section read again, and compared over its
- * reach when it has one. A Section compiles as one unit (its plan, joints, Positions measured from joints and Strip
+ * reach when it has one. One whose shift is unknown (what it changes no longer resolves) is no candidate. A Section compiles as one unit (its plan, joints, Positions measured from joints and Strip
  * slabs), so it is read again whole.
  */
 export function withShifts(
@@ -291,11 +293,13 @@ export function withShifts(
     if (!readings.has(index)) readings.set(index, readCourseSection(document, index, memo, true));
     return readings.get(index)!;
   };
-  return proposals.map(({ reach, ...proposal }) => {
-    const index = sectionIndexOf(proposal.pointer);
-    const after = readCourseSection(applyCourseChanges(document, proposal.changes), index, memo);
-    return { ...proposal, ...shiftBetween(before(index), after, reach ?? null) };
-  });
+  return proposals
+    .map(({ reach, ...proposal }) => {
+      const index = sectionIndexOf(proposal.pointer);
+      const after = readCourseSection(applyCourseChanges(document, proposal.changes), index, memo);
+      return { ...proposal, ...shiftBetween(before(index), after, reach ?? null) };
+    })
+    .filter((candidate) => Number.isFinite(candidate.shift));
 }
 
 /** Whether a change at Pointer `a` and one at `b` touch the same value: the same, or one inside the other. */
@@ -345,6 +349,8 @@ export function applyCleaning(
       length: (after.plan?.length ?? NaN) - (before.plan?.length ?? NaN),
     };
   });
+  if (!Number.isFinite(shift))
+    return { ok: false, reason: 'Together they leave part of the course unresolved, so how far it moves is unknown' };
   if (within !== null && (!exact || !(shift <= within)))
     return {
       ok: false,
@@ -614,8 +620,7 @@ export function joinCandidates(
         });
       }
   }
-  // A join that leaves the Section unreadable (a Boundary then referring to itself) is no join.
-  return withShifts(document, proposals).filter((candidate) => Number.isFinite(candidate.shift));
+  return withShifts(document, proposals);
 }
 
 /** Every RGB555 `color` written in the document with its Pointer. */

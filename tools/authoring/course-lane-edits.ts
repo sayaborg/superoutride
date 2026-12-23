@@ -123,7 +123,10 @@ export function setCourseCenterLane(document: Json, section: string, id: string)
   };
 }
 
-/** A width's values at stations: one number at the Section's ends, or its written values, resolved. */
+/**
+ * A width's values at stations: one number at the Section's ends, or its written values, resolved. Null where they are
+ * no width along the Section: fewer than two, one that does not resolve, or one no later than the last.
+ */
 function widthKnots(width: Json | undefined, joints: CourseJoints) {
   if (typeof width === 'number')
     return [
@@ -136,9 +139,11 @@ function widthKnots(width: Json | undefined, joints: CourseJoints) {
     if (!isRecord(knot) || !isRecord(knot.at) || typeof knot.width !== 'number') return null;
     const station = joints.stations.get(String(knot.at.joint));
     if (station === undefined || typeof knot.at.offset !== 'number') return null;
-    knots.push({ s: station + knot.at.offset, width: knot.width });
+    const s = station + knot.at.offset;
+    if (knots.length && !(s > knots.at(-1)!.s)) return null;
+    knots.push({ s, width: knot.width });
   }
-  return knots;
+  return knots.length < 2 ? null : knots;
 }
 
 const widthAt = (knots: readonly { s: number; width: number }[], s: number) => {
@@ -192,7 +197,11 @@ export function taperCourseWidth(
   if (!(width >= 0)) return { ok: false, reason: 'A width is zero or more' };
   const before = valueAt(document, `${pointer}/width`);
   const knots = widthKnots(before, joints);
-  if (!knots) return { ok: false, reason: `${pointer}/width does not resolve` };
+  if (!knots)
+    return {
+      ok: false,
+      reason: `${pointer}/width is neither a number nor two values or more, each at a later station`,
+    };
   const tapered = [
     ...knots.filter((knot) => knot.s < start),
     { s: start, width: widthAt(knots, start) },
