@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
+import { readRacingLines } from '../../src/content/racing-line.js';
+import { createRunVehicle } from '../../src/content/run-vehicle.js';
+import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
+import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { layCourseRun } from '../../src/course/course-run.js';
 import { referenceTimesOf } from '../../tools/authoring/course-reference.ts';
+import { racingLinePath, referenceTimesPath } from '../../tools/authoring/measured-products.ts';
+import { runCourseReference } from '../../tools/authoring/reference-run.ts';
 
 const content = await readDeliveredContent();
 const course = await loadDeliveredCourse(content, 'tsukuba', await loadSurfaceMaterials(content));
@@ -46,4 +53,24 @@ test('a reference run that misses, repeats, reorders or misdates a race line has
     ['another end', { events, elapsedSeconds: elapsedSeconds + 1 }],
   ])
     assert.throws(() => referenceTimesOf(course, wrong), /Reference run on tsukuba/, reason);
+});
+
+test('the saved reference times are those the reference run gives, to the last bit', async () => {
+  const saved = async (path) => JSON.parse(await readFile(new URL(`../../content/${path}`, import.meta.url), 'utf8'));
+  const lines = readRacingLines(course, await saved(racingLinePath('tsukuba')));
+  assert.ok(lines.ok);
+  const [{ vehicleId, initialSeconds, after }] = (await saved(referenceTimesPath('tsukuba'))).vehicles;
+  const { vehicles, driving } = await loadVehicleDefinitions(content, await loadEngineSounds(content));
+  const vehicle = createRunVehicle(
+    vehicles.find((entry) => entry.compiledVehicle.id === vehicleId),
+    driving,
+  );
+  // Two of its laps, the second begun where the first ended: a change of the run that shows here and leaves the
+  // measurements as they were lacks its version (`REFERENCE_RUN`).
+  const { events } = runCourseReference(course, vehicle, { vehicles }, 2, lines.value);
+  const times = new Map(after);
+  assert.deepEqual(
+    events.map((event) => event.intervalSeconds),
+    events.map((_, i) => (i ? times.get(events[i - 1].landmarkId)[events[i - 1].lap - 1] : initialSeconds)),
+  );
 });
