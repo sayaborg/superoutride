@@ -339,6 +339,7 @@ async function assembleCourseRun(
   let onlooker: CameraState | null = null;
   // Every run shares the compiled course's ground, so its maximum is derived once.
   performanceHud?.setCourse({
+    id: course.id,
     maxActiveStrips: Math.max(
       ...course.sections.flatMap((section) =>
         [section.appearance.color, ...section.appearance.under.map((band) => band.color)].map(

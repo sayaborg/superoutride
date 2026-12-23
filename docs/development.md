@@ -812,12 +812,13 @@ out with the delivery layout and writes them, the manifest last.
 Dependencies, caches, dist, previews and Pages staging are generated rather than committed source.
 Pages serves one complete commit-versioned ESM build, including its relative module URLs.
 After `npm ci`, `node --import tsx tools/build/verify-published-site.ts <Pages URL> <commit>` checks that the
-root's pages open this build and starts the served game in headless Chrome with a URL naming the course index's first course, so its run starts
+root's course viewer page opens this build and starts the served game in headless Chrome with a URL naming the course index's first course, so its run starts
 directly, and `dev=1`, whose performance HUD only rendered frames fill: the check passes once it has text, read over the
-DevTools protocol within 60 s of real time. It waits in real time, not on a virtual-time budget: Chrome advances virtual
+DevTools protocol within 60 s of real time, that names that course, in a page whose script is this build's: the page that drew
+the frames is the one asked, since another copy of it can be cached apart. It waits in real time, not on a virtual-time budget: Chrome advances virtual
 time to the next timer whenever the page waits on real I/O, so a budget's reach depends on the machine. The 60 s
 deadline ends every wait of the start: a protocol call Chrome does not answer fails it, and Chrome, asked to exit, is
-killed, with every process of its own, if it has not ended by then. What the check itself reads of the site, its two pages, the manifest and the course
+killed, with every process of its own, if it has not ended by then. What the check itself reads of the site, the viewer's page, the manifest and the course
 index, has 30 s in all, and is cancelled then: an attempt begins only once the one before it has ended. `CHROME_BIN`
 selects a local Chromium executable.
 The Pages workflow runs it twice: every build, a pull request's included, stages the site under its exact source
