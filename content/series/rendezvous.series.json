@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 31,
+  "version": 32,
   "id": "rendezvous",
   "title": "RENDEZVOUS",
   "description": "Roads that fork and join without end. Whoever you meet where two roads join drives with you until a fork parts you, and on the last stage every one of them is there.",
@@ -21,25 +21,29 @@
             {
               "vehicle": "TESTAROSSA",
               "color": "rosso-corsa",
-              "stages": null,
-              "slot": 0,
-              "appears": null,
+              "start": {
+                "from": "grid",
+                "slot": 0,
+                "stages": null
+              },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 1,
-                "last": 1,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach",
-                "at": 1180,
-                "lane": "e",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 1,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach",
+                  "at": 1180,
+                  "lane": "e",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -62,17 +66,19 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 1,
-                "last": 2,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 2,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -95,17 +101,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 2,
-                "last": 3,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "gateway-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 2,
+                  "last": 3,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "gateway-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -128,17 +136,19 @@
             {
               "vehicle": "FERRARI_GTO_1984",
               "color": "rosso-corsa",
-              "stages": {
-                "first": 3,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "desert-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 3,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "desert-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -161,17 +171,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "wilderness-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 74
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "wilderness-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 74
+                }
               },
               "messages": {
                 "join": {
@@ -185,34 +197,38 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "wilderness-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 62
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "wilderness-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 62
+                }
               },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "wilderness-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "wilderness-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": null
             }
@@ -274,25 +290,29 @@
             {
               "vehicle": "TESTAROSSA",
               "color": "rosso-corsa",
-              "stages": null,
-              "slot": 0,
-              "appears": null,
+              "start": {
+                "from": "grid",
+                "slot": 0,
+                "stages": null
+              },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 1,
-                "last": 1,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach",
-                "at": 1180,
-                "lane": "e",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 1,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach",
+                  "at": 1180,
+                  "lane": "e",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -315,17 +335,19 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 1,
-                "last": 2,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 2,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -348,17 +370,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 2,
-                "last": 3,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "devils-canyon-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 2,
+                  "last": 3,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "devils-canyon-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -381,17 +405,19 @@
             {
               "vehicle": "FERRARI_GTO_1984",
               "color": "rosso-corsa",
-              "stages": {
-                "first": 3,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "alps-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 3,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "alps-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -414,17 +440,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "old-capital-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 74
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "old-capital-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 74
+                }
               },
               "messages": {
                 "join": {
@@ -438,34 +466,38 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "old-capital-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 62
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "old-capital-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 62
+                }
               },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "old-capital-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "old-capital-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": null
             }
@@ -526,25 +558,29 @@
             {
               "vehicle": "TESTAROSSA",
               "color": "rosso-corsa",
-              "stages": null,
-              "slot": 0,
-              "appears": null,
+              "start": {
+                "from": "grid",
+                "slot": 0,
+                "stages": null
+              },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 1,
-                "last": 1,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach",
-                "at": 1180,
-                "lane": "e",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 1,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach",
+                  "at": 1180,
+                  "lane": "e",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -567,17 +603,19 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 1,
-                "last": 2,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 2,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -600,17 +638,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 2,
-                "last": 3,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "gateway-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 2,
+                  "last": 3,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "gateway-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -633,17 +673,19 @@
             {
               "vehicle": "FERRARI_GTO_1984",
               "color": "rosso-corsa",
-              "stages": {
-                "first": 3,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "desert-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 3,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "desert-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -666,17 +708,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "old-capital-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 74
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "old-capital-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 74
+                }
               },
               "messages": {
                 "join": {
@@ -690,34 +734,38 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "old-capital-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 62
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "old-capital-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 62
+                }
               },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "old-capital-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "old-capital-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": null
             }
@@ -778,25 +826,29 @@
             {
               "vehicle": "TESTAROSSA",
               "color": "rosso-corsa",
-              "stages": null,
-              "slot": 0,
-              "appears": null,
+              "start": {
+                "from": "grid",
+                "slot": 0,
+                "stages": null
+              },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 1,
-                "last": 1,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach",
-                "at": 1180,
-                "lane": "e",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 1,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach",
+                  "at": 1180,
+                  "lane": "e",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -819,17 +871,19 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 1,
-                "last": 2,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 2,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -852,17 +906,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 2,
-                "last": 3,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "devils-canyon-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 2,
+                  "last": 3,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "devils-canyon-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -885,17 +941,19 @@
             {
               "vehicle": "FERRARI_GTO_1984",
               "color": "rosso-corsa",
-              "stages": {
-                "first": 3,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "cloudy-mountain-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 3,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "cloudy-mountain-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -918,17 +976,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "wheat-field-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 74
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "wheat-field-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 74
+                }
               },
               "messages": {
                 "join": {
@@ -942,34 +1002,38 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "wheat-field-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 62
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "wheat-field-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 62
+                }
               },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "wheat-field-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "wheat-field-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": null
             }
@@ -1030,25 +1094,29 @@
             {
               "vehicle": "TESTAROSSA",
               "color": "rosso-corsa",
-              "stages": null,
-              "slot": 0,
-              "appears": null,
+              "start": {
+                "from": "grid",
+                "slot": 0,
+                "stages": null
+              },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 1,
-                "last": 1,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach",
-                "at": 1180,
-                "lane": "e",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 1,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach",
+                  "at": 1180,
+                  "lane": "e",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -1071,17 +1139,19 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 1,
-                "last": 2,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach-left-2",
-                "at": 0,
-                "lane": "h",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 2,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach-left-2",
+                  "at": 0,
+                  "lane": "h",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -1104,17 +1174,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 2,
-                "last": 3,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "gateway-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 2,
+                  "last": 3,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "gateway-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -1137,17 +1209,19 @@
             {
               "vehicle": "FERRARI_GTO_1984",
               "color": "rosso-corsa",
-              "stages": {
-                "first": 3,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "alps-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 3,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "alps-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -1170,17 +1244,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "wheat-field-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 74
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "wheat-field-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 74
+                }
               },
               "messages": {
                 "join": {
@@ -1194,34 +1270,38 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "wheat-field-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 62
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "wheat-field-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 62
+                }
               },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "wheat-field-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "wheat-field-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": null
             }
@@ -1282,25 +1362,29 @@
             {
               "vehicle": "TESTAROSSA",
               "color": "rosso-corsa",
-              "stages": null,
-              "slot": 0,
-              "appears": null,
+              "start": {
+                "from": "grid",
+                "slot": 0,
+                "stages": null
+              },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 1,
-                "last": 1,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach",
-                "at": 1180,
-                "lane": "e",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 1,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach",
+                  "at": 1180,
+                  "lane": "e",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -1323,17 +1407,19 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 1,
-                "last": 2,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "coconut-beach-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 1,
+                  "last": 2,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "coconut-beach-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -1356,17 +1442,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 2,
-                "last": 3,
-                "fork": 1
-              },
-              "slot": null,
-              "appears": {
-                "section": "devils-canyon-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 2,
+                  "last": 3,
+                  "fork": 1
+                },
+                "appears": {
+                  "section": "devils-canyon-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -1389,17 +1477,19 @@
             {
               "vehicle": "FERRARI_GTO_1984",
               "color": "rosso-corsa",
-              "stages": {
-                "first": 3,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "cloudy-mountain-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 3,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "cloudy-mountain-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": {
                 "join": {
@@ -1422,17 +1512,19 @@
             {
               "vehicle": "COUNTACH_5000_QV_1985",
               "color": "giallo-fly",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "seaside-town-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 74
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "seaside-town-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 74
+                }
               },
               "messages": {
                 "join": {
@@ -1446,34 +1538,38 @@
             {
               "vehicle": "911_TURBO_3_3_1986",
               "color": "silver",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "seaside-town-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 62
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "seaside-town-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 62
+                }
               },
               "messages": null
             },
             {
               "vehicle": "TURBO_ESPRIT_1984",
               "color": "monaco-white",
-              "stages": {
-                "first": 4,
-                "last": 5,
-                "fork": null
-              },
-              "slot": null,
-              "appears": {
-                "section": "seaside-town-right-2",
-                "at": 0,
-                "lane": "k",
-                "offset": 50
+              "start": {
+                "from": "road",
+                "stages": {
+                  "first": 4,
+                  "last": 5,
+                  "fork": null
+                },
+                "appears": {
+                  "section": "seaside-town-right-2",
+                  "at": 0,
+                  "lane": "k",
+                  "offset": 50
+                }
               },
               "messages": null
             }
@@ -1558,15 +1654,20 @@
             {
               "vehicle": "RX_7_TURBO_II_1987",
               "color": "sunrise-red",
-              "stages": null,
-              "slot": 0,
-              "appears": null,
+              "start": {
+                "from": "grid",
+                "slot": 0,
+                "stages": null
+              },
               "messages": null
             },
             {
               "vehicle": "CORVETTE_C3_1970",
               "color": "daytona-yellow",
-              "course": "top-speed-b-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-b-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1588,7 +1689,10 @@
             {
               "vehicle": "CORVETTE_C4_1984",
               "color": "white",
-              "course": "top-speed-c-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-c-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1610,7 +1714,10 @@
             {
               "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
               "color": "starlight-black",
-              "course": "top-speed-d-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-d-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1674,15 +1781,20 @@
             {
               "vehicle": "RX_7_TURBO_II_1987",
               "color": "sunrise-red",
-              "stages": null,
-              "slot": 0,
-              "appears": null,
+              "start": {
+                "from": "grid",
+                "slot": 0,
+                "stages": null
+              },
               "messages": null
             },
             {
               "vehicle": "CORVETTE_C3_1970",
               "color": "daytona-yellow",
-              "course": "top-speed-a-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-a-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1704,7 +1816,10 @@
             {
               "vehicle": "CORVETTE_C4_1984",
               "color": "white",
-              "course": "top-speed-c-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-c-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1726,7 +1841,10 @@
             {
               "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
               "color": "starlight-black",
-              "course": "top-speed-d-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-d-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1790,15 +1908,20 @@
             {
               "vehicle": "RX_7_TURBO_II_1987",
               "color": "sunrise-red",
-              "stages": null,
-              "slot": 0,
-              "appears": null,
+              "start": {
+                "from": "grid",
+                "slot": 0,
+                "stages": null
+              },
               "messages": null
             },
             {
               "vehicle": "CORVETTE_C3_1970",
               "color": "daytona-yellow",
-              "course": "top-speed-a-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-a-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1820,7 +1943,10 @@
             {
               "vehicle": "CORVETTE_C4_1984",
               "color": "white",
-              "course": "top-speed-b-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-b-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1842,7 +1968,10 @@
             {
               "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
               "color": "starlight-black",
-              "course": "top-speed-d-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-d-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1906,15 +2035,20 @@
             {
               "vehicle": "RX_7_TURBO_II_1987",
               "color": "sunrise-red",
-              "stages": null,
-              "slot": 0,
-              "appears": null,
+              "start": {
+                "from": "grid",
+                "slot": 0,
+                "stages": null
+              },
               "messages": null
             },
             {
               "vehicle": "CORVETTE_C3_1970",
               "color": "daytona-yellow",
-              "course": "top-speed-a-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-a-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1936,7 +2070,10 @@
             {
               "vehicle": "CORVETTE_C4_1984",
               "color": "white",
-              "course": "top-speed-b-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-b-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,
@@ -1958,7 +2095,10 @@
             {
               "vehicle": "PONTIAC_FIREBIRD_TRANS_AM_1979",
               "color": "starlight-black",
-              "course": "top-speed-c-rejoined",
+              "start": {
+                "from": "course",
+                "course": "top-speed-c-rejoined"
+              },
               "messages": {
                 "join": {
                   "speaker": null,

@@ -60,9 +60,11 @@ function pointed(document, pointer) {
 const appearing = (lane) => ({
   vehicle: 'CORVETTE_C3_1970',
   color: original.classes[1].courses[0].entries[1].color,
-  stages: { first: 1, last: 1, fork: null },
-  slot: null,
-  appears: { section: 'unused', at: 0, lane, offset: 50 },
+  start: {
+    from: 'road',
+    stages: { first: 1, last: 1, fork: null },
+    appears: { section: 'unused', at: 0, lane, offset: 50 },
+  },
   messages: null,
 });
 
@@ -74,18 +76,18 @@ test('after entries that come in at several joinings, a diagnostic names the aut
     'top-speed-a-rejoined',
     'RX_7_TURBO_II_1987',
   )();
-  assert.match(diagnostic.path, /^\/classes\/1\/courses\/0\/entries\/4\/appears\//);
+  assert.match(diagnostic.path, /^\/classes\/1\/courses\/0\/entries\/4\/start\/appears\//);
   assert.notEqual(pointed(document, diagnostic.path), undefined, diagnostic.path);
 });
 
 test("an entry of its own course's road that comes in at no joining is named by its course", async () => {
   const { document, diagnostic } = await diagnostics(
-    (d) => (d.classes[1].courses[0].entries[2].course = 'outrun-a'),
+    (d) => (d.classes[1].courses[0].entries[2].start.course = 'outrun-a'),
     'top-speed',
     'top-speed-a-rejoined',
     'RX_7_TURBO_II_1987',
   )();
-  assert.equal(diagnostic.path, '/classes/1/courses/0/entries/2/course');
+  assert.equal(diagnostic.path, '/classes/1/courses/0/entries/2/start/course');
   assert.equal(pointed(document, diagnostic.path), 'outrun-a');
 });
 
@@ -95,14 +97,14 @@ test("a class's own field is named where the class writes it, for every course t
     (d) => {
       const [outrun] = d.classes;
       outrun.entries = outrun.courses[0].entries;
-      outrun.entries.at(-1).appears.lane = 'not-a-lane';
+      outrun.entries.at(-1).start.appears.lane = 'not-a-lane';
       for (const road of outrun.courses) delete road.entries;
     },
     'outrun',
     'outrun-a',
     'TESTAROSSA',
   )();
-  assert.equal(diagnostic.path, '/classes/0/entries/7/appears/lane');
+  assert.equal(diagnostic.path, '/classes/0/entries/7/start/appears/lane');
   assert.equal(pointed(document, diagnostic.path), 'not-a-lane');
 });
 

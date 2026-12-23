@@ -65,7 +65,7 @@ test('an appearance without a place in its stage is refused where it is written'
   const refused = (stages, appears, field) => {
     const result = appearing(stages, appears);
     assert.equal(result.ok, false);
-    assert.match(result.diagnostics[0].path, new RegExp(`/entries/0/appears/${field}$`));
+    assert.match(result.diagnostics[0].path, new RegExp(`/entries/0/start/appears/${field}$`));
   };
   // SECTOR 1 begins no stage that is not a lap's first.
   refused({ first: 2, last: 15, fork: null }, { at: 30 }, 'section');
@@ -96,7 +96,7 @@ test("an appearance lies within its Section: from its start up to its end, which
   const sector = course.sections[0].coordinates.domain.end;
   const result = appearing({ first: 1, last: 15, fork: null }, { at: sector });
   assert.equal(result.ok, false);
-  assert.match(result.diagnostics[0].path, /\/entries\/0\/appears\/at$/);
+  assert.match(result.diagnostics[0].path, /\/entries\/0\/start\/appears\/at$/);
   assert.match(result.diagnostics[0].message, /not within/);
 });
 

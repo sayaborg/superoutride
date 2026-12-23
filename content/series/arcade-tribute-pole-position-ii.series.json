@@ -1,6 +1,6 @@
 {
   "format": "superoutride.series",
-  "version": 31,
+  "version": 32,
   "id": "arcade-tribute-pole-position-ii",
   "title": "ARCADE TRIBUTE - POLE POSITION II",
   "description": "NAMCO, 1983. The sequel to Pole Position, with four tracks instead of one: Fuji, Test, Suzuka and Seaside. A Formula One car, and a qualifying lap to earn a place on the grid.",
@@ -86,68 +86,84 @@
       ],
       "entries": [
         {
-          "appears": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-red",
-          "messages": null,
-          "slot": 0,
-          "stages": null,
-          "vehicle": "MCLAREN_M23_PP_SPEC"
+          "start": {
+            "from": "grid",
+            "slot": 0,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-green",
-          "messages": null,
-          "slot": 1,
-          "stages": null,
-          "vehicle": "MCLAREN_M23_PP_SPEC"
+          "start": {
+            "from": "grid",
+            "slot": 1,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-yellow",
-          "messages": null,
-          "slot": 2,
-          "stages": null,
-          "vehicle": "MCLAREN_M23_PP_SPEC"
+          "start": {
+            "from": "grid",
+            "slot": 2,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-blue",
-          "messages": null,
-          "slot": 3,
-          "stages": null,
-          "vehicle": "MCLAREN_M23_PP_SPEC"
+          "start": {
+            "from": "grid",
+            "slot": 3,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-red",
-          "messages": null,
-          "slot": 4,
-          "stages": null,
-          "vehicle": "MCLAREN_M23_PP_SPEC"
+          "start": {
+            "from": "grid",
+            "slot": 4,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-green",
-          "messages": null,
-          "slot": 5,
-          "stages": null,
-          "vehicle": "MCLAREN_M23_PP_SPEC"
+          "start": {
+            "from": "grid",
+            "slot": 5,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-yellow",
-          "messages": null,
-          "slot": 6,
-          "stages": null,
-          "vehicle": "MCLAREN_M23_PP_SPEC"
+          "start": {
+            "from": "grid",
+            "slot": 6,
+            "stages": null
+          },
+          "messages": null
         },
         {
-          "appears": null,
+          "vehicle": "MCLAREN_M23_PP_SPEC",
           "color": "white-blue",
-          "messages": null,
-          "slot": 7,
-          "stages": null,
-          "vehicle": "MCLAREN_M23_PP_SPEC"
+          "start": {
+            "from": "grid",
+            "slot": 7,
+            "stages": null
+          },
+          "messages": null
         }
       ],
       "playerSlot": "last",
