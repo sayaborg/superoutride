@@ -336,7 +336,7 @@ The course limits are the Section's barrier lines ([Body contact](#barrier-lines
 run along the left and right outer edges of the covered material — the material table's outermost finite covered edges
 as the compiler clips them, the lateral domain's edges before `MAXIMUM_VEHICLE_REACH` — and authors never write them.
 A vehicle does not leave its course: the course limits are closed everywhere, along both sides and across the road at
-the Route's start and at its end (K, 2026-11-12). Where a seam's two Sections hold a side's course limit at different
+a linear course's beginning and at its end (K, 2026-11-12), a circuit having neither. Where a seam's two Sections hold a side's course limit at different
 laterals, the limit is closed across the road there, between the two (K, 2026-11-16): a vehicle inside the wider
 Section's limit meets it as it meets a side limit ([Barrier lines](#barrier-lines)). A place to fall is material-free
 ground inside the limits. A course
@@ -1055,7 +1055,7 @@ the lap count and course type. One race function gives a competitor's clock:
 its finish time, else race time. The race also publishes the player's standing, its rank among the competitors
 present by `rankRaceProgress` and their count, which every display reads; the rank limit of the player's next race
 gate (null without one or after finishing); and, when the only present rival takes part in a stage interval holding
-the player's STAGE (one rival per stage), that rival's Route station less the player's, positive while it is ahead. The race time of every race line crossed is its
+the player's STAGE (one rival per stage), that rival's progress less the player's, positive while it is ahead. The race time of every race line crossed is its
 event's; a run's records keep the player's within its lap ([Browser](browser.md#player-record)).
 The run's other identities already exist: the compiled course's build identity and the run vehicle's identity
 (`runVehicleSha256`), which time budgets also carry. The race also counts simulation seconds, every advanced fixed step (READY and after the ending included), the time
@@ -1101,8 +1101,12 @@ more into the Section and before its end, short of that stage's next race line; 
 later lap's. `at` lies within its Section, from its start up to its end, which is the next Section's (as at a seam): one
 outside it, or any in a Section of no length, has no place and is refused.
 
-A rival drives its vehicle only inside the live window ([Traffic](#traffic)), as far from the player as around the lap
-on a circuit, as drivers see it (K, 2026-12-16). Outside it, at the start of a step, it runs as a point: in each step it
+On a circuit a rival's station names its place on the lap where it lies nearest the player, never more than half a lap
+away, so one a lap ahead or behind is seen, avoided, hit and drawn as any other; how far it has come, lap after lap, is
+its progress alone (route s), by which it is ranked, paced and timed. A circuit's lap is no shorter than the live
+window (`COURSE_DOCUMENT_LIMITS.lapMeters`), so only one running as a point is ever moved to another lap.
+
+A rival drives its vehicle only inside the live window ([Traffic](#traffic); K, 2026-12-16). Outside it, at the start of a step, it runs as a point: in each step it
 moves along the Route at the speed its driver's plan asks for where it is (its pace's utilization, its speed cap, no
 acceleration limit), on its driver's line, placed as one going on along a road not taken's picture is
 (`placeVehicle`), out of contact and of every driver's sight, with no recovery or safety net. Its progress, crossings,
@@ -1133,7 +1137,7 @@ player avoids it, so it holds no appearance back, however close. One still waiti
 or once the player, or the place it would appear at, is past the parting it leaves at.
 
 Ranking is one race-layer function (`rankRaceProgress`). Finished actors rank first by finish time. Unfinished
-actors rank by descending route s, which includes lap separation. Equal finish times or equal unfinished stations
+actors rank by descending progress, which includes lap separation. Equal finish times or equal unfinished stations
 share a rank. Rival positions and audio observations already use the same route coordinates as the player. Rankings count the
 competitors present and those who left the run finished: a rival that has finished drives on while it is inside the live
 window, and outside it leaves the run, its result alone kept, so the road held about the field ends with its race.
@@ -2051,7 +2055,7 @@ before. A standing object, or a vehicle at rest without
 a way on, stays: it covers its place for good, at the stations either side of it, since a way goes across between them; a
 standing object is widened by `objectClearance` (0.2 m), since the racing line passes objects that close. A vehicle wholly behind is
 in the way only when it is faster and not already behind in the driver's own way: it then has the place from `headway`
-before it comes. On a circuit the others lie by their stations around the lap, whatever lap they are on.
+before it comes.
 
 **The choice.** From station to station a way goes across by at most `across` (1.5 m/s) and `slope` (0.3 m a metre),
 at least one column; over its first stage the vehicle stops going across as it does now. It comes to a place its stage's

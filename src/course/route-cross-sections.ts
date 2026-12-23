@@ -79,6 +79,8 @@ export function createRouteCrossSections(course: CompiledCourse, lapCount: numbe
     count,
     /** Line `i`; null past the run's last. */
     line,
+    /** The station of the place at `s` on the lap where it lies nearest station `to` (`layCourseLap`). */
+    nearest: lap.nearest,
     /** The first beyond route station `s`; null past the run's last. */
     after: (s: number) => line(linesTo(s)),
     /** The stage route station `s` lies in: one more than the race lines at or before it. */

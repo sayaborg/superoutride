@@ -68,7 +68,7 @@ async function scene(tunnel) {
     }),
   );
   const built = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
-  const start = built.runtime.route.occurrences[0].start;
+  const { start } = built.runtime.route.numbered(0);
   return {
     /** The frame from a camera `s` metres along the first Section, on the road's centre. */
     frame(s) {

@@ -206,7 +206,7 @@ export function fieldDrives({ scenario, race, competitors }) {
       seconds = race.clock.elapsedSeconds;
       for (const entry of field) {
         entry.from ??= previous[entry.index].s;
-        entry.to = entry.c.actor.vehicle.course.s;
+        entry.to = entry.c.progress.s;
       }
     },
     verdict() {

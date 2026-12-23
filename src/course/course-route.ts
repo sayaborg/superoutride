@@ -46,18 +46,22 @@ export interface CourseRoute {
   /** Where the held stretch begins and ends. */
   readonly start: number;
   readonly end: number;
+  /** The road's beginning where the stretch holds it, a linear course's; else null. */
+  readonly origin: number | null;
   /** The road's end where the stretch holds it, a linear course's; else null. */
   readonly terminal: number | null;
   /** The held occurrence at a station; null outside [start, end]. */
   at(s: number): RouteOccurrence | null;
   /** The held occurrence of that number; null when it is not held. */
   numbered(ordinal: number): RouteOccurrence | null;
+  /** The station of the place at `s` on the lap where it lies nearest station `to`; `s` itself on a linear course. */
+  nearest(s: number, to: number): number;
 }
 
 /** The Route's only writer: its owner says which stretch it holds. */
 export interface CourseRouteOwner {
   readonly route: CourseRoute;
-  /** Hold the occurrences from the one at station `from` through station `to`, as far as the road goes. */
+  /** Hold the occurrences from the one at station `from` through station `to`, as far as the road goes either way. */
   hold(from: number, to: number): void;
 }
 
@@ -164,6 +168,8 @@ export function layCourseLap(entry: CompiledSection) {
     has: (ordinal: number) => circuit || (ordinal >= 0 && ordinal < count),
     /** The route station Section `ordinal` begins at, where the one before it ends. */
     startOf,
+    /** The station of the place at `s` on the lap where it lies nearest station `to`; `s` itself on a linear course. */
+    nearest: (s: number, to: number) => (circuit ? s - Math.round((s - to) / end.start) * end.start : s),
     lateralOriginOf: (ordinal: number) => placeOf(ordinal).lateralOrigin,
     /** Section `ordinal` on the Route. */
     occurrence(ordinal: number): RouteOccurrence {
@@ -208,19 +214,23 @@ export function createCourseRoute(entry: CompiledSection, start: CompiledSection
     get end() {
       return occurrences.at(-1)!.end;
     },
+    get origin() {
+      return occurrences[0]!.incoming === null ? occurrences[0]!.start : null;
+    },
     get terminal() {
       const last = occurrences.at(-1)!;
       return last.section.exit === null ? last.end : null;
     },
     at: (s: number) => occurrenceAt(occurrences, s),
     numbered,
+    nearest: lap.nearest,
   });
   return Object.freeze({
     route,
     hold(from: number, to: number) {
       let first = occurrences[0]!.ordinal,
         last = occurrences.at(-1)!.ordinal;
-      while (first > beginning && lap.startOf(first) > from) first--;
+      while (lap.has(first - 1) && lap.startOf(first) > from) first--;
       while (lap.has(first + 1) && lap.startOf(first + 1) <= from) first++;
       while (last > first && lap.startOf(last) >= to) last--;
       last = Math.max(first, last);

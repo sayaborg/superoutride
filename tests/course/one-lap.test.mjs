@@ -55,7 +55,7 @@ test('the road and the lines held do not grow with the laps driven', () => {
       };
       if (lap >= 1 && !seen.has(place)) seen.set(place, held);
       else if (lap > 1) assert.deepEqual(held, seen.get(place), `${course.id}: lap ${lap}, place ${place}`);
-      assert.ok(route.start <= current.s - BEHIND || route.start === route.beginning.start);
+      assert.ok(route.start <= current.s - BEHIND);
       assert.ok(route.end >= current.s + AHEAD);
       assert.equal(route.terminal, null);
       // Each held Section begins where the one before it ends, in station, world and height.
@@ -94,5 +94,32 @@ test('a line at a seam is counted by the Section after it, on every lap, and the
     assert.equal(lines.line(lines.count - 1).finish, true);
     // Before the entry, and on it, the run's first line is the next and its stage the first.
     for (const s of [-Infinity, -1e4, -1, 0]) assert.deepEqual([lines.after(s), lines.stageAt(s)], [lines.line(0), 1]);
+  }
+});
+
+test("a competitor's progress counts its laps, on whatever lap its station names its place", () => {
+  for (const course of circuits) {
+    const lines = createRouteCrossSections(course, null);
+    const { length } = layCourseLap(course.sections[0]);
+    // The same motion by stations going on, and by stations kept on the lap about 0.
+    const [on, about] = [0, 1].map(() => createRouteProgress(lines, { s: 0, l: 0 }));
+    const crossed = (progress, from, to) => {
+      const found = progress.crossings(from, to, false).map(({ landmark, lap, u }) => [landmark.id, lap, u.toFixed(6)]);
+      found.forEach(() => progress.accept());
+      return found;
+    };
+    const step = length / 7;
+    for (let k = 0; k < 21; k++) {
+      const from = { s: k * step, l: 0 },
+        to = { s: (k + 1) * step, l: 0 };
+      const laps = Math.round(to.s / length) * length;
+      assert.deepEqual(
+        crossed(about, { s: from.s - laps, l: 0 }, { s: to.s - laps, l: 0 }),
+        crossed(on, from, to),
+        `${course.id}: ${k}`,
+      );
+      assert.ok(Math.abs(about.state.s - to.s) < 1e-6);
+    }
+    assert.ok(on.state.acceptedFinishCount >= 2);
   }
 });

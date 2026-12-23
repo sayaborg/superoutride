@@ -72,14 +72,12 @@ export function createRaceField(options: {
   readonly runtime: ReturnType<typeof createRouteRuntime>;
   readonly laneField: ReturnType<typeof createCourseLaneField>;
   readonly lines: ReturnType<typeof createRouteCrossSections>;
-  /** A circuit's lap length; null on other courses. */
-  readonly lapLength: number | null;
   readonly road: ReturnType<typeof createPresentVehicles>;
   readonly placement: ReturnType<typeof createVehiclePlacement>;
   readonly laneDriving: ReturnType<typeof createLaneDriving>;
   readonly playerSteering: DriverSteering;
 }) {
-  const { setup, runtime, laneField, lines, lapLength, road, placement, laneDriving } = options;
+  const { setup, runtime, laneField, lines, road, placement, laneDriving } = options;
   const { initialSpeed } = setup.plan;
   // Entries sharing a vehicle share its model, which the run built.
   const modelOf = (vehicle: RunEntry['vehicle']) => setup.mechanicsOf(vehicle).model;
@@ -148,14 +146,9 @@ export function createRaceField(options: {
   for (const c of competitors) if (c.present) road.enter(c.body);
   const { view } = runtime.coverage;
   // The live window (Stage LW): the Route within `liveWindow` metres of the player either way, holding all the view
-  // shows (`resolveLoadingCoverage`). A rival or traffic vehicle drives as a vehicle only inside it. On a circuit a rival
-  // is as far from the player as around the lap, as drivers see it: one a lap ahead closing from behind is in it.
+  // shows (`resolveLoadingCoverage`). A rival or traffic vehicle drives as a vehicle only inside it.
   const liveWindow = RUN_RULE_LIMITS.liveWindow;
-  const live = (s: number) => {
-    let ds = s - player.actor.vehicle.course.s;
-    if (lapLength !== null) ds -= Math.round(ds / lapLength) * lapLength;
-    return Math.abs(ds) <= liveWindow;
-  };
+  const live = (s: number) => Math.abs(s - player.actor.vehicle.course.s) <= liveWindow;
   // A competitor out of view lies behind the camera or beyond the farthest rendered depth.
   const outOfView = (s: number) => {
     const cameraS = player.actor.vehicle.course.s - view.cameraDistance;

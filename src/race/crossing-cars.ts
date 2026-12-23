@@ -77,7 +77,7 @@ const DRIVING: ContactResponseObservation = Object.freeze({
  * occurrence has left the resident window is gone. `log` receives each contact that begins, as a vehicle's.
  */
 export function createCrossingCars(options: {
-  readonly route: Pick<CourseRoute, 'occurrences'>;
+  readonly route: Pick<CourseRoute, 'occurrences' | 'numbered'>;
   readonly coordinates: PlanCoordinateReader;
   readonly height: ProfileReader;
   readonly extent: { readonly start: number; readonly end: number };
@@ -98,8 +98,7 @@ export function createCrossingCars(options: {
   const shown: CrossingCarObservation[] = [];
   // Every crossing of each resident occurrence has its car; one whose occurrence has left the window is gone.
   const settle = () => {
-    const first = route.occurrences[0]!.ordinal;
-    for (const [key, held] of cars) if (held.occurrence.ordinal < first) cars.delete(key);
+    for (const [key, { occurrence }] of cars) if (!route.numbered(occurrence.ordinal)) cars.delete(key);
     for (const occurrence of route.occurrences)
       occurrence.section.crossings.forEach((crossing, index) => {
         const key = `crossing ${occurrence.ordinal} ${index}`;

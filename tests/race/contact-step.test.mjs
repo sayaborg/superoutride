@@ -32,8 +32,9 @@ function road(parts, laps = 1) {
     const start = 100 * ordinal;
     return { section, ordinal, start, end: start + 100, lateralOrigin: 0, heightOrigin: 4 * ordinal };
   });
+  const route = { occurrences, numbered: (k) => route.occurrences.find((o) => o.ordinal === k) ?? null };
   return {
-    route: { occurrences },
+    route,
     coordinates,
     height: { sample: (s) => 4 * Math.floor(s / 100) },
     extent: { start: 0, end: 100 * laps },

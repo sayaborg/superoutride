@@ -18,15 +18,15 @@ test('a player held by its brake does not drive', async () => {
 test('a competitor at a steady speed is judged at that speed, however short its run', () => {
   // `steps` steps from GO, 64 a second so that every sum is exact, the one after them the ending's.
   const verdictAt = (speed, steps) => {
-    const course = { s: 100 };
+    const progress = { s: 100 };
     const race = { clock: { elapsedSeconds: 0 }, rivals: [] };
-    const competitors = [{ id: 'PLAYER', present: true, actor: { vehicle: { course } } }];
+    const competitors = [{ id: 'PLAYER', present: true, progress }];
     const observer = fieldDrives({ scenario: {}, race, competitors });
     observer.step({ held: true, ended: false, previous: [{ s: 0 }] });
     for (let step = 0; step <= steps; step++) {
-      const previous = [{ s: course.s }];
+      const previous = [{ s: progress.s }];
       const ended = step === steps;
-      course.s += speed / 64;
+      progress.s += speed / 64;
       if (!ended) race.clock.elapsedSeconds += 1 / 64;
       observer.step({ held: false, ended, previous });
     }

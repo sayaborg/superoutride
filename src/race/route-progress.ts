@@ -13,9 +13,11 @@ export interface RouteRaceEvent {
   readonly finish: boolean;
 }
 /**
- * Linear and circuit races consume the same ordered route lines. A competitor awaits only the
- * lines after the place it begins at (`initial`), its grid slot or where it appears on the road. Each step proposes the lines its motion crossed, in route
- * order, and accepts none: its owner accepts them one at a time, in that order, for as long as the race runs.
+ * Linear and circuit races consume the same ordered route lines. A vehicle's station names its place alone, on whatever
+ * lap: its progress is the one count of the laps, the station it has come to (`s`) lap after lap, each step's place on
+ * the lap where it lies nearest the last. A competitor awaits only the lines after the place it begins at (`initial`), its
+ * grid slot or where it appears on the road. Each step proposes the lines its motion crossed, in route order, and accepts
+ * none: its owner accepts them one at a time, in that order, for as long as the race runs.
  */
 export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSections>, initial: RoadPosition) {
   const state = {
@@ -29,16 +31,22 @@ export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSec
   const candidates: RouteRaceEvent[] = [];
   const crossed: RouteRaceLine[] = [];
   let accepted = 0;
+  // The competitor has come to `current`: how much farther than its station that is.
+  const reach = (current: RoadPosition) => {
+    state.s = lines.nearest(current.s, state.s);
+    return state.s - current.s;
+  };
   return Object.freeze({
     state,
     /** The step from `previous` to `current`: the lines it crossed, in route order, as candidates. */
     crossings(previous: RoadPosition, current: RoadPosition, recovered: boolean): readonly RouteRaceEvent[] {
       candidates.length = crossed.length = accepted = 0;
-      if (state.status === 'FINISHED') return candidates;
-      state.s = current.s;
-      if (recovered) return candidates;
+      const laps = reach(current);
+      if (state.status === 'FINISHED' || recovered) return candidates;
+      const from = { s: previous.s + laps, l: previous.l },
+        to = { s: state.s, l: current.l };
       for (let line = state.next; line; line = lines.after(line.s)) {
-        const u = routeCrossingFraction(line, previous, current);
+        const u = routeCrossingFraction(line, from, to);
         if (u === null) break;
         candidates.push(
           Object.freeze({ landmark: line.landmark, kind: line.kind, lap: line.lap, u, finish: line.finish }),
@@ -56,12 +64,10 @@ export function createRouteProgress(lines: ReturnType<typeof createRouteCrossSec
       state.next = lines.after(line.s);
       if (!line.finish) return false;
       state.status = 'FINISHED';
-      state.s = line.s;
       state.next = null;
       return true;
     },
-    resync(current: RoadPosition) {
-      if (state.status === 'RUNNING') state.s = current.s;
-    },
+    /** The competitor is at `current` by no motion of its own: no line crossed. */
+    resync: (current: RoadPosition) => void reach(current),
   });
 }
