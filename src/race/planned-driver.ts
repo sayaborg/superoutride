@@ -28,7 +28,7 @@ import {
  * driver's input for the same state and observations ([Calibration](../../docs/calibration.md)).
  */
 export const PLANNED_DRIVER = Object.freeze({
-  version: 12,
+  version: 13,
   /**
    * Every planned driver's one steering rule, a driver's aid and not physics: the centre reference, full steering
    * input reaching the front tire's whole lateral force bound. It is independent of the driver's utilization, which
@@ -39,12 +39,8 @@ export const PLANNED_DRIVER = Object.freeze({
   /** Metres: how far ahead the speed plan reaches, over cells of `spacing` metres. */
   lookahead: 480,
   spacing: 5,
-  /** No rule reads this one (Stage AW-3); it goes with `minimumLookahead` and `minimumTargetDistance` below. */
-  reachMargin: 50,
   /** Seconds: the time in which the pedals close a speed error to the plan. */
   speedSeconds: 0.5,
-  /** Seconds: how far ahead of the vehicle, at its speed, steering reads the path's curvature. */
-  curvatureSeconds: 0.2,
   /** rad/s and ratio: the natural frequency and damping of the path-following error. */
   pathFrequency: 1.2,
   pathDamping: 0.8,
@@ -65,10 +61,6 @@ export const PLANNED_DRIVER = Object.freeze({
   terminalClearance: 2,
   /** m/s: a planned speed within this of standstill is a stop. */
   speedDeadzone: 0.15,
-  /** Metres: no rule reads these two (Stage AW-2). The record is part of every measurement's identity, so they go with
-   * the next change of `version`. */
-  minimumLookahead: 8,
-  minimumTargetDistance: 1,
   /** Metres: the least chord a cell's curvature divides its heading change by. */
   minimumCurvatureChord: 0.01,
   /** m/s: the least forward speed the travel direction is taken from. */
@@ -881,23 +873,19 @@ export function createPlannedInput() {
 }
 
 /**
- * The one pedal that asks `acceleration` (m/s² along the travel direction) of `model`'s vehicle against the resistance
- * `resistance` (m/s²: grade, rolling and cornering resistance) and its drag: the throttle by inverting the affine
- * opening-to-torque map at its gear and engine speed, else the brake as a part of the full brake force. Written to
- * `input`.
+ * The one pedal that asks `model`'s tires for the force `force` along the travel (m/s², per unit mass, drive positive):
+ * the throttle by inverting the affine opening-to-torque map at its gear and engine speed, else the brake as a part of
+ * the full brake force. Written to `input`.
  */
 export function plannedPedals(
   model: VehicleModel,
   limits: VehicleLimits,
   car: VehicleDrivingRead,
-  acceleration: number,
-  resistance: number,
+  force: number,
   input: ReturnType<typeof createPlannedInput>,
   scratch = { opening: 0, wheelTorquePerOpening: 0 },
 ) {
   const { compiledVehicle } = model;
-  const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
-  const force = limits.mass * (acceleration + resistance + limits.drag(speed));
   const front = compiledVehicle.frontDriveTorqueFraction;
   const wheelPerTorque =
     front / compiledVehicle.frontStation.rollingRadius + (1 - front) / compiledVehicle.rearStation.rollingRadius;
@@ -905,7 +893,7 @@ export function plannedPedals(
     compiledVehicle.powertrain,
     model.powertrain,
     car.powertrain,
-    force / wheelPerTorque,
+    (limits.mass * force) / wheelPerTorque,
     scratch,
   );
   if (opening >= 0) {
@@ -956,22 +944,17 @@ export function plannedSteering(
   headingError: number,
 ): number {
   const speed = Math.max(PLANNED_DRIVER.minimumSteeringSpeed, Math.hypot(car.longitudinalSpeed, car.lateralSpeed));
-  return lateralSteering(model, steering, car, grip, pathLateral(speed, curvature, lateralError, headingError));
+  const full = fullSteeringYawRate(model, steering, grip, car.longitudinalSpeed, car.lateralSpeed);
+  return lateralSteering(car, full, pathLateral(speed, curvature, lateralError, headingError));
 }
 
-/** The steering input that asks lateral acceleration `lateral` (m/s², positive to the right) on a surface of `grip`. */
-function lateralSteering(
-  model: VehicleModel,
-  steering: DriverSteering,
-  car: VehicleDrivingRead,
-  grip: number,
-  lateral: number,
-): number {
+/**
+ * The steering input that asks lateral acceleration `lateral` (m/s², positive to the right) where full input asks the yaw
+ * rate `full`: the steering rule's own definition read backwards, the loads no part of it (K, 2026-11-17).
+ */
+function lateralSteering(car: VehicleDrivingRead, full: number, lateral: number): number {
   if (car.longitudinalSpeed <= 0) return 0;
   const speed = Math.max(PLANNED_DRIVER.minimumSteeringSpeed, Math.hypot(car.longitudinalSpeed, car.lateralSpeed));
-  // The steering rule's own definition read backwards: the input is the yaw rate asked over the full input's; the
-  // loads are no part of it (K, 2026-11-17).
-  const full = fullSteeringYawRate(model, steering, grip, car.longitudinalSpeed, car.lateralSpeed);
   // Where the front has no turn to give (no grip, or the rack at its stop) any input asks the same: the path's side.
   return full > 0 ? clamp(lateral / speed / full, -1, 1) : Math.sign(lateral);
 }
@@ -1075,32 +1058,18 @@ function drivingInput(
   const s = car.course.s;
   const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
   const along = ws.count === 0 ? 0 : alongPlan(ws, s, ws.along).distance;
-  if (ws.count === 0 || target < PLANNED_DRIVER.speedDeadzone) {
-    input.throttle = 0;
-    input.brake = 1;
-  } else {
-    const j = segmentAt(ws, along + PLANNED_DRIVER.spacing / 2);
-    const i = ws.segmentCells[segmentAt(ws, along)]!;
-    const n = loadFactor(ws, i, speed);
-    const lateral = speed * speed * Math.abs(ws.curvatures[i]!);
-    const acceleration =
-      (ws.constrained[j]! - speed * speed) / (2 * Math.max(PLANNED_DRIVER.spacing / 2, ws.distances[j]! - along)) +
-      (target - speed) / PLANNED_DRIVER.speedSeconds;
-    const resistance =
-      VEHICLE_GRAVITY * (Math.sin(ws.grades[i]!) + ws.rollings[i]! * Math.max(0, n)) +
-      (n > 0 ? limits.corneringDrag(lateral, n, ws.planGrips[i]!) : 0);
-    plannedPedals(model, limits, car, acceleration * limits.inertia, resistance, input, ws.pedals);
-  }
+  const i = ws.count === 0 ? -1 : ws.segmentCells[segmentAt(ws, along)]!;
+  // The lateral acceleration the steering asks of the tires: none in flight, and no more than its full input reaches.
+  let cornering = 0;
   if (car.tires.front.load === 0 && car.tires.rear.load === 0) input.steering = 0;
   else {
     const here = road.coordinates.toWorld(s, lateralOf(lane, s), ws.a);
     const [x, z] = [here.x, here.z];
     const next = road.coordinates.toWorld(s + 1, lateralOf(lane, s + 1), ws.b);
     const heading = Math.atan2(next.x - x, next.z - z);
-    const curvature =
-      ws.count === 0
-        ? 0
-        : ws.curvatures[ws.segmentCells[segmentAt(ws, along + speed * PLANNED_DRIVER.curvatureSeconds)]!]!;
+    // A turn of the steering from straight to its full input is centred on the change of curvature it follows.
+    const turning = speed / model.actuator.steering.applyRate / 2;
+    const curvature = i < 0 ? 0 : ws.curvatures[ws.segmentCells[segmentAt(ws, along + turning)]!]!;
     const grip = road.surfaces.sample(s, car.course.l)?.gripFactor ?? 1;
     const lateralError = car.course.l - lateralOf(lane, s),
       headingError = wrapAngle(travelYaw(car) - heading);
@@ -1109,11 +1078,40 @@ function drivingInput(
       aim === null
         ? pathLateral(pathSpeed, curvature, lateralError, headingError)
         : aimLateral(pathSpeed, curvature, lateralError, headingError, aim);
-    input.steering = lateralSteering(model, driver.steering, car, grip, lateral);
+    const full = fullSteeringYawRate(model, driver.steering, grip, car.longitudinalSpeed, car.lateralSpeed);
+    input.steering = lateralSteering(car, full, lateral);
+    cornering = Math.abs(input.steering) * Math.max(0, full) * speed;
     if (driver.drift !== null) {
       ws.steer.lateral = lateral;
       ws.steer.grip = grip;
     }
+  }
+  if (i < 0 || target < PLANNED_DRIVER.speedDeadzone) {
+    input.throttle = 0;
+    input.brake = 1;
+  } else {
+    const j = segmentAt(ws, along + PLANNED_DRIVER.spacing / 2);
+    const u = plannedUtilization(driver.utilization),
+      n = loadFactor(ws, i, speed),
+      grip = ws.planGrips[i]!;
+    const acceleration =
+      (ws.constrained[j]! - speed * speed) / (2 * Math.max(PLANNED_DRIVER.spacing / 2, ws.distances[j]! - along)) +
+      (target - speed) / PLANNED_DRIVER.speedSeconds;
+    const resistance =
+      limits.drag(speed) +
+      VEHICLE_GRAVITY * (Math.sin(ws.grades[i]!) + ws.rollings[i]! * Math.max(0, n)) +
+      (n > 0 ? limits.corneringDrag(cornering, n, grip) : 0);
+    let force = acceleration * limits.inertia + resistance;
+    // A grip driver's drive leaves the tires the lateral the steering asks of them; its brake, which lowers that lateral
+    // with the speed, takes their whole force. An engine a slipping clutch still lifts to its launch speed drives no tire
+    // yet. A drift driver slides its tires, and holds their spin by its own law.
+    if (driver.drift === null) {
+      const { clutchLocked, engineRpm } = car.powertrain;
+      const launching = !clutchLocked && engineRpm < model.compiledVehicle.powertrain.peakTorqueRpm;
+      const most = launching ? Infinity : limits.driveLimit(speed, u, grip, n, cornering);
+      force = clamp(force, -limits.brakeLimit(u, grip, n, 0), most);
+    }
+    plannedPedals(model, limits, car, force, input, ws.pedals);
   }
   // A drift driver drives its grip input through the drift law, which drifts the corners its plan drifts.
   if (driver.drift !== null) {

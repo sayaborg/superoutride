@@ -43,7 +43,8 @@ function fullSteer(model, kmh) {
   const input = createPlannedInput();
   for (let tick = 0; tick < 8 / SIM_DT; tick++) {
     input.steering = Math.min(1, (tick * SIM_DT) / 4);
-    plannedPedals(model, limits, car, (v - Math.hypot(car.longitudinalSpeed, car.lateralSpeed)) / 0.5, 0, input);
+    const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
+    plannedPedals(model, limits, car, (v - speed) / 0.5 + limits.drag(speed), input);
     updateVehicle(world, car, model, input, steering);
   }
   return { front: car.tires.front.slidingFraction, rear: car.tires.rear.slidingFraction };

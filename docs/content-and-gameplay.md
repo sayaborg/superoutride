@@ -1870,11 +1870,22 @@ end (target), each within the driver's speed cap: the speed now, like every node
 cap, and a cell's cornering speed bounds the node at that cell's end, not the speed now (K, 2026-12-02). Without the
 cap the speed now rose at a cell's entry to what braking could still shed by the next node and fell back at its exit,
 so a driver at its speed cap (traffic at its speed) was asked to speed up and slow down by turns, cell by cell (Stage
-AP: traffic braked about three times a second). The pedals ask the acceleration `(v_next² − v²)/(2Δs) + (v_plan − v)/speedSeconds` toward the
-plan's node at least half a cell ahead, `speedSeconds` 0.5 s; a plan within the speed deadzone of standstill is a stop
-and the brake holds. The steering follows the path: its curvature read `curvatureSeconds` (0.2 s) of the speed ahead,
-its lateral error (read at most `pathErrorLimit`, 2 m, so a larger step closes at a bounded rate) and heading error at
-the vehicle's station; neutral while neither tire is loaded. A planned driver's steering input is the yaw rate its path
+AP: traffic braked about three times a second).
+
+The pedals ask the acceleration `(v_next² − v²)/(2Δs) + (v_plan − v)/speedSeconds` toward the plan's node at least half
+a cell ahead, `speedSeconds` 0.5 s. A grip driver asks it within what the vehicle gives at the planned utilization; a
+drift driver, which slides its tires and holds their spin by its own law ([Drift style](#drift-style)), has no such
+bound. Drive is at most the drive limit that leaves the tires the lateral acceleration the steering asks of them now, so
+a vehicle whose steering asks everything of them coasts; that lateral is no more than full steering input reaches, which
+is none at standstill, so a stopped vehicle gets away whatever its steering asks. While a slipping clutch lifts the
+engine to its launch speed no drive reaches the tires, and nothing bounds the throttle. Braking is at most the braking
+limit without a lateral, since slowing is what lowers it. A plan within the speed deadzone of standstill is a stop and
+the brake holds.
+
+The steering follows the path. It reads the path's curvature ahead by the distance driven in half the time the steering
+takes from straight to its full input (0.15 s at the game's 0.3 s), so that such a turn of the steering is centred on
+the change of curvature it follows; its lateral error (read at most `pathErrorLimit`, 2 m, so a larger step closes at a
+bounded rate) and heading error are those at the vehicle's station. It is neutral while neither tire is loaded. A planned driver's steering input is the yaw rate its path
 asks over the yaw rate full input asks (`fullSteeringYawRate`), within ±1: the steering rule's own definition read
 backwards, the loads no part of it (K, 2026-11-17).
 
@@ -2082,6 +2093,9 @@ centre of mass). From it:
   which each axle's lateral fraction `f` leaves `sqrt(1 − f²)`; a force whose load transfer leaves either axle less
   than the lateral is not available.
 - Braking: each axle's brake torque at `u` at its rolling radius, bounded by its circle alike.
+- Lift: neither is more than `u` of the force whose load transfer takes the axle it unloads off the ground, the front
+  under drive and the rear under braking: a motorcycle plans to keep the wheel it steers by and the one that holds it
+  straight.
 - Resistances: drag `quadraticDrag·v²`, grade `g·sin θ`, rolling `Cr·g·n`, and the cornering drag of the tires'
   lateral slip, the lateral acceleration times the pure-lateral slip each axle's tire needs for its share of it, by the
   axles' static shares.
@@ -2094,8 +2108,8 @@ centre of mass). From it:
   the limit; the drive may fall short below it, so a steady speed's slower speeds are tried in 256 even steps, and it is
   the one below the first that does not hold (a dip between two steps is not seen).
 
-The control inverts the mechanics' own relations. The pedals ask a target acceleration of one pedal, never both: the
-throttle opening that delivers the force for it, drag and the resistances by inverting the affine opening-to-wheel-torque
+The control inverts the mechanics' own relations. The pedals ask the tires' force of one pedal, never both: the
+throttle opening that delivers the force for the target acceleration, drag and the resistances by inverting the affine opening-to-wheel-torque
 map at the current gear and engine speed; below a closed opening's engine braking, the brake as a part of the full brake
 force. The steering asks the yaw rate `r* = a*/V` of the lateral acceleration
 `a* = V²·κ − ω²·e − 2ζω·V·sin ψ` (`κ` the path's signed curvature, `e` and `ψ` the lateral and heading errors to it,
