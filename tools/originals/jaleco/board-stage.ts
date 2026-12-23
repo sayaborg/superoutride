@@ -1,7 +1,7 @@
 /**
- * A stage of JALECO's driving board as its original gives it to its course's laying ([Original road data](../../../docs/original-road-data.md#two-roads)):
- * its roads, heights, pictures, skies and objects (`BoardStage`), and what its hooks are given once it is laid out
- * (`BoardCourseContext`).
+ * A stage of JALECO's driving board as its original gives it to its course's laying ([Original road
+ * data](../../../docs/originals/README.md#two-roads)): its roads, heights, pictures, skies and objects (`BoardStage`),
+ * and what its hooks are given once it is laid out (`BoardCourseContext`).
  */
 import type { ArcPlanLimits } from '../shared/arc-plan.js';
 import type { CoursePath } from '../shared/course-path.js';
@@ -210,7 +210,7 @@ export interface BoardStage {
   readonly limit: number;
   /**
    * Its one scale, metres: a road position along as long as a unit across, as its original's screen draws them (K,
-   * 2026-12-17; [one scale along and across](../../../docs/original-road-data.md#4-length-and-time)).
+   * 2026-12-17; [one scale along and across](../../../docs/originals/raising-an-original.md#4-length-and-time)).
    */
   readonly unit: number;
   /** The stretches the original holds the car on a road over, the course's road there; elsewhere road 2. */

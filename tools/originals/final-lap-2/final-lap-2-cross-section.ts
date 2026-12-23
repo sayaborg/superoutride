@@ -1,7 +1,7 @@
 /**
- * FINAL LAP 2's road across ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-road-across)):
- * its road picture's row in its colors, a band each run of one color, laid at its scale across; and that scale, USA's
- * track `TRACK_LANES` lanes.
+ * FINAL LAP 2's road across ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-road-across)): its road picture's row in its
+ * colors, a band each run of one color, laid at its scale across; and that scale, USA's track `TRACK_LANES` lanes.
  */
 import { instruction } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

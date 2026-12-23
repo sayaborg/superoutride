@@ -1,6 +1,7 @@
 /**
- * The Namco System 2 hardware's tile layers, its C123 chip ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#its-skies)):
- * a tile word's pixels from the character ROMs and the tiles' mask, and its layers' colors.
+ * The Namco System 2 hardware's tile layers, its C123 chip ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#its-skies)): a tile word's pixels from the character ROMs and
+ * the tiles' mask, and its layers' colors.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 

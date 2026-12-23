@@ -35,8 +35,8 @@ Touch and gamepads drive it too ([Browser](docs/browser.md)).
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Making and looking      | [Making courses, vehicles and series](docs/authoring.md), and the [course viewer](docs/development.md#course-viewer), `http://localhost:8000/course-viewer.html` |
 | Building and publishing | [Build outputs](docs/development.md#build-outputs) and the [release procedure](AGENTS.md#work-and-release)                                                       |
-| Keeping the originals   | [Raising the originals again](docs/original-road-data.md#raising-the-originals-again) from their ROMs                                                            |
-| Research                | [Raising an original from its ROMs](docs/research/raising-an-original.md)                                                                                        |
+| Keeping the originals   | [Raising the originals again](docs/originals/README.md#raising-the-originals-again) from their ROMs                                                              |
+| Research                | [Raising an original from its ROMs](docs/originals/raising-an-original.md)                                                                                       |
 
 [Commands](docs/development.md#commands) lists every command by these four.
 

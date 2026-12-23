@@ -1,7 +1,8 @@
 /**
- * A Section's strips of a course of TOP SPEED's ([TOP SPEED road data](../../../docs/top-speed-road-data.md)), as the
- * original's road picture draws them (`topSpeedRoadPicture`): its bands and lines, its forks' pictures, its water and the
- * roads beside its own, each part striped by its place's colors (`partColors`).
+ * A Section's strips of a course of TOP SPEED's ([TOP SPEED road
+ * data](../../../docs/originals/top-speed/road-data.md)), as the original's road picture draws them
+ * (`topSpeedRoadPicture`): its bands and lines, its forks' pictures, its water and the roads beside its own, each part
+ * striped by its place's colors (`partColors`).
  */
 import type { CoursePosition, Lateral } from '../../../src/course/course-document.js';
 import type { RoadSpan } from '../shared/road-layout.js';

@@ -1,5 +1,5 @@
 /**
- * A road's surface across and along it ([Original road data](../../../docs/original-road-data.md#a-road-laid-out)):
+ * A road's surface across and along it ([Original road data](../../../docs/originals/README.md#a-road-laid-out)):
  * its bands across, each a base color with its material and its stripes along an interval, and its surface's Strips of
  * color alone repeated along it.
  */
@@ -150,7 +150,7 @@ export function sectionSurface(
 /**
  * A band's Strips over stations `[a, b]` whose colors step through the parts of each `period` counted from station
  * `zero` (`pick` of a set of colors: a color a part) and change with its colors' stretches (`stretches`,
- * [Sky baking](../../../docs/original-road-data.md#sky-baking)): in each stretch over `[a, b]`, its base color (the one
+ * [Sky baking](../../../docs/originals/README.md#sky-baking)): in each stretch over `[a, b]`, its base color (the one
  * most of its parts give, of as many the earliest) over the whole, with `material`, then each other part's color over
  * its part of each period, its parts repeated at the fewest that repeat in both its sets (`stripeParts`); within a change
  * each a pair from the set before. A part whose colors are `under`'s in both sets is not drawn, the band beneath showing

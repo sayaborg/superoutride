@@ -1,9 +1,9 @@
 /**
  * WEC LE MANS 24's objects' pictures as course images ([WEC LE MANS 24 road
- * data](../../../docs/wec-le-mans-24-road-data.md#its-objects)): each piece its picture's first size, the size its
- * main program draws at full zoom, a pixel its type's scale over 256 lateral units across and the screen's aspect times
- * that up; the pieces a record puts out joined by [Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces), the rest each its own picture, mirrored as its
+ * data](../../../docs/originals/wec-le-mans-24/road-data.md#its-objects)): each piece its picture's first size, the
+ * size its main program draws at full zoom, a pixel its type's scale over 256 lateral units across and the screen's
+ * aspect times that up; the pieces a record puts out joined by [Things of several
+ * pieces](../../../docs/originals/README.md#things-of-several-pieces), the rest each its own picture, mirrored as its
  * piece is; each coloured by its pieces' colour codes at their times of day, pens 0 and 15 clear.
  */
 import { drawnName } from '../../graphics/sprite-mirror.js';
@@ -94,7 +94,8 @@ export function wecLeMans24Boards(main: Uint8Array, pens: Uint8Array, laid: read
   const sourceOf = (n: number) => {
     const { width: w, sizes } = picture(main, n);
     const size = sizes[0]!;
-    // Its pens 0 and 15 are not drawn ([Its sprites](../../../docs/wec-le-mans-24-road-data.md#its-sprites)): both 0.
+    // Its pens 0 and 15 are not drawn ([Its sprites](../../../docs/originals/wec-le-mans-24/road-data.md#its-sprites)):
+    // both 0.
     const pixels = sizePens(pens, size).map((pen) => (pen === 15 ? 0 : pen));
     const shown = [false, true].map((mirrored) => Uint8Array.from(turned(pixels, size.width, mirrored)));
     return { w, size, pixels, shown, colored: coloredColumns(pixels, size.width) };

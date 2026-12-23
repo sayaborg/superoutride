@@ -1,9 +1,9 @@
 /**
  * ENDURO RACER's things of several pieces ([Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces), [ENDURO RACER road
- * data](../../../docs/enduro-racer-road-data.md#things-of-several-pieces)): the start's and the scenery's pieces each
- * thing one picture, laid at the original's own size where the program draws them, named as met, built from the ROMs'
- * pixels.
+ * pieces](../../../docs/originals/README.md#things-of-several-pieces), [ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#things-of-several-pieces)): the start's and the scenery's
+ * pieces each thing one picture, laid at the original's own size where the program draws them, named as met, built from
+ * the ROMs' pixels.
  */
 import { createHash } from 'node:crypto';
 import { courseImageFile } from '../../graphics/sprite-import.js';

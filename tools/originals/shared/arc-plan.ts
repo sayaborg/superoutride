@@ -1,5 +1,5 @@
 /**
- * A plan from a table's arcs ([Plan from a table's arcs](../../../docs/original-road-data.md#plan-from-a-tables-arcs)):
+ * A plan from a table's arcs ([Plan from a table's arcs](../../../docs/originals/README.md#plan-from-a-tables-arcs)):
  * each record a straight or an arc to the next record's start, an arc's angle its length over its radius, the table's
  * headings and positions checking it, and a heading's jump laid as a turn added to the records beside it, as a heading
  * table's turn is between straights, keeping the lanes' least radius.
@@ -337,8 +337,9 @@ function taken<T>(there: T | null, s: number): T {
 }
 
 /**
- * A second road from its own table `q` beside P's `p` ([Plan from a table's arcs](../../../docs/original-road-data.md#plan-from-a-tables-arcs)),
- * each table's plan its `arcPlan` (`pPlan`, `qPlan`) and P laid from its first record:
+ * A second road from its own table `q` beside P's `p` ([Plan from a table's
+ * arcs](../../../docs/originals/README.md#plan-from-a-tables-arcs)), each table's plan its `arcPlan` (`pPlan`, `qPlan`)
+ * and P laid from its first record:
  * - where the two tables hold one record (start, arc, pose and end), the two roads are one;
  * - where they part, the second is laid by its own plan from P's pose where they part, and where they are one again its
  *   miss of P there is spread straight along the road over the parting, so that it meets P where they do; one that
@@ -404,7 +405,7 @@ export function secondRoad(
 
 /**
  * The two streets that cross where the plan `pPlan` of P's records `p` turns by `turn` ([Plan from a table's
- * arcs](../../../docs/original-road-data.md#plan-from-a-tables-arcs)): the straight lines it turns between, each running
+ * arcs](../../../docs/originals/README.md#plan-from-a-tables-arcs)): the straight lines it turns between, each running
  * on through the point where they meet, the turn's middle abreast of it, the one it leaves (`leaves`) and the one it
  * takes (`takes`). A line `offset` positions right of one is taken at P's station `s` across P as a second road's
  * (positions right of P), where it is taken there (`taken`: it heads within 60° of P), and refused elsewhere; `slant` is how many positions across P

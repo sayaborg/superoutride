@@ -1,7 +1,8 @@
 /**
- * CISCO HEAT's course tables ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-course-tables)): where
- * its road CPUs hold the board's (`jaleco/road-tables`), the stretches its main program holds the car on a road over,
- * each stage's goal and checkpoint, and a road position's length; each table found by the instruction that reads it.
+ * CISCO HEAT's course tables ([CISCO HEAT road
+ * data](../../../docs/originals/cisco-heat/road-data.md#its-course-tables)): where its road CPUs hold the board's
+ * (`jaleco/road-tables`), the stretches its main program holds the car on a road over, each stage's goal and
+ * checkpoint, and a road position's length; each table found by the instruction that reads it.
  */
 import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import { heldStretches, type HeldStretch, type RoadNumber, type RoadTablesAt } from '../jaleco/road-tables.js';
@@ -9,8 +10,8 @@ import { metresAPosition } from '../shared/road-position.js';
 import { STAGES } from './cisco-heat-backgrounds.js';
 
 /**
- * The interval of CISCO HEAT's tick ([its board](../../../docs/cisco-heat-road-data.md#its-board)): interrupt 4's, from
- * which its main loop waits (M 0x44C, 0x800), given every second frame of 60 a second (MAME's description).
+ * The interval of CISCO HEAT's tick ([its board](../../../docs/originals/cisco-heat/road-data.md#its-board)): interrupt
+ * 4's, from which its main loop waits (M 0x44C, 0x800), given every second frame of 60 a second (MAME's description).
  */
 export const TICK_SECONDS = 1 / 30;
 
@@ -133,21 +134,21 @@ const CORNER_FLAG = 0x4000;
 
 /**
  * The road the main program puts its car on along stage `stage` to `end` ([CISCO HEAT road
- * data](../../../docs/cisco-heat-road-data.md#the-road-its-car-is-on)): its car at its road's centre at `speed`
- * positions a tick, its right angles at `corners` (`ciscoHeatRightAngles`), the two roads at one place over `together`.
- * The player's +0x14 (`$f0218`, M 0x706A) is 1 on road 1 and 0 on road 2: at a race's start (`$f0022` not 0, M 0x5B8A) its place's on the starting grid, 1 where its +0xA is
- * negative (M 0x5B94 to 0x5BC8), from the grid's first place (`GRID_PLACE`). Each tick
- * (M 0x5F50 to 0x5F68), after the car's lists move on (M 0x5DF8: its +0x54 to the record of road 2's plan starting
- * next), the road's rule (M 0x76EE to 0x77E0) runs where no corner is taken (`$f025e` 0) and its ticks are past
- * (`$f026e`): a hold of road 1 (+0x58, flags' bit 1) puts it on road 1, else one of road 2 (+0x5C) on road 2; else road
- * 2's centre at the car's row as near the screen's middle as road 1's or nearer (`$903ae`, `$983ae`, from 0x180) and
- * that record of road 2's letting it on (+0xA bit 15) put it on road 2, or road 1's nearer and the next record of road
- * 1's plan (+0x50) likewise on road 1. A car at its road's centre so leaves road 1 for road 2 only where the two lie at
- * one place, and road 2 for road 1 only by a hold or a corner. A corner (M 0x619C to 0x63B4) is taken from
- * `CORNER_AHEAD` before a record of road 1's plan marked a right angle (+0xA bit 14) and not yet taken (M 0x6234 to
- * 0x6252), putting the car on road 1 there (M 0x6268: `$f3194`, the player's +0x14), the road's rule not run until its
- * turn ends (M 0x6382), here at the corner, the rule then waiting 3 ticks; the next corner is looked for from the next
- * tick. Each change lies where what makes it begins, the rule's ticks positions at `speed`.
+ * data](../../../docs/originals/cisco-heat/road-data.md#the-road-its-car-is-on)): its car at its road's centre at
+ * `speed` positions a tick, its right angles at `corners` (`ciscoHeatRightAngles`), the two roads at one place over
+ * `together`. The player's +0x14 (`$f0218`, M 0x706A) is 1 on road 1 and 0 on road 2: at a race's start (`$f0022` not
+ * 0, M 0x5B8A) its place's on the starting grid, 1 where its +0xA is negative (M 0x5B94 to 0x5BC8), from the grid's
+ * first place (`GRID_PLACE`). Each tick (M 0x5F50 to 0x5F68), after the car's lists move on (M 0x5DF8: its +0x54 to the
+ * record of road 2's plan starting next), the road's rule (M 0x76EE to 0x77E0) runs where no corner is taken (`$f025e`
+ * 0) and its ticks are past (`$f026e`): a hold of road 1 (+0x58, flags' bit 1) puts it on road 1, else one of road 2
+ * (+0x5C) on road 2; else road 2's centre at the car's row as near the screen's middle as road 1's or nearer (`$903ae`,
+ * `$983ae`, from 0x180) and that record of road 2's letting it on (+0xA bit 15) put it on road 2, or road 1's nearer
+ * and the next record of road 1's plan (+0x50) likewise on road 1. A car at its road's centre so leaves road 1 for road
+ * 2 only where the two lie at one place, and road 2 for road 1 only by a hold or a corner. A corner (M 0x619C to
+ * 0x63B4) is taken from `CORNER_AHEAD` before a record of road 1's plan marked a right angle (+0xA bit 14) and not yet
+ * taken (M 0x6234 to 0x6252), putting the car on road 1 there (M 0x6268: `$f3194`, the player's +0x14), the road's rule
+ * not run until its turn ends (M 0x6382), here at the corner, the rule then waiting 3 ticks; the next corner is looked
+ * for from the next tick. Each change lies where what makes it begins, the rule's ticks positions at `speed`.
  */
 export function ciscoHeatCarRoads(
   main: Uint8Array,
@@ -241,10 +242,10 @@ export interface CiscoHeatRightAngle {
 
 /**
  * A stage's turns at right angles, as its main program marks them
- * ([research](../../../docs/research/cisco-heat.md#its-right-angles)): M 0x2212 copies a stage's four lists from
- * the table its `lea` at 0x220E names (16 bytes a stage, by `$f011a`), the first road 1's plan, 12 bytes a record (its
- * start the long at +4); M 0x6222 takes a record whose last word (+10) has bit 14 set as a turn about its start, and
- * M 0x6276 its side by bit 11, left where it is set, right where bit 10 is.
+ * ([research](../../../docs/originals/cisco-heat/research.md#its-right-angles)): M 0x2212 copies a stage's four lists
+ * from the table its `lea` at 0x220E names (16 bytes a stage, by `$f011a`), the first road 1's plan, 12 bytes a record
+ * (its start the long at +4); M 0x6222 takes a record whose last word (+10) has bit 14 set as a turn about its start,
+ * and M 0x6276 its side by bit 11, left where it is set, right where bit 10 is.
  */
 export function ciscoHeatRightAngles(main: Uint8Array, stage: number): readonly CiscoHeatRightAngle[] {
   if (!(Number.isInteger(stage) && stage >= 0 && stage < STAGES))

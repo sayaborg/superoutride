@@ -1,7 +1,7 @@
 /**
- * The grades' rule's pieces' frames on the Out Run hardware ([Original road data](../../../../docs/original-road-data.md#profile-from-the-originals-screen),
- * Pieces): OUTRUN's and TURBO OUTRUN's height table run alone on the level road, its screen frame by frame, its cells and
- * its stretch.
+ * The grades' rule's pieces' frames on the Out Run hardware ([Original road
+ * data](../../../../docs/originals/README.md#profile-from-the-originals-screen), Pieces): OUTRUN's and TURBO OUTRUN's
+ * height table run alone on the level road, its screen frame by frame, its cells and its stretch.
  */
 import { positionMetres, type ProgramClock } from '../clock.js';
 import { driveTable, levelWords } from '../height-procedure.js';

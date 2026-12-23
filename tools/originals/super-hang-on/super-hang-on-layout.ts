@@ -1,8 +1,8 @@
 /**
- * A SUPER HANG-ON course as a course document ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md)):
- * its road path P, its sections' and its goal's headings as one table, laid from the entry as the plan, the road on it
- * by its hills, its colors and stripes, its scenery, gates, the goal's crowd and the ending's
- * figures.
+ * A SUPER HANG-ON course as a course document ([SUPER HANG-ON road
+ * data](../../../docs/originals/super-hang-on/road-data.md)): its road path P, its sections' and its goal's headings as
+ * one table, laid from the entry as the plan, the road on it by its hills, its colors and stripes, its scenery, gates,
+ * the goal's crowd and the ending's figures.
  */
 import { showsOver } from './super-hang-on-road.js';
 import { VERTICAL_RULES, VECTOR_RESOLUTION, VECTOR_UNIT, WRITTEN_SLACK } from '../shared/shared-constants.js';
@@ -147,7 +147,7 @@ interface Placed {
 
 /**
  * The course: P laid from the entry (a straight before GO as far as the grids reach and `cameraDistance` behind their
- * last slots, [The road's plan](../../../docs/original-road-data.md#the-roads-plan), then its heading table's plan); its
+ * last slots, [The road's plan](../../../docs/originals/README.md#the-roads-plan), then its heading table's plan); its
  * Sections, one a section and one the goal's, each cut where its road comes near itself; their objects,
  * gates, skies, strips and profile.
  */
@@ -156,7 +156,7 @@ export function superHangOnCourse(inputs: SuperHangOnCourseInputs) {
   const count = sections.length;
   const unit = inputs.lane / inputs.cross.linesIn;
   // Where the original stands its bikes at GO, station `go`: its own on P, its rivals ahead of it and beside P, the
-  // bike's lateral limit either side ([the grid](../../../docs/original-road-data.md#the-grid)).
+  // bike's lateral limit either side ([the grid](../../../docs/originals/README.md#the-grid)).
   const stand = (go: number): GridStand => ({
     origin: { s: go, lateral: 0 },
     originals: {

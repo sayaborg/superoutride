@@ -1,8 +1,9 @@
 /**
- * CONTINENTAL CIRCUS's sprites ([CONTINENTAL CIRCUS road data](../../../docs/continental-circus-road-data.md#its-things),
- * its hardware as MAME's description of the Taito Z system's `contcirc` gives it): the Z system's sprites
- * (`z-sprites`), a sprite 8 × 16 chunks, each a tile of 16 × 8 pixels, from its four OBJ ROMs and its spritemap ROM; its
- * colors the palette's lines as the main program loads them at its start.
+ * CONTINENTAL CIRCUS's sprites ([CONTINENTAL CIRCUS road
+ * data](../../../docs/originals/continental-circus/road-data.md#its-things), its hardware as MAME's description of the
+ * Taito Z system's `contcirc` gives it): the Z system's sprites (`z-sprites`), a sprite 8 × 16 chunks, each a tile of
+ * 16 × 8 pixels, from its four OBJ ROMs and its spritemap ROM; its colors the palette's lines as the main program loads
+ * them at its start.
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

@@ -1,6 +1,6 @@
 /**
  * POLE POSITION II's own constants and fixed rules, each with its reason
- * ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-constants)).
+ * ([POLE POSITION II road data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-constants)).
  */
 
 import { LANE_METRES, TRACK_LANES } from '../shared/shared-constants.js';

@@ -1,7 +1,7 @@
 /**
- * FINAL LAP 2's ROMs ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-rom-set)): where they
- * come from, which make its master's and slave's programs and its data, its road's color PROM, its settings' default,
- * its tile layers' characters and their mask, and its sprites.
+ * FINAL LAP 2's ROMs ([FINAL LAP 2 road data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-rom-set)):
+ * where they come from, which make its master's and slave's programs and its data, its road's color PROM, its settings'
+ * default, its tile layers' characters and their mask, and its sprites.
  */
 import { interleave } from '../cpu/program-words.js';
 import type { RomSet, RomSource } from '../shared/rom-set.js';

@@ -1,8 +1,8 @@
 /**
- * TOP SPEED's road picture ([Original road data](../../../docs/original-road-data.md#an-originals-modules), [TOP SPEED
- * road data](../../../docs/top-speed-road-data.md#its-road-picture)): its road at its nearest line, each side a tile
- * layer's picture of one half of the road from P outward, its lines, its edge's two bands and the ground beyond, each
- * found by the instructions that read it.
+ * TOP SPEED's road picture ([Original road data](../../../docs/originals/README.md#an-originals-modules), [TOP SPEED
+ * road data](../../../docs/originals/top-speed/road-data.md#its-road-picture)): its road at its nearest line, each side
+ * a tile layer's picture of one half of the road from P outward, its lines, its edge's two bands and the ground beyond,
+ * each found by the instructions that read it.
  */
 import { instruction, long, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -106,13 +106,14 @@ const SECTION_RECORDS = 32;
 const RECORD_BITS = 13;
 
 /**
- * The fork's pictures and its gap ([Its fork](../../../docs/top-speed-road-data.md#top-speeds-courses)): while the
- * camera's record or one of the `records - 1` after it in its section is a fork's (its join 3, M 0x5B0A to 0x5B62), and
- * after it until the road not taken is gone (M 0x5A08 to 0x5A54, 0x5FF0), each half is drawn by a fork picture (M
- * 0x3FAC, 0x4198), which holds at its P, in place of the line there, a band of the outer band's pen `band` metres wide,
- * the left half's clear beyond P and the right half's, the layer beneath it (M 0x3EEE, 0x4122), the ground's pen. Over
- * the camera's records `gaps` of a fork's section each half is moved outward by pixels on every line (M 0x5A80 to
- * 0x5B08, added to each half's slide at M 0x3B64 to 0x3B78), `left` and `right`, the ground's pen showing between them.
+ * The fork's pictures and its gap ([Its fork](../../../docs/originals/top-speed/road-data.md#top-speeds-courses)):
+ * while the camera's record or one of the `records - 1` after it in its section is a fork's (its join 3, M 0x5B0A to
+ * 0x5B62), and after it until the road not taken is gone (M 0x5A08 to 0x5A54, 0x5FF0), each half is drawn by a fork
+ * picture (M 0x3FAC, 0x4198), which holds at its P, in place of the line there, a band of the outer band's pen `band`
+ * metres wide, the left half's clear beyond P and the right half's, the layer beneath it (M 0x3EEE, 0x4122), the
+ * ground's pen. Over the camera's records `gaps` of a fork's section each half is moved outward by pixels on every line
+ * (M 0x5A80 to 0x5B08, added to each half's slide at M 0x3B64 to 0x3B78), `left` and `right`, the ground's pen showing
+ * between them.
  */
 export function topSpeedForkPicture(main: Uint8Array, gfx: Uint8Array) {
   const { p, metres } = pictureScale(nearestLine(main, gfx));

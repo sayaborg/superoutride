@@ -1,5 +1,5 @@
 /**
- * The sprites of Taito's Z system ([Original road data](../../../docs/original-road-data.md#an-originals-modules), its
+ * The sprites of Taito's Z system ([Original road data](../../../docs/originals/README.md#an-originals-modules), its
  * hardware as MAME's driver at 9c0b6db1 describes it): a sprite is a picture of chunks, 8 across, each a tile 16 pixels
  * across at 4 bits a pixel, pen 0 not drawn, laid by the spritemap ROM (its 16-bit words little-endian, a chunk's tile
  * code its word, 0xFFFF none); a chunk's rows are its board's, 16 on CHASE H.Q.'s, so 8 × 8 chunks a sprite, and 8 on

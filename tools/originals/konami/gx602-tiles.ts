@@ -1,9 +1,10 @@
 /**
  * The tile layers of KONAMI's WEC LE MANS 24 board (GX602), its hardware as MAME's driver at 148ff819 describes it
- * ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-sky)). Its three layer ROMs answer tiles of
- * 8 × 8 pixels, each a pen of 3 bits in three planes, the first ROM its bit 2, pen 0 not drawn; the board's wiring, with no key, orders them
- * ([Rules of the originals](../../../docs/original-road-data.md#rules-of-the-originals)). A tile word names its tile and
- * its colours: a group of 8 palette entries.
+ * ([WEC LE MANS 24 road data](../../../docs/originals/wec-le-mans-24/road-data.md#its-sky)). Its three layer ROMs
+ * answer tiles of 8 × 8 pixels, each a pen of 3 bits in three planes, the first ROM its bit 2, pen 0 not drawn; the
+ * board's wiring, with no key, orders them ([Rules of the
+ * originals](../../../docs/originals/README.md#rules-of-the-originals)). A tile word names its tile and its colours: a
+ * group of 8 palette entries.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 

@@ -1,8 +1,8 @@
 /**
- * ENDURO RACER's course laid out as a course document ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-course)):
- * its road path P from its five stages' paths laid as straights and arcs, the grades by its screen's pieces and its
- * jumps' mounds, its Sections cut where its road comes near itself, each written with its
- * lanes, strips, objects, gates and sky.
+ * ENDURO RACER's course laid out as a course document ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-course)): its road path P from its five stages'
+ * paths laid as straights and arcs, the grades by its screen's pieces and its jumps' mounds, its Sections cut where its
+ * road comes near itself, each written with its lanes, strips, objects, gates and sky.
  */
 import { VERTICAL_RULES, VECTOR_RESOLUTION, VECTOR_UNIT, WRITTEN_SLACK } from '../shared/shared-constants.js';
 import { stageGround } from '../shared/ground-material.js';
@@ -166,7 +166,7 @@ type Span = readonly [number, number];
 
 /**
  * Where the original stands its bikes at GO, station `go`: its own on P, its rivals abreast of it beside P, the bike's
- * lateral limit either side ([the grid](../../../docs/original-road-data.md#the-grid)).
+ * lateral limit either side ([the grid](../../../docs/originals/README.md#the-grid)).
  */
 const startStand = (inputs: CourseInputs, go: number): GridStand => ({
   origin: { s: go, lateral: 0 },
@@ -182,10 +182,10 @@ const startStand = (inputs: CourseInputs, go: number): GridStand => ({
 });
 
 /**
- * The course: P laid from the entry (a straight to position 0, then its heading table's plan), which lies as far
- * before GO as the grids reach and the camera's distance behind their last slots ([The road's
- * plan](../../../docs/original-road-data.md#the-roads-plan)); its Sections, one a stage and the goal's, each cut where its
- * road comes near itself; their strips, skies, gates and profile.
+ * The course: P laid from the entry (a straight to position 0, then its heading table's plan), which lies as far before
+ * GO as the grids reach and the camera's distance behind their last slots ([The road's
+ * plan](../../../docs/originals/README.md#the-roads-plan)); its Sections, one a stage and the goal's, each cut where
+ * its road comes near itself; their strips, skies, gates and profile.
  */
 export function layCourse(inputs: CourseInputs) {
   const { metres } = inputs;
@@ -337,7 +337,7 @@ function colorsAlong({ inputs, along }: Laying, wetSpans: readonly Span[], end: 
 
 /**
  * The objects: each at its position's station, its x right of P, one over another passage's road in the plan too
- * ([6. Objects](../../../docs/original-road-data.md#6-objects)).
+ * ([6. Objects](../../../docs/originals/raising-an-original.md#6-objects)).
  */
 function placeObjects({ inputs, along }: Laying, end: number) {
   const { unit } = inputs;

@@ -1,7 +1,7 @@
 /**
- * CHASE H.Q.'s top speed, run on its code ([Rules of the originals](../../../docs/original-road-data.md#rules-of-the-originals)):
- * the player's speed routines run tick by tick on `cpu-68000` from a standing start, flat out on level road without
- * turbo; this module sets only the inputs.
+ * CHASE H.Q.'s top speed, run on its code ([Rules of the
+ * originals](../../../docs/originals/README.md#rules-of-the-originals)): the player's speed routines run tick by tick
+ * on `cpu-68000` from a standing start, flat out on level road without turbo; this module sets only the inputs.
  */
 import { Cpu68000 } from '../cpu/cpu-68000.js';
 

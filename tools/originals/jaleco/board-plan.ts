@@ -1,6 +1,6 @@
 /**
- * A board course's plan ([Original road data](../../../docs/original-road-data.md#two-roads)): its two roads laid from their tables, road 2
- * as P and road 1 beside it, and road 1's centre as it is driven and as it is drawn.
+ * A board course's plan ([Original road data](../../../docs/originals/README.md#two-roads)): its two roads laid from
+ * their tables, road 2 as P and road 1 beside it, and road 1's centre as it is driven and as it is drawn.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { straightThrough } from '../shared/piecewise-linear.js';

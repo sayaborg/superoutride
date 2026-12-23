@@ -1,6 +1,7 @@
 /**
- * The images the originals' ROMs make on their hardware ([Rules of the originals](../../../docs/original-road-data.md#rules-of-the-originals)):
- * the tile ROMs' bit planes and a tile's pixels, the sprite ROMs' 32-bit words, and the road ROM's lines.
+ * The images the originals' ROMs make on their hardware ([Rules of the
+ * originals](../../../docs/originals/README.md#rules-of-the-originals)): the tile ROMs' bit planes and a tile's pixels,
+ * the sprite ROMs' 32-bit words, and the road ROM's lines.
  */
 import type { Rom, RomSet } from '../shared/rom-set.js';
 import { spriteWords } from './sprite-pixels.js';

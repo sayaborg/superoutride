@@ -1,5 +1,5 @@
 /**
- * The register of the originals ([Original road data](../../docs/original-road-data.md#original-road-data)): every
+ * The register of the originals ([Original road data](../../docs/originals/README.md#original-road-data)): every
  * original the road data tool raises, in the order `originals` raises them, each its ROM source and its conversion. It is
  * the one list of them: `originals` and each conversion's command read it.
  */

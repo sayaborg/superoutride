@@ -1,7 +1,7 @@
 /**
- * A road's picture as strips ([Original road data](../../../docs/original-road-data.md#two-roads)): its runs across, neighbours of one paint as
- * one or the whole plain, and each run's stripe of colors along the road, its most common color laid whole and each other
- * color over it.
+ * A road's picture as strips ([Original road data](../../../docs/originals/README.md#two-roads)): its runs across,
+ * neighbours of one paint as one or the whole plain, and each run's stripe of colors along the road, its most common
+ * color laid whole and each other color over it.
  */
 import type { CoursePosition, Lateral, StripDocument } from '../../../src/course/course-document.js';
 import type { Material } from '../shared/road-surface.js';

@@ -1,7 +1,8 @@
 /**
- * Where OUTRUN's scenery stands along a road ([OUTRUN road data](../../../docs/outrun-road-data.md#placing-scenery)):
- * the objects its scenery points bring out and the objects at the game's start, each where the car passes it beside its
- * road, as the main CPU runs them tick by tick in the limit of a speed falling to 0.
+ * Where OUTRUN's scenery stands along a road ([OUTRUN road
+ * data](../../../docs/originals/outrun/road-data.md#placing-scenery)): the objects its scenery points bring out and the
+ * objects at the game's start, each where the car passes it beside its road, as the main CPU runs them tick by tick in
+ * the limit of a speed falling to 0.
  */
 import { liesBelowGround } from '../shared/sprite-rules.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -115,16 +116,16 @@ export interface ObjectPlacement {
   readonly order: number;
   readonly slot: number;
   /**
-   * A joined thing's ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)): its
+   * A joined thing's ([Things of several pieces](../../../docs/originals/README.md#things-of-several-pieces)): its
    * body's parts, each its middle metres right of its lateral and its width, in place of its hit width.
    */
   readonly parts?: readonly { readonly across: number; readonly width: number }[];
 }
 
 /**
- * How a record a road's run read ended ([the read account](../../../docs/original-road-data.md#the-read-account)): placed,
- * passing the car past the road's end (`beyond`, also where the run ends before it passes), wholly below the ground
- * (`below`), or of a drawing no handler is read for (`unconverted`).
+ * How a record a road's run read ended ([the read account](../../../docs/originals/README.md#the-read-account)):
+ * placed, passing the car past the road's end (`beyond`, also where the run ends before it passes), wholly below the
+ * ground (`below`), or of a drawing no handler is read for (`unconverted`).
  */
 export type ReadOutcome = 'placed' | 'beyond' | 'below' | 'unconverted';
 
@@ -163,10 +164,10 @@ export interface RoadObjectsRun {
 }
 
 /**
- * The objects a road shows, to `end` (road positions), as the main CPU brings them out and approaches them from GO (road
- * position `go`), by its ticks in the limit of a speed falling to 0 ([Original road data](../../../docs/original-road-data.md#time-made-into-position)):
- * the road position passes each place, each tick's advance is 0 or 1, and a unit of advance comes once a `phaseUnit`
- * from GO.
+ * The objects a road shows, to `end` (road positions), as the main CPU brings them out and approaches them from GO
+ * (road position `go`), by its ticks in the limit of a speed falling to 0 ([Original road
+ * data](../../../docs/originals/README.md#time-made-into-position)): the road position passes each place, each tick's
+ * advance is 0 or 1, and a unit of advance comes once a `phaseUnit` from GO.
  *
  * 0. Where the road position is past a stretch's end (`resets`), the next stretch begins: the scenery point being run
  *    ends, and only the new stretch's points are taken.

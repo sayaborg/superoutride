@@ -1,10 +1,10 @@
 /**
- * The road layer of KONAMI's WEC LE MANS 24 board (GX602), its hardware as MAME's driver at 148ff819 describes it
- * ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-road)). Its two road ROMs answer 256 lines
- * of 512 pixels, each a pen of 3 bits in three planes; the board's wiring, with no key, orders them
- * ([Rules of the originals](../../../docs/original-road-data.md#rules-of-the-originals)). A line's pens take their colours
- * from one of two sets, picked by its row's colour word, and pens 3 and 4 are drawn again raised over the road, a kerb
- * that stands.
+ * The road layer of KONAMI's WEC LE MANS 24 board (GX602), its hardware as MAME's driver at 148ff819 describes it ([WEC
+ * LE MANS 24 road data](../../../docs/originals/wec-le-mans-24/road-data.md#its-road)). Its two road ROMs answer 256
+ * lines of 512 pixels, each a pen of 3 bits in three planes; the board's wiring, with no key, orders them ([Rules of
+ * the originals](../../../docs/originals/README.md#rules-of-the-originals)). A line's pens take their colours from one
+ * of two sets, picked by its row's colour word, and pens 3 and 4 are drawn again raised over the road, a kerb that
+ * stands.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 

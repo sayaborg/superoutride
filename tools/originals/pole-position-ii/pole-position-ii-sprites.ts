@@ -1,7 +1,8 @@
 /**
- * POLE POSITION II's objects' sprites ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-objects)):
- * how the second program lays the START gantry's, the DUNLOP arch's, a puddle's and the flagman's sprites, their
- * places, codes and colors, each found by the instructions that write them.
+ * POLE POSITION II's objects' sprites ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-objects)): how the second program lays
+ * the START gantry's, the DUNLOP arch's, a puddle's and the flagman's sprites, their places, codes and colors, each
+ * found by the instructions that write them.
  */
 import { instruction, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -24,7 +25,8 @@ export interface LaidSprite {
 
 /**
  * The rows a sprite whose code word holds its size is drawn in: its high byte's low 6 bits the size register, a sprite
- * drawn s tall spanning s + 1 rows ([POLE POSITION II's hardware](../../../docs/pole-position-ii-road-data.md#pole-position-iis-hardware)).
+ * drawn s tall spanning s + 1 rows ([POLE POSITION II's
+ * hardware](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-hardware)).
  */
 export const codeRows = (word: number) => ((word >> 8) & 0x3f) + 1;
 

@@ -65,7 +65,7 @@ What remains is K's DEV check of DISPLAY's speed.
 ## Stage VR — Vertical radii and grade limits in three groups
 
 K's decisions (2026-12-16): every original's least vertical radii and grade limit are its group's, three rows in one
-table ([Vertical curves](original-road-data.md#vertical-curves)): a public road's 500 m and 100 m, 30 %; a circuit's
+table ([Vertical curves](originals/README.md#vertical-curves)): a public road's 500 m and 100 m, 30 %; a circuit's
 700 m and 140 m, 30 %; a steep or off-road course's 100 m and 20 m, 60 %, BIG RUN's among them. A dip's radius is a
 fifth of a crest's. No downforce is added; a car may bottom out and may jump.
 
@@ -84,16 +84,17 @@ grip, sound and puffs of a wet road are the surface materials' review (`WET_ASPH
 CONTINENTAL CIRCUS's rain, by time and chance, is not carried over.
 
 For K to look at in DEV: WASHINGTON D.C.'s rain, PITTSBURGH's snow and blizzard, ATLANTA's sand and DENVER's snow
-([TURBO OUTRUN's weather](turbo-outrun-road-data.md#weather)); the particles as many and as near as the original's
-([Calibration](calibration.md#weather)); how a stretch looks as the car comes into it and leaves it; whether ATLANTA's particles are sand and PITTSBURGH's
-wind-driven ones snow (the audit's reading of their palettes, in K's table).
+([TURBO OUTRUN's weather](originals/turbo-outrun/road-data.md#weather)); the particles as many and as near as the
+original's ([Calibration](calibration.md#weather)); how a stretch looks as the car comes into it and leaves it; whether
+ATLANTA's particles are sand and PITTSBURGH's wind-driven ones snow (the audit's reading of their palettes, in K's
+table).
 
 ## Stage LB — Every circuit closes
 
 K's decision (2026-12-23), revising Stage OL's of 2026-12-14 and 2026-12-16: every CIRCUIT's lap closes in place,
 heading and height ([Cut lines, Links and order](content-and-gameplay.md#cut-lines-links-and-order)), POLE POSITION
 II's, FINAL LAP 2's and CONTINENTAL CIRCUS's on their models again ([Plan from a curve
-table](original-road-data.md#plan-from-a-curve-table)). WEC LE MANS 24 stays as it is, a LINEAR course.
+table](originals/README.md#plan-from-a-curve-table)). WEC LE MANS 24 stays as it is, a LINEAR course.
 
 For K to look at in DEV:
 
@@ -105,8 +106,8 @@ K's decisions (2026-12-11 to 2026-12-16):
 
 1. WEC LE MANS 24 returns to ARCADE TRIBUTE, revising its leaving out of 2026-11-08
    ([Reference games](product.md#arcade-tribute)).
-2. Its set is `weclemana`, version 2.00. Its graphics ROMs' swapped address lines and data bits are keyless wiring,
-   read as the ROMs' arrangement, not as encryption ([Rules of the originals](original-road-data.md#rules-of-the-originals)).
+2. Its set is `weclemana`, version 2.00. Its graphics ROMs' swapped address lines and data bits are keyless wiring, read
+   as the ROMs' arrangement, not as encryption ([Rules of the originals](originals/README.md#rules-of-the-originals)).
 3. Its course is LE MANS, its original's race as it runs it, laid end to end and not closed: its curve table's arcs at
    its own metres and angles over its three laps from its place at GO (0x1F00 positions before the line) to the line's
    fourth crossing, its heights at factor 1 with no mean taken off. The course closed on K's model `sarthe_1986`
@@ -178,7 +179,8 @@ before the goal.
 
 K's decision of 2026-12-12: a shadow painted at a standing picture's feet is taken where the picture is raised, by one
 rule over every original, leaving one rather than taking too much ([Shadows at the
-feet](original-road-data.md#shadows-at-the-feet)). K's table may keep one or take one the rule leaves; it keeps SUPER HANG-ON 062's, the black at its pillar's sides its body (Stage FS-b).
+feet](originals/README.md#shadows-at-the-feet)). K's table may keep one or take one the rule leaves; it keeps SUPER
+HANG-ON 062's, the black at its pillar's sides its body (Stage FS-b).
 
 For K to look at in DEV: the pictures it takes standing on the ground, with no dark band at their feet; those it keeps.
 
@@ -480,7 +482,7 @@ None starts before K decides:
 The road data tool raises an original whose road layer draws its road surface line by line (K, 2026-11-03). An original
 whose road surface is drawn with sprites waits for a future model of its own, provisionally SUPER OUTRIDE 2: its
 boundary, SUPER MONACO GP frozen at `8beb28f7` (conversion version 36), what was learned, the candidates, what the
-model needs and how to start it are in [The sprite-road model](sprite-road-model.md).
+model needs and how to start it are in [The sprite-road model](originals/sprite-road-model.md).
 
 ## Stage VT — Vehicle values by kind
 
@@ -509,20 +511,20 @@ for K in DEV:
 
 ## Stage CS — CISCO HEAT from the ROMs
 
-CISCO HEAT's courses are raised, their rules [its chapter](cisco-heat-road-data.md)'s. MAME calls its pictures imperfect,
-so how it looks is compared with K's videos or a cabinet's records.
+CISCO HEAT's courses are raised, their rules [its chapter](originals/cisco-heat/road-data.md)'s. MAME calls its pictures
+imperfect, so how it looks is compared with K's videos or a cabinet's records.
 
 Defaults for K to confirm before the stage closes, each as its chapter gives it:
 
 - its lanes, its most common picture's wherever its roads go, and its scale across, the lane beside its centre line 3.6 m
-  ([its road across](cisco-heat-road-data.md#its-road-across), [its
-  conversion](cisco-heat-road-data.md#its-conversion));
+  ([its road across](originals/cisco-heat/road-data.md#its-road-across), [its
+  conversion](originals/cisco-heat/road-data.md#its-conversion));
 - its colors as a stage loads them at its start, the changes its records make along it not read ([its
-  colours](cisco-heat-road-data.md#its-colours));
+  colours](originals/cisco-heat/road-data.md#its-colours));
 - its skies, each plane at its own scale and at the row offset its scene is loaded at ([its
-  skies](cisco-heat-road-data.md#its-skies));
+  skies](originals/cisco-heat/road-data.md#its-skies));
 - its objects' places, those marked as moved by the program or between the roads read as the others, and how a hit meets
-  them ([its objects](cisco-heat-road-data.md#its-objects));
+  them ([its objects](originals/cisco-heat/road-data.md#its-objects));
 - what its clear pictures (kinds 6, 8 and 24) show, and STAGE 5's bridge at 9.0 to 9.3 km, where the original's other
   road covers the road overhead (K, 2026-12-04).
 
@@ -542,7 +544,7 @@ from 7,914 m).
 ## Stage SR — The flattest road a screen shows
 
 The originals' screens are read by one rule ([Profile from the original's
-screen](original-road-data.md#profile-from-the-originals-screen)).
+screen](originals/README.md#profile-from-the-originals-screen)).
 
 - **K in DEV** drives the places whose heights moved most (SR-6's, SR-8's, SR-9's and SR-7's PRs list them).
 - **Not decided** (K, 2026-12-04): OUTRUN's car's picture. Its nose up, level or down picture follows the window's rise
@@ -671,9 +673,9 @@ specifications follow [Era](product.md#era): one consistent model year, market a
 
 | Series        | Starting points                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| SUPER HANG-ON | The reference courses have 6, 10, 14 and 18 stages (AFRICA, ASIA, AMERICA, EUROPE), the export sitdown/upright cabinet's (MAME's `shangon`, K's decision; [SUPER HANG-ON](super-hang-on-road-data.md)). VFR750R keeps the existing 1988 full-power definition; GSX-R750 is the 1988 standard export model, not the 1989 GSX-R750R; 851 is a 1988 road model.                                                                                                                                                                                                                                                                   |
+| SUPER HANG-ON | The reference courses have 6, 10, 14 and 18 stages (AFRICA, ASIA, AMERICA, EUROPE), the export sitdown/upright cabinet's (MAME's `shangon`, K's decision; [SUPER HANG-ON](originals/super-hang-on/road-data.md)). VFR750R keeps the existing 1988 full-power definition; GSX-R750 is the 1988 standard export model, not the 1989 GSX-R750R; 851 is a 1988 road model.                                                                                                                                                                                                                                                         |
 | OUTRUN        | TESTAROSSA is the 1984 European coupé (K, 2026-11-19).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| TURBO OUTRUN  | Stage order: New York, Washington D.C., Pittsburgh, Indianapolis, Chicago, St. Louis, Memphis, Atlanta, Miami, New Orleans, San Antonio, Dallas, Oklahoma City, Denver, Grand Canyon, Los Angeles. The reference course is raised from the ROMs of MAME's `toutrun` (K's decision; [TURBO OUTRUN](turbo-outrun-road-data.md)). F40 and 959 are period road specifications.                                                                                                                                                                                                                                                     |
+| TURBO OUTRUN  | Stage order: New York, Washington D.C., Pittsburgh, Indianapolis, Chicago, St. Louis, Memphis, Atlanta, Miami, New Orleans, San Antonio, Dallas, Oklahoma City, Denver, Grand Canyon, Los Angeles. The reference course is raised from the ROMs of MAME's `toutrun` (K's decision; [TURBO OUTRUN](originals/turbo-outrun/road-data.md)). F40 and 959 are period road specifications.                                                                                                                                                                                                                                           |
 | FINAL LAP 2   | The reference game is of 1990; the tribute's cars are of 1989 or before ([Era](product.md#era)). The catalog has `FERRARI_640` (1989) and `MCLAREN_MP4_4` (1988).                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | CHASE H.Q.    | The 928 is the S4 of 1987, US, five-speed manual (K, 2026-11-20). The rival's car is the Turbo Esprit of 1984, UK, Type 82 (K, 2026-11-22). The car chased on the second stage is the Countach 5000 QV of 1985, Europe (K, 2026-11-23). The car chased in the third stage is the 911 Turbo 3.3 of 1986, Europe, 4MT, the existing definition (K, 2026-11-23). The car chased in the fourth stage is the GTO of 1984, Europe, 5MT, the existing definition (K, 2026-11-23). Starting point for the tribute: catching a stage's rival becomes passing it before the stage end, with no arrest ([Concept](product.md#1-concept)). |
 | BIG RUN       | Reference route toward Dakar: Tunis, Tozeur, Tumu, Agadez, Bamako, Saint-Louis; the mapping to stages is unverified. A rally-raid 959 is a different vehicle from the road 959; 205 T16 is not the 205 GTI; PAJERO generation is open.                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -681,7 +683,7 @@ specifications follow [Era](product.md#era): one consistent model year, market a
 
 ### Courses of the originals
 
-The courses raised are [the originals'](original-road-data.md#the-originals), and no other original is raised from
+The courses raised are [the originals'](originals/README.md#the-originals), and no other original is raised from
 its ROMs: what is kept is raising these twelve again and `npm run road-data -- originals --check`. RACING HERO is not made (K,
 2026-10-22).
 Their time limits come from reference driving, as for every course.
@@ -695,7 +697,8 @@ Left by the stages that raised them, beside what follows:
 - Every original: what a vehicle passing over a lying picture shows, of the same kind as a movable object's knocked
   picture and never a material, is not decided (K, 2026-10-25): OUTRUN's drawings 1 (grass), 3 (sea and lakes) and 13
   (patches) set the road's surface effect for 12 frames while the car is on them, which draws a spray at the car and
-  changes no driving ([Effect](outrun-road-data.md#strips-and-patches)); the other originals' are read when one is made.
+  changes no driving ([Effect](originals/outrun/road-data.md#strips-and-patches)); the other originals' are read when
+  one is made.
 
 - OUTRUN: K's video taking the left road every time is not awaited; when it comes, kinds 3 and 4 and the forks' sides
   are checked again. RD-6e: music, local originals of the tracks from K's four MAME recordings once they come. The
@@ -705,21 +708,21 @@ Left by the stages that raised them, beside what follows:
   runs recover 0 to 5 times a road (none on A, B and E; measured again for Stage RS on main of 2026-12-03). Not
   decided: whether A's race gets the others' clock, a run that crosses its GOAL off the pavement being counted now. Then
   its product courses, its vehicles and the original's traffic. Its six roads run 18 of the map's 20 fork pieces (K,
-  2026-12-02; [its roads](outrun-road-data.md#outruns-roads)), and RENDEZVOUS's with them.
+  2026-12-02; [its roads](originals/outrun/road-data.md#outruns-roads)), and RENDEZVOUS's with them.
 - TOP SPEED: its ARCADE TRIBUTE series runs the RX-7 Turbo II of 1987 alone, without its nitro, which is not made (K,
   2026-11-27), through four traffic vehicles for now; the Econoline E-150 of 1983 joins its traffic in its van's place
-  in the van's own stage. Not decided: the RX-7's own tire values and steering picture
-  ([its page](vehicles/RX_7_TURBO_II_1987.md)). Not
-  drawn as the original draws them: its cloud banks' rows and size by their distance (each is a band across the road
-  of one height and one size; the original lays it on the screen by its own curve, behind the ground), which needs a
-  picture laid on the screen by its distance to a station ([Its cloud banks](top-speed-road-data.md#its-things)); the
-  things of the branch not taken beyond the 30.7 m its road not taken is drawn over, which the original shows until
-  its slide ends ([Beside a road not taken](top-speed-road-data.md#its-things)); and the fifth stage's gate's and the
-  GOAL gate's right posts' hits, whose boxes lie wholly beyond their pictures, which needs a body outside its picture
-  ([Its hit](top-speed-road-data.md#its-things)). Estimates, not confirmed: its tunnels' road and sky dark over their
-  walls and, under an overpass, the road alone dark; a run of both programs through a tunnel and under an overpass
-  would confirm them ([its chapter](top-speed-road-data.md#top-speeds-conversion)). K adjusts its scale (a lane of
-  3.6 m) by driving in DEV; its grades are its original's (−21 % to +30 %), a rise table having no grade limit.
+  in the van's own stage. Not decided: the RX-7's own tire values and steering picture ([its
+  page](vehicles/RX_7_TURBO_II_1987.md)). Not drawn as the original draws them: its cloud banks' rows and size by their
+  distance (each is a band across the road of one height and one size; the original lays it on the screen by its own
+  curve, behind the ground), which needs a picture laid on the screen by its distance to a station ([Its cloud
+  banks](originals/top-speed/road-data.md#its-things)); the things of the branch not taken beyond the 30.7 m its road
+  not taken is drawn over, which the original shows until its slide ends ([Beside a road not
+  taken](originals/top-speed/road-data.md#its-things)); and the fifth stage's gate's and the GOAL gate's right posts'
+  hits, whose boxes lie wholly beyond their pictures, which needs a body outside its picture ([Its
+  hit](originals/top-speed/road-data.md#its-things)). Estimates, not confirmed: its tunnels' road and sky dark over
+  their walls and, under an overpass, the road alone dark; a run of both programs through a tunnel and under an overpass
+  would confirm them ([its chapter](originals/top-speed/road-data.md#top-speeds-conversion)). K adjusts its scale (a
+  lane of 3.6 m) by driving in DEV; its grades are its original's (−21 % to +30 %), a rise table having no grade limit.
 - SUPER HANG-ON: its clock, a margin of 1.35, is back, since its reference runs no longer recover (Stage AW-4). Nobody
   has driven against its time limits yet; K may take it out again. Its ARCADE TRIBUTE series runs its originals for now,
   with VFR750Rs until the GP machines are made (K, 2026-11-10); its product courses, its vehicles, the turbo, sounds and
@@ -741,54 +744,54 @@ Left by the stages that raised them, beside what follows:
   music, and the product's pictures drawn again. Its track, kerb to kerb, is four lanes, 14.4 m, its kerbs `ASPHALT`
   (Stage RW; K, 2026-12-08 and 2026-12-09), which K feels in DEV. K decides in DEV the airship's and plane's height
   (`CRAFT_HEIGHT`, 30 m, provisional) and how their banner's sprites meet, whose hardware stretch is not read ([Its
-  craft](pole-position-ii-road-data.md#its-craft)).
+  craft](originals/pole-position-ii/road-data.md#its-craft)).
 - FINAL LAP 2: its ARCADE TRIBUTE series runs its originals for now (K, 2026-11-10), the player's car to be decided; its
   product courses, sounds and race music, and the product's pictures drawn again. Its track, at USA's widest, is 4.5
   lanes, 16.2 m (Stage RW; K, 2026-12-08). K sees JAPAN's underpass in DEV ([FINAL LAP 2's
-  objects](final-lap-2-road-data.md#final-lap-2s-objects)). Its cells stay as they are (K, 2026-11-10).
-- CHASE H.Q.: its ARCADE TRIBUTE series is made for now, provisional (Stage HQ; K, 2026-11-27 and 2026-11-28), of
-  CHASE classes alone: a stage is won by passing its car before its end
-  ([its courses](chase-hq-road-data.md#chase-hqs-courses)). Each class's seconds from the car's pass to GO are K's to
-  set from Stage HQ's measurements (3 in every class for now); its traffic is the F-150 and the Nova of 1975 for now.
+  objects](originals/final-lap-2/road-data.md#final-lap-2s-objects)). Its cells stay as they are (K, 2026-11-10).
+- CHASE H.Q.: its ARCADE TRIBUTE series is made for now, provisional (Stage HQ; K, 2026-11-27 and 2026-11-28), of CHASE
+  classes alone: a stage is won by passing its car before its end ([its
+  courses](originals/chase-hq/road-data.md#chase-hqs-courses)). Each class's seconds from the car's pass to GO are K's
+  to set from Stage HQ's measurements (3 in every class for now); its traffic is the F-150 and the Nova of 1975 for now.
   Stage HQ's runs, measured again for Stage RS on its 10 km goals and stage 5 right (the player's standard driver, n =
   3, with traffic, main of 2026-12-03): each car leads by 185 to 221 m at GO, at most by 2.6 to 4.8 km; it stops within
   10 s of GO on stage 4 alone (at 381 m), and finishes 71 s (stage 5) to 134 s (stage 2) ahead; the player catches it
   once, on stage 4, where it stopped. The player's driver keeps about 125 to 140 km/h where the car keeps about 200
   (stage 1); on the courses before Stage RS it finished 86 to 160 s behind, and three runs held behind traffic had not
-  finished by 700 s. The cars recover 0 to 2 times a run.
-  Not made: the original's clock and time extensions, turbo, the beacon and siren, and stopping the car by ramming. Not
-  drawn as the original draws them: event 2's banks of cloud (kind 0x681), bands across the road at their records' own
-  distances ([its objects](chase-hq-road-data.md#chase-hqs-objects)); drawing them as the original does, as though
-  0x400 + 0.75 d² / 65,536 positions away at a distance d, needs a rule by which a board is drawn at a depth other
-  than its station's. Estimates, not confirmed: its tunnels dark over their records, which a run of both programs
-  through a tunnel would confirm, and its lines' colors in banks 3 and 7 set by no program after the palette's start,
-  which a run of the main program through a stage would confirm ([its
-  chapter](chase-hq-road-data.md#chase-hqs-conversion)). K adjusts its scale (its picture's lane nearest its middle
-  3.6 m) by driving in DEV, where K also sees what its chapter names: the grey green ground, the lanes and limits at its
-  forks and merges, the limits on stage 4 and 5's tight bends, and the nearer sky bands' proportions; its grades are
-  its original's (−34 % to +54 %), a rise table having no grade limit.
+  finished by 700 s. The cars recover 0 to 2 times a run. Not made: the original's clock and time extensions, turbo, the
+  beacon and siren, and stopping the car by ramming. Not drawn as the original draws them: event 2's banks of cloud
+  (kind 0x681), bands across the road at their records' own distances ([its
+  objects](originals/chase-hq/road-data.md#chase-hqs-objects)); drawing them as the original does, as though 0x400 +
+  0.75 d² / 65,536 positions away at a distance d, needs a rule by which a board is drawn at a depth other than its
+  station's. Estimates, not confirmed: its tunnels dark over their records, which a run of both programs through a
+  tunnel would confirm, and its lines' colors in banks 3 and 7 set by no program after the palette's start, which a run
+  of the main program through a stage would confirm ([its
+  chapter](originals/chase-hq/road-data.md#chase-hqs-conversion)). K adjusts its scale (its picture's lane nearest its
+  middle 3.6 m) by driving in DEV, where K also sees what its chapter names: the grey green ground, the lanes and limits
+  at its forks and merges, the limits on stage 4 and 5's tight bends, and the nearer sky bands' proportions; its grades
+  are its original's (−34 % to +54 %), a rise table having no grade limit.
 - CONTINENTAL CIRCUS: its ARCADE TRIBUTE series, of the classes [the product](product.md#arcade-tribute) names, is not
-  made. Estimates, not confirmed ([its chapter](continental-circus-road-data.md#its-conversion)): its rises' resolution
-  (1.5 units a sample), which counting its laps' runs at 1, 1.5 and 2 units would confirm; its skies' facing at the
-  start, which a run of both programs to a race's start would confirm; and the 0x12C its program adds at a checkpoint
-  read as time, which a run of both programs past a checkpoint would confirm. The other readings its chapter marks not
-  confirmed stay so. Not drawn as the original draws them: JAPAN's bridge's span, the format having no surface over
-  the road, and its tile layers' bands over a zone's far lines where it draws no ground ([Its
-  bands](continental-circus-road-data.md#its-bands), [Its zones](continental-circus-road-data.md#its-zones)). Its pit
-  lanes are not driven, as this game has no damage to mend there (K, 2026-11-06). That an F1 car is not slowed on
-  grass, as POLE POSITION II shows, is mended on the vehicles' and materials' side. Its track is 3.5 lanes, 12.6 m
-  (Stage RW; K, 2026-12-08). K adjusts its grade limit (`VERTICAL_RULES`, its heights' factors 0.371 to 0.989) by
-  driving in DEV, its courses with a model then solved again; MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
+  made. Estimates, not confirmed ([its chapter](originals/continental-circus/road-data.md#its-conversion)): its rises'
+  resolution (1.5 units a sample), which counting its laps' runs at 1, 1.5 and 2 units would confirm; its skies' facing
+  at the start, which a run of both programs to a race's start would confirm; and the 0x12C its program adds at a
+  checkpoint read as time, which a run of both programs past a checkpoint would confirm. The other readings its chapter
+  marks not confirmed stay so. Not drawn as the original draws them: JAPAN's bridge's span, the format having no surface
+  over the road, and its tile layers' bands over a zone's far lines where it draws no ground ([Its
+  bands](originals/continental-circus/road-data.md#its-bands), [Its
+  zones](originals/continental-circus/road-data.md#its-zones)). Its pit lanes are not driven, as this game has no damage
+  to mend there (K, 2026-11-06). That an F1 car is not slowed on grass, as POLE POSITION II shows, is mended on the
+  vehicles' and materials' side. Its track is 3.5 lanes, 12.6 m (Stage RW; K, 2026-12-08). K adjusts its grade limit
+  (`VERTICAL_RULES`, its heights' factors 0.371 to 0.989) by driving in DEV, its courses with a model then solved again;
+  MEXICO's lap stays as the procedure gives it (K, 2026-11-10).
 - BIG RUN: its ARCADE TRIBUTE series, of the classes [the product](product.md#arcade-tribute) names, is not made. One
   road is driven and one height laid (K, 2026-12-11): where its two roads part in height its road 1's picture is not
-  drawn, its pictures between the roads are boards baked to the heights apart, and its heights' factor is its lens ratio, 2.676
-  ([Stage BX-4](#stage-bx-4--big-run-back-on-one-road)). Not drawn as
-  the original draws them ([its chapter](big-run-road-data.md#its-conversion)): a scene's steps up and down along it (21
-  of its 26 scenes, 2 to 80 rows each), a sky laying its scene at its own row offset; and its sky's color below the
-  horizon, its ramp's first row's. Not read into the course: the rows' and objects' priorities, its objects' unshrunk
-  heights (bit 15), the program's own limit to the car's lateral, and how the program meets its hits. Its objects of
-  kinds other than 0, which the program moves or picks, are not placed. Its scale across is a public road's, a unit
-  34.3 mm (K, 2026-12-16).
+  drawn, its pictures between the roads are boards baked to the heights apart, and its heights' factor is its lens
+  ratio, 2.676 ([Stage BX-4](#stage-bx-4--big-run-back-on-one-road)). Not drawn as the original draws them ([its
+  chapter](originals/big-run/road-data.md#its-conversion)): a scene's steps up and down along it (21 of its 26 scenes, 2
+  to 80 rows each), a sky laying its scene at its own row offset; and its sky's color below the horizon, its ramp's
+  first row's. Not read into the course: the rows' and objects' priorities, its objects' unshrunk heights (bit 15), the
+  program's own limit to the car's lateral, and how the program meets its hits. Its objects of kinds other than 0, which
+  the program moves or picks, are not placed. Its scale across is a public road's, a unit 34.3 mm (K, 2026-12-16).
 
 When the product's pictures are drawn again, a picture's shadow is cast from its shape, by one rule as a vehicle's is
 cast from its own (K, 2026-10-28): an original's pen 10 and the shadow pictures it draws apart serve only a course
@@ -803,10 +806,10 @@ How the vehicles land from ENDURO RACER's jumps K decides later; until then no s
   the pitch alone, not projected by their angle. A course's introduction and the like may swing the camera's pitch
   down a long way.
 - Decided (K, 2026-12-04): until then, below the horizon a sky picture is the farthest ground's color where it first
-  shows ([The color below a sky's horizon](original-road-data.md#the-color-below-a-skys-horizon)).
+  shows ([The color below a sky's horizon](originals/README.md#the-color-below-a-skys-horizon)).
 - Decided (K, 2026-12-04, 2026-12-05): a sky the original draws column by column comes in as the heading turns, over
   the stretch its program's columns take where they are read (ENDURO RACER), else a screen's width of the layer
-  ([Skies that come in as the road turns](original-road-data.md#skies-that-come-in-as-the-road-turns)).
+  ([Skies that come in as the road turns](originals/README.md#skies-that-come-in-as-the-road-turns)).
 - K decides: the picture's height (720 rows, 90 tiles, proposed) and how it is made (by hand in a thread with small commands).
 
 ### Inspection and art

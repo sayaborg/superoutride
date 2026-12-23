@@ -1,5 +1,5 @@
 /**
- * How a course of TOP SPEED's looks along it ([Sky baking](../../../docs/original-road-data.md#sky-baking)): its
+ * How a course of TOP SPEED's looks along it ([Sky baking](../../../docs/originals/README.md#sky-baking)): its
  * tunnels and overpasses, its sky's knots and its road's and ground's colors, all from its records.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';

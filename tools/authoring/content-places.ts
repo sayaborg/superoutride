@@ -5,7 +5,7 @@ import { CONTENT_PATH, splitContentPath, type ContentStore } from './content-sto
 
 /**
  * The originals' place under `content/`: the original courses and pictures, which the road data tool raises from the
- * ROMs alone ([Original road data](../../docs/original-road-data.md#raising-the-originals-again)) and no person edits.
+ * ROMs alone ([Original road data](../../docs/originals/README.md#raising-the-originals-again)) and no person edits.
  * Every other course and picture is made by hand and lies in `courses/` and `images/`.
  */
 export const ORIGINALS_PLACE = 'originals';

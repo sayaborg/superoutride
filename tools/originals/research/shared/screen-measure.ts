@@ -1,8 +1,9 @@
 /**
- * The grades' rule's measure ([Original road data](../../../../docs/original-road-data.md#profile-from-the-originals-screen),
- * Cameras and Measure): a read road, its grades on cell borders linear within a cell, seen by the reading camera on the
- * original's rows, against the original's screen frame by frame, both ways, each screen against its own level road. The
- * cost, its derivative and the look.
+ * The grades' rule's measure ([Original road
+ * data](../../../../docs/originals/README.md#profile-from-the-originals-screen), Cameras and Measure): a read road, its
+ * grades on cell borders linear within a cell, seen by the reading camera on the original's rows, against the
+ * original's screen frame by frame, both ways, each screen against its own level road. The cost, its derivative and the
+ * look.
  */
 import { CAMERA_DEFINITION } from '../../../../src/view/camera-definition.js';
 import { romDiffers } from '../../shared/conversion-errors.js';

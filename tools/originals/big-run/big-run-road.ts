@@ -1,7 +1,7 @@
 /**
- * BIG RUN's course tables ([BIG RUN road data](../../../docs/big-run-road-data.md#its-course-tables)): where its road
- * CPUs hold the board's (`jaleco/road-tables`); each stage's goal, checkpoint and grid, held by the main program; a road position's length; each table
- * found by the instruction that reads it.
+ * BIG RUN's course tables ([BIG RUN road data](../../../docs/originals/big-run/road-data.md#its-course-tables)): where
+ * its road CPUs hold the board's (`jaleco/road-tables`); each stage's goal, checkpoint and grid, held by the main
+ * program; a road position's length; each table found by the instruction that reads it.
  */
 import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import {
@@ -228,15 +228,15 @@ const NEAR_FLAG = 0x8000;
 
 /**
  * The road the main program puts its car on along stage `stage` to `end` ([BIG RUN road
- * data](../../../docs/big-run-road-data.md#the-road-its-car-is-on)): its car at its road's centre, starting on its grid's
- * first slot's road (`slotRoad`), the two roads at one place over `together`. `$f047e` is 1 on road 1 and 0 on road 2,
- * set at the start from the slot's +2 (M 0xF42 to 0xF96). Each tick the main program moves its lists on to the records
- * `READ_AHEAD` ahead of the car (M 0x3786 to 0x3846) and its road's rule (M 0x4B2E to 0x4C14) runs: a hold of road 1
- * (`$f0154`, +8 bit 1) puts it on road 1, else one of road 2 (`$f0158`) on road 2 (`bigRunHeld`); else, where its own
- * road's plan record next ahead lets it (`$f0152`, from road 1's list at `$f0134` or road 2's at `$f0138`, +0xA bit 15),
- * the road whose centre at the car's row is nearer the screen's middle (`$883be`, `$8c3be`, from 0x180), road 2 where
- * they are as near; else it keeps its road. A car at its road's centre so changes road only by a hold, or onto road 2
- * where the two lie at one place. Each change lies where its record is read, `READ_AHEAD` before it.
+ * data](../../../docs/originals/big-run/road-data.md#the-road-its-car-is-on)): its car at its road's centre, starting
+ * on its grid's first slot's road (`slotRoad`), the two roads at one place over `together`. `$f047e` is 1 on road 1 and
+ * 0 on road 2, set at the start from the slot's +2 (M 0xF42 to 0xF96). Each tick the main program moves its lists on to
+ * the records `READ_AHEAD` ahead of the car (M 0x3786 to 0x3846) and its road's rule (M 0x4B2E to 0x4C14) runs: a hold
+ * of road 1 (`$f0154`, +8 bit 1) puts it on road 1, else one of road 2 (`$f0158`) on road 2 (`bigRunHeld`); else, where
+ * its own road's plan record next ahead lets it (`$f0152`, from road 1's list at `$f0134` or road 2's at `$f0138`, +0xA
+ * bit 15), the road whose centre at the car's row is nearer the screen's middle (`$883be`, `$8c3be`, from 0x180), road
+ * 2 where they are as near; else it keeps its road. A car at its road's centre so changes road only by a hold, or onto
+ * road 2 where the two lie at one place. Each change lies where its record is read, `READ_AHEAD` before it.
  */
 export function bigRunCarRoads(
   main: Uint8Array,

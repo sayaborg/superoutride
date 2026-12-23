@@ -1,7 +1,7 @@
 /**
- * The streets of a board course that cross at its right angles ([Original road data](../../../docs/original-road-data.md#two-roads), K,
- * 2026-11-27): each crossing's two straight streets, the halves of them the course does not take, and the lines their
- * pictures are drawn along.
+ * The streets of a board course that cross at its right angles ([Original road
+ * data](../../../docs/originals/README.md#two-roads), K, 2026-11-27): each crossing's two straight streets, the halves
+ * of them the course does not take, and the lines their pictures are drawn along.
  */
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { RENDER_FAR_DEPTH_METERS } from '../../../src/view/camera.js';

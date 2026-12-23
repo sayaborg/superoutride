@@ -137,13 +137,13 @@ lap on) meets it standing again.
 
 What flies takes the color of what wore (K, 2026-12-16). Flying ground, dust or spray, takes the ground's color where it
 leaves, or a tread's where one lies (its picture's linear-light mean color, [Treads](content-and-gameplay.md#treads)),
-taken toward white by the document's one `groundTowardWhite` `m` (K, 2026-12-17): fine flying grains scatter
-light and look paler than the ground they leave, so dust over grass stays seen. Each RGB555 channel `c` (0–31) becomes
-`round(c + (31 − c) m)`: the hue stays, the color grows lighter and paler. The ground's color is the one it is drawn in
-there, read as the ground sampler reads its Strips at the camera's own depth, so a ground darkening far away gives its
-near color; where the ground is transparent nothing is thrown. Smoke, sparks
-and a flame take their kind's own `color`. A material comes from the ground's color ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)), so a
-color gives a material, which gives what flies and its color.
+taken toward white by the document's one `groundTowardWhite` `m` (K, 2026-12-17): fine flying grains scatter light and
+look paler than the ground they leave, so dust over grass stays seen. Each RGB555 channel `c` (0–31) becomes `round(c +
+(31 − c) m)`: the hue stays, the color grows lighter and paler. The ground's color is the one it is drawn in there, read
+as the ground sampler reads its Strips at the camera's own depth, so a ground darkening far away gives its near color;
+where the ground is transparent nothing is thrown. Smoke, sparks and a flame take their kind's own `color`. A material
+comes from the ground's color ([The ground beside the road](originals/README.md#the-ground-beside-the-road)), so a color
+gives a material, which gives what flies and its color.
 
 A picture has one color: its palette is the transparent slot and that color, and each picture is resolved in a color
 once, as a course image is in a named palette.

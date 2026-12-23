@@ -1,6 +1,7 @@
 /**
- * FINAL LAP 2's courses from its ROMs ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-courses)):
- * its conversion, each course's lap from its curve table laid out by the shared `circuit-layout`.
+ * FINAL LAP 2's courses from its ROMs ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-courses)): its conversion, each course's lap from
+ * its curve table laid out by the shared `circuit-layout`.
  */
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
 import { curvePlan, onceRound, type CurveInterval } from '../shared/curve-plan.js';
@@ -66,7 +67,7 @@ export const FINAL_LAP_2_CONVERSION_VERSION = 36;
 
 /**
  * A lap's intervals from the line, `line` units into its table ([Places and
- * patterns](../../../docs/original-road-data.md#places-and-patterns)): the line's interval from the line on, the rest in
+ * patterns](../../../docs/originals/README.md#places-and-patterns)): the line's interval from the line on, the rest in
  * turn, then the line's interval up to the line.
  */
 function fromLine(intervals: readonly CurveInterval[], line: number): CurveInterval[] {
@@ -132,7 +133,7 @@ function byMaterial(bands: readonly Band[]): Band[] {
 
 /**
  * Where a table position lies on a lap as laid, metres from its line `line` units into its table, its intervals
- * `intervals` in the table's order ([Places and patterns](../../../docs/original-road-data.md#places-and-patterns)):
+ * `intervals` in the table's order ([Places and patterns](../../../docs/originals/README.md#places-and-patterns)):
  * its interval's start there and its share of the interval's length.
  */
 function lapStations(intervals: readonly CurveInterval[], line: number) {
@@ -148,12 +149,13 @@ function lapStations(intervals: readonly CurveInterval[], line: number) {
 }
 
 /**
- * A course's road heights from its lap's piece ([Its heights](../../../docs/final-lap-2-road-data.md#its-heights)): the
- * piece's grades at their curve table positions on the lap as laid, a unit's grade the piece's as far into its lap,
- * laid at that unit's station, times one factor a lap, its length by the clock over its length as laid (K, 2026-11-06),
- * so that the grade does not step where intervals laid at different lengths meet; less its mean over its lap, so that
- * the lap closes in height. `metres` a unit's by the clock, `station` a unit's on the lap as laid, `length` the lap's;
- * from the line, `line` units into its table, round the lap. With the factor.
+ * A course's road heights from its lap's piece ([Its
+ * heights](../../../docs/originals/final-lap-2/road-data.md#its-heights)): the piece's grades at their curve table
+ * positions on the lap as laid, a unit's grade the piece's as far into its lap, laid at that unit's station, times one
+ * factor a lap, its length by the clock over its length as laid (K, 2026-11-06), so that the grade does not step where
+ * intervals laid at different lengths meet; less its mean over its lap, so that the lap closes in height. `metres` a
+ * unit's by the clock, `station` a unit's on the lap as laid, `length` the lap's; from the line, `line` units into its
+ * table, round the lap. With the factor.
  */
 export function lapHeights(piece: Piece, metres: number, station: (u: number) => number, length: number, line: number) {
   const stretch = LAP_UNITS * metres;
@@ -186,7 +188,7 @@ export function lapHeights(piece: Piece, metres: number, station: (u: number) =>
 /**
  * How many steps a limit's move is spread over before the step it moves at (K, 2026-11-07): a line along the road
  * slanted as one step's move would push a car running along it across the road ([FINAL LAP 2's road
- * across](../../../docs/final-lap-2-road-data.md#final-lap-2s-road-across)).
+ * across](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-road-across)).
  */
 const LIMIT_MOVE_STEPS = 16;
 
@@ -256,7 +258,7 @@ function limitsReport(
 /**
  * Where course `c`'s road's left edge line lies along its lap, as `layCourse` takes it: its tile rows' (`leftEdges`), at
  * each step of its picture (`STEP_UNITS`), its first row's, at their stations, straight between them as [a lateral
- * changed straight between points](../../../docs/original-road-data.md#a-lateral-changed-straight-between-points) is,
+ * changed straight between points](../../../docs/originals/README.md#a-lateral-changed-straight-between-points) is,
  * from the line to the line again, the knots that lie straight between others dropped; none where it stays.
  */
 function edgesAlong(edges: Float64Array, station: (u: number) => number, length: number, right: number) {
@@ -408,8 +410,8 @@ export function finalLap2Courses(set: RomSet) {
       return { o, s, table, from: from!, to: to! };
     });
     // Its limits, the program's ([FINAL LAP 2's road
-    // across](../../../docs/final-lap-2-road-data.md#final-lap-2s-road-across)): each step's at its start, straight
-    // between.
+    // across](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-road-across)): each step's at its start,
+    // straight between.
     const stepLimits = Array.from({ length: LAP_UNITS / STEP_UNITS }, (_, k) => carLimits.at(c, k));
     const limits = {
       left: lapLine(movedOver(stepLimits.map((l) => l.left * lateral)), station, length),
@@ -464,7 +466,8 @@ export function finalLap2Courses(set: RomSet) {
       return images.get(key)!;
     };
     const imageOf = planned.fronts.map((f) => imageFor(f, `${id}-sky-${f.section}`));
-    // A section's second sky, at once where it comes in ([its skies](../../../docs/final-lap-2-road-data.md#its-skies)).
+    // A section's second sky, at once where it comes in ([its
+    // skies](../../../docs/originals/final-lap-2/road-data.md#its-skies)).
     const secondOf = planned.seconds.map((s) => imageFor(s.front, `${id}-sky-${s.front.section}-end`));
     const at = (u: number) => station(u % LAP_UNITS);
     const lineSection = front.starts.filter((u) => u <= line).length - 1;

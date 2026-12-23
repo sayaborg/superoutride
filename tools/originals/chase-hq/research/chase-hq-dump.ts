@@ -1,5 +1,5 @@
 /**
- * CHASE H.Q.'s research dump ([Original road data](../../../../docs/original-road-data.md#an-originals-modules)): its
+ * CHASE H.Q.'s research dump ([Original road data](../../../../docs/originals/README.md#an-originals-modules)): its
  * roads' records and next sections, the road palettes its records name and its far sky layer's turn, read raw, with
  * the ROMs read. A leaf its commands alone read.
  */

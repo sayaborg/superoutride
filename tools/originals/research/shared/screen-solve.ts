@@ -1,7 +1,8 @@
 /**
- * The screens' rule's solve ([Original road data](../../../../docs/original-road-data.md#profile-from-the-originals-screen),
- * Rule): a piece is the flattest road this game allows within its width of the best look (L*), L* and the road each
- * solved by rounds of an augmented Lagrangian over the box minimiser (`minimiseInBox`). */
+ * The screens' rule's solve ([Original road
+ * data](../../../../docs/originals/README.md#profile-from-the-originals-screen), Rule): a piece is the flattest road
+ * this game allows within its width of the best look (L*), L* and the road each solved by rounds of an augmented
+ * Lagrangian over the box minimiser (`minimiseInBox`). */
 import { minimiseInBox, type BoxOptions, type BoxResult, type CostWithGradient } from './box-minimiser.js';
 import { LOOK_PLACES, SAME_GRADE, SAME_HEIGHT } from '../../shared/shared-constants.js';
 import { contractUnmet } from '../../shared/conversion-errors.js';

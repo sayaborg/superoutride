@@ -39,8 +39,8 @@ import { writer } from './program-writer.mjs';
 // Road data readers on hand-made bytes: CI holds no ROM.
 
 /**
- * OUTRUN's clock as its program holds it ([The programs' clock](../../docs/original-road-data.md#the-programs-clock)), with
- * its heights' procedure's counts ([Hills](../../docs/original-road-data.md#hills)).
+ * OUTRUN's clock as its program holds it ([The programs' clock](../../docs/originals/README.md#the-programs-clock)),
+ * with its heights' procedure's counts ([Hills](../../docs/originals/README.md#hills)).
  */
 const CLOCK = {
   step: 0x12f,

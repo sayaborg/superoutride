@@ -1,7 +1,7 @@
 /**
  * CONTINENTAL CIRCUS's things as its sub program places and draws them ([CONTINENTAL CIRCUS road
- * data](../../../docs/continental-circus-road-data.md#its-things)): a thing record (command 2, 4 or 7) names a
- * description, which the stream task copies into a slot of 32 bytes and its pieces into the sprite list (S 0xC112 to
+ * data](../../../docs/originals/continental-circus/road-data.md#its-things)): a thing record (command 2, 4 or 7) names
+ * a description, which the stream task copies into a slot of 32 bytes and its pieces into the sprite list (S 0xC112 to
  * 0xC19C), and the slot task draws each frame by its type (S 0x2DC6 to 0x2E1A) and hits as its car passes it (S 0x2B16
  * to 0x2DC4). A description is a word, its type; four longs, its lateral, its height, and the bounds of the car's x it
  * hits; a word of flags; its columns and rows less one; its pieces' count; and two words a piece, its sprite and its
@@ -209,12 +209,12 @@ export function continentalCircusThings(sub: Uint8Array): (address: number) => C
 }
 
 /**
- * A zone's side face ([Its bands](../../../docs/continental-circus-road-data.md#its-bands)): the zone task (S 0x2E3C)
- * draws one for a zone of the kind its `cmpi.w` names (S 0x2F28), a side face (S 0x6CE0, its arguments its rows less
- * one, its distance, lateral and height, S 0x6CE8, 0x6D14, 0x6DC0) of its sprite in every cell of its palette line (S
- * 0x2F3E to 0x2F72), its flags none it sets, at its lateral and height (S 0x2F78), its rows' count (S 0x2F96), hitting
- * nothing; at the distance of its zone's end from the car, at most 0x7FFF, and `nearer` positions nearer where that lies
- * from `from` to `to` (S 0x2EA2, 0x2EF6, 0x2F84 to 0x2F90). Its address the code that draws it.
+ * A zone's side face ([Its bands](../../../docs/originals/continental-circus/road-data.md#its-bands)): the zone task (S
+ * 0x2E3C) draws one for a zone of the kind its `cmpi.w` names (S 0x2F28), a side face (S 0x6CE0, its arguments its rows
+ * less one, its distance, lateral and height, S 0x6CE8, 0x6D14, 0x6DC0) of its sprite in every cell of its palette line
+ * (S 0x2F3E to 0x2F72), its flags none it sets, at its lateral and height (S 0x2F78), its rows' count (S 0x2F96),
+ * hitting nothing; at the distance of its zone's end from the car, at most 0x7FFF, and `nearer` positions nearer where
+ * that lies from `from` to `to` (S 0x2EA2, 0x2EF6, 0x2F84 to 0x2F90). Its address the code that draws it.
  */
 export function zoneSideFace(sub: Uint8Array) {
   instruction(sub, 0x2ea2, [0x2a28, 0x0006, 0x9a81], "a zone's end from the car (move.l, sub.l)");
@@ -273,13 +273,14 @@ export function zoneSideFace(sub: Uint8Array) {
 }
 
 /**
- * A zone's side pieces ([Its bands](../../../docs/continental-circus-road-data.md#its-bands)): for a zone whose kind has
- * bit 15 set but the side face's (S 0x2F20, 0x2F28), the zone task draws six sprites across the screen, three columns
- * 0x80 pixels apart from its left edge (S 0x302E to 0x3054) in two rows, each its sprite in its palette line (S 0x2FF6
- * to 0x302A), between the rows of its zone's start and end, each lifted twice its sprite's zoom there (S 0x7316, at
- * most 0x7F) and 10 rows more (S 0x2FAA to 0x2FE2), hitting nothing. The rows follow the road's from frame to frame and
- * hold no height of their own: laid as a ceiling across the road, its top `top` pixels down from the road at its full
- * size, its columns about the road's centre, as the screen's are about its middle. Its address the code that draws it.
+ * A zone's side pieces ([Its bands](../../../docs/originals/continental-circus/road-data.md#its-bands)): for a zone
+ * whose kind has bit 15 set but the side face's (S 0x2F20, 0x2F28), the zone task draws six sprites across the screen,
+ * three columns 0x80 pixels apart from its left edge (S 0x302E to 0x3054) in two rows, each its sprite in its palette
+ * line (S 0x2FF6 to 0x302A), between the rows of its zone's start and end, each lifted twice its sprite's zoom there (S
+ * 0x7316, at most 0x7F) and 10 rows more (S 0x2FAA to 0x2FE2), hitting nothing. The rows follow the road's from frame
+ * to frame and hold no height of their own: laid as a ceiling across the road, its top `top` pixels down from the road
+ * at its full size, its columns about the road's centre, as the screen's are about its middle. Its address the code
+ * that draws it.
  */
 export function zoneSidePieces(sub: Uint8Array, top: number): ContinentalCircusThing {
   instruction(sub, 0x2f20, [0x3828, 0x0000, 0x6a00], "a zone's kind, its bit 15 set (move.w, bpl.w)");

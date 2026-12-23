@@ -1,7 +1,8 @@
 /**
- * The underpass's bank ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-objects)): the green
- * of face 2 the slave's 0x1CEE lays under the underpass's sprites in each frame they are drawn, from their row, x and
- * size, read from its instructions and laid as it lays it frame by frame, its size growing by one a frame to 32.
+ * The underpass's bank ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-objects)): the green of face 2 the slave's 0x1CEE
+ * lays under the underpass's sprites in each frame they are drawn, from their row, x and size, read from its
+ * instructions and laid as it lays it frame by frame, its size growing by one a frame to 32.
  */
 import { instruction } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

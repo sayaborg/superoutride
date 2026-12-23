@@ -1,6 +1,7 @@
 /**
- * POLE POSITION II's courses from its ROMs ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-courses)):
- * its conversion, each course's lap from its curve table laid out by the shared `circuit-layout`.
+ * POLE POSITION II's courses from its ROMs ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-courses)): its conversion, each
+ * course's lap from its curve table laid out by the shared `circuit-layout`.
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { instruction, signedWord } from '../cpu/program-words.js';
@@ -175,12 +176,13 @@ interface StoodPart {
 }
 
 /**
- * The objects' parts by kind ([its objects](../../../docs/pole-position-ii-road-data.md#pole-position-iis-objects)),
- * each kind's pixel its share of a board's (`pixel`): the gantry (unlit, K, 2026-11-05) and the arch each one picture
- * of its sprites as the second program lays them ([Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces)), standing, its sides' bodies its body's
- * parts, a side where its columns' middles lie `beyond` lateral units or more from its middle, its lamps not; a puddle
- * lying about its middle row at its column; the flagman standing at its column.
+ * The objects' parts by kind ([its
+ * objects](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-objects)), each kind's pixel its
+ * share of a board's (`pixel`): the gantry (unlit, K, 2026-11-05) and the arch each one picture of its sprites as the
+ * second program lays them ([Things of several pieces](../../../docs/originals/README.md#things-of-several-pieces)),
+ * standing, its sides' bodies its body's parts, a side where its columns' middles lie `beyond` lateral units or more
+ * from its middle, its lamps not; a puddle lying about its middle row at its column; the flagman standing at its
+ * column.
  */
 function objectParts(p: PolePositionII, scales: ReturnType<typeof readObjectScales>, pixel: number, beyond: number) {
   const parts = new Map<number, StoodPart[]>();
@@ -263,11 +265,11 @@ const joinedFigures = (
 });
 
 /**
- * The airship's or plane's picture in course `c` ([its objects](../../../docs/pole-position-ii-road-data.md#its-craft)):
- * its arrangement's sprites as one picture ([Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces)), each sprite in its own color, a source pixel
- * `pixel` metres, named by the arrangement's first sprite's code; its base point its colored middle and lowest colored
- * row.
+ * The airship's or plane's picture in course `c` ([its
+ * objects](../../../docs/originals/pole-position-ii/road-data.md#its-craft)): its arrangement's sprites as one picture
+ * ([Things of several pieces](../../../docs/originals/README.md#things-of-several-pieces)), each sprite in its own
+ * color, a source pixel `pixel` metres, named by the arrangement's first sprite's code; its base point its colored
+ * middle and lowest colored row.
  */
 function craftPicture(p: PolePositionII, c: number, x: number, pixel: number) {
   const laid = craftSprites(p, c, x);
@@ -323,7 +325,8 @@ export function polePositionIICourses(set: RomSet) {
   const reach = readSceneryReach(p);
   const { lateral: lateralMetres, pixel: pixelMetres } = sourceMetres(p);
   // The player's car's limits, the program's ([POLE POSITION II's road
-  // across](../../../docs/pole-position-ii-road-data.md#pole-position-iis-road-across)): its x's word's ends, metres.
+  // across](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-road-across)): its x's word's ends,
+  // metres.
   const carLimit = readCarLimit(p) * lateralMetres;
   const boards = polePositionIIBoards(
     p,

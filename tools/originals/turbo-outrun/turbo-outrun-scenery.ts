@@ -1,8 +1,9 @@
 /**
- * Where TURBO OUTRUN's objects stand along its legs ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md)):
- * each leg run tick by tick from GO as its main CPU runs it, in the limit of a speed falling to 0, with the approach the originals share
- * (`object-approach`): the start objects, the scenery its points bring out into the 108 objects, each standing at the
- * road position of the tick its depth first reaches the car's line, and the gates that end the stages.
+ * Where TURBO OUTRUN's objects stand along its legs ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md)): each leg run tick by tick from GO as its main CPU runs it,
+ * in the limit of a speed falling to 0, with the approach the originals share (`object-approach`): the start objects,
+ * the scenery its points bring out into the 108 objects, each standing at the road position of the tick its depth first
+ * reaches the car's line, and the gates that end the stages.
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { approached } from '../out-run-hardware/object-approach.js';
@@ -48,10 +49,10 @@ export interface StandingObject {
 
 /**
  * TURBO OUTRUN's drawing order, a rule of the originals ([TURBO OUTRUN road
- * data](../../../docs/turbo-outrun-road-data.md#things-of-several-pieces)): its sprite list's builder (0x118D8) is in the
- * encrypted program, but its board, its objects' slots and its line design are OUTRUN's, whose list runs from the
- * farthest line to the nearest, within a line by slot, a later sprite over those before. An object's place in it where
- * it stands, by its line there and its slot.
+ * data](../../../docs/originals/turbo-outrun/road-data.md#things-of-several-pieces)): its sprite list's builder
+ * (0x118D8) is in the encrypted program, but its board, its objects' slots and its line design are OUTRUN's, whose list
+ * runs from the farthest line to the nearest, within a line by slot, a later sprite over those before. An object's
+ * place in it where it stands, by its line there and its slot.
  */
 export const drawOrder = (o: Pick<StandingObject, 'stoodLine' | 'slot'>) => o.stoodLine * 1024 + o.slot;
 
@@ -73,7 +74,7 @@ export interface StageRun {
 }
 
 /**
- * A record a leg's run read into an object ([the read account](../../../docs/original-road-data.md#the-read-account)): a
+ * A record a leg's run read into an object ([the read account](../../../docs/originals/README.md#the-read-account)): a
  * scenery type's item (its type and place from 0) or a leg's start object (its leg and its place in the start list),
  * and the object it stood as, or null where it never reached the car's line.
  */
@@ -84,9 +85,10 @@ export interface ItemRead {
 
 /**
  * Each leg's objects with `slots` objects for scenery (108 the original's), from `stages[n]`'s scenery points, by its
- * ticks in the limit of a speed falling to 0 ([Original road data](../../../docs/original-road-data.md#time-made-into-position)):
- * the road position passes each place, and a unit of advance comes once a `phaseUnit` from the leg's GO; what the
- * program counts in ticks it counts at `kmh`, the top speed, a tick `kmh × step` / 65536 positions.
+ * ticks in the limit of a speed falling to 0 ([Original road
+ * data](../../../docs/originals/README.md#time-made-into-position)): the road position passes each place, and a unit of
+ * advance comes once a `phaseUnit` from the leg's GO; what the program counts in ticks it counts at `kmh`, the top
+ * speed, a tick `kmh × step` / 65536 positions.
  *
  * 1. Where 12 ticks have passed a gate's post passing the car (T), past T + 12 the next stage begins at road position
  *    0, its points from the first.

@@ -1,8 +1,9 @@
 /**
- * POLE POSITION II's boards as course images ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-objects)):
- * each board's picture its tiles' big sprites and its poles' small ones as the second program places them, at the big
- * sprites' size, in every color it is shown in, on the texel grid by chosen lines and the sprites' rules (the hardware
- * has no shadows). The pictures are the ROMs', provisional: the product draws its own.
+ * POLE POSITION II's boards as course images ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-objects)): each board's picture its
+ * tiles' big sprites and its poles' small ones as the second program places them, at the big sprites' size, in every
+ * color it is shown in, on the texel grid by chosen lines and the sprites' rules (the hardware has no shadows). The
+ * pictures are the ROMs', provisional: the product draws its own.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';

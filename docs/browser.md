@@ -194,7 +194,7 @@ the changes outside them. The rows ([selection flow](../src/shell/selection-flow
   FREE PLAY's world is the main world, and its classes are of any course and any vehicle (K, 2026-11-19): its SELECT
   COURSE shows every course offered in the [course index's](content-and-gameplay.md#course-index) order, as courses
   apart from any series (K, 2026-11-11), and its SELECT VEHICLE every catalog vehicle that stands on a
-  [grid](original-road-data.md#the-grid) (K, 2026-12-02).
+  [grid](originals/README.md#the-grid) (K, 2026-12-02).
 - **SETTINGS:** out of the path (K, 2026-11-19): PAUSE opens it from any row, TITLE included, standing in that row's
   world, and BACK or PAUSE on it, or PAUSE on CONTROLS or its CLEAR RECORDS? row, returns to that row with its card
   and entry in focus as they were. It is one list card of the settings (below); CONTROLS shows the

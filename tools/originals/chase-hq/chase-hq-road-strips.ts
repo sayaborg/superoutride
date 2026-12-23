@@ -1,7 +1,7 @@
 /**
- * CHASE H.Q.'s road as a Section's Strips ([CHASE H.Q. road data](../../../docs/chase-hq-road-data.md)): a band's part in
- * its banks' colors along the road, the lines and edge bands one road's or two roads' pictures show, and the road not
- * taken beside the course's own over its fork.
+ * CHASE H.Q.'s road as a Section's Strips ([CHASE H.Q. road data](../../../docs/originals/chase-hq/road-data.md)): a
+ * band's part in its banks' colors along the road, the lines and edge bands one road's or two roads' pictures show, and
+ * the road not taken beside the course's own over its fork.
  */
 import type { CoursePosition, Lateral } from '../../../src/course/course-document.js';
 import type { ColorStretch } from '../shared/color-stretches.js';

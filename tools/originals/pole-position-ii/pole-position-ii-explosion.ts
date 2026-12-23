@@ -1,7 +1,8 @@
 /**
- * POLE POSITION II's explosion ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#its-explosion)):
- * the player's car's, read from the second program, as this game's script of frames, its fireball's pictures, its
- * debris' pictures and rule, and their scales about the player's car, each found by the instructions that read it.
+ * POLE POSITION II's explosion ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#its-explosion)): the player's car's, read from the second
+ * program, as this game's script of frames, its fireball's pictures, its debris' pictures and rule, and their scales
+ * about the player's car, each found by the instructions that read it.
  */
 import { formatSavedJson } from '../../../src/content/saved-json.js';
 import { instruction, signedWord, word } from '../cpu/program-words.js';

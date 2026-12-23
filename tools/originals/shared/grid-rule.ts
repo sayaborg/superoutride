@@ -125,9 +125,10 @@ function gridStations(kind: GridKind, stand: GridStand) {
 }
 
 /**
- * Whether a vehicle of a grid's kind may stand at a place ([Original road data](../../../docs/original-road-data.md#the-grid)):
- * its grid body on the road there and its column clear of fixed objects ahead (`gridPlaces`). The courses' grids
- * are laid without it first, then again with it once their roads and objects are written (`clearGrids`).
+ * Whether a vehicle of a grid's kind may stand at a place ([Original road
+ * data](../../../docs/originals/README.md#the-grid)): its grid body on the road there and its column clear of fixed
+ * objects ahead (`gridPlaces`). The courses' grids are laid without it first, then again with it once their roads and
+ * objects are written (`clearGrids`).
  */
 export type GridClear = (kind: GridKind, place: GridPlace) => boolean;
 
@@ -141,7 +142,7 @@ function nearestClear(reach: number, clear: (offset: number) => boolean): number
 }
 
 /**
- * A start's grid of kind `kind` by the rule ([Original road data](../../../docs/original-road-data.md#the-grid)), front
+ * A start's grid of kind `kind` by the rule ([Original road data](../../../docs/originals/README.md#the-grid)), front
  * to back (`gridStations`): the original's places, each at the nearest clear lateral; then the general form's rows,
  * each a row's spacing behind the last, as many as hold the rest. A car row stands one car by turns in the two lanes, the first in the left
  * lane or, behind the original's places, in the lane the last of them is not in, or in the other lane where its turn's

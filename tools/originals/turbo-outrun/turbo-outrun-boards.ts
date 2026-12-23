@@ -1,8 +1,9 @@
 /**
- * TURBO OUTRUN's objects as boards ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md#turbo-outruns-objects)): each
- * picture an object shows, mirrored as shown, becomes a course image of its largest size's pixels in every palette it
- * is shown in, on the texel grid of its pixels at the road's scale, by the sprites' rules. The pictures are the ROMs',
- * provisional: the product draws its own.
+ * TURBO OUTRUN's objects as boards ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md#turbo-outruns-objects)): each picture an object shows,
+ * mirrored as shown, becomes a course image of its largest size's pixels in every palette it is shown in, on the texel
+ * grid of its pixels at the road's scale, by the sprites' rules. The pictures are the ROMs', provisional: the product
+ * draws its own.
  */
 import { drawnName } from '../../graphics/sprite-mirror.js';
 import { contractUnmet } from '../shared/conversion-errors.js';

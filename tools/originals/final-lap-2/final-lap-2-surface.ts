@@ -1,7 +1,8 @@
 /**
- * FINAL LAP 2's road surface ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#its-road-surface)): its
- * picture's rows along the lap as Strips, each run of one color a Strip while it lasts, the part left of P by the left
- * edge line and the rest where it lies; where the road's width changes, the nearest level stretch's rows instead.
+ * FINAL LAP 2's road surface ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#its-road-surface)): its picture's rows along the lap as
+ * Strips, each run of one color a Strip while it lasts, the part left of P by the left edge line and the rest where it
+ * lies; where the road's width changes, the nearest level stretch's rows instead.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { sameColor } from '../shared/ground-material.js';

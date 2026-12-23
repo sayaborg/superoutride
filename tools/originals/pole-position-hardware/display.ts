@@ -1,7 +1,6 @@
 /**
- * The Namco Pole Position hardware's display as POLE POSITION II draws on it
- * ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-hardware)): its clock and
- * its screen.
+ * The Namco Pole Position hardware's display as POLE POSITION II draws on it ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-hardware)): its clock and its screen.
  */
 
 /** The video's frames a second: a 24.576 MHz clock over 4, 384 clocks a line, 264 lines a frame (60.606…). */

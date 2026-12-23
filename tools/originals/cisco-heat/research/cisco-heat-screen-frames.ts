@@ -1,7 +1,7 @@
 /**
- * CISCO HEAT's screen ([CISCO HEAT road data](../../../../docs/cisco-heat-road-data.md)): a road's rows as its road CPU
- * draws them, each row of its depth table raised by the road's height ahead of the car, pitched by its angle under the
- * car, at the row's scale.
+ * CISCO HEAT's screen ([CISCO HEAT road data](../../../../docs/originals/cisco-heat/road-data.md)): a road's rows as
+ * its road CPU draws them, each row of its depth table raised by the road's height ahead of the car, pitched by its
+ * angle under the car, at the row's scale.
  */
 import { instruction, word } from '../../cpu/program-words.js';
 import type { ArcRoad } from '../../jaleco/road-heights.js';

@@ -1,6 +1,6 @@
 /**
- * A road's profile ([Original road data](../../../docs/original-road-data.md#profile)): its bends and kinks, its height and
- * grade at any station, and a Section's profile knots.
+ * A road's profile ([Original road data](../../../docs/originals/README.md#profile)): its bends and kinks, its height
+ * and grade at any station, and a Section's profile knots.
  */
 import { micrometre } from './section-writing.js';
 import { computedValue } from '../../authoring/course-joints.js';

@@ -1,7 +1,7 @@
 /**
- * OUTRUN's sprites as its programs and sprite ROMs hold them ([OUTRUN road data](../../../docs/outrun-road-data.md#sprites)):
- * the sprite ROMs' 32-bit words, each sprite's sizes, its pixels and palettes, the hit extents of its scenery, and the
- * objects standing at a stage's start.
+ * OUTRUN's sprites as its programs and sprite ROMs hold them ([OUTRUN road
+ * data](../../../docs/originals/outrun/road-data.md#sprites)): the sprite ROMs' 32-bit words, each sprite's sizes, its
+ * pixels and palettes, the hit extents of its scenery, and the objects standing at a stage's start.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
@@ -159,7 +159,8 @@ export interface Family {
 interface JudgedRoutine {
   /**
    * Whether the sizes it chooses by depth (`routineFamily`), a strip's or cloud's, loop, by what they show (K,
-   * 2026-10-24): its nearest size's colored columns repeat away from the road ([Strips](../../../docs/original-road-data.md#strips)).
+   * 2026-10-24): its nearest size's colored columns repeat away from the road
+   * ([Strips](../../../docs/originals/README.md#strips)).
    */
   readonly loops?: boolean;
   /**

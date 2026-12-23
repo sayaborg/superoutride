@@ -1,7 +1,7 @@
 /**
  * Where TURBO OUTRUN's objects stand along its legs when its main CPU runs each leg tick by tick from GO at one speed,
  * the procedure the conversion followed before [Time made into
- * position](../../../../docs/original-road-data.md#time-made-into-position): its ticks' waits too counted at `kmh`. It
+ * position](../../../../docs/originals/README.md#time-made-into-position): its ticks' waits too counted at `kmh`. It
  * places nothing in a course; `positions-at-speed` compares it with `turboOutrunObjects`, the speed-0 limit.
  */
 import { contractUnmet } from '../../shared/conversion-errors.js';

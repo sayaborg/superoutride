@@ -1,9 +1,10 @@
 /**
- * The tile layers of Taito's Z system, its TC0100SCN chip ([Original road data](../../../docs/original-road-data.md#an-originals-modules)):
- * tiles of 8 × 8 pixels at 4 bits a pixel, two a byte, the left one in the high nibble, a row 4 bytes and a tile 32,
- * from the tile ROM as its 16-bit words read (the ROM loaded word-swapped), tile code n at byte 32n; a pixel's palette
- * entry its line × 16 + its pen. Of its two layers the one its control word 6 names is drawn at the bottom, every pen
- * its color, and the other over it, its pen 0 transparent.
+ * The tile layers of Taito's Z system, its TC0100SCN chip ([Original road
+ * data](../../../docs/originals/README.md#an-originals-modules)): tiles of 8 × 8 pixels at 4 bits a pixel, two a byte,
+ * the left one in the high nibble, a row 4 bytes and a tile 32, from the tile ROM as its 16-bit words read (the ROM
+ * loaded word-swapped), tile code n at byte 32n; a pixel's palette entry its line × 16 + its pen. Of its two layers the
+ * one its control word 6 names is drawn at the bottom, every pen its color, and the other over it, its pen 0
+ * transparent.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 

@@ -1,10 +1,10 @@
 /**
- * OUTRUN's heights' procedure as its sub program runs it ([Original road data](../../../docs/original-road-data.md#hills)),
- * in its own integers: each tick the tables' state (S 0x1B12 to 0x1EFE), the window it builds, the road's 512 line
- * words (S 0x1F00 to 0x2208), and the window smoothed (S 0x13B8 to 0x14AE); TURBO OUTRUN's sub program holds the same
- * procedure 0xB4 lower. A table run is driven in
- * the limit of a speed falling to 0, its holds at the original's top speed ([Time made into position](../../../docs/original-road-data.md#time-made-into-position)).
- * Addresses are OUTRUN's.
+ * OUTRUN's heights' procedure as its sub program runs it ([Original road
+ * data](../../../docs/originals/README.md#hills)), in its own integers: each tick the tables' state (S 0x1B12 to
+ * 0x1EFE), the window it builds, the road's 512 line words (S 0x1F00 to 0x2208), and the window smoothed (S 0x13B8 to
+ * 0x14AE); TURBO OUTRUN's sub program holds the same procedure 0xB4 lower. A table run is driven in the limit of a
+ * speed falling to 0, its holds at the original's top speed ([Time made into
+ * position](../../../docs/originals/README.md#time-made-into-position)). Addresses are OUTRUN's.
  */
 import { signedWord } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

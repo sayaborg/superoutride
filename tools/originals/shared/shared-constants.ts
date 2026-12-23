@@ -1,6 +1,6 @@
 /**
  * The arbitrary constants the originals' conversions share, each with its reason
- * ([Original road data](../../../docs/original-road-data.md#shared-constants)).
+ * ([Original road data](../../../docs/originals/README.md#shared-constants)).
  */
 
 /**
@@ -99,9 +99,10 @@ export const DISTANCE_STEP_ROWS = 0.2;
 /** A hill frame: one where the original's road lies more than this many rows from its level road. */
 export const HILL_ROWS = 1;
 /**
- * The originals' rows are whole steps of 1/8192 row ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen),
- * Measure, Row steps), and the measure reads them on those steps: what lies below a step moves none of its choices. A
- * row more than a thousandth of a step from one is not an original's: the reading stops.
+ * The originals' rows are whole steps of 1/8192 row ([Original road
+ * data](../../../docs/originals/README.md#profile-from-the-originals-screen), Measure, Row steps), and the measure
+ * reads them on those steps: what lies below a step moves none of its choices. A row more than a thousandth of a step
+ * from one is not an original's: the reading stops.
  */
 export const ROW_STEPS = 8192;
 export const ROW_STEP_SLACK = 1e-3;

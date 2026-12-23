@@ -1,6 +1,7 @@
 /**
- * SUPER HANG-ON's read account ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md#super-hang-ons-read-account)):
- * for each table its display routines read, over the four courses' sections, how many records the conversion placed.
+ * SUPER HANG-ON's read account ([SUPER HANG-ON road
+ * data](../../../docs/originals/super-hang-on/road-data.md#super-hang-ons-read-account)): for each table its display
+ * routines read, over the four courses' sections, how many records the conversion placed.
  */
 import { accountRow, readAccount, recordsRow, tally, wholeTable } from '../shared/read-account.js';
 import type { SceneryPoint } from '../out-run-hardware/road-tables.js';

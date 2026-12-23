@@ -1,5 +1,5 @@
 /**
- * A heading table's plan ([Plan from a heading table](../../../docs/original-road-data.md#plan-from-a-heading-table)):
+ * A heading table's plan ([Plan from a heading table](../../../docs/originals/README.md#plan-from-a-heading-table)):
  * its runs, each the headings one line holds within `RUN_UNITS` of the table's unit, as arcs at their lines' rates,
  * and turns between them over the positions between them.
  */
@@ -252,10 +252,11 @@ export function headingPlan(
 }
 
 /**
- * The plan's fidelity to its table ([Plan from a heading table](../../../docs/original-road-data.md#plan-from-a-heading-table)),
- * laid from heading `start`, at each of the table's positions: its heading less the table's, and how far it lies from
- * the line the table's headings build (each step along its ends' mean heading), metres. The most of each, the positions
- * whose heading departs by more than `resolution`, and the most of each over every widened turn's positions.
+ * The plan's fidelity to its table ([Plan from a heading
+ * table](../../../docs/originals/README.md#plan-from-a-heading-table)), laid from heading `start`, at each of the
+ * table's positions: its heading less the table's, and how far it lies from the line the table's headings build (each
+ * step along its ends' mean heading), metres. The most of each, the positions whose heading departs by more than
+ * `resolution`, and the most of each over every widened turn's positions.
  */
 export function planFidelity(
   { positions, headings }: HeadingTable,

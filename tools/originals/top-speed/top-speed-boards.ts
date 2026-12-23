@@ -1,10 +1,10 @@
 /**
- * TOP SPEED's things' pictures as course images ([TOP SPEED road data](../../../docs/top-speed-road-data.md#its-things)):
- * each descriptor's pieces but those across the view at their full size (`top-speed-things`), the head over its
- * parts as the sprite list is drawn from its first entry, each in its palette's colors as the program sets them at its
- * start, pen 0 transparent; one picture, its colors as [Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces)' (`joinedColors`), by chosen lines and the
- * sprites' rules, with no shadow, its base point the thing's point on the ground.
+ * TOP SPEED's things' pictures as course images ([TOP SPEED road
+ * data](../../../docs/originals/top-speed/road-data.md#its-things)): each descriptor's pieces but those across the view
+ * at their full size (`top-speed-things`), the head over its parts as the sprite list is drawn from its first entry,
+ * each in its palette's colors as the program sets them at its start, pen 0 transparent; one picture, its colors as
+ * [Things of several pieces](../../../docs/originals/README.md#things-of-several-pieces)' (`joinedColors`), by chosen
+ * lines and the sprites' rules, with no shadow, its base point the thing's point on the ground.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
@@ -95,8 +95,8 @@ export function topSpeedBoards(art: TopSpeedArt, indices: readonly number[], pix
 }
 
 /**
- * The ground patches' and water's pictures ([Its things](../../../docs/top-speed-road-data.md#its-things)), a pixel
- * `pixel` metres across and down (the flat things' full size): each descriptor's pieces, of a fixed width on the
+ * The ground patches' and water's pictures ([Its things](../../../docs/originals/top-speed/road-data.md#its-things)), a
+ * pixel `pixel` metres across and down (the flat things' full size): each descriptor's pieces, of a fixed width on the
  * screen, laid by their columns at their full size as one picture, its rows from its first holding a pixel to its
  * pieces' bottom edge, on which it stands; its columns its pieces' whole width, so that it repeats outward as a board
  * extending sideways (`extend`) the way its side `side` names (right of P 1, left −1), its base point its edge nearest
@@ -198,7 +198,7 @@ export const mouthFaceName = (pair: MouthPair) =>
   `${thingName(pair.left)}-${String(pair.right).padStart(3, '0')}-${Math.round(pair.apart)}`;
 
 /**
- * Each tunnel mouth's face ([Tunnels](../../../docs/original-road-data.md#tunnels)), a pixel `pixel` metres across and
+ * Each tunnel mouth's face ([Tunnels](../../../docs/originals/README.md#tunnels)), a pixel `pixel` metres across and
  * down: its left and right descriptors' pieces laid as one, the right one's point `apart` pixels right of the left's,
  * as they stand beside the road, their pieces of a fixed width its walls continued outward and its pieces across the
  * view its ceiling across all of it (`facePieces`), cut to its body and a piece of a fixed width each side, continuing
@@ -240,7 +240,7 @@ export function topSpeedMouthFaces(art: TopSpeedArt, pairs: readonly MouthPair[]
 
 /**
  * The descriptors' pieces across the view (`across`: by default their type 5, at screen columns) as bands across the road
- * ([Strips](../../../docs/original-road-data.md#strips)), a pixel `pixel` metres across and down: each descriptor's such
+ * ([Strips](../../../docs/originals/README.md#strips)), a pixel `pixel` metres across and down: each descriptor's such
  * pieces drawn once at their full size, laid by their screen columns, its middle the thing's lateral, and beyond its
  * edges its last column (every piece there), right and mirrored left, one image cut from one grid continuing outward by them
  * (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres). A band whose picture's

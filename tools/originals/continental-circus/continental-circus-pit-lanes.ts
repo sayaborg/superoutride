@@ -1,7 +1,8 @@
 /**
- * CONTINENTAL CIRCUS's pit lanes ([CONTINENTAL CIRCUS road data](../../../docs/continental-circus-road-data.md#its-pit-lanes)):
- * each lap's pit lanes as the stream task starts them, their profile beside road A, and road B's words as the main
- * program writes them, each found by the instructions that read it.
+ * CONTINENTAL CIRCUS's pit lanes ([CONTINENTAL CIRCUS road
+ * data](../../../docs/originals/continental-circus/road-data.md#its-pit-lanes)): each lap's pit lanes as the stream
+ * task starts them, their profile beside road A, and road B's words as the main program writes them, each found by the
+ * instructions that read it.
  */
 import { instruction, long, word } from '../cpu/program-words.js';
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';

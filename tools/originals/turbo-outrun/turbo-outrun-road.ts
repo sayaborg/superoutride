@@ -1,9 +1,10 @@
 /**
- * TURBO OUTRUN's road data as its programs hold it ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md)):
- * the legs' order, each stage's block (colors, ground, sky ramp, curves, widths and heights, scenery) and road path, the
- * scenery types, the kinds' records and their size lists, the sprite palettes, the strips' size tables, the routines'
- * table and the program's constants the conversion uses. Where a format is OUTRUN's, OUTRUN's reader reads it. Every
- * reader takes a program as the 68000 addresses it and returns the table's entries as numbers.
+ * TURBO OUTRUN's road data as its programs hold it ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md)): the legs' order, each stage's block (colors, ground, sky
+ * ramp, curves, widths and heights, scenery) and road path, the scenery types, the kinds' records and their size lists,
+ * the sprite palettes, the strips' size tables, the routines' table and the program's constants the conversion uses.
+ * Where a format is OUTRUN's, OUTRUN's reader reads it. Every reader takes a program as the 68000 addresses it and
+ * returns the table's entries as numbers.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long, s8, sword, u8, word } from '../cpu/program-words.js';
@@ -234,9 +235,9 @@ export function readTurboOutrunSceneryType(main: Uint8Array, type: number) {
 }
 
 /**
- * TURBO OUTRUN's clock on OUTRUN's hardware ([the programs' clock](../../../docs/original-road-data.md#the-programs-clock)): its
- * step, the program's advance (`readConstants`, read at 0xF3D0); its road's lines (`move.w #$200, d3` at S 0x1E82). Its
- * tick's frames are `TICK_FRAMES`.
+ * TURBO OUTRUN's clock on OUTRUN's hardware ([the programs'
+ * clock](../../../docs/originals/README.md#the-programs-clock)): its step, the program's advance (`readConstants`, read
+ * at 0xF3D0); its road's lines (`move.w #$200, d3` at S 0x1E82). Its tick's frames are `TICK_FRAMES`.
  */
 export function readClock({ main, sub }: TurboOutrunPrograms): ProgramClock {
   const [lines] = instruction(sub, 0x1e82, [0x363c, null], "the road's lines");
@@ -252,8 +253,9 @@ export function readClock({ main, sub }: TurboOutrunPrograms): ProgramClock {
 const STRIPES_AT = 0x1a16;
 
 /**
- * The road's lines' distances ahead of the car, positions, near to far, by `clock` ([Hills](../../../docs/original-road-data.md#hills),
- * A line's distance), read from the stripes the sub program copies to the road.
+ * The road's lines' distances ahead of the car, positions, near to far, by `clock`
+ * ([Hills](../../../docs/originals/README.md#hills), A line's distance), read from the stripes the sub program copies
+ * to the road.
  */
 export const lineDistances = ({ sub }: TurboOutrunPrograms, clock: ProgramClock) =>
   readLineDistances(sub, STRIPES_AT, clock.lines, clock);

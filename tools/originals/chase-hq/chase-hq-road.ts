@@ -1,5 +1,5 @@
 /**
- * CHASE H.Q.'s course tables ([Original road data](../../../docs/original-road-data.md#an-originals-modules)): its ten
+ * CHASE H.Q.'s course tables ([Original road data](../../../docs/originals/README.md#an-originals-modules)): its ten
  * roads of 16 sections, five stages' approach roads and their chase roads, each section's records and next sections,
  * its road palettes' colors and its farthest sky layer's turn, each found by the instructions that read it, and a road
  * position's length.

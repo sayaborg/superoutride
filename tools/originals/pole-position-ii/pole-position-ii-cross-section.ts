@@ -1,7 +1,8 @@
 /**
- * POLE POSITION II's road across ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-road-across)):
- * the road ROM counts 64 lateral steps across its road picture, and a road palette colors each step; the palettes in
- * turn along an interval color it in stripes, and the start line's checker is two palettes by turns.
+ * POLE POSITION II's road across ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-road-across)): the road ROM counts 64
+ * lateral steps across its road picture, and a road palette colors each step; the palettes in turn along an interval
+ * color it in stripes, and the start line's checker is two palettes by turns.
  */
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
 import { ROAD_PALETTE_ENTRIES } from '../pole-position-hardware/colors.js';

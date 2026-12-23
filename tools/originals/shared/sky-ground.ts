@@ -1,6 +1,7 @@
 /**
- * The color below a sky's horizon ([The color below a sky's horizon](../../../docs/original-road-data.md#the-color-below-a-skys-horizon)):
- * the farthest ground color where the sky first shows.
+ * The color below a sky's horizon ([The color below a sky's
+ * horizon](../../../docs/originals/README.md#the-color-below-a-skys-horizon)): the farthest ground color where the sky
+ * first shows.
  */
 import {
   SECTION_END_JOINT,

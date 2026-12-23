@@ -1,12 +1,12 @@
 /**
  * The tile planes of JALECO's driving board, a Mega System 1 tile generator each ([CISCO HEAT road
- * data](../../../docs/cisco-heat-road-data.md#its-board)): a plane of 16 × 16 tiles, each four tiles of 8 × 8 from its
- * tile ROM (its code times 4, the left column's upper and lower, then the right's), 4 bits a pixel, the left pixel of a
- * byte its high nibble; a sky plane's tile word its tile in bits 0–11 and its palette entry in its top bits, as many as
- * its board's planes take (MAME's description: CISCO HEAT's five, bits 11–15, bit 11 in both, each scene's loaded
- * entries those its words' five bits name; BIG RUN's four, bits 12–15); pen 15 transparent. A
- * tile past its plane's ROM is the one its ROM's address lines reach, the tile taken modulo the ROM's tiles: CISCO
- * HEAT's scenes take tiles 2,048 to 4,095 of 2,048-tile ROMs, its tile 2,048 its blank tile 0.
+ * data](../../../docs/originals/cisco-heat/road-data.md#its-board)): a plane of 16 × 16 tiles, each four tiles of 8 × 8
+ * from its tile ROM (its code times 4, the left column's upper and lower, then the right's), 4 bits a pixel, the left
+ * pixel of a byte its high nibble; a sky plane's tile word its tile in bits 0–11 and its palette entry in its top bits,
+ * as many as its board's planes take (MAME's description: CISCO HEAT's five, bits 11–15, bit 11 in both, each scene's
+ * loaded entries those its words' five bits name; BIG RUN's four, bits 12–15); pen 15 transparent. A tile past its
+ * plane's ROM is the one its ROM's address lines reach, the tile taken modulo the ROM's tiles: CISCO HEAT's scenes take
+ * tiles 2,048 to 4,095 of 2,048-tile ROMs, its tile 2,048 its blank tile 0.
  */
 
 /** A plane's tile's pixels across and down, and the bytes of an 8 × 8 tile of its ROM. */

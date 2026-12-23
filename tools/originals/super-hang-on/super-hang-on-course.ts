@@ -1,6 +1,7 @@
 /**
- * SUPER HANG-ON's four courses from its ROMs ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md)): what
- * the road data tool's commands write, the course documents, the pictures their objects show and their skies.
+ * SUPER HANG-ON's four courses from its ROMs ([SUPER HANG-ON road
+ * data](../../../docs/originals/super-hang-on/road-data.md)): what the road data tool's commands write, the course
+ * documents, the pictures their objects show and their skies.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';

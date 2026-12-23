@@ -1,9 +1,9 @@
 /**
- * SUPER HANG-ON's road across ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md)): the edges of its
- * centre line, lines and edge bands in road units, as the road ROM draws them. The ROM's lines draw one road at a size
- * proportional to the line: a feature's edge on line r lies at u × r / 224 pixels from the road's centre, u its units
- * (an object's x is drawn at x × r / 224 pixels, `drawScales`' `line`), so u is 224 times the slope of the edge's
- * pixels against the line, fitted by least squares over every line on which each edge is drawn.
+ * SUPER HANG-ON's road across ([SUPER HANG-ON road data](../../../docs/originals/super-hang-on/road-data.md)): the
+ * edges of its centre line, lines and edge bands in road units, as the road ROM draws them. The ROM's lines draw one
+ * road at a size proportional to the line: a feature's edge on line r lies at u × r / 224 pixels from the road's
+ * centre, u its units (an object's x is drawn at x × r / 224 pixels, `drawScales`' `line`), so u is 224 times the slope
+ * of the edge's pixels against the line, fitted by least squares over every line on which each edge is drawn.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { edgeSlope, ROAD_LINE_CENTRE, ROAD_LINE_PIXELS, ROAD_LINES, roadLine } from '../sega-16/rom-images.js';

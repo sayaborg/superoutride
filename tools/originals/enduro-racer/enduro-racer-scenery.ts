@@ -1,7 +1,8 @@
 /**
- * Where ENDURO RACER's objects stand ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-objects)): the
- * scenery table's items and the start's templates, each at its road position, its lateral from P, its
- * picture, its height above the road and whether the original's hit mark gives it a body.
+ * Where ENDURO RACER's objects stand ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-objects)): the scenery table's items and the
+ * start's templates, each at its road position, its lateral from P, its picture, its height above the road and whether
+ * the original's hit mark gives it a body.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long } from '../cpu/program-words.js';
@@ -71,12 +72,12 @@ const DRAW_INSERT = 0x90e6;
 const DRAW_READ = 0x907e;
 
 /**
- * Which object shows each scenery item, in the table's order, and each start template's object
- * ([ENDURO RACER's objects](../../../docs/enduro-racer-road-data.md#enduro-racers-objects)). The program runs its 48
- * objects in order each tick (0x1228); those whose template's routine is the scenery's (0xCB92) or the start's (0xCB5C,
- * which turns to the scenery's) each, once the road position reaches its own (`bls` at 0xCB9E), take the table's next
- * item (0xCC16), the scenery's at position 0 the first items at the first tick. The road position gains less than a
- * position a tick, so they pass a position at a time, those at one position in their order.
+ * Which object shows each scenery item, in the table's order, and each start template's object ([ENDURO RACER's
+ * objects](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-objects)). The program runs its 48 objects
+ * in order each tick (0x1228); those whose template's routine is the scenery's (0xCB92) or the start's (0xCB5C, which
+ * turns to the scenery's) each, once the road position reaches its own (`bls` at 0xCB9E), take the table's next item
+ * (0xCC16), the scenery's at position 0 the first items at the first tick. The road position gains less than a position
+ * a tick, so they pass a position at a time, those at one position in their order.
  */
 export function sceneryObjects(
   { main, mainInstructions: code }: EnduroRacerPrograms,

@@ -1,11 +1,12 @@
 /**
- * CHASE H.Q.'s things' pictures as course images ([CHASE H.Q. road data](../../../docs/chase-hq-road-data.md#chase-hqs-objects)):
- * each kind's pieces at their full size (`chase-hq-things`), the first over those after it as the sprite list is drawn
- * from its last entry, each in its palette line's colors as the program fades them in (M 0x1484), pen 0 transparent;
- * one picture, its colors as [Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)'
- * (`joinedColors`), by chosen lines and the sprites' rules, with no shadow, its base point the thing's point on the
- * ground; a gate's middle that picture and its band across the road ([Strips](../../../docs/original-road-data.md#strips)),
- * and a tunnel's mouth its face across the road.
+ * CHASE H.Q.'s things' pictures as course images ([CHASE H.Q. road
+ * data](../../../docs/originals/chase-hq/road-data.md#chase-hqs-objects)): each kind's pieces at their full size
+ * (`chase-hq-things`), the first over those after it as the sprite list is drawn from its last entry, each in its
+ * palette line's colors as the program fades them in (M 0x1484), pen 0 transparent; one picture, its colors as [Things
+ * of several pieces](../../../docs/originals/README.md#things-of-several-pieces)' (`joinedColors`), by chosen lines and
+ * the sprites' rules, with no shadow, its base point the thing's point on the ground; a gate's middle that picture and
+ * its band across the road ([Strips](../../../docs/originals/README.md#strips)), and a tunnel's mouth its face across
+ * the road.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
@@ -46,7 +47,7 @@ function startColors(main: Uint8Array) {
 }
 
 /**
- * A tunnel's inside color ([Tunnels](../../../docs/original-road-data.md#tunnels)): the color of its far mouths'
+ * A tunnel's inside color ([Tunnels](../../../docs/originals/README.md#tunnels)): the color of its far mouths'
  * pieces' palette line as the main program fades it in, the one line all of them are drawn in and its 15 pens one
  * color; with the line, where it is read (its pen 0's word) and its pens' words.
  */
@@ -164,7 +165,7 @@ export function chaseHqBoards(main: Uint8Array, sprites: Sprites, kinds: readonl
 }
 
 /**
- * Gates' middles as bands across the road ([Strips](../../../docs/original-road-data.md#strips)), by `sprites`, a pixel
+ * Gates' middles as bands across the road ([Strips](../../../docs/originals/README.md#strips)), by `sprites`, a pixel
  * `pixel` metres across: each kind its picture drawn once, its point the thing's, and beyond its edges its band, the
  * columns of its outermost piece (the last 128 of the picture's), right and mirrored left, one image cut from one grid
  * continuing outward by them (`bandBoards`), floating at its bottom edge's height (`groundOffset`, metres). A bank of
@@ -219,7 +220,7 @@ export function chaseHqBands(
 }
 
 /**
- * Tunnels' mouths' faces ([Tunnels](../../../docs/original-road-data.md#tunnels)), by `sprites`, a pixel `pixel` metres
+ * Tunnels' mouths' faces ([Tunnels](../../../docs/originals/README.md#tunnels)), by `sprites`, a pixel `pixel` metres
  * across: each kind's pieces laid as one at their full size, its pieces of a zoom fixed across its walls continued
  * outward and those of them in its top row its ceiling across all of it (`facePieces`), cut to its posts and arch and
  * a sprite each side, continuing both ways by that sprite (`faceImage`, `chasehq-<kind>`); its base point the thing's

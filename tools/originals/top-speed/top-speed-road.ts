@@ -1,8 +1,8 @@
 /**
- * TOP SPEED's course tables ([TOP SPEED road data](../../../docs/top-speed-road-data.md#its-course-tables)): its five
- * stages' sections, each its records and its next sections for the left and the right, and each path's goal section,
- * held by its sub program and found by the instructions that read them; its stages' paths and its four roads; and
- * a road position's length.
+ * TOP SPEED's course tables ([TOP SPEED road data](../../../docs/originals/top-speed/road-data.md#its-course-tables)):
+ * its five stages' sections, each its records and its next sections for the left and the right, and each path's goal
+ * section, held by its sub program and found by the instructions that read them; its stages' paths and its four roads;
+ * and a road position's length.
  */
 import { instruction, u8 } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

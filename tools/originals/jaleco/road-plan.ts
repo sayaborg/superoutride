@@ -1,8 +1,8 @@
 /**
  * The plan of JALECO's driving board's two roads ([Original road
- * data](../../../docs/original-road-data.md#plan-from-a-tables-arcs), [CISCO HEAT road
- * data](../../../docs/cisco-heat-road-data.md#its-plan)): each road's table of arcs laid by the shared rule, road 2 P
- * and road 1 beside it from its own table.
+ * data](../../../docs/originals/README.md#plan-from-a-tables-arcs), [CISCO HEAT road
+ * data](../../../docs/originals/cisco-heat/road-data.md#its-plan)): each road's table of arcs laid by the shared rule,
+ * road 2 P and road 1 beside it from its own table.
  */
 import {
   arcPlan,

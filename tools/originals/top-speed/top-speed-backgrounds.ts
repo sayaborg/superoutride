@@ -1,9 +1,9 @@
 /**
- * TOP SPEED's skies ([Original road data](../../../docs/original-road-data.md#sky-baking), [TOP SPEED road
- * data](../../../docs/top-speed-road-data.md#its-skies)): the bands the second PC080SN's bottom layer draws above the
- * horizon, each a picture of 128 columns of tiles, 1,024 pixels: the horizon band (band A), which faces the sky, and the
- * cloud band (band B) over it, one strip or three; each colored by its band's palette line in a color set, over the
- * cloud band's pen 1; each table found by the instruction that reads it.
+ * TOP SPEED's skies ([Original road data](../../../docs/originals/README.md#sky-baking), [TOP SPEED road
+ * data](../../../docs/originals/top-speed/road-data.md#its-skies)): the bands the second PC080SN's bottom layer draws
+ * above the horizon, each a picture of 128 columns of tiles, 1,024 pixels: the horizon band (band A), which faces the
+ * sky, and the cloud band (band B) over it, one strip or three; each colored by its band's palette line in a color set,
+ * over the cloud band's pen 1; each table found by the instruction that reads it.
  */
 import type { ColorStretch } from '../shared/color-stretches.js';
 import { instruction, long, word } from '../cpu/program-words.js';
@@ -78,7 +78,7 @@ function tables(main: Uint8Array) {
 }
 
 /**
- * A tunnel's inside color ([Tunnels](../../../docs/original-road-data.md#tunnels)): its sky's color set 0, the set its
+ * A tunnel's inside color ([Tunnels](../../../docs/originals/README.md#tunnels)): its sky's color set 0, the set its
  * tunnels show, every pen of every sky line in it one color; with where its first line's are read and how many words.
  */
 export function topSpeedInsideColor(main: Uint8Array) {
@@ -257,7 +257,7 @@ export interface LookChange {
 }
 
 /**
- * A course's changes of look ([Sky baking](../../../docs/original-road-data.md#sky-baking)), its first record's at once,
+ * A course's changes of look ([Sky baking](../../../docs/originals/README.md#sky-baking)), its first record's at once,
  * then each record whose sky or colors in force differ from the change's before; its ticks the longer of the bands'
  * `wipe` where its pictures change and the colors' `fade`.
  */

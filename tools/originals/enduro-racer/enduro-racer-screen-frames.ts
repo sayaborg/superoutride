@@ -1,7 +1,7 @@
 /**
- * The grades' rule's pieces' frames for ENDURO RACER ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen),
- * Pieces): its normal path's cycle and each hill's cycles, its screen frame by frame, its cells and its stretch, and what
- * its pieces are solved from.
+ * The grades' rule's pieces' frames for ENDURO RACER ([Original road
+ * data](../../../docs/originals/README.md#profile-from-the-originals-screen), Pieces): its normal path's cycle and each
+ * hill's cycles, its screen frame by frame, its cells and its stretch, and what its pieces are solved from.
  */
 import {
   CYCLE,

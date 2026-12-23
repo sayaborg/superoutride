@@ -1,5 +1,5 @@
 /**
- * The courses' models ([Original road data](../../../docs/original-road-data.md#a-lap-on-its-model)): K's course
+ * The courses' models ([Original road data](../../../docs/originals/README.md#a-lap-on-its-model)): K's course
  * sources (2026-11-08, `course-sources/`, as K gave them), each circuit's layout of its original's years drawn at real
  * size in straights and arcs from its start line (K's estimate), read once and admitted: each segment's geometry
  * agrees with itself and its stations, each joins the next, the last the first, in place and heading, and the first

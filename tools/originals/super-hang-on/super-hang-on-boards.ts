@@ -1,9 +1,9 @@
 /**
- * SUPER HANG-ON's pictures as course images ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md)): each
- * sprite or frame an object shows, mirrored as shown, from its largest size's pixels by chosen lines onto its texel grid at
- * the scale the original draws it where it passes the bike, in every palette it is shown in, by the sprites' rules, its
- * pen 10 a color, its base point the middle of its bottom edge. They are the original's pictures, provisional: the
- * product's are drawn again.
+ * SUPER HANG-ON's pictures as course images ([SUPER HANG-ON road
+ * data](../../../docs/originals/super-hang-on/road-data.md)): each sprite or frame an object shows, mirrored as shown,
+ * from its largest size's pixels by chosen lines onto its texel grid at the scale the original draws it where it passes
+ * the bike, in every palette it is shown in, by the sprites' rules, its pen 10 a color, its base point the middle of
+ * its bottom edge. They are the original's pictures, provisional: the product's are drawn again.
  */
 import { drawnName } from '../../graphics/sprite-mirror.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';

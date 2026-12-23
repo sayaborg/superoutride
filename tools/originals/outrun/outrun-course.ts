@@ -1,4 +1,4 @@
-/** OUTRUN's conversion ([OUTRUN road data](../../../docs/outrun-road-data.md)). */
+/** OUTRUN's conversion ([OUTRUN road data](../../../docs/originals/outrun/road-data.md)). */
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { boardName, boardNames, pictureKey, sceneryBoards, type BoardUse } from './outrun-boards.js';
 import { joinedOutrun } from './outrun-joined.js';

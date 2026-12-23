@@ -1,10 +1,10 @@
 /**
- * TOP SPEED's things as its sub program composes them ([TOP SPEED road data](../../../docs/top-speed-road-data.md#its-things)):
- * a thing's code names its descriptor through two tables (S 0x165A6, 0x1662A), a head of 14 bytes and its parts of 12
- * after it, each piece a big sprite at its full size, 128 × 128 pixels, laid about the thing's point on the ground: the
- * head's cell its anchor's pixels left of the point and its bottom on the ground, each part's cell whole big sprites
- * from it, up and right, by its offsets (S 0x168D0 to 0x16944, the table at S 0x1B44A of k × (zoom + 1) for a word of
- * 2k, at the full size k × 128 pixels).
+ * TOP SPEED's things as its sub program composes them ([TOP SPEED road
+ * data](../../../docs/originals/top-speed/road-data.md#its-things)): a thing's code names its descriptor through two
+ * tables (S 0x165A6, 0x1662A), a head of 14 bytes and its parts of 12 after it, each piece a big sprite at its full
+ * size, 128 × 128 pixels, laid about the thing's point on the ground: the head's cell its anchor's pixels left of the
+ * point and its bottom on the ground, each part's cell whole big sprites from it, up and right, by its offsets (S
+ * 0x168D0 to 0x16944, the table at S 0x1B44A of k × (zoom + 1) for a word of 2k, at the full size k × 128 pixels).
  */
 import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

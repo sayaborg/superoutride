@@ -1,7 +1,8 @@
 /**
- * POLE POSITION II's background ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-sky)):
- * each course's panorama as the second program streams it into the background's tile map, its tiles' pixels in the
- * background's colors, and laid as the course's sky.
+ * POLE POSITION II's background ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-sky)): each course's panorama as the
+ * second program streams it into the background's tile map, its tiles' pixels in the background's colors, and laid as
+ * the course's sky.
  */
 import { instruction } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

@@ -1,7 +1,7 @@
 /**
  * How every original's Sections are written by the course format's types (the map's writing, [Original road
- * data](../../../docs/original-road-data.md#original-road-data); [Sections'
- * cuts](../../../docs/original-road-data.md#sections-cuts)): knots simplified, a sprite element, a Strip, a lane's
+ * data](../../../docs/originals/README.md#original-road-data); [Sections'
+ * cuts](../../../docs/originals/README.md#sections-cuts)): knots simplified, a sprite element, a Strip, a lane's
  * lateral, a width and a lateral line along a Section, sprites repeated, a stripe's parts repeated at its period,
  * pictures raised, the plan as written, a Section's domain and its cuts where its road comes near itself, its stations
  * as written and the checkpoints and the finish it holds.
@@ -337,7 +337,7 @@ export interface Stretch {
 /**
  * Cuts of P's `[from, to]` (metres) where its road comes near itself (`passagePairs` every `PASSAGE_STEP` metres, with
  * `need` the least radius its lanes keep, or `need(u, side)`)
- * ([Original road data](../../../docs/original-road-data.md#9-sections-gates-limits-of-admission)).
+ * ([Original road data](../../../docs/originals/raising-an-original.md#9-sections-gates-limits-of-admission)).
  * While a pair remains, one cut parts every pair whose earlier passage lies before the earliest later one where one
  * can, else the earliest later passage's pairs: between them, where `one` says the road is one road (all of it by
  * default) and before the `finish` (the format keeps it in the course's last Section), at the middle of the longest

@@ -1,5 +1,5 @@
 /**
- * An original's background laid into one sky ([Original road data](../../../docs/original-road-data.md#sky-baking)): each
+ * An original's background laid into one sky ([Original road data](../../../docs/originals/README.md#sky-baking)): each
  * band a whole number of its pictures a turn, scaled alike across and down, laid in the original's order over the sky's
  * ramp, and drawn as a tile picture.
  */
@@ -142,10 +142,10 @@ const bandRows = (layer: SkyLayer) => ({
 });
 
 /**
- * The order the sky places its bands in and where each is based ([Sky baking](../../../docs/original-road-data.md#sky-baking)):
- * nearest the horizon first; a band that touches a band placed before it in the original's rows (the one's last row
- * the row before the other's first) based on that band's edge as placed, any other on the horizon. Each entry the
- * band's index and the band it touches, or null.
+ * The order the sky places its bands in and where each is based ([Sky
+ * baking](../../../docs/originals/README.md#sky-baking)): nearest the horizon first; a band that touches a band placed
+ * before it in the original's rows (the one's last row the row before the other's first) based on that band's edge as
+ * placed, any other on the horizon. Each entry the band's index and the band it touches, or null.
  */
 function bandBases(layers: readonly SkyLayer[]) {
   const rows = layers.map(bandRows);
@@ -165,7 +165,7 @@ function bandBases(layers: readonly SkyLayer[]) {
 }
 
 /**
- * Sky `name` laid from `bands` by chosen lines ([Sky baking](../../../docs/original-road-data.md#sky-baking)): each
+ * Sky `name` laid from `bands` by chosen lines ([Sky baking](../../../docs/originals/README.md#sky-baking)): each
  * band its copies a turn (`bandCopies`) chosen to the sky's 1504 columns and its rows each way from the horizon at its
  * scale (`bandScale`) times its pixels' `aspect`, from the horizon or from the edge of the band it touches as placed
  * (`bandBases`), its `middle` over the facing band's; the ramp's rows at `aspect` alone,
@@ -252,8 +252,9 @@ export function bakeSky(name: string, bands: SkyBands, aspect: number, below: nu
 
 /**
  * What a conversion's report says of its skies: each band picture's width, its copies a turn and its scale; and of the
- * colors below their horizons ([The color below a sky's horizon](../../../docs/original-road-data.md#the-color-below-a-skys-horizon)),
- * the skies whose first showing's sides differ, those over no ground there, and those shown again over another ground.
+ * colors below their horizons ([The color below a sky's
+ * horizon](../../../docs/originals/README.md#the-color-below-a-skys-horizon)), the skies whose first showing's sides
+ * differ, those over no ground there, and those shown again over another ground.
  */
 export class SkyBandsReport {
   /**

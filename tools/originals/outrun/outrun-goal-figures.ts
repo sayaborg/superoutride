@@ -1,7 +1,7 @@
 /**
- * The figures after OUTRUN's goals ([OUTRUN road data](../../../docs/outrun-road-data.md#the-figures-after-the-goals)):
- * who stands before the stopped camera at the last tick of each goal's scene, as the program at 0x5B42 runs them, and
- * where they stand on a road.
+ * The figures after OUTRUN's goals ([OUTRUN road
+ * data](../../../docs/originals/outrun/road-data.md#the-figures-after-the-goals)): who stands before the stopped camera
+ * at the last tick of each goal's scene, as the program at 0x5B42 runs them, and where they stand on a road.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long, signedWord, word } from '../cpu/program-words.js';
@@ -237,7 +237,7 @@ export function readGoalScenes(main: Uint8Array, goals: number): GoalScene[] {
 
 /**
  * How each object a goal's scene sets up ends at its last tick ([the read
- * account](../../../docs/original-road-data.md#the-read-account)): the car's door and inside (its first slot's) and the
+ * account](../../../docs/originals/README.md#the-read-account)): the car's door and inside (its first slot's) and the
  * car's shadow (the one its routine tests as the car's) are the car's (`moving`); a figure shown stands (`placed`); one
  * that ran in it, the dust and smoke and the shadows, the figures' among them, which no picture casts (K, 2026-12-11),
  * is the scene's `effect`; one that never runs in the scene, its ticks leaving it, draws nothing there (`empty`).

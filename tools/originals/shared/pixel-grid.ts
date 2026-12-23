@@ -1,7 +1,7 @@
 /**
- * The originals' pixels on this game's texel grid ([OUTRUN road data](../../../docs/outrun-road-data.md#boards)):
- * the pixels' aspect, a pixel's texels, chosen lines, a picture turned as shown, a palette's name
- * and a board's master.
+ * The originals' pixels on this game's texel grid ([OUTRUN road
+ * data](../../../docs/originals/outrun/road-data.md#boards)): the pixels' aspect, a pixel's texels, chosen lines, a
+ * picture turned as shown, a palette's name and a board's master.
  */
 import { groundLineY, SPRITE_SOURCE_TEXELS_PER_METER, type CourseImageDocument } from '../../../src/image/sprite.js';
 
@@ -103,12 +103,13 @@ export function namedBoardMaster(
 }
 
 /**
- * The lines a picture's axis of `n` lines keeps at `r` texels a line ([chosen lines](../../../docs/original-road-data.md#chosen-lines)):
- * N = max(1, round(n·r)) source lines in order, made by dropping K = n − N lines or by repeating each ⌊N/n⌋ times and
- * K = N − ⌊N/n⌋·n of them once more. One of the K is chosen from each of K equal windows in order: the line differing
- * (`differs`) in fewest pixels from the nearer of its neighbours, those still kept when shrinking; then the one
- * nearest the window's middle; then the lowest. `mirrored`, N moves by one to make K even if it must, the first half's
- * K/2 lines are chosen and mirrored onto the second, and an odd middle line is neither dropped nor repeated once more.
+ * The lines a picture's axis of `n` lines keeps at `r` texels a line ([chosen
+ * lines](../../../docs/originals/README.md#chosen-lines)): N = max(1, round(n·r)) source lines in order, made by
+ * dropping K = n − N lines or by repeating each ⌊N/n⌋ times and K = N − ⌊N/n⌋·n of them once more. One of the K is
+ * chosen from each of K equal windows in order: the line differing (`differs`) in fewest pixels from the nearer of its
+ * neighbours, those still kept when shrinking; then the one nearest the window's middle; then the lowest. `mirrored`, N
+ * moves by one to make K even if it must, the first half's K/2 lines are chosen and mirrored onto the second, and an
+ * odd middle line is neither dropped nor repeated once more.
  */
 function chosenAxis(n: number, r: number, differs: (a: number, b: number) => number, mirrored: boolean): number[] {
   const extra = (count: number) => (count < n ? n - count : count % n);

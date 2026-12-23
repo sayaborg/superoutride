@@ -1,7 +1,7 @@
 /**
- * FINAL LAP 2's skies ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#its-skies)): its back layer,
- * face 0's picture and ground as the master lays them, and its front, face 1's band, a section's columns as the slave
- * draws them, each in its course's colors, laid as a section's sky.
+ * FINAL LAP 2's skies ([FINAL LAP 2 road data](../../../docs/originals/final-lap-2/road-data.md#its-skies)): its back
+ * layer, face 0's picture and ground as the master lays them, and its front, face 1's band, a section's columns as the
+ * slave draws them, each in its course's colors, laid as a section's sky.
  */
 import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

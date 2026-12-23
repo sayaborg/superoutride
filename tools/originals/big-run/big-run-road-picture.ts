@@ -1,7 +1,7 @@
 /**
- * BIG RUN's road pictures ([BIG RUN road data](../../../docs/big-run-road-data.md#its-road-across)): a plan record's
- * picture, its nearest line of the road ROMs (`jaleco/road-lines`), as its road CPU picks it; the stripes
- * its rows' colors take along the road; and each road layer's palette as a stage loads it. Each table found by the
+ * BIG RUN's road pictures ([BIG RUN road data](../../../docs/originals/big-run/road-data.md#its-road-across)): a plan
+ * record's picture, its nearest line of the road ROMs (`jaleco/road-lines`), as its road CPU picks it; the stripes its
+ * rows' colors take along the road; and each road layer's palette as a stage loads it. Each table found by the
  * instruction that reads it.
  */
 import { entries, instruction, long, signedWord, sword, word } from '../cpu/program-words.js';

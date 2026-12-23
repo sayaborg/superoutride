@@ -1,8 +1,8 @@
 /**
- * CHASE H.Q.'s conversion ([CHASE H.Q. road data](../../../docs/chase-hq-road-data.md)): its five courses, each its
- * stage's road on its side's branch of its fork (`CHASE_HQ_SIDES`) from the stage's start, laid on back for its grid, to its goal's record's end,
- * laid by `road-layout` with its plan, heights, lanes, limits, bands and materials as its programs give them, its skies
- * and its things in their Sections.
+ * CHASE H.Q.'s conversion ([CHASE H.Q. road data](../../../docs/originals/chase-hq/road-data.md)): its five courses,
+ * each its stage's road on its side's branch of its fork (`CHASE_HQ_SIDES`) from the stage's start, laid on back for
+ * its grid, to its goal's record's end, laid by `road-layout` with its plan, heights, lanes, limits, bands and
+ * materials as its programs give them, its skies and its things in their Sections.
  */
 import { VERTICAL_RULES } from '../shared/shared-constants.js';
 import type { LaneDocument, SpriteDocument } from '../../../src/course/course-document.js';
@@ -93,7 +93,7 @@ const SPAWN_AHEAD = 6;
 const skyName = (set: number, mode: number, scene: number) => `chase-hq-sky-${set}-${mode}-${scene}`;
 
 /**
- * A thing's body ([Chosen lines](../../../docs/original-road-data.md#chosen-lines)), metres right of its lateral `at`:
+ * A thing's body ([Chosen lines](../../../docs/originals/README.md#chosen-lines)), metres right of its lateral `at`:
  * each part of its hit (`hit`, laterals `metres` each) as wide as it is, at most its picture's colored columns
  * (`colored`, from its point), and, where a car hits it on its side of P alone, the part on that side alone (P itself
  * the right's, as the lateral's top bit is); none where it has no hit or the hit knocks it away (a movable body).
@@ -311,7 +311,7 @@ export function chaseHqCourses(set: RomSet) {
     })
       .filter((t) => onCourse(t.s))
       .sort((a, b) => a.s - b.s || a.lateral - b.lateral);
-    // Its tunnels ([Tunnels](../../../docs/original-road-data.md#tunnels)): its mouths by twos, each a near one and the
+    // Its tunnels ([Tunnels](../../../docs/originals/README.md#tunnels)): its mouths by twos, each a near one and the
     // far one after it, each mouth placed once, their windows its knots.
     const mouths = things.filter((t) => t.across === 'mouth');
     const tunnels = Array.from({ length: Math.ceil(mouths.length / 2) }, (_, i) => {

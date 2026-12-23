@@ -1,7 +1,8 @@
 /**
- * Where a course of TOP SPEED's lays what its records put out ([Its things](../../../docs/top-speed-road-data.md#its-things)):
- * its own road's things and those beside its roads not taken, each with its sprites, its water and ground patches as
- * runs flat on the ground, and whether each record's thing is placed, for the read account.
+ * Where a course of TOP SPEED's lays what its records put out ([Its
+ * things](../../../docs/originals/top-speed/road-data.md#its-things)): its own road's things and those beside its roads
+ * not taken, each with its sprites, its water and ground patches as runs flat on the ground, and whether each record's
+ * thing is placed, for the read account.
  */
 import { round1, round3 } from '../shared/conversion.js';
 import type { NotPlacedReason } from '../shared/read-account.js';

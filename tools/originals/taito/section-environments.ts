@@ -1,6 +1,6 @@
 /**
  * A Section's environments on the two courses of Taito's that run through tunnels, CHASE H.Q.'s and TOP SPEED's
- * ([Tunnels](../../../docs/original-road-data.md#tunnels), [Sky baking](../../../docs/original-road-data.md#sky-baking)):
+ * ([Tunnels](../../../docs/originals/README.md#tunnels), [Sky baking](../../../docs/originals/README.md#sky-baking)):
  * the sky's knots, but those that begin within a tunnel, and each tunnel's two, the near mouth's the inside's color and
  * the far mouth's the sky in force there, each with its mouth's window.
  */

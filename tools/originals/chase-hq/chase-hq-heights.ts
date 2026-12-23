@@ -1,8 +1,8 @@
 /**
- * CHASE H.Q.'s heights ([CHASE H.Q. road data](../../../docs/chase-hq-road-data.md#its-heights)): the height its sub
- * program adds a step of its road, each record's grade clamped, held over the record's first half and blended to the
- * next record's over its second, each rule found by the instructions that read it, laid as it adds them, and its height
- * unit's length and its eye's focal length.
+ * CHASE H.Q.'s heights ([CHASE H.Q. road data](../../../docs/originals/chase-hq/road-data.md#its-heights)): the height
+ * its sub program adds a step of its road, each record's grade clamped, held over the record's first half and blended
+ * to the next record's over its second, each rule found by the instructions that read it, laid as it adds them, and its
+ * height unit's length and its eye's focal length.
  */
 import { instruction, long, shiftCount } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

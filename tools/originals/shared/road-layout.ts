@@ -1,8 +1,8 @@
 /**
- * A road that closes no lap laid out as a course document ([A road laid out](../../../docs/original-road-data.md#a-road-laid-out)):
- * cut into Sections where its original changes something at once and where it comes near itself, its plan and profile,
- * its course limits and the ground reaching them, its start and gates; the lanes, the road's own Strips and the skies
- * each original gives a Section.
+ * A road that closes no lap laid out as a course document ([A road laid
+ * out](../../../docs/originals/README.md#a-road-laid-out)): cut into Sections where its original changes something at
+ * once and where it comes near itself, its plan and profile, its course limits and the ground reaching them, its start
+ * and gates; the lanes, the road's own Strips and the skies each original gives a Section.
  */
 import type {
   BoundaryDocument,

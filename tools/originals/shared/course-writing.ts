@@ -1,6 +1,7 @@
 /**
- * How the originals' course documents are written ([Original road data](../../../docs/original-road-data.md#9-sections-gates-limits-of-admission)):
- * by the course format's types, every original's alike.
+ * How the originals' course documents are written ([Original road
+ * data](../../../docs/originals/raising-an-original.md#9-sections-gates-limits-of-admission)): by the course format's
+ * types, every original's alike.
  */
 import {
   COURSE_DOCUMENT_VERSION,

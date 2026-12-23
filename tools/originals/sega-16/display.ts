@@ -1,6 +1,7 @@
 /**
- * The Sega 16-bit hardware's display as the originals draw on it ([Original road data](../../../docs/original-road-data.md#original-road-data)):
- * the values of its screen that the shared rules take from each original.
+ * The Sega 16-bit hardware's display as the originals draw on it ([Original road
+ * data](../../../docs/originals/README.md#original-road-data)): the values of its screen that the shared rules take
+ * from each original.
  */
 
 /** The video's frames a second: the hardware's, whatever a program's tick. */

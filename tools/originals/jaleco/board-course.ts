@@ -1,9 +1,10 @@
 /**
- * A course of JALECO's driving board ([Original road data](../../../docs/original-road-data.md#two-roads), [CISCO HEAT
- * road data](../../../docs/cisco-heat-road-data.md#its-conversion)): a stage from its start, laid on back for its grid,
- * to its end, in stages, each from the ones before it: its plan (`board-plan`), its lanes and grid (`board-lanes`), its
- * crossings' streets (`board-streets`), its heights, where its pictures are drawn (`board-pictures`), and its Sections
- * of their strips (`board-strips`) and edges (`board-edges`), laid by `road-layout`.
+ * A course of JALECO's driving board ([Original road data](../../../docs/originals/README.md#two-roads), [CISCO HEAT
+ * road data](../../../docs/originals/cisco-heat/road-data.md#its-conversion)): a stage from its start, laid on back for
+ * its grid, to its end, in stages, each from the ones before it: its plan (`board-plan`), its lanes and grid
+ * (`board-lanes`), its crossings' streets (`board-streets`), its heights, where its pictures are drawn
+ * (`board-pictures`), and its Sections of their strips (`board-strips`) and edges (`board-edges`), laid by
+ * `road-layout`.
  */
 import type { CoursePosition, EnvironmentDocument, LaneDocument } from '../../../src/course/course-document.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';

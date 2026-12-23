@@ -1,6 +1,6 @@
 /**
  * The Z system's road generator, the TC0150ROD, as CHASE H.Q. and CONTINENTAL CIRCUS draw on it ([Original road
- * data](../../../docs/original-road-data.md#an-originals-modules), its hardware as MAME's driver at 9c0b6db1 describes
+ * data](../../../docs/originals/README.md#an-originals-modules), its hardware as MAME's driver at 9c0b6db1 describes
  * it): a tile of its road ROM is two lines of 1024 pixels at 2 bits, its edge line and its body line. A ROM word holds 8
  * pixels, its low byte their pens' low bits and its high byte their high bits, the first pixel the byte's top bit; the
  * ROM's words are little-endian. The edge line holds the two edges touching, the left one drawn outward from its

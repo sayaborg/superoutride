@@ -1,7 +1,8 @@
 /**
- * CISCO HEAT's road colours ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-colours)): a row's entry
- * of its road layer's palette, by its plan record's variant and its stripe along the road, and each road layer's palette
- * as a stage loads it, its sky's entries as they fade. Each table found by the instruction that reads it.
+ * CISCO HEAT's road colours ([CISCO HEAT road data](../../../docs/originals/cisco-heat/road-data.md#its-colours)): a
+ * row's entry of its road layer's palette, by its plan record's variant and its stripe along the road, and each road
+ * layer's palette as a stage loads it, its sky's entries as they fade. Each table found by the instruction that reads
+ * it.
  */
 import { instruction, long, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -255,8 +256,8 @@ export function skyFade(main: Uint8Array, stage: number): SkyFade {
 
 /**
  * The layer whose sky the screen shows: the second road's, layer 1, which the board draws over the first's with pen 15
- * clear ([Its two layers](../../../docs/cisco-heat-road-data.md#its-rows-run-on-its-code)). MAME shows it: STAGE 1's sky
- * keeps layer 1's first set past its fade, which lays over layer 0 alone.
+ * clear ([Its two layers](../../../docs/originals/cisco-heat/road-data.md#its-rows-run-on-its-code)). MAME shows it:
+ * STAGE 1's sky keeps layer 1's first set past its fade, which lays over layer 0 alone.
  */
 export const SHOWN_SKY_LAYER = 1;
 

@@ -1,7 +1,7 @@
 /**
- * OUTRUN's own constants and fixed rules, each with its reason
- * ([OUTRUN road data](../../../docs/outrun-road-data.md#outruns-constants)): the conversion's choices. What the ROMs hold is
- * read where it is used.
+ * OUTRUN's own constants and fixed rules, each with its reason ([OUTRUN road
+ * data](../../../docs/originals/outrun/road-data.md#outruns-constants)): the conversion's choices. What the ROMs hold
+ * is read where it is used.
  */
 import { ROAD_HALF } from '../out-run-hardware/constants.js';
 import type { RoadPicture } from '../shared/two-roads.js';

@@ -1,5 +1,5 @@
 /**
- * CHASE H.Q.'s plan ([Original road data](../../../docs/original-road-data.md#plan-from-a-curve-table)): a course's
+ * CHASE H.Q.'s plan ([Original road data](../../../docs/originals/README.md#plan-from-a-curve-table)): a course's
  * records turned as its far sky band turns, a positive curve right.
  */
 import type { PathPiece } from '../shared/course-path.js';

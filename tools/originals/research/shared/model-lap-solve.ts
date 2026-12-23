@@ -1,5 +1,5 @@
 /**
- * A lap on its model solved ([Original road data](../../../../docs/original-road-data.md#a-lap-on-its-model)): the
+ * A lap on its model solved ([Original road data](../../../../docs/originals/README.md#a-lap-on-its-model)): the
  * procedure (`LAP_PROCEDURE`) that finds a curve table's lap closed nearest its model.
  */
 import {

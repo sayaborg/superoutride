@@ -1,7 +1,8 @@
 /**
- * The grades' rule's pieces' frames ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen),
- * Pieces and Cameras), as every original's are laid: an original's screen frame by frame and the camera reading it; a
- * piece's frames, its cells and its stretch. The research measures and solves them (`tools/originals/research/shared/`).
+ * The grades' rule's pieces' frames ([Original road
+ * data](../../../docs/originals/README.md#profile-from-the-originals-screen), Pieces and Cameras), as every original's
+ * are laid: an original's screen frame by frame and the camera reading it; a piece's frames, its cells and its stretch.
+ * The research measures and solves them (`tools/originals/research/shared/`).
  */
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance, RENDER_FAR_DEPTH_METERS } from '../../../src/view/camera.js';

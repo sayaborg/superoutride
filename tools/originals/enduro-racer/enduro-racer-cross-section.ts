@@ -1,10 +1,10 @@
 /**
- * ENDURO RACER's road across ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-course)): the edges of
- * its surface and edge bands in lateral units, as the road ROM draws them. Line L of the ROM is the road's left half,
- * its last column the road's centre; the sub CPU draws depth number d on line d + 1, on which an object's unit is
- * (d + 3) / 128 pixels (`objectZoom`: a line nearer, a unit `unitsALine`ths of a pixel more), so an edge's units are
- * `unitsALine` times the slope of its pixels against the line, fitted by least squares over the lines drawn at every
- * size.
+ * ENDURO RACER's road across ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-course)): the edges of its surface and edge
+ * bands in lateral units, as the road ROM draws them. Line L of the ROM is the road's left half, its last column the
+ * road's centre; the sub CPU draws depth number d on line d + 1, on which an object's unit is (d + 3) / 128 pixels
+ * (`objectZoom`: a line nearer, a unit `unitsALine`ths of a pixel more), so an edge's units are `unitsALine` times the
+ * slope of its pixels against the line, fitted by least squares over the lines drawn at every size.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { edgeSlope, ROAD_LINE_PIXELS, ROAD_LINES, roadLine } from '../sega-16/rom-images.js';

@@ -1,6 +1,7 @@
 /**
- * What a conversion makes ([Raising the originals again](../../../docs/original-road-data.md#raising-the-originals-again)):
- * its files by their paths in the originals' place, and the parts of its report.
+ * What a conversion makes ([Raising the originals
+ * again](../../../docs/originals/README.md#raising-the-originals-again)): its files by their paths in the originals'
+ * place, and the parts of its report.
  */
 import { ORIGINALS_PLACE } from '../../authoring/content-places.js';
 import { formatSavedJson } from '../../../src/content/saved-json.js';
@@ -31,7 +32,7 @@ export class OriginalOutputs {
     return [...this.#pieces];
   }
 
-  /** A picture drawn as a piece of a joined one ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)). */
+  /** A picture drawn as a piece of a joined one ([Things of several pieces](../../../docs/originals/README.md#things-of-several-pieces)). */
   piece(name: string) {
     this.#pieces.add(name);
   }
@@ -54,7 +55,7 @@ export class OriginalOutputs {
     this.#files.set(place, typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes);
   }
 
-  /** A file the conversion wrote, written again where a later step changes it ([Shadows at the feet](../../../docs/original-road-data.md#shadows-at-the-feet)). */
+  /** A file the conversion wrote, written again where a later step changes it ([Shadows at the feet](../../../docs/originals/README.md#shadows-at-the-feet)). */
   revise(place: string, bytes: string) {
     if (!this.#files.has(place)) throw new Error(`${place} is not an output`);
     this.#files.set(place, new TextEncoder().encode(bytes));
@@ -63,7 +64,8 @@ export class OriginalOutputs {
   /**
    * A course document as the ROMs alone determine it, its Positions normalized, saved as the course format admits it;
    * its path in the originals' place. Where no Strip of it reaches out to a side, `ground` is the color its ground
-   * shows there, for its skies ([The color below a sky's horizon](../../../docs/original-road-data.md#the-color-below-a-skys-horizon)).
+   * shows there, for its skies ([The color below a sky's
+   * horizon](../../../docs/originals/README.md#the-color-below-a-skys-horizon)).
    */
   course(id: string, document: CourseDocument, ground?: number): string {
     const place = `courses/${id}.course.json`;
@@ -108,7 +110,7 @@ function saved(document: CourseDocument, file: string) {
 
 /**
  * An original's conversion: from its ROM set alone, the files it raises (its courses, pictures and skies) and its
- * report, which holds its read account ([The read account](../../../docs/original-road-data.md#the-read-account)).
+ * report, which holds its read account ([The read account](../../../docs/originals/README.md#the-read-account)).
  * Reading the zips and writing or comparing the files are its command's.
  */
 export type Conversion = (set: RomSet) => {
@@ -152,7 +154,7 @@ export function gradeReport(
 }
 
 /**
- * What the vertical curves' rule ([Original road data](../../../docs/original-road-data.md#vertical-curves)) does to a
+ * What the vertical curves' rule ([Original road data](../../../docs/originals/README.md#vertical-curves)) does to a
  * road, sampled every metre to its end: the curves it lays, the most it moves the road, the share of its length it
  * moves 0.5 m or more, and the steepest grade of the road it lays, before any jump or dip is added; none where its
  * original's road takes no rule.

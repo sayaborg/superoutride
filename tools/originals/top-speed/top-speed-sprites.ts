@@ -1,10 +1,10 @@
 /**
- * TOP SPEED's sprites ([TOP SPEED road data](../../../docs/top-speed-road-data.md#its-sprites), its hardware as MAME's
- * driver describes it): a sprite is a big sprite of 8 × 16 tiles of 16 × 8 pixels at 4 bits a pixel, pen 0 not drawn,
- * laid by the sprite map, RAM the main program fills at its start from a run-length code (M 0x13AC, from M 0x82000)
- * and overlays as a thing's load record names (M 0x91F4); its tiles from the sixteen OBJ ROMs, each a byte of every 8
- * in its half of the tiles: a tile is 64 bytes, a row 8, its four bit planes 16 bits apart in the row, the first the
- * pen's highest bit, a pixel's bits the highest first. At its full size a big sprite is 128 × 128 pixels.
+ * TOP SPEED's sprites ([TOP SPEED road data](../../../docs/originals/top-speed/road-data.md#its-things), its hardware
+ * as MAME's driver describes it): a sprite is a big sprite of 8 × 16 tiles of 16 × 8 pixels at 4 bits a pixel, pen 0
+ * not drawn, laid by the sprite map, RAM the main program fills at its start from a run-length code (M 0x13AC, from M
+ * 0x82000) and overlays as a thing's load record names (M 0x91F4); its tiles from the sixteen OBJ ROMs, each a byte of
+ * every 8 in its half of the tiles: a tile is 64 bytes, a row 8, its four bit planes 16 bits apart in the row, the
+ * first the pen's highest bit, a pixel's bits the highest first. At its full size a big sprite is 128 × 128 pixels.
  */
 import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

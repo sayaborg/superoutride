@@ -1,5 +1,6 @@
 /**
- * Where a board course's roads' pictures are drawn along it, and where they and its Sections change ([Original road data](../../../docs/original-road-data.md#two-roads)).
+ * Where a board course's roads' pictures are drawn along it, and where they and its Sections change ([Original road
+ * data](../../../docs/originals/README.md#two-roads)).
  */
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
 import { contractUnmet } from '../shared/conversion-errors.js';

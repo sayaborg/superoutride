@@ -1,7 +1,7 @@
 /**
- * BIG RUN's ROM set ([BIG RUN road data](../../../docs/big-run-road-data.md#its-rom-set)): MAME's `bigrun`, its main
- * program in two sets of ROMs at their addresses, its two road CPUs' programs, its tile planes' ROMs and its road ROMs;
- * every ROM found by its CRC-32 and size.
+ * BIG RUN's ROM set ([BIG RUN road data](../../../docs/originals/big-run/road-data.md#its-rom-set)): MAME's `bigrun`,
+ * its main program in two sets of ROMs at their addresses, its two road CPUs' programs, its tile planes' ROMs and its
+ * road ROMs; every ROM found by its CRC-32 and size.
  */
 import { programImage } from '../cpu/program-words.js';
 import type { Rom, RomSet, RomSource } from '../shared/rom-set.js';

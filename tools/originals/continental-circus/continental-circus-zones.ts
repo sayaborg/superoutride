@@ -1,7 +1,7 @@
 /**
- * CONTINENTAL CIRCUS's zones ([CONTINENTAL CIRCUS road data](../../../docs/continental-circus-road-data.md#its-zones)):
- * each lap's zones as the stream task keeps them, and the attribute words a zone's kind gives a line's parts, each found
- * by the instructions that read it.
+ * CONTINENTAL CIRCUS's zones ([CONTINENTAL CIRCUS road
+ * data](../../../docs/originals/continental-circus/road-data.md#its-zones)): each lap's zones as the stream task keeps
+ * them, and the attribute words a zone's kind gives a line's parts, each found by the instructions that read it.
  */
 import { instruction, s8, sword, word } from '../cpu/program-words.js';
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';

@@ -1,11 +1,12 @@
 /**
  * CONTINENTAL CIRCUS's things' pictures as course images ([CONTINENTAL CIRCUS road
- * data](../../../docs/continental-circus-road-data.md#its-things)): each description's pieces at their full size
- * (`continental-circus-things`), the first over those after it as the sprite list is drawn from its first entry, each
- * in its palette line's colors as the main program loads them at its start, pen 0 transparent. A description is one
- * picture, its pieces drawn as one unit at one point; of the descriptions one station puts out, a floating one and those
- * it touches are one thing by [Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces).
- * Each is one picture, its colors that rule's (`joinedColors`), by chosen lines and the sprites' rules, with no shadow.
+ * data](../../../docs/originals/continental-circus/road-data.md#its-things)): each description's pieces at their full
+ * size (`continental-circus-things`), the first over those after it as the sprite list is drawn from its first entry,
+ * each in its palette line's colors as the main program loads them at its start, pen 0 transparent. A description is
+ * one picture, its pieces drawn as one unit at one point; of the descriptions one station puts out, a floating one and
+ * those it touches are one thing by [Things of several
+ * pieces](../../../docs/originals/README.md#things-of-several-pieces). Each is one picture, its colors that rule's
+ * (`joinedColors`), by chosen lines and the sprites' rules, with no shadow.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';
@@ -192,7 +193,7 @@ export function stationThings(sub: Uint8Array, sprites: ContinentalCircusSprites
  * lateral unit `lateralMetres` and a unit up `UP` of it, the picture about them as laid at its full size. Its body
  * (`body`, null where none): each description that hits its own car a part, the range of the car's centre it hits at
  * most its own picture's colored columns, metres on its image right of its point ([Chosen
- * lines](../../../docs/original-road-data.md#chosen-lines), K, 2026-11-06). With its colored columns from its point
+ * lines](../../../docs/originals/README.md#chosen-lines), K, 2026-11-06). With its colored columns from its point
  * (metres on its image, right positive), its width, how many colors it drew and the share of its pixels whose color
  * another took.
  */
@@ -272,15 +273,15 @@ export interface BandOf {
 }
 
 /**
- * Bands fixed on the screen as boards ([Strips](../../../docs/original-road-data.md#strips), [Its
- * bands](../../../docs/continental-circus-road-data.md#its-bands)), a pixel `pixel` metres across and `UP` times that
- * down, from the main and the sub programs and `sprites`: each of `bands` its descriptions' pieces drawn once at their
- * full size, as a thing's are, and beyond its edges (`sides`) its band, the piece the original repeats, its outermost
- * 128 columns, one image cut from one grid continuing outward by them (`bandBoards`); its base point and body as a thing's
- * (`continentalCircusBoards`), the body on the picture; standing on the ground where its bottom edge meets it,
- * else at that edge's height as the program holds it (`groundOffset`, metres; below the ground where it reaches there,
- * standing at its depth), and the colors its pieces draw. With its face, its pieces'
- * colored pixels, its point `x` pixels from its left and the ground `base` rows above its bottom edge, for a passage.
+ * Bands fixed on the screen as boards ([Strips](../../../docs/originals/README.md#strips), [Its
+ * bands](../../../docs/originals/continental-circus/road-data.md#its-bands)), a pixel `pixel` metres across and `UP`
+ * times that down, from the main and the sub programs and `sprites`: each of `bands` its descriptions' pieces drawn
+ * once at their full size, as a thing's are, and beyond its edges (`sides`) its band, the piece the original repeats,
+ * its outermost 128 columns, one image cut from one grid continuing outward by them (`bandBoards`); its base point and
+ * body as a thing's (`continentalCircusBoards`), the body on the picture; standing on the ground where its bottom edge
+ * meets it, else at that edge's height as the program holds it (`groundOffset`, metres; below the ground where it
+ * reaches there, standing at its depth), and the colors its pieces draw. With its face, its pieces' colored pixels, its
+ * point `x` pixels from its left and the ground `base` rows above its bottom edge, for a passage.
  */
 export function continentalCircusBands(
   main: Uint8Array,

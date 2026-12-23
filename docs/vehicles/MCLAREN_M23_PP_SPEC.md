@@ -44,10 +44,10 @@ The six ratios are estimates made for 1976's speeds, not a sheet of any race: at
 they reach 145.08, 185.46, 219.39, 249.86, 281.09 and 304.91 km/h. Unlike the Lotus, nothing was designed around the
 two-speed gap: the engine is the DFV's and the two kept ratios are two of the six. `L` is 3rd: its speed at redline is
 72 % of `H`'s, the nearest of the six to POLE POSITION II's LO, which tops out at about 0.73 of HI's top ([its research
-note](../research/pole-position-ii.md#gears-lo-and-hi)). The other values follow the Lotus, the same era's DFV car: CG
-height, wheel inertias and grip balance 0; its ride, damping, travel and tire are the four-wheel racing vehicles'
-[common values](README.md#racing-vehicles); yaw and pitch inertias scale with its mass, its static front share is the
-Lotus's 42.6 %, and its brake torques are the Lotus's scaled by its wheel radii (1,900 / 1,950 N m).
+note](../originals/pole-position-ii/research.md#gears-lo-and-hi)). The other values follow the Lotus, the same era's DFV
+car: CG height, wheel inertias and grip balance 0; its ride, damping, travel and tire are the four-wheel racing
+vehicles' [common values](README.md#racing-vehicles); yaw and pitch inertias scale with its mass, its static front share
+is the Lotus's 42.6 %, and its brake torques are the Lotus's scaled by its wheel radii (1,900 / 1,950 N m).
 
 Whether McLaren's 587 kg is dry is not stated; adding the Lotus's allowances to it is an **assumption**. Its listing
 opts into the contact explosion, as the Lotus's ([Contact](../content-and-gameplay.md#authored-contact-response)).

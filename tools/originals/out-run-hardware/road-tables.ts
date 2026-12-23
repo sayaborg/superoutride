@@ -1,7 +1,8 @@
 /**
- * The road tables the originals' programs share in OUTRUN's format ([Original road data](../../../docs/original-road-data.md)):
- * palette words, curves, widths and heights, scenery points, road paths and height tables. Every reader takes a program
- * as the 68000 addresses it and returns the table's entries as numbers, without interpreting them further.
+ * The road tables the originals' programs share in OUTRUN's format ([Original road
+ * data](../../../docs/originals/README.md)): palette words, curves, widths and heights, scenery points, road paths and
+ * height tables. Every reader takes a program as the 68000 addresses it and returns the table's entries as numbers,
+ * without interpreting them further.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { widthRate, type ProgramClock } from './clock.js';

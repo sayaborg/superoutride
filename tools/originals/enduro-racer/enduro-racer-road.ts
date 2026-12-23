@@ -1,10 +1,11 @@
 /**
- * ENDURO RACER's road as its programs hold it ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-programs)):
- * the stages' ends and road paths, the road's and ground's colors, the fords, the stripes' pattern, the
- * hills' table and the position where stage 3's background comes in; the program's amounts the course takes (the
- * bike's place, the grid, the lateral limit, a position's metres, the top speed, the hit width); and its scenery
- * ([ENDURO RACER's scenery](../../../docs/enduro-racer-road-data.md#enduro-racers-scenery)): the scenery table and its
- * types, the scaled items' x, the jumps and their kinds, and the start's templates.
+ * ENDURO RACER's road as its programs hold it ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-programs)): the stages' ends and road paths,
+ * the road's and ground's colors, the fords, the stripes' pattern, the hills' table and the position where stage 3's
+ * background comes in; the program's amounts the course takes (the bike's place, the grid, the lateral limit, a
+ * position's metres, the top speed, the hit width); and its scenery ([ENDURO RACER's
+ * scenery](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-scenery)): the scenery table and its types,
+ * the scaled items' x, the jumps and their kinds, and the start's templates.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { entries, instruction, long, sword, u8, word, shiftCount, s8 } from '../cpu/program-words.js';
@@ -197,16 +198,17 @@ export interface BackgroundChange {
 }
 
 /**
- * Where and how each stage after the first brings in its background ([Its skies](../../../docs/enduro-racer-road-data.md#its-skies)).
- * The background routine redraws both layers whole only when the flag 0x42C16 is set (`tst.b $42C16` at M 0xD41A), and
- * two hills set it (`st.b $42C16`): the one whose table offset it compares at the end of its hold (`cmpi.w #$18, $6(a5)`
- * at M 0xDE24 after `cmp.w $2(a2), d0` at 0xDE1A, at its hold's end) and the one it compares at the end of its first
- * phase (`cmpi.w #$20, $6(a5)` at M 0xDE0A, at its start). A flag loads the background of the stage running (the word
- * at 0x4040E), stage 3's in stage 2 (`cmpi.w #1, d1`, `move.w #2, d1` at 0xD4DE). Otherwise a stage's start sets the
- * background's own flag (`st.b $41F3A` at M 0xD71E), and the column routine takes the stage's layers' tables in place of
- * the last ones (M 0xD2C2 to 0xD3C8), so that each column the scroll brings in is the new stage's, but in the stages it
- * passes over (`cmpi.w #n, $4040E`, `beq` at M 0xD2C2 and 0xD2CE), which a flag brings in whole. A stage brought in by
- * neither is a conversion's error.
+ * Where and how each stage after the first brings in its background ([Its
+ * skies](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-backgrounds)). The background routine redraws
+ * both layers whole only when the flag 0x42C16 is set (`tst.b $42C16` at M 0xD41A), and two hills set it (`st.b
+ * $42C16`): the one whose table offset it compares at the end of its hold (`cmpi.w #$18, $6(a5)` at M 0xDE24 after
+ * `cmp.w $2(a2), d0` at 0xDE1A, at its hold's end) and the one it compares at the end of its first phase (`cmpi.w #$20,
+ * $6(a5)` at M 0xDE0A, at its start). A flag loads the background of the stage running (the word at 0x4040E), stage 3's
+ * in stage 2 (`cmpi.w #1, d1`, `move.w #2, d1` at 0xD4DE). Otherwise a stage's start sets the background's own flag
+ * (`st.b $41F3A` at M 0xD71E), and the column routine takes the stage's layers' tables in place of the last ones (M
+ * 0xD2C2 to 0xD3C8), so that each column the scroll brings in is the new stage's, but in the stages it passes over
+ * (`cmpi.w #n, $4040E`, `beq` at M 0xD2C2 and 0xD2CE), which a flag brings in whole. A stage brought in by neither is a
+ * conversion's error.
  */
 export function readBackgroundChanges(
   { main, mainInstructions }: { readonly main: Uint8Array; readonly mainInstructions: Uint8Array },

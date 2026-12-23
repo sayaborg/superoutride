@@ -1,12 +1,12 @@
 /**
- * TOP SPEED's conversion ([TOP SPEED road data](../../../docs/top-speed-road-data.md)): its eight courses, A to D and
- * their REJOINED, each its road from its start through its five stages to its goal, laid on back for its grid and on past
- * its goal as far as the original draws a thing from it. Each course is read from the original's tables as a run
- * (`readRun`), REJOINED's composed of such runs (`rejoinedRuns`), and every run is laid alike, in stages, each from the
- * ones before it: what its records put out (`top-speed-spawned`), their pictures, drawn once for all
- * (`top-speed-pictures`), its road (`top-speed-road-laid`), its things' places (`top-speed-placed`), its colors and skies
- * (`top-speed-looks`) and its Sections (`top-speed-sections`). Its report and its read account count what those stages
- * give, the account the original's own four courses' alone.
+ * TOP SPEED's conversion ([TOP SPEED road data](../../../docs/originals/top-speed/road-data.md)): its eight courses, A
+ * to D and their REJOINED, each its road from its start through its five stages to its goal, laid on back for its grid
+ * and on past its goal as far as the original draws a thing from it. Each course is read from the original's tables as
+ * a run (`readRun`), REJOINED's composed of such runs (`rejoinedRuns`), and every run is laid alike, in stages, each
+ * from the ones before it: what its records put out (`top-speed-spawned`), their pictures, drawn once for all
+ * (`top-speed-pictures`), its road (`top-speed-road-laid`), its things' places (`top-speed-placed`), its colors and
+ * skies (`top-speed-looks`) and its Sections (`top-speed-sections`). Its report and its read account count what those
+ * stages give, the account the original's own four courses' alone.
  */
 import { curveReport, round1, round3, OriginalOutputs, type Conversion } from '../shared/conversion.js';
 import { CoursePath } from '../shared/course-path.js';

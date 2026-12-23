@@ -42,7 +42,7 @@ command stopped part way is run again the same way ([Reading and writing `conten
 ## A new course
 
 A course made by hand, as TSUKUBA is. An original's course is never written by hand: its conversion
-[raises it again](original-road-data.md#raising-the-originals-again).
+[raises it again](originals/README.md#raising-the-originals-again).
 
 1. **Its document**, `content/courses/<id>.course.json` ([CourseDocument](content-and-gameplay.md#coursedocument)): its
    Sections in the order they are driven, begun from another course's document or by hand. [The course
@@ -147,7 +147,8 @@ without its document, at its place.
 
 ## A conversion checked again
 
-An original's courses and pictures, `content/originals/`, are its conversion's alone, and [need its ROM zips](original-road-data.md#raising-the-originals-again).
+An original's courses and pictures, `content/originals/`, are its conversion's alone, and [need its ROM
+zips](originals/README.md#raising-the-originals-again).
 
 1. **One original**, after a change of its conversion: `npm run road-data -- <original>-course` names each file that
    would differ and writes nothing.

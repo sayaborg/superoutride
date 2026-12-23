@@ -1,5 +1,5 @@
 /**
- * A board course's Section's strips ([Original road data](../../../docs/original-road-data.md#two-roads)): each stretch
+ * A board course's Section's strips ([Original road data](../../../docs/originals/README.md#two-roads)): each stretch
  * between two changes of its pictures, its roads' pictures one over the other and its streets' along their lines.
  */
 import type { CoursePosition, Lateral, StripDocument } from '../../../src/course/course-document.js';

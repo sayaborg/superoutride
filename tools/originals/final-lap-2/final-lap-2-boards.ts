@@ -1,7 +1,8 @@
 /**
- * FINAL LAP 2's objects' pictures as course images ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-objects)):
- * each kind's near layout's sprites in its color, its colors kept to 15 as a sky's tile's are, on the texel grid by
- * chosen lines and the sprites' rules (no shadows), its base point the slave's.
+ * FINAL LAP 2's objects' pictures as course images ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-objects)): each kind's near layout's sprites in
+ * its color, its colors kept to 15 as a sky's tile's are, on the texel grid by chosen lines and the sprites' rules (no
+ * shadows), its base point the slave's.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { keptColors, type Color } from '../../graphics/screen-pictures.js';

@@ -1,7 +1,7 @@
 /**
- * TOP SPEED's plan ([Original road data](../../../docs/original-road-data.md#plan-from-a-curve-table), [TOP SPEED road
- * data](../../../docs/top-speed-road-data.md#its-plan)): a course's records turned as its horizon band turns, a
- * positive curve right, each found by the instructions that turn it.
+ * TOP SPEED's plan ([Original road data](../../../docs/originals/README.md#plan-from-a-curve-table), [TOP SPEED road
+ * data](../../../docs/originals/top-speed/road-data.md#its-plan)): a course's records turned as its horizon band turns,
+ * a positive curve right, each found by the instructions that turn it.
  */
 import { instruction } from '../cpu/program-words.js';
 import type { PathPiece } from '../shared/course-path.js';

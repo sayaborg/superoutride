@@ -1,7 +1,8 @@
 /**
- * FINAL LAP 2's scenery ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-objects)): the
- * objects the master places along each course, each kind's picture as the slave lays its sprites, its hit width as the
- * master tests it, and an object's lateral in metres; each table found by the instructions that read it.
+ * FINAL LAP 2's scenery ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-objects)): the objects the master places along
+ * each course, each kind's picture as the slave lays its sprites, its hit width as the master tests it, and an object's
+ * lateral in metres; each table found by the instructions that read it.
  */
 import { instruction, long, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -94,15 +95,16 @@ export function objectLayout(p: FinalLap2, kind: number): ObjectLayout {
 const UNDERPASS = { rows: 6, columns: 16 } as const;
 
 /**
- * The underpass as the slave's 0x299A lays it ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-objects)),
- * its sprites `s` pixels square (the caller's d5, 32 where a sprite is 1:1), each an entry {y (its top, up), sprite
- * word (four times the layout's; bit 14 mirrored), x (its left), attributes (its color the bits 4 to 7)}: its x the
- * caller's d2 less 8s, its beam's row d3 + 4s − s/4 (0x29C2 to 0x29D6), so 16 sprites across about x and its base
- * point s/4 above its bottom edge, as a class 3 layout's y. Its rows, from its top: the sign's two rows of 12 in the
- * middle, 0xE20 on and 0xE50 on (0x2ACA, 0x2AF4), their attributes' color 0xA (0x2AEC); beside the lower of them two
- * sprites 0xB2C at either end (0x29F6, 12s apart, 0x2A0A); the beam, 0xE80, 0xE84, 0xE88 twelve times, 0x4E84 and
- * 0x4E80 (0x2A34 to 0x2A5A); the walls' three rows of two at either end, 0xE8C on from the left (0x2A96) and 0x4E8C on
- * from the right (0x2A70); all but the sign in color 0xC (0x29D8).
+ * The underpass as the slave's 0x299A lays it ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-objects)), its sprites `s` pixels square (the
+ * caller's d5, 32 where a sprite is 1:1), each an entry {y (its top, up), sprite word (four times the layout's; bit 14
+ * mirrored), x (its left), attributes (its color the bits 4 to 7)}: its x the caller's d2 less 8s, its beam's row d3 +
+ * 4s − s/4 (0x29C2 to 0x29D6), so 16 sprites across about x and its base point s/4 above its bottom edge, as a class 3
+ * layout's y. Its rows, from its top: the sign's two rows of 12 in the middle, 0xE20 on and 0xE50 on (0x2ACA, 0x2AF4),
+ * their attributes' color 0xA (0x2AEC); beside the lower of them two sprites 0xB2C at either end (0x29F6, 12s apart,
+ * 0x2A0A); the beam, 0xE80, 0xE84, 0xE88 twelve times, 0x4E84 and 0x4E80 (0x2A34 to 0x2A5A); the walls' three rows of
+ * two at either end, 0xE8C on from the left (0x2A96) and 0x4E8C on from the right (0x2A70); all but the sign in color
+ * 0xC (0x29D8).
  */
 export function underpassLayout(p: FinalLap2): ObjectLayout {
   const at = <const E extends readonly (number | null)[]>(address: number, words: E, what: string) =>

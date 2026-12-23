@@ -1,8 +1,8 @@
 /**
- * How a stage's background comes in column by column as ENDURO RACER's program draws its columns
- * ([ENDURO RACER's course](../../../docs/enduro-racer-road-data.md#enduro-racers-course)): the layers' scrolls followed
- * along the positions, each column the scroll brings in the last stage's, an empty one or the new stage's, until every
- * column the screen shows is the new stage's.
+ * How a stage's background comes in column by column as ENDURO RACER's program draws its columns ([ENDURO RACER's
+ * course](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-course)): the layers' scrolls followed along
+ * the positions, each column the scroll brings in the last stage's, an empty one or the new stage's, until every column
+ * the screen shows is the new stage's.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long } from '../cpu/program-words.js';

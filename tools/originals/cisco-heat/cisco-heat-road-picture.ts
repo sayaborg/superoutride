@@ -1,7 +1,7 @@
 /**
- * CISCO HEAT's road pictures ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-road-across)): a plan
- * record's picture, its nearest line of the road ROMs (`jaleco/road-lines`), as its road CPU picks it, and its lines'
- * paints, their surface the pen they cover most; the table found by the instruction that reads it.
+ * CISCO HEAT's road pictures ([CISCO HEAT road data](../../../docs/originals/cisco-heat/road-data.md#its-road-across)):
+ * a plan record's picture, its nearest line of the road ROMs (`jaleco/road-lines`), as its road CPU picks it, and its
+ * lines' paints, their surface the pen they cover most; the table found by the instruction that reads it.
  */
 import { instruction, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

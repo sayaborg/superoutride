@@ -1,8 +1,9 @@
 /**
- * A leg of TURBO OUTRUN laid out as a course ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md#turbo-outruns-courses)):
- * its four stages one after another from the entry, each to where the original ends it, the last on past its gate;
- * P, the plan, from the stages' road paths as one heading table; the road width from their width points, and lane b's
- * centre from it; the Sections, cut where their road comes near itself; the profile with the dips.
+ * A leg of TURBO OUTRUN laid out as a course ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md#turbo-outruns-courses)): its four stages one after another
+ * from the entry, each to where the original ends it, the last on past its gate; P, the plan, from the stages' road
+ * paths as one heading table; the road width from their width points, and lane b's centre from it; the Sections, cut
+ * where their road comes near itself; the profile with the dips.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { positionMetres, type ProgramClock } from '../out-run-hardware/clock.js';
@@ -73,7 +74,7 @@ export interface LayoutInputs {
 
 /**
  * A leg's course laid out from the entry: a straight before GO as far as the grids reach and the camera's distance
- * behind their last slots ([The road's plan](../../../docs/original-road-data.md#the-roads-plan)), its first stage's
+ * behind their last slots ([The road's plan](../../../docs/originals/README.md#the-roads-plan)), its first stage's
  * position 0;
  * then each stage from its position 0 in running order, its road path's headings carried on straight ahead past 1495,
  * to its end (`run.end`), the leg's last to its road path's end (`PATH_POSITIONS`), the original's road past its

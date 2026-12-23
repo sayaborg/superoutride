@@ -1,5 +1,5 @@
 /**
- * CONTINENTAL CIRCUS's skies ([Original road data](../../../docs/original-road-data.md#sky-baking)): the bands its two
+ * CONTINENTAL CIRCUS's skies ([Original road data](../../../docs/originals/README.md#sky-baking)): the bands its two
  * tile layers draw above the horizon, each course its own three pictures of 32 columns of tiles, 256 pixels, set once
  * at the race's start: BG1's upper picture, the clouds, BG1's lower picture, the landscape, and BG0's band over it,
  * towns and trees; each in its palette line of the course's colors; each found by the instructions that read it. The
@@ -106,11 +106,11 @@ function picture(main: Uint8Array, at: number): { columns: number; rows: number;
 }
 
 /**
- * BG0's fill ([Its zones](../../../docs/continental-circus-road-data.md#its-zones)): before it draws BG0's band, the sky's
- * setup writes one attribute and code over BG0's tile rows from the band's first down (M 0x76E4 to 0x770E), a tile all
- * of one pen, so that under its band BG0, drawn over BG1, shows one palette entry, its line × 16 + that pen, wherever
- * the road chip draws nothing: on level road from the band's last row, 3 rows below the road's first line, past the
- * screen's last line. That entry.
+ * BG0's fill ([Its zones](../../../docs/originals/continental-circus/road-data.md#its-zones)): before it draws BG0's
+ * band, the sky's setup writes one attribute and code over BG0's tile rows from the band's first down (M 0x76E4 to
+ * 0x770E), a tile all of one pen, so that under its band BG0, drawn over BG1, shows one palette entry, its line × 16 +
+ * that pen, wherever the road chip draws nothing: on level road from the band's last row, 3 rows below the road's first
+ * line, past the screen's last line. That entry.
  */
 export function continentalCircusFill(main: Uint8Array, gfx: Uint8Array): number {
   const t = tables(main);

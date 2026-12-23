@@ -1,5 +1,5 @@
 /**
- * A board course's edges ([Original road data](../../../docs/original-road-data.md#two-roads)): its limits either side,
+ * A board course's edges ([Original road data](../../../docs/originals/README.md#two-roads)): its limits either side,
  * the outermost bands its ground reaches out from, and where its road is open at a side.
  */
 import { groundMaterial } from '../shared/ground-material.js';

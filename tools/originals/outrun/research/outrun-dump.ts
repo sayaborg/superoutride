@@ -1,6 +1,6 @@
 /**
- * OUTRUN's road data dump ([OUTRUN road data](../../../../docs/outrun-road-data.md)): every table its courses use, read from
- * the ROM set as the programs hold them, raw. It stays on the machine that read the ROMs.
+ * OUTRUN's road data dump ([OUTRUN road data](../../../../docs/originals/outrun/road-data.md)): every table its courses
+ * use, read from the ROM set as the programs hold them, raw. It stays on the machine that read the ROMs.
  */
 import type { OutrunPrograms } from '../outrun-rom.js';
 import { romDiffers } from '../../shared/conversion-errors.js';

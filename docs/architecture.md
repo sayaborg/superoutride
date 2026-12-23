@@ -105,13 +105,13 @@ by its station.
 A position on the road is its station and lateral together, converted together: `routePosition` turns a Section's into
 the Route's and `sectionPosition` turns it back, and nothing converts one of the two alone. Each position is counted from one place:
 
-| A position of                 | Its station 0                                                                                            | Its lateral 0             | Into the Route's                                                 |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------- |
-| A Section                     | Its own start                                                                                            | Its centreline            | `s + start`, `l - lateralOrigin` of the occurrence               |
-| The Route                     | Its first Section's start; negative on the lap before                                                    | That Section's centreline | -                                                                |
-| A vehicle or a thing in a run | The Route's, on a circuit on the lap nearest the player                                                  | The Route's               | -                                                                |
-| A run's progress              | The Route's, laps counted on                                                                             | The Route's               | -                                                                |
-| An original's program         | Its own, in its own units ([Original road data](original-road-data.md)), read before a course is written | Its road's                | Written into a Section's once, by its conversion; none in a game |
+| A position of                 | Its station 0                                                                                          | Its lateral 0             | Into the Route's                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------- | ---------------------------------------------------------------- |
+| A Section                     | Its own start                                                                                          | Its centreline            | `s + start`, `l - lateralOrigin` of the occurrence               |
+| The Route                     | Its first Section's start; negative on the lap before                                                  | That Section's centreline | -                                                                |
+| A vehicle or a thing in a run | The Route's, on a circuit on the lap nearest the player                                                | The Route's               | -                                                                |
+| A run's progress              | The Route's, laps counted on                                                                           | The Route's               | -                                                                |
+| An original's program         | Its own, in its own units ([Original road data](originals/README.md)), read before a course is written | Its road's                | Written into a Section's once, by its conversion; none in a game |
 
 Readers select an occurrence
 by binary search, read the Section there and map X/Z and heading into route world space.

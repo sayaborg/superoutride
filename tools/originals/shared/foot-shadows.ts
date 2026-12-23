@@ -1,6 +1,6 @@
 /**
  * The shadows an original painted at its pictures' feet, taken where the pictures are raised ([Shadows at the
- * feet](../../../docs/original-road-data.md#shadows-at-the-feet), K, 2026-12-12): one rule over every standing
+ * feet](../../../docs/originals/README.md#shadows-at-the-feet), K, 2026-12-12): one rule over every standing
  * picture, K's table able to keep one or to take one the rule leaves.
  */
 import { reflectedOf, reflectionName } from '../../graphics/sprite-mirror.js';

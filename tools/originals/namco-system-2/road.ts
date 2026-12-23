@@ -1,6 +1,6 @@
 /**
- * The Namco System 2 hardware's road, its C45 chip ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-hardware)):
- * its tiles' pixels and its tile words.
+ * The Namco System 2 hardware's road, its C45 chip ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-hardware)): its tiles' pixels and its tile words.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 

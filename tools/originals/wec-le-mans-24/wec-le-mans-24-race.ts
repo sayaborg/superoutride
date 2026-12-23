@@ -1,8 +1,8 @@
 /**
- * WEC LE MANS 24's race as its original runs it ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-race)):
- * its road from its place at GO over its laps to the line's last crossing, end to end
- * ([A road laid out](../../../docs/original-road-data.md#a-road-laid-out)), its plan its curve table's arcs and its
- * heights its height table's grades, unchanged.
+ * WEC LE MANS 24's race as its original runs it ([WEC LE MANS 24 road
+ * data](../../../docs/originals/wec-le-mans-24/road-data.md#its-race)): its road from its place at GO over its laps to
+ * the line's last crossing, end to end ([A road laid out](../../../docs/originals/README.md#a-road-laid-out)), its plan
+ * its curve table's arcs and its heights its height table's grades, unchanged.
  */
 import type { CourseLateralLine, EnvironmentDocument } from '../../../src/course/course-document.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
@@ -124,9 +124,9 @@ export function raceEnd(curve: readonly RoadRecord[], finish: number) {
 }
 
 /**
- * Its race laid end to end ([The road's plan](../../../docs/original-road-data.md#the-roads-plan)): the curve table's
+ * Its race laid end to end ([The road's plan](../../../docs/originals/README.md#the-roads-plan)): the curve table's
  * records from 6 m behind its place at GO over its laps, each an arc or a straight by [Plan from a table's
- * arcs](../../../docs/original-road-data.md#plan-from-a-tables-arcs) at its own metres a position, to the end of the
+ * arcs](../../../docs/originals/README.md#plan-from-a-tables-arcs) at its own metres a position, to the end of the
  * straight its finish lies on; behind them a straight in their heading, level, as far as its grids and the camera
  * reach. Its gates: each crossing of its line and of each checkpoint, the line's first, just after GO, among them (each
  * adds time, M 0x27A4), its finish the crossing that ends the race (M 0x27C6); its Sections begin at each. Its heights:

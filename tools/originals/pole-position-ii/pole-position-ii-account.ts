@@ -1,6 +1,7 @@
 /**
- * POLE POSITION II's read account ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-read-account)):
- * for each table its display routines read, over the four courses, how many records the conversion placed.
+ * POLE POSITION II's read account ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-read-account)): for each table its
+ * display routines read, over the four courses, how many records the conversion placed.
  */
 import { accountRow, readAccount, recordsRow, tally, wholeTable } from '../shared/read-account.js';
 import { PANORAMA_COLUMNS, type PanoramaShape } from './pole-position-ii-backgrounds.js';

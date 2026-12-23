@@ -1,8 +1,8 @@
 /**
- * Where SUPER HANG-ON's scenery stands along a course ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md)):
- * the main CPU's program run tick by tick in the limit of a speed falling to 0, bringing objects out by its scenery
- * points and patterns (object 11) into its eight scenery objects (objects 12 to 19), each standing where it passes the
- * bike.
+ * Where SUPER HANG-ON's scenery stands along a course ([SUPER HANG-ON road
+ * data](../../../docs/originals/super-hang-on/road-data.md)): the main CPU's program run tick by tick in the limit of a
+ * speed falling to 0, bringing objects out by its scenery points and patterns (object 11) into its eight scenery
+ * objects (objects 12 to 19), each standing where it passes the bike.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { instruction, long, word } from '../cpu/program-words.js';
@@ -129,9 +129,9 @@ export interface ScenerySpot {
 
 /**
  * The scenery a course's sections (`points` by section, in the order the course runs them) bring out, run from the
- * course's start by the program's ticks in the limit of a speed falling to 0
- * ([Original road data](../../../docs/original-road-data.md#time-made-into-position)), with the items no free object took. A
- * section's positions run from 0 to its `length` − 1 (2048); as the main CPU's objects run in their order:
+ * course's start by the program's ticks in the limit of a speed falling to 0 ([Original road
+ * data](../../../docs/originals/README.md#time-made-into-position)), with the items no free object took. A section's
+ * positions run from 0 to its `length` − 1 (2048); as the main CPU's objects run in their order:
  * - object 7: past the section's last position, the next section begins at 0 with its points;
  * - object 11: a point is taken when the position reaches it (cursor at it, its count, its type's pattern and first
  *   item); while its count lasts and the cursor is at most the position, a step: the cursor moves on, the pattern turns

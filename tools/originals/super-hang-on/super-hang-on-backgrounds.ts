@@ -1,7 +1,7 @@
 /**
- * SUPER HANG-ON's backgrounds as its main program draws them
- * ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md)): each section's tile map, drawn in eight steps
- * of parts, the palettes it loads, and its two bands and ramp as a sky bakes them.
+ * SUPER HANG-ON's backgrounds as its main program draws them ([SUPER HANG-ON road
+ * data](../../../docs/originals/super-hang-on/road-data.md)): each section's tile map, drawn in eight steps of parts,
+ * the palettes it loads, and its two bands and ramp as a sky bakes them.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { tilePixel, TILE_PIXELS } from '../sega-16/rom-images.js';
@@ -140,10 +140,11 @@ export function sectionBackground(main: Uint8Array, course: number, order: numbe
 export type SectionBackground = ReturnType<typeof sectionBackground>;
 
 /**
- * The layers as the hardware shows them ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md)): at the road's
- * heading h (the sub program's, 0x800 a turn) the front's scroll F = (8 − h) & 0x7FF (`addi.w #-8, d0`, `neg.w d0` and
- * `andi.w #$7FF, d0` at 0x9DD6), the back's ⌊3F / 4⌋ (`move.w d0, d1`, `add.w d1, d1`, `add.w d0, d1` and `asr.w #2,
- * d1` at 0x9DE0); at heading 0 the layers' middles (`layerMiddles`), the back band the map's last 1536 pixels.
+ * The layers as the hardware shows them ([SUPER HANG-ON road
+ * data](../../../docs/originals/super-hang-on/road-data.md)): at the road's heading h (the sub program's, 0x800 a turn)
+ * the front's scroll F = (8 − h) & 0x7FF (`addi.w #-8, d0`, `neg.w d0` and `andi.w #$7FF, d0` at 0x9DD6), the back's
+ * ⌊3F / 4⌋ (`move.w d0, d1`, `add.w d1, d1`, `add.w d0, d1` and `asr.w #2, d1` at 0x9DE0); at heading 0 the layers'
+ * middles (`layerMiddles`), the back band the map's last 1536 pixels.
  */
 export function backgroundScroll(main: Uint8Array) {
   const [offset] = instruction(main, 0x9dd6, [0x0640, null, 0x4440, 0x0240, 0x07ff], "the front layer's scroll");
@@ -169,10 +170,11 @@ export function readRampRows(main: Uint8Array) {
 }
 
 /**
- * A section's background (`sectionBackground`) as a sky bakes it ([Sky baking](../../../docs/original-road-data.md#sky-baking)), from
- * the tile ROMs' `planes` and the section's 32 sky colors `sky` (RGB555): the front and back bands of its tile map, a
- * tile word's tile its bits 0–11 and its palette bits 5–11, a pixel 0 transparent and any other its palette's word,
- * each band's bottom row the road's first (the first below the horizon); the ramp word 31 up to word 0, two rows each.
+ * A section's background (`sectionBackground`) as a sky bakes it ([Sky
+ * baking](../../../docs/originals/README.md#sky-baking)), from the tile ROMs' `planes` and the section's 32 sky colors
+ * `sky` (RGB555): the front and back bands of its tile map, a tile word's tile its bits 0–11 and its palette bits 5–11,
+ * a pixel 0 transparent and any other its palette's word, each band's bottom row the road's first (the first below the
+ * horizon); the ramp word 31 up to word 0, two rows each.
  */
 export function sectionBands(
   main: Uint8Array,

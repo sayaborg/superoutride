@@ -1,5 +1,5 @@
 /**
- * A course's colors in stretches ([Sky baking](../../../docs/original-road-data.md#sky-baking)): each set of colors from
+ * A course's colors in stretches ([Sky baking](../../../docs/originals/README.md#sky-baking)): each set of colors from
  * one change of the sky to the next, so that the road's and the ground's colors change over the same stretch of road as
  * the sky does.
  */
@@ -62,9 +62,9 @@ export interface FarPick<T> {
 }
 
 /**
- * A Strip's colors by distance in a stretch ([The far ground's colors](../../../docs/original-road-data.md#the-far-grounds-colors)):
- * `near`'s, and each of `far`'s from its `beyond` metres ahead, each a color or pair as `stretchColor` gives it; `near`'s
- * alone when there is no `far`.
+ * A Strip's colors by distance in a stretch ([The far ground's
+ * colors](../../../docs/originals/README.md#the-far-grounds-colors)): `near`'s, and each of `far`'s from its `beyond`
+ * metres ahead, each a color or pair as `stretchColor` gives it; `near`'s alone when there is no `far`.
  */
 export function stretchDepthColors<T>(
   stretch: ColorStretch<T>,
@@ -80,7 +80,7 @@ export function stretchDepthColors<T>(
 
 /**
  * `colorStretches`'s sets and changes where a change may begin before the one before it has ended, each such run joined
- * into one change ([Sky baking](../../../docs/original-road-data.md#sky-baking): from where the original begins to
+ * into one change ([Sky baking](../../../docs/originals/README.md#sky-baking): from where the original begins to
  * change to where it has made every change), from the earliest start to the latest end, its colors from the set before
  * the first to the set after the last, the sets between not shown.
  */
