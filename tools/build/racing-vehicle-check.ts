@@ -20,7 +20,7 @@ export function racingValidationWorld(): VehicleWorld {
     out.right = 100;
     return out;
   });
-  const height = new Profile(plan.length, [
+  const height = new Profile([
     { s: 0, y: 0, curveLength: 0 },
     { s: plan.length, y: 0, curveLength: 0 },
   ]);

@@ -60,7 +60,7 @@ test('a grade seam drawn on a row’s centre gives that row once, either way, at
                 { s: seam, y: 0, curveLength: 0 },
                 { s: LENGTH, y: rise, curveLength: 0 },
               ];
-          const lines = rows(new Profile(LENGTH, knots), s, back, 240 * k);
+          const lines = rows(new Profile(knots), s, back, 240 * k);
           const what = `back ${back}, k ${k}, row ${y}, grade ${grade}`;
           const at = lines.filter((line) => Math.abs(line.d - d) < 1e-6);
           assert.deepEqual(
@@ -79,7 +79,7 @@ test('a grade seam drawn on a row’s centre gives that row once, either way, at
 });
 
 test('a level road reaches the frame’s last row at every scene frame’s size', () => {
-  const level = new Profile(LENGTH, [
+  const level = new Profile([
     { s: 0, y: 0, curveLength: 0 },
     { s: LENGTH, y: 0, curveLength: 0 },
   ]);
@@ -95,7 +95,7 @@ test('a level road reaches the frame’s last row at every scene frame’s size'
 });
 
 test('a road over crests and dips is met by each row’s centre as often as its drawn height passes it', () => {
-  const profile = new Profile(LENGTH, [
+  const profile = new Profile([
     { s: 0, y: 0, curveLength: 0 },
     { s: 40, y: 1.5, curveLength: 40 },
     { s: 90, y: -1, curveLength: 30 },

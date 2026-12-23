@@ -67,5 +67,5 @@ export function compileCourseHeight(
         'invalid_height',
       );
   }
-  return Object.freeze(new Profile(length, nodes));
+  return Object.freeze(new Profile(nodes));
 }

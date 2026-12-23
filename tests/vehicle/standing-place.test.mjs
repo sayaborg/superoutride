@@ -19,7 +19,7 @@ const definitions = await loadVehicleDefinitions(content, await loadEngineSounds
 /** The level road, or one bent at `curvature`, climbing `grade` along its whole length. */
 const slope = (grade, curvature = 0) => {
   const world = flatWorld({ length: 1000, curvature });
-  world.height = new Profile(1000, [
+  world.height = new Profile([
     { s: 0, y: 0, curveLength: 0 },
     { s: 1000, y: 1000 * grade, curveLength: 0 },
   ]);
