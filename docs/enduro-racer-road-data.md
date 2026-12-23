@@ -266,8 +266,9 @@ the yaw origin, the steepest grade and its objects ([ENDURO RACER's objects](#en
   A running frame cannot tell, for the shared RAM's position is read at another time than the road is drawn. The tool
   reads it from the sub CPU's code (`readStripeBands`), which agrees: it starts its stripe words as 0x00FF0000
   (`move.l` at S 0x47E), swaps them while the position's 24.8 long has bit 0x200 set (`andi.w #$200` and `swap d6` at
-  S 0xC36 to 0xC46), a band 0x200 / 256 = 2 positions, and toggles them at each of its pattern's 27 borders to the
-  road's nearest line, which so shows the high word, band B, while that bit is 0. The borders stand at the stations of even positions: the
+  S 0xC36 to 0xC46), a band 0x200 / 256 = 2 positions, and toggles them at each of its pattern's borders to the
+  road's nearest line, an odd number at each of its 32 steps (27, or 25), which so shows the high word, band B, while
+  that bit is 0. The borders stand at the stations of even positions: the
   bands are a stripe's halves, its period 4 positions from the entry, written as every original's
   (`section-writing`, [Original road data](original-road-data.md)). Over the fords
   (5236–5286, 5456–5526 and 5596–5656) the surface, to the edge bands' outer edges, takes the ground's color left of
@@ -466,7 +467,8 @@ row a table over the five stages:
   ground's 0x7D0 and 0x7D2 (words 0 and 2), a little lighter or darker than 0x7D1 and 0x7D3, are its change bands'
   (The ground's change bands, above).
 - **Fords** (M 0xD7E8): its three, each placed where water is laid over it.
-- **Stripes** (S 0xC36): the pattern's 32 steps, placed as the bands every 2 positions.
+- **Stripes** (S 0xC36): the pattern's 32 steps, placed as the bands every 2 positions, each step's borders read for the band the
+  nearest line shows.
 
 ENDURO RACER has no sky-change table (where and how a stage's background comes in is read from the program,
 [its course](#enduro-racers-course)) and no passages.

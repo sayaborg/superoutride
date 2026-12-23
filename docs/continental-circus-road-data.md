@@ -262,7 +262,7 @@ damage to mend there (K, 2026-11-06) (`continental-circus-pit-lanes`):
   by MAME's description, as the curves' sign is, and the side on which the road
   task widens its car's bound (S 0x285C; not seen on a picture of the original). Its centre is a Boundary through every
   fourth sample at its first position, read straight between as its heights are (`KNOT_SAMPLES`: 673 knots, within the
-  format's 1,024 a Boundary), departing from its samples read straight between by 0.8 mm at most; a lateral unit is the
+  format's 1,024 a Boundary), departing from its samples by 4.4 mm at most; a lateral unit is the
   road's half width over 0x40000.
 - **Its picture.** Its tile w + 0x200 (M 0x4EAA) at its own car's line, its pixels at its half width's share: its
   half width 3.15 m, its body pen 0 (a body draws its pen 0, MAME's description) with two lines of pen 2 from 0.648 to

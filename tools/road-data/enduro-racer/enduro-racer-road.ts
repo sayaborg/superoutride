@@ -132,7 +132,7 @@ const STRIPE_STEP_BYTES = 16;
  * (`move.l #$FF0000, $42(a5)`), takes them each frame swapped while the position's 24.8 long has the bit `andi.w`
  * names, and swaps them again at each border its pattern's step marks on the way to the road's nearest line, which
  * shows the low word: band B where it is set. `period` is the positions a band holds; `first` the band (0 A, 1 B) the
- * nearest line shows at position 0, the pattern's first step; `step` the positions a step of the pattern holds, the
+ * nearest line shows from position 0, through every step of the pattern; `step` the positions a step of the pattern holds, the
  * low bit of the position's bits that choose it (`andi.w #$1F0` at S 0xC48), which a band's steps fill.
  */
 export function readStripeBands(sub: Uint8Array): {
@@ -154,10 +154,14 @@ export function readStripeBands(sub: Uint8Array): {
   const unit = mask! & -mask!;
   if (mask! + unit !== bit || (bit! / unit) * STRIPE_STEP_BYTES !== STRIPES_BYTES)
     throw romDiffers("The pattern's steps do not fill a band");
-  const borders = readStripes(sub)
-    .slice(0, STRIPE_STEP_BYTES)
-    .reduce((n, byte) => n + [...byte.toString(2)].filter((b) => b === '1').length, 0);
-  return { period: bit! / 256, first: (borders % 2 ? high : low) ? 1 : 0, step: unit / 256 };
+  // Whether each step's borders to the nearest line are odd in number: every step's, so that it shows one band throughout.
+  const borders = new Array<number>(STRIPES_BYTES / STRIPE_STEP_BYTES).fill(0);
+  readStripes(sub).forEach((byte, i) => {
+    for (let bits = byte; bits; bits &= bits - 1) borders[Math.floor(i / STRIPE_STEP_BYTES)]! ^= 1;
+  });
+  if (borders.some((odd) => odd !== borders[0]))
+    throw romDiffers('The nearest line does not show one band over the steps of the pattern');
+  return { period: bit! / 256, first: (borders[0] ? high : low) ? 1 : 0, step: unit / 256 };
 }
 
 /**

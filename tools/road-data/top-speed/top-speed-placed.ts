@@ -14,7 +14,14 @@ import { RECORD_METRES } from './top-speed-plan.js';
 import type { TopSpeedReads } from './top-speed-reads.js';
 import { besideOffset, type TopSpeedRoad } from './top-speed-road-laid.js';
 import { POSITION_METRES } from './top-speed-road.js';
-import { postsOf, type FlatThing, type SpawnedRun, type SpawnedThing } from './top-speed-spawned.js';
+import {
+  postsOf,
+  type FlatThing,
+  type PostThing,
+  type SpawnedRun,
+  type StandingThing,
+  type SpawnedThing,
+} from './top-speed-spawned.js';
 import { BIG_SPRITE } from './top-speed-sprites.js';
 
 /** A thing as it stands: its station, its lateral right of P and its sprites. */
@@ -121,12 +128,19 @@ function ownThings(reads: TopSpeedReads, pictures: TopSpeedPictures, road: TopSp
       lateral: pictures.flat(t).lateral,
       sprites: pictures.flatSprites(t),
     }));
-  // Its flat things are the ground's Strips and pictures, a post its gate's body.
+  // The posts whose hits lie wholly beyond their gates' pictures, and so add no part to their bodies.
+  const partsOf = (gate: StandingThing, held: readonly PostThing[]) =>
+    pictures.sprites(gate, held).flatMap((sprite) => sprite.body ?? []).length;
+  const beyond = new Set<SpawnedThing>(
+    [...posts].flatMap(([gate, held]) => held.filter((post) => partsOf(gate, [post]) === partsOf(gate, []))),
+  );
+  // Its flat things are the ground's Strips and pictures, a post a part of its gate's body.
   const outcomes = things.map((t): ThingOutcome => {
     const s = stationOf(t);
     const onCourse = s >= 0 && s <= length ? 'placed' : 'off-course';
     const { kind, table } = t;
     if (kind === 'empty' || kind === 'unread') return { table, outcome: kind };
+    if (onCourse === 'placed' && beyond.has(t)) return { table, outcome: 'empty' };
     return { table, outcome: kind === 'water' || kind === 'patch' ? 'placed' : onCourse };
   });
   return {

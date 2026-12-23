@@ -18,7 +18,7 @@ import { STANDING_CURVE, type TopSpeedReads } from './top-speed-reads.js';
 import {
   type BankThing,
   type FlatThing,
-  type PlacedHit,
+  type PostThing,
   type SpawnedRun,
   type StandingThing,
 } from './top-speed-spawned.js';
@@ -193,7 +193,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
      * A standing thing's sprites: its picture, its hit and `posts` its body, none where null (the car never reaches
      * it); and its band across the road, floating, with none.
      */
-    sprites: (t: StandingThing, posts: readonly PlacedHit[] | null): readonly ThingSprite[] => {
+    sprites: (t: StandingThing, posts: readonly PostThing[] | null): readonly ThingSprite[] => {
       const [board, band] = [boards.get(t.shown), bands.get(t.shown)];
       const bodyFor = (colored: readonly [number, number]) =>
         posts &&

@@ -492,7 +492,8 @@ things the original puts out (`branchRecords`):
   a gantry) and **its cloud banks** (S 0x6BB0): each thing its records put out ([Where it stands](#its-things)). Beside
   its own road a thing is placed where it stands on its course (water as its pictures over the ground's Strips, a gate's
   right post as a part of the gate's body, a bank as its band), `off-course` past its end, and `empty` where its
-  descriptor has no piece and no hit. Beside a road not taken it is placed where it lies on the road as drawn
+  descriptor has no piece and no hit, or a gate's right post's box lies wholly beyond the gate's picture and adds no
+  part to its body ([Its hit](#its-things)). Beside a road not taken it is placed where it lies on the road as drawn
   ([Beside a road not taken](#its-things)), `off-course` beyond it, `empty` where its descriptor has no piece, and
   `unread` where it is a bank.
 - **Its bands' pictures** (M 0x8E62) and **bands' colors** (M 0x86F4): the horizon and cloud pictures and the color
