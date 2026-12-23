@@ -6,7 +6,6 @@ import { compileCourseWeather } from '../course-weather.js';
 
 export const COURSE_PHYSICAL_RECIPE = Object.freeze({
   id: 'superoutride.course-physical',
-  // Version 10: a Section's weather stretches.
   version: 10,
 });
 

@@ -33,11 +33,6 @@ To do, in order:
 6. [RD-6e](#courses-of-the-originals), once K's recordings come.
 7. [Stage 16](#stage-16--produce-product-courses).
 
-## Stage AX — The fourth audit, by principles
-
-K's fourth audit (2026-12-23), in nine parts by their principles, elegance and simplicity first; each part keeps one
-line here until it is finished, and the last removes this section.
-
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,
