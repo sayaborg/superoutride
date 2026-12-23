@@ -209,8 +209,8 @@ routine sufficed; MAME's driver (commit 179cfab5) for the hardware alone.
   0x29BF8 to 0x2A3C8; stage 2 0x20B00 to 0x21900, where 0x500 is taken when the record position is 0x22500 or more. A
   face of road 2 takes 0x400 where its zoom down is 0xFF (the face cut at the screen's bottom), else 0x200 where
   `$f0416` is 0x25, else 0x300. Road 1's objects across from road 2 take 0x200 or 0x100 by which side of ±0xC0 the car
-  is and the object's side, from 0x24DD8 on in stage 0. `objectPriority` reads each object's choice as a tree of these
-  tests.
+  is and the object's side, from 0x24DD8 on in stage 0. So no object's priority is 0x300 whatever the
+  car does: a face of road 2 is 0x400 cut at the screen's bottom, and any other can take 0x200, 0x400 or 0x500.
 - **A picture's foot below the road's row.** A picture's y is its top edge, +A plus `$f604a` (0 for kind 0, M 0xAC48)
   units over the road's row (M 0xB1A4 to 0xB200), so one whose +A is less than its drawn height reaches below the row.
   MAME (2026-12-20, STARTING RUN about 1,500, PROMs zero-filled) shows that part over the road: the cameraman 0x1CC8

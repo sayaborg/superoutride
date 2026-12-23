@@ -2,8 +2,7 @@
  * BIG RUN's objects ([BIG RUN road data](../../../docs/big-run-road-data.md#its-objects), [research
  * notes](../../../docs/research/big-run.md#its-objects)): each stage's records beside its roads, each its picture's
  * descriptor, its road, lateral and height, and what its flags' bits 14 and 15 draw it by; a descriptor's sprite (its
- * tiles, their number across and down, its scales and its attribute); its sprite's priority against the road's rows;
- * and the sprites' palette as a stage loads it. Each table and rule found by the instruction that reads it.
+ * tiles, their number across and down, its scales and its attribute); and the sprites' palette as a stage loads it. Each table and rule found by the instruction that reads it.
  */
 import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
@@ -282,166 +281,6 @@ export function objectDrawing(main: Uint8Array): (o: BigRunObject) => ObjectDraw
 }
 
 /**
- * What an object's priority waits on as the car drives, the words the program reads then (M 0xB284 to 0xB51E), whose
- * meanings are not read:
- * - `roadWordBelow`: its road's word at 0x88040 (road 2) or 0x8C040 (road 1) is not 0 and less than its distance;
- * - `roadWord2Clear`, `roadWordCSet`: that road's word 2 on is 0; its word 0xC on is not;
- * - `road2RowNegative`: road 2's row word at 0x887BE is negative;
- * - `objectWord16Set`: its object's word `$16(a6)` is not 0;
- * - `faceAtMost`: its zoom's high byte, down, is 0xFF (a face whose roads' difference is 0x1FE or more, `faceZoom`);
- * - `word416Is25`: the main's word `$f0416` is 0x25;
- * - `carOnRoad1`: the car's road `$f047e` is not 0 (road 1);
- * - `carRightOf`, `carLeftOf`: the car's lateral `$f0488` is more than 0xC0, or less than −0xC0.
- */
-export type PriorityTest =
-  | 'roadWordBelow'
-  | 'roadWord2Clear'
-  | 'roadWordCSet'
-  | 'road2RowNegative'
-  | 'objectWord16Set'
-  | 'faceAtMost'
-  | 'word416Is25'
-  | 'carOnRoad1'
-  | 'carRightOf'
-  | 'carLeftOf';
-
-/** A sprite's priority (its +E word's 0x100 to 0x500, 1 to 5 of its bits 8 to 10): one, or the two a test leaves it. */
-export type ObjectPriority =
-  number | { readonly test: PriorityTest; readonly yes: ObjectPriority; readonly no: ObjectPriority };
-
-/** Undecided: the rule asked a test its answers do not hold yet. */
-const UNDECIDED = Symbol('undecided');
-
-/**
- * The priority a rule gives, `ask` each test it reads: a test it reads is asked of each answer in turn, its two results
- * one where they agree.
- */
-function decided(rule: (ask: (test: PriorityTest) => boolean) => number): ObjectPriority {
-  const go = (answers: ReadonlyMap<PriorityTest, boolean>): ObjectPriority => {
-    let open: PriorityTest | null = null;
-    try {
-      return rule((test) => {
-        const answer = answers.get(test);
-        if (answer !== undefined) return answer;
-        open = test;
-        throw UNDECIDED;
-      });
-    } catch (e) {
-      if (e !== UNDECIDED || open === null) throw e;
-      const test: PriorityTest = open;
-      const yes = go(new Map([...answers, [test, true]]));
-      const no = go(new Map([...answers, [test, false]]));
-      return JSON.stringify(yes) === JSON.stringify(no) ? yes : { test, yes, no };
-    }
-  };
-  return go(new Map());
-}
-
-/** The stage (`$f012a`) compared at `at`: `cmpi.w #stage, $f012a.l`. */
-const stageIs = (main: Uint8Array, at: number, stage: number) =>
-  instruction(main, at, [0x0c79, stage, 0x000f, 0x012a], `the stage ${stage} (cmpi.w $f012a)`);
-/** The position the car's (`$f2a26`) is compared with at `at`: `cmpi.l #p, $f2a26.l`. */
-function positionAt(main: Uint8Array, at: number) {
-  const [high, low] = instruction(main, at, [0x0cb9, null, null, 0x000f, 0x2a26], 'a position (cmpi.l $f2a26)');
-  return high * 0x10000 + low;
-}
-const windowAt = (main: Uint8Array, from: number, to: number) =>
-  [positionAt(main, from), positionAt(main, to)] as const;
-
-/**
- * Each object's sprite's priority (M 0xB284 to 0xB51E) by its record, its stage and the car's position `at`
- * (`$f2a26`), and where it rests on words the program reads as the car drives (`PriorityTest`), on them. With its
- * flags' bit 14: on road 2 (a face) 0x400 at its most zoom down, else 0x200 where `$f0416` is 0x25 and 0x300 where not;
- * on road 1, 0x200, 0x100 where it stands on the side of the road opposite the car's (its lateral's sign against the
- * car's beyond ±0xC0), raised before 0x24DD8. Without: 0x100 or 0x200 by its road's words, its road, its lateral's
- * sign and the stage's windows, raised where they say. Raised: by 0x200, but not in stage 0 before 0x186A0; in stage
- * 2, 0x500 where the car is within 0x20B00 to 0x21900 and its record at 0x22500 or on. The windows' positions are read
- * from their instructions.
- */
-export function objectPriority(main: Uint8Array): (o: BigRunObject, stage: number, at: number) => ObjectPriority {
-  instruction(main, 0xb284, [0x3006, 0x0240, 0x003f, 0x3b40, 0x000e, 0x0806, 0x000e, 0x6600], 'its color, bit 14');
-  instruction(main, 0xb296, [0x3413, 0x6700, null, 0xb46e, 0x000a, 0x6400], "its road's word below its distance");
-  instruction(main, 0xb2a4, [0x3a3c, 0x0200, 0x4a6b, 0x0002, 0x6700], "0x200, its road's word 2 on");
-  instruction(main, 0xb2b0, [0x4a79, 0x0008, 0x87be, 0x6b00], "road 2's row word (tst.w $887be)");
-  instruction(main, 0xb2ba, [0x4a6b, 0x000c, 0x6600], "its road's word 0xC on");
-  instruction(main, 0xb2c2, [0x0806, 0x0007, 0x6600], 'its road (btst #7)');
-  instruction(main, 0xb2ca, [0x4a68, 0x0008, 0x6b3e], "its lateral's sign (tst.w 8(a0))");
-  instruction(main, 0xb33a, [0x0806, 0x0007, 0x6628, 0x4e71, 0x3a3c, 0x0400, 0x0c6d, 0xff00, 0x0002], 'a face, 0x400');
-  instruction(main, 0xb350, [0x3a3c, 0x0300, 0x0c79, 0x0025, 0x000f, 0x0416], '0x300, 0x200 where $f0416 is 0x25');
-  instruction(main, 0xb37a, [0x0c79, 0x00c0, 0x000f, 0x0488], "the car's lateral right (cmpi.w #$c0)");
-  instruction(main, 0xb396, [0x0c79, 0xff40, 0x000f, 0x0488], "the car's lateral left (cmpi.w #$ff40)");
-  instruction(main, 0xb3b2, [0x3a3c, 0x0100, 0x4a6e, 0x0016], "0x100, its object's word $16");
-  instruction(main, 0xb3ca, [0x4a79, 0x000f, 0x047e], "the car's road (tst.w $f047e)");
-  instruction(main, 0xb468, [0x4a79, 0x0008, 0x87be], "road 2's row word (tst.w $887be)");
-  instruction(main, 0xb4e4, [0x0645, 0x0200], 'raised (addi.w #$200)');
-  const [rh, rl] = instruction(main, 0xb510, [0x0c90, null, null, 0x6506, 0x4e71, 0x3a3c, 0x0500], '0x500, its record');
-  instruction(main, 0xb51e, [0xdb6d, 0x000e], 'its priority (add.w d5, $e(a5))');
-  for (const [at, stage] of [
-    [0xb2d2, 1],
-    [0xb2fe, 2],
-    [0xb30e, 1],
-    [0xb3be, 1],
-    [0xb458, 2],
-    [0xb472, 1],
-    [0xb4e8, 2],
-  ] as const)
-    stageIs(main, at, stage);
-  const first = positionAt(main, 0xb4d6);
-  const across = positionAt(main, 0xb36c);
-  const last = windowAt(main, 0xb4f4, 0xb502);
-  const lastRecord = rh * 0x10000 + rl;
-  const w1Ahead = windowAt(main, 0xb2de, 0xb2ec);
-  const w1Left = windowAt(main, 0xb31a, 0xb328);
-  const w1Road1 = windowAt(main, 0xb3d4, 0xb3e2);
-  const w1Near = windowAt(main, 0xb3fc, 0xb40a);
-  const w0Road1 = windowAt(main, 0xb430, 0xb43e);
-  const w0Row = windowAt(main, 0xb488, 0xb496);
-  const w1Row = windowAt(main, 0xb4a8, 0xb4b6);
-  return (o, stage, at) => {
-    const within = (w: readonly [number, number]) => at >= w[0] && at < w[1];
-    const road1 = o.road === 1;
-    const right = o.lateral >= 0;
-    // Stage 2's last window (M 0xB4F4).
-    const lastOf = (d: number) => (stage === 2 && within(last) && o.position >= lastRecord ? 0x500 : d);
-    // Raised (M 0xB4CC).
-    const raise = (d: number) => (stage === 0 && at < first ? d : stage === 2 ? lastOf(d + 0x200) : d + 0x200);
-    const road1Raised = () => (road1 ? raise(0x100) : 0x100);
-    return decided((ask) => {
-      if (o.flags & FACE) {
-        if (!road1) return ask('faceAtMost') ? 0x400 : ask('word416Is25') ? 0x200 : 0x300;
-        if (at < across) return raise(0x200);
-        if (ask('carRightOf')) return right ? 0x200 : 0x100;
-        if (ask('carLeftOf')) return right ? 0x100 : 0x200;
-        return 0x200;
-      }
-      // Its road's word not before it (M 0xB3B2).
-      const near = () => {
-        if (!ask('objectWord16Set')) {
-          if (stage === 1) {
-            if (ask('carOnRoad1')) return 0x100;
-            if (at >= w1Road1[0]) return at < w1Road1[1] ? road1Raised() : 0x100;
-            return within(w1Near) ? raise(0x100) : 0x100;
-          }
-          if (stage === 0) return ask('carOnRoad1') ? 0x100 : within(w0Road1) ? road1Raised() : 0x100;
-          return stage === 2 ? lastOf(0x100) : 0x100;
-        }
-        if (!ask('road2RowNegative')) return road1Raised();
-        if (stage === 1) return within(w1Row) ? road1Raised() : 0x100;
-        if (stage === 0) return within(w0Row) ? road1Raised() : 0x100;
-        return 0x100;
-      };
-      if (!ask('roadWordBelow')) return near();
-      if (ask('roadWord2Clear')) return raise(0x200);
-      if (ask('road2RowNegative')) return near();
-      if (ask('roadWordCSet') || road1) return raise(0x200);
-      if (!right) return stage !== 1 || !within(w1Left) ? raise(0x200) : 0x200;
-      if (stage === 1) return within(w1Ahead) ? raise(0x200) : 0x200;
-      return stage === 2 ? lastOf(0x200) : 0x200;
-    });
-  };
-}
-
-/**
  * A picture's descriptor: its sprite's tiles from `tile`, `across` × `down`, its scales across and down (128 its own
  * size), its attribute.
  */
@@ -559,7 +398,8 @@ export type HitEffect = 'stop' | 'slow' | 'shake';
  *   and its height; met where the car's point, its picture's top row 12 screen pixels down, lies above its bottom and
  *   less than 0x24 screen pixels above its top.
  * Each object 0xA0 positions or fewer ahead is met (M 0x4824 to 0x483A), an object whose sprite's priority is 0x300 none
- * while the car is on road 2 (M 0x47DE to 0x47F4), the object met last none again (M 0x47F8 to 0x480A).
+ * while the car is on road 2 (M 0x47DE to 0x47F4): it changes as the car drives and is never always 0x300, so
+ * it takes no body away; the object met last none again (M 0x47F8 to 0x480A).
  */
 export interface BigRunHit {
   readonly states: readonly number[];
@@ -569,8 +409,6 @@ export interface BigRunHit {
 
 /** The descriptor not met while the car is on road 2 (M 0x4252), bytes into the descriptors' table. */
 export const NOT_MET_ON_ROAD_2 = 0x29c * 6;
-/** The priority (its +E word's bits 8 to 11) of a sprite not met while the car is on road 2 (M 0x47E6). */
-export const NOT_MET_PRIORITY_ON_ROAD_2 = 0x300;
 
 /** Each descriptor's hit (`BigRunHit`), null where it has no states. */
 export function bigRunHits(main: Uint8Array): (descriptor: number) => BigRunHit | null {
