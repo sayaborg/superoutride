@@ -80,7 +80,7 @@ test("an appearance lies within its Section: from its start up to its end, which
   // A Section whose end lies more than 5 m short of the next race line, so that only its end bounds the place.
   const occurrence = route.occurrences.find((o) => lines.after(o.start)?.s > o.end + 5);
   const { id, lanes } = occurrence.section,
-    length = occurrence.end - occurrence.start,
+    length = occurrence.section.coordinates.domain.end,
     lane = lanes.elements.find((e) => e.kind === 'lane').lane.id;
   const place = (at) => appearancePlace(route, lines, { section: id, at, lane }, lines.stageAt(occurrence.start), 1);
   const before = place(length - 1e-3);

@@ -1,4 +1,4 @@
-import { normalFromHeading, tangentFromHeading } from '../core/math.js';
+import { extentOf, normalFromHeading, tangentFromHeading } from '../core/math.js';
 import {
   planSegmentFoot,
   samplePlanPath,
@@ -186,6 +186,18 @@ function clearanceFeet(path: PlanPath, bound: number): number[] {
   return feet.sort((a, b) => a - b);
 }
 
+/** The place in `stations`, in order, of the first past `s`. */
+function firstPast(stations: readonly number[], s: number): number {
+  let lo = 0,
+    hi = stations.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (stations[mid]! <= s) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
 /**
  * A lateral as the format writes it, to the micrometre (`FORMAT_STEP_METERS`): its whole micrometres over their count
  * a metre, the nearest double to the written decimal.
@@ -221,29 +233,37 @@ export function sampleClearance(
     return { s, bound, c: c < written(bound) ? c : bound };
   };
   const samples: ClearanceSample[] = [];
-  const feet = clearanceFeet(path, Math.max(...base.map(asked)));
+  const feet = clearanceFeet(path, extentOf(base.map(asked))[1]);
   // Whether the clearance lies more than the tolerance below the line of samples `a` and `b` anywhere between them.
   const below = (a: ClearanceSample, b: ClearanceSample): boolean => {
     const top = Math.max(a.c, b.c);
     if (!(top > 0)) return false;
-    const between = feet.filter((s) => s > a.s && s < b.s);
     // The clearance up to the line's higher end, and the least the line allows there.
     const point = (s: number) => ({
       s,
       c: clearance(s, side, top),
       least: a.c + ((b.c - a.c) * (s - a.s)) / (b.s - a.s) - CLEARANCE_TOLERANCE_METERS,
     });
-    const search = (from: ReturnType<typeof point>, to: ReturnType<typeof point>): boolean => {
-      const foot = between.find((s) => s > from.s && s < to.s);
+    // The feet from `first` up to `end` are those between the two; the middle one parts them.
+    const search = (
+      from: ReturnType<typeof point>,
+      to: ReturnType<typeof point>,
+      first: number,
+      end: number,
+    ): boolean => {
+      const part = (first + end) >>> 1;
+      const foot = first < end ? feet[part]! : undefined;
       // Between feet the clearance is nowhere less than at both ends.
       if (foot === undefined && Math.min(from.c, to.c) >= Math.max(from.least, to.least)) return false;
       if (to.s - from.s <= FORMAT_STEP_METERS) return false;
       const middle = point((from.s + to.s) / 2);
       if (middle.c < middle.least) return true;
       const at = foot === undefined ? middle : point(foot);
-      return at.c < at.least || search(from, at) || search(at, to);
+      return (
+        at.c < at.least || search(from, at, first, part) || search(at, to, foot === undefined ? end : part + 1, end)
+      );
     };
-    return search(point(a.s), point(b.s));
+    return search(point(a.s), point(b.s), firstPast(feet, a.s), firstPast(feet, b.s));
   };
   const refine = (a: ClearanceSample, b: ClearanceSample) => {
     if (b.s - a.s <= FORMAT_STEP_METERS || !below(a, b)) return;

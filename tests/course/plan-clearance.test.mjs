@@ -47,6 +47,12 @@ test('a road coming back near itself between two samples is met wherever the sam
   }
 });
 
+test('a road cut at any number of stations is sampled at each', () => {
+  const path = compilePlanPath({ x: 0, z: 0, heading: 0 }, [straight(1000)]);
+  const base = Array.from({ length: 200_001 }, (_, i) => i / 200);
+  assert.equal(sampleClearance(path, 1, () => 0, base).length, base.length);
+});
+
 test('the sampled clearance keeps within the plan’s on roads that near, touch and cross themselves', () => {
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

@@ -107,6 +107,13 @@ export function createPlanCoordinateReader(
     locateLocal(world: Vec2, previousS: number, out: PlanCoordinateProjection, workspace: PlanProjectionWorkspace) {
       const from = Math.max(0, previousS - PLAN_PROJECTION_WINDOW_METERS);
       const to = Math.min(length, previousS + PLAN_PROJECTION_WINDOW_METERS);
+      if (!(to > from)) {
+        // The window lies wholly beyond an end: that end, read along its tangent.
+        out.s = samplePlanPath(plan, from, sample).s;
+        out.l = (world.x - sample.x) * Math.cos(sample.heading) - (world.z - sample.z) * Math.sin(sample.heading);
+        out.inDomain = false;
+        return out;
+      }
       const candidate = workspace.candidate;
       let bestDistance = Infinity,
         bestChange = Infinity,

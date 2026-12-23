@@ -96,6 +96,34 @@ test('the end of view is where the road first turns 90° from it, walked either 
   assert.equal(reader.forwardEnd(plan.length, 0, heading + Math.PI), 0);
 });
 
+test('a point looked for wholly beyond an end is off the plan at that end, whatever was found before', () => {
+  const { segments, length } = compileCourseGeometry(
+    {
+      plan: [
+        { kind: 'straight', id: 'in', length: 30 },
+        { kind: 'arc', id: 'bend', length: 40, radius: 50, turn: 'right' },
+      ],
+    },
+    '/section',
+  );
+  const reader = createPlanCoordinateReader(segments, length, (_s, out) => Object.assign(out, { left: -5, right: 5 }));
+  const found = { s: 10, l: 1, inDomain: true };
+  for (const [previous, end] of [
+    [-51, 0],
+    [-50, 0],
+    [length + 50, length],
+    [length + 80, length],
+  ]) {
+    const point = reader.toWorld(end, 3, createPlanCoordinateSample());
+    for (const out of [found, { s: 0, l: 0, inDomain: false }]) {
+      const { s, l, inDomain } = reader.locateLocal(point, previous, { ...out }, createPlanProjectionWorkspace());
+      assert.equal(s, end);
+      near(l, 3);
+      assert.equal(inDomain, false);
+    }
+  }
+});
+
 test('one formula lays every curvature: a small radius, the largest finite one and a straight', () => {
   const plan = (element) => compileCourseGeometry({ plan: [{ id: 'arc', length: 100, ...element }] }, '/sections/0');
   const read = ({ segments, length }) =>
