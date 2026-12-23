@@ -70,6 +70,8 @@ export type CourseElementKind =
   | 'lane'
   | 'median'
   | 'width-knot'
+  | 'center-lateral'
+  | 'center-lateral-knot'
   | 'road';
 
 /** A Position as written and as resolved: `offset` metres from joint `joint`, at station `s` (null when unresolved). */
@@ -84,7 +86,12 @@ export interface WrittenPosition {
  * line plus offset.
  */
 export type WrittenLateral = (
-  | { readonly form: 'absolute'; readonly value: number }
+  | {
+      readonly form: 'absolute';
+      readonly value: number;
+      /** Whether the format takes a reference in its place. */
+      readonly referable: boolean;
+    }
   | { readonly form: 'reference'; readonly boundary: string; readonly offset: number }
   | {
       readonly form: 'lane';
@@ -134,8 +141,20 @@ export function lateralLineName(lateral: Exclude<WrittenLateral, { form: 'absolu
   return lateral.form === 'reference' ? `Boundary ${lateral.boundary}` : `lane ${lateral.lane} ${lateral.side}`;
 }
 
-/** A resolved line along a Section: its vertices, each written in the document or derived (inherited, interpolated). */
-export type ResolvedLine = readonly { readonly s: number; readonly l: number; readonly authored: boolean }[];
+/**
+ * A resolved line along a Section: its vertices as the course's own interpolation reads them, each written in the
+ * document or derived (inherited, interpolated).
+ */
+export type ResolvedLine = readonly (CompiledBoundary['vertices'][number] & { readonly authored: boolean })[];
+
+/** A line's lateral at `s` by the course's own interpolation, or null outside it. */
+export function lineAt(line: ResolvedLine, s: number): number | null {
+  if (!line.length || s < line[0]!.at.s || s > line.at(-1)!.at.s) return null;
+  return line.length === 1 ? line[0]!.l : courseBoundaryAt({ id: '', vertices: line }, s);
+}
+
+/** The Pointer of an element's `field`; an element that is itself its value has it in the field `''`. */
+export const fieldPointer = (pointer: string, field: string) => (field ? `${pointer}/${field}` : pointer);
 
 export interface CourseElement {
   readonly kind: CourseElementKind;
@@ -150,7 +169,7 @@ export interface CourseElement {
   readonly derivedFrom: string | null;
   /** Each Position field (`at`, `start`, `end`) as written and resolved. */
   readonly positions: Readonly<Record<string, WrittenPosition>>;
-  /** Each lateral field (`lateral`, `left`, `right`) as written and resolved; an open edge is absent. */
+  /** Each lateral field (`lateral`, `left`, `right`; `fieldPointer`) as written and resolved; an open edge is absent. */
   readonly laterals: Readonly<Record<string, WrittenLateral>>;
   /** Where the element resolves; null when it does not. */
   readonly s: number | null;
@@ -349,7 +368,7 @@ function readSectionContext(section: SectionDocument, pointer: string): SectionC
 
 /**
  * A Section's plan as the compiler builds it: its ruler `length`, plan segments and joint stations, the plan point and
- * heading of (s, l), and the station nearest a plan point. Null with the problem when the plan does not compile.
+ * heading of (s, l), and how far a plan point is from its centreline. Null with the problem when the plan does not compile.
  */
 export function createSectionPlan(section: SectionDocument, pointer: string) {
   let geometry: ReturnType<typeof compileCourseGeometry>;
@@ -376,15 +395,14 @@ export function createSectionPlan(section: SectionDocument, pointer: string) {
         const point = reader.toWorld(s, l, sample);
         return { x: point.x, z: point.z, heading: point.heading };
       },
-      /** The station and lateral of the plan point nearest `(x, z)` on the Section's ruler. */
-      nearest(x: number, z: number) {
-        let best = { s: 0, l: 0, distanceSquared: Infinity };
+      /** The distance from `(x, z)` to the nearest point of the Section's centreline. */
+      distanceTo(x: number, z: number) {
+        let least = Infinity;
         for (const interval of candidates) {
           interval.project({ x, z }, interval.start, interval.end, candidate);
-          if (candidate.distanceSquared < best.distanceSquared)
-            best = { s: candidate.s, l: candidate.l, distanceSquared: candidate.distanceSquared };
+          least = Math.min(least, candidate.distanceSquared);
         }
-        return { s: best.s, l: best.l };
+        return Math.sqrt(least);
       },
     }),
     problem: null,
@@ -482,11 +500,13 @@ function readSection(
       copies?: readonly CourseRepeatCopy[];
       positions?: readonly string[];
       laterals?: readonly string[];
+      /** Whether the format takes a reference in the laterals' place. */
+      referable?: boolean;
       values?: Record<string, unknown>;
       lines?: Record<string, ResolvedLine>;
       point?: 'authored' | 'derived';
       derivedFrom?: string;
-      station?: { s: number; l: number };
+      station?: { s: number; l?: number };
       /** The plan point, where it is not the station's (s, l). */
       planPoint?: { x: number; z: number };
       problem?: Problem | null;
@@ -514,19 +534,20 @@ function readSection(
       if (written === null || written === undefined) continue;
       // A draft's lateral that is neither a number nor a reference is said where it is written, and read as none.
       if (typeof written !== 'number' && (typeof written !== 'object' || Array.isArray(written))) {
-        problem ??= { code: 'unreadable', message: 'A lateral is a number or a reference', pointer: `${at}/${field}` };
+        const pointer = fieldPointer(at, field);
+        problem ??= { code: 'unreadable', message: 'A lateral is a number or a reference', pointer };
         continue;
       }
       let l: number | null = null;
       if (s !== null)
         try {
-          l = resolveCourseLateral(written, s, courseLines, `${at}/${field}`);
+          l = resolveCourseLateral(written, s, courseLines, fieldPointer(at, field));
         } catch (error) {
-          problem ??= problemOf(error, `${at}/${field}`);
+          problem ??= problemOf(error, fieldPointer(at, field));
         }
       laterals[field] =
         typeof written === 'number'
-          ? { form: 'absolute', value: written, l }
+          ? { form: 'absolute', value: written, referable: options.referable ?? true, l }
           : 'lane' in written
             ? { form: 'lane', lane: written.lane, side: written.side, offset: Number(written.offset), l }
             : { form: 'reference', boundary: String(written.boundary), offset: Number(written.offset), l };
@@ -638,19 +659,23 @@ function readSection(
         if (s !== null) own.add(s);
       });
       const line: ResolvedLine = (compiled?.vertices ?? []).map((vertex) => ({
-        s: vertex.at.s,
-        l: vertex.l,
+        ...vertex,
         authored: own.has(vertex.at.s),
       }));
       add('boundary', at, v, {
         values: { id: v.id },
         lines: { line },
-        station: line[0] ? { s: line[0].s, l: line[0].l } : undefined,
+        station: line[0] ? { s: line[0].at.s, l: line[0].l } : undefined,
         problem: compiled ? null : (boundaryProblem ?? null),
       });
       for (const vertex of line)
         if (!vertex.authored)
-          add('boundary-vertex', at, {}, { point: 'derived', derivedFrom: at, station: { s: vertex.s, l: vertex.l } });
+          add(
+            'boundary-vertex',
+            at,
+            {},
+            { point: 'derived', derivedFrom: at, station: { s: vertex.at.s, l: vertex.l } },
+          );
     }),
   );
   // Road Strips and their decorations, each repetition resolved at its own stations.
@@ -680,35 +705,20 @@ function readSection(
       add('repeat', at, {}, { problem: problemOf(error, at) });
     }
   };
-  /** The two edges of a Strip (its edges at its start and end), resolved as the Strip compiler resolves them. */
-  const edges = (knots: readonly Record<string, unknown>[], stations: readonly (number | null)[], at: string) => {
+  /** The two edges of a Strip from `start` to `end`, resolved as the Strip compiler resolves them. */
+  const edges = (source: Record<string, unknown>, start: number | null, end: number | null, at: string) => {
     const lines: Record<string, ResolvedLine> = {};
+    if (start === null || end === null) return lines;
     for (const side of ['left', 'right'] as const) {
-      const line: { s: number; l: number; authored: boolean }[] = [];
-      for (let k = 1; k < knots.length; k++) {
-        const a = knots[k - 1]![side] as Lateral | null,
-          b = knots[k]![side] as Lateral | null,
-          start = stations[k - 1],
-          end = stations[k];
-        if (a === null || b === null || start === null || start === undefined || end === null || end === undefined)
-          continue;
-        try {
-          const resolved = resolveLateralInterval(
-            a,
-            b,
-            start,
-            end,
-            courseLineLookup(courseLines),
-            `${at}/${side}`,
-            `${at}/${side}`,
-          );
-          for (const vertex of resolved.vertices.slice(line.length && k > 1 ? 1 : 0))
-            line.push({ s: vertex.at.s, l: vertex.l, authored: vertex.at.s === start || vertex.at.s === end });
-        } catch {
-          // The knot's own element carries the problem.
-        }
+      const edge = source[side] as Lateral | null;
+      if (edge === null) continue;
+      const path = `${at}/${side}`;
+      try {
+        const { vertices } = resolveLateralInterval(edge, edge, start, end, courseLineLookup(courseLines), path, path);
+        lines[side] = vertices.map((v) => ({ ...v, authored: v.at.s === start || v.at.s === end }));
+      } catch {
+        // The Strip's own element carries the problem.
       }
-      if (line.length) lines[side] = line;
     }
     return lines;
   };
@@ -728,7 +738,7 @@ function readSection(
         const strip = elements[before]!;
         elements[before] = {
           ...strip,
-          lines: edges([source, source], [strip.positions.start?.s ?? null, strip.positions.end?.s ?? null], path),
+          lines: edges(source, strip.positions.start!.s, strip.positions.end!.s, path),
         };
       } else if (kind === 'text')
         add(kind, path, source, {
@@ -766,6 +776,7 @@ function readSection(
       add('crossing', `${pointer}/crossings/${i}`, v, {
         positions: ['at'],
         laterals: ['lateral'],
+        referable: false,
         values: { vehicle: v.vehicle },
       });
     }),
@@ -792,12 +803,23 @@ function readSection(
       else add('gate', at, v, { positions: ['at'], values: { kind: v.kind, id: v.id } });
     });
   });
-  // Lanes and medians: each lane's edges and centre and each median's edges, derived; their written widths (a list's
-  // values at their Positions); and the roads, derived where the lanes touch.
-  const path = (vertices: CompiledBoundary['vertices']): ResolvedLine =>
-    vertices.map((vertex) => ({ s: vertex.at.s, l: vertex.l, authored: false }));
-  const lineOf = (line: CompiledBoundary) => path(line.vertices);
+  // The centre lane's centre, its number or each of its values at Positions; lanes and medians: each lane's edges and
+  // centre and each median's edges, derived; their written widths (a list's values at their Positions); and the roads,
+  // derived where the lanes touch.
+  const lineOf = (line: CompiledBoundary): ResolvedLine =>
+    line.vertices.map((vertex) => ({ ...vertex, authored: false }));
   kept('lanes', () => {
+    const center = section.centerLateral,
+      centerAt = `${pointer}/centerLateral`;
+    if (Array.isArray(center))
+      center.forEach((knot, k) =>
+        add('center-lateral-knot', `${centerAt}/${k}`, record(knot), {
+          positions: ['at'],
+          laterals: ['lateral'],
+          referable: false,
+        }),
+      );
+    else add('center-lateral', centerAt, { '': center }, { laterals: [''], referable: false, station: { s: 0 } });
     list(section.lanes).forEach((written, i) => {
       const at = `${pointer}/lanes/${i}`;
       const v = record(written);
@@ -852,7 +874,11 @@ function readSection(
       const stations = lanes.center.left.vertices.map((vertex) => vertex.at.s);
       type Point = ResolvedLine[number];
       type Run = { lanes: readonly CompiledLane[]; left: Point[]; right: Point[] };
-      const point = (line: CompiledBoundary, s: number) => ({ s, l: courseBoundaryAt(line, s), authored: false });
+      const point = (line: CompiledBoundary, s: number) => ({
+        at: { s },
+        l: courseBoundaryAt(line, s),
+        authored: false,
+      });
       const emit = (run: Run) =>
         add(
           'road',
@@ -863,7 +889,7 @@ function readSection(
             derivedFrom: `${pointer}/lanes`,
             values: { lanes: run.lanes.map((lane) => lane.id).join(' ') },
             lines: { roadLeft: run.left, roadRight: run.right },
-            station: { s: run.left[0]!.s, l: (run.left[0]!.l + run.right[0]!.l) / 2 },
+            station: { s: run.left[0]!.at.s, l: (run.left[0]!.l + run.right[0]!.l) / 2 },
           },
         );
       let open = new Map<string, Run>();

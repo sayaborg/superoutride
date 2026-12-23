@@ -35,7 +35,8 @@ export function documentOrder(a: string, b: string): number {
 
 function tokenOrder(m: string, n: string): number {
   const [i, j] = [INDEX.test(m), INDEX.test(n)];
-  if (i && j) return Number(m) - Number(n);
+  // An index has no leading zero, so the longer is the greater and those as long read as their digits do.
+  if (i && j && m.length !== n.length) return m.length - n.length;
   if (i !== j) return i ? -1 : 1;
   return m < n ? -1 : m > n ? 1 : 0;
 }

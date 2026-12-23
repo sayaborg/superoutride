@@ -187,7 +187,7 @@ kind (`--step`, default 0.001 m; `--tolerance`, default 0.1 m; `--color-toleranc
 it fail.
 `report` and `render` write what two core functions in
 [`course-views.ts`](../tools/authoring/course-views.ts) return from the compiled course: `courseReport` (a Section's
-plan position, curvature, height and Boundary positions at regular and knot stations, its sprites, environments and
+plan position, curvature, height and Boundary positions at regular (`regularStations`, as a sequence of frames) and knot stations, its sprites, environments and
 plan segments) and `createCourseFrameRenderer` (the game's logical frame in RGB555 through the shared product scene,
 a vehicle at rest at `s` and `l`). The commands add the JSON, text and SVG files and the PNG; reports and preview
 images are disposable outputs.

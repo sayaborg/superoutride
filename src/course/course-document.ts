@@ -466,7 +466,15 @@ function lanes(value: unknown, path: string): SectionDocument['lanes'] {
   return list;
 }
 
-function repeated<T>(
+/** The most elements each of a Section's lists whose elements may repeat holds, and a repeat's elements within it. */
+export const REPEATED_LISTS = Object.freeze({
+  strips: COURSE_DOCUMENT_LIMITS.stripElements,
+  sprites: COURSE_DOCUMENT_LIMITS.spritePlacements,
+  environments: COURSE_DOCUMENT_LIMITS.environmentKnots,
+});
+
+/** An element, by `leaf`, or a repeat of at most `limit` elements a level. */
+export function readRepeatElement<T>(
   value: unknown,
   path: string,
   limit: number,
@@ -494,17 +502,22 @@ function repeated<T>(
         exclusiveMin: true,
       }),
       count,
-      elements: readArray(v.elements, `${path}/elements`, (item, at) => repeated(item, at, limit, leaf, depth + 1), {
-        min: 1,
-        max: limit,
-      }),
+      elements: readArray(
+        v.elements,
+        `${path}/elements`,
+        (item, at) => readRepeatElement(item, at, limit, leaf, depth + 1),
+        {
+          min: 1,
+          max: limit,
+        },
+      ),
     });
   }
   return leaf(value, path);
 }
 
 function stripElement(value: unknown, path: string): StripElementDocument {
-  return repeated(value, path, COURSE_DOCUMENT_LIMITS.stripElements, stripLeaf);
+  return readRepeatElement(value, path, REPEATED_LISTS.strips, stripLeaf);
 }
 function stripColor(value: unknown, path: string): StripColor {
   if (typeof value !== 'object' || value === null) return readRgb555(value, path);
@@ -755,12 +768,10 @@ function nearStart(value: unknown, path: string): NearStartDocument {
   return Object.freeze({ ...out, between: Object.freeze([from, to] as const) });
 }
 function environments(value: unknown, path: string): SectionDocument['environments'] {
-  return readArray(
-    value,
-    path,
-    (item, at) => repeated(item, at, COURSE_DOCUMENT_LIMITS.environmentKnots, environment),
-    { min: 1, max: COURSE_DOCUMENT_LIMITS.environmentKnots },
-  );
+  return readArray(value, path, (item, at) => readRepeatElement(item, at, REPEATED_LISTS.environments, environment), {
+    min: 1,
+    max: REPEATED_LISTS.environments,
+  });
 }
 
 function section(value: unknown, path: string): SectionDocument {
@@ -810,13 +821,13 @@ function section(value: unknown, path: string): SectionDocument {
       max: COURSE_DOCUMENT_LIMITS.boundaries,
     }),
     strips: readArray(v.strips, `${path}/strips`, (item, at) => stripElement(item, at), {
-      max: COURSE_DOCUMENT_LIMITS.stripElements,
+      max: REPEATED_LISTS.strips,
     }),
     sprites: readArray(
       v.sprites,
       `${path}/sprites`,
-      (item, at) => repeated(item, at, COURSE_DOCUMENT_LIMITS.spritePlacements, sprite),
-      { max: COURSE_DOCUMENT_LIMITS.spritePlacements },
+      (item, at) => readRepeatElement(item, at, REPEATED_LISTS.sprites, sprite),
+      { max: REPEATED_LISTS.sprites },
     ),
     crossings: readArray(v.crossings, `${path}/crossings`, crossing, { max: COURSE_DOCUMENT_LIMITS.crossings }),
     environments: environments(v.environments, `${path}/environments`),

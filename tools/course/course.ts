@@ -10,7 +10,7 @@ interface RenderFrame {
 import path from 'node:path';
 import { PNG } from 'pngjs';
 import type { RenderMeasurements } from '../../src/view/renderer.js';
-import { createCourseFrameRenderer } from '../authoring/course-views.js';
+import { createCourseFrameRenderer, regularStations } from '../authoring/course-views.js';
 import { expandRgb555Pixels } from '../../src/image/rgb555.js';
 import { writeCourseReport } from './course-report.js';
 import {
@@ -379,10 +379,11 @@ async function compiledCourseVerb(file: string) {
       const start = numberOption(opts, '--start', { min: 0, max: section.coordinates.domain.end }),
         end = numberOption(opts, '--end', { min: start, max: section.coordinates.domain.end }),
         step = numberOption(opts, '--step', { min: 0.01 });
-      const count = Math.floor((end - start) / step + 1e-10) + 1;
-      requireInput(count <= 240, '/sequence', 'At most 240 frames per command');
-      stations = Array.from({ length: count }, (_, i) => start + i * step);
-    } else stations = [numberOption(opts, '--s', { min: 0, max: section.coordinates.domain.end }, 45)];
+      stations = regularStations(start, end, step, 240);
+    } else {
+      const max = section.coordinates.domain.end;
+      stations = [numberOption(opts, '--s', { min: 0, max }, Math.min(45, max))];
+    }
     const l = numberOption(opts, '--l', { min: -1000, max: 1000 }, 0);
     requireInput(
       !opts.has('--vehicle') ||

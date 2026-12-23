@@ -698,7 +698,7 @@ The authoring core reads and edits course documents for the course command, as f
 their joints and the Section's end, PVIs and their vertical-curve ends, Boundaries (their written knots, and every
 vertex the compiler resolves, written or inherited from a referenced Boundary), repeats, Strips,
 texts, sprites (an object when it has a body),
-environments, gates, grid slots and lanes (each lane's centre line), and each Section's exit, with the course's `kind`. Each element has the JSON Pointer of its
+environments, gates, grid slots, `centerLateral` and lanes (each lane's centre line), and each Section's exit, with the course's `kind`. Each element has the JSON Pointer of its
 record (a repeated element's one authored record), whether it is written or derived (and from what), every Position
 as written (`joint`, `offset`) and resolved (`s`), every lateral as written (a number, or a Boundary and offset) and
 resolved at the element's station (`l`), the repetitions enclosing it (each repeat's Pointer, the copy's index (0 the
@@ -722,8 +722,8 @@ while a Position in its Section measures from its joint.
 Lane edits ([`course-lane-edits.ts`](../tools/authoring/course-lane-edits.ts)) change a Section's lanes the same way: a
 lane's or median's width is set by number where a number is written, and each value of a width written at Positions
 moves and is set like any element; `taperCourseWidth` writes a width's values at two stations, from what it is at the
-first to a chosen width at the second, removing those between and keeping those after (one number when they all
-agree), and `removeCourseWidthKnot` removes a value between the first and the last; neither leaves a width zero all
+first to a chosen width at the second, removing those between and keeping those after (one number when they are all
+written the same), and `removeCourseWidthKnot` removes a value between the first and the last; neither leaves a width zero all
 along, which the format does not write. `addCourseLane` inserts a lane, with
 a new id, or a median; `removeCourseLane` is refused while anything names the lane (a reference, a grid slot, an exit or
 `centerLane`); `moveCourseLane` moves a lane or median one place along the order. `setCourseCenterLane` chooses the
@@ -738,11 +738,14 @@ diagnostics then say why.
 **Operations that change form** ([`course-forms.ts`](../tools/authoring/course-forms.ts)) are made only when an author
 chooses them. Each returns the new document, each changed value's Pointer, before and after, and the shift: the largest
 move, in metres, of anything the Section resolves (plan points, stations, heights and lines, paired in order with the
-repeats expanded); or the reason it cannot be made, leaving the document unchanged. Numbers an operation computes from
+repeats expanded); or the reason it cannot be made, leaving the document unchanged. An operation, and an applied
+cleaning, on a course that admits leaves one that admits: else it is refused with the format's diagnostic. Numbers an operation computes from
 resolved values are written to 1e-9 m, which drops floating-point noise.
 
 - `explodeCourseRepeat` replaces a repeat by the elements it stands for, in place, one level at a time: copy k is the
-  repeat's elements with every Position's `offset` moved by k × `every`, as the course expands it. Its shift is 0.
+  repeat's elements with every Position's `offset` moved by k × `every`, as the course expands it. The repeat alone is read as the format reads
+  one, so a draft's other values do not matter, and it is refused where its list would hold more elements than the
+  format admits. Its shift is 0.
 - `combineCourseElements` replaces elements of one list by a repeat when they are one block (one element in station
   order, or several in list order) repeated at one spacing: each copy is the same, whatever order its fields are
   written in, but for its Positions, and each Position's station on the Section's ruler (its joint's station plus its
@@ -751,15 +754,14 @@ resolved values are written to 1e-9 m, which drops floating-point noise.
   kept, as the repeat measures every copy from the first block's joints at one spacing. In a Strip list (a Section's, or a
   repeat's elements in one), whose declaration order decides which Strip overwrites which, the elements
   must stand together: an element between them is refused at its Pointer. With tolerance 0 only steps equal at the
-  written precision combine; with a tolerance the steps are evened out within it. A course that admits and would not
-  admit with the repeat (a list that takes no repeat, a nesting too deep) is refused with the format's diagnostic. Its
+  written precision combine; with a tolerance the steps are evened out within it. A list that takes no repeat is refused. Its
   shift is the one above. Exploding and combining again resolves to the same form in the same order; the written JSON,
   its joints and its field order, may differ.
 - `bindCourseLateral` makes an absolute lateral a reference to a chosen Boundary, or to a lane's left edge, centre or
   right edge, its offset giving the same lateral at the element's station; between knots the line then follows that
   line. `unbindCourseLateral` makes a reference the
   number it resolves to at the element's station; between knots the line then runs straight. A Boundary cannot refer
-  to itself.
+  to itself, and a lateral the format writes as a number alone (`centerLateral`'s, a crossing's) is never a reference.
 
 **Cleaning operations** ([`course-cleaning.ts`](../tools/authoring/course-cleaning.ts)) work in two phases over a scope
 (the course, a Section, chosen elements and what they hold, or element kinds), and every operation resolves that scope
@@ -771,8 +773,8 @@ Section compiles as one unit, its plan, joints, Positions measured from joints a
 of one search share a reading memo (`createSectionReadingMemo`), which keeps the original document's reading of each
 Section through the search: the changed document shares every object the change
 leaves, so a Section reads again only the items (and the plan, profile, Boundary and lane parts) whose objects or
-context changed, an unchanged element is the same element, and an element compared with itself is measured as against
-an equal copy; the shifts are the same as without the memo. Comparing
+context changed, an unchanged element is the same element, which has not moved; the
+shifts are the same as without the memo. Comparing
 lines laterally along an unchanged ruler (and vertex by vertex in the plan when the ruler or the
 centreline changes), other elements by plan point and by every Position they are written at (a weather stretch's end as
 its start), and the road height. Pairing written elements by their number and
@@ -797,8 +799,8 @@ document order, by index (`/10` before `/2`). A change of operation, scope or am
 Every applied candidate changes the course's identity, so the measured products become stale; the driving changes only
 when the shift is not 0.
 
-- `roundCandidates` rounds written numbers of chosen kinds (plan lengths, radii, Position offsets, laterals, lane and
-  median widths, PVI heights, curve lengths, repeat spacings) to a step: each value off the step is a candidate.
+- `roundCandidates` rounds written numbers of chosen kinds (plan lengths, radii, Position offsets, laterals (`centerLateral`'s among
+  them), lane and median widths, PVI heights, curve lengths, repeat spacings) to a step: each value off the step is a candidate.
 - `unneededKnotCandidates` proposes each middle knot of a Boundary, and each middle PVI, whose
   removal moves nothing beyond a tolerance (0: the same lines and heights). A removal leaves the plan as it is and
   moves nothing outside its reach, between its neighbours (a line runs straight between knots) and for a PVI out to
@@ -825,8 +827,8 @@ answers it and the candidate of that operation it was found as, the one that ope
 with the same amounts finds: values off the step (`digits`, round), knots nothing needs at tolerance 0
 (`unneeded-knot`, remove knots), near things (`near`, join), absolute laterals exactly on a Boundary's or lane's line
 (`referable`, join), runs that combine into repeats (`repeatable`, merge), widths whose values all agree
-(`equal-width`, merge), near colours (`near-color`, merge), Boundaries no lateral of their Section is written
-from (`unused`, no operation), and medians zero wide throughout (`zero-median`, no operation).
+(`equal-width`, merge), near colours (`near-color`, merge), Boundaries no lateral of their Section is
+written from and its parting does not name (`unused`, no operation), and medians zero wide throughout (`zero-median`, no operation).
 Findings without an operation hold no candidate. A value off the step holds round's proposal without its shift: the
 shift is measured by reading the value's Section again, and a course has thousands of such values, each measured after
 every change.

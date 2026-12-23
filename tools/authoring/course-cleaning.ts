@@ -1,19 +1,28 @@
 import { snapCourseValue, type CourseChange } from './course-edits.js';
-import { combineCourseElements, readShift, sectionShift, stationShift } from './course-forms.js';
+import {
+  admissionLost,
+  combineCourseElements,
+  lineShift,
+  readShift,
+  repeatedList,
+  sectionShift,
+  stationShift,
+  type Reach,
+} from './course-forms.js';
 import {
   createSectionReadingMemo,
+  fieldPointer,
+  lineAt,
   readCourseSection,
   readCourseStructure,
   lateralLineName,
   referableLines,
   type CourseElement,
   type CourseElementKind,
-  type ResolvedLine,
   type SectionPlan,
 } from './course-structure.js';
 import { documentOrder, pointerWithin, valueAt, withValue, type Json } from './json-pointer.js';
 import type { ProfileReader } from '../../src/course/geometry/profile.js';
-import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { SECTION_END_JOINT } from '../../src/course/course-document.js';
 import { withNormalizedPositions } from './course-joints.js';
 
@@ -104,13 +113,6 @@ export function applyCourseChanges(document: Json, changes: readonly CourseChang
 
 type Reading = ReturnType<typeof readCourseSection>;
 
-/** A line's lateral at `s` by the course's own interpolation, or null outside it. */
-function lineAt(line: ResolvedLine, s: number): number | null {
-  if (!line.length || s < line[0]!.s || s > line.at(-1)!.s) return null;
-  if (line.length === 1) return line[0]!.l;
-  return courseBoundaryAt({ id: '', vertices: line.map((v) => ({ at: { s: v.s }, l: v.l })) }, s);
-}
-
 /**
  * Whether two plans are the same ruler on the same ground: the same length and joint stations, and the same pieces of
  * centreline (each line or arc where it starts, its start, heading and curvature). A radius or a turn changes the
@@ -137,12 +139,6 @@ function samePlan(a: SectionPlan | null, b: SectionPlan | null) {
     })
   );
 }
-
-/**
- * The stations a change can move anything at, as `[from, to]`: a candidate that changes the plan or whose reach is not
- * one interval has none (null), and is compared over its whole Section.
- */
-type Reach = readonly [number, number];
 
 /**
  * The greatest height difference of two profiles over the Section, or within `reach`. A profile is straight grades
@@ -178,47 +174,6 @@ function profileShift(a: ProfileReader | null, b: ProfileReader | null, length: 
     const x = m - (gm * (n - m)) / (gn - gm);
     if (x > p && x < q) shift = Math.max(shift, height(x));
   }
-  return shift;
-}
-
-/**
- * The greatest lateral (or height) difference of two lines along the same ruler, at either's vertices; a line that
- * starts or ends elsewhere moves by at least that distance.
- */
-function lineShift(a: ResolvedLine, b: ResolvedLine, reach: Reach | null = null) {
-  if (!a.length || !b.length) return a.length === b.length ? 0 : Infinity;
-  let shift = Math.max(Math.abs(a[0]!.s - b[0]!.s), Math.abs(a.at(-1)!.s - b.at(-1)!.s));
-  for (const [from, to] of [
-    [a, b],
-    [b, a],
-  ] as const)
-    for (const vertex of from) {
-      if (reach && (vertex.s < reach[0] || vertex.s > reach[1])) continue;
-      const l = lineAt(to, vertex.s);
-      if (l !== null) shift = Math.max(shift, Math.abs(l - vertex.l));
-    }
-  return shift;
-}
-
-/**
- * A line against itself (`lineShift(line, line, reach)`): what its vertices differ from the line's interpolation at
- * their own stations, worked out once for each line, so an element a memo's reading again shares is measured as it
- * would be against an equal copy.
- */
-const selfDeviations = new WeakMap<ResolvedLine, readonly { readonly s: number; readonly d: number }[]>();
-function selfLineShift(line: ResolvedLine, reach: Reach | null) {
-  if (!line.length) return 0;
-  let deviations = selfDeviations.get(line);
-  if (!deviations) {
-    deviations = line.flatMap((vertex) => {
-      const l = lineAt(line, vertex.s);
-      const d = l === null ? 0 : Math.abs(l - vertex.l);
-      return d === 0 ? [] : [{ s: vertex.s, d }];
-    });
-    selfDeviations.set(line, deviations);
-  }
-  let shift = 0;
-  for (const { s, d } of deviations) if (!reach || (s >= reach[0] && s <= reach[1])) shift = Math.max(shift, d);
   return shift;
 }
 
@@ -260,12 +215,8 @@ function readingShift(before: Reading, after: Reading, reach: Reach | null = nul
       if (/knot|vertex|pvi|curve-end/.test(e.kind)) continue;
       return Infinity;
     }
-    // The same element (a memo's reading again, its plan the same) is measured as against an equal copy: no move in the
-    // plan, and each line against itself.
-    if (e === f && before.plan === after.plan) {
-      if (same) for (const line of Object.values(e.lines)) shift = Math.max(shift, selfLineShift(line, reach));
-      continue;
-    }
+    // The same element (a memo's reading again) on the same plan has not moved: a line is its vertices' laterals at them.
+    if (e === f && before.plan === after.plan) continue;
     // Points written in sequences (knots, vertices, PVIs) pair by number, not by what they resolve to; their lines and
     // the profile measure them.
     if (!/knot|vertex|pvi|curve-end/.test(e.kind)) {
@@ -278,8 +229,8 @@ function readingShift(before: Reading, after: Reading, reach: Reach | null = nul
       if (same) shift = Math.max(shift, lineShift(line, other, reach));
       else if (line.length === other.length)
         line.forEach((v, i) => {
-          const a = before.plan!.toWorld(v.s, v.l),
-            b = after.plan!.toWorld(other[i]!.s, other[i]!.l);
+          const a = before.plan!.toWorld(v.at.s, v.l),
+            b = after.plan!.toWorld(other[i]!.at.s, other[i]!.l);
           shift = Math.max(shift, Math.hypot(a.x - b.x, a.z - b.z));
         });
       else return Infinity;
@@ -310,15 +261,12 @@ function shiftBetween(before: Reading, after: Reading, reach: Reach | null = nul
 function centrelineShift(before: SectionPlan | null, after: SectionPlan | null) {
   if (!before || !after) return before === after ? 0 : Infinity;
   if (samePlan(before, after)) return 0;
+  const stations = before.segments.flatMap((segment) => [segment.sStart, segment.sEnd]);
+  for (let s = 0; s <= before.length; s += 2) stations.push(s);
   let shift = 0;
-  for (const segment of before.segments)
-    for (const s of [segment.sStart, segment.sEnd]) {
-      const p = before.toWorld(s, 0);
-      shift = Math.max(shift, Math.abs(after.nearest(p.x, p.z).l));
-    }
-  for (let s = 0; s <= before.length; s += 2) {
+  for (const s of stations) {
     const p = before.toWorld(s, 0);
-    shift = Math.max(shift, Math.abs(after.nearest(p.x, p.z).l));
+    shift = Math.max(shift, after.distanceTo(p.x, p.z));
   }
   return readShift(shift);
 }
@@ -358,7 +306,8 @@ const overlapping = (a: string, b: string) => pointerWithin(a, b) || pointerWith
  * Sections resolve, and each changed Section's centreline shift and length change. Refused, with why, when one of them
  * changes a value another changes or was made from (each was made and measured alone, so together they would mean
  * something else, such as two near Positions each taking the other's), or when they were found within a tolerance
- * (`within`) and together move the course beyond it, or move it by a changed plan, which is measured at points alone.
+ * (`within`) and together move the course beyond it, or move it by a changed plan, which is measured at points alone, or
+ * when a course that admitted no longer would (`admissionLost`).
  */
 export function applyCleaning(
   document: Json,
@@ -379,6 +328,8 @@ export function applyCleaning(
         }
   const edits = candidates.flatMap((candidate) => candidate.changes);
   const { document: next, changes } = withNormalizedPositions(document, applyCourseChanges(document, edits), edits);
+  const lost = admissionLost(document, next);
+  if (lost) return { ok: false, reason: `${lost.pointer}: ${lost.reason}` };
   const indexes = [...new Set(changes.map((change) => sectionIndexOf(change.pointer)))].filter((i) => i >= 0);
   let shift = 0,
     exact = true;
@@ -431,7 +382,7 @@ function roundable(element: CourseElement, document: Json, values: readonly Roun
     for (const field of Object.keys(element.positions)) add(`${element.pointer}/${field}/offset`);
   if (values.includes('lateral'))
     for (const [field, lateral] of Object.entries(element.laterals))
-      add(lateral.form === 'absolute' ? `${element.pointer}/${field}` : `${element.pointer}/${field}/offset`);
+      add(`${fieldPointer(element.pointer, field)}${lateral.form === 'absolute' ? '' : '/offset'}`);
   if (element.kind === 'pvi') {
     if (values.includes('height')) add(`${element.pointer}/y`);
     if (values.includes('curveLength')) add(`${element.pointer}/curveLength`);
@@ -562,7 +513,7 @@ export function joinCandidates(
         }
     for (const element of own)
       for (const [field, lateral] of Object.entries(element.laterals)) {
-        if (lateral.form !== 'absolute' || element.s === null) continue;
+        if (lateral.form !== 'absolute' || !lateral.referable || element.s === null) continue;
         let best: { line: (typeof lines)[number]; offset: number; d: number } | null = null;
         for (const line of lines) {
           if ('boundary' in line.target && element.pointer.startsWith(`${line.pointer}/`)) continue;
@@ -696,9 +647,10 @@ export function mergeCandidates(
   // Each list's items in scope, by index: a run combines items in scope alone, never a sibling outside it.
   const lists = new Map<string, Set<number>>();
   for (const { element } of elements)
-    if (!element.copies.length && !/knot|vertex|plan|tangent|pvi|curve-end/.test(element.kind)) {
+    if (!element.copies.length) {
       const at = element.pointer.lastIndexOf('/');
       const parent = element.pointer.slice(0, at);
+      if (!repeatedList(parent)) continue;
       lists.set(parent, (lists.get(parent) ?? new Set()).add(Number(element.pointer.slice(at + 1))));
     }
   // A width written at Positions whose values are all the same is that one number.

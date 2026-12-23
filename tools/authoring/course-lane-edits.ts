@@ -155,13 +155,13 @@ const ALWAYS_ZERO: CourseEditResult = Object.freeze({
   reason: 'The width would be zero all along; remove the lane or median instead',
 });
 
-/** A width written from values at stations: one number when they are all the same. */
+/** A width written from values at stations: one number when they are all written the same. */
 function writtenWidth(knots: readonly { s: number; width: number }[], joints: CourseJoints): Json {
-  if (knots.every((knot) => knot.width === knots[0]!.width)) return knots[0]!.width;
-  return knots.map(({ s, width }) => {
+  const written = knots.map(({ s, width }) => {
     const joint = nearestCourseJoint(joints, s);
     return { at: { joint, offset: computedValue(s - joints.stations.get(joint)!) }, width: computedValue(width) };
   });
+  return written.every(({ width }) => width === written[0]!.width) ? written[0]!.width : written;
 }
 
 /**
