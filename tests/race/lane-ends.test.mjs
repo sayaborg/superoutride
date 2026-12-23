@@ -179,14 +179,15 @@ test('of two abreast where a lane ends the front one goes on and the other waits
     );
     const cars = Object.fromEntries(
       [front, back].map((name, k) => {
-        const { body } = race.rivals[k];
+        const rival = race.rivals[k],
+          { body } = rival;
         const s = from - 3 * k;
         const line = laneLineOf(race.laneField, body.driving.driver, name === 'ending' ? ending : running, s);
         const l = line.at(s);
         placeVehicle(scene.runtime.readers, body.vehicle, body.model, { s, l, turn: 0, speed: 25 });
         Object.assign(body.previous, { s, l });
         takeLine(body.driving, line, s, l);
-        return [name, body];
+        return [name, rival];
       }),
     );
     const player = race.player.body;
@@ -202,13 +203,13 @@ test('of two abreast where a lane ends the front one goes on and the other waits
     for (let step = 0; step * SIM_DT < 8; step++) {
       race.advance({ steering: 0, throttle: false, brake: true });
       assert.ok(
-        !footprintsOverlap(footprint(cars.ending), footprint(cars['running on'])),
+        !footprintsOverlap(footprint(cars.ending.body), footprint(cars['running on'].body)),
         `${front} in front: they meet`,
       );
-      slowest = Math.min(slowest, ...Object.values(cars).map(({ vehicle }) => vehicle.speed));
+      slowest = Math.min(slowest, ...Object.values(cars).map(({ body }) => body.vehicle.speed));
     }
-    assert.ok(cars[front].vehicle.course.s > cars[back].vehicle.course.s, `${front} in front fell behind`);
+    assert.ok(cars[front].body.vehicle.course.s > cars[back].body.vehicle.course.s, `${front} in front fell behind`);
     assert.ok(slowest > 5, `${front} in front: one slowed to ${slowest} m/s`);
-    assert.ok(Math.min(...Object.values(cars).map(({ vehicle }) => vehicle.course.s)) > at + 60);
+    assert.ok(Math.min(...Object.values(cars).map(({ body }) => body.vehicle.course.s)) > at + 60);
   }
 });

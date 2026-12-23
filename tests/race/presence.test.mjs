@@ -102,6 +102,8 @@ test('a rival appearing just before the parting it leaves at leaves there, and a
     const events = [];
     for (let step = 0; step < 8 * STEPS_PER_SECOND; step++) {
       race.advance({ steering: 0, throttle: false, brake: true });
+      // One waiting or gone has no vehicle.
+      assert.equal(rival.body === null, ['waiting', 'left'].includes(rival.standing.kind));
       const mine = race.presenceEvents.filter((event) => event.competitorId === rival.id);
       events.push(...mine);
       // In the very step it passes the fork it is off the road, on the one not taken or gone.

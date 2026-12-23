@@ -62,7 +62,7 @@ test("a rival at its last stage's parting goes on along the road not taken's pic
   const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
   const race = createCourseRace({ setup, runtime: scene.runtime });
   race.start();
-  const rival = race.rivals.find((r) => r.actor.model.compiledVehicle.id === '911_TURBO_3_3_1986');
+  const rival = race.rivals.find((r) => r.entry.vehicle.vehicleDefinition.compiledVehicle.id === '911_TURBO_3_3_1986');
   const route = scene.runtime.route;
   const along = [];
   let appeared = false;
@@ -105,7 +105,7 @@ test("a rival at its last stage's parting goes on along the road not taken's pic
   assert.ok(appeared && !rival.present, 'the rival appeared and left');
   // The rival joined as it appeared on the road and reached its fork first, each once, after stage 1's rival had done
   // both; the grid's TESTAROSSA, the player, neither.
-  const first = race.rivals.find((r) => r.actor.model.compiledVehicle.id === 'TURBO_ESPRIT_1984');
+  const first = race.rivals.find((r) => r.entry.vehicle.vehicleDefinition.compiledVehicle.id === 'TURBO_ESPRIT_1984');
   assert.deepEqual(
     presence.map(({ competitorId, kind }) => [competitorId, kind]),
     [

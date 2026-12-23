@@ -6,11 +6,11 @@ import type { CompiledGridSlot } from '../course/compiler/course-rules.js';
 import type { createRouteCrossSections } from '../course/route-cross-sections.js';
 import { READY_SECONDS, RUN_RULE_LIMITS } from '../course/run-rules.js';
 import type { DriverSteering } from '../vehicle/physics/vehicle-calibration.js';
-import { drivingFrom, inRun, wayEnd, type CompetitorStanding, type DrivingStanding } from './competitor-standing.js';
+import { drivingFrom, wayEnd, type CompetitorStanding, type DrivingStanding } from './competitor-standing.js';
 import type { createCourseLaneField, DrivingLine } from './course-lane-field.js';
 import { SIM_DT } from './fixed-step.js';
 import type { createLaneDriving } from './lane-driving.js';
-import { createVariablePlannedDriver, PLANNED_DRIVER } from './planned-driver.js';
+import { createVariablePlannedDriver, PLANNED_DRIVER, type PlannedDriver } from './planned-driver.js';
 import {
   createPresentVehicle,
   createVehicleActor,
@@ -23,7 +23,7 @@ import { createRivalPace } from './rival-pace.js';
 import type { createRouteRuntime } from './route-runtime.js';
 import type { RunEntry, RunSetup } from './run-setup.js';
 import { createTrafficField } from './traffic.js';
-import { createVehicleDriving, drivenLateral, laneLineOf, takeLine, type VehicleDriving } from './vehicle-driving.js';
+import { createVehicleDriving, laneLineOf, takeLine } from './vehicle-driving.js';
 import type { createVehiclePlacement } from './vehicle-placement.js';
 
 /**
@@ -41,26 +41,35 @@ export type PresenceEvent =
  */
 export const APPEARANCE_CLOSING = 8;
 
-/** A competitor: its present vehicle, where it stands in the run and what the race lines have made of it. */
+/** A competitor: its place in the run, its vehicle while it is in it, and what the race lines have made of it. */
 export interface Competitor {
   readonly id: string;
   readonly entry: RunEntry;
-  readonly body: PresentVehicle;
-  /** Its mechanics. */
-  readonly actor: VehicleActor;
-  /** A rival's pace and the utilization setter of its driver; null for the player. */
+  /**
+   * Its vehicle, made anew wherever it comes on the road or goes off it to run as a point; null while it is not in the
+   * run, waiting or gone, when it is never moved, ranked, judged, drawn or voiced.
+   */
+  body: PresentVehicle | null;
+  /** Its mechanics; null likewise. */
+  readonly actor: VehicleActor | null;
+  /** A rival's driver, its pace and the setter of its driver's utilization; null for the player. */
   readonly pacing: {
+    readonly driver: PlannedDriver;
     readonly pace: ReturnType<typeof createRivalPace>;
     readonly set: (utilization: number) => void;
   } | null;
   /** Where it stands in the run, which the field alone replaces; the player drives throughout. */
   standing: CompetitorStanding;
-  /** Whether it is in the run (`inRun`). */
+  /** Whether it is in the run: whether it has a vehicle. */
   readonly present: boolean;
   /** What the race lines have made of it; begun anew where it appears on the road. */
   tally: RaceTally;
   readonly progress: RaceTally['observer']['state'];
 }
+
+/** A competitor in the run, as the player always is. */
+export type PresentCompetitor = Competitor & { readonly body: PresentVehicle; readonly actor: VehicleActor };
+export const isPresent = (c: Competitor): c is PresentCompetitor => c.body !== null;
 
 /**
  * Who is in the run: the competitors from its entries, where each stands, a CHASE rival's coming, the rivals' joining,
@@ -79,71 +88,72 @@ export function createRaceField(options: {
 }) {
   const { setup, runtime, laneField, lines, road, placement, laneDriving } = options;
   const { initialSpeed } = setup.plan;
-  // Entries sharing a vehicle share its model, which the run built.
-  const modelOf = (vehicle: RunEntry['vehicle']) => setup.mechanicsOf(vehicle).model;
-  // Every competitor drives the model of its entry's vehicle, spawned at its grid slot with the run's start speed,
-  // or, appearing on the road, where and as fast as it appears.
-  const spawn = (entry: RunEntry, at: { s: number; l: number; initialSpeed: number }): VehicleActor =>
-    createVehicleActor(runtime.readers, entry.vehicle, modelOf(entry.vehicle), at, setup.seed, entry.id);
-  // A competitor is set down at Route station s and lateral l at a speed, with nothing behind it: it moved from nowhere,
-  // so its contacts sweep nothing before it.
-  const setDown = ({ body, entry }: Competitor, s: number, l: number, initialSpeed: number) => {
-    body.actor = spawn(entry, { s, l, initialSpeed });
-    Object.assign(body.previous, { s, l });
-  };
-  // A rival is set down so with its driver, which drives along `line` from there, remembering nothing either.
-  const setOut = (c: Competitor, line: DrivingLine, s: number, l: number, speed: number) => {
-    c.body.driving = createVehicleDriving(c.body.driving!.driver, line, s, l, rivals.indexOf(c) + 1);
-    setDown(c, s, l, speed);
-  };
-  const competitor = (
+  const { racingLine } = laneField;
+  // The vehicle of `entry`, set down at Route station `s` and lateral `l` at a speed with its driver, if it has one,
+  // which drives along `line` from there: it comes from nowhere, so its contacts sweep nothing before it and its driver
+  // remembers nothing. Drivers plan in turn: the player's at phase 0, each rival's at its place on the entry list.
+  const embody = (
     entry: RunEntry,
-    actor: VehicleActor,
-    driving: VehicleDriving | null,
-    pacing: Competitor['pacing'],
-  ): Competitor => {
-    const steering = driving?.driver.steering ?? options.playerSteering;
-    const body = createPresentVehicle(entry.id, actor, driving, steering, placement.recoveryPlace);
+    driver: PlannedDriver | null,
+    line: DrivingLine,
+    { s, l, initialSpeed }: { readonly s: number; readonly l: number; readonly initialSpeed: number },
+  ): PresentVehicle => {
+    // Entries sharing a vehicle share its model, which the run built.
+    const { model } = setup.mechanicsOf(entry.vehicle);
+    const actor = createVehicleActor(
+      runtime.readers,
+      entry.vehicle,
+      model,
+      { s, l, initialSpeed },
+      setup.seed,
+      entry.id,
+    );
+    const driving = driver && createVehicleDriving(driver, line, s, l, setup.entries.indexOf(entry));
+    const steering = driver?.steering ?? options.playerSteering;
+    return createPresentVehicle(entry.id, actor, driving, steering, placement.recoveryPlace);
+  };
+  /** A grid slot's place on the Route, which begins with the grid's Section. */
+  const slotPosition = ({ at, l }: CompiledGridSlot) => routePosition(runtime.route.beginning, at.s, l);
+  const playerSlot = setup.entries[0]!.slot!;
+  // One with a slot is in the run from its slot, a rival taking the racing line from there, with the run's start speed;
+  // any other waits.
+  const competitor = (entry: RunEntry, pacing: Competitor['pacing']): Competitor => {
+    const at = entry.slot && { ...slotPosition(entry.slot), initialSpeed };
     return {
       id: entry.id,
       entry,
-      body,
+      body: at && embody(entry, pacing?.driver ?? null, racingLine, at),
       get actor() {
-        return body.actor;
+        return this.body?.actor ?? null;
       },
       pacing,
-      standing: entry.slot ? drivingFrom(actor.vehicle.course.s) : { kind: 'waiting', lane: null },
+      standing: at ? drivingFrom(at.s) : { kind: 'waiting', lane: null },
       get present() {
-        return inRun(this.standing);
+        return this.body !== null;
       },
-      tally: createRaceTally(lines, body.vehicle.course, 0),
+      tally: createRaceTally(lines, at ?? slotPosition(playerSlot), 0),
       get progress() {
         return this.tally.observer.state;
       },
     };
   };
   const [playerEntry, ...rivalEntries] = setup.entries;
-  const playerSlot = playerEntry!.slot!;
-  /** A grid slot's place on the Route, which begins with the grid's Section. */
-  const slotPosition = ({ at, l }: CompiledGridSlot) => routePosition(runtime.route.beginning, at.s, l);
-  const gridPlace = ({ slot }: RunEntry) => {
-    // Until it appears, an entry on no grid waits unmoved at the player's slot; nothing reads it.
-    return { ...slotPosition(slot ?? playerSlot), initialSpeed };
-  };
-  const player = competitor(playerEntry!, spawn(playerEntry!, gridPlace(playerEntry!)), null, null);
+  const player = competitor(playerEntry!, null) as PresentCompetitor;
   // Every rival drives its own driver at the utilization its pace sets, at its vehicle's whole speed (K, 2026-11-12).
-  const rivals = rivalEntries.map((entry, rivalIndex) => {
+  const rivals = rivalEntries.map((entry) => {
     const { model, limits, speedCap } = setup.mechanicsOf(entry.vehicle);
     const pace = createRivalPace(entry.vehicle.drivingDefinition.compiledDriving.roles.rival, SIM_DT);
     const { driver, set } = createVariablePlannedDriver(model, limits, pace.utilization, speedCap);
-    // A grid rival takes the racing line from its slot; one appearing on the road takes its line when it appears.
-    const at = gridPlace(entry);
-    // Drivers plan in turn: the player's at phase 0, each rival's at its place on the entry list.
-    const driving = createVehicleDriving(driver, laneField.racingLine, at.s, at.l, rivalIndex + 1);
-    return competitor(entry, spawn(entry, at), driving, { pace, set });
+    return competitor(entry, { driver, pace, set });
   });
-  const competitors: readonly Competitor[] = [player, ...rivals];
-  for (const c of competitors) if (c.present) road.enter(c.body);
+  const competitors: readonly [PresentCompetitor, ...Competitor[]] = [player, ...rivals];
+  for (const { body } of competitors) if (body) road.enter(body);
+  // A rival's vehicle from now on: `body` on the road or off it, or none.
+  const become = (c: Competitor, body: PresentVehicle | null, onTheRoad = body !== null) => {
+    if (c.body) road.leave(c.body);
+    c.body = body;
+    if (body && onTheRoad) road.enter(body);
+  };
   const { view } = runtime.coverage;
   // The live window (Stage LW): the Route within `liveWindow` metres of the player either way, holding all the view
   // shows (`resolveLoadingCoverage`). A rival or traffic vehicle drives as a vehicle only inside it.
@@ -160,7 +170,7 @@ export function createRaceField(options: {
     seed: setup.seed,
     runtime,
     laneField,
-    modelOf,
+    modelOf: (vehicle) => setup.mechanicsOf(vehicle).model,
     placement,
     laneDriving,
     live: { center: () => player.actor.vehicle.course.s, meters: liveWindow },
@@ -184,13 +194,14 @@ export function createRaceField(options: {
   const noPresence: readonly PresenceEvent[] = Object.freeze([]);
   let presence = noPresence;
   const happened = (event: PresenceEvent) => (presence = Object.freeze([...presence, Object.freeze(event)]));
-  // Whether the lane a rival's lane line `own` keeps at route station `s` is a lane of the road drivers drive there.
-  const onRoad = (c: Competitor, own: DrivingLine, s: number) =>
-    laneField.roadLanes(s, c.actor.model.compiledVehicle.footprint).includes(own.lane!(s));
+  // Whether the lane a lane line `own` keeps at route station `s` is a lane of the road drivers drive there, for a
+  // vehicle `vehicle` wide.
+  const onRoad = (own: DrivingLine, s: number, vehicle: number) =>
+    laneField.roadLanes(s, vehicle).includes(own.lane!(s));
   // A rival leaves the run, for good.
   const quit = (c: Competitor) => {
     c.standing = { kind: 'left' };
-    road.leave(c.body);
+    become(c, null);
   };
   // The parting at route station `fork`: the Section before it, the road not taken there and the side it lies on.
   const partingAt = (fork: number) => {
@@ -205,7 +216,7 @@ export function createRaceField(options: {
   // A rival coming first to the parting it leaves at has gone by the road not taken (K, 2026-12-02): off the side of the
   // road's middle taken, it goes on along that road (`onWay`) at the speed it had, out of contact; still on it, it leaves
   // the run there.
-  const part = (c: Competitor, fork: number) => {
+  const part = (c: PresentCompetitor, fork: number) => {
     const { speed, course } = c.actor.vehicle;
     const { s, l } = course;
     const { way, notTaken } = partingAt(fork);
@@ -220,7 +231,7 @@ export function createRaceField(options: {
   // parting within its driver's lookahead: where the road not taken's middle begins, of the lanes at the Section's end
   // there for its vehicle (`roomy`) on the side not taken of their middle, the nearest to it. Null for none, or no such
   // parting so near.
-  const exitLane = (c: Competitor, s: number): number | null => {
+  const exitLane = (c: PresentCompetitor, s: number): number | null => {
     const { leavesAt } = c.entry;
     if (leavesAt === null || leavesAt - s > PLANNED_DRIVER.lookahead) return null;
     const { before, way, notTaken } = partingAt(leavesAt);
@@ -242,14 +253,14 @@ export function createRaceField(options: {
   // The line a rival takes where it is: on a road drivers do not drive, a road coming in, it keeps its lane; else the
   // lane to the parting it leaves at, held to just short of it, the seam it ends at, which the lane need not cross; else
   // the racing line.
-  const head = (c: Competitor) => {
+  const head = (c: PresentCompetitor) => {
     const driving = c.body.driving!;
     const { line, driver } = driving;
     const { s, l } = c.actor.vehicle.course;
-    if (line.lane && !onRoad(c, line, s)) return;
+    if (line.lane && !onRoad(line, s, c.actor.model.compiledVehicle.footprint)) return;
     const exit = exitLane(c, s);
     if (exit === null) {
-      if (line.lane) takeLine(driving, laneField.racingLine, s, l);
+      if (line.lane) takeLine(driving, racingLine, s, l);
     } else if (line.lane?.(s) !== exit)
       takeLine(driving, laneLineOf(laneField, driver, exit, s, c.entry.leavesAt! - 0.01), s, l);
   };
@@ -258,7 +269,7 @@ export function createRaceField(options: {
   // parting its plan names (`leavesAt`, K, 2026-12-07 and 2026-12-20) it leaves in that very step: the player first, at
   // once wherever it is, else by the road not taken (`part`). One naming none drives through its last stage, and once the
   // player has passed that it leaves out of view.
-  const driveOn = (c: Competitor, standing: DrivingStanding, stage: number) => {
+  const driveOn = (c: PresentCompetitor, standing: DrivingStanding, stage: number) => {
     const { stages, leavesAt } = c.entry;
     if (!stages) return;
     const playerS = player.actor.vehicle.course.s;
@@ -291,25 +302,25 @@ export function createRaceField(options: {
     const s = playerS + appears.offset;
     if (Math.max(playerS, s) >= appears.closing) return quit(c);
     if (stage < stages!.first || s < appears.opening) return;
-    const { model } = c.actor,
-      { driver } = c.body.driving!;
+    const { driver } = c.pacing!,
+      { model } = driver,
+      { footprint } = model.compiledVehicle;
     // While it waits its lane goes on with the player.
     const own = lane ?? laneLineOf(laneField, driver, appears.lane, appears.from);
     c.standing = { kind: 'waiting', lane: own };
-    const l = laneField.laneCentre(s, own.lane!(s), model.compiledVehicle.footprint);
+    const l = laneField.laneCentre(s, own.lane!(s), footprint);
     if (l === null || own.at(s) !== l || !placement.open(model, s, l)) return;
-    const line = onRoad(c, own, s) ? laneField.racingLine : own;
+    const line = onRoad(own, s, footprint) ? racingLine : own;
     const speed = player.actor.vehicle.speed + APPEARANCE_CLOSING;
     const initialSpeed = laneDriving.appearanceSpeed(model, s, l, line, driver, speed);
     if (initialSpeed === null) return;
-    setOut(c, line, s, l, initialSpeed);
-    c.tally = createRaceTally(lines, c.actor.vehicle.course, null);
+    become(c, embody(c.entry, driver, line, { s, l, initialSpeed }));
+    c.tally = createRaceTally(lines, { s, l }, null);
     c.standing = drivingFrom(s);
-    road.enter(c.body);
     happened({ competitorId: c.id, kind: 'join' });
   };
   // Whether a point has room to enter the window where it is.
-  const mayEnter = ({ body }: Competitor) => {
+  const mayEnter = ({ body }: PresentCompetitor) => {
     const { s, l } = body.vehicle.course;
     return !placement.occupied(body.model, s, l) && laneDriving.mayEnter(body);
   };
@@ -339,19 +350,11 @@ export function createRaceField(options: {
       const s = chaseS();
       chase.readySteps += 1;
       if (s < runtime.route.start) return false;
-      const { body, entry } = chaser;
-      if (chaser.standing.kind === 'waiting') {
-        takeLine(
-          body.driving!,
-          laneField.racingLine,
-          chase.passS,
-          slotPosition({ at: playerSlot.at, l: entry.passes! }).l,
-        );
-        chaser.standing = { kind: 'approaching' };
-        road.enter(body);
-      }
-      const l = drivenLateral(body.driving!, s);
-      setDown(chaser, s, l, chase.speed);
+      // It drives from where it passes the player: until then its place along the road at its offset there is given it.
+      const passing = slotPosition({ at: playerSlot.at, l: chaser.entry.passes! }).l;
+      const l = racingLine.at(s) + passing - racingLine.at(chase.passS);
+      chaser.standing = { kind: 'approaching' };
+      become(chaser, embody(chaser.entry, chaser.pacing!.driver, racingLine, { s, l, initialSpeed: chase.speed }));
       if (s < player.actor.vehicle.course.s) return false;
       chaser.standing = drivingFrom(s);
       return true;
@@ -363,14 +366,14 @@ export function createRaceField(options: {
      * as traffic appears (Stage LW addendum 1): at the point's place and lateral, unless that lies on another vehicle's
      * footprint, one on its way holds its plan back or a driver behind could not keep behind it (`mayEnter`), then
      * drives its vehicle. Until it can enter it goes on as a point and tries again at every step. Either way it is set
-     * out anew (`setOut`) from its place and speed, a point on its line: no explosion, protection, gear or driver's
+     * out anew (`embody`) from its place and speed, a point on its line: no explosion, protection, gear or driver's
      * memory goes with it over the window's end. A finished rival outside the window leaves the run, its place in the
      * ranking kept.
      */
     settle() {
       for (const c of rivals) {
         const { standing } = c;
-        if (standing.kind !== 'driving') continue;
+        if (standing.kind !== 'driving' || !isPresent(c)) continue;
         const { course, speed } = c.actor.vehicle;
         const { line } = c.body.driving!;
         const outside = !live(course.s);
@@ -380,10 +383,9 @@ export function createRaceField(options: {
           continue;
         }
         if (outside === standing.point || (standing.point && !mayEnter(c))) continue;
-        setOut(c, line, course.s, outside ? line.at(course.s) : course.l, speed);
+        const at = { s: course.s, l: outside ? line.at(course.s) : course.l, initialSpeed: speed };
+        become(c, embody(c.entry, c.pacing!.driver, line, at), !outside);
         c.standing = { ...standing, point: outside };
-        if (outside) road.leave(c.body);
-        else road.enter(c.body);
       }
     },
     /**
@@ -397,6 +399,7 @@ export function createRaceField(options: {
       if (status !== 'RUNNING') return;
       for (const c of rivals) {
         const { standing } = c;
+        if (!isPresent(c)) continue;
         if (standing.kind === 'driving') driveOn(c, standing, stage);
         else if (standing.kind === 'onWay') {
           // One gone on along a road not taken leaves at that road's end or out of view.

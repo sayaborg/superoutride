@@ -217,13 +217,16 @@ function drive(run, policy, observers) {
     reached = false;
   while (ticks < maxTicks && !reached) {
     const tick = ticks++;
-    const previous = competitors.map((c) => ({
-      actor: c.actor,
-      x: c.actor.vehicle.x,
-      z: c.actor.vehicle.z,
-      s: c.actor.vehicle.course.s,
-      recoveries: c.actor.recovery.recoveries,
-    }));
+    const previous = competitors.map(
+      (c) =>
+        c.present && {
+          actor: c.actor,
+          x: c.actor.vehicle.x,
+          z: c.actor.vehicle.z,
+          s: c.actor.vehicle.course.s,
+          recoveries: c.actor.recovery.recoveries,
+        },
+    );
     const held = race.outcome.status === 'READY';
     const shiftBefore = vehicle.powertrain.shift.sequence;
     const step = race.advance(held ? idle : policy.input(run));

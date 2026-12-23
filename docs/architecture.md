@@ -946,7 +946,7 @@ throttle and brake actuators, and the share of each station's requested pedal br
 apply, the handbrake's apart, 1 without a request), powertrain
 observations including the selected gear, the fuel-cut latch and the race's simulation seconds at the latest shift,
 and tire observations)
-and never vehicle state or a model. The race copies them at the end of every advance, including held READY steps,
+and never vehicle state or a model. The race copies those of the vehicles on the resident window at the end of every advance, including held READY steps,
 once at creation and after a manual recovery. They are borrowed: the race overwrites the same objects on the next
 advance, so consumers read them before then. Display, the camera and audio read only these observations. `observe()` returns the player's observation and those of rivals and,
 in a separate list, of traffic on the resident window, the one residency decision; displays draw and voice rivals and
@@ -970,7 +970,8 @@ Four modules own a step's parts, and `createCourseRace` composes them and holds 
 
 1. The field (`race-field.ts`), who is in the run, settles who is on the road: a CHASE rival coming, and the rivals
    crossing the live window's ends. Where a competitor stands is one value, which the field alone replaces, whole
-   (`CompetitorStanding`); the one list of the vehicles on the road changes only as a vehicle enters or leaves, so one
+   (`CompetitorStanding`); one waiting or gone has no vehicle, its mechanics and its driver's workspace made as it comes
+   on the road; the one list of the vehicles on the road changes only as a vehicle enters or leaves, so one
    placed is seen by the next placement of the same step.
 2. The driving (`race-driving.ts`), which alone moves vehicles, takes the contact forces from the state at the step's
    start, then moves each vehicle with its recovery, then the standing objects. The player's input drives its vehicle

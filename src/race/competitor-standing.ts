@@ -45,9 +45,6 @@ export const drivingFrom = (s: number): DrivingStanding => ({
   forkAfter: s,
 });
 
-/** Whether one standing so is in the run: else it is never moved, ranked, judged, drawn or voiced. */
-export const inRun = ({ kind }: CompetitorStanding): boolean => kind !== 'waiting' && kind !== 'left';
-
 /** The Route station a way ends at. */
 export const wayEnd = (way: WayOff): number => way.start + way.road.end;
 

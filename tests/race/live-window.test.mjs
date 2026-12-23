@@ -66,7 +66,7 @@ async function run({ rivals = 0, laps = 9, kmh = null, driveSeconds, seconds, se
   for (let tick = 0; tick * SIM_DT < seconds; tick++) {
     race.advance(tick * SIM_DT < driveSeconds ? null : brake);
     each(race, tick, scene);
-    for (const c of [race.player, ...race.rivals]) digest.update(JSON.stringify(c.actor.vehicle));
+    for (const c of [race.player, ...race.rivals]) digest.update(JSON.stringify(c.actor?.vehicle ?? null));
     for (const t of race.traffic) digest.update(JSON.stringify([t.id, t.vehicle]));
   }
   return digest.digest('hex');
@@ -235,15 +235,15 @@ test('a rival that has finished leaves the run outside the window, its rank kept
       if (rival.tally.finishSeconds === null) return;
       finished ??= rival.tally.finishSeconds;
       assert.deepEqual([rival.tally.finishSeconds, race.standing.rank], [finished, 2]);
-      const off = Math.abs(rival.actor.vehicle.course.s - race.player.actor.vehicle.course.s);
       if (rival.present) {
+        const off = Math.abs(rival.actor.vehicle.course.s - race.player.actor.vehicle.course.s);
         assert.ok(off <= WINDOW + 2, `present ${off} m off`);
         assert.equal(race.opponent.id, rival.id);
         return;
       }
-      left ??= { tick, s: rival.actor.vehicle.course.s };
-      // It moves no more, and the road held is the player's own.
-      assert.equal(rival.actor.vehicle.course.s, left.s);
+      // It has no vehicle any more, and the road held is the player's own.
+      left ??= tick;
+      assert.equal(rival.body, null);
       assert.equal(race.opponent, null);
       assert.equal(race.observe().rivals.length, 0);
     },

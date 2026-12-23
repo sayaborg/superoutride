@@ -56,8 +56,8 @@ export function replayTrace({ race, scene, puffs, competitors }) {
         const next = c.progress.next?.s ?? (c.progress.status === 'FINISHED' ? null : undefined);
         digest.update(
           JSON.stringify([
-            c.actor.vehicle,
-            c.actor.recovery,
+            c.actor?.vehicle ?? null,
+            c.actor?.recovery ?? null,
             c.progress.s,
             next ?? null,
             c.progress.acceptedFinishCount,
@@ -108,15 +108,14 @@ export function stepInvariants({ race, scene, puffs, competitors }) {
       assert.ok(puffs.count <= PUFF_LIMIT, 'more puffs than the limit');
       maxPuffs = Math.max(maxPuffs, puffs.count);
       for (const [index, c] of competitors.entries()) {
-        const v = c.actor.vehicle;
-        finiteState(v, c.id);
-        finiteState(c.actor.recovery, `${c.id}.recovery`);
-        if (
-          c.actor === previous[index].actor &&
-          !c.body.recovered &&
-          Math.hypot(v.x - previous[index].x, v.z - previous[index].z) > MAXIMUM_VEHICLE_SPEED * SIM_DT
-        )
-          assert.fail(`${c.id}: jumped at tick ${tick}: ${previous[index].s} -> ${v.course.s} m`);
+        if (c.present) {
+          const v = c.actor.vehicle;
+          finiteState(v, c.id);
+          finiteState(c.actor.recovery, `${c.id}.recovery`);
+          const { actor, x, z, s } = previous[index] || {};
+          if (c.actor === actor && !c.body.recovered && Math.hypot(v.x - x, v.z - z) > MAXIMUM_VEHICLE_SPEED * SIM_DT)
+            assert.fail(`${c.id}: jumped at tick ${tick}: ${s} -> ${v.course.s} m`);
+        }
         const next = c.progress.next?.s ?? (c.progress.status === 'FINISHED' ? Infinity : progress[index].next);
         assert.ok(next >= progress[index].next, `${c.id}: accepted crossing regressed at tick ${tick}`);
         assert.ok(c.progress.acceptedFinishCount >= progress[index].finishes, `${c.id}: finish count regressed`);
@@ -168,7 +167,7 @@ export function courseLimits({ race, vehicle, competitors }, policy) {
         if (id === race.player.id) evidence.limitContact ??= tick;
         else evidence.otherContacts[id] ??= tick;
       for (const v of [
-        ...race.rivals.map((c) => ({ id: c.id, recovery: c.actor.recovery })),
+        ...race.rivals.filter((c) => c.present).map((c) => ({ id: c.id, recovery: c.actor.recovery })),
         ...race.traffic.map((t) => ({ id: t.id, recovery: t.step.state })),
       ])
         if (v.recovery.recoveries > 0) evidence.otherRecoveries[v.id] = v.recovery.recoveries;

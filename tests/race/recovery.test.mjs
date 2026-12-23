@@ -480,16 +480,16 @@ test('a driver whose vehicle stands 2 s asks for the player’s manual recovery'
 });
 
 /**
- * Moves `body` along the road each step as `path(step)` gives it, a route station offset from Sector 2's start at a
+ * Moves the competitor `c` along the road each step as `path(step)` gives it, a route station offset from Sector 2's start at a
  * speed along the road (moving it there, not driving it), for `steps` steps; the safety net counts after each.
  */
-function driveAlong(race, scene, body, steps, path) {
+function driveAlong(race, scene, c, steps, path) {
   let behind = 0;
-  for (let step = 0; step < steps && !body.actor.recovery.recoveries; step++) {
+  for (let step = 0; step < steps && !c.actor.recovery.recoveries; step++) {
     const { offset, speed } = path(step);
-    place(scene, body, sector2(scene, offset), lane('a'), { speed });
+    place(scene, c.body, sector2(scene, offset), lane('a'), { speed });
     race.advance(braked);
-    behind = Math.max(behind, body.driving?.net.behind ?? 0);
+    behind = Math.max(behind, c.body.driving?.net.behind ?? 0);
   }
   return behind;
 }
@@ -499,7 +499,7 @@ test('a driver whose vehicle goes on backwards asks for recovery once it has not
   const { race, scene } = await run({ rivals: 1, progressSeconds: 1 });
   const rival = race.rivals[0];
   const steps = Math.round(1 / SIM_DT);
-  const behind = driveAlong(race, scene, rival.body, 10 * steps, (k) => ({ offset: 100 - 0.05 * k, speed: -3 }));
+  const behind = driveAlong(race, scene, rival, 10 * steps, (k) => ({ offset: 100 - 0.05 * k, speed: -3 }));
   assert.equal(rival.actor.recovery.recoveries, 1);
   assert.equal(rival.actor.recovery.lastReason, 'manual');
   // It asked on its 60th step behind the farthest station it reached, its first; then its counts start again.
@@ -514,7 +514,7 @@ test('a driver whose vehicle goes back and then on past where it had been asks f
   // 50 steps backwards, 2.5 m, then on at 0.5 m a step: it passes its farthest station in its 56th step.
   const back = (k) => ({ offset: 100 - 0.05 * k, speed: -3 });
   const on = (k) => ({ offset: 97.5 + 0.5 * (k - 50), speed: 30 });
-  const behind = driveAlong(race, scene, rival.body, 300, (k) => (k < 50 ? back(k) : on(k)));
+  const behind = driveAlong(race, scene, rival, 300, (k) => (k < 50 ? back(k) : on(k)));
   assert.equal(rival.actor.recovery.recoveries, 0);
   assert.ok(behind < Math.round(1 / SIM_DT), `${behind} steps behind`);
 });
@@ -522,7 +522,7 @@ test('a driver whose vehicle goes back and then on past where it had been asks f
 test('the player driving its own vehicle backwards is no driver: nothing asks for its recovery', async () => {
   const { race, scene, actor } = await run({ progressSeconds: 1 });
   assert.equal(race.player.body.driving, null);
-  driveAlong(race, scene, race.player.body, 10 * Math.round(1 / SIM_DT), (k) => ({
+  driveAlong(race, scene, race.player, 10 * Math.round(1 / SIM_DT), (k) => ({
     offset: 100 - 0.05 * k,
     speed: -3,
   }));
