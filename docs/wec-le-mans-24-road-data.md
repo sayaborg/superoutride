@@ -92,7 +92,8 @@ they are read as the ROMs' arrangement, not as encryption (K, 2026-12-11;
   colours neither the body's ([Kerbs](original-road-data.md#kerbs)), and its track `ASPHALT`; the ground beyond its edges is pen 7's colour, its
   material by its day colour ([The ground beside the road](original-road-data.md#the-ground-beside-the-road)).
 - **Its stripes.** A row's colours are the second set where its road position's bit 9 is set (S 0x50F0): its stripes'
-  period is 1,024 positions, 15.17 m, counted from the course's line.
+  period is 1,024 positions, 15.17 m, counted from position 0 of each lap: the road position is the lap's own (M 0x8714
+  to 0x8738), so they begin again there, 256 positions (3.79 m) past the line.
 - **Its car's limit.** The main program holds the player's lateral within ±0x180 (M 0x91A2) and gives the sub program
   0x120/256 of it (M 0x91D8); the sub program moves its rows' road by the lateral times 512/65,536 a row, adding up from
   the horizon over its 112 rows (S 0x1530), so its nearest row, line 255, by 378 pixels at the limit: 11.286 m either

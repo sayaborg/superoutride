@@ -192,6 +192,11 @@ export function wecLeMans24Race(inputs: RaceInputs) {
     left: micrometre(band.left),
     right: micrometre(band.right),
   }));
+  // Its laps' stations, from each one's position 0: the original's road position, which its stripes go by, begins again.
+  const laps = Array.from({ length: Math.floor(end / LAP) + 1 }, (_, k) => ({
+    from: station(k * LAP),
+    to: station((k + 1) * LAP),
+  }));
   // Its sky turns with its road from its line's heading, its original's 0.
   const lineHeading = path.pose(station(LINE)).heading;
   const laid = layRoad({
@@ -231,7 +236,7 @@ export function wecLeMans24Race(inputs: RaceInputs) {
         centerLateral: micrometre(-half / 2) as CourseLateralLine,
         linkLane: 'a',
         strips: [
-          // Beyond its picture's edges, its ground's colour; then its bands, striped from its lap's start.
+          // Beyond its picture's edges, its ground's colour; then its bands, striped from each lap's start.
           ...within.flatMap((t) =>
             [-1, 1].map((side) =>
               stripElement(
@@ -245,16 +250,18 @@ export function wecLeMans24Race(inputs: RaceInputs) {
             ),
           ),
           ...bandParts.flatMap(({ band, left, right }, k) =>
-            partedStrips(
-              colors,
-              (set) => set.crossSection.bands[k]!.colors,
-              null,
-              inputs.period * metres,
-              station(LAP),
-              from,
-              to,
-              bandMaterial(band, k, bandParts.length, groundAt(limits, k === 0 ? -1 : 1, from)),
-              (a, b, color, m) => stripElement(positionAt(a), positionAt(b), left, right, color, m),
+            laps.flatMap((lap) =>
+              partedStrips(
+                colors,
+                (set) => set.crossSection.bands[k]!.colors,
+                null,
+                inputs.period * metres,
+                lap.from,
+                Math.max(from, lap.from),
+                Math.min(to, lap.to),
+                bandMaterial(band, k, bandParts.length, groundAt(limits, k === 0 ? -1 : 1, from)),
+                (a, b, color, m) => stripElement(positionAt(a), positionAt(b), left, right, color, m),
+              ),
             ),
           ),
         ],

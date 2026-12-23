@@ -94,7 +94,9 @@ export function layBoardCourse(stage: BoardStage) {
   // Laid on back for its grid and the camera behind its rearmost slot.
   const back = Math.ceil(gridReach(lanes.stand(0)) + cameraDistance(CAMERA_DEFINITION));
   const station = (p: number) => back + p * unit;
-  const positionOf = (s: number) => (s - back) / unit;
+  // A cut's position is the original's whole one, where a road may jump back: a station's quotient can fall beside it.
+  const cutAt = new Map(pictures.sectionCuts.map((p) => [station(p), p]));
+  const positionOf = (s: number) => cutAt.get(s) ?? (s - back) / unit;
   const board: LaidBoard = { stage, road, streets, pictures, back, station, positionOf };
   const pieces = planPieces(road, back, unit);
   const path = new CoursePath(pieces);

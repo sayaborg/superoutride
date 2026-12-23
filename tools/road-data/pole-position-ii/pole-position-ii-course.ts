@@ -86,7 +86,7 @@ import { courseOnModel, type LapInputs } from '../shared/model-lap.js';
 import { polePositionIIAccount } from './pole-position-ii-account.js';
 
 /** The conversion's version, recorded in the specification beside the courses it wrote. */
-export const POLE_POSITION_II_CONVERSION_VERSION = 32;
+export const POLE_POSITION_II_CONVERSION_VERSION = 33;
 
 /**
  * Where the sky faces: the background's column at the screen's middle at GO, its scroll 0 there (the second program's
