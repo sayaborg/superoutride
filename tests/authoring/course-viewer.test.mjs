@@ -6,9 +6,13 @@ import { attachFlyControls, cameraBasis, eachFrame, moveCamera } from '../../too
 import { createDrive } from '../../tools/course-viewer/viewer-drive.ts';
 import { layOutCourse, sectionPoint } from '../../tools/course-viewer/viewer-layout.ts';
 import { buildLanes, buildLimitCurtains } from '../../tools/course-viewer/viewer-overlays.ts';
+import { buildBoards } from '../../tools/course-viewer/viewer-boards.ts';
 import { buildGround, rgb555Bytes } from '../../tools/course-viewer/viewer-surfaces.ts';
 import { pickBoard } from '../../tools/course-viewer/viewer-pick.ts';
 import { readDeliveredContent } from '../../tools/node/read-content.ts';
+import { extendedColumn } from '../../src/image/sprite.js';
+import { requireLoaded } from '../../src/content/content-load-error.js';
+import { readCourseDocumentBytes } from '../../src/course/course-document.js';
 import { courseBoundaryAt } from '../../src/course/course-boundaries.js';
 import { loadDeliveredCourse } from '../../src/content/load-delivered-course.js';
 import { loadSurfaceMaterials } from '../../src/content/surface-material-catalog.js';
@@ -320,4 +324,42 @@ test("the ground is colored as the game draws it on both sides of where two of i
       const color = l < 5 - s / 10 ? RED : l < 1.7 ? GREEN : BLUE;
       assert.deepEqual(drawn(point[0], point[2]), rgb555Bytes(color), `${s} m, ${l} m across`);
     }
+});
+
+test('a picture continuing sideways is one board more a side however far the ground is drawn, its columns as the game repeats them', async () => {
+  const course = layOutCourse(await loadDeliveredCourse(content, 'tsukuba', materials));
+  const document = requireLoaded(readCourseDocumentBytes(await content.bytes('course', 'tsukuba')));
+  const [near, far] = [20, 1000].map((width) => buildBoards(course, document, width).records);
+  const reach = ({ quads }) => Math.max(...quads.flatMap(({ texels }) => texels.map(Math.abs)));
+  let [widened, picked] = [0, 0];
+  far.forEach((record, i) => {
+    assert.equal(record.quads.length, near[i].quads.length);
+    if (reach(record) > reach(near[i])) widened++;
+    const { image } = record;
+    const [level] = image.levels;
+    // Where a ray meets the continuation, it meets the picture there just where the column the game reads is opaque.
+    for (const quad of record.quads.filter(({ mesh, lying }) => mesh === 'bandStanding' && !lying).slice(0, 1)) {
+      const [u0, , u1, , , v1] = quad.texels;
+      for (const u of [u0 + 0.25, Math.floor((u0 + u1) / 2) + 0.5, u1 - 0.25])
+        for (const v of [0.5, Math.floor(v1 / 2) + 0.5]) {
+          const at = [0, 1, 2].map((c) => {
+            const [a, b, d] = [quad.corners[c], quad.corners[3 + c], quad.corners[6 + c]];
+            return a + ((b - a) * (u - u0)) / (u1 - u0) + ((d - a) * v) / v1;
+          });
+          const [a, b] = [quad.corners.slice(0, 3), quad.corners.slice(3, 6)];
+          const length = Math.hypot(b[0] - a[0], b[2] - a[2]);
+          const normal = [(b[2] - a[2]) / length, 0, -(b[0] - a[0]) / length];
+          const origin = at.map((value, c) => value - normal[c]);
+          const column = extendedColumn(Math.floor(u), level.width, image.extend);
+          const opaque = level.pattern.indexAt(Math.floor(v) * level.width + column) !== 0;
+          assert.equal(
+            pickBoard([record], origin, normal, 1, (one) => one === quad) !== null,
+            opaque,
+            `${image.name}, ${u}`,
+          );
+          picked++;
+        }
+    }
+  });
+  assert.ok(widened > 0 && picked > 0, `${widened} wider, ${picked} rays`);
 });

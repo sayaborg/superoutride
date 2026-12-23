@@ -451,7 +451,8 @@ out vec2 vTexel;
 out vec3 vWorld;
 out vec3 vLie;
 flat out ivec4 vFrame;
-flat out ivec2 vPalette;
+// Its atlas page and palette row, and how many columns it repeats beyond its left and its right.
+flat out ivec4 vPicture;
 out float vFacing;
 out vec4 vTint;
 out float vDistance;
@@ -465,7 +466,7 @@ void main() {
   uvec4 size = texelFetch(uFrameTable, ivec2(1, int(aIds.x)), 0);
   vTexel = aTexel;
   vFrame = ivec4(place.xy, size.xy);
-  vPalette = ivec2(int(place.z), int(aIds.y));
+  vPicture = ivec4(int(place.z), int(aIds.y), size.zw);
   vFacing = dot(aFacing, uEye - position);
   vTint = aTint;
   vWorld = position;
@@ -473,26 +474,39 @@ void main() {
   gl_Position = uProjection * eye;
 }`;
 
+/**
+ * The palette index of a board's picture at this point: its column as it continues sideways (`extendedColumn`), its
+ * outermost columns repeated beyond a side that does, held within the picture elsewhere.
+ */
+const PICTURE_GLSL = `
+uniform usampler2DArray uAtlas;
+in vec2 vTexel;
+flat in ivec4 vFrame;
+flat in ivec4 vPicture;
+uint pictureIndex() {
+  ivec2 size = vFrame.zw, texel = ivec2(floor(vTexel));
+  int left = vPicture.z, right = vPicture.w;
+  if (texel.x < 0 && left > 0) texel.x = left - 1 - (-1 - texel.x) % left;
+  if (texel.x >= size.x && right > 0) texel.x = size.x - right + (texel.x - size.x) % right;
+  return texelFetch(uAtlas, ivec3(vFrame.xy + clamp(texel, ivec2(0), size - 1), vPicture.x), 0).r;
+}`;
+
 const BOARD_FRAGMENT = `#version 300 es
 precision highp float;
 precision highp usampler2DArray;
 ${DEPTH_GLSL}
 ${SHADE_GLSL}
-uniform usampler2DArray uAtlas;
+${PICTURE_GLSL}
 uniform sampler2D uPalettes;
 uniform float uTint;
-in vec2 vTexel;
-flat in ivec4 vFrame;
-flat in ivec2 vPalette;
 in float vFacing;
 in vec4 vTint;
 in vec3 vLie;
 out vec4 outColor;
 void main() {
-  ivec2 texel = vFrame.xy + clamp(ivec2(floor(vTexel)), ivec2(0), vFrame.zw - 1);
-  uint index = texelFetch(uAtlas, ivec3(texel, vPalette.x), 0).r;
+  uint index = pictureIndex();
   if (index == 0u) discard;
-  vec4 color = texelFetch(uPalettes, ivec2(int(index), vPalette.y), 0);
+  vec4 color = texelFetch(uPalettes, ivec2(int(index), vPicture.y), 0);
   if (vFacing < 0.0) color.rgb *= 0.55;
   color.rgb = mix(color.rgb, vTint.rgb, vTint.a * uTint);
   // Lit as its lying plane is, the light reaching it read off the maps from toward the sun (off its own board).
@@ -504,13 +518,9 @@ void main() {
 const BOARD_DEPTH_FRAGMENT = `#version 300 es
 precision highp float;
 precision highp usampler2DArray;
-uniform usampler2DArray uAtlas;
-in vec2 vTexel;
-flat in ivec4 vFrame;
-flat in ivec2 vPalette;
+${PICTURE_GLSL}
 void main() {
-  ivec2 texel = vFrame.xy + clamp(ivec2(floor(vTexel)), ivec2(0), vFrame.zw - 1);
-  if (texelFetch(uAtlas, ivec3(texel, vPalette.x), 0).r == 0u) discard;
+  if (pictureIndex() == 0u) discard;
 }`;
 
 /** A shadow: it halves the ground beneath its outline, once, wherever the ground shows. */
@@ -518,16 +528,12 @@ const SHADOW_FRAGMENT = `#version 300 es
 precision highp float;
 precision highp usampler2DArray;
 ${DEPTH_GLSL}
-uniform usampler2DArray uAtlas;
-in vec2 vTexel;
-flat in ivec4 vFrame;
-flat in ivec2 vPalette;
+${PICTURE_GLSL}
 in float vFacing;
 in vec4 vTint;
 out vec4 outColor;
 void main() {
-  ivec2 texel = vFrame.xy + clamp(ivec2(floor(vTexel)), ivec2(0), vFrame.zw - 1);
-  if (texelFetch(uAtlas, ivec3(texel, vPalette.x), 0).r == 0u) discard;
+  if (pictureIndex() == 0u) discard;
   outColor = vec4(0.5, 0.5, 0.5, 1.0);
   gl_FragDepth = viewDepth();
 }`;

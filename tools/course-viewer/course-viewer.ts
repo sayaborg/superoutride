@@ -1296,7 +1296,7 @@ function select(hit: { readonly record: BoardRecord; readonly lying: boolean } |
     record.image.extend
       ? `continuing ${Object.entries(record.image.extend)
           .map(([side, texels]) => `${side} by ${texels}`)
-          .join(' and ')}, ${record.copies.length - 1} repetitions`
+          .join(' and ')}`
       : '',
   ];
   const rows: [string, string][] = [
