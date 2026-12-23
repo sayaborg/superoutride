@@ -47,7 +47,6 @@ export interface ContactObservation {
   readonly q: number;
   readonly qDot: number;
   readonly normalLoad: number;
-  readonly effectiveRollingRadius: number;
   readonly tireForward: Vec3;
   readonly tireRight: Vec3;
   readonly longitudinalVelocity: number;
@@ -90,7 +89,6 @@ export function createContactWorkspace(station: CompiledContactStation) {
       q: 0,
       qDot: 0,
       normalLoad: 0,
-      effectiveRollingRadius: station.rollingRadius,
       tireForward: vector(),
       tireRight: vector(),
       longitudinalVelocity: 0,
@@ -108,18 +106,18 @@ export function createContactWorkspace(station: CompiledContactStation) {
 }
 type ContactWorkspace = ReturnType<typeof createContactWorkspace>;
 
-/** One ordinary contact solve; reusable storage changes no physical operation. */
+/** One ordinary contact solve of the workspace's station; reusable storage changes no physical operation. */
 export function deriveContactObservation(
   coordinates: PlanCoordinateReader,
   height: ProfileReader,
   surfaces: SurfaceMapReader,
   body: BodyKinematics,
-  station: CompiledContactStation,
   steerAngle: number,
   previousS: number,
   workspace: ContactWorkspace,
 ): ContactObservation {
   const { value: out, a, b, freeOffset } = workspace;
+  const { station } = out;
   add3(scale3(body.forward, station.forwardOffset, a), scale3(body.up, -station.freeReachDown, b), freeOffset);
   const reachPoint = add3(body.position, freeOffset, out.reachPoint);
   const coordinate = coordinates.locateLocal(
@@ -141,7 +139,6 @@ export function deriveContactObservation(
     scale3(WORLD_UP, 0, surface.normal);
     out.supportAvailable = out.withinReach = out.forceTransmitting = false;
     out.gap = out.q = out.qDot = out.normalLoad = 0;
-    out.effectiveRollingRadius = station.rollingRadius;
     for (const tire of out.tires) {
       tire.material = null;
       tire.tread = null;
@@ -163,9 +160,6 @@ export function deriveContactObservation(
   const qDot = withinReach ? -dot3(reachVelocity, surface.normal) : 0;
   const normalLoad = withinReach ? Math.max(0, suspensionForce(q, qDot, station.suspension)) : 0;
   sub3(reachPoint, scale3(surface.normal, gap, a), out.contactPoint);
-  out.id = station.id;
-  out.station = station;
-  out.surface = surface;
   out.supportAvailable = supportAvailable;
   out.withinReach = withinReach;
   out.forceTransmitting = normalLoad > 0;
@@ -173,7 +167,6 @@ export function deriveContactObservation(
   out.q = q;
   out.qDot = qDot;
   out.normalLoad = normalLoad;
-  out.effectiveRollingRadius = station.rollingRadius;
   readTireGround(surfaces, body, coordinate, surface, out);
   contactTireFrame(body, steerAngle, surface, reachVelocity, out, a);
   return out;
@@ -206,23 +199,13 @@ function readTireGround(
   out.rollingResistance = rolling / out.tires.length;
 }
 
-/** Output belongs to this contact's consumer. */
-export function reorientContactObservation(
-  contact: ContactObservation,
+/** Turns the contact last derived into `workspace` to `steerAngle`: its tire frame alone changes. */
+export function steerContactObservation(
   body: BodyKinematics,
   steerAngle: number,
-  workspace: ContactWorkspace,
-): ContactObservation {
-  const out = workspace.value;
-  if (out !== contact)
-    Object.assign(out, contact, {
-      wheelForward: out.wheelForward,
-      wheelAxis: out.wheelAxis,
-      tireForward: out.tireForward,
-      tireRight: out.tireRight,
-    });
-  contactTireFrame(body, steerAngle, contact.surface, contact.reachVelocity, out, workspace.a);
-  return out;
+  { value: out, a }: ContactWorkspace,
+): void {
+  contactTireFrame(body, steerAngle, out.surface, out.reachVelocity, out, a);
 }
 
 function contactTireFrame(

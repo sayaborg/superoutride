@@ -38,22 +38,28 @@ import {
   type VehicleDynamicsState,
   VEHICLE_GRAVITY,
 } from './vehicle-state.js';
-import { createContactWorkspace, deriveContactObservation, reorientContactObservation } from './vehicle-contact.js';
+import {
+  createContactWorkspace,
+  deriveContactObservation,
+  steerContactObservation,
+  type ContactObservation,
+} from './vehicle-contact.js';
 import { applySuspensionBumpStops, createBumpStopWorkspace } from './suspension-bump-stop.js';
+import { WORLD_UP, cross3, dot3, normalize3, scale3, type Vec3 } from '../../core/vector3.js';
+import { drivenWheelOmega, rollingDrivenWheelOmega } from './vehicle-definitions.js';
+import {
+  beginWheelPair,
+  createDriveTorqueBounds,
+  createWheelPairStep,
+  solveDriveTorqueBounds,
+  solveProtectedWheelPair,
+} from './torque-protection.js';
 
 /**
  * m/s: smooth the travel-direction steering angle at standstill. A value the author chose, not derived: it decides how
  * the front wheel turns at walking pace (docs/vehicle-physics.md).
  */
 const STEERING_LOW_SPEED_REGULARIZATION = 1.0;
-import { WORLD_UP, cross3, dot3, normalize3, scale3, type Vec3 } from '../../core/vector3.js';
-import { drivenWheelOmega, rollingDrivenWheelOmega } from './vehicle-definitions.js';
-import {
-  createDriveTorqueBounds,
-  solveDriveTorqueBounds,
-  solveProtectedWheelPair,
-  createProtectedWheelPairWorkspace,
-} from './torque-protection.js';
 
 /** Dynamic values and observations only; the vehicle model supplies every definition value. */
 export interface VehicleState extends VehicleDynamicsState {
@@ -291,6 +297,8 @@ export function updateVehicle(
     return;
   }
   const workspace = stepWorkspace(vehicle, model);
+  const { body, pair } = workspace;
+  const { front, rear, frontRequest, rearRequest } = pair;
   const velocityBeforeX = vehicle.velocityX,
     velocityBeforeY = vehicle.velocityY,
     velocityBeforeZ = vehicle.velocityZ;
@@ -304,28 +312,19 @@ export function updateVehicle(
   let delivered = -Infinity;
   for (let step = 0; step < VEHICLE_SUBSTEPS; step += 1) {
     updateDrivingActuators(vehicle.actuator, input, substep, model.actuator);
-    const body = vehicleBodyKinematics(vehicle, workspace.body);
-    const frontBeforeSteer = deriveContactObservation(
-      coordinates,
-      height,
-      surfaces,
-      body,
-      compiledVehicle.frontStation,
-      vehicle.frontSteerAngle,
-      vehicle.course.s,
-      workspace.front,
-    );
+    vehicleBodyKinematics(vehicle, body);
+    const { s } = vehicle.course;
+    deriveContactObservation(coordinates, height, surfaces, body, vehicle.frontSteerAngle, s, workspace.front);
+    deriveContactObservation(coordinates, height, surfaces, body, 0, s, workspace.rear);
     // The driver's input sets the front tire's pure-lateral slip at the steering utilization on the material under the
     // front wheel (unit grip where there is none), measured from the front reach point's travel direction; the lever
     // turns that direction back by the yaw rate's departure from the steady flat turn the input asks for, a part of the
     // tightest one the vehicle holds within its grip and its rack.
-    const grip = frontBeforeSteer.surface.material ? frontBeforeSteer.gripFactor : 1;
+    const grip = front.surface.material ? front.gripFactor : 1;
     // The input asks the front tire for a force at its static load (K, 2026-11-16): the part of its bound it asks
     // there is that force over the bound at the load the tire law reads now, never more than `X`.
     const { staticLoad } = compiledVehicle.frontStation.suspension;
-    const frontLoad = frontBeforeSteer.tireFrameValid
-      ? effectiveTireLoad(model.tireLoadSensitivity, frontBeforeSteer.normalLoad, staticLoad)
-      : 0;
+    const frontLoad = contactTireLoad(front, model.tireLoadSensitivity);
     const limit = steeringSlip(model, steering, grip, 1);
     const automaticMax = maxRoadWheelSteer - limit;
     const askedYawRate =
@@ -333,24 +332,14 @@ export function updateVehicle(
       fullSteeringYawRate(model, steering, grip, dot3(body.velocity, body.forward), dot3(body.velocity, body.right));
     const travelDirection = vehicleTravelDirection(
       body,
-      frontBeforeSteer.reachVelocity,
+      front.reachVelocity,
       lever * (vehicle.yawRate - askedYawRate),
       STEERING_LOW_SPEED_REGULARIZATION,
     );
     vehicle.frontSteerAngle =
       clamp(travelDirection, -automaticMax, automaticMax) +
       steeringSlip(model, steering, grip, vehicle.actuator.steering, frontLoad > 0 ? staticLoad / frontLoad : 1);
-    const front = reorientContactObservation(frontBeforeSteer, body, vehicle.frontSteerAngle, workspace.front);
-    const rear = deriveContactObservation(
-      coordinates,
-      height,
-      surfaces,
-      body,
-      compiledVehicle.rearStation,
-      0,
-      vehicle.course.s,
-      workspace.rear,
-    );
+    steerContactObservation(body, vehicle.frontSteerAngle, workspace.front);
 
     // Shifts decide by the vehicle's speed alone: each wheel's speed along its heading as it would roll without slip.
     // The engine follows the driven wheels' own speed through the clutch.
@@ -373,57 +362,16 @@ export function updateVehicle(
       handbrake ? 0 : undefined,
     );
     if (vehicle.powertrain.gear !== gearBefore) shiftAvailable = false;
-    const frontRequest = workspace.frontRequest;
-    frontRequest.omegaPrevious = vehicle.frontWheelOmega;
-    frontRequest.inertia = compiledVehicle.frontStation.wheelInertia;
-    frontRequest.rollingRadius = front.effectiveRollingRadius;
-    frontRequest.longitudinalVelocity = front.longitudinalVelocity;
-    frontRequest.lateralVelocity = front.lateralVelocity;
-    // The wheel solve reads the tire's effective load; suspension and body keep the contact's normal load.
-    frontRequest.normalLoad = front.tireFrameValid
-      ? effectiveTireLoad(
-          model.tireLoadSensitivity,
-          front.normalLoad,
-          compiledVehicle.frontStation.suspension.staticLoad,
-        )
-      : 0;
-    frontRequest.gripFactor = front.gripFactor;
-    frontRequest.characteristics = model.tires.front;
-    frontRequest.rollingResistance = front.tireFrameValid ? front.rollingResistance : 0;
-    frontRequest.driveTorque = 0;
-    frontRequest.brakeTorque = vehicle.actuator.brake * compiledVehicle.frontStation.maxBrakeTorque;
-    frontRequest.handbrakeTorque = 0;
-    frontRequest.dt = substep;
-    const rearRequest = workspace.rearRequest;
-    rearRequest.omegaPrevious = vehicle.rearWheelOmega;
-    rearRequest.inertia = compiledVehicle.rearStation.wheelInertia;
-    rearRequest.rollingRadius = rear.effectiveRollingRadius;
-    rearRequest.longitudinalVelocity = rear.longitudinalVelocity;
-    rearRequest.lateralVelocity = rear.lateralVelocity;
-    rearRequest.normalLoad = rear.tireFrameValid
-      ? effectiveTireLoad(model.tireLoadSensitivity, rear.normalLoad, compiledVehicle.rearStation.suspension.staticLoad)
-      : 0;
-    rearRequest.gripFactor = rear.gripFactor;
-    rearRequest.characteristics = model.tires.rear;
-    rearRequest.rollingResistance = rear.tireFrameValid ? rear.rollingResistance : 0;
-    rearRequest.driveTorque = 0;
-    rearRequest.brakeTorque = vehicle.actuator.brake * compiledVehicle.rearStation.maxBrakeTorque;
-    rearRequest.handbrakeTorque = handbrake ? compiledVehicle.rearStation.maxBrakeTorque : 0;
-    rearRequest.dt = substep;
+    const { brake } = vehicle.actuator;
+    writeWheelRequest(frontRequest, front, model.tireLoadSensitivity, vehicle.frontWheelOmega, brake, false);
+    writeWheelRequest(rearRequest, rear, model.tireLoadSensitivity, vehicle.rearWheelOmega, brake, handbrake);
+    beginWheelPair(pair, steering.torqueProtection, powertrainStep.coupledInertia);
 
     // The tires bound drive torque first; the bounds only limit the effective opening.
     const requestedOpening = vehicle.actuator.throttle;
     const driveTorqueBounds = solveDriveTorqueBounds(
-      compiledVehicle,
-      body,
-      front,
-      rear,
-      frontRequest,
-      rearRequest,
-      steering.torqueProtection,
+      pair,
       Math.max(0, powertrainWheelTorque(powertrainStep, boundedOpening(powertrainStep, requestedOpening))),
-      powertrainStep.coupledInertia,
-      workspace.pair,
       workspace.driveTorqueBounds,
     );
     const driveTorque = completeAutomaticPowertrain(
@@ -435,23 +383,11 @@ export function updateVehicle(
     advanceAfterfire(vehicle.powertrain, compiledVehicle.powertrain, substep);
     delivered = Math.max(delivered, driveTorque);
     // Signed drive torque, engine braking included, reaches the wheels untrimmed, the locked engine's inertia with it.
-    const resolved = solveProtectedWheelPair(
-      compiledVehicle,
-      body,
-      front,
-      rear,
-      frontRequest,
-      rearRequest,
-      steering.torqueProtection,
-      driveTorque,
-      powertrainStep.coupledInertia,
-      workspace.pair,
-    );
-    const { frontWheel, rearWheel } = resolved;
+    const { frontWheel, rearWheel, frontBrake, rearBrake, wrench } = solveProtectedWheelPair(pair, driveTorque);
     vehicle.frontWheelOmega = frontWheel.omega;
     vehicle.rearWheelOmega = rearWheel.omega;
 
-    const { force: totalForce, moment: totalMoment } = resolved.wrench;
+    const { force: totalForce, moment: totalMoment } = wrench;
 
     vehicle.velocityX += ((totalForce.x + externalForce.x) / compiledVehicle.mass) * substep;
     vehicle.velocityY += ((totalForce.y + externalForce.y) / compiledVehicle.mass) * substep;
@@ -480,8 +416,8 @@ export function updateVehicle(
       vehicle.control.throttleActuator = vehicle.actuator.throttle;
       vehicle.control.brakeActuator = vehicle.actuator.brake;
       vehicle.control.handbrake = handbrake;
-      vehicle.control.frontBrakeApplied = appliedShare(resolved.frontInput.brakeTorque, frontRequest.brakeTorque);
-      vehicle.control.rearBrakeApplied = appliedShare(resolved.rearInput.brakeTorque, rearRequest.brakeTorque);
+      vehicle.control.frontBrakeApplied = appliedShare(frontBrake, frontRequest.brakeTorque);
+      vehicle.control.rearBrakeApplied = appliedShare(rearBrake, rearRequest.brakeTorque);
       vehicle.control.driveTorque = delivered;
       recordVehicleTireObservation(vehicle.tires, front, frontWheel, rear, rearWheel);
     }
@@ -490,10 +426,34 @@ export function updateVehicle(
   velocityDelta.x = vehicle.velocityX - velocityBeforeX;
   velocityDelta.y = vehicle.velocityY - velocityBeforeY;
   velocityDelta.z = vehicle.velocityZ - velocityBeforeZ;
-  const finalBody = vehicleBodyKinematics(vehicle, workspace.body);
-  vehicle.longitudinalAcceleration = dot3(velocityDelta, finalBody.forward) / model.step;
-  vehicle.lateralAcceleration = dot3(velocityDelta, finalBody.right) / model.step;
+  vehicleBodyKinematics(vehicle, body);
+  vehicle.longitudinalAcceleration = dot3(velocityDelta, body.forward) / model.step;
+  vehicle.lateralAcceleration = dot3(velocityDelta, body.right) / model.step;
   publishVehicleRenderY(vehicle, model);
+}
+
+/** The load the tire law reads of a contact, of which suspension and body keep the normal load: 0 without a tire frame. */
+const contactTireLoad = ({ tireFrameValid, normalLoad, station }: ContactObservation, sensitivity: number): number =>
+  tireFrameValid ? effectiveTireLoad(sensitivity, normalLoad, station.suspension.staticLoad) : 0;
+
+/** Writes to `request` what a substep changes of one wheel's: its speed, its contact and the brakes asked of it. */
+function writeWheelRequest(
+  request: Writable<WheelSolveInput>,
+  contact: ContactObservation,
+  tireLoadSensitivity: number,
+  omega: number,
+  brake: number,
+  handbrake: boolean,
+): void {
+  const { maxBrakeTorque } = contact.station;
+  request.omegaPrevious = omega;
+  request.longitudinalVelocity = contact.longitudinalVelocity;
+  request.lateralVelocity = contact.lateralVelocity;
+  request.normalLoad = contactTireLoad(contact, tireLoadSensitivity);
+  request.gripFactor = contact.gripFactor;
+  request.rollingResistance = contact.tireFrameValid ? contact.rollingResistance : 0;
+  request.brakeTorque = brake * maxBrakeTorque;
+  request.handbrakeTorque = handbrake ? maxBrakeTorque : 0;
 }
 
 /** The share of a requested brake torque that is applied; 1 without a request. */
@@ -631,43 +591,54 @@ export function vehicleBodyKinematics(
 }
 
 const stepWorkspaces = new WeakMap<HeldVehicleState, ReturnType<typeof createStepWorkspace>>();
+/** A vehicle's own workspace for `model`: made again when another model drives it. */
 function stepWorkspace(vehicle: HeldVehicleState, model: VehicleModel) {
   let workspace = stepWorkspaces.get(vehicle);
-  if (!workspace) {
+  if (workspace?.model !== model) {
     workspace = createStepWorkspace(model);
     stepWorkspaces.set(vehicle, workspace);
   }
   return workspace;
 }
 function createStepWorkspace(model: VehicleModel) {
-  const front = createContactWorkspace(model.compiledVehicle.frontStation),
-    rear = createContactWorkspace(model.compiledVehicle.rearStation);
-  const request = (characteristics: WheelSolveInput['characteristics']): Writable<WheelSolveInput> => ({
+  const { compiledVehicle, tires, substep } = model;
+  const { frontStation, rearStation } = compiledVehicle;
+  const front = createContactWorkspace(frontStation),
+    rear = createContactWorkspace(rearStation),
+    body = createBodyKinematicsWorkspace();
+  const request = (
+    { wheelInertia, rollingRadius }: typeof frontStation,
+    characteristics: WheelSolveInput['characteristics'],
+  ): Writable<WheelSolveInput> => ({
     omegaPrevious: 0,
-    inertia: 1,
-    rollingRadius: 1,
+    inertia: wheelInertia,
+    rollingRadius,
     longitudinalVelocity: 0,
     lateralVelocity: 0,
     normalLoad: 0,
     gripFactor: 0,
+    characteristics,
     rollingResistance: 0,
-    driveTorque: 0,
     brakeTorque: 0,
     handbrakeTorque: 0,
-    dt: 1,
-    characteristics,
+    dt: substep,
   });
-  const frontRequest = request(model.tires.front),
-    rearRequest = request(model.tires.rear);
   return {
+    model,
     projection: createPlanProjectionWorkspace(),
     velocityDelta: { x: 0, y: 0, z: 0 },
-    body: createBodyKinematicsWorkspace(),
+    body,
     front,
     rear,
-    frontRequest,
-    rearRequest,
-    pair: createProtectedWheelPairWorkspace(frontRequest, rearRequest),
+    pair: createWheelPairStep(
+      compiledVehicle,
+      body,
+      front.value,
+      rear.value,
+      request(frontStation, tires.front),
+      request(rearStation, tires.rear),
+      model.torqueProtection,
+    ),
     powertrain: createPowertrainStep(),
     driveTorqueBounds: createDriveTorqueBounds(),
     bumpStop: createBumpStopWorkspace(),

@@ -52,3 +52,26 @@ test('each tire observes the ground it stood on and the mass it pushed aside the
     assert.ok(Math.abs(left.pushedMass / mass - 1) < 0.01, `${left.pushedMass} of ${mass} kg/s`);
   }
 });
+
+// DEV's tuning drives a standing vehicle by another model from one step to the next.
+test('a vehicle driven by another model stands on that model’s tires', () => {
+  const entry = definitions.vehicles.find((v) => v.compiledVehicle.id === 'TESTAROSSA');
+  const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
+  const { compiledVehicle } = model;
+  const track = 1;
+  const frontStation = { ...compiledVehicle.frontStation, track };
+  const narrow = { ...model, compiledVehicle: { ...compiledVehicle, frontStation } };
+  const steering = driverSteering(createSteeringRule('center', 1), model, { drive: false, brake: false });
+  const world = flatWorld();
+  const car = createVehicle(model, world, { s: 10, l: 0, initialSpeed: 30 });
+  for (const [driven, expected] of [
+    [model, compiledVehicle.frontStation.track],
+    [narrow, track],
+  ]) {
+    updateVehicle(world, car, driven, { steering: 0, throttle: false, brake: false }, steering);
+    assert.deepEqual(
+      car.tires.front.grounds.map(({ lateral }) => lateral),
+      [-expected / 2, expected / 2],
+    );
+  }
+});

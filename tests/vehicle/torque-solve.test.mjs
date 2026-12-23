@@ -4,7 +4,8 @@ import { readDeliveredContent } from '../../tools/node/read-content.ts';
 import { loadVehicleDefinitions } from '../../src/content/vehicle-catalog.js';
 import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import {
-  createProtectedWheelPairWorkspace,
+  beginWheelPair,
+  createWheelPairStep,
   solveProtectedWheelPair,
 } from '../../src/vehicle/physics/torque-protection.js';
 
@@ -12,7 +13,15 @@ import {
 // At a torque whose neighbouring numbers lie farther apart than that width, no bracket ever gets that narrow.
 const content = await readDeliveredContent();
 const definitions = await loadVehicleDefinitions(content, await loadEngineSounds(content));
-const vehicle = { ...definitions.vehicles[0].compiledVehicle, frontDriveTorqueFraction: 0.5 };
+const { compiledVehicle } = definitions.vehicles[0];
+// Its wheels of inertia 1, driven by halves.
+const station = (own) => ({ ...own, wheelInertia: 1 });
+const vehicle = {
+  ...compiledVehicle,
+  frontDriveTorqueFraction: 0.5,
+  frontStation: station(compiledVehicle.frontStation),
+  rearStation: station(compiledVehicle.rearStation),
+};
 
 const v = (x, y, z) => ({ x, y, z });
 const body = { position: v(0, 5, 0), velocity: v(0, 0, 0), omegaWorld: v(0, 0, 0), right: v(1, 0, 0) };
@@ -26,7 +35,7 @@ const contact = (z) => ({
   contactPoint: v(0, 0, z),
   tires: [{ lateral: 0, tread: null }],
 });
-// Wheels of inertia 1 in the air, at rest, undriven until the engine term is split between them.
+// Wheels in the air, at rest, undriven until the engine term is split between them.
 const wheel = {
   omegaPrevious: 0,
   inertia: 1,
@@ -37,7 +46,6 @@ const wheel = {
   gripFactor: 1,
   characteristics: definitions.driving.compiledDriving.tire,
   rollingResistance: 0,
-  driveTorque: 0,
   brakeTorque: 0,
   handbrakeTorque: 0,
   dt: 1 / 120,
@@ -46,18 +54,9 @@ const policy = { wheelSlip: { brake: null, drive: null }, pitchLimit: null };
 
 test('the locked engine’s inertia torque is found at any engine torque', () => {
   for (const engine of [1000, 1e12 + 1]) {
-    const pair = solveProtectedWheelPair(
-      vehicle,
-      body,
-      contact(1.3),
-      contact(-1.3),
-      wheel,
-      wheel,
-      policy,
-      engine,
-      7,
-      createProtectedWheelPairWorkspace(wheel, wheel),
-    );
+    const step = createWheelPairStep(vehicle, body, contact(1.3), contact(-1.3), { ...wheel }, { ...wheel }, policy);
+    beginWheelPair(step, policy, 7);
+    const pair = solveProtectedWheelPair(step, engine);
     // Each wheel turns up by half the drive left, D/2, and the engine's inertia takes 7 · D/2 of the term: D = 2/9 of it.
     const expected = engine / 9;
     assert.ok(Math.abs(pair.frontWheel.omegaDot / expected - 1) < 1e-9, `${pair.frontWheel.omegaDot} of ${expected}`);

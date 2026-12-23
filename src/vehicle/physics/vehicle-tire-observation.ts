@@ -86,7 +86,7 @@ function record(result: MutableTire, contact: ContactObservation, wheel: WheelSo
   const loaded = contact.forceTransmitting && contact.tireFrameValid;
   result.longitudinalVelocity = loaded ? contact.longitudinalVelocity : 0;
   result.lateralVelocity = loaded ? contact.lateralVelocity : 0;
-  result.wheelSpeed = loaded ? contact.effectiveRollingRadius * wheel.omega : 0;
+  result.wheelSpeed = loaded ? contact.station.rollingRadius * wheel.omega : 0;
   result.wheelAngularSpeed = loaded ? wheel.omega : 0;
   result.load = contact.normalLoad;
   // sx/sy use the force direction convention, so these products are nonnegative.

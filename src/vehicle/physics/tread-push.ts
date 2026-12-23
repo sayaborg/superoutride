@@ -5,7 +5,7 @@ import type { BodyKinematics } from './vehicle-state.js';
 
 const vector = () => ({ x: 0, y: 0, z: 0 });
 
-/** Private temporaries; `force` and `moment` are the one wrench `addTreadPush` sums into. */
+/** `force` and `moment` are the one wrench `addTreadPush` sums into; the rest are its temporaries. */
 export function createTreadPushWorkspace() {
   return { force: vector(), moment: vector(), arm: vector(), point: vector(), velocity: vector(), a: vector() };
 }
