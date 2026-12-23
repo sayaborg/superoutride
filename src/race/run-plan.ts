@@ -66,6 +66,8 @@ export interface PlannedAppearance {
   readonly lane: number;
   readonly from: number;
   readonly opening: number;
+  /** The station its part ends at, on or past which it never appears: the parting it leaves at, or its last stage's end. */
+  readonly closing: number;
 }
 
 /** Where and when a competitor takes part in a run, as its plan settles it. */
@@ -490,7 +492,9 @@ export function referencePlan(
  * player (K, 2026-12-21): it comes in at each joining that names its course, on that joining's lane from where it
  * lies, `OWN_ROAD_OFFSET` ahead of the player once the lane has room there; and it leaves at the parting the next such
  * joining mirrors, the fork its last stage reaches there after it came in, its message at it the entry's fork message;
- * after the last, it drives to the end. Its first joining mirrors none: no such rival stands on the grid. Stages are the run's (`stageAt`), as the race counts them.
+ * after the last, it drives to the end. The parting lies between the two joinings, so there is never more than one of it;
+ * a joining none lies before is refused. Its first joining mirrors none: no such rival stands on the grid, and a run on
+ * which that joining comes round again is refused so. Stages are the run's (`stageAt`), as the race counts them.
  */
 function ownRoadEntries(
   entries: readonly SeriesEntry[],
@@ -515,7 +519,8 @@ function ownRoadEntries(
     );
     return own.map((coming, k) => {
       const next = own[k + 1];
-      const parting = next && route.occurrences.find((o) => o.section === next.j.parting && o.start > coming.s);
+      const parting =
+        next && route.occurrences.find((o) => o.section === next.j.parting && o.start > coming.s && o.start < next.s);
       requireAdmission(
         !next || parting !== undefined,
         'invalid_value',
@@ -583,18 +588,6 @@ function placeOnRun(
     at('stages/last'),
     `${joining}Every run of ${course.id} has ${lines.count} stages`,
   );
-  let placed: PlannedAppearance | null = null;
-  if (appears) {
-    const place = appearancePlace(route, lines, appears, first, width);
-    if ('field' in place)
-      throw new AdmissionError(
-        place.field === 'lane' ? 'unresolved_reference' : 'invalid_value',
-        at(`appears/${place.field}`),
-        `${joining}${course.id}: ${place.reason}`,
-      );
-    const { occurrence, lane, opening } = place;
-    placed = Object.freeze({ offset: appears.offset, lane, from: occurrence.start, opening });
-  }
   let leavesAt: number | null = null;
   if (fork !== null) {
     const forks = route.occurrences.filter((o) => o.section.parting && lines.stageAt(o.start) === last);
@@ -606,12 +599,25 @@ function placeOnRun(
         `${joining}STAGE ${last} of ${course.id} holds ${forks.length} forks`,
       );
     leavesAt = parting.start;
+  }
+  let placed: PlannedAppearance | null = null;
+  if (appears) {
+    const place = appearancePlace(route, lines, appears, first, width);
+    if ('field' in place)
+      throw new AdmissionError(
+        place.field === 'lane' ? 'unresolved_reference' : 'invalid_value',
+        at(`appears/${place.field}`),
+        `${joining}${course.id}: ${place.reason}`,
+      );
+    const { occurrence, lane, opening } = place;
+    const closing = leavesAt ?? lines.line(last - 1)!.s;
     requireAdmission(
-      placed === null || placed.opening < leavesAt,
+      opening < closing,
       'invalid_value',
       at('stages/fork'),
       `${joining}Fork ${fork} of STAGE ${last} of ${course.id} lies before the place the entry appears at`,
     );
+    placed = Object.freeze({ offset: appears.offset, lane, from: occurrence.start, opening, closing });
   }
   return Object.freeze({ ...entry, place: { stages: Object.freeze({ first, last }), appears: placed, leavesAt } });
 }

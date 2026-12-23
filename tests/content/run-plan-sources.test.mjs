@@ -105,3 +105,31 @@ test("a class's own field is named where the class writes it, for every course t
   assert.equal(diagnostic.path, '/classes/0/entries/7/appears/lane');
   assert.equal(pointed(document, diagnostic.path), 'not-a-lane');
 });
+
+test("a rival of its own course's road parts between its joinings, a fork past the next refused", async () => {
+  // TOP SPEED A REJOINED's road coming in three times or more, its second joining's fork put past that joining: there
+  // the first of it would still be in the run as the next came in.
+  const runClass = requireLoaded(
+    compileSeriesCatalog(
+      [{ id: original.id, path: 'trial.series.json', value: original, sha256: '' }],
+      courseIds,
+      vehicles,
+      pictures,
+      music,
+    ),
+  ).seriesClass(original.id, 'top-speed');
+  const course = await loadDeliveredCourse(content, 'top-speed-a-rejoined', materials);
+  const planned = (course) =>
+    planRun({ runClass, session: 'RACE', vehicleId: 'RX_7_TURBO_II_1987', color: null }, course, vehicles, 'trial');
+  assert.ok(planned(course).ok);
+  const joinings = course.gates.intervals.flatMap(({ joinings }) => joinings);
+  const road = joinings.flatMap(({ courses }) => courses).find((id, _, all) => all.filter((o) => o === id).length > 2);
+  const [, second, third] = joinings.filter(({ courses }) => courses.includes(road));
+  const intervals = course.gates.intervals.map((interval) => ({
+    ...interval,
+    joinings: interval.joinings.map((j) => (j === second ? { ...j, parting: third.parting } : j)),
+  }));
+  const result = planned({ ...course, gates: { ...course.gates, intervals } });
+  assert.equal(result.ok, false);
+  assert.match(result.diagnostics[0].path, /\/course$/);
+});

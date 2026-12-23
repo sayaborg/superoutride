@@ -1080,7 +1080,8 @@ it leaves its physics and goes on along the road not taken's middle, halfway bet
 middle at the parting closing evenly to none at that road's end, at the speed it had there, heading along its way
 (`placeVehicle`: placed on the plan and profile, no tire, contact, recovery or powertrain law), out of contact and of
 every driver's sight, and leaves when that road ends (where its first edge ends) or when it is out of view,
-whichever is first. Its edges are the Boundaries the parting names (`roadNotTaken`, [Section
+whichever is first. Whether it leaves is decided in the step the parting lies between where it or the player was and is,
+the event and the leaving together, however late it appeared or little of the way to that lane it had gone. Its edges are the Boundaries the parting names (`roadNotTaken`, [Section
 gates](#section-gates-and-run-settings)). Reaching a fork is an
 event of its own, apart from leaving (K, 2026-12-08): a competitor with a stage interval reaches each fork ahead of it
 while it is present, a parting, once, in the step in which it or the player first
@@ -1129,12 +1130,14 @@ speed, is one ahead to those behind it. A rival appearing on the road drivers dr
 lane's centre ([The way](#the-way)); one appearing on another road, a road coming in, keeps its lane as traffic does
 until that lane is a lane of the road drivers drive, and then takes the racing line from where it is (the racing line's
 edge margin is that road's, which a road coming in lies beyond). It waits for a later step while its lane there leaves
-its vehicle no room (narrower than its footprint: a road coming in widens its lanes from nothing), while its place is
+its vehicle no room (narrower than its footprint: a road coming in widens its lanes from nothing) or its lane line is on the way over to
+another lane, between the two, while its place is
 not clear (as traffic's, [Traffic](#traffic)) or overlaps another vehicle's footprint, or while a driver behind whose
 way comes to where it is could not keep behind it (one moving backward can): its speed now is above the one its plan may
 have now before the end the appearing vehicle makes of it, as any it met on its way would ([Drivers](#drivers)). The
-player avoids it, so it holds no appearance back, however close. One still waiting never comes once its stages are over,
-or once the player, or the place it would appear at, is past the parting it leaves at.
+player avoids it, so it holds no appearance back, however close. One still waiting never comes
+once the player, or the place it would appear at, has come to where its part ends: the parting it leaves at, else its
+last stage's closing gate.
 
 Ranking is one race-layer function (`rankRaceProgress`). Finished actors rank first by finish time. Unfinished
 actors rank by descending progress, which includes lap separation. Equal finish times or equal unfinished stations
@@ -1242,7 +1245,7 @@ course's road (K, 2026-12-21: at a fork it always says goodbye, at a merge alway
 `slot` and `appears`, `course`, the ID of a course: on the course a run takes it comes in at each
 [`joining`](#section-gates-and-run-settings) naming that course, on the joining's lane from its `at`, 50 m ahead of the
 player as an appearing entry is, once the lane has room there; and it leaves at the parting the next such joining
-mirrors, the fork it reaches there after it came in; after the last it drives to the end (`ownRoadEntries`). Each such
+mirrors, a fork between the two joinings, one with none there refused; after the last it drives to the end (`ownRoadEntries`). Each such
 stretch is the field's entry of its stages and appearance, its `join` message as it comes in and its `fork` message
 where it leaves; it has no `onward`. Its first joining mirrors no parting: it never stands on the grid. Every entry has
 `messages` (K, 2026-12-07): null, or what

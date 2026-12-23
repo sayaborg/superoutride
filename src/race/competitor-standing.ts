@@ -1,30 +1,18 @@
 import { roadNotTakenMiddle, type RoadNotTaken } from '../course/course-parting.js';
 import type { DrivingLine } from './course-lane-field.js';
 
-/** A road not taken on the Route: where its Section begins and its lateral origin there. */
-export interface RoadBeside {
-  readonly road: RoadNotTaken;
-  readonly start: number;
-  readonly origin: number;
-}
-
 /**
  * A way along a road not taken: the Route station it goes on from, its lateral off the road's middle there, which closes
  * evenly to the middle at the road's end, and its speed.
  */
-export interface WayOff extends RoadBeside {
+export interface WayOff {
+  readonly road: RoadNotTaken;
+  /** Where the Section it begins at begins, and that Section's lateral origin there. */
+  readonly start: number;
+  readonly origin: number;
   readonly from: number;
   readonly off: number;
   readonly speed: number;
-}
-
-/** The parting a rival leaves at: its Route station, the road not taken there, the side it lies on and the lane kept. */
-export interface PartingAhead {
-  readonly s: number;
-  readonly way: RoadBeside;
-  readonly notTaken: 1 | -1;
-  /** The lane of its Section where the road not taken begins; null when none there has room for it. */
-  readonly lane: { readonly section: string; readonly index: number } | null;
 }
 
 /**
@@ -33,8 +21,7 @@ export interface PartingAhead {
  * - `waiting`: not yet in the run; `lane` is the line of the lane it is to appear in, once its place has opened.
  * - `approaching`: a CHASE rival coming along the road until it draws level with the player.
  * - `driving`: its driver, or the player, drives it: as a point outside the live window (`point`), else as a vehicle.
- *   `joins` while it keeps its lane on a road coming in, to take the racing line where that joins; `parting` the parting it
- *   leaves at, once ahead of it. `forkAfter` is the station its next fork lies beyond.
+ *   `forkAfter` is the station its next fork lies beyond.
  * - `onWay`: gone on along a road not taken.
  * - `left`: gone from the run, for good.
  */
@@ -48,17 +35,13 @@ export type CompetitorStanding =
 export interface DrivingStanding {
   readonly kind: 'driving';
   readonly point: boolean;
-  readonly joins: boolean;
-  readonly parting: PartingAhead | null;
   readonly forkAfter: number;
 }
 
 /** The standing of one that drives from Route station `s`. */
-export const drivingFrom = (s: number, joins = false): DrivingStanding => ({
+export const drivingFrom = (s: number): DrivingStanding => ({
   kind: 'driving',
   point: false,
-  joins,
-  parting: null,
   forkAfter: s,
 });
 

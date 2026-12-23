@@ -290,10 +290,13 @@ export function createCourseLaneField(route: CourseRoute, racingLines: RacingLin
     /** The racing line. */
     racingLine: Object.freeze({ at: lineL, lane: null }) as DrivingLine,
     laneLine,
-    /** Whether lane `lane` at route station `s` is there for a vehicle `vehicle` wide (`roomy`). */
-    roomy(s: number, lane: number, vehicle: number) {
+    /** The centre of lane `lane` at route station `s`, route lateral, where it is there for a vehicle `vehicle` wide. */
+    laneCentre(s: number, lane: number, vehicle: number): number | null {
       const { occurrence, at } = place(s);
-      return roomy(courseBoundaryAt(lanesOf(occurrence.section)[lane]!.width, at), vehicle);
+      const { width, center } = lanesOf(occurrence.section)[lane]!;
+      return roomy(courseBoundaryAt(width, at), vehicle)
+        ? courseBoundaryAt(center, at) - occurrence.lateralOrigin
+        : null;
     },
     /** The edges of the road drivers drive at route station `s` (route laterals). */
     roadEdges,
