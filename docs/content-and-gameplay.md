@@ -1898,7 +1898,8 @@ a reference run's driver at 0, each its remainder modulo 3 in 0 to 2, a negative
 drives its held plan every step: the pedals and the steering read the plan from where the vehicle is along it then, its
 target speed the held plan's (behind the vehicle ahead as it stood) interpolated in speed² along the path, and the
 steering closes its path error every step. It plans again early when the held plan no longer serves: none yet, another
-path (a line taken), or the vehicle outside its nodes.
+path (a line taken), or the vehicle outside its nodes. A recovery ends the held plan: the vehicle's next step plans from
+where it was placed.
 
 No driver lowers its own utilization; a driver past the limit spins, as the player does (K, 2026-11-12).
 
@@ -2031,9 +2032,9 @@ letting a faster vehicle by, going into a lane where its own ends and starting p
 choice; no other rule says when to do them (Stage AW, K, 2026-12-23).
 
 **One speed plan.** The driver plans its speed along the line itself, never along a way: first without the others, then,
-where its way waits for someone, with that one as the plan's end. A way takes the first plan's speeds wherever it lies. Its stations lie a `stage` (1/3 s) apart at those speeds, at least `stageLeast` (5 m), `stages`
-(21) at most and as far as the plan reads, which for a driver that goes a way is the whole lookahead
-(`PLANNED_DRIVER.lookahead`). At each it takes one of the offsets from the line `column` (0.5 m) apart,
+where its way waits for someone, once more back from that one as the plan's end, within the first plan's speeds: an end
+never lets a driver go faster. A way takes the first plan's speeds wherever it lies. Its stations lie a `stage` (1/3 s) apart at those speeds, at least `stageLeast` (5 m), `stages`
+(21) at most and as far as the plan goes, for a vehicle about to appear as for one driving. At each it takes one of the offsets from the line `column` (0.5 m) apart,
 up to `reach` (40) of them either side.
 
 **The others.** Whoever is in the way covers a place for a time. A vehicle covers the offsets between its lateral at a

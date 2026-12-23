@@ -123,7 +123,6 @@ export function createRaceDriving(options: {
       driving.driver,
       driving.line.at,
       runtime.route,
-      null,
       true,
       driving.workspace,
     );

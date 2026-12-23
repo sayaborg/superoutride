@@ -281,6 +281,7 @@ type Cornering = ReturnType<typeof createPlannedCornering>;
  */
 export function createPlannedDriverWorkspace(phase = 0) {
   const nodes = () => new Float64Array(CELLS + 1);
+  const free = nodes();
   return {
     // The remainder in 0 … replanSteps − 1 of any whole number, a negative one too.
     phase: ((phase % PLANNED_DRIVER.replanSteps) + PLANNED_DRIVER.replanSteps) % PLANNED_DRIVER.replanSteps,
@@ -322,18 +323,20 @@ export function createPlannedDriverWorkspace(phase = 0) {
     corners: nodes(),
     driftGears: new Uint8Array(CELLS + 1),
     forward: nodes(),
-    free: nodes(),
+    free,
     constrained: nodes(),
+    /** The speeds squared the plan drives: the constrained ones behind an end, else the free. */
+    driven: free,
     a: createPlanCoordinateSample(),
     b: createPlanCoordinateSample(),
     target: createPlanCoordinateSample(),
     differential: { y: 0, dYdS: 0 },
     pedals: { opening: 0, wheelTorquePerOpening: 0 },
     /**
-     * The latest plan: its speed now without its end (`free`) and with it (`target`), in m/s, and the route
-     * station of its domain's terminal, where it stops (Infinity for none).
+     * The latest plan: the speed it was made at, its speed now without its end (`free`) and with it (`target`), in
+     * m/s, and the route station of its domain's terminal, where it stops (Infinity for none).
      */
-    plan: { free: 0, target: 0, terminal: Infinity },
+    plan: { speed: 0, free: 0, target: 0, terminal: Infinity },
     input: {
       steering: 0,
       throttle: 0 as number | boolean,
@@ -350,10 +353,11 @@ export function createPlannedDriverWorkspace(phase = 0) {
 type Workspace = ReturnType<typeof createPlannedDriverWorkspace>;
 
 /**
- * Forget a driver's own state of its vehicle, which then drives on afresh: after a recovery places it elsewhere, or
- * when the driver takes it over.
+ * Forget a driver's plan and its own state of its vehicle, which then plans and drives on afresh: after a recovery, which
+ * places it elsewhere at rest.
  */
 export function resetPlannedDriving(ws: Workspace): void {
+  ws.count = 0;
   ws.drift.sideslip = NaN;
 }
 
@@ -596,43 +600,8 @@ function forwardPass(limits: VehicleLimits, ws: Workspace, speed: number, u: num
 }
 
 /**
- * The speed² at segment start `from` that brakes to speed² `end` at station `stop` within the segment to `to`; where even
- * braking speeds the vehicle up, standstill.
- */
-function endWithin(
-  limits: VehicleLimits,
-  ws: Workspace,
-  i: number,
-  u: number,
-  segment: number,
-  from: number,
-  to: number,
-  stop: number,
-  end: number,
-) {
-  return Math.max(
-    0,
-    end + 2 * ((stop - from) / (to - from)) * segment * cellAcceleration(limits, ws, i, Math.sqrt(end), u, false),
-  );
-}
-
-/**
- * The backward pass into `out` from the plan's end constraints: at or beyond station `stopA` at most speed² `endA`,
- * at or beyond `stopB` at most `endB` (Infinity for none), braked back over each segment within the forward speeds;
- * a segment crossed in flight carries speed back. Returns the speed the plan allows now: the backward
- * bound at the vehicle's station, which its own speed does not limit.
- */
-/** Speed² `value` at node `j` within the end constraints: at most `endA` at or beyond `stopA`, `endB` beyond `stopB`. */
-function bounded(ws: Workspace, j: number, value: number, stopA: number, endA: number, stopB: number, endB: number) {
-  let v2 = value;
-  if (ws.stations[j]! >= stopA) v2 = Math.min(v2, endA);
-  if (ws.stations[j]! >= stopB) v2 = Math.min(v2, endB);
-  return v2;
-}
-
-/**
- * One segment of the backward pass: the speed² node `j - 1` allows braking back from speed² `next` at node `j`, within
- * the end constraints inside the segment, before the forward speed there limits it.
+ * One segment of the backward pass: the speed² node `j - 1` allows braking back from speed² `next` at node `j` and from
+ * the end inside the segment, before the speed `within` there limits it.
  */
 function backwardStep(
   limits: VehicleLimits,
@@ -640,56 +609,65 @@ function backwardStep(
   u: number,
   j: number,
   next: number,
-  stopA: number,
-  endA: number,
-  stopB: number,
-  endB: number,
+  within: Float64Array,
+  stop: number,
+  end: number,
 ) {
   const i = ws.segmentCells[j]!;
   if (ws.flight[j]) return next;
-  if (
-    j > 1 &&
-    ws.forward[j - 1]! <= next &&
-    limits.drag(Math.sqrt(next)) + VEHICLE_GRAVITY * Math.sin(ws.grades[i]!) >= 0
-  )
-    // Braking only raises the speed back from here, and the forward speed is no more: it holds.
+  if (j > 1 && within[j - 1]! <= next && limits.drag(Math.sqrt(next)) + VEHICLE_GRAVITY * Math.sin(ws.grades[i]!) >= 0)
+    // Braking only raises the speed back from here, and the speed within is no more: it holds.
     return next;
   const segment = ws.distances[j]! - ws.distances[j - 1]!;
-  // A segment where even braking speeds the vehicle up allows no more than standstill at its start.
-  let v2 = Math.max(0, next + 2 * segment * cellAcceleration(limits, ws, i, Math.sqrt(next), u, false));
+  // Where even braking speeds the vehicle up, a segment allows no more than standstill at its start.
+  const braked = (from: number, distance: number) =>
+    Math.max(0, from + 2 * distance * cellAcceleration(limits, ws, i, Math.sqrt(from), u, false));
+  const v2 = braked(next, segment);
   // An end inside the segment brakes from its own station.
   const from = ws.stations[j - 1]!,
     to = ws.stations[j]!;
-  if (stopA > from && stopA < to) v2 = Math.min(v2, endWithin(limits, ws, i, u, segment, from, to, stopA, endA));
-  if (stopB > from && stopB < to) v2 = Math.min(v2, endWithin(limits, ws, i, u, segment, from, to, stopB, endB));
-  return v2;
+  return stop > from && stop < to ? Math.min(v2, braked(end, ((stop - from) / (to - from)) * segment)) : v2;
 }
 
+/**
+ * The backward pass into `out` from one end: at or beyond station `stop` (Infinity for none) at most speed² `end`,
+ * braked back over each segment within the speeds² `within`; a segment crossed in flight carries speed back. A plan
+ * with two ends passes once from each, the second within the first's speeds. Returns the speed the end allows now: the
+ * backward bound at the vehicle's station, which its own speed does not limit.
+ */
 function backwardPass(
   limits: VehicleLimits,
   ws: Workspace,
   u: number,
+  within: Float64Array,
   out: Float64Array,
-  stopA: number,
-  endA: number,
-  stopB: number,
-  endB: number,
+  stop: number,
+  end: number,
 ) {
   const n = ws.count;
-  out[n] = bounded(ws, n, ws.forward[n]!, stopA, endA, stopB, endB);
+  const bounded = (j: number, v2: number) => (ws.stations[j]! >= stop ? Math.min(v2, end) : v2);
+  out[n] = bounded(n, within[n]!);
   let allowed = out[0]!;
   for (let j = n; j >= 1; j--) {
-    const v2 = backwardStep(limits, ws, u, j, out[j]!, stopA, endA, stopB, endB);
-    if (j === 1) allowed = bounded(ws, 0, v2, stopA, endA, stopB, endB);
-    out[j - 1] = bounded(ws, j - 1, Math.min(ws.forward[j - 1]!, v2), stopA, endA, stopB, endB);
+    const v2 = backwardStep(limits, ws, u, j, out[j]!, within, stop, end);
+    if (j === 1) allowed = bounded(0, v2);
+    out[j - 1] = bounded(j - 1, Math.min(within[j - 1]!, v2));
   }
   return Math.sqrt(allowed);
 }
 
+/** The free plan's backward pass in `ws`, moving at `speed`: from `domain`'s terminal, short of it by its response. */
+function freePass(limits: VehicleLimits, ws: Workspace, u: number, domain: DrivingDomain, speed: number) {
+  const { terminalClearance, responseSeconds } = PLANNED_DRIVER;
+  const stop = domain.terminal === null ? Infinity : domain.terminal - terminalClearance - speed * responseSeconds;
+  return backwardPass(limits, ws, u, ws.forward, ws.free, stop, 0);
+}
+
 /**
- * The speed plan at station `s` moving at `speed` along `lane` within `domain`: the forward pass, then the backward pass
- * from the terminal (free) and also from its end, when one is given (target). Writes the plan's speeds now, which
- * like every node's keep within the driver's speed cap; a cell's cornering speed bounds the node at its end.
+ * The free speed plan at station `s` moving at `speed` along `lane` within `domain`: the forward pass, then the backward
+ * pass from the terminal. The plan's speed now, like every node's, keeps within the driver's speed cap; a cell's
+ * cornering speed bounds the node at its end. `planBehind` then bounds the plan by an end, where the driver's way makes
+ * one.
  */
 function plan(
   road: DriverRoad,
@@ -699,37 +677,36 @@ function plan(
   lane: Lane,
   ws: Workspace,
   domain: DrivingDomain,
-  end: PlanEnd | null,
   offset: number,
   smooth: boolean,
 ) {
   const { limits } = driver;
   const u = plannedUtilization(driver.utilization);
-  const { terminalClearance, responseSeconds } = PLANNED_DRIVER;
-  const response = speed * responseSeconds;
-  const terminal = domain.terminal === null ? Infinity : domain.terminal - terminalClearance - response;
-  const ahead = end === null ? 0 : behindSpeed(end, s, response);
-  const stop = end === null ? Infinity : end.s - end.clearance - end.gap - response;
   readCells(road, s, speed, offset, lane, smooth, ws, domain);
   readCornering(driver, u, ws, ws.cornering);
   readCorners(driver, ws, ws.cornering);
   forwardPass(limits, ws, speed, u);
+  ws.plan.speed = speed;
   ws.plan.terminal = domain.terminal ?? Infinity;
-  ws.plan.free = backwardPass(limits, ws, u, ws.free, terminal, 0, Infinity, Infinity);
-  if (end === null) {
-    ws.constrained.set(ws.free);
-    ws.plan.target = ws.plan.free;
-  } else ws.plan.target = backwardPass(limits, ws, u, ws.constrained, terminal, 0, stop, ahead * ahead);
-  // The speed now, like every node's, within the driver's speed cap.
-  ws.plan.free = Math.min(ws.plan.free, driver.speedCap);
-  ws.plan.target = Math.min(ws.plan.target, driver.speedCap);
+  ws.plan.free = ws.plan.target = Math.min(freePass(limits, ws, u, domain, speed), driver.speedCap);
+  ws.driven = ws.free;
   return ws.plan;
 }
 
+/** Bound the plan `driver` has just made in `ws` by `end`: one more backward pass, within the free speeds. */
+export function planBehind(driver: PlannedDriver, ws: Workspace, end: PlanEnd): void {
+  const s = ws.stations[0]!,
+    response = ws.plan.speed * PLANNED_DRIVER.responseSeconds,
+    u = plannedUtilization(driver.utilization),
+    stop = end.s - end.clearance - end.gap - response;
+  const allowed = backwardPass(driver.limits, ws, u, ws.free, ws.constrained, stop, behindSpeed(end, s, response) ** 2);
+  ws.plan.target = Math.min(ws.plan.free, allowed);
+  ws.driven = ws.constrained;
+}
+
 /**
- * The driver's plan now, at the vehicle's station and speed along `lane`, before `end` when one is given: its speed
- * now without and with its end (borrowed from the workspace). A
- * `smooth` path (the racing line) is planned on its own curvature, any other on the road's at its lateral.
+ * The driver's free plan now, at the vehicle's station and speed along `lane`: its speed now (borrowed from the
+ * workspace). A `smooth` path (the racing line) is planned on its own curvature, any other on the road's at its lateral.
  */
 export function planDriving(
   road: DriverRoad,
@@ -738,12 +715,11 @@ export function planDriving(
   lane: Lane,
   ws: Workspace,
   domain: DrivingDomain,
-  end: PlanEnd | null,
   smooth = false,
 ): { readonly free: number; readonly target: number } {
   const { s, l } = car.course;
   const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
-  return plan(road, s, speed, driver, lane, ws, domain, end, l - lateralOf(lane, s), smooth);
+  return plan(road, s, speed, driver, lane, ws, domain, l - lateralOf(lane, s), smooth);
 }
 
 /**
@@ -779,9 +755,7 @@ export function plannedSpeedAhead(
   readCornering(driver, u, ws, cornering);
   readCorners(driver, ws, cornering);
   forwardPass(driver.limits, ws, speed, u);
-  const { terminalClearance, responseSeconds } = PLANNED_DRIVER;
-  const terminal = domain.terminal === null ? Infinity : domain.terminal - terminalClearance - speed * responseSeconds;
-  backwardPass(driver.limits, ws, u, ws.free, terminal, 0, Infinity, Infinity);
+  freePass(driver.limits, ws, u, domain, speed);
   const at = ws.stations[0]! + distance;
   for (let j = 1; j <= ws.count; j++)
     if (ws.stations[j]! >= at) {
@@ -809,7 +783,7 @@ export function plannedNode(
   smooth: boolean,
   out: { s: number; distance: number; speed: number },
 ): { s: number; distance: number; speed: number } | null {
-  plan(road, s, speed, driver, lane, ws, domain, null, 0, smooth);
+  plan(road, s, speed, driver, lane, ws, domain, 0, smooth);
   if (ws.count === 0) return null;
   out.s = ws.stations[1]!;
   out.distance = ws.distances[1]!;
@@ -818,8 +792,8 @@ export function plannedNode(
 }
 
 /**
- * The driver's planned speed at route station `s` along `lane`, before `end` when one is given: its plan from its
- * speed cap, which no faster speed changes, in `ws`. A `smooth` path is planned on its own curvature.
+ * The driver's planned speed at route station `s` along `lane`: its free plan from its speed cap, which no faster speed
+ * changes, in `ws`. A `smooth` path is planned on its own curvature.
  */
 export function plannedSpeed(
   road: DriverRoad,
@@ -827,11 +801,33 @@ export function plannedSpeed(
   driver: PlannedDriver,
   lane: Lane,
   domain: DrivingDomain,
-  end: PlanEnd | null = null,
   smooth = false,
   ws = createPlannedDriverWorkspace(),
 ): number {
-  return plan(road, s, driver.speedCap, driver, lane, ws, domain, end, 0, smooth).target;
+  return plan(road, s, driver.speedCap, driver, lane, ws, domain, 0, smooth).free;
+}
+
+/**
+ * A driver's free plan as its way reads it, the speeds it plans together with where they end: the last station planned,
+ * the speed planned at a station (read at rising stations), and the speed² it may plan now before an end.
+ */
+export interface FreePlan {
+  readonly end: number;
+  speedAt(s: number): number;
+  allows(end: PlanEnd): number;
+}
+
+/** The free plan `driver` has just made in `ws`. */
+export function freePlan(driver: PlannedDriver, ws: Workspace): FreePlan {
+  let node = 0;
+  return {
+    end: ws.stations[ws.count]!,
+    speedAt(s) {
+      while (node < ws.count && ws.stations[node]! < s) node++;
+      return Math.sqrt(ws.free[node]!);
+    },
+    allows: (end) => endSpeedSquared(driver, ws.stations[0]!, ws.plan.speed, end),
+  };
 }
 
 /**
@@ -959,15 +955,6 @@ function lateralSteering(car: VehicleDrivingRead, full: number, lateral: number)
   return full > 0 ? clamp(lateral / speed / full, -1, 1) : Math.sign(lateral);
 }
 
-/**
- * The speed the latest plan in `ws` allows at route station `s` it reads without its end, at the first node from `from` at or
- * beyond it, written back to `from.node`: read at rising stations.
- */
-export function plannedFreeSpeed(ws: Workspace, s: number, from: { node: number }): number {
-  while (from.node < ws.count && ws.stations[from.node]! < s) from.node++;
-  return Math.sqrt(ws.free[from.node]!);
-}
-
 /** The index of the plan's segment holding the station `ahead` metres along the path from the vehicle. */
 function segmentAt(ws: Workspace, ahead: number) {
   let j = 1;
@@ -1036,8 +1023,8 @@ export function heldDrivingInput(
   aim: Aim | null = null,
 ): DrivingInput {
   const { distance, node } = alongPlan(ws, car.course.s, ws.along);
-  const from = node === 0 ? ws.plan.target ** 2 : ws.constrained[node]!,
-    to = ws.constrained[node + 1]!;
+  const from = node === 0 ? ws.plan.target ** 2 : ws.driven[node]!,
+    to = ws.driven[node + 1]!;
   const a = ws.distances[node]!,
     t = (distance - a) / (ws.distances[node + 1]! - a);
   return drivingInput(road, car, driver, lane, aim, ws, Math.sqrt(from + t * (to - from)));
@@ -1095,7 +1082,7 @@ function drivingInput(
       n = loadFactor(ws, i, speed),
       grip = ws.planGrips[i]!;
     const acceleration =
-      (ws.constrained[j]! - speed * speed) / (2 * Math.max(PLANNED_DRIVER.spacing / 2, ws.distances[j]! - along)) +
+      (ws.driven[j]! - speed * speed) / (2 * Math.max(PLANNED_DRIVER.spacing / 2, ws.distances[j]! - along)) +
       (target - speed) / PLANNED_DRIVER.speedSeconds;
     const resistance =
       limits.drag(speed) +
@@ -1137,6 +1124,6 @@ export function samplePlannedDrivingInput(
   smooth = false,
 ): DrivingInput {
   if (!replanDue(ws, lane, car.course.s)) return heldDrivingInput(road, car, driver, lane, ws);
-  planDriving(road, car, driver, lane, ws, domain, null, smooth);
+  planDriving(road, car, driver, lane, ws, domain, smooth);
   return plannedDrivingInput(road, car, driver, lane, ws);
 }
