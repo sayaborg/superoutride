@@ -171,10 +171,10 @@ drawing 12 VINEYARD's trees ([VINEYARD's trees](#vineyards-trees)); drawings 5 a
 
 ## Boards
 
-`npm run road-data -- outrun-course` also writes a board for each sprite OUTRUN's stages
+The conversion also makes a board for each sprite OUTRUN's stages
 (to their length), the fork and goal stretches and the objects standing at the start (of the first stage) show,
 mirrored and unshaded as shown, and the figures after each goal, each a course image named by [the sprites'
-rules](original-road-data.md#pictures-from-the-extract); with `--check` it rebuilds them and fails where one differs. Each is made from the largest
+rules](original-road-data.md#pictures-from-the-extract). Each is made from the largest
 size's pixels on its texel grid at 40 texels/m (`sceneryBoards`):
 
 - **Scale.** A road unit is `UNIT_METRES` ([Course documents](#course-documents), Across). A pixel spans
@@ -471,7 +471,7 @@ body, as the figures do (K, 2026-10-26).
 
 ## Backgrounds
 
-`npm run road-data -- outrun-course` also writes each stage's sky, `outrun-<stage>-sky`, baked from its background ([sky
+The conversion also makes each stage's sky, `outrun-<stage>-sky`, baked from its background ([sky
 baking](original-road-data.md#sky-baking)) out of the tile ROMs as its program places it (`stageSky`), published by the
 [rules of the originals](original-road-data.md#rules-of-the-originals):
 
@@ -553,9 +553,8 @@ procedure, which its conversion runs from its ROMs as OUTRUN's does, without a d
 
 ## Course documents
 
-`npm run road-data -- outrun-course` ([Development](development.md#road-data-commands)) reads the ROM set above and writes
-[OUTRUN's roads](#outruns-roads) to `content/originals/courses/`; with `--check` it rebuilds them and fails where one differs from
-the committed document. CI holds no ROM, so the documents are committed; edit the conversion, not the documents.
+The conversion ([Development](development.md#road-data-commands)) reads the ROM set above and makes
+[OUTRUN's roads](#outruns-roads) in `content/originals/courses/`. CI holds no ROM, so the documents are committed; edit the conversion, not the documents.
 
 The conversion (its version `CONVERSION_VERSION`) fits nothing to footage. Its road is a public road whose middle lies
 within a lane ([Length and time](original-road-data.md#length-and-time); K, 2026-12-08), that lane a lane, 3.6 m,

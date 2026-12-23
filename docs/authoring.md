@@ -150,10 +150,10 @@ without its document, at its place.
 
 An original's courses and pictures, `content/originals/`, are its conversion's alone, and [need its ROM zips](original-road-data.md#raising-the-originals-again).
 
-1. **One original**, after a change of its conversion: `npm run road-data -- <original>-course --check` names each file
-   that would differ.
+1. **One original**, after a change of its conversion: `npm run road-data -- <original>-course` names each file that
+   would differ and writes nothing.
 2. **All of them**, before the change is released, or after one of a shared part: `npm run road-data -- originals --check`.
-3. **Write** what is meant to differ: the same command without `--check`, then `npm run build` and
+3. **Write** what is meant to differ: `npm run road-data -- originals`, then `npm run build` and
    `npm run measure -- generate` where it names a course whose measured products are out of date.
 
 A difference not meant is the conversion's to mend, never the file's: take the files back from Git and run the check again.

@@ -78,8 +78,11 @@ test('a sound raise is written whole, or with a check named where the place diff
   const written = await conclude({}, false, ['x']);
   assert.deepEqual([written.ok, written.written], [true, true]);
   assert.deepEqual(await files(), RAISED);
-  const again = await conclude({}, true, ['x']);
-  assert.deepEqual([again.ok, again.written], [true, false]);
+  // The place already its outputs: a check and a write alike are ok, and a write applies nothing.
+  for (const check of [true, false]) {
+    const again = await conclude({}, check, ['x']);
+    assert.deepEqual([again.ok, again.written, again.measure], [true, false, null], `check ${check}`);
+  }
 });
 
 test('a sound raise makes a place that is not there', async (t) => {
