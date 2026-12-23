@@ -39,32 +39,35 @@ test('a lap of runs laid at different lengths keeps its grade where they meet, a
   const line = 37 * INTERVAL_UNITS + 85;
   const atLine = fromStart(line);
   const station = (u) => (((fromStart(u) - atLine) % length) + length) % length;
-  const heights = lapHeights(
-    piece(0.01, [
-      [10, 20, 0.04],
-      [60, 63, -0.07],
-      [128, 130, 0.02],
-      [200, 240, 0.015],
-    ]),
-    METRES,
-    station,
-    length,
-    line,
-  );
+  const changes = [
+    [10, 20, 0.04],
+    [60, 63, -0.07],
+    [128, 130, 0.02],
+    [200, 240, 0.015],
+  ];
+  const heights = lapHeights(piece(0.01, changes), METRES, station, length, line);
   assert.equal(heights.factor, (LAP_UNITS * METRES) / length);
   const road = profileOf(heights.bends, [], heights.kinks);
+  // Each change is there, as steep as the laid length makes it: the road is neither flat nor straightened.
+  for (const [from, to, change] of changes) {
+    const [before, after] = [from, to].map((cell) => road.grade(station(cell * CELL)));
+    assert.ok(Math.abs(after - before - change * heights.factor) <= 1e-12, `cells ${from} to ${to}: ${after - before}`);
+  }
   // No step: no kink within the lap, and each bend's grade at its end the next one's at its start.
   assert.deepEqual(
     road.kinks.filter((k) => k.at > 0),
     [],
   );
   const bends = [...road.bends].sort((p, q) => p.from - q.from);
-  let most = 0;
+  let most = 0,
+    meetings = 0;
   for (let i = 1; i < bends.length; i++) {
     const [p, q] = [bends[i - 1], bends[i]];
     if (Math.abs(p.to - q.from) > 1e-9) continue;
+    meetings++;
     most = Math.max(most, Math.abs(road.grade(p.from) + p.curvature * (p.to - p.from) - road.grade(q.from)));
   }
+  assert.ok(meetings > 0, 'no bend meets another');
   assert.ok(most <= 1e-12, `the grade steps by ${most}`);
   assert.ok(Math.abs(road.height(length)) <= 1e-9, `the lap ends ${road.height(length)} m up`);
   assert.ok(Math.abs(road.grade(length) - road.grade(0)) <= 1e-9, "the lap's grade does not close");

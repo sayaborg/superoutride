@@ -89,6 +89,13 @@ test('a standing piece placed alone, in another arrangement or twice in one keep
   const twice = joinPlan([gate('a', 'post', 'post')])[0];
   assert.deepEqual(alone.kept[0].reused, [{ id: 'post', why: ['alone'] }]);
   // Both posts stand in both arrangements.
+  assert.deepEqual(
+    elsewhere[0].kept.map((thing) => thing.pieces),
+    [
+      [0, 1, 2, 3],
+      [4, 5, 6, 7],
+    ],
+  );
   for (const thing of elsewhere[0].kept)
     assert.deepEqual(thing.reused, [
       { id: 'post', why: ['elsewhere'] },

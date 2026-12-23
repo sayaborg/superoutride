@@ -23,11 +23,14 @@ const RED = 31 << 10,
   BLUE = 31,
   GREEN = 31 << 5;
 const ramp = { rows: [GREEN] };
-/** Sky row `y` of `sky`, painted as the game paints it. */
-function skyRow(sky, y) {
-  const row = new Uint16Array(SKY_WIDTH);
-  compileTilePicture(sky).paintRow(row, 0, 0, y, SKY_WIDTH);
-  return row;
+/** The rows of `sky`, each painted as the game paints it. */
+function painted(sky) {
+  const picture = compileTilePicture(sky);
+  return (y) => {
+    const row = new Uint16Array(SKY_WIDTH);
+    picture.paintRow(row, 0, 0, y, SKY_WIDTH);
+    return row;
+  };
 }
 
 test("a band's copies a turn are the whole number whose scale lies nearest its own size", () => {
@@ -62,7 +65,7 @@ test("a band repeats its copies round the sky, its middle over the facing band's
   // scale 1), red only at its pixel 100, its middle there: it shows at the sky's column 300 and a half turn on.
   const facing = band(1504, () => BLUE, { middle: 300 });
   const near = band(752, (x) => (x === 100 ? RED : TRANSPARENT), { middle: 100 });
-  const row = skyRow(bakeSky('test', { layers: [facing, near], facing: 0, ramp }, 1, 0), 319);
+  const row = painted(bakeSky('test', { layers: [facing, near], facing: 0, ramp }, 1, 0))(319);
   assert.deepEqual([row[299], row[300], row[301]], [BLUE, RED, BLUE]);
   assert.equal(row[300 + 752], RED);
 });
@@ -70,23 +73,23 @@ test("a band repeats its copies round the sky, its middle over the facing band's
 test("a band is as tall as its scale times its pixels' aspect, the ramp above it", () => {
   // A band 2048 pixels (scale 0.734), 20 rows of red, aspect 1: its 20 rows fill about 15 above the horizon.
   const tall = band(2048, () => RED, {}, 20);
-  const sky = bakeSky('test', { layers: [tall], facing: 0, ramp }, 1, 0);
-  assert.equal(skyRow(sky, 319)[0], RED);
-  assert.equal(skyRow(sky, 320 - 14)[0], RED);
-  assert.equal(skyRow(sky, 320 - 17)[0], GREEN, 'the ramp above the shrunken band');
+  const sky = painted(bakeSky('test', { layers: [tall], facing: 0, ramp }, 1, 0));
+  assert.equal(sky(319)[0], RED);
+  assert.equal(sky(320 - 14)[0], RED);
+  assert.equal(sky(320 - 17)[0], GREEN, 'the ramp above the shrunken band');
   // At aspect 2 the same band fills about 29 rows.
-  const stretched = bakeSky('test', { layers: [tall], facing: 0, ramp }, 2, 0);
-  assert.equal(skyRow(stretched, 320 - 28)[0], RED);
-  assert.equal(skyRow(stretched, 320 - 31)[0], GREEN);
+  const stretched = painted(bakeSky('test', { layers: [tall], facing: 0, ramp }, 2, 0));
+  assert.equal(stretched(320 - 28)[0], RED);
+  assert.equal(stretched(320 - 31)[0], GREEN);
 });
 
 test("a band's place below the horizon scales as its rows do", () => {
   // A band 2048 pixels (scale 0.734), its 4 rows blue, its bottom row 20 rows above the horizon: it lies about 15 above.
   const high = band(2048, () => BLUE, { bottom: -21 }, 4);
-  const sky = bakeSky('test', { layers: [high], facing: 0, ramp }, 1, 0);
-  assert.equal(skyRow(sky, 319)[0], GREEN);
-  assert.equal(skyRow(sky, 320 - 17)[0], BLUE);
-  assert.equal(skyRow(sky, 320 - 12)[0], GREEN);
+  const sky = painted(bakeSky('test', { layers: [high], facing: 0, ramp }, 1, 0));
+  assert.equal(sky(319)[0], GREEN);
+  assert.equal(sky(320 - 17)[0], BLUE);
+  assert.equal(sky(320 - 12)[0], GREEN);
 });
 
 test('a band that touches another in the original lies on it as laid, whatever their scales', () => {
@@ -98,8 +101,8 @@ test('a band that touches another in the original lies on it as laid, whatever t
     [low, high],
     [high, low],
   ]) {
-    const sky = bakeSky('test', { layers, facing: 0, ramp }, 1, 0);
-    const column = Array.from({ length: 320 }, (_, y) => skyRow(sky, y)[0]);
+    const sky = painted(bakeSky('test', { layers, facing: 0, ramp }, 1, 0));
+    const column = Array.from({ length: 320 }, (_, y) => sky(y)[0]);
     const red = column.indexOf(RED);
     assert.equal(column[red - 1], BLUE, 'no ramp between them');
     assert.equal(column.filter((c) => c === BLUE).length, 10);
@@ -108,18 +111,18 @@ test('a band that touches another in the original lies on it as laid, whatever t
 });
 
 test('a sky of no band is its ramp', () => {
-  const sky = bakeSky('test', { layers: [], facing: 0, ramp }, 1, 0);
-  assert.equal(skyRow(sky, 0)[700], GREEN);
-  assert.equal(skyRow(sky, 320)[700], 0);
+  const sky = painted(bakeSky('test', { layers: [], facing: 0, ramp }, 1, 0));
+  assert.equal(sky(0)[700], GREEN);
+  assert.equal(sky(320)[700], 0);
 });
 
 test('a sky that shows its far view below the horizon goes on with its bands, each column as its row above', () => {
   // Blue, its 2 rows reaching the horizon, over red below it in its left half alone: below them, each column's color.
   const near = band(1504, () => BLUE);
   const low = band(1504, (x) => (x < 752 ? RED : TRANSPARENT), { bottom: 3 }, 4);
-  const sky = bakeSky('test', { layers: [near, low], facing: 0, ramp }, 1, null);
-  assert.deepEqual([skyRow(sky, 600)[0], skyRow(sky, 600)[1000]], [RED, BLUE]);
-  assert.equal(skyRow(sky, 0)[1000], GREEN);
+  const sky = painted(bakeSky('test', { layers: [near, low], facing: 0, ramp }, 1, null));
+  assert.deepEqual([sky(600)[0], sky(600)[1000]], [RED, BLUE]);
+  assert.equal(sky(0)[1000], GREEN);
 });
 
 test("below its horizon a sky is the farthest ground's color where it first shows", () => {
@@ -165,7 +168,7 @@ test("below its horizon a sky is the farthest ground's color where it first show
   for (const name of ['first', 'far', 'right', 'none']) report.lay(name, () => ({ layers: [], facing: 0, ramp }), 1);
   const files = new Map();
   report.write({ courses, file: (place, text) => files.set(place, JSON.parse(text)) });
-  const below = (name) => skyRow(files.get(`images/${name}.json`), SKY_HEIGHT - 1)[0];
+  const below = (name) => painted(files.get(`images/${name}.json`))(SKY_HEIGHT - 1)[0];
   // The left's where both sides have one; the farthest of colors by distance, the one a change goes to.
   assert.deepEqual(['first', 'far', 'right', 'none'].map(below), [RED, BLUE, RED, GREEN]);
   assert.deepEqual(report.below, {
