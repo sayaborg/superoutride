@@ -64,11 +64,11 @@ test('the front end screens render from the delivered content', async () => {
       present: () => {},
       show: (next) => (host ? host.show(next) : (screen = next)),
       activate: () => {},
-      demo: { draw: () => false, tick: () => {}, enter: () => {}, leave: () => {} },
+      demo: { draw: () => false, write: () => {}, tick: () => {}, enter: () => {}, leave: () => {} },
       engine: () => {},
       setVolume: () => {},
       audition: () => () => {},
-      music: { play: () => {}, fadeOut: () => {} },
+      music: { playing: false, play: () => {}, fadeOut: () => {} },
       run: (request) => (requested = request),
     },
   );

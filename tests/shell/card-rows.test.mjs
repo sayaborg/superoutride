@@ -47,7 +47,8 @@ const cardName = ({ listing: { metadata } }) => `${metadata.manufacturer} ${meta
 // A selection over the delivered content, its devices recording what the rows asked for. `frontEnd` may add a series
 // without a document beside the delivered one; `spriteSets` are every set read, unless given.
 function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } = {}) {
-  const log = { music: [], runs: [], shown: 0, engines: [], steered: [] };
+  const log = { music: [], runs: [], shown: 0, engines: [], steered: [], drawn: 0, written: 0, auditions: 0 };
+  let track = null;
   const frame = createLogicalFrame();
   const flow = createSelectionFlow(
     {
@@ -71,7 +72,8 @@ function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } =
       show: () => log.shown++,
       activate: () => {},
       demo: {
-        draw: () => false,
+        draw: () => (log.drawn++, false),
+        write: () => log.written++,
         tick: () => {},
         enter: () => {},
         leave: () => {},
@@ -80,10 +82,16 @@ function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } =
       engine: (engine) => log.engines.push(engine.powertrain.engineRpm),
       run: (request, back) => log.runs.push({ request, back }),
       setVolume: () => {},
-      audition: () => () => {},
+      audition: () => (log.auditions++, () => {}),
       music: {
-        play: (track) => log.music.push(['play', track?.id ?? null]),
-        fadeOut: (seconds) => log.music.push(['fade', seconds]),
+        get playing() {
+          return track !== null;
+        },
+        play: (next) => log.music.push(['play', (track = next)?.id ?? null]),
+        fadeOut: (seconds) => {
+          track = null;
+          log.music.push(['fade', seconds]);
+        },
       },
     },
   );
@@ -104,6 +112,8 @@ function selection({ dev = true, frontEnd = delivered, spriteSets = readSets } =
   // The list card's entries.
   const items = () => screen.row.cards[screen.index].items.map((item) => item.name);
   flow.title();
+  log.playing = () => track !== null;
+  log.leaveRows = () => (track = null);
   return { flow, screen, frame, log, send, settle, names, items };
 }
 
@@ -426,6 +436,44 @@ test('SELECT SERIES plays the series in focus once it rests; the world keeps it,
     ['fade', 0],
     ['play', entry.titleTrack.id],
   ]);
+});
+
+test("the row a failed run goes back to has its series' music, or an audition where the series has none", () => {
+  for (const free of [false, true]) {
+    const { flow, log, send } = selection();
+    send('CONFIRM');
+    if (free) send('LEFT');
+    for (let i = 0; i < 4; i++) send('CONFIRM');
+    const { back } = log.runs.at(-1);
+    // The run started and faded the music out, and its RETRY failed.
+    log.leaveRows();
+    back();
+    assert.equal(log.playing(), !free);
+    send('PAUSE');
+    for (let i = 0; i < 2 * CARD_STEPS.rest; i++) flow.screen.tick();
+    const { items } = flow.screen.row.cards[0];
+    for (let i = 0; i < items.length; i++) {
+      send('DOWN');
+      flow.screen.tick();
+    }
+    assert.equal(log.auditions, free ? 1 : 0);
+  }
+});
+
+test('the demo is drawn once a frame, two rows standing on it as one, and its line on TITLE alone', () => {
+  const { screen, log } = selection();
+  const frame = () => {
+    [log.drawn, log.written] = [0, 0];
+    screen.render();
+    return [log.drawn, log.written];
+  };
+  assert.deepEqual(frame(), [1, 1]);
+  screen.command('CONFIRM');
+  screen.tick();
+  assert.ok(!screen.resting);
+  assert.deepEqual(frame(), [1, 1]);
+  while (!screen.resting) screen.tick();
+  assert.deepEqual(frame(), [1, 0]);
 });
 
 test("FREE PLAY's classes run any offered course with any vehicle, which the run's class takes", () => {
