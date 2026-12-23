@@ -795,7 +795,7 @@ function sectionGateDocuments(context: SectionContext, frame: SectionFrame): Cou
       }),
     );
   }
-  gates.push(...sectionGates(frame.stations, frame.piece.origin, context.checkpoints, context.finish));
+  gates.push(...sectionGates(frame.stations, { from: frame.piece.origin }, context.checkpoints, context.finish));
   return gates;
 }
 

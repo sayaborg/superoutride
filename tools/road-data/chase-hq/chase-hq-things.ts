@@ -10,7 +10,7 @@
  * at zoom 0x7F a sprite is drawn at its full size. Each sprite is 128 × 128 pixels at its full size, its top at the
  * thing's point on the ground less 128 pixels and its height's value, its left at the point less its x offset's.
  */
-import { instruction, long, s8, word } from '../cpu/program-words.js';
+import { instruction, long, s8, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 
 /** The zoom at which a sprite is drawn at its full size, and the pixels a sprite spans then. */
@@ -82,8 +82,6 @@ const COMPOSERS: readonly Composer[] = Object.freeze([
   { at: 0x46438, loop: 0x468f6, bytes: 14, first: false, control: 6, color: 12, flips: 10, down: 8 },
 ]);
 
-const s16 = (v: number) => (v << 16) >> 16;
-
 /** The main program's tables for its things, each found by the instruction that reads it. */
 function tables(main: Uint8Array) {
   const [dispatchHigh, dispatchLow] = instruction(
@@ -107,7 +105,7 @@ function tables(main: Uint8Array) {
   const composerOf = (kind: number) => {
     const at = dispatch + 4 * ((kind & 0x7c0) >> 6);
     const [displacement] = instruction(main, at, [0x6000, null], "a class's composer (bra.w)");
-    const entry = at + 2 + s16(displacement);
+    const entry = at + 2 + signedWord(displacement);
     const composer = COMPOSERS.find((c) => c.at === entry);
     if (!composer) throw romDiffers(`Kind 0x${kind.toString(16)}'s composer 0x${entry.toString(16)} is not read`);
     return composer;
@@ -121,7 +119,7 @@ function tables(main: Uint8Array) {
  */
 export function chaseHqThings(main: Uint8Array) {
   const t = tables(main);
-  const wordAt = (row: number) => s16(word(main, t.words + s16((row + 2 * FULL) & 0xffff)));
+  const wordAt = (row: number) => signedWord(word(main, t.words + signedWord((row + 2 * FULL) & 0xffff)));
   const byteAt = (row: number) => s8(main, t.bytes + ((row + FULL) & 0xffff));
   return (kind: number): readonly ChaseHqPiece[] => {
     const c = t.composerOf(kind);
@@ -147,15 +145,15 @@ export function chaseHqThings(main: Uint8Array) {
     });
     const out: ChaseHqPiece[] = [];
     if (c.first) out.push(piece(first, left, top, attribute, flips, null));
-    const count = s16(word(main, at + 8));
+    const count = signedWord(word(main, at + 8));
     for (let n = 0; n <= count; n++) {
       const p = at + 10 + c.bytes * n;
       const control = c.control === undefined ? null : word(main, p + c.control);
       out.push(
         piece(
           word(main, p + 4),
-          left + wordAt(word(main, p + 2)) + (control === null ? 0 : s16(control & 0xfff0)),
-          top + wordAt(word(main, p)) + (c.down === undefined ? 0 : s16(word(main, p + c.down))),
+          left + wordAt(word(main, p + 2)) + (control === null ? 0 : signedWord(control & 0xfff0)),
+          top + wordAt(word(main, p)) + (c.down === undefined ? 0 : signedWord(word(main, p + c.down))),
           c.color === undefined ? attribute : word(main, p + c.color),
           c.flips === undefined ? flips : word(main, p + c.flips),
           control,

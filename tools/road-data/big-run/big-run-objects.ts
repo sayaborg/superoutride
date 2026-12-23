@@ -4,7 +4,7 @@
  * descriptor, its road, lateral and height, and what its flags' bits 14 and 15 draw it by; a descriptor's sprite (its
  * tiles, their number across and down, its scales and its attribute); and the sprites' palette as a stage loads it. Each table and rule found by the instruction that reads it.
  */
-import { instruction, long, sword, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { PENS, rgb555Of } from '../jaleco/palette.js';
 import type { RoadNumber } from '../jaleco/road-tables.js';
@@ -194,7 +194,7 @@ export function drawnAhead(main: Uint8Array): number {
  */
 export function bigRunObjects(main: Uint8Array, stage: number): readonly BigRunObject[] {
   const [disp] = instruction(main, 0x9874, [0x41fa, null], "the stages' objects (lea pc)");
-  const table = 0x9876 + ((disp << 16) >> 16);
+  const table = 0x9876 + signedWord(disp);
   checkObjectRules(main);
   const out: BigRunObject[] = [];
   for (let at = long(main, table + 4 * stage); ; at += RECORD_BYTES) {
@@ -331,7 +331,7 @@ export function spritePalette(main: Uint8Array, stage: number): readonly (readon
   const boot = bh * 0x10000 + bl;
   const bootEntries = (word(main, 0x17aa) + 1) / (PENS / 2);
   const [disp] = instruction(main, 0xb884, [0x41fa, null], "the stages' sprite colors (lea pc)");
-  const lists = 0xb886 + ((disp << 16) >> 16);
+  const lists = 0xb886 + signedWord(disp);
   const [th, tl] = instruction(main, 0xb894, [0x45f9, null, null], "the sprite colors' table (lea)");
   const source = th * 0x10000 + tl;
   const out: (readonly number[] | null)[] = Array.from({ length: ENTRIES }, () => null);
@@ -362,7 +362,7 @@ const EYE = 600;
 export function ownCar(main: Uint8Array, pen: (tile: number, x: number, y: number) => number) {
   const [zh, zl] = instruction(main, 0x12200, [0x43f9, null, null], "the car's zoom (lea)");
   const [disp] = instruction(main, 0x122c4, [0x43fa, null], "the car's frames (lea pc)");
-  const frame = long(main, 0x122c6 + ((disp << 16) >> 16));
+  const frame = long(main, 0x122c6 + signedWord(disp));
   const size = word(main, frame + 4);
   const tile = word(main, frame + 6);
   const [across, down] = [(size & 15) + 1, ((size >> 4) & 15) + 1];
@@ -508,7 +508,7 @@ export function bigRunStarts(main: Uint8Array): (o: BigRunObject) => { from: num
     instruction(main, at.mask, [0x0242, 0x001f], "its speed's bits (andi.w #$1f, d2)");
     const [base] = instruction(main, at.base, [0x0642, null], "its speed's base (addi.w #n, d2)");
     instruction(main, at.sub, [0x9552], 'across, less (sub.w d2, (a2))');
-    return { from: from!, table: at.table + 2 + ((disp! << 16) >> 16), base: base! };
+    return { from: from!, table: at.table + 2 + signedWord(disp!), base: base! };
   };
   const dust = routine({ distance: 0xaff2, table: 0xafe6, index: 0xafec, mask: 0xaffe, base: 0xb002, sub: 0xb006 });
   const hop = routine({ distance: 0xad6e, table: 0xad5a, index: 0xad60, mask: 0xad7a, base: 0xad7e, sub: 0xad82 });

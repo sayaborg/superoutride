@@ -4,7 +4,7 @@
  * where they stand on a road.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
-import { instruction, long, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, word } from '../cpu/program-words.js';
 import { boardName, type BoardUse } from './outrun-boards.js';
 import type { ObjectPlacement } from './outrun-scenery.js';
 import { frameShown, objectSize, type ObjectReads } from './outrun-sprites.js';
@@ -63,12 +63,12 @@ function readSecondHalves(main: Uint8Array): ReadonlyMap<number, SecondHalf> {
     let test = at + 16;
     while (word(main, test) === 0x0c79) {
       const [goal, set] = instruction(main, test, [0x0c79, null, 0x0006, 0x0be8, 0x6700, null], "a second half's goal");
-      const [value] = instruction(main, test + 10 + ((set! << 16) >> 16), [0x1b7c, null, 0x0007], 'its byte 7');
+      const [value] = instruction(main, test + 10 + signedWord(set!), [0x1b7c, null, 0x0007], 'its byte 7');
       byte7.set(goal!, value! & 0xff);
       test += 12;
     }
     const [skip] = instruction(main, test, [0x6000, null], "a second half's lists");
-    const lists = test + 2 + ((skip! << 16) >> 16);
+    const lists = test + 2 + signedWord(skip!);
     const [high, low] = instruction(
       main,
       lists,
@@ -76,7 +76,7 @@ function readSecondHalves(main: Uint8Array): ReadonlyMap<number, SecondHalf> {
       "a second half's lists",
     );
     halves.set(object!, { id: id!, lists: high! * 0x10000 + low!, byte7 });
-    at += 8 + ((next! << 16) >> 16);
+    at += 8 + signedWord(next!);
   }
   return halves;
 }
@@ -176,14 +176,14 @@ function readSceneObjects(main: Uint8Array): SceneObject[] {
         return 12;
       case 0x0c79: {
         const [number, skip] = operands([0x0c79, null, 0x0006, 0x0be8, 0x6600, null], "a goal's test");
-        goal = { number, only: true, end: p + 10 + ((skip << 16) >> 16) };
+        goal = { number, only: true, end: p + 10 + signedWord(skip) };
         return 12;
       }
       case 0x6000: {
         if (goal?.only !== true) break;
         const [skip] = operands([0x6000, null], "a goal's test's end");
         if (p + 4 !== goal.end) throw romDiffers(`The goal's test's branch at 0x${p.toString(16)} is not its end`);
-        goal = { number: goal.number, only: false, end: p + 2 + ((skip << 16) >> 16) };
+        goal = { number: goal.number, only: false, end: p + 2 + signedWord(skip) };
         return 4;
       }
     }

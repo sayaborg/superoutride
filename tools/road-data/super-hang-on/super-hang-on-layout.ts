@@ -533,7 +533,7 @@ function sectionDocument(
   const gates: CourseGateDocument[] = [];
   // The grids at GO.
   if (context.first) gates.push(startGate(at, context.grid));
-  gates.push(...sectionGates(stations, origin, context.checkpoints, context.finish));
+  gates.push(...sectionGates(stations, { from: origin }, context.checkpoints, context.finish));
 
   // The skies: the section's from the span's start, the next section's from where the original brings it in,
   // position `transition` of the section; each facing as the original's heading 0 does.

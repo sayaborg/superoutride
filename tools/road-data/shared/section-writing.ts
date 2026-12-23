@@ -375,10 +375,10 @@ export function domainCuts(
   let cut = middle(straights) ?? middle(stretches);
   const widest = longest(stretches)[0];
   if (cut === undefined && widest) {
-    cut = (widest.a + widest.b) / 2;
-    for (let d = 0; !clear(cut) && d < widest.b - widest.a; d += 0.5) cut = (widest.a + widest.b) / 2 + d;
+    const at = (widest.a + widest.b) / 2;
+    for (let d = 0; cut === undefined && at + d < widest.b; d += 0.5) cut = [at + d, at - d].find(clear);
   }
-  if (cut === undefined || cut <= earlier || cut >= later || !clear(cut))
+  if (cut === undefined || cut <= earlier || cut >= later)
     throw contractUnmet(`No cut parts the road's passages at ${earlier} m`);
   return [
     ...domainCuts(path, from, cut, need, gates, options),
@@ -451,21 +451,21 @@ export interface CourseGate {
 }
 
 /**
- * The checkpoints and the finish of a Section from course station `origin` (`stations`, its stations as written): each
- * after its start and up to its end, within `WRITTEN_SLACK`, a gate at its station; one at a Section's start is the
+ * The checkpoints and the finish of a Section over course stations `[from, to]`, the next one's `from` its `to`, its length's as written if not given (`stations`, its
+ * stations as written): each after its start and up to its end, within `WRITTEN_SLACK`, a gate at its station; one at a Section's start is the
  * Section before's.
  */
 export function sectionGates(
   stations: ReturnType<typeof sectionStations>,
-  origin: number,
+  { from, to = from + stations.size }: { readonly from: number; readonly to?: number },
   checkpoints: readonly CourseGate[],
   finish: CourseGate,
 ): CourseLandmarkDocument[] {
-  const holds = (s: number) => s > origin + WRITTEN_SLACK && s <= origin + stations.size + WRITTEN_SLACK;
+  const holds = (s: number) => s > from + WRITTEN_SLACK && s <= to + WRITTEN_SLACK;
   const gate = (kind: CourseLandmarkDocument['kind'], g: CourseGate) => ({
     kind,
     id: g.id,
-    at: stations.at(g.s - origin),
+    at: stations.at(g.s - from),
   });
   return [
     ...checkpoints.filter((c) => holds(c.s)).map((c) => gate('checkpoint', c)),

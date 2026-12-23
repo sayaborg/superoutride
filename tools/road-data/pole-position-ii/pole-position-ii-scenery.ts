@@ -3,7 +3,7 @@
  * each course's boards along its road, where the second program places them, the pictures it builds them of and how
  * near the car may come; each table found by the instructions that read it.
  */
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { PolePositionII } from './pole-position-ii-rom.js';
 import { COURSES } from './pole-position-ii-road.js';
@@ -146,7 +146,7 @@ export function readCarLimit(p: PolePositionII) {
     [0x6101, 0x8188, 0x8d12, 0xb319, null, 0xa110, 0xb309, null, 0x8101, 0x6f01, 0x8c66],
     "the player's x as the objects' lateral",
   );
-  const [a, b] = [first, second].map((v) => (v << 16) >> 16) as [number, number];
+  const [a, b] = [first, second].map(signedWord) as [number, number];
   if (a >= 0 || b >= 0) throw romDiffers("The player's x is not shifted right to the objects' lateral");
   return CAR_X_END * 2 ** a * (1 + 2 ** b);
 }
@@ -286,7 +286,7 @@ export function readObjects(p: PolePositionII, c: number): ObjectPlace[] {
   return [
     { kind: GANTRY, position: at!, lateral: 0 },
     ...specials,
-    { kind: FLAGMAN, position: flagAt!, lateral: (flagLateral! << 16) >> 16 },
+    { kind: FLAGMAN, position: flagAt!, lateral: signedWord(flagLateral!) },
   ];
 }
 

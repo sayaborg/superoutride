@@ -6,6 +6,7 @@
  * the limit of a speed falling to 0, its holds at the original's top speed ([Time made into position](../../../docs/original-road-data.md#time-made-into-position)).
  * Addresses are OUTRUN's.
  */
+import { signedWord } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { PHASE_SPEED, phaseGains, phaseSteps, phaseUnit, type ProgramClock } from './clock.js';
 import type { HeightTable } from './road-tables.js';
@@ -61,7 +62,6 @@ interface Counts {
   readonly restart: number;
 }
 
-const word = (v: number) => (v << 16) >> 16;
 /** An unsigned word divided by a word, the quotient's word (`divu.w`), checked not to overflow. */
 function divu(n: number, d: number): number {
   const q = Math.floor((n >>> 0) / (d & 0xffff));
@@ -102,7 +102,7 @@ function start(s: State, table: HeightTable, counts: Counts) {
       break;
     case 4:
       s.memory = [table.horizon];
-      s.move = word(table.horizon - s.base);
+      s.move = signedWord(table.horizon - s.base);
       s.state = 5;
   }
 }
@@ -139,7 +139,7 @@ function tick(s: State, advance: number, counts: Counts, tables: (n: number) => 
       s.entered += s.finished;
       s.finished = 0;
       if (s.entered !== 0 && s.holding) {
-        s.wait = word(s.wait - divu(gained, s.step));
+        s.wait = signedWord(s.wait - divu(gained, s.step));
         s.share = DONE;
         if (s.wait < 0) s.holding = 0;
         return;
@@ -168,7 +168,7 @@ function tick(s: State, advance: number, counts: Counts, tables: (n: number) => 
         return;
       }
       if (s.holding) {
-        s.wait = word(s.wait - divu(gained, s.step));
+        s.wait = signedWord(s.wait - divu(gained, s.step));
         s.share = DONE;
         s.split = SHARE;
         if (s.wait < 0) {
@@ -204,7 +204,7 @@ function window(s: State, counts: Counts): Int16Array {
   const lay = (slope: number, lines: number) => {
     for (let n = 0; n < lines; n++) {
       sum += slope;
-      words[line++] = word(Math.floor((sum * 16) / 65536));
+      words[line++] = signedWord(Math.floor((sum * 16) / 65536));
     }
   };
   const shared = s.share - SHARE;
@@ -250,7 +250,7 @@ function window(s: State, counts: Counts): Int16Array {
 }
 
 /** The high word of a word times 0x5555 (`muls.w`, `swap`): a third, floored. */
-const third = (v: number) => Math.floor((word(v) * 0x5555) / 65536);
+const third = (v: number) => Math.floor((signedWord(v) * 0x5555) / 65536);
 /** A long divided by a word (`divs.w`), its quotient toward 0, checked to fit a word. */
 function divs(n: number, d: number): number {
   const q = Math.trunc(n / d);
@@ -269,9 +269,9 @@ export function smooth(words: Int16Array, list: readonly number[]): Int16Array {
   const at = (i: number) => out[511 - i]!;
   for (let line of list) {
     let half = line >> 3;
-    const over = word(half + line - DONE);
+    const over = signedWord(half + line - DONE);
     if (over > 0) {
-      half = word(2 * half - over) >> 1;
+      half = signedWord(2 * half - over) >> 1;
       line = DONE - half;
     }
     const quarter = half >> 1;
@@ -287,13 +287,13 @@ export function smooth(words: Int16Array, list: readonly number[]): Int16Array {
     const m2 = third(w0 + w2 + w4);
     const m1 = third(w1 + w0 + m2);
     const m3 = third(w3 + w4 + m2);
-    const steps = [w0 - m1, m1 - m2, m2 - m3, m3 - w4].map((d) => divs(word(word(d) * 4), quarter));
-    let v = word(w0 * 4);
+    const steps = [w0 - m1, m1 - m2, m2 - m3, m3 - w4].map((d) => divs(signedWord(signedWord(d) * 4), quarter));
+    let v = signedWord(w0 * 4);
     let i = from;
     for (const step of steps)
       for (let n = 0; n < quarter; n++) {
         out[511 - i++] = v >> 2;
-        v = word(v - step);
+        v = signedWord(v - step);
       }
   }
   return out;
@@ -302,7 +302,7 @@ export function smooth(words: Int16Array, list: readonly number[]): Int16Array {
 /** The level road's line words at base `base`: every line's slope the base × 16, smoothed as the window is. */
 export function levelWords(base: number): Int16Array {
   const words = new Int16Array(512);
-  for (let n = 0; n < 512; n++) words[n] = word(Math.floor((base * 16 * (n + 1) * 16) / 65536));
+  for (let n = 0; n < 512; n++) words[n] = signedWord(Math.floor((base * 16 * (n + 1) * 16) / 65536));
   return smooth(words, [DONE]);
 }
 

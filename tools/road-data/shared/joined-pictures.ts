@@ -207,7 +207,7 @@ function summed(cover: Uint8Array, width: number, height: number) {
 
 /**
  * Of `pieces`, the things of several pieces: within each unit, the pieces standing within `NEAR` of one another along
- * the road are candidates; of them, each floating piece and the pieces its colored pixels touch (`TOUCH`, laid at the
+ * the road are candidates; of them, each floating piece and the pieces within `NEAR` its colored pixels touch (`TOUCH`, laid at the
  * original's own size) are one thing, through every such touch. A thing of two pieces or more, unless every piece
  * stands at one station and one lateral; pieces that may not join, never. Each thing its pieces' indices, in drawing
  * order, and the pairs of them that touch.
@@ -261,7 +261,7 @@ export function touchingThings(pieces: readonly JoinPiece[]): TouchingThing[] {
       for (let a = 0; a < run.length; a++)
         for (let b = a + 1; b < run.length; b++) {
           const [fa, fb] = [pieces[run[a]!]!.floats, pieces[run[b]!]!.floats];
-          if (!fa && !fb) continue;
+          if ((!fa && !fb) || Math.abs(pieces[run[a]!]!.s - pieces[run[b]!]!.s) > NEAR) continue;
           if (!near(a, b, fa && fb ? TOUCH.floating : TOUCH.standing)) continue;
           touches.push([run[a]!, run[b]!]);
           parent[find(a)] = find(b);

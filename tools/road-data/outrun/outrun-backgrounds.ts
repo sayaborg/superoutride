@@ -4,7 +4,7 @@
  * sky.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
-import { long, word } from '../cpu/program-words.js';
+import { long, sword, word } from '../cpu/program-words.js';
 import { paletteRgb555 } from '../out-run-hardware/road-tables.js';
 import { type SkyBands } from '../shared/sky-baking.js';
 import type { Stage } from './outrun-road.js';
@@ -52,7 +52,7 @@ function stagePalettes(main: Uint8Array, place: number): Uint16Array {
         TILE_PALETTE_COLORS + 16 * main[TILE_PALETTE_INDICES + p]! + 2 * c,
       );
   const branch = PATCH_ROUTINES + 4 * main[PATCH_INDICES + place]!;
-  let pc = branch + 2 + ((word(main, branch + 2) << 16) >> 16),
+  let pc = branch + 2 + sword(main, branch + 2),
     source = 0;
   for (;;) {
     const op = word(main, pc);

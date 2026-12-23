@@ -3,7 +3,7 @@
  * objects the master places along each course, each kind's picture as the slave lays its sprites, its hit width as the
  * master tests it, and an object's lateral in metres; each table found by the instructions that read it.
  */
-import { instruction, long, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { FinalLap2 } from './final-lap-2-rom.js';
 import { STEP_UNITS } from './final-lap-2-road.js';
@@ -14,8 +14,6 @@ export interface Scenery {
   readonly x: number;
   readonly kind: number;
 }
-
-const signed = (v: number) => (v << 16) >> 16;
 
 /** The classes of objects placed: the scenery the slave's 0x27D0 draws, and the underpass its 0x299A draws. */
 export const SCENERY_CLASS = 3;
@@ -42,7 +40,7 @@ export function readScenery(p: FinalLap2, c: number, cls = SCENERY_CLASS): Scene
     if (word(p.master, at + 4) !== cls) continue;
     objects.push({
       step: (word(p.master, at) >> 2) & 0xfff,
-      x: signed(word(p.master, at + 2)),
+      x: signedWord(word(p.master, at + 2)),
       kind: word(p.master, at + 6),
     });
   }
@@ -80,7 +78,7 @@ export function objectLayout(p: FinalLap2, kind: number): ObjectLayout {
   instruction(p.slave, 0x2834, [0xd8fc, 0x0002], "a layout's word");
   const entry = long(p.slave, ((high! << 16) | low!) + 4 * (kind & 0x7f));
   const layout = long(p.slave, entry + 6);
-  const [x, y, columns, rows] = [0, 1, 2, 3].map((k) => signed(word(p.slave, layout + 2 * k))) as [
+  const [x, y, columns, rows] = [0, 1, 2, 3].map((k) => signedWord(word(p.slave, layout + 2 * k))) as [
     number,
     number,
     number,

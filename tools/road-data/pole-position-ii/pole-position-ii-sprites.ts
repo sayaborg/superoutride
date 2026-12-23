@@ -3,7 +3,7 @@
  * how the second program lays the START gantry's, the DUNLOP arch's, a puddle's and the flagman's sprites, their
  * places, codes and colors, each found by the instructions that write them.
  */
-import { instruction, word } from '../cpu/program-words.js';
+import { instruction, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { PolePositionII } from './pole-position-ii-rom.js';
 
@@ -67,7 +67,7 @@ function laidPlaces(p: PolePositionII, address: number): { x: number; y: number 
     else if (high === 0xa1) r[b] = r[a]!;
     else if (high === 0xb3 && (b === 9 || b === 1) && next === 0xffff) [r[a], length] = [r[a]! >> 1, 4];
     else if (high === 0x8d && b === 2) r[a] = -r[a]!;
-    else if (high === 0x01 && a === 0) [r[b], length] = [r[b]! + ((next << 16) >> 16), 4];
+    else if (high === 0x01 && a === 0) [r[b], length] = [r[b]! + signedWord(next), 4];
     else if (high === 0x81) r[b] = r[b]! + r[a]!;
     else if (high === 0x83) r[b] = r[b]! - r[a]!;
     else if (high === 0x41 && a !== 0 && next === 0x9700) [r[b], length] = [r[b]! + read(COLUMN), 4];

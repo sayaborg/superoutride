@@ -468,7 +468,7 @@ export function layCourse(options: {
         })),
         weather: [],
         gates: [
-          ...sectionGates(stations, from, checkpoints, { id: `${id}-GOAL`, s: length }),
+          ...sectionGates(stations, { from, to }, checkpoints, { id: `${id}-GOAL`, s: length }),
           ...(last ? [startGate(at, grids)] : []),
         ],
         parting: null,

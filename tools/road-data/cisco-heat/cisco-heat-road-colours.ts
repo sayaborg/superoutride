@@ -3,7 +3,7 @@
  * of its road layer's palette, by its plan record's variant and its stripe along the road, and each road layer's palette
  * as a stage loads it, its sky's entries as they fade. Each table found by the instruction that reads it.
  */
-import { instruction, long, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { PENS, rgb555Of } from '../jaleco/palette.js';
 import type { RoadNumber, RoadPlanRecord } from '../jaleco/road-tables.js';
@@ -94,7 +94,7 @@ const BOTH_FADE_STAGE = 4;
 function leaAt(main: Uint8Array, at: number, what: string) {
   if (word(main, at) === 0x41fa) {
     const [disp] = instruction(main, at, [0x41fa, null], `${what} (lea pc)`);
-    return at + 2 + ((disp << 16) >> 16);
+    return at + 2 + signedWord(disp);
   }
   const [high, low] = instruction(main, at, [0x41f9, null, null], `${what} (lea.l)`);
   return high * 0x10000 + low;
@@ -309,7 +309,7 @@ export function colourChanges(main: Uint8Array, stage: number): readonly ColourC
     );
   const positions = leaAt(main, 0xedce, "the stages' colors");
   const [disp] = instruction(main, 0xedd2, [0x43fa, null], "the stages' corners' colors (lea pc)");
-  const corners = 0xedd4 + ((disp << 16) >> 16);
+  const corners = 0xedd4 + signedWord(disp);
   instruction(main, 0xedf0, [0x06b9, 0x0000, 0x0004, 0x000f, 0x4ca0], 'its position list from its second long');
   instruction(main, 0xf236, [0x4aa8, 0x0002, 0x6b00], "its position list's end (tst.l, bmi)");
   instruction(main, 0xf244, [0xb0a8, 0x0002], "a record's position (cmp.l $2(a0))");

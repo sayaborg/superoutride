@@ -3,7 +3,7 @@
  * CPUs hold the board's (`jaleco/road-tables`); each stage's goal, checkpoint and grid, held by the main program; a road position's length; each table
  * found by the instruction that reads it.
  */
-import { instruction, long, sword, word } from '../cpu/program-words.js';
+import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import {
   ANGLE_RADIANS,
   TURN_UNITS,
@@ -70,7 +70,7 @@ export function bigRunRoadTables(program: Uint8Array, road: RoadNumber, stage: n
     [0x41fa, null, 0xe940, 0xd0c0, 0x2258, 0x2458, 0x2858, 0x2a58],
     "a road's stage tables (lea, asl.w #4)",
   );
-  const at = lea + 2 + ((disp << 16) >> 16) + STAGE_BYTES * stage;
+  const at = lea + 2 + signedWord(disp) + STAGE_BYTES * stage;
   const [planStarts, plan, profileStarts, profile] = [0, 4, 8, 12].map((k) => long(program, at + k)) as [
     number,
     number,
@@ -182,7 +182,7 @@ export function stageGrid(main: Uint8Array, stage: number): readonly BigRunGridS
 /** The address a `lea d(pc), a0` at `at` takes. */
 function pcTable(main: Uint8Array, at: number, what: string) {
   const [disp] = instruction(main, at, [0x41fa, null], `${what} (lea pc)`);
-  return at + 2 + ((disp << 16) >> 16);
+  return at + 2 + signedWord(disp);
 }
 
 /** The main program's copy of a road's profile records: 10 bytes each, a held record's flag bit 1 of its +8. */

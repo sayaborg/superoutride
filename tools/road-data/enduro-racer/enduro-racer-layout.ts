@@ -665,7 +665,7 @@ function sectionGateDocuments(
 ): CourseGateDocument[] {
   const gates: CourseGateDocument[] = [];
   if (context.first) gates.push(startGate(at, context.grid));
-  gates.push(...sectionGates(stations, context.origin, context.checkpoints, context.finish));
+  gates.push(...sectionGates(stations, { from: context.origin }, context.checkpoints, context.finish));
   return gates;
 }
 

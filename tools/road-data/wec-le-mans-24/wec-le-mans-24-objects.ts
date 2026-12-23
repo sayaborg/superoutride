@@ -3,7 +3,7 @@
  * race's roadside list, each record a road position, a lateral and a type, and what each type puts on the road, read from
  * the main program's routines by the few forms they are written in, each form's words checked.
  */
-import { instruction, long, matched, sword, word } from '../cpu/program-words.js';
+import { instruction, long, matched, signedWord, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import { LAP } from './wec-le-mans-24-road.js';
 
@@ -121,7 +121,7 @@ function hitOf(main: Uint8Array, type: number) {
 }
 
 /** The address a branch's 16-bit displacement `d` at `at` (its extension word) reaches. */
-const branch16 = (at: number, d: number) => at + ((d << 16) >> 16);
+const branch16 = (at: number, d: number) => at + signedWord(d);
 
 /** A routine's end that frees its slot: `clr.l (a5)` and `rts`, or `bra.w` to the routine clearing it (M 0x25CE8). */
 function freed(main: Uint8Array, at: number): boolean {

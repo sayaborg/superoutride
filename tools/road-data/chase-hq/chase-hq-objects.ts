@@ -5,7 +5,7 @@
  * centres (M 0x9170), or, for a record whose event places its own, that event's (M 0x9296); and what a car hits of each
  * (M 0x9C56).
  */
-import { instruction, s8, word } from '../cpu/program-words.js';
+import { instruction, s8, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { ChaseHqRecord } from './chase-hq-road.js';
 
@@ -67,7 +67,6 @@ export interface ChaseHqPlacement {
   readonly table?: true;
 }
 
-const s16 = (v: number) => (v << 16) >> 16;
 const long = ([high, low]: readonly number[]) => high! * 0x10000 + low!;
 
 /** The main program's tables for its placements, each found by the instruction that reads it. */
@@ -104,7 +103,7 @@ function tables(main: Uint8Array) {
     'the kinds knocked away (cmpi.w, bcs, cmpi.w)',
   );
   const [displacement] = instruction(main, 0x9296, [0x4dfa, null], "the events' handlers (lea)");
-  const events = 0x9298 + s16(displacement);
+  const events = 0x9298 + signedWord(displacement);
   const handler = (event: number) => long([word(main, events + 4 * event), word(main, events + 4 * event + 2)]);
   // The bank of cloud: its height and kind, its lateral, flags and places, its table's things after it (M 0x92D0).
   const [bankHeight, bankKind, bankLateral, bankFlags, bankPlaces] = instruction(
@@ -153,7 +152,7 @@ function tables(main: Uint8Array) {
   const [posts] = instruction(main, middle + 30, [0x3b7c, null, 0x81ae], "a gate's posts (move.w)");
   const [flagsAt] = instruction(main, middle + 38, [0x45fa, null], "a gate's posts' flags (lea)");
   const [postStep] = instruction(main, middle + 60, [0x0646, null], "a post's lateral on (addi.w)");
-  const postFlags = Array.from({ length: posts }, (_, k) => main[middle + 40 + s16(flagsAt) + k]!);
+  const postFlags = Array.from({ length: posts }, (_, k) => main[middle + 40 + signedWord(flagsAt) + k]!);
   return {
     places,
     roads,
@@ -230,7 +229,7 @@ export function chaseHqPlacements(main: Uint8Array) {
   };
   const lateralsOf = (pattern: number) => {
     const out: number[] = [];
-    for (let at = t.laterals + pattern; word(main, at) !== LATERALS_END; at += 2) out.push(s16(word(main, at)));
+    for (let at = t.laterals + pattern; word(main, at) !== LATERALS_END; at += 2) out.push(signedWord(word(main, at)));
     return out;
   };
   const p = t.lanes.first + P_LANES * t.lanes.step;
