@@ -26,7 +26,7 @@ test('each tire observes the ground it stood on and the mass it pushed aside the
   const model = createVehicleModel(createRunVehicle(entry, definitions.driving), SIM_DT);
   const steering = driverSteering(createSteeringRule('center', 1), model, { drive: false, brake: false });
   const dry = flatWorld();
-  const wet = { material: water, tread: { tread: { material: water } } };
+  const wet = { material: water, tread: { material: water, color: 0 } };
   const world = {
     ...dry,
     surfaces: {
@@ -44,7 +44,7 @@ test('each tire observes the ground it stood on and the mass it pushed aside the
   ]) {
     const [left, right] = tire.grounds;
     assert.deepEqual([left.lateral, right.lateral], [-track / 2, track / 2]);
-    assert.deepEqual([left.material.id, left.tread?.tread.material.id], ['WATER', 'WATER']);
+    assert.deepEqual([left.material.id, left.tread?.material.id], ['WATER', 'WATER']);
     assert.deepEqual([right.material.id, right.tread, right.pushedMass], ['REFERENCE', null, 0]);
     // The turn carries the left tire forward faster than the middle of its axle.
     const forward = tire.longitudinalVelocity + (yawRate * track) / 2;

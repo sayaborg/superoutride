@@ -51,10 +51,13 @@ test("a tread is its picture's opaque lying texels, in its material, over the gr
       if (tread) found = { s, l, tread };
     }
   assert.ok(found, 'the puddle is found');
-  assert.equal(found.tread.tread.material.id, 'WATER');
+  assert.equal(found.tread.material.id, 'WATER');
   assert.equal(footing(found.s, found.l).material.id, 'WATER');
   assert.notEqual(plainFooting(found.s, found.l).material?.id, 'WATER');
   assert.equal(plainFooting(found.s, found.l).tread, null);
+  // What a tire observes of it is its material and color alone, no Section, so a run's observations are plain data.
+  assert.deepEqual(Object.keys(found.tread), ['material', 'color']);
+  assert.deepEqual(JSON.parse(JSON.stringify(found.tread)), found.tread);
   // It lies no farther along than its picture's rows, where the picture camera, 6 m behind, saw them.
   let near = found.s;
   while (near > 0 && footing(near - 0.01, found.l).tread) near -= 0.01;

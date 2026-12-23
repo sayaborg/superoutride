@@ -2,7 +2,6 @@ import { meanColor } from '../image/image-filter.js';
 import { spriteLyingFrom, type CourseImage } from '../image/sprite.js';
 import { PICTURE_CAMERA, pictureDepthAt, pictureRowsAt, pictureTexelAcross } from '../image/picture-camera.js';
 import { CourseInputError, requireCourse } from './course-diagnostics.js';
-import type { CompiledSection } from './compiler/course-graph.js';
 import type { RouteOccurrence } from './course-route.js';
 import type { SurfaceMaterial, SurfaceMaterialCatalog } from './surface-material.js';
 
@@ -112,10 +111,10 @@ export function compileCourseTreads(
   return Object.freeze({ placed: Object.freeze(treads) });
 }
 
-/** A tread lying on the road, and the Section it is written in, which holds its color. */
+/** What a tire treads where a tread lies on top: its layer's material and its color (RGB555). */
 export interface LyingTread {
-  readonly tread: CourseTread;
-  readonly section: CompiledSection;
+  readonly material: SurfaceMaterial;
+  readonly color: number;
 }
 
 /** What lies on the ground along a road made of several Sections, by route position. */
@@ -140,8 +139,8 @@ export function createTreadReader(
       const { shape } = tread;
       const s = start + tread.s;
       return Object.freeze({
-        tread,
-        section,
+        shape,
+        trodden: Object.freeze({ material: tread.material, color: section.appearance.treadColors[tread.order]! }),
         s,
         l: tread.l - lateralOrigin,
         // The nearest and the farthest station its lying rows reach.
@@ -169,14 +168,14 @@ export function createTreadReader(
       for (let i = lo; i < nears.length && nears[i]! <= s; i++) {
         const t = lying[i]!;
         if (s > t.far) continue;
-        const { shape } = t.tread;
+        const { shape } = t;
         // Its row and column where the picture camera saw the road there.
         const z = s - t.s + D;
         const v = Math.floor(shape.v + pictureRowsAt(z, D));
         const column = Math.floor(shape.u + (l - t.l) / pictureTexelAcross(z));
         if (shape.rows[v - shape.from]?.[column] === '1' && (!top || lyingOrder(top, t) < 0)) top = t;
       }
-      return top;
+      return top && top.trodden;
     },
   });
 }

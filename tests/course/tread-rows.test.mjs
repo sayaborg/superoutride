@@ -76,7 +76,7 @@ test('a tread across a seam is trodden on both sides of it in its own Section’
   assert.ok(near < 0);
   const at = (road, s) => {
     const lying = createTreadReader(road).at(s, 0);
-    return lying && [lying.tread.material.id, lying.section.appearance.treadColors[lying.tread.order]];
+    return lying && [lying.material.id, lying.color];
   };
   for (const s of [100 + near / 2, 100, 100.01]) {
     assert.deepEqual(at([first], s), s > 100 ? null : ['WATER', 0x7c00], `the first alone at ${s}`);

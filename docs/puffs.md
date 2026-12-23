@@ -41,7 +41,7 @@ as authored, and the game loads it and bakes the pictures of every kind it throw
 A puff comes from a vehicle's rear alone (K, 2026-12-16), in one of two ways: from the work a rubbing contact loses, or
 one per event. The vehicles that throw are the player, the rivals and the traffic whose route position lies within the
 drawing depth of that step's camera (`RENDER_NEAR_DEPTH_METERS` to `RENDER_FAR_DEPTH_METERS` ahead of it); the others
-throw nothing and carry nothing.
+throw nothing and carry nothing: one leaving the depth lets its fractions go.
 
 **What flies.** What flies is the rubbed face's (K, 2026-12-16). On hard ground the touching side wears: a tire throws
 smoke, the body sparks, the `sides` records. On soft ground the ground flies, whatever touches it: its own surface
@@ -116,8 +116,8 @@ A puff's τ is its kind's `responseSeconds` and its pull `riseMps / responseSeco
 knocked object's τ is infinite and its pull gravity, `-VEHICLE_GRAVITY`. A landed puff stays where it lies. A puff's
 diameter is `startDiameterMeters + growthMps * age`; it ends when its age reaches `lifeSeconds` or when it leaves the
 resident Route. At most `PUFF_LIMIT` (256, an author's value for performance to be judged on devices) are alive; a new
-puff beyond it replaces the oldest. A step throws at most `PUFF_LIMIT` puffs in all, since more would only replace its
-own; the whole puffs its work carries past that are let go and only the fraction of one is kept, so a step's work is
+puff beyond it replaces the oldest. A contact throws at most `PUFF_LIMIT` puffs in a step, since more would only replace
+these; the whole puffs its work carries past that are let go and only the fraction of one is kept, so a step's work is
 bounded whatever the records ask.
 
 ## Points

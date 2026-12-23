@@ -258,7 +258,7 @@ export function createCourseRouteReaders(route: CourseRoute) {
       sync();
       out.tread = treads.at(s, l);
       out.material = out.tread
-        ? out.tread.tread.material
+        ? out.tread.material
         : occurrence.section.ground.sampleInChart(at.s, l, occurrence.lateralOrigin);
     },
     sample(s: number, l: number) {
