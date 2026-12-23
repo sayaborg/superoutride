@@ -1,9 +1,9 @@
 /**
- * Where TURBO OUTRUN's objects stand on its course and what they show
- * ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md#turbo-outruns-objects)): each object the scenery model stands
- * (`turboOutrunObjects`), the start objects where their lines lie (`lineAhead`), the start figures, and
- * the girls who hold up STAGE UP! and GOAL!, each across from P by the rule its routine follows, with its picture, its
- * height and, where the original tests a hit and it stands on the ground, a body.
+ * Where TURBO OUTRUN's objects stand on its course and what they show ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md#turbo-outruns-objects)): each object the scenery model stands
+ * (`turboOutrunObjects`), the start objects where their lines lie (`lineAhead`), the start figures, and the girls who
+ * hold up STAGE UP! and GOAL!, each across from P by the rule its routine follows, with its picture, its height and,
+ * where the original tests a hit and it stands on the ground, a body.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { long } from '../cpu/program-words.js';

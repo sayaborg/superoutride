@@ -1,12 +1,13 @@
 /**
  * A 68000 running a routine of a program as its CPU does, for the research commands that check a model against the
- * original's own code ([Development](../../../docs/development.md#road-data-commands)): the program read-only from address
- * 0, a work RAM and the regions beside it the routine reads and writes (a shared RAM, a chip's RAM), and the
+ * original's own code ([Development](../../../docs/development.md#road-data-commands)): the program read-only from
+ * address 0, a work RAM and the regions beside it the routine reads and writes (a shared RAM, a chip's RAM), and the
  * instructions the routines it runs use, with their condition codes, X among them: moves and register lists, adds,
- * subtracts (not `addx` and `subx`), compares, decimal adds and subtracts, multiplies, divides, logic, bits, shifts and rotations, branches,
- * calls, jumps through tables, frames, traps, returns and `nop` ([Running an original's code](../../../docs/original-road-data.md#rules-of-the-originals)).
- * Any other instruction, an odd word access or a write outside the RAM and its regions is an error: the routine is not
- * one this CPU runs. A call may watch addresses, reading the registers and memory before the instruction at each runs.
+ * subtracts (not `addx` and `subx`), compares, decimal adds and subtracts, multiplies, divides, logic, bits, shifts and
+ * rotations, branches, calls, jumps through tables, frames, traps, returns and `nop` ([Running an original's
+ * code](../../../docs/originals/README.md#rules-of-the-originals)). Any other instruction, an odd word access or a
+ * write outside the RAM and its regions is an error: the routine is not one this CPU runs. A call may watch addresses,
+ * reading the registers and memory before the instruction at each runs.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { encodedLength, movesPeripheral } from './instructions-68000.js';

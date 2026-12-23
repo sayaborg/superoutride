@@ -1,8 +1,8 @@
 /**
- * WEC LE MANS 24's road picture ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-road)): its
- * road across at the road ROMs' nearest line, its bands each a pen's colours in the two sets, its scale across, the
- * player's lateral limit, and the colours its main program gives the road, the ground and the sky in a race, each found
- * by the instructions that read it.
+ * WEC LE MANS 24's road picture ([WEC LE MANS 24 road
+ * data](../../../docs/originals/wec-le-mans-24/road-data.md#its-road)): its road across at the road ROMs' nearest line,
+ * its bands each a pen's colours in the two sets, its scale across, the player's lateral limit, and the colours its
+ * main program gives the road, the ground and the sky in a race, each found by the instructions that read it.
  */
 import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

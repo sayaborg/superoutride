@@ -1,7 +1,7 @@
 /**
- * OUTRUN's pieces ([OUTRUN road data](../../../docs/outrun-road-data.md#pieces)): each stage, the fork's two sides and
- * the five goals, each one shape whatever comes before or after it. A span is the stretch of pieces one lane naming
- * holds, from a Link (or the road's start) to the next: a stage to where its roads part, a fork side, or a last
+ * OUTRUN's pieces ([OUTRUN road data](../../../docs/originals/outrun/road-data.md#pieces)): each stage, the fork's two
+ * sides and the five goals, each one shape whatever comes before or after it. A span is the stretch of pieces one lane
+ * naming holds, from a Link (or the road's start) to the next: a stage to where its roads part, a fork side, or a last
  * stage with its goal. Positions are the span's own, from 0.
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';

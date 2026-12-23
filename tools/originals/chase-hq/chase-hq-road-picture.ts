@@ -1,5 +1,5 @@
 /**
- * CHASE H.Q.'s road picture ([Original road data](../../../docs/original-road-data.md#an-originals-modules)): its
+ * CHASE H.Q.'s road picture ([Original road data](../../../docs/originals/README.md#an-originals-modules)): its
  * road at the sub program's nearest row, its edges' width beyond the lanes' and its bands' colors, each found by the
  * instructions that read it. The TC0150ROD draws a line's body between its edges, its edges outward from them and the
  * ground beyond, each in a line of the palette by the line's bank (its color bank over 4, 0 to 7, which the stripes

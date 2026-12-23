@@ -1,7 +1,8 @@
 /**
- * The tables FINAL LAP 2's programs hold, read raw ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-tables)):
- * the courses' names, curve tables and road pictures, the lap and its line, the race's laps, the road's tiles and
- * colors, and an interval's length; each found by the instructions that read it.
+ * The tables FINAL LAP 2's programs hold, read raw ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-tables)): the courses' names, curve tables and
+ * road pictures, the lap and its line, the race's laps, the road's tiles and colors, and an interval's length; each
+ * found by the instructions that read it.
  */
 import { instruction, long, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -68,7 +69,7 @@ export function readCurveTables(p: FinalLap2): number[][] {
  * The slope tables: course c's from the data address the slave's table at 0x31E4 holds for it (its 0x162C), a signed
  * byte an interval as a curve table's (its 0x1696). The slave's 0x16A2 steps a road line's depth by 0x4900 over 0x80 plus
  * the slope halved, so a slope draws the road's lines nearer or farther apart ([FINAL LAP 2's
- * heights](../../../docs/final-lap-2-road-data.md#its-heights)).
+ * heights](../../../docs/originals/final-lap-2/road-data.md#its-heights)).
  */
 export function readSlopeTables(p: FinalLap2): number[][] {
   const [high, low] = instruction(p.slave, 0x162c, [0x49f9, null, null], 'the slope tables');

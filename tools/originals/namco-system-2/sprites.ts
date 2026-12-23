@@ -1,6 +1,7 @@
 /**
- * The Namco System 2 hardware's sprites ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-objects)):
- * a 32-pixel sprite's pens from the sprites' memory.
+ * The Namco System 2 hardware's sprites ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-objects)): a 32-pixel sprite's pens from the
+ * sprites' memory.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 

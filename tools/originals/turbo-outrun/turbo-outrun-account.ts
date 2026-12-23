@@ -1,7 +1,7 @@
 /**
- * TURBO OUTRUN's read account ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md#turbo-outruns-read-account)):
- * for each table its display routines read, its records over the legs raised, those the outputs show and why the rest
- * are not shown.
+ * TURBO OUTRUN's read account ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md#turbo-outruns-read-account)): for each table its display
+ * routines read, its records over the legs raised, those the outputs show and why the rest are not shown.
  */
 import { accountRow, readAccount, tally, wholeTable, type NotPlacedReason } from '../shared/read-account.js';
 import type { LegStart } from './turbo-outrun-start.js';

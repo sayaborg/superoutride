@@ -1,5 +1,5 @@
 /**
- * BIG RUN's skies ([BIG RUN road data](../../../docs/big-run-road-data.md#its-skies)): the JALECO board's
+ * BIG RUN's skies ([BIG RUN road data](../../../docs/originals/big-run/road-data.md#its-skies)): the JALECO board's
  * (`jaleco/ms1-skies`), read where its programs hold them.
  */
 import type { BoardSkies } from '../jaleco/ms1-skies.js';

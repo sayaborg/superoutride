@@ -1,6 +1,6 @@
 /**
  * FINAL LAP 2's own constants and fixed rules, each with its reason
- * ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-constants)).
+ * ([FINAL LAP 2 road data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-constants)).
  */
 
 /** The conversion's course ids, by the programs' course numbers. */

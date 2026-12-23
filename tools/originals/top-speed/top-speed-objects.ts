@@ -1,7 +1,7 @@
 /**
- * TOP SPEED's things' places and hits as its sub program spawns and tests them ([TOP SPEED road data](../../../docs/top-speed-road-data.md#its-things)):
- * each record's roadside things by its bytes 4 and 5, those of type 0x1F flat on the ground, a gantry by its event 6
- * and a tunnel's mouths and lamps by its event 3,
+ * TOP SPEED's things' places and hits as its sub program spawns and tests them ([TOP SPEED road
+ * data](../../../docs/originals/top-speed/road-data.md#its-things)): each record's roadside things by its bytes 4 and
+ * 5, those of type 0x1F flat on the ground, a gantry by its event 6 and a tunnel's mouths and lamps by its event 3,
  * each at its pattern's offsets along the record, beside its mask's outermost lanes or at their middle, with its hit
  * box and the side of P a car meets it from; each found by the instructions that read it.
  */

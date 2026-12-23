@@ -1,5 +1,5 @@
 /**
- * The vertical curves' rule ([Original road data](../../../docs/original-road-data.md#vertical-curves)): an original's
+ * The vertical curves' rule ([Original road data](../../../docs/originals/README.md#vertical-curves)): an original's
  * road bends up and down no tighter than its least radii, a crest's `crest` metres and a dip's `dip`, so that its grade
  * falls no faster than 1/crest a metre and rises no faster than 1/dip, and its grade lies within ±its limit. Of the
  * roads that keep both, the one nearest the road's in its grades (the integral of the squared difference) is taken: one
@@ -795,7 +795,7 @@ function certify(
 }
 
 /**
- * A road's heights before the vertical curves' rule ([Original road data](../../../docs/original-road-data.md#profile)):
+ * A road's heights before the vertical curves' rule ([Original road data](../../../docs/originals/README.md#profile)):
  * the original road's grades (`road`, its bends and kinks, a change running past either end left out), the mounds added
  * after the rule, its Sections' cuts, its length, whether it closes on itself (a lap), and its least radii and its
  * grade limit.

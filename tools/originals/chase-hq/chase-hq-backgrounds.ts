@@ -1,5 +1,5 @@
 /**
- * CHASE H.Q.'s skies ([Original road data](../../../docs/original-road-data.md#sky-baking)): the bands its two tile
+ * CHASE H.Q.'s skies ([Original road data](../../../docs/originals/README.md#sky-baking)): the bands its two tile
  * layers draw above the horizon, each 96 columns of tiles, 768 pixels: the far band (BG1's upper 18 rows), which faces
  * the sky, and the nearer bands (BG1's lower 6 rows and BG0's); each colored by its palette line in the scene's colors;
  * and where along a course its set, mode and scene change and over what length, each found by the instructions that

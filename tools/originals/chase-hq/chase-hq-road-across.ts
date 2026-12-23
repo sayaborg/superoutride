@@ -1,5 +1,5 @@
 /**
- * CHASE H.Q.'s road across ([Original road data](../../../docs/original-road-data.md#lanes-by-a-mask)): a course's
+ * CHASE H.Q.'s road across ([Original road data](../../../docs/originals/README.md#lanes-by-a-mask)): a course's
  * lanes by its records' masks as the sub program draws them, its limits as the main program holds the car, its
  * tunnels' among them, and its road's and ground's materials, each found by the instructions that read it.
  */

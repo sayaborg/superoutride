@@ -1,6 +1,6 @@
 /**
- * The Out Run hardware's background layers ([Sky baking](../../../docs/original-road-data.md#sky-baking)), which OUTRUN's and
- * TURBO OUTRUN's programs lay alike: a layer's tile words read from its data, and the layer as a sky bakes it. Each
+ * The Out Run hardware's background layers ([Sky baking](../../../docs/originals/README.md#sky-baking)), which OUTRUN's
+ * and TURBO OUTRUN's programs lay alike: a layer's tile words read from its data, and the layer as a sky bakes it. Each
  * original's own tables say where its layers, palettes and ramps are.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -32,11 +32,12 @@ export const BACKGROUND_SCROLL = layerMiddles(LAYER_MIDDLE, 0, 0);
 export const RAMP_WORDS = 64;
 
 /**
- * A sky ramp (`RAMP_WORDS` RGB555 words) as a sky bakes it, as the sub CPU's road code lays its colors (OUTRUN's line list
- * at sub 0x1318 to 0x13B6, TURBO OUTRUN's the same bytes at 0x1264): above the road's top each row the road layer's
- * solid color 0x800 + k, k from 1, two rows each to 62, then 63 every row above (`move.w d7, -(a0)` twice, `addq.w #1,
- * d7`, at most `#$3F`); 0 (0x800) only where the road's top lies above the row it reaches, so below it, which the
- * sky does not take ([The color below a sky's horizon](../../../docs/original-road-data.md#the-color-below-a-skys-horizon)).
+ * A sky ramp (`RAMP_WORDS` RGB555 words) as a sky bakes it, as the sub CPU's road code lays its colors (OUTRUN's line
+ * list at sub 0x1318 to 0x13B6, TURBO OUTRUN's the same bytes at 0x1264): above the road's top each row the road
+ * layer's solid color 0x800 + k, k from 1, two rows each to 62, then 63 every row above (`move.w d7, -(a0)` twice,
+ * `addq.w #1, d7`, at most `#$3F`); 0 (0x800) only where the road's top lies above the row it reaches, so below it,
+ * which the sky does not take ([The color below a sky's
+ * horizon](../../../docs/originals/README.md#the-color-below-a-skys-horizon)).
  */
 export function rampRows(ramp: readonly number[]): SkyBands['ramp'] {
   if (ramp.length !== RAMP_WORDS) throw romDiffers(`A sky ramp is ${RAMP_WORDS} words`);

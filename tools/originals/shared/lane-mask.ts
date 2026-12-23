@@ -1,5 +1,5 @@
 /**
- * Lanes by a mask ([Lanes by a mask](../../../docs/original-road-data.md#lanes-by-a-mask)): a road whose original sets
+ * Lanes by a mask ([Lanes by a mask](../../../docs/originals/README.md#lanes-by-a-mask)): a road whose original sets
  * its lane slots by a mask's bits, laid as OUTRUN's lanes, each its slot's width where its bit is set, each side's
  * edge moving by its original's shape over the stretch its original takes, each lane's width straight between its
  * points.

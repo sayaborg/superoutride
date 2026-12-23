@@ -1,5 +1,5 @@
 /**
- * The originals' strips as boards ([Original road data](../../../docs/original-road-data.md#strips)), shared by OUTRUN's
+ * The originals' strips as boards ([Original road data](../../../docs/originals/README.md#strips)), shared by OUTRUN's
  * and TURBO OUTRUN's: a looping strip's unit, its nearest size's colored columns, repeated away from the road, and one
  * that does not loop one wide picture from its nearest and farther sizes to the scenery's reach.
  */
@@ -21,10 +21,10 @@ function coloredSpan({ width, pixels }: ExtractPicture): { readonly from: number
 }
 
 /**
- * The shares of its nearest size's width the sizes of an OUTRUN family's strip are drawn at, the nearest last
- * ([OUTRUN road data](../../../docs/outrun-road-data.md#strips-and-patches)), the rule TURBO OUTRUN's strips take too: of
- * 16 sizes (the sea's, the sand's, the stones') size k is the nearest shrunk to (k + 1)/16; of 9 (VINEYARD's trees') to
- * k/8, size 0 too small to read.
+ * The shares of its nearest size's width the sizes of an OUTRUN family's strip are drawn at, the nearest last ([OUTRUN
+ * road data](../../../docs/originals/outrun/road-data.md#strips-and-patches)), the rule TURBO OUTRUN's strips take too:
+ * of 16 sizes (the sea's, the sand's, the stones') size k is the nearest shrunk to (k + 1)/16; of 9 (VINEYARD's trees')
+ * to k/8, size 0 too small to read.
  */
 export const stripFractions = (sizes: 9 | 16): readonly number[] =>
   Object.freeze(Array.from({ length: sizes }, (_, k) => (sizes === 16 ? (k + 1) / 16 : k / 8)));
@@ -151,7 +151,7 @@ export interface GroundPicture {
 }
 
 /**
- * The scenery's reach beside an original's roads ([Original road data](../../../docs/original-road-data.md#strips)): how
+ * The scenery's reach beside an original's roads ([Original road data](../../../docs/originals/README.md#strips)): how
  * far beyond the outermost lane's edge on its side the farthest of the pictures `standing` on the ground reaches,
  * metres. 0 with none beyond.
  */

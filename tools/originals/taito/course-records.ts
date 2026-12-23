@@ -1,6 +1,6 @@
 /**
  * The course records of Taito's boards that hold their courses in one form, CHASE H.Q.'s and TOP SPEED's ([Original
- * road data](../../../docs/original-road-data.md#an-originals-modules)): a section of 32 records of 8 bytes, each record
+ * road data](../../../docs/originals/README.md#an-originals-modules)): a section of 32 records of 8 bytes, each record
  * 0x2000 road units long, and each section's next for the left and for the right, a byte each. What a record's bytes
  * mean is each original's.
  */

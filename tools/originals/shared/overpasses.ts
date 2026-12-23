@@ -1,5 +1,5 @@
 /**
- * Where a road passes over itself ([Original road data](../../../docs/original-road-data.md#profile)): where a plan's
+ * Where a road passes over itself ([Original road data](../../../docs/originals/README.md#profile)): where a plan's
  * line crosses itself.
  */
 import { CoursePath, type PathPiece } from './course-path.js';

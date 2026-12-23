@@ -1,8 +1,8 @@
 /**
- * OUTRUN's scenery as boards ([OUTRUN road data](../../../docs/outrun-road-data.md#boards)): each sprite an object
- * shows, mirrored as it is shown, becomes a course image of its largest size's pixels in each palette it is shown in, on
- * the texel grid of the original's pixels at the road's scale, by the sprites' rules. The pictures are the ROMs',
- * provisional: the product draws its own.
+ * OUTRUN's scenery as boards ([OUTRUN road data](../../../docs/originals/outrun/road-data.md#boards)): each sprite an
+ * object shows, mirrored as it is shown, becomes a course image of its largest size's pixels in each palette it is
+ * shown in, on the texel grid of the original's pixels at the road's scale, by the sprites' rules. The pictures are the
+ * ROMs', provisional: the product draws its own.
  */
 import { drawnName } from '../../graphics/sprite-mirror.js';
 import { contractUnmet } from '../shared/conversion-errors.js';

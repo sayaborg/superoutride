@@ -1,7 +1,7 @@
 /**
- * ENDURO RACER's course from its ROMs ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-course)):
- * its conversion, and the course's inputs read from the ROM set, laid out by `enduro-racer-layout`, with the pictures
- * its objects show and its skies.
+ * ENDURO RACER's course from its ROMs ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-course)): its conversion, and the course's
+ * inputs read from the ROM set, laid out by `enduro-racer-layout`, with the pictures its objects show and its skies.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';

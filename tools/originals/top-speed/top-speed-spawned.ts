@@ -1,7 +1,7 @@
 /**
  * The things TOP SPEED's sub program puts out along a course and along the roads not taken beside it ([Its
- * things](../../../docs/top-speed-road-data.md#its-things)), each read once as what it is: its picture as shown and its
- * kind, by which its pictures, its places and its row of the read account follow.
+ * things](../../../docs/originals/top-speed/road-data.md#its-things)), each read once as what it is: its picture as
+ * shown and its kind, by which its pictures, its places and its row of the read account follow.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { RECORD_UNITS } from '../taito/course-records.js';

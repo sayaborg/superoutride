@@ -1,7 +1,8 @@
 /**
- * CISCO HEAT's conversion ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-conversion)): its five
- * courses, each its stage from its start to as far past its goal as its objects are drawn, laid as the board's
- * (`jaleco/board-course`), its heights from its tables, its pictures, colors, materials, skies and objects as its programs give them.
+ * CISCO HEAT's conversion ([CISCO HEAT road data](../../../docs/originals/cisco-heat/road-data.md#its-conversion)): its
+ * five courses, each its stage from its start to as far past its goal as its objects are drawn, laid as the board's
+ * (`jaleco/board-course`), its heights from its tables, its pictures, colors, materials, skies and objects as its
+ * programs give them.
  */
 import { drawnName, reflectedOf } from '../../graphics/sprite-mirror.js';
 import { COURSE_DOCUMENT_LIMITS } from '../../../src/course/course-limits.js';
@@ -288,11 +289,11 @@ function medianAngle(stretches: readonly { readonly a: number; readonly b: numbe
 }
 
 /**
- * A stage's road from its tables to `end` ([its heights](../../../docs/cisco-heat-road-data.md#its-heights)), its grade
- * `GRADE_FACTOR` times its 3D road's angle's sine (`arcRoad`), changing evenly over each cell or less of a record whose
- * angle changes along it (`cellPositions`): under records marked level its angle; elsewhere its angle less its piece's,
- * each run of unmarked records cut where its angle kinks up, levelled by the length-weighted median of its angles
- * (`medianAngle`).
+ * A stage's road from its tables to `end` ([its heights](../../../docs/originals/cisco-heat/road-data.md#its-heights)),
+ * its grade `GRADE_FACTOR` times its 3D road's angle's sine (`arcRoad`), changing evenly over each cell or less of a
+ * record whose angle changes along it (`cellPositions`): under records marked level its angle; elsewhere its angle less
+ * its piece's, each run of unmarked records cut where its angle kinks up, levelled by the length-weighted median of its
+ * angles (`medianAngle`).
  */
 function levelledRoad(profile: readonly RoadProfileRecord[], end: number, metres: number) {
   const cellPositions = cellPositionsOf(metres);

@@ -1,7 +1,8 @@
 /**
- * POLE POSITION II's scenery ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-objects)):
- * each course's boards along its road, where the second program places them, the pictures it builds them of and how
- * near the car may come; each table found by the instructions that read it.
+ * POLE POSITION II's scenery ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-objects)): each course's boards along
+ * its road, where the second program places them, the pictures it builds them of and how near the car may come; each
+ * table found by the instructions that read it.
  */
 import { instruction, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

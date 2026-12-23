@@ -1,7 +1,8 @@
 /**
- * WEC LE MANS 24's sprites' tables ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-sprites)):
- * its pictures, each a list of sizes its main program draws one of (M 0x819C), and its colours, each a colour code's
- * fourteen pens at a time of day, which its main program puts in a sprite's palette (M 0x46CA).
+ * WEC LE MANS 24's sprites' tables ([WEC LE MANS 24 road
+ * data](../../../docs/originals/wec-le-mans-24/road-data.md#its-sprites)): its pictures, each a list of sizes its main
+ * program draws one of (M 0x819C), and its colours, each a colour code's fourteen pens at a time of day, which its main
+ * program puts in a sprite's palette (M 0x46CA).
  */
 import { long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

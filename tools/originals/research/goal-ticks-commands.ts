@@ -1,7 +1,8 @@
 /**
- * CHASE H.Q.'s top speed checked against the original's own code ([Original road data](../../../docs/original-road-data.md#rules-of-the-originals)):
- * `goal-ticks` runs the main program's speed routines tick by tick on `cpu-68000` and compares its top speed and the
- * tick it reaches it with the values the conversion uses. It writes nothing.
+ * CHASE H.Q.'s top speed checked against the original's own code ([Original road
+ * data](../../../docs/originals/README.md#rules-of-the-originals)): `goal-ticks` runs the main program's speed routines
+ * tick by tick on `cpu-68000` and compares its top speed and the tick it reaches it with the values the conversion
+ * uses. It writes nothing.
  */
 import { assembleChaseHqMain, CHASE_HQ_ROMS } from '../chase-hq/chase-hq-rom.js';
 import { TOP_SPEED, TOP_SPEED_TICK, topSpeed } from '../chase-hq/chase-hq-goals.js';

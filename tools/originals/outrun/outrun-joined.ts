@@ -1,8 +1,8 @@
 /**
  * OUTRUN's things of several pieces ([Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces), [OUTRUN road
- * data](../../../docs/outrun-road-data.md#things-of-several-pieces)): its placements' pieces joined into one picture
- * each, named as met across its roads, the pictures built from the ROMs' pixels.
+ * pieces](../../../docs/originals/README.md#things-of-several-pieces), [OUTRUN road
+ * data](../../../docs/originals/outrun/road-data.md#things-of-several-pieces)): its placements' pieces joined into one
+ * picture each, named as met across its roads, the pictures built from the ROMs' pixels.
  */
 import { drawnName, reflectionName } from '../../graphics/sprite-mirror.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
@@ -61,7 +61,7 @@ interface Arrangement {
 
 /**
  * OUTRUN's things of several pieces, planned over every road ([Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces)): each road's placements with its things baked
+ * pieces](../../../docs/originals/README.md#things-of-several-pieces)): each road's placements with its things baked
  * whole and its bands each one placement, and those things' pictures.
  */
 export function joinedOutrun(

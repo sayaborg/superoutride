@@ -1,8 +1,8 @@
 /**
- * WEC LE MANS 24's sky's bands ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-sky)): its back
- * layer's clouds or bank of cloud, as its main program lays them in a race on its layer's pages from the layer ROMs'
- * tiles, and its times of day, each found by the instructions that read it. Its front layer's scenery, a strip along the
- * road, is not reproduced (K, 2026-12-12).
+ * WEC LE MANS 24's sky's bands ([WEC LE MANS 24 road
+ * data](../../../docs/originals/wec-le-mans-24/road-data.md#its-sky)): its back layer's clouds or bank of cloud, as its
+ * main program lays them in a race on its layer's pages from the layer ROMs' tiles, and its times of day, each found by
+ * the instructions that read it. Its front layer's scenery, a strip along the road, is not reproduced (K, 2026-12-12).
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

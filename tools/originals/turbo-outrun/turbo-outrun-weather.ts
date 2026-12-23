@@ -1,6 +1,7 @@
 /**
- * TURBO OUTRUN's weather ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md#weather)): the items of what
- * falls made into stretches of a leg's course, each with what falls, the wind and its particle's pictures.
+ * TURBO OUTRUN's weather ([TURBO OUTRUN road data](../../../docs/originals/turbo-outrun/road-data.md#weather)): the
+ * items of what falls made into stretches of a leg's course, each with what falls, the wind and its particle's
+ * pictures.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { long } from '../cpu/program-words.js';

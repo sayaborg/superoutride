@@ -1,8 +1,8 @@
 /**
  * TURBO OUTRUN's things of several pieces ([Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces), [TURBO OUTRUN road
- * data](../../../docs/turbo-outrun-road-data.md#things-of-several-pieces)): its placements' pieces joined into one picture
- * each, named as met across its legs, the pictures built from the ROMs' pixels.
+ * pieces](../../../docs/originals/README.md#things-of-several-pieces), [TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md#things-of-several-pieces)): its placements' pieces joined
+ * into one picture each, named as met across its legs, the pictures built from the ROMs' pixels.
  */
 import { drawnName, reflectionName } from '../../graphics/sprite-mirror.js';
 import { courseImageFile } from '../../graphics/sprite-import.js';
@@ -65,8 +65,8 @@ const pointX = (use: PictureUse, width: number) =>
 
 /**
  * TURBO OUTRUN's things of several pieces, planned over every leg of `legs`, a course position `metres` metres ([Things
- * of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)): each leg's placements with its things
- * baked whole and its bands each one placement, and those things' pictures.
+ * of several pieces](../../../docs/originals/README.md#things-of-several-pieces)): each leg's placements with its
+ * things baked whole and its bands each one placement, and those things' pictures.
  */
 export function joinedTurboOutrun(
   main: Uint8Array,

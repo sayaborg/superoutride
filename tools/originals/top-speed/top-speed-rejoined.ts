@@ -1,8 +1,8 @@
 /**
- * TOP SPEED REJOINED ([TOP SPEED road data](../../../docs/top-speed-road-data.md#top-speed-rejoined)): four courses the
- * original does not have, composed of its own (K, 2026-12-20). Its stages are the original's with four links removed
- * (`rejoinedStages`), and its runs those read over them, their roads merging (`rejoinedRuns`): values made of values, no
- * program or table read here.
+ * TOP SPEED REJOINED ([TOP SPEED road data](../../../docs/originals/top-speed/road-data.md#top-speed-rejoined)): four
+ * courses the original does not have, composed of its own (K, 2026-12-20). Its stages are the original's with four
+ * links removed (`rejoinedStages`), and its runs those read over them, their roads merging (`rejoinedRuns`): values
+ * made of values, no program or table read here.
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import type { MirroredStretch } from '../shared/lane-mask.js';

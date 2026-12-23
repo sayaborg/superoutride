@@ -1,7 +1,7 @@
 /**
  * CONTINENTAL CIRCUS's read account ([CONTINENTAL CIRCUS road
- * data](../../../docs/continental-circus-road-data.md#its-read-account)): for each table its display routines read,
- * over the eight courses, how many records the conversion placed.
+ * data](../../../docs/originals/continental-circus/road-data.md#its-read-account)): for each table its display routines
+ * read, over the eight courses, how many records the conversion placed.
  */
 import { accountRow, readAccount, tally } from '../shared/read-account.js';
 import { BANK_PERIOD } from './continental-circus-road-colors.js';

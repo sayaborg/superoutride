@@ -1,6 +1,6 @@
 /**
  * Taito's Z system's display, as CHASE H.Q. and CONTINENTAL CIRCUS draw on it
- * ([Original road data](../../../docs/original-road-data.md#the-hardwares-constants)): its frames a second and its
+ * ([Original road data](../../../docs/originals/README.md#the-hardwares-constants)): its frames a second and its
  * pixel's aspect and its screen's rows.
  */
 

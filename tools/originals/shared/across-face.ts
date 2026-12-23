@@ -1,5 +1,5 @@
 /**
- * A face across the road ([Tunnels](../../../docs/original-road-data.md#tunnels)): a tunnel's mouth, its original's
+ * A face across the road ([Tunnels](../../../docs/originals/README.md#tunnels)): a tunnel's mouth, its original's
  * pieces laid as one at their full size, its ceiling across all of it, cropped to its opening and its outermost piece
  * each side, continuing both ways by that piece; one image, its window its opening.
  */
@@ -47,7 +47,7 @@ export function facePieces<P extends Cell>(
 }
 
 /**
- * A face as an image named `name` ([Tunnels](../../../docs/original-road-data.md#tunnels)): its pieces `laid` (their
+ * A face as an image named `name` ([Tunnels](../../../docs/originals/README.md#tunnels)): its pieces `laid` (their
  * colors `colors`), a pixel `pixel` metres across, cut to its `columns` (pixels from its point, `point` pixels right of
  * the laid grid's left edge), on one grid of `texels` a pixel by chosen lines, its base point its point on the ground,
  * continuing both ways (`extend`) by its outermost `step` pixels each side. Those must be wall from its top row to the

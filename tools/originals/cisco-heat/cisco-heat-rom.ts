@@ -1,7 +1,7 @@
 /**
- * CISCO HEAT's ROM set ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-rom-set)): MAME's `cischeat`,
- * its main program in two sets of ROMs at their addresses, its two road CPUs' programs and its tile planes' ROMs; every
- * ROM found by its CRC-32 and size.
+ * CISCO HEAT's ROM set ([CISCO HEAT road data](../../../docs/originals/cisco-heat/road-data.md#its-rom-set)): MAME's
+ * `cischeat`, its main program in two sets of ROMs at their addresses, its two road CPUs' programs and its tile planes'
+ * ROMs; every ROM found by its CRC-32 and size.
  */
 import { programImage } from '../cpu/program-words.js';
 import type { Rom, RomSet, RomSource } from '../shared/rom-set.js';

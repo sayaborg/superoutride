@@ -1,6 +1,6 @@
 /**
- * The skies of JALECO's driving board ([Original road data](../../../docs/original-road-data.md#sky-baking), [CISCO
- * HEAT road data](../../../docs/cisco-heat-road-data.md#its-skies)): its two tile planes over its road layer's sky
+ * The skies of JALECO's driving board ([Original road data](../../../docs/originals/README.md#sky-baking), [CISCO HEAT
+ * road data](../../../docs/originals/cisco-heat/road-data.md#its-skies)): its two tile planes over its road layer's sky
  * rows, each plane's scenes along the road a picture of columns of 16 × 16 tiles its program streams as it turns,
  * colored by the scene's palette; the back plane (plane 0) facing the sky; the sky's rows above the horizon the road
  * layer's, a color each. Each original's program holds its tables at its own addresses, and each table is found by the
@@ -240,12 +240,13 @@ export interface BoardStageSkies {
 }
 
 /**
- * A stage's skies, the JALECO board's ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-skies)): each
- * plane's scene that begins before the stage's end at the row offset it is loaded at, its steps up and down not taken
- * (K, 2026-12-17), named by its scenes and its ramp's set, with the ramp's first set and its last from where it changes;
- * each change from where the original begins it over its length, those that overlap joined (`joinedChanges`). Laid by
- * its course's stations and path: its knots, each laid into `bands` and named into `names`, and its yaw origin
- * in a Section, a sky facing where its facing band's picture is shown (`facingScene`, `pictureShown`, `boardSkyOrigin`).
+ * A stage's skies, the JALECO board's ([CISCO HEAT road
+ * data](../../../docs/originals/cisco-heat/road-data.md#its-skies)): each plane's scene that begins before the stage's
+ * end at the row offset it is loaded at, its steps up and down not taken (K, 2026-12-17), named by its scenes and its
+ * ramp's set, with the ramp's first set and its last from where it changes; each change from where the original begins
+ * it over its length, those that overlap joined (`joinedChanges`). Laid by its course's stations and path: its knots,
+ * each laid into `bands` and named into `names`, and its yaw origin in a Section, a sky facing where its facing band's
+ * picture is shown (`facingScene`, `pictureShown`, `boardSkyOrigin`).
  */
 export function boardSkies(stage: BoardStageSkies) {
   const { main, board, end, change } = stage;

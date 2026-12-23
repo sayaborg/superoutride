@@ -1,7 +1,7 @@
 /**
- * SUPER HANG-ON's sprites as its main program and sprite ROMs hold them
- * ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md)): each sprite's sizes, pixels and palettes, the
- * hit widths of the scenery, the gates' parts and the rivals' grid at the start.
+ * SUPER HANG-ON's sprites as its main program and sprite ROMs hold them ([SUPER HANG-ON road
+ * data](../../../docs/originals/super-hang-on/road-data.md)): each sprite's sizes, pixels and palettes, the hit widths
+ * of the scenery, the gates' parts and the rivals' grid at the start.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { readColors } from '../out-run-hardware/road-tables.js';

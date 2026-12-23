@@ -1,6 +1,7 @@
 /**
- * The Out Run hardware's constants, each with its reason ([Original road data](../../../docs/original-road-data.md#the-hardwares-constants)):
- * the originals on it share them; what its programs hold is read where it is used.
+ * The Out Run hardware's constants, each with its reason ([Original road
+ * data](../../../docs/originals/README.md#the-hardwares-constants)): the originals on it share them; what its programs
+ * hold is read where it is used.
  */
 
 /**

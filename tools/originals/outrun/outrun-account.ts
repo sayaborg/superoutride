@@ -1,6 +1,7 @@
 /**
- * OUTRUN's read account ([OUTRUN road data](../../../docs/outrun-road-data.md#outruns-read-account)): for each table its
- * display routines read, its records over the roads raised, those the outputs show and why the rest are not shown.
+ * OUTRUN's read account ([OUTRUN road data](../../../docs/originals/outrun/road-data.md#outruns-read-account)): for
+ * each table its display routines read, its records over the roads raised, those the outputs show and why the rest are
+ * not shown.
  */
 import { accountRow, readAccount, tally, wholeTable, type NotPlacedReason } from '../shared/read-account.js';
 import { instruction } from '../cpu/program-words.js';

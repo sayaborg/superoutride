@@ -1,5 +1,5 @@
 /**
- * A plan from a curve table ([Plan from a curve table](../../../docs/original-road-data.md#plan-from-a-curve-table)):
+ * A plan from a curve table ([Plan from a curve table](../../../docs/originals/README.md#plan-from-a-curve-table)):
  * each interval an arc of the curvature its value gives, a straight where its value is 0, neighbours alike one piece;
  * a circuit's lap with no model turned once round, its table read round as a loop, its runs of one sign and of zeros,
  * and a road's that closes no lap turned as its original's farthest sky layer turns.
@@ -42,7 +42,7 @@ export function curvePlan(intervals: readonly CurveInterval[], scale: number): P
 
 /**
  * A lap with no model from its curve table, its values left positive ([Plan from a curve
- * table](../../../docs/original-road-data.md#plan-from-a-curve-table)): its intervals as they are, each its clock's
+ * table](../../../docs/originals/README.md#plan-from-a-curve-table)): its intervals as they are, each its clock's
  * length, turned once round, its scale 2π over the magnitude of its values' sum times their lengths.
  */
 export function onceRound(intervals: readonly CurveInterval[]): CurveLap {

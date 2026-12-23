@@ -1,7 +1,7 @@
 /**
- * A course's limits where its original's program holds them ([Original road data](../../../docs/original-road-data.md#the-ground-beside-the-road)):
- * its left and right ones along the road as the `outer-left` and `outer-right` Boundaries, and its ground's material
- * reaching them.
+ * A course's limits where its original's program holds them ([Original road
+ * data](../../../docs/originals/README.md#the-ground-beside-the-road)): its left and right ones along the road as the
+ * `outer-left` and `outer-right` Boundaries, and its ground's material reaching them.
  */
 import type { CoursePosition, Lateral } from '../../../src/course/course-document.js';
 import { straightThrough } from './piecewise-linear.js';

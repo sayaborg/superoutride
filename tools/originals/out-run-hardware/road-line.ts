@@ -1,5 +1,5 @@
 /**
- * The Out Run hardware's nearest line of road, as [Two roads](../../../docs/original-road-data.md#two-roads) checks a
+ * The Out Run hardware's nearest line of road, as [Two roads](../../../docs/originals/README.md#two-roads) checks a
  * road's picture against it: its road ROM's row 255, 1 pixel a unit, its centre between pixels 251 and 252.
  */
 import { ROAD_LINE_CENTRE, roadLine } from '../sega-16/rom-images.js';

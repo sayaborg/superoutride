@@ -1,7 +1,7 @@
 /**
- * CONTINENTAL CIRCUS's heights ([CONTINENTAL CIRCUS road data](../../../docs/continental-circus-road-data.md)): the
- * main program's 3D road, whole hills of its shapes queued one after another along a lap, each found by the
- * instructions that read it.
+ * CONTINENTAL CIRCUS's heights ([CONTINENTAL CIRCUS road
+ * data](../../../docs/originals/continental-circus/road-data.md)): the main program's 3D road, whole hills of its
+ * shapes queued one after another along a lap, each found by the instructions that read it.
  */
 import { instruction, long } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';
@@ -90,7 +90,7 @@ export interface Rises {
 
 /**
  * A lap's rises, each queue of hills one after another a rise table ([Profile from a rise
- * table](../../../docs/original-road-data.md#profile-from-a-rise-table)), the road level between them: the height read
+ * table](../../../docs/originals/README.md#profile-from-a-rise-table)), the road level between them: the height read
  * straight between samples, a sample's at its first position, so that each sample's grade is its rise to the next (the
  * last's to the height after its hill) over its `SAMPLE_POSITIONS`, at its middle; level at the queue's start and end.
  * A hill's replaced step (`Hill.replaced`; K, 2026-11-10) is the mean of its two neighbours'. Up, units a position, up

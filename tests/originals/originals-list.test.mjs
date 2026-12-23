@@ -4,7 +4,7 @@ import test from 'node:test';
 import { ORIGINALS } from '../../tools/originals/originals-register.ts';
 
 // The document's list of the originals: an item each, its original's document, its zips and its courses' ids.
-const text = await readFile(new URL('../../docs/original-road-data.md', import.meta.url), 'utf8');
+const text = await readFile(new URL('../../docs/originals/README.md', import.meta.url), 'utf8');
 const items = text
   .split('\n## ')
   .find((section) => section.startsWith('The originals\n'))
@@ -13,7 +13,7 @@ const items = text
   .map((item) => {
     const names = [...item.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
     return {
-      original: item.match(/\]\(([\w-]+)-road-data\.md\)/)[1],
+      original: item.match(/\]\(([\w-]+)\/road-data\.md\)/)[1],
       zips: names.filter((name) => name.endsWith('.zip')),
       courses: names.filter((name) => !name.endsWith('.zip')),
     };

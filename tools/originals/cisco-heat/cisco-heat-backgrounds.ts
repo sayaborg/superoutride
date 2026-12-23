@@ -1,6 +1,6 @@
 /**
- * CISCO HEAT's skies ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-skies)): the JALECO board's
- * (`jaleco/ms1-skies`), read where its programs hold them.
+ * CISCO HEAT's skies ([CISCO HEAT road data](../../../docs/originals/cisco-heat/road-data.md#its-skies)): the JALECO
+ * board's (`jaleco/ms1-skies`), read where its programs hold them.
  */
 import type { BoardSkies } from '../jaleco/ms1-skies.js';
 

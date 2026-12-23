@@ -1,7 +1,8 @@
 /**
- * A circuit laid out as a course document from its lap ([Original road data](../../../docs/original-road-data.md#a-circuit-laid-out)),
- * as an original raised from a curve table lays it: cut into Sections, its profile, two lanes either side of P, its road
- * across in bands striped along it, its start line's rows, its boards, sky and gates.
+ * A circuit laid out as a course document from its lap ([Original road
+ * data](../../../docs/originals/README.md#a-circuit-laid-out)), as an original raised from a curve table lays it: cut
+ * into Sections, its profile, two lanes either side of P, its road across in bands striped along it, its start line's
+ * rows, its boards, sky and gates.
  */
 import type { CourseDocument, Lateral } from '../../../src/course/course-document.js';
 import { courseDocument, type SectionBody } from './course-writing.js';
@@ -112,8 +113,9 @@ export function layCourse(options: {
    */
   readonly checkpoints?: readonly CourseGate[];
   /**
-   * The original's cars at GO, metres ahead of the line and right of P ([the grid](../../../docs/original-road-data.md#the-grid));
-   * absent on a course laid on its model's plane, whose grids stand from just before the line.
+   * The original's cars at GO, metres ahead of the line and right of P ([the
+   * grid](../../../docs/originals/README.md#the-grid)); absent on a course laid on its model's plane, whose grids stand
+   * from just before the line.
    */
   readonly grid?: OriginalGrid;
   /**
@@ -129,14 +131,14 @@ export function layCourse(options: {
   }[];
   /**
    * Its road's and its ground's colors where they change with its skies ([Sky
-   * baking](../../../docs/original-road-data.md#sky-baking)): stretches of the lap from its line, each a set of colors,
+   * baking](../../../docs/originals/README.md#sky-baking)): stretches of the lap from its line, each a set of colors,
    * a change's own mixing from the set before it (`colorStretches`); `crossSection`'s and `beyond`'s over the whole lap
    * where absent.
    */
   readonly colors?: readonly ColorStretch<LapColors>[];
   readonly profile?: Profile;
   /**
-   * The road's heights before the vertical curves' rule ([Profile](../../../docs/original-road-data.md#profile)); level
+   * The road's heights before the vertical curves' rule ([Profile](../../../docs/originals/README.md#profile)); level
    * absent.
    */
   readonly road?: { readonly bends: readonly Bend[]; readonly kinks: readonly Kink[] };
@@ -302,7 +304,7 @@ export function layCourse(options: {
       const at = (s: number) => stations.at(s - from);
       const last = i === starts.length - 1;
       // Its heights as computed and its knots within on the step of computed values, so that the grades on the
-      // tangents hold at its ends ([Profile](../../../docs/original-road-data.md#profile)).
+      // tangents hold at its ends ([Profile](../../../docs/originals/README.md#profile)).
       const profileKnots = sectionProfile(profile, from, to, true, true);
       const knots = profileKnots.map((k, j) => ({
         at:

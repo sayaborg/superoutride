@@ -58,16 +58,17 @@ Section {
 | Exit         | `lane`: the lane the Section leaves by for the next                                 |
 
 Courses and their images lie in two places under `content/`: the originals' place, `content/originals/`, holds the
-original courses and pictures, which the road data tool raises from the ROMs alone and no person edits (what a person may touch of an original's
-course is [Original road data](original-road-data.md#rules-of-the-originals)'s Ownership's); every other course lies in `content/courses/` and every
-other image in `content/images/`. The build reads both, `content/courses/` first, and refuses a course ID or an image
-name found in both (`readContentPlaces`). A course names its images: each name is the file `<name>.json` in either
-place's `images/` (the image's file name without `.json`). The build works out each image's identity from its bytes; the delivery manifest's `image` entry of that
-name delivers them, checked against its digest. A course's images are exactly those it names, at most `images` of
-them; `text-tiles` is the delivered text tiles and names no course image.
-What of an image a course's identity holds is what runs read of it, as the [identity](#compiled-identity-and-project-publication)
-rule says: a solid sprite's dimensions and a tread's lying texels count, any other pixel or color does not.
-[Development](development.md#build-outputs) owns the index and output layout.
+original courses and pictures, which the road data tool raises from the ROMs alone and no person edits (what a person
+may touch of an original's course is [Original road data](originals/README.md#rules-of-the-originals)'s Ownership's);
+every other course lies in `content/courses/` and every other image in `content/images/`. The build reads both,
+`content/courses/` first, and refuses a course ID or an image name found in both (`readContentPlaces`). A course names
+its images: each name is the file `<name>.json` in either place's `images/` (the image's file name without `.json`). The
+build works out each image's identity from its bytes; the delivery manifest's `image` entry of that name delivers them,
+checked against its digest. A course's images are exactly those it names, at most `images` of them; `text-tiles` is the
+delivered text tiles and names no course image. What of an image a course's identity holds is what runs read of it, as
+the [identity](#compiled-identity-and-project-publication) rule says: a solid sprite's dimensions and a tread's lying
+texels count, any other pixel or color does not. [Development](development.md#build-outputs) owns the index and output
+layout.
 
 A course's display name and description are its [course texts](#course-texts), outside the course document, which
 carries no name.
@@ -157,7 +158,7 @@ index is its identity; the solid objects and the appearance are both compiled fr
 `{across, width, movable}` (K, 2026-11-06): one body however many parts stand beside its placement, as a gate's two
 legs or a row of buildings under one board; an original's thing of several pieces baked whole is one placement whose
 body's parts are its pieces' bodies, and one whose reused standing pieces stay pieces keeps each piece's own body
-([Things of several pieces](original-road-data.md#things-of-several-pieces)).
+([Things of several pieces](originals/README.md#things-of-several-pieces)).
 `across` is the part's middle, metres from the placement's lateral in its
 direction, `width` a positive width in metres, and `movable` null for a fixed part or `{launchDegrees, near}`
 for a movable one ([Roadside objects](#roadside-objects)), which only a body of one part with
@@ -232,7 +233,7 @@ in its pictures and by its motion, so that a stretch's particles come and go as 
 come from ahead the faster the car drives. A particle's place is a function of its place in the volume's cells, its
 number and the run's time alone, from a fixed seed: the same run draws the same particles. How they move and how many
 there are is one table for every course ([Calibration](calibration.md#weather)); an original gives where and what
-falls and its pictures, never its motion ([Weather](original-road-data.md#weather)).
+falls and its pictures, never its motion ([Weather](originals/README.md#weather)).
 
 The road under a stretch of rain is wet (`isWet`); snow and sand leave it dry, and the ground's snow is the ground's
 color, not the weather's. A wet road's grip, sound and puffs are not made yet ([NEXT](NEXT.md#stage-wx--weather-a-state-of-a-stretch-of-the-course)). Weather changes neither the sky nor the
@@ -468,7 +469,7 @@ before the first checkpoint or finish gate there; a grid has at least one slot. 
 clear, besides, by the one rule of a vehicle's place that recovery keeps too ([Recovery](#recovery); a test holds it,
 `gridPlaces`): the kind's grid body (`GRID_BODIES`) lies whole on the centre lane's road there, and no fixed object
 stands across its column from its rear to `PLACE_CLEAR_AHEAD` (32 m) ahead of it, whichever Section of the road holds it. The originals' grids are laid so ([The
-grid](original-road-data.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero. At
+grid](originals/README.md#the-grid)). The grid a run starts from must hold its entries. Starting velocity is zero. At
 a checkpoint or finish there is a road, and every lane wider than zero there is supported across its edges. Runtime
 crossing width is the coordinate domain at the line. A checkpoint at a continuation seam belongs to the preceding
 Section, while the runtime bounds use the successor's domain at that station. A circuit has exactly one finish; other
@@ -489,7 +490,7 @@ least, at most sixteen, by ID); and `parting`, the ID of the Section beginning a
 course's road, the fork the merge mirrors, or null where they were never on it. Compiled `gates` keep each
 Section's joinings in order, each with its lane, its parting's Section and its courses; a rival running its own course
 reads them ([Series documents](#series-documents)). TOP SPEED REJOINED alone has them ([TOP SPEED
-REJOINED](top-speed-road-data.md#top-speed-rejoined)).
+REJOINED](originals/top-speed/road-data.md#top-speed-rejoined)).
 
 `kind` is `CIRCUIT` or `LINEAR`: what comes after the last Section, the first or nothing. A run enters the first
 Section. `maxLaps` is a position-free setting: an integer from 1 through 99;
@@ -690,7 +691,7 @@ A circuit closes (K, 2026-12-23): its Links, one after another from the first Se
 height and lateral that Section began at, each within a seam's own tolerance above (1e-7 m, 1e-10 rad, 1e-8 m and
 1e-7 m), so that every lap lies where the first does. One that does not is refused (`open_circuit`, at `/sections`,
 with what it misses by). A race whose laps do not lie on one another is a LINEAR course, its laps laid end to end ([WEC
-LE MANS 24's](wec-le-mans-24-road-data.md)).
+LE MANS 24's](originals/wec-le-mans-24/road-data.md)).
 
 ## Course authoring operations
 
@@ -1460,54 +1461,52 @@ of 1979, the LTD Country Squire of 1979, the Econoline E-150 of 1983, the F-700 
 deVille of 1980. Nothing places a parked car yet, and its rules are not designed.
 
 RENDEZVOUS (`rendezvous`) is the game's own series, no ARCADE TRIBUTE: roads fork and join without end, a rival met
-where two roads join drives with the player until a fork parts them, and all of them drive the last stage together.
-Its one class, SUPERCARS (ID `outrun`), runs [OUTRUN's six roads](outrun-road-data.md#outruns-roads) themselves, on
-their racing lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E with
-a margin of 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot
+where two roads join drives with the player until a fork parts them, and all of them drive the last stage together. Its
+one class, SUPERCARS (ID `outrun`), runs [OUTRUN's six roads](originals/outrun/road-data.md#outruns-roads) themselves,
+on their racing lines (`borrowed`), from COCONUT BEACH's GO (K, 2026-12-07), one run each, timed as OUTRUN's: B to E
+with a margin of 1.35, A without a clock. The player drives the TESTAROSSA in ROSSO CORSA from the grid's first slot
 (`own`). Each of stages 1 to 4 has its rival, in its own color, from that stage to the next: the Turbo Esprit of 1984,
 the 911 Turbo 3.3 of 1986, the Countach 5000 QV of 1985 and the GTO of 1984, each appearing on the road 8 m/s faster
 than the player ([Race time and events](#race-time-and-events)). Stage 1's appears on COCONUT BEACH's right road, lane
-e, 1180 m into the Section, 50 m ahead of the player, 68 m before the median closes (1248 m in), and so
-is seen ahead on that road before the roads become one (K, 2026-12-08). Each later one appears where its stage's road
-comes in, 50 m ahead of the player, in the fork Section on the side the road comes in by (`*-left-2` or `*-right-2`,
-362), on the road coming in's centre lane, h or k, where that lane, widening from nothing, first holds it (53 to 55 m
-into the Section), and is seen ahead of the player joining its road before the roads become
-one, about 120 m in (K, 2026-12-07). Stages 1 to 3's rivals part at their stage's fork, whichever of it and the player
-passes there first: first, it turns into the road not taken and is seen to go off along its picture (K, 2026-12-02);
-second, it leaves the run there. The GTO drives on from stage 4 to the GOAL (K, 2026-12-08). At stage 5's head the
-other three come back by the same rule, written as three more entries of the same vehicles, from STAGE 5 to the GOAL:
-one behind another on the road coming in's centre lane at the car grid's 12 m, from the front the Countach, the 911
-Turbo and the Turbo Esprit (74, 62 and 50 m ahead of the player), each appearing as its place first holds it, and they
-drive to the goal with the GTO. On every road each rival of stages 1 to 4, named by its vehicle, says a line as it
-joins (K, 2026-12-07) and, at its stage's fork, one where it passes there first and another where the player does (K,
-2026-12-08), the GTO's at each fork it goes on at (`onward`) and the others' at the fork they leave at, the first of
-their last stage (`fork`): the Turbo Esprit "Hey there! Mind if I tag along?", "This is me. Better luck next time,
-mate!" and "Fair play, mate. You had me there."; the 911 Turbo "Nice car. Let's see what it can do.", "Good drive. Not
-quite enough, though." and "Impressive. Until next time."; the Countach "Ciao, bello! Room for one more?",
-"Arrivederci! Don't miss me too much!" and "Mamma mia, you're fast! Arrivederci!"; the GTO, which drives on from its
-fork, "Some roads are too good to drive alone.", "Same way? Then follow me into the sun." and "Going my way? Lead on,
-I'm right behind.". At stage 5, which ends at the GOAL with no fork, the Countach's entry alone says one, as it joins,
-as ALL: "Miss us?". Its traffic is one group, in the lanes, at 10.7 to 13.2 a kilometre by road and up to
-90 km/h: OUTRUN's seven cars weighing 3 each and, for European motorcycles on its roads (K, 2026-12-01), the PX 200 E
-Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F of 1981 weighing 1 each, one vehicle in eight a motorcycle; none
-drives the racing line. It stands on its own picture (K, 2026-12-20) and plays OUTRUN's title track for
-now.
+e, 1180 m into the Section, 50 m ahead of the player, 68 m before the median closes (1248 m in), and so is seen ahead on
+that road before the roads become one (K, 2026-12-08). Each later one appears where its stage's road comes in, 50 m
+ahead of the player, in the fork Section on the side the road comes in by (`*-left-2` or `*-right-2`, 362), on the road
+coming in's centre lane, h or k, where that lane, widening from nothing, first holds it (53 to 55 m into the Section),
+and is seen ahead of the player joining its road before the roads become one, about 120 m in (K, 2026-12-07). Stages 1
+to 3's rivals part at their stage's fork, whichever of it and the player passes there first: first, it turns into the
+road not taken and is seen to go off along its picture (K, 2026-12-02); second, it leaves the run there. The GTO drives
+on from stage 4 to the GOAL (K, 2026-12-08). At stage 5's head the other three come back by the same rule, written as
+three more entries of the same vehicles, from STAGE 5 to the GOAL: one behind another on the road coming in's centre
+lane at the car grid's 12 m, from the front the Countach, the 911 Turbo and the Turbo Esprit (74, 62 and 50 m ahead of
+the player), each appearing as its place first holds it, and they drive to the goal with the GTO. On every road each
+rival of stages 1 to 4, named by its vehicle, says a line as it joins (K, 2026-12-07) and, at its stage's fork, one
+where it passes there first and another where the player does (K, 2026-12-08), the GTO's at each fork it goes on at
+(`onward`) and the others' at the fork they leave at, the first of their last stage (`fork`): the Turbo Esprit "Hey
+there! Mind if I tag along?", "This is me. Better luck next time, mate!" and "Fair play, mate. You had me there."; the
+911 Turbo "Nice car. Let's see what it can do.", "Good drive. Not quite enough, though." and "Impressive. Until next
+time."; the Countach "Ciao, bello! Room for one more?", "Arrivederci! Don't miss me too much!" and "Mamma mia, you're
+fast! Arrivederci!"; the GTO, which drives on from its fork, "Some roads are too good to drive alone.", "Same way? Then
+follow me into the sun." and "Going my way? Lead on, I'm right behind.". At stage 5, which ends at the GOAL with no
+fork, the Countach's entry alone says one, as it joins, as ALL: "Miss us?". Its traffic is one group, in the lanes, at
+10.7 to 13.2 a kilometre by road and up to 90 km/h: OUTRUN's seven cars weighing 3 each and, for European motorcycles on
+its roads (K, 2026-12-01), the PX 200 E Arcobaleno, the R 80 G/S Paris-Dakar and the CB900F of 1981 weighing 1 each, one
+vehicle in eight a motorcycle; none drives the racing line. It stands on its own picture (K, 2026-12-20) and plays
+OUTRUN's title track for now.
 
-Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs
-[TOP SPEED A to D REJOINED](top-speed-road-data.md#top-speed-rejoined), whose four roads meet just after GO, part at
-each fork and merge again before each CHECK POINT, with no clock, by one rule (K, 2026-12-21: at a fork always
-goodbye, at a merge always hello): four cars drive A to D, one each, every rival running its own course's road
-([Series documents](#series-documents)). The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUNRISE RED from the
-grid's first slot (`own`), alone at GO. TOP SPEED is American, so are its rivals, who drive the other three courses in
-their order, A to D: the Corvette C3 of 1970 in DAYTONA YELLOW the first, the Corvette C4 of 1984 in WHITE the second
-and the Firebird Trans Am of 1979 in STARLIGHT BLACK the third (on A: B, C and D). So every fork parts the player from
-the rivals whose road goes the other way, and every merge brings them back on its own lanes, all four driving stage 5
-to the GOAL. Each says a line as it comes in and, as it leaves, one where it passes the fork first and another where
-the player does: the C3 "Howdy, partner! Mind the company?", "Trail splits here, partner. Adios!" and "Easy there,
-cowboy. Till the next merge."; the C4 "Coming through! Room for one more?", "Splitting off. See you down the line!" and
-"You lead, I turn. See you at the merge."; the Trans Am "Hey, rotary! Let's see what you got.", "My road goes this
-way. Catch ya later!" and "Not bad, rotary. See ya at the merge!". Its traffic is ARCADE TRIBUTE - TOP SPEED's lane
-group on the same road.
+Its second class, SPORTS CARS (ID `top-speed`, K 2026-12-20), runs [TOP SPEED A to D
+REJOINED](originals/top-speed/road-data.md#top-speed-rejoined), whose four roads meet just after GO, part at each fork
+and merge again before each CHECK POINT, with no clock, by one rule (K, 2026-12-21: at a fork always goodbye, at a merge
+always hello): four cars drive A to D, one each, every rival running its own course's road ([Series
+documents](#series-documents)). The player drives TOP SPEED's RX-7 Turbo II of 1987 in SUNRISE RED from the grid's first
+slot (`own`), alone at GO. TOP SPEED is American, so are its rivals, who drive the other three courses in their order, A
+to D: the Corvette C3 of 1970 in DAYTONA YELLOW the first, the Corvette C4 of 1984 in WHITE the second and the Firebird
+Trans Am of 1979 in STARLIGHT BLACK the third (on A: B, C and D). So every fork parts the player from the rivals whose
+road goes the other way, and every merge brings them back on its own lanes, all four driving stage 5 to the GOAL. Each
+says a line as it comes in and, as it leaves, one where it passes the fork first and another where the player does: the
+C3 "Howdy, partner! Mind the company?", "Trail splits here, partner. Adios!" and "Easy there, cowboy. Till the next
+merge."; the C4 "Coming through! Room for one more?", "Splitting off. See you down the line!" and "You lead, I turn. See
+you at the merge."; the Trans Am "Hey, rotary! Let's see what you got.", "My road goes this way. Catch ya later!" and
+"Not bad, rotary. See ya at the merge!". Its traffic is ARCADE TRIBUTE - TOP SPEED's lane group on the same road.
 
 ## Front end selection document
 
@@ -1572,7 +1571,7 @@ alone in the grid's last slot, a plan of no class (`referencePlan`). The player'
 entry's when the class fixes colors, otherwise the player's chosen color (the player record's color for the vehicle
 when its sprite set declares it), otherwise the vehicle's default color.
 Only a vehicle that stands on a grid, no longer and no wider than its form's grid body (`GRID_BODIES`: a car
-6 × 2.15 m, a bike 2.4 × 0.9 m, K, 2026-12-02; [the grid](original-road-data.md#the-grid)), is a class's: series
+6 × 2.15 m, a bike 2.4 × 0.9 m, K, 2026-12-02; [the grid](originals/README.md#the-grid)), is a class's: series
 admission refuses a class whose candidates or entries name another (its traffic may), FREE PLAY's SELECT VEHICLE offers
 no other, and a plan of a class of any vehicle in another (a URL's) is refused. The F-700 of 1980 and the Cargo CF6000
 of 1986 stand on no grid. RACE takes its offer's traffic, and the other starts have none.
@@ -2364,24 +2363,24 @@ at sequence zero. Explosion affects no other vehicle beyond the ordinary contact
 These durations, the braked slide and protection are game design, not claims about a real vehicle's fuel or safety.
 
 From the contact the explosion draws by POLE POSITION II's player's car's script ([its
-explosion](pole-position-ii-road-data.md#its-explosion)), its frame the seconds since contact times the frames a second:
-on the frames the original draws its own car breaking up (pictures 0 to 2) the vehicle itself, sliding (K, 2026-11-08),
-and on its pictures 3 to 7 the fireball at their size, at its common base point as it moves, in place of the vehicle,
-the two taking turns from frame 20 to 33; from frame 128 neither. Its debris, eight pieces, two thrown at each of frames
-8, 13, 22 and 27, is drawn until frame 162, moved once a frame by the original's rule in its 16-bit integers from the
-vehicle's base point as it moves, right and forward as the vehicle faced at the contact (the auditor's choice: the
-debris does not turn as the vehicle turns) and up, at the units its script gives; each explosion's random words come
-from the run's seed, the vehicle and its sequence, so the same explosion of a run is the same. Every vehicle that
-explodes plays the player's car's explosion, its own debris with it, as the original's rivals' (its kind 3, a fireball
-alone) do not (K, 2026-11-08: the player's and the AI's vehicles move by the same physics, so they explode alike).
-Fireball and debris cast no shadow and enter the scene's ordinary depth order; they touch nothing. During `recovering`
-neither the vehicle nor a blast is drawn; recovery makes the vehicle visible again. The player's sequence increment
-sounds one `explosion` recording and suppresses the ordinary impact recordings while stopped. Leaving or replacing the
-run stops the recording; other vehicles' explosions are visual only, like their ordinary contacts. `npm run
-contact-explosion` makes it whole, with no course of an original's: the script (`content/explosions/`) and the pictures
-(`content/images/`) from POLE POSITION II's ROMs, which its `--check` compares alone, and the sound with FFmpeg: the 1.2 s
-synthesized AAC recording under `content/effects/`, an original provisional game sound, not a sampled recording from
-POLE POSITION.
+explosion](originals/pole-position-ii/road-data.md#its-explosion)), its frame the seconds since contact times the frames
+a second: on the frames the original draws its own car breaking up (pictures 0 to 2) the vehicle itself, sliding (K,
+2026-11-08), and on its pictures 3 to 7 the fireball at their size, at its common base point as it moves, in place of
+the vehicle, the two taking turns from frame 20 to 33; from frame 128 neither. Its debris, eight pieces, two thrown at
+each of frames 8, 13, 22 and 27, is drawn until frame 162, moved once a frame by the original's rule in its 16-bit
+integers from the vehicle's base point as it moves, right and forward as the vehicle faced at the contact (the auditor's
+choice: the debris does not turn as the vehicle turns) and up, at the units its script gives; each explosion's random
+words come from the run's seed, the vehicle and its sequence, so the same explosion of a run is the same. Every vehicle
+that explodes plays the player's car's explosion, its own debris with it, as the original's rivals' (its kind 3, a
+fireball alone) do not (K, 2026-11-08: the player's and the AI's vehicles move by the same physics, so they explode
+alike). Fireball and debris cast no shadow and enter the scene's ordinary depth order; they touch nothing. During
+`recovering` neither the vehicle nor a blast is drawn; recovery makes the vehicle visible again. The player's sequence
+increment sounds one `explosion` recording and suppresses the ordinary impact recordings while stopped. Leaving or
+replacing the run stops the recording; other vehicles' explosions are visual only, like their ordinary contacts. `npm
+run contact-explosion` makes it whole, with no course of an original's: the script (`content/explosions/`) and the
+pictures (`content/images/`) from POLE POSITION II's ROMs, which its `--check` compares alone, and the sound with
+FFmpeg: the 1.2 s synthesized AAC recording under `content/effects/`, an original provisional game sound, not a sampled
+recording from POLE POSITION.
 
 ## Recovery
 
@@ -2456,9 +2455,11 @@ step begins and how far it has come thus read the one place.
 ## Product courses
 
 A product course, one the game ships, is made by hand in one of two ways (K, 2026-10-24): an original course, raised
-from its ROMs by the road data tool ([Original road data](original-road-data.md)), is mended by hand ([An original's product course](#an-originals-product-course)); a real course, a circuit or a stage, is made from its
-reference material, its maps and dimensions, with the course command, and from the open data that [Reference data](NEXT.md#reference-data) lists (K, 2026-11-09). K's videos
-check how a course looks; no course's curves are taken from video.
+from its ROMs by the road data tool ([Original road data](originals/README.md)), is mended by hand ([An original's
+product course](#an-originals-product-course)); a real course, a circuit or a stage, is made from its reference
+material, its maps and dimensions, with the course command, and from the open data that [Reference
+data](NEXT.md#reference-data) lists (K, 2026-11-09). K's videos check how a course looks; no course's curves are taken
+from video.
 
 `tsukuba` (TSUKUBA) is the first product course: Tsukuba Circuit's four-wheel course, without the motorcycle chicane.
 Its plan follows the centreline of the circuit's own survey drawing, as straights and arcs of whole-metre radii within
@@ -2477,7 +2478,7 @@ recording's frames, lamp posts and masts are drawn for the course, and barriers,
 course limits at the verges' outer edges keep vehicles in. CLUBMAN times it.
 
 The other courses are the originals', written by the road data tool from their ROMs ([the
-originals](original-road-data.md#the-originals)); each original's document owns their plan, lanes, Strips, profile,
+originals](originals/README.md#the-originals)); each original's document owns their plan, lanes, Strips, profile,
 scenery, gates and skies. Their pictures are the ROMs', provisionally. A class times one where a series' class runs it
 ([Series documents](#series-documents)); FREE PLAY drives any of them untimed.
 

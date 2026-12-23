@@ -1,5 +1,6 @@
 /**
- * A board course's lanes over its two roads and the grid that stands on them ([Original road data](../../../docs/original-road-data.md#two-roads)).
+ * A board course's lanes over its two roads and the grid that stands on them ([Original road
+ * data](../../../docs/originals/README.md#two-roads)).
  */
 import type { StartGrids } from '../shared/grid-rule.js';
 import { PiecewiseLinear } from '../shared/piecewise-linear.js';

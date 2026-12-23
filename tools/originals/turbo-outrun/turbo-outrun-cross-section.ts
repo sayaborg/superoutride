@@ -1,7 +1,8 @@
 /**
- * TURBO OUTRUN's road across ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md#turbo-outruns-courses)): one road's
- * lines and edge bands as its road ROM draws them (`two-roads` draws two together), and the lanes driven over two of
- * them. Every amount is in road units, across from the roads' middle (P), positive right.
+ * TURBO OUTRUN's road across ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md#turbo-outruns-courses)): one road's lines and edge bands as
+ * its road ROM draws them (`two-roads` draws two together), and the lanes driven over two of them. Every amount is in
+ * road units, across from the roads' middle (P), positive right.
  */
 import { checkRoadPicture, lanesOverTwoRoads, type RoadPicture } from '../shared/two-roads.js';
 import { nearestRoadLine } from '../out-run-hardware/road-line.js';
@@ -40,9 +41,10 @@ export const TURBO_OUTRUN_ROAD: RoadPicture = [
 const LANES = lanesOverTwoRoads(TURBO_OUTRUN_ROAD);
 export const { lanes: drivenLanes, centreLaneAt, breaks: LANE_RULE_WIDTHS, inside: CENTRE_INSIDE } = LANES;
 /**
- * Metres a road unit, its scale across ([4. Length and time](../../../docs/original-road-data.md#4-length-and-time)):
- * its road is a public road whose middle lies within a lane, between its lane lines' middles, 145 units, a lane
- * (`LANE_METRES`); its outer lanes, ending at its edge bands, are not measured.
+ * Metres a road unit, its scale across ([4. Length and
+ * time](../../../docs/originals/raising-an-original.md#4-length-and-time)): its road is a public road whose middle lies
+ * within a lane, between its lane lines' middles, 145 units, a lane (`LANE_METRES`); its outer lanes, ending at its
+ * edge bands, are not measured.
  */
 export const UNIT_METRES = LANE_METRES / (2 * LANES.line);
 

@@ -1,6 +1,7 @@
 /**
- * ENDURO RACER's read account ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-read-account)):
- * for each table its display routines read, over its five stages, how many records the conversion placed.
+ * ENDURO RACER's read account ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-read-account)): for each table its display
+ * routines read, over its five stages, how many records the conversion placed.
  */
 import { accountRow, readAccount, recordsRow, tally, wholeTable } from '../shared/read-account.js';
 import type { EnduroRacerPrograms } from './enduro-racer-rom.js';

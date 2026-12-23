@@ -1,7 +1,7 @@
 /**
- * WEC LE MANS 24's ROM set ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-rom-set)): MAME's
- * `weclemana`, version 2.00, its main and sub programs, its sprite, tile and road ROMs; every ROM found by its CRC-32
- * and size.
+ * WEC LE MANS 24's ROM set ([WEC LE MANS 24 road
+ * data](../../../docs/originals/wec-le-mans-24/road-data.md#its-rom-set)): MAME's `weclemana`, version 2.00, its main
+ * and sub programs, its sprite, tile and road ROMs; every ROM found by its CRC-32 and size.
  */
 import { programImage } from '../cpu/program-words.js';
 import type { Rom, RomSet, RomSource } from '../shared/rom-set.js';

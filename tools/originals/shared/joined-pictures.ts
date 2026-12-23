@@ -1,5 +1,5 @@
 /**
- * Things of several pieces ([Original road data](../../../docs/original-road-data.md#things-of-several-pieces)): one
+ * Things of several pieces ([Original road data](../../../docs/originals/README.md#things-of-several-pieces)): one
  * thing an original draws in pieces, built again from the ROMs' pixels into one picture, its colors the pieces' pens
  * as its palette combinations show them.
  */
@@ -336,7 +336,7 @@ export function bandOrder(
 
 /**
  * The plan of an original's things of several pieces, over every road of it ([Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces), K, 2026-11-06). A thing a standing piece of
+ * pieces](../../../docs/originals/README.md#things-of-several-pieces), K, 2026-11-06). A thing a standing piece of
  * which the original reuses (placed in no thing, in a thing of another arrangement, or twice in this one), or a
  * floating piece of which it stands alone, in no thing (K, 2026-12-12), is not baked:
  * its pieces stay pieces, but its floating pieces that touch and are never placed apart (touching no other floating

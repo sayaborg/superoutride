@@ -1,7 +1,7 @@
 /**
- * OUTRUN's road across ([OUTRUN road data](../../../docs/outrun-road-data.md#cross-section)): one road's lines and
- * edges as the road ROM draws them (`two-roads` draws two together and lays the lanes driven over two of them). Every amount
- * is in road units, across from the roads' middle, positive right.
+ * OUTRUN's road across ([OUTRUN road data](../../../docs/originals/outrun/road-data.md#cross-section)): one road's
+ * lines and edges as the road ROM draws them (`two-roads` draws two together and lays the lanes driven over two of
+ * them). Every amount is in road units, across from the roads' middle, positive right.
  */
 import { instruction } from '../cpu/program-words.js';
 import type { RomSet } from '../shared/rom-set.js';
@@ -31,9 +31,9 @@ export const LANE = LANES.outer;
 export const MIDDLE_LANE = 2 * LANES.line;
 
 /**
- * Metres a road unit, its scale across ([4. Length and time](../../../docs/original-road-data.md#4-length-and-time)):
- * its road is a public road whose middle lies within a lane, between its inner lines' middles, 142 units, a lane
- * (`LANE_METRES`).
+ * Metres a road unit, its scale across ([4. Length and
+ * time](../../../docs/originals/raising-an-original.md#4-length-and-time)): its road is a public road whose middle lies
+ * within a lane, between its inner lines' middles, 142 units, a lane (`LANE_METRES`).
  */
 export const UNIT_METRES = LANE_METRES / MIDDLE_LANE;
 

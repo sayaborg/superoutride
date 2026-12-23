@@ -1,14 +1,16 @@
 /**
- * CHASE H.Q.'s things as its main program draws them ([CHASE H.Q. road data](../../../docs/chase-hq-road-data.md),
- * [research notes](../../../docs/research/chase-hq.md#things)): a thing of kind k is the list its kind table names
- * (0x4A602, a long a kind), drawn by the composer its kind's class picks (k >> 6, the jump table at M 0x40EDA): a header
- * of four words (its x offset's row, its flips, its height's row, its first sprite's sprite), with some composers that
- * first sprite at the header's place, then the count less one of its pieces, each its y and x offsets' rows, its sprite
- * and, by its composer, a control word (its zoom fixed across where bit 0 is clear, down where bit 1 is, and its high
- * twelve bits an x offset in pixels), its color and its flips. An offset's row is the value at a zoom by the program's
- * tables (words at 0x62494, a row's word at zoom z at the row's index plus 2z; bytes at 0x5C414, at the row plus z);
- * at zoom 0x7F a sprite is drawn at its full size. Each sprite is 128 × 128 pixels at its full size, its top at the
- * thing's point on the ground less 128 pixels and its height's value, its left at the point less its x offset's.
+ * CHASE H.Q.'s things as its main program draws them ([CHASE H.Q. road
+ * data](../../../docs/originals/chase-hq/road-data.md), [research
+ * notes](../../../docs/originals/chase-hq/research.md#things)): a thing of kind k is the list its kind table names
+ * (0x4A602, a long a kind), drawn by the composer its kind's class picks (k >> 6, the jump table at M 0x40EDA): a
+ * header of four words (its x offset's row, its flips, its height's row, its first sprite's sprite), with some
+ * composers that first sprite at the header's place, then the count less one of its pieces, each its y and x offsets'
+ * rows, its sprite and, by its composer, a control word (its zoom fixed across where bit 0 is clear, down where bit 1
+ * is, and its high twelve bits an x offset in pixels), its color and its flips. An offset's row is the value at a zoom
+ * by the program's tables (words at 0x62494, a row's word at zoom z at the row's index plus 2z; bytes at 0x5C414, at
+ * the row plus z); at zoom 0x7F a sprite is drawn at its full size. Each sprite is 128 × 128 pixels at its full size,
+ * its top at the thing's point on the ground less 128 pixels and its height's value, its left at the point less its x
+ * offset's.
  */
 import { instruction, long, s8, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

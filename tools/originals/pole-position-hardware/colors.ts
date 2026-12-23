@@ -1,6 +1,7 @@
 /**
- * The Namco Pole Position hardware's colors ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-hardware)):
- * its palette PROMs' colors and its road's palettes.
+ * The Namco Pole Position hardware's colors ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-hardware)): its palette PROMs' colors
+ * and its road's palettes.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 

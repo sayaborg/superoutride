@@ -1,8 +1,8 @@
 /**
  * Where OUTRUN's scenery stands along a road when the main CPU runs it tick by tick at one speed, the procedure the
- * conversion followed before [Time made into position](../../../../docs/original-road-data.md#time-made-into-position): the
- * objects its scenery points bring out and the objects at the game's start, each where the car passes it at `kmh`. It
- * places nothing in a course; `positions-at-speed` compares it with `roadObjects`, the speed-0 limit.
+ * conversion followed before [Time made into position](../../../../docs/originals/README.md#time-made-into-position):
+ * the objects its scenery points bring out and the objects at the game's start, each where the car passes it at `kmh`.
+ * It places nothing in a course; `positions-at-speed` compares it with `roadObjects`, the speed-0 limit.
  */
 import {
   lineDistances,

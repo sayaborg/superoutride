@@ -1,6 +1,6 @@
 /**
  * The laps on their models solved from the ROM zips ([Original road
- * data](../../../docs/original-road-data.md#a-lap-on-its-model), The answers kept): `model-laps` solves every course with
+ * data](../../../docs/originals/README.md#a-lap-on-its-model), The answers kept): `model-laps` solves every course with
  * a model and writes `model-laps.json` once all are solved; with `--check` it writes nothing and compares what it solves,
  * every course or the one `--course` names, with the file, which must hold exactly these courses' laps. Each course takes
  * one to 13 minutes.

@@ -1,6 +1,7 @@
 /**
- * FINAL LAP 2's screen for the grades' rule ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#its-heights)):
- * the slave's road lines laid by a course's slope table, frame by frame round its lap, its cells and its stretch.
+ * FINAL LAP 2's screen for the grades' rule ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#its-heights)): the slave's road lines laid by a course's slope
+ * table, frame by frame round its lap, its cells and its stretch.
  */
 import { instruction } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

@@ -1,7 +1,7 @@
 /**
- * TURBO OUTRUN's backgrounds as its main CPU's tables hold them ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md)):
- * each stage's background number, its two layers' tile words, the tile palettes its leg has loaded by that stage, and
- * its two layers and sky ramp as a sky bakes them.
+ * TURBO OUTRUN's backgrounds as its main CPU's tables hold them ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md)): each stage's background number, its two layers' tile
+ * words, the tile palettes its leg has loaded by that stage, and its two layers and sky ramp as a sky bakes them.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { long, word } from '../cpu/program-words.js';
@@ -72,7 +72,7 @@ export function stageTilePalettes(main: Uint8Array, stage: number): Uint16Array 
 }
 
 /**
- * Stage `stage` as a sky bakes it ([Sky baking](../../../docs/original-road-data.md#sky-baking)), from the tile ROMs'
+ * Stage `stage` as a sky bakes it ([Sky baking](../../../docs/originals/README.md#sky-baking)), from the tile ROMs'
  * `planes` and its sky ramp `ramp` (64 RGB555 words): its background's front layer and back layer as the hardware lays
  * them (`bakeLayer`), a pixel's word its palette's (the stage's palettes, `stageTilePalettes`), each layer's bottom its entry's offset rows below the
  * horizon (its last row the offset's − 1st below it); its ramp as the hardware's road code lays it (`rampRows`).

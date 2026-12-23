@@ -1,9 +1,10 @@
 /**
- * CONTINENTAL CIRCUS's courses ([CONTINENTAL CIRCUS road data](../../../docs/continental-circus-road-data.md#its-courses)):
- * its conversion, each course a lap on its model ([Original road data](../../../docs/original-road-data.md#a-lap-on-its-model)),
- * K's course sources' circuit the original drew, laid from its curve table of records of their own lengths by the
- * shared `circuit-layout`: its heights its 3D road's, its road across its picture's, striped by its banks, its sky its
- * bands', its things its descriptions' pictures and bodies, its checkpoints theirs.
+ * CONTINENTAL CIRCUS's courses ([CONTINENTAL CIRCUS road
+ * data](../../../docs/originals/continental-circus/road-data.md#its-courses)): its conversion, each course a lap on its
+ * model ([Original road data](../../../docs/originals/README.md#a-lap-on-its-model)), K's course sources' circuit the
+ * original drew, laid from its curve table of records of their own lengths by the shared `circuit-layout`: its heights
+ * its 3D road's, its road across its picture's, striped by its banks, its sky its bands', its things its descriptions'
+ * pictures and bodies, its checkpoints theirs.
  */
 import { leastLaneRadius as laneRadius } from '../../../src/course/plan-clearance.js';
 import type { RomSet } from '../shared/rom-set.js';
@@ -94,7 +95,7 @@ const MODELS = [
 /**
  * What course `c`, named `name`, has its lap on its model solved from: its curve table `table` from its line, each
  * record its own length (`curveTable`), its values negated, as the original's positive value bends the road right and a
- * plan's turns left ([Plan from a curve table](../../../docs/original-road-data.md#plan-from-a-curve-table)); its
+ * plan's turns left ([Plan from a curve table](../../../docs/originals/README.md#plan-from-a-curve-table)); its
  * model, its road's width and its lanes' least radius, its two lanes each half the road (K, 2026-11-05).
  */
 const lapInputs = (table: readonly CurveInterval[], halfMetres: number, c: number, name: string): LapInputs => ({
@@ -182,7 +183,7 @@ function pitLaneKnots(pit: PitLane, station: (p: number) => number, half: number
 
 /**
  * Where a lap position lies on the lap as laid, metres from its line ([Places and
- * patterns](../../../docs/original-road-data.md#places-and-patterns)): its record's interval's start there and its
+ * patterns](../../../docs/originals/README.md#places-and-patterns)): its record's interval's start there and its
  * share of the interval's length, `table` the intervals in the original's positions and `laid` as laid, both from the
  * line.
  */
@@ -204,12 +205,13 @@ function lapStations(table: readonly CurveInterval[], laid: readonly CurveInterv
 }
 
 /**
- * A lap's heights at factor 1 ([Its courses laid](../../../docs/continental-circus-road-data.md#its-courses-laid)):
- * each queue of its hills' rises (`lapRises`) a rise table's ([Profile from a rise
- * table](../../../docs/original-road-data.md#profile-from-a-rise-table)), each grade at its station on the lap as laid,
+ * A lap's heights at factor 1 ([Its courses
+ * laid](../../../docs/originals/continental-circus/road-data.md#its-courses-laid)): each queue of its hills' rises
+ * (`lapRises`) a rise table's ([Profile from a rise
+ * table](../../../docs/originals/README.md#profile-from-a-rise-table)), each grade at its station on the lap as laid,
  * its rise in metres (a unit `unit`, up) over its positions at the lap's mean position (`mean`, its length over its
  * positions), so that its grades are the clock's times one factor a lap ([Places and
- * patterns](../../../docs/original-road-data.md#places-and-patterns)), its runs fitted to its own numbers, its rises in
+ * patterns](../../../docs/originals/README.md#places-and-patterns)), its runs fitted to its own numbers, its rises in
  * units over a sample, and level again at its end, as the road is between queues; less its mean over its lap, so that
  * the lap closes in height. With its runs and the most its grade and its height depart from the tables'.
  */
@@ -300,10 +302,10 @@ function mostColor(runs: readonly { length: number; color: number }[]) {
 const THING_COMMANDS: readonly number[] = [COMMAND.thing, COMMAND.pitThing, COMMAND.finishThing];
 
 /**
- * A lap's things ([Its things placed](../../../docs/continental-circus-road-data.md#its-things-placed)): each station's
- * descriptions, the records of one running position in their order, a pit lane's thing (command 4) only within its
- * lap's pit lanes (`pits`), which the original places only while its word 0x84590 is set (S 0xC27E), here always
- * (K, 2026-11-10).
+ * A lap's things ([Its things placed](../../../docs/originals/continental-circus/road-data.md#its-things-placed)): each
+ * station's descriptions, the records of one running position in their order, a pit lane's thing (command 4) only
+ * within its lap's pit lanes (`pits`), which the original places only while its word 0x84590 is set (S 0xC27E), here
+ * always (K, 2026-11-10).
  */
 function lapThings(records: readonly LapRecord[], pits: readonly PitLane[], name: string) {
   const stations = new Map<number, number[]>();
@@ -354,7 +356,8 @@ export function continentalCircusCourses(set: RomSet) {
   const attributes = zoneAttributes(main, sub);
   const fill = roadEntry(continentalCircusFill(main, tiles));
   // A lateral unit, metres: the road's half width over 0x40000 (`HALF_WIDTH_UNITS`); a height unit is UP of it, a row
-  // at a distance as a unit across is a column ([Its scale across](../../../docs/continental-circus-road-data.md#its-road-across)).
+  // at a distance as a unit across is a column ([Its scale
+  // across](../../../docs/originals/continental-circus/road-data.md#its-road-across)).
   const lateral = halfMetres / 0x40000;
   const unit = lateral * UP;
   const limit = carLimit(sub) * pixelMetres;
@@ -380,9 +383,11 @@ export function continentalCircusCourses(set: RomSet) {
     const pits = lapPitLanes(sub, lap);
     if (pits.some((p) => lapZoneList.some((z) => z.from < p.to && z.to > p.from)))
       throw contractUnmet(`${name}'s zone lies in a pit lane`);
-    // Its stations' things, and its bands fixed on the screen ([Its bands](../../../docs/continental-circus-road-data.md#its-bands)):
-    // each side face and ceiling a band of its own; a tunnel's start whose thing spans the road's centre (JAPAN's
-    // bridge) that thing and its station's side faces one band across the road; and each zone of the zone task's side face's kind that face, its zone's end less its `nearer` positions.
+    // Its stations' things, and its bands fixed on the screen ([Its
+    // bands](../../../docs/originals/continental-circus/road-data.md#its-bands)): each side face and ceiling a band of
+    // its own; a tunnel's start whose thing spans the road's centre (JAPAN's bridge) that thing and its station's side
+    // faces one band across the road; and each zone of the zone task's side face's kind that face, its zone's end less
+    // its `nearer` positions.
     const stations = lapThings(lap.records, pits, name).map((t) => ({ ...t, groups: joined(t.addresses) }));
     const spans = (group: readonly number[]) =>
       group.some((a) =>
@@ -580,10 +585,11 @@ export function continentalCircusCourses(set: RomSet) {
           { ...partAt(r, zero, mean), left: edge, right: null },
         ]),
     ];
-    // Its zones, each a place's colors over its stretch, at once at its ends ([Its zones](../../../docs/continental-circus-road-data.md#its-zones)):
-    // each part its zone's kind gives another word in that word's group by its place, its bands and, beyond an edge,
-    // the ground its pixel 0 gives; beyond an edge whose word draws no ground, BG0's fill's color, the road's colors'
-    // entry, unstriped; a part whose colors are open road's not laid again.
+    // Its zones, each a place's colors over its stretch, at once at its ends ([Its
+    // zones](../../../docs/originals/continental-circus/road-data.md#its-zones)): each part its zone's kind gives
+    // another word in that word's group by its place, its bands and, beyond an edge, the ground its pixel 0 gives;
+    // beyond an edge whose word draws no ground, BG0's fill's color, the road's colors' entry, unstriped; a part whose
+    // colors are open road's not laid again.
     const beyondRuns: Run[] = [{ from: 0, length: BANK_PERIOD, color: colors(fill.bank, fill.group, fill.pixel) }];
     const groundOf = (a: Attribute) => (a.ground ? runsOf(a.group, 0) : beyondRuns);
     const zoneStrips = zones.flatMap((z) => {
@@ -596,10 +602,11 @@ export function continentalCircusCourses(set: RomSet) {
         .filter((p) => !sameRuns(p.runs, p.open))
         .flatMap((p) => placeStrips(p.runs, z.from, z.to, zero, mean, p.left, p.right));
     });
-    // Its pit lanes, each road B beside road A as two roads ([Its pit lanes](../../../docs/continental-circus-road-data.md#its-pit-lanes)):
-    // its centre a Boundary through its knots, and each piece of its picture where it shows over road A in the
-    // TC0150ROD's order (`shownPieces`), cut where the arrangement changes (`arrangements`) and drawn in where it narrows
-    // to nothing (`drawnIntervals`), a place's colors in its word's group by its place, of no material.
+    // Its pit lanes, each road B beside road A as two roads ([Its pit
+    // lanes](../../../docs/originals/continental-circus/road-data.md#its-pit-lanes)): its centre a Boundary through its
+    // knots, and each piece of its picture where it shows over road A in the TC0150ROD's order (`shownPieces`), cut
+    // where the arrangement changes (`arrangements`) and drawn in where it narrows to nothing (`drawnIntervals`), a
+    // place's colors in its word's group by its place, of no material.
     const roadBPieces = piecesAcross(pitLane);
     const pictures = [roadPicture(roadAPieces, picture.bodyPen), roadPicture(roadBPieces, pitLane.bodyPen)];
     const pitLines = pits.map((pit, j) => {

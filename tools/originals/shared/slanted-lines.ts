@@ -1,6 +1,6 @@
 /**
  * Lines across a course's road where its plan does not run along them ([Original road
- * data](../../../docs/original-road-data.md#plan-from-a-tables-arcs)): a function of the station laid as straight knots
+ * data](../../../docs/originals/README.md#plan-from-a-tables-arcs)): a function of the station laid as straight knots
  * within a tolerance, and the few lines a picture's edges are read from where a constant offset across the road spans a
  * varying width across the plan.
  */

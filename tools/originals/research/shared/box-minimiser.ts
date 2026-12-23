@@ -1,6 +1,6 @@
 /**
  * A minimiser of a smooth cost over a box, each variable within its [lower, upper], for the grades' rule's solve
- * ([Original road data](../../../../docs/original-road-data.md#profile-from-the-originals-screen)): the two-metric
+ * ([Original road data](../../../../docs/originals/README.md#profile-from-the-originals-screen)): the two-metric
  * projection method (Bertsekas 1982) with a limited-memory quasi-Newton metric on the free variables. Each iteration
  * holds the variables at a bound that the gradient pushes outward (within ε of it, ε the projected step's size), steps
  * the others by the quasi-Newton direction the remembered corrections give and the held ones by the steepest descent,

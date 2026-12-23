@@ -1,12 +1,13 @@
 /**
  * CISCO HEAT's road rows checked against its road CPUs' own code ([Original road
- * data](../../../docs/original-road-data.md#rules-of-the-originals), [CISCO HEAT road
- * data](../../../docs/cisco-heat-road-data.md#its-road-across)): `row-ticks` runs each road CPU's frame (its two routines
- * its main loop calls) on `cpu-68000` tick by tick, the car at the original's top speed from a stage's start, and
- * compares what its program writes with what this tool reads of it: the layers' palettes its main program loads with
- * `stagePalettes`, its nearest row's line and entry with `nearestLine` and `rowEntries`, the second road's rows with
- * `rowsAt` and every other row's entry with `drawnEntries`; with `--draw` it draws the road layers at the places named as the
- * board shows them. It writes nothing but those pictures, under `reference-media/cisco-heat/research/`.
+ * data](../../../docs/originals/README.md#rules-of-the-originals), [CISCO HEAT road
+ * data](../../../docs/originals/cisco-heat/road-data.md#its-road-across)): `row-ticks` runs each road CPU's frame (its
+ * two routines its main loop calls) on `cpu-68000` tick by tick, the car at the original's top speed from a stage's
+ * start, and compares what its program writes with what this tool reads of it: the layers' palettes its main program
+ * loads with `stagePalettes`, its nearest row's line and entry with `nearestLine` and `rowEntries`, the second road's
+ * rows with `rowsAt` and every other row's entry with `drawnEntries`; with `--draw` it draws the road layers at the
+ * places named as the board shows them. It writes nothing but those pictures, under
+ * `reference-media/cisco-heat/research/`.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';

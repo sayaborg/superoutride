@@ -1,6 +1,7 @@
 /**
- * An original's road path P laid in the world ([Original road data](../../../docs/original-road-data.md#plan-from-a-heading-table)):
- * its straights and arcs one after another from the course's entry, a station a distance along it.
+ * An original's road path P laid in the world ([Original road
+ * data](../../../docs/originals/README.md#plan-from-a-heading-table)): its straights and arcs one after another from
+ * the course's entry, a station a distance along it.
  */
 
 /** A pose in a plane: its position (metres, or a table's positions) and heading, radians counterclockwise from +x. */

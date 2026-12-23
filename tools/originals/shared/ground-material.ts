@@ -1,7 +1,8 @@
 /**
  * The ground's material by its color, and the edge bands that are kerbs by their stripes ([The ground beside the
- * road](../../../docs/original-road-data.md#the-ground-beside-the-road), [Kerbs](../../../docs/original-road-data.md#kerbs)):
- * one rule for every original, K's table (`ground-table.json`) correcting it where it misreads a stage's side.
+ * road](../../../docs/originals/README.md#the-ground-beside-the-road),
+ * [Kerbs](../../../docs/originals/README.md#kerbs)): one rule for every original, K's table (`ground-table.json`)
+ * correcting it where it misreads a stage's side.
  */
 import { readFileSync } from 'node:fs';
 import { requireInput } from '../../authoring/authoring-error.js';

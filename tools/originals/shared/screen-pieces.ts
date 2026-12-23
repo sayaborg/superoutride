@@ -1,5 +1,5 @@
 /**
- * The grades' rule ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen)): a 3D
+ * The grades' rule ([Original road data](../../../docs/originals/README.md#profile-from-the-originals-screen)): a 3D
  * road's factor, and the pieces of a screen read back, read once from `screen-pieces.json`, which K's researcher
  * solved: each piece its grades on its cells' borders over its stretch, the grade 0 at both ends (a lap's its own at its
  * start, and the same at its end) and within its original's grade limit (`VERTICAL_RULES`) with the climbs it lies on, read as the changes of grade over
@@ -33,7 +33,7 @@ export function solvedOn(piece: Piece, climb: readonly number[]): boolean {
 
 /**
  * This game's camera's values the pieces are solved for ([Rules of the
- * originals](../../../docs/original-road-data.md#rules-of-the-originals), the canon's inputs): its focal length, horizon
+ * originals](../../../docs/originals/README.md#rules-of-the-originals), the canon's inputs): its focal length, horizon
  * row and height. The pieces' file records those it was solved for.
  */
 export const piecesCamera = () => ({

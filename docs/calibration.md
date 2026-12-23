@@ -497,7 +497,7 @@ law's friction) and rolling resistance coefficient.
 Materials a tire pushes aside where they lie as a tread also have a layer, its depth and density ([Treads](#treads)).
 
 PACKED_DIRT is a dirt road, packed and levelled for driving (ENDURO RACER's, CHASE H.Q.'s and BIG RUN's desert): the
-loose dirt's earlier values, unchanged. KERB is a kerb outside a road's lanes ([Kerbs](original-road-data.md#kerbs)): a
+loose dirt's earlier values, unchanged. KERB is a kerb outside a road's lanes ([Kerbs](originals/README.md#kerbs)): a
 provisional value, K to decide; K's only rule is that it grips less than asphalt, and its rolling resistance is
 asphalt's. Of sources, one is read: a painted road marking's British pendulum number is 84–88 dry and 48–65 wet
 (Nassiri et al., _Wet Pavement Markings_, WSDOT/TRAC), which says only that a dry painted surface is near the

@@ -1,10 +1,10 @@
 /**
- * The sprites of KONAMI's WEC LE MANS 24 board (GX602), its hardware as MAME's driver at 148ff819 describes it
- * ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-sprites)). Its sixteen sprite ROMs answer one
- * 2 MiB space of pixel bytes, each two 4-bit pens, the high one first, pens 0 and 15 not drawn. The board's wiring, with
- * no key, orders them ([Rules of the originals](../../../docs/original-road-data.md#rules-of-the-originals)): the space's
- * address lines go to the ROMs' in another order, and a byte's bits 0–6 come reversed. A sprite's address is its first
- * pixel's index over 8; its picture is its width's pixels a row, row after row.
+ * The sprites of KONAMI's WEC LE MANS 24 board (GX602), its hardware as MAME's driver at 148ff819 describes it ([WEC LE
+ * MANS 24 road data](../../../docs/originals/wec-le-mans-24/road-data.md#its-sprites)). Its sixteen sprite ROMs answer
+ * one 2 MiB space of pixel bytes, each two 4-bit pens, the high one first, pens 0 and 15 not drawn. The board's wiring,
+ * with no key, orders them ([Rules of the originals](../../../docs/originals/README.md#rules-of-the-originals)): the
+ * space's address lines go to the ROMs' in another order, and a byte's bits 0–6 come reversed. A sprite's address is
+ * its first pixel's index over 8; its picture is its width's pixels a row, row after row.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 

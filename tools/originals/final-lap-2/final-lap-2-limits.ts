@@ -1,8 +1,8 @@
 /**
  * FINAL LAP 2's course limits ([FINAL LAP 2 road
- * data](../../../docs/final-lap-2-road-data.md#final-lap-2s-road-across)): how far its program lets the player's car go
- * beside the road, from the bounds the master reads in its road picture's row two steps ahead, each found by the
- * instructions that read it.
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-road-across)): how far its program lets the
+ * player's car go beside the road, from the bounds the master reads in its road picture's row two steps ahead, each
+ * found by the instructions that read it.
  */
 import { instruction, long, signedWord } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

@@ -1,5 +1,5 @@
 /**
- * A picture and the band it lies in ([Strips](../../../docs/original-road-data.md#strips)): one picture of the extract
+ * A picture and the band it lies in ([Strips](../../../docs/originals/README.md#strips)): one picture of the extract
  * on the texel grid by chosen lines, continuing sideways by the band's columns beyond its edges, on one grid so that
  * their rows agree and the band's columns meet the picture's edges.
  */

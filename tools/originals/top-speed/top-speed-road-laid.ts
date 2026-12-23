@@ -1,6 +1,6 @@
 /**
  * A course of TOP SPEED's laid along: its stations, plan, heights, lanes, limits and cuts from its records, and the roads
- * beside its own ([TOP SPEED road data](../../../docs/top-speed-road-data.md)).
+ * beside its own ([TOP SPEED road data](../../../docs/originals/top-speed/road-data.md)).
  */
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';

@@ -1,5 +1,5 @@
 /**
- * The courses' grids laid again where their places are clear ([The grid](../../../docs/original-road-data.md#the-grid),
+ * The courses' grids laid again where their places are clear ([The grid](../../../docs/originals/README.md#the-grid),
  * 2026-12-21): once a conversion has written its courses, each start gate the rule laid is laid again, its places
  * read on the course as written, its roads and its fixed objects (`gridPlaces`).
  */

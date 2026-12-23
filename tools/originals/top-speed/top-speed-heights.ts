@@ -1,7 +1,8 @@
 /**
- * TOP SPEED's heights ([TOP SPEED road data](../../../docs/top-speed-road-data.md#its-heights)): the height its sub
- * program gives a car, its records' grades added each record and risen through each record a step at a time, found by
- * the instructions that read it, laid as it adds them, and its height unit's length and its eye's focal length.
+ * TOP SPEED's heights ([TOP SPEED road data](../../../docs/originals/top-speed/road-data.md#its-heights)): the height
+ * its sub program gives a car, its records' grades added each record and risen through each record a step at a time,
+ * found by the instructions that read it, laid as it adds them, and its height unit's length and its eye's focal
+ * length.
  */
 import { instruction } from '../cpu/program-words.js';
 import type { Kink } from '../shared/road-profile.js';

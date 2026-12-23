@@ -1,7 +1,8 @@
 /**
- * ENDURO RACER's screen as its programs draw it ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-screen)),
- * which the grades' rule reads back: the main CPU's 16 slope words at each road position (the normal path, the hills,
- * stage 3) and the sub CPU's layout of the road's lines by them, each line at its distance ahead of the bike.
+ * ENDURO RACER's screen as its programs draw it ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-screen)), which the grades' rule reads back:
+ * the main CPU's 16 slope words at each road position (the normal path, the hills, stage 3) and the sub CPU's layout of
+ * the road's lines by them, each line at its distance ahead of the bike.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { readHills, type Hill, bikeAhead } from './enduro-racer-road.js';
@@ -77,11 +78,12 @@ const EYE_MOST = 16;
 const EYE_FINENESS = 1e-9;
 
 /**
- * The reading camera ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-screen)): the pinhole
- * through the level road's whole lines at their distances, its horizon the road's top row (line 1's): line r's rows
- * below it, (bottom − top)(r − 1)/128, most nearly `reach` / (T_r + `eye`), T_r its distance ahead of the road position,
- * `eye` how far behind the road position it stands; least squares in rows, `reach` direct at each `eye` and `eye` the
- * golden sections', the squares' sum dipping once between its bounds.
+ * The reading camera ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-screen)): the pinhole through the level road's
+ * whole lines at their distances, its horizon the road's top row (line 1's): line r's rows below it, (bottom − top)(r −
+ * 1)/128, most nearly `reach` / (T_r + `eye`), T_r its distance ahead of the road position, `eye` how far behind the
+ * road position it stands; least squares in rows, `reach` direct at each `eye` and `eye` the golden sections', the
+ * squares' sum dipping once between its bounds.
  */
 function readingCamera(distances: readonly number[], rows: number) {
   const below = distances.map((_, k) => (rows * (FARTHEST_LINE + k - 1)) / LAID_LINES);

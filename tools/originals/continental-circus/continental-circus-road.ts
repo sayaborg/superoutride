@@ -1,7 +1,7 @@
 /**
- * CONTINENTAL CIRCUS's courses ([CONTINENTAL CIRCUS road data](../../../docs/continental-circus-road-data.md)): each
- * course's stream of records in its sub program and its lap from its line, each found by the instructions
- * that read it.
+ * CONTINENTAL CIRCUS's courses ([CONTINENTAL CIRCUS road
+ * data](../../../docs/originals/continental-circus/road-data.md)): each course's stream of records in its sub program
+ * and its lap from its line, each found by the instructions that read it.
  */
 import { instruction, long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

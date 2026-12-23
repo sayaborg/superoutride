@@ -1,8 +1,9 @@
 /**
- * CISCO HEAT's objects ([CISCO HEAT road data](../../../docs/cisco-heat-road-data.md#its-objects)): each stage's records
- * beside its roads, each its picture's descriptor, its road, lateral and height; a descriptor's sprite (its tiles and
- * their number across and down); the scale a record's flags draw it at; each stage's sprite colors; and each object's
- * place as its program draws it, its sprite standing on its bottom edge. Each table found by the instruction that reads it.
+ * CISCO HEAT's objects ([CISCO HEAT road data](../../../docs/originals/cisco-heat/road-data.md#its-objects)): each
+ * stage's records beside its roads, each its picture's descriptor, its road, lateral and height; a descriptor's sprite
+ * (its tiles and their number across and down); the scale a record's flags draw it at; each stage's sprite colors; and
+ * each object's place as its program draws it, its sprite standing on its bottom edge. Each table found by the
+ * instruction that reads it.
  */
 import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import { instructionLength, routineInstructions, routineRuns } from '../cpu/routine-paths.js';

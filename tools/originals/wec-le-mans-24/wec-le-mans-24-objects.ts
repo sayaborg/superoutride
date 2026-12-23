@@ -1,7 +1,8 @@
 /**
- * WEC LE MANS 24's objects ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-objects)): its
- * race's roadside list, each record a road position, a lateral and a type, and what each type puts on the road, read from
- * the main program's routines by the few forms they are written in, each form's words checked.
+ * WEC LE MANS 24's objects ([WEC LE MANS 24 road
+ * data](../../../docs/originals/wec-le-mans-24/road-data.md#its-objects)): its race's roadside list, each record a road
+ * position, a lateral and a type, and what each type puts on the road, read from the main program's routines by the few
+ * forms they are written in, each form's words checked.
  */
 import { instruction, long, matched, signedWord, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

@@ -1,8 +1,8 @@
 /**
- * TURBO OUTRUN's courses from its ROMs ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md#turbo-outruns-courses)):
- * each of its four legs, the stages between the original's car's stops, laid out as a LINEAR course
- * (`turbo-outrun-layout`), each Section written with its lanes, verges, strips (two roads as the road ROM draws them, in
- * each stage's colors), gates and skies.
+ * TURBO OUTRUN's courses from its ROMs ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md#turbo-outruns-courses)): each of its four legs, the stages
+ * between the original's car's stops, laid out as a LINEAR course (`turbo-outrun-layout`), each Section written with
+ * its lanes, verges, strips (two roads as the road ROM draws them, in each stage's colors), gates and skies.
  */
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';
 import { WRITTEN_SLACK } from '../shared/shared-constants.js';
@@ -758,7 +758,7 @@ function sectionEnvironments(context: SectionContext, frame: SectionFrame) {
 }
 
 /**
- * Where the original stands its cars at GO ([the grid](../../../docs/original-road-data.md#the-grid)): its car at
+ * Where the original stands its cars at GO ([the grid](../../../docs/originals/README.md#the-grid)): its car at
  * lane b's centre, the left road's, at station `go`, the start line there, and its 959 beside it; the car's lateral
  * limit about it, SAND `beyond` the outer lane's edge.
  */

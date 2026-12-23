@@ -1,6 +1,6 @@
 /**
- * What the research tools read of a stage beside the conversion ([Hills](../../../../docs/original-road-data.md#hills)): how
- * far its path runs ahead of its curves, and the road's rows and top along it.
+ * What the research tools read of a stage beside the conversion ([Hills](../../../../docs/originals/README.md#hills)):
+ * how far its path runs ahead of its curves, and the road's rows and top along it.
  */
 import { driveTable, levelWords } from '../height-procedure.js';
 import { rowsOf, tableOf, tableRuns } from '../hills.js';

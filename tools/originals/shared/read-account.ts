@@ -1,5 +1,5 @@
 /**
- * The read account ([Original road data](../../../docs/original-road-data.md#the-read-account)): for each table an
+ * The read account ([Original road data](../../../docs/originals/README.md#the-read-account)): for each table an
  * original's display routines read, how many of its records the conversion placed and why it placed none of the rest.
  * One row's shape, one set of reasons and one balance for every original.
  */

@@ -1,7 +1,7 @@
 /**
- * BIG RUN's conversion ([BIG RUN road data](../../../docs/big-run-road-data.md#its-conversion)): its six courses, each
- * its stage from its start to as far past its goal as its objects are drawn, laid as the board's (`jaleco/board-course`), its heights,
- * pictures, colors, materials, skies and objects as its programs give them.
+ * BIG RUN's conversion ([BIG RUN road data](../../../docs/originals/big-run/road-data.md#its-conversion)): its six
+ * courses, each its stage from its start to as far past its goal as its objects are drawn, laid as the board's
+ * (`jaleco/board-course`), its heights, pictures, colors, materials, skies and objects as its programs give them.
  */
 import { drawnName } from '../../graphics/sprite-mirror.js';
 import { instruction, word } from '../cpu/program-words.js';
@@ -176,9 +176,9 @@ const FADE_KMH = 200;
 
 /**
  * A sprite's pixel at its descriptor's scale 128, units across: the objects' zoom at distance d (M 0xAB28: the table at
- * 0x11DE00, a word a position, its low byte the zoom, 128 a tile's own size) over the road's pixels a unit there,
- * 600 ÷ (d + 600) ([its camera](../../../docs/big-run-road-data.md#its-camera)), at the nearest distance, 0, where the
- * table's whole numbers round its 153,000 ÷ (d + 600) least.
+ * 0x11DE00, a word a position, its low byte the zoom, 128 a tile's own size) over the road's pixels a unit there, 600 ÷
+ * (d + 600) ([its camera](../../../docs/originals/big-run/road-data.md#its-camera)), at the nearest distance, 0, where
+ * the table's whole numbers round its 153,000 ÷ (d + 600) least.
  */
 function spritePixelUnits(main: Uint8Array) {
   return (nearestZoom(main) & 0xff) / 128;

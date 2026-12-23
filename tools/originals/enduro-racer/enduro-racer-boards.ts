@@ -1,8 +1,9 @@
 /**
- * ENDURO RACER's objects as boards ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-objects)): each
- * picture an object shows, mirrored as shown, becomes a course image of its unscaled size's drawn rows in every palette
- * it is shown in, on the texel grid by chosen lines, by the sprites' rules (scenery drawn with shadows allowed, its pen 10
- * clear). The pictures are the ROMs', provisional: the product draws its own.
+ * ENDURO RACER's objects as boards ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-objects)): each picture an object shows,
+ * mirrored as shown, becomes a course image of its unscaled size's drawn rows in every palette it is shown in, on the
+ * texel grid by chosen lines, by the sprites' rules (scenery drawn with shadows allowed, its pen 10 clear). The
+ * pictures are the ROMs', provisional: the product draws its own.
  */
 import { drawnName } from '../../graphics/sprite-mirror.js';
 import { meanColor } from '../../../src/image/image-filter.js';
@@ -72,7 +73,7 @@ export function enduroRacerBoards(
 }
 
 /**
- * A jump kind's color ([Jumps and dips](../../../docs/original-road-data.md#profile)): the linear-light mean of its size
+ * A jump kind's color ([Jumps and dips](../../../docs/originals/README.md#profile)): the linear-light mean of its size
  * set's pixels' colors in its palette (`meanColor`), the transparent (0 and 15) and the shadow's (10) aside (RGB555).
  */
 export function jumpColor(main: Uint8Array, words: Uint32Array, kind: Pick<JumpKind, 'sizes' | 'palette'>) {

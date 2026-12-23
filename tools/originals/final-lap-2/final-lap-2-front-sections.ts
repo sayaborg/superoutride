@@ -1,7 +1,7 @@
 /**
- * FINAL LAP 2's front by sections ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#its-skies)): each
- * section's sky's front, a turn of its list's columns about those its section shows, and where along the lap as laid
- * each section's sky comes in and over how far.
+ * FINAL LAP 2's front by sections ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#its-skies)): each section's sky's front, a turn of its list's
+ * columns about those its section shows, and where along the lap as laid each section's sky comes in and over how far.
  */
 import type { CurveLap } from '../shared/curve-plan.js';
 import { tally } from '../shared/read-account.js';

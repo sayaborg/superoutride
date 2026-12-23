@@ -1,5 +1,5 @@
 /**
- * A rise table's profile ([Original road data](../../../docs/original-road-data.md#profile-from-a-rise-table)): its
+ * A rise table's profile ([Original road data](../../../docs/originals/README.md#profile-from-a-rise-table)): its
  * grades, each at its position, as vertical curves over its runs, each the grades one line holds within a unit and a
  * half of the table's own units, at their lines' rates, joined over the steps between them.
  */

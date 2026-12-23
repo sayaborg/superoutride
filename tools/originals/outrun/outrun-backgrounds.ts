@@ -1,7 +1,7 @@
 /**
- * OUTRUN's backgrounds as its program places them ([OUTRUN road data](../../../docs/outrun-road-data.md#backgrounds)):
- * each stage's two tile layers, front and back, and its sky's ramp, which the shared sky baking draws as the stage's
- * sky.
+ * OUTRUN's backgrounds as its program places them ([OUTRUN road
+ * data](../../../docs/originals/outrun/road-data.md#backgrounds)): each stage's two tile layers, front and back, and
+ * its sky's ramp, which the shared sky baking draws as the stage's sky.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { long, sword, word } from '../cpu/program-words.js';
@@ -70,7 +70,7 @@ function stagePalettes(main: Uint8Array, place: number): Uint16Array {
 }
 
 /**
- * What stage `number`'s background gives its sky ([sky baking](../../../docs/original-road-data.md#sky-baking)), as its
+ * What stage `number`'s background gives its sky ([sky baking](../../../docs/originals/README.md#sky-baking)), as its
  * program places it:
  * - **Layers.** The byte at 0x17E84 + its place in the stage table numbers its entry at 0x17EAC, 12 bytes: {u8 front
  *   rows, u8 back rows, long front data, long back data, word offset}. The front layer is four pages (2048 px) and

@@ -1,10 +1,9 @@
 /**
- * OUTRUN's roads ([OUTRUN road data](../../../docs/outrun-road-data.md#outruns-roads)): pieces laid one after another
- * as one LINEAR course each. Each span is laid on its road path P, the plan from its heading table, and in the world
- * after the one before; the
- * road's passages over itself are parted into Sections; its objects stand along the whole
- * road; each Section is written with its lanes, verges, strips (the roads' surfaces, lines and edges as the original
- * draws two roads), objects, gates and skies.
+ * OUTRUN's roads ([OUTRUN road data](../../../docs/originals/outrun/road-data.md#outruns-roads)): pieces laid one after
+ * another as one LINEAR course each. Each span is laid on its road path P, the plan from its heading table, and in the
+ * world after the one before; the road's passages over itself are parted into Sections; its objects stand along the
+ * whole road; each Section is written with its lanes, verges, strips (the roads' surfaces, lines and edges as the
+ * original draws two roads), objects, gates and skies.
  */
 import { reflectedOf } from '../../graphics/sprite-mirror.js';
 import { GATE_ROOM, VERTICAL_RULES, VECTOR_RESOLUTION, VECTOR_UNIT } from '../shared/shared-constants.js';
@@ -417,7 +416,7 @@ function layRoad(spans: readonly RoadSpan[]): Laid[] {
 }
 
 /**
- * A road's spans, its first entered ([The road's plan](../../../docs/original-road-data.md#the-roads-plan)): the
+ * A road's spans, its first entered ([The road's plan](../../../docs/originals/README.md#the-roads-plan)): the
  * camera's distance before GO, a straight at COCONUT BEACH's start width, and behind it, a straight as far as the grids reach behind GO, the camera's distance behind their last slots. With
  * GO's position.
  */
@@ -1133,7 +1132,7 @@ const stageKerbs = (stage: Stage) =>
   isKerb(stage.colors.edges.rgb555.slice(0, 2), stage.colors.surface.rgb555.slice(0, 2));
 
 /**
- * A road's grids ([the grid](../../../docs/original-road-data.md#the-grid)) from its first span `span`: the original's
+ * A road's grids ([the grid](../../../docs/originals/README.md#the-grid)) from its first span `span`: the original's
  * car at GO (station `go`) at the centre lane's centre (the width's first change carries its x from 0 to the left
  * road's centre, 0xC286), as on COCONUT BEACH's left road (b), whichever road, the start line there; the rule's lanes
  * that one and the one left of it, the car's lateral limit its three lanes' half and `ground` beyond about it. The

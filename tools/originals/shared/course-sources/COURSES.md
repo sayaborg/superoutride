@@ -2,7 +2,7 @@
 > POSITION II, FINAL LAP 2 and CONTINENTAL CIRCUS, the real circuit and years it was taken from, which way it runs, its
 > official and its centreline's length in metres, its elevation and what it rests on, and its layout under `tracks/`.
 > What the conversions read of it is
-> [A lap on its model](../../../../docs/original-road-data.md#a-lap-on-its-model)'s.
+> [A lap on its model](../../../../docs/originals/README.md#a-lap-on-its-model)'s.
 
 # SUPER OUTRIDE　コースと基準中心線の対応表
 

@@ -1,8 +1,9 @@
 /**
- * BIG RUN's objects ([BIG RUN road data](../../../docs/big-run-road-data.md#its-objects), [research
- * notes](../../../docs/research/big-run.md#its-objects)): each stage's records beside its roads, each its picture's
- * descriptor, its road, lateral and height, and what its flags' bits 14 and 15 draw it by; a descriptor's sprite (its
- * tiles, their number across and down, its scales and its attribute); and the sprites' palette as a stage loads it. Each table and rule found by the instruction that reads it.
+ * BIG RUN's objects ([BIG RUN road data](../../../docs/originals/big-run/road-data.md#its-objects), [research
+ * notes](../../../docs/originals/big-run/research.md#its-objects)): each stage's records beside its roads, each its
+ * picture's descriptor, its road, lateral and height, and what its flags' bits 14 and 15 draw it by; a descriptor's
+ * sprite (its tiles, their number across and down, its scales and its attribute); and the sprites' palette as a stage
+ * loads it. Each table and rule found by the instruction that reads it.
  */
 import { instruction, long, signedWord, sword, word } from '../cpu/program-words.js';
 import { contractUnmet, romDiffers } from '../shared/conversion-errors.js';

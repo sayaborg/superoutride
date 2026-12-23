@@ -1,19 +1,19 @@
 /**
- * The clock of the originals on OUTRUN's hardware, OUTRUN and TURBO OUTRUN
- * ([Original road data](../../../docs/original-road-data.md#the-programs-clock)): what each one's program holds of its tick,
- * read from it by its own conversion and passed to the parts the two share, and what a road position, a stripe's period
- * and a width point's rate are from it.
+ * The clock of the originals on OUTRUN's hardware, OUTRUN and TURBO OUTRUN ([Original road
+ * data](../../../docs/originals/README.md#the-programs-clock)): what each one's program holds of its tick, read from it
+ * by its own conversion and passed to the parts the two share, and what a road position, a stripe's period and a width
+ * point's rate are from it.
  */
 import { metresAPosition } from '../shared/road-position.js';
 import { FRAMES_A_SECOND } from '../sega-16/display.js';
 
 /**
- * How the sub program's heights' procedure counts ([Hills](../../../docs/original-road-data.md#hills)): each tick its share
- * count gains `gain` × the phase word's gain, divided by the table's step (× its factor for kind 0) to a share that
- * stops at `end` (kinds 1 and 2 at `rampEnd`), kind 3 sliding its first `slideEntries` entries by `slide` instead of
- * its step; at each value's end the count starts again at `restart`. The procedure starts from the level horizon's base
- * `level` (each line's slope `level` × 16, 16.16 rows), and its words are `rowWords`ths of a row above the road's last
- * row, `bottomRow`: a line's row is held to 1/`rowWords` row, the original's row step.
+ * How the sub program's heights' procedure counts ([Hills](../../../docs/originals/README.md#hills)): each tick its
+ * share count gains `gain` × the phase word's gain, divided by the table's step (× its factor for kind 0) to a share
+ * that stops at `end` (kinds 1 and 2 at `rampEnd`), kind 3 sliding its first `slideEntries` entries by `slide` instead
+ * of its step; at each value's end the count starts again at `restart`. The procedure starts from the level horizon's
+ * base `level` (each line's slope `level` × 16, 16.16 rows), and its words are `rowWords`ths of a row above the road's
+ * last row, `bottomRow`: a line's row is held to 1/`rowWords` row, the original's row step.
  */
 export interface HeightCounts {
   readonly gain: number;

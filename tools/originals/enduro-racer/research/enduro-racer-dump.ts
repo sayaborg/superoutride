@@ -1,7 +1,7 @@
 /**
- * ENDURO RACER's road data dump ([ENDURO RACER road data](../../../../docs/enduro-racer-road-data.md#enduro-racers-dump)): every
- * table its course uses, read from the ROM sets as the programs hold them, raw. It stays on the machine that read the
- * ROMs.
+ * ENDURO RACER's road data dump ([ENDURO RACER road
+ * data](../../../../docs/originals/enduro-racer/road-data.md#enduro-racers-dump)): every table its course uses, read
+ * from the ROM sets as the programs hold them, raw. It stays on the machine that read the ROMs.
  */
 import type { RomSet } from '../../shared/rom-set.js';
 import { assembleEnduroRacerPrograms, assembleEnduroRacerSprites, enduroRacerRoms } from '../enduro-racer-rom.js';

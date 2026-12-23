@@ -1,7 +1,7 @@
 /**
- * ENDURO RACER's own constants and fixed rules, each with its reason
- * ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-constants)): what its ROMs do not hold.
- * What they hold is read where it is used.
+ * ENDURO RACER's own constants and fixed rules, each with its reason ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-constants)): what its ROMs do not hold. What
+ * they hold is read where it is used.
  */
 import { halveRgb555 } from '../../../src/image/rgb555.js';
 import type { Mound } from '../shared/jump-mound.js';
@@ -28,7 +28,7 @@ export const GOAL_TYPE = 0x50;
 export const LAYER_MIDDLE = 1893.5;
 
 /**
- * A jump ([Original road data](../../../docs/original-road-data.md#profile), Jumps and dips): K's ramp, its 9 m face's
+ * A jump ([Original road data](../../../docs/originals/README.md#profile), Jumps and dips): K's ramp, its 9 m face's
  * grade changing from level to 1/3 at its lip, 1.5 m high, back down in 4.5 m (K, 2026-10-27).
  */
 export const JUMP: Mound = Object.freeze({ face: 9, root: 0, crest: 1 / 3 });

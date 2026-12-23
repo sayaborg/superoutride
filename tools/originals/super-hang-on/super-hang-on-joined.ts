@@ -1,9 +1,9 @@
 /**
  * SUPER HANG-ON's things of several pieces ([Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces), [SUPER HANG-ON road
- * data](../../../docs/super-hang-on-road-data.md#things-of-several-pieces)): a gate's parts as one picture, laid at the
- * original's own size where its program places them where the bike's line draws them, named as met, built from the
- * ROMs' pixels once every course is laid.
+ * pieces](../../../docs/originals/README.md#things-of-several-pieces), [SUPER HANG-ON road
+ * data](../../../docs/originals/super-hang-on/road-data.md#things-of-several-pieces)): a gate's parts as one picture,
+ * laid at the original's own size where its program places them where the bike's line draws them, named as met, built
+ * from the ROMs' pixels once every course is laid.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { contractUnmet } from '../shared/conversion-errors.js';
@@ -76,7 +76,7 @@ export type GateKind = 'start' | 'check' | 'goal';
 
 /**
  * A gate as it is placed ([Things of several
- * pieces](../../../docs/original-road-data.md#things-of-several-pieces)): its parts; its things baked whole and its
+ * pieces](../../../docs/originals/README.md#things-of-several-pieces)): its parts; its things baked whole and its
  * bands, each its picture's name and palette, its outer edges' middle (metres right of P), its height (metres: on the
  * ground where a part stands, else its lowest colored row's) and its place in the gate's drawing order (a band's between
  * the parts the original draws under and over it, `bandOrder`, which there must be); and the parts left as they are, in
@@ -139,8 +139,9 @@ export function superHangOnJoining(
     };
   };
 
-  // The plan over the original ([Things of several pieces](../../../docs/original-road-data.md#things-of-several-pieces)):
-  // each gate's parts, and every other placement, which joins nothing; a piece is its picture's name, mirrored or not.
+  // The plan over the original ([Things of several
+  // pieces](../../../docs/originals/README.md#things-of-several-pieces)): each gate's parts, and every other placement,
+  // which joins nothing; a piece is its picture's name, mirrored or not.
   const kinds = ['start', 'check', 'goal'] as const;
   const gates = kinds.map((kind) => original.gates[kind].map((part) => ({ part, piece: pieceOf(part) })));
   const plans = joinPlan(

@@ -181,7 +181,7 @@ are written here when it is produced, in the order K decides.
 
 The reference games are these twelve, the twelve K chose (2026-11-05; WEC LE MANS 24 since K, 2026-12-11). WEC LE MANS
 24's one course, LE MANS, is its original's
-race laid end to end ([a road laid out](original-road-data.md#a-road-laid-out); K, 2026-12-16), its cars and its series
+race laid end to end ([a road laid out](originals/README.md#a-road-laid-out); K, 2026-12-16), its cars and its series
 made once K's car model exists ([NEXT](NEXT.md#stage-we--wec-le-mans-24)). A reference game whose road surface
 is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 ([NEXT](NEXT.md#originals-with-a-sprite-road-surface)).
@@ -201,17 +201,17 @@ is drawn with sprites, SUPER MONACO GP among them, waits for a model of its own
 | ARCADE TRIBUTE - CISCO HEAT         | JALECO, 1990   | `cischeat`      | after Stage CS                                                 |
 | ARCADE TRIBUTE - WEC LE MANS 24     | KONAMI, 1986   | `weclemana`     | LE MANS                                                        |
 
-WEC LE MANS 24's set is `weclemana`, its version 2.00, a clone of `wecleman` (K, 2026-12-11).
-CONTINENTAL CIRCUS came out in Japan in 1988. TOP SPEED's courses are its four roads, TOP SPEED A to D, each
-keeping to its word's side at every fork ([its
-courses](top-speed-road-data.md#its-course-tables)); its series is made (K, 2026-11-27), the RX-7 Turbo II of 1987
-alone through the original's traffic, without its nitro ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s series is made for now, provisional (K, 2026-11-27 and
-2026-11-28): the 928 S4 of 1987 in black chases each stage's car from a CHASE start, with none of the original's
-clock, turbo, beacon or ramming ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s courses are
-one a stage, on the road the stage's arrow names where the original fixes it (stage 1 right, stage 3 left) and on K's
-side where the original chooses at random (stages 2 and 4 left, stage 5 right; K, 2026-12-02), each to its goal 10 km
-beyond its start (K, 2026-12-03); its other five courses serve the game's own series (K, 2026-11-05).
-BIG RUN's are its six stages ([its conversion](big-run-road-data.md#its-conversion); K, 2026-11-09).
+WEC LE MANS 24's set is `weclemana`, its version 2.00, a clone of `wecleman` (K, 2026-12-11). CONTINENTAL CIRCUS came
+out in Japan in 1988. TOP SPEED's courses are its four roads, TOP SPEED A to D, each keeping to its word's side at every
+fork ([its courses](originals/top-speed/road-data.md#its-course-tables)); its series is made (K, 2026-11-27), the RX-7
+Turbo II of 1987 alone through the original's traffic, without its nitro ([its
+series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s series is made for now, provisional (K, 2026-11-27 and
+2026-11-28): the 928 S4 of 1987 in black chases each stage's car from a CHASE start, with none of the original's clock,
+turbo, beacon or ramming ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s courses are one a stage,
+on the road the stage's arrow names where the original fixes it (stage 1 right, stage 3 left) and on K's side where the
+original chooses at random (stages 2 and 4 left, stage 5 right; K, 2026-12-02), each to its goal 10 km beyond its start
+(K, 2026-12-03); its other five courses serve the game's own series (K, 2026-11-05). BIG RUN's are its six stages ([its
+conversion](originals/big-run/road-data.md#its-conversion); K, 2026-11-09).
 
 ### The game's own series
 

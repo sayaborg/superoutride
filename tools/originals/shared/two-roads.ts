@@ -1,5 +1,5 @@
 /**
- * Two roads drawn together ([Two roads](../../../docs/original-road-data.md#two-roads)): one road's picture across,
+ * Two roads drawn together ([Two roads](../../../docs/originals/README.md#two-roads)): one road's picture across,
  * its lines and edge bands as its original's nearest line of road draws them, the picture of two or more roads where
  * they meet, each with its own picture and width, and the lanes driven over two roads of one picture.
  * Every amount is in road units, positive right.
@@ -135,7 +135,7 @@ const LANE_NAMES = ['a', 'b', 'c', 'm', 'd', 'e', 'f'] as const;
 const SAME_PLACE = 1e-9;
 
 /**
- * The lanes driven over two roads of picture `picture` ([Two roads](../../../docs/original-road-data.md#two-roads)), one
+ * The lanes driven over two roads of picture `picture` ([Two roads](../../../docs/originals/README.md#two-roads)), one
  * rule wherever each road's centre lies, either side of the other, w half the distance between their centres, taken
  * from the picture alone: its lane lines' middle `line` (its innermost line's), its outer lane's outer edge `inside`
  * (the next line's middle, or its edge band where that comes first) and its half width `half`, beyond which the ground

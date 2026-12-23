@@ -1,9 +1,10 @@
 /**
- * CONTINENTAL CIRCUS's road colors ([CONTINENTAL CIRCUS road data](../../../docs/continental-circus-road-data.md)): the
- * TC0150ROD's palette entries for its road, each course's, and the banks the main program gives each line by its
- * place, each found by the instructions that read it. A road pixel p of a line's bank and a part's group B is palette
- * entry 0xC00 + 0x40 × bank + 0x10 × B + 1 + ((p − 1) & 3), the road's entries from 0xC00 (MAME's description of the
- * chip for this board's road, its palette bank 3 by the byte the main program writes at 0x90001).
+ * CONTINENTAL CIRCUS's road colors ([CONTINENTAL CIRCUS road
+ * data](../../../docs/originals/continental-circus/road-data.md)): the TC0150ROD's palette entries for its road, each
+ * course's, and the banks the main program gives each line by its place, each found by the instructions that read it. A
+ * road pixel p of a line's bank and a part's group B is palette entry 0xC00 + 0x40 × bank + 0x10 × B + 1 + ((p − 1) &
+ * 3), the road's entries from 0xC00 (MAME's description of the chip for this board's road, its palette bank 3 by the
+ * byte the main program writes at 0x90001).
  */
 import { instruction, long, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

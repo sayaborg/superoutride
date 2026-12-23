@@ -1,8 +1,8 @@
 /**
  * The heights of JALECO's driving board's roads ([Original road
- * data](../../../docs/original-road-data.md#profile-from-the-originals-screen), [CISCO HEAT road
- * data](../../../docs/cisco-heat-road-data.md#its-3d-road)): a road's 3D road, its straights and vertical arcs laid as
- * they are, its height, angle and level run along its positions.
+ * data](../../../docs/originals/README.md#profile-from-the-originals-screen), [CISCO HEAT road
+ * data](../../../docs/originals/cisco-heat/road-data.md#its-3d-road)): a road's 3D road, its straights and vertical
+ * arcs laid as they are, its height, angle and level run along its positions.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { ANGLE_RADIANS, type RoadProfileRecord } from './road-tables.js';
@@ -33,10 +33,11 @@ export interface ArcRoad {
 }
 
 /**
- * A road's 3D road to `end` laid as its records give it ([its 3D road](../../../docs/cisco-heat-road-data.md#its-3d-road)):
- * its angle continuous but at its kinks, each record's changing evenly along it from its own angle to the angle the
- * next starts at; where the next starts a kink away from the angle the record's own radius reaches (`KINK_ANGLE`), it
- * bends at its own radius, up where it rises, and the road kinks there; the last bends at its own radius.
+ * A road's 3D road to `end` laid as its records give it ([its 3D
+ * road](../../../docs/originals/cisco-heat/road-data.md#its-3d-road)): its angle continuous but at its kinks, each
+ * record's changing evenly along it from its own angle to the angle the next starts at; where the next starts a kink
+ * away from the angle the record's own radius reaches (`KINK_ANGLE`), it bends at its own radius, up where it rises,
+ * and the road kinks there; the last bends at its own radius.
  */
 export function arcRoad(records: readonly RoadProfileRecord[], end: number): ArcRoad {
   if (!records.length || records[0]!.start !== 0) throw contractUnmet("A road's 3D road does not start at 0");

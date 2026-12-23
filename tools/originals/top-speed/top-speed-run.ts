@@ -1,7 +1,8 @@
 /**
- * A course of TOP SPEED's as it is laid ([TOP SPEED's courses](../../../docs/top-speed-road-data.md#top-speeds-courses)):
- * its records with the roads beside its own and its forks' pictures, all values. `readRun` reads one from the
- * original's tables; TOP SPEED REJOINED's are composed of such runs (`rejoinedRuns`), and every run is laid alike.
+ * A course of TOP SPEED's as it is laid ([TOP SPEED's
+ * courses](../../../docs/originals/top-speed/road-data.md#top-speeds-courses)): its records with the roads beside its
+ * own and its forks' pictures, all values. `readRun` reads one from the original's tables; TOP SPEED REJOINED's are
+ * composed of such runs (`rejoinedRuns`), and every run is laid alike.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import type { CopiedStretch, MirroredStretch } from '../shared/lane-mask.js';

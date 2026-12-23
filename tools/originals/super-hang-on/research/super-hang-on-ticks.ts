@@ -1,7 +1,8 @@
 /**
- * Where SUPER HANG-ON's scenery stands along a course when its main CPU runs it tick by tick at one speed, the procedure
- * the conversion followed before [Time made into position](../../../../docs/original-road-data.md#time-made-into-position).
- * It places nothing in a course; `positions-at-speed` compares it with `courseScenery`, the speed-0 limit.
+ * Where SUPER HANG-ON's scenery stands along a course when its main CPU runs it tick by tick at one speed, the
+ * procedure the conversion followed before [Time made into
+ * position](../../../../docs/originals/README.md#time-made-into-position). It places nothing in a course;
+ * `positions-at-speed` compares it with `courseScenery`, the speed-0 limit.
  */
 import { word } from '../../cpu/program-words.js';
 import type { SceneryPoint } from '../../out-run-hardware/road-tables.js';

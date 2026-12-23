@@ -1,7 +1,8 @@
 /**
- * A sky that comes in as the road turns ([Skies that come in as the road turns](../../../docs/original-road-data.md#skies-that-come-in-as-the-road-turns)):
- * an original that draws a new background a column at a time, as its layer scrolls, shows all of it once the heading
- * has turned the layer a screen's width.
+ * A sky that comes in as the road turns ([Skies that come in as the road
+ * turns](../../../docs/originals/README.md#skies-that-come-in-as-the-road-turns)): an original that draws a new
+ * background a column at a time, as its layer scrolls, shows all of it once the heading has turned the layer a screen's
+ * width.
  */
 
 /** The heading's turn, radians, that scrolls a layer of `width` pixels a turn by `screen` pixels. */

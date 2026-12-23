@@ -1,7 +1,7 @@
 /**
- * OUTRUN's hills as its screen shows them ([Original road data](../../../docs/original-road-data.md#hills)): the road's top
- * row along a stage, from its height points and height tables, by the original's rule, at its clock. Only the lines'
- * distances are fitted, to the stripes the original draws (`readLineDistances`).
+ * OUTRUN's hills as its screen shows them ([Original road data](../../../docs/originals/README.md#hills)): the road's
+ * top row along a stage, from its height points and height tables, by the original's rule, at its clock. Only the
+ * lines' distances are fitted, to the stripes the original draws (`readLineDistances`).
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { phaseGains, phaseUnit, stripePeriod, type ProgramClock, type HeightCounts } from './clock.js';
@@ -97,7 +97,7 @@ function stripeTable(sub: Uint8Array, at: number): number {
 }
 
 /**
- * Where the stripes' periods begin, metres along P from GO ([Hills](../../../docs/original-road-data.md#hills), A
+ * Where the stripes' periods begin, metres along P from GO ([Hills](../../../docs/originals/README.md#hills), A
  * line's distance): the phase word is 0 at GO, and the nearest line, where the car's picture stands, shows its stripe
  * (each pair's second word) over half a period about its centre in the stripe table the sub program copies to the road
  * at `at`; a period begins with the other half (each pair's first word), a quarter period past that centre.
@@ -109,12 +109,12 @@ export function readStripeStart(sub: Uint8Array, at: number, clock: ProgramClock
 
 /**
  * The lines' distances ahead of the car, positions, near to far, the farthest line (at the horizon) left out
- * ([Hills](../../../docs/original-road-data.md#hills), A line's distance): read from the stripes the sub program copies to
- * the road at `at` (`lea $109EE.l, a0`), 32 phases of a word for each of `lines` lines, far to near. Each line's stripe,
- * centred between its on and off edges, lies its distance ahead in phase units modulo the period; unwrapped near to far,
- * each line the least distance at or beyond the last, read while it lies under half a period beyond it. The stripes are
- * drawn in whole phases, many near lines alike; the distances are the law ln(L / (L − k)) / a for line k, L and a the
- * least squares' over the lines read.
+ * ([Hills](../../../docs/originals/README.md#hills), A line's distance): read from the stripes the sub program copies
+ * to the road at `at` (`lea $109EE.l, a0`), 32 phases of a word for each of `lines` lines, far to near. Each line's
+ * stripe, centred between its on and off edges, lies its distance ahead in phase units modulo the period; unwrapped
+ * near to far, each line the least distance at or beyond the last, read while it lies under half a period beyond it.
+ * The stripes are drawn in whole phases, many near lines alike; the distances are the law ln(L / (L − k)) / a for line
+ * k, L and a the least squares' over the lines read.
  */
 export function readLineDistances(sub: Uint8Array, at: number, lines: number, clock: ProgramClock): Float64Array {
   const stripes = stripeTable(sub, at);
@@ -155,12 +155,13 @@ export interface FarColor {
 }
 
 /**
- * The far ground's colors ([The far ground's colors](../../../docs/original-road-data.md#the-far-grounds-colors)), nearest
- * first: of the stripes the sub program copies to the road at `at` (`lea $109EE.l, a0`), 32 phases of a word for each of
- * the clock's lines, far to near, the farthest lines whose word's high byte, the index of the ground's palette word the
- * line is drawn in, is the same at every phase. Each run of them in one index begins below its nearest line's row on the
- * level road (`levelWords` at the heights' procedure's base), counted from the farthest line's, the horizon's, and seen
- * by this game's camera as the grades are read (`GAME_CAMERA` on the original's rows, `originalRowsARow`).
+ * The far ground's colors ([The far ground's colors](../../../docs/originals/README.md#the-far-grounds-colors)),
+ * nearest first: of the stripes the sub program copies to the road at `at` (`lea $109EE.l, a0`), 32 phases of a word
+ * for each of the clock's lines, far to near, the farthest lines whose word's high byte, the index of the ground's
+ * palette word the line is drawn in, is the same at every phase. Each run of them in one index begins below its nearest
+ * line's row on the level road (`levelWords` at the heights' procedure's base), counted from the farthest line's, the
+ * horizon's, and seen by this game's camera as the grades are read (`GAME_CAMERA` on the original's rows,
+ * `originalRowsARow`).
  */
 export function readFarColors(sub: Uint8Array, at: number, clock: ProgramClock): FarColor[] {
   const stripes = stripeTable(sub, at);
@@ -273,7 +274,7 @@ export function tableRuns(
 
 /**
  * The grade a raised horizon's base is read as (K, 2026-12-05): kind 4's base 0x360 against the level 0x240 (table 131's
- * word, S 0x219E), a long uniform climb of 13.36 % ([Hills](../../../docs/original-road-data.md#hills)).
+ * word, S 0x219E), a long uniform climb of 13.36 % ([Hills](../../../docs/originals/README.md#hills)).
  */
 export const RAISED = Object.freeze({ base: 0x360, grade: 0.1336 });
 

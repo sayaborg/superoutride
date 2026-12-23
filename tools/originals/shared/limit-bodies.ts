@@ -1,6 +1,6 @@
 /**
  * Which bodies beside a course its player's car reaches within its limits, as a conversion's report gives them
- * ([original road data](../../../docs/original-road-data.md#a-circuit-laid-out)).
+ * ([original road data](../../../docs/originals/README.md#a-circuit-laid-out)).
  */
 import type { layCourse } from './circuit-layout.js';
 import { straightThrough } from './piecewise-linear.js';

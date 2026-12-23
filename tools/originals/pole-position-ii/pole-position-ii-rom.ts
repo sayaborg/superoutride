@@ -1,6 +1,7 @@
 /**
- * POLE POSITION II's ROMs ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-rom-set)):
- * where they come from, which make the two Z8002s' programs, and the PROMs of its colors.
+ * POLE POSITION II's ROMs ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-rom-set)): where they come from, which
+ * make the two Z8002s' programs, and the PROMs of its colors.
  */
 import { programImage } from '../cpu/program-words.js';
 import type { RomSet, RomSource } from '../shared/rom-set.js';

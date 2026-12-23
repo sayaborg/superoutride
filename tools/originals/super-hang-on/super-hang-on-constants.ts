@@ -1,7 +1,7 @@
 /**
- * SUPER HANG-ON's own constants and fixed rules, each with its reason
- * ([SUPER HANG-ON road data](../../../docs/super-hang-on-road-data.md#super-hang-ons-constants)): what its ROMs do not hold.
- * What they hold is read where it is used.
+ * SUPER HANG-ON's own constants and fixed rules, each with its reason ([SUPER HANG-ON road
+ * data](../../../docs/originals/super-hang-on/road-data.md#super-hang-ons-constants)): what its ROMs do not hold. What
+ * they hold is read where it is used.
  */
 
 /** A figure of the ending, as its last frame stands: its frame, palette, x and height in road units. */
@@ -33,7 +33,7 @@ export const ENDING: readonly (readonly EndingFigure[])[] = [
 /**
  * The palette its sprite hardware draws as shadow alone: a sprite of it darkens what lies beneath each pixel it draws
  * and shows no color of its own. Its sprite entries hold no shadow bit, so no other palette shades, pen 10 among the
- * colors ([Its sprites](../../../docs/super-hang-on-road-data.md#super-hang-ons-sprites)).
+ * colors ([Its sprites](../../../docs/originals/super-hang-on/road-data.md#super-hang-ons-sprites)).
  */
 export const SHADOW_PALETTE = 0x3f;
 

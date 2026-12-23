@@ -1,7 +1,8 @@
 /**
- * CONTINENTAL CIRCUS's road picture ([CONTINENTAL CIRCUS road data](../../../docs/continental-circus-road-data.md)): its
- * road A at its own car's line, its body's lines and its edges' bands, and its scale across, its road there from edge
- * to edge a circuit's road, each found by the instructions that read it.
+ * CONTINENTAL CIRCUS's road picture ([CONTINENTAL CIRCUS road
+ * data](../../../docs/originals/continental-circus/road-data.md)): its road A at its own car's line, its body's lines
+ * and its edges' bands, and its scale across, its road there from edge to edge a circuit's road, each found by the
+ * instructions that read it.
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

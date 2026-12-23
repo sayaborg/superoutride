@@ -1,5 +1,5 @@
 /**
- * A lap on its model ([Original road data](../../../docs/original-road-data.md#a-lap-on-its-model)): a curve table's
+ * A lap on its model ([Original road data](../../../docs/originals/README.md#a-lap-on-its-model)): a curve table's
  * lap, each run's intervals one factor longer or shorter and its corners at the course's turn scale, closed nearest its
  * model; how such a lap is laid, laid on its model and measured, and its answer as kept. The research solves it
  * (`tools/originals/research/shared/model-lap-solve.ts`).

@@ -1,5 +1,5 @@
 /**
- * TOP SPEED's research dump ([Original road data](../../../../docs/original-road-data.md#an-originals-modules)): its
+ * TOP SPEED's research dump ([Original road data](../../../../docs/originals/README.md#an-originals-modules)): its
  * stages' sections and goal sections, each record read raw, its stages' paths and its courses' sections and skies, with
  * the ROMs read. A leaf its commands alone read.
  */

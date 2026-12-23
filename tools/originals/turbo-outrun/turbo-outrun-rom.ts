@@ -15,10 +15,10 @@ const TILE_ROM_SIZE = 0x10000;
 const SPRITE_ROM_SIZE = 0x20000;
 
 /**
- * The program ROMs of MAME's `toutrun` (Turbo Out Run, the Out Run upgrade, FD1094 317-0118)
- * ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md)): for each CPU, pairs of 64 KiB ROMs, one holding
- * the even bytes and one the odd bytes of a 128 KiB part of its program. The main CPU's program is encrypted for
- * instruction fetches alone: its tables are its ROMs' bytes as they are, and it is never decrypted.
+ * The program ROMs of MAME's `toutrun` (Turbo Out Run, the Out Run upgrade, FD1094 317-0118) ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md)): for each CPU, pairs of 64 KiB ROMs, one holding the even
+ * bytes and one the odd bytes of a 128 KiB part of its program. The main CPU's program is encrypted for instruction
+ * fetches alone: its tables are its ROMs' bytes as they are, and it is never decrypted.
  */
 export const TURBO_OUTRUN_PROGRAM_ROMS = Object.freeze({
   main: [

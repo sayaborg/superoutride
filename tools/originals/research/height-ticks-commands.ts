@@ -1,7 +1,8 @@
 /**
- * The heights' procedure checked against the original's own code ([Original road data](../../../docs/original-road-data.md#hills)):
- * `height-ticks` runs each table the courses name on each original's sub program (`Cpu68000`) and by `procedureTick`
- * side by side, tick by tick at the original's top speed, and compares every tick's 512 line words. It writes nothing.
+ * The heights' procedure checked against the original's own code ([Original road
+ * data](../../../docs/originals/README.md#hills)): `height-ticks` runs each table the courses name on each original's
+ * sub program (`Cpu68000`) and by `procedureTick` side by side, tick by tick at the original's top speed, and compares
+ * every tick's 512 line words. It writes nothing.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { PHASE_SPEED, phaseGains, type ProgramClock } from '../out-run-hardware/clock.js';

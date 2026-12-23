@@ -3,9 +3,9 @@ import { contractUnmet } from './conversion-errors.js';
 import type { Change, Kink } from './road-profile.js';
 
 /**
- * A jump's or a dip's mound ([Original road data](../../../docs/original-road-data.md#profile), Jumps and dips): its face,
- * metres from its root to its crest (a dip's bottom), whose grade changes uniformly from `root` there to `crest` at the
- * crest (straight where they are equal); past its sharp crest the road comes back straight at grade `−crest`.
+ * A jump's or a dip's mound ([Original road data](../../../docs/originals/README.md#profile), Jumps and dips): its
+ * face, metres from its root to its crest (a dip's bottom), whose grade changes uniformly from `root` there to `crest`
+ * at the crest (straight where they are equal); past its sharp crest the road comes back straight at grade `−crest`.
  */
 export interface Mound {
   readonly face: number;
@@ -116,7 +116,7 @@ function meetings(p: Piece, q: Piece): number[] {
 }
 
 /**
- * The grades of `mounds` ([Original road data](../../../docs/original-road-data.md#profile), Jumps and dips), to add to a
+ * The grades of `mounds` ([Original road data](../../../docs/originals/README.md#profile), Jumps and dips), to add to a
  * profile: each face's uniform change of grade (`changes`, a bend of constant curvature) and its kinks (`kinks`) at its
  * root, over its crest and back at its end; where they overlap, each a rise or each a dip, the one farther from the road is taken (a rise's higher,
  * a dip's lower), kinked where a face and a back meet. Also its slopes, each facing the camera (rising) or away from it,

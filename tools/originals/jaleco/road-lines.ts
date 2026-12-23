@@ -1,7 +1,7 @@
 /**
  * The road ROMs' lines of JALECO's driving board ([CISCO HEAT road
- * data](../../../docs/cisco-heat-road-data.md#its-road-across)): a line across, its pens' runs, and their paints as a
- * road picture across.
+ * data](../../../docs/originals/cisco-heat/road-data.md#its-road-across)): a line across, its pens' runs, and their
+ * paints as a road picture across.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { LANE_METRES } from '../shared/shared-constants.js';
@@ -92,10 +92,10 @@ export const roadPictureOf = (runs: readonly PaintedRun[]): RoadPicture =>
 
 /**
  * A unit across of a public road of picture `picture`, metres ([4. Length and
- * time](../../../docs/original-road-data.md#4-length-and-time)): of the lanes between its lines' middles, the one nearest
- * its middle is `LANE_METRES`. Where its middle lies on a line (CISCO HEAT), the lane beside it, from that line's middle
- * to the next's (`lanesOverTwoRoads`' `line`); where it lies within a lane (BIG RUN), that lane, between the lines either
- * side of it. Fails where the picture has no line on the lane's other side.
+ * time](../../../docs/originals/raising-an-original.md#4-length-and-time)): of the lanes between its lines' middles,
+ * the one nearest its middle is `LANE_METRES`. Where its middle lies on a line (CISCO HEAT), the lane beside it, from
+ * that line's middle to the next's (`lanesOverTwoRoads`' `line`); where it lies within a lane (BIG RUN), that lane,
+ * between the lines either side of it. Fails where the picture has no line on the lane's other side.
  */
 export function metresAcross(picture: RoadPicture): number {
   const { line } = lanesOverTwoRoads(picture);

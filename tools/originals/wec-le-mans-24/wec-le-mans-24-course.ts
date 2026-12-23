@@ -1,7 +1,7 @@
 /**
- * WEC LE MANS 24's course from its ROMs ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-course)):
- * its conversion, its course LE MANS, its original's race laid end to end, its heights and its road across its
- * original's.
+ * WEC LE MANS 24's course from its ROMs ([WEC LE MANS 24 road
+ * data](../../../docs/originals/wec-le-mans-24/road-data.md#its-road)): its conversion, its course LE MANS, its
+ * original's race laid end to end, its heights and its road across its original's.
  */
 import { instruction, long, shiftCount } from '../cpu/program-words.js';
 import { leastLaneRadius } from '../../../src/course/plan-clearance.js';

@@ -1,6 +1,6 @@
 /**
  * The ticks of OUTRUN's hardware at one speed, as its originals' programs run them, for checking [Time made into
- * position](../../../../docs/original-road-data.md#time-made-into-position) against them (`positions-at-speed`).
+ * position](../../../../docs/originals/README.md#time-made-into-position) against them (`positions-at-speed`).
  */
 import { PHASE_SPEED, phaseSteps, type ProgramClock } from '../clock.js';
 

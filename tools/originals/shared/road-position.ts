@@ -1,6 +1,6 @@
 /**
  * A road position's length, as every original's displayed speed and clock give it
- * ([Original road data](../../../docs/original-road-data.md#rules-of-the-originals)).
+ * ([Original road data](../../../docs/originals/README.md#rules-of-the-originals)).
  */
 
 /**

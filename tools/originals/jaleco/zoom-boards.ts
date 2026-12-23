@@ -1,10 +1,10 @@
 /**
  * The JALECO board's objects' pictures as course images ([CISCO HEAT road
- * data](../../../docs/cisco-heat-road-data.md#its-objects)): each a sprite of the board's zoomed sprites in a palette
- * entry, mirrored where its object asks, at its scales, pen 15 transparent and pen 0 transparent where its use draws
- * it as a shadow (its sprite's attribute's bit 12) and its palette entry's color 0 where it does not, none where it
- * draws nothing; by chosen lines and the sprites' rules, its base point its bottom row's left edge, where its object's
- * lateral and height put it, lying there where K's table says so.
+ * data](../../../docs/originals/cisco-heat/road-data.md#its-objects)): each a sprite of the board's zoomed sprites in a
+ * palette entry, mirrored where its object asks, at its scales, pen 15 transparent and pen 0 transparent where its use
+ * draws it as a shadow (its sprite's attribute's bit 12) and its palette entry's color 0 where it does not, none where
+ * it draws nothing; by chosen lines and the sprites' rules, its base point its bottom row's left edge, where its
+ * object's lateral and height put it, lying there where K's table says so.
  */
 import { courseImageFile } from '../../graphics/sprite-import.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';

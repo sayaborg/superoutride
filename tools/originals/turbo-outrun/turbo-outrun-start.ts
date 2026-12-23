@@ -1,7 +1,7 @@
 /**
- * What stands at each leg's start in TURBO OUTRUN ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md)):
- * the start objects the main CPU's start table lists, and the start figures its encrypted code moves, as the stage's
- * description gives them.
+ * What stands at each leg's start in TURBO OUTRUN ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md)): the start objects the main CPU's start table lists, and
+ * the start figures its encrypted code moves, as the stage's description gives them.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { long, sword, word } from '../cpu/program-words.js';

@@ -1,6 +1,6 @@
 /**
- * The Namco System 2 hardware's display as FINAL LAP 2 draws on it
- * ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-hardware)): its clock and its screen.
+ * The Namco System 2 hardware's display as FINAL LAP 2 draws on it ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-hardware)): its clock and its screen.
  */
 
 /** The video's frames a second: a 6.144 MHz pixel clock, 384 clocks a line, 264 lines a frame (60.606…). */

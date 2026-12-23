@@ -1,7 +1,7 @@
 /**
- * TOP SPEED's road across ([Original road data](../../../docs/original-road-data.md#lanes-by-a-mask), [TOP SPEED road
- * data](../../../docs/top-speed-road-data.md#its-road-across)): a course's lanes by its records' masks as the main
- * program draws them, its limits as the sub program holds the car, its tunnels' walls among them, and its ground's
+ * TOP SPEED's road across ([Original road data](../../../docs/originals/README.md#lanes-by-a-mask), [TOP SPEED road
+ * data](../../../docs/originals/top-speed/road-data.md#its-road-across)): a course's lanes by its records' masks as the
+ * main program draws them, its limits as the sub program holds the car, its tunnels' walls among them, and its ground's
  * materials, each found by the instructions that read them.
  */
 import { instruction, word } from '../cpu/program-words.js';

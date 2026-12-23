@@ -1,7 +1,7 @@
 /**
- * WEC LE MANS 24's road tables ([WEC LE MANS 24 road data](../../../docs/wec-le-mans-24-road-data.md#its-road-tables)):
- * its lap and line in road positions, read from its main program, and its sub program's curve and height tables, each
- * record at a road position.
+ * WEC LE MANS 24's road tables ([WEC LE MANS 24 road
+ * data](../../../docs/originals/wec-le-mans-24/road-data.md#its-road-tables)): its lap and line in road positions, read
+ * from its main program, and its sub program's curve and height tables, each record at a road position.
  */
 import { long, sword, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

@@ -1,9 +1,10 @@
 /**
- * CHASE H.Q.'s objects as its main program places them ([CHASE H.Q. road data](../../../docs/chase-hq-road-data.md#chase-hqs-objects),
- * [research notes](../../../docs/research/chase-hq.md#things)): each record's things from its road's table, four entries a
- * record, each a kind laid at a pattern of places along the record and a pattern of laterals beside its outer lanes'
- * centres (M 0x9170), or, for a record whose event places its own, that event's (M 0x9296); and what a car hits of each
- * (M 0x9C56).
+ * CHASE H.Q.'s objects as its main program places them ([CHASE H.Q. road
+ * data](../../../docs/originals/chase-hq/road-data.md#chase-hqs-objects), [research
+ * notes](../../../docs/originals/chase-hq/research.md#things)): each record's things from its road's table, four
+ * entries a record, each a kind laid at a pattern of places along the record and a pattern of laterals beside its outer
+ * lanes' centres (M 0x9170), or, for a record whose event places its own, that event's (M 0x9296); and what a car hits
+ * of each (M 0x9C56).
  */
 import { instruction, s8, signedWord, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

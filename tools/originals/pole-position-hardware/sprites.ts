@@ -1,6 +1,7 @@
 /**
- * The Namco Pole Position hardware's sprites ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-hardware)):
- * a sprite's pixels from its images, 4 bits a pixel, and a sprite color's pens.
+ * The Namco Pole Position hardware's sprites ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-hardware)): a sprite's pixels from its
+ * images, 4 bits a pixel, and a sprite color's pens.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { paletteColor } from './colors.js';

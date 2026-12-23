@@ -57,9 +57,10 @@ export const zipOptions = (...sources: readonly RomSource[]): OptionKinds =>
   Object.fromEntries(sources.flatMap((source) => source.sets.map((set) => [zipOption(set), 'value' as const])));
 
 /**
- * A source's ROM set read from its zips ([Rules of the originals](../../docs/original-road-data.md#rules-of-the-originals)):
- * each set's `<set>.zip` in the original's ROM directory, or the file its option names. A zip missing or unreadable is
- * refused naming the original, the set and the file, with the error that showed it.
+ * A source's ROM set read from its zips ([Rules of the
+ * originals](../../docs/originals/README.md#rules-of-the-originals)): each set's `<set>.zip` in the original's ROM
+ * directory, or the file its option names. A zip missing or unreadable is refused naming the original, the set and the
+ * file, with the error that showed it.
  */
 export async function readSource(source: RomSource, options: RoadDataOptions) {
   const zips = source.sets.map((set) => options.get(zipOption(set)) ?? path.join(romDirectory(source), `${set}.zip`));

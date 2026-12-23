@@ -1,18 +1,18 @@
 /**
- * TURBO OUTRUN's own constants and fixed rules, each with its reason
- * ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md#turbo-outruns-constants)): what its ROMs do not hold,
- * or hold only in its encrypted program, read from it decrypted locally. What they hold is read where it is used.
+ * TURBO OUTRUN's own constants and fixed rules, each with its reason ([TURBO OUTRUN road
+ * data](../../../docs/originals/turbo-outrun/road-data.md#turbo-outruns-constants)): what its ROMs do not hold, or hold
+ * only in its encrypted program, read from it decrypted locally. What they hold is read where it is used.
  */
 import type { Mound } from '../shared/jump-mound.js';
 
 /**
  * The 959 at GO, road units right of the car (0xC238 places it on the left road, 0xC28E, at the car's depth, 0xC27C
  * and 0x11D28, its x −0x80 at 0xC294 and 0xC29C): the instructions are encrypted, read from the program decrypted
- * locally ([TURBO OUTRUN road data](../../../docs/turbo-outrun-road-data.md#turbo-outruns-programs)).
+ * locally ([TURBO OUTRUN road data](../../../docs/originals/turbo-outrun/road-data.md#turbo-outruns-programs)).
  */
 export const RIVAL_X = -0x80;
 /**
- * A dip ([Original road data](../../../docs/original-road-data.md#profile), Jumps and dips): K's, its 2 m face straight
+ * A dip ([Original road data](../../../docs/originals/README.md#profile), Jumps and dips): K's, its 2 m face straight
  * down at 5 % to its bottom 0.1 m deep, back up in 2 m (K, 2026-10-26).
  */
 export const DIP: Mound = Object.freeze({ face: 2, root: -0.05, crest: -0.05 });
@@ -40,13 +40,14 @@ export const STOP = 2;
 /** The layers change by a page flip at T + 11, within the stage's change: the encrypted program's (research notes). */
 export const BACKGROUND_FLIP = 11;
 /**
- * A stage's change, the encrypted program's ([TURBO OUTRUN's research notes](../../../docs/research/turbo-outrun.md),
- * Backgrounds): the stage's end's state 4 (M 0x10832), at T + 1 + 4 as its states run one a tick from T + 2, sets
- * $60BDC bit 0, which the background routine takes (M 0x1CDCA, M 0x1CF00), starting the sky and in its next state
- * the colors ($60C5B, M 0x1CF68). From the frame interrupt (M 0x103A) the road's 8 words and the ground's 16 fill in 2
- * frames and move in 128 (M 0x108E → 0x1800); from the main loop the sky's 64 colors take one a tick (M 0x157FA →
- * 0x15A10), the tick after them marking them ready, and the interrupt copies its 31 rows one every second frame
- * (M 0x108A → 0x1758). OUTRUN's code, so counted as OUTRUN's is (`readStageChangeFrames`).
+ * A stage's change, the encrypted program's ([TURBO OUTRUN's research
+ * notes](../../../docs/originals/turbo-outrun/research.md), Backgrounds): the stage's end's state 4 (M 0x10832), at T +
+ * 1 + 4 as its states run one a tick from T + 2, sets $60BDC bit 0, which the background routine takes (M 0x1CDCA, M
+ * 0x1CF00), starting the sky and in its next state the colors ($60C5B, M 0x1CF68). From the frame interrupt (M 0x103A)
+ * the road's 8 words and the ground's 16 fill in 2 frames and move in 128 (M 0x108E → 0x1800); from the main loop the
+ * sky's 64 colors take one a tick (M 0x157FA → 0x15A10), the tick after them marking them ready, and the interrupt
+ * copies its 31 rows one every second frame (M 0x108A → 0x1758). OUTRUN's code, so counted as OUTRUN's is
+ * (`readStageChangeFrames`).
  */
 export const CHANGE_STATE = 4;
 export const CHANGE_COLOR_FRAMES = 1 + 2 + 128;
@@ -63,11 +64,12 @@ export const STRIP_ROUTINES = [0x0c, 0x24] as const;
 export const FAR_STRIP = 0x24;
 export const GATE_POST = 0x28;
 /**
- * The strips, by routine, as OUTRUN's families ([Strips and patches](../../../docs/outrun-road-data.md#strips-and-patches)):
- * strip A (0x0C to 0x14, the grass bank) VINEYARD's trees' family, its 9 sizes, the nearest last, size k the nearest
- * shrunk to k/8; strip B (0x18 to 0x20: waves, dunes, flower beds) OUTRUN's strips', its 16 sizes, the nearest last,
- * size k shrunk to (k + 1)/16; the far strip (0x24, fog) the clouds', its 9 sizes, the nearest last. Each shows its
- * nearest size by its edge nearest the road.
+ * The strips, by routine, as OUTRUN's families ([Strips and
+ * patches](../../../docs/originals/outrun/road-data.md#strips-and-patches)): strip A (0x0C to 0x14, the grass bank)
+ * VINEYARD's trees' family, its 9 sizes, the nearest last, size k the nearest shrunk to k/8; strip B (0x18 to 0x20:
+ * waves, dunes, flower beds) OUTRUN's strips', its 16 sizes, the nearest last, size k shrunk to (k + 1)/16; the far
+ * strip (0x24, fog) the clouds', its 9 sizes, the nearest last. Each shows its nearest size by its edge nearest the
+ * road.
  */
 export const STRIP_A = { from: 0x0c, to: 0x14, sizes: 9, nearest: 8 } as const;
 export const STRIP_B = { from: 0x18, to: 0x20, sizes: 16, nearest: 15 } as const;
@@ -125,10 +127,10 @@ export const WALKS: readonly {
   { routines: [0x54], code: 0x6240, step: 19.5, edge: 0x190, towardsP: true },
 ];
 /**
- * The routines of what falls ([Weather](../../../docs/turbo-outrun-road-data.md#weather)), each a stage's stretch of
- * weather where its items come to the car, not an object: 0x58 snow, 0x5C what the wind drives across the road (snow or
- * sand by its kind, K's table), 0x60 rain. What falls shows its kind's picture (the size list 0x260EE); rain, within
- * 0x20 of the ground, the four frames of its splash in turn, the list at 0x92E4 (a long each, a size).
+ * The routines of what falls ([Weather](../../../docs/originals/turbo-outrun/road-data.md#weather)), each a stage's
+ * stretch of weather where its items come to the car, not an object: 0x58 snow, 0x5C what the wind drives across the
+ * road (snow or sand by its kind, K's table), 0x60 rain. What falls shows its kind's picture (the size list 0x260EE);
+ * rain, within 0x20 of the ground, the four frames of its splash in turn, the list at 0x92E4 (a long each, a size).
  */
 export const WEATHER_ROUTINES: ReadonlyMap<
   number,

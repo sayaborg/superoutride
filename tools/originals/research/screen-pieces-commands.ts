@@ -1,8 +1,8 @@
 /**
- * The grades' pieces solved from the ROM zips ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen),
- * The pieces kept): `screen-pieces` solves every piece the originals' courses run, then writes `screen-pieces.json` once,
- * so that the file is always one whole solve's; with `--check` it compares what it solves with the file and writes
- * nothing.
+ * The grades' pieces solved from the ROM zips ([Original road
+ * data](../../../docs/originals/README.md#profile-from-the-originals-screen), The pieces kept): `screen-pieces` solves
+ * every piece the originals' courses run, then writes `screen-pieces.json` once, so that the file is always one whole
+ * solve's; with `--check` it compares what it solves with the file and writes nothing.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import { GRADE_PLACES, piecesCamera, round, STATION_PLACES } from '../shared/screen-pieces.js';

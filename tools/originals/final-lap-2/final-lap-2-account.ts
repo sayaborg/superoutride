@@ -1,6 +1,7 @@
 /**
- * FINAL LAP 2's read account ([FINAL LAP 2 road data](../../../docs/final-lap-2-road-data.md#final-lap-2s-read-account)): for
- * each table its display routines read, over the four courses, how many records the conversion placed.
+ * FINAL LAP 2's read account ([FINAL LAP 2 road
+ * data](../../../docs/originals/final-lap-2/road-data.md#final-lap-2s-read-account)): for each table its display
+ * routines read, over the four courses, how many records the conversion placed.
  */
 import { instruction, long } from '../cpu/program-words.js';
 import {

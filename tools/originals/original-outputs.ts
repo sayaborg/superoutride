@@ -1,5 +1,5 @@
 /**
- * What a conversion writes ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)):
+ * What a conversion writes ([Raising the originals again](../../docs/originals/README.md#raising-the-originals-again)):
  * the files it raises from the ROMs, each by its path in the originals' place, compared, and saved all together.
  */
 import { openContent, openContentToRead, type OpenContent } from '../node/node-content-store.js';
@@ -40,9 +40,9 @@ export async function authoredMaterials(store: ContentStore) {
 
 /**
  * A conversion's outputs and report from `set`, the shadows at its standing pictures' feet taken ([Shadows at the
- * feet](../../docs/original-road-data.md#shadows-at-the-feet)) and told in its report (`footShadows`), its courses' grids laid
- * where their places are clear and told in it too (`grids`, `clearGrids`), and its courses
- * as they are written, each read as the program reads one, by its id.
+ * feet](../../docs/originals/README.md#shadows-at-the-feet)) and told in its report (`footShadows`), its courses' grids
+ * laid where their places are clear and told in it too (`grids`, `clearGrids`), and its courses as they are written,
+ * each read as the program reads one, by its id.
  */
 export async function raise(
   conversion: Conversion,
@@ -138,13 +138,14 @@ export interface Raised {
 const COURSE = /^courses\/(.+)\.course\.json$/;
 
 /**
- * The originals raised, judged once ([Raising the originals again](../../docs/original-road-data.md#raising-the-originals-again)):
- * a raise is sound when every conversion ran, no two write one file and K's table (`judged`, its pictures' ids) judges
- * only pictures some original draws. What is not sound is a fault and nothing is written. A sound raise makes the place
- * exactly its outputs, each file of `writes` written and each no conversion writes removed, as one change set, all or
- * none; where the place already is so nothing is `written`. For a check, nothing is written and it is ok only where the
- * place already is so, each file that differs, is missing or is extra named. A course changed or removed is named, and
- * a raise written that did either asks for the measuring again.
+ * The originals raised, judged once ([Raising the originals
+ * again](../../docs/originals/README.md#raising-the-originals-again)): a raise is sound when every conversion ran, no
+ * two write one file and K's table (`judged`, its pictures' ids) judges only pictures some original draws. What is not
+ * sound is a fault and nothing is written. A sound raise makes the place exactly its outputs, each file of `writes`
+ * written and each no conversion writes removed, as one change set, all or none; where the place already is so nothing
+ * is `written`. For a check, nothing is written and it is ok only where the place already is so, each file that
+ * differs, is missing or is extra named. A course changed or removed is named, and a raise written that did either asks
+ * for the measuring again.
  */
 export async function concludeOriginals(
   raised: Raised,

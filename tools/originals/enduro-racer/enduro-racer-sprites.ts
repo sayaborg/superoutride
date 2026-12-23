@@ -1,7 +1,7 @@
 /**
- * ENDURO RACER's sprites as its main program and sprite ROMs hold them
- * ([ENDURO RACER road data](../../../docs/enduro-racer-road-data.md#enduro-racers-sprites)): Space Harrier's sprite hardware, each
- * size set's sizes and the rows its largest size draws, and the sprites' palettes.
+ * ENDURO RACER's sprites as its main program and sprite ROMs hold them ([ENDURO RACER road
+ * data](../../../docs/originals/enduro-racer/road-data.md#enduro-racers-sprites)): Space Harrier's sprite hardware,
+ * each size set's sizes and the rows its largest size draws, and the sprites' palettes.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import { word } from '../cpu/program-words.js';

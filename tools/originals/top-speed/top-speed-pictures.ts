@@ -1,6 +1,6 @@
 /**
- * TOP SPEED's things' pictures ([Its things](../../../docs/top-speed-road-data.md#its-things)), each drawn once for all
- * its courses, and a thing's sprites of them.
+ * TOP SPEED's things' pictures ([Its things](../../../docs/originals/top-speed/road-data.md#its-things)), each drawn
+ * once for all its courses, and a thing's sprites of them.
  */
 import { contractUnmet } from '../shared/conversion-errors.js';
 import type { OriginalOutputs } from '../shared/conversion.js';
@@ -20,7 +20,7 @@ import { BIG_SPRITE } from './top-speed-sprites.js';
 import { FIXED_WIDTH, pixelLaterals, SCREEN_WIDE, topHeldHeight } from './top-speed-things.js';
 
 /**
- * A thing's body ([Chosen lines](../../../docs/original-road-data.md#chosen-lines)), metres right of its lateral `at`:
+ * A thing's body ([Chosen lines](../../../docs/originals/README.md#chosen-lines)), metres right of its lateral `at`:
  * each part of its hit (`hit`, laterals `metres` each) as wide as it is, at most its picture's colored columns
  * (`colored`, from its point), and, where a car meets it from its side of P alone, the part on that side alone; then
  * each part of the hits it holds beside its own (`posts`: a gate's right post's), within the picture's colored columns;
@@ -130,7 +130,7 @@ export function topSpeedPictures(reads: TopSpeedReads, runs: readonly SpawnedRun
     ),
   );
 
-  // The tunnels' mouths' ([Tunnels](../../../docs/original-road-data.md#tunnels)): each record's left and right mouth one
+  // The tunnels' mouths' ([Tunnels](../../../docs/originals/README.md#tunnels)): each record's left and right mouth one
   // face, as far apart as they stand, its window its opening between them.
   const pairs = new Map(runs.flatMap((r) => mouthsOf(reads, r.own)).map(({ pair }) => [mouthFaceName(pair), pair]));
   const faces = new Map(write(topSpeedMouthFaces(art, [...pairs.values()], standingPixel)).map((f) => [f.name, f]));

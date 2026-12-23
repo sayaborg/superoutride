@@ -1,7 +1,8 @@
 /**
- * The tables POLE POSITION II's programs hold, read raw ([POLE POSITION II road data](../../../docs/pole-position-ii-road-data.md#pole-position-iis-tables)):
- * its courses' names, curve tables and road palettes, and the amounts its lap's length takes. Each is found by the
- * instructions that read it, checked word by word.
+ * The tables POLE POSITION II's programs hold, read raw ([POLE POSITION II road
+ * data](../../../docs/originals/pole-position-ii/road-data.md#pole-position-iis-tables)): its courses' names, curve
+ * tables and road palettes, and the amounts its lap's length takes. Each is found by the instructions that read it,
+ * checked word by word.
  */
 import { instruction, word } from '../cpu/program-words.js';
 import { romDiffers } from '../shared/conversion-errors.js';

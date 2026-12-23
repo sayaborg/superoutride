@@ -1,5 +1,5 @@
 /**
- * The sprites' rules ([Original road data](../../../docs/original-road-data.md#pictures-from-the-extract)): one set for
+ * The sprites' rules ([Original road data](../../../docs/originals/README.md#pictures-from-the-extract)): one set for
  * every original, turning a picture of the extract (its pixels as the ROM holds them, pen 10 among them) into its body
  * on its texel grid and its base point's height, by the original's flags for a use and K's table (`sprite-table.json`).
  */

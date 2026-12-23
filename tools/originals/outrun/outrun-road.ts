@@ -1,8 +1,8 @@
 /**
- * OUTRUN's road data as its programs hold it ([OUTRUN road data](../../../docs/outrun-road-data.md)): each stage's
- * colors, curves, widths and heights, and scenery on the main CPU, its road path and the height tables on the sub CPU.
- * Every reader takes a program as the 68000 addresses it (big-endian words and longs) and returns the table's entries
- * as numbers, without interpreting them further.
+ * OUTRUN's road data as its programs hold it ([OUTRUN road data](../../../docs/originals/outrun/road-data.md)): each
+ * stage's colors, curves, widths and heights, and scenery on the main CPU, its road path and the height tables on the
+ * sub CPU. Every reader takes a program as the 68000 addresses it (big-endian words and longs) and returns the table's
+ * entries as numbers, without interpreting them further.
  */
 import { romDiffers } from '../shared/conversion-errors.js';
 import type { OutrunPrograms } from './outrun-rom.js';
@@ -296,9 +296,9 @@ export function readSceneryType(main: Uint8Array, type: number) {
 }
 
 /**
- * OUTRUN's clock on its hardware ([the programs' clock](../../../docs/original-road-data.md#the-programs-clock)): its step, the
- * long at 0xE2EC (read at 0x6ABA); its tick's frames, the main loop's wait (`move.w #1, $60800` at 0x7DF4) counted down
- * by the frame interrupt (0x7CBE) past 0; its road's lines (`move.w #$200, d3` at S 0x1F36).
+ * OUTRUN's clock on its hardware ([the programs' clock](../../../docs/originals/README.md#the-programs-clock)): its
+ * step, the long at 0xE2EC (read at 0x6ABA); its tick's frames, the main loop's wait (`move.w #1, $60800` at 0x7DF4)
+ * counted down by the frame interrupt (0x7CBE) past 0; its road's lines (`move.w #$200, d3` at S 0x1F36).
  */
 export function readClock({ main, sub }: OutrunPrograms): ProgramClock {
   const [wait] = instruction(main, 0x7df4, [0x33fc, null, 0x0006, 0x0800], "the main loop's wait");
@@ -308,7 +308,7 @@ export function readClock({ main, sub }: OutrunPrograms): ProgramClock {
 
 /**
  * The frames OUTRUN takes to change a stage's sky, road and ground once a fork's width passes 360 (M 0x8874 sets $60BDC
- * bit 0 in the player's tick; [OUTRUN's chapter](../../../docs/outrun-road-data.md#outruns-roads)). The frame
+ * bit 0 in the player's tick; [OUTRUN's chapter](../../../docs/originals/outrun/road-data.md#outruns-roads)). The frame
  * interrupt (the level 4 vector, M 0x7CBA) runs the background (M 0xD812), the sky's copy (M 0x8E20) and the colors
  * (M 0x91F8) every frame; the main loop's objects run every tick (`clock.frames` frames). The background takes the flag
  * in the next frame and starts the sky (M 0xD93C → 0x8D06); the colors then fill in two frames (M 0x9270) and step
@@ -383,8 +383,9 @@ export function readTopKmh({ main }: OutrunPrograms) {
 const STRIPES_AT = 0x1aca;
 
 /**
- * The road's lines' distances ahead of the car, positions, near to far, by `clock` ([Hills](../../../docs/original-road-data.md#hills),
- * A line's distance), read from the stripes the sub program copies to the road.
+ * The road's lines' distances ahead of the car, positions, near to far, by `clock`
+ * ([Hills](../../../docs/originals/README.md#hills), A line's distance), read from the stripes the sub program copies
+ * to the road.
  */
 export const lineDistances = ({ sub }: OutrunPrograms, clock: ProgramClock) =>
   readLineDistances(sub, STRIPES_AT, clock.lines, clock);

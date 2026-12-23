@@ -1,7 +1,7 @@
 /**
- * The grades' rule on the Out Run hardware ([Original road data](../../../docs/original-road-data.md#profile-from-the-originals-screen)):
- * OUTRUN's and TURBO OUTRUN's table runs graded by their screens' pieces, each piece taken only from what it was solved
- * from.
+ * The grades' rule on the Out Run hardware ([Original road
+ * data](../../../docs/originals/README.md#profile-from-the-originals-screen)): OUTRUN's and TURBO OUTRUN's table runs
+ * graded by their screens' pieces, each piece taken only from what it was solved from.
  */
 import { CAMERA_DEFINITION } from '../../../src/view/camera-definition.js';
 import { cameraDistance } from '../../../src/view/camera.js';
