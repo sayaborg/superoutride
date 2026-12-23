@@ -182,9 +182,9 @@ export function createVehicle(
 
 /**
  * Places a vehicle with none of its physics (K, 2026-12-02: a rival going on along the road not taken's picture): on
- * the course's plan and profile at (s, l), its heading `turn` off the plan's heading there, moving that way along the
- * ground at `speed`, its wheels rolling at it and its controls let go. No tire, contact, recovery or powertrain law runs, and (s, l) needs
- * no surface material.
+ * the course's plan and profile at (s, l), its heading `turn` off the plan's heading there, moving that way at `speed`, a
+ * vehicle's `speed`, up or down with the ground, its wheels rolling on it and its controls let go. No tire, contact,
+ * recovery or powertrain law runs, and (s, l) needs no surface material.
  */
 export function placeVehicle(
   world: VehicleWorld,
@@ -196,23 +196,23 @@ export function placeVehicle(
   const { surface, course, pose } = standAt(world, model, s, l);
   const { compiledVehicle } = model;
   const yaw = pose.yaw + turn;
-  // The way it heads, laid along the ground.
+  // The way it heads, and how steeply the ground rises that way.
   const { normal } = surface,
     x = Math.sin(yaw),
     z = Math.cos(yaw),
     rise = -(normal.x * x + normal.z * z) / normal.y;
-  const level = speed / Math.hypot(1, rise);
+  const rolling = speed * Math.hypot(1, rise);
   Object.assign(vehicle, {
     ...pose,
-    velocityX: x * level,
-    velocityY: rise * level,
-    velocityZ: z * level,
+    velocityX: x * speed,
+    velocityY: rise * speed,
+    velocityZ: z * speed,
     yaw,
     yawRate: 0,
     pitchRate: 0,
     frontSteerAngle: 0,
-    frontWheelOmega: speed / compiledVehicle.frontStation.rollingRadius,
-    rearWheelOmega: speed / compiledVehicle.rearStation.rollingRadius,
+    frontWheelOmega: rolling / compiledVehicle.frontStation.rollingRadius,
+    rearWheelOmega: rolling / compiledVehicle.rearStation.rollingRadius,
     longitudinalAcceleration: 0,
     lateralAcceleration: 0,
     bumpStopWork: 0,
