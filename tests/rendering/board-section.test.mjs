@@ -4,6 +4,7 @@ import { collectVisibleCourseSprites } from '../../src/view/course-sprite.js';
 import { drawScaledSprite, scaledSpriteBounds } from '../../src/view/sprite.js';
 import { SoftwareSurface } from '../../src/view/software-surface.js';
 import { IndexedPattern } from '../../src/image/indexed-image.js';
+import { extendedColumn, extendedRow } from '../../src/image/sprite.js';
 
 // A 16 × 24 texel board with its base point at its bottom middle, in two colors by column, and its shadow.
 const WIDTH = 16,
@@ -100,6 +101,10 @@ test('a picture that all lies is a board alike: as before at θ = 0, narrower ac
 });
 
 test('a board seen edge on or from behind is not drawn', () => {
+  for (const turn of [Math.PI / 2, -Math.PI / 2, (5 * Math.PI) / 2]) {
+    const level = { ...camera, yaw: 0 };
+    assert.equal(collectVisibleCourseSprites([place(turn)], level, 1, 100, 'BOARD').length, 0, `turned ${turn}`);
+  }
   assert.equal(visible(place(camera.yaw + Math.PI / 2 + 0.01)), undefined);
   assert.equal(visible(place(camera.yaw + Math.PI)), undefined);
   assert.equal(visible(place(camera.yaw + Math.PI, true)), undefined);
@@ -113,4 +118,35 @@ test('NORMAL draws every picture at its full width, as pictures were drawn befor
       assert.equal(normal.widthRatio, 1);
       assert.deepEqual(draw(normal), draw(former));
     }
+});
+
+// Columns a board all but edge on puts a pixel at.
+const FAR = Array.from({ length: 16 }, (_, i) => Math.floor(7.7e18 + i * Math.PI * 1e15));
+
+test('a continuing picture reads a texel of its own however far beyond it a pixel lies', () => {
+  const extend = { left: 3, right: 2, up: 3 };
+  for (const far of [1, 2, 3, 4, 7, 1e9 + 1, ...FAR]) {
+    const left = extendedColumn(-far, WIDTH, extend),
+      right = extendedColumn(WIDTH - 1 + far, WIDTH, extend),
+      up = extendedRow(-far, HEIGHT, extend.up);
+    assert.ok(Number.isInteger(left) && left >= 0 && left < extend.left, `column -${far} reads ${left}`);
+    assert.ok(
+      Number.isInteger(right) && right >= WIDTH - extend.right && right < WIDTH,
+      `column ${far} reads ${right}`,
+    );
+    assert.ok(Number.isInteger(up) && up >= 0 && up < extend.up, `row -${far} reads ${up}`);
+  }
+  // Its outermost columns and rows repeat outward from its edge.
+  assert.deepEqual(
+    [-1, -2, -3, -4].map((column) => extendedColumn(column, WIDTH, extend)),
+    [2, 1, 0, 2],
+  );
+  assert.deepEqual(
+    [0, 1, 2].map((beyond) => extendedColumn(WIDTH + beyond, WIDTH, extend)),
+    [14, 15, 14],
+  );
+  assert.deepEqual(
+    [-1, -2, -3, -4].map((row) => extendedRow(row, HEIGHT, extend.up)),
+    [2, 1, 0, 2],
+  );
 });

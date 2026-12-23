@@ -1,3 +1,5 @@
+import { wrapAngle } from '../core/math.js';
+
 /**
  * Renderer-facing camera. Chainage is already expressed on the active render
  * axis by the caller; renderer topology is intentionally absent.
@@ -83,10 +85,12 @@ export function pseudoProject(
  * The share of its width a board standing across the road's section at a point keeps on screen: the cosine of θ, the
  * road's plan heading `roadHeading` there less the camera's yaw. A point's section projects to one screen row, its
  * lateral extent foreshortened by this cosine, and a board standing in it shrinks across by the same share; its height
- * is drawn at `pictureHeightRatio`.
+ * is drawn at `pictureHeightRatio`. A board turned a right angle or more, seen edge on or from behind, keeps none: the
+ * angle decides, as a right angle's cosine rounds above 0.
  */
 export function boardWidthRatio(roadHeading: number, camera: Readonly<Pick<PseudoCamera, 'yaw'>>): number {
-  return Math.cos(roadHeading - camera.yaw);
+  const turn = roadHeading - camera.yaw;
+  return Math.abs(wrapAngle(turn)) < Math.PI / 2 ? Math.cos(turn) : 0;
 }
 
 /**

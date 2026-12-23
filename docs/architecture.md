@@ -410,7 +410,8 @@ reads](#strip-rendering)), and one thinner than a row may have none. Where the r
 visible end, a boundary of two intervals or a crest's silhouette, the row the boundary is drawn at is computed once and
 both sides read it: between two such boundaries the rows only climb or only fall, so each display row whose centre lies
 between them meets the road there once, and one whose centre lies on a boundary is the farther side's, whichever way
-the camera looks. No row is missed or drawn twice there.
+the camera looks, and one on the visible end, beyond which no side lies, the last interval's: the road is drawn to its end,
+as the pictures standing there are. No row is missed or drawn twice there.
 Ground rows begin at the near depth, 2.5 m, or nearer, where the road there lies above the frame's bottom edge while
 the camera stands above the road: then they begin where the road reaches that edge, found on the profile's pieces
 from the near depth toward the camera, the same equation solved with `c` the bottom edge (K, 2026-11-27: a level camera low over the road, or looking up a slope, shows
@@ -645,7 +646,7 @@ camera's yaw: a board is drawn across at `cos θ · f/d` px/m and down at `cos �
 projects, and a picture that spans the road keeps its feet on the road's edges as the camera turns from the road. A camera
 looking back reads θ on its reversed road ([A camera looking back](#a-camera-looking-back)). The road's heading is read
 once, when the picture is placed. The width ratio is its standing rows' alone: its parts on the road lie at their
-places there. A board seen edge on or from behind, `cos θ ≤ 0`, is not drawn standing: its section has turned from the
+places there. A board seen edge on or from behind, `θ` a right angle or more, is not drawn standing: its section has turned from the
 camera as the road does where it is no longer seen; its parts on the road are drawn as the road is. A picture without a road heading
 keeps its width: a vehicle's and its shadow, a puff's, an explosion's and its pieces', and a knocked object's once
 it flies. The player's COURSE PICTURES setting ([SETTINGS](browser.md#card-rows), `NORMAL`) draws every picture at its
