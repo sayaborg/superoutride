@@ -284,13 +284,15 @@ function quantize(frames: readonly Frame[], count: number) {
     for (let c = 0; c < 3; c++) centres[k * 3 + c] = points[pick * 3 + c]!;
     for (let p = 0; p < n; p++) nearest[p] = Math.min(nearest[p]!, distance(p, centres, k));
   }
-  const label = new Int32Array(n);
   for (let iteration = 0; iteration < 40; iteration++) {
     const sums = new Float64Array(count * 4);
     for (let p = 0; p < n; p++) {
-      let best = 0;
-      for (let k = 1; k < count; k++) if (distance(p, centres, k) < distance(p, centres, best)) best = k;
-      label[p] = best;
+      let best = 0,
+        least = Infinity;
+      for (let k = 0; k < count; k++) {
+        const d = distance(p, centres, k);
+        if (d < least) [best, least] = [k, d];
+      }
       for (let c = 0; c < 3; c++) sums[best * 4 + c]! += points[p * 3 + c]!;
       sums[best * 4 + 3]! += 1;
     }
