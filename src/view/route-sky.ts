@@ -76,25 +76,16 @@ export function createRouteSkies() {
     }
     const first = skies.get(occurrences[0]!)!.entering.change;
     const changes = [...(first ? [first] : []), ...occurrences.flatMap((occurrence) => skies.get(occurrence)!.begun)];
+    // The last change begun at or before `s`.
     const changeAt = (s: number) => {
-      for (let i = changes.length - 1; i >= 0; i--) if (changes[i]!.start <= s) return changes[i]!;
-      return null;
+      const change = changes[stationIndexAt(changes, 'start', s)];
+      return change && change.start <= s ? change : null;
     };
-    const occurrenceAt = (s: number) => route.at(s) ?? (s < route.start ? occurrences[0]! : occurrences.at(-1)!);
-    const environmentAt = (s: number): RouteEnvironment => {
-      const occurrence = occurrenceAt(s);
-      const { environments } = skies.get(occurrence)!;
-      return environments[
-        stationIndexAt(
-          occurrence.section.appearance.environments.map((e) => ({ s: e.at.s })),
-          's',
-          sectionPosition(occurrence, s, 0).s,
-        )
-      ]!;
-    };
+    const environments = Object.freeze(occurrences.flatMap((occurrence) => skies.get(occurrence)!.environments));
+    const environmentAt = (s: number): RouteEnvironment => environments[stationIndexAt(environments, 'start', s)]!;
     return Object.freeze({
       /** Every environment along the Route, in order. */
-      environments: Object.freeze(occurrences.flatMap((occurrence) => skies.get(occurrence)!.environments)),
+      environments,
       /** The environment interval at route station `s`: its background, its knot's route station and its change. */
       environmentAt,
       /**
@@ -117,7 +108,7 @@ export function createRouteSkies() {
        * camera turns.
        */
       skyYawAt(s: number, yaw: number): number {
-        const occurrence = occurrenceAt(s);
+        const occurrence = route.at(s) ?? (s < route.start ? occurrences[0]! : occurrences.at(-1)!);
         const u = Math.min(Math.max(sectionPosition(occurrence, s, 0).s, 0), occurrence.section.coordinates.domain.end);
         const road = occurrence.heading + sectionTurn(occurrence.section, u);
         return road + wrapAngle(yaw - road);

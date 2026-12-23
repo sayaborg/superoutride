@@ -397,6 +397,8 @@ from the choice of the way.
 K's fifth audit of the whole repository (2026-12-23), each part mending its findings by one principle; a part's line
 goes when it is done, and the section with the last (AY-9).
 
+- AY-3, a course's pictures and ground: one thing made once and referred to, ranges held at admission, rows and columns
+  by whole numbers.
 - AY-4, the screens, sound, records, delivery and series: a value is published once it is certain, and an empty field, a
   judgement under way or a write under way is neither 0 nor "none"; one list is looked up once.
 

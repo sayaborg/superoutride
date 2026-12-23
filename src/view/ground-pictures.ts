@@ -292,6 +292,9 @@ function meet(ground: LyingPicture | GroundShadow, line: GroundLine, k: number):
   return true;
 }
 
+/** How many shadows begin less how many end at each pixel of a row, and at its end; all 0 between rows. */
+let edges = new Int32Array(0);
+
 /**
  * The display pixels of `line` that the shadows `shadows` lying on the road darken at fineness `k`, written to `out` as
  * ascending, disjoint `[start, end)` pixel pairs within `[0, width)`: a pixel is darkened when the texel its logical
@@ -305,12 +308,30 @@ export function groundShadowSpans(
   k: number,
 ): number[] {
   out.length = 0;
+  if (edges.length <= width) edges = new Int32Array(width + 1);
+  let met = false;
   for (let i = 0; i < shadows.length; i++) {
     const shadow = shadows[i]!;
     if (!meet(shadow, line, k)) continue;
-    frameRowSpans(shadow, width, out, k);
+    markFrameRow(shadow, width, k);
+    met = true;
   }
-  return mergeSpans(out);
+  // A span runs while any shadow does: it starts where the first begins and ends where the last does.
+  for (let x = 0, over = 0; met && x <= width; x++) {
+    const change = edges[x]!;
+    if (change === 0) continue;
+    edges[x] = 0;
+    if (over === 0) out.push(x);
+    over += change;
+    if (over === 0) out.push(x);
+  }
+  return out;
+}
+
+/** One shadow over the pixels `[from, to)`, in `edges`. */
+function markSpan(from: number, to: number): void {
+  edges[from]!++;
+  edges[to]!--;
 }
 
 /** The first and last pixels of a row `width` wide that `across`'s row of `frame`, continuing by `extend`, may meet. */
@@ -337,40 +358,14 @@ function runPixels(start: number, end: number, x0: number, x1: number, k: number
   return [from, pixelFrom(turned ? start : end, left, scaleX, k, from, x1 + 1)];
 }
 
-/** Sort `[start, end)` pairs by start and join the ones that overlap or touch, in place. */
-function mergeSpans(spans: number[]): number[] {
-  for (let i = 2; i < spans.length; i += 2) {
-    const start = spans[i]!,
-      end = spans[i + 1]!;
-    let j = i;
-    for (; j > 0 && spans[j - 2]! > start; j -= 2) {
-      spans[j] = spans[j - 2]!;
-      spans[j + 1] = spans[j - 1]!;
-    }
-    spans[j] = start;
-    spans[j + 1] = end;
-  }
-  let count = 0;
-  for (let i = 0; i < spans.length; i += 2) {
-    if (count > 0 && spans[i]! <= spans[count - 1]!) spans[count - 1] = Math.max(spans[count - 1]!, spans[i + 1]!);
-    else {
-      spans[count++] = spans[i]!;
-      spans[count++] = spans[i + 1]!;
-    }
-  }
-  spans.length = count;
-  return spans;
-}
-
 /**
- * The pixels of `shadow`'s texel row `across` that meet an opaque texel, appended to `out` as `[start, end)` pairs within
- * `[0, width)`. A frame continuing sideways as its picture, `pictureWidth` texels wide and its first column the frame's,
+ * Mark (`markSpan`) the pixels within `[0, width)` of a shadow's texel row `across` that meet an opaque texel. A frame continuing sideways as its picture, `pictureWidth` texels wide and its first column the frame's,
  * does (`extend`) reaches the frame's edge: its picture's outermost columns on a side repeat outward, and a pixel meets an
  * opaque texel when the frame's own does or any repetition's of those columns' part of it (on the left the frame's first
  * `left` columns and as many more as it is wider than its picture, on the right its columns from the picture's last
  * `right` on), so a wider frame (a shadow) reaches its neighbour's.
  */
-function frameRowSpans({ frame, extend, pictureWidth }: GroundShadow, width: number, out: number[], k: number): void {
+function markFrameRow({ frame, extend, pictureWidth }: GroundShadow, width: number, k: number): void {
   const { row } = across;
   const [x0, x1] = pixelReach(frame, extend, width, k);
   if (x0 > x1) return;
@@ -378,7 +373,7 @@ function frameRowSpans({ frame, extend, pictureWidth }: GroundShadow, width: num
     const { pattern } = frame;
     for (let r = pattern.firstRun(row), last = pattern.firstRun(row + 1); r < last; r++) {
       const [from, to] = runPixels(pattern.runStart(r), pattern.runEnd(r), x0, x1, k);
-      if (from < to) out.push(from, to);
+      if (from < to) markSpan(from, to);
     }
     return;
   }
@@ -413,11 +408,11 @@ function frameRowSpans({ frame, extend, pictureWidth }: GroundShadow, width: num
     if (opaque) {
       if (start < 0) start = x;
     } else if (start >= 0) {
-      out.push(start, x);
+      markSpan(start, x);
       start = -1;
     }
   }
-  if (start >= 0) out.push(start, x1 + 1);
+  if (start >= 0) markSpan(start, x1 + 1);
 }
 
 /**

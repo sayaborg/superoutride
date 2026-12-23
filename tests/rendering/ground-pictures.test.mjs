@@ -351,3 +351,44 @@ test("a pixel at a texel's edge meets the greater texel on a camera looking ahea
   assert.deepEqual(seen([1, 0], true), [101, 105]);
   assert.deepEqual(seen([0, 1], true), [97, 101]);
 });
+
+test('shadows apart, touching and over one another darken each pixel of their union once, in whatever order they come', () => {
+  // A cast shadow one texel high, a texel a pixel, its left edge at pixel `x`.
+  const shadow = (x, texels) => ({
+    kind: 'cast',
+    frame: {
+      width: texels.length,
+      height: 1,
+      anchorX: 0,
+      anchorY: 0.5,
+      pattern: new IndexedPattern(texels.length, 1, texels),
+    },
+    ...{ extend: null, pictureWidth: texels.length, dNear: 0, dFar: 1 },
+    ...{ texelsPerMeter: 1, along: 1, sTop: 1, lLeft: x, rowTo: 1 },
+  });
+  const comb = Array.from({ length: 60 }, (_, i) => (i % 4 === 0 ? 1 : 0));
+  const shadows = [
+    shadow(70, [1, 1]),
+    ...Array.from({ length: 50 }, () => shadow(5, comb)),
+    shadow(6, [1, 1]),
+    shadow(8, [1, 1, 1, 1, 1, 1]),
+    shadow(-3, [1, 1, 1, 1]),
+    shadow(97, [1, 1, 1, 1, 1]),
+  ];
+  const expected = Array.from({ length: 100 }, (_, x) =>
+    shadows.some(
+      ({ lLeft, frame: { width, pattern } }) => x >= lLeft && x < lLeft + width && pattern.indexAt(x - lLeft),
+    ),
+  );
+  // Laterals −1 at pixel −1 and 1 at pixel 1: lateral `x` is drawn at `x`.
+  const line = { s: 0.5, y: 0, xGroundL: -1, xGroundR: 1 };
+  for (const order of [shadows, shadows.toReversed()]) {
+    const spans = groundShadowSpans(line, order, 100, [], 1);
+    const darkened = Array(100).fill(false);
+    for (let i = 0; i < spans.length; i += 2) {
+      assert.ok(spans[i] < spans[i + 1] && (i === 0 || spans[i - 1] < spans[i]));
+      darkened.fill(true, spans[i], spans[i + 1]);
+    }
+    assert.deepEqual(darkened, expected);
+  }
+});

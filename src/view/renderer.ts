@@ -358,7 +358,13 @@ function prepareFrame(
   const k = sceneFineness(target),
     height = target.height,
     heightRatio = pictureHeightRatio(camera);
-  const { lines: terrain, visible } = generateTerrainLines(guide, camera, terrainParameters, k, workspace.terrain);
+  const { lines: terrain, visible } = generateTerrainLines(
+    guide,
+    camera,
+    terrainParameters,
+    target.height,
+    workspace.terrain,
+  );
   indexRows(terrain, height, workspace);
 
   // The windows in view, far to near ([Ground and background](../../docs/architecture.md#ground-and-background)): the
