@@ -365,6 +365,9 @@ async function assembleCourseRun(
   const measurements = page.dev ? createRenderMeasurements() : null;
   // Every vehicle of a step, reused step to step.
   const stepVehicles: CompetitorObservation[] = [];
+  const tellRecord = (atResult: boolean) => {
+    if (active.records?.tell(atResult)) effects.newRecord();
+  };
   const tick = (look?: RunLook) => {
     const started = performanceHud ? performance.now() : 0;
     const { race } = active;
@@ -386,8 +389,8 @@ async function assembleCourseRun(
       }) ?? null;
     active.puffs.advance(stepVehicles, onlooker ?? lifecycle.camera, active.scene);
     active.weather.advance();
-    // A lap that set a record sounds NEW RECORD as it completes.
-    if (active.records?.step(race.events, race.player.id)) effects.newRecord();
+    active.records?.step(race.events, race.player.id);
+    tellRecord(false);
     active.messages.step(race.presenceEvents);
     if (!watched) {
       effects.step(race, race, observed.player.contactResponse.sequence);
@@ -399,7 +402,6 @@ async function assembleCourseRun(
     if (race.outcome.status === 'GOAL' || race.outcome.status === 'GAME_OVER') {
       if (afterEndingSteps >= Math.round(page.resultDelaySeconds() * STEPS_PER_SECOND)) {
         state.finish();
-        if (!watched) effects.result(active.records?.outcome().newRecord ?? false);
       } else afterEndingSteps += 1;
     }
   };
@@ -541,6 +543,7 @@ async function assembleCourseRun(
   return {
     tick,
     draw,
+    showResult: () => tellRecord(true),
     course,
     result: () => runResult(active.race, active.records?.outcome() ?? null),
     end() {

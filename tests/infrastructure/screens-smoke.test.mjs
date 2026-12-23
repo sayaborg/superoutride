@@ -186,6 +186,7 @@ test('the front end screens render from the delivered content', async () => {
         bestLapSeconds: 57.123,
         recordMs: null,
       }),
+      showResult() {},
       end: () => false,
     },
     frame,

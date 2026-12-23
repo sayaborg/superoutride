@@ -50,6 +50,14 @@ const finish = async (run, seconds) => {
   );
   await settled();
 };
+// A page whose locks wait until `grant`.
+function waitingLocks(storage) {
+  let grant;
+  const granted = new Promise((resolve) => (grant = resolve));
+  const { locks } = storage;
+  storage.locks = { request: (name, held) => granted.then(() => locks.request(name, held)) };
+  return async () => (grant(), await settled());
+}
 // The stored record's time as a page opened now reads it; null without one.
 const storedMs = (storage) => openPlayerRecord(storage).records.timeAttack[KEY]?.timeMs ?? null;
 
@@ -135,9 +143,9 @@ test("a CIRCUIT's laps are each compared with the record, then with the run's ow
       run.step([crossing('checkpoint', start + lap / 2), crossing('finish', start + lap)], 'player');
       start += lap;
       await settled();
-      // The step after tells it, once.
-      told.push([run.step([], 'player'), run.split?.differenceMs ?? null]);
-      assert.equal(run.step([], 'player'), false);
+      // It is told once.
+      told.push([run.tell(false), run.split?.differenceMs ?? null]);
+      assert.equal(run.tell(false), false);
     }
     return told;
   };
@@ -343,4 +351,33 @@ test('a stored record no run could have set, or no screen could write, is droppe
   saved.timeAttack[other] = { ...good, timeMs: 59_999_999, splitsMs: [0, 0, 59_999_999] };
   storage.items.set(RECORDS, JSON.stringify(saved));
   assert.equal(Object.keys(openPlayerRecord(storage).records.timeAttack).length, 2);
+});
+
+test('a finish answered late is being judged until then, and its record is told once, at RESULT', async () => {
+  const storage = sharedStorage();
+  const grant = waitingLocks(storage);
+  const player = openPlayerRecord(storage);
+  const run = createRunRecords(player, SELECTION);
+  assert.equal(run.outcome().newRecord, false);
+  await finish(run, 60);
+  assert.equal(run.outcome().newRecord, null);
+  assert.equal(run.tell(true), false);
+  // The run started again meanwhile has nothing of the first's to show or tell.
+  const again = createRunRecords(player, SELECTION);
+  await grant();
+  assert.equal(run.outcome().newRecord, true);
+  assert.deepEqual([run.tell(false), run.tell(true), run.tell(true)], [false, true, false]);
+  assert.equal(again.outcome().newRecord, false);
+  assert.equal(again.tell(true), false);
+  assert.equal(storedMs(storage), 60_000);
+});
+
+test('a finish of a generation cleared while it was judged is no record', async () => {
+  const storage = sharedStorage();
+  const run = createRunRecords(openPlayerRecord(storage), SELECTION);
+  const cleared = openPlayerRecord({ ...storage }).clearRecords();
+  await finish(run, 60);
+  await cleared;
+  assert.equal(run.outcome().newRecord, false);
+  assert.equal(run.tell(true), false);
 });

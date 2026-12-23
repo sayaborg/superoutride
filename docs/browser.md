@@ -489,7 +489,9 @@ At RESULT the run finishes: the race stops and the RESULT menu
 is drawn over the stopped frame at half brightness and takes the menu commands. Its title is the outcome in the ornate large font, GOAL in
 SUNSET or GAME OVER in RED; its lines are RANK n/m (ornate large, SUNSET) when two or more competitors are ranked (the POS rule), TIME (race time), RECORD (the record before the run) when
 a TIME ATTACK run was judged and one existed, NEW RECORD in yellow when the run (on a circuit, one of its laps) beat it
-or set the first (with `NOT SAVED` when the page's [player record](#player-record) is its own), and, on a circuit, BEST LAP.
+or set the first (with `NOT SAVED` when the page's [player record](#player-record) is its own), or JUDGING RECORD in its
+place until the stored records have answered, and, on a circuit, BEST LAP. The line follows the answer, with which NEW
+RECORD sounds; an answer to a run already left is only stored.
 A run without a finish, which QUIT ended, has RESULT (SUNSET) as its title and `LAPS <n>`, its completed laps, instead of
 TIME, and BEST LAP once it completed one. The race facts give the rank (by the race's standing) and times; the run's one
 record judgement ([Player record](#player-record)) gives the record lines. Its items are RETRY (the same run again, through the PRE-RACE card with
