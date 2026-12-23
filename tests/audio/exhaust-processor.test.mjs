@@ -42,7 +42,11 @@ test('an ended source computes nothing from the time it is silent, and the next 
     }
     return { computed: render.mock.callCount() - before, loudest };
   };
-  const configuration = { sound: vehicles[0].sound, control: DEFAULT_AUDIO_SETTINGS.control, gain: 1 };
+  const configuration = {
+    sound: vehicles[0].sound,
+    observationSeconds: DEFAULT_AUDIO_SETTINGS.control.observationSeconds,
+    gain: 1,
+  };
   send(configuration);
   assert.ok(run(0.1).loudest > 0);
   // It sounds on through its fade, and is gone once that is silent.

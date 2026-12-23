@@ -1,72 +1,55 @@
 import { TIRE_SOUND_INPUT_KEYS, tireSoundParameters } from './tire-sound-transport.js';
 import { fadeToSilence, follow } from './audio-parameter.js';
-import { sameControlSettings } from './audio-control-policy.js';
-import {
-  DEFAULT_AUDIO_SETTINGS,
-  type ControlSettings,
-  type RollingSettings,
-  type UnifiedSettings,
-} from './audio-settings.js';
-import { sameUnifiedSettings } from './tire-unified-acoustics.js';
-import { sameRollingSettings } from './tire-rolling-acoustics.js';
+import type { ControlSettings } from './audio-settings.js';
+import type { TireConfiguration } from './tire-processor.js';
 import { TIRE_COMPONENTS, type TireComponents } from './tire-sound-components.js';
 import type { VehicleAudioObservation } from './vehicle-audio-observation.js';
-import type { SurfaceSound, TireSurfaceSounds } from './surface-sounds.js';
 import type { ProcessingReport } from './processing-meter.js';
 import { watchProcessor } from './processor-failure.js';
 
+/** What the tires sound with: the kernels' settings and surfaces, and the TIMING they are followed and faded over. */
+export type TireVoiceSettings = Pick<TireConfiguration, 'unified' | 'rolling' | 'surfaces'> & {
+  readonly control: ControlSettings;
+};
+
 /**
- * One reusable worklet. Only tire sound settings and surface records fade/replace generators; engines, context and
- * driving continue. Surface numbers are positions in `materialIds`; the worklet receives the records at the same
- * numbers. Settings and surfaces are admitted ones, used as given.
+ * One reusable worklet, the player's tires. Its configuration is what its kernels read; `configure` alone decides, by
+ * value, whether it changed, and a changed one fades out, is installed on new kernels once silent and fades in, while
+ * the worklet, engines and driving continue. Surface numbers are positions in `materialIds`; the worklet receives the
+ * records at the same numbers. Settings and surfaces are admitted ones, used as given.
  */
 export function createTireVoice(
   context: BaseAudioContext,
   destination: AudioNode,
-  { materialIds, surfaces: initialSurfaces }: TireSurfaceSounds,
+  materialIds: readonly string[],
+  initial: TireVoiceSettings,
 ) {
   const node = new AudioWorkletNode(context, 'vehicle-tires', {
     numberOfInputs: 0,
     numberOfOutputs: 1,
     outputChannelCount: [1],
-    processorOptions: { surfaces: initialSurfaces },
   });
   const output = context.createGain();
   output.gain.value = 0;
   node.connect(output).connect(destination);
-  let desiredSettings = DEFAULT_AUDIO_SETTINGS.unified;
-  let rolling = DEFAULT_AUDIO_SETTINGS.rolling;
-  let control = DEFAULT_AUDIO_SETTINGS.control;
-  let surfaces = initialSurfaces;
-  type Entry = {
-    settings: UnifiedSettings;
-    rolling: RollingSettings;
-    control: ControlSettings;
-    surfaces: readonly SurfaceSound[];
+  const identified = ({ unified, rolling, surfaces, control }: TireVoiceSettings) => {
+    const { observationSeconds, componentSeconds } = control;
+    const configuration: TireConfiguration = { unified, rolling, surfaces, observationSeconds, componentSeconds };
+    return { configuration, identity: JSON.stringify(configuration) };
   };
-  let active: Entry | null = null;
-  let pending: (Entry & { at: number }) | null = null;
-  const same = (entry: Entry | null): boolean =>
-    entry !== null &&
-    sameUnifiedSettings(desiredSettings, entry.settings) &&
-    sameRollingSettings(rolling, entry.rolling) &&
-    sameControlSettings(entry.control, control) &&
-    entry.surfaces === surfaces;
+  let { control } = initial;
+  // The configuration asked for and the one the kernels sound, null before the first; and, while that one fades out for
+  // another, the time it is silent, set once.
+  let wanted = identified(initial);
+  let active: typeof wanted | null = null;
+  let silentAt: number | null = null;
   let disposed = false;
   const requireProcessor = watchProcessor(node, 'tire sound');
   return {
-    setSettings(value: UnifiedSettings): void {
-      desiredSettings = value;
-    },
-    setRollingSettings(value: RollingSettings): void {
-      rolling = value;
-    },
-    setControl(value: ControlSettings): void {
-      if (!sameControlSettings(control, value)) control = value;
-    },
-    /** DEV: the surface records at the same numbers; a new array fades and replaces the generators. */
-    setSurfaces(value: readonly SurfaceSound[]): void {
-      surfaces = value;
+    configure(value: TireVoiceSettings): void {
+      control = value.control;
+      const next = identified(value);
+      wanted = next.identity === active?.identity ? active : next;
     },
     setComponents(value: TireComponents): void {
       if (disposed) return;
@@ -83,26 +66,17 @@ export function createTireVoice(
         for (const key of TIRE_SOUND_INPUT_KEYS) node.parameters.get(`${axle}_tire_${key}`)!.value = controls[key];
         node.parameters.get(`${axle}_tire_surfaceIndex`)!.value = controls.surfaceIndex;
       }
-      const changed = !same(active);
-      if (active !== null && changed) {
-        if (!same(pending)) {
-          // Authored settings-change fade, not vibration decay.
-          pending = {
-            settings: desiredSettings,
-            rolling,
-            control,
-            surfaces,
-            at: fadeToSilence(output.gain, now, control.fadeSeconds),
-          };
-        }
-        if (now < pending!.at) return;
-      }
-      if (changed) {
-        node.port.postMessage({ settings: desiredSettings, rolling, control, surfaces });
-        active = { settings: desiredSettings, rolling, control, surfaces };
+      if (active === wanted) {
+        // Asked back before it was replaced: it sounds on.
+        if (silentAt !== null) follow(output.gain, 1, now, control.gainSeconds);
+      } else {
+        if (active) silentAt ??= fadeToSilence(output.gain, now, control.fadeSeconds);
+        if (silentAt !== null && now < silentAt) return;
+        node.port.postMessage(wanted.configuration);
+        active = wanted;
         follow(output.gain, 1, now, control.gainSeconds);
-      } else if (pending) follow(output.gain, 1, now, control.gainSeconds);
-      pending = null;
+      }
+      silentAt = null;
     },
     /** Rest the worklet from context time `at` (its kernels stop and it renders silence), or wake it with null. */
     rest(at: number | null): void {

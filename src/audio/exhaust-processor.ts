@@ -3,16 +3,15 @@ import { EngineChain } from './engine-chain.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 import { ProcessingMeter } from './processing-meter.js';
 import { WorkletRest } from './worklet-rest.js';
-import type { ControlSettings } from './audio-settings.js';
 declare const sampleRate: number;
 declare const currentTime: number;
 declare const AudioWorkletProcessor: { new (): { readonly port: MessagePort } };
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void;
 
-/** What the voice installs: an admitted sound and control, and the engine's gain. */
+/** What the voice installs: an admitted sound, the time its observations are followed over, and the engine's gain. */
 export interface ExhaustConfiguration {
   readonly sound: VehicleEngineSound;
-  readonly control: ControlSettings;
+  readonly observationSeconds: number;
   readonly gain: number;
 }
 
@@ -50,10 +49,10 @@ class ExhaustProcessor extends AudioWorkletProcessor {
     };
   }
   /** The voice sends an admitted configuration, used as given; the kernel and the chain start from silence. */
-  private configure({ sound, control, gain }: ExhaustConfiguration): void {
+  private configure({ sound, observationSeconds, gain }: ExhaustConfiguration): void {
     this.endAt = null;
     this.engine = {
-      kernel: new Exhaust(sound, sampleRate, control.observationSeconds),
+      kernel: new Exhaust(sound, sampleRate, observationSeconds),
       chain: new EngineChain(sampleRate, gain),
     };
   }

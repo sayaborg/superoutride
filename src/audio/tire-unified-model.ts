@@ -1,12 +1,6 @@
-import {
-  DEFAULT_AUDIO_SETTINGS,
-  type ControlSettings,
-  type RollingSettings,
-  type UnifiedSettings,
-} from './audio-settings.js';
+import type { RollingSettings, UnifiedSettings } from './audio-settings.js';
 import { FrictionSynthesis } from './friction-synthesis.js';
 import { TireRollingSynthesis } from './tire-rolling-model.js';
-import { UNIFIED_SYNTHESIS as S } from './tire-unified-acoustics.js';
 import type { SurfaceSound } from './surface-sounds.js';
 import type { TireSoundObservation } from './tire-sound-transport.js';
 
@@ -20,17 +14,17 @@ export class TireUnifiedSynthesis {
   constructor(
     rate: number,
     private readonly surfaces: readonly SurfaceSound[],
-    seed: number = S.frontSeed,
-    settings: UnifiedSettings = DEFAULT_AUDIO_SETTINGS.unified,
-    rolling: RollingSettings = DEFAULT_AUDIO_SETTINGS.rolling,
-    control: ControlSettings = DEFAULT_AUDIO_SETTINGS.control,
+    seed: number,
+    settings: UnifiedSettings,
+    rolling: RollingSettings,
+    observationSeconds: number,
   ) {
-    this.friction = new FrictionSynthesis(rate, settings, control, seed);
+    this.friction = new FrictionSynthesis(rate, settings, observationSeconds, seed);
     this.rolling = new TireRollingSynthesis(rate, surfaces, seed, rolling);
   }
 
   /** The tire's slip, friction power and load on its surface excite Q; an unsupported tire releases it. */
-  update(value: TireSoundObservation, surfaceIndex = 0): void {
+  update(value: TireSoundObservation, surfaceIndex: number): void {
     this.rolling.update(value, surfaceIndex);
     const slip = Math.hypot(value.wheelSpeed - value.longitudinalVelocity, value.lateralVelocity);
     const power = value.longitudinalPower + value.lateralPower;

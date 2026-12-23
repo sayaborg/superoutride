@@ -1,7 +1,6 @@
 import { clamp } from '../core/math.js';
 import { fadeToSilence, follow } from './audio-parameter.js';
-import { sameControlSettings } from './audio-control-policy.js';
-import { DEFAULT_AUDIO_SETTINGS, type ControlSettings } from './audio-settings.js';
+import type { ControlSettings } from './audio-settings.js';
 import type { ExhaustConfiguration } from './exhaust-processor.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 import type { VehicleAudioObservation } from './vehicle-audio-observation.js';
@@ -15,17 +14,13 @@ import { watchProcessor } from './processor-failure.js';
 export const DOWNSHIFT_BLIP = Object.freeze({ opening: 1, decaySeconds: 0.25 });
 
 /**
- * One reusable exhaust worklet, sounding one source at a time: a competitor's engine sound at its gain and kernel
- * control. Whatever ends a source (`silence()`, or a change of its sound, gain or control) ends it whole: it fades to
- * silence, what was scheduled of it is dropped, its kernel goes as soon as it is silent, and the next one starts a new
- * kernel then. Settings are
- * admitted ones, used as given, and `gain` is the engine's (`engineGain`).
+ * One reusable exhaust worklet, sounding one source at a time: a competitor's engine sound at its gain. Whatever ends a
+ * source (`silence()`, another competitor, or a change of its sound, gain or `observationSeconds`) ends it whole: it
+ * fades to silence, what was scheduled of it is dropped, and its kernel goes as soon as it is silent. The time it is
+ * silent is set once, when it ends; the first update from then on starts whichever source it is given on a new kernel.
+ * Settings are admitted ones, used as given, and `gain` is the engine's (`engineGain`).
  */
-export function createEngineVoice(
-  context: BaseAudioContext,
-  destination: AudioNode,
-  { control: initialControl = DEFAULT_AUDIO_SETTINGS.control }: { control?: ControlSettings } = {},
-) {
+export function createEngineVoice(context: BaseAudioContext, destination: AudioNode, initialControl: ControlSettings) {
   let control = initialControl;
   const output = context.createGain();
   output.gain.value = 0;
@@ -40,7 +35,7 @@ export function createEngineVoice(
   const parameter = (name: string) => exhaust.parameters.get(name)!;
   // The source sounding, with the last shift and afterfire sequences heard of it, null before its first; and the time
   // the one before it is silent.
-  let active: (ExhaustConfiguration & { shift: number | null; afterfire: number | null }) | null = null;
+  let active: (ExhaustConfiguration & { id: string; shift: number | null; afterfire: number | null }) | null = null;
   let silentAt = 0;
   const end = () => {
     if (!active) return;
@@ -53,16 +48,32 @@ export function createEngineVoice(
     blip.setValueAtTime(0, now);
   };
   return {
-    update(state: VehicleAudioObservation, sound: VehicleEngineSound, gain: number, distanceGain = 1): void {
+    /** Sound competitor `id`'s engine as observed; false while the source before it still fades. */
+    update(
+      id: string,
+      state: VehicleAudioObservation,
+      sound: VehicleEngineSound,
+      gain: number,
+      distanceGain = 1,
+    ): boolean {
       requireProcessor();
-      const now = context.currentTime;
-      if (active && !(active.sound === sound && active.gain === gain && sameControlSettings(active.control, control)))
+      const now = context.currentTime,
+        { observationSeconds } = control;
+      if (
+        active &&
+        !(
+          active.id === id &&
+          active.sound === sound &&
+          active.gain === gain &&
+          active.observationSeconds === observationSeconds
+        )
+      )
         end();
       if (!active) {
-        if (now < silentAt) return;
-        const configuration: ExhaustConfiguration = { sound, gain, control };
+        if (now < silentAt) return false;
+        const configuration: ExhaustConfiguration = { sound, gain, observationSeconds };
         exhaust.port.postMessage(configuration);
-        active = { ...configuration, shift: null, afterfire: null };
+        active = { ...configuration, id, shift: null, afterfire: null };
       }
       const { shift, afterfire } = state;
       if (
@@ -86,9 +97,10 @@ export function createEngineVoice(
       parameter('load').value = clamp(state.effectiveOpening, 0, 1);
       parameter('fuelCut').value = state.fuelCut ? 1 : 0;
       follow(output.gain, clamp(distanceGain, 0, 1), now, control.gainSeconds);
+      return true;
     },
     setControl(value: ControlSettings): void {
-      if (!sameControlSettings(control, value)) control = value;
+      control = value;
     },
     /** Rest the worklet from context time `at` (its kernels stop and it renders silence), or wake it with null. */
     rest(at: number | null): void {

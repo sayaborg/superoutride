@@ -43,9 +43,9 @@ calls it. `resolveSurfaceSoundRecords` numbers the records in material catalog o
 material and more than `SURFACE_SOUND_LIMIT` (256, the `surfaceIndex` transport range; an author value, since the
 float32 parameter carries every integer to 2²⁴) materials; the content
 build applies it before delivery and the game at startup. The voice looks up each observed material's number in
-the catalog order; the worklet receives the records at construction and in every settings message
-(`{ settings, rolling, control, surfaces }`), uses them as given ([admitted once](audio.md#audio-document)) and
-replaces its kernels when they change, and the kernels read them by number. DEV's SURFACES panel
+the catalog order; the worklet receives the records with each
+configuration ([below](#settings-replacement)), uses them as given ([admitted once](audio.md#audio-document)), and the
+kernels read them by number. DEV's SURFACES panel
 ([Browser](browser.md#sound-controls)) changes the records at the same numbers, each through the one value check.
 
 ## Rolling synthesis
@@ -55,6 +55,8 @@ centres and peripheral velocity for texture rate and level. Normal load scales s
 Two finite-width noise bands and smooth random texture feed DC removal and a low-pass output.
 [Rolling acoustics](../src/audio/tire-rolling-acoustics.ts) owns the `RollingSettings`
 (orders, band shape, response rates, texture, gain and output filters); the [surface record](#surface-sounds) supplies band levels and texture.
+The first material touched is heard as it is from that contact, and a later one is moved to over `toneSeconds`; the
+catalog's order and materials never touched are not heard.
 Unsupported contact releases forcing with filter history intact; supported rolling remains active
 at zero friction work.
 
@@ -149,8 +151,9 @@ coupled stochastic system at the native rate. The displacement pickup uses the `
 ## Settings replacement
 
 `resolveUnifiedSettings` and `resolveRollingSettings` admit frozen snapshots using the acoustic ranges, where settings
-are admitted ([Audio](audio.md#audio-document)); the worklet message carries `{ settings, rolling, control }` and a change to any of them replaces the kernels. Replacement
-uses a tire-only fade and installs fresh kernels at silence. Rapid edits supersede pending settings;
+are admitted ([Audio](audio.md#audio-document)); the tire voice's configuration is those, the surface records, `observationSeconds` and `componentSeconds`, compared by
+value in the voice alone. A changed one
+uses a tire-only fade, whose end is set once, and installs fresh kernels at silence with the values asked for by then;
 returning to active values cancels replacement, and equal values preserve synthesis state.
 
 Vehicle changes, mute and sound retry retain settings and mix. Reload restores defaults. R/Q switches (`rolling`/`friction` components) fade (`componentSeconds`) only their

@@ -33,6 +33,12 @@ To do, in order:
 6. [RD-6e](#courses-of-the-originals), once K's recordings come.
 7. [Stage 16](#stage-16--produce-product-courses).
 
+## Stage AZ — The sixth audit, by principles
+
+The sixth audit of the whole repository (K, 2026-12-24), mended in parts; what each has yet to do:
+
+- AZ-4: the screens, the sound, the player's record and the delivery.
+
 ## Stage WR — Everything by the one straightened world
 
 K's decision (2026-12-19): everything the frame shows follows the one world the projection draws truly, `(s − s_c, x_r,

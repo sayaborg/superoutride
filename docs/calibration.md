@@ -614,12 +614,11 @@ implementer's value, not chosen by listening).
 [Audio scene](../src/audio/audio-scene.ts) supplies the rival settings (`RivalSettings`). The gain is the derived
 inverse-distance law `referenceMeters/max(referenceMeters, distance)`; the audible cutoff is game policy.
 
-| Key                   | Meaning                        | Default | Range / step      |
-| --------------------- | ------------------------------ | ------- | ----------------- |
-| `audibleMeters`       | Farthest selectable rival      | 100 m   | 20–300 m / 5      |
-| `referenceMeters`     | Distance of unity gain         | 3 m     | 1–20 m / 0.5      |
-| `panMinimumMeters`    | Pan denominator floor          | 3 m     | 1–20 m / 0.5      |
-| `reassignmentSeconds` | Wait before a new rival sounds | 0.09 s  | 0.02–0.5 s / 0.01 |
+| Key                | Meaning                   | Default | Range / step |
+| ------------------ | ------------------------- | ------- | ------------ |
+| `audibleMeters`    | Farthest selectable rival | 100 m   | 20–300 m / 5 |
+| `referenceMeters`  | Distance of unity gain    | 3 m     | 1–20 m / 0.5 |
+| `panMinimumMeters` | Pan denominator floor     | 3 m     | 1–20 m / 0.5 |
 
 ## Derived values
 

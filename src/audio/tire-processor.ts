@@ -1,13 +1,6 @@
-import { sameControlSettings } from './audio-control-policy.js';
-import {
-  DEFAULT_AUDIO_SETTINGS,
-  type ControlSettings,
-  type RollingSettings,
-  type UnifiedSettings,
-} from './audio-settings.js';
+import type { RollingSettings, UnifiedSettings } from './audio-settings.js';
 import { TireUnifiedSynthesis } from './tire-unified-model.js';
-import { UNIFIED_SYNTHESIS, sameUnifiedSettings } from './tire-unified-acoustics.js';
-import { sameRollingSettings } from './tire-rolling-acoustics.js';
+import { UNIFIED_SYNTHESIS } from './tire-unified-acoustics.js';
 import { TIRE_SOUND_INPUT_KEYS, TIRE_CONTROL_RANGES, type TireSoundObservation } from './tire-sound-transport.js';
 import type { SurfaceSound } from './surface-sounds.js';
 import { TIRE_COMPONENTS, TIRE_COMPONENT_RANGE } from './tire-sound-components.js';
@@ -17,43 +10,25 @@ declare const sampleRate: number;
 declare const AudioWorkletProcessor: { new (): { readonly port: MessagePort } };
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void;
 
-function createPair(
-  surfaces: readonly SurfaceSound[],
-  settings: UnifiedSettings,
-  rolling: RollingSettings,
-  control: ControlSettings,
-) {
-  return {
-    front: new TireUnifiedSynthesis(sampleRate, surfaces, UNIFIED_SYNTHESIS.frontSeed, settings, rolling, control),
-    rear: new TireUnifiedSynthesis(sampleRate, surfaces, UNIFIED_SYNTHESIS.rearSeed, settings, rolling, control),
-  };
+/** What the voice installs: admitted settings and surfaces, and the times its inputs and component mix follow over. */
+export interface TireConfiguration {
+  readonly unified: UnifiedSettings;
+  readonly rolling: RollingSettings;
+  readonly surfaces: readonly SurfaceSound[];
+  readonly observationSeconds: number;
+  readonly componentSeconds: number;
 }
 
-const sameSurfaces = (a: readonly SurfaceSound[], b: readonly SurfaceSound[]): boolean =>
-  a.length === b.length &&
-  a.every(
-    ({ rolling, friction }, i) =>
-      rolling.low === b[i]!.rolling.low &&
-      rolling.high === b[i]!.rolling.high &&
-      rolling.textureLengthMeters === b[i]!.rolling.textureLengthMeters &&
-      rolling.textureDepth === b[i]!.rolling.textureDepth &&
-      friction.roughness === b[i]!.friction.roughness &&
-      friction.susceptibility === b[i]!.friction.susceptibility,
-  );
-
-const componentFollow = (control: ControlSettings) => 1 - Math.exp(-1 / (sampleRate * control.componentSeconds));
-
 class TireProcessor extends AudioWorkletProcessor {
-  private settings = DEFAULT_AUDIO_SETTINGS.unified;
-  private rolling = DEFAULT_AUDIO_SETTINGS.rolling;
-  private control = DEFAULT_AUDIO_SETTINGS.control;
-  private surfaces: readonly SurfaceSound[];
-  private pair: ReturnType<typeof createPair> | null;
+  /** The kernels of the last configuration; null before the first and once stopped. */
+  private pair: { readonly front: TireUnifiedSynthesis; readonly rear: TireUnifiedSynthesis } | null = null;
+  private running = true;
+  private surfaceCount = 0;
   private readonly frontObservation = Object.fromEntries(TIRE_SOUND_INPUT_KEYS.map((key) => [key, 0])) as {
     -readonly [K in keyof TireSoundObservation]: number;
   };
   private readonly rearObservation = { ...this.frontObservation };
-  private componentFollow = componentFollow(this.control);
+  private componentFollow = 1;
   private rollingMix = 1;
   private frictionMix = 1;
   private readonly meter = new ProcessingMeter(this.port, sampleRate);
@@ -70,39 +45,24 @@ class TireProcessor extends AudioWorkletProcessor {
       ),
     ];
   }
-  /**
-   * The voice supplies its admitted surfaces at construction; settings messages repeat them with admitted settings.
-   * The worklet uses both as given.
-   */
-  constructor(options?: { processorOptions: { surfaces: readonly SurfaceSound[] } }) {
+  constructor() {
     super();
-    this.surfaces = options!.processorOptions.surfaces;
-    this.pair = createPair(this.surfaces, this.settings, this.rolling, this.control);
     this.port.onmessage = ({ data }) => {
       if (this.meter.receive(data) || this.rest.receive(data)) return;
-      if (data === 'stop') this.pair = null;
-      else if (this.pair !== null) {
-        const { settings, rolling, control, surfaces } = data as {
-          settings: UnifiedSettings;
-          rolling: RollingSettings;
-          control: ControlSettings;
-          surfaces: readonly SurfaceSound[];
-        };
-        // Replace after the voice fade; identical settings preserve the running state.
-        if (
-          !sameUnifiedSettings(settings, this.settings) ||
-          !sameRollingSettings(rolling, this.rolling) ||
-          !sameControlSettings(this.control, control) ||
-          !sameSurfaces(this.surfaces, surfaces)
-        )
-          this.pair = createPair(surfaces, settings, rolling, control);
-        this.surfaces = surfaces;
-        this.settings = settings;
-        this.rolling = rolling;
-        this.control = control;
-        this.componentFollow = componentFollow(control);
-      }
+      if (data === 'stop') {
+        this.running = false;
+        this.pair = null;
+      } else this.configure(data);
     };
+  }
+  /** The voice sends an admitted configuration once it is silent, used as given; the kernels start from silence. */
+  private configure(configuration: TireConfiguration): void {
+    const { unified, rolling, surfaces, observationSeconds, componentSeconds } = configuration;
+    const kernel = (seed: number) =>
+      new TireUnifiedSynthesis(sampleRate, surfaces, seed, unified, rolling, observationSeconds);
+    this.pair = { front: kernel(UNIFIED_SYNTHESIS.frontSeed), rear: kernel(UNIFIED_SYNTHESIS.rearSeed) };
+    this.surfaceCount = surfaces.length;
+    this.componentFollow = 1 - Math.exp(-1 / (sampleRate * componentSeconds));
   }
   // The voice validated these values once; the descriptors' ranges let Web Audio clamp automation.
   private read(p: Record<string, Float32Array>, axle: string, key: keyof typeof TIRE_CONTROL_RANGES): number {
@@ -117,7 +77,7 @@ class TireProcessor extends AudioWorkletProcessor {
     for (const key of TIRE_SOUND_INPUT_KEYS) observation[key] = this.read(p, axle, `tire_${key}`);
     // Numerical stability only: float transport must still name a surface record.
     const surface = Math.round(this.read(p, axle, 'tire_surfaceIndex'));
-    if (surface >= 0 && surface < this.surfaces.length) kernel.update(observation, surface);
+    if (surface >= 0 && surface < this.surfaceCount) kernel.update(observation, surface);
     else {
       for (const key of TIRE_SOUND_INPUT_KEYS) observation[key] = 0;
       kernel.update(observation, 0); // Release only this axle; preserve finite tails and later recovery.
@@ -133,13 +93,14 @@ class TireProcessor extends AudioWorkletProcessor {
       : 0;
   }
   process(_inputs: Float32Array[][], outputs: Float32Array[][], p: Record<string, Float32Array>): boolean {
+    if (!this.running) return false;
     const output = outputs[0]?.[0],
       pair = this.pair;
-    if (!pair) {
-      output?.fill(0);
-      return false;
-    }
     if (!output) return true;
+    if (!pair) {
+      output.fill(0);
+      return true;
+    }
     const started = this.meter.begin();
     if (this.rest.resting) {
       output.fill(0);

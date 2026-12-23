@@ -17,10 +17,3 @@ export const CONTROL_SETTING_RANGES: Readonly<Record<keyof ControlSettings, Sett
 export function resolveControlSettings(overrides: Partial<ControlSettings> = {}): ControlSettings {
   return resolveRangedSettings(CONTROL_SETTING_RANGES, DEFAULT_AUDIO_SETTINGS.control, overrides);
 }
-
-export function sameControlSettings(left: ControlSettings | undefined, right: ControlSettings): boolean {
-  if (!left) return false;
-  for (const key of Object.keys(CONTROL_SETTING_RANGES) as (keyof ControlSettings)[])
-    if (left[key] !== right[key]) return false;
-  return true;
-}

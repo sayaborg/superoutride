@@ -389,16 +389,16 @@ no rivals ([Browser](browser.md#card-rows)); menu music and effects are unchange
 (EFFECTS) bus gains; the DEV ENG and TIRE mix
 values set the live buses' gains. A volume change applies at once through the bus and master gains.
 The [audio scene](../src/audio/audio-scene.ts) loads the generators, owns the voices (player engine, selected
-rival engine with its panner, player tires) on those buses, and owns rival selection, reassignment and
-spatialization; the RIVAL settings (`RivalSettings`) own the audible distance, reference distance, pan floor and
-reassignment time. The nearest observed vehicle within `audibleMeters` occupies the rival slot; candidates are the
+rival engine with its panner, player tires) on those buses, and owns rival selection and
+spatialization; the RIVAL settings (`RivalSettings`) own the audible distance, reference distance and pan floor. The nearest observed vehicle within `audibleMeters` occupies the rival slot; candidates are the
 rivals and traffic vehicles the race observes on the resident Route. That cutoff is game policy, not acoustics. The gain follows the
 inverse-distance law `referenceMeters/max(referenceMeters, distance)` over the 3D physical world distance, and the
-pan is lateral displacement in the player's yaw frame divided by `max(panMinimumMeters, distance)`. A change of rival ID silences the slot and waits the reassignment time before the new rival sounds. Each engine
+pan is lateral displacement in the player's yaw frame divided by `max(panMinimumMeters, distance)`. Each engine
 voice sounds the engine sound of its competitor's vehicle (the observation's vehicle ID, resolved through the
-vehicle catalog) at its gain, one source at a time. A source ends when its slot is silenced or its sound, gain or control
-changes, and it ends whole: it fades to silence, the blip scheduled for it is dropped, and the next source starts a new
-kernel once it is silent, so nothing of one vehicle sounds in the next. ENG, TIRE and MASTER independently multiply their
+vehicle catalog) at its gain, one source at a time. A source ends when its slot is silenced or given to another competitor, or when its sound, gain or
+`observationSeconds` changes, and it ends whole: it fades to silence and the blip scheduled for it is dropped. When it
+is silent is set once, as it ends; from then on whichever vehicle is nearest starts a new kernel, so nothing of one
+vehicle sounds in the next, and vehicles changing places as the nearest never keep the slot silent. ENG, TIRE and MASTER independently multiply their
 outputs. A new sound kind adds one bus and connects its voices to it. Component output switches leave synthesis
 state running.
 
@@ -411,9 +411,9 @@ gains, bus and master gains and the rival pan follow only through AudioParam aut
 reaches it at a known time; every discontinuity (a kernel replaced, a source stopped, a worklet resting) happens at
 that time, in silence. `transitionSeconds` is the time woken kernels follow the observations before the live gate
 opens. The main thread reads these values when it schedules each change; the kernel
-values (`observationSeconds`, `componentSeconds`) travel with the worklet's settings message, so a TIMING change
-replaces the kernels like a settings change. Engine sound, gain and control
-replacement fades to silence before installing a new kernel. A source that ends, a rival gone out of hearing too, takes
+values (`observationSeconds`, and the tires' `componentSeconds`) travel with the worklet's configuration, so a change to
+one of them replaces the kernels that read it, and no other TIMING change does. The voice alone decides whether its
+configuration changed; its worklet installs what it is sent. Engine replacement fades to silence before installing a new kernel. A source that ends, a rival gone out of hearing too, takes
 its kernel with it the moment it is silent, so an engine nobody hears computes nothing. The values as they are once it is silent are
 installed. Tire replacement is specified in
 [Tire audio](tire-audio.md#settings-replacement).

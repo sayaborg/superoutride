@@ -43,7 +43,3 @@ export function resolveRollingSettings(value: Partial<RollingSettings> = {}): Ro
     if (!Number.isInteger(result[order])) throw new DefinitionDomainError(order, `${order} is a whole number`);
   return result;
 }
-
-export function sameRollingSettings(a: RollingSettings, b: RollingSettings): boolean {
-  return (Object.keys(ROLLING_SETTING_RANGES) as (keyof RollingSettings)[]).every((key) => a[key] === b[key]);
-}

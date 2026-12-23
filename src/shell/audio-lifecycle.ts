@@ -206,12 +206,7 @@ export function createAudioLifecycle(
       const { settings: current, surfaces, engines, busVolumes, components } = controls.read();
       engineSounds = engines;
       const { volumes } = player.settings;
-      scene.setControlSettings(current.control);
-      scene.setMixSettings(current.mix);
-      scene.setRivalSettings(current.rival);
-      scene.setTireSettings(current.unified);
-      scene.setRollingSettings(current.rolling);
-      scene.setSurfaceSounds(surfaceRecords(surfaces));
+      scene.configure(current, surfaceRecords(surfaces));
       for (const bus of SOUND_BUSES) {
         const volume = BUS_VOLUMES[bus];
         scene.setBusGain(bus, volume ? volumes[volume] / 100 : (busVolumes[bus] ?? 1));
@@ -248,8 +243,8 @@ export function createAudioLifecycle(
         () => true,
         () => false,
       );
-      const { surfaces } = controls.read();
-      built = await createAudioScene(created, { materialIds: sounds.materialIds, surfaces: surfaceRecords(surfaces) });
+      const { settings: current, surfaces } = controls.read();
+      built = await createAudioScene(created, sounds.materialIds, current, surfaceRecords(surfaces));
       if (disposed || context !== created) {
         closeGraph(built, created);
         return;
