@@ -153,11 +153,26 @@ export function moveCamera(camera: FlyCamera, motion: Motion) {
 }
 
 /**
+ * Calls `step` each frame with the seconds since the last (a tenth at most), until it answers false or the function
+ * returned stops it.
+ */
+export function eachFrame(step: (seconds: number) => boolean): () => void {
+  let last = performance.now();
+  const run = (time: number) => {
+    const seconds = Math.max(0, Math.min(0.1, (time - last) / 1000));
+    last = time;
+    if (step(seconds)) frame = requestAnimationFrame(run);
+  };
+  let frame = requestAnimationFrame(run);
+  return () => cancelAnimationFrame(frame);
+}
+
+/**
  * The first-person controls. With a mouse: the first button's drag looks round, a double click holds the pointer (Esc
  * lets it go) to look without dragging, W/S move along the view, A/D sideways, E/Q up and down, Shift five times as
  * fast, and the wheel sets the speed (or, in a parallel view, the scale). On a touch screen: one finger on the right
  * half looks round, one on the left half is a stick whose direction and distance from where it touched move the eye,
- * and two fingers moving up or down together raise or lower it. Every movement of the eye goes to `move`, which applies
+ * and more than one only raise or lower it, by how far up or down their middle moves. Every movement of the eye goes to `move`, which applies
  * it; `wheeled` hears a speed or scale the wheel has set, which move nothing.
  */
 export function attachFlyControls(
@@ -169,35 +184,30 @@ export function attachFlyControls(
   const keys = new Set<string>();
   const touches = new Map<number, { x: number; y: number; startX: number; startY: number; role: 'look' | 'stick' }>();
   let dragging: { x: number; y: number } | null = null;
-  let last = 0;
   let running = false;
   const still = { ahead: 0, aside: 0, rise: 0, yaw: 0, pitch: 0 };
   const turn = (dx: number, dy: number) => {
     if (dx || dy) move({ ...still, yaw: dx * LOOK, pitch: dy * LOOK });
   };
 
-  // Each frame while a key is held or the stick is out: the movement over the time since the last.
+  // Each frame while a key is held or a finger is on the stick, which moves the eye while it is the only one.
   const sticks = () => [...touches.values()].filter((touch) => touch.role === 'stick');
-  const frame = (time: number) => {
-    const seconds = Math.min(0.1, (time - last) / 1000);
-    last = time;
+  const step = (seconds: number) => {
     let ahead = (keys.has('w') ? 1 : 0) - (keys.has('s') ? 1 : 0),
       aside = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
     const rise = (keys.has('e') ? 1 : 0) - (keys.has('q') ? 1 : 0);
-    for (const stick of sticks()) {
+    for (const stick of touches.size === 1 ? sticks() : []) {
       ahead -= Math.max(-1, Math.min(1, (stick.y - stick.startY) / STICK_REACH));
       aside += Math.max(-1, Math.min(1, (stick.x - stick.startX) / STICK_REACH));
     }
-    const step = camera.speed * (keys.has('shift') ? FAST : 1) * seconds;
-    if (ahead || aside || rise) move({ ...still, ahead: ahead * step, aside: aside * step, rise: rise * step });
-    running = keys.size > 0 || sticks().length > 0;
-    if (running) requestAnimationFrame(frame);
+    const way = camera.speed * (keys.has('shift') ? FAST : 1) * seconds;
+    if (ahead || aside || rise) move({ ...still, ahead: ahead * way, aside: aside * way, rise: rise * way });
+    return (running = keys.size > 0 || sticks().length > 0);
   };
   const run = () => {
     if (running) return;
     running = true;
-    last = performance.now();
-    requestAnimationFrame(frame);
+    eachFrame(step);
   };
 
   const MOVES = new Set(['w', 'a', 's', 'd', 'e', 'q', 'shift']);
@@ -248,13 +258,15 @@ export function attachFlyControls(
       dy = event.clientY - touch.y;
     touch.x = event.clientX;
     touch.y = event.clientY;
-    // Two fingers together rise and fall: a drag the screen's height is as far as two seconds at the speed.
-    if (touches.size === 2) move({ ...still, rise: (-dy / element.clientHeight) * camera.speed * 2 });
+    // Their middle, moved the screen's height, rises as far as two seconds at the speed.
+    if (touches.size > 1) move({ ...still, rise: (-dy / touches.size / element.clientHeight) * camera.speed * 2 });
     else if (touch.role === 'look') turn(dx, dy);
   });
   const end = (event: PointerEvent) => {
     if (event.pointerType === 'mouse') dragging = null;
-    else touches.delete(event.pointerId);
+    // A finger left alone is a stick from where it is now.
+    else if (touches.delete(event.pointerId))
+      for (const touch of touches.values()) [touch.startX, touch.startY] = [touch.x, touch.y];
   };
   element.addEventListener('pointerup', end);
   element.addEventListener('pointercancel', end);
