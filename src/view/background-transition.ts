@@ -12,7 +12,7 @@ import { lineThinningRanks, newLineCount } from './line-thinning.js';
 import { pixelCentre } from './display-scale.js';
 
 /**
- * A window on a ruler ([Tunnels](../../docs/specifications/content-and-gameplay.md#tunnels)): its picture at its
+ * A window on a ruler ([Tunnels](../../docs/specifications/courses.md#tunnels)): its picture at its
  * environment's knot, whose colored texels are the opening, the background beyond it and the one in force before its
  * knot.
  */

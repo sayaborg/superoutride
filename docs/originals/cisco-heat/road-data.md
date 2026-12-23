@@ -551,7 +551,7 @@ positions a tick; the runners (kinds 0x1C and 0x1D, M 0x296F4), as the car meets
 from the road's centre (M 0x29748), their frames not taken. A tick is 1/30 s (`TICK_SECONDS`). A speed along is taken
   at its speed's reading of a position, 16.2 mm, as its car's own, not at its one scale; where they start, at it.
 - **Its taxis.** A taxi's two records, kinds 0x5A and 0x5B at one position (its front and back halves, descriptors
-  0x56B8 and 0x56C4), are one [crossing car](../../specifications/content-and-gameplay.md#crossing-cars)
+  0x56B8 and 0x56C4), are one [crossing car](../../specifications/courses.md#crossing-cars)
   (`ciscoHeatTaxi`, Stage MO-3): K's 1975 Nova in GM's Bright Yellow (`CHEVROLET_NOVA_1975`, `bright-yellow`; K,
   2026-12-17: the Nova as a yellow taxi, no model of its own), standing about the middle of its two halves' pictures.
   Its routine (M 0x295BA) waits until the car's position passes its record's less 0x2000 (`subi.l`, `cmp.l $f3190`),
@@ -566,7 +566,7 @@ from the road's centre (M 0x29748), their frames not taken. A tick is 1/30 s (`T
 - **Its puddles.** Descriptors 0x55B0 and 0x55BC, puddles on the road of STAGES 1, 4 and 5, stand on their bottom edge
   and meet the car in the original; by K's table they lie on the ground where the original puts them, with no body, so
   that the car passes over them (K, 2026-12-11; [Pictures from the extract](../README.md#pictures-from-the-extract)).
-  They are treads ([Treads](../../specifications/content-and-gameplay.md#treads)): STAGES 1's and 4's pale ones (p122)
+  They are treads ([Treads](../../specifications/courses.md#treads)): STAGES 1's and 4's pale ones (p122)
   WATER, STAGE 5's dark olive ones (p103) OIL. The original meets both alike (M 0x70C6, the table at 0x1305CC + 0x19C0,
   the car's state $28 = 0x20, M 0x18E48): the tire's squeal (0x300) and 0x30E, the car drawn sliding, and a push of 32
   units over 4 frames toward the road's middle, its speed unchanged. The push is a script, not copied; the slide comes

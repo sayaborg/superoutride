@@ -46,7 +46,7 @@ replacement.
 `RunVehicle` holds the admitted vehicle and driving definitions; `createVehicleModel` derives nothing from the
 vehicle's listing. Its reference identity `vehicleSha256` (`runVehicleSha256`, with the surface material catalog it
 drives on) derives from the delivered SHA-256 of the mechanics, driving and material documents.
-[Content and gameplay](content-and-gameplay.md#reference-times-and-clock) owns this cross-product identity.
+[Series and races](series-and-races.md#reference-times-and-clock) owns this cross-product identity.
 
 Three engine values are not derived from the model and decide what the player sees; they are values the author chose,
 each owned by its module, the same for every vehicle, and not tuned by DEV:
@@ -67,7 +67,7 @@ route coordinate; `vehicle-suspension.ts` compiles contact stations and owns the
 stability check; `vehicle-contact.ts` derives and steers contact observations, the tire frame and contact
 force and moment; `suspension-bump-stop.ts` owns the bump stop; `vehicle-model.ts` owns the substep count; and
 `vehicle-physics.ts` runs the update.
-[Content and gameplay](content-and-gameplay.md#recovery) owns recovery outside the mechanical domain.
+[Driving and contact](driving-and-contact.md#recovery) owns recovery outside the mechanical domain.
 
 ## State and integration
 
@@ -117,7 +117,7 @@ N = max(0,springRate*q+damping*qDot)
 Each tire of a contact reads the ground it stands on: a station with a track (`frontTrack`, `rearTrack`) has a left
 and a right tire at its contact plus and minus half the track along the body's right, carried into the route's (s, l)
 through the contact's frame (`s + t·(right·tangent)/J`, `l + t·(right·surfaceRight)`); one without has one tire at
-the contact. A tire stands on the tread lying there, else the ground's material ([Treads](content-and-gameplay.md#treads)).
+the contact. A tire stands on the tread lying there, else the ground's material ([Treads](courses.md#treads)).
 The station's tire law reads the mean of its tires' grip factors and rolling resistances, a tire on no material
 counting zero. A loaded station's tires on a tread push its layer aside: each meets `½ ρ v² w d` against its place's
 velocity over the ground, the part along the ground, applied at its place with the tire forces, in the one wrench
@@ -188,10 +188,10 @@ wheel reaction, gravity and planar quadratic drag for protection and integration
 
 ## Body contact
 
-Vehicle mechanics takes one external force as an input of each update: a world force from outside the vehicle,
-held through the fixed step and integrated in every substep with the vehicle's own forces (velocity before pose). It
-acts at the centre of mass, so it makes no yaw, pitch or roll moment; a held (READY) vehicle ignores it. Physics knows
-neither the other vehicle nor the race: the race computes the force ([Content and gameplay](content-and-gameplay.md#body-contact))
+Vehicle mechanics takes one external force as an input of each update: a world force from outside the vehicle, held
+through the fixed step and integrated in every substep with the vehicle's own forces (velocity before pose). It acts at
+the centre of mass, so it makes no yaw, pitch or roll moment; a held (READY) vehicle ignores it. Physics knows neither
+the other vehicle nor the race: the race computes the force ([Driving and contact](driving-and-contact.md#body-contact))
 and nothing writes velocity, pose or progress to separate vehicles.
 
 The force law (`physics/body-contact.ts`) is a spring-damper on the reduced mass of the two vehicles,
@@ -201,8 +201,8 @@ The force law (`physics/body-contact.ts`) is a spring-damper on the reduced mass
 F = max(0, μ(ω²x + 2ζωv))     ω = 2π × bodyContact.frequencyHertz, ζ = bodyContact.dampingRatio
 ```
 
-`x` is the overlap along the axis and `v` the approach speed along it. It never pulls. Course limits and
-standing objects push by the same law ([Content and gameplay](content-and-gameplay.md#barrier-lines)). On the reduced mass the
+`x` is the overlap along the axis and `v` the approach speed along it. It never pulls. Course limits and standing
+objects push by the same law ([Driving and contact](driving-and-contact.md#barrier-lines)). On the reduced mass the
 relative motion is the oscillator `x'' = −ω²x − 2ζωx'`, so the frequency and damping ratio hold for every pair of
 vehicles, cars and motorcycles alike.
 
@@ -258,11 +258,11 @@ throttle too small to lift the engine above idle; a vehicle let go or braked to 
 0.15 m/s or more, does not recover. READY holds every vehicle without recovery, and an exploding or recovering vehicle
 is let go and braked.
 
-A vehicle does not leave its course: the course limits are closed everywhere, along both sides and across the road at
-a linear course's beginning and at its end (K, 2026-11-12; [Content and gameplay](content-and-gameplay.md#barrier-lines)). A
-vehicle whose centre is nonetheless outside the coordinate domain, which should not happen, recovers the one way in
-that step, its `lastReason` `outside-domain` a record for development, not a condition (the auditor's choice); outside
-the domain recovery queries no surface and counts no stuck steps.
+A vehicle does not leave its course: the course limits are closed everywhere, along both sides and across the road at a
+linear course's beginning and at its end (K, 2026-11-12; [Driving and contact](driving-and-contact.md#barrier-lines)). A
+vehicle whose centre is nonetheless outside the coordinate domain, which should not happen, recovers the one way in that
+step, its `lastReason` `outside-domain` a record for development, not a condition (the auditor's choice); outside the
+domain recovery queries no surface and counts no stuck steps.
 
 No collision shape meets the ground (body contact footprints act only between vehicles, course limits and objects), so
 overturning is judged by pose and height: an inverted body
@@ -273,7 +273,7 @@ therefore reports `overturned`, before it counts as fallen.
 The last safe station is the route s of the latest step that was supported, not inverted and met no condition.
 Recovery clamps the farther of current and last-safe route s to the retained extent, then backs up
 by the policy's backtrack distance within it; from that station the race resolves the place: the lane there, and
-further back behind any vehicle or standing object in the way ([Recovery](content-and-gameplay.md#recovery)). Every
+further back behind any vehicle or standing object in the way ([Recovery](driving-and-contact.md#recovery)). Every
 recovery reconstructs the vehicle at rest, whatever its reason: zero velocity, wheels and engine as at a standing
 start. Reset steps award no crossing credit.
 
@@ -380,7 +380,7 @@ speeds. The powertrain upshifts one gear
 when the rolling RPM's magnitude reaches redline and downshifts one gear when the same rolling speed in the next lower
 ratio would put the engine at or below peak-power RPM, the RPM of the torque curve's point D. Driven wheels that spin,
 rev freely in the air or lock under the brake therefore move no shift. The vehicle's limits model turns its speed into
-engine speed by the same rolling speed ([Drivers](content-and-gameplay.md#drivers)).
+engine speed by the same rolling speed ([Drivers](driving-and-contact.md#drivers)).
 One fixed simulation step performs at most one shift across all mechanics substeps; the ratio change is instantaneous and does not interrupt drive.
 A held vehicle does not shift.
 A driver may hold its gear (the driving input's `holdGear`): while it holds, the powertrain neither upshifts nor
@@ -625,7 +625,7 @@ is the vehicle's, and the driver's rule says how input moves it. A rule is a ref
 (`0 < X <= 1`). The game-wide driving definition's `steeringReference` and `steeringUtilization` are the default rule, the
 player's until it chooses its own ([Browser](browser.md#player-record)); the player drives by its rule only while its
 own input reaches its vehicle. Every planned driver drives by one rule, the centre reference at 100 %, independent of
-its utilization ([Content and gameplay](content-and-gameplay.md#drivers)). The player's rule changes no vehicle identity,
+its utilization ([Driving and contact](driving-and-contact.md#drivers)). The player's rule changes no vehicle identity,
 reference time or pace schedule.
 Wheel slip protection belongs to the same rule, each of its two sides, TCS and MSR (`drive`) and ABS (`brake`), its own
 choice: the player's input drives with the vehicle's `wheelSlip` (its own, else the game-wide default), and every
@@ -753,7 +753,7 @@ observations.
 
 `grounds` holds each tire's ground as its contact found it, one tire's or a track's left and right: its place across
 (`lateral`), its material, its tread and the mass of its tread's layer it pushes aside (`pushedMass`, kg/s,
-[Treads](content-and-gameplay.md#treads)). What a tire throws ([Puffs](puffs.md#throwing)) reads it, so nothing flies
+[Treads](courses.md#treads)). What a tire throws ([Puffs](puffs.md#throwing)) reads it, so nothing flies
 from a ground the tire did not stand on. It is empty while the contact transmits no force.
 
 ## Material, vehicle and driving documents
@@ -763,7 +763,7 @@ This section owns the Surface Material format. `content/materials/surface.json` 
 nonempty `materials` array. Each material has a filename-safe `id`
 (unique in the document), a `gripFactor` from 0.01 to 2 and a `rollingResistance` from 0 to 1, and, for a
 material a tire pushes aside where it lies as a tread, its layer `tread`: a positive `depth` up to 1 m and a positive
-`density` up to 10,000 kg/m³ ([Treads](content-and-gameplay.md#treads)). The ranges (`SURFACE_MATERIAL_RANGES`) hold
+`density` up to 10,000 kg/m³ ([Treads](courses.md#treads)). The ranges (`SURFACE_MATERIAL_RANGES`) hold
 every ground there is, and within them no tire's force leaves the numbers its solver holds.
 The material catalog is the only set of material IDs, and the set is open: IDs are content data, not a
 TypeScript enum, and adding one needs no course or physics code change; the
@@ -867,7 +867,7 @@ finite. The body, the `overallLength` by `overallWidth` rectangle centred on the
 contact stations (`overallLength / 2 >= max(frontAxle, rearAxle)`); its reach is that rectangle's half diagonal. The
 vehicle's footprint is the square of its overall width (`footprint`), centred on its route position and laid along the
 road; it does not turn with the vehicle. Physics does not read the dimensions. The race reads the footprint and
-`overallHeight`, the height of its contact range ([Content and gameplay](content-and-gameplay.md#body-contact)), and
+`overallHeight`, the height of its contact range ([Driving and contact](driving-and-contact.md#body-contact)), and
 nothing in the race reads `overallLength`, which stays the vehicle's recorded size and bounds its reach and stations.
 A body that does not contain both contact stations points to `overallLength`. The compiled vehicle publishes the three
 dimensions and its derived `reach` and `footprint`.
@@ -889,7 +889,7 @@ and `brake` (each applySeconds/releaseSeconds),
 ≤ most ≤ 1 and a positive finite span and response time; `standard` and `traffic`: utilization in (0,1]) and
 `bodyContact`
 (frequencyHertz/dampingRatio, both positive and finite, and barrierFriction, finite and at least 0). `roles` drives no
-vehicle mechanics: drivers read it ([Driver roles](content-and-gameplay.md#driver-roles)). `bodyContact` is the
+vehicle mechanics: drivers read it ([Driver roles](driving-and-contact.md#driver-roles)). `bodyContact` is the
 [body contact](#body-contact) spring-damper. Vehicle models do not carry it: a run reads it once, from the run's driving
 definition, and admits its stability at the race's fixed step. Angles are degrees, traversal times are seconds,
 pressures are bar, inertia is kg m² per litre, and tire, fuel-cut and efficiency values are dimensionless. Require

@@ -349,7 +349,7 @@ says. The items of kind 0 below the road (y −20822) lie wholly below the groun
 ### Weather
 
 What falls is no object (K, 2026-12-16): the items of routines 0x58 (snow), 0x5C (what the wind drives across the road)
-and 0x60 (rain) make stretches of [weather](../../specifications/content-and-gameplay.md#weather)
+and 0x60 (rain) make stretches of [weather](../../specifications/courses.md#weather)
 (`turboOutrunPlacements`, `turbo-outrun-weather`), placed in the [read account](#turbo-outruns-read-account) as
 stretches. Each kind's items, where they come to the car as any object's do, make one stretch from the first to the
 last, two where they lie more than 100 m apart (`WEATHER_GAP`); where two overlap, the shorter holds its positions and
@@ -360,7 +360,7 @@ the road, and whether it drives snow or sand is K's table's, the audit's reading
 in its kind's palette, standing on its bottom edge; rain, as a drop lands, the four frames of its splash at 0x92E4 (a
 long each, a size: 0x25194, 0x2518A, 0x25180, 0x25176), which the original shows within 0x20 of the ground. Where and
 what falls is the original's; how the particles move is the weather's own
-([Weather](../../specifications/content-and-gameplay.md#weather)).
+([Weather](../../specifications/courses.md#weather)).
 
 | Stage                      | Stretch (m into the stage) | Falls | Wind   | Kind | Items |
 | -------------------------- | -------------------------- | ----- | ------ | ---- | ----- |

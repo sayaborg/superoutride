@@ -137,7 +137,7 @@ establish inaccessible GP-specific gear sheets or wing angles.
   0.3 m. These are **game calibration**, one value per kind of vehicle until each is set again.
 - **Brakes.** Steel and carbon identities are body and setup annotations; the game uses authored torque capacities.
 - **Contact.** The Lotus and the M23 alone opt into `contactResponse: "explode"` ([Authored contact
-  response](../specifications/content-and-gameplay.md#authored-contact-response)).
+  response](../specifications/driving-and-contact.md#authored-contact-response)).
 - **Pictures drawn from a shape** (the YZR500, MP4/4, 640 and Lotus). The recipe is the complete shape and color input;
   its fractions, tube radii, number glyphs and palette channels are game design and visual estimates. They have 64 yaw
   directions, by 7 banks over ±60° on the bike, each rendered and none mirrored, in six sizes. Their four palettes are

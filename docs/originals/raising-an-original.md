@@ -118,7 +118,7 @@ Besides what its conversion writes, a raised original holds these in the reposit
 
 - Cut Sections where the original changes stage or sector, and again where its road comes near itself (within its lanes'
   least radius) or its boards pass the format's sprite element bound; check every bound in [Numeric and resource
-  domains](../specifications/content-and-gameplay.md#numeric-and-resource-domains).
+  domains](../specifications/courses.md#numeric-and-resource-domains).
 - Gates: the grids by [The grid](README.md#the-grid); checkpoints, the finish or goal, as the original places them.
 - Write the document by the course format's types, every original's by one part (`course-writing`).
 
@@ -131,7 +131,6 @@ Besides what its conversion writes, a raised original holds these in the reposit
 
 ## 11. Identity and checks
 
-- A course's identity is [Content and
-  gameplay](../specifications/content-and-gameplay.md#compiled-identity-and-project-publication)'s; the checks before
-  handing over are [AGENTS](../../AGENTS.md)'s and the [rules of the originals](README.md#rules-of-the-originals)'
-  (`originals --check`).
+- A course's identity is [Courses](../specifications/courses.md#compiled-identity-and-project-publication)'s; the checks
+  before handing over are [AGENTS](../../AGENTS.md)'s and the [rules of the
+  originals](README.md#rules-of-the-originals)' (`originals --check`).

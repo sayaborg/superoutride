@@ -51,7 +51,7 @@ export interface CourseAppearance {
     readonly name: string;
     readonly background: CourseBackground;
     /**
-     * Its window at its knot ([Tunnels](../../docs/specifications/content-and-gameplay.md#tunnels)): its face's opening
+     * Its window at its knot ([Tunnels](../../docs/specifications/courses.md#tunnels)): its face's opening
      * as a picture (`openingPicture`), whose colored texels are the opening, at its lateral and height above the road;
      * null for none.
      */
@@ -82,7 +82,7 @@ export interface CourseAppearance {
   /** Each of the Section's crossing cars' color of its vehicle, in the crossings' order. */
   readonly crossingPalettes: readonly string[];
   /**
-   * Each weather stretch's particle ([Weather](../../docs/specifications/content-and-gameplay.md#weather)): its
+   * Each weather stretch's particle ([Weather](../../docs/specifications/courses.md#weather)): its
    * pictures in its palette, the first as it falls and any after it in turn as it lands.
    */
   readonly weather: readonly {

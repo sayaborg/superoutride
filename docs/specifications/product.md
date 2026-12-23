@@ -69,7 +69,7 @@ there is no unlocking, currency or progression.
 ## 3. Run rules
 
 A run combines these rule components. Recovery and timing mechanics are common to all
-runs ([Content and gameplay](content-and-gameplay.md) owns their definitions).
+runs ([Series and races](series-and-races.md) owns their definitions).
 
 | Component          | Values                                                                      |
 | ------------------ | --------------------------------------------------------------------------- |
@@ -113,7 +113,7 @@ that vehicle on the class's course and route, multiplied by the class's time mar
 **Rival pace.** Rivals drive vehicles about as able as the player's, so no rival follows a schedule (K,
 2026-11-12). A rival drives a little harder behind the player and a little easier ahead of it, following the player
 slowly, within its own vehicle's limits and at its vehicle's whole speed on a straight; every class's rivals
-drive alike ([Rival utilization](content-and-gameplay.md#rival-utilization)). No vehicle's mechanics change. The
+drive alike ([Rival utilization](driving-and-contact.md#rival-utilization)). No vehicle's mechanics change. The
 difference is visible driving, not a hidden correction.
 
 **Traffic** vehicles are not competitors: they take no rank and have no part in records.
@@ -160,9 +160,9 @@ player choosing the course after the class:
 | CHASE + TRAFFIC | one                                 | yes     | as CHASE                                  |
 
 Every class runs 3 laps, at most the course's most, and a course without laps once: laps are the class's, not the
-course's. Rivals and traffic are all the player's own vehicle, their colors drawn by the run's seed; the classes name
-no vehicle. Traffic is at 80 km/h (K, 2026-11-19), as much in view as a series' ([Traffic](content-and-gameplay.md#traffic)). There is no clock, and
-FREE PLAY records nothing.
+course's. Rivals and traffic are all the player's own vehicle, their colors drawn by the run's seed; the classes name no
+vehicle. Traffic is at 80 km/h (K, 2026-11-19), as much in view as a series'
+([Traffic](driving-and-contact.md#traffic)). There is no clock, and FREE PLAY records nothing.
 
 ## 5. Series
 
@@ -205,9 +205,9 @@ WEC LE MANS 24's set is `weclemana`, its version 2.00, a clone of `wecleman` (K,
 out in Japan in 1988. TOP SPEED's courses are its four roads, TOP SPEED A to D, each keeping to its word's side at every
 fork ([its courses](../originals/top-speed/road-data.md#its-course-tables)); its series is made (K, 2026-11-27), the RX-7
 Turbo II of 1987 alone through the original's traffic, without its nitro ([its
-series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s series is made for now, provisional (K, 2026-11-27 and
+series](series-and-races.md#series-documents)). CHASE H.Q.'s series is made for now, provisional (K, 2026-11-27 and
 2026-11-28): the 928 S4 of 1987 in black chases each stage's car from a CHASE start, with none of the original's clock,
-turbo, beacon or ramming ([its series](content-and-gameplay.md#series-documents)). CHASE H.Q.'s courses are one a stage,
+turbo, beacon or ramming ([its series](series-and-races.md#series-documents)). CHASE H.Q.'s courses are one a stage,
 on the road the stage's arrow names where the original fixes it (stage 1 right, stage 3 left) and on K's side where the
 original chooses at random (stages 2 and 4 left, stage 5 right; K, 2026-12-02), each to its goal 10 km beyond its start
 (K, 2026-12-03); its other five courses serve the game's own series (K, 2026-11-05). BIG RUN's are its six stages ([its
@@ -242,7 +242,8 @@ where every class of the series has the same; each class also has its time margi
   each stage's head a road joins, bringing a rival who drives with the player until the stage's fork parts them, after
   the manner of a series with one rival a stage, and at the last stage every rival comes back to drive to the goal
   together. It runs OUTRUN's roads; its traffic is OUTRUN's lanes' cars with European motorcycles among them ([its
-  series](content-and-gameplay.md#series-documents)). It stands on its own picture (K, 2026-12-20) and borrows OUTRUN's title track for now.
+  series](series-and-races.md#series-documents)). It stands on its own picture (K, 2026-12-20) and borrows OUTRUN's
+  title track for now.
 - **GHOST RIDERS** (K, 2026-12-01; named by its way of playing, 2026-12-19) is sixteen road motorcycles of the 1980s,
   four each of four, racing through very dense traffic on the open roads of TURBO OUTRUN, OUTRUN, TOP SPEED and CHASE
   H.Q. (K, 2026-12-19; not CISCO HEAT's streets), as riders filter between the cars of an open road. It borrows
@@ -462,7 +463,7 @@ The lower row, from the left:
 There are no labels and no shift light. Text and HUD parts use one original font of 8×8 tiles (uppercase and lowercase
 letters, digits and symbols) in the same indexed format as sprites and backgrounds: 15 colors and transparency per
 palette, one palette per tile. Where a course's roads part, the Section's `parting` says which side its road takes
-([Section gates](content-and-gameplay.md#section-gates-and-run-settings)), and the HUD shows it from the gate before
+([Section gates](courses.md#section-gates-and-run-settings)), and the HUD shows it from the gate before
 (the start, before the first) to where the roads part (a proposal K decides on Pages); a course with none shows none.
 DEV UI stays separate from the HUD.
 
@@ -609,10 +610,10 @@ is always a named operation an author chooses. Cleaning operations and a list of
 
 ## 16. Ground
 
-Ground is an ordered list of colored Strips covering the whole plane,
-including open outer sides. Later Strips replace earlier colors or erase them to transparency. Transparent
-areas reveal the background below as well as above the horizon. Material and color can be authored independently on the same Strip. [Content and gameplay](content-and-gameplay.md#strips)
-owns authoring; [Architecture](architecture.md#strip-rendering) owns how a pixel reads them.
+Ground is an ordered list of colored Strips covering the whole plane, including open outer sides. Later Strips replace
+earlier colors or erase them to transparency. Transparent areas reveal the background below as well as above the
+horizon. Material and color can be authored independently on the same Strip. [Courses](courses.md#strips) owns
+authoring; [Architecture](architecture.md#strip-rendering) owns how a pixel reads them.
 
 Every pixel of the ground shows the point its centre meets, as the rendering contract linked above defines;
 there is no display setting for it. Ground contains no image assets;

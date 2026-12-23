@@ -60,7 +60,7 @@ export const spriteElement = (sprite: {
     readonly up: number;
     readonly between?: readonly [number, number];
   };
-  /** A lying thing a tire treads: its layer's material ([Treads](../../../docs/specifications/content-and-gameplay.md#treads)). */
+  /** A lying thing a tire treads: its layer's material ([Treads](../../../docs/specifications/courses.md#treads)). */
   readonly tread?: string;
 }): SpriteDocument => ({
   kind: 'sprite',

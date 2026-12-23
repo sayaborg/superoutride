@@ -3,7 +3,7 @@ import type { CompiledCoursePosition } from './course-geometry.js';
 import { requireCourse } from './course-diagnostics.js';
 
 /**
- * A weather stretch of a Section ([Weather](../../docs/specifications/content-and-gameplay.md#weather)): stations
+ * A weather stretch of a Section ([Weather](../../docs/specifications/courses.md#weather)): stations
  * `[start, end)`, what falls there and the wind.
  */
 export interface CourseWeather {

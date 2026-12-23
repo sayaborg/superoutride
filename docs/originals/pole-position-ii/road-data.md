@@ -141,7 +141,7 @@ rounds, which leaves it unsolved. SUZUKA crosses itself at one height where its 
 does (at 2,441 m and 4,824 m from its line, about 98° apart): the
 passage crossed is not drawn from the other, the route drawing its own Sections in turn, and vehicles on the two
 passages do not touch, for vehicles meet by their stations along the route ([Body
-contact](../../specifications/content-and-gameplay.md#body-contact)).
+contact](../../specifications/driving-and-contact.md#body-contact)).
 
 ### Its models
 
@@ -309,7 +309,7 @@ ahead of the grid's first slot, where a run alone starts: 62.0 m to 62.4 m from 
 The player's car's explosion is read from the second program (`pole-position-ii-explosion`) as a script of frames, its
 fireball's and debris' pictures and the debris' rule (K, 2026-11-08). It is every vehicle's in this game, so
 `npm run contact-explosion` writes it, not the courses' conversion ([Authored contact
-response](../../specifications/content-and-gameplay.md#authored-contact-response)):
+response](../../specifications/driving-and-contact.md#authored-contact-response)):
 
 - **Its car.** A contact makes the car's object, $8C60, kind 4 and clears the frames' count $8C7C (0x2300 with a
   rival, 0x23C2 with a board, the first program's 0x1296), leaving $8C7E, the picture drawn, as it was. The car stands

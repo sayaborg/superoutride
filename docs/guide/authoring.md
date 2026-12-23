@@ -44,19 +44,19 @@ command stopped part way is run again the same way ([Reading and writing `conten
 A course made by hand, as TSUKUBA is. An original's course is never written by hand: its conversion
 [raises it again](../originals/README.md#raising-the-originals-again).
 
-1. **Its document**, `content/courses/<id>.course.json` ([CourseDocument](../specifications/content-and-gameplay.md#coursedocument)): its
-   Sections in the order they are driven, begun from another course's document or by hand. [The course
+1. **Its document**, `content/courses/<id>.course.json` ([CourseDocument](../specifications/courses.md#coursedocument)):
+   its Sections in the order they are driven, begun from another course's document or by hand. [The course
    commands](development.md#course-commands) edit it, check it alone, draw a frame of it (`render`) and list what to
    clean (`findings`).
 2. **Its images**, by name: one that is there, shared, or one of its own from a source and recipe under
    `content/sprite-sources/` ([Sprite operations](../specifications/image-assets.md#sprite-operations)). A name ending `-mirrored` is the
    reflection made with the image it reflects, never a source's.
-3. **Its name and description**, its entry in the [course texts](../specifications/content-and-gameplay.md#course-texts).
-4. **Its music**, if it has its own, a [course-sound document](../specifications/content-and-gameplay.md#course-sounds).
+3. **Its name and description**, its entry in the [course texts](../specifications/courses.md#course-texts).
+4. **Its music**, if it has its own, a [course-sound document](../specifications/courses.md#course-sounds).
 5. **A class that runs it** in `courses` ([A series](#a-series)). FREE PLAY drives any course.
 
-**Measured:** its racing lines, and its reference times where a class with a clock runs it. A later change measures
-them again only where [what a run reads](../specifications/content-and-gameplay.md#compiled-identity-and-project-publication) changes: the
+**Measured:** its racing lines, and its reference times where a class with a clock runs it. A later change measures them
+again only where [what a run reads](../specifications/courses.md#compiled-identity-and-project-publication) changes: the
 road, a limit, a material or a solid object, and never a color or what is only drawn.
 
 **Tried:** the course viewer shows its structure from any angle; the game, any class or FREE PLAY on it.
@@ -81,8 +81,8 @@ listing names by that vehicle's ID, and nothing is copied:
    set the listing names, of K's model or of shapes
    ([What each set is made from](../specifications/image-assets.md#what-each-set-is-made-from)). Its check sheet shows the set.
 4. **A class that has it** among its `vehicles`, in its `entries` or in its `traffic` ([A series](#a-series)). A vehicle
-   no longer and no wider than its form's grid body can be driven ([Run setup](../specifications/content-and-gameplay.md#run-setup)); a
-   larger one is traffic alone.
+   no longer and no wider than its form's grid body can be driven ([Run
+   setup](../specifications/series-and-races.md#run-setup)); a larger one is traffic alone.
 
 **Measured:** its engine loudness, and the racing lines and reference times of the classes that time with it. Its base's
 change measures a tune again too. A color, a name or a picture measures nothing.
@@ -112,16 +112,17 @@ Pictures are shared by name, so a change shows wherever the name is placed.
   [without a recipe](../specifications/image-assets.md#what-each-set-is-made-from), a set of a model without its branch, and a course
   image without a source under `content/sprite-sources/`.
 
-**Measured:** nothing, unless [a run reads it](../specifications/content-and-gameplay.md#compiled-identity-and-project-publication): a
-solid object's size, or a tread's texels lying on the road.
+**Measured:** nothing, unless [a run reads it](../specifications/courses.md#compiled-identity-and-project-publication):
+a solid object's size, or a tread's texels lying on the road.
 
 ## A series
 
-1. **Its document**, `content/series/<id>.series.json` ([Series documents](../specifications/content-and-gameplay.md#series-documents)):
-   its classes, each with its courses, vehicles, field, traffic and clock.
-2. **Its place in SELECT SERIES**, its ID in `content/front-end/selection.json`
-   ([Front end selection document](../specifications/content-and-gameplay.md#front-end-selection-document)). A series with `dev` true is
-   not listed there and shows with `dev=1` alone.
+1. **Its document**, `content/series/<id>.series.json` ([Series
+   documents](../specifications/series-and-races.md#series-documents)): its classes, each with its courses, vehicles,
+   field, traffic and clock.
+2. **Its place in SELECT SERIES**, its ID in `content/front-end/selection.json` ([Front end selection
+   document](../specifications/series-and-races.md#front-end-selection-document)). A series with `dev` true is not
+   listed there and shows with `dev=1` alone.
 3. **Its picture and track**, by name: a [screen picture](../specifications/image-assets.md#screen-pictures), or null to stand in the main
    world, and a delivered music track, or null for silence.
 

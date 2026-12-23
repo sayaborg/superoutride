@@ -126,11 +126,11 @@ The full driving source document participates in vehicle identity for reference 
 A driver's utilization is the fraction of its tires' friction ellipses it plans to use, with no other factor: it scales
 the lateral and longitudinal semi-axes of every axle alike, and the brake torques, so it acts on cornering, braking and
 acceleration alike; at 1 the plan corners at the limit itself (K, 2026-11-12). It plans speed alone: a planned driver steers by its driving style's one rule, a grip driver by CENTER at
-100 % ([Drivers](content-and-gameplay.md#drivers)), and a drift driver plans the corners it drifts on its tires' sliding
-force ([Drift style](content-and-gameplay.md#drift-style)). A vehicle's speed cap
+100 % ([Drivers](driving-and-contact.md#drivers)), and a drift driver plans the corners it drifts on its tires' sliding
+force ([Drift style](driving-and-contact.md#drift-style)). A vehicle's speed cap
 is its steady speed on a level straight of unit grip without rolling resistance, at full utilization.
 
-The roles' utilizations are the driving definition's `roles` ([Driver roles](content-and-gameplay.md#driver-roles)):
+The roles' utilizations are the driving definition's `roles` ([Driver roles](driving-and-contact.md#driver-roles)):
 a rival's (`roles.rival`) is 0.85 with the player (`utilization`), 0.70 a span of 200 m ahead (`leastUtilization`,
 `spanMeters`) and 0.98 a span behind (`mostUtilization`), followed with a time constant of 6.0 s (`responseSeconds`),
 values of the file alone, since a run DEV tunes has no rivals; the standard driver's is 0.90 (`roles.standard`) and
@@ -140,10 +140,10 @@ A driver stops 2 m before a terminal (`PLANNED_DRIVER.terminalClearance`).
 
 A driver's rules are two. The driving rule is how a vehicle drives by itself: planning, pedals, steering, stopping, the
 safety net and replanning. `PLANNED_DRIVER` holds its values and nothing else. Its way is how it drives with the others
-([The way](content-and-gameplay.md#the-way)), whose values are [`WAY`](../../src/race/way.ts); it hands the driver an end
+([The way](driving-and-contact.md#the-way)), whose values are [`WAY`](../../src/race/way.ts); it hands the driver an end
 of its plan.
 
-`DRIFT_DRIVER.version` identifies the drift style ([Drift style](content-and-gameplay.md#drift-style)): its values
+`DRIFT_DRIVER.version` identifies the drift style ([Drift style](driving-and-contact.md#drift-style)): its values
 ([`DRIFT_DRIVER`](../../src/race/drift-driving.ts)) and the drift law that reads them, apart from the planned driver's,
 whose plan and path following it shares. It rises by one with every change that alters a drift driver's input for the
 same vehicle state and observations, and with every field added to or removed from the record. It is 9: two forces solved every step in place of phases (Stage AW-3). No reference run drives the drift style. Its values are author values, each one's meaning written beside
@@ -405,7 +405,7 @@ load over 1.3 m (TESTAROSSA's rear rolling on DIRT, 0.08 × 9.6 kN, loses about 
 30 m/s throws about 20 puffs a second on any soft ground, and a slide adds its sliding work. A bump stop that takes 2 kJ
 (a 1.5 t body landing about 1.6 m/s faster than its suspension can take) throws one spark.
 
-Per surface material, the mass per puff of the layer a tire pushes aside on a tread ([Treads](content-and-gameplay.md#treads)),
+Per surface material, the mass per puff of the layer a tire pushes aside on a tread ([Treads](courses.md#treads)),
 provisional: a rear tire on a tread at 30 m/s pushes aside `ρ w d v` (with the depths below: WATER 75 kg/s, SAND
 240 kg/s, SNOW 112.5 kg/s, DIRT 112.5 kg/s, OIL 13.5 kg/s), so these throw about 30 puffs a second a tire (OIL,
 as thin as it lies, about 5), more than the ground's own
@@ -423,7 +423,7 @@ rolling throws (about 10 a tire), as a tread should (K, 2026-12-18: more than th
 
 ## Treads
 
-A tread's layer ([Treads](content-and-gameplay.md#treads)) is its material's (`tread` in the
+A tread's layer ([Treads](courses.md#treads)) is its material's (`tread` in the
 [material catalog](../../content/materials/surface.json)), one per material; every depth is provisional, for K to set
 with DEV's PUFFS group (仮の値、K が DEV で決める), and a material not listed has no layer. The width a tire pushes it
 aside over is one value for every tire, `TREAD_TIRE_WIDTH` 0.25 m (the vehicles' data have no tire width), provisional.
@@ -447,7 +447,7 @@ about 3 m/s² while they are on it.
 
 ## Weather
 
-The [weather](content-and-gameplay.md#weather)'s particles move by these values (`WEATHER_MOTION`, `WEATHER_VOLUME`,
+The [weather](courses.md#weather)'s particles move by these values (`WEATHER_MOTION`, `WEATHER_VOLUME`,
 `PER_THOUSAND_CUBIC_METRES` in [weather.ts](../../src/view/weather.ts)), one set for every course; no original's or stage's own. A fall speed with a
 source is physics; how many, how near and how fast across are the original's; the rest is provisional, for K to set in
 DEV.

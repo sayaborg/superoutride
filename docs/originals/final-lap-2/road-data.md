@@ -205,7 +205,7 @@ starts reach that meets the rule, its starts' sums in order of their departures;
 scales fell to the least the procedure solves, reach no lap that closes. JAPAN crosses itself where its model does (at
 2,644 m and 4,993 m, about 115° apart): the passage crossed is not drawn from the other, the route drawing its own
 Sections in turn, and vehicles on the two passages do not touch, for vehicles meet by their stations along the route
-([Body contact](../../specifications/content-and-gameplay.md#body-contact)).
+([Body contact](../../specifications/driving-and-contact.md#body-contact)).
 
 ### Its models
 

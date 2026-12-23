@@ -1,6 +1,6 @@
 /**
  * The contact explosion every vehicle plays ([Authored contact
- * response](../../../docs/specifications/content-and-gameplay.md#authored-contact-response)), made alone: its script
+ * response](../../../docs/specifications/driving-and-contact.md#authored-contact-response)), made alone: its script
  * and pictures POLE POSITION II's, from its ROMs, and its sound this game's own, synthesized.
  */
 import { SPRITE_SOURCE_TEXELS_PER_METER } from '../../../src/image/sprite.js';

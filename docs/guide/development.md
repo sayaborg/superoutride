@@ -40,18 +40,17 @@ The commands stand in four works, as `package.json` lists them.
 
 ### Driving scenarios
 
-`tests/scenarios/race.test.mjs` and `driving.test.mjs` define the scenarios, by course, on the product course
-TSUKUBA; `driving-harness.mjs` assembles the same scene, race,
-vehicle physics, route readers, camera and rival sprite rendering as the browser, and prepares each run from a request
-through the browser's path (`prepareRun`: the run admission, the products it needs from delivery, and resolution).
-The player is driven by the product's driver: an advance without input hands the player to its run driver, the standard
-driver ([Driver roles](../specifications/content-and-gameplay.md#driver-roles)), which plans and goes its way by the drivers'
-rules. Policies that need other inputs script them: the course limit and broadside policies hold pedals and steering.
-The harness drives a run alone; what a run shows is its observers' (`driving-observers.mjs`, and a policy's own in
+`tests/scenarios/race.test.mjs` and `driving.test.mjs` define the scenarios, by course, on the product course TSUKUBA;
+`driving-harness.mjs` assembles the same scene, race, vehicle physics, route readers, camera and rival sprite rendering
+as the browser, and prepares each run from a request through the browser's path (`prepareRun`: the run admission, the
+products it needs from delivery, and resolution). The player is driven by the product's driver: an advance without input
+hands the player to its run driver, the standard driver ([Driver
+roles](../specifications/driving-and-contact.md#driver-roles)), which plans and goes its way by the drivers' rules.
+Policies that need other inputs script them: the course limit and broadside policies hold pedals and steering. The
+harness drives a run alone; what a run shows is its observers' (`driving-observers.mjs`, and a policy's own in
 `driving-policies.mjs`), each reading every step and judging the run at its end, so a new check is one more observer.
-`npm test` runs them on every
-CI build. After `npm run build`, use `npm run test:scenarios` alone. The Node test runner reports total wall time and
-per-scenario times; these are observations, not timing gates.
+`npm test` runs them on every CI build. After `npm run build`, use `npm run test:scenarios` alone. The Node test runner
+reports total wall time and per-scenario times; these are observations, not timing gates.
 
 Each scenario runs twice at the browser's fixed 1/60-second step and compares a digest of every
 step's vehicle, recovery, progress and camera states plus outcome evidence. No pixel baselines or
@@ -146,7 +145,7 @@ The course commands read a course document through the authoring core and need n
 they answer in seconds and check that course alone; the build checks what names it. The document stands in for the
 content course of its file name in the place that course lies (or joins the content under `content/courses/`), and its
 images are read from `--images` (by default the `images` directory beside its directory), then from the place each lies
-in ([Geometry and reference records](../specifications/content-and-gameplay.md#geometry-and-reference-records)).
+in ([Geometry and reference records](../specifications/courses.md#geometry-and-reference-records)).
 
 ```sh
 npm run course -- compile content/courses/tsukuba.course.json
@@ -159,44 +158,41 @@ npm run course -- unbind content/courses/tsukuba.course.json --lateral /sections
 npm run course -- remove-knots content/courses/tsukuba.course.json --section sector-1 --tolerance 0 --apply all --out /tmp/tsukuba.course.json
 ```
 
-`compile` reports the compiled course: its identity, type, entry Section, Sections and ground metrics.
-`structure` prints the document's form as JSON
-([Course authoring operations](../specifications/content-and-gameplay.md#course-authoring-operations)), read alone without compiling
-the content, so a document that does not compile still shows; `--section` keeps one Section.
-`set`, `move`, `add-plan`, `remove-plan` and `normalize` make the
-[edits that keep form](../specifications/content-and-gameplay.md#course-authoring-operations) on the document as saved (`--values` takes
-`/pointer=number` pairs, `--element` an element's Pointer, `--section` a Section's; `add-plan` takes `--index`,
-`--kind` straight or arc, `--length` and an arc's `--radius` and `--turn`), and the lane edits `add-lane` (`--section`,
-`--index`, `--kind` lane or median, `--width`), `remove-lane` and `remove-width` (`--element`), `move-lane`
-(`--element`, `--step` −1 or 1), `center-lane` (`--section`, `--lane`) and `taper` (`--element`, `--start`, `--end`,
-`--width`) print the changed values, and with `--out` write the edited document in the saved layout: to a file to look
-at, as above, or to the course itself. A Pointer that is not one (its first `/` left out) is refused before anything is
-read into it.
-`explode` (`--repeat`), `combine` (`--elements` as comma-separated Pointers, `--tolerance`), `bind`
-(`--lateral` as the lateral's Pointer, `--boundary`, or `--lane` and `--side` for a lane's line), and `unbind` (`--lateral`) make
-the [operations that change form](../specifications/content-and-gameplay.md#course-authoring-operations), printing the shift with the
-changed values.
-`round` (`--step`, `--values` from `length,radius,offset,lateral,width,height,curveLength,every`), `remove-knots`
-(`--tolerance`, default 0), `join` (`--tolerance`, default 0.1 m) and `merge` (`--color-tolerance`, default 0) run the [cleaning operations](../specifications/content-and-gameplay.md#course-authoring-operations) over the course or
-a scope (`--section` id or `--elements` Pointers, and `--kinds`): they print the candidates, and `--apply all` or
-`--apply id,...` applies the chosen ones as one edit, printing the shift, whether it is exact or measured at points
-(`exact`), and each changed Section's centreline shift and length change. An id that is no candidate applies nothing.
-`same` prints the colours, reference groups and absolute values written alike, with their counts.
-`findings` prints the course's [findings](../specifications/content-and-gameplay.md#course-authoring-operations) and their counts by
-kind (`--step`, default 0.001 m; `--tolerance`, default 0.1 m; `--color-tolerance`, default 1); findings never make
-it fail.
-`report` and `render` write what two core functions in
-[`course-views.ts`](../../tools/authoring/course-views.ts) return from the compiled course: `courseReport` (a Section's
-plan position, curvature, height and Boundary positions at regular (`regularStations`, as a sequence of frames) and knot stations, its sprites, environments and
-plan segments) and `createCourseFrameRenderer` (the game's logical frame in RGB555 through the shared product scene,
-a vehicle at rest at `s` and `l`). The commands add the JSON, text and SVG files and the PNG, a sequence's frames numbered from `0000.png` in a directory
-that holds no other sequence's; reports and preview
-images are disposable outputs.
+`compile` reports the compiled course: its identity, type, entry Section, Sections and ground metrics. `structure`
+prints the document's form as JSON ([Course authoring
+operations](../specifications/courses.md#course-authoring-operations)), read alone without compiling the content, so a
+document that does not compile still shows; `--section` keeps one Section. `set`, `move`, `add-plan`, `remove-plan` and
+`normalize` make the [edits that keep form](../specifications/courses.md#course-authoring-operations) on the document as
+saved (`--values` takes `/pointer=number` pairs, `--element` an element's Pointer, `--section` a Section's; `add-plan`
+takes `--index`, `--kind` straight or arc, `--length` and an arc's `--radius` and `--turn`), and the lane edits
+`add-lane` (`--section`, `--index`, `--kind` lane or median, `--width`), `remove-lane` and `remove-width` (`--element`),
+`move-lane` (`--element`, `--step` −1 or 1), `center-lane` (`--section`, `--lane`) and `taper` (`--element`, `--start`,
+`--end`, `--width`) print the changed values, and with `--out` write the edited document in the saved layout: to a file
+to look at, as above, or to the course itself. A Pointer that is not one (its first `/` left out) is refused before
+anything is read into it. `explode` (`--repeat`), `combine` (`--elements` as comma-separated Pointers, `--tolerance`),
+`bind` (`--lateral` as the lateral's Pointer, `--boundary`, or `--lane` and `--side` for a lane's line), and `unbind`
+(`--lateral`) make the [operations that change form](../specifications/courses.md#course-authoring-operations), printing
+the shift with the changed values. `round` (`--step`, `--values` from
+`length,radius,offset,lateral,width,height,curveLength,every`), `remove-knots` (`--tolerance`, default 0), `join`
+(`--tolerance`, default 0.1 m) and `merge` (`--color-tolerance`, default 0) run the [cleaning
+operations](../specifications/courses.md#course-authoring-operations) over the course or a scope (`--section` id or
+`--elements` Pointers, and `--kinds`): they print the candidates, and `--apply all` or `--apply id,...` applies the
+chosen ones as one edit, printing the shift, whether it is exact or measured at points (`exact`), and each changed
+Section's centreline shift and length change. An id that is no candidate applies nothing. `same` prints the colours,
+reference groups and absolute values written alike, with their counts. `findings` prints the course's
+[findings](../specifications/courses.md#course-authoring-operations) and their counts by kind (`--step`, default 0.001
+m; `--tolerance`, default 0.1 m; `--color-tolerance`, default 1); findings never make it fail. `report` and `render`
+write what two core functions in [`course-views.ts`](../../tools/authoring/course-views.ts) return from the compiled
+course: `courseReport` (a Section's plan position, curvature, height and Boundary positions at regular
+(`regularStations`, as a sequence of frames) and knot stations, its sprites, environments and plan segments) and
+`createCourseFrameRenderer` (the game's logical frame in RGB555 through the shared product scene, a vehicle at rest at
+`s` and `l`). The commands add the JSON, text and SVG files and the PNG, a sequence's frames numbered from `0000.png` in
+a directory that holds no other sequence's; reports and preview images are disposable outputs.
 
 ### Measured products
 
-The measurement tool writes the [measured products](../specifications/content-and-gameplay.md#measured-products) under `content/measured/`
-from the content compiled by the authoring core; it never reads `dist/`:
+The measurement tool writes the [measured products](../specifications/series-and-races.md#measured-products) under
+`content/measured/` from the content compiled by the authoring core; it never reads `dist/`:
 
 ```sh
 npm run measure -- generate
@@ -205,20 +201,20 @@ npm run measure -- compare
 npm run measure -- trace --course tsukuba --vehicle TESTAROSSA --out /tmp/reference.json
 ```
 
-`generate` does what the [measurement plan](../specifications/content-and-gameplay.md#measured-products) says of each saved file: it
-solves the racing lines to be solved first, since the reference runs drive them, then measures the reference times and
-engine loudness due, rebuilds the files whose current values are saved otherwise, and removes those nothing owns. It
-prints what it measured and what it wrote, counted apart (`summary`: a file may be rewritten with nothing measured), each
-file it did not keep with the plan's answer, field and reason (`products`), and each changed
-time by gate and lap (`before` and `after`; `before` is null where nothing saved compares). Run again, it writes nothing. `regenerate` measures and writes everything. `compare`
-measures everything, writes nothing, and fails listing the files that would change; CI does not run it. `trace` writes
-one reference run of a course a class runs (route index and laps optional; laps default to
-the course's most, as the measured runs') to a disposable file. Vehicles are measured in parallel on up to four workers, each vehicle's reference runs and
-engine loudness on one. The measurement itself
-is free of Node: the plan in [`tools/authoring/measurement-plan.ts`](../../tools/authoring/measurement-plan.ts), the jobs
-and the files they make in [`tools/authoring/measure.ts`](../../tools/authoring/measure.ts); the tool starts the
-workers and writes the files. A worker compiles from the files the plan read and stops when one has changed
-since (`storeAsRecorded`), so one run measures one content.
+`generate` does what the [measurement plan](../specifications/series-and-races.md#measured-products) says of each saved
+file: it solves the racing lines to be solved first, since the reference runs drive them, then measures the reference
+times and engine loudness due, rebuilds the files whose current values are saved otherwise, and removes those nothing
+owns. It prints what it measured and what it wrote, counted apart (`summary`: a file may be rewritten with nothing
+measured), each file it did not keep with the plan's answer, field and reason (`products`), and each changed time by
+gate and lap (`before` and `after`; `before` is null where nothing saved compares). Run again, it writes nothing.
+`regenerate` measures and writes everything. `compare` measures everything, writes nothing, and fails listing the files
+that would change; CI does not run it. `trace` writes one reference run of a course a class runs (route index and laps
+optional; laps default to the course's most, as the measured runs') to a disposable file. Vehicles are measured in
+parallel on up to four workers, each vehicle's reference runs and engine loudness on one. The measurement itself is free
+of Node: the plan in [`tools/authoring/measurement-plan.ts`](../../tools/authoring/measurement-plan.ts), the jobs and
+the files they make in [`tools/authoring/measure.ts`](../../tools/authoring/measure.ts); the tool starts the workers and
+writes the files. A worker compiles from the files the plan read and stops when one has changed since
+(`storeAsRecorded`), so one run measures one content.
 
 ### Browser tool
 
@@ -575,35 +571,35 @@ which nothing reads. The build admits the saved pictures and draws nothing.
 The road data tool raises the originals' courses from their program ROMs ([Original road data](../originals/README.md)).
 It runs as `npm run road-data -- <command>`: each conversion's command, `<original>-course`, made from the register of
 the originals (`originals-register`, each original's ROM source and conversion), `originals` and `account`
-(`originals-commands`), OUTRUN's local originals (`outrun-sounds`) and the contact explosion (`contact-explosion`,
-as `npm run contact-explosion`); what its commands share is
-`road-data-commands`'. The research on the ROMs (dumps, tick runs, the grades' pieces solved) is the
-[research tool](#research-tools)'s, which reads the ROMs the same way. Both tools run on the Node version `package.json`'s `engines` names alone and otherwise stops before anything else, naming
+(`originals-commands`), OUTRUN's local originals (`outrun-sounds`) and the contact explosion (`contact-explosion`, as
+`npm run contact-explosion`); what its commands share is `road-data-commands`'. The research on the ROMs (dumps, tick
+runs, the grades' pieces solved) is the [research tool](#research-tools)'s, which reads the ROMs the same way. Both
+tools run on the Node version `package.json`'s `engines` names alone and otherwise stops before anything else, naming
 both: another version may differ in a result's last digit and fail a check as if the ROMs differed. Each original's
 `-rom` module names where its ROMs come from once (`RomSource`): MAME's sets it is read from and its directory under
 `reference-media/`. One rule finds every zip: a set's zip is `reference-media/<original>/rom/<set>.zip` ([the
-originals](../originals/README.md#the-originals)), unless its option, `--<set>-zip`, names another file, in every command
-that reads that set
-(`readSource`). A zip missing, unreadable or broken is refused naming the original, the set and the file. The tool
-writes dumps under `rom-data/` beside the zips, which Git ignores, and what it raises from the ROMs under the
-originals' place, `content/originals/` ([Geometry and reference records](../specifications/content-and-gameplay.md#geometry-and-reference-records)).
-Every command finds each ROM of a set by its CRC-32 and size, whatever the zip names it,
-and refuses a set missing one ([Rules of the originals](../originals/README.md#rules-of-the-originals)). The ROM
-reading takes bytes and reads no file: a zip's files (`readZip`, inflated by the platform's `DecompressionStream`, checked
-by the one CRC-32), a set from its zips (`RomSet`), each original's programs and images (its `-rom` module) and
-ENDURO RACER's sprite sizes and palettes (`enduro-racer-sprites`). The commands alone read the zips' files (`readSource`). Each command
-declares the options it takes, flags and options taking a value, and refuses, naming it, an option it does not take, one
-given twice, an option's missing value and any other argument. As every tool's, its arguments are read
-[one way](#typescript-tools): a number only in its domain (`numberOption`), and an option naming what a command checks or writes
-(a table, a stage, a piece) only where it names at least one (`namedOption`, which names what it could): no check passes
-on nothing. A check counts what it ran and of how many (`of`), so a part is told from the whole. A run that
-cannot go on (a height table's hold not counted down at a speed, its gains repeating every `PHASE_SPEED` ticks) is
-refused, never left to run without end. It prints its results, one line of JSON each, or its
-diagnostics; a result whose `ok` is false or a diagnostic ends it with a failure. What it reads fails by kind
-(`conversion-errors`): an input (an argument, a zip, a document) with `invalid_input`; the ROMs not as this tool reads
-them, a table, an instruction or a picture unlike its description, with `rom_differs` (kind `rom`); and a part of the
-conversion that cannot meet its contract for them with `contract_unmet` (kind `conversion`); the command names the
-originals and sets whose ROMs it read on the last two. A broken internal invariant alone is an `Error`:
+originals](../originals/README.md#the-originals)), unless its option, `--<set>-zip`, names another file, in every
+command that reads that set (`readSource`). A zip missing, unreadable or broken is refused naming the original, the set
+and the file. The tool writes dumps under `rom-data/` beside the zips, which Git ignores, and what it raises from the
+ROMs under the originals' place, `content/originals/` ([Geometry and reference
+records](../specifications/courses.md#geometry-and-reference-records)). Every command finds each ROM of a set by its
+CRC-32 and size, whatever the zip names it, and refuses a set missing one ([Rules of the
+originals](../originals/README.md#rules-of-the-originals)). The ROM reading takes bytes and reads no file: a zip's files
+(`readZip`, inflated by the platform's `DecompressionStream`, checked by the one CRC-32), a set from its zips
+(`RomSet`), each original's programs and images (its `-rom` module) and ENDURO RACER's sprite sizes and palettes
+(`enduro-racer-sprites`). The commands alone read the zips' files (`readSource`). Each command declares the options it
+takes, flags and options taking a value, and refuses, naming it, an option it does not take, one given twice, an
+option's missing value and any other argument. As every tool's, its arguments are read [one way](#typescript-tools): a
+number only in its domain (`numberOption`), and an option naming what a command checks or writes (a table, a stage, a
+piece) only where it names at least one (`namedOption`, which names what it could): no check passes on nothing. A check
+counts what it ran and of how many (`of`), so a part is told from the whole. A run that cannot go on (a height table's
+hold not counted down at a speed, its gains repeating every `PHASE_SPEED` ticks) is refused, never left to run without
+end. It prints its results, one line of JSON each, or its diagnostics; a result whose `ok` is false or a diagnostic ends
+it with a failure. What it reads fails by kind (`conversion-errors`): an input (an argument, a zip, a document) with
+`invalid_input`; the ROMs not as this tool reads them, a table, an instruction or a picture unlike its description, with
+`rom_differs` (kind `rom`); and a part of the conversion that cannot meet its contract for them with `contract_unmet`
+(kind `conversion`); the command names the originals and sets whose ROMs it read on the last two. A broken internal
+invariant alone is an `Error`:
 
 | Command             | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -734,8 +730,8 @@ twice with different bytes fails the compile. The delivery layout (`layoutDelive
 
 | Kind                   | ID                                                                   | Path                                      | Content                                                                                                                           |
 | ---------------------- | -------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `course-index`         | `courses`                                                            | `course-index.json`                       | Course index ([Content and gameplay](../specifications/content-and-gameplay.md#course-index))                                     |
-| `series`               | Series file name stem                                                | `series/<id>.series.json`                 | Series document ([Content and gameplay](../specifications/content-and-gameplay.md#series-documents))                              |
+| `course-index`         | `courses`                                                            | `course-index.json`                       | Course index ([Courses](../specifications/courses.md#course-index))                                                               |
+| `series`               | Series file name stem                                                | `series/<id>.series.json`                 | Series document ([Series and races](../specifications/series-and-races.md#series-documents))                                      |
 | `screen-picture`       | Screen picture name                                                  | `screen-pictures/<id>.json`               | Screen picture, a tile picture ([Image assets](../specifications/image-assets.md#screen-pictures))                                |
 | `image`                | Course image name, or `text-tiles` for the text tiles                | `images/<sha256>.json`                    | Compiled course images and the text tiles                                                                                         |
 | `vehicle-sprite-set`   | Sprite set name                                                      | `sprites/<id>.json`                       | One vehicle sprite set as authored ([Image assets](../specifications/image-assets.md#vehicle-sprite-sets))                        |
@@ -747,9 +743,9 @@ twice with different bytes fails the compile. The delivery layout (`layoutDelive
 | `engine-sound`         | Sound ID                                                             | `engine-sounds/<id>.json`                 | Engine-sound document ([Audio](../specifications/audio.md#observations-and-engine-sounds))                                        |
 | `surface-sound`        | `default`                                                            | `surface-sounds/<id>.json`                | Surface-sound document ([Tire audio](../specifications/tire-audio.md#surface-sounds))                                             |
 | `audio`                | `default`                                                            | `audio/<id>.json`                         | Game-wide sound settings ([Audio](../specifications/audio.md#audio-document))                                                     |
-| `front-end`            | `selection`                                                          | `front-end/<id>.json`                     | Front end selection ([Content and gameplay](../specifications/content-and-gameplay.md#front-end-selection-document))              |
+| `front-end`            | `selection`                                                          | `front-end/<id>.json`                     | Front end selection ([Series and races](../specifications/series-and-races.md#front-end-selection-document))                      |
 | `puffs`                | `default`                                                            | `puffs/<id>.json`                         | Puff document ([Puffs](../specifications/puffs.md#puff-document)); the game bakes its pictures                                    |
-| `explosion`            | `polepos2-explosion`                                                 | `explosions/<id>.json`                    | The contact explosion's script ([Content and gameplay](../specifications/content-and-gameplay.md#body-contact))                   |
+| `explosion`            | `polepos2-explosion`                                                 | `explosions/<id>.json`                    | The contact explosion's script ([Driving and contact](../specifications/driving-and-contact.md#body-contact))                     |
 | `explosion-picture`    | Picture name                                                         | `explosion-pictures/<id>.json`            | A picture the explosion script names, as saved                                                                                    |
 | `recording`            | `<group>/<name>`: `music/<id>`, `effects/<name>` or `impacts/<name>` | `recordings/<id>.m4a`                     | Recording, AAC-LC in MP4 ([Audio](../specifications/audio.md#recordings-and-music-documents))                                     |
 | `music`                | Track ID                                                             | `music/<id>.json`                         | Music document ([Audio](../specifications/audio.md#recordings-and-music-documents))                                               |
@@ -775,25 +771,25 @@ transport and file-read failures propagate unchanged. Each composition loads the
 and passes it to the course and the run vehicle. The manifest itself is the bootstrap index inside the commit-versioned
 build; it cannot contain its own digest. Browser course selection reads the course index.
 
-Only the delivery layout owns output naming. Browsers, Node consumers, startup smoke and public-site
-verification read indexed content through the shared reader, never by reconstructing output paths.
-Authoring inputs under `content/` still use explicit source filenames and image directories.
-The browser-tools build writes only `dist/tools`: the bundled course viewer. The content build writes `dist/delivery` with the authoring core ([Architecture](../specifications/architecture.md#layer-boundaries)):
-`deliverContent` reads `content/` through the Node content store and compiles every delivered file from authored
-documents in one pass, in dependency order: what a run reads (the vehicle sprite sets, each admitted, and their index,
-surface materials, audio settings, engine sounds, vehicle and driving definitions admitted against those sets and
-engine-sound catalog, courses and their images admitted as they are saved), then text tiles, screen pictures, surface
-sounds (resolved against those materials), puffs, the contact explosion, recordings and the music documents
-(admitted against those recordings), the course index
-(each course's name and description from the course texts, admitted against those courses; [Content and
-gameplay](../specifications/content-and-gameplay.md#course-texts)), then series (admitted against those courses and the vehicle
+Only the delivery layout owns output naming. Browsers, Node consumers, startup smoke and public-site verification read
+indexed content through the shared reader, never by reconstructing output paths. Authoring inputs under `content/` still
+use explicit source filenames and image directories. The browser-tools build writes only `dist/tools`: the bundled
+course viewer. The content build writes `dist/delivery` with the authoring core
+([Architecture](../specifications/architecture.md#layer-boundaries)): `deliverContent` reads `content/` through the Node
+content store and compiles every delivered file from authored documents in one pass, in dependency order: what a run
+reads (the vehicle sprite sets, each admitted, and their index, surface materials, audio settings, engine sounds,
+vehicle and driving definitions admitted against those sets and engine-sound catalog, courses and their images admitted
+as they are saved), then text tiles, screen pictures, surface sounds (resolved against those materials), puffs, the
+contact explosion, recordings and the music documents (admitted against those recordings), the course index (each
+course's name and description from the course texts, admitted against those courses;
+[Courses](../specifications/courses.md#course-texts)), then series (admitted against those courses and the vehicle
 catalog), then the front end selection (admitted against the series, the screen pictures, the tracks and the courses).
-Each step receives earlier products directly, and a course and its images are delivered only after the course
-compiles. Last, the core admits the saved measured products against this content and delivers each course's racing
-lines and, for each course a class runs, once for each vehicle a
-class runs there, its reference times (before any margin; a run applies its series' margin); only
-courses a class runs are timed, since only RACE has the clock. A saved product the measurement plan does not keep fails the build
-([Measured products](../specifications/content-and-gameplay.md#measured-products)). A document whose bytes are not UTF-8 JSON is an
+Each step receives earlier products directly, and a course and its images are delivered only after the course compiles.
+Last, the core admits the saved measured products against this content and delivers each course's racing lines and, for
+each course a class runs, once for each vehicle a class runs there, its reference times (before any margin; a run
+applies its series' margin); only courses a class runs are timed, since only RACE has the clock. A saved product the
+measurement plan does not keep fails the build ([Measured
+products](../specifications/series-and-races.md#measured-products)). A document whose bytes are not UTF-8 JSON is an
 input error of that document (`parse_failure` at its root), as for course documents. The build lays the returned files
 out with the delivery layout and writes them, the manifest last.
 

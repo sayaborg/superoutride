@@ -68,7 +68,7 @@ const DRIVING: ContactResponseObservation = Object.freeze({
 
 /**
  * The race's crossing cars for fixed steps of `step` seconds ([Crossing
- * cars](../../docs/specifications/content-and-gameplay.md#crossing-cars)). Each crossing of a resident occurrence is a
+ * cars](../../docs/specifications/courses.md#crossing-cars)). Each crossing of a resident occurrence is a
  * car: it stands at its place until a vehicle comes its `meters` or less before it or pushes it, then drives on at its
  * speeds, facing the way they point across the road, as far as its end, where it is gone once it has met what it met on
  * the way there. It has no driver and meets no wall, object or line: it meets every vehicle as vehicles meet each other

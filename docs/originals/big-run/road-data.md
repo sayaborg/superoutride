@@ -266,7 +266,7 @@ Its six courses (`big-run-course`, each laid as the board's, `jaleco/board-cours
   picture between the roads that only slows it. One that breaks where the car meets it (+6 0x4C to 0x77 but 0x5C and
   0x60) is a movable body on its lateral, as wide as its box across (its picture's where its box is 0 wide), whatever
   its states. What breaks flies as the pieces of its own picture, as everything broken on every course does ([Roadside
-  objects](../../specifications/content-and-gameplay.md#roadside-objects), Stage MO-5, K 2026-12-19), not as the six
+  objects](../../specifications/courses.md#roadside-objects), Stage MO-5, K 2026-12-19), not as the six
   pieces its program throws (M 0xAE3A to 0xAEE6), which are not read. A fixed object's body is its box across, picture
   pixels times its picture's scale across (the pixel its board's, `unitMetres` times its descriptor's zoom across ÷
   128): from its picture's left edge (its right edge's, mirrored) by the box's first word, its width the box's second.
