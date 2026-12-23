@@ -45,7 +45,15 @@ test('a tire treads each lying texel of a picture where the picture camera saw i
         const height = 5;
         const image = readCourseImage(picture(width, height, anchorX, ground - 0.5));
         const treads = compileCourseTreads(
-          [{ source: { tread: { material: 'WATER' } }, path: '', at: { s: 100 }, l: 2, image: { image } }],
+          [
+            {
+              source: { tread: { material: 'WATER' } },
+              path: '',
+              at: { s: 100 },
+              l: 2,
+              instance: { asset: { image } },
+            },
+          ],
           materials,
         );
         const reader = createTreadReader([along(treads)]);
@@ -65,9 +73,12 @@ test('a tire treads each lying texel of a picture where the picture camera saw i
 test('a tread across a seam is trodden on both sides of it in its own Section’s color, the later placed on top', () => {
   const image = readCourseImage(picture(4, 8, 1.5, 3.5));
   const lay = (s, l, id) =>
-    compileCourseTreads([{ source: { tread: { material: id } }, path: '', at: { s }, l, image: { image } }], {
-      get: () => ({ ...water, id }),
-    });
+    compileCourseTreads(
+      [{ source: { tread: { material: id } }, path: '', at: { s }, l, instance: { asset: { image } } }],
+      {
+        get: () => ({ ...water, id }),
+      },
+    );
   // One lies up to the end of its Section, at 100 m; the next one's, its laterals 7 m aside, from before its start.
   const first = along(lay(100, 0, 'WATER'), 0, 0, 0x7c00),
     next = along(lay(0.02, 7, 'SAND'), 100, 7, 0x03e0);

@@ -1,6 +1,7 @@
 import { IndexedPattern } from './indexed-image.js';
 import { castBoardShadow } from './board-shadow.js';
 import type { CourseImage } from './sprite.js';
+import { oncePer } from '../core/once-per.js';
 
 /**
  * A broken piece as a plate ([Roadside objects](../../docs/content-and-gameplay.md#roadside-objects), Stage MO-5, K
@@ -14,14 +15,27 @@ import type { CourseImage } from './sprite.js';
 /** The angles a plate is seen at, from its face to its back. */
 export const PLATE_STEPS = 8;
 
-const plates = new WeakMap<CourseImage, Map<string, readonly CourseImage[]>>();
+/** What a picture's plates share, whatever their palette, and the plates made so far. */
+interface Plates {
+  /** The slots the piece uses, in the order they are met, and the columns it covers. */
+  readonly slots: readonly number[];
+  readonly covered: readonly boolean[];
+  /** The plates by step, by the slot of their edge; a step showing no edge, and every step's shadow, is one for all. */
+  readonly byEdge: Map<number, readonly CourseImage[]>;
+}
 
-/** The pictures of `picture` in its palette `palette` as a plate, by step, baked once for each picture and palette. */
+/**
+ * The pictures of `picture` in its palette `palette` as a plate, by step. A palette chooses the edge's slot alone, the
+ * darkest the piece uses, the first of equals: palettes that choose one slot share one plate.
+ */
 export function piecePlates(picture: CourseImage, palette: string): readonly CourseImage[] {
-  let byPalette = plates.get(picture);
-  if (!byPalette) plates.set(picture, (byPalette = new Map()));
-  let steps = byPalette.get(palette);
-  if (!steps) byPalette.set(palette, (steps = bakePlates(picture, picture.palettes[palette]!.colors)));
+  const shared = platesOf(picture);
+  const { colors } = picture.palettes[palette]!;
+  const edge = shared.slots.reduce((dark, slot) =>
+    brightness(colors[slot]!) < brightness(colors[dark]!) ? slot : dark,
+  );
+  let steps = shared.byEdge.get(edge);
+  if (!steps) shared.byEdge.set(edge, (steps = bakePlates(picture, edge, shared)));
   return steps;
 }
 
@@ -34,23 +48,30 @@ export function plateStep(angle: number): number {
 /** RGB555 colour's brightness: its channels' sum. */
 const brightness = (color: number) => (color & 31) + ((color >> 5) & 31) + ((color >> 10) & 31);
 
-function bakePlates(picture: CourseImage, colors: readonly number[]): readonly CourseImage[] {
-  const face = picture.levels[0]!;
-  const { width, height, pattern, paletteRgb555 } = face;
-  // The edge's slot: the darkest the piece uses, the first of equals; and the columns it covers.
-  let edge = 0;
-  const covered = new Uint8Array(width);
+const platesOf = oncePer((picture: CourseImage): Plates => {
+  const { width, height, pattern } = picture.levels[0]!;
+  const slots = new Set<number>(),
+    covered = Array<boolean>(width).fill(false);
   for (let i = 0; i < width * height; i++) {
     const slot = pattern.indexAt(i);
     if (!slot) continue;
-    covered[i % width] = 1;
-    if (!edge || brightness(colors[slot]!) < brightness(colors[edge]!)) edge = slot;
+    slots.add(slot);
+    covered[i % width] = true;
   }
+  return { slots: [...slots], covered, byEdge: new Map() };
+});
+
+function bakePlates(picture: CourseImage, edge: number, { covered, byEdge }: Plates): readonly CourseImage[] {
+  const face = picture.levels[0]!;
+  const { width, height, pattern, paletteRgb555 } = face;
+  // Any plate made before: what does not show its edge is this one's too.
+  const made = byEdge.values().next().value;
   return Object.freeze(
     Array.from({ length: PLATE_STEPS }, (_, k) => {
       const theta = (k / (PLATE_STEPS - 1)) * Math.PI;
       const faceRows = Math.round(height * Math.abs(Math.cos(theta)));
       const edgeRows = Math.abs(Math.sin(theta)) >= 0.5 || faceRows === 0 ? 1 : 0;
+      if (made && !edgeRows) return made[k]!;
       const rows = faceRows + edgeRows;
       const indices = new Uint8Array(width * rows);
       for (let r = 0; r < faceRows; r++) {
@@ -71,7 +92,13 @@ function bakePlates(picture: CourseImage, colors: readonly number[]): readonly C
         name: `${picture.name}-plate${k}`,
         height: rows,
         anchorY: frame.anchorY,
-        levels: Object.freeze([Object.freeze({ ...frame, paletteRgb555, shadow: castBoardShadow(frame) })]),
+        levels: Object.freeze([
+          Object.freeze({
+            ...frame,
+            paletteRgb555,
+            shadow: made ? made[k]!.levels[0]!.shadow : castBoardShadow(frame),
+          }),
+        ]),
       });
     }),
   );

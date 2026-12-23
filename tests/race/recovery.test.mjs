@@ -610,9 +610,7 @@ test("a movable object hit turns as one body and flies as its picture's pieces, 
   const before = knocked.map(({ s, l, y }) => [s, l, y]);
   race.advance(idle);
   const moved = knocked.map(({ s, l, y }, k) => [s - before[k][0], l - before[k][1], y - before[k][2]]);
-  const pieces = brokenPieces(readCourseImage(JSON.parse(new TextDecoder().decode(movableImage)))).map(
-    ({ body }) => body,
-  );
+  const pieces = brokenPieces(readCourseImage(JSON.parse(new TextDecoder().decode(movableImage)))).bodies;
   assert.ok(pieces.length > 1, `${pieces.length} pieces`);
   assert.deepEqual(
     knocked.map((piece) => piece.piece),

@@ -1,4 +1,5 @@
 import { IndexedPattern } from './indexed-image.js';
+import { oncePer } from '../core/once-per.js';
 import { castBoardShadow } from './board-shadow.js';
 import { SPRITE_SOURCE_TEXELS_PER_METER, type CourseImage } from './sprite.js';
 
@@ -35,42 +36,29 @@ export interface PieceBody {
 }
 
 /**
- * One piece: the body it moves as and the picture it is drawn as (its own texels in its bounding box, in the picture's
- * palettes, standing on its bottom edge at the middle of its columns, casting its shadow as a board does).
+ * A picture's pieces, in one order: the body each moves as, and the picture it is drawn as (its own texels in its
+ * bounding box, in the picture's palettes, standing on its bottom edge at the middle of its columns, casting its shadow
+ * as a board does; it does not continue as its picture may).
  */
-export interface BrokenPiece {
-  readonly body: PieceBody;
-  readonly picture: CourseImage;
+export interface BrokenPieces {
+  readonly bodies: readonly PieceBody[];
+  readonly pictures: readonly CourseImage[];
 }
-
-const cut = new WeakMap<CourseImage, readonly BrokenPiece[]>();
-
-const centres = new WeakMap<CourseImage, number>();
 
 /** How high the centre of `image` (its opaque texels' mean) lies over its base point, metres. */
-export function centreHeight(image: CourseImage): number {
-  let up = centres.get(image);
-  if (up === undefined) {
-    const { pattern } = image.levels[0]!;
-    let [sum, count] = [0, 0];
-    for (let y = 0; y < image.height; y++)
-      for (let i = pattern.firstRun(y); i < pattern.firstRun(y + 1); i++) {
-        const n = pattern.runEnd(i) - pattern.runStart(i);
-        [sum, count] = [sum + n * y, count + n];
-      }
-    centres.set(image, (up = count ? (image.anchorY - sum / count) / SPRITE_SOURCE_TEXELS_PER_METER : 0));
-  }
-  return up;
-}
+export const centreHeight = oncePer((image: CourseImage): number => {
+  const { pattern } = image.levels[0]!;
+  let [sum, count] = [0, 0];
+  for (let y = 0; y < image.height; y++)
+    for (let i = pattern.firstRun(y); i < pattern.firstRun(y + 1); i++) {
+      const n = pattern.runEnd(i) - pattern.runStart(i);
+      [sum, count] = [sum + n * y, count + n];
+    }
+  return count ? (image.anchorY - sum / count) / SPRITE_SOURCE_TEXELS_PER_METER : 0;
+});
 
 /** The pieces `image` breaks into, cut once for each image. */
-export function brokenPieces(image: CourseImage): readonly BrokenPiece[] {
-  let pieces = cut.get(image);
-  if (!pieces) cut.set(image, (pieces = cutPieces(image)));
-  return pieces;
-}
-
-function cutPieces(image: CourseImage): readonly BrokenPiece[] {
+export const brokenPieces = oncePer((image: CourseImage): BrokenPieces => {
   const { width, height, pattern } = image.levels[0]!;
   const found: number[] = [];
   for (let y = 0; y < height; y++)
@@ -137,44 +125,47 @@ function cutPieces(image: CourseImage): readonly BrokenPiece[] {
   const base = image.levels[0]!;
   const owned: number[][] = seeds.map(() => []);
   for (const t of opaque) owned[owner[t]!]!.push(t);
-  return Object.freeze(
-    owned.map((mine, k) => {
-      let [left, top, right, bottom, sumX, sumY] = [width, height, 0, 0, 0, 0];
-      for (const t of mine) {
-        const [x, y] = [t % width, Math.floor(t / width)];
-        [left, right, top, bottom] = [Math.min(left, x), Math.max(right, x), Math.min(top, y), Math.max(bottom, y)];
-        [sumX, sumY] = [sumX + x, sumY + y];
-      }
-      const [w, h] = [right - left + 1, bottom - top + 1];
-      const indices = new Uint8Array(w * h);
-      for (const t of mine) indices[(Math.floor(t / width) - top) * w + (t % width) - left] = pattern.indexAt(t);
-      const frame = Object.freeze({
-        width: w,
-        height: h,
-        anchorX: (w - 1) / 2,
-        anchorY: h - 0.5,
-        pattern: new IndexedPattern(w, h, indices),
-      });
-      const picture: CourseImage = Object.freeze({
-        ...image,
-        name: `${image.name}-piece${k + 1}`,
-        width: w,
-        height: h,
-        anchorX: frame.anchorX,
-        anchorY: frame.anchorY,
-        worldWidthMeters: w * metre,
-        levels: Object.freeze([
-          Object.freeze({ ...frame, paletteRgb555: base.paletteRgb555, shadow: castBoardShadow(frame) }),
-        ]),
-      });
-      const body = Object.freeze({
-        share: mine.length / opaque.length,
-        across: (left + (w - 1) / 2 - base.anchorX) * metre,
-        up: (base.anchorY - (top + h - 0.5)) * metre,
-        centreAcross: (sumX / mine.length - meanX) * metre,
-        centreUp: (meanY - sumY / mine.length) * metre,
-      });
-      return Object.freeze({ body, picture });
-    }),
-  );
-}
+  const pieces = owned.map((mine, k) => {
+    let [left, top, right, bottom, sumX, sumY] = [width, height, 0, 0, 0, 0];
+    for (const t of mine) {
+      const [x, y] = [t % width, Math.floor(t / width)];
+      [left, right, top, bottom] = [Math.min(left, x), Math.max(right, x), Math.min(top, y), Math.max(bottom, y)];
+      [sumX, sumY] = [sumX + x, sumY + y];
+    }
+    const [w, h] = [right - left + 1, bottom - top + 1];
+    const indices = new Uint8Array(w * h);
+    for (const t of mine) indices[(Math.floor(t / width) - top) * w + (t % width) - left] = pattern.indexAt(t);
+    const frame = Object.freeze({
+      width: w,
+      height: h,
+      anchorX: (w - 1) / 2,
+      anchorY: h - 0.5,
+      pattern: new IndexedPattern(w, h, indices),
+    });
+    const picture: CourseImage = Object.freeze({
+      name: `${image.name}-piece${k + 1}`,
+      width: w,
+      height: h,
+      anchorX: frame.anchorX,
+      anchorY: frame.anchorY,
+      worldWidthMeters: w * metre,
+      defaultPalette: image.defaultPalette,
+      palettes: image.palettes,
+      levels: Object.freeze([
+        Object.freeze({ ...frame, paletteRgb555: base.paletteRgb555, shadow: castBoardShadow(frame) }),
+      ]),
+    });
+    const body = Object.freeze({
+      share: mine.length / opaque.length,
+      across: (left + (w - 1) / 2 - base.anchorX) * metre,
+      up: (base.anchorY - (top + h - 0.5)) * metre,
+      centreAcross: (sumX / mine.length - meanX) * metre,
+      centreUp: (meanY - sumY / mine.length) * metre,
+    });
+    return { body, picture };
+  });
+  return Object.freeze({
+    bodies: Object.freeze(pieces.map(({ body }) => body)),
+    pictures: Object.freeze(pieces.map(({ picture }) => picture)),
+  });
+});

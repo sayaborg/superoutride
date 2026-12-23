@@ -1,6 +1,12 @@
 import { AdmissionError } from '../../core/admission.js';
 import { UNSLICED, type WorkSlices } from '../../core/work-slices.js';
-import { CourseAssetError, courseFailures, courseSuccess, type CourseResult } from '../course-diagnostics.js';
+import {
+  CourseAssetError,
+  CourseInputError,
+  courseFailures,
+  courseSuccess,
+  type CourseResult,
+} from '../course-diagnostics.js';
 import { COURSE_DOCUMENT_LIMITS } from '../course-limits.js';
 import { compileTilePicture, TILE_PICTURE_FORMAT, type TilePicture } from '../../image/tile-picture.js';
 import { COURSE_PICTURE_AREA, PictureArea } from '../../image/picture-area.js';
@@ -24,6 +30,21 @@ export type CompiledCourseImageSource = {
   | { readonly kind: 'sprite'; readonly image: CourseImage }
   | { readonly kind: 'background'; readonly image: TilePicture }
 );
+
+export type CompiledSpriteSource = CompiledCourseImageSource & { readonly kind: 'sprite' };
+
+/** The picture a course names `id` at `path` of its document, where a sprite pattern is meant. */
+export function namedSprite(
+  assets: ReadonlyMap<string, CompiledCourseImageSource>,
+  id: string,
+  path: string,
+): CompiledSpriteSource {
+  const asset = assets.get(id);
+  if (!asset) throw new CourseInputError('unresolved_reference', path, 'Unknown course asset');
+  if (asset.kind !== 'sprite')
+    throw new CourseInputError('invalid_image_role', path, 'Sprites require sprite patterns');
+  return asset;
+}
 
 /** Admit one image's saved bytes: its decoded reader, and the saved document it was read from. */
 export function compileCourseImageSource({ name, bytes }: CourseImageBytes): {

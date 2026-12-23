@@ -15,6 +15,8 @@ const piece = readCourseImage({
   defaultPalette: 'p',
   palettes: {
     p: { colors: Array.from({ length: 16 }, (_, i) => i * 3) },
+    // Other colours, of which the darkest is the same slot's; and the first of two equally dark ones counts.
+    dimmed: { colors: Array.from({ length: 16 }, (_, i) => (i === 2 ? 1 : i)) },
     // The same slots the other way about: slot 4 is the darkest.
     turned: { colors: Array.from({ length: 16 }, (_, i) => (i ? 31 - i : 0)) },
   },
@@ -59,6 +61,20 @@ test("a plate's edge is the darkest colour it uses in its own palette, not in it
   const edge = (palette) => rowsOf(piecePlates(piece, palette).find((step) => step.height < piece.height)).at(-1);
   assert.deepEqual(edge('p'), [1, 1, 1]);
   assert.deepEqual(edge('turned'), [4, 4, 4]);
+});
+
+test('palettes share what they do not change: every shadow, every step without its edge, and all where their darkest is one slot', () => {
+  const [first, turned] = ['p', 'turned'].map((palette) => piecePlates(piece, palette));
+  assert.equal(piecePlates(piece, 'dimmed'), first);
+  assert.notEqual(turned, first);
+  let edged = 0;
+  for (const [k, step] of turned.entries()) {
+    assert.equal(step.levels[0].shadow, first[k].levels[0].shadow, `step ${k}`);
+    if (step === first[k]) continue;
+    edged++;
+    assert.notDeepEqual(rowsOf(step).at(-1), rowsOf(first[k]).at(-1), `step ${k}`);
+  }
+  assert.ok(edged > 0 && edged < PLATE_STEPS);
 });
 
 test('the step nearest an angle reads a turn either way, and whole turns', () => {
