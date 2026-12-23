@@ -134,6 +134,11 @@ test('a continuing picture reads a texel of its own however far beyond it a pixe
       Number.isInteger(right) && right >= WIDTH - extend.right && right < WIDTH,
       `column ${far} reads ${right}`,
     );
+    for (const count of [2, 3, 5])
+      assert.equal(
+        extendedColumn(-far, WIDTH, { left: count }),
+        Number(((BigInt(-far) % BigInt(count)) + BigInt(count)) % BigInt(count)),
+      );
     assert.ok(Number.isInteger(up) && up >= 0 && up < extend.up, `row -${far} reads ${up}`);
   }
   // Its outermost columns and rows repeat outward from its edge.
@@ -149,4 +154,46 @@ test('a continuing picture reads a texel of its own however far beyond it a pixe
     [-1, -2, -3, -4].map((row) => extendedRow(row, HEIGHT, extend.up)),
     [2, 1, 0, 2],
   );
+});
+
+test('a picture continuing sideways draws at each pixel the texel its centre meets, however wide its texels', () => {
+  // Three colors by column, its fourth column of every eight clear.
+  const symbols = Array.from({ length: WIDTH * HEIGHT }, (_, i) => (i % 8 === 3 ? 0 : 1 + ((i % WIDTH) % 3)));
+  const level = { ...frame, pattern: new IndexedPattern(WIDTH, HEIGHT, symbols) },
+    palette = [0, 0x001f, 0x7c00, 0x03e0],
+    top = 5.17;
+  for (const extend of [{ left: 1 }, { right: 1 }, { left: 1, right: 1 }, { left: 5, right: 6 }, { up: 2 }])
+    for (const texel of [0.3, 1, 2.7, 9])
+      // About the frame's middle, near its right edge, and wholly off either side.
+      for (const [x, k] of [21.3, 61.3, -200.3, 300.3].flatMap((at) => [1, 1.5].map((k) => [at, k]))) {
+        const surface = new SoftwareSurface(64 * k, 48 * k);
+        surface.clear(0x1234);
+        const picture = { name: 'board', extend, levels: [{ ...level, paletteRgb555: palette, shadow: null }] };
+        const drawn = drawScaledSprite(
+          surface,
+          picture,
+          x,
+          top + texel * (HEIGHT - 0.5),
+          40 * texel,
+          0,
+          surface.height,
+          1,
+          1,
+          k,
+        );
+        const left = x - texel * (level.anchorX + 0.5);
+        const met = { outputSamples: 0, writtenPixels: 0 };
+        for (let row = 0; row < surface.height; row++)
+          for (let i = 0; i < surface.width; i++) {
+            const v = extendedRow(Math.floor(((row + 0.5) / k - top) / texel), HEIGHT, extend.up ?? 0),
+              u = extendedColumn(Math.floor(((i + 0.5) / k - left) / texel), WIDTH, extend),
+              symbol = u < 0 || v < 0 ? 0 : symbols[v * WIDTH + u];
+            if (u >= 0 && v >= 0) met.outputSamples++;
+            if (symbol) met.writtenPixels++;
+            const expected = symbol ? palette[symbol] : 0x1234;
+            if (surface.pixels[row * surface.width + i] !== expected)
+              assert.fail(`${JSON.stringify(extend)} at ${texel}, k ${k}: pixel (${i}, ${row}), x ${x}`);
+          }
+        assert.deepEqual(drawn, met);
+      }
 });
