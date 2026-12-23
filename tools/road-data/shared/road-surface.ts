@@ -35,6 +35,12 @@ export function baseColor(band: Band): number {
   return band.colors.reduce((best, c) => (count(c) > count(best) ? c : best), band.colors[0]!);
 }
 
+/** The fewest of an interval's `parts` that repeat over it, a whole number of times, by what each part is (`key`). */
+const fewestParts = (parts: number, key: (part: number) => string | number) =>
+  Array.from({ length: parts }, (_, k) => k + 1).find(
+    (n) => parts % n === 0 && Array.from({ length: parts }, (_, k) => k).every((k) => key(k) === key(k % n)),
+  )!;
+
 /**
  * A band's Strips over a Section from lap station `from`, between laterals `left` and `right` (its own, or where the
  * road's edges move, by the edge it goes with): its base color, with its material (`material`, the band's unless
@@ -61,7 +67,7 @@ export function bandStrips(
     material,
   );
   const parts = band.colors.length;
-  const cycle = [1, 2, 4, parts].find((n) => band.colors.every((c, k) => c === band.colors[k % n]))!;
+  const cycle = fewestParts(parts, (k) => band.colors[k]!);
   const period = (interval * cycle) / parts;
   return [
     whole,
@@ -171,7 +177,7 @@ export function partedStrips<T, S>(
     const hidden = (k: number) =>
       under !== null && [t.colors, t.before ?? t.colors].every((set) => pick(set)[k] === under(set)[k]);
     const key = (k: number) => `${now[k]} ${before?.[k] ?? now[k]} ${hidden(k)}`;
-    const cycle = [1, 2, 4, 8, parts].find((n) => parts % n === 0 && now.every((_, k) => key(k) === key(k % n)))!;
+    const cycle = fewestParts(parts, key);
     const count = (k: number) => now.filter((_, j) => key(j) === key(k)).length;
     const base = now.reduce((best, _, k) => (count(k) > count(best) ? k : best), 0);
     const color = (k: number) => stretchColor(t, (set) => pick(set)[k]!);

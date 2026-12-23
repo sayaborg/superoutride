@@ -1,4 +1,5 @@
 import { halveRgb555 } from '../../../src/image/rgb555.js';
+import { contractUnmet } from './conversion-errors.js';
 import type { Change, Kink } from './road-profile.js';
 
 /**
@@ -117,7 +118,7 @@ function meetings(p: Piece, q: Piece): number[] {
 /**
  * The grades of `mounds` ([Original road data](../../../docs/original-road-data.md#profile), Jumps and dips), to add to a
  * profile: each face's uniform change of grade (`changes`, a bend of constant curvature) and its kinks (`kinks`) at its
- * root, over its crest and back at its end; where they overlap the one farther from the road is taken (a rise's higher,
+ * root, over its crest and back at its end; where they overlap, each a rise or each a dip, the one farther from the road is taken (a rise's higher,
  * a dip's lower), kinked where a face and a back meet. Also its slopes, each facing the camera (rising) or away from it,
  * each of the mound at its index in `mounds`, how many runs of overlapping mounds there are, how many mounds they join
  * and the longest run's length, metres.
@@ -136,6 +137,8 @@ export function moundGrades(mounds: readonly PlacedMound[]) {
   // Built one stretch at a time, a stretch going on where the next is its own; published read-only.
   const slopes: { -readonly [K in keyof Slope]: Slope[K] }[] = [];
   for (const run of runs) {
+    if (new Set(run.map((k) => Math.sign(moundHeight(mounds[k]!)))).size > 1)
+      throw contractUnmet('A jump overlaps a dip');
     // The envelope's corners: the pieces' ends and where two mounds' pieces meet.
     const all = run.map((k) => pieces(mounds[k]!, k));
     const corners = new Set(all.flat().flatMap((p) => [p.from, p.to]));

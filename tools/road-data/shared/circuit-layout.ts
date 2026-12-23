@@ -282,6 +282,18 @@ export function layCourse(options: {
     radii: options.radii,
     limit: options.limit,
   };
+  // The start line's rows, Strips of its surface laid once, cut where a Section ends as they are.
+  const startLine = options.startLine.map((row) => ({
+    parts: row.bands.map((band) => ({
+      from: row.from,
+      to: row.to,
+      left: micrometre(band.left),
+      right: micrometre(band.right),
+      color: baseColor(band),
+    })),
+    every: 0,
+    count: 1,
+  }));
   const write = (profile: Profile): CourseDocument => {
     const sections: SectionBody[] = starts.map((from, i) => {
       const to = ends[i]!;
@@ -414,21 +426,7 @@ export function layCourse(options: {
                 ? metresAt(strip.right!, from) > (narrowed.left ?? -Infinity)
                 : metresAt(strip.left!, from) < (narrowed.right ?? Infinity)),
           ),
-          ...sectionSurface(options.surface ?? [], from, to, positionAt),
-          ...options.startLine
-            .filter((row) => row.from >= from && row.from < to)
-            .flatMap((row) =>
-              row.bands.map((band) =>
-                stripElement(
-                  at(row.from),
-                  at(row.to),
-                  micrometre(band.left),
-                  micrometre(band.right),
-                  baseColor(band),
-                  null,
-                ),
-              ),
-            ),
+          ...sectionSurface([...(options.surface ?? []), ...startLine], from, to, positionAt),
         ],
         sprites: repeated(
           options.objects

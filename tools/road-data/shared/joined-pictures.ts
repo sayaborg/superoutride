@@ -59,12 +59,9 @@ export function joinedColors(laid: LaidPieces, pieces: readonly PieceColors[]) {
   const colorsOf = (key: number) => pieces[key >> 8]!.map((combination) => combination.colors[key & 255]!);
   const shown: number[] = [];
   for (let at = 0; at < laid.pens.length; at++) if (laid.owner[at]! >= 0 && laid.pens[at]) shown.push(pair(at));
-  const same = new Map<string, number>();
-  const kin = (key: number) => {
-    const colors = JSON.stringify(colorsOf(key));
-    if (!same.has(colors)) same.set(colors, key);
-    return same.get(colors)!;
-  };
+  const same = Map.groupBy(new Set(shown), (key) => JSON.stringify(colorsOf(key)));
+  const kinOf = new Map([...same.values()].flatMap((alike) => alike.map((key) => [key, alike[0]!] as const)));
+  const kin = (key: number) => kinOf.get(key)!;
   const kept = keptKeys(
     shown.map((key) => ({ key: kin(key), color: channels(colorsOf(kin(key))[0]!) })),
     KEPT,
@@ -86,13 +83,13 @@ export function joinedColors(laid: LaidPieces, pieces: readonly PieceColors[]) {
     const colors = [0, ...order.map((key) => colorsOf(key)[c]!)];
     return { name, colors: [...colors, ...new Array<number>(KEPT + 1 - colors.length).fill(0)] };
   }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-  if (new Set(palettes.map((palette) => palette.name)).size !== palettes.length)
-    throw contractUnmet(`Two of a joined picture's palette combinations are both named ${palettes[0]!.name}`);
+  const twice = palettes.find((palette, k) => palette.name === palettes[k + 1]?.name);
+  if (twice) throw contractUnmet(`Two of a joined picture's palette combinations are both named ${twice.name}`);
   const taken = shown.filter((key) => kept.get(kin(key)) !== kin(key)).length;
   return {
     picture: { width: laid.width, height: laid.height, pixels } satisfies ExtractPicture,
     palettes,
-    distinct: new Set(shown.map(kin)).size,
+    distinct: same.size,
     replaced: shown.length ? taken / shown.length : 0,
   };
 }
