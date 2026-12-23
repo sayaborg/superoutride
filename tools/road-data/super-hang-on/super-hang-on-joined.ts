@@ -27,7 +27,7 @@ import {
 } from '../shared/pixel-grid.js';
 import { floats, partsOnGrid, tableKey } from '../shared/sprite-rules.js';
 import { PIXEL_ASPECT } from '../sega-16/display.js';
-import { pictureName } from './super-hang-on-boards.js';
+import { pictureNames } from './super-hang-on-boards.js';
 import {
   GATE_OBJECT,
   sizeList,
@@ -115,7 +115,8 @@ export function superHangOnJoining(
   const arrangements = new Map<string, Arrangement>();
   const named = new Set<string>();
   const piecesNamed = new Set<string>();
-  const nameOf = (part: ShownPart) => pictureName(main, { list: part.part.sprite, mirrored: part.part.mirrored });
+  const pictureName = pictureNames(main);
+  const nameOf = (part: ShownPart) => pictureName({ list: part.part.sprite, mirrored: part.part.mirrored });
 
   /** A part as a piece: its pixels as drawn, its left edge and bottom where the program draws it. */
   const pieceOf = (part: ShownPart): JoinPiece & { readonly id: string } => {

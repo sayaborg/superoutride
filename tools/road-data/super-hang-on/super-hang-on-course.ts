@@ -43,7 +43,7 @@ import {
   readGateBringOuts,
 } from './super-hang-on-sprites.js';
 import { roadCrossSection } from './super-hang-on-cross-section.js';
-import { pictureName, superHangOnPictures, type PictureUse } from './super-hang-on-boards.js';
+import { pictureNames, superHangOnPictures, type PictureUse } from './super-hang-on-boards.js';
 import { shownGateParts, superHangOnJoining } from './super-hang-on-joined.js';
 import { floats } from '../shared/sprite-rules.js';
 import { superHangOnCourse } from './super-hang-on-layout.js';
@@ -168,6 +168,7 @@ export function superHangOnCourses(set: RomSet) {
   const yawOrigin = skyYawOrigin(backgroundScroll(main).middle, bandTurn(BACK_WIDTH));
   const ending = endingPlaces(main, rules, positions.finish);
   const uses: PictureUse[] = [];
+  const pictureName = pictureNames(main);
   const coloredWidths = new Map<number, number>();
   const picture = (list: number, mirrored: boolean, palette: number) => {
     const use = { list, mirrored, palette };
@@ -176,7 +177,7 @@ export function superHangOnCourses(set: RomSet) {
       const { width, pixels } = spritePixels(words, sizeList(main, list)[0]!);
       coloredWidths.set(list, coloredColumns(pixels, width) * scales.pixelUnits * unit);
     }
-    return { image: pictureName(main, use), palette: paletteName(palette), colored: coloredWidths.get(list)! };
+    return { image: pictureName(use), palette: paletteName(palette), colored: coloredWidths.get(list)! };
   };
   const courses = readCourses(main).map((course, c) => {
     const sections = course.sections.map((n) => readSection(programs, n, positions.length));
@@ -211,12 +212,12 @@ export function superHangOnCourses(set: RomSet) {
       others: [
         ...courses.flatMap(({ scenery, crowd }) =>
           [...scenery.spots.map((spot) => spot.item), ...crowd].map((item) => ({
-            id: pictureName(main, { list: spriteList(main, item.sprite), mirrored: item.mirrored }),
+            id: pictureName({ list: spriteList(main, item.sprite), mirrored: item.mirrored }),
             floats: false,
           })),
         ),
         ...ENDING.flat().map((figure) => ({
-          id: pictureName(main, { list: figure.list, mirrored: false }),
+          id: pictureName({ list: figure.list, mirrored: false }),
           floats: floats(figure.height, scales.pixelUnits),
         })),
       ],

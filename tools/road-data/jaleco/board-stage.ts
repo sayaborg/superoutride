@@ -88,10 +88,11 @@ export const PARTED = FACE_STEP / 2;
  * `own`; whether it is held there; and whether it hangs from the course's road, the other lying lower, or stands on it.
  */
 export function faceHeight(apart: number, own: number) {
-  const most = FACE_MOST * own;
+  const most = FACE_MOST * own,
+    height = Math.round(Math.abs(apart) / FACE_STEP) * FACE_STEP;
   return {
-    height: Math.min(Math.round(Math.abs(apart) / FACE_STEP) * FACE_STEP, most),
-    capped: Math.abs(apart) > most,
+    height: Math.min(height, most),
+    capped: height > most,
     hanging: apart < 0,
   };
 }

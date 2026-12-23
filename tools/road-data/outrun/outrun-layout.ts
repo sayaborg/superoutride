@@ -554,7 +554,7 @@ export function outrunRoad(spans: readonly RoadSpan[], options: RoadOptions) {
   const place = (placements: readonly ObjectPlacement[], pictures: RoadPictures) => {
     // Each on its span at its position, its lateral from P the original's x from its middle there.
     const placed = placements
-      .filter((o) => o.position >= 0 && o.position <= roadEnd)
+      .filter((o) => o.position >= 0 && o.position < roadEnd)
       .map((o) => {
         const { k, p } = spanAt(o.position);
         return { k, p, lateral: (laid[k]!.road.span.middle(p) + o.x) * UNIT_METRES, object: o };
@@ -1272,7 +1272,7 @@ const goalLetter = (route: OutrunRoute) => String.fromCharCode(0x41 + [...route.
  * `routes` reaches the same goal, the side, LEFT or RIGHT, of the first fork at which the two differ.
  */
 export function routeName(route: OutrunRoute, routes: readonly OutrunRoute[]): string {
-  const twin = routes.find((r) => r !== route && goalLetter(r) === goalLetter(route));
+  const twin = routes.find((r) => r.id !== route.id && goalLetter(r) === goalLetter(route));
   const side = twin && [...route.forks].find((f, k) => f !== twin.forks[k]);
   return ['OUTRUN', goalLetter(route), ...(side ? [side === 'L' ? 'LEFT' : 'RIGHT'] : [])].join(' ');
 }
