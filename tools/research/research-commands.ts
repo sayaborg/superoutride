@@ -1,7 +1,7 @@
 /**
  * The research commands ([Development](../../docs/development.md#research-tools)): aids for researching an original's
  * ROMs before the road data tool reads its tables. They write no content. A program image is written only under
- * `reference-media/<original>/`; what they print (entries, strings, listing lines, callers) is research output under the
+ * `reference-media/<original>/`; what they print (entries, callers) is research output under the
  * [rules of the originals](../../docs/original-road-data.md#rules-of-the-originals), never in Git or a PR. None decrypts
  * a program; a MAME driver source is read for its ROM lists and set names alone. `dis68.py` alone stays Python, the
  * 68000's disassembler; the Z80's and the Z8002's are `research-disassemble`'s, in the same one-line form.
@@ -226,6 +226,7 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
    * A Z80 or Z8002 listing (`--cpu z80|z8002`) of a program image's addresses `[--from, --to)`, its byte 0 at address
    * 0, one instruction a line as `dis68.py` writes the 68000's, written to `--out` under
    * `reference-media/<original>/`. A Z8002's addresses are even.
+   * An instruction running past the range is written `?`, unknown.
    */
   'research-disassemble': command(
     { '--cpu': 'value', '--image': 'value', '--from': 'value', '--to': 'value', '--out': 'value' },
@@ -238,7 +239,9 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
       const decode = which === 'z80' ? decodeZ80 : decodeZ8000;
       const lines: string[] = [];
       for (let a = low; a < high;) {
-        const i = decode(program, a);
+        const read = decode(program, a);
+        // One whose bytes run past the range is not known.
+        const i = a + read.length > high ? { length: high - a, mnemonic: '?', operands: '' } : read;
         lines.push(listingLine(program, a, i));
         a += i.length;
       }
@@ -248,34 +251,10 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
     },
   ),
 
-  /** The printable ASCII runs of a program image, at least `--min` long (5), or those matching `--match`. */
-  'research-strings': command({ '--image': 'value', '--min': 'value', '--match': 'value' }, async function* (options) {
-    const image = await bytesOf(required(options, '--image'), '--image');
-    const least = numberOption(options, '--min', { whole: true, min: 1 }, 5);
-    const wanted = options.has('--match') ? new RegExp(options.get('--match')!, 'i') : null;
-    let start = -1;
-    for (let a = 0; a <= image.length; a++) {
-      const printable = a < image.length && image[a]! >= 0x20 && image[a]! <= 0x7e;
-      if (printable && start < 0) start = a;
-      if (printable || start < 0) continue;
-      if (a - start >= least) {
-        const text = String.fromCharCode(...image.subarray(start, a));
-        if (!wanted || wanted.test(text)) yield { address: hex(start, 6), text };
-      }
-      start = -1;
-    }
-  }),
-
-  /** The lines of a listing whose address lies in `[--from, --to)`. */
-  'research-listing': command({ '--listing': 'value', '--from': 'value', '--to': 'value' }, async function* (options) {
-    const [low, high] = [address(options, '--from'), address(options, '--to')];
-    for (const { address: a, line } of await listing(required(options, '--listing')))
-      if (a >= low && a < high) yield { line };
-  }),
-
   /**
    * The routine holding `--address` in a listing of `--cpu`'s program (68000, z80, z8002) and the direct branches
-   * reaching it (a call, or an unconditional jump, to an absolute target), then theirs, to `--depth` levels (3). A
+   * reaching it (a call, or an unconditional jump, to an absolute target), then theirs, to `--depth` levels (3), each
+   * routine once, at the fewest levels it is reached in. A
    * routine starts at every call's target; jump tables and computed branches are not followed.
    */
   'research-callers': command(
@@ -295,22 +274,24 @@ export const RESEARCH_COMMANDS: RoadDataCommands = Object.freeze({
       const sorted = [...starts].sort((a, b) => a - b);
       const routineOf = (a: number) => sorted.filter((s) => s <= a).at(-1);
       const seen = new Set<number>();
-      const found: { level: number; at: string; routine: string; callers: string[] }[] = [];
-      const walk = (a: number, level: number) => {
-        const start = routineOf(a);
-        if (start === undefined || seen.has(start) || level > depth) return;
-        seen.add(start);
-        const calls = (targets.get(start) ?? []).sort((x, y) => x.source - y.source);
-        found.push({
-          level,
-          at: hex(a, 6),
-          routine: hex(start, 6),
-          callers: calls.map((c) => `${hex(c.source, 6)} (${c.op})`),
-        });
-        for (const c of calls) walk(c.source, level + 1);
-      };
-      walk(address(options, '--address'), 0);
-      yield* found;
+      let reached = [address(options, '--address')];
+      for (let level = 0; level <= depth; level++) {
+        const next: number[] = [];
+        for (const a of reached) {
+          const start = routineOf(a);
+          if (start === undefined || seen.has(start)) continue;
+          seen.add(start);
+          const calls = (targets.get(start) ?? []).sort((x, y) => x.source - y.source);
+          yield {
+            level,
+            at: hex(a, 6),
+            routine: hex(start, 6),
+            callers: calls.map((c) => `${hex(c.source, 6)} (${c.op})`),
+          };
+          next.push(...calls.map((c) => c.source));
+        }
+        reached = next;
+      }
     },
   ),
 });
