@@ -61,7 +61,8 @@ admitted value, every rpm and opening the voice gives and fuel cut or afterfire,
 Engine sound definitions are content: a vehicle's `sound.json` ([its folder](vehicle-physics.md#material-vehicle-and-driving-documents))
 is one `superoutride.engine-sound` document, whose sound ID, also its manifest ID, is the vehicle's; the documents carry none. The fields are `format`, `version`, `cycleRevolutions`, `firingPhases`,
 `exhaust` (`valve` of `{diameter, open}`, `diameter`, and `tubes` of `{from, to, length}`) and `metadata` (authoring
-notes, such as each value's references; not read, and kept as written only for the DEV export). The audio layer
+notes, such as each value's references: they stay in the document, nothing the game holds has them, and the DEV export
+takes them from the delivered document). The audio layer
 compiles a document: [`compileEngineSoundDocument`](../src/audio/engine-sound-document.ts) checks format, version and
 field shapes with the admission toolkit and leaves value validation to `compileEngineSound`, whose failure is an
 `invalid_value` diagnostic at the field the rule reads (`/exhaust/tubes/0/length`, `/exhaust/tubes/2/from`,

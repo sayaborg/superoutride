@@ -33,7 +33,7 @@ export class ProcessingMeter {
   receive(data: unknown): boolean {
     if (typeof data !== 'object' || data === null || !Object.hasOwn(data, 'measure')) return false;
     this.measuring = (data as { measure: unknown }).measure === true;
-    this.blocks = this.overruns = this.maxMilliseconds = this.reportAt = 0;
+    if (this.measuring) this.restart(Date.now());
     return true;
   }
 
@@ -50,14 +50,16 @@ export class ProcessingMeter {
     if (milliseconds > (frames / this.sampleRate) * 1000) this.overruns += 1;
     this.maxMilliseconds = Math.max(this.maxMilliseconds, milliseconds);
     if (now < this.reportAt) return;
-    if (this.reportAt !== 0) {
-      const report: ProcessingReport = {
-        blocks: this.blocks,
-        overruns: this.overruns,
-        maxMilliseconds: this.maxMilliseconds,
-      };
-      this.port.postMessage(report);
-    }
+    const report: ProcessingReport = {
+      blocks: this.blocks,
+      overruns: this.overruns,
+      maxMilliseconds: this.maxMilliseconds,
+    };
+    this.port.postMessage(report);
+    this.restart(now);
+  }
+
+  private restart(now: number): void {
     this.blocks = this.overruns = this.maxMilliseconds = 0;
     this.reportAt = now + REPORT_MILLISECONDS;
   }

@@ -49,7 +49,7 @@ export type EngineLoudnessSources = readonly Omit<EngineLoudnessEntry, 'lufs'>[]
 
 /**
  * The identity of what a vehicle's engine loudness measurement reads (`dataDigest`): its engine sound's acoustic values
- * (not its ID, document identity or notes), its idle and redline engine speeds and the audio's observation window. A
+ * (not its ID or document identity), its idle and redline engine speeds and the audio's observation window. A
  * change of anything else of the vehicle, its sound's document or the audio settings measures nothing again.
  */
 export function engineLoudnessInputs(
@@ -57,7 +57,7 @@ export function engineLoudnessInputs(
   control: Pick<ControlSettings, 'observationSeconds'>,
 ): Promise<string> {
   const { idleRpm, redlineRpm } = vehicle.compiledVehicle.powertrain;
-  const { id: _id, metadata: _metadata, ...sound } = vehicle.sound;
+  const { id: _id, ...sound } = vehicle.sound;
   return dataDigest({ sound, idleRpm, redlineRpm, observationSeconds: control.observationSeconds });
 }
 

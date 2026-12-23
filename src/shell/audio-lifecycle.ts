@@ -54,6 +54,8 @@ export function createAudioLifecycle(
     readonly materialIds: readonly string[];
     readonly surfaces: CompiledSurfaceSounds;
     readonly engines: EngineSoundCatalog;
+    /** An engine sound's delivered document, which the DEV export reads. */
+    engineDocument(id: string): Promise<unknown>;
     /** Each vehicle's measured engine loudness, or null for a delivery without it. */
     readonly engineLoudness: ReadonlyMap<string, number> | null;
   },

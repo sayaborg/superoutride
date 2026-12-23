@@ -163,7 +163,7 @@ export function mountEngineSoundRecords(
         'm',
       ]),
     ],
-    ({ id, metadata, ...definition }) => Object.freeze({ ...compileEngineSound(definition), id, metadata }),
+    ({ id, ...definition }) => Object.freeze({ ...compileEngineSound(definition), id }),
     onChange,
     'Reset ENGINE SOUNDS to defaults',
   );

@@ -1,6 +1,5 @@
 import {
   admit,
-  deepFreeze,
   admitDomain,
   readArray,
   readDocument,
@@ -10,20 +9,12 @@ import {
 } from '../core/admission.js';
 import { compileEngineSound, type CompiledEngineSound, type EngineSound, type ExhaustTube } from './engine-sound.js';
 
-export const ENGINE_SOUND_DOCUMENT_FORMAT = 'superoutride.engine-sound';
-export const ENGINE_SOUND_DOCUMENT_VERSION = 3;
+const ENGINE_SOUND_DOCUMENT_FORMAT = 'superoutride.engine-sound';
+const ENGINE_SOUND_DOCUMENT_VERSION = 3;
 
-/** The `superoutride.engine-sound` document of an engine sound and its notes: what the DEV export saves. */
-export function engineSoundDocument(sound: EngineSound & { readonly metadata: unknown }) {
-  const { cycleRevolutions, firingPhases, exhaust, metadata } = sound;
-  return {
-    format: ENGINE_SOUND_DOCUMENT_FORMAT,
-    version: ENGINE_SOUND_DOCUMENT_VERSION,
-    cycleRevolutions,
-    firingPhases,
-    exhaust,
-    metadata,
-  };
+/** What the DEV export saves: the `delivered` document, its notes as written, with the values of `sound`. */
+export function engineSoundDocument(delivered: unknown, { cycleRevolutions, firingPhases, exhaust }: EngineSound) {
+  return { ...(delivered as object), cycleRevolutions, firingPhases, exhaust };
 }
 
 /** Admitted engine sounds by sound ID; vehicle listings resolve their `sound` here. */
@@ -31,7 +22,8 @@ export type EngineSoundCatalog = Readonly<Record<string, CompiledEngineSound>>;
 
 /**
  * Admit one `superoutride.engine-sound` document. The reader checks format, version and field shapes;
- * `compileEngineSound` alone validates the values. `metadata` is authoring commentary, kept as written and not read.
+ * `compileEngineSound` alone validates the values. `metadata` is authoring commentary, which stays in the
+ * document: nothing of a run reads it, and the DEV export takes it from there.
  */
 export function compileEngineSoundDocument(
   value: unknown,
@@ -69,6 +61,6 @@ export function compileEngineSoundDocument(
       },
     };
     const sound = admitDomain(() => compileEngineSound(definition));
-    return Object.freeze({ ...sound, id, metadata: deepFreeze(v.metadata) });
+    return Object.freeze({ ...sound, id });
   });
 }
