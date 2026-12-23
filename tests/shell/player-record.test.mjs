@@ -303,6 +303,26 @@ test('a page without the locks, or refused them, keeps a record of its own', asy
   assert.equal(storage.items.has(RECORDS), false);
 });
 
+test('a page that left the shared storage while a lock was asked keeps what it changed since', async () => {
+  const storage = sharedStorage();
+  const { setItem } = storage.storage;
+  let refuse;
+  storage.locks = { request: () => new Promise((_, reject) => (refuse = reject)) };
+  const player = openPlayerRecord(storage);
+  const cleared = player.clearRecords();
+  // A setting refused by the storage gives the page its own; then the lock is refused too.
+  storage.storage.setItem = () => {
+    throw new DOMException('full', 'QuotaExceededError');
+  };
+  player.updateSettings(setting({ resolution: 'MAX' }));
+  storage.storage.setItem = setItem;
+  refuse(new DOMException('denied', 'SecurityError'));
+  await cleared;
+  player.updateSettings(setting({ slowDown: false }));
+  assert.equal(player.settings.resolution, 'MAX');
+  assert.equal(player.records.generation, 1);
+});
+
 test('a stored record no run could have set, or no screen could write, is dropped alone', async () => {
   const storage = sharedStorage();
   await finish(createRunRecords(openPlayerRecord(storage), SELECTION), 60);

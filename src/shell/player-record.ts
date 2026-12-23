@@ -220,11 +220,12 @@ function pageStorage(
 ): EntryStorage & {
   /** Whether the site's storage is still used. */
   readonly shared: boolean;
-  /** Use the page's own from now on. */
+  /** Use the page's own from now on; one it already has is kept. */
   leave(): void;
 } {
   let own: Map<string, string> | null = shared ? null : new Map();
   const leave = () => {
+    if (own) return;
     own = new Map();
     for (const key of keys)
       try {

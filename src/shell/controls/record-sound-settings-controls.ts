@@ -1,5 +1,6 @@
 import { compileEngineSound, type CompiledEngineSound } from '../../audio/engine-sound.js';
 import { compileSurfaceSound, type SurfaceSound } from '../../audio/surface-sounds.js';
+import { takeNumber } from './number-field.js';
 
 type Path = readonly (string | number)[];
 /** A record's number at `path`, with its label and unit. */
@@ -23,8 +24,8 @@ function withValue<R>(record: R, path: Path, value: number): R {
 
 /**
  * One DEV panel of sound records by ID: choose a record, then change its numbers (`fields` lists a record's). `compile`
- * is the record's one value check; a value it refuses keeps the previous one. The panel starts from, and its reset
- * returns to, the delivered records; `read` returns the same object until a value changes.
+ * is the record's one value check; an empty field and a value it refuses keep the previous one (`takeNumber`). The panel starts
+ * from, and its reset returns to, the delivered records; `read` returns the same object until a value changes.
  */
 function createRecordSoundSettings<R>(
   host: HTMLElement,
@@ -64,19 +65,20 @@ function createRecordSoundSettings<R>(
       const input = document.createElement('input');
       input.type = 'number';
       input.step = 'any';
-      input.value = String(valueAt(records[id], path));
-      input.setAttribute('aria-label', label);
-      const change = (): void => {
-        try {
-          records = { ...records, [id]: compile(withValue(records[id]!, path, Number(input.value))) };
-        } catch (error) {
-          // The record's value check refused it (a `RangeError`): keep the previous value.
-          if (!(error instanceof RangeError)) throw error;
-          input.value = String(valueAt(records[id], path));
-          return;
-        }
-        onChange();
+      const showValue = () => {
+        input.value = String(valueAt(records[id], path));
       };
+      showValue();
+      input.setAttribute('aria-label', label);
+      const change = (): void =>
+        takeNumber(
+          input,
+          (value) => {
+            records = { ...records, [id]: compile(withValue(records[id]!, path, value)) };
+            onChange();
+          },
+          showValue,
+        );
       input.addEventListener('change', change);
       input.addEventListener('keydown', key);
       const wrapper = document.createElement('label');

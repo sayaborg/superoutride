@@ -34,6 +34,10 @@ class Element {
   replaceChildren(...children) {
     this.children = children;
   }
+  /** What a browser reads of a number field: no number while it is empty. */
+  get valueAsNumber() {
+    return this.value === '' ? NaN : Number(this.value);
+  }
   /** The value chosen as a person chooses it: set, then changed. */
   choose(value) {
     this.value = value;
@@ -100,5 +104,24 @@ test('PUFFS: a kind named hard is chosen as any other, apart from the choice of 
   assert.equal(settings.read().surfaces[id].kind, 'hard');
   kind.choose(kind.options.find(({ text, value }) => text === 'hard' && value !== 'hard').value);
   assert.equal(settings.read().surfaces[id], null);
+  settings.dispose();
+});
+
+test('PUFFS: an emptied field and a refused number change nothing, and the value kept is shown again', () => {
+  const host = new Element('div');
+  const settings = mountPuffSettings(host, puffs);
+  const initial = settings.read();
+  // Zero lies within Ground toward white's range, so only the reading of an empty field can refuse it.
+  for (const label of ['Ground toward white', 'Rise', 'Surface work', 'Surface mass', 'Side work']) {
+    const field = host.find(label);
+    const shown = field.value;
+    for (const typed of ['', '-1e9']) {
+      field.choose(typed);
+      assert.equal(settings.read(), initial, `${label} ${typed}`);
+      assert.equal(field.value, shown, `${label} ${typed}`);
+    }
+  }
+  host.find('Ground toward white').choose('0');
+  assert.equal(settings.read().groundTowardWhite, 0);
   settings.dispose();
 });

@@ -271,8 +271,8 @@ export function createAudioLifecycle(
   function unlock(event?: Event): void {
     if (event?.type === 'pointerdown' && (event as PointerEvent).pointerType !== 'mouse') return;
     if (controls.isSoundToggle(event?.target ?? null) || !supported || !shown()) return;
-    // Any gesture resumes the clock while the page shows; while no vehicle is driven only `enable` creates the audio, and
-    // SOUND OFF creates none.
+    // Any gesture resumes the clock while the page shows; while no vehicle is driven only a gesture meant for sound
+    // creates the audio (`enable`), and SOUND OFF creates none.
     if (context || (live && enabled)) start();
   }
   /** Create the audio, or resume it; within a user gesture the browser lets it run. */
@@ -290,10 +290,17 @@ export function createAudioLifecycle(
         .catch(() => {});
     }
   }
+  /**
+   * A user gesture that asks for sound, on whatever screen: the sound toggle, or one before a run, which then
+   * sounds from its start.
+   */
+  function enable(): void {
+    if (supported && enabled && shown()) start();
+  }
   function toggle(): void {
     // A first tap or interrupted context needs a start/resume, not a mute toggle.
-    enabled = failed || !context || (audible() && context.state !== 'running') ? true : !enabled;
-    if (enabled) unlock();
+    enabled = failed || !context || (audible() && context.state !== 'running') || !enabled;
+    enable();
     sync();
   }
   // A page hidden without entering the back/forward cache ends the audio lifetime.
@@ -322,10 +329,7 @@ export function createAudioLifecycle(
       const volume = impactVolume(controls.read().settings.impact, counterpart, work);
       if (volume > 0) recordings.play(recordingId('impacts', counterpart), 'contact', { volume });
     },
-    /** A user gesture outside driving: create the audio now, so the next run sounds from its start. */
-    enable(): void {
-      if (supported && enabled && !disposed) start();
-    },
+    enable,
     update(player: CompetitorObservation, rivals: readonly CompetitorObservation[]): void {
       if (!scene || !context || context.state !== 'running' || !audible() || !live) return;
       try {

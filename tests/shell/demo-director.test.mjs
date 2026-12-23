@@ -148,3 +148,34 @@ test('a course without laps is introduced along its route', async () => {
   assert.equal(shots[INTRO], 'START');
   assert.ok(shots.includes('PASSED'));
 });
+
+test('a shot cut to by hand opens where its row stands, then follows the vehicle', async () => {
+  const course = await loadDeliveredCourse(content, 'outrun-a', materials);
+  const scene = createCourseScene(course.sections[0], course.gates, vehicles, true);
+  const director = createDemoDirector(CAMERA_DEFINITION, () => 0);
+  const moved = 1.5;
+  let s = scene.runtime.route.beginning.start + 300;
+  const step = () => {
+    s += moved;
+    scene.runtime.refresh(s, s);
+    director.step({
+      status: 'RUNNING',
+      shown: { course: { s, l: 0 } },
+      next: null,
+      rearmost: s,
+      world: scene.world,
+      retainedFrom: scene.runtime.route.occurrences[0].start,
+    });
+  };
+  step();
+  const passed = DEMO_SHOTS.find((row) => row.name === 'PASSED');
+  for (let cuts = 0; cuts < DEMO_SHOTS.length && director.shot !== 'PASSED'; cuts++) {
+    director.cut(1);
+    step();
+  }
+  assert.equal(director.shot, 'PASSED');
+  assert.ok(Math.abs(director.camera.s - (s + passed.ahead)) < 1e-9);
+  const { s: opened } = director.camera;
+  step();
+  assert.ok(Math.abs(director.camera.s - (opened + passed.speed * moved)) < 1e-9);
+});
