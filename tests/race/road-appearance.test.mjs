@@ -24,7 +24,7 @@ import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
 import { footprintsOverlap } from '../../src/race/body-contacts.js';
 import { readFileSync } from 'node:fs';
-import { lapOccurrences, throughReady } from './run-steps.mjs';
+import { stepUntil, lapOccurrences, throughReady } from './run-steps.mjs';
 
 const content = await readDeliveredContent();
 const materials = await loadSurfaceMaterials(content);
@@ -321,11 +321,12 @@ test('no rival joins the run from its ending on', async () => {
     return race;
   };
   const free = await near(null);
-  let steps = 0;
-  for (; !free.rivals[0].present; steps++) {
-    assert.ok(steps < STEPS_PER_SECOND, 'the first rival joins');
-    free.advance(null);
-  }
+  const steps = stepUntil(
+    () => free.rivals[0].present,
+    () => free.advance(null),
+    STEPS_PER_SECOND,
+    'the first rival joining',
+  );
   assert.deepEqual(free.presenceEvents, [{ competitorId: free.rivals[0].id, kind: 'join' }]);
   for (const [end, joins] of [
     [steps, false],

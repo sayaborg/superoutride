@@ -8,7 +8,7 @@ export default [
   {
     files,
     rules: {
-      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true, ignoreUsingDeclarations: true }],
       'prefer-const': ['error', { ignoreReadBeforeAssign: true }],
       'no-constant-binary-expression': 'error',
       'no-unsafe-optional-chaining': 'error',

@@ -11,6 +11,7 @@ import { loadMusic } from '../../src/content/recording-catalog.js';
 import { TEXT_COLUMNS } from '../../src/view/text-layer.js';
 import { createSceneFrame } from '../../src/view/display-scale.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
+import { settled } from '../waits.mjs';
 
 const TURN = Math.round(ATTRACT_SECONDS / SIM_DT);
 const classOf = (id) => ({
@@ -83,7 +84,6 @@ function demoOf(endAfter = Infinity, intro = 0, series = threeSeries, random = (
 }
 // The scene layer the films draw into.
 const scene = createSceneFrame(80);
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const steps = (demo, count) => {
   for (let i = 0; i < count; i++) demo.tick();
 };
@@ -94,7 +94,7 @@ const held = (runs) => runs.filter((s) => !s.disposed).map((s) => s.classId);
 test("the demo holds the shown and the next series' runs, and a series shown again starts a new one", async () => {
   const { demo, runs } = demoOf();
   demo.enter();
-  await settle();
+  await settled();
   // The first series is shown from its start; the next is loaded meanwhile, not stepped.
   assert.deepEqual(
     runs.map((s) => [s.classId, s.steps]),
@@ -104,11 +104,11 @@ test("the demo holds the shown and the next series' runs, and a series shown aga
     ],
   );
   steps(demo, TURN);
-  await settle();
+  await settled();
   // The first turn's run is released; the second series is shown and one other than it loaded.
   assert.deepEqual(held(runs), ['b', 'a']);
   steps(demo, 2 * TURN);
-  await settle();
+  await settled();
   assert.deepEqual(
     runs.map((s) => [s.classId, s.steps]),
     [
@@ -129,7 +129,7 @@ test("the demo holds the shown and the next series' runs, and a series shown aga
   assert.deepEqual(held(runs), ['a']);
   demo.enter();
   steps(demo, 5);
-  await settle();
+  await settled();
   assert.equal(runs[4].steps, 5);
   assert.deepEqual(held(runs), ['a', 'b']);
 });
@@ -151,7 +151,7 @@ test('one series loads at a time, and only the one chosen last takes its load, b
   });
   demo.enter();
   loads[0].resolve(reel());
-  await settle();
+  await settled();
   // The shown series is a and the next, b, loads; pressed again and again, nothing more loads until it is done.
   for (let i = 0; i < 100; i++) demo.steer('DOWN');
   assert.deepEqual(
@@ -160,7 +160,7 @@ test('one series loads at a time, and only the one chosen last takes its load, b
   );
   // The replaced series' failure is nobody's: the one chosen last loads, and b stays open.
   loads[1].reject(new Error('replaced'));
-  await settle();
+  await settled();
   assert.deepEqual(
     loads.map((l) => l.id),
     ['a', 'b', 'b'],
@@ -168,11 +168,11 @@ test('one series loads at a time, and only the one chosen last takes its load, b
   // A replaced series' reel is released, and the shown turn goes on.
   demo.steer('DOWN');
   loads[2].resolve(reel());
-  await settle();
+  await settled();
   assert.equal(released, 1);
   assert.equal(loads.at(-1).id, 'c');
   loads.at(-1).resolve(reel());
-  await settle();
+  await settled();
   // The chosen one's own reel ends the shown turn.
   assert.equal(released, 2);
   demo.dispose();
@@ -182,10 +182,10 @@ test('one series loads at a time, and only the one chosen last takes its load, b
 test('a run that ends ends its turn early and is released', async () => {
   const { demo, runs } = demoOf(100);
   demo.enter();
-  await settle();
+  await settled();
   // The ended run's turn ends there; the next series follows.
   steps(demo, 100);
-  await settle();
+  await settled();
   assert.equal(runs[0].steps, 100);
   assert.ok(runs[0].disposed);
   steps(demo, 1);
@@ -197,7 +197,7 @@ test('a run that ends ends its turn early and is released', async () => {
 test('a turn thins in over the turn before, and the ticker runs the course, then the series and the machine', async () => {
   const { demo } = demoOf(1000, 40);
   demo.enter();
-  await settle();
+  await settled();
   const written = [];
   const text = { write: (column, row, line) => written.push([column, row, line]) };
   const frame = { width: 4, height: 4, pixels: new Uint16Array(16) };
@@ -225,7 +225,7 @@ test("a turn draws its series other than the one before, and the series' class p
   // class.
   const { demo, runs } = demoOf(Infinity, 0, [[classOf('a'), classOf('b')], [classOf('c')]], () => 0.99);
   demo.enter();
-  await settle();
+  await settled();
   assert.deepEqual(held(runs), ['c', 'b']);
 });
 
@@ -252,7 +252,7 @@ test('every draw of the delivered demo requests a run its class admits', async (
       () => scene,
     );
     demo.enter();
-    await settle();
+    await settled();
     assert.equal(requests.length, 2, `seed ${seed}`);
     for (const request of requests) {
       const shownClass = series.flat().find((c) => c.series.id === request.seriesId && c.id === request.classId);

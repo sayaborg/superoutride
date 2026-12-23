@@ -22,7 +22,8 @@ import { createContactLog } from '../../src/race/contact-log.js';
 import { createContactResponse } from '../../src/race/contact-response.js';
 import { advancePresentVehicle, createPresentVehicle } from '../../src/race/present-vehicle.js';
 import { driverSteering } from '../../src/vehicle/steering-rule.js';
-import { SIM_DT } from '../../src/race/fixed-step.js';
+import { SIM_DT, STEPS_PER_SECOND } from '../../src/race/fixed-step.js';
+import { READY_SECONDS } from '../../src/course/run-rules.js';
 import { PLANNED_DRIVER } from '../../src/race/planned-driver.js';
 import { drivenLateral, laneLineOf, takeLine } from '../../src/race/vehicle-driving.js';
 import { fieldPlan } from './field-class.mjs';
@@ -759,12 +760,17 @@ test('before GO nothing touches and nothing moves; from GO what overlaps is met'
   place(scene, race.rivals[0].body, sector2(scene, OBJECT_AT) - 0.5, lane('b'));
   const { knocked, crossings } = race.observe();
   const stands = crossings[0].course.l;
-  while (race.countdown.remainingSeconds > 0) {
-    race.advance(idle);
-    assert.deepEqual(race.playerContacts.starts, []);
-    assert.deepEqual(body.contactForce, { x: 0, y: 0, z: 0 });
-    assert.deepEqual([knocked.length, race.observe().crossings[0].course.l], [0, stands]);
-  }
+  stepUntil(
+    () => race.countdown.remainingSeconds === 0,
+    () => {
+      race.advance(idle);
+      assert.deepEqual(race.playerContacts.starts, []);
+      assert.deepEqual(body.contactForce, { x: 0, y: 0, z: 0 });
+      assert.deepEqual([knocked.length, race.observe().crossings[0].course.l], [0, stands]);
+    },
+    READY_SECONDS * STEPS_PER_SECOND,
+    'the end of the countdown',
+  );
   race.advance(idle);
   assert.ok(race.playerContacts.starts.length > 0 && knocked.length > 0, 'met at GO');
   assert.notEqual(race.observe().crossings[0].course.l, stands);
