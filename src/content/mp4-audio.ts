@@ -55,28 +55,35 @@ const only = (boxes: readonly Box[], type: string): Box => {
   return found[0]!;
 };
 
-/** A full box's timescale and duration (mvhd, mdhd): version 0 has 32-bit times, version 1 64-bit. */
-function readTimes(view: DataView, box: Box): { timescale: number; duration: number } {
+/** Whether a full box's times are 64-bit: version 0's are 32-bit and version 1's 64-bit, and no other is read. */
+function longTimes(view: DataView, box: Box): boolean {
   const version = view.getUint8(within(box.start, 4, box.end, box.type));
-  const at = within(box.start + 4 + (version === 1 ? 16 : 8), version === 1 ? 12 : 8, box.end, box.type);
+  if (version > 1) fail(`Unknown version ${version} of the MP4 ${box.type} box`);
+  return version === 1;
+}
+
+/** A full box's timescale and duration (mvhd, mdhd). */
+function readTimes(view: DataView, box: Box): { timescale: number; duration: number } {
+  const long = longTimes(view, box);
+  const at = within(box.start + 4 + (long ? 16 : 8), long ? 12 : 8, box.end, box.type);
   const timescale = view.getUint32(at);
-  const duration = version === 1 ? Number(view.getBigUint64(at + 4)) : view.getUint32(at + 4);
+  const duration = long ? Number(view.getBigUint64(at + 4)) : view.getUint32(at + 4);
   if (timescale === 0) fail('MP4 timescale is zero');
   return { timescale, duration };
 }
 
-/** An MPEG-4 descriptor's tag, content start and end (lengths use 7 bits per byte). */
+/** An MPEG-4 descriptor's tag, content start and end (its length: up to four bytes of 7 bits, the last unmarked). */
 function readDescriptor(view: DataView, at: number, end: number): { tag: number; start: number; end: number } {
   if (at >= end) fail('Malformed MP4 descriptor');
   const tag = view.getUint8(at);
   let length = 0,
-    cursor = at + 1;
-  for (let i = 0; i < 4; i += 1) {
-    if (cursor >= end) fail('Malformed MP4 descriptor');
-    const byte = view.getUint8(cursor++);
+    cursor = at + 1,
+    byte: number;
+  do {
+    if (cursor >= end || cursor > at + 4) fail('Malformed MP4 descriptor');
+    byte = view.getUint8(cursor++);
     length = (length << 7) | (byte & 0x7f);
-    if (!(byte & 0x80)) break;
-  }
+  } while (byte & 0x80);
   if (cursor + length > end) fail('Malformed MP4 descriptor');
   return { tag, start: cursor, end: cursor + length };
 }
@@ -133,15 +140,15 @@ export function readMp4Audio(bytes: Uint8Array): Mp4AudioFacts {
   const edts = track.find((box) => box.type === 'edts');
   if (edts) {
     const elst = only(readBoxes(view, edts.start, edts.end), 'elst');
-    const version = view.getUint8(within(elst.start, 8, elst.end, 'edit list'));
-    const count = view.getUint32(elst.start + 4);
-    const size = version === 1 ? 20 : 12;
+    const long = longTimes(view, elst);
+    const count = view.getUint32(within(elst.start, 8, elst.end, elst.type) + 4);
+    const size = long ? 20 : 12;
     if (elst.start + 8 + count * size > elst.end) fail('Malformed MP4 edit list');
     let span = 0;
     for (let i = 0; i < count; i += 1) {
       const at = elst.start + 8 + i * size;
-      const segment = version === 1 ? Number(view.getBigUint64(at)) : view.getUint32(at);
-      const mediaTime = version === 1 ? Number(view.getBigInt64(at + 8)) : view.getInt32(at + 4);
+      const segment = long ? Number(view.getBigUint64(at)) : view.getUint32(at);
+      const mediaTime = long ? Number(view.getBigInt64(at + 8)) : view.getInt32(at + 4);
       if (mediaTime !== -1) span += segment;
     }
     durationSeconds = span / movie.timescale;

@@ -84,12 +84,12 @@ export function placeStart({ sections }, k) {
 
 /** `content` delivering the course documents of `documents`, by ID, beside its own; one added later is delivered too. */
 export function withCourses(content, documents) {
-  const template = content.manifest.files.find((file) => file.kind === 'course');
+  const [template] = content.files.course.values();
   return {
     ...content,
-    get manifest() {
-      const added = Object.keys(documents).map((id) => ({ ...template, id }));
-      return { ...content.manifest, files: [...content.manifest.files, ...added] };
+    get files() {
+      const added = Object.keys(documents).map((id) => [id, { ...template, id }]);
+      return { ...content.files, course: new Map([...content.files.course, ...added]) };
     },
     bytes: async (kind, id) =>
       kind === 'course' && Object.hasOwn(documents, id)

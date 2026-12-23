@@ -58,7 +58,7 @@ test('a run needs the measured products its plan names: its reference times and 
     measured.includes(kind) ? Promise.reject(new Error(`Not delivered: ${kind} ${id}`)) : read(kind, id);
   const unmeasured = {
     ...content,
-    manifest: { ...content.manifest, files: content.manifest.files.filter(({ kind }) => !measured.includes(kind)) },
+    files: { ...content.files, ...Object.fromEntries(measured.map((kind) => [kind, new Map()])) },
     bytes: delivered(content.bytes),
     json: delivered(content.json),
   };

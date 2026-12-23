@@ -10,6 +10,6 @@ export async function admitProduct<T>(
   read: (value: unknown, document: string) => AdmissionResult<T> | Promise<AdmissionResult<T>>,
 ): Promise<T> {
   const value = await content.json(kind, id);
-  const document = content.manifest.files.find((file) => file.kind === kind && file.id === id)!.path;
+  const document = content.files[kind].get(id)!.path;
   return requireLoaded(await read(value, document));
 }

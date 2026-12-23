@@ -80,7 +80,7 @@ export async function runField(job: FieldRunJob) {
       { runClass, session: 'RACE', vehicleId: job.vehicle, color: null },
       course,
       definitions.vehicles,
-      content.manifest.files.find((file) => file.kind === 'series' && file.id === free.series.id)!.path,
+      content.files.series.get(free.series.id)!.path,
     ),
   );
   const rivals = plan.entries.length - 1;

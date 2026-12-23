@@ -122,6 +122,6 @@ export async function loadScreenPictures(
 /** The delivered screen picture `id` alone, admitted as the catalog admits it. */
 export async function loadScreenPicture(content: ContentDelivery, id: string): Promise<TilePicture> {
   const value = await content.json('screen-picture', id);
-  const entry = content.manifest.files.find((file) => file.kind === 'screen-picture' && file.id === id)!;
+  const entry = content.files['screen-picture'].get(id)!;
   return requireLoaded(admitScreenPicture({ id, path: entry.path, value, sha256: entry.sha256 }));
 }

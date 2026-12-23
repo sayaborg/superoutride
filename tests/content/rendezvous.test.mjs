@@ -39,7 +39,9 @@ test("RENDEZVOUS runs OUTRUN's six roads and TOP SPEED's four REJOINED on their 
     ['top-speed', ['a', 'b', 'c', 'd'].map((c) => `top-speed-${c}-rejoined`)],
   ]);
   assert.equal(series.classes[0].title, 'SUPERCARS');
-  assert.ok(content.manifest.files.every((file) => !file.id.startsWith('rendezvous-')));
+  assert.ok(
+    Object.values(content.files).every((files) => [...files.keys()].every((id) => !id.startsWith('rendezvous-'))),
+  );
 });
 
 test("RENDEZVOUS: the TESTAROSSA on the grid, OUTRUN's clock, a rival a stage where its road comes in, and all four at the last", () => {

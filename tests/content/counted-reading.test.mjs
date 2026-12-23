@@ -11,7 +11,7 @@ test('a file planned twice is one file: all of it read is the whole, and the rea
   const content = await loadContentManifest(new URL('https://example.test/'), async (url) =>
     url.pathname === '/manifest.json' ? new TextEncoder().encode(JSON.stringify(manifest)) : bytes,
   );
-  const [entry] = content.manifest.files,
+  const entry = content.files.audio.get('default'),
     heard = [];
   const reading = createCountedReading(content, [entry, entry], UNSLICED, (...counts) => heard.push(counts));
   await reading.read((delivery) => delivery.json('audio', 'default'));
