@@ -1688,8 +1688,9 @@ The reference times and the engine loudness are read alike: the file's own ident
 alone, so what is wrong with one entry measures that vehicle and no other, and a vehicle with two entries has none. A
 saved time or loudness is compared with the one measured only when its entry reads as one. Which vehicles time each course's lines and which run its reference times is one table of all courses
 (`measuringVehicles`). Reference times are judged by the lines their runs will drive, so where lines are to be solved
-again their times are to be measured until the lines are solved. The plan itself solves and writes nothing: the
-measurement tool solves the lines a plan measures and plans again with them.
+again their times are to be measured until the lines are solved. A plan writes nothing and measures nothing of its own:
+the measurement tool gives it what solves the lines, which it calls where it measures them, so one plan, reading each
+saved file once, answers for every product.
 
 Builds take only what the plan keeps (`deliverableProducts`, [`deliverContent`](../tools/authoring/compile-content.ts)) and derive the
 delivered racing lines, reference times and schedules from it, each once; every other saved product fails the build

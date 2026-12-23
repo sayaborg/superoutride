@@ -115,6 +115,21 @@ test('a course refused in the whole content is refused alike alone, at the same 
   }
 });
 
+test('every vehicle a class offers is planned on its course, not its first alone (T10)', async () => {
+  const path = `series/${SERIES}.series.json`,
+    series = await readJson(path);
+  const [offered] = series.classes;
+  // The player's own vehicle alone on the grid: a bike starts from the bike grid; a car would send the class's bike to it.
+  offered.vehicles = [offered.vehicles[0], 'TESTAROSSA'];
+  offered.entries = [{ ...offered.entries[0], vehicle: null, color: null }];
+  offered.fixedColors = false;
+  const { ok, diagnostics } = await compileContent(await slice([[path, bytes(series)]]));
+  assert.deepEqual(
+    [ok, diagnostics?.[0].document, diagnostics?.[0].path],
+    [false, `content/${path}`, '/classes/0/vehicles/0'],
+  );
+});
+
 test('a compile takes only the content it is recorded against', async () => {
   // The same files: what a run of the course reads compiles, though one it does not read is another.
   compiled(await compileRunInputs(storeAsRecorded(await reworded(), recorded), [COURSE]));
