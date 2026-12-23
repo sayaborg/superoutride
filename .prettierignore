@@ -12,10 +12,7 @@ content/**/*.json
 
 .cache/
 
-# The grades' pieces, K's course sources, the laps' answers, FINAL LAP 2's fronts and design sources are saved exactly
-# as given.
-tools/road-data/screen-pieces.json
+# K's course sources, the laps' answers and design sources are saved exactly as given.
 tools/road-data/shared/course-sources/
 tools/road-data/shared/model-laps.json
-tools/road-data/final-lap-2/final-lap-2-fronts.json
 content/hud-design-sources/

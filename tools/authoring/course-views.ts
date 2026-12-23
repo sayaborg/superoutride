@@ -44,7 +44,7 @@ export interface CourseReport {
 const REPORT_STATIONS = 4096;
 
 /**
- * The stations from `start` to `end` every `step` metres, at most `most`: `end` is the last where the steps come to it
+ * The stations from `start` to `end` every `step` metres, at most `most`: `start` is the first, `end` the last where the steps come to it
  * within their arithmetic, and none lies past it.
  */
 export function regularStations(start: number, end: number, step: number, most: number): number[] {
@@ -55,7 +55,9 @@ export function regularStations(start: number, end: number, step: number, most: 
     '/arguments/--step',
     `At most ${most} stations: from ${start} to ${end} m every ${step} m`,
   );
-  return Array.from({ length: whole + 1 }, (_, i) => (i === whole && steps - whole <= 1e-9 ? end : start + i * step));
+  return Array.from({ length: whole + 1 }, (_, i) =>
+    i > 0 && i === whole && steps - whole <= 1e-9 ? end : start + i * step,
+  );
 }
 
 /**

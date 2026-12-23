@@ -147,7 +147,7 @@ export function requireCompiled<T>(result: Compilation<T>): T {
 }
 
 /** The names in a directory; none when it is absent. */
-async function directoryNames(directory: string): Promise<readonly string[]> {
+export async function directoryNames(directory: string): Promise<readonly string[]> {
   try {
     return await readdir(directory);
   } catch (error) {

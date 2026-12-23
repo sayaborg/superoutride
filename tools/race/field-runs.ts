@@ -23,8 +23,8 @@ try {
     process.argv.slice(2),
     valueOptions(['--course', '--vehicle', '--rivals', '--traffic', '--seconds', '--seed']),
   );
-  const whole = (name: string, fallback: number, min: number) =>
-    numberOption(opts, name, { min, whole: true }, fallback);
+  const whole = (name: string, fallback: number, min: number, max?: number) =>
+    numberOption(opts, name, { min, max, whole: true }, fallback);
   const index = await loadCourseIndex(await readDeliveredContent());
   const courses = opts.has('--course') ? [opts.get('--course')!] : index.map((c) => c.id);
   for (const id of courses)
@@ -38,7 +38,7 @@ try {
     rivals: whole('--rivals', 11, 0),
     traffic: namedOption(opts, '--traffic', ['ON', 'OFF'], String)[0] === 'ON',
     seconds: whole('--seconds', 300, 1),
-    seed: whole('--seed', 0, 0),
+    seed: whole('--seed', 0, 0, 0xffffffff),
   };
   const runs = await runOnWorkers<FieldRunJob, FieldRun>(
     new URL('./field-run-worker.ts', import.meta.url),
