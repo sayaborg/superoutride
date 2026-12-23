@@ -2091,8 +2091,8 @@ centre of mass). From it:
   the driven wheels rolling without slip, as the shifts read it
   ([Vehicle physics](vehicle-physics.md#wheel-and-powertrain)); a gear whose engine speed would pass redline
   is unavailable but the top gear's, up to fuel cut; below the clutch lock first gear's slipping clutch holds the
-  engine at its maximum-torque speed), bounded by the driven axles' circles under the drive split, of
-  which each axle's lateral fraction `f` leaves `sqrt(1 − f²)`; a force whose load transfer leaves either axle less
+  engine at its maximum-torque speed), bounded by the driven axles' circles under the parts of the force the axles take, each its
+  share of the torque over its rolling radius, of which each axle's lateral fraction `f` leaves `sqrt(1 − f²)`; a force whose load transfer leaves either axle less
   than the lateral is not available.
 - Braking: each axle's brake torque at `u` at its rolling radius, bounded by its circle alike.
 - Lift: neither is more than `u` of the force whose load transfer takes the axle it unloads off the ground, the front

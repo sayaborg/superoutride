@@ -397,9 +397,6 @@ from the choice of the way.
 K's fifth audit of the whole repository (2026-12-23), each part mending its findings by one principle; a part's line
 goes when it is done, and the section with the last (AY-9).
 
-- AY-2, the vehicle's forces and the driver's plan: what is left is to bound an all-wheel drive by the forces its axles
-  take, each its torque over its radius. It changes the 959's racing lines and reference times, so it goes in with the
-  stage's one measurement.
 - AY-4, the screens, sound, records, delivery and series: a value is published once it is certain, and an empty field, a
   judgement under way or a write under way is neither 0 nor "none"; one list is looked up once.
 

@@ -136,3 +136,31 @@ test('every vehicle admitted stands on its springs, brakes and drives; one that 
   }
   assert.equal(seen.size, 2);
 });
+
+test('an all-wheel drive is bounded by the forces its axles take, whatever radii turn its torque into them', async () => {
+  const { value } = (await content.documents('vehicle')).find(({ id }) => id === 'TESTAROSSA');
+  // Torque enough that the tires bound the drive.
+  const powertrain = {
+    ...value.powertrain,
+    torqueCurve: value.powertrain.torqueCurve.map(({ rpm, torqueNewtonMeters }) => ({
+      rpm,
+      torqueNewtonMeters: torqueNewtonMeters * 10,
+    })),
+  };
+  const bound = async (frontDriveTorqueFraction, frontWheelRadius, rearWheelRadius) => {
+    const { limits } = await changed({ frontDriveTorqueFraction, frontWheelRadius, rearWheelRadius, powertrain });
+    const force = limits.driveLimit(10, 1, 1, 1, 0);
+    assert.ok(force > 0 && force < limits.drive(10));
+    return force;
+  };
+  for (const split of [0, 0.3, 0.5, 1])
+    for (const [front, rear] of [
+      [0.2, 0.4],
+      [0.4, 0.2],
+    ]) {
+      const forces = [split / front, (1 - split) / rear];
+      const alike = await bound(forces[0] / (forces[0] + forces[1]), 0.3, 0.3);
+      const force = await bound(split, front, rear);
+      assert.ok(Math.abs(force - alike) < 1e-3 * alike, `${split} at ${front} and ${rear} m: ${force}, not ${alike}`);
+    }
+});
