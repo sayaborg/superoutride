@@ -125,6 +125,7 @@ export async function resolveStripSlabs<Value>(
         if (previous && previous.value === value) spans[spans.length - 1] = { ...previous, right };
         else spans.push({ start: a, end: b, left, right, value });
       }
+      budget.spend('stripSpans', spans.length, path, "The Section's resolved Strip spans");
       slabs.push(
         Object.freeze({
           start: a,
@@ -133,7 +134,6 @@ export async function resolveStripSlabs<Value>(
           spans: Object.freeze(spans.map((p) => Object.freeze(p))),
         }),
       );
-      budget.spend('stripSlabs', 1, path, "The Section's resolved Strip slabs");
     }
   }
   return Object.freeze(slabs);

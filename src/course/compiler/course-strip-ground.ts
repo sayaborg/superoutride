@@ -1,4 +1,4 @@
-import { createStripBudget, type StripBudget } from '../strip-budget.js';
+import type { StripBudget } from '../strip-budget.js';
 import { courseElementLeaves, shiftedCoursePosition } from '../course-repeat.js';
 import { compileStripMaterial, validateMaterialContinuity } from '../strip-material.js';
 import { clearanceClips } from '../plan-clearance.js';
@@ -366,11 +366,10 @@ export async function compileCourseStrips(
   const drawn = await layer(over, 0);
   const under: StripDepthGround[] = [];
   for (const beyond of bands) under.push(Object.freeze({ beyond, ...(await layer(ground, beyond)) }));
-  // The table as written is checked and read for its clips: the Section spends on the table it keeps.
-  const written = await compileStripMaterial(length, materialPieces, path, createStripBudget(), slices);
+  // The table as written is checked and read for its clips.
+  const written = await compileStripMaterial(length, materialPieces, path, budget, slices);
   validateMaterialContinuity(written, path);
   const clips = clearanceClips(plan, written);
-  if (!clips.length) budget.spend('stripSlabs', written.slabs.length, path, "The Section's resolved Strip slabs");
   return Object.freeze({
     ...drawn,
     under: Object.freeze(under),

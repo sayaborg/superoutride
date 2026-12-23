@@ -3,12 +3,13 @@ import { COURSE_DOCUMENT_LIMITS } from './course-limits.js';
 
 /**
  * What a Section's road spends, each with its ceiling: expanded Strip pieces and the expansion's visits to
- * repeats and elements (both `stripExpansion`) and resolved slabs.
+ * repeats and elements (both `stripExpansion`) and the
+ * spans its tables are resolved into, transparent ones too.
  */
 const CEILINGS = {
   stripPieces: 'stripExpansion',
   stripWork: 'stripExpansion',
-  stripSlabs: 'stripSlabs',
+  stripSpans: 'stripSpans',
 } as const;
 type StripBudgetCount = keyof typeof CEILINGS;
 
@@ -20,7 +21,7 @@ export function createStripBudget() {
   const used: Record<StripBudgetCount, number> = {
     stripPieces: 0,
     stripWork: 0,
-    stripSlabs: 0,
+    stripSpans: 0,
   };
   const spend = (count: StripBudgetCount, amount: number, path: string, message: string) => {
     used[count] += amount;
