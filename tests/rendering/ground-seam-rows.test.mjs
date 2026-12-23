@@ -14,8 +14,8 @@ const straight = (height) => ({
 });
 const EYE = 2,
   LENGTH = 400;
-/** The ground rows of a level camera `EYE` above height 0 at the road's station `s`, `back` looking back, in a frame `height` rows high. */
-function rows(profile, s, back, height) {
+/** The ground rows of a level camera `EYE` above height 0 at the road's station `s`, `back` looking back, in a frame `height` rows high, to depth `dMax`. */
+function rows(profile, s, back, height, dMax = 200) {
   const road = straight(profile),
     seen = back ? reverseRoad(road) : road;
   const camera = {
@@ -30,7 +30,7 @@ function rows(profile, s, back, height) {
       extent: back ? { start: -LENGTH, end: 0 } : { start: 0, end: LENGTH },
       screenHeight: 240,
       dMin: 2.5,
-      dMax: 200,
+      dMax,
       height: seen.height,
     },
     height,
@@ -121,4 +121,30 @@ test('a road over crests and dips is met by each row’s centre as often as its 
       }
       assert.deepEqual(counts, passes, `back ${back}, k ${k}`);
     }
+});
+
+test('a visible end drawn on a row’s centre gives that row once, whether a seam lies before it or not', () => {
+  // A level road's depth d is drawn 240 × EYE / d below row 120: these on the centre of a row at fineness k.
+  for (const [k, d, row] of [
+    [1, 192, 122],
+    [1, 64, 127],
+    [2, 128, 247],
+  ])
+    for (const seam of [null, d / 2, d])
+      for (const back of [false, true]) {
+        const s = back ? 300 : 0;
+        const knots = [0, ...(seam === null ? [] : [back ? s - seam : seam]), LENGTH];
+        const level = {
+          knots: knots.map((at) => ({ s: at, y: 0, curveLength: 0 })),
+          sampleDifferential: (at, out = {}) => Object.assign(out, { y: 0, dYdS: 0 }),
+        };
+        const lines = rows(level, s, back, 240 * k, d);
+        const expected = Array.from({ length: 240 * k - row }, (_, i) => row + i);
+        assert.deepEqual(
+          lines.map((line) => line.y),
+          expected,
+          `depth ${d}, seam ${seam}, back ${back}`,
+        );
+        assert.equal(lines[0].d, d);
+      }
 });

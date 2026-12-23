@@ -279,6 +279,9 @@ export function createSpriteColors(asset: CourseImage, colors: readonly number[]
   return Object.freeze({ ...asset, levels: Object.freeze([full]) });
 }
 
+/** The texel, 0 to `count` − 1, that the whole number `texel` reads as `count` texels repeat: exact however far it lies. */
+const repeatedTexel = (texel: number, count: number) => ((texel % count) + count) % count;
+
 /**
  * The column of a picture `width` texels wide that its column `column` (any whole number, left of it negative) reads as
  * it continues sideways by `extend` (in texels of the size drawn), or −1 where it shows nothing: its own columns as they
@@ -287,10 +290,8 @@ export function createSpriteColors(asset: CourseImage, colors: readonly number[]
 export function extendedColumn(column: number, width: number, extend: SpriteExtend): number {
   if (column >= 0 && column < width) return column;
   const { left, right } = extend;
-  if (column < 0) return left ? column - Math.floor(column / left) * left : -1;
-  if (!right) return -1;
-  const from = column - (width - right);
-  return width - right + (from - Math.floor(from / right) * right);
+  if (column < 0) return left ? repeatedTexel(column, left) : -1;
+  return right ? width - right + repeatedTexel(column - width, right) : -1;
 }
 
 /**
@@ -300,7 +301,7 @@ export function extendedColumn(column: number, width: number, extend: SpriteExte
  */
 export function extendedRow(row: number, height: number, up: number): number {
   if (row >= 0) return row < height ? row : -1;
-  return up ? row - Math.floor(row / up) * up : -1;
+  return up ? repeatedTexel(row, up) : -1;
 }
 
 /** `extend` as the mirror of its image continues: its sides swapped, its top as it is. */

@@ -264,21 +264,23 @@ export function generateTerrainLines(
     const rise = height.sampleDifferential(s, workspace.height).y - camera.y;
     return { s, d, row: rowOf(horizonY(camera) - (camera.focalLength * Math.cos(camera.pitch) * rise) / d) };
   };
+  const end = camera.s + visible.dEnd;
   // Between two boundaries the drawn row only climbs or only falls, so each display row whose centre lies between them
-  // meets the road there once; a row whose centre lies on a boundary is the farther stretch's.
+  // meets the road there once; a row whose centre lies on a boundary is the farther stretch's, and on the visible end
+  // the last stretch's.
   const drawStretch = (near: GroundBoundary, far: GroundBoundary) => {
-    const end = Math.min(rows - 1, Math.floor(Math.max(near.row, far.row)));
-    for (let y = Math.max(0, Math.ceil(Math.min(near.row, far.row))); y <= end; y++) {
-      if (y === far.row && y !== near.row) continue;
-      const d = y === near.row ? near.d : depthWithin(piece, pixelCentre(y, k), near.d, far.d, depths);
-      const line = createTerrainLine(plan, camera, piece, y === near.row ? near.s : camera.s + d, d, y, workspace);
+    const last = Math.min(rows - 1, Math.floor(Math.max(near.row, far.row)));
+    for (let y = Math.max(0, Math.ceil(Math.min(near.row, far.row))); y <= last; y++) {
+      const on = y === near.row ? near : y === far.row ? far : null;
+      if (on === far && far.s < end) continue;
+      const d = on?.d ?? depthWithin(piece, pixelCentre(y, k), near.d, far.d, depths);
+      const line = createTerrainLine(plan, camera, piece, on?.s ?? camera.s + d, d, y, workspace);
       if (line) lines.push(line);
     }
   };
   // The visible ends and the seams between them bound the pieces, a crest's silhouette a piece's two sides.
   const seams = profileSeams(height.knots);
   let near = at(camera.s + visible.dStart, visible.dStart);
-  const end = camera.s + visible.dEnd;
   for (let i = seamsTo(seams, near.s); near.s < end; i++) {
     const far = i < seams.length && seams[i]! < end ? at(seams[i]!, seams[i]! - camera.s) : at(end, visible.dEnd);
     if (!(far.s > near.s)) continue;
