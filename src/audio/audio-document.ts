@@ -1,4 +1,4 @@
-import { admitDomain, admit, readDocument, readNumber, readRecord, type AdmissionResult } from '../core/admission.js';
+import { admitDomain, admit, readDocument, readNumbers, readRecord, type AdmissionResult } from '../core/admission.js';
 import { resolveControlSettings } from './audio-control-policy.js';
 import { resolveRivalSettings } from './audio-scene.js';
 import { resolveMixSettings } from './sound-graph.js';
@@ -54,7 +54,7 @@ export function compileAudioDocument(value: unknown, path: string): AdmissionRes
     const read = <K extends Section>(section: K): AudioSettings[K] => {
       const keys = Object.keys(DEFAULT_AUDIO_SETTINGS[section]);
       const record = readRecord(v[section], `/${section}`, keys);
-      const numbers = Object.fromEntries(keys.map((key) => [key, readNumber(record[key], `/${section}/${key}`)]));
+      const numbers = readNumbers(record, keys, `/${section}`);
       return admitDomain(
         () => (RESOLVERS[section] as (value: object) => AudioSettings[K])(numbers),
         (field) => `/${section}/${field}`,

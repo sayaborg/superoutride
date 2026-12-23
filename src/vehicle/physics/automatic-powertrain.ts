@@ -13,7 +13,8 @@ const MAXIMUM_FORWARD_GEARS = 9;
 export interface AutomaticPowertrainDefinition {
   /** Authored engine size and cycle; friction torque derives from them with game-wide pressures. */
   readonly displacementCc: number;
-  readonly cycle: 2 | 4;
+  /** Strokes: 2 or 4. */
+  readonly cycle: number;
   /**
    * Geometric compression ratio; the engine sound's blowdown reads it ([Audio](../../../docs/audio.md)), physics
    * does not.
