@@ -154,8 +154,9 @@ One loading coverage record (`resolveLoadingCoverage`) derives the stretch's for
 vehicle standing at either end of the live window (`RUN_RULE_LIMITS.liveWindow`, 300 m of Route either way of the player,
 in which rivals and traffic drive as vehicles; [Traffic](content-and-gameplay.md#traffic)) needs. Ahead it needs the
 farther of its driver's lookahead and the farthest it sets a thing off from (`objectNearMeters`,
-[Roadside objects](content-and-gameplay.md#roadside-objects)); behind, a recovery's backtrack with the farther of the projection
-window and what lies on the road from behind (`LYING_REACH_METERS`), and contact reach; and both one fixed step: its station
+[Roadside objects](content-and-gameplay.md#roadside-objects)); behind, a recovery's backtrack with the farthest of the projection
+window, what lies on the road from behind (`LYING_REACH_METERS`) and how far a movable object reaches from its station
+(half `movableMeters`), and contact reach; and both one fixed step: its station
 moves no farther than the plan's projection finds it (the projection window), since on the inside of a bend a vehicle passes
 more road than it moves. So what a vehicle in the window plans on, and when
 a thing starts, depend neither on who else is in the run nor on how the course is cut into Sections. The live window holds all the
@@ -166,7 +167,7 @@ view; a camera window beyond it (`cameraDistance + far` or `behind` above the li
 
 ```text
 forwardMeters = live window + max(driver lookahead, objectNearMeters) + projection window
-rearMeters    = live window + recovery backtrack + max(projection window, LYING_REACH_METERS)
+rearMeters    = live window + recovery backtrack + max(projection window, LYING_REACH_METERS, movableMeters / 2)
                 + contactReachMeters + projection window
 ```
 

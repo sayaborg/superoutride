@@ -233,11 +233,15 @@ export async function compileCourseDocument(
       `A circuit's lap is ${COURSE_DOCUMENT_LIMITS.lapMeters} m at least`,
       'invalid_topology',
     );
-    requireCourse(
-      type === 'CIRCUIT' || sections[0].parting === null,
-      '/sections/0/parting',
-      "No road leads to a linear course's first Section, so none part at its start",
-      'invalid_topology',
+    sections.forEach(({ parting }, index) =>
+      requireCourse(
+        parting === null || (type === 'LINEAR' && index > 0),
+        `/sections/${index}/parting`,
+        type === 'LINEAR'
+          ? "No road leads to a linear course's first Section, so none part at its start"
+          : 'The roads of a circuit do not part',
+        'invalid_topology',
+      ),
     );
     await compileStage(sections, slices, (from, index) => {
       const path = `/sections/${index}/exit`;

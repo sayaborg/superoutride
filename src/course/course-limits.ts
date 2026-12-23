@@ -1,5 +1,6 @@
 import { COURSE_PICTURE_AREA } from '../image/picture-area.js';
 import { TEXT_FIELDS } from '../image/text-fields.js';
+import { MAXIMUM_VEHICLE_REACH } from './course-coordinate-domain.js';
 import { RUN_RULE_LIMITS } from './run-rules.js';
 
 /** Admission ceilings, not device budgets. Derivation: content-and-gameplay.md, Numeric and resource domains. */
@@ -36,8 +37,13 @@ export const COURSE_DOCUMENT_LIMITS = Object.freeze({
   heightMeters: 10000,
   /** Held ahead of every vehicle that may set one off (`resolveLoadingCoverage`). */
   objectNearMeters: 512,
-  /** A circuit's shortest lap: the live window about a vehicle holds each place of the lap once. */
-  lapMeters: 2 * RUN_RULE_LIMITS.liveWindow,
+  /** A movable body's width, and so its depth along the road: held behind every vehicle that may meet one. */
+  movableMeters: 32,
+  /**
+   * A circuit's shortest lap: the live window about a vehicle holds each place of the lap once, and two vehicles at its
+   * two ends do not touch across the rest of the lap.
+   */
+  lapMeters: 2 * (RUN_RULE_LIMITS.liveWindow + MAXIMUM_VEHICLE_REACH),
   objectSpeedMps: 400,
   bodyParts: 16,
   imageEncodedBytes: 16 * 1024 * 1024,
