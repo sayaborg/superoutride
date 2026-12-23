@@ -1,4 +1,4 @@
-import { DefinitionDomainError } from '../../core/admission.js';
+import { requireDefinition, requirePositive } from '../../core/admission.js';
 import { VEHICLE_GRAVITY } from './vehicle-state.js';
 
 export type VehicleContactId = 'FRONT' | 'REAR';
@@ -31,25 +31,23 @@ export function compileSuspensionStation(
   dampingRatio: number,
   qTravel: number,
 ): CompiledSuspensionStation {
-  for (const [field, value] of Object.entries({ staticLoad, rideFrequency, dampingRatio, qTravel })) {
-    if (!Number.isFinite(value)) throw new DefinitionDomainError(field, `${field} must be finite`);
-  }
-  if (!(staticLoad > 0))
-    throw new DefinitionDomainError('staticLoad', 'staticLoad derived from mass and axle distances must be > 0');
-  if (!(rideFrequency > 0)) throw new DefinitionDomainError('rideFrequency', 'rideFrequency must be > 0');
-  if (!(dampingRatio >= 0)) throw new DefinitionDomainError('dampingRatio', 'dampingRatio must be >= 0');
+  requirePositive({ staticLoad, rideFrequency, qTravel }, ['staticLoad', 'rideFrequency', 'qTravel']);
+  requireDefinition(
+    dampingRatio >= 0 && dampingRatio < Infinity,
+    'dampingRatio',
+    'dampingRatio must be finite and >= 0',
+  );
   const effectiveMass = staticLoad / VEHICLE_GRAVITY;
   const omega = 2 * Math.PI * rideFrequency;
   const springRate = omega ** 2 * effectiveMass;
   const damping = 2 * dampingRatio * Math.sqrt(springRate * effectiveMass);
   const qStatic = staticLoad / springRate;
-  if (!(qStatic > 0))
-    throw new DefinitionDomainError('rideFrequency', 'rideFrequency and staticLoad must produce qStatic > 0');
-  if (!(qStatic < qTravel))
-    throw new DefinitionDomainError(
-      Number.isFinite(qStatic) ? 'qTravel' : 'rideFrequency',
-      'qTravel must exceed qStatic derived from rideFrequency and staticLoad',
-    );
+  requireDefinition(qStatic > 0, 'rideFrequency', 'rideFrequency and staticLoad must produce qStatic > 0');
+  requireDefinition(
+    qStatic < qTravel,
+    Number.isFinite(qStatic) ? 'qTravel' : 'rideFrequency',
+    'qTravel must exceed qStatic derived from rideFrequency and staticLoad',
+  );
   return Object.freeze({ staticLoad, springRate, damping, qStatic, qTravel });
 }
 

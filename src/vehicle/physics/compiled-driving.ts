@@ -1,4 +1,4 @@
-import { DefinitionDomainError, withDefinitionPath } from '../../core/admission.js';
+import { requireDefinition, requirePositive, withDefinitionPath } from '../../core/admission.js';
 import type { DrivingDefinition } from '../driving-definition.js';
 import { validateCompiledDrivingActuators, type CompiledDrivingActuators } from './driving-actuator.js';
 import type { PowertrainRules } from './automatic-powertrain.js';
@@ -44,60 +44,60 @@ export interface CompiledDriving {
 
 /** Convert explicit design input at driving admission; never consult a vehicle definition. */
 export function compileDriving(definition: DrivingDefinition): CompiledDriving {
-  for (const field of [
+  requirePositive(definition, [
     'idleFrictionMeanEffectivePressureBar',
     'redlineFrictionMeanEffectivePressureBar',
     'engineInertiaKilogramSquareMetersPerLitre',
     'clutchLockIdleMargin',
-  ] as const) {
-    if (!(definition[field] > 0) || !Number.isFinite(definition[field]))
-      throw new DefinitionDomainError(field, `${field} must be finite and > 0`);
-  }
+  ]);
   const { fuelCutEnterRedlineRatio, fuelCutClearRedlineRatio } = definition;
-  if (!(fuelCutClearRedlineRatio > 1) || !Number.isFinite(fuelCutClearRedlineRatio))
-    throw new DefinitionDomainError('fuelCutClearRedlineRatio', 'fuelCutClearRedlineRatio must be finite and > 1');
-  if (!(fuelCutEnterRedlineRatio > fuelCutClearRedlineRatio) || !Number.isFinite(fuelCutEnterRedlineRatio))
-    throw new DefinitionDomainError(
-      'fuelCutEnterRedlineRatio',
-      'fuelCutEnterRedlineRatio must be finite and > fuelCutClearRedlineRatio',
-    );
+  requireDefinition(
+    fuelCutClearRedlineRatio > 1 && fuelCutClearRedlineRatio < Infinity,
+    'fuelCutClearRedlineRatio',
+    'fuelCutClearRedlineRatio must be finite and > 1',
+  );
+  requireDefinition(
+    fuelCutEnterRedlineRatio > fuelCutClearRedlineRatio && fuelCutEnterRedlineRatio < Infinity,
+    'fuelCutEnterRedlineRatio',
+    'fuelCutEnterRedlineRatio must be finite and > fuelCutClearRedlineRatio',
+  );
   // Pressures are published in pascals; a bar value whose pascals are not finite is outside the domain.
   const pascals = (field: 'idleFrictionMeanEffectivePressureBar' | 'redlineFrictionMeanEffectivePressureBar') => {
     const value = definition[field] * PASCALS_PER_BAR;
-    if (!Number.isFinite(value)) throw new DefinitionDomainError(field, `${field} must be finite in pascals`);
+    requireDefinition(Number.isFinite(value), field, `${field} must be finite in pascals`);
     return value;
   };
   const idleFrictionMeanEffectivePressure = pascals('idleFrictionMeanEffectivePressureBar'),
     redlineFrictionMeanEffectivePressure = pascals('redlineFrictionMeanEffectivePressureBar');
-  if (!(definition.clutchCapacityFactor > 1) || !Number.isFinite(definition.clutchCapacityFactor))
-    throw new DefinitionDomainError('clutchCapacityFactor', 'clutchCapacityFactor must be finite and > 1');
-  if (
-    !(definition.pitchLimitDegrees > 0 && definition.pitchLimitDegrees <= PITCH_LIMIT_MAX_DEGREES) ||
-    !Number.isFinite(definition.pitchLimitDegrees)
-  )
-    throw new DefinitionDomainError(
-      'pitchLimitDegrees',
-      `pitchLimitDegrees must lie in (0,${PITCH_LIMIT_MAX_DEGREES}]`,
-    );
+  const { clutchCapacityFactor, pitchLimitDegrees, drivelineEfficiency } = definition;
+  requireDefinition(
+    clutchCapacityFactor > 1 && clutchCapacityFactor < Infinity,
+    'clutchCapacityFactor',
+    'clutchCapacityFactor must be finite and > 1',
+  );
+  requireDefinition(
+    pitchLimitDegrees > 0 && pitchLimitDegrees <= PITCH_LIMIT_MAX_DEGREES,
+    'pitchLimitDegrees',
+    `pitchLimitDegrees must lie in (0,${PITCH_LIMIT_MAX_DEGREES}]`,
+  );
   const { rival, standard, traffic } = definition.roles;
-  const utilizationIn = (value: number, path: string) => {
-    if (!(value > 0 && value <= 1)) throw new DefinitionDomainError(`roles/${path}`, `${path} must lie in (0,1]`);
-  };
-  utilizationIn(rival.mostUtilization, 'rival/mostUtilization');
-  utilizationIn(standard.utilization, 'standard/utilization');
-  utilizationIn(traffic.utilization, 'traffic/utilization');
-  if (!(rival.leastUtilization > 0 && rival.leastUtilization <= rival.utilization))
-    throw new DefinitionDomainError(
-      'roles/rival/leastUtilization',
-      'rival leastUtilization must lie in (0, utilization]',
-    );
-  if (!(rival.utilization <= rival.mostUtilization))
-    throw new DefinitionDomainError('roles/rival/utilization', 'rival utilization must not exceed mostUtilization');
-  for (const key of ['spanMeters', 'responseSeconds'] as const)
-    if (!(rival[key] > 0) || !Number.isFinite(rival[key]))
-      throw new DefinitionDomainError(`roles/rival/${key}`, `rival ${key} must be finite and > 0`);
-  if (!(definition.drivelineEfficiency > 0 && definition.drivelineEfficiency <= 1))
-    throw new DefinitionDomainError('drivelineEfficiency', 'drivelineEfficiency must lie in (0,1]');
+  // A role's `utilization`, above 0 and at most `most`.
+  const utilizationIn = (utilization: number, most: number, path: string, interval: string) =>
+    requireDefinition(utilization > 0 && utilization <= most, `roles/${path}`, `${path} must lie in ${interval}`);
+  utilizationIn(rival.mostUtilization, 1, 'rival/mostUtilization', '(0,1]');
+  utilizationIn(standard.utilization, 1, 'standard/utilization', '(0,1]');
+  utilizationIn(traffic.utilization, 1, 'traffic/utilization', '(0,1]');
+  utilizationIn(rival.leastUtilization, rival.utilization, 'rival/leastUtilization', '(0, utilization]');
+  utilizationIn(rival.utilization, rival.mostUtilization, 'rival/utilization', '(0, mostUtilization]');
+  withDefinitionPath(
+    () => requirePositive(rival, ['spanMeters', 'responseSeconds']),
+    (path) => `roles/rival/${path}`,
+  );
+  requireDefinition(
+    drivelineEfficiency > 0 && drivelineEfficiency <= 1,
+    'drivelineEfficiency',
+    'drivelineEfficiency must lie in (0,1]',
+  );
   // One traversal time sets both steering rates, so steering response is symmetric by construction.
   const rate = 1 / definition.steeringTraversalSeconds;
   const steering = Object.freeze({ applyRate: rate, releaseRate: rate });
@@ -128,10 +128,10 @@ export function compileDriving(definition: DrivingDefinition): CompiledDriving {
       fuelCutClearRedlineRatio,
       idleFrictionMeanEffectivePressure,
       redlineFrictionMeanEffectivePressure,
-      drivelineEfficiency: definition.drivelineEfficiency,
+      drivelineEfficiency,
       engineInertiaPerLitre: definition.engineInertiaKilogramSquareMetersPerLitre,
       clutchLockIdleMargin: definition.clutchLockIdleMargin,
-      clutchCapacityFactor: definition.clutchCapacityFactor,
+      clutchCapacityFactor,
     }),
     actuator,
     steering: withDefinitionPath(

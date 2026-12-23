@@ -1,4 +1,4 @@
-import { DefinitionDomainError } from '../../core/admission.js';
+import { requireDefinition, requirePositive } from '../../core/admission.js';
 import { clamp } from '../../core/math.js';
 
 interface EngineTorquePoint {
@@ -491,85 +491,88 @@ function peakPowerPoint(curve: readonly EngineTorquePoint[]): number {
   return peakRpm;
 }
 
+/** Refuse gears that are none, more than a digit each names, or that do not fall gear by gear. */
+function checkGears(gearRatios: readonly number[]): void {
+  requireDefinition(
+    gearRatios.length >= 1 && gearRatios.length <= MAXIMUM_FORWARD_GEARS,
+    'gearRatios',
+    `powertrain requires 1 to ${MAXIMUM_FORWARD_GEARS} forward gear ratios`,
+  );
+  gearRatios.forEach((ratio, i) =>
+    requireDefinition(
+      ratio > 0 && ratio < (gearRatios[i - 1] ?? Infinity),
+      `gearRatios/${i}`,
+      'gear ratios must be finite, > 0 and each less than the one before',
+    ),
+  );
+}
+
+/** Refuse a torque curve whose five points do not stand where they are named; give its peaks' engine speeds. */
+function readTorquePeaks({ idleRpm, redlineRpm, torqueCurve: curve }: AutomaticPowertrainDefinition) {
+  requireDefinition(
+    curve.length === TORQUE_CURVE_POINTS,
+    'torqueCurve',
+    `engine torque curve requires exactly ${TORQUE_CURVE_POINTS} points`,
+  );
+  const maximum = curve[MAXIMUM_TORQUE_POINT]!;
+  curve.forEach(({ rpm, torqueNewtonMeters }, i) => {
+    requireDefinition(
+      rpm > (curve[i - 1]?.rpm ?? 0) && rpm < Infinity,
+      `torqueCurve/${i}/rpm`,
+      'torque curve rpm must be finite, > 0 and each greater than the one before',
+    );
+    requireDefinition(
+      torqueNewtonMeters > 0 && torqueNewtonMeters < Infinity,
+      `torqueCurve/${i}/torqueNewtonMeters`,
+      'torqueNewtonMeters must be finite and > 0',
+    );
+  });
+  requireDefinition(
+    curve[0]!.rpm === idleRpm && curve[TORQUE_CURVE_POINTS - 1]!.rpm === redlineRpm,
+    'torqueCurve',
+    'torqueCurve must run from idleRpm to redlineRpm',
+  );
+  curve.forEach((point, i) =>
+    requireDefinition(
+      point === maximum || point.torqueNewtonMeters < maximum.torqueNewtonMeters,
+      `torqueCurve/${i}/torqueNewtonMeters`,
+      `torqueCurve/${MAXIMUM_TORQUE_POINT} must carry the curve's maximum torque`,
+    ),
+  );
+  // D below E makes peak power fall below redline: there is one rule, not two.
+  const peakPowerRpm = peakPowerPoint(curve);
+  requireDefinition(
+    peakPowerRpm === curve[MAXIMUM_POWER_POINT]!.rpm,
+    `torqueCurve/${MAXIMUM_POWER_POINT}/rpm`,
+    `peak-power RPM derived from torqueCurve (${peakPowerRpm}) must equal torqueCurve/${MAXIMUM_POWER_POINT}/rpm`,
+  );
+  return { peakPowerRpm, peakTorqueRpm: maximum.rpm };
+}
+
 export function compileAutomaticPowertrainDefinition(
   definition: AutomaticPowertrainDefinition,
 ): Readonly<CompiledAutomaticPowertrainDefinition> {
-  const { least, most } = ENGINE_FACT_LIMITS.displacementCc;
-  if (!(definition.displacementCc >= least && definition.displacementCc <= most))
-    throw new DefinitionDomainError('displacementCc', `displacementCc lies within [${least}, ${most}]`);
-  if (definition.cycle !== 2 && definition.cycle !== 4)
-    throw new DefinitionDomainError('cycle', 'cycle must be 2 or 4 strokes');
-  if (!(definition.compressionRatio > 1 && definition.compressionRatio <= ENGINE_FACT_LIMITS.compressionRatio))
-    throw new DefinitionDomainError(
-      'compressionRatio',
-      `compressionRatio lies within (1, ${ENGINE_FACT_LIMITS.compressionRatio}]`,
-    );
-  for (const field of ['idleRpm', 'redlineRpm', 'finalDriveRatio'] as const) {
-    if (!Number.isFinite(definition[field])) throw new DefinitionDomainError(field, `${field} must be finite`);
-  }
-  if (!(0 < definition.idleRpm)) throw new DefinitionDomainError('idleRpm', 'idleRpm must be > 0');
-  if (!(definition.idleRpm < definition.redlineRpm))
-    throw new DefinitionDomainError('redlineRpm', 'redlineRpm must be greater than idleRpm');
-  if (!(definition.finalDriveRatio > 0))
-    throw new DefinitionDomainError('finalDriveRatio', 'finalDriveRatio must be > 0');
-  if (definition.gearRatios.length === 0 || definition.gearRatios.length > MAXIMUM_FORWARD_GEARS)
-    throw new DefinitionDomainError(
-      'gearRatios',
-      `powertrain requires 1 to ${MAXIMUM_FORWARD_GEARS} forward gear ratios`,
-    );
-  for (let i = 0; i < definition.gearRatios.length; i += 1) {
-    const ratio = definition.gearRatios[i]!;
-    if (!(ratio > 0) || !Number.isFinite(ratio))
-      throw new DefinitionDomainError(`gearRatios/${i}`, 'gear ratios must be finite and positive');
-    if (i > 0) {
-      const previous = definition.gearRatios[i - 1]!;
-      if (!(ratio < previous))
-        throw new DefinitionDomainError(`gearRatios/${i}`, `gearRatios/${i} must be less than gearRatios/${i - 1}`);
-    }
-  }
-  const curve = definition.torqueCurve;
-  if (curve.length !== TORQUE_CURVE_POINTS)
-    throw new DefinitionDomainError('torqueCurve', 'engine torque curve requires exactly five points');
-  for (let i = 0; i < curve.length; i += 1) {
-    const point = curve[i]!;
-    if (!Number.isFinite(point.rpm))
-      throw new DefinitionDomainError(`torqueCurve/${i}/rpm`, 'torque curve rpm must be finite');
-    if (!(point.torqueNewtonMeters > 0) || !Number.isFinite(point.torqueNewtonMeters))
-      throw new DefinitionDomainError(
-        `torqueCurve/${i}/torqueNewtonMeters`,
-        'torqueNewtonMeters must be finite and > 0',
-      );
-    if (i > 0 && point.rpm <= curve[i - 1]!.rpm) {
-      throw new DefinitionDomainError(
-        `torqueCurve/${i}/rpm`,
-        `torqueCurve/${i}/rpm must be greater than torqueCurve/${i - 1}/rpm`,
-      );
-    }
-  }
-  if (curve[0]!.rpm !== definition.idleRpm || curve[TORQUE_CURVE_POINTS - 1]!.rpm !== definition.redlineRpm) {
-    throw new DefinitionDomainError('torqueCurve', 'torqueCurve must run from idleRpm to redlineRpm');
-  }
-  const maximumTorque = curve[MAXIMUM_TORQUE_POINT]!;
-  for (let i = 0; i < curve.length; i += 1) {
-    if (i !== MAXIMUM_TORQUE_POINT && !(curve[i]!.torqueNewtonMeters < maximumTorque.torqueNewtonMeters))
-      throw new DefinitionDomainError(
-        `torqueCurve/${i}/torqueNewtonMeters`,
-        `torqueCurve/${MAXIMUM_TORQUE_POINT} must carry the curve's maximum torque`,
-      );
-  }
-  // D below E makes peak power fall below redline: there is one rule, not two.
-  const peakPowerRpm = peakPowerPoint(curve);
-  if (peakPowerRpm !== curve[MAXIMUM_POWER_POINT]!.rpm) {
-    throw new DefinitionDomainError(
-      `torqueCurve/${MAXIMUM_POWER_POINT}/rpm`,
-      `peak-power RPM derived from torqueCurve (${peakPowerRpm}) must equal torqueCurve/${MAXIMUM_POWER_POINT}/rpm`,
-    );
-  }
+  const { displacementCc, cycle, compressionRatio, idleRpm, redlineRpm } = definition;
+  const { displacementCc: displacement, compressionRatio: mostCompression } = ENGINE_FACT_LIMITS;
+  requireDefinition(
+    displacementCc >= displacement.least && displacementCc <= displacement.most,
+    'displacementCc',
+    `displacementCc lies within [${displacement.least}, ${displacement.most}]`,
+  );
+  requireDefinition(cycle === 2 || cycle === 4, 'cycle', 'cycle must be 2 or 4 strokes');
+  requireDefinition(
+    compressionRatio > 1 && compressionRatio <= mostCompression,
+    'compressionRatio',
+    `compressionRatio lies within (1, ${mostCompression}]`,
+  );
+  requirePositive(definition, ['idleRpm', 'redlineRpm', 'finalDriveRatio']);
+  requireDefinition(idleRpm < redlineRpm, 'redlineRpm', 'redlineRpm must be greater than idleRpm');
+  checkGears(definition.gearRatios);
+  const peaks = readTorquePeaks(definition);
   return Object.freeze({
     ...definition,
     gearRatios: Object.freeze([...definition.gearRatios]),
     torqueCurve: Object.freeze(definition.torqueCurve.map((point) => Object.freeze({ ...point }))),
-    peakPowerRpm,
-    peakTorqueRpm: maximumTorque.rpm,
+    ...peaks,
   });
 }

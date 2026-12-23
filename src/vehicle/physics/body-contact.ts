@@ -1,4 +1,4 @@
-import { DefinitionDomainError } from '../../core/admission.js';
+import { requireDefinition, requirePositive } from '../../core/admission.js';
 
 /**
  * The game-wide body contact spring-damper: angular frequency `2π × frequencyHertz` (rad/s) and damping ratio; and the
@@ -16,12 +16,12 @@ export function compileBodyContact(value: {
   dampingRatio: number;
   barrierFriction: number;
 }): CompiledBodyContact {
-  if (!(value.frequencyHertz > 0) || !Number.isFinite(value.frequencyHertz))
-    throw new DefinitionDomainError('frequencyHertz', 'body contact frequencyHertz must be finite and > 0');
-  if (!(value.dampingRatio > 0) || !Number.isFinite(value.dampingRatio))
-    throw new DefinitionDomainError('dampingRatio', 'body contact dampingRatio must be finite and > 0');
-  if (!(value.barrierFriction >= 0) || !Number.isFinite(value.barrierFriction))
-    throw new DefinitionDomainError('barrierFriction', 'body contact barrierFriction must be finite and >= 0');
+  requirePositive(value, ['frequencyHertz', 'dampingRatio']);
+  requireDefinition(
+    value.barrierFriction >= 0 && value.barrierFriction < Infinity,
+    'barrierFriction',
+    'body contact barrierFriction must be finite and >= 0',
+  );
   return Object.freeze({
     angularFrequency: 2 * Math.PI * value.frequencyHertz,
     dampingRatio: value.dampingRatio,
