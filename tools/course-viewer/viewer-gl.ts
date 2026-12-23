@@ -1,4 +1,4 @@
-import { GpuHoldings, GpuPart } from './gpu-holdings.js';
+import { GpuHoldings, GpuRefusal, makePart, type GpuPart } from './gpu-holdings.js';
 import type { Stripes } from './map-stripes.js';
 import type { MapGrid } from './map-terrain.js';
 import type { WallMesh } from './map-walls.js';
@@ -1071,33 +1071,33 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     shadows = null;
     // The last maps end first: the GPU need not hold both.
     own.end('shadows');
-    for (let side = size; ; side /= 2) {
-      shadows = own.renew('shadows', (part) => {
-        const texture = part.texture();
-        gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
-        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT32F, side, side, CASCADES);
-        const held = gl.getError() !== gl.OUT_OF_MEMORY;
-        for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
-          gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.LINEAR);
-        for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
-          gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
-        const framebuffers = Array.from({ length: CASCADES }, (_, layer) => {
-          const framebuffer = part.framebuffer();
-          gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-          gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, texture, 0, layer);
-          return framebuffer;
-        });
-        // Every layer is the same texture: the last one bound speaks for all.
-        if (held && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE)
+    for (let side = size; !shadows && side >= 512; side /= 2)
+      try {
+        shadows = own.renew('shadows', (part) => {
+          const texture = part.texture();
+          gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
+          gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT32F, side, side, CASCADES);
+          for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+            gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.LINEAR);
+          for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+            gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+          gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+          const framebuffers = Array.from({ length: CASCADES }, (_, layer) => {
+            const framebuffer = part.framebuffer();
+            gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+            gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, texture, 0, layer);
+            return framebuffer;
+          });
+          // Every layer is the same texture: the last one bound speaks for all.
+          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+            throw new GpuRefusal('the GPU cannot draw into its shadow maps');
           return { size: side, texture, framebuffers };
-        return null;
-      });
-      if (shadows) return shadows;
-      own.end('shadows');
-      if (side <= 512) return null;
-    }
+        });
+      } catch (error) {
+        if (!(error instanceof GpuRefusal)) throw error;
+      }
+    return shadows;
   };
   /**
    * The terrain's cells every `stride`th node that meet `within`'s view (and at full detail its cut cells' pieces) with
@@ -1165,6 +1165,15 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     gl.uniform1f(p.uniforms.get('uHeightScale')!, view.heightScale);
   };
 
+  /** Refuse a texture the GPU holds none of the size of, before anything is made for it. */
+  const requireSize = (width: number, height: number, layers = 1) => {
+    const side = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number,
+      most = gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) as number;
+    if (width > side || height > side || layers > most)
+      throw new RangeError(
+        `it needs a texture of ${width} × ${height} × ${layers}; this GPU holds ${side} × ${side} × ${most}`,
+      );
+  };
   /** A 2D texture of `data`, read by nearest texel. */
   const texture = (
     part: GpuPart,
@@ -1175,6 +1184,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     height: number,
     data: ArrayBufferView,
   ) => {
+    requireSize(width, height);
     const made = part.texture();
     gl.bindTexture(gl.TEXTURE_2D, made);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -1268,9 +1278,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       tableWidth: number,
       paletteRows: Uint8Array,
     ): GpuAtlas {
-      const layers = gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) as number;
-      if (pages.length > layers)
-        throw new RangeError(`The boards need ${pages.length} atlas pages; this GPU holds ${layers}`);
+      requireSize(size, size, pages.length);
       const array = part.texture();
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, array);
       gl.texImage3D(
@@ -1497,7 +1505,8 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
       }
       if (kind === 'translucent') {
         gl.enable(gl.BLEND);
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        // The picture's own share grows as what is laid on it covers it, so an opaque one stays opaque.
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
       }
       drawChunks(m, view);
@@ -1591,7 +1600,7 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
     },
     /**
      * `draw` into a `width` by `height` picture of its own, multisampled as the screen is, and its RGBA pixels, top row
-     * first. One larger than the GPU draws along either side, or than `LARGEST_PICTURE`, is refused before anything is
+     * first, a see-through one's color its own, not weighed by its share. One larger than the GPU draws along either side, or than `LARGEST_PICTURE`, is refused before anything is
      * made for it (`RangeError`); however it ends, drawing goes to the screen again.
      */
     renderOffscreen(width: number, height: number, draw: () => void): Uint8ClampedArray<ArrayBuffer> {
@@ -1601,10 +1610,14 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
           `A picture of ${width} × ${height} is too large: at most ${side} a side and ${LARGEST_PICTURE} pixels`,
         );
       const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
-      const part = new GpuPart(gl);
-      const refused = () => new Error(`The GPU cannot draw a picture of ${width} × ${height}`);
+      const refused = (cause?: unknown) =>
+        new Error(`The GPU cannot draw a picture of ${width} × ${height}`, { cause });
       /** A framebuffer bound, a buffer of each format at its attachment; one the GPU cannot draw into is refused. */
-      const target = (samples: number, buffers: readonly (readonly [attachment: number, format: number])[]) => {
+      const target = (
+        part: GpuPart,
+        samples: number,
+        buffers: readonly (readonly [attachment: number, format: number])[],
+      ) => {
         const framebuffer = part.framebuffer();
         gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
         for (const [attachment, format] of buffers) {
@@ -1616,14 +1629,16 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw refused();
         return framebuffer;
       };
-      // An error of the screen's own drawing is not this picture's.
-      gl.getError();
+      let targets: { part: GpuPart; made: { resolved: WebGLFramebuffer; drawn: WebGLFramebuffer } } | null = null;
       try {
-        const resolved = target(0, [[gl.COLOR_ATTACHMENT0, gl.RGBA8]]);
-        const drawn = target(samples, [
-          [gl.COLOR_ATTACHMENT0, gl.RGBA8],
-          [gl.DEPTH_STENCIL_ATTACHMENT, gl.DEPTH24_STENCIL8],
-        ]);
+        targets = makePart(gl, (part) => ({
+          resolved: target(part, 0, [[gl.COLOR_ATTACHMENT0, gl.RGBA8]]),
+          drawn: target(part, samples, [
+            [gl.COLOR_ATTACHMENT0, gl.RGBA8],
+            [gl.DEPTH_STENCIL_ATTACHMENT, gl.DEPTH24_STENCIL8],
+          ]),
+        }));
+        const { resolved, drawn } = targets.made;
         draw();
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, drawn);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, resolved);
@@ -1637,10 +1652,17 @@ export function createViewerGl(canvas: HTMLCanvasElement) {
         const pixels = new Uint8ClampedArray(width * height * 4);
         for (let y = 0; y < height; y++)
           pixels.set(rows.subarray((height - 1 - y) * width * 4, (height - y) * width * 4), y * width * 4);
+        // Drawn over nothing, a color is weighed by its share.
+        for (let k = 0; k < pixels.length; k += 4) {
+          const share = pixels[k + 3]! / 255;
+          if (share > 0 && share < 1) for (let c = k; c < k + 3; c++) pixels[c] = pixels[c]! / share;
+        }
         return pixels;
+      } catch (error) {
+        throw error instanceof GpuRefusal ? refused(error) : error;
       } finally {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        part.end();
+        targets?.part.end();
       }
     },
     drawLines(m: GpuMesh | null, view: ViewParameters, width: number, onGround: boolean) {
