@@ -10,8 +10,8 @@ test('a held plan is planned again once in every replanSteps steps, from any who
     const ws = createPlannedDriverWorkspace(phase);
     // A held plan along lateral 0 holding stations 0 to 100.
     Object.assign(ws, { count: 1, lane: 0 });
-    ws.stations[0] = 0;
-    ws.stations[1] = 100;
+    ws.segments[0].end = 0;
+    ws.segments[1].end = 100;
     const due = Array.from({ length: 4 * n }, () => replanDue(ws, 0, 50));
     for (let from = 0; from < due.length; from += n)
       assert.equal(due.slice(from, from + n).filter(Boolean).length, 1, `phase ${phase}: ${due}`);

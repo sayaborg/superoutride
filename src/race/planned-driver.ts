@@ -225,31 +225,78 @@ export function drivingDomainBefore(
 
 const CELLS = Math.ceil(PLANNED_DRIVER.lookahead / PLANNED_DRIVER.spacing) + 2;
 
-const cells = () => new Float64Array(CELLS);
+/** Where what is kept of the route's cell `index` lies, among that of the `CELLS` cells a driver reads. */
+const slotOf = (index: number) => ((index % CELLS) + CELLS) % CELLS;
 
-/**
- * A cell's inputs to its cornering speeds, in the order the limits take them: its path curvature, grade angle,
- * vertical curvature, planned grip and rolling resistance. One function writes them, so the cache's key and the
- * computation read the same values.
- */
-const CORNER_INPUTS = 5;
-function writeCornerInputs(ws: Workspace, i: number, out: Float64Array) {
-  out[0] = ws.curvatures[i]!;
-  out[1] = ws.grades[i]!;
-  out[2] = ws.verticals[i]!;
-  out[3] = ws.planGrips[i]!;
-  out[4] = ws.rollings[i]!;
+/** A driver's path and the road under it at a route station. */
+interface PathPoint {
+  readonly x: number;
+  readonly z: number;
+  /** The road's heading, height and slope. */
+  readonly heading: number;
+  readonly y: number;
+  readonly dYdS: number;
 }
 
-/** The cornering speed at utilization `u` of the corner inputs `inputs`. */
-const cornerSpeed = (limits: VehicleLimits, inputs: Float64Array, u: number) =>
-  limits.corneringSpeed(inputs[0]!, inputs[1]!, inputs[2]!, inputs[3]!, inputs[4]!, u);
+/**
+ * A stretch of a driver's path over a cell of the route, `spacing` metres of it or what the planning domain leaves of
+ * them. The road, the path and the stretch's ends decide it alone.
+ */
+interface Cell {
+  readonly start: number;
+  readonly end: number;
+  /** Its path's point at its end, where the next cell starts. */
+  readonly to: PathPoint;
+  /** The path's length over it, and the heading of its chord. */
+  readonly length: number;
+  readonly chord: number;
+  /**
+   * The road's heading change along it over the path's length: the curvature of a path at a steady lateral, which a
+   * change of lane does not add to.
+   */
+  readonly roadCurvature: number;
+  /** The grade angle and the vertical curvature. */
+  readonly grade: number;
+  readonly vertical: number;
+  /** The grip factor and the rolling resistance of the surface the path enters it on. */
+  readonly grip: number;
+  readonly rolling: number;
+}
+
+/** A segment of the road a driver reads ahead: what of a cell lies ahead of the vehicle, as the driver plans on it. */
+interface Segment {
+  cell: Cell;
+  /** Its cell's slot (`slotOf`). */
+  slot: number;
+  /** Its end: its route station, and how far along the path from the vehicle it is. */
+  end: number;
+  distance: number;
+  /**
+   * The path's signed curvature: on a smooth path its chord's heading change from the cell before over their mean
+   * length, else the road's.
+   */
+  curvature: number;
+  /** The grip it is planned on: its cell's, or less while the vehicle is off its path. */
+  grip: number;
+}
+
+/** The fastest a driver takes a segment, in speed², and what of the segment decides it. */
+interface Corner {
+  readonly curvature: number;
+  readonly grade: number;
+  readonly vertical: number;
+  readonly grip: number;
+  readonly rolling: number;
+  readonly speed: number;
+  /** A drift driver's: cornered on its tires' sliding force, and the least a steady drift holds there. */
+  readonly drift: number;
+  readonly leastDrift: number;
+}
 
 /**
- * A plan's cornering speeds, cached by cell. A cell's speeds are a function of the driver's limits, planned
- * utilization, speed cap and drift values (together its key) and of the cell's corner inputs (`writeCornerInputs`), and
- * the cache keeps each cell's speeds with exactly those: an entry is read again only when every one of them is the
- * same. Plans of several utilizations over one workspace's cells each keep their own.
+ * The corners of the cells last planned over, for one driver at one planned utilization and speed cap. A corner is
+ * read again only for a segment that would decide the same one. Plans of several utilizations over one workspace's
+ * road each keep their own.
  */
 export function createPlannedCornering() {
   return {
@@ -257,27 +304,28 @@ export function createPlannedCornering() {
     planned: NaN,
     speedCap: NaN,
     drift: null as DriftDriving | null,
-    key: 0,
-    squared: cells(),
-    /**
-     * A drift driver's drift speeds squared, each cell cornered on its tires' sliding force, and the least speeds a
-     * steady drift holds there.
-     */
-    drifts: cells(),
-    leastDrifts: cells(),
-    /** Each cell's corner inputs its speeds were computed from, and the key they were computed under. */
-    inputs: Array.from({ length: CELLS }, () => new Float64Array(CORNER_INPUTS).fill(NaN)),
-    keys: cells().fill(NaN),
-    /** The cell being read's corner inputs. */
-    read: new Float64Array(CORNER_INPUTS),
+    corners: Array.from({ length: CELLS }, (): Corner | null => null),
   };
 }
 type Cornering = ReturnType<typeof createPlannedCornering>;
 
+const NO_CELL: Cell = Object.freeze({
+  start: NaN,
+  end: NaN,
+  to: { x: 0, z: 0, heading: 0, y: 0, dYdS: 0 },
+  length: 0,
+  chord: 0,
+  roadCurvature: 0,
+  grade: 0,
+  vertical: 0,
+  grip: 0,
+  rolling: 0,
+});
+
 /**
- * A driver's plan workspace: its cell cache, its cornering speeds, its passes and its input, all reused; and its
- * replanning phase, the step in each `replanSteps` at which it plans (any whole number, its remainder modulo
- * `replanSteps` in 0 … `replanSteps` − 1).
+ * A driver's plan workspace: the road it reads ahead, its passes and its input, all reused; and its replanning phase,
+ * the step in each `replanSteps` at which it plans (any whole number, its remainder modulo `replanSteps` in
+ * 0 … `replanSteps` − 1).
  */
 export function createPlannedDriverWorkspace(phase = 0) {
   const nodes = () => new Float64Array(CELLS + 1);
@@ -287,41 +335,30 @@ export function createPlannedDriverWorkspace(phase = 0) {
     phase: ((phase % PLANNED_DRIVER.replanSteps) + PLANNED_DRIVER.replanSteps) % PLANNED_DRIVER.replanSteps,
     /** The driver's steps so far, which time its plans. */
     steps: 0,
-    // A cell's geometry depends on the road, the path and its interval (its 5 m cell within the planning domain).
+    /** The road and the path the cells were read along, and the cells by slot. */
     road: null as DriverRoad | null,
     lane: null as Lane | null,
-    cellStarts: cells().fill(NaN),
-    cellEnds: cells().fill(NaN),
-    /** The path's point and the road's heading at the cell's end, the chord's length, and the cell's grade angle,
-     * vertical curvature, grip factor and rolling resistance. */
-    x: cells(),
-    z: cells(),
-    headings: cells(),
-    chords: cells(),
-    roadCurvatures: cells(),
-    lengths: cells(),
-    grades: cells(),
-    verticals: cells(),
-    grips: cells(),
-    rollings: cells(),
-    /** The grip each cell is planned on: its own, or less while the vehicle is off its path. */
-    planGrips: cells(),
+    cells: Array.from({ length: CELLS }, () => NO_CELL),
     /**
-     * Each cell's signed path curvature: on a smooth path its chord's heading change from the cell before over their
-     * mean length; else the road's heading change along it over the chord, which a change of lane does not add to.
+     * The road ahead: segments 1 to `count`, each ending at the plan's node of its number. Node 0 is the vehicle's own
+     * station, where segment 0, of no length, ends.
      */
-    curvatures: cells(),
-    cornering: createPlannedCornering(),
-    /** The plan's nodes: the vehicle's station, then each planned cell's end; the cell index each segment crosses,
-     * the path distance to it, whether it is crossed in flight, and the forward, free and constrained speeds squared. */
     count: 0,
-    stations: nodes(),
-    distances: nodes(),
-    segmentCells: new Int32Array(CELLS + 1),
-    flight: new Uint8Array(CELLS + 1),
-    /** Each segment's cornering speed squared, which the forward pass keeps within, and the gear it is drifted in. */
+    segments: Array.from({ length: CELLS + 1 }, (): Segment => ({
+      cell: NO_CELL,
+      slot: 0,
+      end: 0,
+      distance: 0,
+      curvature: 0,
+      grip: 0,
+    })),
+    cornering: createPlannedCornering(),
+    /** Each segment's fastest, in speed², which the forward pass keeps within, the gear it is drifted in (0 where it is
+     * gripped), and whether it is crossed in flight. */
     corners: nodes(),
     driftGears: new Uint8Array(CELLS + 1),
+    flight: new Uint8Array(CELLS + 1),
+    /** Each node's forward, free and constrained speeds squared. */
     forward: nodes(),
     free,
     constrained: nodes(),
@@ -329,8 +366,6 @@ export function createPlannedDriverWorkspace(phase = 0) {
     driven: free,
     a: createPlanCoordinateSample(),
     b: createPlanCoordinateSample(),
-    target: createPlanCoordinateSample(),
-    differential: { y: 0, dYdS: 0 },
     pedals: { opening: 0, wheelTorquePerOpening: 0 },
     /**
      * The latest plan: the speed it was made at, its speed now without its end (`free`) and with it (`target`), in
@@ -361,11 +396,40 @@ export function resetPlannedDriving(ws: Workspace): void {
   ws.drift.sideslip = NaN;
 }
 
+/** The point of `road` along `lane` at route station `s`. */
+function readPoint({ coordinates, height }: DriverRoad, lane: Lane, s: number): PathPoint {
+  const { x, z, heading } = coordinates.toWorld(s, lateralOf(lane, s), createPlanCoordinateSample());
+  const { y, dYdS } = height.sampleDifferential(s, { y: 0, dYdS: 0 });
+  return { x, z, heading, y, dYdS };
+}
+
+/** The cell of `road` along `lane` from route station `start`, at the path's point `from`, to `end`. */
+function readCell(road: DriverRoad, lane: Lane, start: number, from: PathPoint, end: number): Cell {
+  const to = readPoint(road, lane, end);
+  const dx = to.x - from.x,
+    dz = to.z - from.z,
+    length = Math.hypot(dx, dz),
+    slope = (to.y - from.y) / (end - start);
+  const material = road.surfaces.sample(start, lateralOf(lane, start));
+  return {
+    start,
+    end,
+    to,
+    length,
+    chord: Math.atan2(dx, dz),
+    roadCurvature: wrapAngle(to.heading - from.heading) / Math.max(PLANNED_DRIVER.minimumCurvatureChord, length),
+    grade: Math.atan(slope),
+    vertical: (to.dYdS - from.dYdS) / (end - start) / (1 + slope * slope) ** 1.5,
+    grip: material?.gripFactor ?? 0,
+    rolling: material?.rollingResistance ?? 0,
+  };
+}
+
 /**
- * Write the cells from the one holding station `s` through the lookahead beyond it, within `domain`: geometry
- * where the cache misses, then curvatures, the grips planned on and the plan's segments.
+ * Read the road ahead of station `s` along `lane` within `domain` into `ws`, over the lookahead, for a vehicle moving at
+ * `speed`, `offset` metres off that path.
  */
-function readCells(
+function readRoad(
   road: DriverRoad,
   s: number,
   speed: number,
@@ -375,227 +439,194 @@ function readCells(
   ws: Workspace,
   domain: DrivingDomain,
 ): void {
-  const { spacing } = PLANNED_DRIVER;
-  const { coordinates, height, surfaces } = road;
+  const { spacing, minimumCurvatureChord, offPathMetres, offPathLeast, offPathSeconds } = PLANNED_DRIVER;
   if (ws.road !== road || ws.lane !== lane) {
-    ws.cellStarts.fill(NaN);
+    ws.cells.fill(NO_CELL);
     ws.road = road;
     ws.lane = lane;
   }
+  // The route's cell `index` within the domain, after the cell `before`; null outside it.
+  const cellAt = (index: number, before: Cell | null) => {
+    const start = Math.max(domain.start, index * spacing),
+      end = Math.min(domain.end, (index + 1) * spacing),
+      slot = slotOf(index);
+    if (end <= start) return null;
+    const held = ws.cells[slot]!;
+    if (held.start === start && held.end === end) return held;
+    const from = before?.end === start ? before.to : readPoint(road, lane, start);
+    return (ws.cells[slot] = readCell(road, lane, start, from, end));
+  };
+  const lesserGripUntil =
+    Math.abs(offset) > offPathMetres ? s + Math.max(offPathLeast, speed * offPathSeconds) : -Infinity;
+  const { segments } = ws;
+  segments[0]!.end = s;
   const first = Math.floor(s / spacing);
-  const offPath = Math.abs(offset) > PLANNED_DRIVER.offPathMetres;
-  const horizon = s + Math.max(PLANNED_DRIVER.offPathLeast, speed * PLANNED_DRIVER.offPathSeconds);
-  let previousS = NaN,
-    previousX = 0,
-    previousZ = 0,
-    previousHeading = 0,
-    previousChord = NaN,
-    previousLength = 0;
-  let count = 0;
-  const last = first + CELLS - 1;
   // The cell before the vehicle's gives a smooth path's first chord.
-  for (let cell = first - 1; cell < last; cell++) {
-    const aS = Math.max(domain.start, cell * spacing);
-    const bS = Math.min(domain.end, (cell + 1) * spacing);
-    if (bS <= aS) {
-      if (cell < first) continue;
-      break;
-    }
-    const i = ((cell % CELLS) + CELLS) % CELLS;
-    if (ws.cellStarts[i] !== aS || ws.cellEnds[i] !== bS) {
-      if (aS !== previousS) {
-        const a = coordinates.toWorld(aS, lateralOf(lane, aS), ws.a);
-        previousX = a.x;
-        previousZ = a.z;
-        previousHeading = a.heading;
-      }
-      const lateral = lateralOf(lane, aS);
-      const b = coordinates.toWorld(bS, lateralOf(lane, bS), ws.b);
-      const dx = b.x - previousX,
-        dz = b.z - previousZ;
-      ws.x[i] = b.x;
-      ws.z[i] = b.z;
-      ws.lengths[i] = Math.hypot(dx, dz);
-      ws.chords[i] = Math.atan2(dx, dz);
-      // The road's heading change along the cell over the path's chord: the curvature of a path at a steady lateral,
-      // which a change of lane does not add to.
-      ws.headings[i] = b.heading;
-      ws.roadCurvatures[i] =
-        wrapAngle(b.heading - previousHeading) / Math.max(PLANNED_DRIVER.minimumCurvatureChord, ws.lengths[i]!);
-      const slopeA = height.sampleDifferential(aS, ws.differential).dYdS,
-        yA = ws.differential.y;
-      const slopeB = height.sampleDifferential(bS, ws.differential).dYdS;
-      const slope = (ws.differential.y - yA) / (bS - aS);
-      ws.grades[i] = Math.atan(slope);
-      ws.verticals[i] = (slopeB - slopeA) / (bS - aS) / (1 + slope * slope) ** 1.5;
-      const material = surfaces.sample(aS, lateral);
-      ws.grips[i] = material?.gripFactor ?? 0;
-      ws.rollings[i] = material?.rollingResistance ?? 0;
-      ws.cellStarts[i] = aS;
-      ws.cellEnds[i] = bS;
-    }
-    // A smooth path's own curvature: its chord's heading change from the cell before over their mean length.
-    const curvature =
-      smooth && !Number.isNaN(previousChord)
-        ? wrapAngle(ws.chords[i]! - previousChord) /
-          Math.max(PLANNED_DRIVER.minimumCurvatureChord, (ws.lengths[i]! + previousLength) / 2)
-        : ws.roadCurvatures[i]!;
-    ws.curvatures[i] = curvature;
-    previousS = bS;
-    previousX = ws.x[i]!;
-    previousZ = ws.z[i]!;
-    previousHeading = ws.headings[i]!;
-    previousChord = ws.chords[i]!;
-    previousLength = ws.lengths[i]!;
-    if (cell < first) continue;
-    let grip = ws.grips[i]!;
-    if (offPath && aS < horizon)
-      grip = Math.min(grip, surfaces.sample(aS, lateralOf(lane, aS) + offset)?.gripFactor ?? 0);
-    ws.planGrips[i] = grip;
-    // A segment from the previous node to this cell's end.
-    count++;
-    ws.segmentCells[count] = i;
-    ws.stations[count] = bS;
-    const from = count === 1 ? s : ws.stations[count - 1]!;
-    ws.distances[count] = ws.distances[count - 1]! + ws.lengths[i]! * ((bS - from) / (bS - aS));
-  }
-  ws.stations[0] = s;
-  ws.distances[0] = 0;
-  ws.count = count;
-}
-
-/**
- * Write the cornering speeds of the cells read into `ws` for `driver` at its planned utilization `planned`, and a drift
- * driver's drift speeds, where `cornering`'s cache misses.
- */
-function readCornering(driver: PlannedDriver, planned: number, ws: Workspace, cornering: Cornering) {
-  if (
-    cornering.limits !== driver.limits ||
-    cornering.planned !== planned ||
-    cornering.speedCap !== driver.speedCap ||
-    cornering.drift !== driver.drift
-  ) {
-    cornering.limits = driver.limits;
-    cornering.planned = planned;
-    cornering.speedCap = driver.speedCap;
-    cornering.drift = driver.drift;
-    cornering.key++;
-  }
-  const { drift } = driver;
-  const { read } = cornering;
-  for (let j = 1; j <= ws.count; j++) {
-    const i = ws.segmentCells[j]!,
-      inputs = cornering.inputs[i]!;
-    writeCornerInputs(ws, i, read);
-    let same = cornering.keys[i] === cornering.key;
-    for (let k = 0; same && k < CORNER_INPUTS; k++) same = inputs[k] === read[k];
-    if (same) continue;
-    inputs.set(read);
-    cornering.keys[i] = cornering.key;
-    cornering.squared[i] = Math.min(driver.speedCap, cornerSpeed(driver.limits, inputs, planned)) ** 2;
-    // A drift is planned on the tires' sliding force at the planned utilization, a steady drift's lateral acceleration
-    // being its sliding rear tire's, `entryOver` faster: it comes in hot. It holds no slower than its least lateral
-    // force allows.
-    if (drift !== null) {
-      cornering.drifts[i] =
-        Math.min(
-          driver.speedCap,
-          cornerSpeed(driver.limits, inputs, planned * drift.slidingRatio * DRIFT_DRIVER.entryOver),
-        ) ** 2;
-      cornering.leastDrifts[i] = leastDriftSpeed(drift, inputs[0]!, inputs[3]!) ** 2;
-    }
+  let before = cellAt(first - 1, null);
+  ws.count = 0;
+  for (let index = first; index < first + CELLS - 1; index++) {
+    const cell = cellAt(index, before);
+    if (cell === null) break;
+    const previous = segments[ws.count]!,
+      segment = segments[++ws.count]!;
+    segment.cell = cell;
+    segment.slot = slotOf(index);
+    segment.end = cell.end;
+    segment.distance = previous.distance + cell.length * ((cell.end - previous.end) / (cell.end - cell.start));
+    segment.curvature =
+      smooth && before !== null
+        ? wrapAngle(cell.chord - before.chord) / Math.max(minimumCurvatureChord, (cell.length + before.length) / 2)
+        : cell.roadCurvature;
+    segment.grip =
+      cell.start < lesserGripUntil
+        ? Math.min(cell.grip, road.surfaces.sample(cell.start, lateralOf(lane, cell.start) + offset)?.gripFactor ?? 0)
+        : cell.grip;
+    before = cell;
   }
 }
 
 /** m/s²: the cell's load factor at speed `v`. */
-const loadFactor = (ws: Workspace, i: number, v: number) =>
-  Math.cos(ws.grades[i]!) + (v * v * ws.verticals[i]!) / VEHICLE_GRAVITY;
+const loadFactor = (cell: Cell, v: number) => Math.cos(cell.grade) + (v * v * cell.vertical) / VEHICLE_GRAVITY;
 
-/** m/s²: the most the vehicle accelerates (`drive`) or decelerates in cell `i` at speed `v` at utilization `u`. */
-function cellAcceleration(limits: VehicleLimits, ws: Workspace, i: number, v: number, u: number, drive: boolean) {
-  const n = loadFactor(ws, i, v),
-    grip = ws.planGrips[i]!;
-  const lateral = v * v * Math.abs(ws.curvatures[i]!);
-  const resistance = limits.drag(v) + VEHICLE_GRAVITY * (Math.sin(ws.grades[i]!) + ws.rollings[i]! * Math.max(0, n));
+/** What resists a vehicle in `cell` at speed `v` and load factor `n` (per unit mass): the air, the grade and the tires. */
+const resistanceOf = (limits: VehicleLimits, { grade, rolling }: Cell, v: number, n: number) =>
+  limits.drag(v) + VEHICLE_GRAVITY * (Math.sin(grade) + rolling * Math.max(0, n));
+
+/** m/s²: the most the vehicle accelerates (`drive`) or decelerates in a segment at speed `v` at utilization `u`. */
+function mostAcceleration(limits: VehicleLimits, segment: Segment, v: number, u: number, drive: boolean) {
+  const { cell, grip } = segment;
+  const n = loadFactor(cell, v),
+    lateral = v * v * Math.abs(segment.curvature),
+    resistance = resistanceOf(limits, cell, v, n);
   if (!(n > 0)) return (drive ? -resistance : resistance) / limits.inertia;
   const cornering = limits.corneringDrag(lateral, n, grip);
-  // The axles keep the lateral the cell asks for while they drive or brake.
+  // The axles keep the lateral the segment asks for while they drive or brake.
   return drive
     ? (limits.driveLimit(v, u, grip, n, lateral) - resistance - cornering) / limits.inertia
     : (limits.brakeLimit(u, grip, n, lateral) + resistance + cornering) / limits.inertia;
 }
 
+/** The corner `driver` makes of a segment at its planned utilization `planned`. */
+function readCorner({ limits, drift, speedCap }: PlannedDriver, planned: number, segment: Segment): Corner {
+  const { curvature, grip } = segment,
+    { grade, vertical, rolling } = segment.cell;
+  const squaredAt = (u: number) =>
+    Math.min(speedCap, limits.corneringSpeed(curvature, grade, vertical, grip, rolling, u)) ** 2;
+  return {
+    curvature,
+    grade,
+    vertical,
+    grip,
+    rolling,
+    speed: squaredAt(planned),
+    // A drift is planned on the tires' sliding force at the planned utilization, a steady drift's lateral acceleration
+    // being its sliding rear tire's, `entryOver` faster: it comes in hot. It holds no slower than its least lateral
+    // force allows.
+    drift: drift === null ? 0 : squaredAt(planned * drift.slidingRatio * DRIFT_DRIVER.entryOver),
+    leastDrift: drift === null ? 0 : leastDriftSpeed(drift, curvature, grip) ** 2,
+  };
+}
+
+/** The corner `driver` makes of a segment, read where `cornering` does not hold it. */
+function cornerOf(driver: PlannedDriver, cornering: Cornering, segment: Segment): Corner {
+  const { cell, slot, curvature, grip } = segment;
+  const held = cornering.corners[slot]!;
+  if (
+    held !== null &&
+    held.curvature === curvature &&
+    held.grade === cell.grade &&
+    held.vertical === cell.vertical &&
+    held.grip === grip &&
+    held.rolling === cell.rolling
+  )
+    return held;
+  return (cornering.corners[slot] = readCorner(driver, cornering.planned, segment));
+}
+
 /**
- * Write each segment's cornering speed into `ws.corners`: its cell's. A drift driver drifts a corner, a run of segments
- * curving one way tightly enough that a steady drift holds there within its fastest drift gear's top,
- * where its drift speed, within that top, keeps at or above the
- * least speed a steady drift holds at the corner's tightest, and where the grade's pull at that speed is no more than
- * the drag and rolling resistance, so that a drift driving its rear wheels holds its speed there. Over a drifted
- * corner it plans each segment's drift speed, and no faster than the corner's speed up to its slowest drift, in the gear
- * that drifts at that speed.
+ * Write how fast `driver` takes each segment of the road in `ws`, at its planned utilization `planned`: its corner's
+ * speed, or the speed it drifts it at.
  */
-function readCorners(driver: PlannedDriver, ws: Workspace, cornering: Cornering) {
-  for (let j = 1; j <= ws.count; j++) {
-    ws.corners[j] = cornering.squared[ws.segmentCells[j]!]!;
+function planCorners(driver: PlannedDriver, planned: number, ws: Workspace, cornering: Cornering) {
+  const { limits, drift, speedCap } = driver;
+  if (
+    cornering.limits !== limits ||
+    cornering.planned !== planned ||
+    cornering.speedCap !== speedCap ||
+    cornering.drift !== drift
+  ) {
+    Object.assign(cornering, { limits, planned, speedCap, drift });
+    cornering.corners.fill(null);
+  }
+  const { segments, count } = ws;
+  for (let j = 1; j <= count; j++) {
+    ws.corners[j] = cornerOf(driver, cornering, segments[j]!).speed;
     ws.driftGears[j] = 0;
   }
-  const { drift, limits } = driver;
-  if (drift === null || drift.gears.length === 0) return;
-  const fastest = drift.gears[drift.gears.length - 1]!.top;
-  const curving = (j: number, side: number) => {
-    const i = ws.segmentCells[j]!;
-    return Math.sign(ws.curvatures[i]!) === side && cornering.leastDrifts[i]! <= fastest * fastest;
+  if (drift !== null) planDrifts(limits, drift, ws, cornering);
+}
+
+/**
+ * Write the corners a drift driver drifts over those `ws` grips. It drifts a run of segments curving one way tightly
+ * enough that a steady drift holds there within its fastest drift gear's top, where its drift speed, within that top,
+ * keeps at or above the least speed a steady drift holds at the run's tightest, and where the grade's pull at that
+ * speed is no more than the drag and rolling resistance, so that a drift driving its rear wheels holds its speed there.
+ * Over a drifted run it plans each segment's drift speed, and no faster than the run's speed up to its slowest drift,
+ * in the gear that drifts at that speed.
+ */
+function planDrifts(limits: VehicleLimits, drift: DriftDriving, ws: Workspace, cornering: Cornering) {
+  const { segments, count } = ws,
+    fastest = drift.gears.at(-1)?.top;
+  if (fastest === undefined) return;
+  const cornerAt = (j: number) => cornering.corners[segments[j]!.slot]!;
+  // Of segments `from` up to `to`, the first of the least `value`.
+  const leastOf = (from: number, to: number, value: 'drift' | 'leastDrift') => {
+    let least = from;
+    for (let j = from + 1; j < to; j++) if (cornerAt(j)[value] < cornerAt(least)[value]) least = j;
+    return least;
   };
-  for (let start = 1; start <= ws.count;) {
-    const side = Math.sign(ws.curvatures[ws.segmentCells[start]!]!);
-    if (side === 0 || !curving(start, side)) {
-      start++;
-      continue;
+  for (let start = 1, end = 1; start <= count; start = Math.max(end, start + 1)) {
+    const side = Math.sign(segments[start]!.curvature);
+    if (side === 0) continue;
+    for (end = start; end <= count; end++)
+      if (Math.sign(segments[end]!.curvature) !== side || cornerAt(end).leastDrift > fastest * fastest) break;
+    if (end === start) continue;
+    const slowest = leastOf(start, end, 'drift'),
+      tightest = leastOf(start, end, 'leastDrift');
+    const held = driftAtMost(drift, Math.sqrt(cornerAt(slowest).drift));
+    if (held === null) continue;
+    const { speed, gear } = held,
+      { cell } = segments[tightest]!;
+    if (speed * speed < cornerAt(tightest).leastDrift) continue;
+    if (resistanceOf(limits, cell, speed, loadFactor(cell, speed)) < 0) continue;
+    for (let j = start; j < end; j++) {
+      ws.corners[j] = Math.min(cornerAt(j).drift, j <= slowest ? speed * speed : Infinity);
+      ws.driftGears[j] = gear;
     }
-    let end = start,
-      slowest = start,
-      tightest = start;
-    for (; end <= ws.count && curving(end, side); end++) {
-      const i = ws.segmentCells[end]!;
-      if (cornering.drifts[i]! < cornering.drifts[ws.segmentCells[slowest]!]!) slowest = end;
-      if (cornering.leastDrifts[i]! < cornering.leastDrifts[ws.segmentCells[tightest]!]!) tightest = end;
-    }
-    const i = ws.segmentCells[tightest]!;
-    const at = driftAtMost(drift, Math.sqrt(cornering.drifts[ws.segmentCells[slowest]!]!));
-    const speed = at?.speed ?? 0;
-    const gear = at?.gear ?? 0;
-    const holds =
-      limits.drag(speed) +
-        VEHICLE_GRAVITY * (Math.sin(ws.grades[i]!) + ws.rollings[i]! * Math.max(0, loadFactor(ws, i, speed))) >=
-      0;
-    if (gear !== 0 && speed * speed >= cornering.leastDrifts[i]! && holds)
-      for (let j = start; j < end; j++) {
-        ws.corners[j] = Math.min(cornering.drifts[ws.segmentCells[j]!]!, j <= slowest ? speed * speed : Infinity);
-        ws.driftGears[j] = gear;
-      }
-    start = end;
   }
 }
 
 /**
  * The forward pass from speed `speed` at the vehicle's station: each node the faster of nothing and the previous node's
- * speed driven over the segment, within the segment's cornering speed (`ws.corners`). Where the load factor reaches 0
- * the vehicle flies: a segment crossed in flight carries speed.
+ * speed driven over the segment, within the segment's corner. Where the load factor reaches 0 the vehicle flies: a
+ * segment crossed in flight carries speed.
  */
 function forwardPass(limits: VehicleLimits, ws: Workspace, speed: number, u: number) {
-  ws.forward[0] = speed * speed;
+  const { segments, forward } = ws;
+  forward[0] = speed * speed;
   for (let j = 1; j <= ws.count; j++) {
-    const i = ws.segmentCells[j]!;
-    const v = Math.sqrt(ws.forward[j - 1]!);
-    const flying = !(loadFactor(ws, i, v) > 0);
+    const segment = segments[j]!,
+      from = forward[j - 1]!,
+      v = Math.sqrt(from);
+    const flying = !(loadFactor(segment.cell, v) > 0);
     ws.flight[j] = +flying;
     if (flying) {
-      ws.forward[j] = ws.forward[j - 1]!;
+      forward[j] = from;
       continue;
     }
-    const a = cellAcceleration(limits, ws, i, v, u, true);
-    const segment = ws.distances[j]! - ws.distances[j - 1]!;
-    ws.forward[j] = Math.max(0, Math.min(ws.corners[j]!, ws.forward[j - 1]! + 2 * segment * a));
+    const length = segment.distance - segments[j - 1]!.distance;
+    const driven = from + 2 * length * mostAcceleration(limits, segment, v, u, true);
+    forward[j] = Math.max(0, Math.min(ws.corners[j]!, driven));
   }
 }
 
@@ -613,20 +644,25 @@ function backwardStep(
   stop: number,
   end: number,
 ) {
-  const i = ws.segmentCells[j]!;
   if (ws.flight[j]) return next;
-  if (j > 1 && within[j - 1]! <= next && limits.drag(Math.sqrt(next)) + VEHICLE_GRAVITY * Math.sin(ws.grades[i]!) >= 0)
+  const segment = ws.segments[j]!,
+    before = ws.segments[j - 1]!;
+  if (
+    j > 1 &&
+    within[j - 1]! <= next &&
+    limits.drag(Math.sqrt(next)) + VEHICLE_GRAVITY * Math.sin(segment.cell.grade) >= 0
+  )
     // Braking only raises the speed back from here, and the speed within is no more: it holds.
     return next;
-  const segment = ws.distances[j]! - ws.distances[j - 1]!;
+  const length = segment.distance - before.distance;
   // Where even braking speeds the vehicle up, a segment allows no more than standstill at its start.
   const braked = (from: number, distance: number) =>
-    Math.max(0, from + 2 * distance * cellAcceleration(limits, ws, i, Math.sqrt(from), u, false));
-  const v2 = braked(next, segment);
+    Math.max(0, from + 2 * distance * mostAcceleration(limits, segment, Math.sqrt(from), u, false));
+  const v2 = braked(next, length);
   // An end inside the segment brakes from its own station.
-  const from = ws.stations[j - 1]!,
-    to = ws.stations[j]!;
-  return stop > from && stop < to ? Math.min(v2, braked(end, ((stop - from) / (to - from)) * segment)) : v2;
+  return stop > before.end && stop < segment.end
+    ? Math.min(v2, braked(end, ((stop - before.end) / (segment.end - before.end)) * length))
+    : v2;
 }
 
 /**
@@ -645,7 +681,7 @@ function backwardPass(
   end: number,
 ) {
   const n = ws.count;
-  const bounded = (j: number, v2: number) => (ws.stations[j]! >= stop ? Math.min(v2, end) : v2);
+  const bounded = (j: number, v2: number) => (ws.segments[j]!.end >= stop ? Math.min(v2, end) : v2);
   out[n] = bounded(n, within[n]!);
   let allowed = out[0]!;
   for (let j = n; j >= 1; j--) {
@@ -682,9 +718,8 @@ function plan(
 ) {
   const { limits } = driver;
   const u = plannedUtilization(driver.utilization);
-  readCells(road, s, speed, offset, lane, smooth, ws, domain);
-  readCornering(driver, u, ws, ws.cornering);
-  readCorners(driver, ws, ws.cornering);
+  readRoad(road, s, speed, offset, lane, smooth, ws, domain);
+  planCorners(driver, u, ws, ws.cornering);
   forwardPass(limits, ws, speed, u);
   ws.plan.speed = speed;
   ws.plan.terminal = domain.terminal ?? Infinity;
@@ -695,7 +730,7 @@ function plan(
 
 /** Bound the plan `driver` has just made in `ws` by `end`: one more backward pass, within the free speeds. */
 export function planBehind(driver: PlannedDriver, ws: Workspace, end: PlanEnd): void {
-  const s = ws.stations[0]!,
+  const s = ws.segments[0]!.end,
     response = ws.plan.speed * PLANNED_DRIVER.responseSeconds,
     u = plannedUtilization(driver.utilization),
     stop = end.s - end.clearance - end.gap - response;
@@ -724,7 +759,7 @@ export function planDriving(
 
 /**
  * Read the road ahead of the vehicle along `lane` within `domain` into `ws`, for plans from its station and speed
- * without a vehicle ahead (`plannedSpeedAhead`), which share these cells.
+ * without a vehicle ahead (`plannedSpeedAhead`), which share it.
  */
 export function readRoadAhead(
   road: DriverRoad,
@@ -735,7 +770,7 @@ export function readRoadAhead(
 ): void {
   const { s, l } = car.course;
   const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
-  readCells(road, s, speed, l - lateralOf(lane, s), lane, false, ws, domain);
+  readRoad(road, s, speed, l - lateralOf(lane, s), lane, false, ws, domain);
 }
 
 /**
@@ -752,15 +787,15 @@ export function plannedSpeedAhead(
   distance: number,
 ): number {
   const u = plannedUtilization(driver.utilization);
-  readCornering(driver, u, ws, cornering);
-  readCorners(driver, ws, cornering);
+  planCorners(driver, u, ws, cornering);
   forwardPass(driver.limits, ws, speed, u);
   freePass(driver.limits, ws, u, domain, speed);
-  const at = ws.stations[0]! + distance;
+  const { segments } = ws,
+    at = segments[0]!.end + distance;
   for (let j = 1; j <= ws.count; j++)
-    if (ws.stations[j]! >= at) {
-      const a = ws.stations[j - 1]!,
-        t = (at - a) / (ws.stations[j]! - a);
+    if (segments[j]!.end >= at) {
+      const a = segments[j - 1]!.end,
+        t = (at - a) / (segments[j]!.end - a);
       return Math.sqrt(ws.free[j - 1]! + t * (ws.free[j]! - ws.free[j - 1]!));
     }
   return Math.sqrt(ws.free[ws.count]!);
@@ -785,8 +820,8 @@ export function plannedNode(
 ): { s: number; distance: number; speed: number } | null {
   plan(road, s, speed, driver, lane, ws, domain, 0, smooth);
   if (ws.count === 0) return null;
-  out.s = ws.stations[1]!;
-  out.distance = ws.distances[1]!;
+  out.s = ws.segments[1]!.end;
+  out.distance = ws.segments[1]!.distance;
   out.speed = Math.sqrt(ws.free[1]!);
   return out;
 }
@@ -821,12 +856,12 @@ export interface FreePlan {
 export function freePlan(driver: PlannedDriver, ws: Workspace): FreePlan {
   let node = 0;
   return {
-    end: ws.stations[ws.count]!,
+    end: ws.segments[ws.count]!.end,
     speedAt(s) {
-      while (node < ws.count && ws.stations[node]! < s) node++;
+      while (node < ws.count && ws.segments[node]!.end < s) node++;
       return Math.sqrt(ws.free[node]!);
     },
-    allows: (end) => endSpeedSquared(driver, ws.stations[0]!, ws.plan.speed, end),
+    allows: (end) => endSpeedSquared(driver, ws.segments[0]!.end, ws.plan.speed, end),
   };
 }
 
@@ -955,10 +990,10 @@ function lateralSteering(car: VehicleDrivingRead, full: number, lateral: number)
   return full > 0 ? clamp(lateral / speed / full, -1, 1) : Math.sign(lateral);
 }
 
-/** The index of the plan's segment holding the station `ahead` metres along the path from the vehicle. */
-function segmentAt(ws: Workspace, ahead: number) {
+/** The plan's segment holding the point `ahead` metres along the path from the vehicle's place when it was made. */
+export function segmentAt({ segments, count }: Pick<Workspace, 'segments' | 'count'>, ahead: number): number {
   let j = 1;
-  while (j < ws.count && ws.distances[j]! < ahead) j++;
+  while (j < count && segments[j]!.distance < ahead) j++;
   return j;
 }
 
@@ -966,13 +1001,14 @@ function segmentAt(ws: Workspace, ahead: number) {
  * The path distance along the plan in `ws` from its first node to route station `s` (between its first and last
  * nodes), and the node from which the segment holding it runs, written to `at`.
  */
-function alongPlan(ws: Workspace, s: number, at: { distance: number; node: number }) {
+function alongPlan({ segments, count }: Workspace, s: number, at: { distance: number; node: number }) {
   let k = 1;
-  while (k < ws.count && ws.stations[k]! <= s) k++;
-  const a = ws.stations[k - 1]!,
-    t = Math.min(1, Math.max(0, (s - a) / (ws.stations[k]! - a)));
+  while (k < count && segments[k]!.end <= s) k++;
+  const a = segments[k - 1]!,
+    b = segments[k]!,
+    t = Math.min(1, Math.max(0, (s - a.end) / (b.end - a.end)));
   at.node = k - 1;
-  at.distance = ws.distances[k - 1]! + t * (ws.distances[k]! - ws.distances[k - 1]!);
+  at.distance = a.distance + t * (b.distance - a.distance);
   return at;
 }
 
@@ -1003,8 +1039,8 @@ export function replanDue(ws: Workspace, lane: Lane, s: number): boolean {
     ws.steps % PLANNED_DRIVER.replanSteps === ws.phase ||
     ws.count === 0 ||
     ws.lane !== lane ||
-    s < ws.stations[0]! ||
-    s >= ws.stations[ws.count]!;
+    s < ws.segments[0]!.end ||
+    s >= ws.segments[ws.count]!.end;
   ws.steps++;
   return due;
 }
@@ -1025,12 +1061,91 @@ export function heldDrivingInput(
   const { distance, node } = alongPlan(ws, car.course.s, ws.along);
   const from = node === 0 ? ws.plan.target ** 2 : ws.driven[node]!,
     to = ws.driven[node + 1]!;
-  const a = ws.distances[node]!,
-    t = (distance - a) / (ws.distances[node + 1]! - a);
+  const a = ws.segments[node]!.distance,
+    t = (distance - a) / (ws.segments[node + 1]!.distance - a);
   return drivingInput(road, car, driver, lane, aim, ws, Math.sqrt(from + t * (to - from)));
 }
 
-/** The driver's input along its plan's speeds² `speeds`, `target` its speed now (`plannedDrivingInput`). */
+/**
+ * Steer the vehicle along `lane` by its plan in `ws`, `along` metres along it: the input, neutral in flight,
+ * and the lateral acceleration it asks of the tires (m/s², no more than its full input reaches; 0 in flight).
+ */
+function steer(
+  road: DriverRoad,
+  car: VehicleDrivingRead,
+  driver: PlannedDriver,
+  lane: Lane,
+  aim: Aim | null,
+  ws: Workspace,
+  along: number,
+): { readonly steering: number; readonly cornering: number } {
+  if (car.tires.front.load === 0 && car.tires.rear.load === 0) return STRAIGHT;
+  const { model } = driver,
+    { s, l } = car.course,
+    speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed),
+    pathSpeed = Math.max(PLANNED_DRIVER.minimumSteeringSpeed, speed);
+  const here = road.coordinates.toWorld(s, lateralOf(lane, s), ws.a),
+    next = road.coordinates.toWorld(s + 1, lateralOf(lane, s + 1), ws.b),
+    heading = Math.atan2(next.x - here.x, next.z - here.z);
+  // A turn of the steering from straight to its full input is centred on the change of curvature it follows.
+  const turning = speed / model.actuator.steering.applyRate / 2,
+    curvature = ws.count === 0 ? 0 : ws.segments[segmentAt(ws, along + turning)]!.curvature;
+  const lateralError = l - lateralOf(lane, s),
+    headingError = wrapAngle(travelYaw(car) - heading);
+  const lateral =
+    aim === null
+      ? pathLateral(pathSpeed, curvature, lateralError, headingError)
+      : aimLateral(pathSpeed, curvature, lateralError, headingError, aim);
+  const grip = road.surfaces.sample(s, l)?.gripFactor ?? 1,
+    full = fullSteeringYawRate(model, driver.steering, grip, car.longitudinalSpeed, car.lateralSpeed),
+    steering = lateralSteering(car, full, lateral);
+  ws.steer.lateral = lateral;
+  ws.steer.grip = grip;
+  return { steering, cornering: Math.abs(steering) * Math.max(0, full) * speed };
+}
+const STRAIGHT = Object.freeze({ steering: 0, cornering: 0 });
+
+/**
+ * The force along the travel (m/s², per unit mass) that follows the plan in `ws`, `along` metres along it, from the
+ * vehicle's speed to `target`, while its tires carry the lateral acceleration `cornering`.
+ */
+function followingForce(
+  car: VehicleDrivingRead,
+  driver: PlannedDriver,
+  ws: Workspace,
+  along: number,
+  target: number,
+  cornering: number,
+): number {
+  const { spacing, speedSeconds } = PLANNED_DRIVER,
+    { model, limits } = driver,
+    speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
+  const { cell, grip } = ws.segments[segmentAt(ws, along)]!,
+    n = loadFactor(cell, speed);
+  // To the node a cell ahead, closing the speed error to the plan.
+  const j = segmentAt(ws, along + spacing / 2);
+  const acceleration =
+    (ws.driven[j]! - speed * speed) / (2 * Math.max(spacing / 2, ws.segments[j]!.distance - along)) +
+    (target - speed) / speedSeconds;
+  const force =
+    acceleration * limits.inertia +
+    (resistanceOf(limits, cell, speed, n) + (n > 0 ? limits.corneringDrag(cornering, n, grip) : 0));
+  // A drift driver slides its tires, and holds their spin by its own law.
+  if (driver.drift !== null) return force;
+  // A grip driver's drive leaves the tires the lateral the steering asks of them; its brake, which lowers that lateral
+  // with the speed, takes their whole force. An engine a slipping clutch still lifts to its launch speed drives no tire
+  // yet.
+  const u = plannedUtilization(driver.utilization),
+    { clutchLocked, engineRpm } = car.powertrain,
+    launching = !clutchLocked && engineRpm < model.compiledVehicle.powertrain.peakTorqueRpm;
+  return clamp(
+    force,
+    -limits.brakeLimit(u, grip, n, 0),
+    launching ? Infinity : limits.driveLimit(speed, u, grip, n, cornering),
+  );
+}
+
+/** The driver's input along its plan in `ws`, `target` its speed now (`plannedDrivingInput`). */
 function drivingInput(
   road: DriverRoad,
   car: VehicleDrivingRead,
@@ -1040,72 +1155,21 @@ function drivingInput(
   ws: Workspace,
   target: number,
 ): DrivingInput {
-  const { model, limits } = driver;
-  const input = ws.input;
-  const s = car.course.s;
-  const speed = Math.hypot(car.longitudinalSpeed, car.lateralSpeed);
-  const along = ws.count === 0 ? 0 : alongPlan(ws, s, ws.along).distance;
-  const i = ws.count === 0 ? -1 : ws.segmentCells[segmentAt(ws, along)]!;
-  // The lateral acceleration the steering asks of the tires: none in flight, and no more than its full input reaches.
-  let cornering = 0;
-  if (car.tires.front.load === 0 && car.tires.rear.load === 0) input.steering = 0;
-  else {
-    const here = road.coordinates.toWorld(s, lateralOf(lane, s), ws.a);
-    const [x, z] = [here.x, here.z];
-    const next = road.coordinates.toWorld(s + 1, lateralOf(lane, s + 1), ws.b);
-    const heading = Math.atan2(next.x - x, next.z - z);
-    // A turn of the steering from straight to its full input is centred on the change of curvature it follows.
-    const turning = speed / model.actuator.steering.applyRate / 2;
-    const curvature = i < 0 ? 0 : ws.curvatures[ws.segmentCells[segmentAt(ws, along + turning)]!]!;
-    const grip = road.surfaces.sample(s, car.course.l)?.gripFactor ?? 1;
-    const lateralError = car.course.l - lateralOf(lane, s),
-      headingError = wrapAngle(travelYaw(car) - heading);
-    const pathSpeed = Math.max(PLANNED_DRIVER.minimumSteeringSpeed, speed);
-    const lateral =
-      aim === null
-        ? pathLateral(pathSpeed, curvature, lateralError, headingError)
-        : aimLateral(pathSpeed, curvature, lateralError, headingError, aim);
-    const full = fullSteeringYawRate(model, driver.steering, grip, car.longitudinalSpeed, car.lateralSpeed);
-    input.steering = lateralSteering(car, full, lateral);
-    cornering = Math.abs(input.steering) * Math.max(0, full) * speed;
-    if (driver.drift !== null) {
-      ws.steer.lateral = lateral;
-      ws.steer.grip = grip;
-    }
-  }
-  if (i < 0 || target < PLANNED_DRIVER.speedDeadzone) {
+  const { model, limits, drift } = driver,
+    { input } = ws;
+  const along = ws.count === 0 ? 0 : alongPlan(ws, car.course.s, ws.along).distance;
+  const { steering, cornering } = steer(road, car, driver, lane, aim, ws, along);
+  input.steering = steering;
+  if (ws.count === 0 || target < PLANNED_DRIVER.speedDeadzone) {
     input.throttle = 0;
     input.brake = 1;
-  } else {
-    const j = segmentAt(ws, along + PLANNED_DRIVER.spacing / 2);
-    const u = plannedUtilization(driver.utilization),
-      n = loadFactor(ws, i, speed),
-      grip = ws.planGrips[i]!;
-    const acceleration =
-      (ws.driven[j]! - speed * speed) / (2 * Math.max(PLANNED_DRIVER.spacing / 2, ws.distances[j]! - along)) +
-      (target - speed) / PLANNED_DRIVER.speedSeconds;
-    const resistance =
-      limits.drag(speed) +
-      VEHICLE_GRAVITY * (Math.sin(ws.grades[i]!) + ws.rollings[i]! * Math.max(0, n)) +
-      (n > 0 ? limits.corneringDrag(cornering, n, grip) : 0);
-    let force = acceleration * limits.inertia + resistance;
-    // A grip driver's drive leaves the tires the lateral the steering asks of them; its brake, which lowers that lateral
-    // with the speed, takes their whole force. An engine a slipping clutch still lifts to its launch speed drives no tire
-    // yet. A drift driver slides its tires, and holds their spin by its own law.
-    if (driver.drift === null) {
-      const { clutchLocked, engineRpm } = car.powertrain;
-      const launching = !clutchLocked && engineRpm < model.compiledVehicle.powertrain.peakTorqueRpm;
-      const most = launching ? Infinity : limits.driveLimit(speed, u, grip, n, cornering);
-      force = clamp(force, -limits.brakeLimit(u, grip, n, 0), most);
-    }
-    plannedPedals(model, limits, car, force, input, ws.pedals);
-  }
+  } else plannedPedals(model, limits, car, followingForce(car, driver, ws, along, target, cornering), input, ws.pedals);
   // A drift driver drives its grip input through the drift law, which drifts the corners its plan drifts.
-  if (driver.drift !== null) {
+  if (drift !== null) {
     ws.steer.along = along;
     ws.steer.target = target;
     ws.steer.travel = travelYaw(car);
-    driftDrivingInput(model, driver.drift, car, ws, ws.drift, input);
+    driftDrivingInput(model, drift, car, ws, ws.drift, input);
   }
   return input;
 }

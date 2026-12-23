@@ -222,16 +222,9 @@ test('a driver plans anew along a lane line that road newly laid moves over', as
   const plan = (s, ws) => {
     const car = createVehicle(model, readers, { s, l: line.at(s), initialSpeed: 60 });
     planDriving(readers, car, driver, line.at, ws, route, true);
-    const cells = Array.from(ws.segmentCells.subarray(1, ws.count + 1));
     return {
-      stations: Array.from(ws.stations.subarray(0, ws.count + 1)),
+      segments: structuredClone(ws.segments.slice(0, ws.count + 1)),
       speeds: Array.from(ws.free.subarray(0, ws.count + 1)),
-      ...Object.fromEntries(
-        ['x', 'z', 'lengths', 'chords', 'curvatures', 'grips', 'rollings'].map((column) => [
-          column,
-          cells.map((i) => ws[column][i]),
-        ]),
-      ),
     };
   };
   assert.ok(replanDue(kept, line.at, from), 'its phase');
@@ -242,9 +235,9 @@ test('a driver plans anew along a lane line that road newly laid moves over', as
   const after = plan(from + 8, kept);
   assert.deepEqual(after, plan(from + 8, createPlannedDriverWorkspace()));
   // Within the road it had planned over already.
-  const moved = before.stations.slice(1).filter((s, k) => {
-    const at = after.stations.indexOf(s, 1) - 1;
-    return at >= 0 && Math.abs(after.x[at] - before.x[k]) > 0.1;
+  const moved = before.segments.slice(1).filter(({ end, cell }) => {
+    const at = after.segments.slice(1).find((segment) => segment.end === end);
+    return at !== undefined && Math.abs(at.cell.chord - cell.chord) > 0.001;
   });
   assert.ok(moved.length > 3, `${moved.length} cells moved`);
 });
