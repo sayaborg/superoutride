@@ -39,12 +39,11 @@ const toolDirectories = new Map([
   ['authoring', []],
   ['graphics', ['authoring']],
   ['node', ['authoring']],
-  ['road-data', ['authoring', 'graphics', 'node']],
+  ['originals', ['authoring', 'graphics', 'node']],
   ['course', ['authoring', 'node']],
   ['build', ['authoring', 'graphics', 'node']],
   ['race', ['authoring', 'node']],
   ['docs', []],
-  ['research', ['authoring', 'node', 'road-data']],
   ['course-viewer', ['authoring']],
 ]);
 
@@ -55,11 +54,11 @@ function toolDirectoryOf(relative) {
   return directory;
 }
 
-// The road data tool's layers, lowest first: the rules every original shares, the CPUs, Sega's 16-bit hardware, the Out
-// Run hardware, the Pole Position hardware, the Namco System 2 hardware, Taito's, JALECO's and KONAMI's,
-// then each original; its commands (the tool's root's and `outrun-sounds-commands`) lie above them all. The research
-// tool (`tools/research/`) lies above the road data tool, which never reads it.
-const roadDataLayers = [
+// The originals' layers, lowest first: the rules every original shares, the CPUs, Sega's 16-bit hardware, the Out Run
+// hardware, the Pole Position hardware, the Namco System 2 hardware, Taito's, JALECO's and KONAMI's, then each
+// original; the road data tool's commands (the root's and `outrun-sounds-commands`) lie above them all, and the
+// research, each `research/` directory, above those: no conversion reads it.
+const originalsLayers = [
   'shared',
   'cpu',
   'sega-16',
@@ -71,13 +70,20 @@ const roadDataLayers = [
   'konami',
 ];
 
-/** A road data module's layer: its rank, and its directory where it is an original's. */
-function roadDataLayer(relative) {
-  const [, directory, name] = /^tools\/road-data\/(?:([a-z0-9-]+)\/)?([^/]+)$/.exec(relative) ?? [];
-  if (name === undefined) return null;
-  if (directory === undefined || /-commands\.[jt]s$/.test(name)) return { rank: roadDataLayers.length + 1 };
-  const rank = roadDataLayers.indexOf(directory);
-  return rank >= 0 ? { rank } : { rank: roadDataLayers.length, original: directory };
+/** Whether a module is research on the originals. */
+const isResearch = (relative) => /^tools\/originals\/(?:[a-z0-9-]+\/)?research\//.test(relative);
+
+/** An originals' module's layer: its rank, and its directory where it is an original's. */
+function originalsLayer(relative) {
+  if (isResearch(relative)) return { rank: originalsLayers.length + 2 };
+  const [, directory, name] = /^tools\/originals\/(?:([a-z0-9-]+)\/)?([^/]+)$/.exec(relative) ?? [];
+  if (name === undefined) {
+    assert.ok(!relative.startsWith('tools/originals/'), `unowned originals module: ${relative}`);
+    return null;
+  }
+  if (directory === undefined || /-commands\.[jt]s$/.test(name)) return { rank: originalsLayers.length + 1 };
+  const rank = originalsLayers.indexOf(directory);
+  return rank >= 0 ? { rank } : { rank: originalsLayers.length, original: directory };
 }
 
 /**
@@ -165,20 +171,21 @@ function checkDirection(from, to) {
   // its DOM helpers.
   if (from.startsWith('tools/'))
     assert.ok(!to.startsWith('src/shell/') || /^src\/shell\/dom\.[jt]s$/.test(to), `tool depends on shell: ${edge}`);
+  assert.ok(
+    !(isResearch(from) && to.startsWith('tools/graphics/')),
+    `research draws with the pictures' tools: ${edge}`,
+  );
   assert.ok(!to.startsWith('dist/'), `source imports delivery output: ${edge}`);
-  const [source, target] = [roadDataLayer(from), roadDataLayer(to)];
+  const [source, target] = [originalsLayer(from), originalsLayer(to)];
   if (source && target) {
-    assert.ok(target.rank <= source.rank, `upward road data dependency: ${edge}`);
-    assert.ok(
-      target.rank < source.rank || source.original === target.original,
-      `road data original depends on another: ${edge}`,
-    );
+    assert.ok(target.rank <= source.rank, `upward originals dependency: ${edge}`);
+    assert.ok(target.rank < source.rank || source.original === target.original, `original depends on another: ${edge}`);
     // A command imports no other command's module: the entry alone gathers them.
     assert.ok(
       !/-commands\.[jt]s$/.test(to) ||
-        /^tools\/road-data\/road-data-commands\.[jt]s$/.test(to) ||
-        /^tools\/road-data\/road-data\.ts$/.test(from),
-      `road data command imports another command: ${edge}`,
+        /^tools\/originals\/road-data-commands\.[jt]s$/.test(to) ||
+        /^tools\/originals\/(?:road-data|research\/research)\.ts$/.test(from),
+      `command imports another command: ${edge}`,
     );
   }
 }
@@ -253,33 +260,40 @@ test('root and layer direction rejects inverse dependencies without broad exempt
   assert.throws(() => checkDirection('tools/course/a.ts', 'src/shell/b.ts'), /tool depends on shell/);
   assert.doesNotThrow(() => checkDirection('tools/graphics/a.ts', 'src/shell/dom.ts'));
   assert.doesNotThrow(() => checkDirection('src/image/a.ts', 'src/core/b.ts'));
-  const road = (module) => `tools/road-data/${module}.ts`;
-  assert.throws(() => checkDirection(road('shared/a'), road('sega-16/b')), /upward road data dependency/);
-  assert.throws(() => checkDirection(road('out-run-hardware/a'), road('outrun/b')), /upward road data dependency/);
-  assert.throws(() => checkDirection(road('outrun/a'), road('road-data-commands')), /upward road data dependency/);
+  const road = (module) => `tools/originals/${module}.ts`;
+  assert.throws(() => checkDirection(road('shared/a'), road('sega-16/b')), /upward originals dependency/);
+  assert.throws(() => checkDirection(road('out-run-hardware/a'), road('outrun/b')), /upward originals dependency/);
+  assert.throws(() => checkDirection(road('outrun/a'), road('road-data-commands')), /upward originals dependency/);
   assert.throws(() => checkDirection(road('turbo-outrun/a'), road('outrun/b')), /original depends on another/);
   assert.doesNotThrow(() => checkDirection(road('outrun/outrun-commands'), road('road-data-commands')));
   assert.doesNotThrow(() => checkDirection(road('turbo-outrun/turbo-outrun-commands'), road('outrun/b')));
   assert.doesNotThrow(() => checkDirection(road('outrun/a'), road('outrun/b')));
   assert.throws(
-    () => checkDirection(road('at-speed-commands'), 'tools/road-data/outrun/outrun-commands.js'),
+    () => checkDirection(road('at-speed-commands'), 'tools/originals/outrun/outrun-commands.js'),
     /command imports another command/,
   );
   assert.doesNotThrow(() =>
-    checkDirection('tools/road-data/road-data.ts', 'tools/road-data/outrun/outrun-commands.js'),
+    checkDirection('tools/originals/road-data.ts', 'tools/originals/outrun/outrun-commands.js'),
   );
   // A command's name ending in a digit (`final-lap-2-commands`) is a command's all the same.
   for (const original of ['final-lap-2', 'wec-le-mans-24']) {
-    const commands = `tools/road-data/${original}/${original}-commands.js`;
+    const commands = `tools/originals/${original}/${original}-commands.js`;
     assert.throws(() => checkDirection(road('at-speed-commands'), commands), /command imports another command/);
-    assert.doesNotThrow(() => checkDirection('tools/road-data/road-data.ts', commands));
+    assert.doesNotThrow(() => checkDirection('tools/originals/road-data.ts', commands));
   }
   assert.doesNotThrow(() => checkDirection(road('outrun/outrun-commands'), road('road-data-commands')));
   assert.throws(
-    () => checkDirection(road('outrun/a'), 'tools/road-data/outrun/outrun-commands.js'),
-    /upward road data dependency/,
+    () => checkDirection(road('outrun/a'), 'tools/originals/outrun/outrun-commands.js'),
+    /upward originals dependency/,
   );
   assert.doesNotThrow(() => checkDirection(road('enduro-racer/a'), road('sega-16/b')));
+  // The research reads the conversions, and none of them reads it.
+  assert.doesNotThrow(() => checkDirection(road('research/a'), road('outrun/research/b')));
+  assert.doesNotThrow(() => checkDirection(road('outrun/research/a'), road('turbo-outrun/b')));
+  assert.throws(() => checkDirection(road('outrun/a'), road('outrun/research/b')), /upward originals dependency/);
+  assert.throws(() => checkDirection(road('originals-commands'), road('research/b')), /upward originals dependency/);
+  assert.throws(() => checkDirection(road('outrun/research/a'), 'tools/graphics/b.ts'), /research draws/);
+  assert.throws(() => checkDirection(road('outrun/parts/a'), road('shared/b')), /unowned originals module/);
 });
 
 // The research is neither delivered nor an input of a conversion: what it found is kept as files the conversions read, and
@@ -288,12 +302,12 @@ test('the research is run by its own command alone: no test imports it, no other
   for (const file of await collectFiles(path.join(repositoryRoot, 'tests')))
     for (const ref of moduleReferences(file, await readFile(file, 'utf8')))
       assert.ok(
-        !dependencyTarget(file, ref, {})?.startsWith('tools/research/'),
+        !isResearch(dependencyTarget(file, ref, {}) ?? ''),
         `a test reads the research: ${relativePath(file)} -> ${ref}`,
       );
   const { scripts } = JSON.parse(await readFile(path.join(repositoryRoot, 'package.json'), 'utf8'));
   assert.deepEqual(
-    Object.keys(scripts).filter((name) => /tools\/research|run research/.test(scripts[name])),
+    Object.keys(scripts).filter((name) => /\/research\/|run research/.test(scripts[name])),
     ['research'],
   );
 });

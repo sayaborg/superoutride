@@ -924,7 +924,7 @@ and racing-line and time-budget readers.
 
 The dependency check holds each tool directory to the directories it may import, none of them a command's:
 `tools/authoring`, the core; `tools/graphics` over it; `tools/node`, the I/O every command shares (the file-system
-content store, the commands' options, reading and atomic writing); the commands over those (`tools/road-data`,
+content store, the commands' options, reading and atomic writing); the commands over those (`tools/originals`,
 `tools/course`, `tools/build`, `tools/race`); and `tools/course-viewer`, the one browser tool, over the core alone. A cycle among files that share types alone is no layer's breach; no file depends at run time on one that
 depends on it. Sprite normalization, palette generation and the
 sprite operations belong to `tools/graphics`. Shared image formats, filters, codecs and product limits remain

@@ -29,10 +29,10 @@
     "check:dependencies": "node --test tests/infrastructure/layer-dependencies.test.mjs",
     "check:links": "node --import tsx tools/docs/check-links.ts",
     "check:sprites": "npm run sprite -- import --all --check",
-    "road-data": "node --import tsx tools/road-data/road-data.ts",
-    "contact-explosion": "node --import tsx tools/road-data/road-data.ts contact-explosion",
+    "road-data": "node --import tsx tools/originals/road-data.ts",
+    "contact-explosion": "node --import tsx tools/originals/road-data.ts contact-explosion",
     "build:originals": "node --import tsx tools/build/build-originals.ts",
-    "research": "node --import tsx tools/research/research.ts"
+    "research": "node --import tsx tools/originals/research/research.ts"
   },
   "devDependencies": {
     "@types/node": "24.13.6",
