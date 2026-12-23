@@ -82,7 +82,7 @@ function compare(o: Original, table: number, kmh: number) {
     cpu.call(o.tick);
     cpu.call(o.window);
     cpu.call(o.smoothing);
-    const words = procedureTick(s, gain, o.clock.heights, o.tables);
+    const words = procedureTick(s, gain, o.clock.heights, o.tables)();
     const buffer = WINDOW + cpu.ramRead(0x3c, 2);
     for (let k = 0; k < words.length; k++) {
       const code = (cpu.ramRead(buffer + 2 * (words.length - 1 - k), 2) << 16) >> 16;
