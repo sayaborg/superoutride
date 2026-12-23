@@ -381,6 +381,7 @@ from the choice of the way.
 - AW-2: every driver, traffic that keeps its lanes included, goes its way along its line by the same computation.
 - AW-3: the drift driver solves the same two equations every step, without phases
   ([Drift style](content-and-gameplay.md#drift-style)).
+- AW-5: a driver's way ends where its plan stops, so the others go round one that has stopped there.
 
 ## Stage GR — GHOST RIDERS
 

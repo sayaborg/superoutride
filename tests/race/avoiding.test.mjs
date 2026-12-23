@@ -21,11 +21,12 @@ const object = (s, l) => vehicle(s, l, 0, { length: 1, width: 1, standing: true 
 
 /**
  * The way the driver `self` finds among `others` between road `edges`, along the racing line or keeping a lane
- * (`keeps`): `at(s)`, its offset at station s, its timetable `way`, and the end of its plan `behind` whom it waits for.
+ * (`keeps`), at its plan's speeds `speedAt`: `at(s)`, its offset at station s, its timetable `way`, and the end of its
+ * plan `behind` whom it waits for.
  */
 function find(others, own = {}) {
   const { self = vehicle(0, 0, FREE), edges = 7, ground = 15, lapLength = null, speed = FREE } = own;
-  const { until = Infinity, keeps = false } = own;
+  const { until = Infinity, keeps = false, speedAt = () => speed } = own;
   const finder = createWayFinder({
     roadEdges: () => ({ left: -edges, right: edges }),
     groundEdges: () => ({ left: -ground, right: ground }),
@@ -40,7 +41,7 @@ function find(others, own = {}) {
     self,
     { at: () => 0, lane: keeps ? () => 0 : null },
     [self, ...others],
-    () => speed,
+    speedAt,
     until,
     0,
     allows,
@@ -223,6 +224,33 @@ test('a driver that keeps its lane goes back to it from beside it no faster than
     assert.ok(across <= WAY.across * (way.times[i] - way.times[i - 1]) + WAY.column / 2 + 1e-9, `${across} m`);
   }
   assert.equal(way.offsets.at(-1), 0);
+});
+
+test('a driver whose plan stops never comes to where it does, and the others go round it as round one that stays', () => {
+  // It stands 2 m short of where its plan stops.
+  const other = vehicle(100, 0, 0);
+  const { way } = find([], { self: other, speedAt: (s) => (s >= 102 ? 0 : 5) });
+  assert.equal(way.times[way.count], Infinity);
+  other.way = way;
+  other.path = (s) => wayOffset(way, s);
+  const round = find([other]),
+    stays = find([vehicle(100, 0, 0)]);
+  assert.deepEqual([...round.way.offsets], [...stays.way.offsets]);
+  assert.ok(Math.abs(round.at(100)) >= SIDE);
+  // One still driving, as fast as itself, holds the way it leaves no room beside from where its own plan stops.
+  const coming = vehicle(60, 0, 30, WIDE);
+  coming.path = () => 0;
+  coming.way = find([], { ...NARROW, self: coming }).way;
+  assert.equal(find([coming], NARROW).behind, null);
+  coming.way = find([], { ...NARROW, self: coming, speedAt: (s) => (s >= 150 ? 0 : 30) }).way;
+  assert.equal(find([coming], NARROW).behind.s, 60);
+  // One slower covers nothing beyond there: a driver goes round it, and back to its line, as round one standing there.
+  const slower = vehicle(60, 0, 25);
+  slower.path = () => 0;
+  slower.way = find([], { self: slower, speedAt: (s) => (s >= 100 ? 0 : 25) }).way;
+  const passes = find([slower]);
+  assert.ok(Math.abs(passes.at(100)) >= SIDE);
+  assert.ok(Math.abs(passes.at(200)) <= WAY.column);
 });
 
 test('a driver enters no place a vehicle alongside is in, whichever way that moves and whoever drives it', () => {

@@ -66,7 +66,8 @@ export interface VehicleSighting extends RouteFootprint {
 
 /**
  * A driver's way: its timetable. At each of its `count` + 1 stations (route stations, the first where the
- * driver was when it was made), when it comes there (seconds of the run) and its offset from the line.
+ * driver was when it was made), when it comes there (seconds of the run, Infinity for never) and its offset from the
+ * line. Where its driver's plan stops it ends, and never comes there.
  */
 export interface Way {
   count: number;
@@ -154,14 +155,15 @@ export function createWayFinder(field: {
 
   const clearanceOf = (other: VehicleSighting) => (other.standing ? WAY.objectClearance : WAY.clearance);
 
-  /** Whether `other` does not leave where it is: a standing object, or a vehicle at rest without a way. */
-  const stays = (other: VehicleSighting) =>
-    other.standing || (other.speed <= WAY.standstill && !(other.way && other.way.count > 0));
+  /** Whether `other` does not leave where it is: a standing object, or a vehicle at rest without a way on. */
+  const stays = ({ standing, speed, way }: VehicleSighting) =>
+    standing || (speed <= WAY.standstill && !(way && way.count > 0 && way.times[1]! < Infinity));
 
-  /** When `other` comes to station `s` of its own lap: by its way as far as that goes, else at its speed. */
+  /** When `other` comes to station `s` of its own lap: by its way as far as that goes or for good, else at its speed. */
   const arrival = (other: VehicleSighting, s: number, now: number) => {
     const { way } = other;
-    if (way && way.count > 0 && s > other.s && s <= way.stations[way.count]!) return along(way, way.times, s);
+    if (way && way.count > 0 && s > other.s && (s <= way.stations[way.count]! || way.times[way.count] === Infinity))
+      return along(way, way.times, s);
     const ds = s - other.s;
     if (other.speed > WAY.standstill) return now + ds / other.speed;
     return ds <= 0 ? -Infinity : Infinity;
@@ -170,8 +172,8 @@ export function createWayFinder(field: {
   /**
    * Write to `out` who covers the stage from station `a` to `b`, `next` the station after it and the line at `b` at
    * lateral `l`. A vehicle covers the offsets from where it is at the stage's start to where it is at its end, while
-   * it is in the stage; one that stays covers its own for good, at the stations either side of it, since a way goes
-   * across between them.
+   * it is in the stage, and nothing where it never comes; one that stays covers its own for good, at the stations
+   * either side of it, since a way goes across between them.
    */
   const cover = (out: Cover, self: VehicleSighting, a: number, b: number, next: number, l: number, now: number) => {
     let n = 0;
@@ -185,13 +187,14 @@ export function createWayFinder(field: {
       const was = across[q]!;
       const is = stands || b <= s ? was : other.path(b - lap) - l;
       across[q] = is;
-      const leave = stands ? Infinity : arrival(other, b + halfLengths - lap, now) + WAY.headway;
-      if (leave <= now) continue;
       // One behind is in the way once it is through the stage, and keeps its headway to the driver.
-      const enter =
-        s < self.s
+      const enter = stands
+        ? -Infinity
+        : s < self.s
           ? arrival(other, b - halfLengths - lap, now) - (s + halfLengths < self.s ? WAY.headway : 0)
           : arrival(other, a - halfLengths - lap, now);
+      const leave = stands ? Infinity : arrival(other, b + halfLengths - lap, now) + WAY.headway;
+      if (enter === Infinity || leave <= now) continue;
       const room = (self.width + other.width) / 2 + clearanceOf(other);
       out.who[n] = q;
       out.left[n] = Math.min(was, is) - room;
@@ -261,10 +264,10 @@ export function createWayFinder(field: {
   return Object.freeze({
     /**
      * Write to `way` the way of the driver `self` along its `line` among `sightings` from `now`, driving its plan's
-     * speeds (`speedAt`, read at rising stations) up to route station `end`; the strictest end of its plan any that
-     * holds its way makes (borrowed until the next), by the speed `allows` says its plan may have now before one, or
-     * null. The best way runs into the fewest that stay, then, for a driver that keeps its lane, goes least from it,
-     * then costs least.
+     * speeds (`speedAt`, read at rising stations) up to route station `end` or where the plan stops, at speed 0; the
+     * strictest end of its plan any that holds its way makes (borrowed until the next), by the speed `allows` says its
+     * plan may have now before one, or null. The best way runs into the fewest that stay, then, for a driver that keeps
+     * its lane, goes least from it, then costs least.
      */
     find(
       way: Way,
@@ -277,14 +280,17 @@ export function createWayFinder(field: {
       allows: (end: PlanEnd) => number,
     ): PlanEnd | null {
       const { stations } = way;
-      let count = 0;
+      let count = 0,
+        stops = false;
       stations[0] = self.s;
       speeds[0] = Math.max(WAY.leastSpeed, self.speed);
-      while (count < WAY.stages) {
+      while (count < WAY.stages && !stops) {
         const s = stations[count]! + Math.max(WAY.stageLeast, speeds[count]! * WAY.stage);
         if (s > end) break;
         stations[++count] = s;
-        speeds[count] = Math.max(WAY.leastSpeed, speedAt(s));
+        const speed = speedAt(s);
+        stops = speed === 0;
+        speeds[count] = Math.max(WAY.leastSpeed, speed);
       }
       sight(self, line, sightings, stations[count]!);
       const keeps = line.lane !== null;
@@ -419,6 +425,8 @@ export function createWayFinder(field: {
         }
         k = from[i]![k]!;
       }
+      // For the others: it never comes to where its plan stops.
+      if (stops) way.times[count] = Infinity;
       return speed < Infinity ? strictest : null;
     },
     /**

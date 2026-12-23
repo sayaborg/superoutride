@@ -2028,10 +2028,11 @@ up to `reach` (40) of them either side.
 stage's start and at its end, widened by half the two widths plus `clearance` (0.4 m), from when its front comes to
 the stage until `headway` (0.5 s) after its rear has left. Where it goes along is its path: its
 driver's way along its line, its lateral now for one no driver steers. When it is there is read from its own way as far
-as that goes, else from its speed now: a driver's way is its **timetable**, kept in its sighting. Drivers decide from the
+as that goes, else from its speed now: a driver's way is its **timetable**, kept in its sighting. Where a driver's plan
+stops its way ends: it never comes there, so it covers nothing beyond. Drivers decide from the
 front of the road to the back, so a driver reads the way one ahead has just chosen, and that of one behind from the step
 before. A standing object, or a vehicle at rest without
-a way, stays: it covers its place for good, at the stations either side of it, since a way goes across between them; a
+a way on, stays: it covers its place for good, at the stations either side of it, since a way goes across between them; a
 standing object is widened by `objectClearance` (0.2 m), since the racing line passes objects that close. A vehicle wholly behind is
 in the way only when it is faster and not already behind in the driver's own way: it then has the place from `headway`
 before it comes. On a circuit the others lie by their stations around the lap, whatever lap they are on.
