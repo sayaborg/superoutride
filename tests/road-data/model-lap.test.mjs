@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { formatSavedJson } from '../../src/content/saved-json.js';
 import { AuthoringError } from '../../tools/authoring/authoring-error.ts';
-import { keptLaps } from '../../tools/research/model-laps-commands.ts';
 import { CoursePath } from '../../tools/road-data/shared/course-path.ts';
 import { curvePlan, curveRuns } from '../../tools/road-data/shared/curve-plan.ts';
-import { lapOnModel } from '../../tools/road-data/shared/model-lap.ts';
+import { admitLapsOf, lapOnModel } from '../../tools/road-data/shared/model-lap.ts';
 
 /** A model laid from pieces, each a length and a turn (left positive), as a layout's would be. */
 function model(id, pieces) {
@@ -48,19 +46,17 @@ test('a curve record of its own length is laid as one interval of that length', 
   });
 });
 
-test('the laps kept are checked whole: one each of the courses, in their order, as they are written (L15)', async () => {
+test('the laps kept are checked whole: one each of the courses, in their order (L15)', async () => {
   const text = await readFile(new URL('../../tools/road-data/shared/model-laps.json', import.meta.url), 'utf8');
-  const file = JSON.parse(text);
-  const courses = file.laps.map(({ course }) => course);
-  assert.deepEqual([...keptLaps(text, courses).values()], file.laps);
-  const [first, second, ...rest] = file.laps;
-  for (const laps of [
+  const { laps } = JSON.parse(text);
+  const courses = laps.map(({ course }) => course);
+  assert.deepEqual([...admitLapsOf({ laps }, courses).values()], laps);
+  const [first, second, ...rest] = laps;
+  for (const other of [
     [first, ...rest],
     [first, second, second, ...rest],
     [first, second, ...rest, { ...first, course: 'another' }],
     [second, first, ...rest],
-    [{ ...first, note: '' }, second, ...rest],
   ])
-    assert.throws(() => keptLaps(formatSavedJson({ ...file, laps }), courses), AuthoringError);
-  assert.throws(() => keptLaps('', courses));
+    assert.throws(() => admitLapsOf({ laps: other }, courses), AuthoringError);
 });

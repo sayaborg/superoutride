@@ -10,7 +10,7 @@ import { requireInput } from '../authoring/authoring-error.js';
 import { formatSavedJson } from '../../src/content/saved-json.js';
 import { atomicWrite } from '../node/authoring-io.js';
 import { command, readSource, zipOptions, type RoadDataCommands } from '../road-data/road-data-commands.js';
-import { admitLaps, lapDigest, type KeptLap } from '../road-data/shared/model-lap.js';
+import { admitLapsOf, lapDigest, type KeptLap } from '../road-data/shared/model-lap.js';
 import { solveLap } from './shared/model-lap-solve.js';
 import { assemblePolePositionII, POLE_POSITION_II_ROMS } from '../road-data/pole-position-ii/pole-position-ii-rom.js';
 import { polePositionIIModelLaps } from '../road-data/pole-position-ii/pole-position-ii-course.js';
@@ -32,15 +32,9 @@ const ABOUT =
 
 const lapsText = (laps: readonly KeptLap[]) => formatSavedJson({ about: ABOUT, laps });
 
-/** The laps kept in the file's `text`, by course: exactly those of `courses`, in their order, as they are written. */
-export function keptLaps(text: string, courses: readonly string[]): ReadonlyMap<string, KeptLap> {
-  const laps = admitLaps(JSON.parse(text));
-  const kept = [...laps.keys()];
-  requireInput(
-    kept.join() === courses.join(),
-    `/${FILE}/laps`,
-    `It keeps the laps of ${kept.join(', ')}; the courses with a model are ${courses.join(', ')}`,
-  );
+/** The laps kept in the file's `text`: exactly those of `courses`, as they are written. */
+function keptLaps(text: string, courses: readonly string[]) {
+  const laps = admitLapsOf(JSON.parse(text), courses);
   requireInput(text === lapsText([...laps.values()]), `/${FILE}`, 'It is not as its laps are written');
   return laps;
 }

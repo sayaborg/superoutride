@@ -686,7 +686,7 @@ export const SOLVE_AGAIN = 'npm run research -- model-laps';
 let kept: ReadonlyMap<string, KeptLap> | undefined;
 
 /** Admit the answers' file: its shape, one lap a course, each a turn scale, a start and factors. */
-export function admitLaps(document: unknown): ReadonlyMap<string, KeptLap> {
+function admitLaps(document: unknown): ReadonlyMap<string, KeptLap> {
   const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
   const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -720,6 +720,18 @@ export function admitLaps(document: unknown): ReadonlyMap<string, KeptLap> {
       }),
     );
   });
+  return laps;
+}
+
+/** Admit the answers' file as holding exactly the laps of `courses`, in their order. */
+export function admitLapsOf(document: unknown, courses: readonly string[]): ReadonlyMap<string, KeptLap> {
+  const laps = admitLaps(document);
+  const kept = [...laps.keys()];
+  requireInput(
+    kept.join() === courses.join(),
+    `${LAPS_FILE}/laps`,
+    `It keeps the laps of ${kept.join(', ')}; the courses with a model are ${courses.join(', ')}`,
+  );
   return laps;
 }
 
