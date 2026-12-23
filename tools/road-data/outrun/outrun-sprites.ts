@@ -299,7 +299,6 @@ function routinePalette(main: Uint8Array, routine: number): number | undefined {
  */
 function routineFamily(main: Uint8Array, routine: number, { loops }: JudgedRoutine): Family | undefined {
   const all = [...routineInstructions(main, routine)].sort((a, b) => a - b);
-  const before = (a: number) => all.filter((b) => b < a).at(-1)!;
   const loaded = (an: number, by: number) =>
     all.filter((a) => a < by && word(main, a) === (0x41f9 | (an << 9))).map((a) => long(main, a + 2));
   const selects = all.filter((a) => (word(main, a) & 0xfff8) === 0x2b70 && word(main, a + 4) === 0x0018);
@@ -313,7 +312,7 @@ function routineFamily(main: Uint8Array, routine: number, { loops }: JudgedRouti
   const an = word(main, select) & 7;
   const dm = (word(main, select + 2) >> 12) & 7;
   const [address, ...more] = new Set(loaded(an, select));
-  const index = before(select);
+  const index = routineSetsBefore(main, routine, select);
   const op = word(main, index);
   let sizes = NaN;
   if (op === (0x0240 | dm)) sizes = word(main, index + 2) / 4 + 1;
