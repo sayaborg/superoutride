@@ -88,17 +88,14 @@ test('a type drawn on one lap alone puts nothing on the others, and a routine of
   assert.throws(() => roadsideTypes(program([0x4e71]), records), /no form/);
 });
 
-test("the kerbs' stripes begin again at each lap's start, alike past every crossing of the line", async () => {
+test("the road's bands begin again at each lap's start, alike past every crossing of the line", async () => {
   const file = 'content/originals/courses/wec-le-mans-24-le-mans.course.json';
   const { sections } = JSON.parse(await readFile(file, 'utf8'));
-  // The Sections from the line's first three crossings: its colours apart, each one's kerb changes where the others' do.
-  const past = [1, 5, 9].map((k) =>
-    sections[k].strips
-      .flatMap((s) => (s.kind === 'repeat' ? s.elements.map((e) => [s.every, e]) : [[0, s]]))
-      .filter(([every, e]) => every > 0 && e.start.joint === sections[k].plan[0].id)
-      .map(([every, e]) => [every, e.start.offset, e.end.offset]),
+  // The Sections from the line's first three crossings: colours apart, every band, repeated or not, is where the others'
+  // is.
+  const [first, ...others] = [1, 5, 9].map((k) =>
+    JSON.parse(JSON.stringify(sections[k].strips, (key, value) => (key === 'color' ? undefined : value))),
   );
-  assert.ok(past[0].length > 0);
-  assert.deepEqual(past[1], past[0]);
-  assert.deepEqual(past[2], past[0]);
+  assert.ok(first.some((s) => s.kind === 'repeat') && first.some((s) => s.kind === 'strip'));
+  for (const other of others) assert.deepEqual(other, first);
 });
