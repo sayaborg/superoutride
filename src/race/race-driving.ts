@@ -31,14 +31,12 @@ export function createRaceDriving(options: {
   readonly setup: RunSetup;
   readonly runtime: ReturnType<typeof createRouteRuntime>;
   readonly laneField: ReturnType<typeof createCourseLaneField>;
-  /** A circuit's lap length; null on other courses. */
-  readonly lapLength: number | null;
   readonly road: ReturnType<typeof createPresentVehicles>;
   /** The steering rule the player drives by while its own input reaches its vehicle. */
   readonly playerSteering: DriverSteering;
   readonly progressSeconds: number | undefined;
 }) {
-  const { setup, runtime, laneField, lapLength, road, playerSteering, progressSeconds } = options;
+  const { setup, runtime, laneField, road, playerSteering, progressSeconds } = options;
   const playerEntry = setup.entries[0]!;
   const playerId = playerEntry.id;
   // Body contacts push present vehicles apart, by one face rule for every pair (fixed objects included); the run's
@@ -80,7 +78,6 @@ export function createRaceDriving(options: {
     laneField,
     roadsideObjects,
     bodies: road.vehicles,
-    lapLength,
     sightAhead: PLANNED_DRIVER.lookahead,
   });
   // A vehicle moved outside the mechanics begins its step where it is, not recovered.
@@ -111,12 +108,17 @@ export function createRaceDriving(options: {
       speed: way.speed,
     });
   };
-  // One step of a rival as a point (the field's `settle`).
-  const runPoint = (c: Competitor) => {
-    const { body } = c;
+  // Where a competitor is, by the lap where it lies nearest the player: contacts, sight, placement and pictures tell a
+  // vehicle's place by its station alone, so nobody is ever more than half a lap from the player. Only a point is moved
+  // to another lap, as its next step begins, since half a lap is no less than the live window
+  // (`COURSE_DOCUMENT_LIMITS.lapMeters`).
+  const nearest = (c: Competitor, player: Competitor) =>
+    runtime.route.nearest(c.actor.vehicle.course.s, player.actor.vehicle.course.s);
+  // One step of a rival as a point (the field's `settle`) from station `s`.
+  const runPoint = ({ body }: Competitor, s: number) => {
     const driving = body.driving!;
-    const { s } = body.vehicle.course;
     beginStep(body);
+    body.previous.s = s;
     const speed = plannedSpeed(
       runtime.readers,
       s,
@@ -189,7 +191,7 @@ export function createRaceDriving(options: {
   };
   // Holds the road loaded about the competitors in the run.
   const holdRoad = (competitors: readonly Competitor[]) => {
-    const stations = competitors.filter((c) => c.present).map((c) => c.actor.vehicle.course.s);
+    const stations = competitors.filter((c) => c.present).map((c) => nearest(c, competitors[0]!));
     runtime.refresh(Math.min(...stations), Math.max(...stations));
   };
   // What touches in the step: the contact forces, from the state at its start, which hold through it.
@@ -255,7 +257,7 @@ export function createRaceDriving(options: {
         if (c.standing.kind === 'onWay') goOn(c, c.standing.way);
         else if (c.standing.kind === 'driving')
           if (status === 'READY' && c.entry.slot) hold(body, revving);
-          else if (c.standing.point) runPoint(c);
+          else if (c.standing.point) runPoint(c, nearest(c, player));
           else driven.push(body);
       }
       driven.push(...traffic);

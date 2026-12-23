@@ -24,8 +24,8 @@ Awaiting K's decision: [Stage FS](#stage-fs--the-shadows-at-the-pictures-feet) o
 
 To do, in order:
 
-1. [Stage LB](#stage-lb--every-circuit-closes)'s OL-L, with [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, then K's DEV
-   check.
+1. [Stage WE](#stage-we--wec-le-mans-24)'s WE-7, then K's DEV check of it and of
+   [Stage LB](#stage-lb--every-circuit-closes)'s courses.
 2. [The treads](#treads-things-lying-on-the-ground-that-a-tire-treads) on the originals' courses, then K's DEV check.
 3. [Stage RV](#stage-rv--rendezvous)'s RV-5, measured again.
 4. [The brush tire](#stage-tr--the-brush-tire)'s motorcycles' tuning.
@@ -94,9 +94,6 @@ K's decision (2026-12-23), revising Stage OL's of 2026-12-14 and 2026-12-16: eve
 heading and height ([Cut lines, Links and order](content-and-gameplay.md#cut-lines-links-and-order)), POLE POSITION
 II's, FINAL LAP 2's and CONTINENTAL CIRCUS's on their models again ([Plan from a curve
 table](original-road-data.md#plan-from-a-curve-table)). WEC LE MANS 24 stays as it is, a LINEAR course.
-
-- OL-L: the drivers' lane choice reads another vehicle by its route station's difference, as contact and drawing do, not
-  that difference modulo the lap; its changed driving reported.
 
 For K to look at in DEV:
 

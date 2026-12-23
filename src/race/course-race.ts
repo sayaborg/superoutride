@@ -41,11 +41,6 @@ export function createCourseRace(options: {
   const lines = createRouteCrossSections(course, plan.laps);
   // The lanes and the racing line every driver and recovery reads.
   const laneField = createCourseLaneField(runtime.route, setup.racingLines);
-  // A circuit's lap: its Sections, each once.
-  const lapLength =
-    course.type === 'CIRCUIT'
-      ? course.sections.reduce((sum, section) => sum + section.coordinates.domain.end, 0)
-      : null;
   // The vehicles on the road: the field puts them on it and takes them off, and the driving moves them. A rival going on
   // along a road not taken, or running as a point, is in the run but not on it: out of contact and out of every driver's
   // sight.
@@ -59,7 +54,6 @@ export function createCourseRace(options: {
     setup,
     runtime,
     laneField,
-    lapLength,
     road,
     playerSteering,
     progressSeconds: options.progressSeconds,
@@ -70,7 +64,6 @@ export function createCourseRace(options: {
     runtime,
     laneField,
     lines,
-    lapLength,
     road,
     placement,
     laneDriving,
@@ -149,8 +142,9 @@ export function createCourseRace(options: {
     },
     /**
      * The player's opponent (K, 2026-12-07), which the view marks and the HUD measures to: of the competitors present,
-     * the one ranked just above the player, or second when the player leads; its rank, and its Route station less the
-     * player's in metres, positive while it is ahead and negative behind. Null when the player is alone.
+     * the one ranked just above the player, or second when the player leads; its rank, and how much farther than the
+     * player it has come (`createRouteProgress`) in metres, positive while it is ahead and negative behind. Null when
+     * the player is alone.
      */
     get opponent(): { readonly id: string; readonly rank: number; readonly gap: number } | null {
       const standings = judgement
@@ -160,7 +154,7 @@ export function createCourseRace(options: {
       const other = standings[at === 0 ? 1 : at - 1];
       if (!other) return null;
       const c = rivals.find((rival) => rival.id === other.competitorId)!;
-      return { id: c.id, rank: other.rank, gap: c.actor.vehicle.course.s - player.actor.vehicle.course.s };
+      return { id: c.id, rank: other.rank, gap: c.progress.s - player.progress.s };
     },
     /**
      * The rank limit N of the player's next race gate: the player fails there when N other competitors cross it first.

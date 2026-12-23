@@ -16,8 +16,6 @@ import { loadEngineSounds } from '../../src/content/engine-sound-catalog.js';
 import { createRunVehicle } from '../../src/content/run-vehicle.js';
 import { createCourseScene } from '../../src/view/course-scene.js';
 import { courseStartGrid } from '../../src/course/compiler/course-rules.js';
-import { cameraDistance } from '../../src/view/camera.js';
-import { CAMERA_DEFINITION } from '../../src/view/camera-definition.js';
 import { resolveRunSetup } from '../../src/race/run-setup.js';
 import { createCourseRace } from '../../src/race/course-race.js';
 import { placeVehicle } from '../../src/vehicle/physics/vehicle-physics.js';
@@ -206,33 +204,33 @@ test("a racing line's timing reads the race's own FINISH lines and times the run
   assert.equal(shapes[2][0].type, 'LINEAR');
 });
 
-test('the Route start holds a vehicle rolling back past it, and the camera has room', async () => {
-  const course = await startIn('sector-3');
-  const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
-  const { route } = scene.runtime;
-  const rearmost = courseStartGrid(course.gates, false).at(-1);
-  assert.ok(
-    routePosition(route.beginning, rearmost.at.s, rearmost.l).s - cameraDistance(CAMERA_DEFINITION) >= route.start,
-  );
+test("a circuit's road goes on behind its start, and a linear course's beginning holds a vehicle rolling back", async () => {
   const entry = definitions.vehicles[0];
-  const plan = fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id);
-  const setup = resolveRunSetup(plan, 0, createRunVehicle(entry, definitions.driving));
-  const race = createCourseRace({ setup, runtime: scene.runtime });
   const idle = { steering: 0, throttle: false, brake: false };
-  race.start();
-  throughReady(race, idle);
-  // 30 m after the Route's start, rolling backwards at 15 m/s out past it.
-  const { vehicle, model } = race.player.actor;
-  const s = route.start + 30;
-  placeVehicle(scene.world, vehicle, model, { s, l: 0, turn: 0, speed: -15 });
-  // The Route's start is a limit across the road: it pushes the vehicle back, which never passes it nor recovers.
-  let nearest = Infinity;
-  for (let i = 0; i < 10 * 60; i++) {
-    race.advance(idle);
-    nearest = Math.min(nearest, vehicle.course.s);
+  for (const [start, closed] of [
+    ['sector-3', true],
+    ['sector-1', false],
+  ]) {
+    const course = await startIn(start, { closed });
+    const plan = fieldPlan(course, catalog.vehicles, entry.compiledVehicle.id);
+    const scene = createCourseScene(course.sections[0], course.gates, definitions.vehicles);
+    const setup = resolveRunSetup(plan, 0, createRunVehicle(entry, definitions.driving));
+    const race = createCourseRace({ setup, runtime: scene.runtime });
+    race.start();
+    throughReady(race, idle);
+    // 30 m after where the road the run starts on begins, rolling backwards at 15 m/s out past it.
+    const { vehicle, model } = race.player.actor;
+    const beginning = scene.runtime.route.beginning.start;
+    placeVehicle(scene.world, vehicle, model, { s: beginning + 30, l: 0, turn: 0, speed: -15 });
+    let nearest = Infinity;
+    for (let i = 0; i < 10 * 60; i++) {
+      race.advance(idle);
+      nearest = Math.min(nearest, vehicle.course.s);
+    }
+    if (closed) assert.ok(nearest < beginning, `${nearest - beginning}`);
+    else assert.ok(nearest > beginning, `${nearest - beginning}`);
+    assert.equal(race.player.actor.recovery.recoveries, 0);
   }
-  assert.ok(nearest > route.start, `${nearest - route.start}`);
-  assert.equal(race.player.actor.recovery.recoveries, 0);
 });
 
 test("a grid stands where its slots lie in their Section, the start's lanes aside of the entry's or not", async () => {

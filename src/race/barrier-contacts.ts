@@ -34,7 +34,7 @@ import type { ContactBody, createContactFaces } from './body-contacts.js';
  * exit's), each in its own route laterals.
  */
 export function createBarrierContacts(
-  route: Pick<CourseRoute, 'at' | 'beginning' | 'terminal'>,
+  route: Pick<CourseRoute, 'at' | 'origin' | 'terminal'>,
   contact: CompiledBodyContact,
   faces: ReturnType<typeof createContactFaces>,
   step: number,
@@ -94,7 +94,7 @@ export function createBarrierContacts(
   };
   return (bodies: readonly ContactBody[], pushed: (body: ContactBody) => void) => {
     for (const body of bodies) {
-      end(body, route.beginning.start, 1, 'route start', pushed);
+      if (route.origin !== null) end(body, route.origin, 1, 'route start', pushed);
       if (route.terminal !== null) end(body, route.terminal, -1, 'route terminal', pushed);
       const vehicle = body.vehicle;
       const occurrence = route.at(vehicle.course.s);

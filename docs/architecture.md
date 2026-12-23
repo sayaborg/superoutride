@@ -131,9 +131,11 @@ create a supporting surface. Contact and recovery rules are owned by
 [Vehicle physics](vehicle-physics.md#surface-and-contact).
 
 `createRouteRuntime` owns the Route, with one reader set on it for the entire field: one Route for physics, rendering,
-drivers and race facts alike. Only the runtime's `refresh` moves the resident stretch on, as the loading coverage
-requires, letting go the occurrences behind it; neither of its ends moves back. What a run keeps of its road is thus
-that of its field's spread and the coverage, however many laps it drives. No actor creates a
+drivers and race facts alike. Only the runtime's `refresh` moves the resident stretch, as the loading coverage
+requires, letting go the occurrences beyond it either way. A vehicle's station tells its place alone, on a circuit on
+the lap where it lies nearest the player (`nearest`), so none is more than half a lap from the player; its laps are its
+progress's to count (`createRouteProgress`). What a run keeps of its road is thus at most a lap and the coverage,
+however many laps it drives and however far apart its field. No actor creates a
 coordinate wrapper. The scene rebuilds its sprite list when the Route's occurrences change. What becomes of the
 things on an occurrence goes with it ([Roadside objects](content-and-gameplay.md#roadside-objects)); a run's records are
 kept by their lap.

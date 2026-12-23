@@ -150,7 +150,6 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
     // The step's crossing candidates of every competitor, in race-time order; a stable sort keeps competitor order
     // (player, then rivals) for equal times, and each competitor's own crossings stay in route order.
     const candidates = competitors
-      .filter((c) => c.present)
       .flatMap((c) =>
         c.tally.observer
           .crossings(c.body.previous, c.body.vehicle.course, c.body.recovered)
@@ -207,15 +206,15 @@ export function createRaceJudgement<Competitor extends JudgedCompetitor>(options
       outcome.end({ status: 'ENDED' });
     },
     /**
-     * Closes one step the `competitors` have moved through, the player first: READY counts it, and at GO every one on
-     * the road begins its race where it stands; a running step is judged.
+     * Closes one step the `competitors` have moved through, the player first: READY counts it, each one's
+     * progress where it is, and at GO every one on the road begins its race where it stands; a running step is judged.
      */
     step(competitors: readonly Competitor[]) {
       events = noEvents;
-      if (startPhase.advance())
-        for (const c of competitors.filter((c) => c.present))
-          c.tally = createRaceTally(lines, c.body.vehicle.course, 0);
-      else if (status() === 'RUNNING') judge(competitors);
+      const present = competitors.filter((c) => c.present);
+      if (startPhase.advance()) for (const c of present) c.tally = createRaceTally(lines, c.body.vehicle.course, 0);
+      else if (status() === 'READY') for (const c of present) c.tally.observer.resync(c.body.vehicle.course);
+      else if (status() === 'RUNNING') judge(present);
     },
     /**
      * The competitors present in the run and those who left it finished, ranked (`rankRaceProgress`), the player first

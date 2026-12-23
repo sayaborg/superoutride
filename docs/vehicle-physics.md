@@ -259,7 +259,7 @@ throttle too small to lift the engine above idle; a vehicle let go or braked to 
 is let go and braked.
 
 A vehicle does not leave its course: the course limits are closed everywhere, along both sides and across the road at
-the Route's start and at its end (K, 2026-11-12; [Content and gameplay](content-and-gameplay.md#barrier-lines)). A
+a linear course's beginning and at its end (K, 2026-11-12; [Content and gameplay](content-and-gameplay.md#barrier-lines)). A
 vehicle whose centre is nonetheless outside the coordinate domain, which should not happen, recovers the one way in
 that step, its `lastReason` `outside-domain` a record for development, not a condition (the auditor's choice); outside
 the domain recovery queries no surface and counts no stuck steps.

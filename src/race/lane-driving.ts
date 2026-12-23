@@ -38,12 +38,10 @@ export function createLaneDriving(options: {
   readonly laneField: ReturnType<typeof createCourseLaneField>;
   readonly roadsideObjects: ReturnType<typeof createRoadsideObjects>;
   readonly bodies: readonly PresentVehicle[];
-  /** A circuit's lap length, by which drivers tell a competitor's lead in laps; null on other courses. */
-  readonly lapLength: number | null;
   /** Metres: how far beyond the foremost present vehicle drivers see standing objects, the farthest any driver plans. */
   readonly sightAhead: number;
 }) {
-  const { road, route, laneField, roadsideObjects, bodies, lapLength, sightAhead } = options;
+  const { road, route, laneField, roadsideObjects, bodies, sightAhead } = options;
   const sightings: VehicleSighting[] = [];
   // Reused records for the standing objects drivers see, the fixed ones: the object's footprint, at rest in line with
   // the road. A driver does not see a movable object: it drives through it, and the physics knocks it away (K,
@@ -125,11 +123,7 @@ export function createLaneDriving(options: {
   };
   const appearingWay = createWay(),
     appearingPlan = createPlannedDriverWorkspace();
-  const wayFinder = createWayFinder({
-    roadEdges: laneField.roadEdges,
-    groundEdges: laneField.groundEdges,
-    lapLength,
-  });
+  const wayFinder = createWayFinder(laneField);
   // Seconds of the run, by which the timetables of the drivers' ways agree.
   let now = 0;
   /*

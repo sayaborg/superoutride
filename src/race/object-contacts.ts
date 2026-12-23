@@ -152,7 +152,7 @@ function writeObjectParty(party: ContactParty, occurrence: RouteOccurrence, inde
  * term's work over the step: a fixed object's (`object`) or a movable one's (`movable`), which its first push knocks.
  */
 export function createRoadsideObjects(options: {
-  readonly route: Pick<CourseRoute, 'occurrences'>;
+  readonly route: Pick<CourseRoute, 'occurrences' | 'numbered'>;
   readonly coordinates: PlanCoordinateReader;
   readonly height: ProfileReader;
   readonly extent: { readonly start: number; readonly end: number };
@@ -372,10 +372,9 @@ export function createRoadsideObjects(options: {
      * resident window is gone with it.
      */
     advance() {
-      const first = route.occurrences[0]!.ordinal;
       let kept = 0;
       for (const record of observations) {
-        if (record.occurrence.ordinal < first) moved.delete(objectKey(record.occurrence, record.object));
+        if (!route.numbered(record.occurrence.ordinal)) moved.delete(objectKey(record.occurrence, record.object));
         else observations[kept++] = record;
       }
       observations.length = kept;

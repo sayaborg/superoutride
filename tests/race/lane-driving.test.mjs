@@ -57,7 +57,6 @@ function drivers({ s, speed, phase = 0, line = { at: () => 0, lane: null }, ahea
     laneField: { roadEdges: edges, groundEdges: edges, recoveryLane: () => 0 },
     roadsideObjects: { objectReach: () => 0, sight() {} },
     bodies,
-    lapLength: null,
     sightAhead: PLANNED_DRIVER.lookahead,
   });
   return { body, bodies, laneDriving };

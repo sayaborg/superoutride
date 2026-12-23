@@ -30,11 +30,6 @@ const course = await loadDeliveredCourse(content, 'tsukuba', materials);
 const WINDOW = RUN_RULE_LIMITS.liveWindow;
 // TSUKUBA's lap: its Sections, each once.
 const LAP = course.sections.reduce((sum, section) => sum + section.coordinates.domain.end, 0);
-/** Route station `s` off the player's, around the lap as drivers see it. */
-const around = (s, player) => {
-  const ds = s - player;
-  return ds - Math.round(ds / LAP) * LAP;
-};
 const brake = Object.freeze({ steering: 0, throttle: false, brake: true });
 const footprint = ({ vehicle, model }) => ({
   s: vehicle.course.s,
@@ -150,6 +145,7 @@ test('a rival outside the window runs as a point and drives its vehicle again on
     shown = 0,
     outside = false,
     drivenAfter = 0,
+    lapping = 0,
     lastS = -Infinity;
   const crossings = [];
   await run({
@@ -170,7 +166,10 @@ test('a rival outside the window runs as a point and drives its vehicle again on
         assert.ok(vehicle.speed > 0, 'a point stood');
         assert.equal(vehicle.longitudinalAcceleration, 0);
       } else if (pointSteps > 0 && vehicle.longitudinalAcceleration !== 0) drivenAfter++;
-      const off = Math.abs(around(vehicle.course.s, race.player.actor.vehicle.course.s));
+      const off = Math.abs(vehicle.course.s - race.player.actor.vehicle.course.s);
+      // Laps ahead by its progress, by its place it is never more than half a lap from the player, a step's motion aside.
+      assert.ok(off <= LAP / 2 + 2, `${off} m off`);
+      if (off <= WINDOW && Math.abs(rival.progress.s - race.player.progress.s) > LAP / 2) lapping++;
       // Still a point where the view shows it (the camera's distance and far depth): it could not enter.
       if (off <= 6 + 200 && vehicle.longitudinalAcceleration === 0 && vehicle.speed > 1) shown++;
       outside = off > WINDOW;
@@ -178,6 +177,7 @@ test('a rival outside the window runs as a point and drives its vehicle again on
   });
   assert.ok(pointSteps > 0, 'the rival never left the window');
   assert.ok(drivenAfter > 0, 'the rival never drove its vehicle again in the window');
+  assert.ok(lapping > 0, 'the rival never came by the player a lap ahead of it');
   t.diagnostic(`steps a point was where the view shows it: ${shown}`);
   // Its gates are crossed in order through its time as a point: laps of them.
   assert.ok(crossings.length >= 4, `${crossings.length} crossings`);
@@ -235,7 +235,7 @@ test('a rival that has finished leaves the run outside the window, its rank kept
       if (rival.tally.finishSeconds === null) return;
       finished ??= rival.tally.finishSeconds;
       assert.deepEqual([rival.tally.finishSeconds, race.standing.rank], [finished, 2]);
-      const off = Math.abs(around(rival.actor.vehicle.course.s, race.player.actor.vehicle.course.s));
+      const off = Math.abs(rival.actor.vehicle.course.s - race.player.actor.vehicle.course.s);
       if (rival.present) {
         assert.ok(off <= WINDOW + 2, `present ${off} m off`);
         assert.equal(race.opponent.id, rival.id);
@@ -285,8 +285,9 @@ test('a rival coming from behind the stopped player keeps clear of the traffic t
         );
         return;
       }
-      // From there to 200 m past the player: where on the way it passes depends on the corners it meets the traffic in.
-      if (tick < PLACED || rival.actor.vehicle.course.s >= p + 200) return;
+      // From where it drives its vehicle, a point until it may enter, to 200 m past the player: where on the way it passes
+      // depends on the corners it meets the traffic in.
+      if (tick < PLACED || rival.standing.point || rival.actor.vehicle.course.s >= p + 200) return;
       steps++;
       for (const t of race.traffic) {
         if (footprintsOverlap(footprint(rival.actor), footprint(t))) overlaps++;

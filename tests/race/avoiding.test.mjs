@@ -25,12 +25,11 @@ const object = (s, l) => vehicle(s, l, 0, { length: 1, width: 1, standing: true 
  * plan `behind` whom it waits for.
  */
 function find(others, own = {}) {
-  const { self = vehicle(0, 0, FREE), edges = 7, ground = 15, lapLength = null, speed = FREE } = own;
+  const { self = vehicle(0, 0, FREE), edges = 7, ground = 15, speed = FREE } = own;
   const { until = Infinity, keeps = false, speedAt = () => speed } = own;
   const finder = createWayFinder({
     roadEdges: () => ({ left: -edges, right: edges }),
     groundEdges: () => ({ left: -ground, right: ground }),
-    lapLength,
   });
   const way = createWay();
   // The speed a driver braking at 8 m/s² may have now before an end.
@@ -129,14 +128,6 @@ test('a driver goes beside a standing object, over the ground where the road lea
   // Across the ground too: it stops short of them.
   const wall = Array.from({ length: 23 }, (_, k) => object(200, -15.4 + 1.4 * k));
   assert.equal(find(wall).behind.speed, 0);
-});
-
-test('on a circuit a driver goes among the vehicles of other laps as among those of its own', () => {
-  const own = find([vehicle(40, 0, 20)]);
-  for (const laps of [-2, 1]) {
-    const other = find([vehicle(40 + 1000 * laps, 0, 20)], { lapLength: 1000 });
-    assert.deepEqual([...other.way.offsets], [...own.way.offsets]);
-  }
 });
 
 // 14 m wide: beside it the road leaves no room, nor does the ground of `NARROW`.
@@ -258,7 +249,6 @@ test('a driver enters no place a vehicle alongside is in, whichever way that mov
   const finder = createWayFinder({
     roadEdges: () => ({ left: -2, right: 6 }),
     groundEdges: () => ({ left: -2, right: 6 }),
-    lapLength: null,
   });
   const way = createWay(),
     held = createWay();

@@ -23,7 +23,7 @@ function walk(across, between, steps) {
     metricsAt: () => ({ curvature: 0, offsetMetric: 1 }),
   };
   const objects = createRoadsideObjects({
-    route: { at: () => occurrence, occurrences: [occurrence] },
+    route: { at: () => occurrence, occurrences: [occurrence], numbered: () => occurrence },
     coordinates,
     height: { sample: () => 0 },
     extent: { start: 0, end: 100 },
