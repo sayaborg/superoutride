@@ -133,8 +133,11 @@ const KIND_NUMBERS = [
   'particles',
   'dotTexels',
 ] as const satisfies readonly PuffNumber[];
-/** The most texels one kind's pictures hold in all: an author's value for memory and the time to bake them. */
-export const PUFF_KIND_TEXELS = 2 ** 22;
+/**
+ * The most texels the pictures of all the kinds a document throws hold together, and so of one kind alone: an author's
+ * value for memory and the time to bake them.
+ */
+export const PUFF_TEXELS = 2 ** 22;
 
 /** The one check of the document's number `field`, which admission and DEV share: its range, and whole for a count. */
 export function checkPuffNumber(field: PuffNumber, value: number): void {
@@ -148,9 +151,15 @@ export function checkPuffNumber(field: PuffNumber, value: number): void {
 /** The one check of a kind, which admission and DEV share: its numbers, and the texels its pictures would take. */
 export function checkPuffKind(kind: PuffKindRecord): void {
   for (const field of KIND_NUMBERS) checkPuffNumber(field, kind[field]);
-  if (puffPictureTexels(kind) > PUFF_KIND_TEXELS)
-    throw new DefinitionDomainError('growthMps', `A kind's pictures hold at most ${PUFF_KIND_TEXELS} texels`);
+  if (puffPictureTexels(kind) > PUFF_TEXELS)
+    throw new DefinitionDomainError('growthMps', `A kind's pictures hold at most ${PUFF_TEXELS} texels`);
 }
+
+/** The kinds the document throws, each once: its surfaces', its sides' and its events'. */
+const thrownKinds = ({ surfaces, sides, events }: Pick<PuffDocument, 'surfaces' | 'sides' | 'events'>) =>
+  new Set(
+    [surfaces, sides, events].flatMap((records) => Object.values(records).flatMap((record) => record?.kind ?? [])),
+  );
 
 /**
  * Admit the `superoutride.puffs` document against the material catalog's IDs: exactly one record per
@@ -244,6 +253,14 @@ export function compilePuffDocument(
       sides,
       events,
     }) as PuffDocument;
+    let texels = 0;
+    for (const kind of thrownKinds(source)) texels += puffPictureTexels(source.kinds[kind]!);
+    requireAdmission(
+      texels <= PUFF_TEXELS,
+      'resource_limit',
+      '/kinds',
+      `The pictures of the kinds thrown hold ${texels} texels together, at most ${PUFF_TEXELS}`,
+    );
     return Object.freeze({ source });
   });
 }
@@ -259,8 +276,8 @@ export function compilePuffs(
 }
 
 /**
- * Transport verifies the saved bytes before admission; each composition loads the document once and bakes every kind's
- * pictures from it, so no puff waits for its pictures.
+ * Transport verifies the saved bytes before admission; each composition loads the document once and bakes the pictures of
+ * every kind it throws, so no puff waits for its pictures. A kind it only holds is baked when DEV first throws it.
  */
 export async function loadPuffs(
   content: ContentDelivery,
@@ -269,9 +286,9 @@ export async function loadPuffs(
 ): Promise<CompiledPuffs> {
   const puffs = requireLoaded(compilePuffs(await content.documents('puffs'), materialIds));
   // Each kind is baked in a unit of `slices` of its own.
-  for (const [name, kind] of Object.entries(puffs.source.kinds)) {
+  for (const name of thrownKinds(puffs.source)) {
     if (slices.due()) await slices.pause();
-    puffPictures(name, kind);
+    puffPictures(name, puffs.source.kinds[name]!);
   }
   return puffs;
 }

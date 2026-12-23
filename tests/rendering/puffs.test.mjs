@@ -9,7 +9,7 @@ import { loadScreenPictures } from '../../src/content/screen-picture-catalog.js'
 import { loadMusic } from '../../src/content/recording-catalog.js';
 import { loadSeriesCatalog } from '../../src/content/series-catalog.js';
 import { plan } from '../race/field-class.mjs';
-import { compilePuffDocument, loadPuffs, PUFF_KIND_TEXELS, PUFF_RANGES } from '../../src/content/puff-catalog.js';
+import { compilePuffDocument, loadPuffs, PUFF_TEXELS, PUFF_RANGES } from '../../src/content/puff-catalog.js';
 import { fly } from '../../src/core/flight.js';
 import { puffPictures, puffPictureTexels } from '../../src/image/puff-pictures.js';
 import { SIM_DT } from '../../src/race/fixed-step.js';
@@ -94,8 +94,22 @@ test('a number beyond its range, or pictures beyond their texels, are refused be
   }
   assert.equal(refused({ particles: 1.5 }), `/kinds/${name}/particles`);
   const grown = { startDiameterMeters: 10, growthMps: 20, lifeSeconds: 60 };
-  assert.ok(puffPictureTexels({ ...source.kinds[name], ...grown }) > PUFF_KIND_TEXELS);
+  assert.ok(puffPictureTexels({ ...source.kinds[name], ...grown }) > PUFF_TEXELS);
   assert.equal(refused(grown), `/kinds/${name}/growthMps`);
+});
+
+test('the kinds thrown share one limit of texels, which a kind only held takes nothing of', () => {
+  const { source } = puffs,
+    { tire, body } = source.sides;
+  // Of over half the limit each, one of them holds alone and two do not.
+  const large = { ...source.kinds[tire.kind], startDiameterMeters: 10, growthMps: 7, lifeSeconds: 1 };
+  assert.ok(puffPictureTexels(large) <= PUFF_TEXELS && 2 * puffPictureTexels(large) > PUFF_TEXELS);
+  const refused = (kinds) => {
+    const result = compilePuffDocument({ ...source, kinds: { ...source.kinds, ...kinds } }, '', materialIds);
+    return result.ok ? null : result.diagnostics[0].path;
+  };
+  assert.equal(refused({ [tire.kind]: large, held: large }), null);
+  assert.equal(refused({ [tire.kind]: large, [body.kind]: large }), '/kinds');
 });
 
 test('at either end of their ranges a puff flies to the end of its life with finite places and speeds', () => {

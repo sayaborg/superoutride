@@ -32,9 +32,9 @@ ground is hard, as it wears: the `tire` (smoke) and the `body` (sparks), each wi
 each event throws: the `exhaust`'s flame. A kind a surface names has no color of its own; a kind a side or an event names
 has one. `groundTowardWhite`, in [0, 1], is how far flying ground's color goes toward white ([Color](#color)).
 Every number lies within its range of the one table `PUFF_RANGES`, inside which a puff's flight and what a contact
-carries stay finite, and a kind's pictures hold at most `PUFF_KIND_TEXELS` (2^22) texels in all, counted before any is
-baked; admission and DEV share the two checks (`checkPuffNumber`, `checkPuffKind`). An unknown kind or material is an `unresolved_reference`. The build delivers the document
-as authored, and the game loads it and bakes every kind's pictures from it once, at startup ([Pictures](#pictures)).
+carries stay finite, and the pictures of the kinds the document throws hold at most `PUFF_TEXELS` (2^22) texels
+together, and so one kind's alone, counted before any is baked; admission and DEV share the two checks (`checkPuffNumber`, `checkPuffKind`). An unknown kind or material is an `unresolved_reference`. The build delivers the document
+as authored, and the game loads it and bakes the pictures of every kind it throws once, at startup ([Pictures](#pictures)).
 
 ## Throwing
 
@@ -176,8 +176,9 @@ were when it was thrown. The export saves the records as this document in the sa
 
 A puff is a cluster of particles released at once (K, 2026-12-16): they neither multiply nor vanish, and the air's
 turbulence spreads them in a bell, a normal distribution, so a puff twice as wide is a quarter as dense. No picture
-is saved: when the game loads, one function (`puffPictures` in `src/image/puff-pictures.ts`) bakes each kind's pictures
-from its values in this document, and again only as DEV changes what shapes them; the pictures before stay only while a
+is saved: when the game loads, one function (`puffPictures` in `src/image/puff-pictures.ts`) bakes the pictures of each
+kind this document throws from its values, and again only as DEV changes what shapes them, or throws a kind it only
+held; the pictures before stay only while a
 puff drawn in them lives. The same values bake the
 same pictures, texel for texel:
 
