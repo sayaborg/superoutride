@@ -38,7 +38,7 @@ export const WAY = Object.freeze({
   /** m/s: the least speed a way is timed at, and the speed below which a vehicle without a way does not leave. */
   leastSpeed: 2,
   standstill: 0.5,
-  /** Seconds of its speed, and at least metres: how far ahead a driver steers for its way. */
+  /** Seconds of its speed, and at least metres: how far ahead a driver steers for its way (a drift driver by its own). */
   aimSeconds: 0.8,
   aimLeast: 4,
 });
@@ -97,9 +97,9 @@ function along(way: Way, values: Float64Array, s: number): number {
 /** The offset from the line `way` takes at route station `s`. */
 export const wayOffset = (way: Way, s: number): number => along(way, way.offsets, s);
 
-/** Where the driver of `way` at route station `s` steers at `speed` (m/s). */
-export function wayAim(way: Way, s: number, speed: number): Aim {
-  const ahead = Math.max(WAY.aimLeast, speed * WAY.aimSeconds);
+/** Where the driver of `way` at route station `s` steers at `speed` (m/s): `seconds` ahead. */
+export function wayAim(way: Way, s: number, speed: number, seconds: number): Aim {
+  const ahead = Math.max(WAY.aimLeast, speed * seconds);
   return { ahead, offset: wayOffset(way, s + ahead) };
 }
 

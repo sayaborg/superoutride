@@ -2,6 +2,7 @@ import { wrapAngle } from '../core/math.js';
 import { createPlanCoordinateSample } from '../course/geometry/plan-coordinate.js';
 import type { DrivingInput } from '../vehicle/driving-input.js';
 import type { VehicleModel } from '../vehicle/physics/vehicle-model.js';
+import { DRIFT_DRIVER } from './drift-driving.js';
 import { SIM_DT } from './fixed-step.js';
 import type { createCourseLaneField, DrivingLine } from './course-lane-field.js';
 import {
@@ -24,7 +25,7 @@ import {
 import type { createRoadsideObjects } from './object-contacts.js';
 import type { PresentVehicle } from './present-vehicle.js';
 import { laneLineOf, takeLine, type VehicleDriving } from './vehicle-driving.js';
-import { createWay, createWayFinder, holdWay, wayAim, type VehicleSighting } from './way.js';
+import { createWay, createWayFinder, holdWay, WAY, wayAim, type VehicleSighting } from './way.js';
 
 /**
  * The drivers' decisions over the sightings: each driver's way along its line, the input that follows, and how fast an
@@ -142,10 +143,7 @@ export function createLaneDriving(options: {
    */
   const planWay = ({ driving, vehicle, sighting }: PresentVehicle, domain: DrivingDomain): void => {
     const { driver, line, way, workspace } = driving!;
-    // A way reads the plan as far as it goes, so the plan reads the whole lookahead. A drift driver's drives otherwise by
-    // how far it reads: until AW-3 replaces it, it reads as it does alone, and the speeds hold beyond.
-    const whole = driver.drift === null;
-    planDriving(road, vehicle, driver, line.at, workspace, domain, null, true, whole);
+    planDriving(road, vehicle, driver, line.at, workspace, domain, null, true);
     const speed = Math.hypot(vehicle.longitudinalSpeed, vehicle.lateralSpeed);
     const end = wayFinder.find(
       way,
@@ -153,11 +151,11 @@ export function createLaneDriving(options: {
       line,
       sightings,
       speedAt(workspace),
-      whole ? workspace.stations[workspace.count]! : route.end,
+      workspace.stations[workspace.count]!,
       now,
       (end) => endSpeedSquared(driver, sighting.s, speed, end),
     );
-    if (end) planDriving(road, vehicle, driver, line.at, workspace, domain, end, true, whole);
+    if (end) planDriving(road, vehicle, driver, line.at, workspace, domain, end, true);
   };
   // Whether every driver behind `ahead` whose way comes to where it is can keep to the end it makes of its plan at its
   // speed now; one moving backward can.
@@ -193,7 +191,8 @@ export function createLaneDriving(options: {
       const due = replanDue(workspace, path, s);
       if (due) planWay(driven, domain);
       const input = due ? plannedDrivingInput : heldDrivingInput;
-      return input(road, vehicle, driver, path, workspace, wayAim(driving.way, s, vehicle.speed));
+      const { aimSeconds } = driver.drift === null ? WAY : DRIFT_DRIVER;
+      return input(road, vehicle, driver, path, workspace, wayAim(driving.way, s, vehicle.speed, aimSeconds));
     },
     /**
      * How fast a vehicle of `model` appears at route station `s` and lateral `l` under `driver` along `line`, seeing

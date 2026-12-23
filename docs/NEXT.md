@@ -389,7 +389,8 @@ from the choice of the way.
   - Left: on TURBO OUTRUN SECTION 1 (about 1,630–1,780 m) rivals land off the road from a jump and touch what stands
     there. The speed plan must hold the speed a landing allows.
 - AW-2: every driver, traffic that keeps its lanes included, goes its way along its line by the same computation.
-- AW-3: the drift driver; it drives as now until the new one is better than it in the same scenes.
+- AW-3: the drift driver solves the same two equations every step, without phases
+  ([Drift style](content-and-gameplay.md#drift-style)).
 
 ## Stage GR — GHOST RIDERS
 

@@ -149,9 +149,7 @@ of its plan.
 `DRIFT_DRIVER.version` identifies the drift style ([Drift style](content-and-gameplay.md#drift-style)): its values
 ([`DRIFT_DRIVER`](../src/race/drift-driving.ts)) and the drift law that reads them, apart from the planned driver's,
 whose plan and path following it shares. It rises by one with every change that alters a drift driver's input for the
-same vehicle state and observations, and with every field added to or removed from the record. It is 8: a slide starting under grip driving lifts the brake as it lifts the throttle (7, which also drifted up to 162 km/h and held a front-driven car's handbrake 12° short, drove DRIFT SPEC on the game's grip of 2.5 and went with it); a vehicle with no drive to the rear holds its angle with the handbrake; a gear drifts up to the speed at which its band holds a 40° steady drift, and never past 130 km/h; past
-the asked angle the front adds no more than the steady drift's share, and beyond its slack the throttle lifts; a drift
-comes in hot, `entryOver` over a steady drift's lateral acceleration (DT-7's 1 was never merged). No reference run drives the drift style. Its values are author values, each one's meaning written beside
+same vehicle state and observations, and with every field added to or removed from the record. It is 9: two forces solved every step in place of phases (Stage AW-3). No reference run drives the drift style. Its values are author values, each one's meaning written beside
 it.
 
 `PLANNED_DRIVER.version` identifies the driving rule: the record's values and the law that reads them. It rises by one
